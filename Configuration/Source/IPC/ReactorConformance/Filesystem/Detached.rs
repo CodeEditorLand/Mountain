@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Try(Wire, Arguments)` invokes `CommandRuntime::Dispatch::Try::Fn::<Slice::File>` with
-//!   no runtime context, the detached fast path used when no `RunTime` is
-//!   supplied.
+//! - `Try(Wire, Arguments)` invokes
+//!   `CommandRuntime::Dispatch::Try::Fn::<Slice::File>` with no runtime
+//!   context, the detached fast path used when no `RunTime` is supplied.
 //! - `Expect_Null`, `Expect_Error`, `Expect_Error_Prefix` and
 //!   `Expect_Error_Contains` accumulate structured problems instead of
 //!   panicking, and `Verdict` turns the accumulated problems into one
@@ -20,22 +20,22 @@
 //!   exact/prefix error strings), not a live native invocation.
 
 use Reactor::Conformance::Check;
-
 use serde_json::Value;
 
 /// Invokes the detached fast path for `Wire`.
 pub(super) async fn Try(
-	Wire:&str,
+	Wire: &str,
 
-	Arguments:&[Value],
+	Arguments: &[Value],
 ) -> Option<Result<Value, String>> {
-
-	crate::IPC::CommandRuntime::Dispatch::Try::Fn::<crate::IPC::CommandRuntime::Slice::File>(Wire, Arguments).await
+	crate::IPC::CommandRuntime::Dispatch::Try::Fn::<
+		crate::IPC::CommandRuntime::Slice::File,
+	>(Wire, Arguments)
+	.await
 }
 
 /// Builds the check for `Wire`/`Name` from accumulated problems.
-pub(super) fn Verdict(Wire:&str, Name:&str, Problems:Vec<String>) -> Check {
-
+pub(super) fn Verdict(Wire: &str, Name: &str, Problems: Vec<String>) -> Check {
 	let Check_Name = format!("{Wire}/{Name}");
 
 	if Problems.is_empty() {
@@ -47,13 +47,12 @@ pub(super) fn Verdict(Wire:&str, Name:&str, Problems:Vec<String>) -> Check {
 
 /// Requires `Some(Ok(null))`.
 pub(super) fn Expect_Null(
-	Outcome:&Option<Result<Value, String>>,
+	Outcome: &Option<Result<Value, String>>,
 
-	Label:&str,
+	Label: &str,
 
-	Problems:&mut Vec<String>,
+	Problems: &mut Vec<String>,
 ) {
-
 	if !matches!(Outcome, Some(Ok(Value::Null))) {
 		Problems
 			.push(format!("{Label}: expected Some(Ok(null)), got {Outcome:?}"));
@@ -62,15 +61,14 @@ pub(super) fn Expect_Null(
 
 /// Requires `Some(Err(message))` exactly equal to `Expected`.
 pub(super) fn Expect_Error(
-	Outcome:&Option<Result<Value, String>>,
+	Outcome: &Option<Result<Value, String>>,
 
-	Label:&str,
+	Label: &str,
 
-	Expected:&str,
+	Expected: &str,
 
-	Problems:&mut Vec<String>,
+	Problems: &mut Vec<String>,
 ) {
-
 	match Outcome {
 		Some(Err(Message)) if Message == Expected => {},
 
@@ -84,15 +82,14 @@ pub(super) fn Expect_Error(
 
 /// Requires `Some(Err(message))` starting with `Prefix`.
 pub(super) fn Expect_Error_Prefix(
-	Outcome:&Option<Result<Value, String>>,
+	Outcome: &Option<Result<Value, String>>,
 
-	Label:&str,
+	Label: &str,
 
-	Prefix:&str,
+	Prefix: &str,
 
-	Problems:&mut Vec<String>,
+	Problems: &mut Vec<String>,
 ) {
-
 	match Outcome {
 		Some(Err(Message)) if Message.starts_with(Prefix) => {},
 
@@ -106,18 +103,16 @@ pub(super) fn Expect_Error_Prefix(
 
 /// Requires `Some(Err(message))` containing every fragment in `Fragments`.
 pub(super) fn Expect_Error_Contains(
-	Outcome:&Option<Result<Value, String>>,
+	Outcome: &Option<Result<Value, String>>,
 
-	Label:&str,
+	Label: &str,
 
-	Fragments:&[&str],
+	Fragments: &[&str],
 
-	Problems:&mut Vec<String>,
+	Problems: &mut Vec<String>,
 ) {
-
 	match Outcome {
 		Some(Err(Message))
-
 			if Fragments.iter().all(|Fragment| Message.contains(*Fragment)) => {},
 
 		_ => {

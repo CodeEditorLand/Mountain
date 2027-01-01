@@ -4,7 +4,6 @@
 /// resets the cursor; pushing works again.
 #[test]
 fn test_clear_reactor() {
-
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()

@@ -16,13 +16,12 @@
 ///
 /// Returns `S::Error` when the underlying serializer fails.
 pub fn Fn<S>(
-	URLInstance:&Url,
+	URLInstance: &Url,
 
-	SerializerInstance:S,
+	SerializerInstance: S,
 ) -> Result<S::Ok, S::Error>
 where
 	S: Serializer, {
-
 	let url_string = URLInstance.as_str();
 
 	dev_log!("ipc", "[URLSerializer] Serializing URL: {}", url_string);
@@ -31,7 +30,6 @@ where
 }
 
 use serde::Serializer;
-
 use url::Url;
 
 use crate::dev_log;

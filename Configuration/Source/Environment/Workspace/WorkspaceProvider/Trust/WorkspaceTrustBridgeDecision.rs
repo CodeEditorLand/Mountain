@@ -10,8 +10,10 @@
 ///
 /// Returns `None` when no workspace URI is registered, so an empty workspace
 /// never overrides the provider's own default.
-pub(crate) fn Fn(Environment:&MountainEnvironment, Text:&str) -> Option<bool> {
-
+pub(crate) fn Fn(
+	Environment: &MountainEnvironment,
+	Text: &str,
+) -> Option<bool> {
 	let Uris = WorkspaceTrustWorkspaceUris(Environment);
 
 	if Uris.is_empty() {
@@ -66,7 +68,6 @@ pub(crate) fn Fn(Environment:&MountainEnvironment, Text:&str) -> Option<bool> {
 
 	Some(true)
 }
-
 
 use std::{path::PathBuf, sync::{
 		Arc,

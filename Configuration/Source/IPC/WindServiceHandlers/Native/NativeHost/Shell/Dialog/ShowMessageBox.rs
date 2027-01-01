@@ -41,10 +41,10 @@
 //!   returned for a custom label.
 
 /// The product title used when a caller sends no title.
-const FALLBACK_TITLE:&str = "FIDDEE";
+const FALLBACK_TITLE: &str = "FIDDEE";
 
 /// The body used when a caller sends neither a message nor a detail.
-const FALLBACK_MESSAGE:&str = "FIDDEE needs your attention.";
+const FALLBACK_MESSAGE: &str = "FIDDEE needs your attention.";
 
 /// Shows a modal message dialog and returns its response code.
 ///
@@ -52,11 +52,10 @@ const FALLBACK_MESSAGE:&str = "FIDDEE needs your attention.";
 ///
 /// Returns `Err` when the dialog worker thread join fails.
 pub async fn Fn(
-	ApplicationHandle:AppHandle,
+	ApplicationHandle: AppHandle,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	// The Wind IPC proxy (`ProxyChannel.toService`) prepends the window
 	// context, so Electron's `nativeHostService.showMessageBox(options)`
 	// arrives as `[windowId, options]`. Direct NativeBus calls pass
@@ -105,7 +104,6 @@ pub async fn Fn(
 		2 => {
 			MessageDialogButtons::OkCancelCustom(
 				Labels[0].clone(),
-
 				Labels[1].clone(),
 			)
 		},
@@ -113,9 +111,7 @@ pub async fn Fn(
 		_ => {
 			MessageDialogButtons::YesNoCancelCustom(
 				Labels[0].clone(),
-
 				Labels[1].clone(),
-
 				Labels[2].clone(),
 			)
 		},
@@ -123,18 +119,22 @@ pub async fn Fn(
 
 	let Handle = ApplicationHandle.clone();
 
-	match Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::ExecutionLane::Background, move || -> i64 {
-		let Builder = Handle
-			.dialog()
-			.message(Body.as_str())
-			.kind(Kind)
-			.title(Title.as_str())
-			.buttons(Buttons);
+	match Hosted::Execution::Spawn::Blocking(
+		Hosted::Execution::Lane::ExecutionLane::Background,
+		move || -> i64 {
+			let Builder = Handle
+				.dialog()
+				.message(Body.as_str())
+				.kind(Kind)
+				.title(Title.as_str())
+				.buttons(Buttons);
 
-		let Result = Builder.blocking_show_with_result();
+			let Result = Builder.blocking_show_with_result();
 
-		ResponseFor(&Result, &Labels, CancelID)
-	}).await
+			ResponseFor(&Result, &Labels, CancelID)
+		},
+	)
+	.await
 	.await
 	{
 		Ok(Response) => Ok(json!({ "response": Response })),
@@ -146,8 +146,7 @@ pub async fn Fn(
 /// Pick the options object from the IPC argument list. Electron's
 /// `nativeHostService.showMessageBox(options)` is proxied as
 /// `[windowId, options]`; NativeBus direct calls use `[options]`.
-fn OptionsOf(Arguments:&[Value]) -> Value {
-
+fn OptionsOf(Arguments: &[Value]) -> Value {
 	Arguments
 		.iter()
 		.rev()
@@ -160,11 +159,10 @@ fn OptionsOf(Arguments:&[Value]) -> Value {
 /// promotes a non-blank detail to the body (shown once); when both are blank
 /// the fallback sentence is used, so the dialog body is never empty.
 fn ResolveBody(
-	RawMessage:&str,
+	RawMessage: &str,
 
-	RawDetail:Option<&str>,
+	RawDetail: Option<&str>,
 ) -> (String, Option<String>) {
-
 	let Detail = RawDetail
 		.map(str::trim)
 		.filter(|Each| !Each.is_empty())
@@ -184,8 +182,7 @@ fn ResolveBody(
 }
 
 /// Join the resolved message and optional secondary detail with a blank line.
-fn ComposeBody(Message:&str, Detail:Option<&str>) -> String {
-
+fn ComposeBody(Message: &str, Detail: Option<&str>) -> String {
 	match Detail {
 		Some(DetailText) if !DetailText.is_empty() => {
 			format!("{}\n\n{}", Message, DetailText)
@@ -196,8 +193,7 @@ fn ComposeBody(Message:&str, Detail:Option<&str>) -> String {
 }
 
 /// Resolve the dialog title, falling back to the product name.
-fn ResolveTitle(RawTitle:&str) -> String {
-
+fn ResolveTitle(RawTitle: &str) -> String {
 	match RawTitle.trim().is_empty() {
 		true => FALLBACK_TITLE.to_string(),
 
@@ -206,15 +202,13 @@ fn ResolveTitle(RawTitle:&str) -> String {
 }
 
 /// Extract, normalize and default the Electron button labels.
-fn ParseLabels(Options:&Value) -> Vec<String> {
-
-	let Raw:Vec<String> = Options
+fn ParseLabels(Options: &Value) -> Vec<String> {
+	let Raw: Vec<String> = Options
 		.get("buttons")
 		.and_then(|Each| Each.as_array())
 		.map(|Items| {
 			Items
 				.iter()
-
 				// Keep one label slot per Electron button so a non-string
 				// entry receives that slot's default instead of shifting the
 				// response indices of later buttons.
@@ -227,7 +221,7 @@ fn ParseLabels(Options:&Value) -> Vec<String> {
 
 	let Count = Raw.len().min(3);
 
-	let Defaults:&[&str] = match Count {
+	let Defaults: &[&str] = match Count {
 		0 => &[],
 
 		1 => &["OK"],
@@ -252,8 +246,7 @@ fn ParseLabels(Options:&Value) -> Vec<String> {
 
 /// Strip Electron/VS Code mnemonic markers (`&&Save` -> `Save`,
 /// `Do&&n't Save` -> `Don't Save`) and collapse whitespace.
-fn NormalizeLabel(Text:&str) -> String {
-
+fn NormalizeLabel(Text: &str) -> String {
 	Text.chars()
 		.filter(|Each| *Each != '&')
 		.collect::<String>()
@@ -264,13 +257,12 @@ fn NormalizeLabel(Text:&str) -> String {
 
 /// Map a `tauri_plugin_dialog` result to Electron's zero-based button index.
 fn ResponseFor(
-	Result:&MessageDialogResult,
+	Result: &MessageDialogResult,
 
-	Labels:&[String],
+	Labels: &[String],
 
-	CancelID:i64,
+	CancelID: i64,
 ) -> i64 {
-
 	let Last = Labels.len().saturating_sub(1) as i64;
 
 	let Dismissed = match CancelID >= 0 {
@@ -313,9 +305,7 @@ fn ResponseFor(
 }
 
 use serde_json::{Value, json};
-
 use tauri::AppHandle;
-
 use tauri_plugin_dialog::{
 	DialogExt,
 	MessageDialogButtons,
@@ -326,7 +316,6 @@ use tauri_plugin_dialog::{
 #[cfg(test)]
 mod Tests {
 	use serde_json::json;
-
 	use tauri_plugin_dialog::MessageDialogResult;
 
 	use super::{
@@ -346,12 +335,10 @@ mod Tests {
 		assert_eq!(
 			OptionsOf(&vec![
 				json!(7),
-
 				json!({ "message": "Save changes?", "title": "FIDDEE" }),
 			])
 			.get("message")
 			.and_then(|Each| Each.as_str()),
-
 			Some("Save changes?")
 		);
 
@@ -359,7 +346,6 @@ mod Tests {
 			OptionsOf(&vec![json!({ "message": "Direct" })])
 				.get("message")
 				.and_then(|Each| Each.as_str()),
-
 			Some("Direct")
 		);
 
@@ -378,13 +364,11 @@ mod Tests {
 			ParseLabels(
 				&json!({ "buttons": ["&&Save", "Do&&n't Save", "Cancel"] })
 			),
-
 			vec!["Save", "Don't Save", "Cancel"]
 		);
 
 		assert_eq!(
 			ParseLabels(&json!({ "buttons": ["", "Cancel", ""] })),
-
 			vec!["OK", "Cancel", "Cancel"]
 		);
 
@@ -392,7 +376,6 @@ mod Tests {
 			ParseLabels(
 				&json!({ "buttons": ["Yes", "No", "Cancel", "Extra"] })
 			),
-
 			vec!["Yes", "No", "Cancel"]
 		);
 
@@ -400,13 +383,11 @@ mod Tests {
 		// being dropped from the label vector.
 		assert_eq!(
 			ParseLabels(&json!({ "buttons": ["Save", null, "Cancel"] })),
-
 			vec!["Save", "No", "Cancel"]
 		);
 
 		assert_eq!(
 			ParseLabels(&json!({ "buttons": [7, "Keep", "Cancel"] })),
-
 			vec!["Yes", "Keep", "Cancel"]
 		);
 
@@ -420,7 +401,6 @@ mod Tests {
 
 		assert_eq!(
 			ResolveBody("   ", Some("   ")),
-
 			(FALLBACK_MESSAGE.to_string(), None)
 		);
 
@@ -448,7 +428,6 @@ mod Tests {
 
 		assert_eq!(
 			ComposeBody(&Message, Detail.as_deref()),
-
 			"Save failed\n\nDisk is full"
 		);
 
@@ -475,9 +454,7 @@ mod Tests {
 	fn Dialog_Results_Map_To_Electron_Button_Indices() {
 		let Three = vec![
 			"Save".to_string(),
-
 			"Don't Save".to_string(),
-
 			"Cancel".to_string(),
 		];
 
@@ -488,12 +465,9 @@ mod Tests {
 		assert_eq!(
 			ResponseFor(
 				&MessageDialogResult::Custom("Don't Save".into()),
-
 				&Three,
-
 				2
 			),
-
 			1
 		);
 

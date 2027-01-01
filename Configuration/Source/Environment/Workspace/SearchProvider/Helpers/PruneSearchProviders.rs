@@ -11,8 +11,7 @@
 /// InvokeTextSearchProvider}`. File/text registrations are keyed by scheme
 /// with the handle stored in the entry; AI text-search registrations are
 /// keyed by handle.
-pub(crate) fn Fn(Environment:&MountainEnvironment, Handle:u64, Scheme:&str) {
-
+pub(crate) fn Fn(Environment: &MountainEnvironment, Handle: u64, Scheme: &str) {
 	let Services = &Environment.ApplicationState.Feature.MainThread.Services;
 
 	let Scheme = Scheme.trim();
@@ -26,9 +25,7 @@ pub(crate) fn Fn(Environment:&MountainEnvironment, Handle:u64, Scheme:&str) {
 				.and_then(|Entry| Entry.get("handle").and_then(Value::as_u64))
 				.map(|EntryHandle| EntryHandle == Handle)
 				.unwrap_or(false)
-
 				|| (!Scheme.is_empty() && Key == Scheme)
-
 			{
 				crate::MainThreadWriteSync!(Registry, Remove(&Key));
 			}
@@ -37,7 +34,6 @@ pub(crate) fn Fn(Environment:&MountainEnvironment, Handle:u64, Scheme:&str) {
 
 	crate::MainThreadWriteSync!(
 		Services.AITextSearchProviders,
-
 		Remove(&Handle.to_string())
 	);
 }
@@ -48,16 +44,15 @@ use std::{
 	sync::{Arc, Mutex},
 };
 
-use Common::{Error::Common as Error_Common, Search, Search::WorkbenchSearch as _};
-
+use Common::{
+	Error::Common as Error_Common,
+	Search,
+	Search::WorkbenchSearch as _,
+};
 use async_trait::async_trait;
-
 use globset::{Glob, GlobMatcher};
-
 use grep_matcher::{Captures as _, Matcher};
-
 use grep_regex::{RegexMatcher, RegexMatcherBuilder};
-
 use grep_searcher::{
 	Searcher,
 	SearcherBuilder,
@@ -66,18 +61,13 @@ use grep_searcher::{
 	SinkFinish,
 	SinkMatch,
 };
-
 use ignore::WalkBuilder;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
 
 use super::super::super::super::{
 	MountainEnvironment::MountainEnvironment,
 	Utility,
 };
-
 use crate::dev_log;

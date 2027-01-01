@@ -34,7 +34,7 @@
 
 /// Decode percent-encoded characters in URI paths the way VS Code's
 /// `percentDecode` does, through the shared `Hosted::URL::PercentDecode`.
-pub fn Fn(Input:&str) -> String { Hosted::URL::PercentDecode::Fn(Input) }
+pub fn Fn(Input: &str) -> String { Hosted::URL::PercentDecode::Fn(Input) }
 
 /// ASCII hex-digit mapping helper.
 #[path = "percentDecode/HexDigit.rs"]

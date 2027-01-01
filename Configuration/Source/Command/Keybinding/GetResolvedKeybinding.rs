@@ -24,18 +24,18 @@
 ///
 /// Panics when no `Arc<ApplicationRunTime>` was managed into Tauri state.
 pub async fn GetResolvedKeybinding(
-	ApplicationHandle:AppHandle<Wry>,
+	ApplicationHandle: AppHandle<Wry>,
 ) -> Result<Value, String> {
-
 	dev_log!("keybinding", "getting resolved keybindings for UI");
 
 	{
-		let Eliminated:Arc<dyn Keybinding::WorkbenchKeybinding> = ApplicationHandle
-			.state::<Arc<Runtime>>()
-			.inner()
-			.clone()
-			.Environment
-			.Require();
+		let Eliminated: Arc<dyn Keybinding::WorkbenchKeybinding> =
+			ApplicationHandle
+				.state::<Arc<Runtime>>()
+				.inner()
+				.clone()
+				.Environment
+				.Require();
 
 		Eliminated
 	}
@@ -51,9 +51,10 @@ use Common::{
 	Keybinding,
 	Keybinding::WorkbenchKeybinding as _,
 };
-
 use serde_json::Value;
-
 use tauri::{AppHandle, Manager, Wry, command};
 
-use crate::{RunTime::ApplicationRunTime::RunTimeApplicationRunTime as Runtime, dev_log};
+use crate::{
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as Runtime,
+	dev_log,
+};

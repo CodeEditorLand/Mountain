@@ -34,9 +34,9 @@
 //!   commits running, returning the typed `CancelReport`; `Shutdown()` marks
 //!   the runtime closed and then cancels everything cancellable.
 //! - `Snapshot()`, `Subscribe()`, `Metrics()`, `Ledger()`, `Completions()`,
-//!   `In_Flight()`, `Max_In_Flight()`, `Configuration()` and `Is_Closed()` are the
-//!   read-only observation surface; readers never take the coordinator lock for
-//!   `Snapshot`/`Subscribe`.
+//!   `In_Flight()`, `Max_In_Flight()`, `Configuration()` and `Is_Closed()` are
+//!   the read-only observation surface; readers never take the coordinator lock
+//!   for `Snapshot`/`Subscribe`.
 //!
 //! ## Limits
 //!
@@ -59,7 +59,6 @@
 use std::sync::{Arc, MutexGuard, OnceLock};
 
 use Reactor::{Actor::spawn_proactor, Operation::Operations, RequestKey};
-
 use tokio::sync::{broadcast, oneshot, watch};
 
 use super::{
@@ -77,7 +76,6 @@ use super::{
 /// Outcome of one `Runtime::Cancel` command.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CancelOutcome {
-
 	/// A queued flight was removed, or a preparing flight was marked
 	/// cancelling and `Operations::cancel` was issued.
 	Cancelled,
@@ -97,60 +95,55 @@ pub enum CancelOutcome {
 /// Typed result of `Runtime::Cancel_All` / `Runtime::Shutdown`.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct CancelReport {
-
 	/// Queued flights removed and settled `Cancelled`.
-	pub queued:usize,
+	pub queued: usize,
 
 	/// Preparing flights marked cancelling (including ones already
 	/// cancelling).
-	pub preparing:usize,
+	pub preparing: usize,
 
 	/// Committing flights left running because their commit already started.
-	pub commits_left_running:usize,
+	pub commits_left_running: usize,
 }
 
 /// Cloneable handle to the process-wide or a test-owned install/download
 /// proactor.
 pub struct Runtime {
-
 	/// Operation runtime bound to the actor's completion mailbox.
-	operations:Operations<Reply, Failure>,
+	operations: Operations<Reply, Failure>,
 
 	/// Shared coordinator, snapshot cell and completion broadcast.
-	shared:Arc<Shared_State>,
+	shared: Arc<Shared_State>,
 
 	/// Sanitized configuration this runtime was built with.
-	config:Configuration,
+	config: Configuration,
 }
 
 impl Runtime {
-
 	/// Build a runtime on the current Tokio runtime context.
-	pub fn New(config:Configuration) -> Self {
+	pub fn New(config: Configuration) -> Self {
 		let config = config.Sanitized();
 
 		let (completions, _) = broadcast::channel(config.completion_capacity);
 
 		let shared = Arc::new(Shared_State {
-			config:config.clone(),
+			config: config.clone(),
 
-			coordinator:std::sync::Mutex::new(Coordinator::New(&config)),
+			coordinator: std::sync::Mutex::new(Coordinator::New(&config)),
 
-			latest:Reactor::Latest::new(Arc::new(Snapshot::default())),
+			latest: Reactor::Latest::new(Arc::new(Snapshot::default())),
 
 			completions,
 
-			operations:OnceLock::new(),
+			operations: OnceLock::new(),
 		});
 
 		let sink = shared.completions.clone();
 
 		let (handle, _task) = spawn_proactor(
-			InstallProactor { shared:shared.clone() },
-
+			InstallProactor { shared: shared.clone() },
 			config.completion_capacity,
-
-			move |event:CompletionEvent| {
+			move |event: CompletionEvent| {
 				let _ = sink.send(event);
 			},
 		);
@@ -178,7 +171,7 @@ impl Runtime {
 
 	/// The process-wide runtime on the dedicated shared Tokio runtime.
 	pub fn Shared() -> &'static Self {
-		static SHARED:OnceLock<Runtime> = OnceLock::new();
+		static SHARED: OnceLock<Runtime> = OnceLock::new();
 
 		SHARED.get_or_init(|| {
 			let _guard = Shared::Get().enter();
@@ -194,7 +187,6 @@ impl Runtime {
 			.map(|value| {
 				matches!(
 					value.trim().to_ascii_lowercase().as_str(),
-
 					"1" | "true" | "on" | "yes"
 				)
 			})
@@ -203,7 +195,7 @@ impl Runtime {
 
 	/// Admit one flight or attach the caller to an existing flight with the
 	/// same logical key. Returns the caller's ticket or a pre-admission gap.
-	pub(crate) fn Submit(&self, work:Work) -> Result<Ticket, Outcome> {
+	pub(crate) fn Submit(&self, work: Work) -> Result<Ticket, Outcome> {
 		let flight_key = work.key.clone();
 
 		let (sender, receiver) = oneshot::channel();
@@ -211,7 +203,8 @@ impl Runtime {
 		let mut coordinator = Lock(&self.shared);
 
 		if coordinator.closed {
-			coordinator.counters.rejected_closed += Common::Notice::ContainerCount::One();
+			coordinator.counters.rejected_closed +=
+				Common::Notice::ContainerCount::One();
 
 			coordinator.Publish(&self.shared.latest);
 
@@ -229,7 +222,8 @@ impl Runtime {
 				.unwrap_or(false);
 
 			if full {
-				coordinator.counters.rejected_waiters += Common::Notice::ContainerCount::One();
+				coordinator.counters.rejected_waiters +=
+					Common::Notice::ContainerCount::One();
 
 				coordinator.Publish(&self.shared.latest);
 
@@ -240,7 +234,6 @@ impl Runtime {
 
 			let attached_request = {
 				let Some(flight) = coordinator.active.get_mut(&flight_key)
-
 				else {
 					return Err(Outcome::Gap(InstallGap::Closed));
 				};
@@ -252,17 +245,15 @@ impl Runtime {
 				flight.request
 			};
 
-			coordinator.counters.coalesced += Common::Notice::ContainerCount::One();
+			coordinator.counters.coalesced +=
+				Common::Notice::ContainerCount::One();
 
 			coordinator.Publish(&self.shared.latest);
 
 			return Ok(Ticket::New(
 				flight_key,
-
 				attached_request,
-
 				receiver,
-
 				true,
 			));
 		}
@@ -270,7 +261,6 @@ impl Runtime {
 		// Single-flight: attach to a queued flight for the same logical key.
 		if let Some(index) =
 			coordinator.queue.iter().position(|flight| flight.key == flight_key)
-
 		{
 			let full = coordinator
 				.queue
@@ -279,7 +269,8 @@ impl Runtime {
 				.unwrap_or(false);
 
 			if full {
-				coordinator.counters.rejected_waiters += Common::Notice::ContainerCount::One();
+				coordinator.counters.rejected_waiters +=
+					Common::Notice::ContainerCount::One();
 
 				coordinator.Publish(&self.shared.latest);
 
@@ -294,7 +285,8 @@ impl Runtime {
 				flight.coalesced += 1;
 			}
 
-			coordinator.counters.coalesced += Common::Notice::ContainerCount::One();
+			coordinator.counters.coalesced +=
+				Common::Notice::ContainerCount::One();
 
 			coordinator.Publish(&self.shared.latest);
 
@@ -303,15 +295,12 @@ impl Runtime {
 
 		// New flight.
 		let has_capacity = coordinator.queue.is_empty()
-
 			&& coordinator.active_prepares < self.config.max_in_flight;
 
 		if has_capacity {
 			return match coordinator.Admit_New(
 				Flight::New(work, sender),
-
 				&self.operations,
-
 				&self.config,
 			) {
 				Ok(request_key) => {
@@ -319,17 +308,15 @@ impl Runtime {
 
 					Ok(Ticket::New(
 						flight_key,
-
 						Some(request_key),
-
 						receiver,
-
 						false,
 					))
 				},
 
 				Err(outcome) => {
-					coordinator.counters.rejected_admission += Common::Notice::ContainerCount::One();
+					coordinator.counters.rejected_admission +=
+						Common::Notice::ContainerCount::One();
 
 					coordinator.Publish(&self.shared.latest);
 
@@ -339,14 +326,15 @@ impl Runtime {
 		}
 
 		if coordinator.queue.len() >= self.config.max_queue {
-			coordinator.counters.rejected_queue_full += Common::Notice::ContainerCount::One();
+			coordinator.counters.rejected_queue_full +=
+				Common::Notice::ContainerCount::One();
 
 			coordinator.Publish(&self.shared.latest);
 
 			return Err(Outcome::Gap(InstallGap::Overloaded {
-				max_in_flight:self.config.max_in_flight,
+				max_in_flight: self.config.max_in_flight,
 
-				max_queue:self.config.max_queue,
+				max_queue: self.config.max_queue,
 			}));
 		}
 
@@ -366,10 +354,10 @@ impl Runtime {
 	}
 
 	/// Cancel one logical flight. See `CancelOutcome` for the typed result.
-	pub async fn Cancel(&self, flight:&FlightKey) -> CancelOutcome {
-		let mut cancel_request:Option<RequestKey> = None;
+	pub async fn Cancel(&self, flight: &FlightKey) -> CancelOutcome {
+		let mut cancel_request: Option<RequestKey> = None;
 
-		let mut queued:Option<(Flight, CompletionEvent)> = None;
+		let mut queued: Option<(Flight, CompletionEvent)> = None;
 
 		let outcome = {
 			let mut coordinator = Lock(&self.shared);
@@ -380,7 +368,8 @@ impl Runtime {
 
 			match active_state {
 				Some((Stage::Committing, ..)) => {
-					coordinator.counters.deferred_cancels += Common::Notice::ContainerCount::One();
+					coordinator.counters.deferred_cancels +=
+						Common::Notice::ContainerCount::One();
 
 					coordinator.Publish(&self.shared.latest);
 
@@ -405,7 +394,6 @@ impl Runtime {
 
 				_ => {
 					match coordinator.Cancel_Queued(flight, &self.shared.latest)
-
 					{
 						Some(found) => {
 							queued = Some(found);
@@ -442,18 +430,18 @@ impl Runtime {
 	/// Cancel every queued and preparing flight; commits already running are
 	/// left to finish.
 	pub async fn Cancel_All(&self) -> CancelReport {
-		let mut requests:Vec<RequestKey> = Vec::new();
+		let mut requests: Vec<RequestKey> = Vec::new();
 
 		let mut report = CancelReport::default();
 
-		let queued:Vec<(Flight, CompletionEvent)> = {
+		let queued: Vec<(Flight, CompletionEvent)> = {
 			let mut coordinator = Lock(&self.shared);
 
 			let queued = coordinator.Cancel_All_Queued(&self.shared.latest);
 
 			report.queued = queued.len();
 
-			let keys:Vec<FlightKey> =
+			let keys: Vec<FlightKey> =
 				coordinator.active.keys().cloned().collect();
 
 			for key in keys {
@@ -463,9 +451,7 @@ impl Runtime {
 					.map(|entry| {
 						(
 							entry.stage,
-
 							entry.Cancelled.Is_Cancelled(),
-
 							entry.request,
 						)
 					})
@@ -476,7 +462,6 @@ impl Runtime {
 						if !cancel_requested {
 							if let Some(entry) =
 								coordinator.active.get_mut(&key)
-
 							{
 								let _ = entry.Cancelled.Cancel();
 							}
@@ -490,7 +475,8 @@ impl Runtime {
 					},
 
 					Stage::Committing => {
-						coordinator.counters.deferred_cancels += Common::Notice::ContainerCount::One();
+						coordinator.counters.deferred_cancels +=
+							Common::Notice::ContainerCount::One();
 
 						report.commits_left_running += 1;
 					},
@@ -582,7 +568,6 @@ impl Runtime {
 
 /// Lock the coordinator, recovering a poisoned guard through the shared
 /// Hosted poison helper (every transition is synchronous and re-validates).
-fn Lock<'a>(shared:&'a Shared_State) -> MutexGuard<'a, Coordinator> {
-
+fn Lock<'a>(shared: &'a Shared_State) -> MutexGuard<'a, Coordinator> {
 	shared.coordinator.lock().unwrap_or_else(Hosted::Poison::Recover::Fn)
 }

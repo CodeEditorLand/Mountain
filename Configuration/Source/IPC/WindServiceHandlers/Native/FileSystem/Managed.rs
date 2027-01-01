@@ -8,8 +8,8 @@
 //!   `FileSystem::Reader`/`FileSystem::Writer` trait objects.
 //! - Only `FileReadBinary` and `FileWriteBinary` remain: they are the two
 //!   managed handlers routed by `DispatchMatch`; the other nine legacy
-//!   `Managed` modules are deleted because every `file:*` wire is served by
-//!   the `Native`/descriptor handlers.
+//!   `Managed` modules are deleted because every `file:*` wire is served by the
+//!   `Native`/descriptor handlers.
 //! - `MUST NOT` re-export children: call sites qualify `Managed::<Atom>`
 //!   (mechanism: no `pub use`).
 //!

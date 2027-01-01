@@ -2,15 +2,13 @@
 
 /// Reads a URI string from an ext-host URI value (string, `{ external }`,
 /// `{ value }` or URI components).
-pub(crate) fn Fn(Value:&Value) -> Option<String> {
-
+pub(crate) fn Fn(Value: &Value) -> Option<String> {
 	match Value {
 		Value::String(Text) if !Text.is_empty() => Some(Text.clone()),
 
 		Value::Object(Object) => {
 			if let Some(External) =
 				Object.get("external").and_then(Value::as_str)
-
 			{
 				if !External.is_empty() {
 					return Some(External.to_string());
@@ -36,13 +34,9 @@ pub(crate) fn Fn(Value:&Value) -> Option<String> {
 
 			Some(Hosted::URL::Build_Reference::Fn(
 				Object.get("scheme").and_then(Value::as_str)?,
-
 				Authority,
-
 				Path,
-
 				Query,
-
 				Fragment,
 			))
 		},
@@ -91,4 +85,3 @@ use crate::{
 	VSCode::workbench::api::common::extHostTypeConverters::GlobPattern::to::ExtractRelativeBase,
 	dev_log,
 };
-

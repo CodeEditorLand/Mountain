@@ -6,7 +6,6 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
-
 use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
 
 use super::{
@@ -16,7 +15,7 @@ use super::{
 };
 
 /// Bounded capacity of the tree views actor's command mailbox.
-pub(super) const CommandCapacity:usize = 64;
+pub(super) const CommandCapacity: usize = 64;
 
 /// Cheaply cloneable handle to the tree views reactor.
 ///
@@ -26,21 +25,19 @@ pub(super) const CommandCapacity:usize = 64;
 /// immutable snapshot.
 #[derive(Clone)]
 pub struct Handle {
-
 	/// Latest immutable snapshot of the active tree views table.
-	Snapshot:Latest<Arc<SnapshotMap>>,
+	Snapshot: Latest<Arc<SnapshotMap>>,
 
 	/// Handle to the lazily started actor. Shared across clones through `Arc`
 	/// so concurrent first writes initialize it exactly once.
-	Actor:Arc<OnceCell<ReactorHandle<Command>>>,
+	Actor: Arc<OnceCell<ReactorHandle<Command>>>,
 
 	/// Async gate that orders write commands issued through this handle (and
 	/// its clones). Never taken by readers.
-	WriteGate:Arc<AsyncMutex<()>>,
+	WriteGate: Arc<AsyncMutex<()>>,
 }
 
 impl Handle {
-
 	/// Creates a handle whose snapshot is an empty tree view table.
 	///
 	/// Does not spawn a task, so it is safe to call outside a Tokio runtime
@@ -48,11 +45,11 @@ impl Handle {
 	/// actor starts lazily on the first async write.
 	pub fn new() -> Self {
 		Self {
-			Snapshot:Latest::new(Arc::new(SnapshotMap::new())),
+			Snapshot: Latest::new(Arc::new(SnapshotMap::new())),
 
-			Actor:Arc::new(OnceCell::new()),
+			Actor: Arc::new(OnceCell::new()),
 
-			WriteGate:Arc::new(AsyncMutex::new(())),
+			WriteGate: Arc::new(AsyncMutex::new(())),
 		}
 	}
 
@@ -60,11 +57,11 @@ impl Handle {
 	///
 	/// No mutex is taken and the map is not cloned; the closure borrows the
 	/// snapshot directly for its duration.
-	pub fn Read<R>(&self, Access:impl FnOnce(&SnapshotMap) -> R) -> R {
+	pub fn Read<R>(&self, Access: impl FnOnce(&SnapshotMap) -> R) -> R {
 		let Snapshot = self.Snapshot.borrow();
 
 		Access({
-			let Eliminated:&SnapshotMap = &**Snapshot;
+			let Eliminated: &SnapshotMap = &**Snapshot;
 
 			Eliminated
 		})
@@ -78,16 +75,16 @@ impl Handle {
 	}
 
 	/// Inserts or replaces a tree view row through the owning actor.
-	pub async fn AddOrUpdate(&self, id:String, tree_view:TreeViewStateDTO) {
+	pub async fn AddOrUpdate(&self, id: String, tree_view: TreeViewStateDTO) {
 		let _ = self
 			.Dispatch(|reply| Command::AddOrUpdate { id, tree_view, reply })
 			.await;
 	}
 
 	/// Removes a tree view row through the owning actor.
-	pub async fn Remove(&self, id:&str) {
+	pub async fn Remove(&self, id: &str) {
 		let _ = self
-			.Dispatch(|reply| Command::Remove { id:id.to_string(), reply })
+			.Dispatch(|reply| Command::Remove { id: id.to_string(), reply })
 			.await;
 	}
 
@@ -97,10 +94,10 @@ impl Handle {
 	}
 
 	/// Sets an existing tree view's visibility flag through the owning actor.
-	pub async fn SetVisible(&self, id:&str, visible:bool) {
+	pub async fn SetVisible(&self, id: &str, visible: bool) {
 		let _ = self
 			.Dispatch(|reply| {
-				Command::SetVisible { id:id.to_string(), visible, reply }
+				Command::SetVisible { id: id.to_string(), visible, reply }
 			})
 			.await;
 	}
@@ -110,14 +107,14 @@ impl Handle {
 	pub async fn Update(
 		&self,
 
-		id:&str,
+		id: &str,
 
-		update:impl FnOnce(&str, &mut TreeViewStateDTO) + Send + 'static,
+		update: impl FnOnce(&str, &mut TreeViewStateDTO) + Send + 'static,
 	) -> bool {
 		self.Dispatch(|reply| {
 			Command::Update {
-				id:id.to_string(),
-				update:Box::new(update),
+				id: id.to_string(),
+				update: Box::new(update),
 				reply,
 			}
 		})
@@ -133,7 +130,7 @@ impl Handle {
 	async fn Dispatch<R>(
 		&self,
 
-		Build:impl FnOnce(oneshot::Sender<R>) -> Command,
+		Build: impl FnOnce(oneshot::Sender<R>) -> Command,
 	) -> Option<R>
 	where
 		R: Send + 'static, {
@@ -146,7 +143,6 @@ impl Handle {
 		if Actor.send(Build(Reply)).await.is_err() {
 			dev_log!(
 				"extensions",
-
 				"warn: [TreeViews] Tree views reactor is not accepting \
 				 commands; write skipped"
 			);
@@ -169,10 +165,8 @@ impl Handle {
 
 					let (Actor, _Task) = spawn(
 						TreeViewsReactor::new(Initial, self.Snapshot.clone()),
-
 						CommandCapacity,
-
-						|_Event:()| {},
+						|_Event: ()| {},
 					);
 
 					Actor

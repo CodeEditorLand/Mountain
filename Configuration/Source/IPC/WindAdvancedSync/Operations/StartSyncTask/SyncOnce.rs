@@ -11,22 +11,20 @@
 #[cfg(not(feature = "ReactorWindSync"))]
 pub(in crate::IPC::WindAdvancedSync::Operations::Tasks::StartSyncTask) fn Fn<
 	F,
-
 >(
-	DocumentSync:&Arc<Mutex<DocumentSynchronization>>,
+	DocumentSync: &Arc<Mutex<DocumentSynchronization>>,
 
-	Emit:F,
+	Emit: F,
 ) -> usize
 where
 	F: Fn(&str, Value) -> bool, {
-
 	match {
-		let Eliminated:Option<(Value, usize)> = {
+		let Eliminated: Option<(Value, usize)> = {
 			let Ok(mut Sync) = DocumentSync.lock() else {
 				return 0;
 			};
 
-			let ModifiedDocuments:Vec<String> = Sync
+			let ModifiedDocuments: Vec<String> = Sync
 				.synchronized_documents
 				.iter()
 				.filter(|(_, Document)| {
@@ -40,9 +38,7 @@ where
 			} else {
 				dev_log!(
 					"ipc",
-
 					"Synchronizing {} documents",
-
 					ModifiedDocuments.len()
 				);
 
@@ -57,7 +53,6 @@ where
 				Some((
 					serde_json::to_value(&Sync.sync_status)
 						.unwrap_or(Value::Null),
-
 					ModifiedDocuments.len(),
 				))
 			}
@@ -79,13 +74,12 @@ where
 /// event, otherwise 0; an empty modified set also returns 0.
 #[cfg(feature = "ReactorWindSync")]
 pub(in crate::IPC::WindAdvancedSync) async fn Fn<F>(
-	DocumentSync:&DocumentSyncHandle,
+	DocumentSync: &DocumentSyncHandle,
 
-	Emit:F,
+	Emit: F,
 ) -> usize
 where
 	F: Fn(&str, Value) -> bool, {
-
 	match DocumentSync.SyncTick().await {
 		Some((Payload, Count)) => {
 			if Emit("mountain_sync_status_update", Payload) { Count } else { 0 }

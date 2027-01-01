@@ -34,20 +34,16 @@
 /// and git's trimmed stderr (or an exit-code message) when the git call exits
 /// non-zero.
 pub async fn StageSCMResource(
-	State:State<'_, Arc<ApplicationState>>,
+	State: State<'_, Arc<ApplicationState>>,
 
-	ResourceURI:String,
+	ResourceURI: String,
 
-	Staged:bool,
+	Staged: bool,
 ) -> Result<Value, String> {
-
 	dev_log!(
 		"commands",
-
 		"staging resource: {}, staged: {}",
-
 		ResourceURI,
-
 		Staged
 	);
 
@@ -67,7 +63,7 @@ pub async fn StageSCMResource(
 
 	let CWD = RepositoryCWD::Fn(State.inner())?;
 
-	let Args:Vec<String> = if Staged {
+	let Args: Vec<String> = if Staged {
 		vec!["add".into(), "--".into(), Path.clone()]
 	} else {
 		vec!["restore".into(), "--staged".into(), "--".into(), Path.clone()]
@@ -83,9 +79,7 @@ pub async fn StageSCMResource(
 		if Staged {
 			Common::Effect::Ledger::Record(
 				Common::Effect::Ledger::Kind::FileStaged,
-
 				&Path,
-
 				&Path,
 			);
 		}
@@ -103,7 +97,6 @@ pub async fn StageSCMResource(
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-
 use tauri::{State, command};
 
 use crate::{

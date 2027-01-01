@@ -2,13 +2,12 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl DebugDebugStateRow {
-
 	/// Gets every configuration provider registered for `debug_type`, in
 	/// registration order.
 	pub fn GetDebugConfigurationProviders(
 		&self,
 
-		debug_type:&str,
+		debug_type: &str,
 	) -> Vec<DebugConfigurationProviderRegistration> {
 		self.DebugConfigurationProviderLists
 			.read(debug_type, |_, Providers| Providers.clone())
@@ -18,13 +17,12 @@ impl DebugDebugStateRow {
 
 #[cfg(feature = "ReactorDebug")]
 impl DebugDebugStateRow {
-
 	/// Gets every configuration provider registered for `debug_type`, in
 	/// registration order.
 	pub fn GetDebugConfigurationProviders(
 		&self,
 
-		debug_type:&str,
+		debug_type: &str,
 	) -> Vec<DebugConfigurationProviderRegistration> {
 		self.Registry.Read(|Snapshot| {
 			Snapshot
@@ -37,9 +35,9 @@ impl DebugDebugStateRow {
 }
 
 use std::sync::{
-		Arc,
-		atomic::{AtomicU64, Ordering},
-	};
+	Arc,
+	atomic::{AtomicU64, Ordering},
+};
 
 use parking_lot::Mutex;
 

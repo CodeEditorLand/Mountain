@@ -12,24 +12,23 @@
 
 /// What the gate decided for one invoke.
 pub struct StateAdmission {
-
 	/// The id that arrived on the wire, normalised (blank ids become `None`).
-	pub CorrelationID:Option<String>,
+	pub CorrelationID: Option<String>,
 
 	/// Polled at the dispatch task's first boundary. `None` for an
 	/// uncorrelated request or when the IPC server is not yet managed.
-	pub Token:Option<Cancellation>,
+	pub Token: Option<Cancellation>,
 
 	/// Scope for [`super::Scoped::Fn`]; `None` when nothing was registered.
-	pub Scope:Option<(String, Registry::StateRegistryType)>,
+	pub Scope: Option<(String, Registry::StateRegistryType)>,
 
 	/// The server's in-flight counter, decremented by [`super::Settle::Fn`]
 	/// when the request leaves the table. `None` when nothing was registered.
-	pub Count:Option<Arc<std::sync::atomic::AtomicUsize>>,
+	pub Count: Option<Arc<std::sync::atomic::AtomicUsize>>,
 
 	/// True when the envelope tombstoned this id before the request arrived -
 	/// the caller must not dispatch.
-	pub Refused:bool,
+	pub Refused: bool,
 }
 
 use std::sync::Arc;

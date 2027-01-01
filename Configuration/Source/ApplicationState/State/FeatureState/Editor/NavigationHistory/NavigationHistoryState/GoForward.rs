@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorNavigation"))]
 impl NavigationHistoryNavigationHistoryStateRow {
-
 	/// Increment the history index (go forward). Returns the URI now active,
 	/// or `None` if already at the end.
 	pub fn GoForward(&self) -> Option<String> {
@@ -10,9 +9,7 @@ impl NavigationHistoryNavigationHistoryStateRow {
 			let mut History = self.Inner.lock();
 
 			if History.Stack.is_empty()
-
 				|| History.Index + 1 >= History.Stack.len()
-
 			{
 				return None;
 			}
@@ -24,11 +21,8 @@ impl NavigationHistoryNavigationHistoryStateRow {
 
 		dev_log!(
 			"history",
-
 			"[NavigationHistoryState] GoForward → index={} uri={:?}",
-
 			Index,
-
 			URI
 		);
 
@@ -38,7 +32,6 @@ impl NavigationHistoryNavigationHistoryStateRow {
 
 #[cfg(feature = "ReactorNavigation")]
 impl NavigationHistoryNavigationHistoryStateRow {
-
 	/// Increment the history index (go forward). Returns the URI now active,
 	/// or `None` if already at the end.
 	///

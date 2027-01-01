@@ -23,19 +23,18 @@
 /// Discovers Git repository roots for the open workspace folders; never
 /// returns `Err`.
 pub async fn DiscoverSCMRepositories(
-	State:State<'_, Arc<ApplicationState>>,
+	State: State<'_, Arc<ApplicationState>>,
 ) -> Result<Value, String> {
-
 	let Folders = State.Workspace.GetWorkSpaceFolders();
 
-	let mut Roots:BBTreeSet<PathBuf> = BBTreeSet::new();
+	let mut Roots: BBTreeSet<PathBuf> = BBTreeSet::new();
 
 	for Folder in Folders {
 		let Ok(Start) = Folder.URI.to_file_path() else {
 			continue;
 		};
 
-		let mut At:Option<PathBuf> = Some(Start);
+		let mut At: Option<PathBuf> = Some(Start);
 
 		while let Some(Current) = At {
 			if Current.join(".git").exists() {
@@ -46,7 +45,7 @@ pub async fn DiscoverSCMRepositories(
 		}
 	}
 
-	let Repositories:Vec<Value> = Roots
+	let Repositories: Vec<Value> = Roots
 		.into_iter()
 		.map(|Root| {
 			json!({
@@ -68,9 +67,7 @@ pub async fn DiscoverSCMRepositories(
 use std::{path::PathBuf, sync::Arc};
 
 use bbtree::unsync::BBTreeSet;
-
 use serde_json::{Value, json};
-
 use tauri::{State, command};
 
 use crate::{

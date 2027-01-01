@@ -10,8 +10,7 @@
 //! - Captures stderr for the error text; no retry.
 
 /// Runs one `reg.exe add` invocation and maps a non-zero exit to an error.
-pub(super) fn Fn(Args:&[&str]) -> Result<(), String> {
-
+pub(super) fn Fn(Args: &[&str]) -> Result<(), String> {
 	let Output = M!((Hosted::Process::Run::Block(
 		&Hosted::Process::Specification::New("reg")
 			.With_Arguments(Args.iter().copied()),
@@ -24,9 +23,7 @@ pub(super) fn Fn(Args:&[&str]) -> Result<(), String> {
 	} else {
 		Err(format!(
 			"reg.exe exited {:?}: {}",
-
 			Output.ExitCode,
-
 			Output.Stderr.Text().trim()
 		))
 	}

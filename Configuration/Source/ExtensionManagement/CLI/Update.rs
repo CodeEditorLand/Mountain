@@ -2,12 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Root>).await -> Result<Vec<String>, String>`: scans the installed user
-//!   extensions, queries the gallery's latest compatible version for every
-//!   identifier (`Gallery::API::Query::Query_Latest_Options` with
-//!   `Compatible = true` and the product version), and installs every row whose
-//!   version is newer than the installed one through `CLI::Install::Fn` with
-//!   `Force = true` and the installed extension's pre-release channel.
+//! - `Fn(<Root>).await -> Result<Vec<String>, String>`: scans the installed
+//!   user extensions, queries the gallery's latest compatible version for every
+//!   identifier (`Gallery::API::Query::Query_Latest_Options` with `Compatible =
+//!   true` and the product version), and installs every row whose version is
+//!   newer than the installed one through `CLI::Install::Fn` with `Force =
+//!   true` and the installed extension's pre-release channel.
 //! - Reports `No extension to update` when nothing is installed or nothing is
 //!   newer.
 //! - Refuses a gallery query or install failure with `Err(String)`.
@@ -24,15 +24,14 @@
 /// # Errors
 ///
 /// Returns the gallery query error or the install error for a newer version.
-pub async fn Fn(Root:&Path) -> Result<Vec<String>, String> {
-
+pub async fn Fn(Root: &Path) -> Result<Vec<String>, String> {
 	let Installed = super::Scan::Fn(Root);
 
 	if Installed.is_empty() {
 		return Ok(vec![String::from("No extension to update")]);
 	}
 
-	let IDs:Vec<String> = Installed.iter().map(|Row| Row.ID.clone()).collect();
+	let IDs: Vec<String> = Installed.iter().map(|Row| Row.ID.clone()).collect();
 
 	let mut Options =
 		crate::ExtensionManagement::Gallery::Options::Query_Options::OptionsQuery_Options::default();
@@ -51,14 +50,13 @@ pub async fn Fn(Root:&Path) -> Result<Vec<String>, String> {
 		)
 		.await?;
 
-	let mut Messages:Vec<String> = Vec::new();
+	let mut Messages: Vec<String> = Vec::new();
 
 	for Entry in Entries {
 		let Some(Identifier) = Entry
 			.get("identifier")
 			.and_then(|Identifier| Identifier.get("id"))
 			.and_then(Value::as_str)
-
 		else {
 			continue;
 		};
@@ -69,7 +67,6 @@ pub async fn Fn(Root:&Path) -> Result<Vec<String>, String> {
 			.and_then(|Versions| Versions.first())
 			.and_then(|Version| Version.get("version"))
 			.and_then(Value::as_str)
-
 		else {
 			continue;
 		};
@@ -77,14 +74,14 @@ pub async fn Fn(Root:&Path) -> Result<Vec<String>, String> {
 		let Some(Existing) = Installed
 			.iter()
 			.find(|Row| Row.ID.eq_ignore_ascii_case(Identifier))
-
 		else {
 			continue;
 		};
 
-		if Hosted::ExtensionCompatibility::Compare_Version(NewVersion, &Existing.Version)
-
-			!= Ordering::Greater
+		if Hosted::ExtensionCompatibility::Compare_Version(
+			NewVersion,
+			&Existing.Version,
+		) != Ordering::Greater
 		{
 			continue;
 		}
@@ -92,7 +89,8 @@ pub async fn Fn(Root:&Path) -> Result<Vec<String>, String> {
 		let Spec = format!("{Identifier}@{NewVersion}");
 
 		let InstalledLines =
-			super::Install::Fn(&[Spec], Root, Existing.PreRelease, true).await?;
+			super::Install::Fn(&[Spec], Root, Existing.PreRelease, true)
+				.await?;
 
 		Messages.extend(InstalledLines);
 	}

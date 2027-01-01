@@ -2,7 +2,6 @@
 
 /// Reads the store record entries; an empty map when absent or unreadable.
 pub fn Fn() -> serde_json::Map<String, Value> {
-
 	let Store = match super::Open::Fn() {
 		Ok(Store) => Store,
 

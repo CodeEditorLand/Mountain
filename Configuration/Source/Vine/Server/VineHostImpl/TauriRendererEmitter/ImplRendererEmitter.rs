@@ -12,10 +12,11 @@
 //! - Returns `()` because the `RendererEmitter` trait returns `()`, so the
 //!   `Result` is dropped after `LogSkyEmit` has logged and accounted for it.
 
-impl Vine::Host::RendererEmitter::HostRendererEmitter for VineHostImplTauriRendererEmitter {
-
+impl Vine::Host::RendererEmitter::HostRendererEmitter
+	for VineHostImplTauriRendererEmitter
+{
 	/// Emits an event on the given Tauri channel with the provided payload.
-	fn Emit(&self, Channel:&str, Payload:Value) {
+	fn Emit(&self, Channel: &str, Payload: Value) {
 		let _ = crate::IPC::SkyEmit::LogSkyEmit(&self.Handle, Channel, Payload);
 	}
 }

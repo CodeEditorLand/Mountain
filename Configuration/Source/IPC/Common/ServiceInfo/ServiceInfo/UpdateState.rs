@@ -1,7 +1,9 @@
 impl ServiceInfoServiceInfo {
-
 	/// Replace the lifecycle state and restart the state timer.
-	pub fn UpdateState(&mut self, NewState:ServiceState::ServiceInfoServiceStateEnum) {
+	pub fn UpdateState(
+		&mut self,
+		NewState: ServiceState::ServiceInfoServiceStateEnum,
+	) {
 		self.State = NewState;
 
 		self.StateSince = self.Clock.Uptime();

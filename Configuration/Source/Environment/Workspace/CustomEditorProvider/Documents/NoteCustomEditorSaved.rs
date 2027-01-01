@@ -2,15 +2,14 @@
 
 /// Records a save (or save-as) and clears the dirty flag.
 pub fn Fn(
-	ApplicationHandle:&tauri::AppHandle<tauri::Wry>,
+	ApplicationHandle: &tauri::AppHandle<tauri::Wry>,
 
-	ViewType:&str,
+	ViewType: &str,
 
-	Resource:&str,
+	Resource: &str,
 
-	TargetResource:Option<&str>,
+	TargetResource: Option<&str>,
 ) -> Option<CustomEditorDocumentState> {
-
 	let Key = CustomEditorDocumentKey(ViewType, Resource);
 
 	let State =
@@ -18,11 +17,8 @@ pub fn Fn(
 			let mut State = Documents.get_cloned(&Key).unwrap_or_else(|| {
 				NewDocumentState(
 					ViewType,
-
 					Resource,
-
 					&LookupSidecarForViewType(ViewType),
-
 					true,
 				)
 			});
@@ -39,7 +35,6 @@ pub fn Fn(
 
 					let _ = Documents.insert(
 						CustomEditorDocumentKey(ViewType, Target),
-
 						State.clone(),
 					);
 
@@ -56,9 +51,7 @@ pub fn Fn(
 
 	EmitSky(
 		ApplicationHandle,
-
 		"sky://customEditor/saved",
-
 		json!({
 			"resource": State.Resource,
 			"targetResource": TargetResource,
@@ -79,13 +72,9 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
-
 use url::Url;
 
 use super::super::{
@@ -104,7 +93,6 @@ use super::super::{
 		CustomEditorPhase::TypesCustomEditorPhase as CustomEditorPhase,
 	},
 };
-
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::DocumentCustomDocumentStateDTO as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,

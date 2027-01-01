@@ -1,5 +1,4 @@
 impl SecuritySecureMessageChannel {
-
 	/// Serialises `Message`, seals it with a fresh 12-byte nonce and appends an
 	/// HMAC-SHA256 tag over the ciphertext.
 	///
@@ -9,7 +8,7 @@ impl SecuritySecureMessageChannel {
 	pub fn EncryptMessage(
 		&self,
 
-		Message:&TauriIPCMessage,
+		Message: &TauriIPCMessage,
 	) -> Result<EncryptedMessage, String> {
 		let serialized_message = M!(serde_json::to_vec(Message)
 			|> Context("Failed to serialize Message"))?;
@@ -36,9 +35,9 @@ impl SecuritySecureMessageChannel {
 		let hmac_tag = Hosted::Digest::HMAC::Sign(&self.hmac_key, &in_out);
 
 		Ok(EncryptedMessage {
-			ciphertext:in_out,
-			hmac_tag:hmac_tag.to_vec(),
-			nonce:nonce.to_vec(),
+			ciphertext: in_out,
+			hmac_tag: hmac_tag.to_vec(),
+			nonce: nonce.to_vec(),
 		})
 	}
 }

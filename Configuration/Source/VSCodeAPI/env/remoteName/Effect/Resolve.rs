@@ -11,12 +11,12 @@
 /// # Errors
 ///
 /// Returns `Invalid_Args:` for non-JSON `Args`.
-pub fn Fn(Args:&str) -> Result<String, String> {
-
-	let _Parsed:Value = serde_json::from_str(Args)
+pub fn Fn(Args: &str) -> Result<String, String> {
+	let _Parsed: Value = serde_json::from_str(Args)
 		.map_err(|Error| format!("Invalid_Args:{}", Error))?;
 
-	Ok(json!(crate::Environment::Workspace::RemoteAuthority::Name::Fn()).to_string())
+	Ok(json!(crate::Environment::Workspace::RemoteAuthority::Name::Fn())
+		.to_string())
 }
 
 use serde_json::{Value, json};

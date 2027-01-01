@@ -2,10 +2,9 @@
 
 #[cfg(not(feature = "ReactorNavigation"))]
 impl NavigationHistoryNavigationHistoryStateRow {
-
 	/// Push a URI onto the navigation stack. Truncates any forward history
 	/// beyond the current index.
-	pub fn Push(&self, URI:String) {
+	pub fn Push(&self, URI: String) {
 		let Index = {
 			let mut History = self.Inner.lock();
 
@@ -23,11 +22,8 @@ impl NavigationHistoryNavigationHistoryStateRow {
 
 		dev_log!(
 			"history",
-
 			"[NavigationHistoryState] Push uri={} index={}",
-
 			URI,
-
 			Index
 		);
 	}
@@ -35,7 +31,6 @@ impl NavigationHistoryNavigationHistoryStateRow {
 
 #[cfg(feature = "ReactorNavigation")]
 impl NavigationHistoryNavigationHistoryStateRow {
-
 	/// Push a URI onto the navigation stack. Truncates any forward history
 	/// beyond the current index.
 	///
@@ -45,7 +40,7 @@ impl NavigationHistoryNavigationHistoryStateRow {
 	/// command to the owning navigation-history reactor and awaits the reply
 	/// sent after the new immutable snapshot is published. The default-mode
 	/// signature is the synchronous locked mutation.
-	pub async fn Push(&self, URI:String) { self.Handle.Push(URI).await; }
+	pub async fn Push(&self, URI: String) { self.Handle.Push(URI).await; }
 }
 
 use crate::ApplicationState::State::FeatureState::Editor::NavigationHistory::NavigationHistoryState::NavigationHistoryNavigationHistoryStateRow;

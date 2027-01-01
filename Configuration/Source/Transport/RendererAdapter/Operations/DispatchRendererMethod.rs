@@ -20,16 +20,15 @@
 /// Returns an error when `Params` is not a valid array, when the transport has
 /// no application handle, or when the delegated handler fails.
 pub async fn Fn(
-	Transport:&dyn RendererTransport::ContractRendererTransport,
+	Transport: &dyn RendererTransport::ContractRendererTransport,
 
-	Method:String,
+	Method: String,
 
-	Params:Value,
+	Params: Value,
 
-	CorrelationID:Option<String>,
+	CorrelationID: Option<String>,
 ) -> Result<Value, String> {
-
-	let Arguments:Vec<Value> = if Params.is_array() {
+	let Arguments: Vec<Value> = if Params.is_array() {
 		M!(serde_json::from_value(Params) |> Context("Invalid params array"))?
 	} else {
 		vec![Params]

@@ -2,13 +2,12 @@
 
 #[cfg(not(feature = "ReactorConfiguration"))]
 impl StateConfigurationState {
-
 	/// Sets the global configuration.
 	///
 	/// Default mode only: synchronous locked write. Under
 	/// `ReactorConfiguration` this is the `async fn` below, which awaits the
 	/// global scope actor's replace reply.
-	pub fn SetGlobalConfiguration(&self, config:serde_json::Value) {
+	pub fn SetGlobalConfiguration(&self, config: serde_json::Value) {
 		{
 			let mut guard = self.GlobalConfiguration.lock();
 
@@ -21,7 +20,6 @@ impl StateConfigurationState {
 
 #[cfg(feature = "ReactorConfiguration")]
 impl StateConfigurationState {
-
 	/// Sets the global configuration.
 	///
 	/// # Reactor mode
@@ -30,7 +28,7 @@ impl StateConfigurationState {
 	/// `Replace` command to the global scope's own reactor and awaits the
 	/// reply sent after the new immutable snapshot is published. The default
 	/// mode signature is the synchronous locked version.
-	pub async fn SetGlobalConfiguration(&self, config:serde_json::Value) {
+	pub async fn SetGlobalConfiguration(&self, config: serde_json::Value) {
 		self.GlobalConfiguration.Replace(config).await;
 
 		dev_log!("config", "[ConfigurationState] Global configuration updated");

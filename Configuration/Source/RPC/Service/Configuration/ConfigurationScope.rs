@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ConfigurationConfigurationScopeEnumType`: configuration scope with variants `Global`, `Workspace` and
-//!   `Folder`.
+//! - `ConfigurationConfigurationScopeEnumType`: configuration scope with
+//!   variants `Global`, `Workspace` and `Folder`.
 //! - `MUST` serialize variant names verbatim as `Global`, `Workspace` and
 //!   `Folder` (mechanism: derived `Serialize`/`Deserialize`).
 //!
@@ -15,7 +15,6 @@
 /// Configuration scope: Global, Workspace, or Folder.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ConfigurationConfigurationScopeEnumType {
-
 	/// Global configuration scope.
 	Global,
 

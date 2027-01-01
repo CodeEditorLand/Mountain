@@ -2,8 +2,7 @@
 
 /// Reads a custom-editor resource argument (`resource`, `resourceComponents` or
 /// `uri`) by array position or named key.
-pub(crate) fn Fn(Parameters:&Value, Index:usize) -> Value {
-
+pub(crate) fn Fn(Parameters: &Value, Index: usize) -> Value {
 	for Key in ["resource", "resourceComponents", "uri"] {
 		let Candidate = CustomEditorParameterAt(Parameters, Index, Key);
 

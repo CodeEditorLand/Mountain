@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `MountainVinegRPCServiceCocoonSession`: typed per-connection controller for one
-//!   `open_channel_from_cocoon` stream. It owns the bounded outbound sender,
-//!   the concurrency `tokio::sync::Semaphore`, the tracked in-flight request
-//!   ids, the shutdown token and the spawned `JoinSet`.
+//! - `MountainVinegRPCServiceCocoonSession`: typed per-connection controller
+//!   for one `open_channel_from_cocoon` stream. It owns the bounded outbound
+//!   sender, the concurrency `tokio::sync::Semaphore`, the tracked in-flight
+//!   request ids, the shutdown token and the spawned `JoinSet`.
 //! - `Run`: feature-on read pump. It keeps reading `Envelope` frames while
 //!   requests and notifications execute as independent tasks. Each request task
 //!   acquires a semaphore permit, calls `process_cocoon_request` and pushes the
@@ -43,85 +43,79 @@
 //!   per-method history and never reset.
 
 /// Maximum concurrently executing request/notification tasks per stream.
-const MaxConcurrent:usize = 16;
+const MaxConcurrent: usize = 16;
 
 /// Maximum admitted in-flight requests per stream (executing plus queued).
-const MaxAdmitted:usize = 64;
+const MaxAdmitted: usize = 64;
 
 /// Maximum pending notification tasks per stream.
-const MaxPendingNotifications:usize = 64;
+const MaxPendingNotifications: usize = 64;
 
 /// Per-connection concurrent Cocoon stream session controller.
 struct MountainVinegRPCServiceCocoonSession {
-
 	/// Registry channel id carried on every outbound `Envelope`.
-	ChannelID:u64,
+	ChannelID: u64,
 
 	/// Bounded outbound `Envelope` sender shared with request tasks.
-	OutTx:tokio::sync::mpsc::Sender<Envelope>,
+	OutTx: tokio::sync::mpsc::Sender<Envelope>,
 
 	/// Bounds concurrently executing request and notification tasks.
-	Permits:Arc<tokio::sync::Semaphore>,
+	Permits: Arc<tokio::sync::Semaphore>,
 
 	/// Tracked in-flight request ids (executing plus queued).
-	InFlight:Arc<parking_lot::Mutex<BBTreeSet<u64>>>,
+	InFlight: Arc<parking_lot::Mutex<BBTreeSet<u64>>>,
 
 	/// Pending notification tasks, capped by `MaxPendingNotifications`.
-	PendingNotifications:Arc<std::sync::atomic::AtomicUsize>,
+	PendingNotifications: Arc<std::sync::atomic::AtomicUsize>,
 
 	/// Cancelled when the pump exits or the outbound sink closes.
-	Closed:tokio_util::sync::CancellationToken,
+	Closed: tokio_util::sync::CancellationToken,
 
 	/// Spawned request and notification tasks reaped by the pump loop.
-	Tasks:tokio::task::JoinSet<()>,
+	Tasks: tokio::task::JoinSet<()>,
 }
 
 /// Removes a request id from the tracked in-flight set when its task exits.
 struct RequestGuard {
+	InFlight: Arc<parking_lot::Mutex<BBTreeSet<u64>>>,
 
-	InFlight:Arc<parking_lot::Mutex<BBTreeSet<u64>>>,
-
-	RequestID:u64,
+	RequestID: u64,
 }
 
 impl Drop for RequestGuard {
-
 	fn drop(&mut self) { self.InFlight.lock().remove(&self.RequestID); }
 }
 
 /// Decrements the pending-notification count when a notification task exits.
 struct NotificationGuard {
-
-	Pending:Arc<std::sync::atomic::AtomicUsize>,
+	Pending: Arc<std::sync::atomic::AtomicUsize>,
 }
 
 impl Drop for NotificationGuard {
-
 	fn drop(&mut self) {
 		self.Pending.fetch_sub(1, std::sync::atomic::Ordering::AcqRel);
 	}
 }
 
 impl MountainVinegRPCServiceCocoonSession {
-
 	/// Builds a session controller for one Cocoon stream channel.
-	fn New(ChannelID:u64, OutTx:tokio::sync::mpsc::Sender<Envelope>) -> Self {
+	fn New(ChannelID: u64, OutTx: tokio::sync::mpsc::Sender<Envelope>) -> Self {
 		Self {
 			ChannelID,
 
 			OutTx,
 
-			Permits:Arc::new(tokio::sync::Semaphore::new(MaxConcurrent)),
+			Permits: Arc::new(tokio::sync::Semaphore::new(MaxConcurrent)),
 
-			InFlight:Arc::new(parking_lot::Mutex::new(BBTreeSet::new())),
+			InFlight: Arc::new(parking_lot::Mutex::new(BBTreeSet::new())),
 
-			PendingNotifications:Arc::new(std::sync::atomic::AtomicUsize::new(
-				0,
-			)),
+			PendingNotifications: Arc::new(
+				std::sync::atomic::AtomicUsize::new(0),
+			),
 
-			Closed:tokio_util::sync::CancellationToken::new(),
+			Closed: tokio_util::sync::CancellationToken::new(),
 
-			Tasks:tokio::task::JoinSet::new(),
+			Tasks: tokio::task::JoinSet::new(),
 		}
 	}
 
@@ -137,11 +131,9 @@ impl MountainVinegRPCServiceCocoonSession {
 
 				dev_log!(
 					"grpc",
-
 					"warn: [MountainVinegRPCService] channel_id={} session \
 					 task ended abnormally: {}",
 					self.ChannelID,
-
 					Error
 				);
 			}
@@ -149,11 +141,11 @@ impl MountainVinegRPCServiceCocoonSession {
 	}
 
 	/// Sends one response envelope through the bounded outbound sender.
-	async fn Send_Response(&self, Response:GenericResponse) {
+	async fn Send_Response(&self, Response: GenericResponse) {
 		let Frame = Envelope {
-			channel_id:self.ChannelID,
+			channel_id: self.ChannelID,
 
-			payload:Some(Payload::Response(Response)),
+			payload: Some(Payload::Response(Response)),
 		};
 
 		if self.OutTx.send(Frame).await.is_err() {
@@ -165,7 +157,6 @@ impl MountainVinegRPCServiceCocoonSession {
 
 				dev_log!(
 					"grpc",
-
 					"warn: [MountainVinegRPCService] channel_id={} outbound \
 					 response dropped: channel closed",
 					self.ChannelID
@@ -180,9 +171,9 @@ impl MountainVinegRPCServiceCocoonSession {
 	async fn Spawn_Request(
 		&mut self,
 
-		Service:MountainVinegRPCService,
+		Service: MountainVinegRPCService,
 
-		RequestData:GenericRequest,
+		RequestData: GenericRequest,
 	) {
 		let RequestIdentifier = RequestData.request_identifier;
 
@@ -201,13 +192,10 @@ impl MountainVinegRPCServiceCocoonSession {
 
 			dev_log!(
 				"grpc",
-
 				"warn: [MountainVinegRPCService] channel_id={} rejecting \
 				 request id {}: {}",
 				self.ChannelID,
-
 				RequestIdentifier,
-
 				if AlreadyInFlight {
 					"duplicate in-flight identifier"
 				} else {
@@ -218,20 +206,18 @@ impl MountainVinegRPCServiceCocoonSession {
 			#[cfg(feature = "ReactorRPC")]
 			super::SpawnCocoonChannelReadPump::Boundary::Request_Rejected(
 				super::SpawnCocoonChannelReadPump::Boundary::Shared(),
-
 				&Method,
 			);
 
 			self.Send_Response(GenericResponse {
-				error:Some(RPCError {
-					code:-32000,
+				error: Some(RPCError {
+					code: -32000,
 
-					data:Vec::new(),
+					data: Vec::new(),
 
-					message:if AlreadyInFlight {
+					message: if AlreadyInFlight {
 						format!(
 							"Request identifier {} is already in flight",
-
 							RequestIdentifier
 						)
 					} else {
@@ -240,9 +226,9 @@ impl MountainVinegRPCServiceCocoonSession {
 					},
 				}),
 
-				request_identifier:RequestIdentifier,
+				request_identifier: RequestIdentifier,
 
-				result:Vec::new(),
+				result: Vec::new(),
 			})
 			.await;
 
@@ -261,7 +247,7 @@ impl MountainVinegRPCServiceCocoonSession {
 
 		self.Tasks.spawn(async move {
 			let _RequestGuard =
-				RequestGuard { InFlight, RequestID:RequestIdentifier };
+				RequestGuard { InFlight, RequestID: RequestIdentifier };
 
 			let Permit = tokio::select! {
 				biased;
@@ -300,13 +286,9 @@ impl MountainVinegRPCServiceCocoonSession {
 				Err(Status) => {
 					super::SpawnCocoonChannelReadPump::Boundary::Request_Failed(
 						super::SpawnCocoonChannelReadPump::Boundary::Shared(),
-
 						ChannelID,
-
 						&Method,
-
 						RequestIdentifier,
-
 						Status,
 					);
 				},
@@ -314,31 +296,30 @@ impl MountainVinegRPCServiceCocoonSession {
 
 			if OutTx
 				.send(Envelope {
-					channel_id:ChannelID,
+					channel_id: ChannelID,
 
-					payload:Some(Payload::Response(match DispatchResult {
+					payload: Some(Payload::Response(match DispatchResult {
 						Ok(gRPCResponse) => gRPCResponse.into_inner(),
 
 						Err(Status) => {
 							GenericResponse {
-								error:Some(RPCError {
-									code:Status.code() as i32,
+								error: Some(RPCError {
+									code: Status.code() as i32,
 
-									data:Vec::new(),
+									data: Vec::new(),
 
-									message:Status.message().to_string(),
+									message: Status.message().to_string(),
 								}),
 
-								request_identifier:RequestIdentifier,
+								request_identifier: RequestIdentifier,
 
-								result:Vec::new(),
+								result: Vec::new(),
 							}
 						},
 					})),
 				})
 				.await
 				.is_err()
-
 			{
 				#[cfg(feature = "ReactorRPC")]
 				{
@@ -348,13 +329,10 @@ impl MountainVinegRPCServiceCocoonSession {
 
 					dev_log!(
 						"grpc",
-
 						"warn: [MountainVinegRPCService] channel_id={} \
 						 request id={} '{}': outbound response channel closed",
 						ChannelID,
-
 						RequestIdentifier,
-
 						Method
 					);
 				}
@@ -369,9 +347,9 @@ impl MountainVinegRPCServiceCocoonSession {
 	fn Spawn_Notification(
 		&mut self,
 
-		Service:MountainVinegRPCService,
+		Service: MountainVinegRPCService,
 
-		Notification:GenericNotification,
+		Notification: GenericNotification,
 	) {
 		let Pending = self
 			.PendingNotifications
@@ -383,18 +361,15 @@ impl MountainVinegRPCServiceCocoonSession {
 
 			dev_log!(
 				"grpc",
-
 				"warn: [MountainVinegRPCService] channel_id={} dropping \
 				 notification '{}': too many pending notifications",
 				self.ChannelID,
-
 				Notification.method
 			);
 
 			#[cfg(feature = "ReactorRPC")]
 			super::SpawnCocoonChannelReadPump::Boundary::Notification_Dropped(
 				super::SpawnCocoonChannelReadPump::Boundary::Shared(),
-
 				&Notification.method,
 			);
 
@@ -456,16 +431,16 @@ impl MountainVinegRPCServiceCocoonSession {
 
 	/// Cancels tracked operations, aborts and joins every task, and releases
 	/// any operation entry a task left registered.
-	async fn Shutdown(&mut self, Service:&MountainVinegRPCService) {
+	async fn Shutdown(&mut self, Service: &MountainVinegRPCService) {
 		self.Closed.cancel();
 
-		let RequestIDs:Vec<u64> =
+		let RequestIDs: Vec<u64> =
 			{ self.InFlight.lock().iter().copied().collect() };
 
 		for RequestID in &RequestIDs {
 			let _ = Service
 				.cancel_operation(Request::new(CancelOperationRequest {
-					request_identifier_to_cancel:*RequestID,
+					request_identifier_to_cancel: *RequestID,
 				}))
 				.await;
 		}
@@ -484,16 +459,16 @@ impl MountainVinegRPCServiceCocoonSession {
 
 /// Feature-on read pump for one Cocoon→Mountain `Envelope` stream.
 pub(super) async fn Run(
-	Service:MountainVinegRPCService,
+	Service: MountainVinegRPCService,
 
-	ChannelID:u64,
+	ChannelID: u64,
 
-	mut Inbound:tonic::Streaming<Envelope>,
+	mut Inbound: tonic::Streaming<Envelope>,
 
-	OutTx:tokio::sync::mpsc::Sender<Envelope>,
+	OutTx: tokio::sync::mpsc::Sender<Envelope>,
 ) {
-
-	let mut Session = MountainVinegRPCServiceCocoonSession::New(ChannelID, OutTx);
+	let mut Session =
+		MountainVinegRPCServiceCocoonSession::New(ChannelID, OutTx);
 
 	loop {
 		let FrameResult = tokio::select! {
@@ -514,11 +489,8 @@ pub(super) async fn Run(
 			Err(Status) => {
 				dev_log!(
 					"grpc",
-
 					"[MountainVinegRPCService] channel_id={} inbound error: {}",
-
 					ChannelID,
-
 					Status
 				);
 
@@ -542,7 +514,6 @@ pub(super) async fn Run(
 			Payload::Response(_) => {
 				dev_log!(
 					"grpc",
-
 					"[MountainVinegRPCService] channel_id={} unexpected \
 					 Response frame; ignored",
 					ChannelID
@@ -564,7 +535,6 @@ pub(super) async fn Run(
 
 	dev_log!(
 		"grpc",
-
 		"[MountainVinegRPCService] open_channel_from_cocoon channel_id={} \
 		 closed",
 		ChannelID
@@ -574,9 +544,7 @@ pub(super) async fn Run(
 use std::sync::Arc;
 
 use futures_util::StreamExt;
-
 use tonic::Request;
-
 use Vine::Generated::{
 	CancelOperationRequest,
 	Envelope,
@@ -587,9 +555,7 @@ use Vine::Generated::{
 	envelope::Payload,
 	mountain_service_server::MountainService as _,
 };
+use bbtree::unsync::BBTreeSet;
 
 use super::MountainVinegRPCService::MountainVinegRPCServiceMountainVinegRPCService as MountainVinegRPCService;
-
 use crate::dev_log;
-
-use bbtree::unsync::BBTreeSet;

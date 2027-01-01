@@ -45,7 +45,8 @@
 //!   `BBTreeMap::update` yields no entry for an unknown id.
 //! - `AddOrUpdate` ignores the `Result` from `BBTreeMap::insert`; `Remove` and
 //!   `Clear` ignore the removed value.
-//! - `GetAll` collects into a `BBTreeMap`, so its iteration order is unspecified.
+//! - `GetAll` collects into a `BBTreeMap`, so its iteration order is
+//!   unspecified.
 //! - View-provider and serializer registrations are process-local and are not
 //!   persisted; a restart loses them until the extension host re-registers.
 //! - Runtime entries are process-local and are not persisted; `GetClusters`

@@ -1,6 +1,5 @@
 /// Milliseconds since the Unix epoch, as the report fields carry it.
 pub(in crate::IPC::StatusReporter::Reporter::Discover::Service) fn Fn() -> u64 {
-
 	Hosted::Time::Now_Millis::Fn()
 }
 

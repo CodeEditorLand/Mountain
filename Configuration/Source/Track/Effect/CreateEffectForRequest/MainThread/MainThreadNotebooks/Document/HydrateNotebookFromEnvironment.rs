@@ -5,15 +5,14 @@
 /// deserializes a `file:` notebook through the matching serializer and pulls
 /// its cell status-bar items.
 pub async fn Fn(
-	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment: &crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	Key:&str,
+	Key: &str,
 
-	URI:&Value,
+	URI: &Value,
 
-	ViewType:&str,
+	ViewType: &str,
 ) -> Option<Value> {
-
 	let RunTime = Environment
 		.ApplicationHandle
 		.try_state::<Arc<ApplicationRunTime>>()
@@ -48,7 +47,6 @@ pub async fn Fn(
 use std::sync::Arc;
 
 use serde_json::Value;
-
 use tauri::Manager;
 
 use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;

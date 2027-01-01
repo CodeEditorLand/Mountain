@@ -12,8 +12,10 @@
 
 /// Encode one gRPC-Web trailer frame from tonic trailers (or the initial
 /// trailers-only status when the body ends without trailers).
-pub(crate) fn Fn(Headers:&HeaderMap, Fallback:Option<(u16, String)>) -> Bytes {
-
+pub(crate) fn Fn(
+	Headers: &HeaderMap,
+	Fallback: Option<(u16, String)>,
+) -> Bytes {
 	let Status = Headers
 		.get("grpc-status")
 		.and_then(|Value| Value.to_str().ok())
@@ -32,7 +34,6 @@ pub(crate) fn Fn(Headers:&HeaderMap, Fallback:Option<(u16, String)>) -> Bytes {
 }
 
 use bytes::Bytes;
-
 use http::HeaderMap;
 
 use super::{super::Headers::Sanitize, EncodeStatusTrailer};

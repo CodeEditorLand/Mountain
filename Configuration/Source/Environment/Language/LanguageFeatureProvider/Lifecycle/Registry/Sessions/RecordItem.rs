@@ -2,24 +2,24 @@
 
 /// Records one or more `ItemProvided` sessions from a provide reply and returns
 /// the number of sessions recorded.
-pub(crate) fn Fn(Handle:u32, Kind:Kind, Reply:&Value) -> u32 {
-
+pub(crate) fn Fn(Handle: u32, Kind: Kind, Reply: &Value) -> u32 {
 	let mut Registry =
 		LifecycleRegistry.lock().unwrap_or_else(Hosted::Poison::Recover::Fn);
 
 	if !Registry.Providers.contains_key(&Handle) {
 		dev_log!(
 			"language",
-
 			"warn: [Lifecycle] recording item for unregistered provider handle {}",
-
 			Handle
 		);
 
 		Registry.Providers.insert(
 			Handle,
-
-			Provider { Kind, Phase:Phase::ProviderRegistered, SessionCount:0 },
+			Provider {
+				Kind,
+				Phase: Phase::ProviderRegistered,
+				SessionCount: 0,
+			},
 		);
 	}
 
@@ -41,7 +41,6 @@ pub(crate) fn Fn(Handle:u32, Kind:Kind, Reply:&Value) -> u32 {
 							_ => None,
 						}
 					})
-
 				else {
 					continue;
 				};
@@ -50,8 +49,8 @@ pub(crate) fn Fn(Handle:u32, Kind:Kind, Reply:&Value) -> u32 {
 					.Sessions
 					.entry((Handle, Kind, SessionID))
 					.or_insert(Session {
-						ItemCount:0,
-						Phase:Phase::ItemProvided,
+						ItemCount: 0,
+						Phase: Phase::ItemProvided,
 					});
 
 				Session.Phase = Phase::ItemProvided;
@@ -68,8 +67,8 @@ pub(crate) fn Fn(Handle:u32, Kind:Kind, Reply:&Value) -> u32 {
 					.Sessions
 					.entry((Handle, Kind, SessionID))
 					.or_insert(Session {
-						ItemCount:0,
-						Phase:Phase::ItemProvided,
+						ItemCount: 0,
+						Phase: Phase::ItemProvided,
 					});
 
 				Session.Phase = Phase::ItemProvided;
@@ -94,11 +93,9 @@ pub(crate) fn Fn(Handle:u32, Kind:Kind, Reply:&Value) -> u32 {
 use std::sync::{LazyLock, Mutex};
 
 use Common::LanguageFeature::DTO::ProviderType;
-
 use serde_json::Value;
 
 use crate::dev_log;
-
 use super::super::{
 	super::Types::{
 		Kind::TypesKindEnum as Kind,
@@ -114,4 +111,3 @@ use super::super::{
 		SessionIDOf::Fn as SessionIDOf,
 	},
 };
-

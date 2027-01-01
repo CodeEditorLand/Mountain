@@ -27,38 +27,37 @@
 
 /// Show an input box built from the first parameter and return its text.
 pub async fn Fn(
-	RequestID:u64,
+	RequestID: u64,
 
-	Params:Value,
+	Params: Value,
 
-	Environment:&MountainEnvironment,
+	Environment: &MountainEnvironment,
 ) -> Response<GenericResponse> {
-
 	let Options = Options_Of(&Params);
 
 	match Environment
 		.ShowInputBox(Some(InputBox::DTOInputBoxRowType {
-			IgnoreFocusOut:Flag_Of(Options, "ignoreFocusOut")
+			IgnoreFocusOut: Flag_Of(Options, "ignoreFocusOut")
 				.or_else(|| Flag_Of(Options, "IgnoreFocusOut")),
 
-			IsPassword:Flag_Of(Options, "password")
+			IsPassword: Flag_Of(Options, "password")
 				.or_else(|| Flag_Of(Options, "isPassword"))
 				.or_else(|| Flag_Of(Options, "Password")),
 
-			PlaceHolder:Text_Of(Options, "placeHolder")
+			PlaceHolder: Text_Of(Options, "placeHolder")
 				.or_else(|| Text_Of(Options, "placeholder"))
 				.or_else(|| Text_Of(Options, "PlaceHolder")),
 
-			Prompt:Text_Of(Options, "prompt")
+			Prompt: Text_Of(Options, "prompt")
 				.or_else(|| Text_Of(Options, "Prompt")),
 
-			Title:Text_Of(Options, "title")
+			Title: Text_Of(Options, "title")
 				.or_else(|| Text_Of(Options, "Title")),
 
-			Value:Text_Of(Options, "value")
+			Value: Text_Of(Options, "value")
 				.or_else(|| Text_Of(Options, "Value")),
 
-			ValueSelection:Selection_Of(Options),
+			ValueSelection: Selection_Of(Options),
 		}))
 		.await
 	{
@@ -73,9 +72,7 @@ pub async fn Fn(
 		Err(Error) => {
 			super::super::super::FileSystem::Err::Fn(
 				RequestID,
-
 				-32000,
-
 				Error.to_string(),
 			)
 		},
@@ -84,8 +81,7 @@ pub async fn Fn(
 
 /// Reads an optional `[start, end]` character-offset pair from the options
 /// object; malformed or out-of-range pairs are ignored.
-fn Selection_Of(Options:&Value) -> Option<(u32, u32)> {
-
+fn Selection_Of(Options: &Value) -> Option<(u32, u32)> {
 	let Pair = Options
 		.get("valueSelection")
 		.or_else(|| Options.get("ValueSelection"))?
@@ -101,15 +97,15 @@ fn Selection_Of(Options:&Value) -> Option<(u32, u32)> {
 }
 
 use serde_json::{Value, json};
-
 use tonic::Response;
-
-use Common::UserInterface::{DTO::InputBox, Provider, Provider::UserInterfaceProviderTrait as _};
-
+use Common::UserInterface::{
+	DTO::InputBox,
+	Provider,
+	Provider::UserInterfaceProviderTrait as _,
+};
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
-
 use super::ShowOpenDialog::{
 	Flag_Of::Fn as Flag_Of,
 	Options_Of::Fn as Options_Of,

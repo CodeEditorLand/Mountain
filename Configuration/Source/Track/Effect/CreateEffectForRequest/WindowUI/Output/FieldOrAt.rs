@@ -6,8 +6,7 @@
 //!   named object or the positional index; returns `""` when absent.
 
 /// Reads a string field from either a named object or the positional index.
-pub fn Fn(Parameters:&Value, Name:&str, Index:usize) -> String {
-
+pub fn Fn(Parameters: &Value, Name: &str, Index: usize) -> String {
 	match Parameters {
 		Value::Array(_) => {
 			Parameters

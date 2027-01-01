@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	use Reactor::Capability::{Capability, Fallback, Plan, Requirement, Route};
 
 	use super::super::Plan as CommandPlan;
@@ -16,8 +15,10 @@ fn Fn() {
 	assert!(Available.remove(Capability::new("file.stat")));
 
 	// Default policies: every missing row declares Legacy.
-	let LegacyPlan =
-		Plan::assemble(&CommandPlan::Requirements::Fn::<Slice::File>(), &Available);
+	let LegacyPlan = Plan::assemble(
+		&CommandPlan::Requirements::Fn::<Slice::File>(),
+		&Available,
+	);
 
 	let Coverage = LegacyPlan.coverage();
 
@@ -37,12 +38,9 @@ fn Fn() {
 
 	assert_eq!(
 		Coverage.missing_capabilities,
-
 		vec![
 			Capability::new("file.read"),
-
 			Capability::new("file.stat"),
-
 			Capability::new("file.write"),
 		]
 	);
@@ -55,40 +53,39 @@ fn Fn() {
 
 	assert_eq!(
 		LegacyPlan.resolve(Capability::new("file.exists")),
-
 		Some(Route::Native)
 	);
 
 	assert_eq!(
 		LegacyPlan.resolve(Capability::new("file.realpath")),
-
 		Some(Route::Native)
 	);
 
 	assert_eq!(
 		LegacyPlan.resolve(Capability::new("file.readdir")),
-
 		Some(Route::Native)
 	);
 
 	// Overriding fallback policies changes the route counts without changing
 	// which capabilities are missing.
-	let Requirements:Vec<Requirement> = CommandPlan::Requirements::Fn::<Slice::File>()
-		.into_iter()
-		.map(|Declared| {
-			match Declared.capability.as_str() {
-				"file.read" => {
-					Requirement::new(Declared.capability, Fallback::Unavailable)
-				},
+	let Requirements: Vec<Requirement> = CommandPlan::Requirements::Fn::<
+		Slice::File,
+	>()
+	.into_iter()
+	.map(|Declared| {
+		match Declared.capability.as_str() {
+			"file.read" => {
+				Requirement::new(Declared.capability, Fallback::Unavailable)
+			},
 
-				"file.stat" => {
-					Requirement::new(Declared.capability, Fallback::Degraded)
-				},
+			"file.stat" => {
+				Requirement::new(Declared.capability, Fallback::Degraded)
+			},
 
-				_ => Declared,
-			}
-		})
-		.collect();
+			_ => Declared,
+		}
+	})
+	.collect();
 
 	let MixedPlan = Plan::assemble(&Requirements, &Available);
 
@@ -110,31 +107,25 @@ fn Fn() {
 
 	assert_eq!(
 		Coverage.missing_capabilities,
-
 		vec![
 			Capability::new("file.read"),
-
 			Capability::new("file.stat"),
-
 			Capability::new("file.write"),
 		]
 	);
 
 	assert_eq!(
 		MixedPlan.resolve(Capability::new("file.read")),
-
 		Some(Route::Unavailable)
 	);
 
 	assert_eq!(
 		MixedPlan.resolve(Capability::new("file.stat")),
-
 		Some(Route::Degraded)
 	);
 
 	assert_eq!(
 		MixedPlan.resolve(Capability::new("file.write")),
-
 		Some(Route::Legacy)
 	);
 

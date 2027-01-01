@@ -10,11 +10,10 @@
 //! - Stores at most one window; replaced on each `Fn` call.
 
 /// Global storage for the webview window used by the debug server.
-pub(super) static Static:Lazy<Mutex<Option<Arc<WebviewWindow<Wry>>>>> =
+pub(super) static Static: Lazy<Mutex<Option<Arc<WebviewWindow<Wry>>>>> =
 	Lazy::new(|| Mutex::new(None));
 
 use std::sync::{Arc, Mutex};
 
 use once_cell::sync::Lazy;
-
 use tauri::{WebviewWindow, Wry};

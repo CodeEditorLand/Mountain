@@ -10,9 +10,9 @@
 //!   command mutates the owned map, publishes a new immutable snapshot and then
 //!   replies.
 //! - `Handle::Handle`: cheaply cloneable handle. Reads borrow the latest
-//!   immutable `Arc<Snapshot::ReactorSnapshotTypeType>` from `Reactor::Latest` with no mutex;
-//!   writes are async typed commands sent through an ordering gate to the
-//!   owning actor.
+//!   immutable `Arc<Snapshot::ReactorSnapshotTypeType>` from `Reactor::Latest`
+//!   with no mutex; writes are async typed commands sent through an ordering
+//!   gate to the owning actor.
 //! - `Handle::Handle::new` constructs an empty snapshot without spawning a
 //!   task, so it is valid outside a Tokio runtime. The actor starts lazily
 //!   once, on the first async write, through a shared `tokio::sync::OnceCell`.

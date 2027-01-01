@@ -1,14 +1,13 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Methods::UnregisterEditSessionIdentityProvider: leaf
 
 impl MountainEnvironment {
-
 	/// Removes the edit-session identity provider registered under
 	/// `ProviderHandle` from
 	/// `MainThread.Services.EditSessionIdentityProviders`.
 	pub(crate) fn UnregisterEditSessionIdentityProvider(
 		&self,
 
-		ProviderHandle:u32,
+		ProviderHandle: u32,
 	) -> Option<String> {
 		RemoveProviderByHandle(
 			&self
@@ -17,7 +16,6 @@ impl MountainEnvironment {
 				.MainThread
 				.Services
 				.EditSessionIdentityProviders,
-
 			ProviderHandle,
 		)
 	}
@@ -65,4 +63,3 @@ use crate::{
 };
 
 use super::super::super::Registration::RemoveProviderByHandle::Fn as RemoveProviderByHandle;
-

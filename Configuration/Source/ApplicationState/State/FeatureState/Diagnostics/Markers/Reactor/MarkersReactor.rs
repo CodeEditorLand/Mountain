@@ -16,20 +16,21 @@ use super::{Command::Command, Snapshot::Snapshot};
 /// publishes a new immutable `Arc<Snapshot>` through `Reactor::Latest`, then
 /// replies so a writer that awaits the reply can immediately observe it.
 pub struct MarkersReactor {
-
 	/// The marker state owned by this actor.
-	State:Snapshot,
+	State: Snapshot,
 
 	/// Latest-value cell shared with the handle's snapshot readers.
-	Snapshot:Latest<Arc<Snapshot>>,
+	Snapshot: Latest<Arc<Snapshot>>,
 }
 
 impl MarkersReactor {
-
 	/// Creates a reactor owning `Initial` and publishing snapshots to
 	/// `Snapshot`.
-	pub fn new(Initial:Arc<Snapshot>, Snapshot:Latest<Arc<Snapshot>>) -> Self {
-		Self { State:(*Initial).clone(), Snapshot }
+	pub fn new(
+		Initial: Arc<Snapshot>,
+		Snapshot: Latest<Arc<Snapshot>>,
+	) -> Self {
+		Self { State: (*Initial).clone(), Snapshot }
 	}
 
 	/// Publishes a fresh immutable snapshot of the owned state.
@@ -37,12 +38,15 @@ impl MarkersReactor {
 }
 
 impl Reactor for MarkersReactor {
-
 	type Command = Command;
 
 	type Event = ();
 
-	fn handle(&mut self, command:Self::Command, _out:&mut Outbox<Self::Event>) {
+	fn handle(
+		&mut self,
+		command: Self::Command,
+		_out: &mut Outbox<Self::Event>,
+	) {
 		match command {
 			Command::AddOrUpdateCustomDocument { id, document, reply } => {
 				self.State.ActiveCustomDocuments.insert(id, Arc::new(document));

@@ -31,22 +31,19 @@
 /// Returns an error string when no workspace folder resolves, `RunGit`
 /// fails, or git exits non-zero for a reason other than an empty repository.
 pub async fn GetSCMCommitHistory(
-	State:State<'_, Arc<ApplicationState>>,
+	State: State<'_, Arc<ApplicationState>>,
 
-	MaxCount:Option<usize>,
+	MaxCount: Option<usize>,
 ) -> Result<Value, String> {
-
 	let MaxCommits = MaxCount.unwrap_or(50);
 
 	dev_log!("commands", "getting commit history, max count: {}", MaxCommits);
 
 	let CWD = RepositoryCWD::Fn(State.inner())?;
 
-	let Args:Vec<String> = vec![
+	let Args: Vec<String> = vec![
 		"log".into(),
-
 		format!("-n{}", MaxCommits),
-
 		"--pretty=format:%H%x09%an%x09%aI%x09%P%x09%s".into(),
 	];
 
@@ -69,11 +66,11 @@ pub async fn GetSCMCommitHistory(
 		});
 	}
 
-	let Commits:Vec<Value> = Stdout
+	let Commits: Vec<Value> = Stdout
 		.lines()
 		.filter(|Line| !Line.trim().is_empty())
 		.map(|Line| {
-			let Field:Vec<&str> = Line.splitn(5, '\t').collect();
+			let Field: Vec<&str> = Line.splitn(5, '\t').collect();
 
 			json!({
 				"author": Field.get(1).copied().unwrap_or(""),
@@ -96,7 +93,6 @@ pub async fn GetSCMCommitHistory(
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-
 use tauri::{State, command};
 
 use crate::{

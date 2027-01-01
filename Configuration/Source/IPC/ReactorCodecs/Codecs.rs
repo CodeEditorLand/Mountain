@@ -29,16 +29,14 @@ use super::{MethodCodec, Summary};
 /// Sorted, id-unique collection of schema-derived method codecs.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Codecs {
-
 	/// Method codecs sorted by id.
-	methods:Vec<MethodCodec>,
+	methods: Vec<MethodCodec>,
 }
 
 impl Codecs {
-
 	/// Derive codecs from every descriptor of `Schema` that has a signature.
-	pub fn From_Schema(Schema:&Schema) -> Self {
-		let mut Methods:Vec<MethodCodec> = Schema
+	pub fn From_Schema(Schema: &Schema) -> Self {
+		let mut Methods: Vec<MethodCodec> = Schema
 			.iter()
 			.filter_map(|Descriptor| {
 				Descriptor.signature.as_ref().map(|Signature| {
@@ -51,7 +49,7 @@ impl Codecs {
 
 		Methods.dedup_by(|Later, Earlier| Later.id == Earlier.id);
 
-		Self { methods:Methods }
+		Self { methods: Methods }
 	}
 
 	/// Build codecs from the process-wide canonical schema when the
@@ -66,13 +64,13 @@ impl Codecs {
 
 		#[cfg(not(feature = "ReactorSchema"))]
 		{
-			Self { methods:Vec::new() }
+			Self { methods: Vec::new() }
 		}
 	}
 
 	/// The process-wide codec collection, built once on first access.
 	pub fn Current() -> &'static Self {
-		static CURRENT:OnceLock<Codecs> = OnceLock::new();
+		static CURRENT: OnceLock<Codecs> = OnceLock::new();
 
 		CURRENT.get_or_init(Self::Build)
 	}
@@ -92,7 +90,7 @@ impl Codecs {
 	pub fn methods(&self) -> &[MethodCodec] { &self.methods }
 
 	/// Look up one method codec by exact id.
-	pub fn find(&self, ID:&str) -> Option<&MethodCodec> {
+	pub fn find(&self, ID: &str) -> Option<&MethodCodec> {
 		self.methods
 			.binary_search_by(|Method| Method.id.as_str().cmp(ID))
 			.ok()

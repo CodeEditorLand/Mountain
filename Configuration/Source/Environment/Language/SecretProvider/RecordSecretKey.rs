@@ -5,20 +5,18 @@
 /// host's view of the keys read or written during the current process
 /// lifetime.
 pub(crate) fn Fn(
-	Environment:&MountainEnvironment,
+	Environment: &MountainEnvironment,
 
-	ExtensionIdentifier:&str,
+	ExtensionIdentifier: &str,
 
-	Key:&str,
+	Key: &str,
 ) {
-
 	let Registry =
 		&Environment.ApplicationState.Feature.MainThread.Services.SecretKeys;
 
 	if !Registry.Contains(ExtensionIdentifier) {
 		let _ = crate::MainThreadWriteSync!(
 			Registry,
-
 			Insert(ExtensionIdentifier.to_string(), json!({ "keys": [] }))
 		);
 	}
@@ -29,13 +27,11 @@ pub(crate) fn Fn(
 
 	let _ = crate::MainThreadWriteSync!(
 		Registry,
-
 		UpdateEntry(ExtensionIdentifier, move |Entry| {
 			if let Some(Array) = Entry
 				.entry("keys".to_string())
 				.or_insert_with(|| json!([]))
 				.as_array_mut()
-
 			{
 				if !Array.iter().any(|Existing| {
 					Existing.as_str() == Some(KeyForUpdate.as_str())
@@ -54,16 +50,12 @@ use Common::{
 	Secret,
 	Secret::Provider::SecretProviderTrait as _,
 };
-
 use async_trait::async_trait;
-
 use keyring_core::{Entry, Error as KeyringError};
-
 use serde_json::{Value, json};
 
 use super::{
 	super::super::MountainEnvironment::MountainEnvironment,
 	Persist_Key,
 };
-
 use crate::dev_log;

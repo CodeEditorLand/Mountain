@@ -9,15 +9,14 @@
 /// additive `InsertExternalURIOpener` helper has the same signature in both
 /// storage modes.
 pub(crate) async fn Fn(
-	RunTime:&Arc<ApplicationRunTime>,
+	RunTime: &Arc<ApplicationRunTime>,
 
-	Schemes:&[String],
+	Schemes: &[String],
 
-	ExtensionID:&str,
+	ExtensionID: &str,
 
-	OpenerID:&str,
+	OpenerID: &str,
 ) {
-
 	use crate::ApplicationState::State::FeatureState::State::ExternalURIOpenerRegistration::StateExternalURIOpenerRegistration as ExternalURIOpenerRegistration;
 
 	for Scheme in Schemes {
@@ -27,13 +26,12 @@ pub(crate) async fn Fn(
 			.Feature
 			.InsertExternalURIOpener(
 				Scheme.to_string(),
-
 				ExternalURIOpenerRegistration {
-					Scheme:Scheme.to_string(),
+					Scheme: Scheme.to_string(),
 
-					ExtensionID:ExtensionID.to_string(),
+					ExtensionID: ExtensionID.to_string(),
 
-					OpenerID:OpenerID.to_string(),
+					OpenerID: OpenerID.to_string(),
 				},
 			)
 			.await;

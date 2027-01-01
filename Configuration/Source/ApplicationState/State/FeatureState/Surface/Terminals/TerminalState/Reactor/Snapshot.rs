@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ReactorSnapshotRowType`: immutable view of the complete terminal registry published by
-//!   `TerminalRegistryReactor` through `Reactor::Latest`.
+//! - `ReactorSnapshotRowType`: immutable view of the complete terminal registry
+//!   published by `TerminalRegistryReactor` through `Reactor::Latest`.
 //! - `ActiveTerminals`: ordered map from terminal id to an `Arc`-shared
 //!   `TerminalStateDTO`. Keys stay in ascending id order, matching the default
 //!   `BBTreeMap` iteration order.
@@ -32,33 +32,31 @@ use crate::ApplicationState::{
 /// Immutable terminal registry snapshot published to readers.
 #[derive(Clone)]
 pub struct ReactorSnapshotRowType {
-
 	/// Active terminals organized by id.
-	pub ActiveTerminals:BBTreeMap<u64, Arc<TerminalStateDTO>>,
+	pub ActiveTerminals: BBTreeMap<u64, Arc<TerminalStateDTO>>,
 
 	/// Map from old (pre-reload) terminal id to newly assigned id.
-	pub RevivedIDMap:BBTreeMap<u64, u64>,
+	pub RevivedIDMap: BBTreeMap<u64, u64>,
 
 	/// Auto-reply rules installed via `localPty:installAutoReply`.
-	pub AutoReplies:Vec<AutoReplyRule>,
+	pub AutoReplies: Vec<AutoReplyRule>,
 
 	/// Counter for generating unique terminal identifiers.
-	pub NextTerminalIdentifier:u64,
+	pub NextTerminalIdentifier: u64,
 }
 
 impl ReactorSnapshotRowType {
-
 	/// Creates the initial empty registry snapshot with the identifier counter
 	/// starting at 1, matching `TerminalState::default()`.
 	pub fn new() -> Self {
 		Self {
-			ActiveTerminals:BBTreeMap::new(),
+			ActiveTerminals: BBTreeMap::new(),
 
-			RevivedIDMap:BBTreeMap::new(),
+			RevivedIDMap: BBTreeMap::new(),
 
-			AutoReplies:Vec::new(),
+			AutoReplies: Vec::new(),
 
-			NextTerminalIdentifier:1,
+			NextTerminalIdentifier: 1,
 		}
 	}
 }

@@ -15,24 +15,21 @@ use std::sync::Arc;
 use super::{Proactor, Transport};
 
 /// RAII guard that releases a sidecar lane when its worker task ends.
-pub(super) struct WorkerGuard<T:Transport> {
-
+pub(super) struct WorkerGuard<T: Transport> {
 	/// The proactor that owns the lane.
-	proactor:Arc<Proactor<T>>,
+	proactor: Arc<Proactor<T>>,
 
 	/// The sidecar lane owned by the worker.
-	sidecar:String,
+	sidecar: String,
 }
 
-impl<T:Transport> WorkerGuard<T> {
-
+impl<T: Transport> WorkerGuard<T> {
 	/// Build a guard for the worker draining `sidecar`.
-	pub(super) fn new(proactor:Arc<Proactor<T>>, sidecar:String) -> Self {
+	pub(super) fn new(proactor: Arc<Proactor<T>>, sidecar: String) -> Self {
 		Self { proactor, sidecar }
 	}
 }
 
-impl<T:Transport> Drop for WorkerGuard<T> {
-
+impl<T: Transport> Drop for WorkerGuard<T> {
 	fn drop(&mut self) { self.proactor.release_worker(&self.sidecar); }
 }

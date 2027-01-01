@@ -34,7 +34,6 @@ use serde_json::Value;
 /// Lifecycle stage of one flight.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Stage {
-
 	/// Waiting in the bounded FIFO queue for a prepare permit.
 	Queued,
 
@@ -51,7 +50,6 @@ pub enum Stage {
 }
 
 impl Stage {
-
 	/// Stable lowercase label for snapshots and ledgers.
 	pub fn as_str(&self) -> &'static str {
 		match self {
@@ -69,18 +67,16 @@ impl Stage {
 /// Typed failure of one stage.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Failure {
-
 	/// Stage that failed.
-	pub stage:Stage,
+	pub stage: Stage,
 
 	/// Human-readable error message; for `Preparing` it is the existing
 	/// gallery/checksum/signature error string, for `Committing` it is the
 	/// existing install error string.
-	pub message:String,
+	pub message: String,
 }
 
 impl Failure {
-
 	/// Whether the attempt policy may retry this failure. Only prepare-stage
 	/// failures are retryable, and only when the configured attempt bound is
 	/// greater than one.
@@ -88,8 +84,7 @@ impl Failure {
 }
 
 impl fmt::Display for Failure {
-
-	fn fmt(&self, formatter:&mut fmt::Formatter<'_>) -> fmt::Result {
+	fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
 		write!(formatter, "{}", self.message)
 	}
 }
@@ -97,20 +92,19 @@ impl fmt::Display for Failure {
 /// Pre-admission refusal with no operation started.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum InstallGap {
-
 	/// The prepare pool and the bounded queue are both full.
 	Overloaded {
 		/// Configured prepare in-flight bound.
-		max_in_flight:usize,
+		max_in_flight: usize,
 
 		/// Configured queue bound.
-		max_queue:usize,
+		max_queue: usize,
 	},
 
 	/// The single-flight entry already holds the maximum number of waiters.
 	WaiterLimit {
 		/// Configured per-flight waiter bound.
-		max_waiters:usize,
+		max_waiters: usize,
 	},
 
 	/// The runtime was shut down or its coordinator stopped.
@@ -118,13 +112,11 @@ pub enum InstallGap {
 }
 
 impl fmt::Display for InstallGap {
-
-	fn fmt(&self, formatter:&mut fmt::Formatter<'_>) -> fmt::Result {
+	fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
 		match self {
 			Self::Overloaded { max_in_flight, max_queue } => {
 				write!(
 					formatter,
-
 					"extension operation refused: too many operations in \
 					 flight (max_in_flight={max_in_flight}, \
 					 max_queue={max_queue})"
@@ -134,7 +126,6 @@ impl fmt::Display for InstallGap {
 			Self::WaiterLimit { max_waiters } => {
 				write!(
 					formatter,
-
 					"extension operation refused: too many callers waiting \
 					 for the same operation (max_waiters={max_waiters})"
 				)
@@ -153,7 +144,6 @@ impl fmt::Display for InstallGap {
 /// Stable label of one settlement, used by events, the ledger and metrics.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum OutcomeLabel {
-
 	/// Delivered a value (cached URI or installed envelope).
 	Delivered,
 
@@ -177,7 +167,6 @@ pub enum OutcomeLabel {
 }
 
 impl OutcomeLabel {
-
 	/// Stable lowercase label for ledgers and metrics.
 	pub fn as_str(&self) -> &'static str {
 		match self {
@@ -201,7 +190,6 @@ impl OutcomeLabel {
 /// Closed outcome of one install/download flight.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Outcome {
-
 	/// The flight delivered its value: the cached VSIX `file://` URI for a
 	/// download, or the `ILocalExtension` envelope for an install.
 	Delivered(Value),
@@ -223,7 +211,6 @@ pub enum Outcome {
 }
 
 impl Outcome {
-
 	/// Whether this outcome carries a delivered value.
 	pub fn Is_Delivered(&self) -> bool { matches!(self, Self::Delivered(_)) }
 
@@ -292,7 +279,7 @@ impl Outcome {
 			_ => return None,
 		};
 
-		let mut bounded:String = raw.chars().take(240).collect();
+		let mut bounded: String = raw.chars().take(240).collect();
 
 		if raw.chars().count() > 240 {
 			bounded.push_str("...");

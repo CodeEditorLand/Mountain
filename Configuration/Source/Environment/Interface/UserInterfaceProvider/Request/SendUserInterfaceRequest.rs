@@ -26,21 +26,17 @@
 /// a failed request cannot leak a dead sender in
 /// `ApplicationState.UI.PendingUserInterfaceRequest`. An error delivered on
 /// the channel is returned unchanged.
-pub(crate) async fn Fn<TPayload:Serialize + Clone>(
-	Environment:&MountainEnvironment,
+pub(crate) async fn Fn<TPayload: Serialize + Clone>(
+	Environment: &MountainEnvironment,
 
-	EventName:&str,
+	EventName: &str,
 
-	Payload:TPayload,
+	Payload: TPayload,
 ) -> Result<Value, Error_Common::ErrorCommon> {
-
 	SendWithOrigin(
 		Environment,
-
 		EventName,
-
 		Payload,
-
 		Common::IPC::Origin::Origin::Mountain,
 	)
 	.await
@@ -50,16 +46,15 @@ pub(crate) async fn Fn<TPayload:Serialize + Clone>(
 ///
 /// Callers that must be distinguished from Mountain-origin UI requests pass an
 /// explicit `OriginValue`; the awaited command relay uses `Mountain` too.
-pub(crate) async fn SendWithOrigin<TPayload:Serialize + Clone>(
-	Environment:&MountainEnvironment,
+pub(crate) async fn SendWithOrigin<TPayload: Serialize + Clone>(
+	Environment: &MountainEnvironment,
 
-	EventName:&str,
+	EventName: &str,
 
-	Payload:TPayload,
+	Payload: TPayload,
 
-	OriginValue:Common::IPC::Origin::Origin,
+	OriginValue: Common::IPC::Origin::Origin,
 ) -> Result<Value, Error_Common::ErrorCommon> {
-
 	let RequestIdentifier = Hosted::Identity::UUID::Mint();
 
 	let (Sender, Receiver) = tokio::sync::oneshot::channel();
@@ -81,13 +76,12 @@ pub(crate) async fn SendWithOrigin<TPayload:Serialize + Clone>(
 
 	if let Err(Error) = Environment.ApplicationHandle.emit(
 		EventName,
-
 		UserInterfaceRequest {
 			Payload,
 
-			RequestIdentifier:RequestIdentifier.clone(),
+			RequestIdentifier: RequestIdentifier.clone(),
 
-			Origin:OriginValue.AsStr(),
+			Origin: OriginValue.AsStr(),
 		},
 	) {
 		#[cfg(not(feature = "ReactorUIState"))]
@@ -106,11 +100,9 @@ pub(crate) async fn SendWithOrigin<TPayload:Serialize + Clone>(
 			.await;
 
 		return Err(Error_Common::ErrorCommon::UserInterfaceInteraction {
-			Reason:format!(
+			Reason: format!(
 				"Failed to emit UI request '{}': {}",
-
 				EventName,
-
 				Error.to_string()
 			),
 		});
@@ -138,9 +130,8 @@ pub(crate) async fn SendWithOrigin<TPayload:Serialize + Clone>(
 				.await;
 
 			Err(Error_Common::ErrorCommon::UserInterfaceInteraction {
-				Reason:format!(
+				Reason: format!(
 					"UI response channel closed for request ID: {}",
-
 					RequestIdentifier
 				),
 			})
@@ -149,11 +140,9 @@ pub(crate) async fn SendWithOrigin<TPayload:Serialize + Clone>(
 		Err(_) => {
 			dev_log!(
 				"window",
-
 				"warn: [UserInterfaceProvider] UI request '{}' with ID {} \
 				 timed out.",
 				EventName,
-
 				RequestIdentifier
 			);
 
@@ -175,9 +164,8 @@ pub(crate) async fn SendWithOrigin<TPayload:Serialize + Clone>(
 				.await;
 
 			Err(Error_Common::ErrorCommon::UserInterfaceInteraction {
-				Reason:format!(
+				Reason: format!(
 					"UI request timed out for request ID: {}",
-
 					RequestIdentifier
 				),
 			})
@@ -202,22 +190,15 @@ use Common::{
 		Provider,
 	},
 };
-
 use async_trait::async_trait;
-
 use serde::Serialize;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use tauri_plugin_dialog::{DialogExt, FilePath};
-
 use tokio::time::{Duration, timeout};
 
 use super::super::{
 	super::super::{MountainEnvironment::MountainEnvironment, Utility},
 	Types::UserInterfaceRequest::TypesUserInterfaceRequest as UserInterfaceRequest,
 };
-
 use crate::dev_log;

@@ -2,12 +2,11 @@
 
 #[cfg(not(feature = "ReactorDiagnostics"))]
 impl DiagnosticsDiagnostics {
-
 	/// Gets all diagnostics for a specific owner.
 	pub fn GetByOwner(
 		&self,
 
-		owner:&str,
+		owner: &str,
 	) -> BBTreeMap<String, Vec<MarkerDataDTO>> {
 		self.DiagnosticsMap
 			.read(owner, |_, Resources| {
@@ -24,12 +23,11 @@ impl DiagnosticsDiagnostics {
 
 #[cfg(feature = "ReactorDiagnostics")]
 impl DiagnosticsDiagnostics {
-
 	/// Gets all diagnostics for a specific owner.
 	pub fn GetByOwner(
 		&self,
 
-		owner:&str,
+		owner: &str,
 	) -> BBTreeMap<String, Vec<MarkerDataDTO>> {
 		self.DiagnosticsMap.Read(|Owners| {
 			Owners
@@ -50,7 +48,6 @@ impl DiagnosticsDiagnostics {
 use std::sync::Arc;
 
 use bbtree::unsync::BBTreeMap;
-
 use Common::Contract::Diagnostic::DTO::MarkerData::DTOMarkerData as MarkerDataDTO;
 
 use crate::{

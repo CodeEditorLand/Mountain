@@ -10,4 +10,4 @@
 //! - Static segment only.
 
 /// Shape segment after `ExtHostRPC/`.
-pub const Const:&str = "MainThreadCommandsShape";
+pub const Const: &str = "MainThreadCommandsShape";

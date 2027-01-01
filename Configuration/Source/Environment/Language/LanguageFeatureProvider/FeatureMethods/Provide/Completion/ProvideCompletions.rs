@@ -15,8 +15,9 @@
 //! - `MUST` send a `None` cancellation token as JSON `null`.
 //! - Refuses a missing provider or a `null` reply by returning `Ok(None)`
 //!   (mechanism: `match` and `Value::is_null`).
-//! - Refuses a reply that does not deserialise into `CompletionList::DTOCompletionList`
-//!   with `Error_Common::Enum::SerializationError` (mechanism:
+//! - Refuses a reply that does not deserialise into
+//!   `CompletionList::DTOCompletionList` with
+//!   `Error_Common::Enum::SerializationError` (mechanism:
 //!   `serde_json::from_value` `Result` mapped with `map_err`).
 //! - Refuses a lookup or forward error as `Err(Error_Common::Enum)` (mechanism:
 //!   `?`).
@@ -26,8 +27,8 @@
 //! - Does not validate completion fields beyond deserialisation into
 //!   `CompletionList::DTOCompletionList`.
 //! - Does not distinguish an absent provider from a `null` reply.
-//! - The typed reply expects `CompletionList::DTOCompletionList`; the extHost returns its
-//!   compressed suggest DTO, so protocol callers use
+//! - The typed reply expects `CompletionList::DTOCompletionList`; the extHost
+//!   returns its compressed suggest DTO, so protocol callers use
 //!   `ProviderLookup::Lookup::ProvideRawValue::Fn` instead.
 
 /// Provides completion items for the given position through the matching
@@ -36,20 +37,20 @@
 /// # Errors
 ///
 /// Returns `Error_Common::Enum::SerializationError` when a non-null reply does
-/// not deserialise into `CompletionList::DTOCompletionList`; propagates provider-lookup
-/// and forward failures as `Error_Common::Enum`.
+/// not deserialise into `CompletionList::DTOCompletionList`; propagates
+/// provider-lookup and forward failures as `Error_Common::Enum`.
 pub(crate) async fn Fn(
-	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment: &crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	document_uri:Url,
+	document_uri: Url,
 
-	position_dto:Position::DTOPosition,
+	position_dto: Position::DTOPosition,
 
-	context_dto:CompletionContext::DTOCompletionContext,
+	context_dto: CompletionContext::DTOCompletionContext,
 
-	cancellation_token_value:Option<Value>,
-) -> Result<Option<CompletionList::DTOCompletionList>, Error_Common::ErrorCommon> {
-
+	cancellation_token_value: Option<Value>,
+) -> Result<Option<CompletionList::DTOCompletionList>, Error_Common::ErrorCommon>
+{
 	let mut WireContext = Map::new();
 
 	WireContext.insert(
@@ -69,18 +70,12 @@ pub(crate) async fn Fn(
 
 	let Some(response) = super::super::super::super::Forward::Request::Fn(
 		Environment,
-
 		ProviderType::DTOProviderType::Completion,
-
 		&document_uri,
-
 		vec![
 			json!({ "external": document_uri.to_string(), "$mid": 1 }),
-
 			super::super::super::super::Wire::Position::Fn(&position_dto),
-
 			Value::Object(WireContext),
-
 			cancellation_token_value.unwrap_or_else(|| json!(null)),
 		],
 	)
@@ -91,9 +86,8 @@ pub(crate) async fn Fn(
 
 	serde_json::from_value(response).map_err(|error| {
 		Error_Common::ErrorCommon::SerializationError {
-			Description:format!(
+			Description: format!(
 				"Failed to deserialize CompletionList::DTOCompletionList: {}",
-
 				error
 			),
 		}
@@ -109,7 +103,5 @@ use Common::{
 		ProviderType,
 	},
 };
-
 use serde_json::{Map, Value, json};
-
 use url::Url;

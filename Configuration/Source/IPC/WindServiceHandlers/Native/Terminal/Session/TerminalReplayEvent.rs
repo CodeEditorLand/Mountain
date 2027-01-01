@@ -18,8 +18,7 @@
 //!   retained boundary.
 
 /// Builds the VS Code replay event for a terminal's buffered output.
-pub(crate) fn Fn(Terminal:&TerminalStateDTO, Data:&[u8]) -> Value {
-
+pub(crate) fn Fn(Terminal: &TerminalStateDTO, Data: &[u8]) -> Value {
 	let ReplayData = StripRepaintBlocks(Data);
 
 	json!({
@@ -40,5 +39,4 @@ pub(crate) fn Fn(Terminal:&TerminalStateDTO, Data:&[u8]) -> Value {
 use serde_json::{Value, json};
 
 use super::StripRepaintBlocks::Fn as StripRepaintBlocks;
-
 use crate::ApplicationState::DTO::Surface::TerminalStateDTO::SurfaceTerminalStateDTO as TerminalStateDTO;

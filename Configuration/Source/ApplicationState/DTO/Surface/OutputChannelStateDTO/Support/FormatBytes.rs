@@ -1,9 +1,8 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::OutputChannelStateDTO::Support::FormatBytes: FormatBytes
 
 /// Formats a byte count into a human-readable string.
-pub(crate) fn Fn(Bytes:usize) -> String {
-
-	const Units:&[&str] = &["B", "KB", "MB", "GB"];
+pub(crate) fn Fn(Bytes: usize) -> String {
+	const Units: &[&str] = &["B", "KB", "MB", "GB"];
 
 	if Bytes == 0 {
 		return "0 B".to_string();

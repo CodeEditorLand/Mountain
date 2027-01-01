@@ -3,33 +3,32 @@
 /// Performance and activity counters for one webview panel.
 #[derive(Clone, Debug, Default)]
 pub struct WebviewsWebviewPerformance {
-
 	/// Creation time in unix milliseconds.
-	pub CreatedAtMs:u64,
+	pub CreatedAtMs: u64,
 
 	/// First message received from the content script in unix milliseconds.
-	pub FirstMessageAtMs:u64,
+	pub FirstMessageAtMs: u64,
 
 	/// Last activity (message, HTML or visibility change) in unix ms.
-	pub LastActivityAtMs:u64,
+	pub LastActivityAtMs: u64,
 
 	/// Messages received from the content script.
-	pub MessagesReceived:u64,
+	pub MessagesReceived: u64,
 
 	/// Messages posted to the content script.
-	pub MessagesPosted:u64,
+	pub MessagesPosted: u64,
 
 	/// Bytes of the last HTML set for the panel.
-	pub HTMLBytes:u64,
+	pub HTMLBytes: u64,
 
 	/// Number of visibility transitions observed.
-	pub VisibilityChanges:u64,
+	pub VisibilityChanges: u64,
 
 	/// Total time spent paused, in milliseconds.
-	pub PausedDurationMs:u64,
+	pub PausedDurationMs: u64,
 
 	/// Timestamp the current pause started, or 0 when not paused.
-	pub PauseStartedAtMs:u64,
+	pub PauseStartedAtMs: u64,
 }
 
 use std::sync::Arc;

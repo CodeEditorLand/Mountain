@@ -1,8 +1,7 @@
 //! # VSCodeAPI::workspace::getConfiguration::Effect::Key_Of: tile function
 
 /// Extracts the key argument from JSON call arguments.
-pub(super) fn Fn(Args:&Value) -> Option<&Value> {
-
+pub(super) fn Fn(Args: &Value) -> Option<&Value> {
 	match Args {
 		Value::Array(Items) => Items.first(),
 

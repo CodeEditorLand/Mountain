@@ -10,9 +10,9 @@
 //!   forwarded arguments and this launcher was launched with `--Wait`; the port
 //!   is the primary's loopback port and the paths are the markers the primary
 //!   deletes when the opened window closes. The boot path waits on them
-//!   (`SingleInstance::Wait::Wait`) before returning, so the launcher exits only
-//!   when the files are closed (upstream `--wait`) or the primary port stops
-//!   listening.
+//!   (`SingleInstance::Wait::Wait`) before returning, so the launcher exits
+//!   only when the files are closed (upstream `--wait`) or the primary port
+//!   stops listening.
 //! - `Enum::Bypass`: single-instance is bypassed; boot normally.
 //!
 //! ## Limits
@@ -22,7 +22,6 @@
 
 /// Outcome of the startup single-instance claim.
 pub enum StartupClaimOutcome {
-
 	/// This process is the primary; the guard releases the lockfile on drop.
 	Primary(Guard),
 

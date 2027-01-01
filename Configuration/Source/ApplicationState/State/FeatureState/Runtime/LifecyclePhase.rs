@@ -12,8 +12,8 @@
 //!   emits `sky://lifecycle/phaseChanged` with label, phase and previous.
 //! - Two storage modes share the same public read surface:
 //!   - Default (`not(feature = "ReactorLifecycle")`): the current phase lives
-//!     behind an `Arc<Mutex<Phase::LifecyclePhasePhaseType>>` and `PhaseNotify` is an
-//!     `Arc<Notify>`; every method is synchronous.
+//!     behind an `Arc<Mutex<Phase::LifecyclePhasePhaseType>>` and `PhaseNotify`
+//!     is an `Arc<Notify>`; every method is synchronous.
 //!   - `ReactorLifecycle`: the current phase is owned by one typed
 //!     `Reactor::LifecycleReactor::LifecycleReactor` reached through a cheaply
 //!     cloneable `Reactor::Handle::Handle`. There is no `Arc<Mutex<Phase>>` in
@@ -23,9 +23,10 @@
 //!     commands sent to the owning actor, which advances its owned phase,
 //!     publishes a new snapshot, wakes `PhaseNotify` waiters and only then
 //!     replies. `Default` never spawns a task: the actor starts lazily on the
-//!     first async write, so `LifecyclePhase::RuntimeLifecyclePhaseRow::default()` is valid
-//!     outside a Tokio runtime. `PhaseNotify` stays the same shared
-//!     `Arc<Notify>` handle in both modes.
+//!     first async write, so
+//!     `LifecyclePhase::RuntimeLifecyclePhaseRow::default()` is valid outside a
+//!     Tokio runtime. `PhaseNotify` stays the same shared `Arc<Notify>` handle
+//!     in both modes.
 //!
 //! ## Reactor-mode signature changes
 //!
@@ -52,12 +53,11 @@
 #[cfg(not(feature = "ReactorLifecycle"))]
 #[derive(Clone)]
 pub struct RuntimeLifecyclePhaseRow {
-
 	/// Current lifecycle phase, starting at `Starting`.
-	CurrentPhase:Arc<Mutex<Phase::LifecyclePhasePhaseType>>,
+	CurrentPhase: Arc<Mutex<Phase::LifecyclePhasePhaseType>>,
 
 	/// Fired (notify_waiters) on every forward phase transition.
-	pub PhaseNotify:Arc<Notify>,
+	pub PhaseNotify: Arc<Notify>,
 }
 
 /// Tracks the current application lifecycle phase.
@@ -67,13 +67,12 @@ pub struct RuntimeLifecyclePhaseRow {
 #[cfg(feature = "ReactorLifecycle")]
 #[derive(Clone)]
 pub struct RuntimeLifecyclePhaseRow {
-
 	/// Handle to the typed lifecycle reactor; reads borrow the latest
 	/// immutable snapshot and writes are typed commands.
-	Handle:Reactor::Handle::Handle,
+	Handle: Reactor::Handle::Handle,
 
 	/// Fired (notify_waiters) on every forward phase transition.
-	pub PhaseNotify:Arc<Notify>,
+	pub PhaseNotify: Arc<Notify>,
 }
 
 pub mod Phase;
@@ -94,9 +93,7 @@ use std::sync::Arc;
 
 #[cfg(not(feature = "ReactorLifecycle"))]
 use parking_lot::Mutex;
-
 use tokio::sync::Notify;
-
 use Common::IPC::SkyEvent;
 
 use crate::{

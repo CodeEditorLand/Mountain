@@ -6,20 +6,16 @@
 ///
 /// Same as `Download`.
 pub async fn Fn(
-	Identifier:&str,
+	Identifier: &str,
 
-	Version:&str,
+	Version: &str,
 
-	TargetPlatform:&str,
+	TargetPlatform: &str,
 ) -> Result<Value, String> {
-
 	Download_With_Options::Fn(
 		Identifier,
-
 		Version,
-
 		TargetPlatform,
-
 		&Query_Options::OptionsQuery_Options::default(),
 	)
 	.await

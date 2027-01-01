@@ -2,10 +2,8 @@
 
 #[test]
 fn Fn() {
-
 	super::Support::Run(async {
 		use serde_json::{Value, json};
-
 		use Store::Foundation::Vocabulary::IPC as Wire;
 
 		use super::super::{
@@ -15,8 +13,10 @@ fn Fn() {
 			Plan as CommandPlan,
 			Runtime,
 		};
-
-		use crate::IPC::CommandDescriptor::{All::Domain as All, Context as Need};
+		use crate::IPC::CommandDescriptor::{
+			All::Domain as All,
+			Context as Need,
+		};
 
 		let Detached = ExecutionContext::Struct::Detached();
 
@@ -25,9 +25,15 @@ fn Fn() {
 
 		assert!(!Detached.Satisfies(Need::CommandDescriptorContext::Runtime));
 
-		assert!(!Detached.Satisfies(Need::CommandDescriptorContext::ApplicationHandle));
+		assert!(
+			!Detached
+				.Satisfies(Need::CommandDescriptorContext::ApplicationHandle)
+		);
 
-		assert!(!Detached.Satisfies(Need::CommandDescriptorContext::RuntimeAndHandle));
+		assert!(
+			!Detached
+				.Satisfies(Need::CommandDescriptorContext::RuntimeAndHandle)
+		);
 
 		assert!(Detached.RunTime().is_none());
 
@@ -36,7 +42,7 @@ fn Fn() {
 		let FullPlan = CommandPlan::Current::Fn::<Slice::Domain>();
 
 		// Valid leading arguments for every runtime-dependent row.
-		let Arguments = |WireName:&str| -> Vec<Value> {
+		let Arguments = |WireName: &str| -> Vec<Value> {
 			match WireName {
 				Wire::Configuration_Get
 				| Wire::Configuration_Get_Value
@@ -139,7 +145,9 @@ fn Fn() {
 			}
 
 			match Descriptor.context {
-				Need::CommandDescriptorContext::ApplicationHandle => ApplicationHandleRows += 1,
+				Need::CommandDescriptorContext::ApplicationHandle => {
+					ApplicationHandleRows += 1
+				},
 
 				Need::CommandDescriptorContext::RuntimeAndHandle => {
 					RuntimeRows += 1;
@@ -161,17 +169,16 @@ fn Fn() {
 			// runtime-dependent row can never run without its runtime.
 			assert_eq!(
 				Dispatch::Try::Fn::<Slice::Domain>(WireName, &Valid).await,
-
 				None,
-
 				"{WireName} must fall through from Dispatch::Try"
 			);
 
 			assert_eq!(
-				Dispatch::TryWithPlan::Fn::<Slice::Domain>(WireName, &Valid, FullPlan).await,
-
+				Dispatch::TryWithPlan::Fn::<Slice::Domain>(
+					WireName, &Valid, FullPlan
+				)
+				.await,
 				None,
-
 				"{WireName} must fall through from Dispatch::TryWithPlan"
 			);
 
@@ -180,9 +187,7 @@ fn Fn() {
 					WireName, &Valid, FullPlan, &Detached
 				)
 				.await,
-
 				None,
-
 				"{WireName} must fall through from detached TryWithContext"
 			);
 
@@ -192,61 +197,55 @@ fn Fn() {
 			assert_eq!(
 				Dispatch::TryWithContext::Fn::<Slice::Domain>(
 					WireName,
-
 					&[],
-
 					FullPlan,
-
 					&Detached
 				)
 				.await,
-
 				None,
-
 				"{WireName} must gate on context before decoding"
 			);
 
 			// Calling the executor directly with a detached context is
 			// answered with the documented missing-context error naming the
 			// wire, never a panic.
-			let Command = match Decode::Fn::Fn::<Slice::Domain>(WireName, &Valid)
-				.expect("valid arguments decode")
+			let Command =
+				match Decode::Fn::Fn::<Slice::Domain>(WireName, &Valid)
+					.expect("valid arguments decode")
+				{
+					Some(Command) => Command,
 
-			{
-				Some(Command) => Command,
-
-				None => {
-					super::super::Decode::Remaining::Decode(WireName, &Valid)
+					None => {
+						super::super::Decode::Remaining::Decode(
+							WireName, &Valid,
+						)
 						.expect("valid remaining arguments decode")
 						.expect(
 							"remaining runtime row is in the descriptor table",
 						)
-				},
-			};
+					},
+				};
 
 			assert_eq!(
 				Runtime::Execute::Fn(Command, Detached.clone()).await,
-
 				(match Descriptor.context {
 					Need::CommandDescriptorContext::ApplicationHandle => {
 						Err(format!(
 							"{}: requires an application handle context",
-
 							WireName
 						))
 					},
 
-					Need::CommandDescriptorContext::Runtime | Need::CommandDescriptorContext::RuntimeAndHandle => {
+					Need::CommandDescriptorContext::Runtime
+					| Need::CommandDescriptorContext::RuntimeAndHandle => {
 						Err(format!(
 							"{}: requires an application runtime context",
-
 							WireName
 						))
 					},
 
 					Need::CommandDescriptorContext::Detached => unreachable!(),
 				}),
-
 				"{WireName} executed detached reports the missing handle"
 			);
 		}
@@ -254,10 +253,10 @@ fn Fn() {
 		// 111 rows need the runtime: 77 need only the runtime (the original 46
 		// plus 13 native commands/debug/SCM/theme/working-copy rows, the two
 		// execute rows, themes:set, six keybinding rows, two localPty handlers
-		// and three cache-only decoration rows, plus the four wave-8 literal localPty
-		// rows getCwd/getInitialCwd/sendSignal/shutdownAll) and 34 call a
-		// router function whose signature also needs an application handle
-		// (configuration:inspect, storage:optimize,
+		// and three cache-only decoration rows, plus the four wave-8 literal
+		// localPty rows getCwd/getInitialCwd/sendSignal/shutdownAll) and 34
+		// call a router function whose signature also needs an application
+		// handle (configuration:inspect, storage:optimize,
 		// workspaces:getWorkspaceIdentifier, workspaces:getDirtyWorkspaces,
 		// localPty:getRevivedPtyNewId, localPty:installAutoReply,
 		// localPty:refreshProperty, localPty:uninstallAllAutoReplies and the

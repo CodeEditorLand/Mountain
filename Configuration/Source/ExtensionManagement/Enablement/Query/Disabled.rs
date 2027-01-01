@@ -1,15 +1,13 @@
 //! # LibraryMountain::ExtensionManagement::Enablement::Query::Disabled: Disabled
 
 /// The identifiers currently disabled, lowercased and sorted.
-pub fn Fn(Environment:&MountainEnvironment) -> Vec<String> {
-
-	let mut Out:Vec<String> = Vec::new();
+pub fn Fn(Environment: &MountainEnvironment) -> Vec<String> {
+	let mut Out: Vec<String> = Vec::new();
 
 	for Value in [
 		Environment.ApplicationState.Configuration.GetGlobalMementoValue(
 			crate::Constants::DisabledExtensionsStoragePath,
 		),
-
 		Environment.ApplicationState.Configuration.GetWorkSpaceMementoValue(
 			crate::Constants::DisabledExtensionsStoragePath,
 		),
@@ -24,13 +22,12 @@ pub fn Fn(Environment:&MountainEnvironment) -> Vec<String> {
 	// A workspace (or the global scope) can re-enable an extension that is
 	// disabled (`extensionsIdentifiers/enabled`). The effective disabled set
 	// Cocoon must honour subtracts those overrides.
-	let mut Enabled:Vec<String> = Vec::new();
+	let mut Enabled: Vec<String> = Vec::new();
 
 	for Value in [
 		Environment.ApplicationState.Configuration.GetGlobalMementoValue(
 			crate::Constants::EnabledExtensionsStoragePath,
 		),
-
 		Environment.ApplicationState.Configuration.GetWorkSpaceMementoValue(
 			crate::Constants::EnabledExtensionsStoragePath,
 		),
@@ -60,7 +57,6 @@ use Common::{
 	Storage,
 	Storage::Provider::StorageProviderTrait as _,
 };
-
 use serde_json::{Value, json};
 
 use crate::{

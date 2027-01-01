@@ -3,17 +3,16 @@
 /// Marks the named channel hidden, then emits `OutputReveal`.
 #[cfg(not(feature = "ReactorOutput"))]
 pub(crate) fn Fn<F>(
-	Channels:&ChannelsState,
+	Channels: &ChannelsState,
 
-	ChannelIdentifier:&str,
+	ChannelIdentifier: &str,
 
-	Emit:F,
+	Emit: F,
 ) -> Result<(), Error_Common::ErrorCommon>
 where
 	F: Fn(&str, Value) -> Result<(), String>, {
-
 	match {
-		let Eliminated:Option<Value> =
+		let Eliminated: Option<Value> =
 			Channels.update(ChannelIdentifier, |_, ChannelState| {
 				ChannelState.IsVisible = false;
 
@@ -35,7 +34,7 @@ where
 			return Emit(SkyEvent::Enum::OutputReveal.AsStr(), Payload)
 				.map_err(|Error| {
 					Error_Common::ErrorCommon::UserInterfaceInteraction {
-						Reason:Error,
+						Reason: Error,
 					}
 				});
 		},
@@ -45,9 +44,7 @@ where
 
 	dev_log!(
 		"output",
-
 		"warn: [OutputProvider] Channel '{}' not found for close.",
-
 		ChannelIdentifier
 	);
 
@@ -58,17 +55,16 @@ where
 /// command, then emits `OutputReveal` after the actor replies.
 #[cfg(feature = "ReactorOutput")]
 pub(crate) async fn Fn<F>(
-	Channels:&ChannelsState,
+	Channels: &ChannelsState,
 
-	ChannelIdentifier:&str,
+	ChannelIdentifier: &str,
 
-	Emit:F,
+	Emit: F,
 ) -> Result<(), Error_Common::ErrorCommon>
 where
 	F: Fn(&str, Value) -> Result<(), String>, {
-
 	match {
-		let Eliminated:Option<Value> =
+		let Eliminated: Option<Value> =
 			Channels.SetVisibility(ChannelIdentifier, false).await.map(|()| {
 				// Re-use OutputReveal with `preserveFocus: true` and
 				// `visible: false` to push the updated visibility state -
@@ -88,7 +84,7 @@ where
 			return Emit(SkyEvent::Enum::OutputReveal.AsStr(), Payload)
 				.map_err(|Error| {
 					Error_Common::ErrorCommon::UserInterfaceInteraction {
-						Reason:Error,
+						Reason: Error,
 					}
 				});
 		},
@@ -98,9 +94,7 @@ where
 
 	dev_log!(
 		"output",
-
 		"warn: [OutputProvider] Channel '{}' not found for close.",
-
 		ChannelIdentifier
 	);
 
@@ -115,9 +109,7 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::IPCProviderTrait as _, SkyEvent},
 };
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
 
 use crate::{
@@ -125,5 +117,4 @@ use crate::{
 	Environment::Utility,
 	dev_log,
 };
-
 use super::super::Types::ChannelsState::TypesChannelsStateTypeType as ChannelsState;

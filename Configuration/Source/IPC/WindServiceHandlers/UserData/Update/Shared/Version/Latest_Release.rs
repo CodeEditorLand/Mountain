@@ -9,7 +9,6 @@
 /// unreachable, answers a non-success status, or returns a body without
 /// `tag_name`.
 pub async fn Fn() -> Result<Value, String> {
-
 	let Response = M!((reqwest::Client::builder()
 		.user_agent(format!(
 			"Land/{}",
@@ -27,12 +26,11 @@ pub async fn Fn() -> Result<Value, String> {
 	if !Response.status().is_success() {
 		return Err(format!(
 			"update: release feed answered {}",
-
 			Response.status()
 		));
 	}
 
-	let Body:Value = M!((Response
+	let Body: Value = M!((Response
 		.json()
 		.await) |> Context("update: release body unreadable"))?;
 
@@ -43,7 +41,7 @@ pub async fn Fn() -> Result<Value, String> {
 
 	let Published = M!(Texted(Body, "published_at", ""));
 
-	let Assets:Vec<Value> = M!(Body |> Key("assets") |> Listed)
+	let Assets: Vec<Value> = M!(Body |> Key("assets") |> Listed)
 		.map(|List| {
 			List.iter()
 				.filter_map(|Each| {

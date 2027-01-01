@@ -23,9 +23,8 @@
 pub fn Fn(
 	State:&crate::ApplicationState::State::ApplicationState::StateApplicationState,
 
-	Folders:Vec<WorkSpaceFolderStateDTO>,
+	Folders: Vec<WorkSpaceFolderStateDTO>,
 ) {
-
 	let PreviousIdentifier = super::WorkspaceMemento::CurrentIdentifier(State);
 
 	let (Added, Removed) =
@@ -43,9 +42,8 @@ pub fn Fn(
 pub async fn Fn(
 	State:&crate::ApplicationState::State::ApplicationState::StateApplicationState,
 
-	Folders:Vec<WorkSpaceFolderStateDTO>,
+	Folders: Vec<WorkSpaceFolderStateDTO>,
 ) {
-
 	let PreviousIdentifier = super::WorkspaceMemento::CurrentIdentifier(State);
 
 	let (Added, Removed) =
@@ -61,11 +59,10 @@ pub async fn Fn(
 fn Notify(
 	State:&crate::ApplicationState::State::WorkspaceState::WorkspaceState::WorkspaceStateWorkspaceStateRow,
 
-	Added:Vec<WorkSpaceFolderStateDTO>,
+	Added: Vec<WorkSpaceFolderStateDTO>,
 
-	Removed:Vec<WorkSpaceFolderStateDTO>,
+	Removed: Vec<WorkSpaceFolderStateDTO>,
 ) {
-
 	match Added.is_empty() && Removed.is_empty() {
 		true => return,
 
@@ -77,7 +74,6 @@ fn Notify(
 	if Hosted::Execution::Runtime::Available() {
 		let _ = Hosted::Execution::Spawn::Owned(
 			Hosted::Execution::Lane::ExecutionLane::Background,
-
 			async move {
 				DispatchDeltaWorkSpaceFolders(Added, Removed, Workspace).await;
 			},
@@ -85,20 +81,16 @@ fn Notify(
 	} else {
 		dev_log!(
 			"workspaces",
-
 			"warn: [LandFix:WsDelta] No tokio runtime available - delta \
 			 dropped ({} added, {} removed)",
 			Added.len(),
-
 			Removed.len()
 		)
 	}
 }
 
 use Common::IPC::SkyEvent;
-
 use serde_json::{Value, json};
-
 use Vine::Client;
 
 use crate::{

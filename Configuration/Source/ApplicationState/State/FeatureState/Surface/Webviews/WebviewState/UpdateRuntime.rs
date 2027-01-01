@@ -1,16 +1,15 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::UpdateRuntime: UpdateRuntime
 
 impl WebviewsWebviewState {
-
 	/// Applies `Update` to the runtime entry for `ID`; answers whether the
 	/// entry existed.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
 	pub fn UpdateRuntime(
 		&self,
 
-		ID:&str,
+		ID: &str,
 
-		Update:impl FnOnce(&mut WebviewRuntime),
+		Update: impl FnOnce(&mut WebviewRuntime),
 	) -> bool {
 		self.Runtime.update(ID, |_, Runtime| Update(Runtime)).is_some()
 	}
@@ -25,9 +24,9 @@ impl WebviewsWebviewState {
 	pub async fn UpdateRuntime(
 		&self,
 
-		ID:&str,
+		ID: &str,
 
-		Update:impl FnOnce(&mut WebviewRuntime) + Send + 'static,
+		Update: impl FnOnce(&mut WebviewRuntime) + Send + 'static,
 	) -> bool {
 		self.Webviews.UpdateRuntime(ID, Update).await
 	}

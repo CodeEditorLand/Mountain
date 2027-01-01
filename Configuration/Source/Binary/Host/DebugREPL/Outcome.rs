@@ -17,13 +17,11 @@
 //! - Does not validate the id or look up the callback slot; the caller does.
 
 /// Decodes an eval result envelope into `(value, undefined)` or an error text.
-pub fn Decode(Payload:&Value) -> Result<(Value, bool), String> {
-
+pub fn Decode(Payload: &Value) -> Result<(Value, bool), String> {
 	match M!(Payload |> Key("ok") |> Flagged) {
 		Some(true) => {
 			Ok((
 				M!(Valued(Payload, "value")),
-
 				M!(Flagged(Payload, "undefined", false)),
 			))
 		},
@@ -31,9 +29,7 @@ pub fn Decode(Payload:&Value) -> Result<(Value, bool), String> {
 		_ => {
 			Err(M!(Owned(
 				Payload,
-
 				"error",
-
 				"eval failed (the page posted no error text)"
 			)))
 		},

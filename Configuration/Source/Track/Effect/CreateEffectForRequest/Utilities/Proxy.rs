@@ -22,18 +22,18 @@
 ///
 /// Returns the sidecar error as a string when the request fails.
 pub async fn ProxyCocoon(
-	run_time:&Arc<ApplicationRunTime>,
+	run_time: &Arc<ApplicationRunTime>,
 
-	Target:Target::Enum,
+	Target: Target::Enum,
 
-	method_suffix:&str,
+	method_suffix: &str,
 
-	params:Value,
+	params: Value,
 
-	timeout_ms:u64,
+	timeout_ms: u64,
 ) -> Result<Value, String> {
-
-	let ipc:Arc<dyn IPC::Provider::IPCProviderTrait> = run_time.Environment.Require();
+	let ipc: Arc<dyn IPC::Provider::IPCProviderTrait> =
+		run_time.Environment.Require();
 
 	let method = format!("{}${}", Target.GetTargetPrefix(), method_suffix);
 
@@ -57,7 +57,6 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
-
 use serde_json::Value;
 
 use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;

@@ -3,14 +3,13 @@
 /// The Chromium-style proxy list for `URL` from parsed `scutil --proxy`
 /// fields: `[{ kind: "PROXY", host: "host:port" }]` or `[{ kind: "DIRECT" }]`.
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn(
-	Fields:&BBTreeMap<String, String>,
+	Fields: &BBTreeMap<String, String>,
 
-	URL:&str,
+	URL: &str,
 ) -> Vec<Value> {
+	let Flag = |Key: &str| Fields.get(Key).is_some_and(|Each| Each == "1");
 
-	let Flag = |Key:&str| Fields.get(Key).is_some_and(|Each| Each == "1");
-
-	let Entry = |Host_Key:&str, Port_Key:&str| {
+	let Entry = |Host_Key: &str, Port_Key: &str| {
 		let Host = Fields.get(Host_Key).cloned().unwrap_or_default();
 
 		if Host.is_empty() {

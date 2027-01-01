@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -13,11 +12,8 @@ fn Fn() {
 
 		let Terminal = TerminalStateDTO::Create(
 			5,
-
 			"pwsh".to_string(),
-
 			&json!({}),
-
 			"/bin/pwsh".to_string(),
 		)
 		.expect("terminal DTO");
@@ -36,13 +32,11 @@ fn Fn() {
 
 		assert_eq!(
 			State.Get(5).map(|Terminal| Terminal.Title),
-
 			Some("build".to_string())
 		);
 
 		assert_eq!(
 			State.GetArc(5).map(|Terminal| Terminal.Title.clone()),
-
 			Some("build".to_string())
 		);
 
@@ -54,7 +48,6 @@ fn Fn() {
 
 		assert_eq!(
 			State.Get(5).map(|Terminal| Terminal.Title),
-
 			Some("test".to_string())
 		);
 
@@ -66,7 +59,6 @@ fn Fn() {
 
 		assert_eq!(
 			State.Get(5).map(|Terminal| Terminal.Title),
-
 			Some("test".to_string())
 		);
 
@@ -78,7 +70,6 @@ fn Fn() {
 
 		assert_eq!(
 			State.Get(5).map(|Terminal| Terminal.Title),
-
 			Some("test".to_string())
 		);
 

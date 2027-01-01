@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::ReadTerminal: ReadTerminal
 
 impl TerminalsTerminalState {
-
 	/// Runs `Access` with the stored terminal for `id`, returning `None` when
 	/// the id is absent.
 	///
@@ -13,9 +12,9 @@ impl TerminalsTerminalState {
 	pub fn ReadTerminal<R>(
 		&self,
 
-		id:u64,
+		id: u64,
 
-		Access:impl FnOnce(&TerminalStateDTO) -> R,
+		Access: impl FnOnce(&TerminalStateDTO) -> R,
 	) -> Option<R> {
 		let Guard = self.Inner.lock();
 
@@ -32,9 +31,9 @@ impl TerminalsTerminalState {
 	pub fn ReadTerminal<R>(
 		&self,
 
-		id:u64,
+		id: u64,
 
-		Access:impl FnOnce(&TerminalStateDTO) -> R,
+		Access: impl FnOnce(&TerminalStateDTO) -> R,
 	) -> Option<R> {
 		self.Reactor.Read(|Snapshot| {
 			Snapshot

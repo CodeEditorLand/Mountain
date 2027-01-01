@@ -1,5 +1,4 @@
 impl ServerTauriIPCServer {
-
 	/// Acquires a handle from a fresh connection pool, sends the message and
 	/// releases the handle.
 	///
@@ -8,9 +7,9 @@ impl ServerTauriIPCServer {
 	pub async fn SendWithPool(
 		&self,
 
-		channel:&str,
+		channel: &str,
 
-		data:serde_json::Value,
+		data: serde_json::Value,
 	) -> Result<(), String> {
 		let pool = Arc::new(ConnectionPool::new(10, Duration::from_secs(30)));
 

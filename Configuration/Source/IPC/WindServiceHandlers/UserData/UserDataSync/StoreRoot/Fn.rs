@@ -12,8 +12,8 @@
 
 /// The Land sync store directory.
 pub fn Fn() -> PathBuf {
-
-	if let Some(Url) = Hosted::Environment::Read::String("LAND_SYNC_STORE_URL") {
+	if let Some(Url) = Hosted::Environment::Read::String("LAND_SYNC_STORE_URL")
+	{
 		let Url = Url.trim();
 
 		if !Url.is_empty() {
@@ -36,7 +36,6 @@ pub fn Fn() -> PathBuf {
 
 /// A fresh sync session id for the store record.
 pub fn NewSession() -> String {
-
 	let Now = Hosted::Time::Now_Millis::Fn();
 
 	format!("session-{Now}-{:x}", std::process::id())

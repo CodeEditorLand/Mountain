@@ -6,12 +6,13 @@ use ::Reactor::{
 	Actor::{Outbox, Reactor},
 	Latest,
 };
-
 use bbtree::unsync::BBTreeMap;
-
 use serde_json::Value;
 
-use super::{Command::Command, Snapshot::ReactorMementoSnapshotType as SnapshotMap};
+use super::{
+	Command::Command,
+	Snapshot::ReactorMementoSnapshotType as SnapshotMap,
+};
 
 /// Typed reactor that solely owns one memento scope's map.
 ///
@@ -21,24 +22,22 @@ use super::{Command::Command, Snapshot::ReactorMementoSnapshotType as SnapshotMa
 /// and then replies, so readers observe immutable snapshots and never block on
 /// a mutex.
 pub struct MementoReactor {
-
 	/// The scope map owned by this actor.
-	Map:SnapshotMap,
+	Map: SnapshotMap,
 
 	/// Latest-value cell shared with the scope handle's snapshot readers.
-	Snapshot:Latest<Arc<SnapshotMap>>,
+	Snapshot: Latest<Arc<SnapshotMap>>,
 }
 
 impl MementoReactor {
-
 	/// Creates a reactor owning a copy of `Initial` and publishing snapshots
 	/// to `Snapshot`.
 	pub fn new(
-		Initial:Arc<SnapshotMap>,
+		Initial: Arc<SnapshotMap>,
 
-		Snapshot:Latest<Arc<SnapshotMap>>,
+		Snapshot: Latest<Arc<SnapshotMap>>,
 	) -> Self {
-		let mut Map:SnapshotMap = SnapshotMap::new();
+		let mut Map: SnapshotMap = SnapshotMap::new();
 
 		let _ = Initial.scan::<String, ()>(.., |Key, Stored| {
 			let _ = Map.insert(Key.clone(), Stored.clone());
@@ -51,7 +50,7 @@ impl MementoReactor {
 
 	/// Publishes a fresh immutable snapshot of the owned map.
 	fn Publish(&self) {
-		let Next:SnapshotMap = SnapshotMap::new();
+		let Next: SnapshotMap = SnapshotMap::new();
 
 		let _ = self.Map.scan::<String, ()>(.., |Key, Stored| {
 			let _ = Next.insert(Key.clone(), Stored.clone());
@@ -64,12 +63,15 @@ impl MementoReactor {
 }
 
 impl Reactor for MementoReactor {
-
 	type Command = Command;
 
 	type Event = ();
 
-	fn handle(&mut self, command:Self::Command, _out:&mut Outbox<Self::Event>) {
+	fn handle(
+		&mut self,
+		command: Self::Command,
+		_out: &mut Outbox<Self::Event>,
+	) {
 		match command {
 			Command::GetValue { key, reply } => {
 				let _ = reply.send(
@@ -79,7 +81,7 @@ impl Reactor for MementoReactor {
 
 			Command::GetAll { reply } => {
 				let _ = reply.send({
-					let Eliminated:BBTreeMap<String, Value> =
+					let Eliminated: BBTreeMap<String, Value> =
 						self.Map.range_cloned::<String, _>(..).collect();
 
 					Eliminated
@@ -109,10 +111,10 @@ impl Reactor for MementoReactor {
 			},
 
 			Command::ReplaceAll { storage, reply } => {
-				let Old:BBTreeMap<String, Value> =
+				let Old: BBTreeMap<String, Value> =
 					self.Map.range_cloned::<String, _>(..).collect();
 
-				let mut Next:SnapshotMap = SnapshotMap::new();
+				let mut Next: SnapshotMap = SnapshotMap::new();
 
 				for (Key, Value) in storage {
 					let _ = Next.insert(Key, Value);
@@ -126,7 +128,7 @@ impl Reactor for MementoReactor {
 			},
 
 			Command::ClearAll { reply } => {
-				let Old:BBTreeMap<String, Value> =
+				let Old: BBTreeMap<String, Value> =
 					self.Map.range_cloned::<String, _>(..).collect();
 
 				self.Map = SnapshotMap::new();

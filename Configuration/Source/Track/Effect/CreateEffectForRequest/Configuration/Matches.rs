@@ -16,7 +16,6 @@
 /// `Configuration.Inspect`, `Configuration.Update`, the MainThread
 /// `updateConfigurationOption` / `removeConfigurationOption` pair and their
 /// `$`-prefixed aliases).
-pub fn Fn(MethodName:&str) -> bool {
-
+pub fn Fn(MethodName: &str) -> bool {
 	crate::EffectClaims::Claimed_Exact("Configuration", MethodName)
 }

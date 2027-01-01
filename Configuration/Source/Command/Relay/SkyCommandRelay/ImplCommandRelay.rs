@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `impl CommandRelay::RelayCommandRelay for Struct`: resolves the `main` webview window
-//!   per call and emits `sky://command/execute` with `{ args, id }` for
-//!   `Execute`, or `{ RequestIdentifier, Payload: { args, id } }` for
+//! - `impl CommandRelay::RelayCommandRelay for Struct`: resolves the `main`
+//!   webview window per call and emits `sky://command/execute` with `{ args, id
+//!   }` for `Execute`, or `{ RequestIdentifier, Payload: { args, id } }` for
 //!   `ExecuteAwait` through
 //!   `UserInterfaceProvider::Request::SendUserInterfaceRequest::Fn`, which
 //!   awaits the matching `ResolveUIRequest` reply (300 s timeout).
@@ -22,14 +22,13 @@
 
 #[async_trait]
 impl CommandRelay for RelaySkyCommandRelay {
-
 	/// Emits `sky://command/execute` on the `main` webview.
 	///
 	/// # Errors
 	///
 	/// Returns an error string when no `main` webview exists or the emit
 	/// fails.
-	fn Execute(&self, ID:&str, Args:Value) -> Result<(), String> {
+	fn Execute(&self, ID: &str, Args: Value) -> Result<(), String> {
 		self.ApplicationHandle
 			.get_webview_window("main")
 			.ok_or_else(|| {
@@ -37,7 +36,6 @@ impl CommandRelay for RelaySkyCommandRelay {
 			})?
 			.emit(
 				"sky://command/execute",
-
 				json!({
 					"Origin": Common::IPC::Origin::Origin::Mountain.AsStr(),
 					"args": Args,
@@ -55,7 +53,11 @@ impl CommandRelay for RelaySkyCommandRelay {
 	/// Returns an error string when the application state is unavailable, no
 	/// `main` webview exists, the emit fails, the response channel closes or
 	/// the 300 s timeout elapses.
-	async fn ExecuteAwait(&self, ID:&str, Args:Value) -> Result<Value, String> {
+	async fn ExecuteAwait(
+		&self,
+		ID: &str,
+		Args: Value,
+	) -> Result<Value, String> {
 		let ApplicationState = self
 			.ApplicationHandle
 			.try_state::<Arc<ApplicationState>>()
@@ -96,13 +98,10 @@ impl CommandRelay for RelaySkyCommandRelay {
 use std::sync::Arc;
 
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
 
 use super::RelaySkyCommandRelay;
-
 use crate::{
 	ApplicationState::State::ApplicationState::StateApplicationState as ApplicationState,
 	Command::Relay::CommandRelay::RelayCommandRelay as CommandRelay,

@@ -23,18 +23,17 @@
 pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 	State:&crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::EditorState::FeaturesEditorState,
 
-	Groups:&[Value],
+	Groups: &[Value],
 ) -> Vec<(String, Value)> {
+	let mut Notifications: Vec<(String, Value)> = Vec::new();
 
-	let mut Notifications:Vec<(String, Value)> = Vec::new();
-
-	let mut OldGroups:Vec<Value> = State.Groups.Values();
+	let mut OldGroups: Vec<Value> = State.Groups.Values();
 
 	OldGroups.sort_by_key(|Group| {
 		Group.get("index").and_then(Value::as_i64).unwrap_or(i64::MAX)
 	});
 
-	let OldGroupIDs:Vec<String> = OldGroups
+	let OldGroupIDs: Vec<String> = OldGroups
 		.iter()
 		.map(|Group| {
 			Group.get("id").and_then(Value::as_str).unwrap_or("").to_string()
@@ -42,7 +41,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 		.collect();
 
 	if OldGroupIDs != {
-		let Eliminated:Vec<String> = Groups
+		let Eliminated: Vec<String> = Groups
 			.iter()
 			.map(|Group| {
 				Group
@@ -55,7 +54,6 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 
 		Eliminated
 	} || OldGroupIDs.is_empty()
-
 	{
 		// Group added / removed / reordered (or first sync): vanilla rebuilds
 		// the whole model, so send one `$acceptEditorTabModel` resync.
@@ -67,7 +65,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 			crate::MainThreadWriteSync!(State.Groups, Remove(&Key));
 		}
 
-		let mut DTOGroups:Vec<Value> = Vec::with_capacity(Groups.len());
+		let mut DTOGroups: Vec<Value> = Vec::with_capacity(Groups.len());
 
 		for (GroupPos, Group) in Groups.iter().enumerate() {
 			let GroupID = Group
@@ -84,7 +82,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 				.and_then(Value::as_i64)
 				.unwrap_or(GroupPos as i64);
 
-			let Tabs:Vec<TabSnapshot> = Group
+			let Tabs: Vec<TabSnapshot> = Group
 				.get("tabs")
 				.and_then(Value::as_array)
 				.cloned()
@@ -97,7 +95,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 				&GroupID, IsActive, ViewColumn, &Tabs,
 			));
 
-			let TabRefs:Vec<Value> = Tabs
+			let TabRefs: Vec<Value> = Tabs
 				.iter()
 				.map(
 					|Tab| json!({ "id": Tab.ID, "label": Tab.Label, "uri": Tab.URI }),
@@ -106,10 +104,8 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 
 			crate::MainThreadWriteSync!(
 				State.Groups,
-
 				Insert(
 					GroupID.clone(),
-
 					json!({
 						"active": IsActive,
 						"activeTab": Tabs
@@ -131,10 +127,8 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 			for (TabIndex, Tab) in Tabs.iter().enumerate() {
 				crate::MainThreadWriteSync!(
 					State.Tabs,
-
 					Insert(
 						Tab.ID.clone(),
-
 						TabStateEntry(Tab, &GroupID, TabIndex),
 					)
 				);
@@ -143,7 +137,6 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 
 		Notifications.push((
 			"$acceptTabsChanged".to_string(),
-
 			json!({ "groups": DTOGroups }),
 		));
 
@@ -168,13 +161,12 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 
 		let OldGroup = &OldGroups[GroupPos];
 
-		let mut OldTabValues:Vec<Value> = State
+		let mut OldTabValues: Vec<Value> = State
 			.Tabs
 			.Values()
 			.into_iter()
 			.filter(|Tab| {
 				Tab.get("groupId").and_then(Value::as_str)
-
 					== Some(GroupID.as_str())
 			})
 			.collect();
@@ -183,10 +175,10 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 			Tab.get("index").and_then(Value::as_i64).unwrap_or(i64::MAX)
 		});
 
-		let OldTabs:Vec<TabSnapshot> =
+		let OldTabs: Vec<TabSnapshot> =
 			OldTabValues.iter().map(TabSnapshotOf).collect();
 
-		let NewTabs:Vec<TabSnapshot> = Group
+		let NewTabs: Vec<TabSnapshot> = Group
 			.get("tabs")
 			.and_then(Value::as_array)
 			.cloned()
@@ -195,7 +187,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 			.map(TabSnapshotOf)
 			.collect();
 
-		let mut Current:Vec<String> =
+		let mut Current: Vec<String> =
 			OldTabs.iter().map(|Tab| Tab.ID.clone()).collect();
 
 		// 1. Closes, descending old index so every operation index stays valid.
@@ -208,7 +200,6 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 
 			Notifications.push((
 				"$acceptTabOperation".to_string(),
-
 				json!({
 					"groupId": GroupID,
 					"index": Index,
@@ -221,7 +212,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 		}
 
 		// 2. Moves of surviving tabs into their new relative order.
-		let Survivors:Vec<String> = NewTabs
+		let Survivors: Vec<String> = NewTabs
 			.iter()
 			.filter(|NewTab| {
 				OldTabs.iter().any(|OldTab| OldTab.ID == NewTab.ID)
@@ -250,7 +241,6 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 
 			Notifications.push((
 				"$acceptTabOperation".to_string(),
-
 				json!({
 					"groupId": GroupID,
 					"index": TargetIndex,
@@ -273,7 +263,6 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 
 			Notifications.push((
 				"$acceptTabOperation".to_string(),
-
 				json!({
 					"groupId": GroupID,
 					"index": TargetIndex,
@@ -294,7 +283,6 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 
 		for Tab in NewTabs.iter() {
 			let Some(Old) = OldTabs.iter().find(|OldTab| OldTab.ID == Tab.ID)
-
 			else {
 				continue;
 			};
@@ -307,14 +295,12 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 					|| Tab.IsDirty != Old.IsDirty
 					|| Tab.IsPinned != Old.IsPinned
 					|| Tab.IsPreview != Old.IsPreview))
-
 			{
 				continue;
 			}
 
 			Notifications.push((
 				"$acceptTabOperation".to_string(),
-
 				json!({
 					"groupId": GroupID,
 					"index": Current.iter().position(|Each| Each == &Tab.ID).unwrap_or(0),
@@ -344,14 +330,10 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 		if BecameActive || ViewChanged {
 			Notifications.push((
 				"$acceptTabGroupUpdate".to_string(),
-
 				TabGroupSnapshotDTO(
 					&GroupID,
-
 					NewIsActive,
-
 					NewViewColumn,
-
 					&NewTabs,
 				),
 			));
@@ -368,7 +350,6 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 						.map(|Text| Text == GroupID.as_str())
 				})
 				.unwrap_or(false)
-
 			{
 				crate::MainThreadWriteSync!(State.Tabs, Remove(&Key));
 			}
@@ -377,12 +358,11 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 		for (TabIndex, Tab) in NewTabs.iter().enumerate() {
 			crate::MainThreadWriteSync!(
 				State.Tabs,
-
 				Insert(Tab.ID.clone(), TabStateEntry(Tab, &GroupID, TabIndex),)
 			);
 		}
 
-		let TabRefs:Vec<Value> = NewTabs
+		let TabRefs: Vec<Value> = NewTabs
 			.iter()
 			.map(
 				|Tab| json!({ "id": Tab.ID, "label": Tab.Label, "uri": Tab.URI }),
@@ -391,10 +371,8 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 
 		crate::MainThreadWriteSync!(
 			State.Groups,
-
 			Insert(
 				GroupID.clone(),
-
 				json!({
 					"active": NewIsActive,
 					"activeTab": NewTabs

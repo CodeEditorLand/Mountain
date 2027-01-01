@@ -3,9 +3,8 @@
 /// Whether a scope argument names the workspace scope (`true`, `1` or
 /// `"workspace"`). Every other shape targets the global memento.
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsRouter) fn Fn(
-	Value:Option<&Value>,
+	Value: Option<&Value>,
 ) -> bool {
-
 	Value
 		.map(|Each| {
 			match Each {
@@ -24,7 +23,6 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Extensi
 use std::sync::Arc;
 
 use Common::ExtensionManagement::ContractExtensionManagement as _;
-
 use serde_json::{Value, json};
 
 use crate::{

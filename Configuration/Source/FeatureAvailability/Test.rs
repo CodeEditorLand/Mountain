@@ -6,204 +6,184 @@
 use Common::Domain::FeatureAvailability::Availability::Availability;
 
 use crate::Generated_FeatureCore::{ProfileSnapshot, SnapshotFeature};
-
 use super::{Current, Fallback, Report, Select};
 
-static FEATURES:&[SnapshotFeature] = &[
+static FEATURES: &[SnapshotFeature] = &[
 	SnapshotFeature {
+		ID: "Test.Feature.Reactor",
 
-		ID:"Test.Feature.Reactor",
+		Owner: "Test",
 
-		Owner:"Test",
+		Enabled: true,
 
-		Enabled:true,
+		Reachable: true,
 
-		Reachable:true,
+		Strategy: "rust-native-host-boundary",
 
-		Strategy:"rust-native-host-boundary",
+		Availability: "Reactor",
 
-		Availability:"Reactor",
+		Implementation: "reactor slice",
 
-		Implementation:"reactor slice",
+		Reason: "selected",
 
-		Reason:"selected",
+		ReactorFeature: "ReactorConfiguration",
 
-		ReactorFeature:"ReactorConfiguration",
-
-		NonReactorFeature:"",
+		NonReactorFeature: "",
 	},
-
 	SnapshotFeature {
+		ID: "Test.Feature.Legacy",
 
-		ID:"Test.Feature.Legacy",
+		Owner: "Test",
 
-		Owner:"Test",
+		Enabled: true,
 
-		Enabled:true,
+		Reachable: true,
 
-		Reachable:true,
+		Strategy: "upstream-typescript-shim",
 
-		Strategy:"upstream-typescript-shim",
+		Availability: "Legacy",
 
-		Availability:"Legacy",
+		Implementation: "legacy path",
 
-		Implementation:"legacy path",
+		Reason: "selected",
 
-		Reason:"selected",
+		ReactorFeature: "ReactorTerminal",
 
-		ReactorFeature:"ReactorTerminal",
-
-		NonReactorFeature:"RouteWindow",
+		NonReactorFeature: "RouteWindow",
 	},
-
 	SnapshotFeature {
+		ID: "Test.Feature.Degraded",
 
-		ID:"Test.Feature.Degraded",
+		Owner: "Test",
 
-		Owner:"Test",
+		Enabled: true,
 
-		Enabled:true,
+		Reachable: true,
 
-		Reachable:true,
+		Strategy: "rust-native-host-boundary",
 
-		Strategy:"rust-native-host-boundary",
+		Availability: "Reactor",
 
-		Availability:"Reactor",
+		Implementation: "reactor slice",
 
-		Implementation:"reactor slice",
+		Reason: "selected",
 
-		Reason:"selected",
+		ReactorFeature: "ReactorDebug",
 
-		ReactorFeature:"ReactorDebug",
-
-		NonReactorFeature:"",
+		NonReactorFeature: "",
 	},
-
 	SnapshotFeature {
+		ID: "Test.Feature.MissingGate",
 
-		ID:"Test.Feature.MissingGate",
+		Owner: "Test",
 
-		Owner:"Test",
+		Enabled: true,
 
-		Enabled:true,
+		Reachable: true,
 
-		Reachable:true,
+		Strategy: "upstream-typescript-shim",
 
-		Strategy:"upstream-typescript-shim",
+		Availability: "UpstreamShim",
 
-		Availability:"UpstreamShim",
+		Implementation: "shim",
 
-		Implementation:"shim",
+		Reason: "selected",
 
-		Reason:"selected",
+		ReactorFeature: "",
 
-		ReactorFeature:"",
-
-		NonReactorFeature:"RouteCocoon",
+		NonReactorFeature: "RouteCocoon",
 	},
-
 	SnapshotFeature {
+		ID: "Test.Feature.Disabled",
 
-		ID:"Test.Feature.Disabled",
+		Owner: "Test",
 
-		Owner:"Test",
+		Enabled: false,
 
-		Enabled:false,
+		Reachable: false,
 
-		Reachable:false,
+		Strategy: "upstream-typescript-shim",
 
-		Strategy:"upstream-typescript-shim",
+		Availability: "Legacy",
 
-		Availability:"Legacy",
+		Implementation: "legacy path",
 
-		Implementation:"legacy path",
+		Reason: "not selected",
 
-		Reason:"not selected",
+		ReactorFeature: "",
 
-		ReactorFeature:"",
-
-		NonReactorFeature:"RouteWindow",
+		NonReactorFeature: "RouteWindow",
 	},
-
 	SnapshotFeature {
+		ID: "Test.Feature.Unknown",
 
-		ID:"Test.Feature.Unknown",
+		Owner: "Test",
 
-		Owner:"Test",
+		Enabled: true,
 
-		Enabled:true,
+		Reachable: true,
 
-		Reachable:true,
+		Strategy: "upstream-typescript-shim",
 
-		Strategy:"upstream-typescript-shim",
+		Availability: "Bogus",
 
-		Availability:"Bogus",
+		Implementation: "shim",
 
-		Implementation:"shim",
+		Reason: "selected",
 
-		Reason:"selected",
+		ReactorFeature: "",
 
-		ReactorFeature:"",
-
-		NonReactorFeature:"RouteWindow",
+		NonReactorFeature: "RouteWindow",
 	},
 ];
 
-static CAPABILITIES:&[(&str, &str)] =
+static CAPABILITIES: &[(&str, &str)] =
 	&[("Transport", "IPC"), ("TestOnlyCapability", "On")];
 
-static PROFILE:ProfileSnapshot = ProfileSnapshot {
+static PROFILE: ProfileSnapshot = ProfileSnapshot {
+	Name: "test-profile",
 
-	Name:"test-profile",
+	Base: "test",
 
-	Base:"test",
+	Flavor: "Test",
 
-	Flavor:"Test",
+	Shell: "Tauri",
 
-	Shell:"Tauri",
+	Workbench: "Desktop",
 
-	Workbench:"Desktop",
+	ExtensionHost: "CocoonNode",
 
-	ExtensionHost:"CocoonNode",
+	Transport: "IPC",
 
-	Transport:"IPC",
+	Reactor: false,
 
-	Reactor:false,
+	CargoProfile: "debug",
 
-	CargoProfile:"debug",
+	Enabled: &[],
 
-	Enabled:&[],
+	Inactive: &[],
 
-	Inactive:&[],
+	Capabilities: CAPABILITIES,
 
-	Capabilities:CAPABILITIES,
-
-	CargoFeatures:&["RouteWindow", "ReactorConfiguration"],
+	CargoFeatures: &["RouteWindow", "ReactorConfiguration"],
 };
 
-fn Compiled(Name:&str) -> bool {
-
+fn Compiled(Name: &str) -> bool {
 	matches!(Name, "ReactorConfiguration" | "RouteWindow")
 }
 
 #[test]
 fn runtime_report_reports_reactor_legacy_degraded_and_unavailable_states() {
-
 	let Report = Report::Build_With(
 		&PROFILE,
-
 		FEATURES,
-
 		CAPABILITIES,
-
 		"compiled-features",
-
 		false,
-
 		&Compiled,
 	);
 
-	let Find = |ID:&str| {
+	let Find = |ID: &str| {
 		Report
 			.Body
 			.Features
@@ -243,7 +223,6 @@ fn runtime_report_reports_reactor_legacy_degraded_and_unavailable_states() {
 
 	assert_eq!(
 		Find("Test.Feature.MissingGate").Body.State,
-
 		Availability::Unavailable
 	);
 
@@ -283,21 +262,24 @@ fn runtime_report_reports_reactor_legacy_degraded_and_unavailable_states() {
 
 	assert!(
 		Report
-			.Body.Warnings
+			.Body
+			.Warnings
 			.iter()
 			.any(|Each| Each.contains("Test.Feature.Degraded"))
 	);
 
 	assert!(
 		Report
-			.Body.Warnings
+			.Body
+			.Warnings
 			.iter()
 			.any(|Each| Each.contains("Test.Feature.MissingGate"))
 	);
 
 	assert!(
 		Report
-			.Body.Warnings
+			.Body
+			.Warnings
 			.iter()
 			.any(|Each| Each.contains("unknown availability"))
 	);
@@ -305,41 +287,37 @@ fn runtime_report_reports_reactor_legacy_degraded_and_unavailable_states() {
 	// Registry-only rows are appended as disabled/unavailable.
 	assert!(
 		Report.Body.Counts.Body.Features.Value()
-			>= (FEATURES.len() + crate::Generated_FeatureCore::FEATURES.len()) as u64
+			>= (FEATURES.len() + crate::Generated_FeatureCore::FEATURES.len())
+				as u64
 	);
 }
 
 #[test]
 fn runtime_report_carries_capability_values_and_defaults() {
-
 	let Report = Report::Build_With(
 		&PROFILE,
-
 		FEATURES,
-
 		CAPABILITIES,
-
 		"compiled-features",
-
 		false,
-
 		&Compiled,
 	);
 
 	assert_eq!(
 		Report
-			.Body.Capabilities
+			.Body
+			.Capabilities
 			.iter()
 			.find(|Each| Each.Body.Name == "Transport")
 			.expect("transport capability")
 			.Body
 			.Value,
-
 		"IPC"
 	);
 
 	let SnapshotOnly = Report
-		.Body.Capabilities
+		.Body
+		.Capabilities
 		.iter()
 		.find(|Each| Each.Body.Name == "TestOnlyCapability")
 		.expect("snapshot-only capability");
@@ -353,33 +331,24 @@ fn runtime_report_carries_capability_values_and_defaults() {
 
 #[test]
 fn ambiguous_selection_adds_a_warning() {
-
 	let Report = Report::Build_With(
 		&PROFILE,
-
 		FEATURES,
-
 		CAPABILITIES,
-
 		"compiled-features",
-
 		true,
-
 		&Compiled,
 	);
 
 	assert!(
 		Report.Body.Warnings.iter().any(|Each| Each.contains("more than one")),
-
 		"missing ambiguity warning: {:?}",
-
 		Report.Body.Warnings
 	);
 }
 
 #[test]
 fn missing_report_is_honest_about_no_generated_profile() {
-
 	let Report = Report::Missing();
 
 	assert_eq!(Report.Body.SelectedBy, "none");
@@ -390,7 +359,8 @@ fn missing_report_is_honest_about_no_generated_profile() {
 
 	assert!(
 		Report
-			.Body.Warnings
+			.Body
+			.Warnings
 			.iter()
 			.any(|Each| Each.contains("Maintain FeatureCore"))
 	);
@@ -398,15 +368,11 @@ fn missing_report_is_honest_about_no_generated_profile() {
 
 #[test]
 fn fallback_ledger_records_observed_notices_and_stays_bounded() {
-
 	for _ in 0..(Fallback::Capacity + 8) {
 		Fallback::Observe(
 			"Test.Feature.Observed",
-
 			Availability::Reactor,
-
 			Availability::Legacy,
-
 			"test fallback",
 		);
 	}
@@ -417,12 +383,13 @@ fn fallback_ledger_records_observed_notices_and_stays_bounded() {
 
 	assert!(Ledger.len() <= Fallback::Capacity);
 
-	assert!(Ledger.iter().any(|Each| Each.Body.Feature == "Test.Feature.Observed"));
+	assert!(
+		Ledger.iter().any(|Each| Each.Body.Feature == "Test.Feature.Observed")
+	);
 }
 
 #[test]
 fn current_report_is_stable_and_select_matches_generated_profiles() {
-
 	let First = Current::Fn();
 
 	let Second = Current::Fn();
@@ -445,9 +412,7 @@ fn current_report_is_stable_and_select_matches_generated_profiles() {
 
 #[test]
 fn typed_runtime_capability_api_rejects_unknown_names_and_resolves_declared_ones()
-
  {
-
 	use crate::Generated_FeatureCore::Runtime;
 
 	assert!(Runtime::Capability::Known("WebSocket"));
@@ -466,7 +431,6 @@ fn typed_runtime_capability_api_rejects_unknown_names_and_resolves_declared_ones
 
 	assert_eq!(
 		Runtime::Capability::Value(&PROFILE, "WebSocket"),
-
 		Some("Disabled")
 	);
 
@@ -476,7 +440,6 @@ fn typed_runtime_capability_api_rejects_unknown_names_and_resolves_declared_ones
 
 	assert_eq!(
 		Runtime::Feature::Compiled("FeatureCore"),
-
 		cfg!(feature = "FeatureCore")
 	);
 
@@ -491,7 +454,6 @@ fn typed_runtime_capability_api_rejects_unknown_names_and_resolves_declared_ones
 
 #[test]
 fn generated_compact_profiles_resolve_to_their_enabled_rows() {
-
 	use crate::Generated_FeatureCore::{
 		Defines,
 		FEATURES as Registry,
@@ -527,7 +489,6 @@ fn generated_compact_profiles_resolve_to_their_enabled_rows() {
 
 				assert_eq!(
 					Row.Reason,
-
 					"enabled under FeatureCore; route branch inactive for this profile flavor"
 				);
 			} else {

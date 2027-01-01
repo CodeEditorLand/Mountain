@@ -4,13 +4,12 @@
 /// cache share the same mutex so a cache write cannot interleave with an
 /// entry mutation.
 pub(crate) struct KeybindingsKeybindings {
-
 	/// Registered keybinding entries in insertion order.
-	pub(crate) Entries:Vec<KeybindingEntry>,
+	pub(crate) Entries: Vec<KeybindingEntry>,
 
 	/// Most recent resolved keybinding list, reused while the revision and
 	/// user file stamp still match.
-	pub(crate) ResolvedCache:Option<ResolvedKeybindingCache>,
+	pub(crate) ResolvedCache: Option<ResolvedKeybindingCache>,
 }
 
 use std::sync::{
@@ -19,7 +18,6 @@ use std::sync::{
 };
 
 use parking_lot::Mutex;
-
 use serde::{Deserialize, Serialize};
 
 use crate::{

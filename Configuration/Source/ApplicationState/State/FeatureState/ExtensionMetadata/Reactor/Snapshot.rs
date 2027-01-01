@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ReactorSnapshotTypeType`: ordered map from extension id to the stored metadata `Value`.
+//! - `ReactorSnapshotTypeType`: ordered map from extension id to the stored
+//!   metadata `Value`.
 //! - Keys stay in ascending identifier order, matching the default `BBTreeMap`
 //!   iteration order.
 //! - A published snapshot is never mutated again; the actor builds a fresh map

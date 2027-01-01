@@ -16,15 +16,15 @@ pub mod ImplStream;
 /// Outbound stream for one connection; removes the connection when the client
 /// drops the stream.
 pub(in super::super) struct ContractConnectionStream {
-
 	/// Frames pushed by the service.
-	pub(in super::super) Inner:tokio_stream::wrappers::ReceiverStream<Envelope>,
+	pub(in super::super) Inner:
+		tokio_stream::wrappers::ReceiverStream<Envelope>,
 
 	/// Owning service for connection cleanup.
-	pub(in super::super) Service:RendererService,
+	pub(in super::super) Service: RendererService,
 
 	/// Channel id of the connection to remove on drop.
-	pub(in super::super) ChannelID:u64,
+	pub(in super::super) ChannelID: u64,
 }
 
 use Vine::Generated::Envelope;

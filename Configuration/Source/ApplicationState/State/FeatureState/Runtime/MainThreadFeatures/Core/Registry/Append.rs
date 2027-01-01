@@ -1,10 +1,9 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Append: Append
 
 impl Legacy {
-
 	/// Appends `Item` to the array stored under `Key`, creating the array when
 	/// missing or non-array.
-	pub fn Append(&self, Key:impl Into<String>, Item:Value) {
+	pub fn Append(&self, Key: impl Into<String>, Item: Value) {
 		let mut Guard = self.Entries.lock();
 
 		let Slot =
@@ -19,7 +18,6 @@ impl Legacy {
 		}
 	}
 }
-
 
 use std::sync::atomic::AtomicU64;
 

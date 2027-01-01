@@ -14,7 +14,6 @@
 
 /// Whether DevTools may be enabled for a webview.
 pub fn Fn() -> bool {
-
 	if cfg!(debug_assertions) {
 		return true;
 	}

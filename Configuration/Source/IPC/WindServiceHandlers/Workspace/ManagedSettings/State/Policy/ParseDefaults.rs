@@ -11,8 +11,7 @@
 
 /// Parse one `defaults read` value as the declared kind.
 #[cfg(target_os = "macos")]
-pub(super) fn Fn(Text:&str, Kind:Kind::PolicyKindEnum) -> Option<Value> {
-
+pub(super) fn Fn(Text: &str, Kind: Kind::PolicyKindEnum) -> Option<Value> {
 	let Trimmed = Text.trim();
 
 	if Trimmed.is_empty() {

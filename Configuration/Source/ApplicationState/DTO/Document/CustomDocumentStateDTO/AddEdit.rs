@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Document::CustomDocumentStateDTO::AddEdit: AddEdit
 
 impl DocumentCustomDocumentStateDTO {
-
 	/// Adds an edit entry to the edits map with bounds checking.
 	///
 	/// # Errors
@@ -10,14 +9,13 @@ impl DocumentCustomDocumentStateDTO {
 	pub fn AddEdit(
 		&mut self,
 
-		EditID:u32,
+		EditID: u32,
 
-		EditData:serde_json::Value,
+		EditData: serde_json::Value,
 	) -> Result<(), String> {
 		if self.Edits.len() >= MaxEditsPerDocument {
 			return Err(format!(
 				"Maximum edit limit of {} reached for document",
-
 				MaxEditsPerDocument
 			));
 		}
@@ -28,14 +26,11 @@ impl DocumentCustomDocumentStateDTO {
 	}
 }
 
-
 use serde::{Deserialize, Serialize};
-
 use url::Url;
-
 use Common::Utility::URLSerializationHelper;
 
 use crate::ApplicationState::DTO::Document::CustomDocumentStateDTO::{
-	MaxEditsPerDocument::Const as MaxEditsPerDocument,
 	DocumentCustomDocumentStateDTO,
+	MaxEditsPerDocument::Const as MaxEditsPerDocument,
 };

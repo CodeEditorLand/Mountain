@@ -1,11 +1,10 @@
 impl HealthStatusHealthMonitor {
-
 	/// Return the recorded issues whose severity equals `Severity`, in
 	/// insertion order.
 	pub fn IssuesBySeverity(
 		&self,
 
-		Severity:SeverityLevel::HealthStatusSeverityLevelEnumType,
+		Severity: SeverityLevel::HealthStatusSeverityLevelEnumType,
 	) -> Vec<&HealthIssue::HealthStatusHealthIssue> {
 		self.Issues
 			.iter()

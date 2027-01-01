@@ -1,2 +1,2 @@
 /// `Array`.
-pub const Const:u8 = 4;
+pub const Const: u8 = 4;

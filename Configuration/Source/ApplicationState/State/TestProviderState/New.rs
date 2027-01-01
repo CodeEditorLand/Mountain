@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorTestProvider"))]
 impl StateTestProviderState {
-
 	/// Creates a new empty `TestProviderState`.
 	pub fn new() -> Self {
 		Self {
@@ -20,7 +19,6 @@ impl StateTestProviderState {
 /// starts lazily on the first async write.
 #[cfg(feature = "ReactorTestProvider")]
 impl StateTestProviderState {
-
 	/// Creates a new empty `TestProviderState` backed by a lazily started
 	/// test-provider reactor handle.
 	pub fn new() -> Self {
@@ -32,9 +30,8 @@ impl StateTestProviderState {
 	}
 }
 
-use crate::ApplicationState::State::TestProviderState::StateTestProviderState;
+use bbtree::unsync::BBTreeMap;
 
+use crate::ApplicationState::State::TestProviderState::StateTestProviderState;
 #[cfg(not(feature = "ReactorTestProvider"))]
 use crate::Environment::TestProvider::{TestControllerState, TestRun};
-
-use bbtree::unsync::BBTreeMap;

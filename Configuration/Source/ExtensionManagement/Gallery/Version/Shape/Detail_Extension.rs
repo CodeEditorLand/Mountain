@@ -3,42 +3,34 @@
 /// One detail entry mapped to the same shape; the primary version carries the
 /// platform-selected download.
 pub(in crate::ExtensionManagement::Gallery) fn Fn(
-	Meta:&Value,
+	Meta: &Value,
 
-	Preferred:&str,
+	Preferred: &str,
 
-	Download:&str,
+	Download: &str,
 
-	Platform:&str,
+	Platform: &str,
 
-	Include_All:bool,
+	Include_All: bool,
 
-	Options:&Query_Options::OptionsQuery_Options,
+	Options: &Query_Options::OptionsQuery_Options,
 ) -> Option<Value> {
-
 	let Namespace = Meta.get("namespace")?.as_str()?;
 
 	let Name = Meta.get("name")?.as_str()?;
 
 	if !Hosted::ExtensionCompatibility::Is_Safe_Registry_Segment(Namespace)
-
 		|| !Hosted::ExtensionCompatibility::Is_Safe_Registry_Segment(Name)
-
 	{
 		return None;
 	}
 
 	let Versions = Detail_Versions::Fn(
 		Meta,
-
 		Preferred,
-
 		Download,
-
 		Platform,
-
 		Include_All,
-
 		Options,
 	);
 

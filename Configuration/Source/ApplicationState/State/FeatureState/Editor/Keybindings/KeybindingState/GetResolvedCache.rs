@@ -2,12 +2,11 @@
 
 #[cfg(not(feature = "ReactorKeybindings"))]
 impl KeybindingsKeybindingStateRow {
-
 	/// Return the cached resolved rule list when its stamp still matches.
 	pub fn GetResolvedCache(
 		&self,
 
-		Stamp:&ResolvedKeybindingStamp,
+		Stamp: &ResolvedKeybindingStamp,
 	) -> Option<serde_json::Value> {
 		let Guard = self.Inner.lock();
 
@@ -21,7 +20,6 @@ impl KeybindingsKeybindingStateRow {
 
 #[cfg(feature = "ReactorKeybindings")]
 impl KeybindingsKeybindingStateRow {
-
 	/// Return the cached resolved rule list when its stamp still matches.
 	///
 	/// Reactor mode: synchronous read of the cache from the latest immutable
@@ -31,7 +29,7 @@ impl KeybindingsKeybindingStateRow {
 	pub fn GetResolvedCache(
 		&self,
 
-		Stamp:&ResolvedKeybindingStamp,
+		Stamp: &ResolvedKeybindingStamp,
 	) -> Option<serde_json::Value> {
 		self.Handle.Read(|Snapshot| {
 			match Snapshot.ResolvedCache.as_ref() {
@@ -51,7 +49,6 @@ use std::sync::{
 };
 
 use parking_lot::Mutex;
-
 use serde::{Deserialize, Serialize};
 
 use crate::{

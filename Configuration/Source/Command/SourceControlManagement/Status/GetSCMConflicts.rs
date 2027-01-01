@@ -27,22 +27,19 @@
 /// Returns an error string when no workspace folder resolves, `RunGit`
 /// fails, or git exits non-zero.
 pub async fn GetSCMConflicts(
-	State:State<'_, Arc<ApplicationState>>,
+	State: State<'_, Arc<ApplicationState>>,
 
-	ProviderIdentifier:String,
+	ProviderIdentifier: String,
 ) -> Result<Value, String> {
-
 	dev_log!(
 		"commands",
-
 		"reading conflicts for provider: {}",
-
 		ProviderIdentifier
 	);
 
 	let CWD = RepositoryCWD::Fn(State.inner())?;
 
-	let Args:Vec<String> = vec!["ls-files".into(), "-u".into(), "-z".into()];
+	let Args: Vec<String> = vec!["ls-files".into(), "-u".into(), "-z".into()];
 
 	let (ExitCode, Stdout, Stderr) =
 		RunGit::Fn::Fn("scm:conflicts", &Args, Some(&CWD)).await?;
@@ -57,7 +54,7 @@ pub async fn GetSCMConflicts(
 
 	// One entry per (stage, path): `<mode> <sha> <stage>\t<path>`,
 	// NUL-separated.
-	let mut Rows:Vec<(String, u8)> = Vec::new();
+	let mut Rows: Vec<(String, u8)> = Vec::new();
 
 	for Entry in Stdout.split('\0') {
 		if Entry.is_empty() {
@@ -81,14 +78,14 @@ pub async fn GetSCMConflicts(
 
 	Rows.sort_by(|Left, Right| Left.0.cmp(&Right.0));
 
-	let mut Conflicts:Vec<Value> = Vec::new();
+	let mut Conflicts: Vec<Value> = Vec::new();
 
 	let mut At = 0usize;
 
 	while At < Rows.len() {
 		let Path = Rows[At].0.clone();
 
-		let mut Stages:Vec<u8> = Vec::new();
+		let mut Stages: Vec<u8> = Vec::new();
 
 		while At < Rows.len() && Rows[At].0 == Path {
 			Stages.push(Rows[At].1);
@@ -115,7 +112,6 @@ pub async fn GetSCMConflicts(
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-
 use tauri::{State, command};
 
 use crate::{

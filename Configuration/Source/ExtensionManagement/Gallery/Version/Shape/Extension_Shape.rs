@@ -3,15 +3,14 @@
 /// The metadata every gallery extension row carries, shared by the search and
 /// detail mappers.
 pub(in crate::ExtensionManagement::Gallery) fn Fn(
-	Namespace:&str,
+	Namespace: &str,
 
-	Name:&str,
+	Name: &str,
 
-	Entry:&Value,
+	Entry: &Value,
 
-	Versions:Vec<Value>,
+	Versions: Vec<Value>,
 ) -> Value {
-
 	let Icon = M!(Entry
 		|> Key("files")
 		|> Child("icon")
@@ -39,7 +38,6 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 	// its pre-release filter correctly.
 	let PreRelease =
 		Entry.get("preRelease").and_then(Value::as_bool).unwrap_or(false)
-
 			|| Versions
 				.first()
 				.and_then(|Row| Row.get("isPreReleaseVersion"))
@@ -49,14 +47,12 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 	let Has_PreRelease = PreRelease
 		|| Versions.iter().any(|Row| {
 			Row.get("isPreReleaseVersion").and_then(Value::as_bool)
-
 				== Some(true)
 		});
 
 	let Has_Release = !PreRelease
 		|| Versions.iter().any(|Row| {
 			Row.get("isPreReleaseVersion").and_then(Value::as_bool)
-
 				== Some(false)
 		});
 

@@ -28,10 +28,10 @@
 //!   `Track::Projection` from it. `Registration::Provider` also derives
 //!   non-language provider kinds by snake-casing the canonical generated
 //!   `SurfaceDescriptor` Provider rows. The camelCase MainThread wires are
-//!   StockRenderer-owned generated facts (`SurfaceDescriptor` MainThreadProtocol
-//!   rows); the language reactor provider catalog derives them and their
-//!   provider kinds from those generated rows plus the generated registration
-//!   table, so no parallel hand wire table exists here.
+//!   StockRenderer-owned generated facts (`SurfaceDescriptor`
+//!   MainThreadProtocol rows); the language reactor provider catalog derives
+//!   them and their provider kinds from those generated rows plus the generated
+//!   registration table, so no parallel hand wire table exists here.
 //! - Registration MUST store the provider under the extension-host handle
 //!   (`ApplicationState.Extension.ProviderRegistration`) with sidecar
 //!   `"cocoon-main"`, so the reverse `$provide*` call carries the handle Cocoon
@@ -44,13 +44,14 @@
 //!   validate the handle.
 //! - `provide*`/`prepare*` MUST resolve the document URI and position from
 //!   either shape and forward to the matching
-//!   `LanguageFeature::Registry::ContractRegistryTrait` call (or, for `NewSymbolNames` and
-//!   `StructuralDiff`, the inherent `MountainEnvironment` helper), returning
-//!   the provider's JSON result (`null` when no provider answers). Position
-//!   input may be zero-based `{line, character}`/`_line`/`_character` or
-//!   one-based `{lineNumber, column}`; the effect always builds a zero-based
-//!   `Position::DTOPosition` and the feature methods convert it to the one-based
-//!   extHost wire position before forwarding.
+//!   `LanguageFeature::Registry::ContractRegistryTrait` call (or, for
+//!   `NewSymbolNames` and `StructuralDiff`, the inherent `MountainEnvironment`
+//!   helper), returning the provider's JSON result (`null` when no provider
+//!   answers). Position input may be zero-based `{line,
+//!   character}`/`_line`/`_character` or one-based `{lineNumber, column}`; the
+//!   effect always builds a zero-based `Position::DTOPosition` and the feature
+//!   methods convert it to the one-based extHost wire position before
+//!   forwarding.
 //! - Hover, completion, location and formatting providers (`provideHover`,
 //!   `provideCompletionItems`, `provideDefinition`, `provideTypeDefinition`,
 //!   `provideImplementation`, `provideDeclaration`, `provideReferences`,
@@ -70,9 +71,9 @@
 //! - `provideDocumentRangesFormattingEdits`, `provideColorPresentations`,
 //!   `provideMultiDocumentHighlights`, `provideDocumentOnDropEdits`,
 //!   `prepareDocumentPaste` and `providePasteEdits` resolve the URI and
-//!   positional arguments and delegate to the matching `Registry::ContractRegistryTrait`
-//!   method; the drop/paste arms accept the optional leading numeric
-//!   `requestId` argument before the resource.
+//!   positional arguments and delegate to the matching
+//!   `Registry::ContractRegistryTrait` method; the drop/paste arms accept the
+//!   optional leading numeric `requestId` argument before the resource.
 //! - `provideDocumentSemanticTokens`/`provideSemanticTokensFull` MUST forward
 //!   the wire's optional `previousResultId` (numeric or string) as a string
 //!   through `ProvideSemanticTokensFullWithPrevious`; the extHost expects the
@@ -103,8 +104,9 @@
 //! - Does not validate duplicate wires here; the build-time derivation owns
 //!   that check.
 //! - `provideNewSymbolNames` and `provideStructuralDiff` dispatch through
-//!   `MountainEnvironment`'s inherent helpers because `Registry::ContractRegistryTrait` does
-//!   not declare those two provider kinds.
+//!   `MountainEnvironment`'s inherent helpers because
+//!   `Registry::ContractRegistryTrait` does not declare those two provider
+//!   kinds.
 //! - The raw `provideHover` arm forwards the ext-host `HoverContext`
 //!   (`includeDeclaration`, `verbosity`) as the fourth provider argument,
 //!   defaulting to `{}` when the wire omits it. The typed

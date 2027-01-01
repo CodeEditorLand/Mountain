@@ -2,16 +2,16 @@
 //!
 //! - `Fn(&Matches, <SearchRequestID>)`: builds the raw `IFileMatch` rows with
 //!   `TextSearchResultOf::Fn` and sends one `ExtHostWorkspace` notification per
-//!   file with the `$handleTextSearchResult` wire key and the payload
-//!   `{ requestId: <SearchRequestID>, result: <IFileMatch> }`; the ext host
+//!   file with the `$handleTextSearchResult` wire key and the payload `{
+//!   requestId: <SearchRequestID>, result: <IFileMatch> }`; the ext host
 //!   resolves the mounted `MainThreadWorkspaceShape.$startTextSearch` session
 //!   by `requestId` and revives `result.resource`/`results`.
 //! - Under `ReactorBestEffort` the sends go through the shared bounded
 //!   `ReactorNotify::Notify` proactor; otherwise each send awaits the direct
 //!   Vine notification and a failure is logged.
 //! - `MUST NOT` fail the caller: a missing/corrupt match list yields no
-//!   notifications and a send failure is logged only (mechanism: `Vec` +
-//!   `Err` log).
+//!   notifications and a send failure is logged only (mechanism: `Vec` + `Err`
+//!   log).
 //!
 //! ## Limits
 //!
@@ -20,8 +20,7 @@
 //!   shape.
 
 /// Sends the raw per-file `$handleTextSearchResult` notifications best-effort.
-pub(super) async fn Fn(Matches:&Value, SearchRequestID:u64) {
-
+pub(super) async fn Fn(Matches: &Value, SearchRequestID: u64) {
 	for File in super::TextSearchResultOf::Fn(Matches) {
 		let Payload = json!({
 			"requestId": SearchRequestID,
@@ -40,9 +39,7 @@ pub(super) async fn Fn(Matches:&Value, SearchRequestID:u64) {
 		#[cfg(not(feature = "ReactorBestEffort"))]
 		match Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
-
 			"$handleTextSearchResult".to_string(),
-
 			Payload,
 		)
 		.await
@@ -52,9 +49,7 @@ pub(super) async fn Fn(Matches:&Value, SearchRequestID:u64) {
 			Err(Error) => {
 				crate::dev_log!(
 					"search",
-
 					"warn: [FindTextInFiles] $handleTextSearchResult failed: {:?}",
-
 					Error
 				);
 			},

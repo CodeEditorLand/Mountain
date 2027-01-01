@@ -9,5 +9,5 @@
 //! - Static identifier only.
 
 /// Tile id.
-pub const Const:&str =
+pub const Const: &str =
 	"Mountain/ExtHostRPC/MainThreadCommandsShape/$executeCommand";

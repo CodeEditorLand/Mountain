@@ -24,7 +24,5 @@ pub mod Protection;
 pub mod Schema;
 
 pub use Compression::*;
-
 pub use Protection::*;
-
 pub use Schema::*;

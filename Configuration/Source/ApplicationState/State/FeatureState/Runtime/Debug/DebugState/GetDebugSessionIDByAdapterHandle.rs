@@ -2,18 +2,16 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl DebugDebugStateRow {
-
 	/// Resolves the session id that owns an ext-host debug adapter handle.
 	pub fn GetDebugSessionIDByAdapterHandle(
 		&self,
 
-		Handle:u32,
+		Handle: u32,
 	) -> Option<String> {
 		let mut Found = None;
 
 		let _ = self.DebugAdapterHandles.scan::<String, ()>(
 			..,
-
 			|SessionID, StoredHandle| {
 				if *StoredHandle == Handle {
 					Found = Some(SessionID.clone());
@@ -29,12 +27,11 @@ impl DebugDebugStateRow {
 
 #[cfg(feature = "ReactorDebug")]
 impl DebugDebugStateRow {
-
 	/// Resolves the session id that owns an ext-host debug adapter handle.
 	pub fn GetDebugSessionIDByAdapterHandle(
 		&self,
 
-		Handle:u32,
+		Handle: u32,
 	) -> Option<String> {
 		self.Sessions.Read(|Snapshot| {
 			let mut Found = None;
@@ -51,9 +48,9 @@ impl DebugDebugStateRow {
 }
 
 use std::sync::{
-		Arc,
-		atomic::{AtomicU64, Ordering},
-	};
+	Arc,
+	atomic::{AtomicU64, Ordering},
+};
 
 use parking_lot::Mutex;
 

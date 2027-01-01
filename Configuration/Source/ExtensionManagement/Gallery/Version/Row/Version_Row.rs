@@ -2,22 +2,21 @@
 
 /// One row of the gallery `versions` array.
 pub(in crate::ExtensionManagement::Gallery) fn Fn(
-	Version:&str,
+	Version: &str,
 
-	TargetPlatform:&str,
+	TargetPlatform: &str,
 
-	PreRelease:bool,
+	PreRelease: bool,
 
-	Download:&str,
+	Download: &str,
 
-	Engine:&str,
+	Engine: &str,
 
-	Signature:&str,
+	Signature: &str,
 
-	Translations:&[(String, String)],
+	Translations: &[(String, String)],
 ) -> Value {
-
-	let mut Files:Vec<Value> = Vec::new();
+	let mut Files: Vec<Value> = Vec::new();
 
 	if !Download.is_empty() {
 		Files.push(json!({

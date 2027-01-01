@@ -41,7 +41,7 @@ rejections per workspace session** to **zero**.
   `/Volumes/...` on macOS stop rejecting their own descendants. Reject details
   now log under the `vfs` tag.
 - **`Identifier:String` field** on `SourceControlManagementProviderDTO` in
-  [Common][Common] 🧑🏻‍🏭, threaded through
+  [`Common`][Common] 🧑🏻‍🏭, threaded through
   `Environment/SourceControlManagementProvider.rs` so SCM replay re-emits with
   the original provider id (`git`, `github`, `hg`, ...) instead of a hardcoded
   fallback.

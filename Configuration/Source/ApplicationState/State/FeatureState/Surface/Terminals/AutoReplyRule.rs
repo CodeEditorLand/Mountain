@@ -11,15 +11,14 @@
 /// an output chunk only custom rules are sent.
 #[derive(Clone, Debug)]
 pub struct TerminalsAutoReplyRule {
-
 	/// Text fragment to match against PTY output lines.
-	pub Match:String,
+	pub Match: String,
 
 	/// Response text to write back when `Match` is found.
-	pub Answer:String,
+	pub Answer: String,
 
 	/// Whether the answer was provided by the user (vs. a default).
-	pub UseCustomAnswer:bool,
+	pub UseCustomAnswer: bool,
 }
 
 use std::sync::Arc;

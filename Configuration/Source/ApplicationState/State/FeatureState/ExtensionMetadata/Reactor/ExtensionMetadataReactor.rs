@@ -6,12 +6,13 @@ use ::Reactor::{
 	Actor::{Outbox, Reactor},
 	Latest,
 };
-
 use bbtree::BBTreeMap;
-
 use serde_json::{Map, Value, json};
 
-use super::{Command::Command, Snapshot::ReactorSnapshotTypeType as SnapshotMap};
+use super::{
+	Command::Command,
+	Snapshot::ReactorSnapshotTypeType as SnapshotMap,
+};
 
 /// Typed reactor that solely owns the extension metadata map.
 ///
@@ -20,22 +21,20 @@ use super::{Command::Command, Snapshot::ReactorSnapshotTypeType as SnapshotMap};
 /// map, publishes a new immutable snapshot through `Reactor::Latest`, then
 /// replies so a writer that awaits the reply can immediately observe it.
 pub struct ExtensionMetadataReactor {
-
 	/// The metadata map owned by this actor, keyed by extension id.
-	Metadata:SnapshotMap,
+	Metadata: SnapshotMap,
 
 	/// Latest-value cell shared with the handle's snapshot readers.
-	Snapshot:Latest<Arc<SnapshotMap>>,
+	Snapshot: Latest<Arc<SnapshotMap>>,
 }
 
 impl ExtensionMetadataReactor {
-
 	/// Creates a reactor owning a copy of `Initial` and publishing snapshots
 	/// to `Snapshot`.
 	pub fn new(
-		Initial:Arc<SnapshotMap>,
+		Initial: Arc<SnapshotMap>,
 
-		Snapshot:Latest<Arc<SnapshotMap>>,
+		Snapshot: Latest<Arc<SnapshotMap>>,
 	) -> Self {
 		let Metadata = BBTreeMap::new();
 
@@ -76,7 +75,7 @@ impl ExtensionMetadataReactor {
 
 	/// Shallow-merges `Metadata` into the object stored for `ID`, or into a
 	/// fresh object when the entry is missing or not an object.
-	fn Merge(&mut self, ID:&str, Metadata:&Map<String, Value>) -> Value {
+	fn Merge(&mut self, ID: &str, Metadata: &Map<String, Value>) -> Value {
 		let mut Merged = self
 			.Metadata
 			.read(ID, |_, Stored| Stored.clone())
@@ -101,12 +100,15 @@ impl ExtensionMetadataReactor {
 }
 
 impl Reactor for ExtensionMetadataReactor {
-
 	type Command = Command;
 
 	type Event = ();
 
-	fn handle(&mut self, command:Self::Command, _out:&mut Outbox<Self::Event>) {
+	fn handle(
+		&mut self,
+		command: Self::Command,
+		_out: &mut Outbox<Self::Event>,
+	) {
 		match command {
 			Command::Merge { id, metadata, reply } => {
 				let Merged = self.Merge(&id, &metadata);
@@ -134,7 +136,7 @@ impl Reactor for ExtensionMetadataReactor {
 			Command::Clear { reply } => {
 				// Mirrors the default `Clear`: collect every key, remove each
 				// one, and count how many removals actually found an entry.
-				let mut Keys:Vec<String> = Vec::new();
+				let mut Keys: Vec<String> = Vec::new();
 
 				let _ = self.Metadata.scan::<String, ()>(.., |Key, _| {
 					Keys.push(Key.clone());

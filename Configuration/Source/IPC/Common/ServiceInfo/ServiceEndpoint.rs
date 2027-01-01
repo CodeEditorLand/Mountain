@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ServiceInfoServiceEndpoint`: network endpoint metadata holding `Protocol`, `Address`, `Port`
-//!   and an optional `Path`.
+//! - `ServiceInfoServiceEndpoint`: network endpoint metadata holding
+//!   `Protocol`, `Address`, `Port` and an optional `Path`.
 //! - `new(<Protocol>, <Address>, <Port>) -> Self`: builds an endpoint with
 //!   `Path: None`; `Protocol` is stored as given.
 //! - `NewUnix(<Path>) -> Self`: builds a UDS endpoint with `Protocol: "unix"`,
@@ -20,18 +20,17 @@ pub mod NewUnix;
 /// One network endpoint.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ServiceInfoServiceEndpoint {
-
 	/// Protocol name, for example `"tcp"` or `"unix"`.
-	pub Protocol:String,
+	pub Protocol: String,
 
 	/// Host address or socket address.
-	pub Address:String,
+	pub Address: String,
 
 	/// TCP or UDP port; `0` for a UDS endpoint.
-	pub Port:u16,
+	pub Port: u16,
 
 	/// Optional Unix domain socket path.
-	pub Path:Option<String>,
+	pub Path: Option<String>,
 }
 
 use serde::{Deserialize, Serialize};

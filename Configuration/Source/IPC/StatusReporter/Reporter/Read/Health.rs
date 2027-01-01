@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(&Struct) -> Result<HealthMonitor, String>`: returns a copy of the
-//!   `HealthMonitor::HealthHealthMonitorRow` that `Reporter::Check::Health` last wrote.
+//!   `HealthMonitor::HealthHealthMonitorRow` that `Reporter::Check::Health`
+//!   last wrote.
 //! - Refuses a poisoned `health_monitor` lock (mechanism: `map_err` returns
 //!   `Err`).
 //!
@@ -16,8 +17,9 @@
 ///
 /// # Errors
 /// Returns a string error when the health-monitor lock is poisoned.
-pub(crate) fn Fn(Reporter:&StatusReporterReporter) -> Result<HealthMonitor, String> {
-
+pub(crate) fn Fn(
+	Reporter: &StatusReporterReporter,
+) -> Result<HealthMonitor, String> {
 	let Monitor = Reporter.health_monitor.lock().map_err(|Error| {
 		format!("Failed to access health monitor: {}", Error)
 	})?;

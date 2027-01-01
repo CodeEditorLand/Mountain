@@ -31,72 +31,72 @@
 /// placeholder so the surrounding struct remains `Debug`-printable.
 #[derive(Clone, Serialize, Deserialize)]
 pub struct SurfaceTerminalStateDTO {
-
 	// --- Identifiers ---
 	/// Unique terminal identifier
-	pub Identifier:u64,
+	pub Identifier: u64,
 
 	/// Terminal display name
 	#[serde(skip_serializing_if = "String::is_empty")]
-	pub Name:String,
+	pub Name: String,
 
 	/// OS process identifier (if running)
-	pub OSProcessIdentifier:Option<u32>,
+	pub OSProcessIdentifier: Option<u32>,
 
 	// --- Configuration ---
 	/// Shell executable path
 	#[serde(skip_serializing_if = "String::is_empty")]
-	pub ShellPath:String,
+	pub ShellPath: String,
 
 	/// Shell launch arguments
 	#[serde(skip_serializing_if = "Vec::is_empty")]
-	pub ShellArguments:Vec<String>,
+	pub ShellArguments: Vec<String>,
 
 	/// Current working directory
-	pub CurrentWorkingDirectory:Option<PathBuf>,
+	pub CurrentWorkingDirectory: Option<PathBuf>,
 
 	/// Environment variables map
 	#[serde(skip_serializing_if = "Option::is_none")]
-	pub EnvironmentVariables:Option<BBTreeMap<String, Option<String>>>,
+	pub EnvironmentVariables: Option<BBTreeMap<String, Option<String>>>,
 
 	/// Whether this is a PTY terminal
-	pub IsPTY:bool,
+	pub IsPTY: bool,
 
 	/// Dynamic title set by `localPty:updateProperty` (property 2 = Title,
 	/// 3 = OverrideName). Starts as empty; non-empty values override
 	/// the `Name` shown in the workbench tab.
 	#[serde(skip_serializing_if = "String::is_empty")]
-	pub Title:String,
+	pub Title: String,
 
 	/// Shell type identifier forwarded by the workbench via
 	/// `localPty:updateProperty` (property 5 = ShellType). Free-form
 	/// string label e.g. `"bash"`, `"zsh"`, `"fish"`, `"pwsh"`.
 	#[serde(skip_serializing_if = "Option::is_none")]
-	pub ShellType:Option<String>,
+	pub ShellType: Option<String>,
 
 	// --- Runtime Handles ---
 	/// Channel for sending input to PTY
 	#[serde(skip)]
-	pub PTYInputTransmitter:Option<TokioMPSC::Sender<String>>,
+	pub PTYInputTransmitter: Option<TokioMPSC::Sender<String>>,
 
 	/// Handle for output reader task
 	#[serde(skip)]
-	pub ReaderTaskHandle:Option<Arc<TokioMutex<Option<JoinHandle<()>>>>>,
+	pub ReaderTaskHandle: Option<Arc<TokioMutex<Option<JoinHandle<()>>>>>,
 
 	/// Handle for process wait task
 	#[serde(skip)]
-	pub ProcessWaitHandle:Option<Arc<TokioMutex<Option<JoinHandle<()>>>>>,
+	pub ProcessWaitHandle: Option<Arc<TokioMutex<Option<JoinHandle<()>>>>>,
 
 	/// Master PTY handle kept alive for `Resize` and for ownership semantics
 	/// (dropping the master closes the slave, terminating the shell).
 	#[serde(skip)]
-	pub PTYMaster:Option<PTYMasterHandle::TerminalStateDTOPTYMasterHandle>,
+	pub PTYMaster: Option<PTYMasterHandle::TerminalStateDTOPTYMasterHandle>,
 
 	/// Duplicated killer handle for the spawned shell. Kept in state so
 	/// `DisposeTerminal` can terminate the child while the wait task owns the
 	/// original `Child`.
 	#[serde(skip)]
-	pub ProcessKiller:Option<ProcessKillerHandle::TerminalStateDTOProcessKillerHandle>,
+	pub ProcessKiller:
+		Option<ProcessKillerHandle::TerminalStateDTOProcessKillerHandle>,
 
 	/// Whether the workbench has announced `localPty:start` for this terminal.
 	/// While false, PTY output is buffered but not emitted to Sky, because the
@@ -104,37 +104,37 @@ pub struct SurfaceTerminalStateDTO {
 	/// would drop the first chunks (notably PowerShell's `ESC[6n` cursor
 	/// query, without which PSReadLine never draws a prompt).
 	#[serde(skip)]
-	pub PTYStarted:bool,
+	pub PTYStarted: bool,
 
 	/// Output chunks produced before `PTYStarted` became true, held here
 	/// (bounded by `MaxBufferedBytes`) so `localPty:start` can take and replay
 	/// them atomically without depending on the shared replay-buffer map.
 	#[serde(skip)]
-	pub PendingOutput:Vec<u8>,
+	pub PendingOutput: Vec<u8>,
 
 	/// Last terminal dimensions reported by `localPty:createProcess` or
 	/// `localPty:resize`. Replay entries and revived PTYs use these instead of
 	/// an arbitrary default so restored output wraps exactly as it did live.
 	#[serde(default = "DefaultColumns")]
-	pub Columns:u16,
+	pub Columns: u16,
 
 	/// Last terminal row count (see `Columns`).
 	#[serde(default = "DefaultRows")]
-	pub Rows:u16,
+	pub Rows: u16,
 
 	/// Per-terminal shell-integration nonce injected into `VSCODE_NONCE`.
 	#[serde(skip)]
-	pub ShellIntegrationNonce:String,
+	pub ShellIntegrationNonce: String,
 
 	/// Serialized normal-buffer output captured before an application restart,
 	/// prepended to live reattach replays for this revived terminal.
 	#[serde(skip)]
-	pub ReplaySeed:Option<Vec<u8>>,
+	pub ReplaySeed: Option<Vec<u8>>,
 
 	/// Original terminal id when this terminal was revived from persisted
 	/// state; layout expansion resolves old layout ids through it.
 	#[serde(default)]
-	pub RestoredFromID:u64,
+	pub RestoredFromID: u64,
 }
 
 /// Default terminal width when a launch carries no dimensions.
@@ -164,15 +164,10 @@ pub mod ImplDebug;
 use std::{path::PathBuf, sync::Arc};
 
 use bbtree::unsync::BBTreeMap;
-
 use parking_lot::Mutex;
-
 use portable_pty::MasterPty;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::Value;
-
 use tokio::{
 	sync::{Mutex as TokioMutex, mpsc as TokioMPSC},
 	task::JoinHandle,

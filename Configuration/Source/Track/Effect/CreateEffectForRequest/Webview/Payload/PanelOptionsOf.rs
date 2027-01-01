@@ -4,11 +4,10 @@
 /// `webviewOptions`, `options`) into the single `options` object Sky reads,
 /// then overlays any explicit `Extra` options object.
 pub fn Fn(
-	InitData:&Value,
+	InitData: &Value,
 
-	Extra:Option<&Value>,
+	Extra: Option<&Value>,
 ) -> serde_json::Map<String, Value> {
-
 	let mut Options = serde_json::Map::new();
 
 	for Key in ["panelOptions", "webviewOptions", "options"] {

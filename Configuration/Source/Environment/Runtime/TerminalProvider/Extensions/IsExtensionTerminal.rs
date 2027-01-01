@@ -1,8 +1,7 @@
 //! # LibraryMountain::Environment::Runtime::TerminalProvider::Extensions::IsExtensionTerminal: leaf
 
 /// Whether `TerminalID` is an extension-owned pseudoterminal.
-pub(crate) fn Fn(TerminalID:u64) -> bool {
-
+pub(crate) fn Fn(TerminalID: u64) -> bool {
 	ExtensionTerminalMap().read(&TerminalID, |_, _| ()).is_some()
 }
 
@@ -19,11 +18,8 @@ use Common::{
 	LanguageFeature::DTO::ProviderType,
 	Services::Surface::Terminal::Provider::TerminalProviderTrait as _,
 };
-
 use async_trait::async_trait;
-
 use parking_lot::Mutex;
-
 use portable_pty::{
 	CommandBuilder,
 	MasterPty,
@@ -31,11 +27,8 @@ use portable_pty::{
 	PtySize,
 	PtySystem,
 };
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use tokio::sync::mpsc as TokioMPSC;
 
 use super::{
@@ -45,7 +38,6 @@ use super::{
 	},
 	ExtensionTerminalMap::Fn as ExtensionTerminalMap,
 };
-
 use crate::{
 	ApplicationState::DTO::{
 		Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,

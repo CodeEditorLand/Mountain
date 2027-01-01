@@ -8,10 +8,9 @@
 //!   `VSCode::NavigationHistory`, `VSCode::Keybindings`,
 //!   `VSCode::OutputChannels`, `VSCode::TerminalState`, `VSCode::Debug` and
 //!   `VSCode::ExtensionState`, followed by `VSCode::Documents`,
-//!   `VSCode::ScannedExtensions` and
-//!   `VSCode::ProviderRegistration`, followed by `VSCode::TreeViews` and
-//!   `VSCode::Webviews`, followed by `VSCode::Decorations`,
-//!   `VSCode::LifecyclePhases`, `VSCode::WhenClauses`,
+//!   `VSCode::ScannedExtensions` and `VSCode::ProviderRegistration`, followed
+//!   by `VSCode::TreeViews` and `VSCode::Webviews`, followed by
+//!   `VSCode::Decorations`, `VSCode::LifecyclePhases`, `VSCode::WhenClauses`,
 //!   `VSCode::WorkspaceFolders` and `VSCode::WorkspaceTrust`, followed by
 //!   `VSCode::LanguageDetection` and `VSCode::TextPositions`. Every expected
 //!   value is taken from vendored VS Code tests or source under
@@ -97,8 +96,8 @@
 //!   TypeScript/Node service (`TierGate::External`), so Mountain keeps no
 //!   native Tasks surface to certify against the VS Code oracles.
 //! - `VSCode::Documents` exercises the real `Documents` open-document registry
-//!   and `DocumentStateDTO` text-model methods (including upstream
-//!   majority-EOL mixed-ending normalisation) against
+//!   and `DocumentStateDTO` text-model methods (including upstream majority-EOL
+//!   mixed-ending normalisation) against
 //!   `workbench/api/common/extHostDocumentsAndEditors.ts`,
 //!   `workbench/api/common/extHostDocumentData.ts`,
 //!   `workbench/api/test/browser/extHostDocumentsAndEditors.test.ts`,
@@ -210,10 +209,10 @@
 //!   report keeps the report's zero-failure, zero-gap invariant; register
 //!   `GapSuites()` separately when the gap inventory should be visible.
 //! - Every check runs in isolation; a panic becomes `Failed` with the panic
-//!   message. Filesystem fixtures live in a fresh unique `Runtime::TempDirectory`
-//!   removed when the suite finishes; storage checks use fresh
-//!   `ConfigurationState` handles with unique keys. No external network,
-//!   sidecar or extension host is used.
+//!   message. Filesystem fixtures live in a fresh unique
+//!   `Runtime::TempDirectory` removed when the suite finishes; storage checks
+//!   use fresh `ConfigurationState` handles with unique keys. No external
+//!   network, sidecar or extension host is used.
 //!
 //! ## Limits
 //!
@@ -269,13 +268,13 @@
 //!   persistence helpers `WorkspaceTrustStorageKey`,
 //!   `LoadPersistedWorkspaceTrust` and `PersistWorkspaceTrust` require a full
 //!   `MountainEnvironment` with a Tauri `AppHandle` and are not exercised.
-//!   Mountain's `workspace.trust.<identifier>` storage key is Mountain-specific;
-//!   the stock renderer's `content.trust.model.key` (`workspaceTrust.ts:43`) is
-//!   mirrored into it by `WatchWorkspaceTrustBridge` /
-//!   `PublishWorkspaceTrustBridge`; neither format is asserted here. The fresh state is
-//!   fixed untrusted rather than derived from
-//!   `security.workspace.trust.emptyWindow`. Trust change events, transition
-//!   participants, trusted-folder lists, remote authority trust and
+//!   Mountain's `workspace.trust.<identifier>` storage key is
+//!   Mountain-specific; the stock renderer's `content.trust.model.key`
+//!   (`workspaceTrust.ts:43`) is mirrored into it by
+//!   `WatchWorkspaceTrustBridge` / `PublishWorkspaceTrustBridge`; neither
+//!   format is asserted here. The fresh state is fixed untrusted rather than
+//!   derived from `security.workspace.trust.emptyWindow`. Trust change events,
+//!   transition participants, trusted-folder lists, remote authority trust and
 //!   `acceptsOutOfWorkspaceFiles` are not modelled by `WorkspaceState` and are
 //!   not asserted.
 //! - Search helpers are not added as passing suites: `FileSearchURLs` dedupes
@@ -360,54 +359,30 @@ use Reactor::Conformance::Suite;
 
 /// Builds the twenty-four VS Code-derived parity suites in fixed report order.
 pub fn Suites() -> Vec<Suite> {
-
 	vec![
 		FileSystem::Fn(),
-
 		Configuration::Fn(),
-
 		Workspace::Fn(),
-
 		Storage::Fn(),
-
 		Diagnostics::Fn(),
-
 		WorkingCopy::Fn(),
-
 		NavigationHistory::Fn(),
-
 		Keybindings::Fn(),
-
 		OutputChannels::Fn(),
-
 		TerminalState::Fn(),
-
 		Debug::Fn(),
-
 		ExtensionState::Fn(),
-
 		Documents::Fn(),
-
 		ScannedExtensions::Fn(),
-
 		ProviderRegistration::Fn(),
-
 		TreeViews::Fn(),
-
 		Webviews::Fn(),
-
 		Decorations::Fn(),
-
 		LifecyclePhases::Fn(),
-
 		WhenClauses::Fn(),
-
 		WorkspaceFolders::Fn(),
-
 		WorkspaceTrust::Fn(),
-
 		LanguageDetection::Fn(),
-
 		TextPositions::Fn(),
 	]
 }

@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -11,7 +10,7 @@ fn Fn() {
 	Runtime.block_on(async {
 		let State = ConfigurationState::default();
 
-		let TargetEvents:Arc<Mutex<Vec<Scope>>> =
+		let TargetEvents: Arc<Mutex<Vec<Scope>>> =
 			Arc::new(Mutex::new(Vec::new()));
 
 		let _TargetSubscription = {
@@ -40,7 +39,7 @@ fn Fn() {
 		}
 
 		for CurrentScope in [Scope::Global, Scope::WorkSpace] {
-			let ScopeEvents:Arc<Mutex<Vec<Event>>> =
+			let ScopeEvents: Arc<Mutex<Vec<Event>>> =
 				Arc::new(Mutex::new(Vec::new()));
 
 			let _ScopeSubscription = {
@@ -48,9 +47,7 @@ fn Fn() {
 
 				State.OnDidChangeMementoValue(
 					CurrentScope,
-
 					None,
-
 					move |Event| {
 						Sink.lock()
 							.expect("value events lock")
@@ -67,20 +64,15 @@ fn Fn() {
 			State
 				.SetMementoValue(
 					CurrentScope,
-
 					"test.target1".to_string(),
-
 					json!("value1"),
-
 					Some(Target::Machine),
-
 					false,
 				)
 				.await;
 
 			assert_eq!(
 				State.GetMementoKeysForTarget(CurrentScope, Target::Machine),
-
 				vec!["test.target1".to_string()]
 			);
 
@@ -106,7 +98,9 @@ fn Fn() {
 
 				let Event = Events
 					.iter()
-					.find(|Event| Event.Body.Key.as_deref() == Some("test.target1"))
+					.find(|Event| {
+						Event.Body.Key.as_deref() == Some("test.target1")
+					})
 					.expect("value event");
 
 				assert_eq!(Event.Body.Scope, CurrentScope);
@@ -130,13 +124,9 @@ fn Fn() {
 			State
 				.SetMementoValue(
 					CurrentScope,
-
 					"test.target1".to_string(),
-
 					json!("otherValue1"),
-
 					Some(Target::Machine),
-
 					false,
 				)
 				.await;
@@ -145,7 +135,6 @@ fn Fn() {
 				State
 					.GetMementoKeysForTarget(CurrentScope, Target::Machine)
 					.len(),
-
 				1
 			);
 
@@ -158,7 +147,9 @@ fn Fn() {
 
 				let Event = Events
 					.iter()
-					.find(|Event| Event.Body.Key.as_deref() == Some("test.target1"))
+					.find(|Event| {
+						Event.Body.Key.as_deref() == Some("test.target1")
+					})
 					.expect("value event");
 
 				assert_eq!(Event.Body.Target, Some(Target::Machine));
@@ -176,13 +167,9 @@ fn Fn() {
 			State
 				.SetMementoValue(
 					CurrentScope,
-
 					"test.target1".to_string(),
-
 					json!("otherValue1"),
-
 					Some(Target::User),
-
 					false,
 				)
 				.await;
@@ -202,7 +189,6 @@ fn Fn() {
 
 			assert_eq!(
 				State.GetMementoKeysForTarget(CurrentScope, Target::User),
-
 				vec!["test.target1".to_string()]
 			);
 
@@ -214,13 +200,9 @@ fn Fn() {
 			State
 				.SetMementoValue(
 					CurrentScope,
-
 					"test.target1".to_string(),
-
 					json!("otherValue1"),
-
 					Some(Target::User),
-
 					false,
 				)
 				.await;
@@ -236,13 +218,9 @@ fn Fn() {
 			State
 				.SetMementoValue(
 					CurrentScope,
-
 					"test.target5".to_string(),
-
 					json!("value1"),
-
 					Some(Target::Machine),
-
 					false,
 				)
 				.await;
@@ -257,13 +235,9 @@ fn Fn() {
 			State
 				.SetMementoValue(
 					CurrentScope,
-
 					"test.target5".to_string(),
-
 					json!("value1"),
-
 					Some(Target::User),
-
 					false,
 				)
 				.await;
@@ -278,13 +252,9 @@ fn Fn() {
 			State
 				.SetMementoValue(
 					CurrentScope,
-
 					"test.target5".to_string(),
-
 					json!("value1"),
-
 					Some(Target::Machine),
-
 					false,
 				)
 				.await;
@@ -299,13 +269,9 @@ fn Fn() {
 			State
 				.SetMementoValue(
 					CurrentScope,
-
 					"test.target5".to_string(),
-
 					json!("value1"),
-
 					Some(Target::Machine),
-
 					false,
 				)
 				.await;
@@ -324,13 +290,9 @@ fn Fn() {
 			State
 				.SetMementoValue(
 					CurrentScope,
-
 					"test.target1".to_string(),
-
 					json!("value1"),
-
 					Some(Target::Machine),
-
 					false,
 				)
 				.await;
@@ -338,13 +300,9 @@ fn Fn() {
 			State
 				.SetMementoValue(
 					CurrentScope,
-
 					"test.target2".to_string(),
-
 					json!("value2"),
-
 					Some(Target::Machine),
-
 					false,
 				)
 				.await;
@@ -352,13 +310,9 @@ fn Fn() {
 			State
 				.SetMementoValue(
 					CurrentScope,
-
 					"test.target3".to_string(),
-
 					json!("value3"),
-
 					Some(Target::Machine),
-
 					false,
 				)
 				.await;
@@ -367,7 +321,6 @@ fn Fn() {
 				State
 					.GetMementoKeysForTarget(CurrentScope, Target::Machine)
 					.len(),
-
 				3
 			);
 
@@ -375,13 +328,9 @@ fn Fn() {
 			State
 				.SetMementoValue(
 					CurrentScope,
-
 					"test.target4".to_string(),
-
 					json!("value1"),
-
 					Some(Target::Machine),
-
 					false,
 				)
 				.await;
@@ -390,7 +339,6 @@ fn Fn() {
 				State
 					.GetMementoKeysForTarget(CurrentScope, Target::Machine)
 					.len(),
-
 				4
 			);
 
@@ -404,7 +352,6 @@ fn Fn() {
 				State
 					.GetMementoKeysForTarget(CurrentScope, Target::Machine)
 					.len(),
-
 				3
 			);
 
@@ -418,7 +365,9 @@ fn Fn() {
 
 				let Event = Events
 					.iter()
-					.find(|Event| Event.Body.Key.as_deref() == Some("test.target4"))
+					.find(|Event| {
+						Event.Body.Key.as_deref() == Some("test.target4")
+					})
 					.expect("removal event");
 
 				assert_eq!(Event.Body.Kind, Kind::Clear);
@@ -436,9 +385,7 @@ fn Fn() {
 			State
 				.ReplaceMementoValues(
 					CurrentScope,
-
 					BBTreeMap::from([("fresh".to_string(), json!(1))]),
-
 					false,
 				)
 				.await;
@@ -457,7 +404,6 @@ fn Fn() {
 
 			assert_eq!(
 				State.GetMementoKeys(CurrentScope),
-
 				vec!["fresh".to_string()]
 			);
 
@@ -470,9 +416,11 @@ fn Fn() {
 		// Unfiltered keys include records whose target metadata has not
 		// propagated; filtered keys exclude them
 		// (storageService.test.ts:57-64).
-		State.ReplaceMementoValues(Scope::Global, BBTreeMap::new(), false).await;
+		State
+			.ReplaceMementoValues(Scope::Global, BBTreeMap::new(), false)
+			.await;
 
-		let MarkerEvents:Arc<Mutex<Vec<Event>>> =
+		let MarkerEvents: Arc<Mutex<Vec<Event>>> =
 			Arc::new(Mutex::new(Vec::new()));
 
 		let _MarkerSubscription = {
@@ -490,20 +438,15 @@ fn Fn() {
 		State
 			.SetMementoValue(
 				Scope::Global,
-
 				"test.independentRecord".to_string(),
-
 				json!("content"),
-
 				Some(Target::Machine),
-
 				false,
 			)
 			.await;
 
 		assert_eq!(
 			State.GetGlobalMementoKeysForTarget(Target::Machine),
-
 			vec!["test.independentRecord".to_string()]
 		);
 
@@ -515,13 +458,9 @@ fn Fn() {
 		State
 			.SetMementoValue(
 				Scope::Global,
-
 				TARGET_KEY.to_string(),
-
 				json!("{}"),
-
 				Some(Target::Machine),
-
 				false,
 			)
 			.await;
@@ -555,32 +494,25 @@ fn Fn() {
 		State
 			.SetMementoValue(
 				Scope::WorkSpace,
-
 				"workspace.key".to_string(),
-
 				json!(1),
-
 				Some(Target::User),
-
 				false,
 			)
 			.await;
 
 		assert_eq!(
 			State.GetWorkSpaceMementoKeysForTarget(Target::User),
-
 			vec!["workspace.key".to_string()]
 		);
 
 		assert_eq!(
 			State.GetWorkSpaceMementoKeys(),
-
 			State.GetMementoKeys(Scope::WorkSpace)
 		);
 
 		assert_eq!(
 			State.GetGlobalMementoKeysForTarget(Target::User),
-
 			State.GetMementoKeysForTarget(Scope::Global, Target::User)
 		);
 
@@ -589,9 +521,7 @@ fn Fn() {
 		State
 			.SetGlobalMementoValueWithTarget(
 				"helper.machine".to_string(),
-
 				json!("m"),
-
 				Target::Machine,
 			)
 			.await;
@@ -599,9 +529,7 @@ fn Fn() {
 		State
 			.SetWorkSpaceMementoValueWithTarget(
 				"helper.user".to_string(),
-
 				json!("u"),
-
 				Target::User,
 			)
 			.await;
@@ -633,6 +561,7 @@ fn Fn() {
 use std::sync::{Arc, Mutex};
 
 use serde_json::json;
+use bbtree::unsync::BBTreeMap;
 
 use crate::ApplicationState::State::ConfigurationState::{
 	MementoChange::{
@@ -644,5 +573,3 @@ use crate::ApplicationState::State::ConfigurationState::{
 	},
 	StateConfigurationState as ConfigurationState,
 };
-
-use bbtree::unsync::BBTreeMap;

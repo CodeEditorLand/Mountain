@@ -29,21 +29,18 @@
 ///
 /// # Errors
 /// Never returns `Err`; the `Result` matches the periodic-loop call shape.
-pub(crate) async fn Fn(Reporter:&StatusReporterReporter) -> Result<Vec<ServiceInfo>, String> {
-
+pub(crate) async fn Fn(
+	Reporter: &StatusReporterReporter,
+) -> Result<Vec<ServiceInfo>, String> {
 	dev_log!("lifecycle", "Starting service discovery");
 
 	let mut Services = Vec::new();
 
 	let Core = vec![
 		("EditorService", "1.0.0", ServiceStatus::Running),
-
 		("ExtensionHostService", "1.0.0", ServiceStatus::Running),
-
 		("ConfigurationService", "1.0.0", ServiceStatus::Running),
-
 		("FileService", "1.0.0", ServiceStatus::Running),
-
 		("StorageService", "1.0.0", ServiceStatus::Running),
 	];
 
@@ -52,38 +49,38 @@ pub(crate) async fn Fn(Reporter:&StatusReporterReporter) -> Result<Vec<ServiceIn
 			+ Services.len() as u16;
 
 		Services.push(ServiceInfo {
-			dependencies:Dependencies::Fn(Name),
+			dependencies: Dependencies::Fn(Name),
 
-			endpoint:Some(format!("localhost:{}", Port)),
+			endpoint: Some(format!("localhost:{}", Port)),
 
-			last_heartbeat:Now::Fn(),
+			last_heartbeat: Now::Fn(),
 
-			metrics:ServiceMetrics {
-				cpu_usage:Processor::Fn(Name),
+			metrics: ServiceMetrics {
+				cpu_usage: Processor::Fn(Name),
 
-				error_rate:Errors::Fn(Name),
+				error_rate: Errors::Fn(Name),
 
-				last_updated:Now::Fn(),
+				last_updated: Now::Fn(),
 
-				memory_usage:Memory::Fn(Name),
+				memory_usage: Memory::Fn(Name),
 
-				response_time:Response::Fn(Name),
+				response_time: Response::Fn(Name),
 
-				throughput:Throughput::Fn(Name),
+				throughput: Throughput::Fn(Name),
 			},
 
-			name:Name.to_string(),
+			name: Name.to_string(),
 
-			port:Some(Port),
+			port: Some(Port),
 
-			status:Status.clone(),
+			status: Status.clone(),
 
-			uptime:Hosted::Time::Now_Millis::Fn()
+			uptime: Hosted::Time::Now_Millis::Fn()
 				.checked_sub(Reporter.start_time)
 				.map(|Each| Each / 1000)
 				.unwrap_or(0),
 
-			version:Version.to_string(),
+			version: Version.to_string(),
 		});
 	}
 
@@ -103,9 +100,7 @@ pub(crate) async fn Fn(Reporter:&StatusReporterReporter) -> Result<Vec<ServiceIn
 
 	dev_log!(
 		"lifecycle",
-
 		"[StatusReporter] Service discovery completed: {} services found",
-
 		Services.len()
 	);
 
@@ -114,14 +109,12 @@ pub(crate) async fn Fn(Reporter:&StatusReporterReporter) -> Result<Vec<ServiceIn
 		.Environment
 		.ApplicationHandle
 		.emit("mountain_service_discovery", &Services)
-
 	{
 		Ok(()) => {},
 
 		Err(Error) => {
 			dev_log!(
 				"lifecycle",
-
 				"error: [StatusReporter] Failed to emit service discovery \
 				 event: {}",
 				Error

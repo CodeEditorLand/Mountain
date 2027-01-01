@@ -12,13 +12,11 @@
 /// Reads all string/DWORD values under one registry key.
 #[cfg(windows)]
 pub(crate) fn Fn(
-	Key:&str,
+	Key: &str,
 ) -> Result<BBTreeMap<String, (String, String)>, String> {
-
 	let Output = Hosted::Process::Run::Block(
 		&Hosted::Process::Specification::New("reg")
 			.With_Arguments(["query", Key]),
-
 		&Hosted::Process::Cancellation::New(),
 	)
 	.map_err(|Error| {
@@ -28,7 +26,6 @@ pub(crate) fn Fn(
 	if !Output.Success {
 		return Err(format!(
 			"nativeHost: reg query '{Key}' exited with {:?}",
-
 			Output.ExitCode
 		));
 	}

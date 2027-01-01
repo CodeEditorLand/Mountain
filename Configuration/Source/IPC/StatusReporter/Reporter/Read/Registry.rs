@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(&Struct) -> Result<ServiceRegistry, String>`: awaits the registry read
-//!   lock and returns a copy of the `ServiceRegistry::HealthServiceRegistryRow` that
-//!   `Reporter::Discover::Service` last wrote.
+//!   lock and returns a copy of the `ServiceRegistry::HealthServiceRegistryRow`
+//!   that `Reporter::Discover::Service` last wrote.
 //!
 //! ## Limits
 //!
@@ -16,8 +16,9 @@
 ///
 /// # Errors
 /// Never returns `Err`; the `Result` matches the shared reader shape.
-pub(crate) async fn Fn(Reporter:&StatusReporterReporter) -> Result<ServiceRegistry, String> {
-
+pub(crate) async fn Fn(
+	Reporter: &StatusReporterReporter,
+) -> Result<ServiceRegistry, String> {
 	let Registry = Reporter.service_registry.read().await;
 
 	Ok(Registry.clone())

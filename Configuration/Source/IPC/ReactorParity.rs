@@ -15,8 +15,8 @@
 //! - `Catalog::Current()` builds the catalog once per process behind
 //!   `OnceLock`; `Catalog::available()` reports the capability set the
 //!   descriptors declare available.
-//! - Every endpoint is built with `Endpoint::requiring(Fidelity::Unverified)` so
-//!   `Policy::Compatible()` accepts declared `Unverified` routes while
+//! - Every endpoint is built with `Endpoint::requiring(Fidelity::Unverified)`
+//!   so `Policy::Compatible()` accepts declared `Unverified` routes while
 //!   `Policy::Parity()` demands `Equivalent` or better. Only descriptor native
 //!   routes claim `Exact`; every generated route claims `Unverified`.
 //! - `Catalog::summary()` returns the runtime parity report: totals, counts by

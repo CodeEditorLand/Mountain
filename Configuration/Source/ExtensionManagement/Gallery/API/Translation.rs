@@ -2,12 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `CoreTranslation::Fn(<Identifier>, <Version>, <TargetPlatform>, <Language>,
-//!   <Options>) -> Result<Option<Value>, String>`: looks up the requested
-//!   locale's `Microsoft.VisualStudio.Code.Translation.<LOCALE>` asset on the
-//!   identifier's gallery row (through the existing `Query_With_Options` owner),
-//!   fetches its URL and answers the parsed translation JSON, or `None` when the
-//!   row, asset, fetch or parse is unavailable.
+//! - `CoreTranslation::Fn(<Identifier>, <Version>, <TargetPlatform>,
+//!   <Language>, <Options>) -> Result<Option<Value>, String>`: looks up the
+//!   requested locale's `Microsoft.VisualStudio.Code.Translation.<LOCALE>`
+//!   asset on the identifier's gallery row (through the existing
+//!   `Query_With_Options` owner), fetches its URL and answers the parsed
+//!   translation JSON, or `None` when the row, asset, fetch or parse is
+//!   unavailable.
 //!
 //! ## Limits
 //!

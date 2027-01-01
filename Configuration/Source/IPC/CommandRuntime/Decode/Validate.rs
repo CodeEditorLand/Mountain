@@ -25,8 +25,8 @@
 //!   `ReactorCodecs` inside the `ReactorDomainCommands` module, so the central
 //!   table always covers every compiled domain row. The derivation is dynamic,
 //!   so adding a domain descriptor row needs no edit here.
-//! - All 158 domain wires are validated; none is skipped. The 99 rows mapped
-//!   by `Decode::Fn`'s descriptor-driven match and the 56 rows mapped by
+//! - All 158 domain wires are validated; none is skipped. The 99 rows mapped by
+//!   `Decode::Fn`'s descriptor-driven match and the 56 rows mapped by
 //!   `Decode::Remaining` are both validated after their manual decode succeeds.
 //!   Every declared domain argument is a positional `JSON`, `String`, `Number`
 //!   or `Bool` slot (no row declares `Path` or `Content`) and each shape is
@@ -53,12 +53,12 @@
 //!     URI arrays, decoration payloads, `localPty` ids and signals and the
 //!     debug source/session payloads) are relaxed to `JSON`, so the derived
 //!     codec accepts every argument vector `Decode::Remaining` accepts.
-//! - `Decode::Fn::Fn::<S>` calls this adapter only after the manual typed decode
-//!   (either the descriptor-driven match or `Decode::Remaining`) has returned
-//!   `Ok(Some(command))`, so inputs the manual decoder rejects keep their exact
-//!   existing error strings (including `Decode::Remaining`'s handler strings);
-//!   a codec failure is returned as the structured `CodecError` rendered with
-//!   `Display`, and no command is produced.
+//! - `Decode::Fn::Fn::<S>` calls this adapter only after the manual typed
+//!   decode (either the descriptor-driven match or `Decode::Remaining`) has
+//!   returned `Ok(Some(command))`, so inputs the manual decoder rejects keep
+//!   their exact existing error strings (including `Decode::Remaining`'s
+//!   handler strings); a codec failure is returned as the structured
+//!   `CodecError` rendered with `Display`, and no command is produced.
 //!
 //! ## Limits
 //!
@@ -77,8 +77,7 @@
 /// Resolves the descriptor codec for `Wire` from the central
 /// `ReactorCodecs::DescriptorCodec` table; `None` when the compiled tables do
 /// not know the wire.
-pub fn Codec_For(Wire:&str) -> Option<DescriptorCodec> {
-
+pub fn Codec_For(Wire: &str) -> Option<DescriptorCodec> {
 	DescriptorCodec::For(Wire)
 }
 
@@ -89,8 +88,7 @@ pub fn Codec_For(Wire:&str) -> Option<DescriptorCodec> {
 ///
 /// Returns the structured `CodecError` when a declared argument is missing or
 /// does not match its derived shape under decode-compatible rules.
-pub fn Fn(Wire:&str, Arguments:&[Value]) -> Result<(), CodecError> {
-
+pub fn Fn(Wire: &str, Arguments: &[Value]) -> Result<(), CodecError> {
 	let Some(Codec) = Codec_For(Wire) else {
 		return Ok(());
 	};
@@ -102,7 +100,6 @@ pub fn Fn(Wire:&str, Arguments:&[Value]) -> Result<(), CodecError> {
 mod Test;
 
 use serde_json::Value;
-
 use Reactor::Codec::CodecError;
 
 use crate::IPC::ReactorCodecs::DescriptorCodec;

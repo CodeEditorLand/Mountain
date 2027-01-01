@@ -13,69 +13,66 @@
 //!
 //! - Internal state only; all access is serialized by the proactor's mutex.
 
-
 use ::Reactor::Ring;
 
 use super::{Configuration, Gap, GapKind, Lane::Lane};
 
 /// The proactor state protected by one mutex.
 pub(super) struct State {
-
 	/// Per-sidecar lanes keyed by sidecar identifier.
-	pub lanes:BBTreeMap<String, Lane>,
+	pub lanes: BBTreeMap<String, Lane>,
 
 	/// Bounded ring of recent gaps, oldest-first.
-	pub gaps:Ring<Gap>,
+	pub gaps: Ring<Gap>,
 
 	/// Monotonic gap sequence assigned on each record.
-	pub gap_sequence:u64,
+	pub gap_sequence: u64,
 
 	/// Jobs accepted into a lane.
-	pub submitted:u64,
+	pub submitted: u64,
 
 	/// Jobs delivered successfully.
-	pub delivered:u64,
+	pub delivered: u64,
 
 	/// Jobs handed to the offline queue.
-	pub queued_offline:u64,
+	pub queued_offline: u64,
 
 	/// Extra delivery attempts after a first failure.
-	pub retried:u64,
+	pub retried: u64,
 
 	/// Jobs evicted by lane overflow.
-	pub dropped:u64,
+	pub dropped: u64,
 
 	/// Jobs that exhausted their attempts.
-	pub failed:u64,
+	pub failed: u64,
 
 	/// Submissions refused before enqueue.
-	pub degraded:u64,
+	pub degraded: u64,
 }
 
 impl State {
-
 	/// Build empty state for `config`.
-	pub(super) fn new(config:Configuration) -> Self {
+	pub(super) fn new(config: Configuration) -> Self {
 		Self {
-			lanes:BBTreeMap::new(),
+			lanes: BBTreeMap::new(),
 
-			gaps:Ring::new(config.gap_capacity),
+			gaps: Ring::new(config.gap_capacity),
 
-			gap_sequence:0,
+			gap_sequence: 0,
 
-			submitted:0,
+			submitted: 0,
 
-			delivered:0,
+			delivered: 0,
 
-			queued_offline:0,
+			queued_offline: 0,
 
-			retried:0,
+			retried: 0,
 
-			dropped:0,
+			dropped: 0,
 
-			failed:0,
+			failed: 0,
 
-			degraded:0,
+			degraded: 0,
 		}
 	}
 
@@ -83,29 +80,24 @@ impl State {
 	pub(super) fn record_gap(
 		&mut self,
 
-		kind:GapKind,
+		kind: GapKind,
 
-		sidecar:&str,
+		sidecar: &str,
 
-		method:&str,
+		method: &str,
 
-		detail:String,
+		detail: String,
 
-		attempts:u32,
+		attempts: u32,
 	) -> Gap {
 		self.gap_sequence = self.gap_sequence.saturating_add(1);
 
 		let gap = Gap::new(
 			kind,
-
 			sidecar,
-
 			method,
-
 			detail,
-
 			attempts,
-
 			self.gap_sequence,
 		);
 

@@ -24,18 +24,16 @@
 /// Reports whether the process runs under Rosetta 2 (macOS) or ARM64
 /// translation (Windows).
 pub async fn Fn() -> Result<Value, String> {
-
 	#[cfg(target_os = "macos")]
 	{
 		// sysctl.proc_translated is stable for the process lifetime.
-		static Rosetta:std::sync::OnceLock<bool> = std::sync::OnceLock::new();
+		static Rosetta: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
 
 		Ok(json!(
 			(*Rosetta.get_or_init(|| {
 				Hosted::Process::Run::Block(
 					&Hosted::Process::Specification::New("sysctl")
 						.With_Arguments(["-n", "sysctl.proc_translated"]),
-
 					&Hosted::Process::Cancellation::New(),
 				)
 				.ok()
@@ -48,36 +46,34 @@ pub async fn Fn() -> Result<Value, String> {
 	#[cfg(target_os = "windows")]
 	{
 		// IsWow64Process2 is stable for the process lifetime.
-		static Translation:std::sync::OnceLock<bool> =
+		static Translation: std::sync::OnceLock<bool> =
 			std::sync::OnceLock::new();
 
 		Ok(json!(
 			(*Translation.get_or_init(|| {
-				const IMAGE_FILE_MACHINE_ARM64:u16 = 0xAA64;
+				const IMAGE_FILE_MACHINE_ARM64: u16 = 0xAA64;
 
 				#[link(name = "kernel32")]
 				unsafe extern "system" {
 					fn GetCurrentProcess() -> *mut core::ffi::c_void;
 
 					fn IsWow64Process2(
-						hProcess:*mut core::ffi::c_void,
+						hProcess: *mut core::ffi::c_void,
 
-						pProcessMachine:*mut u16,
+						pProcessMachine: *mut u16,
 
-						pNativeMachine:*mut u16,
+						pNativeMachine: *mut u16,
 					) -> i32;
 				}
 
-				let mut ProcessMachine:u16 = 0;
+				let mut ProcessMachine: u16 = 0;
 
-				let mut NativeMachine:u16 = 0;
+				let mut NativeMachine: u16 = 0;
 
 				let Succeeded = unsafe {
 					IsWow64Process2(
 						GetCurrentProcess(),
-
 						&mut ProcessMachine,
-
 						&mut NativeMachine,
 					)
 				};

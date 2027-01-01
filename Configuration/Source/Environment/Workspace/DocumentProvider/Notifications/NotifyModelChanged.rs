@@ -2,49 +2,42 @@
 
 /// Notifies Cocoon that a document's content has changed.
 pub(crate) async fn Fn(
-	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment: &crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	uri:&Url,
+	uri: &Url,
 
-	new_version:i64,
+	new_version: i64,
 
-	changes:serde_json::Value,
+	changes: serde_json::Value,
 
-	is_dirty:bool,
+	is_dirty: bool,
 
-	is_undoing:bool,
+	is_undoing: bool,
 
-	is_redoing:bool,
+	is_redoing: bool,
 ) {
-
 	dev_log!("model", "[DocumentProvider] Notifying ModelChanged for: {}", uri);
 
 	let payload = json!([
 		json!({ "$mid": 1, "external": uri.to_string() }),
-
 		ModelChangedEventData::Fn(
 			new_version,
-
 			changes,
-
 			is_dirty,
-
 			is_undoing,
-
 			is_redoing,
 		)
 	]);
 
 	match {
-		let Eliminated:Arc<dyn IPC::Provider::IPCProviderTrait> = Environment.Require();
+		let Eliminated: Arc<dyn IPC::Provider::IPCProviderTrait> =
+			Environment.Require();
 
 		Eliminated
 	}
 	.SendNotificationToSideCar(
 		"cocoon-main".to_string(),
-
 		"$acceptModelChanged".to_string(),
-
 		payload,
 	)
 	.await
@@ -52,11 +45,9 @@ pub(crate) async fn Fn(
 		Err(error) => {
 			dev_log!(
 				"model",
-
 				"error: [DocumentProvider] Failed to send $acceptModelChanged \
 				 for {}: {}",
 				uri,
-
 				error
 			);
 		},
@@ -72,11 +63,8 @@ use Common::{
 	IPC,
 	IPC::Provider::IPCProviderTrait as _,
 };
-
 use serde_json::{Value, json};
-
 use url::Url;
 
 use crate::dev_log;
-
 use super::ModelChangedEventData;

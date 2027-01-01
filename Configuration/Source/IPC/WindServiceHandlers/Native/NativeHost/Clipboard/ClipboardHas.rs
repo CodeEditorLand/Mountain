@@ -24,8 +24,7 @@
 /// # Errors
 ///
 /// Never returns `Err`.
-pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
-
+pub async fn Fn(_Arguments: Vec<Value>) -> Result<Value, String> {
 	Ok(json!(crate::IPC::WindServiceHandlers::Native::NativeHost::Clipboard::Access::Has_Content()))
 }
 

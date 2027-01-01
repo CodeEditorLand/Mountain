@@ -1,8 +1,7 @@
 //! # LibraryMountain::RPC::Cocoon::CocoonService::GenericRequest::Parameters::Buffer::Byte_Value: raw value to bytes
 
 /// Converts a raw value to bytes.
-pub(super) fn Fn(Raw:Option<&Value>) -> Vec<u8> {
-
+pub(super) fn Fn(Raw: Option<&Value>) -> Vec<u8> {
 	match Raw {
 		Some(Value::Array(Items)) => {
 			Items
@@ -16,7 +15,7 @@ pub(super) fn Fn(Raw:Option<&Value>) -> Vec<u8> {
 				return Fn(Some(Inner));
 			}
 
-			let mut Pairs:Vec<(usize, u8)> = Map
+			let mut Pairs: Vec<(usize, u8)> = Map
 				.iter()
 				.filter_map(|(Key, Each)| {
 					Key.parse::<usize>().ok().and_then(|Index| {
@@ -37,5 +36,4 @@ pub(super) fn Fn(Raw:Option<&Value>) -> Vec<u8> {
 }
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
-
 use serde_json::Value;

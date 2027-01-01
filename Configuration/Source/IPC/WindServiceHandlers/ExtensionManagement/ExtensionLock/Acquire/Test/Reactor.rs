@@ -3,19 +3,19 @@
 use std::time::Duration;
 
 use serde_json::json;
-
 use tokio::{sync::oneshot, time::timeout};
 
 use super::Run;
-
 use crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionLock::{
-	Acquire::{Contract::Guard::ContractGuardRow as Guard, Dispatch::Fn::Fn as Acquire},
+	Acquire::{
+		Contract::Guard::ContractGuardRow as Guard,
+		Dispatch::Fn::Fn as Acquire,
+	},
 	Release::Fn::Fn as Release,
 	Table::Reactor::{Command::Command as LockCommand, Runtime::ActorFor},
 };
 
-fn Request(Extension:&str, RequestID:&str) -> Vec<serde_json::Value> {
-
+fn Request(Extension: &str, RequestID: &str) -> Vec<serde_json::Value> {
 	vec![json!(RequestID), json!(Extension)]
 }
 
@@ -23,7 +23,6 @@ fn Request(Extension:&str, RequestID:&str) -> Vec<serde_json::Value> {
 /// lets the next request acquire it.
 #[test]
 fn guard_drop_releases_held_lock() {
-
 	Run(async {
 		let Extension = "ext.reactor.guard.held";
 
@@ -35,10 +34,10 @@ fn guard_drop_releases_held_lock() {
 		// but before the handler observed the grant: the armed guard still
 		// owns cleanup.
 		let Pending = Guard {
-			ExtensionID:Extension.to_string(),
-			RequestID:"guard-held-owner".to_string(),
+			ExtensionID: Extension.to_string(),
+			RequestID: "guard-held-owner".to_string(),
 			Actor,
-			Armed:true,
+			Armed: true,
 		};
 
 		drop(Pending);
@@ -46,7 +45,6 @@ fn guard_drop_releases_held_lock() {
 		assert!(
 			timeout(
 				Duration::from_secs(1),
-
 				Acquire(Request(Extension, "guard-held-next"))
 			)
 			.await
@@ -62,7 +60,6 @@ fn guard_drop_releases_held_lock() {
 /// queued acquire resolves cancelled and never holds the lock.
 #[test]
 fn guard_drop_releases_queued_waiter() {
-
 	Run(async {
 		let Extension = "ext.reactor.guard.waiter";
 
@@ -76,10 +73,10 @@ fn guard_drop_releases_queued_waiter() {
 
 		Actor
 			.send(LockCommand::Acquire {
-				window:Some("guard-waiter-window".to_string()),
-				request:"guard-waiter-queued".to_string(),
-				extension:Extension.to_string(),
-				reply:Reply,
+				window: Some("guard-waiter-window".to_string()),
+				request: "guard-waiter-queued".to_string(),
+				extension: Extension.to_string(),
+				reply: Reply,
 			})
 			.await
 			.expect("enqueue waiter");
@@ -90,8 +87,8 @@ fn guard_drop_releases_queued_waiter() {
 
 		Actor
 			.send(LockCommand::Release {
-				request:"guard-waiter-nonexistent".to_string(),
-				reply:BarrierReply,
+				request: "guard-waiter-nonexistent".to_string(),
+				reply: BarrierReply,
 			})
 			.await
 			.expect("enqueue barrier");
@@ -99,10 +96,10 @@ fn guard_drop_releases_queued_waiter() {
 		Barrier.await.expect("barrier reply");
 
 		drop(Guard {
-			ExtensionID:Extension.to_string(),
-			RequestID:"guard-waiter-queued".to_string(),
+			ExtensionID: Extension.to_string(),
+			RequestID: "guard-waiter-queued".to_string(),
 			Actor,
-			Armed:true,
+			Armed: true,
 		});
 
 		// Cleanup drops the queued waiter's reply sender, cancelling it.
@@ -111,7 +108,6 @@ fn guard_drop_releases_queued_waiter() {
 				.await
 				.expect("waiter resolves after guard cleanup")
 				.is_err(),
-
 			"guard cleanup dropped the queued waiter"
 		);
 
@@ -120,7 +116,6 @@ fn guard_drop_releases_queued_waiter() {
 		assert!(
 			timeout(
 				Duration::from_secs(1),
-
 				Acquire(Request(Extension, "guard-waiter-fresh"))
 			)
 			.await
@@ -135,7 +130,6 @@ fn guard_drop_releases_queued_waiter() {
 /// A disarmed guard (one whose acquire resolved) must not release the lock.
 #[test]
 fn disarmed_guard_drop_leaves_held_lock() {
-
 	Run(async {
 		let Extension = "ext.reactor.guard.disarmed";
 
@@ -146,10 +140,10 @@ fn disarmed_guard_drop_leaves_held_lock() {
 		let Actor = ActorFor(Extension).await.expect("actor handle");
 
 		drop(Guard {
-			ExtensionID:Extension.to_string(),
-			RequestID:"guard-disarmed-holder".to_string(),
+			ExtensionID: Extension.to_string(),
+			RequestID: "guard-disarmed-holder".to_string(),
 			Actor,
-			Armed:false,
+			Armed: false,
 		});
 
 		let Waiter =
@@ -159,7 +153,6 @@ fn disarmed_guard_drop_leaves_held_lock() {
 
 		assert!(
 			!Waiter.is_finished(),
-
 			"disarmed guard must not release the held lock"
 		);
 

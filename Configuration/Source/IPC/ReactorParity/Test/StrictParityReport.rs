@@ -9,7 +9,6 @@ use super::{
 
 #[test]
 fn Fn() {
-
 	let Catalog = Catalog::Current();
 
 	let Available = Catalog::available();
@@ -29,7 +28,6 @@ fn Fn() {
 			+ Report.degraded
 			+ Report.unverified
 			+ Report.gaps,
-
 		Report.total
 	);
 
@@ -47,14 +45,13 @@ fn Fn() {
 
 	assert!(
 		!Report.is_complete(),
-
 		"generated Unverified routes keep strict parity incomplete"
 	);
 
 	Support::Assert_Sorted(&Report.gap_endpoints);
 
 	// Strict gaps are exactly the endpoints with no parity-grade candidate.
-	let Expected:Vec<&'static str> = Catalog
+	let Expected: Vec<&'static str> = Catalog
 		.entries()
 		.iter()
 		.filter(|Entry| !Entry.sources.contains(Source::Descriptor))
@@ -66,42 +63,31 @@ fn Fn() {
 	for Entry in Catalog.entries() {
 		let Decision = Catalog.plan().resolve(
 			Entry.endpoint,
-
 			&Available,
-
 			&Policy::Parity(),
 		);
 
 		assert_eq!(
 			Decision,
-
 			Catalog.plan().resolve(
 				Entry.endpoint,
-
 				&Available,
-
 				&Policy::Parity()
 			),
-
 			"strict resolution for {} is not deterministic",
-
 			Entry.endpoint
 		);
 
 		if Entry.sources.contains(Source::Descriptor) {
 			assert_eq!(
 				Decision.route,
-
 				Some(Route::Native),
-
 				"{}",
-
 				Entry.endpoint
 			);
 
 			assert_eq!(
 				Decision.implementation,
-
 				Some("reactor-commands:native")
 			);
 
@@ -112,11 +98,8 @@ fn Fn() {
 			for Candidate in &Entry.candidates {
 				assert_eq!(
 					Candidate.fidelity,
-
 					Fidelity::Unverified,
-
 					"generated endpoint {} declares a non-Unverified candidate",
-
 					Entry.endpoint
 				);
 
@@ -125,9 +108,7 @@ fn Fn() {
 
 			assert!(
 				Decision.is_gap(),
-
 				"strict parity must not accept generated endpoint {}",
-
 				Entry.endpoint
 			);
 
@@ -135,7 +116,9 @@ fn Fn() {
 
 			assert_eq!(Decision.reason, "NoSemanticallyCompatibleRoute");
 
-			assert!(Report.gap_endpoints.binary_search(&Entry.endpoint).is_ok());
+			assert!(
+				Report.gap_endpoints.binary_search(&Entry.endpoint).is_ok()
+			);
 		}
 	}
 
@@ -143,17 +126,13 @@ fn Fn() {
 	for Descriptor in crate::IPC::CommandDescriptor::All::File::Fn() {
 		assert!(
 			Available.contains(Descriptor.capability),
-
 			"descriptor capability {} must be available",
-
 			Descriptor.capability
 		);
 
 		let Decision = Catalog.plan().resolve(
 			Descriptor.wire,
-
 			&Available,
-
 			&Policy::Parity(),
 		);
 
@@ -178,7 +157,6 @@ fn Fn() {
 
 	assert_eq!(
 		Compatible_Report.unverified,
-
 		Compatible_Report.total - Compatible_Report.gaps - Descriptor_Count
 	);
 
@@ -202,7 +180,7 @@ fn Fn() {
 
 	assert_eq!(Empty_Strict.parity(), 0);
 
-	let Every_Endpoint:Vec<&'static str> =
+	let Every_Endpoint: Vec<&'static str> =
 		Catalog.entries().iter().map(|Entry| Entry.endpoint).collect();
 
 	assert_eq!(Empty_Strict.gap_endpoints, Every_Endpoint);

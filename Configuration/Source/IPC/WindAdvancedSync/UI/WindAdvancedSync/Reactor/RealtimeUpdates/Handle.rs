@@ -6,11 +6,9 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
-
 use tokio::sync::{OnceCell, oneshot};
 
 use super::{Command::Command, RealtimeUpdatesReactor::RealtimeUpdatesReactor};
-
 use crate::{
 	IPC::WindAdvancedSync::UI::{
 		RealTimeUpdate::UIRealTimeUpdate as RealTimeUpdate,
@@ -20,7 +18,7 @@ use crate::{
 };
 
 /// Bounded capacity of the real-time updates reactor's command mailbox.
-pub(super) const CommandCapacity:usize = 64;
+pub(super) const CommandCapacity: usize = 64;
 
 /// Cheaply cloneable handle to the real-time updates reactor.
 ///
@@ -30,17 +28,15 @@ pub(super) const CommandCapacity:usize = 64;
 /// `Arc<RealTimeUpdateManager>`.
 #[derive(Clone)]
 pub struct Handle {
-
 	/// Latest immutable snapshot of the real-time updates aggregate.
-	Snapshot:Latest<Arc<RealTimeUpdateManager>>,
+	Snapshot: Latest<Arc<RealTimeUpdateManager>>,
 
 	/// Handle to the lazily started actor. Shared across clones through `Arc`
 	/// so concurrent first commands initialize it exactly once.
-	Actor:Arc<OnceCell<ReactorHandle<Command>>>,
+	Actor: Arc<OnceCell<ReactorHandle<Command>>>,
 }
 
 impl Handle {
-
 	/// Creates a handle whose snapshot is the empty manager: no updates, no
 	/// subscribers, an empty queue and `LastBroadcast` zero.
 	///
@@ -49,24 +45,24 @@ impl Handle {
 	/// the first command.
 	pub fn new() -> Self {
 		Self::WithState(RealTimeUpdateManager {
-			LastBroadcast:0,
+			LastBroadcast: 0,
 
-			Subscribers:BBTreeMap::new(),
+			Subscribers: BBTreeMap::new(),
 
-			UpdateQueue:Vec::new(),
+			UpdateQueue: Vec::new(),
 
-			Updates:Vec::new(),
+			Updates: Vec::new(),
 		})
 	}
 
 	/// Creates a handle whose snapshot is `Initial`.
 	///
 	/// Does not spawn a task; the actor starts lazily on the first command.
-	pub(crate) fn WithState(Initial:RealTimeUpdateManager) -> Self {
+	pub(crate) fn WithState(Initial: RealTimeUpdateManager) -> Self {
 		Self {
-			Snapshot:Latest::new(Arc::new(Initial)),
+			Snapshot: Latest::new(Arc::new(Initial)),
 
-			Actor:Arc::new(OnceCell::new()),
+			Actor: Arc::new(OnceCell::new()),
 		}
 	}
 
@@ -77,12 +73,12 @@ impl Handle {
 	pub fn Read<R>(
 		&self,
 
-		Access:impl FnOnce(&RealTimeUpdateManager) -> R,
+		Access: impl FnOnce(&RealTimeUpdateManager) -> R,
 	) -> R {
 		let Snapshot = self.Snapshot.borrow();
 
 		Access({
-			let Eliminated:&RealTimeUpdateManager = &**Snapshot;
+			let Eliminated: &RealTimeUpdateManager = &**Snapshot;
 
 			Eliminated
 		})
@@ -100,9 +96,9 @@ impl Handle {
 	pub(crate) async fn SubscribeToUpdates(
 		&self,
 
-		target:String,
+		target: String,
 
-		subscriber:String,
+		subscriber: String,
 	) {
 		let _ = self
 			.Request::<()>(|reply| {
@@ -113,7 +109,7 @@ impl Handle {
 
 	/// Pushes `update` onto `UpdateQueue` and stamps `LastBroadcast` through
 	/// the owning actor.
-	pub(crate) async fn QueueUpdate(&self, update:RealTimeUpdate) {
+	pub(crate) async fn QueueUpdate(&self, update: RealTimeUpdate) {
 		let _ = self
 			.Request::<()>(|reply| Command::QueueUpdate { update, reply })
 			.await;
@@ -135,7 +131,7 @@ impl Handle {
 	async fn Request<T>(
 		&self,
 
-		Build:impl FnOnce(oneshot::Sender<T>) -> Command,
+		Build: impl FnOnce(oneshot::Sender<T>) -> Command,
 	) -> Option<T> {
 		let Actor = self.Actor().await;
 
@@ -144,7 +140,6 @@ impl Handle {
 		if Actor.send(Build(Reply)).await.is_err() {
 			dev_log!(
 				"ipc",
-
 				"warn: [WindAdvancedSync] Real-time updates reactor is not \
 				 accepting commands; write skipped"
 			);
@@ -169,13 +164,10 @@ impl Handle {
 					let (Actor, _Task) = spawn(
 						RealtimeUpdatesReactor::new(
 							Initial,
-
 							self.Snapshot.clone(),
 						),
-
 						CommandCapacity,
-
-						|_Event:()| {},
+						|_Event: ()| {},
 					);
 
 					Actor

@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ProviderRegistration::GetProvidersForDocument: GetProvidersForDocument
 
 impl ExtensionStateProviderRegistrationRow {
-
 	/// Gets every provider whose selector accepts `DocumentURI` for
 	/// `Language`.
 	///
@@ -13,9 +12,9 @@ impl ExtensionStateProviderRegistrationRow {
 	pub fn GetProvidersForDocument(
 		&self,
 
-		DocumentURI:&str,
+		DocumentURI: &str,
 
-		Language:&str,
+		Language: &str,
 	) -> Vec<ProviderRegistrationDTO> {
 		let mut Providers = Vec::new();
 
@@ -32,7 +31,6 @@ impl ExtensionStateProviderRegistrationRow {
 }
 
 use std::sync::Arc;
-
 
 use crate::{
 	ApplicationState::{

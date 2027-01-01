@@ -3,15 +3,14 @@
 /// One registered webview view provider or panel serializer.
 #[derive(Clone, Debug)]
 pub struct WebviewsWebviewProviderRegistration {
-
 	/// Provider handle minted by Mountain or supplied by the extension host.
-	pub Handle:u32,
+	pub Handle: u32,
 
 	/// Cocoon sidecar that hosts the provider.
-	pub Sidecar:String,
+	pub Sidecar: String,
 
 	/// Optional view-provider options (unused for panel serializers).
-	pub Options:Option<Value>,
+	pub Options: Option<Value>,
 }
 
 use std::sync::Arc;

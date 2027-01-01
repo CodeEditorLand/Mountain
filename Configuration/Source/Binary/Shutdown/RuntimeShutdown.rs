@@ -24,12 +24,10 @@
 ///
 /// Panics when no `Arc<ApplicationRunTime>` was managed into Tauri state.
 pub async fn RuntimeShutdown(
-	ApplicationHandle:&tauri::AppHandle,
+	ApplicationHandle: &tauri::AppHandle,
 ) -> Result<(), String> {
-
 	dev_log!(
 		"lifecycle",
-
 		"[Shutdown] [Runtime] Shutting down ApplicationRunTime..."
 	);
 

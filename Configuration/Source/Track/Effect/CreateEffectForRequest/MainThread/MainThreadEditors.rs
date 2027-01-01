@@ -6,9 +6,10 @@
 //!   `SnippetContext`, `Arguments` and `Snippet`.
 //! - Every editor/tab/inset wire method was refused by the generated MainThread
 //!   ownership gate (`MountainForward=false`, stock renderer owns the wire
-//!   method); the refused `Matches`/`CreateEffect` leaves and their EffectClaims
-//!   rows were deleted. The helper leaves remain for snippet expansion and
-//!   argument/URI resolution used by the editor-operation consumers.
+//!   method); the refused `Matches`/`CreateEffect` leaves and their
+//!   EffectClaims rows were deleted. The helper leaves remain for snippet
+//!   expansion and argument/URI resolution used by the editor-operation
+//!   consumers.
 //!
 //! ## Limits
 //!

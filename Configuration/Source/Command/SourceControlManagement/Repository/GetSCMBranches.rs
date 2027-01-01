@@ -28,26 +28,21 @@
 /// Returns an error string when no workspace folder resolves, `RunGit`
 /// fails, or git exits non-zero.
 pub async fn GetSCMBranches(
-	State:State<'_, Arc<ApplicationState>>,
+	State: State<'_, Arc<ApplicationState>>,
 
-	ProviderIdentifier:String,
+	ProviderIdentifier: String,
 ) -> Result<Value, String> {
-
 	dev_log!(
 		"commands",
-
 		"getting branches for provider: {}",
-
 		ProviderIdentifier
 	);
 
 	let CWD = RepositoryCWD::Fn(State.inner())?;
 
-	let Args:Vec<String> = vec![
+	let Args: Vec<String> = vec![
 		"branch".into(),
-
 		"-a".into(),
-
 		"--format=%(refname:short)%09%(HEAD)%09%(upstream:short)%09%(refname)\
 		 %09%(symref)"
 			.into(),
@@ -64,7 +59,7 @@ pub async fn GetSCMBranches(
 		});
 	}
 
-	let Branches:Vec<Value> = Stdout
+	let Branches: Vec<Value> = Stdout
 		.lines()
 		.filter(|Line| !Line.trim().is_empty())
 		.filter_map(|Line| {
@@ -108,7 +103,6 @@ pub async fn GetSCMBranches(
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-
 use tauri::{State, command};
 
 use crate::{

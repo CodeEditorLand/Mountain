@@ -1,18 +1,17 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::ClearMementoValue: ClearMementoValue
 
 impl StateConfigurationState {
-
 	/// Default-mode synchronous core: removes the key and records the scoped
 	/// change events and target metadata.
 	#[cfg(not(feature = "ReactorMementos"))]
 	pub(crate) fn ApplyClearMementoValue(
 		&self,
 
-		Scope:MementoScope,
+		Scope: MementoScope,
 
-		Key:&str,
+		Key: &str,
 
-		External:bool,
+		External: bool,
 	) {
 		let Map = self.MementoMap(Scope);
 
@@ -35,11 +34,11 @@ impl StateConfigurationState {
 	pub async fn ClearMementoValue(
 		&self,
 
-		Scope:MementoScope,
+		Scope: MementoScope,
 
-		Key:&str,
+		Key: &str,
 
-		External:bool,
+		External: bool,
 	) {
 		#[cfg(not(feature = "ReactorMementos"))]
 		{

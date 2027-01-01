@@ -1,21 +1,34 @@
 impl HealthStatusHealthIssue {
-
 	/// Return the fixed severity of this issue tag.
 	pub fn Severity(&self) -> SeverityLevel::HealthStatusSeverityLevelEnumType {
 		match self {
-			HealthStatusHealthIssue::HighLatency(_) => SeverityLevel::HealthStatusSeverityLevelEnumType::Medium,
+			HealthStatusHealthIssue::HighLatency(_) => {
+				SeverityLevel::HealthStatusSeverityLevelEnumType::Medium
+			},
 
-			HealthStatusHealthIssue::MemoryPressure(_) => SeverityLevel::HealthStatusSeverityLevelEnumType::Medium,
+			HealthStatusHealthIssue::MemoryPressure(_) => {
+				SeverityLevel::HealthStatusSeverityLevelEnumType::Medium
+			},
 
-			HealthStatusHealthIssue::ConnectionLoss(_) => SeverityLevel::HealthStatusSeverityLevelEnumType::High,
+			HealthStatusHealthIssue::ConnectionLoss(_) => {
+				SeverityLevel::HealthStatusSeverityLevelEnumType::High
+			},
 
-			HealthStatusHealthIssue::QueueOverflow(_) => SeverityLevel::HealthStatusSeverityLevelEnumType::High,
+			HealthStatusHealthIssue::QueueOverflow(_) => {
+				SeverityLevel::HealthStatusSeverityLevelEnumType::High
+			},
 
-			HealthStatusHealthIssue::SecurityViolation(_) => SeverityLevel::HealthStatusSeverityLevelEnumType::Critical,
+			HealthStatusHealthIssue::SecurityViolation(_) => {
+				SeverityLevel::HealthStatusSeverityLevelEnumType::Critical
+			},
 
-			HealthStatusHealthIssue::PerformanceDegradation(_) => SeverityLevel::HealthStatusSeverityLevelEnumType::Medium,
+			HealthStatusHealthIssue::PerformanceDegradation(_) => {
+				SeverityLevel::HealthStatusSeverityLevelEnumType::Medium
+			},
 
-			HealthStatusHealthIssue::Custom(_) => SeverityLevel::HealthStatusSeverityLevelEnumType::Low,
+			HealthStatusHealthIssue::Custom(_) => {
+				SeverityLevel::HealthStatusSeverityLevelEnumType::Low
+			},
 		}
 	}
 }

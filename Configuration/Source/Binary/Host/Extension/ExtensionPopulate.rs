@@ -22,11 +22,10 @@
 /// Returns an error string when `ScanAndPopulateExtensions::Fn` returns an
 /// error, prefixed with `Failed to scan and populate extensions:`.
 pub async fn Fn(
-	ApplicationHandle:tauri::AppHandle,
+	ApplicationHandle: tauri::AppHandle,
 
-	AppState:&std::sync::Arc<ApplicationState>,
+	AppState: &std::sync::Arc<ApplicationState>,
 ) -> Result<(), String> {
-
 	match crate::ApplicationState::Internal::ExtensionScanner::ScanAndPopulateExtensions::Fn(
 		ApplicationHandle.clone(),
 

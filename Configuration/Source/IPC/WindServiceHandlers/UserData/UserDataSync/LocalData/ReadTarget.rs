@@ -1,8 +1,7 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::LocalData::ReadTarget: fn
 
 /// Reads a JSON document at the URI path.
-pub fn Fn(Uri:&str) -> Result<Value, String> {
-
+pub fn Fn(Uri: &str) -> Result<Value, String> {
 	let Path = super::LocalPath::Fn(Uri)?;
 
 	let Text = std::fs::read_to_string(&Path)

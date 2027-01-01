@@ -5,20 +5,19 @@
 /// changes are character ranges (UTF-16 columns) for the paired lines of the
 /// hunk with their common prefix/suffix removed.
 pub(crate) fn Fn(
-	OriginalLines:&[String],
+	OriginalLines: &[String],
 
-	ModifiedLines:&[String],
+	ModifiedLines: &[String],
 
-	OriginalStart:usize,
+	OriginalStart: usize,
 
-	OriginalEnd:usize,
+	OriginalEnd: usize,
 
-	ModifiedStart:usize,
+	ModifiedStart: usize,
 
-	ModifiedEnd:usize,
+	ModifiedEnd: usize,
 ) -> Value {
-
-	let mut InnerChanges:Vec<Value> = Vec::new();
+	let mut InnerChanges: Vec<Value> = Vec::new();
 
 	let Paired = (OriginalEnd - OriginalStart).min(ModifiedEnd - ModifiedStart);
 
@@ -33,16 +32,14 @@ pub(crate) fn Fn(
 			continue;
 		}
 
-		let OriginalChars:Vec<char> = OriginalLine.chars().collect();
+		let OriginalChars: Vec<char> = OriginalLine.chars().collect();
 
-		let ModifiedChars:Vec<char> = ModifiedLine.chars().collect();
+		let ModifiedChars: Vec<char> = ModifiedLine.chars().collect();
 
 		let mut Prefix = 0usize;
 
 		while Prefix < OriginalChars.len()
-
 			&& Prefix < ModifiedChars.len()
-
 			&& OriginalChars[Prefix] == ModifiedChars[Prefix]
 		{
 			Prefix += 1;
@@ -51,43 +48,37 @@ pub(crate) fn Fn(
 		let mut Suffix = 0usize;
 
 		while Suffix < OriginalChars.len().saturating_sub(Prefix)
-
 			&& Suffix < ModifiedChars.len().saturating_sub(Prefix)
-
 			&& OriginalChars[OriginalChars.len() - 1 - Suffix]
 				== ModifiedChars[ModifiedChars.len() - 1 - Suffix]
 		{
 			Suffix += 1;
 		}
 
-		let OriginalStartColumn:usize = OriginalChars[..Prefix]
+		let OriginalStartColumn: usize = OriginalChars[..Prefix]
 			.iter()
 			.map(|Character| Character.len_utf16())
 			.sum::<usize>()
-
 			+ 1;
 
-		let ModifiedStartColumn:usize = ModifiedChars[..Prefix]
+		let ModifiedStartColumn: usize = ModifiedChars[..Prefix]
 			.iter()
 			.map(|Character| Character.len_utf16())
 			.sum::<usize>()
-
 			+ 1;
 
-		let OriginalEndColumn:usize = OriginalChars
+		let OriginalEndColumn: usize = OriginalChars
 			[..OriginalChars.len() - Suffix]
 			.iter()
 			.map(|Character| Character.len_utf16())
 			.sum::<usize>()
-
 			+ 1;
 
-		let ModifiedEndColumn:usize = ModifiedChars
+		let ModifiedEndColumn: usize = ModifiedChars
 			[..ModifiedChars.len() - Suffix]
 			.iter()
 			.map(|Character| Character.len_utf16())
 			.sum::<usize>()
-
 			+ 1;
 
 		InnerChanges.push(json!({
@@ -131,10 +122,10 @@ mod Test {
 	/// paired lines keep their UTF-16 columns.
 	#[test]
 	fn Skips_Inner_Change_For_Unchanged_Paired_Line() {
-		let Original:Vec<String> =
+		let Original: Vec<String> =
 			["same", "old"].iter().map(|Line| Line.to_string()).collect();
 
-		let Modified:Vec<String> =
+		let Modified: Vec<String> =
 			["same", "new"].iter().map(|Line| Line.to_string()).collect();
 
 		let Change = super::Fn(&Original, &Modified, 0, 2, 0, 2);

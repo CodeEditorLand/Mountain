@@ -21,16 +21,14 @@
 /// Returns `Err("Failed to initialize Wind advanced sync: <Error>")` when
 /// `InitializeWindAdvancedSync` fails; the error is also logged.
 pub fn WindSyncRegister(
-	ApplicationHandle:&tauri::AppHandle,
+	ApplicationHandle: &tauri::AppHandle,
 
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 ) -> Result<(), String> {
-
 	match InitializeWindAdvancedSync(ApplicationHandle, RunTime) {
 		Ok(()) => {
 			dev_log!(
 				"lifecycle",
-
 				"[IPC] [WindSync] Wind advanced sync initialized successfully."
 			);
 
@@ -40,9 +38,7 @@ pub fn WindSyncRegister(
 		Err(e) => {
 			dev_log!(
 				"lifecycle",
-
 				"error: [IPC] [WindSync] Failed to initialize: {}",
-
 				e
 			);
 

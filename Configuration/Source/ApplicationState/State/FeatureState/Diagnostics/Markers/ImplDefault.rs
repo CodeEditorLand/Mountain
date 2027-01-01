@@ -2,18 +2,16 @@
 
 #[cfg(not(feature = "ReactorDiagnostics"))]
 impl Default for MarkerState {
-
 	fn default() -> Self {
 		dev_log!(
 			"extensions",
-
 			"[MarkerState] Initializing default marker state..."
 		);
 
 		Self {
-			ActiveCustomDocuments:Arc::new(BBTreeMap::new()),
+			ActiveCustomDocuments: Arc::new(BBTreeMap::new()),
 
-			ActiveStatusBarItems:Arc::new(BBTreeMap::new()),
+			ActiveStatusBarItems: Arc::new(BBTreeMap::new()),
 		}
 	}
 }
@@ -23,15 +21,13 @@ impl Default for MarkerState {
 /// actor starts lazily on the first async write.
 #[cfg(feature = "ReactorDiagnostics")]
 impl Default for MarkerState {
-
 	fn default() -> Self {
 		dev_log!(
 			"extensions",
-
 			"[MarkerState] Initializing default marker state..."
 		);
 
-		Self { Handle:super::Reactor::Handle::Handle::new() }
+		Self { Handle: super::Reactor::Handle::Handle::new() }
 	}
 }
 

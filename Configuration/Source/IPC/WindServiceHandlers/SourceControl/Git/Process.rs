@@ -81,7 +81,7 @@ pub mod Status;
 pub mod ActorTests;
 
 #[cfg(feature = "ReactorGitProcess")]
-static GlobalHandle:once_cell::sync::Lazy<Handle::Handle> =
+static GlobalHandle: once_cell::sync::Lazy<Handle::Handle> =
 	once_cell::sync::Lazy::new(Handle::Handle::new);
 
 #[cfg(feature = "ReactorGitProcess")]
@@ -95,34 +95,30 @@ fn Global() -> &'static Handle::Handle { &GlobalHandle }
 /// spawning or waiting fails, or when the total deadline expires.
 #[cfg(feature = "ReactorGitProcess")]
 pub async fn Execute(
-	OperationID:&str,
+	OperationID: &str,
 
-	Args:&[String],
+	Args: &[String],
 
-	CWD:Option<&str>,
+	CWD: Option<&str>,
 ) -> Result<(i32, String, String), String> {
-
 	Global().Execute(OperationID, Args, CWD).await
 }
 
 /// Cancels every tracked invocation sharing `OperationID`.
 #[cfg(feature = "ReactorGitProcess")]
-pub async fn Cancel(OperationID:&str) -> Option<Outcome::CancelOutcome> {
-
+pub async fn Cancel(OperationID: &str) -> Option<Outcome::CancelOutcome> {
 	Global().Cancel(OperationID).await
 }
 
 /// Captures every tracked invocation in arrival order.
 #[cfg(feature = "ReactorGitProcess")]
 pub async fn Snapshot() -> Option<Snapshot::Snapshot> {
-
 	Global().Snapshot().await
 }
 
 /// Closes the actor to new invocations and signals tracked work.
 #[cfg(feature = "ReactorGitProcess")]
 pub async fn Shutdown() -> Option<Outcome::ShutdownOutcome> {
-
 	Global().Shutdown().await
 }
 

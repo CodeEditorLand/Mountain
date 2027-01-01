@@ -10,8 +10,7 @@
 //! - A missing argument is read as `null` and yields an empty string.
 
 /// Reads the URI argument at `Index` as text.
-pub fn Fn(Parameters:&Value, Index:usize) -> String {
-
+pub fn Fn(Parameters: &Value, Index: usize) -> String {
 	URIText(&Parameters.get(Index).cloned().unwrap_or(Value::Null))
 }
 

@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Runtime = tokio::runtime::Builder::new_multi_thread()
 		.worker_threads(4)
 		.enable_all()
@@ -13,7 +12,7 @@ fn Fn() {
 		let State = NotebookState::default();
 
 		// Every notebook-state counter starts at 1 and mints contiguous values.
-		let Counters:Vec<(&str, &IDCounter)> = vec![
+		let Counters: Vec<(&str, &IDCounter)> = vec![
 			("NextEditorID", &State.NextEditorID),
 			("NextDocumentID", &State.NextDocumentID),
 			("NextMessagingID", &State.NextMessagingID),
@@ -21,9 +20,7 @@ fn Fn() {
 
 		assert_eq!(
 			Counters.len(),
-
 			3,
-
 			"every notebook-state counter must be covered"
 		);
 
@@ -40,7 +37,7 @@ fn Fn() {
 		// Counters are independent: a fresh state mints 1 from each.
 		let Fresh = NotebookState::default();
 
-		let FreshCounters:Vec<(&str, &IDCounter)> = vec![
+		let FreshCounters: Vec<(&str, &IDCounter)> = vec![
 			("NextEditorID", &Fresh.NextEditorID),
 			("NextDocumentID", &Fresh.NextDocumentID),
 			("NextMessagingID", &Fresh.NextMessagingID),
@@ -49,9 +46,7 @@ fn Fn() {
 		for (Name, Counter) in &FreshCounters {
 			assert_eq!(
 				Counter.Next().await,
-
 				1,
-
 				"{Name}: independent first mint"
 			);
 		}

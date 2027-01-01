@@ -2,13 +2,12 @@
 
 /// Dispatches one `webview:*` command, or `None` for an unknown command.
 pub fn Fn(
-	ApplicationHandle:&AppHandle<Wry>,
+	ApplicationHandle: &AppHandle<Wry>,
 
-	Command:&str,
+	Command: &str,
 
-	Arguments:&[Value],
+	Arguments: &[Value],
 ) -> Option<Result<Value, String>> {
-
 	if let Some(Handled) = super::State_Route::Fn(Command, Arguments) {
 		return Some(Handled);
 	}
@@ -22,9 +21,7 @@ pub fn Fn(
 				Ok(_) => {
 					dev_log!(
 						"webview-verbose",
-
 						"[Webview] forwarded {}",
-
 						Command
 					);
 
@@ -60,7 +57,6 @@ use std::sync::{
 };
 
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Emitter, Wry};
 
 use crate::dev_log;

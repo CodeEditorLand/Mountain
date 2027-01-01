@@ -27,26 +27,25 @@ use super::{Gap, Job};
 
 /// The delivery port the notification proactor drives.
 pub trait Transport: Send + Sync + 'static {
-
 	/// The transport error type.
 	type Error: std::fmt::Display + Send + 'static;
 
 	/// Whether the named sidecar is currently connected.
-	fn is_connected(&self, sidecar:&str) -> bool;
+	fn is_connected(&self, sidecar: &str) -> bool;
 
 	/// Attempt one delivery of `job`.
 	fn deliver(
 		&self,
 
-		job:Job,
+		job: Job,
 	) -> impl Future<Output = Result<(), Self::Error>> + Send;
 
 	/// Hand `job` to the existing offline queue for a disconnected sidecar.
-	fn enqueue_offline(&self, job:Job) -> usize;
+	fn enqueue_offline(&self, job: Job) -> usize;
 
 	/// Whether `error` is a transient error where nothing was sent.
-	fn is_retryable(&self, error:&Self::Error) -> bool;
+	fn is_retryable(&self, error: &Self::Error) -> bool;
 
 	/// Observe a recorded gap entry (for logging); defaults to a no-op.
-	fn note_gap(&self, _gap:&Gap) {}
+	fn note_gap(&self, _gap: &Gap) {}
 }

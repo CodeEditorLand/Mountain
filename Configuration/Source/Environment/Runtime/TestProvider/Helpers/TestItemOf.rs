@@ -1,8 +1,7 @@
 //! # LibraryMountain::Environment::Runtime::TestProvider::Helpers::TestItemOf: leaf
 
 /// Converts a stored item record into the Common `TestItem` DTO.
-pub(crate) fn Fn(Record:&Value) -> Testing::DTO::Item::TestItem::ItemTestItem {
-
+pub(crate) fn Fn(Record: &Value) -> Testing::DTO::Item::TestItem::ItemTestItem {
 	let ID = TestIDOf(Record, "");
 
 	let Label = Record
@@ -35,7 +34,7 @@ pub(crate) fn Fn(Record:&Value) -> Testing::DTO::Item::TestItem::ItemTestItem {
 
 		Description,
 
-		Error:Record.get("error").and_then(|Each| {
+		Error: Record.get("error").and_then(|Each| {
 			Each.as_str().map(str::to_string).or_else(|| {
 				Each.get("value").and_then(Value::as_str).map(str::to_string)
 			})
@@ -62,11 +61,8 @@ use Common::{
 	Testing,
 	Testing::QualityTesting as _,
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
 
 use crate::{
@@ -77,7 +73,5 @@ use crate::{
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
-
 use super::{TestIDOf::Fn as TestIDOf, URITextOf::Fn as URITextOf};
-
 use self::Fn as TestItemOf;

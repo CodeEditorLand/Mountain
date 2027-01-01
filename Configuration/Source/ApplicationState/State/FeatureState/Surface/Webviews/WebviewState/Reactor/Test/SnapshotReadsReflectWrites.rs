@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -21,7 +20,6 @@ fn Fn() {
 
 		assert_eq!(
 			State.Get("panel").map(|Webview| Webview.Title),
-
 			Some("Panel panel".to_string())
 		);
 
@@ -43,7 +41,6 @@ fn Fn() {
 				.ActiveWebviews
 				.get("panel")
 				.map(|Webview| Webview.Ready),
-
 			Some(false)
 		);
 
@@ -52,7 +49,6 @@ fn Fn() {
 				.ActiveWebviews
 				.get("panel")
 				.map(|Webview| Webview.HTML.clone()),
-
 			Some(String::new())
 		);
 
@@ -60,7 +56,6 @@ fn Fn() {
 
 		assert_eq!(
 			State.Get("panel").map(|Webview| Webview.Title),
-
 			Some("Renamed".to_string())
 		);
 
@@ -68,7 +63,6 @@ fn Fn() {
 
 		assert_eq!(
 			State.Get("panel").map(|Webview| Webview.IsVisible),
-
 			Some(true)
 		);
 
@@ -77,13 +71,11 @@ fn Fn() {
 
 		assert_eq!(
 			State.Get("panel").map(|Webview| Webview.Title),
-
 			Some("Panel panel".to_string())
 		);
 
 		assert_eq!(
 			State.Get("panel").map(|Webview| Webview.Ready),
-
 			Some(false)
 		);
 
@@ -136,55 +128,45 @@ fn Fn() {
 	});
 }
 
-fn Panel(Handle:&str) -> WebviewStateDTO {
-
+fn Panel(Handle: &str) -> WebviewStateDTO {
 	WebviewStateDTO::New(
 		Handle.to_string(),
-
 		"land.webview".to_string(),
-
 		format!("Panel {Handle}"),
-
 		ContentOptions(),
-
 		serde_json::json!({}),
-
 		"cocoon-main".to_string(),
-
 		"publisher.extension".to_string(),
 	)
 	.expect("webview DTO")
 }
 
 fn ContentOptions() -> Common::Webview::DTO::WebviewDTORow {
-
 	Common::Webview::DTO::WebviewDTORow {
-		EnableCommandURIs:None,
+		EnableCommandURIs: None,
 
-		EnableScripts:None,
+		EnableScripts: None,
 
-		EnableForms:None,
+		EnableForms: None,
 
-		PortMapping:None,
+		PortMapping: None,
 
-		LocalResourceRoots:None,
+		LocalResourceRoots: None,
 	}
 }
 
-fn Registration(Handle:u32) -> WebviewProviderRegistration {
-
+fn Registration(Handle: u32) -> WebviewProviderRegistration {
 	WebviewProviderRegistration {
 		Handle,
 
-		Sidecar:"cocoon-main".to_string(),
+		Sidecar: "cocoon-main".to_string(),
 
-		Options:None,
+		Options: None,
 	}
 }
 
-fn RuntimeEntry(Handle:&str) -> WebviewRuntime {
-
-	WebviewRuntime { Handle:Handle.to_string(), ..Default::default() }
+fn RuntimeEntry(Handle: &str) -> WebviewRuntime {
+	WebviewRuntime { Handle: Handle.to_string(), ..Default::default() }
 }
 
 use crate::ApplicationState::{

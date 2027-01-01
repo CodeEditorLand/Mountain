@@ -11,8 +11,7 @@
 //! - Leaves non-null, non-string values unchanged.
 
 /// Normalises a selector value into the shape `ProviderLookup` matches.
-pub fn Fn(Raw:Value) -> Value {
-
+pub fn Fn(Raw: Value) -> Value {
 	match Raw {
 		Value::Null => json!("*"),
 

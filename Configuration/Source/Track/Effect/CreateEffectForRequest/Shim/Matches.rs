@@ -12,6 +12,6 @@
 ///
 /// True gives this module priority over every other domain module in the
 /// dispatcher chain.
-pub fn Fn(_method:&str) -> bool { Gate::Enabled::Fn() }
+pub fn Fn(_method: &str) -> bool { Gate::Enabled::Fn() }
 
 use crate::Shim::Gate;

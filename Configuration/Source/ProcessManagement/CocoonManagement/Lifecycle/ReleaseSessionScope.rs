@@ -24,7 +24,6 @@
 
 /// Releases extension-host session-scope registries.
 pub(crate) fn Fn() {
-
 	// The extension host that owned every registered file-system provider is
 	// gone; drop its scheme entries so later calls fail as unsupported rather
 	// than reaching a dead sidecar.

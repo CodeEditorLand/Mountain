@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::TreeViews::GetAll: GetAll
 
 impl SurfaceTreeViews {
-
 	/// Gets all active tree views.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
 	pub fn GetAll(&self) -> BBTreeMap<String, TreeViewStateDTO> {

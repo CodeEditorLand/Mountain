@@ -1,8 +1,7 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::GitHub::Request: `github:request`
 
 /// Executes one GitHub API request message for a live lease.
-pub async fn Fn(Arguments:&[Value]) -> Result<Value, String> {
-
+pub async fn Fn(Arguments: &[Value]) -> Result<Value, String> {
 	super::Service::Request(Arguments).await
 }
 

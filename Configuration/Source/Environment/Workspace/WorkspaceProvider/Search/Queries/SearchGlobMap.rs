@@ -2,8 +2,7 @@
 
 /// Builds VS Code's glob-map expression (`{ "<glob>": true }`) from a pattern
 /// list.
-pub(crate) fn Fn(Patterns:&[String]) -> Value {
-
+pub(crate) fn Fn(Patterns: &[String]) -> Value {
 	let mut Map = serde_json::Map::new();
 
 	for Pattern in Patterns {
@@ -55,4 +54,3 @@ use crate::{
 	VSCode::workbench::api::common::extHostTypeConverters::GlobPattern::to::ExtractRelativeBase,
 	dev_log,
 };
-

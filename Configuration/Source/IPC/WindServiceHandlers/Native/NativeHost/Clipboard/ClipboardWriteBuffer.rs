@@ -22,11 +22,10 @@
 //! - Always returns `null` and never `Err`.
 
 /// Writes a UTF-8 clipboard buffer as text, returning `null`.
-pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-
+pub async fn Fn(Arguments: Vec<Value>) -> Result<Value, String> {
 	let _Format = M!(Arguments |> Key(0) |> Texted |> Or("") |> Genic);
 
-	let Bytes:Vec<u8> = match Arguments.get(1).and_then(Value::as_array) {
+	let Bytes: Vec<u8> = match Arguments.get(1).and_then(Value::as_array) {
 		Some(Item) => {
 			Item.iter()
 				.filter_map(|Each| Each.as_u64().map(|Byte| Byte as u8))

@@ -3,11 +3,10 @@
 /// Loads and merges the workspaceFolder settings layer that applies to a read
 /// with `Resource` (see `FolderSettingsPathsForRead`).
 pub(crate) async fn Fn(
-	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment: &crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	Resource:Option<&Value>,
+	Resource: Option<&Value>,
 ) -> Result<Value, Error_Common::ErrorCommon> {
-
 	let mut Layer = Map::new();
 
 	for Path in FolderSettingsPathsForRead(Environment, Resource) {
@@ -15,7 +14,6 @@ pub(crate) async fn Fn(
 			ReadAndParseConfigurationFile(Environment, &Some(Path))
 				.await?
 				.as_object()
-
 		{
 			MergeSettingsTrees(&mut Layer, Object);
 		}
@@ -24,16 +22,18 @@ pub(crate) async fn Fn(
 	Ok(Value::Object(Layer))
 }
 
-use std::{path::PathBuf, sync::{Arc, Mutex, OnceLock}, time::{Duration, Instant}};
+use std::{
+	path::PathBuf,
+	sync::{Arc, Mutex, OnceLock},
+	time::{Duration, Instant},
+};
 
 use Common::{
 	Effect::RunTime::EffectRunTime as _,
 	Error::Common as Error_Common,
 	FileSystem::ReadFile::Fn as ReadFile,
 };
-
 use serde_json::{Map, Value};
-
 use tauri::Manager;
 
 use crate::{
@@ -45,7 +45,6 @@ use crate::{
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
-
 use super::{
 	super::Merge::MergeSettingsTrees::Fn as MergeSettingsTrees,
 	FolderSettingsPathsForRead::Fn as FolderSettingsPathsForRead,

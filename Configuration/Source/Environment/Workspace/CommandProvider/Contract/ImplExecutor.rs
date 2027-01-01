@@ -2,16 +2,15 @@
 
 #[async_trait]
 impl Executor::CommandExecutor for MountainEnvironment {
-
 	/// Executes a registered command by dispatching it to the appropriate
 	/// handler.
 	#[Rail::gated]
 	async fn ExecuteCommand(
 		&self,
 
-		CommandIdentifier:String,
+		CommandIdentifier: String,
 
-		Argument:Value,
+		Argument: Value,
 	) -> Result<Value, Error_Common::ErrorCommon> {
 		// Retain extension-set context keys so `sky:replay-events` can restore
 		// them after a renderer reload. Extensions call `setContext` (mapped
@@ -29,7 +28,6 @@ impl Executor::CommandExecutor for MountainEnvironment {
 					if !Key.is_empty() {
 						crate::Command::ContextKeys::Record(
 							Key,
-
 							Items.get(1).unwrap_or(&Value::Null),
 						);
 					}
@@ -43,14 +41,11 @@ impl Executor::CommandExecutor for MountainEnvironment {
 		// underscore-prefixed commands and context-key retention are not
 		// user-visible effects and stay out of the ledger.
 		if !CommandIdentifier.starts_with('_')
-
 			&& CommandIdentifier != "setContext"
 		{
 			Common::Effect::Ledger::Record(
 				Common::Effect::Ledger::Kind::CommandExecuted,
-
 				&CommandIdentifier,
-
 				&CommandIdentifier,
 			);
 		}
@@ -77,7 +72,7 @@ impl Executor::CommandExecutor for MountainEnvironment {
 				return Ok(RelayResult.map_err(|Error| {
 					Error_Common::ErrorCommon::CommandExecution {
 						CommandIdentifier,
-						Reason:Error,
+						Reason: Error,
 					}
 				})?);
 			},
@@ -90,9 +85,7 @@ impl Executor::CommandExecutor for MountainEnvironment {
 				// keeps this opt-in for consistency.
 				dev_log!(
 					"commands-verbose",
-
 					"[CommandProvider] Executing NATIVE command '{}'.",
-
 					CommandIdentifier
 				);
 
@@ -106,7 +99,7 @@ impl Executor::CommandExecutor for MountainEnvironment {
 				// `ValidateCommandParameters` describe the command's first
 				// argument, so validate that element while the handler below
 				// still receives the full array.
-				let ValidationArgument:&Value = Argument
+				let ValidationArgument: &Value = Argument
 					.as_array()
 					.and_then(|Items| Items.first())
 					.unwrap_or(&Argument);
@@ -124,7 +117,7 @@ impl Executor::CommandExecutor for MountainEnvironment {
 					}
 				})?;
 
-				let RunTime:Arc<ApplicationRunTime> = self
+				let RunTime: Arc<ApplicationRunTime> = self
 					.ApplicationHandle
 					.state::<Arc<ApplicationRunTime>>()
 					.inner()
@@ -135,7 +128,7 @@ impl Executor::CommandExecutor for MountainEnvironment {
 					.get_webview_window("main")
 					.ok_or_else(|| {
 						Error_Common::ErrorCommon::UserInterfaceInteraction {
-							Reason:"Main window not found for command \
+							Reason: "Main window not found for command \
 							        execution"
 								.into(),
 						}
@@ -143,18 +136,15 @@ impl Executor::CommandExecutor for MountainEnvironment {
 
 				Function(
 					self.ApplicationHandle.clone(),
-
 					MainWindow,
-
 					RunTime,
-
 					NativeArgument(Argument),
 				)
 				.await
 				.map_err(|Error| {
 					Error_Common::ErrorCommon::CommandExecution {
 						CommandIdentifier,
-						Reason:Error,
+						Reason: Error,
 					}
 				})
 			},
@@ -165,43 +155,38 @@ impl Executor::CommandExecutor for MountainEnvironment {
 			}) => {
 				dev_log!(
 					"commands-verbose",
-
 					"[CommandProvider] Executing PROXIED command '{}' on \
 					 sidecar '{}'.",
 					CommandIdentifier,
-
 					SideCarIdentifier
 				);
 
 				Client::Dispatch::SendRequest::Fn(
 					&SideCarIdentifier,
-
 					format!(
 						"{}$ExecuteContributedCommand",
-
 						Target::Enum::ExtHostCommands.GetTargetPrefix()
 					),
-
 					json!([ProxiedCommandIdentifier, Argument]),
-
 					30000,
 				)
 				.await
 				.map_err(|Error| {
 					Error_Common::ErrorCommon::IPCError {
-						Description:Error.to_string(),
+						Description: Error.to_string(),
 					}
 				})
 			},
 
 			None => {
-				let Row = crate::Command::Registry::Contribution_Command_Of(&CommandIdentifier);
+				let Row = crate::Command::Registry::Contribution_Command_Of(
+					&CommandIdentifier,
+				);
 
 				match Row.map(|Each| Each.Dispatch) {
 					Some(ContributionCommandDispatch::Native) => {
 						dev_log!(
 							"commands",
-
 							"error: [CommandProvider] Native route '{}' is not \
 							 registered in this composition.",
 							CommandIdentifier
@@ -210,8 +195,8 @@ impl Executor::CommandExecutor for MountainEnvironment {
 						Err(Error_Common::ErrorCommon::CommandExecution {
 							CommandIdentifier,
 
-							Reason:String::from(
-								"native command route is unavailable in this composition"
+							Reason: String::from(
+								"native command route is unavailable in this composition",
 							),
 						})
 					},
@@ -219,7 +204,6 @@ impl Executor::CommandExecutor for MountainEnvironment {
 					Some(ContributionCommandDispatch::Relay) => {
 						dev_log!(
 							"commands",
-
 							"error: [CommandProvider] Relay route '{}' is not \
 							 registered in this composition.",
 							CommandIdentifier
@@ -228,8 +212,8 @@ impl Executor::CommandExecutor for MountainEnvironment {
 						Err(Error_Common::ErrorCommon::CommandExecution {
 							CommandIdentifier,
 
-							Reason:String::from(
-								"relay command route is unavailable in this composition"
+							Reason: String::from(
+								"relay command route is unavailable in this composition",
 							),
 						})
 					},
@@ -256,27 +240,28 @@ impl Executor::CommandExecutor for MountainEnvironment {
 							Err(Error_Common::ErrorCommon::CommandExecution {
 								CommandIdentifier,
 
-								Reason:String::from(
-									"renderer command requires the CommandRelay capability"
+								Reason: String::from(
+									"renderer command requires the CommandRelay capability",
 								),
 							})
 						}
 					},
 
 					Some(ContributionCommandDispatch::ForwardRenderer) => {
-						ForwardToRenderer(self, &CommandIdentifier, Argument).await
+						ForwardToRenderer(self, &CommandIdentifier, Argument)
+							.await
 					},
 
 					Some(ContributionCommandDispatch::ExtHostProxy) => {
 						if Row.map(|Each| Each.Source)
-
 							== Some(ContributionCommandSource::Extension)
-
 						{
-							ActivateExtensionForCommand(&CommandIdentifier).await;
+							ActivateExtensionForCommand(&CommandIdentifier)
+								.await;
 						}
 
-						ProxyExtensionHostCommand(&CommandIdentifier, Argument).await
+						ProxyExtensionHostCommand(&CommandIdentifier, Argument)
+							.await
 					},
 
 					Some(ContributionCommandDispatch::Disabled) => {
@@ -284,18 +269,15 @@ impl Executor::CommandExecutor for MountainEnvironment {
 
 						dev_log!(
 							"commands",
-
 							"error: [CommandProvider] Command '{}' is disabled: {}",
-
 							CommandIdentifier,
-
 							Reason
 						);
 
 						Err(Error_Common::ErrorCommon::CommandExecution {
 							CommandIdentifier,
 
-							Reason:format!("command is disabled: {}", Reason),
+							Reason: format!("command is disabled: {}", Reason),
 						})
 					},
 
@@ -304,11 +286,8 @@ impl Executor::CommandExecutor for MountainEnvironment {
 
 						dev_log!(
 							"commands",
-
 							"[CommandProvider] Command '{}' is a typed no-op: {}",
-
 							CommandIdentifier,
-
 							Reason
 						);
 
@@ -323,9 +302,10 @@ impl Executor::CommandExecutor for MountainEnvironment {
 					},
 
 					None => {
-						// Unmapped runtime id: let the stock renderer decide 1:1 (its
-						// CommandsRegistry returns the real result or its command-not-found
-						// error), never a Mountain-only silent fallback.
+						// Unmapped runtime id: let the stock renderer decide
+						// 1:1 (its CommandsRegistry returns the real result or
+						// its command-not-found error), never a Mountain-only
+						// silent fallback.
 						#[cfg(feature = "CommandRelay")]
 						{
 							return RelayRendererCommand(
@@ -346,19 +326,18 @@ impl Executor::CommandExecutor for MountainEnvironment {
 
 							dev_log!(
 								"commands",
-
 								"error: [CommandProvider] Command '{}' is not in the \
 								 dispatch table.",
 								CommandIdentifier
 							);
 
 							Err(Error_Common::ErrorCommon::CommandNotFound {
-								Identifier:CommandIdentifier,
+								Identifier: CommandIdentifier,
 							})
 						}
 					},
 				}
-			}
+			},
 		}
 	}
 
@@ -366,17 +345,15 @@ impl Executor::CommandExecutor for MountainEnvironment {
 	async fn RegisterCommand(
 		&self,
 
-		SideCarIdentifier:String,
+		SideCarIdentifier: String,
 
-		CommandIdentifier:String,
+		CommandIdentifier: String,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		dev_log!(
 			"commands",
-
 			"[CommandProvider] Registering PROXY command '{}' from sidecar \
 			 '{}'",
 			CommandIdentifier,
-
 			SideCarIdentifier
 		);
 
@@ -389,7 +366,6 @@ impl Executor::CommandExecutor for MountainEnvironment {
 				.Registry
 				.RegisterCommand(
 					CommandName,
-
 					CommandHandler::Proxied {
 						CommandIdentifier,
 						SideCarIdentifier,
@@ -407,7 +383,6 @@ impl Executor::CommandExecutor for MountainEnvironment {
 				.CommandRegistry
 				.insert(
 					CommandIdentifier.clone(),
-
 					CommandHandler::Proxied {
 						CommandIdentifier,
 						SideCarIdentifier,
@@ -422,15 +397,13 @@ impl Executor::CommandExecutor for MountainEnvironment {
 	async fn UnregisterCommand(
 		&self,
 
-		_SideCarIdentifier:String,
+		_SideCarIdentifier: String,
 
-		CommandIdentifier:String,
+		CommandIdentifier: String,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		dev_log!(
 			"commands",
-
 			"[CommandProvider] Unregistering command '{}'",
-
 			CommandIdentifier
 		);
 
@@ -456,10 +429,11 @@ impl Executor::CommandExecutor for MountainEnvironment {
 	}
 
 	/// Gets a list of all currently registered command IDs.
-	async fn GetAllCommands(&self) -> Result<Vec<String>, Error_Common::ErrorCommon> {
+	async fn GetAllCommands(
+		&self,
+	) -> Result<Vec<String>, Error_Common::ErrorCommon> {
 		dev_log!(
 			"commands",
-
 			"[CommandProvider] Getting all command identifiers."
 		);
 
@@ -478,13 +452,12 @@ impl Executor::CommandExecutor for MountainEnvironment {
 /// renderer result (the stock workbench command result is not returned for a
 /// fire-and-forget row).
 async fn ForwardToRenderer(
-	Environment:&MountainEnvironment,
+	Environment: &MountainEnvironment,
 
-	CommandIdentifier:&str,
+	CommandIdentifier: &str,
 
-	Argument:Value,
+	Argument: Value,
 ) -> Result<Value, Error_Common::ErrorCommon> {
-
 	let Payload = json!({
 		"args": (if Argument.is_null() {
 			json!([])
@@ -511,15 +484,12 @@ async fn ForwardToRenderer(
 			Ok(()) => {
 				dev_log!(
 					"commands",
-
 					"[CommandProvider] Renderer command '{}' forwarded to Sky.",
-
 					CommandIdentifier
 				);
 
 				return Store::Foundation::Discard::Ack_With::Fn::<
 					Error_Common::ErrorCommon,
-
 				>(
 					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"Environment:CommandProvider",
@@ -530,7 +500,6 @@ async fn ForwardToRenderer(
 			Err(Error) => {
 				dev_log!(
 					"commands",
-
 					"warn: [CommandProvider] Renderer command '{}' could not be \
 					 forwarded to Sky.",
 					CommandIdentifier
@@ -545,12 +514,12 @@ async fn ForwardToRenderer(
 	{
 		match Environment.ApplicationHandle.get_webview_window("main") {
 			Some(Window) => {
-				if let Err(Error) = Window.emit("sky://command/execute", Payload) {
+				if let Err(Error) =
+					Window.emit("sky://command/execute", Payload)
+				{
 					crate::dev_log!(
 						"ipc",
-
 						"warn: [SkyEmit] window emit failed: {:?}",
-
 						Error
 					);
 				}
@@ -561,15 +530,12 @@ async fn ForwardToRenderer(
 
 		dev_log!(
 			"commands",
-
 			"[CommandProvider] Renderer command '{}' forwarded to Sky.",
-
 			CommandIdentifier
 		);
 
 		return Store::Foundation::Discard::Ack_With::Fn::<
 			Error_Common::ErrorCommon,
-
 		>(
 			Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 				"Environment:CommandProvider",
@@ -582,15 +548,11 @@ async fn ForwardToRenderer(
 /// command is proxied to the Cocoon extension host. Stock VS Code fires
 /// `onCommand:<id>` when a command is not registered yet; the awaited
 /// activation event resolves after the contributing extension registers it.
-async fn ActivateExtensionForCommand(CommandIdentifier:&str) {
-
+async fn ActivateExtensionForCommand(CommandIdentifier: &str) {
 	match Client::Dispatch::SendRequest::Fn(
 		&"cocoon-main".to_string(),
-
 		"$activateByEvent".to_string(),
-
 		json!({ "activationEvent": format!("onCommand:{}", CommandIdentifier) }),
-
 		30_000,
 	)
 	.await
@@ -598,11 +560,8 @@ async fn ActivateExtensionForCommand(CommandIdentifier:&str) {
 		Err(Error) => {
 			dev_log!(
 				"commands",
-
 				"warn: [CommandProvider] onCommand:{} activation failed: {}",
-
 				CommandIdentifier,
-
 				Error
 			);
 		},
@@ -615,27 +574,22 @@ async fn ActivateExtensionForCommand(CommandIdentifier:&str) {
 /// `$ExecuteContributedCommand` request with the same positional argument
 /// array the extension host expects and a 30 s timeout.
 async fn ProxyExtensionHostCommand(
-	CommandIdentifier:&str,
+	CommandIdentifier: &str,
 
-	Argument:Value,
+	Argument: Value,
 ) -> Result<Value, Error_Common::ErrorCommon> {
-
 	Client::Dispatch::SendRequest::Fn(
 		&"cocoon-main".to_string(),
-
 		format!(
 			"{}$ExecuteContributedCommand",
-
 			Target::Enum::ExtHostCommands.GetTargetPrefix()
 		),
-
 		json!([CommandIdentifier, Argument]),
-
 		30_000,
 	)
 	.await
-	.map_err(|Error| Error_Common::ErrorCommon::IPCError {
-		Description:Error.to_string(),
+	.map_err(|Error| {
+		Error_Common::ErrorCommon::IPCError { Description: Error.to_string() }
 	})
 }
 
@@ -643,19 +597,18 @@ async fn ProxyExtensionHostCommand(
 /// returns the renderer's reply verbatim (never a fire-and-forget `null`).
 #[Rail::when("Capability/CommandRelay")]
 async fn RelayRendererCommand(
-	CommandIdentifier:&str,
+	CommandIdentifier: &str,
 
-	Argument:Value,
+	Argument: Value,
 
-	Relay:&dyn CommandRelay,
+	Relay: &dyn CommandRelay,
 ) -> Result<Value, Error_Common::ErrorCommon> {
-
 	Relay
 		.ExecuteAwait(CommandIdentifier, RelayArguments(Argument))
 		.await
 		.map_err(|Reason| {
 			Error_Common::ErrorCommon::CommandExecution {
-				CommandIdentifier:CommandIdentifier.to_string(),
+				CommandIdentifier: CommandIdentifier.to_string(),
 				Reason,
 			}
 		})
@@ -668,13 +621,9 @@ use Common::{
 	Error::Common as Error_Common,
 	IPC::DTO::Target,
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Emitter, Manager, Runtime, WebviewWindow};
-
 use Vine::Client;
 
 use super::super::{
@@ -685,13 +634,14 @@ use super::super::{
 	},
 	Types::CommandHandler::TypesCommandHandler as CommandHandler,
 };
-
 use crate::{
-	Command::Registry::{ContributionCommandDispatch, ContributionCommandSource},
+	Command::Registry::{
+		ContributionCommandDispatch,
+		ContributionCommandSource,
+	},
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
-
 #[Rail::when("Capability/CommandRelay")]
 use crate::Command::Relay::CommandRelay::RelayCommandRelay as CommandRelay;
 
@@ -700,12 +650,11 @@ use crate::Command::Relay::CommandRelay::RelayCommandRelay as CommandRelay;
 /// acknowledging success.
 #[cfg(feature = "ReactorBestEffort")]
 fn ForwardRendererCommand(
-	CommandIdentifier:&str,
+	CommandIdentifier: &str,
 
-	EmitResult:Option<Result<(), String>>,
+	EmitResult: Option<Result<(), String>>,
 ) -> Result<(), Error_Common::ErrorCommon> {
-
-	const CHANNEL:&str = "sky://command/execute";
+	const CHANNEL: &str = "sky://command/execute";
 
 	match EmitResult {
 		Some(Ok(())) => {
@@ -717,18 +666,15 @@ fn ForwardRendererCommand(
 		Some(Err(Error)) => {
 			Diagnostics::Shared().RecordEmitFailed(
 				CommandIdentifier,
-
 				CHANNEL,
-
 				&Error,
 			);
 
 			Err(Error_Common::ErrorCommon::CommandExecution {
-				CommandIdentifier:CommandIdentifier.to_string(),
+				CommandIdentifier: CommandIdentifier.to_string(),
 
-				Reason:format!(
+				Reason: format!(
 					"Renderer command '{}' could not be forwarded on {}: {}",
-
 					CommandIdentifier, CHANNEL, Error
 				),
 			})
@@ -739,9 +685,9 @@ fn ForwardRendererCommand(
 				.RecordWindowMissing(CommandIdentifier, CHANNEL);
 
 			Err(Error_Common::ErrorCommon::CommandExecution {
-				CommandIdentifier:CommandIdentifier.to_string(),
+				CommandIdentifier: CommandIdentifier.to_string(),
 
-				Reason:format!(
+				Reason: format!(
 					"Main window not found for renderer command '{}' \
 					 forwarding on {}",
 					CommandIdentifier, CHANNEL
@@ -763,14 +709,13 @@ pub mod Diagnostics {
 	use std::sync::{Mutex, MutexGuard, OnceLock};
 
 	use ::Hosted::Execution::BestEffort::{Metrics, Outcome};
-
 	use ::Reactor::Ring;
 
 	/// Maximum gap entries retained by the bounded ring.
-	pub const GAP_CAPACITY:usize = 64;
+	pub const GAP_CAPACITY: usize = 64;
 
 	/// Maximum bytes retained for one clipped text field.
-	pub const TEXT_LIMIT:usize = 160;
+	pub const TEXT_LIMIT: usize = 160;
 
 	/// Why a renderer-command forwarding gap was recorded.
 	#[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -797,7 +742,7 @@ pub mod Diagnostics {
 		fn fmt(
 			&self,
 
-			Formatter:&mut std::fmt::Formatter<'_>,
+			Formatter: &mut std::fmt::Formatter<'_>,
 		) -> std::fmt::Result {
 			Formatter.write_str(self.as_str())
 		}
@@ -807,19 +752,19 @@ pub mod Diagnostics {
 	#[derive(Debug, Clone, PartialEq, Eq)]
 	pub struct Gap {
 		/// Why forwarding failed.
-		pub kind:GapKind,
+		pub kind: GapKind,
 
 		/// Command identifier that was not forwarded.
-		pub command:String,
+		pub command: String,
 
 		/// Renderer channel the command targeted.
-		pub channel:String,
+		pub channel: String,
 
 		/// Human-readable detail (clipped).
-		pub detail:String,
+		pub detail: String,
 
 		/// Monotonic per-process gap sequence.
-		pub sequence:u64,
+		pub sequence: u64,
 	}
 
 	/// Owned diagnostic snapshot of renderer command forwarding.
@@ -827,46 +772,46 @@ pub mod Diagnostics {
 	pub struct Snapshot {
 		/// Typed outcome counters: `delivered` forwarded commands, `failed`
 		/// commands that returned a structured error.
-		pub metrics:Metrics,
+		pub metrics: Metrics,
 
 		/// Gap entries evicted from the bounded ring.
-		pub gaps_evicted:u64,
+		pub gaps_evicted: u64,
 
 		/// Retained gaps, oldest-first.
-		pub last_gaps:Vec<Gap>,
+		pub last_gaps: Vec<Gap>,
 	}
 
 	/// Locked counters and the bounded gap ring.
 	struct State {
-		metrics:Metrics,
+		metrics: Metrics,
 
-		gaps:Ring<Gap>,
+		gaps: Ring<Gap>,
 
-		gap_sequence:u64,
+		gap_sequence: u64,
 	}
 
 	/// Process-wide or locally owned forwarding diagnostics.
 	pub struct Recorder {
-		state:Mutex<State>,
+		state: Mutex<State>,
 	}
 
 	impl Recorder {
 		/// Build empty diagnostics with the default bounded gap ring.
 		pub fn New() -> Self {
 			Self {
-				state:Mutex::new(State {
-					metrics:Metrics::new(),
+				state: Mutex::new(State {
+					metrics: Metrics::new(),
 
-					gaps:Ring::new(GAP_CAPACITY),
+					gaps: Ring::new(GAP_CAPACITY),
 
-					gap_sequence:0,
+					gap_sequence: 0,
 				}),
 			}
 		}
 
 		/// The process-wide diagnostics shared by every forwarded command.
 		pub fn Shared() -> &'static Self {
-			static SHARED:OnceLock<Recorder> = OnceLock::new();
+			static SHARED: OnceLock<Recorder> = OnceLock::new();
 
 			SHARED.get_or_init(Self::New)
 		}
@@ -884,19 +829,24 @@ pub mod Diagnostics {
 		pub fn RecordDelivered(&self) {
 			let mut State = self.Lock();
 
-			State.metrics.record(&Outcome::Delivered { value:() });
+			State.metrics.record(&Outcome::Delivered { value: () });
 		}
 
 		/// Count one emit error and record an `EmitFailed` gap.
-		pub fn RecordEmitFailed(&self, Command:&str, Channel:&str, Error:&str) {
+		pub fn RecordEmitFailed(
+			&self,
+			Command: &str,
+			Channel: &str,
+			Error: &str,
+		) {
 			let mut State = self.Lock();
 
 			let ErrorText = Clip(Error, TEXT_LIMIT);
 
 			State.metrics.record(&Outcome::<()>::Failed {
-				error:ErrorText.clone(),
+				error: ErrorText.clone(),
 
-				attempts:1,
+				attempts: 1,
 			});
 
 			State.gap_sequence = State.gap_sequence.saturating_add(1);
@@ -904,26 +854,26 @@ pub mod Diagnostics {
 			let Sequence = State.gap_sequence;
 
 			let _ = State.gaps.push(Gap {
-				kind:GapKind::EmitFailed,
+				kind: GapKind::EmitFailed,
 
-				command:Clip(Command, TEXT_LIMIT),
+				command: Clip(Command, TEXT_LIMIT),
 
-				channel:Clip(Channel, TEXT_LIMIT),
+				channel: Clip(Channel, TEXT_LIMIT),
 
-				detail:format!("renderer emit failed: {}", ErrorText),
+				detail: format!("renderer emit failed: {}", ErrorText),
 
-				sequence:Sequence,
+				sequence: Sequence,
 			});
 		}
 
 		/// Count one missing main window and record a `WindowMissing` gap.
-		pub fn RecordWindowMissing(&self, Command:&str, Channel:&str) {
+		pub fn RecordWindowMissing(&self, Command: &str, Channel: &str) {
 			let mut State = self.Lock();
 
 			State.metrics.record(&Outcome::<()>::Failed {
-				error:"main window not found".to_string(),
+				error: "main window not found".to_string(),
 
-				attempts:1,
+				attempts: 1,
 			});
 
 			State.gap_sequence = State.gap_sequence.saturating_add(1);
@@ -931,16 +881,16 @@ pub mod Diagnostics {
 			let Sequence = State.gap_sequence;
 
 			let _ = State.gaps.push(Gap {
-				kind:GapKind::WindowMissing,
+				kind: GapKind::WindowMissing,
 
-				command:Clip(Command, TEXT_LIMIT),
+				command: Clip(Command, TEXT_LIMIT),
 
-				channel:Clip(Channel, TEXT_LIMIT),
+				channel: Clip(Channel, TEXT_LIMIT),
 
-				detail:"main window not found; renderer command not forwarded"
+				detail: "main window not found; renderer command not forwarded"
 					.to_string(),
 
-				sequence:Sequence,
+				sequence: Sequence,
 			});
 		}
 
@@ -949,11 +899,11 @@ pub mod Diagnostics {
 			let State = self.Lock();
 
 			Snapshot {
-				metrics:State.metrics,
+				metrics: State.metrics,
 
-				gaps_evicted:State.gaps.dropped(),
+				gaps_evicted: State.gaps.dropped(),
 
-				last_gaps:State.gaps.iter().cloned().collect(),
+				last_gaps: State.gaps.iter().cloned().collect(),
 			}
 		}
 	}
@@ -974,7 +924,7 @@ pub mod Diagnostics {
 
 	/// Clip `Value` to at most `Limit` bytes on a character boundary, appending
 	/// an ellipsis when truncated.
-	fn Clip(Value:&str, Limit:usize) -> String {
+	fn Clip(Value: &str, Limit: usize) -> String {
 		if Value.len() <= Limit {
 			return Value.to_string();
 		}
@@ -1006,7 +956,6 @@ mod Test {
 
 		match ForwardRendererCommand(
 			Command,
-
 			Some(Err("renderer disconnected".to_string())),
 		) {
 			Err(Error_Common::ErrorCommon::CommandExecution {
@@ -1072,7 +1021,6 @@ mod Test {
 				.find(|Gap| Gap.command == Command)
 				.expect("window missing gap recorded")
 				.kind,
-
 			Diagnostics::GapKind::WindowMissing
 		);
 	}
@@ -1103,9 +1051,7 @@ mod Test {
 		for Index in 0..(Diagnostics::GAP_CAPACITY as u64 + Extra) {
 			Recorder.RecordEmitFailed(
 				&format!("workbench.action.test{Index}"),
-
 				"sky://command/execute",
-
 				"boom",
 			);
 		}
@@ -1114,7 +1060,6 @@ mod Test {
 
 		assert_eq!(
 			Snapshot.metrics.failed,
-
 			Diagnostics::GAP_CAPACITY as u64 + Extra
 		);
 
@@ -1139,47 +1084,96 @@ mod CommandDispatchTableTest {
 	/// rows.
 	#[test]
 	fn generated_dispatch_table_classifies_every_command_shape() {
-		let Row = |ID:&str| {
-			Contribution_Command_Of(ID).unwrap_or_else(|| panic!("missing dispatch row {ID}"))
+		let Row = |ID: &str| {
+			Contribution_Command_Of(ID)
+				.unwrap_or_else(|| panic!("missing dispatch row {ID}"))
 		};
 
-		assert_eq!(Row("workbench.action.files.save").Dispatch, ContributionCommandDispatch::Native);
+		assert_eq!(
+			Row("workbench.action.files.save").Dispatch,
+			ContributionCommandDispatch::Native
+		);
 
-		assert_eq!(Row("editor.action.formatDocument").Dispatch, ContributionCommandDispatch::Native);
+		assert_eq!(
+			Row("editor.action.formatDocument").Dispatch,
+			ContributionCommandDispatch::Native
+		);
 
-		assert_eq!(Row("vscode.open").Dispatch, ContributionCommandDispatch::Native);
+		assert_eq!(
+			Row("vscode.open").Dispatch,
+			ContributionCommandDispatch::Native
+		);
 
-		assert_eq!(Row("workbench.action.closeActiveEditor").Dispatch, ContributionCommandDispatch::Relay);
+		assert_eq!(
+			Row("workbench.action.closeActiveEditor").Dispatch,
+			ContributionCommandDispatch::Relay
+		);
 
-		assert_eq!(Row("workbench.action.closeActiveEditor").Owner, ContributionCommandOwner::StockRenderer);
+		assert_eq!(
+			Row("workbench.action.closeActiveEditor").Owner,
+			ContributionCommandOwner::StockRenderer
+		);
 
-		assert_eq!(Row("_workbench.open").Dispatch, ContributionCommandDispatch::Relay);
+		assert_eq!(
+			Row("_workbench.open").Dispatch,
+			ContributionCommandDispatch::Relay
+		);
 
 		assert_eq!(Row("_workbench.open").Handler_Key, "Relay");
 
-		assert_eq!(Row("_executeHoverProvider").Dispatch, ContributionCommandDispatch::AwaitedRenderer);
+		assert_eq!(
+			Row("_executeHoverProvider").Dispatch,
+			ContributionCommandDispatch::AwaitedRenderer
+		);
 
-		assert_eq!(Row("_setContext").Dispatch, ContributionCommandDispatch::AwaitedRenderer);
+		assert_eq!(
+			Row("_setContext").Dispatch,
+			ContributionCommandDispatch::AwaitedRenderer
+		);
 
-		assert_eq!(Row("vscode.executeHoverProvider").Dispatch, ContributionCommandDispatch::ExtHostProxy);
+		assert_eq!(
+			Row("vscode.executeHoverProvider").Dispatch,
+			ContributionCommandDispatch::ExtHostProxy
+		);
 
-		assert_eq!(Row("vscode.executeHoverProvider").Source, ContributionCommandSource::ExtHostAPI);
+		assert_eq!(
+			Row("vscode.executeHoverProvider").Source,
+			ContributionCommandSource::ExtHostAPI
+		);
 
-		assert_eq!(Row("vscode.diff").Dispatch, ContributionCommandDispatch::ExtHostProxy);
+		assert_eq!(
+			Row("vscode.diff").Dispatch,
+			ContributionCommandDispatch::ExtHostProxy
+		);
 
-		assert_eq!(Row("workbench.extensions.action.copyExtensionId").Dispatch, ContributionCommandDispatch::ForwardRenderer);
+		assert_eq!(
+			Row("workbench.extensions.action.copyExtensionId").Dispatch,
+			ContributionCommandDispatch::ForwardRenderer
+		);
 
-		assert_eq!(Row("workbench.files.action.closeGroup").Dispatch, ContributionCommandDispatch::ForwardRenderer);
+		assert_eq!(
+			Row("workbench.files.action.closeGroup").Dispatch,
+			ContributionCommandDispatch::ForwardRenderer
+		);
 
-		assert_eq!(Row("keybindings.editor.addKeybinding").Dispatch, ContributionCommandDispatch::ForwardRenderer);
+		assert_eq!(
+			Row("keybindings.editor.addKeybinding").Dispatch,
+			ContributionCommandDispatch::ForwardRenderer
+		);
 
-		assert_eq!(Row("notebook.cell.changeLanguage").Dispatch, ContributionCommandDispatch::ForwardRenderer);
+		assert_eq!(
+			Row("notebook.cell.changeLanguage").Dispatch,
+			ContributionCommandDispatch::ForwardRenderer
+		);
 
-		assert_eq!(Row("workbench.action.showCommands").Dispatch, ContributionCommandDispatch::ForwardRenderer);
+		assert_eq!(
+			Row("workbench.action.showCommands").Dispatch,
+			ContributionCommandDispatch::ForwardRenderer
+		);
 	}
 
-	/// The dispatch table never carries a silent no-op: a Discard or Disabled row
-	/// needs a typed reason, and a Native or Relay row needs a handler key.
+	/// The dispatch table never carries a silent no-op: a Discard or Disabled
+	/// row needs a typed reason, and a Native or Relay row needs a handler key.
 	#[test]
 	fn generated_dispatch_table_has_no_silent_noop_rows() {
 		for Row in crate::Command::Registry::CONTRIBUTION_COMMANDS {
@@ -1188,11 +1182,8 @@ mod CommandDispatchTableTest {
 			{
 				assert!(
 					!Row.Reason.is_empty(),
-
 					"{} row {} needs a typed reason",
-
 					Row.Dispatch.As_Str(),
-
 					Row.ID
 				);
 			}
@@ -1202,11 +1193,8 @@ mod CommandDispatchTableTest {
 			{
 				assert!(
 					!Row.Handler_Key.is_empty(),
-
 					"{} row {} needs a handler key",
-
 					Row.Dispatch.As_Str(),
-
 					Row.ID
 				);
 			}
@@ -1217,7 +1205,8 @@ mod CommandDispatchTableTest {
 	/// upstream workbench commands relay through the stock renderer.
 	#[test]
 	fn manifest_commands_proxy_to_the_extension_host() {
-		let Row = Contribution_Command_Of("git.commit").expect("git.commit dispatch row");
+		let Row = Contribution_Command_Of("git.commit")
+			.expect("git.commit dispatch row");
 
 		assert_eq!(Row.Source, ContributionCommandSource::Extension);
 
@@ -1225,7 +1214,10 @@ mod CommandDispatchTableTest {
 
 		assert_eq!(Row.Dispatch, ContributionCommandDispatch::ExtHostProxy);
 
-		assert_eq!(Row.Reply, crate::Command::Registry::ContributionCommandReply::Reply);
+		assert_eq!(
+			Row.Reply,
+			crate::Command::Registry::ContributionCommandReply::Reply
+		);
 	}
 }
 
@@ -1233,27 +1225,25 @@ mod CommandDispatchTableTest {
 #[cfg(test)]
 mod RelayRendererCommandTest {
 	use async_trait::async_trait;
-
 	use serde_json::{Value, json};
 
 	use super::RelayRendererCommand;
-
 	use crate::Command::Relay::CommandRelay::RelayCommandRelay as CommandRelay;
 
 	struct StubRelay;
 
 	#[async_trait]
 	impl CommandRelay for StubRelay {
-		fn Execute(&self, _ID:&str, _Args:Value) -> Result<(), String> {
+		fn Execute(&self, _ID: &str, _Args: Value) -> Result<(), String> {
 			Ok(())
 		}
 
 		async fn ExecuteAwait(
 			&self,
 
-			ID:&str,
+			ID: &str,
 
-			Args:Value,
+			Args: Value,
 		) -> Result<Value, String> {
 			assert_eq!(ID, "_executeHoverProvider");
 
@@ -1269,9 +1259,7 @@ mod RelayRendererCommandTest {
 	async fn execute_provider_returns_renderer_reply_instead_of_null() {
 		let Reply = RelayRendererCommand(
 			"_executeHoverProvider",
-
 			json!([{ "uri": "file:///a.rs" }, { "line": 1 }]),
-
 			&StubRelay,
 		)
 		.await

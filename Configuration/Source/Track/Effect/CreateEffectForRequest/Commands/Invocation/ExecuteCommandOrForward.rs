@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Arc<ApplicationRunTime>, CommandInvocation::CommandsCommandInvocation, &str) ->
-//!   Result<Value, String>`: executes one command through Mountain's executor
-//!   and forwards to Cocoon's `ExtHostCommands` only when the executor reports
+//! - `Fn(&Arc<ApplicationRunTime>,
+//!   CommandInvocation::CommandsCommandInvocation, &str) -> Result<Value,
+//!   String>`: executes one command through Mountain's executor and forwards to
+//!   Cocoon's `ExtHostCommands` only when the executor reports
 //!   `CommandNotFound`.
 //!
 //! ## Limits
@@ -15,14 +16,13 @@
 /// Executes one command through Mountain's executor and forwards to Cocoon's
 /// `ExtHostCommands` only when the executor reports `CommandNotFound`.
 pub(crate) async fn Fn(
-	run_time:&Arc<ApplicationRunTime>,
+	run_time: &Arc<ApplicationRunTime>,
 
-	Invocation:super::super::CommandInvocation::CommandsCommandInvocation,
+	Invocation: super::super::CommandInvocation::CommandsCommandInvocation,
 
-	LogLabel:&str,
+	LogLabel: &str,
 ) -> Result<Value, String> {
-
-	let command_executor:Arc<dyn Executor::CommandExecutor> =
+	let command_executor: Arc<dyn Executor::CommandExecutor> =
 		run_time.Environment.Require();
 
 	let CommandID = Invocation.CommandID;
@@ -30,28 +30,21 @@ pub(crate) async fn Fn(
 	let Args = Invocation.Args;
 
 	match M!(command_executor.ExecuteCommand(CommandID.clone(), Args).await |> Text)
-
 	{
 		Err(E) if super::IsCommandNotFound::Fn(&E) => {
 			dev_log!(
 				"commands",
-
 				"[{}] '{}' missing from Mountain registry; forwarding to \
 				 Cocoon extension host.",
 				LogLabel,
-
 				CommandID
 			);
 
 			ProxyCocoon(
 				run_time,
-
 				Target::Enum::ExtHostCommands,
-
 				&Invocation.FallbackMethod,
-
 				Invocation.FallbackParams,
-
 				Invocation.FallbackTimeout,
 			)
 			.await
@@ -68,7 +61,6 @@ use Common::{
 	Environment::Requires::EnvironmentRequires as _,
 	IPC::DTO::Target,
 };
-
 use serde_json::Value;
 
 use crate::{

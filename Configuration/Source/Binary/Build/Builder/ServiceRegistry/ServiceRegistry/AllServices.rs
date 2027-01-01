@@ -2,15 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `AllServices() -> Vec<LocalService::ServiceRegistryLocalService>`: returns every registered
-//!   service in key order.
+//! - `AllServices() -> Vec<LocalService::ServiceRegistryLocalService>`: returns
+//!   every registered service in key order.
 //!
 //! ## Limits
 //!
 //! - Clones each record.
 
 impl ServiceRegistryServiceRegistry {
-
 	/// Get all registered services
 	///
 	/// # Returns
@@ -25,5 +24,4 @@ impl ServiceRegistryServiceRegistry {
 }
 
 use super::ServiceRegistryServiceRegistry;
-
 use crate::Binary::Build::Builder::ServiceRegistry::LocalService::ServiceRegistryLocalService as LocalService;

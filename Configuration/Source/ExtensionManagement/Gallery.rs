@@ -27,13 +27,14 @@
 //! - `Search_With_Options::Fn(..., <Options>)`, `Query_With_Options::Fn(<IDs>,
 //!   <Version>, <TargetPlatform>, <Options>)`, `Query_Latest_Options::Fn` and
 //!   `Download_With_Options::Fn`: the same calls with
-//!   `Options::Query_Options::OptionsQuery_Options` (`ProductVersion`, `IncludePreRelease`,
-//!   `Compatible`). When `IncludePreRelease` is false, pre-release rows are
-//!   dropped before the newest version is chosen; when `Compatible` and
-//!   `ProductVersion` are set, `engines.vscode` is evaluated with
-//!   `Hosted::ExtensionCompatibility::Is_Engine_Compatible` and an incompatible
-//!   primary version falls back to the newest compatible version named by
-//!   `allVersions`. `Options::Query_Options::OptionsQuery_Options::From_Args` reads the
+//!   `Options::Query_Options::OptionsQuery_Options` (`ProductVersion`,
+//!   `IncludePreRelease`, `Compatible`). When `IncludePreRelease` is false,
+//!   pre-release rows are dropped before the newest version is chosen; when
+//!   `Compatible` and `ProductVersion` are set, `engines.vscode` is evaluated
+//!   with `Hosted::ExtensionCompatibility::Is_Engine_Compatible` and an
+//!   incompatible primary version falls back to the newest compatible version
+//!   named by `allVersions`.
+//!   `Options::Query_Options::OptionsQuery_Options::From_Args` reads the
 //!   options from argument objects (`productVersion`,
 //!   `preRelease`/`includePreRelease`, `compatible`, `exclude`, `source` and
 //!   `verifySignature`/`donotVerifySignature`, including an extension
@@ -79,11 +80,12 @@
 //!   under `files`, or under `properties`) is verified against the downloaded
 //!   bytes before the cache file is written; a mismatch fails the download.
 //! - `API::Translation::CoreTranslation::Fn(<Identifier>, <Version>,
-//!   <TargetPlatform>, <Language>, <Options>) -> Result<Option<Value>, String>`:
-//!   reads the locale's `Microsoft.VisualStudio.Code.Translation.<LOCALE>` file
-//!   asset from the identifier's gallery row and answers its parsed JSON, or
-//!   `None` when the row, asset, fetch or parse is unavailable. A non-HTTP
-//!   translation URL is refused.
+//!   <TargetPlatform>, <Language>, <Options>) -> Result<Option<Value>,
+//!   String>`: reads the locale's
+//!   `Microsoft.VisualStudio.Code.Translation.<LOCALE>` file asset from the
+//!   identifier's gallery row and answers its parsed JSON, or `None` when the
+//!   row, asset, fetch or parse is unavailable. A non-HTTP translation URL is
+//!   refused.
 //! - `ControlManifest::Fn() -> Value`: returns the empty control-manifest
 //!   shape.
 //! - Refuses an empty id, an unsafe identifier/version/platform segment (`/`,
@@ -103,9 +105,9 @@
 //!   signer trust (no certificate chain, revocation or timestamp policy; trust
 //!   remains the install `requireTrusted` operator-pin decision). A package
 //!   without a published digest or signature archive stays unverified (logged).
-//!   The write is staged through a hidden sibling temporary file so a failed fetch,
-//!   checksum or write leaves the previous cache file intact; when the direct
-//!   rename fails (Windows refuses to rename onto an existing file) the
+//!   The write is staged through a hidden sibling temporary file so a failed
+//!   fetch, checksum or write leaves the previous cache file intact; when the
+//!   direct rename fails (Windows refuses to rename onto an existing file) the
 //!   previous cache file is moved aside to a hidden backup, the new file is
 //!   renamed into place, and the backup is restored if that rename fails, so a
 //!   failed replace no longer empties the cache. A crash between those two
@@ -121,13 +123,13 @@
 //! - `TargetPlatform` defaults to the host platform when omitted, so a
 //!   platform-specific extension gets its matching build without the caller
 //!   naming the platform.
-//! - `Options::Query_Options::OptionsQuery_Options` defaults to `IncludePreRelease = true`
-//!   and `Compatible = false` so callers that do not pass options keep the
-//!   legacy latest-version behaviour, and to `VerifySignature = true`,
-//!   `Exclude = []` and `Source = ""`. Rest's gallery substitute forwards
-//!   `productVersion`, `preRelease`/`includePreRelease`, `compatible`,
-//!   `exclude`, `source` and (single-id) `version` for the filters to take
-//!   effect end to end.
+//! - `Options::Query_Options::OptionsQuery_Options` defaults to
+//!   `IncludePreRelease = true` and `Compatible = false` so callers that do not
+//!   pass options keep the legacy latest-version behaviour, and to
+//!   `VerifySignature = true`, `Exclude = []` and `Source = ""`. Rest's gallery
+//!   substitute forwards `productVersion`, `preRelease`/`includePreRelease`,
+//!   `compatible`, `exclude`, `source` and (single-id) `version` for the
+//!   filters to take effect end to end.
 //! - A `tag:` filter costs one detail read per surviving page entry (Open VSX
 //!   search entries carry no tags), and both tag and `exclude` filtering happen
 //!   client-side after the registry page, so the reported `total` stays the

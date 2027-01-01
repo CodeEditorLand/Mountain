@@ -11,7 +11,7 @@
 
 /// File URI backing one MainThreadOutputServiceShape channel, keyed by the
 /// channel id returned from `output.create`.
-pub static Static:Lazy<Mutex<bbtree::unsync::BBTreeMap<String, String>>> =
+pub static Static: Lazy<Mutex<bbtree::unsync::BBTreeMap<String, String>>> =
 	Lazy::new(|| Mutex::new(bbtree::unsync::BBTreeMap::new()));
 
 use std::sync::Mutex;

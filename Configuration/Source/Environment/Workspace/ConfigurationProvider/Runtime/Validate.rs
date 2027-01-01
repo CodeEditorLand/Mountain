@@ -19,55 +19,52 @@
 /// One validation finding for a configuration value or generated model row.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) enum Issue {
-
 	/// The value's JSON type does not match the generated property `Type`.
 	Type {
 		/// Configuration key.
-		Key:String,
+		Key: String,
 
 		/// Expected generated type name.
-	Expected:&'static str,
+		Expected: &'static str,
 
-	/// Actual JSON type name.
-	Actual:&'static str,
+		/// Actual JSON type name.
+		Actual: &'static str,
 	},
 
 	/// The value is not one of the generated property's `Enum` values.
 	Enum {
 		/// Configuration key.
-		Key:String,
+		Key: String,
 
 		/// Allowed generated JSON values.
-		Allowed:Vec<String>,
+		Allowed: Vec<String>,
 
 		/// Actual JSON value text.
-		Actual:String,
+		Actual: String,
 	},
 
 	/// A generated default value is not valid JSON.
 	Default {
 		/// Configuration key.
-		Key:&'static str,
+		Key: &'static str,
 
 		/// Decoder description.
-		Description:String,
+		Description: String,
 	},
 
 	/// The generated property table is not strictly sorted by key.
 	Order {
 		/// First out-of-order key.
-		Key:&'static str,
+		Key: &'static str,
 	},
 }
 
 impl std::fmt::Display for Issue {
-
-	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+	fn fmt(&self, Formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		match self {
 			Issue::Type { Key, Expected, Actual } => {
 				write!(
 					Formatter,
-
 					"configuration key '{Key}' expects {Expected}, got {Actual}"
 				)
 			},
@@ -75,7 +72,6 @@ impl std::fmt::Display for Issue {
 			Issue::Enum { Key, Allowed, Actual } => {
 				write!(
 					Formatter,
-
 					"configuration key '{Key}' value {Actual} is not one of \
 				 {Allowed:?}"
 				)
@@ -84,7 +80,6 @@ impl std::fmt::Display for Issue {
 			Issue::Default { Key, Description } => {
 				write!(
 					Formatter,
-
 					"generated configuration default for {Key} is invalid: \
 				 {Description}"
 				)
@@ -93,7 +88,6 @@ impl std::fmt::Display for Issue {
 			Issue::Order { Key } => {
 				write!(
 					Formatter,
-
 					"generated configuration model is not sorted at {Key}"
 				)
 			},
@@ -105,8 +99,7 @@ impl std::fmt::Display for Issue {
 ///
 /// Null values and keys absent from the built-in model pass: null removes a
 /// setting and user settings may carry extension-defined keys.
-pub(crate) fn Value(Key:&str, Value_:&Value) -> Result<(), Issue> {
-
+pub(crate) fn Value(Key: &str, Value_: &Value) -> Result<(), Issue> {
 	if Value_.is_null() {
 		return Ok(());
 	}
@@ -115,7 +108,7 @@ pub(crate) fn Value(Key:&str, Value_:&Value) -> Result<(), Issue> {
 		return Ok(());
 	};
 
-	let Enum:Vec<String> =
+	let Enum: Vec<String> =
 		Property.Enum.iter().map(|Entry| (*Entry).to_string()).collect();
 
 	Check(Key, Value_, Property.Type, &Enum)
@@ -123,17 +116,17 @@ pub(crate) fn Value(Key:&str, Value_:&Value) -> Result<(), Issue> {
 
 /// Validates one value for `Key` against the generated model, then against
 /// the scanned extension's declared `contributes.configuration` property
-/// schema (`Runtime::ExtensionProperties::Find`) when the key is not a built-in.
-/// Null values pass unchanged (null removes a setting); an unknown key passes
-/// because user settings may carry keys that no shipped extension declares.
+/// schema (`Runtime::ExtensionProperties::Find`) when the key is not a
+/// built-in. Null values pass unchanged (null removes a setting); an unknown
+/// key passes because user settings may carry keys that no shipped extension
+/// declares.
 pub(crate) fn ValueFor(
-	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment: &crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	Key:&str,
+	Key: &str,
 
-	Value_:&Value,
+	Value_: &Value,
 ) -> Result<(), Issue> {
-
 	if Value_.is_null() {
 		return Ok(());
 	}
@@ -142,7 +135,8 @@ pub(crate) fn ValueFor(
 		return Value(Key, Value_);
 	}
 
-	let Some(Property) = super::ExtensionProperties::Find(Environment, Key) else {
+	let Some(Property) = super::ExtensionProperties::Find(Environment, Key)
+	else {
 		return Ok(());
 	};
 
@@ -151,32 +145,31 @@ pub(crate) fn ValueFor(
 
 /// Shared type then enum validation of one value against one declared schema.
 fn Check(
-	Key:&str,
+	Key: &str,
 
-	Value_:&Value,
+	Value_: &Value,
 
-	Type:&'static str,
+	Type: &'static str,
 
-	Enum:&[String],
+	Enum: &[String],
 ) -> Result<(), Issue> {
-
 	if !TypeMatches(Type, Value_) {
 		return Err(Issue::Type {
-			Key:Key.to_string(),
+			Key: Key.to_string(),
 
-			Expected:Type,
+			Expected: Type,
 
-			Actual:ActualType(Value_),
+			Actual: ActualType(Value_),
 		});
 	}
 
 	if !Enum.is_empty() && !Enum.iter().any(|Entry| is_allowed(Entry, Value_)) {
 		return Err(Issue::Enum {
-			Key:Key.to_string(),
+			Key: Key.to_string(),
 
-			Allowed:Enum.to_vec(),
+			Allowed: Enum.to_vec(),
 
-			Actual:Value_.to_string(),
+			Actual: Value_.to_string(),
 		});
 	}
 
@@ -184,8 +177,7 @@ fn Check(
 }
 
 /// Whether one declared enum entry (compact JSON text) allows `Value_`.
-fn is_allowed(Entry:&str, Value_:&Value) -> bool {
-
+fn is_allowed(Entry: &str, Value_: &Value) -> bool {
 	serde_json::from_str::<Value>(Entry)
 		.map(|Allowed| Allowed == *Value_)
 		.unwrap_or(false)
@@ -195,8 +187,7 @@ fn is_allowed(Entry:&str, Value_:&Value) -> bool {
 /// `Issue::Type::Expected` carries: an extension schema declares one of the
 /// closed JSON type names, and an unknown or absent name maps to `""`, which
 /// `TypeMatches` accepts without narrowing the value.
-fn Static_Type(Declared:&str) -> &'static str {
-
+fn Static_Type(Declared: &str) -> &'static str {
 	match Declared {
 		"" => "",
 
@@ -221,12 +212,11 @@ fn Static_Type(Declared:&str) -> &'static str {
 /// Validates the generated model rows: strictly sorted keys, decodable
 /// defaults, and each property default matches its own type and enum.
 pub(crate) fn Model() -> Result<(), Issue> {
-
 	let Properties = crate::Generated_ConfigurationModel::PROPERTIES;
 
 	for Pair in Properties.windows(2) {
 		if Pair[0].Key >= Pair[1].Key {
-			return Err(Issue::Order { Key:Pair[1].Key });
+			return Err(Issue::Order { Key: Pair[1].Key });
 		}
 	}
 
@@ -235,9 +225,12 @@ pub(crate) fn Model() -> Result<(), Issue> {
 			continue;
 		};
 
-		let Default_Value:Value =
+		let Default_Value: Value =
 			serde_json::from_str(Default_Text).map_err(|Why| {
-				Issue::Default { Key:Property.Key, Description:Why.to_string() }
+				Issue::Default {
+					Key: Property.Key,
+					Description: Why.to_string(),
+				}
 			})?;
 
 		Value(Property.Key, &Default_Value)?;
@@ -248,8 +241,7 @@ pub(crate) fn Model() -> Result<(), Issue> {
 
 /// Returns whether `Value_` matches the generated `Type` name. Unknown and
 /// empty type names are accepted.
-fn TypeMatches(Expected:&str, Value_:&Value) -> bool {
-
+fn TypeMatches(Expected: &str, Value_: &Value) -> bool {
 	match Expected {
 		"" => true,
 
@@ -272,8 +264,7 @@ fn TypeMatches(Expected:&str, Value_:&Value) -> bool {
 }
 
 /// Returns the JSON type name of `Value_`.
-fn ActualType(Value_:&Value) -> &'static str {
-
+fn ActualType(Value_: &Value) -> &'static str {
 	match Value_ {
 		Value::Null => "null",
 

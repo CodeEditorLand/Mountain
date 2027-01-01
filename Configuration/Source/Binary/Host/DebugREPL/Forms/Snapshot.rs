@@ -68,17 +68,14 @@ pub mod Documents;
 
 /// The managed `ApplicationState`, or `not_ready`.
 pub fn StateOf() -> Result<Arc<ApplicationState>, Failure> {
-
 	super::super::Handles::State::Fn()
 }
 
 /// The captured `AppHandle`, or `not_ready`.
 pub fn HandleOf() -> Result<tauri::AppHandle, Failure> {
-
 	super::super::Handles::Get::Fn().ok_or_else(|| {
 		Failure::New(
 			"not_ready",
-
 			"not ready: AppHandle has not been attached yet (the REPL starts \
 			 in the setup preamble; retry once the main window is built)",
 		)
@@ -87,7 +84,6 @@ pub fn HandleOf() -> Result<tauri::AppHandle, Failure> {
 
 /// True once `ApplicationRunTime` is managed on the captured handle.
 pub fn RuntimeReady() -> bool {
-
 	match super::super::Handles::Get::Fn() {
 		Some(Handle) => {
 			use tauri::Manager;
@@ -105,5 +101,4 @@ use crate::{
 	ApplicationState::State::ApplicationState::StateApplicationState as ApplicationState,
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 };
-
 use super::super::Reply::Failure;

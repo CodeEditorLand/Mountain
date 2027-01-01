@@ -1,10 +1,9 @@
 //! # LibraryMountain::ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::GetValue: GetValue
 
 impl WorkspaceMergedConfigurationStateDTO {
-
 	/// Gets a specific value from the configuration using a dot-separated path.
 	/// If the section is `None`, returns the entire configuration object.
-	pub fn GetValue(&self, Section:Option<&str>) -> Value {
+	pub fn GetValue(&self, Section: Option<&str>) -> Value {
 		match Section {
 			Some(Path) => {
 				let Depth = Path.matches('.').count();
@@ -12,11 +11,9 @@ impl WorkspaceMergedConfigurationStateDTO {
 				if Depth > MaxConfigurationDepth {
 					dev_log!(
 						"config",
-
 						"warn: configuration path depth {} exceeds maximum of \
 						 {}",
 						Depth,
-
 						MaxConfigurationDepth
 					);
 
@@ -35,13 +32,12 @@ impl WorkspaceMergedConfigurationStateDTO {
 }
 
 use serde::{Deserialize, Serialize};
-
 use serde_json::Value;
 
 use crate::{
 	ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::{
-		WorkspaceMergedConfigurationStateDTO,
 		Support::MaxConfigurationDepth::Const as MaxConfigurationDepth,
+		WorkspaceMergedConfigurationStateDTO,
 	},
 	dev_log,
 };

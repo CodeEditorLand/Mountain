@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Decode(Wire, Arguments) -> Result<Option<Command::Domain::Enum>, String>` decodes
-//!   the 56 descriptor rows that are not mapped by the original `Decode::Fn`
-//!   match; every other wire returns `Ok(None)` unchanged.
+//! - `Decode(Wire, Arguments) -> Result<Option<Command::Domain::Enum>, String>`
+//!   decodes the 56 descriptor rows that are not mapped by the original
+//!   `Decode::Fn` match; every other wire returns `Ok(None)` unchanged.
 //! - `commands:execute` and `commands:executeCommand` read the required string
 //!   `command_id` at position 0 (a missing or non-string value reproduces the
 //!   handler's own `"commands:execute requires string command_id as first
@@ -125,37 +125,32 @@
 /// Returns the existing handler's own error string when a required string
 /// argument is missing or not a string.
 pub fn Decode(
-	Wire:&str,
+	Wire: &str,
 
-	Arguments:&[Value],
+	Arguments: &[Value],
 ) -> Result<Option<Command::Domain::Enum>, String> {
-
 	Ok(match Wire {
 		IPC::Commands_Execute => {
 			Some(Command::Domain::CommandsExecute {
-				command_id:RequiredText(
+				command_id: RequiredText(
 					Arguments,
-
 					0,
-
 					"commands:execute requires string command_id as first argument",
 				)?,
 
-				arguments:Rest(Arguments),
+				arguments: Rest(Arguments),
 			})
 		},
 
 		IPC::Commands_Execute_Command => {
 			Some(Command::Domain::CommandsExecuteCommand {
-				command_id:RequiredText(
+				command_id: RequiredText(
 					Arguments,
-
 					0,
-
 					"commands:execute requires string command_id as first argument",
 				)?,
 
-				arguments:Rest(Arguments),
+				arguments: Rest(Arguments),
 			})
 		},
 
@@ -175,101 +170,101 @@ pub fn Decode(
 				.unwrap_or_default();
 
 			Some(Command::Domain::DebugAsDebugSourceURI {
-				source:Payload
+				source: Payload
 					.get("source")
 					.filter(|Inner| Inner.is_object())
 					.cloned()
 					.unwrap_or(Payload),
 
-				session_id:SessionID,
+				session_id: SessionID,
 			})
 		},
 
 		IPC::Decorations_Clear => {
 			Some(Command::Domain::DecorationsClear {
-				uri:RequiredText(
+				uri: RequiredText(
 					Arguments,
-
 					0,
-
 					"decorations:clear requires uri",
 				)?,
 			})
 		},
 
 		IPC::Decorations_Get_Many => {
-			Some(Command::Domain::DecorationsGetMany { uris:URIs(Arguments) })
+			Some(Command::Domain::DecorationsGetMany { uris: URIs(Arguments) })
 		},
 
 		IPC::Decorations_Set => {
 			Some(Command::Domain::DecorationsSet {
-				uri:RequiredText(Arguments, 0, "decorations:set requires uri")?,
+				uri: RequiredText(
+					Arguments,
+					0,
+					"decorations:set requires uri",
+				)?,
 
-				decoration:Arguments.get(1).cloned().unwrap_or(Value::Null),
+				decoration: Arguments.get(1).cloned().unwrap_or(Value::Null),
 			})
 		},
 
 		IPC::Git_Cancel => {
-			Some(Command::Domain::GitCancel { arguments:Arguments.to_vec() })
+			Some(Command::Domain::GitCancel { arguments: Arguments.to_vec() })
 		},
 
 		IPC::Git_Checkout => {
-			Some(Command::Domain::GitCheckout { arguments:Arguments.to_vec() })
+			Some(Command::Domain::GitCheckout { arguments: Arguments.to_vec() })
 		},
 
 		IPC::Git_Clone => {
-			Some(Command::Domain::GitClone { arguments:Arguments.to_vec() })
+			Some(Command::Domain::GitClone { arguments: Arguments.to_vec() })
 		},
 
 		IPC::Git_Exec => {
-			Some(Command::Domain::GitExec { arguments:Arguments.to_vec() })
+			Some(Command::Domain::GitExec { arguments: Arguments.to_vec() })
 		},
 
 		IPC::Git_Fetch => {
-			Some(Command::Domain::GitFetch { arguments:Arguments.to_vec() })
+			Some(Command::Domain::GitFetch { arguments: Arguments.to_vec() })
 		},
 
 		IPC::Git_Is_Available => {
-			Some(Command::Domain::GitIsAvailable { arguments:Arguments.to_vec() })
+			Some(Command::Domain::GitIsAvailable {
+				arguments: Arguments.to_vec(),
+			})
 		},
 
 		IPC::Git_Pull => {
-			Some(Command::Domain::GitPull { arguments:Arguments.to_vec() })
+			Some(Command::Domain::GitPull { arguments: Arguments.to_vec() })
 		},
 
 		IPC::Git_Push => {
-			Some(Command::Domain::GitPush { arguments:Arguments.to_vec() })
+			Some(Command::Domain::GitPush { arguments: Arguments.to_vec() })
 		},
 
 		IPC::Git_Rev_List_Count => {
 			Some(Command::Domain::GitRevListCount {
-				arguments:Arguments.to_vec(),
+				arguments: Arguments.to_vec(),
 			})
 		},
 
 		IPC::Git_Rev_Parse => {
-			Some(Command::Domain::GitRevParse { arguments:Arguments.to_vec() })
+			Some(Command::Domain::GitRevParse { arguments: Arguments.to_vec() })
 		},
 
 		IPC::Keybinding_Add => {
 			Some(Command::Domain::KeybindingAdd {
-				command_id:RequiredText(
+				command_id: RequiredText(
 					Arguments,
-
 					0,
-
 					"keybinding:add requires commandID",
 				)?,
 
-				keybinding:RequiredText(
+				keybinding: RequiredText(
 					Arguments,
-
 					1,
-
 					"keybinding:add requires keybinding",
 				)?,
 
-				when:Arguments
+				when: Arguments
 					.get(2)
 					.and_then(Value::as_str)
 					.map(str::to_owned),
@@ -278,12 +273,12 @@ pub fn Decode(
 
 		IPC::Keybinding_Evaluate_When => {
 			Some(Command::Domain::KeybindingEvaluateWhen {
-				clause:Arguments
+				clause: Arguments
 					.first()
 					.and_then(Value::as_str)
 					.map(str::to_owned),
 
-				context:Arguments
+				context: Arguments
 					.get(1)
 					.filter(|Value| Value.is_object())
 					.cloned(),
@@ -294,11 +289,9 @@ pub fn Decode(
 
 		IPC::Keybinding_Lookup => {
 			Some(Command::Domain::KeybindingLookup {
-				command_id:RequiredText(
+				command_id: RequiredText(
 					Arguments,
-
 					0,
-
 					"keybinding:lookup requires commandID",
 				)?,
 			})
@@ -306,11 +299,9 @@ pub fn Decode(
 
 		IPC::Keybinding_Remove => {
 			Some(Command::Domain::KeybindingRemove {
-				command_id:RequiredText(
+				command_id: RequiredText(
 					Arguments,
-
 					0,
-
 					"keybinding:remove requires commandID",
 				)?,
 			})
@@ -318,15 +309,13 @@ pub fn Decode(
 
 		IPC::Keybinding_Resolve => {
 			Some(Command::Domain::KeybindingResolve {
-				key_expression:RequiredText(
+				key_expression: RequiredText(
 					Arguments,
-
 					0,
-
 					"keybinding:resolve requires a key expression",
 				)?,
 
-				context:match Arguments.get(1) {
+				context: match Arguments.get(1) {
 					Some(Value) if Value.is_object() => Value.clone(),
 
 					_ => json!({}),
@@ -336,7 +325,7 @@ pub fn Decode(
 
 		IPC::Local_PTY_Attach_To_Process => {
 			Some(Command::Domain::LocalPTYAttachToProcess {
-				arguments:Arguments.to_vec(),
+				arguments: Arguments.to_vec(),
 			})
 		},
 
@@ -346,53 +335,55 @@ pub fn Decode(
 
 		IPC::Local_PTY_Clear_Buffer => {
 			Some(Command::Domain::LocalPTYClearBuffer {
-				terminal_id:U64At(Arguments, 0),
+				terminal_id: U64At(Arguments, 0),
 			})
 		},
 
 		IPC::Local_PTY_Detach_From_Process => {
 			Some(Command::Domain::LocalPTYDetachFromProcess {
-				arguments:Arguments.to_vec(),
+				arguments: Arguments.to_vec(),
 			})
 		},
 
 		IPC::Local_PTY_Free_Port_Kill_Process => {
 			Some(Command::Domain::LocalPTYFreePortKillProcess {
-				port:U64At(Arguments, 0),
+				port: U64At(Arguments, 0),
 			})
 		},
 
 		IPC::Local_PTY_Get_CWD => {
 			Some(Command::Domain::LocalPTYGetCWD {
-				terminal_id:U64At(Arguments, 0),
+				terminal_id: U64At(Arguments, 0),
 			})
 		},
 
 		IPC::Local_PTY_Get_Initial_CWD => {
 			Some(Command::Domain::LocalPTYGetInitialCWD {
-				terminal_id:U64At(Arguments, 0),
+				terminal_id: U64At(Arguments, 0),
 			})
 		},
 
 		IPC::Local_PTY_Get_Revived_PTY_New_ID => {
 			Some(Command::Domain::LocalPTYGetRevivedPTYNewID {
-				old_id:U64At(Arguments, 1),
+				old_id: U64At(Arguments, 1),
 			})
 		},
 
-		IPC::Local_PTY_Get_WSL_Path => Some(Command::Domain::LocalPTYGetWslPath),
+		IPC::Local_PTY_Get_WSL_Path => {
+			Some(Command::Domain::LocalPTYGetWslPath)
+		},
 
 		IPC::Local_PTY_Install_Auto_Reply => {
 			Some(Command::Domain::LocalPTYInstallAutoReply {
-				arguments:Arguments.to_vec(),
+				arguments: Arguments.to_vec(),
 			})
 		},
 
 		IPC::Local_PTY_Refresh_Property => {
 			Some(Command::Domain::LocalPTYRefreshProperty {
-				terminal_id:U64At(Arguments, 0),
+				terminal_id: U64At(Arguments, 0),
 
-				property_id:U64At(Arguments, 1),
+				property_id: U64At(Arguments, 1),
 			})
 		},
 
@@ -402,35 +393,35 @@ pub fn Decode(
 
 		IPC::Local_PTY_Revive_Terminal_Processes => {
 			Some(Command::Domain::LocalPTYReviveTerminalProcesses {
-				arguments:Arguments.to_vec(),
+				arguments: Arguments.to_vec(),
 			})
 		},
 
 		IPC::Local_PTY_Send_Signal => {
 			Some(Command::Domain::LocalPTYSendSignal {
-				terminal_id:U64At(Arguments, 0),
+				terminal_id: U64At(Arguments, 0),
 
-				signal:SignalAt(Arguments, 1),
+				signal: SignalAt(Arguments, 1),
 			})
 		},
 
 		IPC::Local_PTY_Set_Active => {
 			Some(Command::Domain::LocalPTYSetActive {
-				terminal_id:SignedAt(Arguments, 0),
+				terminal_id: SignedAt(Arguments, 0),
 			})
 		},
 
 		IPC::Local_PTY_Set_CWD => {
 			Some(Command::Domain::LocalPTYSetCWD {
-				terminal_id:SignedOrZero(Arguments, 0),
+				terminal_id: SignedOrZero(Arguments, 0),
 
-				cwd:TextAt(Arguments, 1),
+				cwd: TextAt(Arguments, 1),
 			})
 		},
 
 		IPC::Local_PTY_Set_Interacted => {
 			Some(Command::Domain::LocalPTYSetInteracted {
-				payload:FirstOrNull(Arguments),
+				payload: FirstOrNull(Arguments),
 			})
 		},
 
@@ -444,7 +435,7 @@ pub fn Decode(
 
 		IPC::Local_PTY_Set_Shell_Integration_Active => {
 			Some(Command::Domain::LocalPTYSetShellIntegrationActive {
-				terminal_id:SignedOrZero(Arguments, 0),
+				terminal_id: SignedOrZero(Arguments, 0),
 			})
 		},
 
@@ -454,21 +445,23 @@ pub fn Decode(
 
 		IPC::Local_PTY_Shell_Execution_End => {
 			Some(Command::Domain::LocalPTYShellExecutionEnd {
-				payload:FirstOrNull(Arguments),
+				payload: FirstOrNull(Arguments),
 			})
 		},
 
 		IPC::Local_PTY_Shell_Execution_Start => {
 			Some(Command::Domain::LocalPTYShellExecutionStart {
-				payload:FirstOrNull(Arguments),
+				payload: FirstOrNull(Arguments),
 			})
 		},
 
-		IPC::Local_PTY_Shutdown_All => Some(Command::Domain::LocalPTYShutdownAll),
+		IPC::Local_PTY_Shutdown_All => {
+			Some(Command::Domain::LocalPTYShutdownAll)
+		},
 
 		IPC::Local_PTY_Start => {
 			Some(Command::Domain::LocalPTYStart {
-				terminal_id:U64At(Arguments, 0),
+				terminal_id: U64At(Arguments, 0),
 			})
 		},
 
@@ -478,21 +471,19 @@ pub fn Decode(
 
 		IPC::Local_PTY_Update_Property => {
 			Some(Command::Domain::LocalPTYUpdateProperty {
-				terminal_id:U64At(Arguments, 0),
+				terminal_id: U64At(Arguments, 0),
 
-				property_id:U64At(Arguments, 1),
+				property_id: U64At(Arguments, 1),
 
-				value:TextAt(Arguments, 2),
+				value: TextAt(Arguments, 2),
 			})
 		},
 
 		IPC::Themes_Set => {
 			Some(Command::Domain::ThemesSet {
-				theme_id:RequiredText(
+				theme_id: RequiredText(
 					Arguments,
-
 					0,
-
 					"themes:set requires themeID as first argument",
 				)?,
 			})
@@ -500,7 +491,7 @@ pub fn Decode(
 
 		IPC::Workspaces_Add_Recently_Opened => {
 			Some(Command::Domain::WorkspacesAddRecentlyOpened {
-				entries:EntriesAt(Arguments),
+				entries: EntriesAt(Arguments),
 			})
 		},
 
@@ -514,19 +505,19 @@ pub fn Decode(
 
 		IPC::Workspaces_Delete_Untitled_Workspace => {
 			Some(Command::Domain::WorkspacesDeleteUntitledWorkspace {
-				target:FirstOrNull(Arguments),
+				target: FirstOrNull(Arguments),
 			})
 		},
 
 		IPC::Workspaces_Enter_Workspace => {
 			Some(Command::Domain::WorkspacesEnterWorkspace {
-				target:FirstOrNull(Arguments),
+				target: FirstOrNull(Arguments),
 			})
 		},
 
 		IPC::Workspaces_Remove_Recently_Opened => {
 			Some(Command::Domain::WorkspacesRemoveRecentlyOpened {
-				uri:TextAt(Arguments, 0),
+				uri: TextAt(Arguments, 0),
 			})
 		},
 
@@ -536,13 +527,12 @@ pub fn Decode(
 
 /// The required string at `Index`, or `Error` when absent or not a string.
 fn RequiredText(
-	Arguments:&[Value],
+	Arguments: &[Value],
 
-	Index:usize,
+	Index: usize,
 
-	Error:&str,
+	Error: &str,
 ) -> Result<String, String> {
-
 	Arguments
 		.get(Index)
 		.and_then(Value::as_str)
@@ -551,55 +541,47 @@ fn RequiredText(
 }
 
 /// Every positional argument after the leading command id, verbatim.
-fn Rest(Arguments:&[Value]) -> Vec<Value> {
-
+fn Rest(Arguments: &[Value]) -> Vec<Value> {
 	Arguments.iter().skip(1).cloned().collect()
 }
 
 /// The unsigned integer at `Index`, or `0` when absent or not a `u64`.
-fn U64At(Arguments:&[Value], Index:usize) -> u64 {
-
+fn U64At(Arguments: &[Value], Index: usize) -> u64 {
 	Arguments.get(Index).and_then(Value::as_u64).unwrap_or(0)
 }
 
 /// The signed integer at `Index`, or `None` when absent or not an `i64`.
-fn SignedAt(Arguments:&[Value], Index:usize) -> Option<i64> {
-
+fn SignedAt(Arguments: &[Value], Index: usize) -> Option<i64> {
 	Arguments.get(Index).and_then(Value::as_i64)
 }
 
 /// The signed integer at `Index`, or `0` when absent or not an `i64`,
 /// matching `Signed |> Default`.
-fn SignedOrZero(Arguments:&[Value], Index:usize) -> i64 {
-
+fn SignedOrZero(Arguments: &[Value], Index: usize) -> i64 {
 	SignedAt(Arguments, Index).unwrap_or_default()
 }
 
 /// The string at `Index`, or the empty string when absent or not a string,
 /// matching `Texted |> Default`.
-fn TextAt(Arguments:&[Value], Index:usize) -> String {
-
+fn TextAt(Arguments: &[Value], Index: usize) -> String {
 	Arguments.get(Index).and_then(Value::as_str).unwrap_or_default().to_owned()
 }
 
 /// The first positional argument, or `Value::Null` when absent, matching
 /// `ArgVal(0)` and `First |> Clone |> Default`.
-fn FirstOrNull(Arguments:&[Value]) -> Value {
-
+fn FirstOrNull(Arguments: &[Value]) -> Value {
 	Arguments.first().cloned().unwrap_or(Value::Null)
 }
 
 /// The elements of the array at position 0, or an empty vector when absent or
 /// not an array, matching `First |> Listed |> Default`.
-fn EntriesAt(Arguments:&[Value]) -> Vec<Value> {
-
+fn EntriesAt(Arguments: &[Value]) -> Vec<Value> {
 	Arguments.first().and_then(Value::as_array).cloned().unwrap_or_default()
 }
 
 /// The signal text at `Index`: a string verbatim, an unsigned number as its
 /// decimal text, anything else empty, matching `Send_Signal`.
-fn SignalAt(Arguments:&[Value], Index:usize) -> String {
-
+fn SignalAt(Arguments: &[Value], Index: usize) -> String {
 	match Arguments.get(Index) {
 		Some(Value::String(Text)) => Text.clone(),
 
@@ -612,8 +594,7 @@ fn SignalAt(Arguments:&[Value], Index:usize) -> String {
 }
 
 /// The string elements of the URI array at position 0; anything else is empty.
-fn URIs(Arguments:&[Value]) -> Vec<String> {
-
+fn URIs(Arguments: &[Value]) -> Vec<String> {
 	Arguments
 		.first()
 		.and_then(Value::as_array)
@@ -627,7 +608,6 @@ fn URIs(Arguments:&[Value]) -> Vec<String> {
 }
 
 use serde_json::{Value, json};
-
 use Store::Foundation::Vocabulary::IPC;
 
 use super::super::Command;

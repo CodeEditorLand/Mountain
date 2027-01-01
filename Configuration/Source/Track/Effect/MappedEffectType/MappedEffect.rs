@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `MappedEffectTypeMappedEffect`: boxed `FnOnce(Arc<ApplicationRunTime>) -> Pin<Box<dyn
-//!   Future<Output = Result<Value, String>> + Send>> + Send`.
+//! - `MappedEffectTypeMappedEffect`: boxed `FnOnce(Arc<ApplicationRunTime>) ->
+//!   Pin<Box<dyn Future<Output = Result<Value, String>> + Send>> + Send`.
 //! - `MUST` keep every effect's output `Result<Value, String>` for IPC
 //!   compatibility.
 //!
@@ -19,10 +19,8 @@ pub type MappedEffectTypeMappedEffect = Box<
 	dyn FnOnce(
 			Arc<ApplicationRunTime>,
 		)
-
 			-> Pin<Box<dyn Future<Output = Result<Value, String>> + Send>>
 		+ Send,
-
 >;
 
 use std::{future::Future, pin::Pin, sync::Arc};

@@ -2,19 +2,18 @@
 
 /// Registers a provider and returns its minted handle.
 pub(crate) async fn Fn(
-	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment: &crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	side_car_identifier:String,
+	side_car_identifier: String,
 
-	provider_type:ProviderType::DTOProviderType,
+	provider_type: ProviderType::DTOProviderType,
 
-	selector_dto:Value,
+	selector_dto: Value,
 
-	extension_identifier_dto:Value,
+	extension_identifier_dto: Value,
 
-	options_dto:Option<Value>,
+	options_dto: Option<Value>,
 ) -> Result<u32, Error_Common::ErrorCommon> {
-
 	#[cfg(not(feature = "ReactorRegistry"))]
 	let handle = Environment.ApplicationState.GetNextProviderHandle();
 
@@ -22,17 +21,17 @@ pub(crate) async fn Fn(
 	let handle = Environment.ApplicationState.GetNextProviderHandle().await;
 
 	let new_registration = ProviderRegistrationDTO {
-		ExtensionIdentifier:extension_identifier_dto,
+		ExtensionIdentifier: extension_identifier_dto,
 
-		Handle:handle,
+		Handle: handle,
 
-		Options:options_dto,
+		Options: options_dto,
 
-		ProviderType:provider_type,
+		ProviderType: provider_type,
 
-		Selector:selector_dto,
+		Selector: selector_dto,
 
-		SideCarIdentifier:side_car_identifier,
+		SideCarIdentifier: side_car_identifier,
 	};
 
 	#[cfg(not(feature = "ReactorExtensionState"))]
@@ -52,16 +51,15 @@ pub(crate) async fn Fn(
 
 	if !Accepted {
 		return Err(Error_Common::ErrorCommon::ProviderRegistration {
-			ProviderType:format!("{:?}", provider_type),
+			ProviderType: format!("{:?}", provider_type),
 
-			Reason:"provider handle already registered by another owner"
+			Reason: "provider handle already registered by another owner"
 				.to_string(),
 		});
 	}
 
 	if let Some(Kind) =
 		Lifecycle::Types::Kind::TypesKindEnum::FromProvider(provider_type)
-
 	{
 		Lifecycle::ProviderRegistered(handle, Kind);
 	}
@@ -73,9 +71,7 @@ pub(crate) async fn Fn(
 
 	Common::Effect::Ledger::Record(
 		Common::Effect::Ledger::Kind::ProviderRegistered,
-
 		&HandleText,
-
 		&HandleText,
 	);
 
@@ -86,7 +82,6 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::ProviderType,
 };
-
 use serde_json::Value;
 
 use crate::{

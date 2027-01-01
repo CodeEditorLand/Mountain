@@ -23,11 +23,10 @@
 /// Returns `Err("Capability validation failed: ...")` when strict validation
 /// returns an error (currently unreachable).
 pub fn Fn(
-	Environment:MountainEnvironment,
+	Environment: MountainEnvironment,
 
-	config:StateBuildConfig,
+	config: StateBuildConfig,
 ) -> Result<ApplicationState, String> {
-
 	#[cfg(feature = "Telemetry")]
 	let BuildStart = crate::Diagnostics::NowNano::Fn();
 
@@ -51,9 +50,7 @@ pub fn Fn(
 			Err(err) => {
 				dev_log!(
 					"lifecycle",
-
 					"error: [StateBuild] Capability validation failed: {}",
-
 					err
 				);
 
@@ -83,7 +80,6 @@ pub fn Fn(
 
 		dev_log!(
 			"lifecycle",
-
 			"[StateBuild] All required capabilities validated"
 		);
 	}
@@ -94,10 +90,8 @@ pub fn Fn(
 	crate::otel_event!(
 		Common::Generated::TelemetrySchema::Event::LifecycleStateInitialized
 			.ID(),
-
 		&[(
 			Common::Generated::TelemetrySchema::OTelAttributes::LifecyclePhase,
-
 			"state_build"
 		)]
 	);
@@ -124,7 +118,6 @@ pub fn Fn(
 
 	dev_log!(
 		"lifecycle",
-
 		"[StateBuild] Application state initialized successfully"
 	);
 
@@ -135,7 +128,6 @@ use super::{
 	StateBuildConfig::StateBuildConfiguration as StateBuildConfig,
 	ValidateCapabilities,
 };
-
 use crate::{
 	ApplicationState::State::ApplicationState::StateApplicationState as ApplicationState,
 	Environment::MountainEnvironment::MountainEnvironment,

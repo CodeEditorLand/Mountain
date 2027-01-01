@@ -19,20 +19,18 @@
 //!   counts every unavailable call.
 
 use Reactor::Coverage::{Classification, Flags};
-
 use serde_json::Value;
 
 use crate::IPC::ReactorCoverage::{Gap, Protocol, Shape};
 
 /// Record one unavailable classification and build its structured error.
 pub fn Fn(
-	command:&str,
+	command: &str,
 
-	classification:&Classification,
+	classification: &Classification,
 
-	flags:Flags,
+	flags: Flags,
 ) -> Result<Value, String> {
-
 	let route = classification.decision();
 
 	let gaps = Gap::Ring::Fn();
@@ -64,27 +62,16 @@ pub fn Fn(
 		 reason='{}' confidence={} channel={} claim={} generated_gap={} priority={} \
 		 flags=0x{:X} gap_total={}",
 		command,
-
 		route.as_str(),
-
 		classification.requested().as_str(),
-
 		classification.fell_back(),
-
 		classification.reason(),
-
 		classification.confidence().as_str(),
-
 		channel,
-
 		claim,
-
 		generated_gap,
-
 		priority,
-
 		flags.bits(),
-
 		gaps.total()
 	))
 }

@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Value) -> CommandInvocation::CommandsCommandInvocation`: extracts the command invocation
-//!   from `Parameters` through the shared `VSCodeAPI/commands/executeCommand`
-//!   tile.
+//! - `Fn(&Value) -> CommandInvocation::CommandsCommandInvocation`: extracts the
+//!   command invocation from `Parameters` through the shared
+//!   `VSCodeAPI/commands/executeCommand` tile.
 //!
 //! ## Limits
 //!
@@ -13,19 +13,19 @@
 
 /// Extracts the command invocation from `Parameters` through the shared
 /// `VSCodeAPI/commands/executeCommand` tile.
-pub(crate) fn Fn(Parameters:&Value) -> super::super::CommandInvocation::CommandsCommandInvocation {
-
+pub(crate) fn Fn(
+	Parameters: &Value,
+) -> super::super::CommandInvocation::CommandsCommandInvocation {
 	let Params_JSON =
 		serde_json::to_string(Parameters).unwrap_or_else(|_| "{}".to_string());
 
 	let Instruction = crate::Tile::Layer::Dispatch::Fn(
 		crate::VSCodeAPI::commands::executeCommand::Contract::SURFACE::Const,
-
 		&Params_JSON,
 	)
 	.unwrap_or_else(|_| "{}".to_string());
 
-	let Parsed:Value =
+	let Parsed: Value =
 		serde_json::from_str(&Instruction).unwrap_or(Value::Null);
 
 	let CommandID =
@@ -48,7 +48,7 @@ pub(crate) fn Fn(Parameters:&Value) -> super::super::CommandInvocation::Commands
 
 		CommandID,
 
-		FallbackMethod:Fallback
+		FallbackMethod: Fallback
 			.get("method")
 			.and_then(Value::as_str)
 			.unwrap_or("ExecuteContributedCommand")

@@ -30,21 +30,20 @@
 /// # Errors
 /// Returns a string error when the queue lock is poisoned or the emit fails.
 pub(crate) async fn Fn(
-	Server:&TauriIPCServer,
+	Server: &TauriIPCServer,
 
-	channel:&str,
+	channel: &str,
 
-	data:serde_json::Value,
+	data: serde_json::Value,
 ) -> Result<(), String> {
-
 	let Message = TauriIPCMessage {
-		channel:channel.to_string(),
+		channel: channel.to_string(),
 
 		data,
 
-		sender:Some("mountain".to_string()),
+		sender: Some("mountain".to_string()),
 
-		timestamp:Hosted::Time::Now_Millis::Fn(),
+		timestamp: Hosted::Time::Now_Millis::Fn(),
 	};
 
 	if !Server.is_connected.load(Ordering::Acquire) {
@@ -55,24 +54,18 @@ pub(crate) async fn Fn(
 		if let Some(Evicted) = queue.push(Message) {
 			dev_log!(
 				"ipc",
-
 				"warn: [TauriIPCServer] Message queue full (capacity: {}), \
 				 dropped oldest queued Message (channel: {}, dropped total: {})",
 				queue.capacity(),
-
 				Evicted.channel,
-
 				queue.dropped()
 			);
 		}
 
 		dev_log!(
 			"ipc",
-
 			"[TauriIPCServer] Message queued (channel: {}, queue size: {})",
-
 			channel,
-
 			queue.len()
 		);
 
@@ -89,5 +82,4 @@ use super::super::Server::{
 	TauriIPCMessage::ServerTauriIPCMessage as TauriIPCMessage,
 	TauriIPCServer::ServerTauriIPCServer as TauriIPCServer,
 };
-
 use crate::dev_log;

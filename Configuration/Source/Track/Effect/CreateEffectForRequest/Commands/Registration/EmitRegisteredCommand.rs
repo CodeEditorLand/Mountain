@@ -14,8 +14,7 @@
 //!   command registration because the renderer was unavailable.
 
 /// Builds the renderer registration payload for one command identifier.
-pub fn Payload(CommandIdentifier:&str) -> Value {
-
+pub fn Payload(CommandIdentifier: &str) -> Value {
 	json!({
 		"commands": [{
 			"commandID": CommandIdentifier,
@@ -26,23 +25,22 @@ pub fn Payload(CommandIdentifier:&str) -> Value {
 }
 
 /// Mirrors one registered command identifier to the renderer workbench.
-pub fn Fn<R:Runtime>(ApplicationHandle:&AppHandle<R>, CommandIdentifier:&str) {
-
+pub fn Fn<R: Runtime>(
+	ApplicationHandle: &AppHandle<R>,
+	CommandIdentifier: &str,
+) {
 	if CommandIdentifier.is_empty() {
 		return;
 	}
 
 	let _ = crate::IPC::SkyEmit::LogSkyEmit(
 		ApplicationHandle,
-
 		"sky://command/register",
-
 		Payload(CommandIdentifier),
 	);
 }
 
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Runtime};
 
 #[cfg(test)]
@@ -55,13 +53,11 @@ mod Test {
 
 		assert_eq!(
 			Value["commands"][0]["commandID"],
-
 			"smoketest.getExtensionHostPidAndBlock"
 		);
 
 		assert_eq!(
 			Value["commands"][0]["id"],
-
 			"smoketest.getExtensionHostPidAndBlock"
 		);
 

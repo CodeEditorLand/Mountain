@@ -8,8 +8,7 @@
 /// family (rows in `Generated::RPC` plus the prefix rule). Compiles in both
 /// feature sets: the manual tiles' pure decision functions are unconditional;
 /// the RPC family branch exists under `Surface_Generated`.
-pub fn Fn(Surface:&str, Args:&str) -> Option<Result<String, String>> {
-
+pub fn Fn(Surface: &str, Args: &str) -> Option<Result<String, String>> {
 	#[cfg(feature = "Surface_Generated")]
 	match crate::TileSet::First::Fn(Surface) {
 		Some(crate::TileSet::Layer::TileSetLayerEnum::Manual) => {

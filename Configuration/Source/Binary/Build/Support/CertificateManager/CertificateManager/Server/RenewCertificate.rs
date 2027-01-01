@@ -10,7 +10,6 @@
 //! - Generation failures propagate as `anyhow::Error`.
 
 impl CertificateManagerCertificateManager {
-
 	/// Force renewal of a server certificate
 	///
 	/// # Arguments
@@ -32,7 +31,7 @@ impl CertificateManagerCertificateManager {
 	/// # Ok(())
 	/// # }
 	/// ```
-	pub async fn RenewCertificate(&mut self, hostname:&str) -> Result<()> {
+	pub async fn RenewCertificate(&mut self, hostname: &str) -> Result<()> {
 		dev_log!("security", "forcing renewal of certificate for {}", hostname);
 
 		// Remove from cache
@@ -53,5 +52,4 @@ impl CertificateManagerCertificateManager {
 use anyhow::Result;
 
 use super::super::CertificateManagerCertificateManager;
-
 use crate::dev_log;

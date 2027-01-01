@@ -1,5 +1,4 @@
 impl AdvancedFeaturesFeatures {
-
 	/// Every 30 seconds, starting after the first interval, prune idle sessions
 	/// through `PublishActiveSessions` and log the active count; an emit
 	/// failure is logged.
@@ -17,9 +16,7 @@ impl AdvancedFeaturesFeatures {
 
 			match PublishActiveSessions::Fn(
 				&self.collaboration_sessions,
-
 				Hosted::Time::Now_Seconds::Fn(),
-
 				|Event, Sessions| {
 					M!(self.runtime
 						.Environment
@@ -31,9 +28,7 @@ impl AdvancedFeaturesFeatures {
 				Ok(Count) => {
 					dev_log!(
 						"lifecycle",
-
 						"Collaboration sessions monitored, {} active",
-
 						Count
 					);
 				},
@@ -41,7 +36,6 @@ impl AdvancedFeaturesFeatures {
 				Err(e) => {
 					dev_log!(
 						"ipc",
-
 						"error: [AdvancedFeatures] Failed to emit \
 						 collaboration sessions: {}",
 						e

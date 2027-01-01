@@ -1,4 +1,4 @@
 //! # VSCodeAPI::debug::breakpoints::Contract::TILE: tile constant
 
 /// Tile id.
-pub const Const:&str = "Mountain/VSCodeAPI/debug/breakpoints";
+pub const Const: &str = "Mountain/VSCodeAPI/debug/breakpoints";

@@ -16,8 +16,8 @@
 //! - Strict-mode validation never fails: `ValidateCapabilities::Fn` logs probe
 //!   failures and returns `Ok(())` on every path, so the `Err` arm in
 //!   `BuildWithConfig::Fn` is unreachable.
-//! - `StateBuildConfig::StateBuildConfiguration::enable_snapshots` is not read by
-//!   `BuildWithConfig::Fn`.
+//! - `StateBuildConfig::StateBuildConfiguration::enable_snapshots` is not read
+//!   by `BuildWithConfig::Fn`.
 //! - `Cohesive mechanism:` `Build`, `BuildWithConfig`, `BuildMinimal`,
 //!   `StateBuildConfig` and `ValidateCapabilities` share the state-build
 //!   contract.

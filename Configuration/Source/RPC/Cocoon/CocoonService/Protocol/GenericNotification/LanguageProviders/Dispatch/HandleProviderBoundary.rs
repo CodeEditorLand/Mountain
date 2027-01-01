@@ -17,16 +17,14 @@
 /// Returns `true` when `Method` is one of the decoration or text-content
 /// provider boundary methods.
 pub fn Fn(
-	Method:&str,
+	Method: &str,
 
-	Params:&Value,
+	Params: &Value,
 
-	Environment:&MountainEnvironment,
+	Environment: &MountainEnvironment,
 ) -> bool {
-
 	let IsDecorationRegister = matches!(
 		Method,
-
 		"registerDecorationProvider"
 			| "registerFileDecorationProvider"
 			| "register_file_decoration_provider"
@@ -36,7 +34,6 @@ pub fn Fn(
 
 	let IsDecorationUnregister = matches!(
 		Method,
-
 		"unregisterDecorationProvider"
 			| "unregisterFileDecorationProvider"
 			| "unregister_file_decoration_provider"
@@ -46,7 +43,6 @@ pub fn Fn(
 
 	let IsTextUnregister = matches!(
 		Method,
-
 		"unregisterTextContentProvider"
 			| "unregisterTextDocumentContentProvider"
 			| "unregister_text_document_content_provider"
@@ -58,7 +54,6 @@ pub fn Fn(
 		|| IsDecorationUnregister
 		|| matches!(
 			Method,
-
 			"registerTextContentProvider"
 				| "registerTextDocumentContentProvider"
 				| "register_text_document_content_provider"
@@ -66,7 +61,6 @@ pub fn Fn(
 				| "MainThreadDocumentContentProvidersShape.registerTextContentProvider"
 		)
 		|| IsTextUnregister)
-
 	{
 		return false;
 	}
@@ -74,7 +68,6 @@ pub fn Fn(
 	let Some(Handle) = HandleOf(Params) else {
 		dev_log!(
 			"extensions",
-
 			"[LanguageFeatures] provider boundary '{}' carried no readable \
 			 handle; ignoring",
 			Method
@@ -110,17 +103,17 @@ pub fn Fn(
 	let DTO = match IsDecorationRegister {
 		true => {
 			ProviderRegistrationDTO {
-				ExtensionIdentifier:json!(LabelOf(Params)),
+				ExtensionIdentifier: json!(LabelOf(Params)),
 
 				Handle,
 
-				Options:Some(Params.clone()),
+				Options: Some(Params.clone()),
 
-				ProviderType:ProviderKind,
+				ProviderType: ProviderKind,
 
-				Selector:json!([{ "language": "*" }]),
+				Selector: json!([{ "language": "*" }]),
 
-				SideCarIdentifier:"cocoon-main".to_string(),
+				SideCarIdentifier: "cocoon-main".to_string(),
 			}
 		},
 
@@ -136,17 +129,17 @@ pub fn Fn(
 			};
 
 			ProviderRegistrationDTO {
-				ExtensionIdentifier:json!(ExtensionOf(Params)),
+				ExtensionIdentifier: json!(ExtensionOf(Params)),
 
 				Handle,
 
-				Options:Some(json!({ "scheme": Scheme })),
+				Options: Some(json!({ "scheme": Scheme })),
 
-				ProviderType:ProviderKind,
+				ProviderType: ProviderKind,
 
 				Selector,
 
-				SideCarIdentifier:"cocoon-main".to_string(),
+				SideCarIdentifier: "cocoon-main".to_string(),
 			}
 		},
 	};
@@ -167,11 +160,8 @@ pub fn Fn(
 
 	dev_log!(
 		"extensions",
-
 		"[LanguageFeatures] stored {:?} provider handle={}",
-
 		ProviderKind,
-
 		Handle
 	);
 
@@ -179,7 +169,6 @@ pub fn Fn(
 }
 
 use serde_json::{Value, json};
-
 use Common::LanguageFeature::DTO::ProviderType;
 
 use crate::{
@@ -187,7 +176,6 @@ use crate::{
 	Environment::MountainEnvironment::MountainEnvironment,
 	dev_log,
 };
-
 use super::{
 	ExtensionOf::Fn as ExtensionOf,
 	HandleOf::Fn as HandleOf,

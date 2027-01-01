@@ -3,24 +3,20 @@
 /// Sends one reverse request to the extension host with a raw ext-host method
 /// name (`ExtHostEmbeddings$provideEmbeddings`, ...) and returns its reply.
 pub async fn Fn(
-	run_time:&Arc<ApplicationRunTime>,
+	run_time: &Arc<ApplicationRunTime>,
 
-	Method:&str,
+	Method: &str,
 
-	Parameters:Value,
+	Parameters: Value,
 
-	Timeout:u64,
+	Timeout: u64,
 ) -> Result<Value, String> {
-
 	let _ = run_time;
 
 	Vine::Client::Dispatch::SendRequest::Fn(
 		"cocoon-main",
-
 		Method.to_string(),
-
 		Parameters,
-
 		Timeout,
 	)
 	.await

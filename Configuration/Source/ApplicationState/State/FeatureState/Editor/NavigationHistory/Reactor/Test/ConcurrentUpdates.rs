@@ -2,7 +2,6 @@
 
 #[test]
 fn test_concurrent_updates() {
-
 	let Runtime = tokio::runtime::Builder::new_multi_thread()
 		.worker_threads(4)
 		.enable_all()
@@ -35,7 +34,7 @@ fn test_concurrent_updates() {
 
 		Stack.sort();
 
-		let mut Expected:Vec<String> =
+		let mut Expected: Vec<String> =
 			(0..32).map(|Index| format!("file:///uri{Index}.rs")).collect();
 
 		Expected.sort();

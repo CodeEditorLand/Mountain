@@ -30,23 +30,23 @@
 /// Returns `"Failed to restore tree view '<ViewID>': <Error>"` when the
 /// tree-view provider refuses the call.
 pub async fn RestoreTreeView(
-	ApplicationHandle:AppHandle<Wry>,
+	ApplicationHandle: AppHandle<Wry>,
 
-	_State:State<'_, Arc<ApplicationState>>,
+	_State: State<'_, Arc<ApplicationState>>,
 
-	ViewID:String,
+	ViewID: String,
 
-	StateValue:Value,
+	StateValue: Value,
 ) -> Result<Value, String> {
-
 	dev_log!("commands", "restoring TreeView state for '{}'", ViewID);
 
 	let RunTime =
 		ApplicationHandle.state::<Arc<ApplicationRunTime>>().inner().clone();
 
-	let Environment:Arc<MountainEnvironment> = RunTime.Environment.clone();
+	let Environment: Arc<MountainEnvironment> = RunTime.Environment.clone();
 
-	let TreeProvider:Arc<dyn TreeView::Provider::TreeViewProviderTrait> = Environment.Require();
+	let TreeProvider: Arc<dyn TreeView::Provider::TreeViewProviderTrait> =
+		Environment.Require();
 
 	match TreeProvider.RestoreTreeViewState(ViewID.clone(), StateValue).await {
 		Ok(()) => Ok(json!({ "success": true })),
@@ -69,9 +69,7 @@ use Common::{
 	TreeView,
 	TreeView::Provider::TreeViewProviderTrait as _,
 };
-
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Manager, State, Wry, command};
 
 use crate::{

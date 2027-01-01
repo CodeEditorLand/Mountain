@@ -4,7 +4,6 @@
 /// deactivate.
 #[test]
 fn InvalidAndEmptyClauses() {
-
 	let Context = json!({});
 
 	assert!(EvaluateClause(None, &Context));

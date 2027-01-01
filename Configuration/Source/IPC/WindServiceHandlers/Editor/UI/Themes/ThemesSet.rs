@@ -36,11 +36,10 @@
 /// missing or not a string, and `themes:set failed: <error>` when the
 /// configuration update fails.
 pub async fn Fn(
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	let ThemeID = Arguments
 		.first()
 		.and_then(|V| V.as_str())
@@ -65,9 +64,7 @@ pub async fn Fn(
 
 	let _ = crate::IPC::SkyEmit::LogSkyEmit(
 		&RunTime.Environment.ApplicationHandle,
-
 		SkyEvent::Enum::ThemeChange.AsStr(),
-
 		json!({ "themeID": ThemeID }),
 	);
 
@@ -86,18 +83,14 @@ pub async fn Fn(
 	#[cfg(feature = "ReactorBestEffort")]
 	crate::IPC::WindServiceHandlers::Shared::Utilities::ReactorNotify::Notify(
 		"cocoon-main",
-
 		"$acceptActiveColorTheme",
-
 		json!({ "id": ThemeID, "kind": ThemeKind }),
 	);
 
 	#[cfg(not(feature = "ReactorBestEffort"))]
 	let _ = Vine::Client::Dispatch::SendNotification::Fn(
 		"cocoon-main".to_string(),
-
 		"$acceptActiveColorTheme".to_string(),
-
 		json!({ "id": ThemeID, "kind": ThemeKind }),
 	)
 	.await;
@@ -112,7 +105,9 @@ pub async fn Fn(
 	};
 
 	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::DiscardReasonRow::New("UI:ThemesSet"),
+		Store::Foundation::Discard::Reason::DiscardReasonRow::New(
+			"UI:ThemesSet",
+		),
 	)
 }
 

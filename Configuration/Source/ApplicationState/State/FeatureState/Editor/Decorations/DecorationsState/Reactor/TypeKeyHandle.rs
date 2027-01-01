@@ -6,7 +6,6 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
-
 use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
 
 use super::{
@@ -16,7 +15,7 @@ use super::{
 };
 
 /// Bounded capacity of the decoration type-key actor's command mailbox.
-pub(super) const CommandCapacity:usize = 64;
+pub(super) const CommandCapacity: usize = 64;
 
 /// Cheaply cloneable handle to the decoration type-key reactor.
 ///
@@ -26,21 +25,19 @@ pub(super) const CommandCapacity:usize = 64;
 /// immutable snapshot.
 #[derive(Clone)]
 pub struct Handle {
-
 	/// Latest immutable snapshot of the known type keys.
-	Snapshot:Latest<Arc<SnapshotSet>>,
+	Snapshot: Latest<Arc<SnapshotSet>>,
 
 	/// Handle to the lazily started actor. Shared across clones through `Arc`
 	/// so concurrent first writes initialize it exactly once.
-	Actor:Arc<OnceCell<ReactorHandle<Command>>>,
+	Actor: Arc<OnceCell<ReactorHandle<Command>>>,
 
 	/// Async gate that orders write commands issued through this handle (and
 	/// its clones). Never taken by readers.
-	WriteGate:Arc<AsyncMutex<()>>,
+	WriteGate: Arc<AsyncMutex<()>>,
 }
 
 impl Handle {
-
 	/// Creates a handle whose snapshot is an empty type-key set.
 	///
 	/// Does not spawn a task, so it is safe to call outside a Tokio runtime
@@ -48,11 +45,11 @@ impl Handle {
 	/// The actor starts lazily on the first async write.
 	pub fn new() -> Self {
 		Self {
-			Snapshot:Latest::new(Arc::new(SnapshotSet::new())),
+			Snapshot: Latest::new(Arc::new(SnapshotSet::new())),
 
-			Actor:Arc::new(OnceCell::new()),
+			Actor: Arc::new(OnceCell::new()),
 
-			WriteGate:Arc::new(AsyncMutex::new(())),
+			WriteGate: Arc::new(AsyncMutex::new(())),
 		}
 	}
 
@@ -64,7 +61,7 @@ impl Handle {
 	}
 
 	/// Whether the latest snapshot contains `key`.
-	pub fn contains(&self, key:&str) -> bool {
+	pub fn contains(&self, key: &str) -> bool {
 		self.Snapshot.borrow().contains(key)
 	}
 
@@ -72,7 +69,7 @@ impl Handle {
 	/// sent after the new snapshot is published.
 	///
 	/// Returns `true` only when the key was not already known.
-	pub async fn RegisterTypeKey(&self, key:&str) -> bool {
+	pub async fn RegisterTypeKey(&self, key: &str) -> bool {
 		let _Gate = self.WriteGate.lock().await;
 
 		let Actor = self.Actor().await;
@@ -80,14 +77,15 @@ impl Handle {
 		let (Reply, Registered) = oneshot::channel();
 
 		if Actor
-			.send(Command::RegisterTypeKey { key:key.to_owned(), reply:Reply })
+			.send(Command::RegisterTypeKey {
+				key: key.to_owned(),
+				reply: Reply,
+			})
 			.await
 			.is_err()
-
 		{
 			dev_log!(
 				"decorations",
-
 				"warn: [DecorationsState] Decoration type-key reactor is not \
 				 accepting commands; registration skipped"
 			);
@@ -110,10 +108,8 @@ impl Handle {
 
 					let (Actor, _Task) = spawn(
 						TypeKeyReactor::new(Initial, self.Snapshot.clone()),
-
 						CommandCapacity,
-
-						|_Event:()| {},
+						|_Event: ()| {},
 					);
 
 					Actor

@@ -19,8 +19,7 @@
 //!   JavaScript's `<`/`>` coercions returning `false` both ways.
 
 /// Orders two expressions like VS Code's `cmp`.
-pub(crate) fn Cmp(A:&WhenExpression, B:&WhenExpression) -> i32 {
-
+pub(crate) fn Cmp(A: &WhenExpression, B: &WhenExpression) -> i32 {
 	let Rank_A = Rank(A);
 
 	let Rank_B = Rank(B);
@@ -38,13 +37,11 @@ pub(crate) fn Cmp(A:&WhenExpression, B:&WhenExpression) -> i32 {
 			match (Inner_A.as_ref(), Inner_B.as_ref()) {
 				(
 					WhenExpression::Defined(Key_A),
-
 					WhenExpression::Defined(Key_B),
 				) => Cmp1(Key_A, Key_B),
 
 				(
 					WhenExpression::Matches(Key_A, Pattern_A, _),
-
 					WhenExpression::Matches(Key_B, Pattern_B, _),
 				) => {
 					let Key_Order = Cmp1(Key_A, Key_B);
@@ -62,19 +59,15 @@ pub(crate) fn Cmp(A:&WhenExpression, B:&WhenExpression) -> i32 {
 
 		(
 			WhenExpression::Equals(Key_A, Value_A),
-
 			WhenExpression::Equals(Key_B, Value_B),
 		)
-
 		| (
 			WhenExpression::NotEquals(Key_A, Value_A),
-
 			WhenExpression::NotEquals(Key_B, Value_B),
 		) => Cmp2(Key_A, Value_A, Key_B, Value_B),
 
 		(
 			WhenExpression::Matches(Key_A, Pattern_A, _),
-
 			WhenExpression::Matches(Key_B, Pattern_B, _),
 		) => {
 			let Key_Order = Cmp1(Key_A, Key_B);
@@ -83,7 +76,6 @@ pub(crate) fn Cmp(A:&WhenExpression, B:&WhenExpression) -> i32 {
 		},
 
 		(WhenExpression::And(Parts_A), WhenExpression::And(Parts_B))
-
 		| (WhenExpression::Or(Parts_A), WhenExpression::Or(Parts_B)) => {
 			if Parts_A.len() != Parts_B.len() {
 				return if Parts_A.len() < Parts_B.len() { -1 } else { 1 };
@@ -102,13 +94,11 @@ pub(crate) fn Cmp(A:&WhenExpression, B:&WhenExpression) -> i32 {
 
 		(
 			WhenExpression::In(Key_A, Value_A, _),
-
 			WhenExpression::In(Key_B, Value_B, _),
 		) => Cmp2(Key_A, Value_A, Key_B, Value_B),
 
 		(
 			WhenExpression::Compare(Key_A, _, Operand_A),
-
 			WhenExpression::Compare(Key_B, _, Operand_B),
 		) => {
 			let Key_Order = Cmp1(Key_A, Key_B);
@@ -125,11 +115,9 @@ pub(crate) fn Cmp(A:&WhenExpression, B:&WhenExpression) -> i32 {
 }
 
 /// Structural equality like each expression's `equals`.
-pub(crate) fn Equals(A:&WhenExpression, B:&WhenExpression) -> bool {
-
+pub(crate) fn Equals(A: &WhenExpression, B: &WhenExpression) -> bool {
 	match (A, B) {
 		(WhenExpression::True, WhenExpression::True)
-
 		| (WhenExpression::False, WhenExpression::False) => true,
 
 		(WhenExpression::Defined(Key_A), WhenExpression::Defined(Key_B)) => {
@@ -140,13 +128,11 @@ pub(crate) fn Equals(A:&WhenExpression, B:&WhenExpression) -> bool {
 			match (Inner_A.as_ref(), Inner_B.as_ref()) {
 				(
 					WhenExpression::Defined(Key_A),
-
 					WhenExpression::Defined(Key_B),
 				) => Key_A == Key_B,
 
 				(
 					WhenExpression::Matches(Key_A, Pattern_A, _),
-
 					WhenExpression::Matches(Key_B, Pattern_B, _),
 				) => Key_A == Key_B && Pattern_A == Pattern_B,
 
@@ -156,25 +142,20 @@ pub(crate) fn Equals(A:&WhenExpression, B:&WhenExpression) -> bool {
 
 		(
 			WhenExpression::Equals(Key_A, Value_A),
-
 			WhenExpression::Equals(Key_B, Value_B),
 		)
-
 		| (
 			WhenExpression::NotEquals(Key_A, Value_A),
-
 			WhenExpression::NotEquals(Key_B, Value_B),
 		) => Key_A == Key_B && Value_A == Value_B,
 
 		(
 			WhenExpression::Matches(Key_A, Pattern_A, _),
-
 			WhenExpression::Matches(Key_B, Pattern_B, _),
 		) => Key_A == Key_B && Pattern_A == Pattern_B,
 
 		(
 			WhenExpression::Compare(Key_A, Operator_A, Operand_A),
-
 			WhenExpression::Compare(Key_B, Operator_B, Operand_B),
 		) => {
 			Key_A == Key_B
@@ -184,15 +165,12 @@ pub(crate) fn Equals(A:&WhenExpression, B:&WhenExpression) -> bool {
 
 		(
 			WhenExpression::In(Key_A, Value_A, Negated_A),
-
 			WhenExpression::In(Key_B, Value_B, Negated_B),
 		) => Key_A == Key_B && Value_A == Value_B && Negated_A == Negated_B,
 
 		(WhenExpression::And(Parts_A), WhenExpression::And(Parts_B))
-
 		| (WhenExpression::Or(Parts_A), WhenExpression::Or(Parts_B)) => {
 			Parts_A.len() == Parts_B.len()
-
 				&& Parts_A
 					.iter()
 					.zip(Parts_B.iter())
@@ -204,8 +182,7 @@ pub(crate) fn Equals(A:&WhenExpression, B:&WhenExpression) -> bool {
 }
 
 /// Type rank mirroring `ContextKeyExprType` values.
-fn Rank(Expression:&WhenExpression) -> u8 {
-
+fn Rank(Expression: &WhenExpression) -> u8 {
 	match Expression {
 		WhenExpression::False => 0,
 
@@ -250,8 +227,7 @@ fn Rank(Expression:&WhenExpression) -> u8 {
 }
 
 /// `cmp1`: lexicographic key comparison.
-fn Cmp1(Left:&str, Right:&str) -> i32 {
-
+fn Cmp1(Left: &str, Right: &str) -> i32 {
 	if Left < Right {
 		-1
 	} else if Left > Right {
@@ -262,8 +238,7 @@ fn Cmp1(Left:&str, Right:&str) -> i32 {
 }
 
 /// `cmp2`: key then string value comparison.
-fn Cmp2(Key_A:&str, Value_A:&str, Key_B:&str, Value_B:&str) -> i32 {
-
+fn Cmp2(Key_A: &str, Value_A: &str, Key_B: &str, Value_B: &str) -> i32 {
 	let Key_Order = Cmp1(Key_A, Key_B);
 
 	if Key_Order != 0 { Key_Order } else { Cmp1(Value_A, Value_B) }
@@ -271,8 +246,7 @@ fn Cmp2(Key_A:&str, Value_A:&str, Key_B:&str, Value_B:&str) -> i32 {
 
 /// Comparison-operand ordering (numbers numerically, text lexicographically,
 /// mixed as equal).
-fn CmpOperand(Left:&CompareOperand, Right:&CompareOperand) -> i32 {
-
+fn CmpOperand(Left: &CompareOperand, Right: &CompareOperand) -> i32 {
 	match (Left, Right) {
 		(CompareOperand::Number(Left), CompareOperand::Number(Right)) => {
 			if Left < Right {
@@ -293,8 +267,7 @@ fn CmpOperand(Left:&CompareOperand, Right:&CompareOperand) -> i32 {
 }
 
 /// Operand equality for `Compare::Equals`.
-fn OperandEquals(Left:&CompareOperand, Right:&CompareOperand) -> bool {
-
+fn OperandEquals(Left: &CompareOperand, Right: &CompareOperand) -> bool {
 	match (Left, Right) {
 		(CompareOperand::Number(Left), CompareOperand::Number(Right)) => {
 			Left == Right

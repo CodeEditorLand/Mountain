@@ -6,11 +6,10 @@
 /// Returns `true` when the refresh task was spawned; outside a Tokio runtime
 /// it returns `false` without spawning and never panics.
 pub(crate) fn Fn(
-	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment: &crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	HandleText:&str,
+	HandleText: &str,
 ) -> bool {
-
 	if !super::Should_Schedule::Fn(!HandleText.is_empty(), true) {
 		return false;
 	}

@@ -14,8 +14,7 @@
 /// # Errors
 ///
 /// Returns `Err` when the path is missing or invalid, or the read fails.
-pub(in super::super) async fn Fn(args:&[Value]) -> Result<Value, String> {
-
+pub(in super::super) async fn Fn(args: &[Value]) -> Result<Value, String> {
 	let path = extract_path(args.first().ok_or("file:read missing path")?)?;
 
 	dev_log!("nativebus", "file:read {}", path);
@@ -26,7 +25,6 @@ pub(in super::super) async fn Fn(args:&[Value]) -> Result<Value, String> {
 }
 
 use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
-
 use serde_json::{Value, json};
 
 use crate::{

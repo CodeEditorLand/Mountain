@@ -1,8 +1,7 @@
 /// Messages per second across the five newest reports.
 pub(in crate::IPC::StatusReporter::Reporter::Update::Performance) fn Fn(
-	Reporter:&StatusReporterReporter,
+	Reporter: &StatusReporterReporter,
 ) -> f64 {
-
 	let History =
 		M!(Take_Ok_Or(Read::History::Fn(Reporter), History, _, return 0.0));
 
@@ -15,7 +14,7 @@ pub(in crate::IPC::StatusReporter::Reporter::Update::Performance) fn Fn(
 
 	> = History.iter().rev().take(5).collect();
 
-	let Total:u32 = Recent
+	let Total: u32 = Recent
 		.iter()
 		.map(|Report| {
 			Report

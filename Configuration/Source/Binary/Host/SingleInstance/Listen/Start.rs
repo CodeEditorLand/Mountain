@@ -14,7 +14,6 @@
 /// Spawns the accept thread. Returns `false` when no listener was published or
 /// the thread could not be spawned.
 pub fn Fn() -> bool {
-
 	let Some(ListenerValue) = ListenerSlot::Fn().lock().take() else {
 		return false;
 	};
@@ -25,15 +24,12 @@ pub fn Fn() -> bool {
 
 	match Hosted::Execution::Spawn::Thread(
 		"MountainSingleInstance",
-
 		0,
-
 		move || AcceptLoop::Fn(ListenerValue, TokenValue),
 	) {
 		Ok(_) => {
 			dev_log!(
 				"lifecycle",
-
 				"[SingleInstance] Primary accept loop started"
 			);
 
@@ -43,9 +39,7 @@ pub fn Fn() -> bool {
 		Err(Error) => {
 			dev_log!(
 				"lifecycle",
-
 				"warn: [SingleInstance] Failed to start accept thread: {}",
-
 				Error
 			);
 
@@ -55,5 +49,4 @@ pub fn Fn() -> bool {
 }
 
 use super::{AcceptLoop, ListenerSlot, Token};
-
 use crate::dev_log;

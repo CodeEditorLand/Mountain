@@ -2,16 +2,15 @@
 
 #[async_trait]
 impl URIHandler::SurfaceURIHandler for MountainEnvironment {
-
 	/// Stores a URI handler for `Scheme` under `ProviderHandle`.
 	async fn RegisterURIHandler(
 		&self,
 
-		Scheme:String,
+		Scheme: String,
 
-		ProviderHandle:u32,
+		ProviderHandle: u32,
 
-		SideCarIdentifier:String,
+		SideCarIdentifier: String,
 	) -> Result<u32, Error_Common::ErrorCommon> {
 		#[cfg(not(feature = "ReactorRegistry"))]
 		let Handle = self.ApplicationState.GetNextProviderHandle();
@@ -21,10 +20,8 @@ impl URIHandler::SurfaceURIHandler for MountainEnvironment {
 
 		crate::MainThreadWrite!(
 			self.ApplicationState.Feature.MainThread.Services.URIOpeners,
-
 			Insert(
 				format!("uriHandler:{}", Handle),
-
 				json!({
 					"handle": Handle,
 					"kind": "uriHandler",
@@ -42,11 +39,10 @@ impl URIHandler::SurfaceURIHandler for MountainEnvironment {
 	async fn UnregisterURIHandler(
 		&self,
 
-		Handle:u32,
+		Handle: u32,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		crate::MainThreadWrite!(
 			self.ApplicationState.Feature.MainThread.Services.URIOpeners,
-
 			Remove(&format!("uriHandler:{}", Handle))
 		);
 
@@ -57,22 +53,20 @@ impl URIHandler::SurfaceURIHandler for MountainEnvironment {
 	async fn RegisterExternalURIOpener(
 		&self,
 
-		OpenerID:String,
+		OpenerID: String,
 
-		Schemes:Vec<String>,
+		Schemes: Vec<String>,
 
-		ProviderHandle:u32,
+		ProviderHandle: u32,
 
-		SideCarIdentifier:String,
+		SideCarIdentifier: String,
 
-		Options:Option<Value>,
+		Options: Option<Value>,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		crate::MainThreadWrite!(
 			self.ApplicationState.Feature.MainThread.Services.URIOpeners,
-
 			Insert(
 				OpenerID.clone(),
-
 				json!({
 					"extensionId": SideCarIdentifier,
 					"id": OpenerID,
@@ -91,11 +85,10 @@ impl URIHandler::SurfaceURIHandler for MountainEnvironment {
 	async fn UnregisterExternalURIOpener(
 		&self,
 
-		OpenerID:String,
+		OpenerID: String,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		crate::MainThreadWrite!(
 			self.ApplicationState.Feature.MainThread.Services.URIOpeners,
-
 			Remove(&OpenerID)
 		);
 
@@ -106,9 +99,9 @@ impl URIHandler::SurfaceURIHandler for MountainEnvironment {
 	async fn OpenExternal(
 		&self,
 
-		URI:Url,
+		URI: Url,
 
-		Options:Option<Value>,
+		Options: Option<Value>,
 	) -> Result<bool, Error_Common::ErrorCommon> {
 		<MountainEnvironment as Common::Environment::Values::EnvironmentValues>::OpenExternal(
 			self,
@@ -121,7 +114,10 @@ impl URIHandler::SurfaceURIHandler for MountainEnvironment {
 	}
 
 	/// Resolves `URI` through the host's environment values implementation.
-	async fn AsExternalURI(&self, URI:Url) -> Result<Url, Error_Common::ErrorCommon> {
+	async fn AsExternalURI(
+		&self,
+		URI: Url,
+	) -> Result<Url, Error_Common::ErrorCommon> {
 		<MountainEnvironment as Common::Environment::Values::EnvironmentValues>::AsExternalURI(
 			self, URI,
 		)
@@ -130,13 +126,9 @@ impl URIHandler::SurfaceURIHandler for MountainEnvironment {
 }
 
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
-
 use Common::{
 	Decoration,
 	Error::Common as Error_Common,

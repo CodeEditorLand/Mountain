@@ -89,15 +89,14 @@ macro_rules! NotifyCocoon {
 /// Routes terminal and localPty commands. Returns Some(result) for handled
 /// commands, None otherwise.
 pub(crate) async fn route(
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	ApplicationHandle:tauri::AppHandle,
+	ApplicationHandle: tauri::AppHandle,
 
-	command:&str,
+	command: &str,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Option<Result<Value, String>> {
-
 	Compositional::Lookup! {
 		Match: command,
 

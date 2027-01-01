@@ -19,12 +19,11 @@
 /// # Errors
 ///
 /// Never returns `Err`.
-pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
-
+pub async fn Fn(RunTime: Arc<ApplicationRunTime>) -> Result<Value, String> {
 	let Folders =
 		(&RunTime.Environment.ApplicationState.Workspace).GetWorkSpaceFolders();
 
-	let FolderList:Vec<Value> = Folders
+	let FolderList: Vec<Value> = Folders
 		.iter()
 		.enumerate()
 		.map(|(Index, Folder)| {

@@ -54,8 +54,7 @@ pub mod SendJSON;
 /// docs). When `cocoon`/`both` is selected, this function still installs
 /// the window handle (so `/eval` keeps working for proxy requests) but
 /// skips starting the Mountain HTTP listener.
-pub fn Fn(window:&WebviewWindow<Wry>) {
-
+pub fn Fn(window: &WebviewWindow<Wry>) {
 	// Always store the window: even in cocoon-only mode the eval pipeline
 	// stays useful for tests that imported this module directly.
 	let mut guard = M!(Locked(self::Window::Static));
@@ -66,7 +65,10 @@ pub fn Fn(window:&WebviewWindow<Wry>) {
 	let mode = DebugServer::Mode();
 
 	if DebugServer::MountainEnabled(mode) {
-		Hosted::Execution::Spawn::Thread("land-thread", 0, || StartServer::Fn()).expect("Hosted thread spawn");
+		Hosted::Execution::Spawn::Thread("land-thread", 0, || {
+			StartServer::Fn()
+		})
+		.expect("Hosted thread spawn");
 	}
 
 	if DebugServer::CocoonEnabled(mode) {
@@ -81,5 +83,4 @@ pub fn Fn(window:&WebviewWindow<Wry>) {
 use std::sync::Arc;
 
 use tauri::{WebviewWindow, Wry};
-
 use Common::Probe::DebugServer;

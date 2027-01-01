@@ -54,7 +54,6 @@ use Reactor::Conformance::{Check, Suite};
 
 /// Builds the `VSCode::Webviews` behavioural suite.
 pub fn Fn() -> Suite {
-
 	let Family = "VSCode::Webviews";
 
 	#[cfg(feature = "ReactorSurfaceState")]
@@ -71,62 +70,55 @@ pub fn Fn() -> Suite {
 			},
 			IPC::ReactorConformance::Runtime::Run,
 		};
-
 		use super::Check::Fn as Verify;
 
 		let Panels = "VSCode::Webviews::Panels";
 
 		let Content = "VSCode::Webviews::Content";
 
-		let mut Checks:Vec<Check> = Vec::new();
+		let mut Checks: Vec<Check> = Vec::new();
 
 		let DefaultContent = || -> Common::Webview::DTO::WebviewDTORow {
 			Common::Webview::DTO::WebviewDTORow {
-				EnableCommandURIs:None,
+				EnableCommandURIs: None,
 
-				EnableScripts:Some(true),
+				EnableScripts: Some(true),
 
-				EnableForms:Some(false),
+				EnableForms: Some(false),
 
-				PortMapping:None,
+				PortMapping: None,
 
-				LocalResourceRoots:Some(
+				LocalResourceRoots: Some(
 					json!([{ "path": "/workspace", "scheme": "file" }]),
 				),
 			}
 		};
 
 		let Panel =
-			|Handle:&str, ViewType:&str, Title:&str| -> WebviewStateDTO {
+			|Handle: &str, ViewType: &str, Title: &str| -> WebviewStateDTO {
 				WebviewStateDTO::New(
 					Handle.to_string(),
-
 					ViewType.to_string(),
-
 					Title.to_string(),
-
 					DefaultContent(),
-
 					json!({
 						"enableFindWidget": true,
 						"retainContextWhenHidden": true
 					}),
-
 					"cocoon-main".to_string(),
-
 					"publisher.extension".to_string(),
 				)
 				.expect("webview DTO")
 			};
 
-		let Registration = |Handle:u32,
+		let Registration = |Handle: u32,
 
-		                    Options:Option<serde_json::Value>|
+		                    Options: Option<serde_json::Value>|
 		 -> WebviewProviderRegistration {
 			WebviewProviderRegistration {
 				Handle,
 
-				Sidecar:"cocoon-main".to_string(),
+				Sidecar: "cocoon-main".to_string(),
 
 				Options,
 			}
@@ -141,11 +133,8 @@ pub fn Fn() -> Suite {
 		// serializers.
 		Checks.push(Verify(
 			"empty-registry-has-no-panels-or-registrations",
-
 			Panels,
-
 			Family,
-
 			|| {
 				let State = WebviewsState::default();
 
@@ -190,11 +179,8 @@ pub fn Fn() -> Suite {
 		// title.
 		Checks.push(Verify(
 			"create-panel-stores-handle-view-type-title-and-options",
-
 			Panels,
-
 			Family,
-
 			|| {
 				let State = WebviewsState::default();
 
@@ -205,20 +191,14 @@ pub fn Fn() -> Suite {
 
 					let Created = WebviewStateDTO::New(
 						"handle-1".to_string(),
-
 						"land.webview".to_string(),
-
 						"Panel One".to_string(),
-
 						Options,
-
 						json!({
 							"enableFindWidget": true,
 							"retainContextWhenHidden": true
 						}),
-
 						"cocoon-main".to_string(),
-
 						"publisher.extension".to_string(),
 					)
 					.expect("webview DTO");
@@ -241,7 +221,6 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						Stored.ExtensionIdentifier,
-
 						"publisher.extension"
 					);
 
@@ -251,19 +230,16 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						Stored.ContentOptions.EnableCommandURIs,
-
 						Some(true)
 					);
 
 					assert_eq!(
 						Stored.PanelOptions["enableFindWidget"],
-
 						json!(true)
 					);
 
 					assert_eq!(
 						Stored.PanelOptions["retainContextWhenHidden"],
-
 						json!(true)
 					);
 
@@ -284,7 +260,6 @@ pub fn Fn() -> Suite {
 					assert_eq!(
 						All.get("handle-1")
 							.map(|Webview| Webview.Title.as_str()),
-
 						Some("Panel One")
 					);
 
@@ -311,19 +286,16 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						Updated.ContentOptions.EnableScripts,
-
 						Some(false)
 					);
 
 					assert_eq!(
 						Updated.PanelOptions["enableFindWidget"],
-
 						json!(false)
 					);
 
 					assert_eq!(
 						Updated.PanelOptions["retainContextWhenHidden"],
-
 						json!(false)
 					);
 
@@ -340,11 +312,8 @@ pub fn Fn() -> Suite {
 		// returns its own row, and an unknown handle has none.
 		Checks.push(Verify(
 			"lookup-and-list-active-panels-by-handle",
-
 			Panels,
-
 			Family,
-
 			|| {
 				let State = WebviewsState::default();
 
@@ -357,7 +326,6 @@ pub fn Fn() -> Suite {
 						State
 							.AddOrUpdate(
 								Handle.to_string(),
-
 								Panel(Handle, "land.webview", Title),
 							)
 							.await;
@@ -374,7 +342,6 @@ pub fn Fn() -> Suite {
 
 						assert_eq!(
 							State.Get(Handle).map(|Webview| Webview.Title),
-
 							Some(Title.to_string())
 						);
 					}
@@ -395,7 +362,6 @@ pub fn Fn() -> Suite {
 						assert_eq!(
 							All.get(Handle)
 								.map(|Webview| Webview.Title.as_str()),
-
 							Some(Title)
 						);
 					}
@@ -410,11 +376,8 @@ pub fn Fn() -> Suite {
 		// an unknown handle). Removing one panel leaves its sibling active.
 		Checks.push(Verify(
 			"remove-disposes-only-target-panel",
-
 			Panels,
-
 			Family,
-
 			|| {
 				let State = WebviewsState::default();
 
@@ -422,7 +385,6 @@ pub fn Fn() -> Suite {
 					State
 						.AddOrUpdate(
 							"handle-1".to_string(),
-
 							Panel("handle-1", "land.webview", "First"),
 						)
 						.await;
@@ -430,7 +392,6 @@ pub fn Fn() -> Suite {
 					State
 						.AddOrUpdate(
 							"handle-2".to_string(),
-
 							Panel("handle-2", "land.webview", "Second"),
 						)
 						.await;
@@ -447,7 +408,6 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						State.Get("handle-2").map(|Webview| Webview.Title),
-
 						Some("Second".to_string())
 					);
 
@@ -475,11 +435,8 @@ pub fn Fn() -> Suite {
 		// leaves the view-provider and serializer tables intact.
 		Checks.push(Verify(
 			"clear-drops-active-panels-and-keeps-registrations",
-
 			Panels,
-
 			Family,
-
 			|| {
 				let State = WebviewsState::default();
 
@@ -487,7 +444,6 @@ pub fn Fn() -> Suite {
 					State
 						.AddOrUpdate(
 							"handle-1".to_string(),
-
 							Panel("handle-1", "land.webview", "First"),
 						)
 						.await;
@@ -495,7 +451,6 @@ pub fn Fn() -> Suite {
 					State
 						.AddOrUpdate(
 							"handle-2".to_string(),
-
 							Panel("handle-2", "land.webview", "Second"),
 						)
 						.await;
@@ -503,10 +458,8 @@ pub fn Fn() -> Suite {
 					State
 						.RegisterViewProvider(
 							"view.alpha".to_string(),
-
 							Registration(
 								7,
-
 								Some(
 									json!({ "retainContextWhenHidden": true }),
 								),
@@ -517,10 +470,8 @@ pub fn Fn() -> Suite {
 					State
 						.RegisterSerializer(
 							"type.alpha".to_string(),
-
 							Registration(
 								11,
-
 								Some(
 									json!({ "serializeBuffersForPostMessage": false }),
 								),
@@ -552,7 +503,6 @@ pub fn Fn() -> Suite {
 						State
 							.GetViewProvider("view.alpha")
 							.map(|Provider| Provider.Handle),
-
 						Some(7)
 					);
 
@@ -562,14 +512,12 @@ pub fn Fn() -> Suite {
 						State
 							.GetSerializer("type.alpha")
 							.map(|Serializer| Serializer.Handle),
-
 						Some(11)
 					);
 
 					State
 						.AddOrUpdate(
 							"handle-3".to_string(),
-
 							Panel("handle-3", "land.webview", "Third"),
 						)
 						.await;
@@ -578,7 +526,6 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						State.Get("handle-3").map(|Webview| Webview.Title),
-
 						Some("Third".to_string())
 					);
 				});
@@ -594,11 +541,8 @@ pub fn Fn() -> Suite {
 		// unknown handle is never created.
 		Checks.push(Verify(
 			"html-is-stored-and-reserved-on-panel",
-
 			Content,
-
 			Family,
-
 			|| {
 				let State = WebviewsState::default();
 
@@ -606,7 +550,6 @@ pub fn Fn() -> Suite {
 					State
 						.AddOrUpdate(
 							"handle-1".to_string(),
-
 							Panel("handle-1", "land.webview", "First"),
 						)
 						.await;
@@ -621,13 +564,11 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						State.GetHTML("handle-1"),
-
 						Some("<h1>Hello</h1>".to_string())
 					);
 
 					assert_eq!(
 						State.Get("handle-1").map(|Webview| Webview.HTML),
-
 						Some("<h1>Hello</h1>".to_string())
 					);
 
@@ -639,7 +580,6 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						State.GetHTML("handle-1"),
-
 						Some("<p>Replaced</p>".to_string())
 					);
 
@@ -647,7 +587,6 @@ pub fn Fn() -> Suite {
 						!State
 							.SetHTML(
 								"handle-missing",
-
 								"<p>Nope</p>".to_string()
 							)
 							.await
@@ -675,11 +614,8 @@ pub fn Fn() -> Suite {
 		// handles.
 		Checks.push(Verify(
 			"focus-visibility-ready-and-title-updates",
-
 			Content,
-
 			Family,
-
 			|| {
 				let State = WebviewsState::default();
 
@@ -772,11 +708,8 @@ pub fn Fn() -> Suite {
 		// removes only that row.
 		Checks.push(Verify(
 			"provider-and-serializer-registries-track-by-key",
-
 			"VSCode::Webviews::Registrations",
-
 			Family,
-
 			|| {
 				let State = WebviewsState::default();
 
@@ -788,10 +721,8 @@ pub fn Fn() -> Suite {
 					State
 						.RegisterViewProvider(
 							"view.alpha".to_string(),
-
 							Registration(
 								7,
-
 								Some(
 									json!({ "retainContextWhenHidden": true }),
 								),
@@ -802,7 +733,6 @@ pub fn Fn() -> Suite {
 					State
 						.RegisterViewProvider(
 							"view.beta".to_string(),
-
 							Registration(8, None),
 						)
 						.await;
@@ -810,10 +740,8 @@ pub fn Fn() -> Suite {
 					State
 						.RegisterSerializer(
 							"type.alpha".to_string(),
-
 							Registration(
 								11,
-
 								Some(
 									json!({ "serializeBuffersForPostMessage": false }),
 								),
@@ -824,7 +752,6 @@ pub fn Fn() -> Suite {
 					State
 						.RegisterSerializer(
 							"type.beta".to_string(),
-
 							Registration(12, None),
 						)
 						.await;
@@ -843,7 +770,6 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						Provider.Options,
-
 						Some(json!({ "retainContextWhenHidden": true }))
 					);
 
@@ -851,7 +777,6 @@ pub fn Fn() -> Suite {
 						State
 							.GetViewProvider("view.beta")
 							.map(|Provider| Provider.Handle),
-
 						Some(8)
 					);
 
@@ -867,7 +792,6 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						Serializer.Options,
-
 						Some(
 							json!({ "serializeBuffersForPostMessage": false })
 						)
@@ -877,7 +801,6 @@ pub fn Fn() -> Suite {
 						State
 							.GetSerializer("type.beta")
 							.map(|Serializer| Serializer.Handle),
-
 						Some(12)
 					);
 
@@ -900,7 +823,6 @@ pub fn Fn() -> Suite {
 						State
 							.GetViewProvider("view.beta")
 							.map(|Provider| Provider.Handle),
-
 						Some(8)
 					);
 
@@ -930,7 +852,6 @@ pub fn Fn() -> Suite {
 						State
 							.GetSerializer("type.beta")
 							.map(|Serializer| Serializer.Handle),
-
 						Some(12)
 					);
 
@@ -953,16 +874,11 @@ pub fn Fn() -> Suite {
 	{
 		Suite::new(
 			"VSCode::Webviews",
-
 			Family,
-
 			vec![Check::Unsupported(
 				"VSCode::Webviews::Panels/feature-off",
-
 				"VSCode::Webviews::Panels",
-
 				Family,
-
 				"ReactorSurfaceState not compiled: no webview state reactor is available to exercise",
 			)],
 		)

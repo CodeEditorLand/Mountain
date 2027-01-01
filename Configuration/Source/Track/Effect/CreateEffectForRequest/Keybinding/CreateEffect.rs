@@ -18,16 +18,15 @@
 /// # Errors
 ///
 /// Returns `Err(String)` when `GetResolvedKeybinding` fails.
-pub fn Fn<R:Runtime>(
-	MethodName:&str,
+pub fn Fn<R: Runtime>(
+	MethodName: &str,
 
-	Parameters:Value,
+	Parameters: Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		"Keybinding.GetResolved" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Keybinding::WorkbenchKeybinding> =
+				let provider: Arc<dyn Keybinding::WorkbenchKeybinding> =
 					run_time.Environment.Require();
 
 				M!(provider
@@ -48,9 +47,7 @@ use Common::{
 	Keybinding,
 	Keybinding::WorkbenchKeybinding as _,
 };
-
 use serde_json::Value;
-
 use tauri::Runtime;
 
 use crate::Track::Effect::MappedEffectType::MappedEffect::MappedEffectTypeMappedEffect as MappedEffect;

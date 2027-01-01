@@ -1,4 +1,4 @@
 //! # VSCodeAPI::env::appRoot::Contract::KEY: tile constant
 
 /// The environment key read by the instruction.
-pub const Const:&str = "appRoot";
+pub const Const: &str = "appRoot";

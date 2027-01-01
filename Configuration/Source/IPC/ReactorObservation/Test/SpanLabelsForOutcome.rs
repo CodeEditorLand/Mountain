@@ -23,12 +23,10 @@
 use Reactor::Routing::{Fidelity, ResultKind, Route};
 
 use super::Serial;
-
 use crate::IPC::ReactorObservation::{Invocation, Record, Snapshot};
 
 #[test]
 fn NativeProjectionMatchesRecordedObservation() {
-
 	let _Guard = Serial();
 
 	let Command = "ReactorObservationTest:span-labels-native";
@@ -79,7 +77,6 @@ fn NativeProjectionMatchesRecordedObservation() {
 
 #[test]
 fn ProjectionDoesNotOverwriteRetainedObservation() {
-
 	let _Guard = Serial();
 
 	let Command = "ReactorObservationTest:span-labels-projection-pure";
@@ -105,7 +102,6 @@ fn ProjectionDoesNotOverwriteRetainedObservation() {
 
 #[test]
 fn FailureProjectionCarriesNoSecretText() {
-
 	let _Guard = Serial();
 
 	let Command = "ReactorObservationTest:span-labels-failure";
@@ -122,9 +118,7 @@ fn FailureProjectionCarriesNoSecretText() {
 
 	assert!(Projected.iter().all(|(Key, Value)| {
 		!Key.contains("secret")
-
 			&& !Value.contains("secret")
-
 			&& !Value.contains("abc123")
 	}));
 
@@ -143,7 +137,6 @@ fn FailureProjectionCarriesNoSecretText() {
 
 #[test]
 fn UnknownCommandHasOnlyCommandLabel() {
-
 	let _Guard = Serial();
 
 	let Command = "ReactorObservationTest:span-labels-unknown";
@@ -155,7 +148,6 @@ fn UnknownCommandHasOnlyCommandLabel() {
 
 #[test]
 fn NativeTokenCarriesNoFallbackAttributes() {
-
 	let Token = Invocation::Token::New(
 		"ReactorObservationTest:span-labels-native-token",
 	);
@@ -168,7 +160,6 @@ fn NativeTokenCarriesNoFallbackAttributes() {
 #[cfg(feature = "ReactorCoverage")]
 #[tokio::test]
 async fn FallbackLabelsMatchRecordedObservation() {
-
 	use Reactor::Coverage::Decision;
 
 	let _Guard = Serial();
@@ -188,11 +179,8 @@ async fn FallbackLabelsMatchRecordedObservation() {
 			Invocation::Scope(Scoped, async move {
 				Record::Fallback(
 					&OwnedCommand,
-
 					Decision::DiscardAck,
-
 					false,
-
 					true,
 				);
 
@@ -202,7 +190,6 @@ async fn FallbackLabelsMatchRecordedObservation() {
 		})
 		.await
 		.is_ok(),
-
 		"fallback dispatch simulation must not panic"
 	);
 

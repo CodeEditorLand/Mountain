@@ -3,12 +3,13 @@
 //! ## Contract
 //!
 //! - `InspectConfigurationValue(<Environment>, <Key>, <Overrides>) ->
-//!   Result<Option<InspectResult::DTOInspectResult>, Error_Common::Enum>`: loads the
-//!   generated defaults, user `settings.json`, workspace `settings.json`, the
-//!   workspaceFolder layer selected by `Overrides.Resource` and the in-memory
-//!   `Memory` layer into `Runtime::Layers`, then delegates to
-//!   `Runtime::Inspect::Fn` for per-scope lookup, language override values,
-//!   `LanguageIdentifiers` and `EffectiveValue` precedence.
+//!   Result<Option<InspectResult::DTOInspectResult>, Error_Common::Enum>`:
+//!   loads the generated defaults, user `settings.json`, workspace
+//!   `settings.json`, the workspaceFolder layer selected by
+//!   `Overrides.Resource` and the in-memory `Memory` layer into
+//!   `Runtime::Layers`, then delegates to `Runtime::Inspect::Fn` for per-scope
+//!   lookup, language override values, `LanguageIdentifiers` and
+//!   `EffectiveValue` precedence.
 //! - `MUST` return `None` when the key is absent from every scope.
 //! - `MUST` populate `WorkSpaceFolderValue` from the containing folder's
 //!   `.vscode/settings.json` when the resource is inside an open folder, from
@@ -40,13 +41,13 @@
 ///
 /// Returns `Err` when a configuration layer fails to load.
 pub(crate) async fn InspectConfigurationValue(
-	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment: &crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	key:String,
+	key: String,
 
-	overrides:Overrides::DTOOverrides,
-) -> Result<Option<InspectResult::DTOInspectResult>, Error_Common::ErrorCommon> {
-
+	overrides: Overrides::DTOOverrides,
+) -> Result<Option<InspectResult::DTOInspectResult>, Error_Common::ErrorCommon>
+{
 	dev_log!("config", "[ConfigurationProvider] Inspecting key: {}", key);
 
 	let user_settings_path = crate::IPC::WindServiceHandlers::Shared::Utilities::Path::UserdataDir::ResolveConfiguration::Fn(
@@ -61,18 +62,16 @@ pub(crate) async fn InspectConfigurationValue(
 	// Read each configuration layer individually. `Runtime::Inspect` normalizes
 	// every layer, so flat dotted keys and nested keys resolve the same.
 	let layers = super::Runtime::Layers::Layers {
-		Default:super::Runtime::ExtensionDefaults::Fn(Environment)?,
+		Default: super::Runtime::ExtensionDefaults::Fn(Environment)?,
 
-		User:super::Loading::ReadAndParseConfigurationFile(
+		User: super::Loading::ReadAndParseConfigurationFile(
 			Environment,
-
 			&user_settings_path,
 		)
 		.await?,
 
-		Workspace:super::Loading::ReadAndParseConfigurationFile(
+		Workspace: super::Loading::ReadAndParseConfigurationFile(
 			Environment,
-
 			&workspace_settings_path,
 		)
 		.await?,
@@ -81,16 +80,15 @@ pub(crate) async fn InspectConfigurationValue(
 		// `.vscode/settings.json` for a resource, all open folders in index
 		// order when no resource is given, and empty when the resource lies
 		// outside every open folder.
-		WorkspaceFolder:super::Loading::LoadFolderLayerForRead(
+		WorkspaceFolder: super::Loading::LoadFolderLayerForRead(
 			Environment,
-
 			overrides.Resource.as_ref(),
 		)
 		.await?,
 
 		// In-memory `Memory` target layer (process-local, merged on top of the
 		// disk scopes).
-		Memory:Environment
+		Memory: Environment
 			.ApplicationState
 			.Configuration
 			.GetMemoryConfiguration(),
@@ -98,9 +96,7 @@ pub(crate) async fn InspectConfigurationValue(
 
 	Ok(super::Runtime::Inspect::Fn(
 		&layers,
-
 		&key,
-
 		overrides.OverrideIdentifier.as_deref(),
 	))
 }

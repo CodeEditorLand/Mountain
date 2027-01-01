@@ -10,10 +10,10 @@
 //!   intercept `Cmd+Z` before Monaco sees it, and `AppMenu::SetAppMenu::Fn`
 //!   installs the startup menu and the renderer-driven template menu.
 //! - `MUST NOT` install native Print/Reload/Find/View Source items or native
-//!   Undo/Redo roles: Windows/Linux start with no app-wide menu (the tray menu is
-//!   only Show/Hide/Quit; the stock workbench DOM menubar owns the titlebar until
-//!   the renderer sends its native menu template), and the macOS startup menu is
-//!   the application submenu plus the clipboard Edit submenu from
+//!   Undo/Redo roles: Windows/Linux start with no app-wide menu (the tray menu
+//!   is only Show/Hide/Quit; the stock workbench DOM menubar owns the titlebar
+//!   until the renderer sends its native menu template), and the macOS startup
+//!   menu is the application submenu plus the clipboard Edit submenu from
 //!   `AppMenu::SetAppMenu::Fn`. Menu items come from the stock workbench
 //!   template and relay the workbench commands.
 //!
@@ -32,7 +32,6 @@
 ///   do not compete with Monaco's undo stack; the startup menu and the
 ///   renderer-driven template menu are installed by `AppMenu`.
 pub fn TauriBuild() -> tauri::Builder<Wry> {
-
 	// Initialize the builder with default configuration
 	let Builder = tauri::Builder::default();
 

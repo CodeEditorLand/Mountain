@@ -3,9 +3,8 @@
 //! ## Contract
 //!
 //! - Declares the `{cat}` provider modules: `LanguageFeatureProvider`,
-//!   `LocalizationProvider`, `KeybindingProvider`,
-//!   `CommentsProvider`, `AuthenticationProvider`,
-//!   `SecretProvider`.
+//!   `LocalizationProvider`, `KeybindingProvider`, `CommentsProvider`,
+//!   `AuthenticationProvider`, `SecretProvider`.
 //! - `MUST` keep each provider at its declared module path; the module tree is
 //!   the provider registry.
 //!
@@ -19,20 +18,21 @@
 /// `LanguageFeatureProviderRegistry`: dispatches LSP-like language features.
 pub mod LanguageFeatureProvider;
 
-/// `LocalizationProvider`: implements `Localization::WorkbenchLocalization` over the
-/// localization bundle registry and extension `l10n` directories.
+/// `LocalizationProvider`: implements `Localization::WorkbenchLocalization`
+/// over the localization bundle registry and extension `l10n` directories.
 pub mod LocalizationProvider;
 
-/// `Keybinding::WorkbenchKeybinding`: resolves keybinding contributions and chord
-/// sequences.
+/// `Keybinding::WorkbenchKeybinding`: resolves keybinding contributions and
+/// chord sequences.
 pub mod KeybindingProvider;
 
 /// `CommentsProvider`: implements `Comments::ContractComments` over the comment
 /// controller/thread registries.
 pub mod CommentsProvider;
 
-/// `AuthenticationProvider`: implements `Authentication::ContractAuthentication` over the
-/// authentication provider/session registries and the ext-host reverse routes.
+/// `AuthenticationProvider`: implements
+/// `Authentication::ContractAuthentication` over the authentication
+/// provider/session registries and the ext-host reverse routes.
 pub mod AuthenticationProvider;
 
 /// `SecretProvider`: implements `Secret::Provider::Trait`.

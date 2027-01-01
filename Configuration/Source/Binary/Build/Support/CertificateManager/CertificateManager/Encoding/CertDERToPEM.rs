@@ -10,9 +10,8 @@
 //! - Encoding cannot fail in practice; the `Result` is preserved.
 
 impl CertificateManagerCertificateManager {
-
 	/// Convert DER certificate to PEM format
-	pub(crate) fn CertDERToPEM(der:&[u8]) -> Result<Vec<u8>> {
+	pub(crate) fn CertDERToPEM(der: &[u8]) -> Result<Vec<u8>> {
 		let pem = pem::Pem::new("CERTIFICATE".to_string(), der.to_vec());
 
 		let pem_str = pem::encode(&pem);

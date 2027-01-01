@@ -12,20 +12,17 @@
 
 /// Reads a URI-shaped value (bare string or `URIComponents` object) into a
 /// parseable URL.
-pub(crate) fn Fn(Value:&Value) -> Option<Url> {
-
+pub(crate) fn Fn(Value: &Value) -> Option<Url> {
 	let Text = match Value {
 		Value::String(Text) => Text.clone(),
 
 		Value::Object(Object) => {
 			if let Some(External) =
 				Object.get("external").and_then(Value::as_str)
-
 			{
 				External.to_string()
 			} else if let Some(Value_) =
 				Object.get("value").and_then(Value::as_str)
-
 			{
 				Value_.to_string()
 			} else {
@@ -39,14 +36,11 @@ pub(crate) fn Fn(Value:&Value) -> Option<Url> {
 
 				format!(
 					"{}://{}{}",
-
 					Object
 						.get("scheme")
 						.and_then(Value::as_str)
 						.unwrap_or("file"),
-
 					Authority,
-
 					Path
 				)
 			}
@@ -63,5 +57,4 @@ pub(crate) fn Fn(Value:&Value) -> Option<Url> {
 }
 
 use serde_json::Value;
-
 use url::Url;

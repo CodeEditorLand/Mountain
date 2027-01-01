@@ -2,13 +2,12 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl DebugDebugStateRow {
-
 	/// Records an active debug session. Replaces any prior entry under the
 	/// same `SessionID` (defensive: shouldn't happen since IDs are uuids).
 	pub fn RegisterDebugSession(
 		&self,
 
-		Entry:DebugSessionEntry,
+		Entry: DebugSessionEntry,
 	) -> Result<(), String> {
 		let SessionID = Entry.Body.SessionID.clone();
 
@@ -24,13 +23,12 @@ impl DebugDebugStateRow {
 
 #[cfg(feature = "ReactorDebug")]
 impl DebugDebugStateRow {
-
 	/// Records an active debug session. Replaces any prior entry under the
 	/// same `SessionID` (defensive: shouldn't happen since IDs are uuids).
 	pub async fn RegisterDebugSession(
 		&self,
 
-		Entry:DebugSessionEntry,
+		Entry: DebugSessionEntry,
 	) -> Result<(), String> {
 		self.Sessions.RegisterSession(Entry).await;
 
@@ -39,9 +37,9 @@ impl DebugDebugStateRow {
 }
 
 use std::sync::{
-		Arc,
-		atomic::{AtomicU64, Ordering},
-	};
+	Arc,
+	atomic::{AtomicU64, Ordering},
+};
 
 use parking_lot::Mutex;
 

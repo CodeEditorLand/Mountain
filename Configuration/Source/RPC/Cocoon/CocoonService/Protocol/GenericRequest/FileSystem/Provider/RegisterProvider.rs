@@ -33,8 +33,7 @@
 //!   host is expected to reject duplicates before calling here).
 
 /// Records the provider registration and acknowledges it.
-pub fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
-
+pub fn Fn(RequestID: u64, Params: Value) -> Response<GenericResponse> {
 	let Handle = Registry::Parameters::NumberAt::Fn(&Params, "handle", 0);
 
 	let Scheme =
@@ -49,9 +48,7 @@ pub fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 			.or_else(|| {
 				super::super::super::Parameters::At::Fn(
 					&Params,
-
 					"readonlyMessage",
-
 					3,
 				)
 			})
@@ -62,9 +59,7 @@ pub fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 			.or_else(|| {
 				super::super::super::Parameters::At::Fn(
 					&Params,
-
 					"extension_id",
-
 					5,
 				)
 			})
@@ -78,9 +73,7 @@ pub fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 			true => {
 				let Alternative = super::super::super::Parameters::Text::Fn(
 					&Params,
-
 					"sidecarId",
-
 					4,
 				);
 
@@ -101,9 +94,7 @@ pub fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 	let Some(Handle) = Handle else {
 		return super::super::Err::Fn(
 			RequestID,
-
 			-32000,
-
 			"registerFileSystemProvider: missing or invalid 'handle'"
 				.to_string(),
 		);
@@ -112,30 +103,22 @@ pub fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 	if Scheme.trim().is_empty() {
 		return super::super::Err::Fn(
 			RequestID,
-
 			-32000,
-
 			"registerFileSystemProvider: missing 'scheme'".to_string(),
 		);
 	}
 
 	match Registry::Lookup::RegisterWithExtension::Fn(
 		&Scheme,
-
 		Handle,
-
 		Capabilities,
-
 		ReadOnlyMessage,
-
 		&SideCar,
-
 		ExtensionIdentifier,
 	) {
 		Ok(Registration) => {
 			super::super::Ok::Fn(
 				RequestID,
-
 				&json!({
 					"handle": Registration.Handle,
 					"scheme": Registration.Scheme,
@@ -149,9 +132,7 @@ pub fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 }
 
 use serde_json::{Value, json};
-
 use tonic::Response;
-
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::FileSystemProvider::Registry;

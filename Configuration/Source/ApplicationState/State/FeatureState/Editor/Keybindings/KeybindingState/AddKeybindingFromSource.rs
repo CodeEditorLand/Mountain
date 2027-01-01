@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorKeybindings"))]
 impl KeybindingsKeybindingStateRow {
-
 	/// Register a dynamic keybinding owned by a source (extension
 	/// identifier). Unlike `AddKeybinding` this does NOT displace entries
 	/// for the same command from other sources - an extension contributing
@@ -11,13 +10,13 @@ impl KeybindingsKeybindingStateRow {
 	pub fn AddKeybindingFromSource(
 		&self,
 
-		CommandID:String,
+		CommandID: String,
 
-		Keybinding:String,
+		Keybinding: String,
 
-		When:Option<String>,
+		When: Option<String>,
 
-		Source:String,
+		Source: String,
 	) {
 		let mut Guard = self.Inner.lock();
 
@@ -27,9 +26,9 @@ impl KeybindingsKeybindingStateRow {
 		});
 
 		Guard.Entries.push(KeybindingEntry {
-			CommandID:CommandID.clone(),
+			CommandID: CommandID.clone(),
 			Keybinding,
-			Source:Some(Source.clone()),
+			Source: Some(Source.clone()),
 			When,
 		});
 
@@ -37,11 +36,8 @@ impl KeybindingsKeybindingStateRow {
 
 		dev_log!(
 			"keybinding",
-
 			"[KeybindingState] Keybinding added for: {} (source: {})",
-
 			CommandID,
-
 			Source
 		);
 	}
@@ -49,7 +45,6 @@ impl KeybindingsKeybindingStateRow {
 
 #[cfg(feature = "ReactorKeybindings")]
 impl KeybindingsKeybindingStateRow {
-
 	/// Register a dynamic keybinding owned by a source (extension
 	/// identifier). Unlike `AddKeybinding` this does NOT displace entries for
 	/// the same command from other sources - an extension contributing a
@@ -65,33 +60,27 @@ impl KeybindingsKeybindingStateRow {
 	pub async fn AddKeybindingFromSource(
 		&self,
 
-		CommandID:String,
+		CommandID: String,
 
-		Keybinding:String,
+		Keybinding: String,
 
-		When:Option<String>,
+		When: Option<String>,
 
-		Source:String,
+		Source: String,
 	) {
 		self.Handle
 			.AddKeybindingFromSource(
 				CommandID.clone(),
-
 				Keybinding,
-
 				When,
-
 				Source.clone(),
 			)
 			.await;
 
 		dev_log!(
 			"keybinding",
-
 			"[KeybindingState] Keybinding added for: {} (source: {})",
-
 			CommandID,
-
 			Source
 		);
 	}

@@ -2,7 +2,6 @@
 
 #[tokio::test]
 async fn Fn() {
-
 	let State = DebugState::default();
 
 	// Initial snapshots are empty and every absent-key read keeps its
@@ -17,30 +16,26 @@ async fn Fn() {
 
 	let Session = DebugSessionEntry::New(
 		"s".to_string(),
-
 		"node".to_string(),
-
 		"cocoon-main".to_string(),
-
 		None,
-
 		Some(77),
 	);
 
 	let Breakpoint = BreakpointEntry {
-		id:"b".to_string(),
+		id: "b".to_string(),
 
-		kind:"source".to_string(),
+		kind: "source".to_string(),
 
-		uri:"file:///x.rs".to_string(),
+		uri: "file:///x.rs".to_string(),
 
-		line:1,
+		line: 1,
 
-		column:Some(1),
+		column: Some(1),
 
-		enabled:true,
+		enabled: true,
 
-		raw:json!({ "id": "b", "line": 0 }),
+		raw: json!({ "id": "b", "line": 0 }),
 	};
 
 	State.RegisterDebugSession(Session.clone()).await.expect("session");
@@ -56,9 +51,7 @@ async fn Fn() {
 	State
 		.RegisterDebugConfigurationProvider(
 			"node".to_string(),
-
 			1,
-
 			"sidecar".to_string(),
 		)
 		.await
@@ -72,9 +65,7 @@ async fn Fn() {
 	State
 		.RegisterDebugAdapterDescriptorFactory(
 			"node".to_string(),
-
 			2,
-
 			"sidecar".to_string(),
 		)
 		.await
@@ -94,7 +85,6 @@ async fn Fn() {
 
 		assert_eq!(
 			State.GetDebugSession("s").map(|Entry| Entry.Body.SessionID),
-
 			Sessions
 				.DebugSessions
 				.get("s")
@@ -103,7 +93,6 @@ async fn Fn() {
 
 		assert_eq!(
 			State.GetActiveDebugSessionID(),
-
 			Sessions.ActiveDebugSessionID
 		);
 
@@ -111,19 +100,16 @@ async fn Fn() {
 
 		assert_eq!(
 			State.GetDebugAdapterHandle("s"),
-
 			Sessions.DebugAdapterHandles.get("s").copied()
 		);
 
 		assert_eq!(
 			State.GetDebugSessionIDByAdapterHandle(5),
-
 			Some("s".to_string())
 		);
 
 		assert_eq!(
 			State.GetBreakpoints(),
-
 			Sessions
 				.Breakpoints
 				.values()
@@ -133,30 +119,26 @@ async fn Fn() {
 
 		assert_eq!(
 			State.GetDebugConsole("s"),
-
 			Sessions.DebugConsoles.get("s").cloned()
 		);
 
 		assert_eq!(
 			Console,
-
 			Sessions.DebugConsoles.get("s").cloned().expect("console")
 		);
 
 		assert_eq!(
 			State.GetAllDebugConsoles(),
-
 			Sessions.DebugConsoles.values().cloned().collect::<Vec<_>>()
 		);
 
-		let mut SessionKeys:Vec<String> =
+		let mut SessionKeys: Vec<String> =
 			State.GetAllDebugSessions().into_keys().collect();
 
 		SessionKeys.sort();
 
 		assert_eq!(
 			SessionKeys,
-
 			Sessions.DebugSessions.keys().cloned().collect::<Vec<_>>()
 		);
 
@@ -177,7 +159,6 @@ async fn Fn() {
 			State
 				.GetDebugConfigurationProvider("node")
 				.map(|Provider| Provider.Body.ProviderHandle),
-
 			Registry
 				.DebugConfigurationProviders
 				.get("node")
@@ -190,7 +171,6 @@ async fn Fn() {
 				.iter()
 				.map(|Provider| Provider.Body.ProviderHandle)
 				.collect::<Vec<_>>(),
-
 			Registry
 				.DebugConfigurationProviderLists
 				.get("node")
@@ -204,7 +184,6 @@ async fn Fn() {
 			State
 				.GetDebugAdapterDescriptorFactory("node")
 				.map(|Factory| Factory.Body.FactoryHandle),
-
 			Registry
 				.DebugAdapterDescriptorFactories
 				.get("node")
@@ -213,7 +192,6 @@ async fn Fn() {
 
 		assert_eq!(
 			State.GetProvidedConfigurations("node"),
-
 			Registry
 				.ProvidedConfigurations
 				.get("node")
@@ -222,19 +200,16 @@ async fn Fn() {
 
 		assert_eq!(
 			State.GetResolvedConfiguration("node"),
-
 			Registry.ResolvedConfigurations.get("node").cloned()
 		);
 
 		assert_eq!(
 			State.GetAllDebugConfigurationProviders().len(),
-
 			Registry.DebugConfigurationProviders.len()
 		);
 
 		assert_eq!(
 			State.GetAllDebugAdapterDescriptorFactories().len(),
-
 			Registry.DebugAdapterDescriptorFactories.len()
 		);
 

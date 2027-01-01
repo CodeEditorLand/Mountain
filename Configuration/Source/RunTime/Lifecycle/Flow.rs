@@ -22,10 +22,23 @@
 //!   process and the next boot owns them.
 
 /// The five reload/restart flows that share the ordered lifecycle phases.
-Common::Notice::Define_Closed_Enum!(Flow, Labels = ["window-reload", "extension-host-restart", "debug-service-reload", "update-restart", "workspace-reload"], Window_Reload, Extension_Host_Restart, Debug_Service_Reload, Update_Restart, Workspace_Reload);
+Common::Notice::Define_Closed_Enum!(
+	Flow,
+	Labels = [
+		"window-reload",
+		"extension-host-restart",
+		"debug-service-reload",
+		"update-restart",
+		"workspace-reload"
+	],
+	Window_Reload,
+	Extension_Host_Restart,
+	Debug_Service_Reload,
+	Update_Restart,
+	Workspace_Reload
+);
 
 impl Flow {
-
 	/// Stable lowercase label used in lifecycle logs and records.
 	pub const fn Label(&self) -> &'static str {
 		match self {
@@ -47,11 +60,8 @@ impl Flow {
 			Self::Window_Reload => {
 				&[
 					Phase::Quiesce,
-
 					Phase::Save_Persistence,
-
 					Phase::Start,
-
 					Phase::Restore,
 				]
 			},
@@ -59,17 +69,11 @@ impl Flow {
 			Self::Extension_Host_Restart => {
 				&[
 					Phase::Quiesce,
-
 					Phase::Save_Persistence,
-
 					Phase::Stop_Process_Supervisor,
-
 					Phase::Release_Session_Scope,
-
 					Phase::Start,
-
 					Phase::Readiness,
-
 					Phase::Restore,
 				]
 			},
@@ -77,15 +81,10 @@ impl Flow {
 			Self::Debug_Service_Reload => {
 				&[
 					Phase::Quiesce,
-
 					Phase::Save_Persistence,
-
 					Phase::Stop_Process_Supervisor,
-
 					Phase::Start,
-
 					Phase::Readiness,
-
 					Phase::Restore,
 				]
 			},
@@ -93,13 +92,9 @@ impl Flow {
 			Self::Update_Restart => {
 				&[
 					Phase::Quiesce,
-
 					Phase::Save_Persistence,
-
 					Phase::Stop_Process_Supervisor,
-
 					Phase::Release_Session_Scope,
-
 					Phase::Start,
 				]
 			},
@@ -107,11 +102,8 @@ impl Flow {
 			Self::Workspace_Reload => {
 				&[
 					Phase::Quiesce,
-
 					Phase::Save_Persistence,
-
 					Phase::Start,
-
 					Phase::Restore,
 				]
 			},

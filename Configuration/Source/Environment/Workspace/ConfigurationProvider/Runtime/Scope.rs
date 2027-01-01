@@ -3,7 +3,6 @@
 /// One configuration scope in precedence order (lowest to highest).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub(crate) enum Scope {
-
 	/// Generated model defaults.
 	Default,
 
@@ -21,20 +20,15 @@ pub(crate) enum Scope {
 }
 
 /// Scopes from lowest to highest precedence.
-pub(crate) const Precedence:&[Scope] = &[
+pub(crate) const Precedence: &[Scope] = &[
 	Scope::Default,
-
 	Scope::User,
-
 	Scope::Workspace,
-
 	Scope::WorkspaceFolder,
-
 	Scope::Memory,
 ];
 
 impl Scope {
-
 	/// Stable wire/log label for the scope.
 	pub(crate) fn Label(self) -> &'static str {
 		match self {
@@ -52,7 +46,7 @@ impl Scope {
 
 	/// Maps a vanilla `ConfigurationTarget` to the runtime scope, or `None` for
 	/// read-only targets (`Policy`).
-	pub(crate) fn OfTarget(Target:Target::Enum) -> Option<Scope> {
+	pub(crate) fn OfTarget(Target: Target::Enum) -> Option<Scope> {
 		match Target {
 			Target::Enum::Default => Some(Scope::Default),
 

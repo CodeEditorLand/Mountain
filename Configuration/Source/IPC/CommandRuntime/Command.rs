@@ -5,8 +5,8 @@
 //! - `File::Enum` is the typed command of the `ReactorCommands` file slice (12
 //!   variants); `Domain::Enum` is the typed command of the
 //!   `ReactorDomainCommands` non-file slice (158 variants). Every variant's doc
-//!   comment names its canonical wire in backticks; that is the typed
-//!   variant's wire fact.
+//!   comment names its canonical wire in backticks; that is the typed variant's
+//!   wire fact.
 //! - `Trait` is the shared command behaviour used by the generic dispatch and
 //!   runtime: `Wire_Of` returns the canonical wire string (the generated
 //!   `wire()` inherent method), `Execute` runs the command through its slice's
@@ -31,8 +31,7 @@ pub mod Wire;
 
 /// Shared behaviour of decoded commands across descriptor slices.
 #[allow(async_fn_in_trait)]
-pub trait Trait:Sized {
-
+pub trait Trait: Sized {
 	/// Canonical wire string of this command.
 	fn Wire_Of(&self) -> &'static str;
 
@@ -41,6 +40,6 @@ pub trait Trait:Sized {
 	async fn Execute(
 		self,
 
-		Context:super::ExecutionContext::Struct,
+		Context: super::ExecutionContext::Struct,
 	) -> Result<serde_json::Value, String>;
 }

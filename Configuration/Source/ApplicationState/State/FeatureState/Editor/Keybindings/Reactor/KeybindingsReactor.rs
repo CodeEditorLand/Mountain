@@ -8,7 +8,6 @@ use ::Reactor::{
 };
 
 use super::{Command::Command, Snapshot::ReactorSnapshotRowType as Snapshot};
-
 use crate::ApplicationState::State::FeatureState::Editor::Keybindings::{
 	KeybindingEntry::KeybindingsKeybindingEntry as KeybindingEntry,
 	ResolvedKeybindingCache::KeybindingsResolvedKeybindingCache as ResolvedKeybindingCache,
@@ -21,25 +20,26 @@ use crate::ApplicationState::State::FeatureState::Editor::Keybindings::{
 /// the actor-owned aggregate, swaps in a new immutable `Arc<Snapshot>` and
 /// publishes it to the shared `Latest` before replying.
 pub struct KeybindingsReactor {
-
 	/// The keybinding aggregate owned by this actor.
-	State:Arc<Snapshot>,
+	State: Arc<Snapshot>,
 
 	/// Latest-value cell shared with the handle's snapshot readers.
-	Snapshot:Latest<Arc<Snapshot>>,
+	Snapshot: Latest<Arc<Snapshot>>,
 }
 
 impl KeybindingsReactor {
-
 	/// Creates a reactor owning `Initial` and publishing snapshots to
 	/// `Snapshot`.
-	pub fn new(Initial:Arc<Snapshot>, Snapshot:Latest<Arc<Snapshot>>) -> Self {
-		Self { State:Initial, Snapshot }
+	pub fn new(
+		Initial: Arc<Snapshot>,
+		Snapshot: Latest<Arc<Snapshot>>,
+	) -> Self {
+		Self { State: Initial, Snapshot }
 	}
 
 	/// Replaces the actor-owned aggregate with `Next` and publishes it to the
 	/// shared latest-value cell.
-	fn Publish(&mut self, Next:Snapshot) {
+	fn Publish(&mut self, Next: Snapshot) {
 		let Published = Arc::new(Next);
 
 		self.State = Arc::clone(&Published);
@@ -49,12 +49,15 @@ impl KeybindingsReactor {
 }
 
 impl Reactor for KeybindingsReactor {
-
 	type Command = Command;
 
 	type Event = ();
 
-	fn handle(&mut self, command:Self::Command, _out:&mut Outbox<Self::Event>) {
+	fn handle(
+		&mut self,
+		command: Self::Command,
+		_out: &mut Outbox<Self::Event>,
+	) {
 		match command {
 			Command::AddKeybinding { command_id, keybinding, when, reply } => {
 				let mut Next = (*self.State).clone();
@@ -62,10 +65,10 @@ impl Reactor for KeybindingsReactor {
 				Next.Entries.retain(|Entry| Entry.CommandID != command_id);
 
 				Next.Entries.push(KeybindingEntry {
-					CommandID:command_id,
-					Keybinding:keybinding,
-					When:when,
-					Source:None,
+					CommandID: command_id,
+					Keybinding: keybinding,
+					When: when,
+					Source: None,
 				});
 
 				Next.Revision = Next.Revision.wrapping_add(1);
@@ -94,10 +97,10 @@ impl Reactor for KeybindingsReactor {
 				});
 
 				Next.Entries.push(KeybindingEntry {
-					CommandID:command_id,
-					Keybinding:keybinding,
-					When:when,
-					Source:Some(source),
+					CommandID: command_id,
+					Keybinding: keybinding,
+					When: when,
+					Source: Some(source),
 				});
 
 				Next.Revision = Next.Revision.wrapping_add(1);
@@ -146,8 +149,10 @@ impl Reactor for KeybindingsReactor {
 			Command::SetResolvedCache { stamp, rules, reply } => {
 				let mut Next = (*self.State).clone();
 
-				Next.ResolvedCache =
-					Some(ResolvedKeybindingCache { Stamp:stamp, Rules:rules });
+				Next.ResolvedCache = Some(ResolvedKeybindingCache {
+					Stamp: stamp,
+					Rules: rules,
+				});
 
 				self.Publish(Next);
 

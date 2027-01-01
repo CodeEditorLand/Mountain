@@ -4,16 +4,15 @@
 /// VSCode LSP uses 0-based line numbers and 0-based column numbers.
 /// This function matches that convention.
 pub(crate) fn Fn(
-	Text:&str,
+	Text: &str,
 
-	EOL:&str,
+	EOL: &str,
 
-	LineNumber:&usize,
+	LineNumber: &usize,
 
-	Column:&usize,
+	Column: &usize,
 ) -> usize {
-
-	let Lines:Vec<&str> = Text.split(EOL).collect();
+	let Lines: Vec<&str> = Text.split(EOL).collect();
 
 	let EOLLength = EOL.len();
 
@@ -35,11 +34,8 @@ pub(crate) fn Fn(
 }
 
 use Common::{Error::Common as Error_Common, Utility::URLSerializationHelper};
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::Value;
-
 use url::Url;
 
 use crate::{

@@ -20,8 +20,7 @@
 
 /// Mark an output channel hidden and ask the renderer to dismiss it.
 #[cfg(not(feature = "ReactorOutput"))]
-pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
-
+pub fn Fn(Params: Value, Environment: &MountainEnvironment) {
 	let Channel = M!(Params |> Key("channel") |> Texted |> Or("") |> Genic);
 
 	let Channel = match Channel.is_empty() {
@@ -42,7 +41,6 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	Environment.ApplicationState.Feature.OutputChannels.OutputChannels.update(
 		&Channel,
-
 		|_, Entry| {
 			Entry.SetVisibility(false);
 		},
@@ -50,18 +48,13 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
-
 		"sky://output/hide",
-
-		OutputHideDTO { channel:Channel },
+		OutputHideDTO { channel: Channel },
 	) {
 		crate::dev_log!(
 			"sky-emit",
-
 			"[SkyEmit] fail target=main channel={} error={}",
-
 			"sky://output/hide",
-
 			Error
 		);
 	}
@@ -70,8 +63,7 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 /// `ReactorOutput` mode: awaits the typed `SetVisibility { visible: false }`
 /// command before emitting `sky://output/hide`.
 #[cfg(feature = "ReactorOutput")]
-pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
-
+pub async fn Fn(Params: Value, Environment: &MountainEnvironment) {
 	let Channel = M!(Params |> Key("channel") |> Texted |> Or("") |> Genic);
 
 	let Channel = match Channel.is_empty() {
@@ -100,27 +92,20 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
-
 		"sky://output/hide",
-
-		OutputHideDTO { channel:Channel },
+		OutputHideDTO { channel: Channel },
 	) {
 		crate::dev_log!(
 			"sky-emit",
-
 			"[SkyEmit] fail target=main channel={} error={}",
-
 			"sky://output/hide",
-
 			Error
 		);
 	}
 }
 
 use serde_json::Value;
-
 use tauri::Emitter;
-
 use Common::Generated::Contract::CrossLanguage::OutputHideDTO;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

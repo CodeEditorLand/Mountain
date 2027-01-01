@@ -5,8 +5,8 @@
 //! - Schema index: declares `Scanner`, `Enablement`, `VSIXInstaller`,
 //!   `Gallery`, `ProductDocument` (the one product-document reader),
 //!   `ProductRecommendations` (product-configured recommendation ids) and
-//!   `Profile` (per-profile extension membership manifest); holds no
-//!   definition of its own.
+//!   `Profile` (per-profile extension membership manifest); holds no definition
+//!   of its own.
 //!
 //! ## Limits
 //!

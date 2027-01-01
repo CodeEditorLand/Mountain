@@ -2,22 +2,18 @@
 
 /// Sends one reverse request to the sidecar that owns the provider.
 pub(crate) async fn Fn(
-	Registration:&Registration,
+	Registration: &Registration,
 
-	Method:&str,
+	Method: &str,
 
-	Payload:Value,
+	Payload: Value,
 
-	TimeoutMilliseconds:u64,
+	TimeoutMilliseconds: u64,
 ) -> Result<Value, String> {
-
 	Vine::Client::Dispatch::SendRequest::Fn(
 		&Registration.SideCarIdentifier,
-
 		Method.to_string(),
-
 		Payload,
-
 		TimeoutMilliseconds,
 	)
 	.await
@@ -25,9 +21,7 @@ pub(crate) async fn Fn(
 }
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
-
 use serde_json::{Value, json};
-
 use Common::FileSystem::DTO::{Stat, Type};
 
 use super::super::super::Registry::{self, Registration};

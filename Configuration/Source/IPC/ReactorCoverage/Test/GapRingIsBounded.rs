@@ -24,7 +24,6 @@ use crate::IPC::ReactorCoverage::{Dispatch, Gap, Plan, Shape};
 
 #[test]
 fn Fn() {
-
 	assert_eq!(Gap::Capacity::Const, 128);
 
 	let ring = Gap::Ring::Fn();
@@ -38,9 +37,7 @@ fn Fn() {
 	for index in 0..300 {
 		ring.record(
 			&format!("coverage-test:unknown{}", index),
-
 			Decision::Unavailable,
-
 			"coverage-test",
 		);
 	}

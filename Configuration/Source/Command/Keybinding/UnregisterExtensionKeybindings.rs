@@ -22,16 +22,13 @@
 ///
 /// Panics when no `Arc<ApplicationRunTime>` was managed into Tauri state.
 pub async fn UnregisterExtensionKeybindings(
-	ApplicationHandle:AppHandle<Wry>,
+	ApplicationHandle: AppHandle<Wry>,
 
-	ExtensionIdentifier:String,
+	ExtensionIdentifier: String,
 ) -> Result<Value, String> {
-
 	dev_log!(
 		"keybinding",
-
 		"unregistering keybindings for extension: {}",
-
 		ExtensionIdentifier
 	);
 
@@ -63,7 +60,9 @@ pub async fn UnregisterExtensionKeybindings(
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Manager, Wry, command};
 
-use crate::{RunTime::ApplicationRunTime::RunTimeApplicationRunTime as Runtime, dev_log};
+use crate::{
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as Runtime,
+	dev_log,
+};

@@ -2,13 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Bytes>) -> Result<Struct, InstallError::ContractInstallError>`: parses the JSON
-//!   document Microsoft's `vsce-sign generatemanifest` writes: `{ "package": {
-//!   "size": u64, "digests": { "sha256": base64 } }, "entries": { "<base64
-//!   UTF-8 archive path>": { "size": u64, "digests": { "sha256": base64 } } }
-//!   }`. Digests must decode to 32 bytes and are normalised to lowercase hex;
-//!   entry keys must decode to non-empty UTF-8 paths without NUL bytes; entries
-//!   are returned sorted by path.
+//! - `Fn(<Bytes>) -> Result<Struct, InstallError::ContractInstallError>`:
+//!   parses the JSON document Microsoft's `vsce-sign generatemanifest` writes:
+//!   `{ "package": { "size": u64, "digests": { "sha256": base64 } }, "entries":
+//!   { "<base64 UTF-8 archive path>": { "size": u64, "digests": { "sha256":
+//!   base64 } } } }`. Digests must decode to 32 bytes and are normalised to
+//!   lowercase hex; entry keys must decode to non-empty UTF-8 paths without NUL
+//!   bytes; entries are returned sorted by path.
 //!
 //! ## Limits
 //!
@@ -22,48 +22,44 @@
 /// One file entry recorded in a `.signature.manifest`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Entry {
-
 	/// Decoded archive path, for example `extension/package.json`.
-	pub Path:String,
+	pub Path: String,
 
 	/// Recorded uncompressed size in bytes.
-	pub Size:u64,
+	pub Size: u64,
 
 	/// Recorded lowercase hex SHA-256 of the entry bytes.
-	pub SHA256:String,
+	pub SHA256: String,
 }
 
 /// Parsed `.signature.manifest`.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct VerifySignature_Manifest {
-
 	/// Recorded total VSIX file size in bytes.
-	pub PackageSize:u64,
+	pub PackageSize: u64,
 
 	/// Recorded lowercase hex SHA-256 of the whole VSIX file.
-	pub PackageSHA256:String,
+	pub PackageSHA256: String,
 
 	/// File entries recorded in the manifest, sorted by path.
-	pub Entries:Vec<Entry>,
+	pub Entries: Vec<Entry>,
 }
 
 /// Largest manifest this parser accepts; a real manifest is a few hundred
 /// bytes per package entry.
-const MAX_MANIFEST_BYTES:usize = 32 * 1024 * 1024;
+const MAX_MANIFEST_BYTES: usize = 32 * 1024 * 1024;
 
-fn Invalid(Reason:String) -> InstallError::ContractInstallError {
-
+fn Invalid(Reason: String) -> InstallError::ContractInstallError {
 	InstallError::ContractInstallError::SignatureManifestInvalid(Reason)
 }
 
 /// Reads `digests.sha256` as standard base64 for exactly 32 bytes and returns
 /// lowercase hex.
 fn Digest_Hex(
-	Value:Option<&Value>,
+	Value: Option<&Value>,
 
-	What:&str,
+	What: &str,
 ) -> Result<String, InstallError::ContractInstallError> {
-
 	let Digests = Value.and_then(Value::as_object).ok_or_else(|| {
 		Invalid(format!("{What}: `digests` object is missing"))
 	})?;
@@ -79,7 +75,6 @@ fn Digest_Hex(
 	if Decoded.len() != 32 {
 		return Err(Invalid(format!(
 			"{What}: `digests.sha256` decodes to {} bytes, expected 32",
-
 			Decoded.len()
 		)));
 	}
@@ -91,13 +86,14 @@ fn Digest_Hex(
 ///
 /// # Errors
 ///
-/// Returns `InstallError::ContractInstallError::SignatureManifestInvalid` for empty or
-/// oversized input, non-JSON, a missing `package`/`entries` object, a missing
-/// or non-integer `size`, a missing/non-base64/wrong-length SHA-256 digest, a
-/// non-base64 or non-UTF-8 entry key, a duplicate decoded path, or an empty
-/// entry map.
-pub fn Fn(Bytes:&[u8]) -> Result<VerifySignature_Manifest, InstallError::ContractInstallError> {
-
+/// Returns `InstallError::ContractInstallError::SignatureManifestInvalid` for
+/// empty or oversized input, non-JSON, a missing `package`/`entries` object, a
+/// missing or non-integer `size`, a missing/non-base64/wrong-length SHA-256
+/// digest, a non-base64 or non-UTF-8 entry key, a duplicate decoded path, or an
+/// empty entry map.
+pub fn Fn(
+	Bytes: &[u8],
+) -> Result<VerifySignature_Manifest, InstallError::ContractInstallError> {
 	if Bytes.is_empty() {
 		return Err(Invalid(String::from(".signature.manifest is empty")));
 	}
@@ -105,12 +101,11 @@ pub fn Fn(Bytes:&[u8]) -> Result<VerifySignature_Manifest, InstallError::Contrac
 	if Bytes.len() > MAX_MANIFEST_BYTES {
 		return Err(Invalid(format!(
 			".signature.manifest is {} bytes (limit {MAX_MANIFEST_BYTES})",
-
 			Bytes.len()
 		)));
 	}
 
-	let Root:Value = serde_json::from_slice(Bytes).map_err(|Error| {
+	let Root: Value = serde_json::from_slice(Bytes).map_err(|Error| {
 		Invalid(format!(".signature.manifest is not JSON: {Error}"))
 	})?;
 
@@ -139,7 +134,7 @@ pub fn Fn(Bytes:&[u8]) -> Result<VerifySignature_Manifest, InstallError::Contrac
 
 	let mut Entries = Vec::with_capacity(Recorded.len());
 
-	let mut Seen:BBTreeSet<String> = BBTreeSet::new();
+	let mut Seen: BBTreeSet<String> = BBTreeSet::new();
 
 	for (Key, Value) in Recorded {
 		let Path =
@@ -187,11 +182,8 @@ pub fn Fn(Bytes:&[u8]) -> Result<VerifySignature_Manifest, InstallError::Contrac
 	Ok(VerifySignature_Manifest { PackageSize, PackageSHA256, Entries })
 }
 
-
 use base64::{Engine as _, engine::general_purpose::STANDARD};
-
 use serde_json::Value;
+use bbtree::unsync::BBTreeSet;
 
 use crate::ExtensionManagement::VSIXInstaller::Contract::InstallError;
-
-use bbtree::unsync::BBTreeSet;

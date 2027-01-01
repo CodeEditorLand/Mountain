@@ -11,8 +11,8 @@
 //!
 //! ## Limits
 //!
-//! - Prints lines directly; the boot path owns the exit code (`0` on `Ok`,
-//!   `1` after printing `Error: <cause>`).
+//! - Prints lines directly; the boot path owns the exit code (`0` on `Ok`, `1`
+//!   after printing `Error: <cause>`).
 
 /// Runs the one extension-management action and prints its lines.
 ///
@@ -20,22 +20,22 @@
 ///
 /// Returns the action's refusal string or the no-operation error.
 pub async fn Fn(
-	Request:&crate::CLI::Run::Outcome::CLIExtensionOutcomeRow,
+	Request: &crate::CLI::Run::Outcome::CLIExtensionOutcomeRow,
 ) -> Result<(), String> {
-
 	let Root =
 		crate::IPC::WindServiceHandlers::ExtensionManagement::Extension::UserExtensionDirectory::Fn();
 
 	let Lines = if Request.ListExtensions {
-		super::List::Fn(&Root, Request.ShowVersions, Request.Category.as_deref())?
+		super::List::Fn(
+			&Root,
+			Request.ShowVersions,
+			Request.Category.as_deref(),
+		)?
 	} else if !Request.InstallExtension.is_empty() {
 		super::Install::Fn(
 			&Request.InstallExtension,
-
 			&Root,
-
 			Request.PreRelease,
-
 			Request.Force,
 		)
 		.await?

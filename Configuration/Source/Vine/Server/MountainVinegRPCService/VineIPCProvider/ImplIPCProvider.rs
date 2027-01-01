@@ -19,9 +19,8 @@
 //!
 //! ## Limits
 //!
-//! - `SendRequestToSideCar` maps Vine errors to
-//!   `Common::ErrorCommon::IPCError` through the shared
-//!   `Requests::MapVineError::Fn`.
+//! - `SendRequestToSideCar` maps Vine errors to `Common::ErrorCommon::IPCError`
+//!   through the shared `Requests::MapVineError::Fn`.
 //! - With `ReactorBestEffort` off the spawned direct send is preserved and a
 //!   failed send is logged with its error instead of being silently discarded.
 
@@ -34,15 +33,14 @@ impl Common::Environment::RuntimeEnvironment
 impl Common::Workbench::IPC::Provider::IPCProviderTrait
 	for MountainVinegRPCServiceVineIPCProvider
 {
-
 	async fn SendNotificationToSideCar(
 		&self,
 
-		SideCarIdentifier:String,
+		SideCarIdentifier: String,
 
-		Method:String,
+		Method: String,
 
-		Parameters:serde_json::Value,
+		Parameters: serde_json::Value,
 	) -> Result<(), Common::Error::Common::ErrorCommon> {
 		#[cfg(feature = "ReactorBestEffort")]
 		{
@@ -59,13 +57,10 @@ impl Common::Workbench::IPC::Provider::IPCProviderTrait
 				Some(Detail) => {
 					crate::dev_log!(
 						"ipc",
-
 						"warn: [VineIPCProvider] notification '{}' to sidecar \
 						 '{}' degraded: {}",
 						Method,
-
 						SideCarIdentifier,
-
 						Detail
 					);
 
@@ -80,18 +75,21 @@ impl Common::Workbench::IPC::Provider::IPCProviderTrait
 
 		#[cfg(not(feature = "ReactorBestEffort"))]
 		{
-			Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-				M!(Vine::Client::Dispatch::SendNotification::Fn(
-					SideCarIdentifier, Method, Parameters,
-				)
-				.await |> Best_Effort(|Error| crate::dev_log!(
-					"ipc",
+			Hosted::Execution::Spawn::Tauri(
+				Hosted::Execution::Lane::ExecutionLane::Background,
+				async move {
+					M!(Vine::Client::Dispatch::SendNotification::Fn(
+						SideCarIdentifier, Method, Parameters,
+					)
+					.await |> Best_Effort(|Error| crate::dev_log!(
+						"ipc",
 
-					"warn: [VineIPCProvider] direct notification \
-					 failed: {:?}",
-					Error
-				)));
-			});
+						"warn: [VineIPCProvider] direct notification \
+						 failed: {:?}",
+						Error
+					)));
+				},
+			);
 
 			Ok(())
 		}
@@ -100,21 +98,18 @@ impl Common::Workbench::IPC::Provider::IPCProviderTrait
 	async fn SendRequestToSideCar(
 		&self,
 
-		SideCarIdentifier:String,
+		SideCarIdentifier: String,
 
-		Method:String,
+		Method: String,
 
-		Parameters:serde_json::Value,
+		Parameters: serde_json::Value,
 
-		TimeoutMilliseconds:u64,
+		TimeoutMilliseconds: u64,
 	) -> Result<serde_json::Value, Common::Error::Common::ErrorCommon> {
 		Vine::Client::Dispatch::SendRequest::Fn(
 			&SideCarIdentifier,
-
 			Method,
-
 			Parameters,
-
 			TimeoutMilliseconds,
 		)
 		.await
@@ -131,7 +126,6 @@ use super::MountainVinegRPCServiceVineIPCProvider;
 #[cfg(all(test, feature = "ReactorBestEffort"))]
 mod Test {
 	use ::Hosted::Execution::BestEffort::Outcome;
-
 	use Hosted::Execution::Recovery::Outcome::Describe;
 
 	use super::MountainVinegRPCServiceVineIPCProvider;
@@ -144,7 +138,6 @@ mod Test {
 
 		let Detail = Describe(&Outcome::degraded(
 			(),
-
 			"no Tokio runtime; notification not scheduled",
 		))
 		.expect("degraded outcome must be reported");
@@ -173,7 +166,6 @@ mod Test {
 
 		assert!(
 			Submitted.is_err(),
-
 			"degraded submission must surface its detail"
 		);
 

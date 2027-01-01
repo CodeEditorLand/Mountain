@@ -7,24 +7,23 @@
 /// Returns `Err` when the URI is unknown, is not a file path, or the write
 /// fails.
 pub(crate) async fn Fn(
-	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment: &crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	uri:Url,
+	uri: Url,
 ) -> Result<bool, Error_Common::ErrorCommon> {
-
 	dev_log!("model", "[DocumentProvider] Saving document: {}", uri);
 
-	let mut SaveOutcome:Option<Result<(Vec<u8>, PathBuf), Error_Common::ErrorCommon>> =
-		None;
+	let mut SaveOutcome: Option<
+		Result<(Vec<u8>, PathBuf), Error_Common::ErrorCommon>,
+	> = None;
 
 	let mut WasDirty = false;
 
-	let mut UpdateDocument = |_:&str, document:&mut DocumentStateDTO| {
+	let mut UpdateDocument = |_: &str, document: &mut DocumentStateDTO| {
 		// Non-file URIs are logged; `to_file_path` below rejects them.
 		if uri.scheme() != "file" {
 			dev_log!(
 				"model",
-
 				"[DocumentProvider] Saving non-file URI '{}' to temporary \
 					 location",
 				uri
@@ -41,8 +40,8 @@ pub(crate) async fn Fn(
 			uri.to_file_path()
 				.map_err(|_| {
 					Error_Common::ErrorCommon::InvalidArgument {
-						ArgumentName:"URI".into(),
-						Reason:"Cannot convert file URI to path".into(),
+						ArgumentName: "URI".into(),
+						Reason: "Cannot convert file URI to path".into(),
 					}
 				})
 				.map(|Path| (Content, Path)),
@@ -55,7 +54,7 @@ pub(crate) async fn Fn(
 		.Feature
 		.Documents
 		.OpenDocuments
-		.update(uri.as_str(), |Key:&String, Document| {
+		.update(uri.as_str(), |Key: &String, Document| {
 			UpdateDocument(Key.as_str(), Document)
 		});
 
@@ -90,13 +89,11 @@ pub(crate) async fn Fn(
 
 	match Environment.ApplicationHandle.emit(
 		SkyEvent::Enum::DocumentsSaved.AsStr(),
-
 		json!({ "uri": uri.to_string() }),
 	) {
 		Err(error) => {
 			dev_log!(
 				"model",
-
 				"error: [DocumentProvider] Failed to emit document saved \
 				 event: {}",
 				error
@@ -122,7 +119,6 @@ pub(crate) async fn Fn(
 
 	crate::Environment::DocumentProvider::Notifications::NotifyModelSaved::Fn(
 		Environment,
-
 		&uri,
 	)
 	.await;
@@ -139,11 +135,8 @@ use Common::{
 	IPC::SkyEvent,
 	UserInterface::{DTO::SaveDialog, ShowSaveDialog::Fn as ShowSaveDialog},
 };
-
 use serde_json::json;
-
 use tauri::{Emitter, Manager};
-
 use url::Url;
 
 use crate::{

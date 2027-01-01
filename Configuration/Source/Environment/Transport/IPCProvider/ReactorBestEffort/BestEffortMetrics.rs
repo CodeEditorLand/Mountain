@@ -25,34 +25,33 @@ use super::Gap;
 /// Owned diagnostic snapshot of the best-effort notification proactor.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct BestEffortMetrics {
-
 	/// Jobs accepted into a sidecar lane.
-	pub submitted:Common::Notice::ContainerCount,
+	pub submitted: Common::Notice::ContainerCount,
 
 	/// Jobs delivered successfully to a connected sidecar.
-	pub delivered:Common::Notice::ContainerCount,
+	pub delivered: Common::Notice::ContainerCount,
 
 	/// Jobs handed to the existing offline notification queue.
-	pub queued_offline:Common::Notice::ContainerCount,
+	pub queued_offline: Common::Notice::ContainerCount,
 
 	/// Extra delivery attempts spent after a first failure.
-	pub retried:Common::Notice::ContainerCount,
+	pub retried: Common::Notice::ContainerCount,
 
 	/// Jobs evicted by per-sidecar lane overflow (drop-oldest).
-	pub dropped:Common::Notice::ContainerCount,
+	pub dropped: Common::Notice::ContainerCount,
 
 	/// Jobs that exhausted their bounded delivery attempts.
-	pub failed:Common::Notice::ContainerCount,
+	pub failed: Common::Notice::ContainerCount,
 
 	/// Submissions refused before enqueue because no Tokio runtime exists.
-	pub degraded:Common::Notice::ContainerCount,
+	pub degraded: Common::Notice::ContainerCount,
 
 	/// Jobs currently retained across all lanes.
-	pub pending:Common::Notice::ContainerCount,
+	pub pending: Common::Notice::ContainerCount,
 
 	/// Gap entries evicted from the bounded gap ring.
-	pub gaps_evicted:Common::Notice::ContainerCount,
+	pub gaps_evicted: Common::Notice::ContainerCount,
 
 	/// Retained gap entries, oldest-first.
-	pub last_gaps:Vec<Gap>,
+	pub last_gaps: Vec<Gap>,
 }

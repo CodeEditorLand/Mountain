@@ -31,11 +31,10 @@
 
 /// Escapes the five XML predefined entities in `Value` through
 /// `Hosted::Escape::XML`, the one XML escaper shared by every Element.
-pub fn XML_Escape(Value:&str) -> String { Hosted::Escape::XML::Fn(Value) }
+pub fn XML_Escape(Value: &str) -> String { Hosted::Escape::XML::Fn(Value) }
 
 /// Whether `Value` is a valid RFC 3986 URI scheme name.
-fn Is_Scheme(Value:&str) -> bool {
-
+fn Is_Scheme(Value: &str) -> bool {
 	let mut Chars = Value.chars();
 
 	match Chars.next() {
@@ -50,9 +49,8 @@ fn Is_Scheme(Value:&str) -> bool {
 }
 
 /// Lowercases, validates and deduplicates `Schemes`.
-fn Normalized_Schemes(Schemes:&[String]) -> Vec<String> {
-
-	let mut Normalized:Vec<String> = Vec::new();
+fn Normalized_Schemes(Schemes: &[String]) -> Vec<String> {
+	let mut Normalized: Vec<String> = Vec::new();
 
 	for Scheme in Schemes {
 		let Lower = Scheme.trim().to_ascii_lowercase();
@@ -66,8 +64,7 @@ fn Normalized_Schemes(Schemes:&[String]) -> Vec<String> {
 }
 
 /// Builds the `CFBundleURLTypes` plist fragment for `Schemes`.
-pub fn URL_Types(Schemes:&[String]) -> String {
-
+pub fn URL_Types(Schemes: &[String]) -> String {
 	let Schemes = Normalized_Schemes(Schemes);
 
 	if Schemes.is_empty() {
@@ -92,8 +89,7 @@ pub fn URL_Types(Schemes:&[String]) -> String {
 }
 
 /// Inserts the `CFBundleURLTypes` fragment into an existing XML plist.
-pub fn Merge_Into(Plist:&str, Schemes:&[String]) -> Result<String, String> {
-
+pub fn Merge_Into(Plist: &str, Schemes: &[String]) -> Result<String, String> {
 	let Fragment = URL_Types(Schemes);
 
 	if Fragment.is_empty() || Plist.contains("<key>CFBundleURLTypes</key>") {
@@ -127,7 +123,6 @@ pub fn Merge_Into(Plist:&str, Schemes:&[String]) -> Result<String, String> {
 
 /// `CFBundleURLTypes` fragment for the configured deep-link schemes.
 pub fn Configured() -> String {
-
 	URL_Types(&crate::Binary::Host::DeepLink::Register::Schemes::Fn())
 }
 
@@ -135,11 +130,11 @@ pub fn Configured() -> String {
 mod Test {
 	use super::{Configured, Merge_Into, URL_Types, XML_Escape};
 
-	fn Schemes(Values:&[&str]) -> Vec<String> {
+	fn Schemes(Values: &[&str]) -> Vec<String> {
 		Values.iter().map(|Value| Value.to_string()).collect()
 	}
 
-	const Plist:&str = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n<plist version=\"1.0\">\n<dict>\n\t<key>CFBundleIdentifier</key>\n\t<string>dev.land.editor</string>\n</dict>\n</plist>\n";
+	const Plist: &str = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n<plist version=\"1.0\">\n<dict>\n\t<key>CFBundleIdentifier</key>\n\t<string>dev.land.editor</string>\n</dict>\n</plist>\n";
 
 	/// XML escaping replaces every markup character with its entity so the
 	/// escaped text can never break out of a plist value.
@@ -171,7 +166,11 @@ mod Test {
 		let Fragment =
 			URL_Types(&Schemes(&["land", "FIDDEE", "land", "  fiddee  "]));
 
-		for Key in ["<key>CFBundleURLTypes</key>", "<key>CFBundleURLName</key>", "<key>CFBundleURLSchemes</key>"] {
+		for Key in [
+			"<key>CFBundleURLTypes</key>",
+			"<key>CFBundleURLName</key>",
+			"<key>CFBundleURLSchemes</key>",
+		] {
 			assert!(Fragment.contains(Key), "missing {Key}");
 		}
 
@@ -190,13 +189,9 @@ mod Test {
 	fn URL_Types_Skips_Invalid_Schemes() {
 		let Fragment = URL_Types(&Schemes(&[
 			"land",
-
 			"1bad",
-
 			"has space",
-
 			"bad/scheme",
-
 			"",
 		]));
 
@@ -235,7 +230,6 @@ mod Test {
 
 		assert_eq!(
 			Merge_Into(&Merged, &Schemes(&["land", "fiddee"])).unwrap(),
-
 			Merged
 		);
 	}

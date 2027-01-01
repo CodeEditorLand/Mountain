@@ -2,14 +2,13 @@
 
 #[cfg(not(feature = "ReactorDiagnostics"))]
 impl MarkerState {
-
 	/// Adds or updates a custom document.
 	pub fn AddOrUpdateCustomDocument(
 		&self,
 
-		id:String,
+		id: String,
 
-		document:CustomDocumentStateDTO,
+		document: CustomDocumentStateDTO,
 	) {
 		let _ = self.ActiveCustomDocuments.insert(id, document);
 
@@ -19,7 +18,6 @@ impl MarkerState {
 
 #[cfg(feature = "ReactorDiagnostics")]
 impl MarkerState {
-
 	/// Adds or updates a custom document.
 	///
 	/// # Reactor mode
@@ -30,9 +28,9 @@ impl MarkerState {
 	pub async fn AddOrUpdateCustomDocument(
 		&self,
 
-		id:String,
+		id: String,
 
-		document:CustomDocumentStateDTO,
+		document: CustomDocumentStateDTO,
 	) {
 		self.Handle.AddOrUpdateCustomDocument(id, document).await;
 
@@ -41,10 +39,9 @@ impl MarkerState {
 }
 
 use std::sync::{
-		Arc,
-		atomic::{AtomicU32, Ordering as AtomicOrdering},
-	};
-
+	Arc,
+	atomic::{AtomicU32, Ordering as AtomicOrdering},
+};
 
 use crate::{
 	ApplicationState::{

@@ -1,15 +1,14 @@
 impl ServiceInfoServicePerformance {
-
 	/// Build a zeroed performance snapshot.
 	pub fn new() -> Self {
 		Self {
-			AverageResponseTimeMs:0.0,
+			AverageResponseTimeMs: 0.0,
 
-			ErrorCount:0,
+			ErrorCount: 0,
 
-			LastUpdated:Hosted::Time::Now_Millis::Fn(),
+			LastUpdated: Hosted::Time::Now_Millis::Fn(),
 
-			RequestCount:0,
+			RequestCount: 0,
 		}
 	}
 }

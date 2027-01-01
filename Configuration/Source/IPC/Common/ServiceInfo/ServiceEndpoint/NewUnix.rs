@@ -1,15 +1,14 @@
 impl ServiceInfoServiceEndpoint {
-
 	/// Build a Unix domain socket endpoint (`Protocol: "unix"`, `Port: 0`).
-	pub fn NewUnix(Path:impl Into<String>) -> Self {
+	pub fn NewUnix(Path: impl Into<String>) -> Self {
 		Self {
-			Address:String::new(),
+			Address: String::new(),
 
-			Path:Some(Path.into()),
+			Path: Some(Path.into()),
 
-			Port:0,
+			Port: 0,
 
-			Protocol:"unix".to_string(),
+			Protocol: "unix".to_string(),
 		}
 	}
 }

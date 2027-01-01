@@ -1,28 +1,26 @@
 //! # LibraryMountain::ApplicationState::DTO::Extension::ProviderRegistrationDTO::New: New
 
 impl ExtensionProviderRegistrationDTO {
-
 	/// Creates a new `Struct` with validation.
 	///
 	/// # Errors
 	///
 	/// Returns an error when `SideCarIdentifier` exceeds 128 bytes.
 	pub fn New(
-		Handle:u32,
+		Handle: u32,
 
-		ProviderType:ProviderType::DTOProviderType,
+		ProviderType: ProviderType::DTOProviderType,
 
-		Selector:Value,
+		Selector: Value,
 
-		SideCarIdentifier:String,
+		SideCarIdentifier: String,
 
-		ExtensionIdentifier:Value,
+		ExtensionIdentifier: Value,
 	) -> Result<Self, String> {
 		// Validate sidecar identifier length
 		if SideCarIdentifier.len() > MaxSidecarIdentifierLength {
 			return Err(format!(
 				"SideCarIdentifier exceeds maximum length of {} bytes",
-
 				MaxSidecarIdentifierLength
 			));
 		}
@@ -30,7 +28,7 @@ impl ExtensionProviderRegistrationDTO {
 		Ok(Self {
 			ExtensionIdentifier,
 			Handle,
-			Options:None,
+			Options: None,
 			ProviderType,
 			Selector,
 			SideCarIdentifier,
@@ -39,12 +37,10 @@ impl ExtensionProviderRegistrationDTO {
 }
 
 use Common::LanguageFeature::DTO::ProviderType;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::Value;
 
 use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::{
-	MaxSidecarIdentifierLength::Const as MaxSidecarIdentifierLength,
 	ExtensionProviderRegistrationDTO,
+	MaxSidecarIdentifierLength::Const as MaxSidecarIdentifierLength,
 };

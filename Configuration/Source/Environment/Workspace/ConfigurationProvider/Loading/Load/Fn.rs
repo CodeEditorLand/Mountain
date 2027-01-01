@@ -13,17 +13,16 @@
 ///
 /// Returns `Err` when configuration loading fails.
 pub async fn Fn(
-	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment: &crate::Environment::MountainEnvironment::MountainEnvironment,
 ) -> Result<(), Error_Common::ErrorCommon> {
-
 	dev_log!(
 		"config",
-
 		"[ConfigurationProvider] Re-initializing and merging all \
 		 configurations..."
 	);
 
-	let default_config = super::super::super::Runtime::ExtensionDefaults::Fn(Environment)?;
+	let default_config =
+		super::super::super::Runtime::ExtensionDefaults::Fn(Environment)?;
 
 	let user_settings_path = crate::IPC::WindServiceHandlers::Shared::Utilities::Path::UserdataDir::ResolveConfiguration::Fn(
 		&Environment.ApplicationHandle,
@@ -56,7 +55,6 @@ pub async fn Fn(
 		if let Some(Folder) = Folders.first() {
 			ReadAndParseConfigurationFile(
 				Environment,
-
 				&FolderSettingsPath(Folder),
 			)
 			.await?
@@ -75,15 +73,15 @@ pub async fn Fn(
 		Environment.ApplicationState.Configuration.GetMemoryConfiguration();
 
 	let merged = super::super::super::Runtime::Layers::Layers {
-		Default:default_config,
+		Default: default_config,
 
-		User:user_config,
+		User: user_config,
 
-		Workspace:workspace_config,
+		Workspace: workspace_config,
 
-		WorkspaceFolder:single_folder_config,
+		WorkspaceFolder: single_folder_config,
 
-		Memory:memory_config,
+		Memory: memory_config,
 	}
 	.Merge();
 
@@ -112,7 +110,6 @@ pub async fn Fn(
 
 	dev_log!(
 		"config",
-
 		"[ConfigurationProvider] Configuration merged successfully with {} \
 		 top-level keys.",
 		configuration_size
@@ -122,14 +119,12 @@ pub async fn Fn(
 }
 
 use Common::Error::Common as Error_Common;
-
 use serde_json::{Map, Value};
 
 use crate::{
 	ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::WorkspaceMergedConfigurationStateDTO as MergedConfigurationStateDTO,
 	dev_log,
 };
-
 use super::super::Paths::{
 	FolderSettingsPath::Fn as FolderSettingsPath,
 	ReadAndParseConfigurationFile::Fn as ReadAndParseConfigurationFile,

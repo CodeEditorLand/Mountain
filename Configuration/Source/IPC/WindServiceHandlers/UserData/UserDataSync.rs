@@ -4,15 +4,15 @@
 //!
 //! - Settings Sync is the stock workbench user-data-sync flow. The desktop
 //!   workbench registers its shared-process channel clients (`userDataSync`,
-//!   `userDataSyncAccount`, `userDataSyncStoreManagement`,
-//!   `userDataAutoSync`, `userDataSyncMachines`,
-//!   `IUserDataSyncResourceProviderService`) against the renderer loopback that
-//!   Rest's `Rewrite/Polyfill/IPCRenderer.ts` serves; Mountain answers those
-//!   channel methods here. The upstream shared-process `IUserDataSyncService`
-//!   engine runs only in the stock desktop shared process, which Land does not
-//!   host; browser and web-server variants host the engine in the renderer and
-//!   contact the store protocol directly. This handler never reimplements merge
-//!   or sync semantics (task-45: stock remains the semantic owner).
+//!   `userDataSyncAccount`, `userDataSyncStoreManagement`, `userDataAutoSync`,
+//!   `userDataSyncMachines`, `IUserDataSyncResourceProviderService`) against
+//!   the renderer loopback that Rest's `Rewrite/Polyfill/IPCRenderer.ts`
+//!   serves; Mountain answers those channel methods here. The upstream
+//!   shared-process `IUserDataSyncService` engine runs only in the stock
+//!   desktop shared process, which Land does not host; browser and web-server
+//!   variants host the engine in the renderer and contact the store protocol
+//!   directly. This handler never reimplements merge or sync semantics
+//!   (task-45: stock remains the semantic owner).
 //! - `StoreRoot`, `StoreRecord`, `State`, `LocalData`, `Operations` and
 //!   `ManualSync` own the Land sync-store backend: the store root
 //!   (`<FiddeeRoot>/sync/store` or `LAND_SYNC_STORE_URL`), the store protocol
@@ -26,11 +26,11 @@
 //! - `Route(Command, Arguments) -> Option<Result<Value, String>>`: answers the
 //!   user data sync family:
 //!   - `userDataSync:_getInitialData` → `["idle", [], lastSyncTime]` with a
-//!     usable store and `["uninitialized", [], null]` without one (the
-//!     upstream no-store `SyncStatus`; never `"idle"` without a store);
+//!     usable store and `["uninitialized", [], null]` without one (the upstream
+//!     no-store `SyncStatus`; never `"idle"` without a store);
 //!   - `resolveContent` → stored local content or `null`;
-//!     `hasPreviouslySynced`/`hasLocalData` → booleans from the persisted
-//!     state and local record;
+//!     `hasPreviouslySynced`/`hasLocalData` → booleans from the persisted state
+//!     and local record;
 //!   - `accept`/`replace`/`reset`/`resetRemote`/`resetLocal`/
 //!     `cleanUpRemoteData`/`getRemoteActivityData`/`extractActivityData`/
 //!     `createManualSyncTask`/`manualSync/*` → the store-backed operations
@@ -44,10 +44,10 @@
 //!     `canSwitch` is false, accepts the store's own type otherwise;
 //!   - `userDataAutoSync:triggerSync` → the upstream disabled no-op `null` when
 //!     auto-sync is off or there is no account (no sync task is scheduled and
-//!     no status event fires), else a store-backed sync trigger;
-//!     `turnOn` → requires a usable store; `turnOff` → clears enablement,
-//!     removes the machine when an account exists and resets locally (or
-//!     remotely when `everywhere` is true);
+//!     no status event fires), else a store-backed sync trigger; `turnOn` →
+//!     requires a usable store; `turnOff` → clears enablement, removes the
+//!     machine when an account exists and resets locally (or remotely when
+//!     `everywhere` is true);
 //!   - `userDataSyncMachines:*` → the machine registry (`[]` when none);
 //!   - `IUserDataSyncResourceProviderService` list getters → `[]` (remote
 //!     profiles come from the store `profiles` resource), `getMachineId` →
@@ -59,57 +59,60 @@
 //!   or machine registrations.
 //! - `MUST NOT` acknowledge a state-changing sync operation as success without
 //!   a usable store: a store-less host answers `Err` so the workbench surfaces
-//!   a failure instead of showing sync as enabled, merged or reset
-//!   (mechanism: `State::RequireStore::Fn` -> `Err`).
+//!   a failure instead of showing sync as enabled, merged or reset (mechanism:
+//!   `State::RequireStore::Fn` -> `Err`).
 //!
 //! ## Limits
 //!
 //! - The sync engine (merge, conflicts, version resolution) is the upstream
 //!   stock engine, not reimplemented here: desktop shells have no hosted shared
 //!   process for it and browser/Node shells host it in the renderer, which
-//!   cannot reach Mountain's local-directory store protocol over HTTP yet.
-//!   The Land store backend serves the desktop shared-process channel surface;
-//!   a shell that actually syncs through the stock engine needs the store
-//!   served at its `configurationSync.store.url` (deferred transport work,
-//!   task-57 RESULT).
+//!   cannot reach Mountain's local-directory store protocol over HTTP yet. The
+//!   Land store backend serves the desktop shared-process channel surface; a
+//!   shell that actually syncs through the stock engine needs the store served
+//!   at its `configurationSync.store.url` (deferred transport work, task-57
+//!   RESULT).
 //! - The upstream `userDataSync` channel's `listen` events
 //!   (`onDidChangeStatus`, `onDidChangeConflicts`, `onDidChangeLocal`,
 //!   `onDidChangeLastSyncTime`, `onSyncErrors`, `onDidResetLocal`,
 //!   `onDidResetRemote`) are not pushed on the Rest loopback (it serves
 //!   request/reply frames only): state changes are read back by the next state
 //!   read and by the workbench's own triggers.
-//! - Arguments are validated per operation; unknown extra arguments are
-//!   ignored like the upstream channel client sends them.
+//! - Arguments are validated per operation; unknown extra arguments are ignored
+//!   like the upstream channel client sends them.
 
 /// Refuses a sync operation because no sync store is configured.
-pub(crate) fn Refuse(Method:&str) -> Result<Value, String> {
-
+pub(crate) fn Refuse(Method: &str) -> Result<Value, String> {
 	Err(format!(
 		"Settings Sync is unavailable in Land: {Method} requires a configured sync store (configurationSync.store) and account; nothing was changed"
 	))
 }
 
 /// Dispatches one user-data-sync-family command, or `None` when unknown.
-pub fn Route(Command:&str, Arguments:&[Value]) -> Option<Result<Value, String>> {
-
+pub fn Route(
+	Command: &str,
+	Arguments: &[Value],
+) -> Option<Result<Value, String>> {
 	if Command.starts_with("userDataSync:manualSync/") {
 		return Some(ManualSync::Dispatch::Fn(Command, Arguments));
 	}
 
 	match Command {
-		"userDataSync:_getInitialData" => Some(Ok(Operations::InitialData::Fn())),
+		"userDataSync:_getInitialData" => {
+			Some(Ok(Operations::InitialData::Fn()))
+		},
 
 		"userDataSync:resolveContent" => {
 			Some(Operations::ResolveContent::Fn(Arguments))
 		},
 
-		"userDataSync:hasPreviouslySynced" => Some(Ok(json!(
-			Operations::HasPreviouslySynced::Fn()
-		))),
+		"userDataSync:hasPreviouslySynced" => {
+			Some(Ok(json!(Operations::HasPreviouslySynced::Fn())))
+		},
 
-		"userDataSync:hasLocalData" => Some(Ok(json!(
-			Operations::HasLocalData::Fn()
-		))),
+		"userDataSync:hasLocalData" => {
+			Some(Ok(json!(Operations::HasLocalData::Fn())))
+		},
 
 		"userDataSync:accept" => Some(Operations::Accept::Fn(Arguments)),
 
@@ -137,9 +140,8 @@ pub fn Route(Command:&str, Arguments:&[Value]) -> Option<Result<Value, String>> 
 
 		"userDataSync:stop" => Some(Ok(Value::Null)),
 
-		"userDataSyncAccount:_getInitialData" | "userDataSyncAccount:getAccount" => {
-			Some(Ok(State::AccountOf::Fn()))
-		},
+		"userDataSyncAccount:_getInitialData"
+		| "userDataSyncAccount:getAccount" => Some(Ok(State::AccountOf::Fn())),
 
 		"userDataSyncAccount:updateAccount" => {
 			Some(Operations::UpdateAccount::Fn(Arguments))
@@ -244,7 +246,6 @@ mod Test {
 			Route("userDataSync:_getInitialData", &[])
 				.expect("initial arm")
 				.unwrap(),
-
 			json!(["uninitialized", [], null])
 		);
 
@@ -252,7 +253,6 @@ mod Test {
 			Route("userDataSync:hasPreviouslySynced", &[])
 				.expect("synced arm")
 				.unwrap(),
-
 			json!(false)
 		);
 
@@ -260,7 +260,6 @@ mod Test {
 			Route("userDataSync:hasLocalData", &[])
 				.expect("local data arm")
 				.unwrap(),
-
 			json!(false)
 		);
 
@@ -268,7 +267,6 @@ mod Test {
 			Route("userDataSyncAccount:_getInitialData", &[])
 				.expect("account initial arm")
 				.unwrap(),
-
 			Value::Null
 		);
 
@@ -276,7 +274,6 @@ mod Test {
 			Route("userDataSyncStoreManagement:_getInitialData", &[])
 				.expect("store arm")
 				.unwrap(),
-
 			Value::Null
 		);
 
@@ -284,7 +281,6 @@ mod Test {
 			Route("userDataSyncMachines:getMachines", &[])
 				.expect("machines arm")
 				.unwrap(),
-
 			json!([])
 		);
 
@@ -305,43 +301,24 @@ mod Test {
 
 		for Command in [
 			"userDataSync:accept",
-
 			"userDataSync:replace",
-
 			"userDataSync:reset",
-
 			"userDataSync:resetRemote",
-
 			"userDataSync:resetLocal",
-
 			"userDataSync:cleanUpRemoteData",
-
 			"userDataSync:getRemoteActivityData",
-
 			"userDataSync:extractActivityData",
-
 			"userDataSync:createManualSyncTask",
-
 			"userDataSync:manualSync/merge",
-
 			"userDataSync:manualSync/apply",
-
 			"userDataSync:manualSync/stop",
-
 			"userDataSync:manualSync/dispose",
-
 			"userDataSyncAccount:updateAccount",
-
 			"userDataSyncStoreManagement:switch",
-
 			"userDataAutoSync:turnOn",
-
 			"userDataSyncMachines:addCurrentMachine",
-
 			"userDataSyncMachines:removeCurrentMachine",
-
 			"userDataSyncMachines:renameMachine",
-
 			"userDataSyncMachines:setEnablements",
 		] {
 			let Outcome = Route(Command, &[json!({})])
@@ -354,7 +331,6 @@ mod Test {
 			assert!(
 				Error.contains("store is not configured")
 					|| Error.contains("requires a configured Land sync store"),
-
 				"{Command} refusal must name the missing store: {Error}"
 			);
 		}
@@ -377,7 +353,6 @@ mod Test {
 			Route("userDataAutoSync:triggerSync", &[json!(["settingsEditor"])])
 				.expect("trigger arm")
 				.unwrap(),
-
 			Value::Null
 		);
 
@@ -385,14 +360,11 @@ mod Test {
 			Route("userDataAutoSync:turnOff", &[json!(false)])
 				.expect("turnOff arm")
 				.unwrap(),
-
 			Value::Null
 		);
 
 		assert!(
-			Route("userDataAutoSync:turnOn", &[])
-				.expect("turnOn arm")
-				.is_err()
+			Route("userDataAutoSync:turnOn", &[]).expect("turnOn arm").is_err()
 		);
 
 		if let Some(Saved) = Saved {
@@ -404,16 +376,11 @@ mod Test {
 	/// than silently acknowledging a no-op.
 	#[test]
 	fn UserDataSync_Removed_Commands_Are_Unknown() {
-		for Command in [
-			"userDataSync:pull",
-
-			"userDataSync:turnOn",
-
-			"userDataSync:turnOff",
-		] {
+		for Command in
+			["userDataSync:pull", "userDataSync:turnOn", "userDataSync:turnOff"]
+		{
 			assert!(
 				Route(Command, &[]).is_none(),
-
 				"{Command} must not be answered by the sync handler"
 			);
 		}

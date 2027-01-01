@@ -2,17 +2,13 @@
 
 /// `userDataSyncMachines:addCurrentMachine`.
 pub fn Fn() -> Result<serde_json::Value, String> {
-
 	let _Store = super::super::State::RequireStore::Fn("addCurrentMachine")?;
 
 	let Id = super::super::State::MachineId::Fn();
 
 	let mut Guard = super::super::State::Shared::Fn().lock();
 
-	let Position = Guard
-		.Machines
-		.iter()
-		.position(|Machine| Machine.Id == Id);
+	let Position = Guard.Machines.iter().position(|Machine| Machine.Id == Id);
 
 	if let Some(Position) = Position {
 		Guard.Machines[Position].IsCurrent = true;

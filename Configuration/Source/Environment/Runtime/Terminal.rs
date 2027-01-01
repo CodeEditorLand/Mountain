@@ -67,35 +67,20 @@ pub mod Profiles;
 pub mod Types;
 
 pub(crate) use Computation::Compute::Fn as Compute;
-
 pub(crate) use Discovery::{
-
 	FindExecutable::Fn as FindExecutable,
-
 	PlatformKey::Fn as PlatformKey,
-
 	ResolveNamedShell::Fn as ResolveNamedShell,
-
 	ScriptPath::Fn as ScriptPath,
-
 	ShellName::Fn as ShellName,
-
 	WindowsExecutableExtensions::Fn as WindowsExecutableExtensions,
 };
-
 pub(crate) use Profiles::{
-
 	PlatformDefaultProfile::Fn as PlatformDefaultProfile,
-
 	ProfileEntry::Fn as ProfileEntry,
-
 	ResolveAutomationProfile::Fn as ResolveAutomationProfile,
-
 	ResolveDefaultProfile::Fn as ResolveDefaultProfile,
-
 	StringArrayOf::Fn as StringArrayOf,
 };
-
 pub(crate) use Types::Injection::TypesInjection as Injection;
-
 pub(crate) use Common::Terminal::Resolve::Resolved as ResolvedProfile;

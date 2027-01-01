@@ -22,31 +22,24 @@
 /// Returns `Error_Common::Enum::TreeViewProviderNotFound` when the view is
 /// absent.
 pub(crate) async fn Fn(
-	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	env: &crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	view_identifier:String,
+	view_identifier: String,
 ) -> Result<serde_json::Value, Error_Common::ErrorCommon> {
-
 	dev_log!(
 		"extensions",
-
 		"[TreeViewProvider] Persisting state for view '{}'",
-
 		view_identifier
 	);
 
 	let state =
 		env.ApplicationState.Feature.TreeViews.Get(&view_identifier).map(
 			|view| {
-				let Expanded:serde_json::Map<String, serde_json::Value> = view
+				let Expanded: serde_json::Map<String, serde_json::Value> = view
 					.ExpandedNodes
 					.iter()
 					.map(|(Handle, Flag)| {
-						(
-							Handle.to_string(),
-
-							serde_json::Value::Bool(*Flag),
-						)
+						(Handle.to_string(), serde_json::Value::Bool(*Flag))
 					})
 					.collect();
 
@@ -67,12 +60,11 @@ pub(crate) async fn Fn(
 		);
 
 	state.ok_or(Error_Common::ErrorCommon::TreeViewProviderNotFound {
-		ViewIdentifier:view_identifier,
+		ViewIdentifier: view_identifier,
 	})
 }
 
 use Common::Error::Common as Error_Common;
-
 use serde_json::json;
 
 use crate::dev_log;

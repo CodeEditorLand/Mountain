@@ -22,8 +22,7 @@
 //! - Ignores the run time (`_runtime`); no configuration or disk access.
 //! - Entries carry no `type` or `semanticHighlighting` fields.
 
-fn Kind_Of(UITheme:&str) -> &'static str {
-
+fn Kind_Of(UITheme: &str) -> &'static str {
 	match UITheme {
 		"vs" => "light",
 
@@ -38,7 +37,6 @@ fn Kind_Of(UITheme:&str) -> &'static str {
 }
 
 fn Builtin_Themes() -> Vec<Value> {
-
 	THEME_ROWS
 		.iter()
 		.filter(|Row| Row.Kind == "theme")
@@ -57,8 +55,7 @@ fn Builtin_Themes() -> Vec<Value> {
 /// # Errors
 ///
 /// Never returns `Err`.
-pub async fn Fn(_runtime:Arc<ApplicationRunTime>) -> Result<Value, String> {
-
+pub async fn Fn(_runtime: Arc<ApplicationRunTime>) -> Result<Value, String> {
 	Ok(json!(Builtin_Themes()))
 }
 
@@ -70,18 +67,18 @@ mod Test {
 	fn Lists_Generated_Builtin_Color_Themes_With_Localized_Labels_And_Kind() {
 		let Rows = Builtin_Themes();
 
-		let Expected = THEME_ROWS
-			.iter()
-			.filter(|Row| Row.Kind == "theme")
-			.count();
+		let Expected =
+			THEME_ROWS.iter().filter(|Row| Row.Kind == "theme").count();
 
 		assert_eq!(Rows.len(), Expected);
 
-		assert!(Expected > 6, "generated table carries all built-in color themes");
+		assert!(
+			Expected > 6,
+			"generated table carries all built-in color themes"
+		);
 
 		assert!(
 			THEME_ROWS.iter().any(|Row| Row.Kind != "theme"),
-
 			"fixture includes icon/product themes for the exclusion control"
 		);
 
@@ -92,12 +89,11 @@ mod Test {
 
 			assert!(matches!(
 				Row["kind"].as_str(),
-
 				Some("dark" | "light" | "highContrast" | "highContrastLight")
 			));
 		}
 
-		let Find = |ID:&str| {
+		let Find = |ID: &str| {
 			Rows.iter()
 				.find(|Row| Row["id"] == ID)
 				.unwrap_or_else(|| panic!("missing built-in theme {ID}"))
@@ -111,19 +107,16 @@ mod Test {
 
 		assert_eq!(
 			Find("Default High Contrast")["label"],
-
 			"Dark High Contrast"
 		);
 
 		assert_eq!(
 			Find("Default High Contrast Light")["kind"],
-
 			"highContrastLight"
 		);
 
 		assert_eq!(
 			Find("Default High Contrast Light")["label"],
-
 			"Light High Contrast"
 		);
 
@@ -131,18 +124,13 @@ mod Test {
 		// the color-theme list; the workbench reads manifest ids.
 		for ID in [
 			"vs-minimal",
-
 			"vscode-modern-icons",
-
 			"Test Product Icons",
-
 			"Default Dark Modern",
-
 			"High Contrast",
 		] {
 			assert!(
 				Rows.iter().all(|Row| Row["id"] != ID),
-
 				"{ID} must not be listed as a color theme"
 			);
 		}
@@ -157,6 +145,7 @@ use std::sync::Arc;
 
 use serde_json::{Value, json};
 
-use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;
-
-use crate::Generated_Asset_Tables::THEME_ROWS;
+use crate::{
+	Generated_Asset_Tables::THEME_ROWS,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
+};

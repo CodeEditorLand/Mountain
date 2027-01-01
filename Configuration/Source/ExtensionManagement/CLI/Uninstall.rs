@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Specs>, <Root>) -> Result<Vec<String>, String>`: resolves each spec to
-//!   an identifier - a `publisher.name` (a trailing `@version` is dropped) or the
-//!   identifier inside a `.vsix` path's manifest (`ReadFullManifest`) - finds the
-//!   installed directory through `CLI::Scan`, removes it with
+//! - `Fn(<Specs>, <Root>) -> Result<Vec<String>, String>`: resolves each spec
+//!   to an identifier - a `publisher.name` (a trailing `@version` is dropped)
+//!   or the identifier inside a `.vsix` path's manifest (`ReadFullManifest`) -
+//!   finds the installed directory through `CLI::Scan`, removes it with
 //!   `VSIXInstaller::Install::UninstallExtension`, and drops its persisted
 //!   metadata with `Enablement::Metadata::Record::Remove`.
 //! - An identifier that is not installed returns a line and is not an error
@@ -24,13 +24,12 @@
 ///
 /// Returns `Failed Uninstalling Extensions: ...` when a removal fails, or the
 /// manifest-read error for a `.vsix` path whose identifier cannot be read.
-pub fn Fn(Specs:&[String], Root:&Path) -> Result<Vec<String>, String> {
-
+pub fn Fn(Specs: &[String], Root: &Path) -> Result<Vec<String>, String> {
 	let Installed = super::Scan::Fn(Root);
 
-	let mut Lines:Vec<String> = Vec::new();
+	let mut Lines: Vec<String> = Vec::new();
 
-	let mut Failed:Vec<String> = Vec::new();
+	let mut Failed: Vec<String> = Vec::new();
 
 	for Spec in Specs {
 		let Trimmed = Spec.trim();
@@ -48,12 +47,11 @@ pub fn Fn(Specs:&[String], Root:&Path) -> Result<Vec<String>, String> {
 					format!("Failed to read {}: {}", Trimmed, Error)
 				})?;
 
-			let Publisher = Manifest
-				.get("publisher")
-				.and_then(Value::as_str)
-				.unwrap_or("");
+			let Publisher =
+				Manifest.get("publisher").and_then(Value::as_str).unwrap_or("");
 
-			let Name = Manifest.get("name").and_then(Value::as_str).unwrap_or("");
+			let Name =
+				Manifest.get("name").and_then(Value::as_str).unwrap_or("");
 
 			format!("{Publisher}.{Name}")
 		} else {
@@ -66,7 +64,6 @@ pub fn Fn(Specs:&[String], Root:&Path) -> Result<Vec<String>, String> {
 		let Some(Row) = Installed
 			.iter()
 			.find(|Row| Row.ID.eq_ignore_ascii_case(&Identifier))
-
 		else {
 			Lines.push(format!("Extension '{Identifier}' is not installed."));
 
@@ -101,7 +98,6 @@ pub fn Fn(Specs:&[String], Root:&Path) -> Result<Vec<String>, String> {
 	if !Failed.is_empty() {
 		return Err(format!(
 			"Failed Uninstalling Extensions: {}",
-
 			Failed.join(", ")
 		));
 	}
@@ -110,17 +106,14 @@ pub fn Fn(Specs:&[String], Root:&Path) -> Result<Vec<String>, String> {
 }
 
 /// Resolves a relative path against the current working directory.
-fn AbsolutePath(Raw:&str) -> PathBuf {
-
+fn AbsolutePath(Raw: &str) -> PathBuf {
 	let Path = PathBuf::from(Raw);
 
 	if Path.is_absolute() {
 		return Path;
 	}
 
-	std::env::current_dir()
-		.map(|CWD| CWD.join(&Path))
-		.unwrap_or(Path)
+	std::env::current_dir().map(|CWD| CWD.join(&Path)).unwrap_or(Path)
 }
 
 use std::path::{Path, PathBuf};

@@ -6,9 +6,7 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
-
 use serde_json::Value;
-
 use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
 
 use super::{
@@ -18,7 +16,7 @@ use super::{
 };
 
 /// Bounded capacity of one registry actor's command mailbox.
-pub(super) const CommandCapacity:usize = 256;
+pub(super) const CommandCapacity: usize = 256;
 
 /// Cheaply cloneable handle to one MainThread registry reactor.
 ///
@@ -28,34 +26,32 @@ pub(super) const CommandCapacity:usize = 256;
 /// immutable snapshot.
 ///
 /// Synchronous readers (`Get`, `Contains`, `Keys`, `Values`, `Len`, `IsEmpty`)
-/// keep the default `Core::Registry::CoreRegistryRowType` signatures. The original-named
-/// writers (`Insert`, `Remove`, `Update`, `UpdateEntry`, `Merge`, `Append`,
-/// `Take`, `AppendField`, `SetField`, `Increment`, `Clear`) are `async fn`:
-/// each awaits the actor's reply after the new snapshot has been published.
-/// Synchronous boundaries use the `*Detached` bridge variants, which enqueue
-/// the same typed command without waiting and return a neutral value.
+/// keep the default `Core::Registry::CoreRegistryRowType` signatures. The
+/// original-named writers (`Insert`, `Remove`, `Update`, `UpdateEntry`,
+/// `Merge`, `Append`, `Take`, `AppendField`, `SetField`, `Increment`, `Clear`)
+/// are `async fn`: each awaits the actor's reply after the new snapshot has
+/// been published. Synchronous boundaries use the `*Detached` bridge variants,
+/// which enqueue the same typed command without waiting and return a neutral
+/// value.
 #[derive(Clone)]
 pub struct Handle {
-
 	/// Latest immutable snapshot of the registry entries.
-	Snapshot:Latest<Arc<SnapshotMap>>,
+	Snapshot: Latest<Arc<SnapshotMap>>,
 
 	/// Handle to the started actor. Shared across clones through `Arc` so
 	/// concurrent first writes initialize it exactly once.
-	Actor:Arc<OnceCell<ReactorHandle<Command>>>,
+	Actor: Arc<OnceCell<ReactorHandle<Command>>>,
 
 	/// Async gate that orders write commands issued through this handle (and
 	/// its clones). Never taken by readers.
-	WriteGate:Arc<AsyncMutex<()>>,
+	WriteGate: Arc<AsyncMutex<()>>,
 }
 
 impl Default for Handle {
-
 	fn default() -> Self { Self::new() }
 }
 
 impl Handle {
-
 	/// Creates a handle whose snapshot is an empty registry.
 	///
 	/// Outside a Tokio runtime this spawns nothing, so it is safe to call from
@@ -64,11 +60,11 @@ impl Handle {
 	/// synchronous `*Detached` writes enqueue in call order.
 	pub fn new() -> Self {
 		let Handle = Self {
-			Snapshot:Latest::new(Arc::new(SnapshotMap::new())),
+			Snapshot: Latest::new(Arc::new(SnapshotMap::new())),
 
-			Actor:Arc::new(OnceCell::new()),
+			Actor: Arc::new(OnceCell::new()),
 
-			WriteGate:Arc::new(AsyncMutex::new(())),
+			WriteGate: Arc::new(AsyncMutex::new(())),
 		};
 
 		Handle.EnsureActorSync();
@@ -80,11 +76,11 @@ impl Handle {
 	///
 	/// No mutex is taken and the map is not cloned; the closure borrows the
 	/// snapshot directly for its duration.
-	pub fn Read<R>(&self, Access:impl FnOnce(&SnapshotMap) -> R) -> R {
+	pub fn Read<R>(&self, Access: impl FnOnce(&SnapshotMap) -> R) -> R {
 		let Snapshot = self.Snapshot.borrow();
 
 		Access({
-			let Eliminated:&SnapshotMap = &**Snapshot;
+			let Eliminated: &SnapshotMap = &**Snapshot;
 
 			Eliminated
 		})
@@ -98,12 +94,12 @@ impl Handle {
 	}
 
 	/// Returns a clone of the value stored under `Key`.
-	pub fn Get(&self, Key:&str) -> Option<Value> {
+	pub fn Get(&self, Key: &str) -> Option<Value> {
 		self.Read(|Map| Map.get(Key).map(|Entry| (**Entry).clone()))
 	}
 
 	/// Returns `true` when `Key` is present.
-	pub fn Contains(&self, Key:&str) -> bool {
+	pub fn Contains(&self, Key: &str) -> bool {
 		self.Read(|Map| Map.contains_key(Key))
 	}
 
@@ -127,24 +123,24 @@ impl Handle {
 	pub async fn Insert(
 		&self,
 
-		Key:impl Into<String>,
+		Key: impl Into<String>,
 
-		Entry:Value,
+		Entry: Value,
 	) -> Option<Value> {
 		let Key = Key.into();
 
 		self.Dispatch(move |reply| {
-			Command::Insert { key:Key, value:Entry, reply }
+			Command::Insert { key: Key, value: Entry, reply }
 		})
 		.await
 		.flatten()
 	}
 
 	/// Removes and returns the value stored under `Key`.
-	pub async fn Remove(&self, Key:&str) -> Option<Value> {
+	pub async fn Remove(&self, Key: &str) -> Option<Value> {
 		let Key = Key.to_string();
 
-		self.Dispatch(move |reply| Command::Remove { key:Key, reply })
+		self.Dispatch(move |reply| Command::Remove { key: Key, reply })
 			.await
 			.flatten()
 	}
@@ -154,24 +150,24 @@ impl Handle {
 	/// `Take` is an alias of `Remove` on the reactor handle, kept so callers
 	/// using the documented registry `Take` operation work in both storage
 	/// modes.
-	pub async fn Take(&self, Key:&str) -> Option<Value> {
+	pub async fn Take(&self, Key: &str) -> Option<Value> {
 		let Key = Key.to_string();
 
-		self.Dispatch(move |reply| Command::Take { key:Key, reply })
+		self.Dispatch(move |reply| Command::Take { key: Key, reply })
 			.await
 			.flatten()
 	}
 
 	/// Applies `Change` to the value stored under `Key`; `false` when absent.
-	pub async fn Update<F>(&self, Key:&str, Change:F) -> bool
+	pub async fn Update<F>(&self, Key: &str, Change: F) -> bool
 	where
 		F: FnOnce(&mut Value) + Send + 'static, {
 		let Key = Key.to_string();
 
 		self.Dispatch(move |reply| {
 			Command::Update {
-				key:Key,
-				change:Box::new(Change) as Change,
+				key: Key,
+				change: Box::new(Change) as Change,
 				reply,
 			}
 		})
@@ -181,15 +177,15 @@ impl Handle {
 
 	/// Applies `Change` to the object stored under `Key`, coercing a missing
 	/// or non-object entry to an empty object first; `false` when absent.
-	pub async fn UpdateEntry<F>(&self, Key:&str, Change:F) -> bool
+	pub async fn UpdateEntry<F>(&self, Key: &str, Change: F) -> bool
 	where
 		F: FnOnce(&mut serde_json::Map<String, Value>) + Send + 'static, {
 		let Key = Key.to_string();
 
 		self.Dispatch(move |reply| {
 			Command::UpdateEntry {
-				key:Key,
-				change:Box::new(Change) as EntryChange,
+				key: Key,
+				change: Box::new(Change) as EntryChange,
 				reply,
 			}
 		})
@@ -202,14 +198,14 @@ impl Handle {
 	pub async fn Merge(
 		&self,
 
-		Key:impl Into<String>,
+		Key: impl Into<String>,
 
-		Patch:Value,
+		Patch: Value,
 	) -> Option<Value> {
 		let Key = Key.into();
 
 		self.Dispatch(move |reply| {
-			Command::Merge { key:Key, patch:Patch, reply }
+			Command::Merge { key: Key, patch: Patch, reply }
 		})
 		.await
 		.flatten()
@@ -217,26 +213,31 @@ impl Handle {
 
 	/// Appends `Item` to the array stored under `Key`, creating the array when
 	/// missing or non-array.
-	pub async fn Append(&self, Key:impl Into<String>, Item:Value) {
+	pub async fn Append(&self, Key: impl Into<String>, Item: Value) {
 		let Key = Key.into();
 
 		let _ = self
 			.Dispatch(move |reply| {
-				Command::Append { key:Key, item:Item, reply }
+				Command::Append { key: Key, item: Item, reply }
 			})
 			.await;
 	}
 
 	/// Appends `Item` to the array field `Field` of the object stored under
 	/// `Key`, creating the entry, object and array as needed.
-	pub async fn AppendField(&self, Key:&str, Field:&str, Item:Value) {
+	pub async fn AppendField(&self, Key: &str, Field: &str, Item: Value) {
 		let Key = Key.to_string();
 
 		let Field = Field.to_string();
 
 		let _ = self
 			.Dispatch(move |reply| {
-				Command::AppendField { key:Key, field:Field, item:Item, reply }
+				Command::AppendField {
+					key: Key,
+					field: Field,
+					item: Item,
+					reply,
+				}
 			})
 			.await;
 	}
@@ -246,18 +247,23 @@ impl Handle {
 	pub async fn SetField(
 		&self,
 
-		Key:&str,
+		Key: &str,
 
-		Field:&str,
+		Field: &str,
 
-		FieldValue:Value,
+		FieldValue: Value,
 	) -> bool {
 		let Key = Key.to_string();
 
 		let Field = Field.to_string();
 
 		self.Dispatch(move |reply| {
-			Command::SetField { key:Key, field:Field, value:FieldValue, reply }
+			Command::SetField {
+				key: Key,
+				field: Field,
+				value: FieldValue,
+				reply,
+			}
 		})
 		.await
 		.unwrap_or(false)
@@ -265,10 +271,10 @@ impl Handle {
 
 	/// Increments the numeric value stored under `Key` by one (starting at
 	/// zero when missing or non-numeric) and returns the new value.
-	pub async fn Increment(&self, Key:impl Into<String>) -> u64 {
+	pub async fn Increment(&self, Key: impl Into<String>) -> u64 {
 		let Key = Key.into();
 
-		self.Dispatch(move |reply| Command::Increment { key:Key, reply })
+		self.Dispatch(move |reply| Command::Increment { key: Key, reply })
 			.await
 			.unwrap_or(0)
 	}
@@ -281,53 +287,52 @@ impl Handle {
 	/// Synchronous detached bridge for `Insert`: enqueues the typed command
 	/// without waiting. Always returns immediately; the replaced value is not
 	/// reported. Prefer `Insert(...).await` from async callers.
-	pub fn InsertDetached(&self, Key:impl Into<String>, Entry:Value) {
+	pub fn InsertDetached(&self, Key: impl Into<String>, Entry: Value) {
 		let (Reply, _Applied) = oneshot::channel();
 
 		self.EnqueueDetached(Command::Insert {
-			key:Key.into(),
-			value:Entry,
-			reply:Reply,
+			key: Key.into(),
+			value: Entry,
+			reply: Reply,
 		});
 	}
 
 	/// Synchronous detached bridge for `Remove`: enqueues the typed command
 	/// without waiting and returns `()`. Prefer `Remove(...).await` from async
 	/// callers that need the removed value or read-your-writes.
-	pub fn RemoveDetached(&self, Key:&str) {
+	pub fn RemoveDetached(&self, Key: &str) {
 		let (Reply, _Applied) = oneshot::channel();
 
 		self.EnqueueDetached(Command::Remove {
-			key:Key.to_string(),
-			reply:Reply,
+			key: Key.to_string(),
+			reply: Reply,
 		});
 	}
 
 	/// Synchronous detached bridge for `Take`: enqueues the typed command
 	/// without waiting and returns `()`. Prefer `Take(...).await` from async
 	/// callers that need the taken value or read-your-writes.
-	pub fn TakeDetached(&self, Key:&str) {
+	pub fn TakeDetached(&self, Key: &str) {
 		let (Reply, _Applied) = oneshot::channel();
 
 		self.EnqueueDetached(Command::Take {
-			key:Key.to_string(),
-			reply:Reply,
+			key: Key.to_string(),
+			reply: Reply,
 		});
 	}
 
 	/// Synchronous detached bridge for `Update`: enqueues the typed command
 	/// without waiting and returns `false`. Prefer `Update(...).await` when
 	/// the `bool` result or read-your-writes matters.
-	pub fn UpdateDetached<F>(&self, Key:&str, Change:F)
-
+	pub fn UpdateDetached<F>(&self, Key: &str, Change: F)
 	where
 		F: FnOnce(&mut Value) + Send + 'static, {
 		let (Reply, _Applied) = oneshot::channel();
 
 		self.EnqueueDetached(Command::Update {
-			key:Key.to_string(),
-			change:Box::new(Change) as Change,
-			reply:Reply,
+			key: Key.to_string(),
+			change: Box::new(Change) as Change,
+			reply: Reply,
 		});
 	}
 
@@ -335,80 +340,79 @@ impl Handle {
 	/// command without waiting and returns `false`. Prefer
 	/// `UpdateEntry(...).await` when the `bool` result or read-your-writes
 	/// matters.
-	pub fn UpdateEntryDetached<F>(&self, Key:&str, Change:F)
-
+	pub fn UpdateEntryDetached<F>(&self, Key: &str, Change: F)
 	where
 		F: FnOnce(&mut serde_json::Map<String, Value>) + Send + 'static, {
 		let (Reply, _Applied) = oneshot::channel();
 
 		self.EnqueueDetached(Command::UpdateEntry {
-			key:Key.to_string(),
-			change:Box::new(Change) as EntryChange,
-			reply:Reply,
+			key: Key.to_string(),
+			change: Box::new(Change) as EntryChange,
+			reply: Reply,
 		});
 	}
 
 	/// Synchronous detached bridge for `Merge`: enqueues the typed command
 	/// without waiting. Always returns immediately; the merged value is not
 	/// reported. Prefer `Merge(...).await` from async callers.
-	pub fn MergeDetached(&self, Key:impl Into<String>, Patch:Value) {
+	pub fn MergeDetached(&self, Key: impl Into<String>, Patch: Value) {
 		let (Reply, _Applied) = oneshot::channel();
 
 		self.EnqueueDetached(Command::Merge {
-			key:Key.into(),
-			patch:Patch,
-			reply:Reply,
+			key: Key.into(),
+			patch: Patch,
+			reply: Reply,
 		});
 	}
 
 	/// Synchronous detached bridge for `Append`: enqueues the typed command
 	/// without waiting.
-	pub fn AppendDetached(&self, Key:impl Into<String>, Item:Value) {
+	pub fn AppendDetached(&self, Key: impl Into<String>, Item: Value) {
 		let (Reply, _Applied) = oneshot::channel();
 
 		self.EnqueueDetached(Command::Append {
-			key:Key.into(),
-			item:Item,
-			reply:Reply,
+			key: Key.into(),
+			item: Item,
+			reply: Reply,
 		});
 	}
 
 	/// Synchronous detached bridge for `AppendField`: enqueues the typed
 	/// command without waiting.
-	pub fn AppendFieldDetached(&self, Key:&str, Field:&str, Item:Value) {
+	pub fn AppendFieldDetached(&self, Key: &str, Field: &str, Item: Value) {
 		let (Reply, _Applied) = oneshot::channel();
 
 		self.EnqueueDetached(Command::AppendField {
-			key:Key.to_string(),
-			field:Field.to_string(),
-			item:Item,
-			reply:Reply,
+			key: Key.to_string(),
+			field: Field.to_string(),
+			item: Item,
+			reply: Reply,
 		});
 	}
 
 	/// Synchronous detached bridge for `SetField`: enqueues the typed command
 	/// without waiting and returns `false`. Prefer `SetField(...).await` when
 	/// the `bool` result or read-your-writes matters.
-	pub fn SetFieldDetached(&self, Key:&str, Field:&str, FieldValue:Value) {
+	pub fn SetFieldDetached(&self, Key: &str, Field: &str, FieldValue: Value) {
 		let (Reply, _Applied) = oneshot::channel();
 
 		self.EnqueueDetached(Command::SetField {
-			key:Key.to_string(),
-			field:Field.to_string(),
-			value:FieldValue,
-			reply:Reply,
+			key: Key.to_string(),
+			field: Field.to_string(),
+			value: FieldValue,
+			reply: Reply,
 		});
 	}
 
 	/// Synchronous detached bridge for `Increment`: enqueues the typed command
 	/// without waiting and returns `()`. Prefer `Increment(...).await` when
 	/// the new numeric value matters.
-	pub fn IncrementDetached(&self, Key:impl Into<String>) {
+	pub fn IncrementDetached(&self, Key: impl Into<String>) {
 		let (Reply, _Applied) = oneshot::channel();
 
 		self.EnqueueDetached(Command::Increment {
-			key:Key.into(),
-			reply:Reply,
+			key: Key.into(),
+			reply: Reply,
 		});
 	}
 
@@ -417,7 +421,7 @@ impl Handle {
 	pub fn ClearDetached(&self) {
 		let (Reply, _Applied) = oneshot::channel();
 
-		self.EnqueueDetached(Command::Clear { reply:Reply });
+		self.EnqueueDetached(Command::Clear { reply: Reply });
 	}
 
 	/// Enqueues one detached command without waiting.
@@ -427,7 +431,7 @@ impl Handle {
 	/// detached writes. A full mailbox falls back to an async `send`. When no
 	/// actor exists (the handle was built outside a Tokio runtime) the write is
 	/// spawned on Tauri's async runtime, where the actor starts lazily.
-	fn EnqueueDetached(&self, Command:Command) {
+	fn EnqueueDetached(&self, Command: Command) {
 		self.EnsureActorSync();
 
 		if let Some(Actor) = self.Actor.get() {
@@ -437,15 +441,17 @@ impl Handle {
 				Err(tokio::sync::mpsc::error::TrySendError::Full(Command)) => {
 					let Actor = Actor.clone();
 
-					Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-						let _ = Actor.send(Command).await;
-					});
+					Hosted::Execution::Spawn::Tauri(
+						Hosted::Execution::Lane::ExecutionLane::Background,
+						async move {
+							let _ = Actor.send(Command).await;
+						},
+					);
 				},
 
 				Err(tokio::sync::mpsc::error::TrySendError::Closed(_)) => {
 					dev_log!(
 						"mainthread",
-
 						"warn: [MainThreadFeatures] registry reactor is not \
 						 accepting commands; detached write skipped"
 					);
@@ -457,13 +463,16 @@ impl Handle {
 
 		let Handle = self.clone();
 
-		Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-			Handle.SendDetached(Command).await;
-		});
+		Hosted::Execution::Spawn::Tauri(
+			Hosted::Execution::Lane::ExecutionLane::Background,
+			async move {
+				Handle.SendDetached(Command).await;
+			},
+		);
 	}
 
 	/// Sends one detached command through the write gate without a reply.
-	async fn SendDetached(&self, Command:Command) {
+	async fn SendDetached(&self, Command: Command) {
 		let _Gate = self.WriteGate.lock().await;
 
 		let Actor = self.Actor().await;
@@ -488,10 +497,8 @@ impl Handle {
 
 		let (Actor, _Task) = spawn(
 			RegistryReactor::new(self.Snapshot(), ActorSnapshot),
-
 			CommandCapacity,
-
-			|_Event:()| {},
+			|_Event: ()| {},
 		);
 
 		let _ = self.Actor.set(Actor);
@@ -505,7 +512,7 @@ impl Handle {
 	async fn Dispatch<R>(
 		&self,
 
-		Build:impl FnOnce(oneshot::Sender<R>) -> Command,
+		Build: impl FnOnce(oneshot::Sender<R>) -> Command,
 	) -> Option<R>
 	where
 		R: Send + 'static, {
@@ -518,7 +525,6 @@ impl Handle {
 		if Actor.send(Build(Reply)).await.is_err() {
 			dev_log!(
 				"mainthread",
-
 				"warn: [MainThreadFeatures] registry reactor is not accepting \
 				 commands; write skipped"
 			);
@@ -541,10 +547,8 @@ impl Handle {
 
 					let (Actor, _Task) = spawn(
 						RegistryReactor::new(Initial, self.Snapshot.clone()),
-
 						CommandCapacity,
-
-						|_Event:()| {},
+						|_Event: ()| {},
 					);
 
 					Actor

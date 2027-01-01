@@ -2,30 +2,32 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Command>, <Arguments>, <Environment>) -> Result<Value, String>` serves
-//!   the four `auth:*` provider-relay wires natively through
-//!   `Common::Authentication::ContractAuthentication` on the Mountain environment; no wire is
-//!   forwarded to Cocoon. The wires are matched by their shared
-//!   `Store::Foundation::Vocabulary::IPC` constants (`Auth_Get_Sessions`,
-//!   `Auth_Create_Session`, `Auth_Remove_Session`, `Auth_Validate_Token`), the
-//!   same vocabulary the channel table and the Wind mirror project.
+//! - `Fn(<Command>, <Arguments>, <Environment>) -> Result<Value, String>`
+//!   serves the four `auth:*` provider-relay wires natively through
+//!   `Common::Authentication::ContractAuthentication` on the Mountain
+//!   environment; no wire is forwarded to Cocoon. The wires are matched by
+//!   their shared `Store::Foundation::Vocabulary::IPC` constants
+//!   (`Auth_Get_Sessions`, `Auth_Create_Session`, `Auth_Remove_Session`,
+//!   `Auth_Validate_Token`), the same vocabulary the channel table and the Wind
+//!   mirror project.
 //! - Argument forms: every wire accepts positional arguments (array) or one
 //!   named object.
 //!   - `auth:getSessions`: `[]`, `[providerId]`, `[providerId, scopes]`,
-//!     `[providerId, scopes, options]` or `{ providerId | id, scopes?, options? }`.
-//!     Without a `providerId` it returns every stored session across providers
-//!     (`AuthenticationProvider::SessionsFor::All`); with one it calls
-//!     `GetSessions(providerId, scopes, options)` and returns the JSON array.
-//!   - `auth:createSession`: `[providerId, scopes?, options?]` or
-//!     `{ providerId | id, scopes?, options? }` -> `CreateSession(...)` returns
-//!     the created session object.
-//!   - `auth:removeSession`: `[providerId, sessionId]` or
-//!     `{ providerId | id, sessionId }` -> `RemoveSession(...)` answers `null`.
-//!   - `auth:validateToken`: `[providerId, token]` or
-//!     `{ providerId | id, token }` -> `ValidateToken(...)` returns the verdict.
+//!     `[providerId, scopes, options]` or `{ providerId | id, scopes?, options?
+//!     }`. Without a `providerId` it returns every stored session across
+//!     providers (`AuthenticationProvider::SessionsFor::All`); with one it
+//!     calls `GetSessions(providerId, scopes, options)` and returns the JSON
+//!     array.
+//!   - `auth:createSession`: `[providerId, scopes?, options?]` or `{ providerId
+//!     | id, scopes?, options? }` -> `CreateSession(...)` returns the created
+//!     session object.
+//!   - `auth:removeSession`: `[providerId, sessionId]` or `{ providerId | id,
+//!     sessionId }` -> `RemoveSession(...)` answers `null`.
+//!   - `auth:validateToken`: `[providerId, token]` or `{ providerId | id, token
+//!     }` -> `ValidateToken(...)` returns the verdict.
 //!   `scopes` is a string array or `{ fallbackScopes: string[] }` (shared
-//!   `Parameters::ScopesOf`); `options` must be an object (positional index 2 or
-//!   the named `options` field).
+//!   `Parameters::ScopesOf`); `options` must be an object (positional index 2
+//! or   the named `options` field).
 //! - Refuses an unknown `auth:*` wire, a missing `providerId` on
 //!   create/remove/validate, a missing `sessionId`/`token`, and any trait error
 //!   with the error text (mechanism: `Result<Value, String>`).
@@ -50,15 +52,15 @@
 //!   dispatch goes through the shared `DescriptorRouter`/`DescriptorGate`; no
 //!   second descriptor table is introduced here.
 
-/// Serves one `auth:*` wire natively through `Common::Authentication::ContractAuthentication`.
+/// Serves one `auth:*` wire natively through
+/// `Common::Authentication::ContractAuthentication`.
 pub async fn Fn(
-	Command:&str,
+	Command: &str,
 
-	Arguments:&[Value],
+	Arguments: &[Value],
 
-	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment: &crate::Environment::MountainEnvironment::MountainEnvironment,
 ) -> Result<Value, String> {
-
 	let Parameters = match Arguments {
 		[Only] if Only.is_object() => Only.clone(),
 
@@ -74,11 +76,8 @@ pub async fn Fn(
 			let Options = OptionsOf::Fn(&Parameters);
 
 			if ProviderID.is_empty() {
-				let State = &Environment
-					.ApplicationState
-					.Feature
-					.MainThread
-					.Services;
+				let State =
+					&Environment.ApplicationState.Feature.MainThread.Services;
 
 				let Sessions = crate::Environment::AuthenticationProvider::SessionsFor::All(State)
 					.map_err(|Error| Error.to_string())?;
@@ -96,14 +95,13 @@ pub async fn Fn(
 		},
 
 		Store::Foundation::Vocabulary::IPC::Auth_Create_Session => {
-			let ProviderID = RequiredProviderOf(&Parameters, "auth:createSession")?;
+			let ProviderID =
+				RequiredProviderOf(&Parameters, "auth:createSession")?;
 
 			Environment
 				.CreateSession(
 					ProviderID,
-
 					ScopesOf::Fn(&Parameters),
-
 					OptionsOf::Fn(&Parameters),
 				)
 				.await
@@ -111,7 +109,8 @@ pub async fn Fn(
 		},
 
 		Store::Foundation::Vocabulary::IPC::Auth_Remove_Session => {
-			let ProviderID = RequiredProviderOf(&Parameters, "auth:removeSession")?;
+			let ProviderID =
+				RequiredProviderOf(&Parameters, "auth:removeSession")?;
 
 			let SessionID = NamedTextOf(&Parameters, "sessionId", 1);
 
@@ -128,7 +127,8 @@ pub async fn Fn(
 		},
 
 		Store::Foundation::Vocabulary::IPC::Auth_Validate_Token => {
-			let ProviderID = RequiredProviderOf(&Parameters, "auth:validateToken")?;
+			let ProviderID =
+				RequiredProviderOf(&Parameters, "auth:validateToken")?;
 
 			let Token = NamedTextOf(&Parameters, "token", 1);
 
@@ -147,8 +147,10 @@ pub async fn Fn(
 }
 
 /// Reads the required provider id for a wire, refusing an empty one.
-fn RequiredProviderOf(Parameters:&Value, Wire:&str) -> Result<String, String> {
-
+fn RequiredProviderOf(
+	Parameters: &Value,
+	Wire: &str,
+) -> Result<String, String> {
 	let ProviderID = ProviderIDOf::Fn(Parameters);
 
 	if ProviderID.is_empty() {
@@ -159,25 +161,20 @@ fn RequiredProviderOf(Parameters:&Value, Wire:&str) -> Result<String, String> {
 }
 
 /// Reads a named string field or the positional string at `Index`.
-fn NamedTextOf(Parameters:&Value, Name:&str, Index:usize) -> String {
-
+fn NamedTextOf(Parameters: &Value, Name: &str, Index: usize) -> String {
 	Parameters
 		.get(Name)
 		.and_then(Value::as_str)
 		.map(str::to_string)
 		.or_else(|| {
-			Parameters
-				.get(Index)
-				.and_then(Value::as_str)
-				.map(str::to_string)
+			Parameters.get(Index).and_then(Value::as_str).map(str::to_string)
 		})
 		.unwrap_or_default()
 }
 
 /// Reads the session options object from positional index 2 or the named
 /// `options` field.
-fn OptionsOf(Parameters:&Value) -> Option<Value> {
-
+fn OptionsOf(Parameters: &Value) -> Option<Value> {
 	Parameters
 		.get(2)
 		.or_else(|| Parameters.get("options"))
@@ -225,7 +222,6 @@ mod Test {
 }
 
 use serde_json::Value;
-
 use Common::Authentication::ContractAuthentication as _;
 
 use super::Parameters::{ProviderIDOf, ScopesOf};

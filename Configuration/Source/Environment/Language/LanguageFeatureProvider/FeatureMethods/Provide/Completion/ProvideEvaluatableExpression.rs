@@ -24,23 +24,18 @@
 ///
 /// Propagates provider-lookup and forward failures as `Error_Common::Enum`.
 pub(crate) async fn Fn(
-	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment: &crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	document_uri:Url,
+	document_uri: Url,
 
-	position_dto:Position::DTOPosition,
+	position_dto: Position::DTOPosition,
 ) -> Result<Option<Value>, Error_Common::ErrorCommon> {
-
 	super::super::super::super::Forward::Request::Fn(
 		Environment,
-
 		ProviderType::DTOProviderType::EvaluatableExpression,
-
 		&document_uri,
-
 		vec![
 			json!({ "external": document_uri.to_string(), "$mid": 1 }),
-
 			super::super::super::super::Wire::Position::Fn(&position_dto),
 		],
 	)
@@ -51,7 +46,5 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::{Position, ProviderType},
 };
-
 use serde_json::{Value, json};
-
 use url::Url;

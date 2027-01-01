@@ -12,8 +12,8 @@
 //! - `Offer_Builtin`: feeds the generated typed tables
 //!   (`Generated_Fact_LanguageAssociations::{FILENAMES,FILENAME_PATTERNS,
 //!   EXTENSIONS}`) in their canonical order.
-//! - `Offer_Contribution`: feeds one `contributes.languages[]` entry
-//!   (extension runtime contributions): each `extensions`, `filenames` and
+//! - `Offer_Contribution`: feeds one `contributes.languages[]` entry (extension
+//!   runtime contributions): each `extensions`, `filenames` and
 //!   `filenamePatterns` list verbatim in manifest declaration order. One
 //!   matcher serves both the generated built-in tables and runtime scanned
 //!   extension contributions, so the tie rules are identical.
@@ -35,49 +35,45 @@
 
 /// One lowercased-filename candidate accumulator.
 pub(crate) struct Selection {
+	LowerFilename: String,
 
-	LowerFilename:String,
+	LowerPath: String,
 
-	LowerPath:String,
+	Filename: Option<String>,
 
-	Filename:Option<String>,
+	Pattern: Option<(usize, String)>,
 
-	Pattern:Option<(usize, String)>,
-
-	Extension:Option<(usize, String)>,
+	Extension: Option<(usize, String)>,
 }
 
 impl Selection {
-
 	/// Start one selection for a lowercased basename and normalized lowercased
 	/// path.
-	pub(crate) fn New(LowerFilename:&str, LowerPath:&str) -> Self {
+	pub(crate) fn New(LowerFilename: &str, LowerPath: &str) -> Self {
 		Selection {
-			LowerFilename:LowerFilename.to_string(),
+			LowerFilename: LowerFilename.to_string(),
 
-			LowerPath:LowerPath.to_string(),
+			LowerPath: LowerPath.to_string(),
 
-			Filename:None,
+			Filename: None,
 
-			Pattern:None,
+			Pattern: None,
 
-			Extension:None,
+			Extension: None,
 		}
 	}
 
 	/// Offer one exact filename association in registration order.
-	pub(crate) fn Offer_Filename(&mut self, Filename:&str, Language:&str) {
+	pub(crate) fn Offer_Filename(&mut self, Filename: &str, Language: &str) {
 		if !Filename.is_empty()
-
 			&& Filename.eq_ignore_ascii_case(&self.LowerFilename)
-
 		{
 			self.Filename = Some(Language.to_string());
 		}
 	}
 
 	/// Offer one filename glob association in registration order.
-	pub(crate) fn Offer_Pattern(&mut self, Pattern:&str, Language:&str) {
+	pub(crate) fn Offer_Pattern(&mut self, Pattern: &str, Language: &str) {
 		if Pattern.is_empty() {
 			return;
 		}
@@ -91,14 +87,13 @@ impl Selection {
 
 		if Longest
 			&& Pattern_Matches(&Lower, &self.LowerFilename, &self.LowerPath)
-
 		{
 			self.Pattern = Some((Lower.len(), Language.to_string()));
 		}
 	}
 
 	/// Offer one extension suffix association in registration order.
-	pub(crate) fn Offer_Extension(&mut self, Extension:&str, Language:&str) {
+	pub(crate) fn Offer_Extension(&mut self, Extension: &str, Language: &str) {
 		if Extension.is_empty() {
 			return;
 		}
@@ -124,8 +119,7 @@ impl Selection {
 }
 
 /// Feed the generated built-in language-association tables in canonical order.
-pub(crate) fn Offer_Builtin(Selection:&mut Selection) {
-
+pub(crate) fn Offer_Builtin(Selection: &mut Selection) {
 	for Row in crate::Generated_Fact_LanguageAssociations::FILENAMES {
 		Selection.Offer_Filename(Row.Filename, Row.Language);
 	}
@@ -148,17 +142,16 @@ pub(crate) fn Offer_Builtin(Selection:&mut Selection) {
 /// matching VS Code's last-registered rule. External manifest strings are
 /// filtered only for emptiness; their casing is preserved.
 pub(crate) fn Offer_Contribution(
-	Selection:&mut Selection,
+	Selection: &mut Selection,
 
-	Language:&str,
+	Language: &str,
 
-	Extensions:&[String],
+	Extensions: &[String],
 
-	Filenames:&[String],
+	Filenames: &[String],
 
-	Filename_Patterns:&[String],
+	Filename_Patterns: &[String],
 ) {
-
 	for Extension in Extensions {
 		Selection.Offer_Extension(Extension, Language);
 	}
@@ -174,13 +167,12 @@ pub(crate) fn Offer_Contribution(
 
 /// Whether a lowercased glob pattern matches the lowercased filename or path.
 pub(crate) fn Pattern_Matches(
-	Pattern:&str,
+	Pattern: &str,
 
-	LowerFilename:&str,
+	LowerFilename: &str,
 
-	LowerPath:&str,
+	LowerPath: &str,
 ) -> bool {
-
 	let Target = match Pattern.contains('/') {
 		true => LowerPath,
 
@@ -190,8 +182,7 @@ pub(crate) fn Pattern_Matches(
 	Glob(Pattern.as_bytes(), Target.as_bytes())
 }
 
-fn Find_Close(Pattern:&[u8], Open:usize, Close:u8) -> Option<usize> {
-
+fn Find_Close(Pattern: &[u8], Open: usize, Close: u8) -> Option<usize> {
 	let mut Index = Open + 1;
 
 	while Index < Pattern.len() {
@@ -205,8 +196,7 @@ fn Find_Close(Pattern:&[u8], Open:usize, Close:u8) -> Option<usize> {
 	None
 }
 
-fn Match_Class(Class:&[u8], Byte:u8) -> bool {
-
+fn Match_Class(Class: &[u8], Byte: u8) -> bool {
 	if Byte == b'/' {
 		return false;
 	}
@@ -244,8 +234,7 @@ fn Match_Class(Class:&[u8], Byte:u8) -> bool {
 	Matched != Negated
 }
 
-fn Glob(Pattern:&[u8], Target:&[u8]) -> bool {
-
+fn Glob(Pattern: &[u8], Target: &[u8]) -> bool {
 	if Pattern.is_empty() {
 		return Target.is_empty();
 	}
@@ -258,7 +247,6 @@ fn Glob(Pattern:&[u8], Target:&[u8]) -> bool {
 		for Index in 0..Target.len() {
 			if Target[Index] == b'/'
 				&& Glob(&Pattern[3..], &Target[Index + 1..])
-
 			{
 				return true;
 			}
@@ -302,7 +290,6 @@ fn Glob(Pattern:&[u8], Target:&[u8]) -> bool {
 
 		b'?' => {
 			!Target.is_empty()
-
 				&& Target[0] != b'/'
 				&& Glob(&Pattern[1..], &Target[1..])
 		},
@@ -310,7 +297,6 @@ fn Glob(Pattern:&[u8], Target:&[u8]) -> bool {
 		b'{' => {
 			let Some(Close) = Find_Close(Pattern, 0, b'}') else {
 				return !Target.is_empty()
-
 					&& Target[0] == b'{'
 					&& Glob(&Pattern[1..], &Target[1..]);
 			};
@@ -323,7 +309,7 @@ fn Glob(Pattern:&[u8], Target:&[u8]) -> bool {
 
 			for Index in 0..=Inner.len() {
 				if Index == Inner.len() || Inner[Index] == b',' {
-					let mut Combined:Vec<u8> =
+					let mut Combined: Vec<u8> =
 						Vec::with_capacity(Index - Start + Rest.len());
 
 					Combined.extend_from_slice(&Inner[Start..Index]);
@@ -344,21 +330,17 @@ fn Glob(Pattern:&[u8], Target:&[u8]) -> bool {
 		b'[' => {
 			let Some(Close) = Find_Close(Pattern, 0, b']') else {
 				return !Target.is_empty()
-
 					&& Target[0] == b'['
 					&& Glob(&Pattern[1..], &Target[1..]);
 			};
 
 			!Target.is_empty()
-
 				&& Match_Class(&Pattern[1..Close], Target[0])
-
 				&& Glob(&Pattern[Close + 1..], &Target[1..])
 		},
 
 		Byte => {
 			!Target.is_empty()
-
 				&& Target[0] == Byte
 				&& Glob(&Pattern[1..], &Target[1..])
 		},

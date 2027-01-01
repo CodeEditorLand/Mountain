@@ -2,14 +2,13 @@
 
 #[cfg(not(feature = "ReactorWorkspaceState"))]
 impl WorkspaceStateWorkspaceStateRow {
-
 	/// Applies one main-window focus event.
 	///
 	/// Writes `IsFocused` and derives `IsActive` from it (the single-window
 	/// active state), returning the updated state and whether each flag
 	/// changed so the caller can notify the extension host only on a real
 	/// transition.
-	pub fn SetWindowFocused(&self, Focused:bool) -> WindowFocusTransition {
+	pub fn SetWindowFocused(&self, Focused: bool) -> WindowFocusTransition {
 		let mut guard = self.Inner.lock();
 
 		let Previous = guard.WindowState.clone();
@@ -22,18 +21,15 @@ impl WorkspaceStateWorkspaceStateRow {
 
 		dev_log!(
 			"workspaces",
-
 			"[WorkspaceState] Window focus set to: focused={} active={}",
-
 			State.IsFocused,
-
 			State.IsActive
 		);
 
 		WindowFocusTransition {
-			ActiveChanged:Previous.IsActive != State.IsActive,
+			ActiveChanged: Previous.IsActive != State.IsActive,
 
-			FocusedChanged:Previous.IsFocused != State.IsFocused,
+			FocusedChanged: Previous.IsFocused != State.IsFocused,
 
 			State,
 		}
@@ -42,7 +38,6 @@ impl WorkspaceStateWorkspaceStateRow {
 
 #[cfg(feature = "ReactorWorkspaceState")]
 impl WorkspaceStateWorkspaceStateRow {
-
 	/// Applies one main-window focus event.
 	///
 	/// Writes `IsFocused` and derives `IsActive` from it (the single-window
@@ -60,17 +55,14 @@ impl WorkspaceStateWorkspaceStateRow {
 	pub async fn SetWindowFocused(
 		&self,
 
-		Focused:bool,
+		Focused: bool,
 	) -> WindowFocusTransition {
 		let Transition = self.Handle.SetWindowFocused(Focused).await;
 
 		dev_log!(
 			"workspaces",
-
 			"[WorkspaceState] Window focus set to: focused={} active={}",
-
 			Transition.State.IsFocused,
-
 			Transition.State.IsActive
 		);
 
@@ -92,9 +84,9 @@ use crate::{
 			Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO,
 		},
 		State::WorkspaceState::WorkspaceState::{
+			WindowFocusTransition::WorkspaceStateWindowFocusTransition as WindowFocusTransition,
 			WorkspaceStateWorkspaceStateRow,
 			WorkspaceStateWorkspaceStateRow as State,
-			WindowFocusTransition::WorkspaceStateWindowFocusTransition as WindowFocusTransition,
 		},
 	},
 	dev_log,

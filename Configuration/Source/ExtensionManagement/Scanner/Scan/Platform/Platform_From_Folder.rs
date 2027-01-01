@@ -3,18 +3,15 @@
 /// The platform encoded in an extension folder name
 /// (`<publisher>.<name>-<version>-<platform>`), when the folder carries one.
 pub(in crate::ExtensionManagement::Scanner) fn Fn(
-	FolderName:&str,
+	FolderName: &str,
 
-	Description:&ExtensionDescriptionStateDTO,
+	Description: &ExtensionDescriptionStateDTO,
 ) -> Option<String> {
-
 	let Identifier = Identifier_Of::Fn(Description);
 
 	Hosted::ExtensionCompatibility::Target_Platform_From_Folder(
 		FolderName,
-
 		&Identifier,
-
 		&Description.Version,
 	)
 }
@@ -31,11 +28,8 @@ use Common::{
 	},
 	Probe::ExtensionScan,
 };
-
 use futures::future::join_all;
-
 use serde_json::{Map, Value};
-
 use tauri::Manager;
 
 use crate::{

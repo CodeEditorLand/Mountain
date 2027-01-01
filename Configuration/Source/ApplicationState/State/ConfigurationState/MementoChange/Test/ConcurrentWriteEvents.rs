@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	tokio::runtime::Builder::new_multi_thread()
 		.worker_threads(2)
 		.enable_all()
@@ -11,7 +10,7 @@ fn Fn() {
 		.block_on(async {
 			let State = ConfigurationState::default();
 
-			let Events:Arc<Mutex<Vec<Event>>> =
+			let Events: Arc<Mutex<Vec<Event>>> =
 				Arc::new(Mutex::new(Vec::new()));
 
 			let _Subscription = {
@@ -19,9 +18,7 @@ fn Fn() {
 
 				State.OnDidChangeMementoValue(
 					Scope::Global,
-
 					None,
-
 					move |Event| {
 						Sink.lock().expect("events lock").push(Event.clone());
 					},
@@ -40,29 +37,20 @@ fn Fn() {
 					First
 						.SetMementoValue(
 							Scope::Global,
-
 							"race".to_string(),
-
 							json!({"writer": 1}),
-
 							Some(Target::Machine),
-
 							false,
 						)
 						.await;
 				}),
-
 				tokio::spawn(async move {
 					Second
 						.SetMementoValue(
 							Scope::Global,
-
 							"race".to_string(),
-
 							json!({"writer": 2}),
-
 							Some(Target::Machine),
-
 							false,
 						)
 						.await;
@@ -75,7 +63,7 @@ fn Fn() {
 
 			let Recorded = Events.lock().expect("events lock");
 
-			let Race:Vec<&Event> = Recorded
+			let Race: Vec<&Event> = Recorded
 				.iter()
 				.filter(|Event| Event.Body.Key.as_deref() == Some("race"))
 				.collect();
@@ -94,7 +82,6 @@ fn Fn() {
 
 			assert_eq!(
 				Replaced.Body.OldValue, Created.Body.NewValue,
-
 				"the replacing write's old value must equal the value the first \
 			 write stored"
 			);
@@ -113,7 +100,6 @@ fn Fn() {
 			// announced.
 			assert_eq!(
 				State.GetGlobalMementoValue("race"),
-
 				Replaced.Body.NewValue.clone()
 			);
 		});

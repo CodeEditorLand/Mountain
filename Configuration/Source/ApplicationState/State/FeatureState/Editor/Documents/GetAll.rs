@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Documents::GetAll: GetAll
 
 impl EditorDocuments {
-
 	/// Gets all open documents.
 	#[cfg(not(feature = "ReactorDocuments"))]
 	pub fn GetAll(&self) -> BBTreeMap<String, DocumentStateDTO> {

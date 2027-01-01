@@ -2,7 +2,8 @@
 
 /// The shared channel map owned by `OutputChannelState`.
 #[cfg(not(feature = "ReactorOutput"))]
-pub(crate) type TypesChannelsStateTypeType = Arc<BBTreeMap<String, OutputChannelStateDTO>>;
+pub(crate) type TypesChannelsStateTypeType =
+	Arc<BBTreeMap<String, OutputChannelStateDTO>>;
 
 /// `ReactorOutput` mode: handle to the output channels reactor.
 #[cfg(feature = "ReactorOutput")]
@@ -12,16 +13,13 @@ pub(crate) type TypesChannelsStateTypeType =
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use Common::{
 	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
 	IPC,
 	IPC::{DTO::Target, Provider::IPCProviderTrait as _, SkyEvent},
 };
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
 
 use crate::{

@@ -3,15 +3,14 @@
 /// Routes extensions commands. Returns Some(result) for handled commands,
 /// None otherwise (caller falls through to next dispatch arm).
 pub(crate) async fn Fn(
-	ApplicationHandle:tauri::AppHandle,
+	ApplicationHandle: tauri::AppHandle,
 
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	command:&str,
+	command: &str,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Option<Result<Value, String>> {
-
 	Compositional::Lookup! {
 		Match: command,
 
@@ -1801,7 +1800,6 @@ pub(crate) async fn Fn(
 use std::sync::Arc;
 
 use Common::ExtensionManagement::ContractExtensionManagement as _;
-
 use serde_json::{Value, json};
 
 use crate::{

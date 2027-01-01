@@ -5,15 +5,14 @@
 /// Returns `Unknown channel: <channel>` for an unregistered channel, or the
 /// storage/handler error text (e.g. `Unhandled IPC command: ...`).
 pub async fn Fn(
-	Transport:&dyn RendererTransport,
+	Transport: &dyn RendererTransport,
 
-	Channel:&str,
+	Channel: &str,
 
-	Command:&str,
+	Command: &str,
 
-	Arg:&Value,
+	Arg: &Value,
 ) -> Result<Reply, String> {
-
 	if Channel == "storage" {
 		let Outcome = StorageChannel::Call::Fn(Transport, Command, Arg).await?;
 
@@ -21,7 +20,7 @@ pub async fn Fn(
 			true => Vec::new(),
 
 			false => {
-				let Changed:Vec<Value> = Outcome
+				let Changed: Vec<Value> = Outcome
 					.Changes
 					.iter()
 					.filter_map(|(Key, Value)| {
@@ -31,7 +30,7 @@ pub async fn Fn(
 					})
 					.collect();
 
-				let Deleted:Vec<String> = Outcome
+				let Deleted: Vec<String> = Outcome
 					.Changes
 					.iter()
 					.filter_map(|(Key, Value)| {
@@ -40,11 +39,11 @@ pub async fn Fn(
 					.collect();
 
 				vec![Published {
-					Channel:"storage".to_string(),
+					Channel: "storage".to_string(),
 
-					Event:"onDidChangeStorage".to_string(),
+					Event: "onDidChangeStorage".to_string(),
 
-					Data:serde_json::json!({
+					Data: serde_json::json!({
 						"changed": Changed,
 						"deleted": Deleted,
 					}),
@@ -52,18 +51,15 @@ pub async fn Fn(
 			},
 		};
 
-		return Ok(Reply { Value:Outcome.Value, Events });
+		return Ok(Reply { Value: Outcome.Value, Events });
 	}
 
 	Ok(Reply::Plain(
 		DispatchRendererMethod::Fn(
 			Transport,
-
 			Method(Channel, Command)
 				.ok_or_else(|| format!("Unknown channel: {}", Channel))?,
-
 			Value::Array(Arguments_Of(Arg)),
-
 			None,
 		)
 		.await?,

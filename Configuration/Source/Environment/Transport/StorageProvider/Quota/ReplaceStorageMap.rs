@@ -3,11 +3,10 @@
 /// Replaces every entry of `Map` with the non-reserved entries of `Data` and
 /// writes the current schema marker.
 pub(crate) fn Fn(
-	Map:&bbtree::BBTreeMap<String, Value>,
+	Map: &bbtree::BBTreeMap<String, Value>,
 
-	Data:&BBTreeMap<String, Value>,
+	Data: &BBTreeMap<String, Value>,
 ) {
-
 	let mut Keys = Vec::new();
 
 	let _ = Map.scan::<String, ()>(.., |Key, _| {
@@ -30,32 +29,30 @@ pub(crate) fn Fn(
 		Map.insert(SchemaVersionField.to_string(), json!(CurrentSchemaVersion));
 }
 
-use std::{io::{Read, Write}, path::PathBuf, sync::{
+use std::{
+	io::{Read, Write},
+	path::PathBuf,
+	sync::{
 		Arc,
 		Mutex,
 		OnceLock,
 		atomic::{AtomicBool, AtomicU64, Ordering},
-	}, time::{SystemTime, UNIX_EPOCH}};
+	},
+	time::{SystemTime, UNIX_EPOCH},
+};
 
 use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
-
 use bbtree::unsync::BBTreeMap;
-
 use Common::{
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Storage,
 	Storage::Provider::StorageProviderTrait as _,
 };
-
 use async_trait::async_trait;
-
 use flate2::{Compression, read::GzDecoder, write::GzEncoder};
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use tokio::fs;
 
 use super::super::{
@@ -66,6 +63,4 @@ use super::super::{
 	},
 	Validation::IsReservedKey::Fn as IsReservedKey,
 };
-
 use crate::dev_log;
-

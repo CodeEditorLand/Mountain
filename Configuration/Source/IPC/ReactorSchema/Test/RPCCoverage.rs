@@ -17,12 +17,9 @@
 //!   several tables keep the first table's namespace, name, provider and
 //!   source.
 
-
-
 use Reactor::Schema::{Mechanism, Plane};
 
 use crate::Generated::RPC;
-
 use super::{
 	super::{
 		Canonical::Canonical,
@@ -34,14 +31,13 @@ use super::{
 
 #[test]
 fn Fn() {
-
 	let Current = Canonical::Current();
 
 	let Earlier = Support::Earlier_Than_RPC();
 
 	// First table to list a surface owns its descriptor; later tables keep the
 	// earlier row unchanged.
-	let mut First:BBTreeMap<String, &'static str> = BBTreeMap::new();
+	let mut First: BBTreeMap<String, &'static str> = BBTreeMap::new();
 
 	for Method in RPC::METHODS {
 		First.entry(Method.Surface.to_string()).or_insert("METHODS");
@@ -61,7 +57,6 @@ fn Fn() {
 
 	assert_eq!(
 		First.keys().cloned().collect::<BBTreeSet<String>>(),
-
 		Support::RPC_Surfaces()
 	);
 
@@ -175,7 +170,6 @@ fn Fn() {
 
 	assert_eq!(
 		Current.by_mechanism(Mechanism::ExtHostRPC).count(),
-
 		New + Reverse_New
 	);
 }

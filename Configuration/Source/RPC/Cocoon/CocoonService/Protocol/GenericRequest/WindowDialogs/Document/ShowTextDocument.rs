@@ -47,13 +47,12 @@ mod ViewColumnOf;
 /// Emits the round-trip `sky://window/showTextDocument` request and returns
 /// Sky's reply.
 pub async fn Fn(
-	RequestID:u64,
+	RequestID: u64,
 
-	Params:Value,
+	Params: Value,
 
-	Environment:&MountainEnvironment,
+	Environment: &MountainEnvironment,
 ) -> Response<GenericResponse> {
-
 	let Positional = Params.is_array();
 
 	let URI = match Positional {
@@ -91,7 +90,6 @@ pub async fn Fn(
 		.cloned()
 		.or_else(|| Nested.get("selection").cloned())
 		.filter(|Each| !Each.is_null())
-
 	{
 		Payload["selection"] = Selection;
 	}
@@ -100,7 +98,6 @@ pub async fn Fn(
 		.get("pinned")
 		.and_then(Value::as_bool)
 		.or_else(|| Nested.get("pinned").and_then(Value::as_bool))
-
 	{
 		Payload["pinned"] = serde_json::Value::Bool(Pinned);
 	}
@@ -129,9 +126,7 @@ pub async fn Fn(
 }
 
 use serde_json::{Value, json};
-
 use tonic::Response;
-
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

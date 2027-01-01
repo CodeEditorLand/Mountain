@@ -45,30 +45,26 @@ use Reactor::{
 use super::Catalog::Catalog;
 
 /// Failure threshold before a coverage implementation is considered open.
-const FAILURE_THRESHOLD:u32 = 3;
+const FAILURE_THRESHOLD: u32 = 3;
 
 /// Maximum number of distinct endpoints retained by the observation ledger.
-const LEDGER_CAPACITY:usize = 256;
+const LEDGER_CAPACITY: usize = 256;
 
 /// Process-wide health-aware router and bounded observation ledger.
 pub fn Shared() -> &'static Router {
-
-	static SHARED:OnceLock<Router> = OnceLock::new();
+	static SHARED: OnceLock<Router> = OnceLock::new();
 
 	SHARED.get_or_init(|| {
 		Router::new(
 			Catalog::Current().plan().clone(),
-
 			FAILURE_THRESHOLD,
-
 			LEDGER_CAPACITY,
 		)
 	})
 }
 
 /// Stable health key for a coverage decision.
-fn Implementation(Decision:Decision) -> &'static str {
-
+fn Implementation(Decision: Decision) -> &'static str {
 	match Decision {
 		Decision::Native => "coverage:native",
 
@@ -85,8 +81,7 @@ fn Implementation(Decision:Decision) -> &'static str {
 }
 
 /// Catalog fidelity for the selected route, or `Unverified` when unlisted.
-fn FidelityFor(Command:&str, Route:Route) -> Fidelity {
-
+fn FidelityFor(Command: &str, Route: Route) -> Fidelity {
 	if Route.is_unavailable() {
 		return Fidelity::Incompatible;
 	}
@@ -109,8 +104,7 @@ fn FidelityFor(Command:&str, Route:Route) -> Fidelity {
 }
 
 /// Whether a non-native route's implementation circuit is open.
-pub fn CircuitOpen(Decision:Decision) -> bool {
-
+pub fn CircuitOpen(Decision: Decision) -> bool {
 	match Decision {
 		Decision::Native | Decision::Unavailable | Decision::DiscardAck => {
 			false
@@ -127,15 +121,14 @@ pub fn CircuitOpen(Decision:Decision) -> bool {
 
 /// Record one coverage fallback outcome into health and the bounded ledger.
 pub fn Observe(
-	Command:&str,
+	Command: &str,
 
-	Decision:Decision,
+	Decision: Decision,
 
-	Notification:bool,
+	Notification: bool,
 
-	Succeeded:bool,
+	Succeeded: bool,
 ) {
-
 	let Route = Route::from(Decision);
 
 	let Fidelity = FidelityFor(Command, Route);
@@ -145,9 +138,7 @@ pub fn Observe(
 	} else if !Succeeded {
 		ResultKind::Failed
 	} else if Route.is_discard()
-
 		|| (matches!(Route, Route::Delegate) && Notification)
-
 	{
 		ResultKind::Degraded
 	} else {
@@ -156,40 +147,30 @@ pub fn Observe(
 
 	Shared().record(&Observation::new(
 		Command,
-
 		Route,
-
 		Implementation(Decision),
-
 		Fidelity,
-
 		Result,
 	));
 }
 
 /// Record a structured gap because the selected route's circuit is open.
-pub fn ObserveOpen(Command:&str, Decision:Decision) {
-
+pub fn ObserveOpen(Command: &str, Decision: Decision) {
 	let Route = Route::from(Decision);
 
 	let Fidelity = FidelityFor(Command, Route);
 
 	Shared().record(&Observation::new(
 		Command,
-
 		Route,
-
 		Implementation(Decision),
-
 		Fidelity,
-
 		ResultKind::Gap,
 	));
 }
 
 /// Close the circuit for one decision's implementation and clear failures.
-pub fn Reset(Decision:Decision) {
-
+pub fn Reset(Decision: Decision) {
 	let Implementation = Implementation(Decision);
 
 	if !Implementation.is_empty() {

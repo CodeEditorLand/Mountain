@@ -1,4 +1,4 @@
 //! # VSCodeAPI::window::showTextDocument::Contract::SURFACE: tile constant
 
 /// Matched VS Code surface.
-pub const Const:&str = "VSCodeAPI/window/showTextDocument";
+pub const Const: &str = "VSCodeAPI/window/showTextDocument";

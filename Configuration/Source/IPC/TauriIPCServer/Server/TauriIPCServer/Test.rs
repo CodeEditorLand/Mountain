@@ -16,18 +16,17 @@
 
 mod queue {
 	use super::super::{MaxQueuedMessages, MessageQueue};
-
 	use crate::IPC::TauriIPCServer::Server::TauriIPCMessage::ServerTauriIPCMessage as TauriIPCMessage;
 
-	fn message(index:usize) -> TauriIPCMessage {
+	fn message(index: usize) -> TauriIPCMessage {
 		TauriIPCMessage {
-			channel:format!("channel-{index}"),
+			channel: format!("channel-{index}"),
 
-			data:serde_json::Value::Null,
+			data: serde_json::Value::Null,
 
-			sender:Some("mountain".to_string()),
+			sender: Some("mountain".to_string()),
 
-			timestamp:index as u64,
+			timestamp: index as u64,
 		}
 	}
 
@@ -42,11 +41,10 @@ mod queue {
 
 		assert_eq!(
 			capacity,
-
 			Common::Generated::TransportPolicy::TAURI_OUTBOUND_QUEUE_CAPACITY
 		);
 
-		let mut queue:MessageQueue = MessageQueue::new(capacity);
+		let mut queue: MessageQueue = MessageQueue::new(capacity);
 
 		assert_eq!(queue.capacity(), capacity);
 
@@ -75,7 +73,6 @@ mod queue {
 		for index in 1..=capacity {
 			assert_eq!(
 				queue.pop_front().expect("queued message").channel,
-
 				format!("channel-{index}")
 			);
 		}
@@ -92,7 +89,7 @@ mod queue {
 	fn outbound_queue_never_grows_past_capacity_and_counts_every_eviction() {
 		let capacity = MaxQueuedMessages::Const;
 
-		let mut queue:MessageQueue = MessageQueue::new(capacity);
+		let mut queue: MessageQueue = MessageQueue::new(capacity);
 
 		let overflow = 3;
 
@@ -104,7 +101,6 @@ mod queue {
 			} else {
 				assert_eq!(
 					evicted.expect("oldest evicted").channel,
-
 					format!("channel-{}", index - capacity)
 				);
 			}
@@ -119,7 +115,6 @@ mod queue {
 		for index in overflow..capacity + overflow {
 			assert_eq!(
 				queue.pop_front().expect("retained message").channel,
-
 				format!("channel-{index}")
 			);
 		}
@@ -134,7 +129,7 @@ mod queue {
 	fn outbound_queue_push_front_restores_failed_message_without_eviction() {
 		let capacity = MaxQueuedMessages::Const;
 
-		let mut queue:MessageQueue = MessageQueue::new(capacity);
+		let mut queue: MessageQueue = MessageQueue::new(capacity);
 
 		for index in 0..capacity {
 			assert!(queue.push(message(index)).is_none());
@@ -154,13 +149,11 @@ mod queue {
 
 		assert_eq!(
 			queue.pop_front().expect("restored message").channel,
-
 			"channel-0"
 		);
 
 		assert_eq!(
 			queue.pop_front().expect("next message").channel,
-
 			"channel-1"
 		);
 	}
@@ -171,7 +164,7 @@ mod queue {
 	fn outbound_queue_clear_empties_ring_and_keeps_dropped_count() {
 		let capacity = MaxQueuedMessages::Const;
 
-		let mut queue:MessageQueue = MessageQueue::new(capacity);
+		let mut queue: MessageQueue = MessageQueue::new(capacity);
 
 		for index in 0..capacity + 1 {
 			queue.push(message(index));
@@ -191,7 +184,6 @@ mod queue {
 
 		assert_eq!(
 			queue.pop_front().expect("queued after clear").channel,
-
 			"channel-2"
 		);
 	}
@@ -201,7 +193,7 @@ mod queue {
 	/// rather than a silent discard path.
 	#[test]
 	fn outbound_queue_zero_capacity_retains_nothing_and_counts_refusal() {
-		let mut queue:MessageQueue = MessageQueue::new(0);
+		let mut queue: MessageQueue = MessageQueue::new(0);
 
 		let refused =
 			queue.push(message(0)).expect("refused when capacity is zero");

@@ -5,22 +5,26 @@
 ///
 /// # Errors
 ///
-/// Returns `InstallError::ContractInstallError::FilesystemIO` when the file cannot be read and
-/// `InstallError::ContractInstallError::ChecksumMismatch` when the digests differ.
-pub fn Fn(Path:&Path, Expected:&str) -> Result<(), InstallError::ContractInstallError> {
-
+/// Returns `InstallError::ContractInstallError::FilesystemIO` when the file
+/// cannot be read and `InstallError::ContractInstallError::ChecksumMismatch`
+/// when the digests differ.
+pub fn Fn(
+	Path: &Path,
+	Expected: &str,
+) -> Result<(), InstallError::ContractInstallError> {
 	let Expected = Expected.trim();
 
 	if Expected.is_empty() {
 		return Ok(());
 	}
 
-	let (Actual, _) = Hosted::Digest::Stream::Read(Path)
-		.map_err(|Error| InstallError::ContractInstallError::FilesystemIO(Error.to_string()))?;
+	let (Actual, _) = Hosted::Digest::Stream::Read(Path).map_err(|Error| {
+		InstallError::ContractInstallError::FilesystemIO(Error.to_string())
+	})?;
 
 	if !Actual.eq_ignore_ascii_case(Expected) {
 		return Err(InstallError::ContractInstallError::ChecksumMismatch {
-			Expected:Expected.to_string(),
+			Expected: Expected.to_string(),
 			Actual,
 		});
 	}
@@ -37,9 +41,7 @@ use std::{
 };
 
 use serde_json::Value;
-
 use zip::ZipArchive;
-
 use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
 
 use crate::{

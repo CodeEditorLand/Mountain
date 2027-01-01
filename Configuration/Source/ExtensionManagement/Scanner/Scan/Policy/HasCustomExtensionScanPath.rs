@@ -28,7 +28,6 @@
 /// Returns true when the launch overrides or environment customise extension
 /// scan roots.
 pub(crate) fn Fn() -> bool {
-
 	let Overrides = crate::CLI::LaunchOverrides::Get();
 
 	let HasExtend = match Hosted::Environment::Read::String(
@@ -45,26 +44,20 @@ pub(crate) fn Fn() -> bool {
 
 	Detect(
 		Overrides.ExtensionsDir.is_some(),
-
 		!Overrides.ExtensionDevelopmentPath.is_empty(),
-
 		Hosted::Environment::Read::String(
 			ExtensionScan::Environment::LodgeEnvKey::Const,
 		)
 		.is_some(),
-
 		Hosted::Environment::Read::String(
 			ExtensionScan::Environment::ProbeEnvKey::Const,
 		)
 		.is_some(),
-
 		HasExtend,
-
 		Hosted::Environment::Read::String(
 			ExtensionScan::Environment::ShipEnvKey::Const,
 		)
 		.is_some(),
-
 		ExtensionScan::Policy::IsEnabled::Fn(
 			ExtensionScan::Environment::SkipEnvKey::Const,
 		),
@@ -73,21 +66,20 @@ pub(crate) fn Fn() -> bool {
 
 /// Pure decision over already-resolved override signals.
 fn Detect(
-	HasExtensionsDirectory:bool,
+	HasExtensionsDirectory: bool,
 
-	HasExtensionDevelopmentPath:bool,
+	HasExtensionDevelopmentPath: bool,
 
-	HasLodge:bool,
+	HasLodge: bool,
 
-	HasProbe:bool,
+	HasProbe: bool,
 
-	HasExtend:bool,
+	HasExtend: bool,
 
-	HasShip:bool,
+	HasShip: bool,
 
-	SkipBuiltins:bool,
+	SkipBuiltins: bool,
 ) -> bool {
-
 	HasExtensionsDirectory
 		|| HasExtensionDevelopmentPath
 		|| HasLodge

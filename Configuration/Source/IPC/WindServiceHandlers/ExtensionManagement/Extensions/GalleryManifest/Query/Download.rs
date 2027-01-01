@@ -2,9 +2,8 @@
 
 /// `download`: fetch the extension's VSIX and answer its `file://` URI.
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest) async fn Fn(
-	Arguments:&[Value],
+	Arguments: &[Value],
 ) -> Result<Value, String> {
-
 	let Identifier = Arguments
 		.first()
 		.and_then(super::super::Parse::Identifier_From_Value::Fn)
@@ -21,7 +20,10 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 	let TargetPlatform =
 		super::super::Parse::Target_Platform_From_Args::Fn(Arguments);
 
-	let Options = Gallery::Options::Query_Options::OptionsQuery_Options::From_Args(Arguments);
+	let Options =
+		Gallery::Options::Query_Options::OptionsQuery_Options::From_Args(
+			Arguments,
+		);
 
 	// Opt-in `ReactorExtensionState` + `LAND_EXTENSION_INSTALL_PROACTOR`:
 	// single-flight the gallery download through the bounded proactor;
@@ -42,11 +44,8 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 
 	Gallery::API::Download::Download_With_Options::Fn(
 		&Identifier,
-
 		&Version,
-
 		&TargetPlatform,
-
 		&Options,
 	)
 	.await

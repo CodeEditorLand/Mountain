@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -12,7 +11,7 @@ fn Fn() {
 		let State = ConfigurationState::default();
 
 		// Scope filter: a workspace subscriber receives only workspace events.
-		let WorkspaceEvents:Arc<Mutex<Vec<Event>>> =
+		let WorkspaceEvents: Arc<Mutex<Vec<Event>>> =
 			Arc::new(Mutex::new(Vec::new()));
 
 		let WorkspaceSubscription = {
@@ -20,9 +19,7 @@ fn Fn() {
 
 			State.OnDidChangeMementoValue(
 				Scope::WorkSpace,
-
 				None,
-
 				move |Event| {
 					Sink.lock().expect("events lock").push(Event.clone());
 				},
@@ -32,13 +29,9 @@ fn Fn() {
 		State
 			.SetMementoValue(
 				Scope::Global,
-
 				"testChange".to_string(),
-
 				json!("foobar"),
-
 				Some(Target::Machine),
-
 				false,
 			)
 			.await;
@@ -48,13 +41,9 @@ fn Fn() {
 		State
 			.SetMementoValue(
 				Scope::WorkSpace,
-
 				"testChange".to_string(),
-
 				json!("foobar"),
-
 				Some(Target::Machine),
-
 				false,
 			)
 			.await;
@@ -62,13 +51,9 @@ fn Fn() {
 		State
 			.SetMementoValue(
 				Scope::WorkSpace,
-
 				"testChange2".to_string(),
-
 				json!("foobar"),
-
 				Some(Target::Machine),
-
 				false,
 			)
 			.await;
@@ -80,13 +65,9 @@ fn Fn() {
 		State
 			.SetMementoValue(
 				Scope::WorkSpace,
-
 				"after.unsubscribe".to_string(),
-
 				json!(true),
-
 				Some(Target::Machine),
-
 				false,
 			)
 			.await;
@@ -94,16 +75,15 @@ fn Fn() {
 		assert_eq!(WorkspaceEvents.lock().expect("events lock").len(), 2);
 
 		// Specific key filter: workspace `testChange` only.
-		let KeyEvents:Arc<Mutex<Vec<Event>>> = Arc::new(Mutex::new(Vec::new()));
+		let KeyEvents: Arc<Mutex<Vec<Event>>> =
+			Arc::new(Mutex::new(Vec::new()));
 
 		let KeySubscription = {
 			let Sink = Arc::clone(&KeyEvents);
 
 			State.OnDidChangeMementoValue(
 				Scope::WorkSpace,
-
 				Some("testChange"),
-
 				move |Event| {
 					Sink.lock().expect("events lock").push(Event.clone());
 				},
@@ -113,13 +93,9 @@ fn Fn() {
 		State
 			.SetMementoValue(
 				Scope::WorkSpace,
-
 				"testChange".to_string(),
-
 				json!("changed"),
-
 				Some(Target::Machine),
-
 				false,
 			)
 			.await;
@@ -127,13 +103,9 @@ fn Fn() {
 		State
 			.SetMementoValue(
 				Scope::Global,
-
 				"testChange".to_string(),
-
 				json!("other-scope"),
-
 				Some(Target::User),
-
 				false,
 			)
 			.await;
@@ -141,13 +113,9 @@ fn Fn() {
 		State
 			.SetMementoValue(
 				Scope::WorkSpace,
-
 				"testChange2".to_string(),
-
 				json!("other-key"),
-
 				Some(Target::Machine),
-
 				false,
 			)
 			.await;
@@ -177,7 +145,7 @@ fn Fn() {
 		KeySubscription.Unsubscribe();
 
 		// External flag: explicit external source vs default source.
-		let SourceEvents:Arc<Mutex<Vec<Event>>> =
+		let SourceEvents: Arc<Mutex<Vec<Event>>> =
 			Arc::new(Mutex::new(Vec::new()));
 
 		let SourceSubscription = {
@@ -185,9 +153,7 @@ fn Fn() {
 
 			State.OnDidChangeMementoValue(
 				Scope::WorkSpace,
-
 				None,
-
 				move |Event| {
 					Sink.lock().expect("events lock").push(Event.clone());
 				},
@@ -198,13 +164,9 @@ fn Fn() {
 		State
 			.SetMementoValue(
 				Scope::WorkSpace,
-
 				"testExternalChange".to_string(),
-
 				json!("foobar"),
-
 				Some(Target::Machine),
-
 				true,
 			)
 			.await;
@@ -221,7 +183,6 @@ fn Fn() {
 					.expect("external event")
 					.Body
 					.External,
-
 				true
 			);
 		}
@@ -230,13 +191,9 @@ fn Fn() {
 		State
 			.SetMementoValue(
 				Scope::WorkSpace,
-
 				"testChange3".to_string(),
-
 				json!("barfoo"),
-
 				Some(Target::Machine),
-
 				false,
 			)
 			.await;
@@ -247,11 +204,12 @@ fn Fn() {
 					.lock()
 					.expect("events lock")
 					.iter()
-					.find(|Event| Event.Body.Key.as_deref() == Some("testChange3"))
+					.find(|Event| {
+						Event.Body.Key.as_deref() == Some("testChange3")
+					})
 					.expect("internal event")
 					.Body
 					.External,
-
 				false
 			);
 		}
@@ -262,9 +220,7 @@ fn Fn() {
 		State
 			.ReplaceMementoValues(
 				Scope::WorkSpace,
-
 				BBTreeMap::from([("synced".to_string(), json!(1))]),
-
 				true,
 			)
 			.await;
@@ -289,7 +245,7 @@ fn Fn() {
 		SourceSubscription.Unsubscribe();
 
 		// Clear, missing clear, and clear-all semantics (global scope).
-		let ClearEvents:Arc<Mutex<Vec<Event>>> =
+		let ClearEvents: Arc<Mutex<Vec<Event>>> =
 			Arc::new(Mutex::new(Vec::new()));
 
 		let ClearSubscription = {
@@ -303,13 +259,9 @@ fn Fn() {
 		State
 			.SetMementoValue(
 				Scope::Global,
-
 				"removable".to_string(),
-
 				json!(1),
-
 				Some(Target::Machine),
-
 				false,
 			)
 			.await;
@@ -347,13 +299,9 @@ fn Fn() {
 		State
 			.SetMementoValue(
 				Scope::Global,
-
 				"one".to_string(),
-
 				json!(1),
-
 				Some(Target::Machine),
-
 				false,
 			)
 			.await;
@@ -361,13 +309,9 @@ fn Fn() {
 		State
 			.SetMementoValue(
 				Scope::Global,
-
 				"two".to_string(),
-
 				json!(2),
-
 				Some(Target::User),
-
 				false,
 			)
 			.await;
@@ -403,13 +347,9 @@ fn Fn() {
 		State
 			.SetMementoValue(
 				Scope::Global,
-
 				"same".to_string(),
-
 				json!({"a": 1}),
-
 				Some(Target::Machine),
-
 				false,
 			)
 			.await;
@@ -419,13 +359,9 @@ fn Fn() {
 		State
 			.SetMementoValue(
 				Scope::Global,
-
 				"same".to_string(),
-
 				json!({"a": 1}),
-
 				Some(Target::Machine),
-
 				false,
 			)
 			.await;
@@ -439,6 +375,7 @@ fn Fn() {
 use std::sync::{Arc, Mutex};
 
 use serde_json::json;
+use bbtree::unsync::BBTreeMap;
 
 use crate::ApplicationState::State::ConfigurationState::{
 	MementoChange::{
@@ -449,5 +386,3 @@ use crate::ApplicationState::State::ConfigurationState::{
 	},
 	StateConfigurationState as ConfigurationState,
 };
-
-use bbtree::unsync::BBTreeMap;

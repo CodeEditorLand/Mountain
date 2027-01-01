@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl DebugDebugStateRow {
-
 	/// Returns the raw JSON values for all stored breakpoints, suitable for
 	/// returning directly from `debug:getBreakpoints`.
 	pub fn GetBreakpoints(&self) -> Vec<serde_json::Value> {
@@ -20,7 +19,6 @@ impl DebugDebugStateRow {
 
 #[cfg(feature = "ReactorDebug")]
 impl DebugDebugStateRow {
-
 	/// Returns the raw JSON values for all stored breakpoints, suitable for
 	/// returning directly from `debug:getBreakpoints`.
 	pub fn GetBreakpoints(&self) -> Vec<serde_json::Value> {
@@ -35,9 +33,9 @@ impl DebugDebugStateRow {
 }
 
 use std::sync::{
-		Arc,
-		atomic::{AtomicU64, Ordering},
-	};
+	Arc,
+	atomic::{AtomicU64, Ordering},
+};
 
 use parking_lot::Mutex;
 

@@ -1,8 +1,7 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadLanguageModels::Values::URLOfValue: URI parser
 
 /// Parses a URI string or component record into a `URL`.
-pub(in super::super) fn Fn(Raw:&Value) -> Option<Url> {
-
+pub(in super::super) fn Fn(Raw: &Value) -> Option<Url> {
 	match Raw {
 		Value::String(Text) => Url::parse(Text).ok(),
 
@@ -26,13 +25,9 @@ pub(in super::super) fn Fn(Raw:&Value) -> Option<Url> {
 
 			let Text = Hosted::URL::Build::Fn(
 				Object.get("scheme").and_then(Value::as_str).unwrap_or("file"),
-
 				Authority,
-
 				&Joined,
-
 				Object.get("query").and_then(Value::as_str).unwrap_or(""),
-
 				Object.get("fragment").and_then(Value::as_str).unwrap_or(""),
 			);
 
@@ -44,5 +39,4 @@ pub(in super::super) fn Fn(Raw:&Value) -> Option<Url> {
 }
 
 use serde_json::Value;
-
 use url::Url;

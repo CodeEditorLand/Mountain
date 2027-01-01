@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	// `default()` must be valid outside a Tokio runtime: the reactor handle
 	// starts with an empty snapshot and spawns nothing.
 	let State = ProviderRegistration::default();
@@ -36,7 +35,6 @@ fn Fn() {
 }
 
 use Common::LanguageFeature::DTO::ProviderType;
-
 use serde_json::json;
 
 use crate::ApplicationState::{
@@ -44,19 +42,18 @@ use crate::ApplicationState::{
 	State::ExtensionState::ProviderRegistration::ExtensionStateProviderRegistrationRow as ProviderRegistration,
 };
 
-fn Provider(Handle:u32, Language:&str) -> ProviderRegistrationDTO {
-
+fn Provider(Handle: u32, Language: &str) -> ProviderRegistrationDTO {
 	ProviderRegistrationDTO {
-		ExtensionIdentifier:json!("ext.one"),
+		ExtensionIdentifier: json!("ext.one"),
 
 		Handle,
 
-		Options:None,
+		Options: None,
 
-		ProviderType:ProviderType::DTOProviderType::Hover,
+		ProviderType: ProviderType::DTOProviderType::Hover,
 
-		Selector:json!([{ "language": Language }]),
+		Selector: json!([{ "language": Language }]),
 
-		SideCarIdentifier:"cocoon-main".to_string(),
+		SideCarIdentifier: "cocoon-main".to_string(),
 	}
 }

@@ -25,15 +25,14 @@
 /// Returns the IPC error string when forwarding to Cocoon fails.
 #[command]
 pub async fn MountainWebviewPostMessageFromGuest(
-	ApplicationHandle:AppHandle,
+	ApplicationHandle: AppHandle,
 
-	Handle:String,
+	Handle: String,
 
-	Message:Value,
+	Message: Value,
 ) -> Result<(), String> {
-
 	match {
-		let Eliminated:Arc<dyn IPC::Provider::IPCProviderTrait> = {
+		let Eliminated: Arc<dyn IPC::Provider::IPCProviderTrait> = {
 			let RunTime = ApplicationHandle
 				.state::<Arc<ApplicationRunTime>>()
 				.inner()
@@ -46,9 +45,7 @@ pub async fn MountainWebviewPostMessageFromGuest(
 	}
 	.SendNotificationToSideCar(
 		"cocoon-main".into(),
-
 		"$onDidReceiveMessage".into(),
-
 		json!([Handle, Message]),
 	)
 	.await
@@ -56,7 +53,6 @@ pub async fn MountainWebviewPostMessageFromGuest(
 		Err(Error) => {
 			dev_log!(
 				"ipc",
-
 				"error: [Track/Webview] Failed to forward webview message to \
 				 Cocoon: {}",
 				Error
@@ -78,9 +74,7 @@ use Common::{
 	IPC,
 	IPC::Provider::IPCProviderTrait as _,
 };
-
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Manager, command};
 
 use crate::{

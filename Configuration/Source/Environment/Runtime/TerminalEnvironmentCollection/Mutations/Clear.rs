@@ -1,8 +1,7 @@
 //! # LibraryMountain::Environment::Runtime::TerminalEnvironmentCollection::Mutations::Clear: leaf
 
 /// Removes all variable mutations for the given extension.
-pub fn Fn(ExtensionID:&str) {
-
+pub fn Fn(ExtensionID: &str) {
 	Get().update(ExtensionID, |_, Entry| {
 		Entry.Mutators.clear();
 	});

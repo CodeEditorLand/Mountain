@@ -6,7 +6,6 @@ use ::Reactor::{
 	Actor::{Outbox, Reactor},
 	Latest,
 };
-
 use bbtree::unsync::BBTreeMap;
 
 use super::{
@@ -14,7 +13,6 @@ use super::{
 	Snapshot::ReactorSnapshotRowType as Snapshot,
 	StartOutcome::ReactorStartOutcome as StartOutcome,
 };
-
 use crate::ApplicationState::{
 	DTO::Surface::TerminalStateDTO::SurfaceTerminalStateDTO as TerminalStateDTO,
 	State::FeatureState::Surface::Terminals::AutoReplyRule::TerminalsAutoReplyRule as AutoReplyRule,
@@ -28,36 +26,37 @@ use crate::ApplicationState::{
 /// replying, so writers that await the reply can immediately observe it and
 /// synchronous readers never block on a mutex.
 pub struct TerminalRegistryReactor {
-
 	/// Active terminals owned by this actor.
-	ActiveTerminals:BBTreeMap<u64, Arc<TerminalStateDTO>>,
+	ActiveTerminals: BBTreeMap<u64, Arc<TerminalStateDTO>>,
 
 	/// Revived old-id to new-id map owned by this actor.
-	RevivedIDMap:BBTreeMap<u64, u64>,
+	RevivedIDMap: BBTreeMap<u64, u64>,
 
 	/// Session-wide auto-reply rules owned by this actor.
-	AutoReplies:Vec<AutoReplyRule>,
+	AutoReplies: Vec<AutoReplyRule>,
 
 	/// Next terminal identifier counter owned by this actor.
-	NextTerminalIdentifier:u64,
+	NextTerminalIdentifier: u64,
 
 	/// Latest-value cell shared with the handle's snapshot readers.
-	Snapshot:Latest<Arc<Snapshot>>,
+	Snapshot: Latest<Arc<Snapshot>>,
 }
 
 impl TerminalRegistryReactor {
-
 	/// Creates a reactor owning the registry described by `Initial` and
 	/// publishing snapshots to `Snapshot`.
-	pub fn new(Initial:Arc<Snapshot>, Snapshot:Latest<Arc<Snapshot>>) -> Self {
+	pub fn new(
+		Initial: Arc<Snapshot>,
+		Snapshot: Latest<Arc<Snapshot>>,
+	) -> Self {
 		Self {
-			ActiveTerminals:Initial.ActiveTerminals.clone(),
+			ActiveTerminals: Initial.ActiveTerminals.clone(),
 
-			RevivedIDMap:Initial.RevivedIDMap.clone(),
+			RevivedIDMap: Initial.RevivedIDMap.clone(),
 
-			AutoReplies:Initial.AutoReplies.clone(),
+			AutoReplies: Initial.AutoReplies.clone(),
 
-			NextTerminalIdentifier:Initial.NextTerminalIdentifier,
+			NextTerminalIdentifier: Initial.NextTerminalIdentifier,
 
 			Snapshot,
 		}
@@ -66,24 +65,27 @@ impl TerminalRegistryReactor {
 	/// Publishes a fresh immutable snapshot of the owned registry.
 	fn Publish(&self) {
 		self.Snapshot.publish(Arc::new(Snapshot {
-			ActiveTerminals:self.ActiveTerminals.clone(),
+			ActiveTerminals: self.ActiveTerminals.clone(),
 
-			RevivedIDMap:self.RevivedIDMap.clone(),
+			RevivedIDMap: self.RevivedIDMap.clone(),
 
-			AutoReplies:self.AutoReplies.clone(),
+			AutoReplies: self.AutoReplies.clone(),
 
-			NextTerminalIdentifier:self.NextTerminalIdentifier,
+			NextTerminalIdentifier: self.NextTerminalIdentifier,
 		}));
 	}
 }
 
 impl Reactor for TerminalRegistryReactor {
-
 	type Command = Command;
 
 	type Event = ();
 
-	fn handle(&mut self, command:Self::Command, _out:&mut Outbox<Self::Event>) {
+	fn handle(
+		&mut self,
+		command: Self::Command,
+		_out: &mut Outbox<Self::Event>,
+	) {
 		match command {
 			Command::AddOrUpdate { id, terminal, reply } => {
 				let _ = self.ActiveTerminals.insert(id, Arc::new(terminal));
@@ -146,7 +148,6 @@ impl Reactor for TerminalRegistryReactor {
 				match Existing {
 					// A default answer never replaces a custom one.
 					Some(Index)
-
 						if self.AutoReplies[Index].UseCustomAnswer
 							&& !rule.UseCustomAnswer => {},
 
@@ -263,9 +264,9 @@ impl Reactor for TerminalRegistryReactor {
 						};
 
 						Some(StartOutcome {
-							Name:State.Name.clone(),
+							Name: State.Name.clone(),
 
-							PID:State.OSProcessIdentifier.unwrap_or(0),
+							PID: State.OSProcessIdentifier.unwrap_or(0),
 
 							Replay,
 						})
@@ -295,7 +296,6 @@ impl Reactor for TerminalRegistryReactor {
 
 							if State.PendingOutput.len() > MaxBufferedBytes {
 								let DropCount = State.PendingOutput.len()
-
 									- MaxBufferedBytes;
 
 								State.PendingOutput.drain(..DropCount);

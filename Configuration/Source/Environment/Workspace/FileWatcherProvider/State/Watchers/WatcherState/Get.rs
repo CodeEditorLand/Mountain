@@ -1,13 +1,12 @@
 //! # LibraryMountain::Environment::Workspace::FileWatcherProvider::State::Watchers::WatcherState::Get: leaf
 
 impl WatcherState {
-
 	/// Obtain (or create) the global WatcherState. The forwarder task is
 	/// spawned on first access. Must be called from within a tokio runtime.
-	pub fn Get(env:&MountainEnvironment) -> Arc<WatcherState> {
+	pub fn Get(env: &MountainEnvironment) -> Arc<WatcherState> {
 		// One WatcherState per process - the backing notify watchers are
 		// cheap and multiplex fine, and we want a single forwarder task.
-		static Global:OnceLock<Arc<WatcherState>> = OnceLock::new();
+		static Global: OnceLock<Arc<WatcherState>> = OnceLock::new();
 
 		use std::sync::OnceLock;
 
@@ -20,14 +19,14 @@ impl WatcherState {
 				>(4096);
 
 				let state = Arc::new(WatcherState {
-					Aliases:Arc::new(Mutex::new(BBTreeMap::new())),
-					Clock:Hosted::Time::System_Clock::New(),
-					DedupIndex:Arc::new(Mutex::new(BBTreeMap::new())),
-					Deferred:Arc::new(Mutex::new(BBTreeMap::new())),
-					Entries:Arc::new(Mutex::new(BBTreeMap::new())),
-					EventSender:tx,
-					Filters:Arc::new(Mutex::new(BBTreeMap::new())),
-					HandleToPrimary:Arc::new(Mutex::new(BBTreeMap::new())),
+					Aliases: Arc::new(Mutex::new(BBTreeMap::new())),
+					Clock: Hosted::Time::System_Clock::New(),
+					DedupIndex: Arc::new(Mutex::new(BBTreeMap::new())),
+					Deferred: Arc::new(Mutex::new(BBTreeMap::new())),
+					Entries: Arc::new(Mutex::new(BBTreeMap::new())),
+					EventSender: tx,
+					Filters: Arc::new(Mutex::new(BBTreeMap::new())),
+					HandleToPrimary: Arc::new(Mutex::new(BBTreeMap::new())),
 				});
 
 				// The forwarder task holds a clone of the environment; state
@@ -36,10 +35,12 @@ impl WatcherState {
 
 				let state_clone = state.clone();
 
-				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-					use tauri::Emitter;
+				Hosted::Execution::Spawn::Owned(
+					Hosted::Execution::Lane::ExecutionLane::Background,
+					async move {
+						use tauri::Emitter;
 
-					while let Some(
+						while let Some(
 						Common::FileSystem::Watcher::Event::WatcherEventRow {
 							Handle,
 							Kind,
@@ -282,7 +283,9 @@ impl WatcherState {
 
 						futures::future::join_all(Sends).await;
 					}
-				}).expect("Hosted::Execution spawn requires a Tokio runtime");
+					},
+				)
+				.expect("Hosted::Execution spawn requires a Tokio runtime");
 
 				state
 			})
@@ -290,10 +293,13 @@ impl WatcherState {
 	}
 }
 
-use std::{path::PathBuf, sync::{Arc, Mutex}, time::{Duration, Instant}};
+use std::{
+	path::PathBuf,
+	sync::{Arc, Mutex},
+	time::{Duration, Instant},
+};
 
 use bbtree::unsync::BBTreeMap;
-
 use Common::{
 	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
@@ -301,13 +307,9 @@ use Common::{
 	IPC,
 	IPC::{Provider::IPCProviderTrait as _, SkyEvent},
 };
-
 use async_trait::async_trait;
-
 use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};
-
 use serde_json::json;
-
 use tokio::sync::mpsc as TokioMPSC;
 
 use super::{
@@ -327,5 +329,4 @@ use super::{
 	},
 	WatchersWatcherState as WatcherState,
 };
-
 use crate::dev_log;

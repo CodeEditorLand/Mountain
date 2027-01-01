@@ -2,16 +2,13 @@
 
 #[cfg(not(feature = "ReactorWorkspaceState"))]
 impl WorkspaceStateWorkspaceStateRow {
-
 	/// Sets the workspace trust status.
-	pub fn SetTrustStatus(&self, trusted:bool) {
+	pub fn SetTrustStatus(&self, trusted: bool) {
 		self.IsTrusted.store(trusted, AtomicOrdering::Relaxed);
 
 		dev_log!(
 			"workspaces",
-
 			"[WorkspaceState] Trust status set to: {}",
-
 			trusted
 		);
 	}
@@ -19,7 +16,6 @@ impl WorkspaceStateWorkspaceStateRow {
 
 #[cfg(feature = "ReactorWorkspaceState")]
 impl WorkspaceStateWorkspaceStateRow {
-
 	/// Sets the workspace trust status.
 	///
 	/// # Reactor mode
@@ -28,14 +24,12 @@ impl WorkspaceStateWorkspaceStateRow {
 	/// `SetTrusted` command to the workspace-state reactor and awaits the
 	/// reply sent after the new immutable snapshot is published. The default
 	/// mode signature is the synchronous atomic store.
-	pub async fn SetTrustStatus(&self, trusted:bool) {
+	pub async fn SetTrustStatus(&self, trusted: bool) {
 		self.Handle.SetTrusted(trusted).await;
 
 		dev_log!(
 			"workspaces",
-
 			"[WorkspaceState] Trust status set to: {}",
-
 			trusted
 		);
 	}

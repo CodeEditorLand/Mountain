@@ -5,35 +5,32 @@
 ///
 /// # Errors
 ///
-/// Returns `Common::ErrorCommon` when the document is not open or `Encoding` is empty.
+/// Returns `Common::ErrorCommon` when the document is not open or `Encoding` is
+/// empty.
 pub(crate) async fn Fn(
-	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment: &crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	uri:&Url,
+	uri: &Url,
 
-	encoding:&str,
+	encoding: &str,
 ) -> Result<bool, Error_Common::ErrorCommon> {
-
 	dev_log!(
 		"model",
-
 		"[DocumentProvider] Setting encoding={} for: {}",
-
 		encoding,
-
 		uri
 	);
 
 	if encoding.is_empty() {
 		return Err(Error_Common::ErrorCommon::InvalidArgument {
-			ArgumentName:"Encoding".into(),
-			Reason:"Encoding must not be empty".into(),
+			ArgumentName: "Encoding".into(),
+			Reason: "Encoding must not be empty".into(),
 		});
 	}
 
 	let mut Changed = false;
 
-	let mut UpdateDocument = |_:&str, Document:&mut DocumentStateDTO| {
+	let mut UpdateDocument = |_: &str, Document: &mut DocumentStateDTO| {
 		Changed = Document.Encoding != encoding;
 
 		Document.Encoding = encoding.to_string();
@@ -45,7 +42,7 @@ pub(crate) async fn Fn(
 		.Feature
 		.Documents
 		.OpenDocuments
-		.update(uri.as_str(), |Key:&String, Document| {
+		.update(uri.as_str(), |Key: &String, Document| {
 			UpdateDocument(Key.as_str(), Document)
 		})
 		.is_none();
@@ -62,17 +59,15 @@ pub(crate) async fn Fn(
 
 	if Missing {
 		return Err(Error_Common::ErrorCommon::InvalidArgument {
-			ArgumentName:"URI".into(),
-			Reason:format!("Document is not open: {}", uri),
+			ArgumentName: "URI".into(),
+			Reason: format!("Document is not open: {}", uri),
 		});
 	}
 
 	if Changed {
 		super::Notifications::NotifyEncodingChanged::Fn(
 			Environment,
-
 			uri,
-
 			encoding,
 		)
 		.await;
@@ -82,7 +77,6 @@ pub(crate) async fn Fn(
 }
 
 use Common::Error::Common as Error_Common;
-
 use url::Url;
 
 use crate::{

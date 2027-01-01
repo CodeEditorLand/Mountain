@@ -9,4 +9,4 @@
 //! - Bytes, not characters.
 
 /// Maximum method name length
-pub const Const:usize = 128;
+pub const Const: usize = 128;

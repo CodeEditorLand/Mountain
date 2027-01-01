@@ -6,7 +6,6 @@ use ::Reactor::{
 	Actor::{Outbox, Reactor},
 	Latest,
 };
-
 use bbtree::unsync::BBTreeSet;
 
 use super::Command::Command;
@@ -19,24 +18,22 @@ use super::Command::Command;
 /// before replying, so readers observe immutable snapshots and never block on a
 /// mutex.
 pub struct WorkingCopyReactor {
-
 	/// The dirty-URI set owned by this actor.
-	DirtyURIs:BBTreeSet<String>,
+	DirtyURIs: BBTreeSet<String>,
 
 	/// Latest-value cell shared with the handle's snapshot readers.
-	Snapshot:Latest<Arc<BBTreeSet<String>>>,
+	Snapshot: Latest<Arc<BBTreeSet<String>>>,
 }
 
 impl WorkingCopyReactor {
-
 	/// Creates a reactor owning `Initial` and publishing snapshots to
 	/// `Snapshot`.
 	pub fn new(
-		Initial:Arc<BBTreeSet<String>>,
+		Initial: Arc<BBTreeSet<String>>,
 
-		Snapshot:Latest<Arc<BBTreeSet<String>>>,
+		Snapshot: Latest<Arc<BBTreeSet<String>>>,
 	) -> Self {
-		Self { DirtyURIs:(*Initial).clone(), Snapshot }
+		Self { DirtyURIs: (*Initial).clone(), Snapshot }
 	}
 
 	/// Publishes a fresh immutable set built from the actor-owned entries.
@@ -46,12 +43,15 @@ impl WorkingCopyReactor {
 }
 
 impl Reactor for WorkingCopyReactor {
-
 	type Command = Command;
 
 	type Event = ();
 
-	fn handle(&mut self, command:Self::Command, _out:&mut Outbox<Self::Event>) {
+	fn handle(
+		&mut self,
+		command: Self::Command,
+		_out: &mut Outbox<Self::Event>,
+	) {
 		match command {
 			Command::SetDirty { uri, dirty, reply } => {
 				if dirty {

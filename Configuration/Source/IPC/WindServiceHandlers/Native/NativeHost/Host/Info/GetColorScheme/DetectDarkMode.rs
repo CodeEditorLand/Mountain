@@ -2,19 +2,15 @@
 
 /// Detects the platform dark-mode preference; runs once per process.
 pub(super) fn Fn() -> bool {
-
 	// runs once then cached via OnceLock
 	#[cfg(target_os = "macos")]
 	{
 		Hosted::Process::Run::Block(
 			&Hosted::Process::Specification::New("defaults").With_Arguments([
 				"read",
-
 				"-g",
-
 				"AppleInterfaceStyle",
 			]),
-
 			&Hosted::Process::Cancellation::New(),
 		)
 		.ok()
@@ -27,14 +23,11 @@ pub(super) fn Fn() -> bool {
 		Hosted::Process::Run::Block(
 			&Hosted::Process::Specification::New("reg").With_Arguments([
 				"query",
-
 				"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\\
 				 Personalize",
 				"/v",
-
 				"AppsUseLightTheme",
 			]),
-
 			&Hosted::Process::Cancellation::New(),
 		)
 		.ok()
@@ -51,18 +44,14 @@ pub(super) fn Fn() -> bool {
 		if Hosted::Process::Run::Block(
 			&Hosted::Process::Specification::New("gsettings").With_Arguments([
 				"get",
-
 				"org.gnome.desktop.interface",
-
 				"color-scheme",
 			]),
-
 			&Hosted::Process::Cancellation::New(),
 		)
 		.ok()
 		.map(|O| O.Stdout.Text().contains("dark"))
 		.unwrap_or(false)
-
 		{
 			return true;
 		}
@@ -70,18 +59,14 @@ pub(super) fn Fn() -> bool {
 		if Hosted::Process::Run::Block(
 			&Hosted::Process::Specification::New("gsettings").With_Arguments([
 				"get",
-
 				"org.gnome.desktop.interface",
-
 				"gtk-theme",
 			]),
-
 			&Hosted::Process::Cancellation::New(),
 		)
 		.ok()
 		.map(|O| O.Stdout.Text().to_lowercase().contains("dark"))
 		.unwrap_or(false)
-
 		{
 			return true;
 		}
@@ -89,7 +74,6 @@ pub(super) fn Fn() -> bool {
 		if Hosted::Environment::Read::String("KDE_COLOR_SCHEME")
 			.map(|V| V.to_lowercase().contains("dark"))
 			.unwrap_or(false)
-
 		{
 			return true;
 		}
@@ -97,7 +81,6 @@ pub(super) fn Fn() -> bool {
 		Hosted::Process::Run::Block(
 			&Hosted::Process::Specification::New("xfconf-query")
 				.With_Arguments(["-c", "xsettings", "-p", "/Net/ThemeName"]),
-
 			&Hosted::Process::Cancellation::New(),
 		)
 		.ok()

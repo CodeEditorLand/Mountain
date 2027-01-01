@@ -21,21 +21,19 @@ use Reactor::Ring;
 use super::Failure::Failure;
 
 /// Maximum failures retained by the process-wide failure ring.
-pub const CAPACITY:usize = 64;
+pub const CAPACITY: usize = 64;
 
 /// A bounded, thread-safe ring of recent native failures.
 #[derive(Debug)]
 pub struct FailureRing {
-
 	/// Guarded bounded ring, oldest first.
-	inner:Mutex<Ring<Failure>>,
+	inner: Mutex<Ring<Failure>>,
 }
 
 impl FailureRing {
-
 	/// Build an empty failure ring bounded to `capacity` records.
-	pub fn new(capacity:usize) -> Self {
-		Self { inner:Mutex::new(Ring::new(capacity)) }
+	pub fn new(capacity: usize) -> Self {
+		Self { inner: Mutex::new(Ring::new(capacity)) }
 	}
 
 	/// Lock the ring, recovering a poisoned guard.
@@ -54,7 +52,7 @@ impl FailureRing {
 	pub fn dropped(&self) -> u64 { self.lock().dropped() }
 
 	/// Append one failure, evicting the oldest record when full.
-	pub fn push(&self, failure:Failure) {
+	pub fn push(&self, failure: Failure) {
 		let mut ring = self.lock();
 
 		let _ = ring.push(failure);

@@ -23,15 +23,14 @@
 /// Routes model and textFile commands to a refusal when the capability is
 /// not compiled in.
 pub(crate) async fn route(
-	_ApplicationHandle:tauri::AppHandle,
+	_ApplicationHandle: tauri::AppHandle,
 
-	_RunTime:Arc<ApplicationRunTime>,
+	_RunTime: Arc<ApplicationRunTime>,
 
-	command:&str,
+	command: &str,
 
-	_Arguments:Vec<Value>,
+	_Arguments: Vec<Value>,
 ) -> Option<Result<Value, String>> {
-
 	match command {
 		Store::Foundation::Vocabulary::IPC::Text_File_Read
 		| Store::Foundation::Vocabulary::IPC::Text_File_Write

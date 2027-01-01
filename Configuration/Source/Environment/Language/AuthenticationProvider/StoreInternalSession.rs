@@ -3,13 +3,12 @@
 /// Stores a synthesized internal-provider session, notifies Cocoon and
 /// re-evaluates the chat model access list.
 pub(crate) async fn Fn(
-	Environment:&MountainEnvironment,
+	Environment: &MountainEnvironment,
 
-	ProviderID:&str,
+	ProviderID: &str,
 
 	Session:&Authentication::DTO::Session::AuthenticationSession::SessionAuthenticationSession,
 ) -> Result<Value, Error_Common::ErrorCommon> {
-
 	let Serialized = SerializeSession::Fn(Session)?;
 
 	crate::MainThreadWrite!(
@@ -19,7 +18,6 @@ pub(crate) async fn Fn(
 			.MainThread
 			.Services
 			.AuthenticationSessions,
-
 		Insert(SessionKey::Fn(ProviderID, &Session.ID), Serialized.clone())
 	);
 

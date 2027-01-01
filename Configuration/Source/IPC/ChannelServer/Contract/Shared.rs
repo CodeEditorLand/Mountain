@@ -4,9 +4,7 @@ pub type ContractShared = Arc<Mutex<State>>;
 use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
-
 use tauri::{AppHandle, Manager};
-
 use tokio::sync::Mutex;
 
 use crate::{

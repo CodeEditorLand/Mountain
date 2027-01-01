@@ -2,11 +2,9 @@
 
 #[cfg(not(feature = "ReactorDecorations"))]
 impl Default for DecorationsDecorationsState {
-
 	fn default() -> Self {
 		dev_log!(
 			"decorations",
-
 			"[DecorationsState] Initializing default decorations state..."
 		);
 
@@ -28,11 +26,9 @@ impl Default for DecorationsDecorationsState {
 /// async write.
 #[cfg(feature = "ReactorDecorations")]
 impl Default for DecorationsDecorationsState {
-
 	fn default() -> Self {
 		dev_log!(
 			"decorations",
-
 			"[DecorationsState] Initializing default decorations state..."
 		);
 
@@ -46,7 +42,6 @@ impl Default for DecorationsDecorationsState {
 	}
 }
 
-
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
@@ -58,4 +53,3 @@ use serde_json::Value;
 use crate::dev_log;
 
 use crate::ApplicationState::State::FeatureState::Editor::Decorations::DecorationsState::DecorationsDecorationsState;
-

@@ -7,15 +7,14 @@
 ///
 /// Returns the transport error text when the extension host is unavailable.
 pub async fn Fn(
-	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment: &crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	ID:&str,
+	ID: &str,
 
-	Name:&str,
+	Name: &str,
 
-	Content:&str,
+	Content: &str,
 ) -> Result<Value, String> {
-
 	if ID.is_empty() {
 		return Err(
 			"profileContent.saveProfile requires a non-empty handler id"
@@ -25,11 +24,8 @@ pub async fn Fn(
 
 	let Result = Vine::Client::Dispatch::SendRequest::Fn(
 		"cocoon-main",
-
 		"ExtHostProfileContentHandlers$saveProfile".to_string(),
-
 		json!([ID, Name, Content]),
-
 		5000,
 	)
 	.await
@@ -37,10 +33,8 @@ pub async fn Fn(
 
 	crate::MainThreadWrite!(
 		Environment.ApplicationState.Feature.MainThread.Services.ProfileContent,
-
 		Insert(
 			ID.to_string(),
-
 			json!({ "content": Content, "name": Name, "result": Result }),
 		)
 	);

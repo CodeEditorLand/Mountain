@@ -1,14 +1,12 @@
 impl IPCConfigurationBridge {
-
 	/// Convert Wind configuration to Mountain format
 	pub(in crate::IPC::ConfigurationBridge) async fn ConvertToMountainConfiguration(
 		&self,
 
-		wind_config:WindDesktopConfiguration,
+		wind_config: WindDesktopConfiguration,
 	) -> Result<serde_json::Value, String> {
 		dev_log!(
 			"config",
-
 			"[ConfigurationBridge] Converting Wind config to Mountain format"
 		);
 

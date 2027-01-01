@@ -2,20 +2,18 @@
 
 /// Runs one deduplicated request and fans its result out to every waiter.
 pub(crate) async fn Fn(
-	SideCarIdentifier:String,
+	SideCarIdentifier: String,
 
-	Method:String,
+	Method: String,
 
-	Parameters:Value,
+	Parameters: Value,
 
-	TimeoutMilliseconds:u64,
+	TimeoutMilliseconds: u64,
 
-	DeduplicationKey:String,
+	DeduplicationKey: String,
 ) -> Result<Value, Error_Common::ErrorCommon> {
-
 	let MapKey = format!(
 		"{}\u{1f}{}\u{1f}{}",
-
 		SideCarIdentifier, Method, DeduplicationKey
 	);
 
@@ -37,7 +35,7 @@ pub(crate) async fn Fn(
 		} else {
 			let (Sender, Receiver) = oneshot::channel();
 
-			Guard.insert(MapKey.clone(), DedupEntry { Waiters:vec![Sender] });
+			Guard.insert(MapKey.clone(), DedupEntry { Waiters: vec![Sender] });
 
 			(Receiver, true)
 		}
@@ -48,39 +46,39 @@ pub(crate) async fn Fn(
 
 		let SideCarForTask = SideCarIdentifier.clone();
 
-		Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-			let Outcome = SendRequestRaw(
-				&SideCarForTask,
+		Hosted::Execution::Spawn::Owned(
+			Hosted::Execution::Lane::ExecutionLane::Background,
+			async move {
+				let Outcome = SendRequestRaw(
+					&SideCarForTask,
+					Method,
+					Parameters,
+					TimeoutMilliseconds,
+				)
+				.await;
 
-				Method,
+				if let Some(Entry) = {
+					let mut Guard = match DedupTable().lock() {
+						Ok(Guard) => Guard,
 
-				Parameters,
+						Err(Error) => Error.into_inner(),
+					};
 
-				TimeoutMilliseconds,
-			)
-			.await;
-
-			if let Some(Entry) = {
-				let mut Guard = match DedupTable().lock() {
-					Ok(Guard) => Guard,
-
-					Err(Error) => Error.into_inner(),
-				};
-
-				Guard.remove(&MapKeyForTask)
-			} {
-				for Waiter in Entry.Waiters {
-					let _ = Waiter.send(Outcome.clone());
+					Guard.remove(&MapKeyForTask)
+				} {
+					for Waiter in Entry.Waiters {
+						let _ = Waiter.send(Outcome.clone());
+					}
 				}
-			}
-		}).expect("Hosted::Execution spawn requires a Tokio runtime");
+			},
+		)
+		.expect("Hosted::Execution spawn requires a Tokio runtime");
 	}
 
 	Receiver.await.unwrap_or_else(|_| {
 		Err(Error_Common::ErrorCommon::IPCError {
-			Description:format!(
+			Description: format!(
 				"deduplicated request '{}' to '{}' was dropped",
-
 				MethodForError, SideCarIdentifier
 			),
 		})
@@ -88,20 +86,20 @@ pub(crate) async fn Fn(
 }
 
 use std::sync::{
-		Arc,
-		Mutex,
-		OnceLock,
-		atomic::{AtomicU64, Ordering},
-	};
+	Arc,
+	Mutex,
+	OnceLock,
+	atomic::{AtomicU64, Ordering},
+};
 
-use Common::{Error::Common as Error_Common, IPC, IPC::Provider::IPCProviderTrait as _};
-
+use Common::{
+	Error::Common as Error_Common,
+	IPC,
+	IPC::Provider::IPCProviderTrait as _,
+};
 use async_trait::async_trait;
-
 use serde_json::Value;
-
 use tokio::sync::{OwnedSemaphorePermit, Semaphore, oneshot, watch};
-
 use Vine::Client;
 
 use super::{
@@ -112,6 +110,4 @@ use super::{
 	},
 	SendRequestRaw::Fn as SendRequestRaw,
 };
-
 use crate::dev_log;
-

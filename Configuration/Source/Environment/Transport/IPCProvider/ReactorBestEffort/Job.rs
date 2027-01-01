@@ -16,27 +16,25 @@ use serde_json::Value;
 /// One typed fire-and-forget notification job.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Job {
-
 	/// Destination sidecar identifier.
-	pub sidecar:String,
+	pub sidecar: String,
 
 	/// Notification method name.
-	pub method:String,
+	pub method: String,
 
 	/// JSON parameters passed to the method.
-	pub parameters:Value,
+	pub parameters: Value,
 }
 
 impl Job {
-
 	/// Build a job from its destination, method and parameters.
 	pub fn new(
-		sidecar:impl Into<String>,
+		sidecar: impl Into<String>,
 
-		method:impl Into<String>,
+		method: impl Into<String>,
 
-		parameters:Value,
+		parameters: Value,
 	) -> Self {
-		Self { sidecar:sidecar.into(), method:method.into(), parameters }
+		Self { sidecar: sidecar.into(), method: method.into(), parameters }
 	}
 }

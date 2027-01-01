@@ -22,12 +22,11 @@
 ///
 /// Returns `Err(String)` when the blocking task fails to join, the clipboard
 /// cannot be opened, a non-empty read fails, or a write fails.
-pub fn Fn<R:Runtime>(
-	MethodName:&str,
+pub fn Fn<R: Runtime>(
+	MethodName: &str,
 
-	Parameters:Value,
+	Parameters: Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		"Clipboard.Read" | "readText" => {
 			effect!(_run_time, {
@@ -75,9 +74,7 @@ pub fn Fn<R:Runtime>(
 				result.map(|()| {
 					dev_log!(
 						"ipc",
-
 						"[Clipboard.Write] wrote {} byte(s)",
-
 						text_len
 					);
 
@@ -91,7 +88,6 @@ pub fn Fn<R:Runtime>(
 }
 
 use serde_json::{Value, json};
-
 use tauri::Runtime;
 
 use crate::{

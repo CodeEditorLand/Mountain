@@ -27,16 +27,15 @@
 /// Returns a string error for malformed batch encoding or a malformed frame;
 /// handler failures are encoded as `PromiseError` reply frames.
 pub async fn Fn(
-	Shared:&Shared,
+	Shared: &Shared,
 
-	Transport:&dyn RendererTransport,
+	Transport: &dyn RendererTransport,
 
-	Encoded:&str,
+	Encoded: &str,
 ) -> Result<Vec<Vec<u8>>, String> {
-
 	let Frames = FrameBatch::Decode(Encoded)?;
 
-	let mut Replies:Vec<Vec<u8>> = Vec::new();
+	let mut Replies: Vec<Vec<u8>> = Vec::new();
 
 	for Frame in Frames {
 		if let Some(Reply) = ProcessFrame::Fn(Shared, Transport, &Frame).await?

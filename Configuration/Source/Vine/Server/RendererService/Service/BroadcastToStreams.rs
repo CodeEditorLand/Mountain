@@ -19,13 +19,16 @@
 /// Returns an error when no attached stream is eligible for `Channel` or when
 /// none of the eligible streams accepts the frame.
 pub(in super::super) fn Fn(
-	Connections:&Arc<RwLock<BBTreeMap<u64, Arc<RendererConnection::ContractRendererConnection>>>>,
+	Connections: &Arc<
+		RwLock<
+			BBTreeMap<u64, Arc<RendererConnection::ContractRendererConnection>>,
+		>,
+	>,
 
-	Channel:&str,
+	Channel: &str,
 
-	Payload:Value,
+	Payload: Value,
 ) -> Result<(), String> {
-
 	let Parameter =
 		serde_json::to_vec(&Payload).map_err(|Error| Error.to_string())?;
 
@@ -35,7 +38,7 @@ pub(in super::super) fn Fn(
 
 	let mut Delivered = 0usize;
 
-	let mut LastError:Option<String> = None;
+	let mut LastError: Option<String> = None;
 
 	for (ChannelID, Connection) in Guard.iter() {
 		let Some(Outbound) = &Connection.Outbound else {
@@ -51,12 +54,12 @@ pub(in super::super) fn Fn(
 		Eligible += 1;
 
 		match Outbound.try_send(Envelope {
-			channel_id:*ChannelID,
+			channel_id: *ChannelID,
 
-			payload:Some(EnvelopePayload::Notification(GenericNotification {
-				method:Channel.to_string(),
+			payload: Some(EnvelopePayload::Notification(GenericNotification {
+				method: Channel.to_string(),
 
-				parameter:Parameter.clone(),
+				parameter: Parameter.clone(),
 			})),
 		}) {
 			Ok(()) => Delivered += 1,
@@ -80,7 +83,6 @@ pub(in super::super) fn Fn(
 			"gRPCRendererTransport: renderer stream is not accepting frames \
 			 for '{}': {}",
 			Channel,
-
 			LastError.unwrap_or_else(|| "no receiver".to_string())
 		));
 	}
@@ -91,15 +93,12 @@ pub(in super::super) fn Fn(
 use std::sync::Arc;
 
 use parking_lot::RwLock;
-
 use serde_json::Value;
-
 use Vine::Generated::{
 	Envelope,
 	GenericNotification,
 	envelope::Payload as EnvelopePayload,
 };
+use bbtree::unsync::BBTreeMap;
 
 use super::super::{Contract::RendererConnection, Protocol::FilterMatches};
-
-use bbtree::unsync::BBTreeMap;

@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `PerformanceMetricsThroughputMetrics`: per-direction message and byte counters pinned to `StartTime`.
-//!   `StartTime` is a monotonic uptime reading from the injected
-//!   `Hosted::Time::Clock`; `With_Clock` selects the clock.
+//! - `PerformanceMetricsThroughputMetrics`: per-direction message and byte
+//!   counters pinned to `StartTime`. `StartTime` is a monotonic uptime reading
+//!   from the injected `Hosted::Time::Clock`; `With_Clock` selects the clock.
 //! - `RecordReceived(<Bytes>)` / `RecordSent(<Bytes>)`: increment the matching
 //!   message count and add `Bytes` to the matching byte total.
 //! - `MessagesPerSecondReceived`, `MessagesPerSecondSent`,
@@ -38,29 +38,27 @@ mod Test;
 /// Per-direction message and byte counters with a fixed start time.
 #[derive(Clone)]
 pub struct PerformanceMetricsThroughputMetrics {
-
 	/// Messages counted as received.
-	pub MessagesReceived:u64,
+	pub MessagesReceived: u64,
 
 	/// Messages counted as sent.
-	pub MessagesSent:u64,
+	pub MessagesSent: u64,
 
 	/// Bytes counted as received.
-	pub BytesReceived:u64,
+	pub BytesReceived: u64,
 
 	/// Bytes counted as sent.
-	pub BytesSent:u64,
+	pub BytesSent: u64,
 
 	/// Monotonic uptime when the counters started.
-	pub StartTime:Duration,
+	pub StartTime: Duration,
 
 	/// Injected monotonic clock for rate elapsed time.
-	Clock:Arc<dyn Hosted::Time::Clock>,
+	Clock: Arc<dyn Hosted::Time::Clock>,
 }
 
 impl std::fmt::Debug for PerformanceMetricsThroughputMetrics {
-
-	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+	fn fmt(&self, Formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		Formatter
 			.debug_struct("Struct")
 			.field("MessagesReceived", &self.MessagesReceived)

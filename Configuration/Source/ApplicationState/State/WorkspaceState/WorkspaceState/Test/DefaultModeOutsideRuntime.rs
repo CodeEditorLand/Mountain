@@ -5,7 +5,6 @@
 /// synchronously.
 #[test]
 fn Fn() {
-
 	assert!(tokio::runtime::Handle::try_current().is_err());
 
 	let State = WorkspaceState::default();
@@ -34,7 +33,6 @@ fn Fn() {
 
 	assert_eq!(
 		State.GetActiveDocumentURI(),
-
 		Some("file:///work/demo/src/main.rs".to_string())
 	);
 
@@ -71,13 +69,10 @@ use crate::ApplicationState::{
 	State::WorkspaceState::WorkspaceState::WorkspaceStateWorkspaceStateRow as WorkspaceState,
 };
 
-fn Folder(Name:&str, Index:usize) -> WorkSpaceFolderStateDTO {
-
+fn Folder(Name: &str, Index: usize) -> WorkSpaceFolderStateDTO {
 	WorkSpaceFolderStateDTO::New(
 		Url::parse(&format!("file:///work/{Name}")).expect("folder URI"),
-
 		Name.to_string(),
-
 		Index,
 	)
 	.expect("folder DTO")

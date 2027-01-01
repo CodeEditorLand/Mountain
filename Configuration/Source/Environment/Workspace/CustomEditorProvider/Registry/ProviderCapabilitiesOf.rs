@@ -3,37 +3,34 @@
 /// Provider capability flags relevant to custom-editor navigation resolution.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct RegistryProviderCapabilitiesOf {
-
 	/// Provider advertises `capabilities.supportsOutline`.
-	pub SupportsOutline:bool,
+	pub SupportsOutline: bool,
 
 	/// Provider advertises `capabilities.supportsNavigation`.
-	pub SupportsNavigation:bool,
+	pub SupportsNavigation: bool,
 }
 
 /// Reads the capability flags from stored provider options.
-fn Flags(Options:&Value) -> RegistryProviderCapabilitiesOf {
-
+fn Flags(Options: &Value) -> RegistryProviderCapabilitiesOf {
 	let Capabilities = match Options.get("capabilities") {
 		Some(Nested) if Nested.is_object() => Nested,
 
 		_ => Options,
 	};
 
-	let Flag = |Name:&str| {
+	let Flag = |Name: &str| {
 		Capabilities.get(Name).and_then(Value::as_bool).unwrap_or(false)
 	};
 
 	RegistryProviderCapabilitiesOf {
-		SupportsNavigation:Flag("supportsNavigation"),
+		SupportsNavigation: Flag("supportsNavigation"),
 
-		SupportsOutline:Flag("supportsOutline"),
+		SupportsOutline: Flag("supportsOutline"),
 	}
 }
 
 /// Returns the capability flags stored for a registered provider.
-pub fn Fn(ViewType:&str) -> RegistryProviderCapabilitiesOf {
-
+pub fn Fn(ViewType: &str) -> RegistryProviderCapabilitiesOf {
 	let Options =
 		GetCustomEditorProviderOptions(ViewType).unwrap_or(Value::Null);
 
@@ -77,7 +74,10 @@ mod Test {
 
 		assert!(!Missing.SupportsOutline);
 
-		assert_eq!(Flags(&Value::Null), RegistryProviderCapabilitiesOf::default());
+		assert_eq!(
+			Flags(&Value::Null),
+			RegistryProviderCapabilitiesOf::default()
+		);
 	}
 }
 
@@ -87,7 +87,6 @@ use super::super::{
 	super::super::MountainEnvironment::MountainEnvironment,
 	Registry::GetCustomEditorProviderOptions::Fn as GetCustomEditorProviderOptions,
 };
-
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::DocumentCustomDocumentStateDTO as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,

@@ -2,15 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<TextContent>) -> (Vec<String>, String)`: counts `\r\n`, lone `\r`
-//!   and lone `\n` endings, chooses `"\r\n"` when more than half of the
-//!   endings are CR-based and `"\n"` otherwise (LF when the text has no line
-//!   ending), and splits on every line-ending form so mixed input is normalised
-//!   to the chosen EOL.
+//! - `Fn(<TextContent>) -> (Vec<String>, String)`: counts `\r\n`, lone `\r` and
+//!   lone `\n` endings, chooses `"\r\n"` when more than half of the endings are
+//!   CR-based and `"\n"` otherwise (LF when the text has no line ending), and
+//!   splits on every line-ending form so mixed input is normalised to the
+//!   chosen EOL.
 //! - `MUST` match upstream `PieceTreeTextBufferBuilder` EOL selection and
 //!   normalisation (`Dependency/Microsoft/Dependency/Editor/src/vs/editor/
-//!   common/model/pieceTreeTextBuffer/pieceTreeTextBufferBuilder.ts:27-56`
-//!   and `editor/test/common/model/textModel.test.ts:110-125`).
+//!   common/model/pieceTreeTextBuffer/pieceTreeTextBufferBuilder.ts:27-56` and
+//!   `editor/test/common/model/textModel.test.ts:110-125`).
 //!
 //! ## Limits
 //!
@@ -20,8 +20,7 @@
 
 /// Splits `<TextContent>` into normalised lines and returns them with the
 /// detected EOL.
-pub fn Fn(TextContent:&str) -> (Vec<String>, String) {
-
+pub fn Fn(TextContent: &str) -> (Vec<String>, String) {
 	let bytes = TextContent.as_bytes();
 
 	let mut crlf = 0usize;
@@ -68,19 +67,14 @@ pub fn Fn(TextContent:&str) -> (Vec<String>, String) {
 
 	dev_log!(
 		"model",
-
 		"[AnalyzeTextLinesAndEOL] Detected EOL: {:?} (cr={} lf={} crlf={})",
-
 		detected_eol,
-
 		cr,
-
 		lf,
-
 		crlf
 	);
 
-	let mut lines:Vec<String> = Vec::new();
+	let mut lines: Vec<String> = Vec::new();
 
 	let mut start = 0usize;
 
@@ -118,11 +112,8 @@ pub fn Fn(TextContent:&str) -> (Vec<String>, String) {
 
 	dev_log!(
 		"model",
-
 		"[AnalyzeTextLinesAndEOL] Analyzed {} lines with EOL: {:?}",
-
 		lines.len(),
-
 		detected_eol
 	);
 

@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `endpoint` is the exact method, wire or event name carried by one generated
-//!   fact row: the canonical `Reactor::Routing::Endpoint::name` identity used by
-//!   the routing catalog and the conformance report.
+//! - `endpoint` is the exact method, wire or event name carried by one
+//!   generated fact row: the canonical `Reactor::Routing::Endpoint::name`
+//!   identity used by the routing catalog and the conformance report.
 //! - `sources` is the single provenance flag of the table that emitted the row;
 //!   merged catalog entries may carry several flags.
 //!
@@ -18,18 +18,16 @@ use super::Source::Source;
 /// One generated fact row turned into a catalog coverage case.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Case {
-
 	/// Exact canonical endpoint name from the generated row.
-	pub endpoint:&'static str,
+	pub endpoint: &'static str,
 
 	/// Provenance flag of the table that emitted the row.
-	pub sources:Source,
+	pub sources: Source,
 }
 
 impl Case {
-
 	/// Build a case for one generated row.
-	pub const fn new(endpoint:&'static str, sources:Source) -> Self {
+	pub const fn new(endpoint: &'static str, sources: Source) -> Self {
 		Self { endpoint, sources }
 	}
 }

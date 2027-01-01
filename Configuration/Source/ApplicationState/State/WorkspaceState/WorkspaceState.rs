@@ -28,20 +28,20 @@
 //! - Two storage modes share the same public read surface:
 //!   - Default (`not(feature = "ReactorWorkspaceState")`): the folder list,
 //!     configuration path, window state and active document URI live behind one
-//!     `Arc<Mutex<Workspace::WorkspaceStateWorkspace>>`; the trust flag is a standalone
-//!     `AtomicBool` and orders with nothing. Every reader and writer is
-//!     synchronous.
+//!     `Arc<Mutex<Workspace::WorkspaceStateWorkspace>>`; the trust flag is a
+//!     standalone `AtomicBool` and orders with nothing. Every reader and writer
+//!     is synchronous.
 //!   - `ReactorWorkspaceState`: the whole workspace aggregate (folders, trust,
 //!     configuration path, active document URI, window state) is owned by one
 //!     typed `Reactor::WorkspaceStateReactor::WorkspaceStateReactor`, reached
 //!     through a cheaply cloneable `Reactor::Handle::Handle`. There is no
 //!     `Arc<Mutex<Workspace>>` in this path. Reads stay synchronous and borrow
-//!     the latest immutable `Arc<Reactor::Snapshot::ReactorSnapshotRowType>` published to
-//!     `Reactor::Latest` with no lock; writes are typed commands sent to the
-//!     owning actor, which replaces its owned aggregate, publishes a new
-//!     snapshot and then replies. `Default` never spawns a task: the actor
-//!     starts lazily on the first async write, so `WorkspaceState::default()`
-//!     is valid outside a Tokio runtime.
+//!     the latest immutable `Arc<Reactor::Snapshot::ReactorSnapshotRowType>`
+//!     published to `Reactor::Latest` with no lock; writes are typed commands
+//!     sent to the owning actor, which replaces its owned aggregate, publishes
+//!     a new snapshot and then replies. `Default` never spawns a task: the
+//!     actor starts lazily on the first async write, so
+//!     `WorkspaceState::default()` is valid outside a Tokio runtime.
 //!
 //! ## Reactor-mode signature changes
 //!
@@ -79,12 +79,11 @@
 #[cfg(not(feature = "ReactorWorkspaceState"))]
 #[derive(Clone)]
 pub struct WorkspaceStateWorkspaceStateRow {
-
 	/// Workspace record behind one mutex.
-	Inner:Arc<Mutex<Workspace::WorkspaceStateWorkspace>>,
+	Inner: Arc<Mutex<Workspace::WorkspaceStateWorkspace>>,
 
 	/// Workspace trust status (security).
-	IsTrusted:Arc<AtomicBool>,
+	IsTrusted: Arc<AtomicBool>,
 }
 
 /// Workspace state containing all workspace-related fields.
@@ -94,9 +93,8 @@ pub struct WorkspaceStateWorkspaceStateRow {
 #[cfg(feature = "ReactorWorkspaceState")]
 #[derive(Clone)]
 pub struct WorkspaceStateWorkspaceStateRow {
-
 	/// Handle to the workspace-state reactor.
-	Handle:Reactor::Handle::Handle,
+	Handle: Reactor::Handle::Handle,
 }
 
 #[cfg(not(feature = "ReactorWorkspaceState"))]

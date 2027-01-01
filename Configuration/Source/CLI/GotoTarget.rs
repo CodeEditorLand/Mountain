@@ -4,11 +4,12 @@
 //!
 //! - `Struct`: one goto target: an absolute `Path` and optional 1-based `Line`
 //!   and `Character`.
-//! - `Parse(<Spec>) -> Result<Struct, String>`: splits up to two trailing numeric
-//!   `:LINE` / `:CHARACTER` segments from the path, absolutises a relative path
-//!   against the current working directory, treats `0` as absent, and refuses an
-//!   empty spec, a trailing non-numeric segment or a colon inside the path with
-//!   the `FILE(:LINE(:CHARACTER))` shape error (mechanism: `Result`).
+//! - `Parse(<Spec>) -> Result<Struct, String>`: splits up to two trailing
+//!   numeric `:LINE` / `:CHARACTER` segments from the path, absolutises a
+//!   relative path against the current working directory, treats `0` as absent,
+//!   and refuses an empty spec, a trailing non-numeric segment or a colon
+//!   inside the path with the `FILE(:LINE(:CHARACTER))` shape error (mechanism:
+//!   `Result`).
 //! - `Absolutize(<Spec>, <CWD>) -> String`: rewrites only the path portion of
 //!   one spec against `CWD` and keeps a malformed spec unchanged so the primary
 //!   parser reports it.
@@ -22,15 +23,14 @@
 /// One goto target: an absolute path with an optional 1-based position.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct CLIGotoTargetRow {
-
 	/// Absolute filesystem path the goto opens.
-	pub Path:PathBuf,
+	pub Path: PathBuf,
 
 	/// 1-based line to place the cursor on, when the spec named one.
-	pub Line:Option<u32>,
+	pub Line: Option<u32>,
 
 	/// 1-based character within the line, when the spec named one.
-	pub Character:Option<u32>,
+	pub Character: Option<u32>,
 }
 
 /// Parses one `FILE(:LINE(:CHARACTER))` specification.
@@ -40,8 +40,7 @@ pub struct CLIGotoTargetRow {
 /// Returns a shape error when the spec is empty, the path is empty, a trailing
 /// segment is not numeric, the position overflows `u32`, or a colon remains
 /// inside the path.
-pub fn Parse(Spec:&str) -> Result<CLIGotoTargetRow, String> {
-
+pub fn Parse(Spec: &str) -> Result<CLIGotoTargetRow, String> {
 	let Trimmed = Spec.trim();
 
 	if Trimmed.is_empty() {
@@ -63,9 +62,7 @@ pub fn Parse(Spec:&str) -> Result<CLIGotoTargetRow, String> {
 	let Path = if Path.is_absolute() {
 		Path
 	} else {
-		std::env::current_dir()
-			.map(|CWD| CWD.join(&Path))
-			.unwrap_or(Path)
+		std::env::current_dir().map(|CWD| CWD.join(&Path)).unwrap_or(Path)
 	};
 
 	Ok(CLIGotoTargetRow { Path, Line, Character })
@@ -73,8 +70,7 @@ pub fn Parse(Spec:&str) -> Result<CLIGotoTargetRow, String> {
 
 /// Absolutises the path portion of one goto spec against `CWD`; a malformed
 /// spec is returned unchanged so the primary parser reports the shape error.
-pub fn Absolutize(Spec:&str, CWD:Option<&Path>) -> String {
-
+pub fn Absolutize(Spec: &str, CWD: Option<&Path>) -> String {
 	let Some(CWD) = CWD else {
 		return Spec.to_string();
 	};
@@ -105,14 +101,13 @@ pub fn Absolutize(Spec:&str, CWD:Option<&Path>) -> String {
 }
 
 /// Splits `FILE(:LINE(:CHARACTER))` into its path text and optional position.
-fn Split(Spec:&str) -> Result<(String, Option<u32>, Option<u32>), String> {
-
+fn Split(Spec: &str) -> Result<(String, Option<u32>, Option<u32>), String> {
 	let Bytes = Spec.as_bytes();
 
-	// A Windows drive prefix (`C:`) is part of the path, not a position separator.
+	// A Windows drive prefix (`C:`) is part of the path, not a position
+	// separator.
 	let Start = if Bytes.len() >= 2
 		&& Bytes[0].is_ascii_alphabetic()
-
 		&& Bytes[1] == b':'
 	{
 		2
@@ -120,7 +115,7 @@ fn Split(Spec:&str) -> Result<(String, Option<u32>, Option<u32>), String> {
 		0
 	};
 
-	let mut Colons:Vec<usize> = Vec::new();
+	let mut Colons: Vec<usize> = Vec::new();
 
 	for (Index, Byte) in Bytes.iter().enumerate().skip(Start) {
 		if *Byte == b':' {
@@ -130,7 +125,7 @@ fn Split(Spec:&str) -> Result<(String, Option<u32>, Option<u32>), String> {
 
 	let mut PathEnd = Spec.len();
 
-	let mut Values:Vec<u32> = Vec::new();
+	let mut Values: Vec<u32> = Vec::new();
 
 	let mut Index = Colons.len();
 
@@ -154,7 +149,7 @@ fn Split(Spec:&str) -> Result<(String, Option<u32>, Option<u32>), String> {
 			));
 		}
 
-		let Number:u32 = Tail.parse().map_err(|_| {
+		let Number: u32 = Tail.parse().map_err(|_| {
 			format!("--Goto line/character out of range: `{Spec}`")
 		})?;
 
@@ -181,9 +176,7 @@ fn Split(Spec:&str) -> Result<(String, Option<u32>, Option<u32>), String> {
 
 	Ok((
 		Spec[..PathEnd].to_string(),
-
 		Line.filter(|Value| *Value > 0),
-
 		Character.filter(|Value| *Value > 0),
 	))
 }
@@ -196,19 +189,16 @@ mod tests {
 	fn splits_file_line_and_character() {
 		assert_eq!(
 			Split("C:\\foo\\bar:33:34").unwrap(),
-
 			(String::from("C:\\foo\\bar"), Some(33), Some(34))
 		);
 
 		assert_eq!(
 			Split("/foo/bar:33").unwrap(),
-
 			(String::from("/foo/bar"), Some(33), None)
 		);
 
 		assert_eq!(
 			Split("C:\\foo\\bar").unwrap(),
-
 			(String::from("C:\\foo\\bar"), None, None)
 		);
 	}
@@ -234,7 +224,8 @@ mod tests {
 
 		assert_eq!(Target.Line, None);
 
-		let Absolutized = Absolutize("relative-file:33", Some(Path::new("base")));
+		let Absolutized =
+			Absolutize("relative-file:33", Some(Path::new("base")));
 
 		assert!(Absolutized.ends_with("relative-file:33"));
 	}

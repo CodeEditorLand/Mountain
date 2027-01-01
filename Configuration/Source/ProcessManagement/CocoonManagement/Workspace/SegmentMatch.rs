@@ -14,7 +14,6 @@
 //!   `Hosted::Glob::Match_Escaped`; `**` is the only multi-segment wildcard.
 
 /// Matches path segments against a `workspaceContains:` pattern.
-pub(crate) fn Fn(Pattern:&[&str], Entry:&[&str]) -> bool {
-
+pub(crate) fn Fn(Pattern: &[&str], Entry: &[&str]) -> bool {
 	Hosted::Glob::Match_Segments::Fn(Pattern, Entry)
 }

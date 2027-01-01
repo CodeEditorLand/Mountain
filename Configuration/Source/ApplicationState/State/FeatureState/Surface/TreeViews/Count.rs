@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::TreeViews::Count: Count
 
 impl SurfaceTreeViews {
-
 	/// Gets the count of active tree views.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
 	pub fn Count(&self) -> usize {
@@ -24,7 +23,6 @@ impl SurfaceTreeViews {
 }
 
 use std::sync::Arc;
-
 
 use crate::{
 	ApplicationState::{

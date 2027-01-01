@@ -2,19 +2,16 @@
 
 /// Writes one secret to the host keyring. The value is never logged.
 pub(in super::super) async fn Fn(
-	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment: &crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	Key:&str,
+	Key: &str,
 
-	Value:&str,
+	Value: &str,
 ) -> Result<(), String> {
-
 	Environment
 		.StoreSecret(
 			super::AuthSecretNamespace::Const.to_string(),
-
 			Key.to_string(),
-
 			Value.to_string(),
 		)
 		.await

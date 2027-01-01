@@ -7,10 +7,10 @@
 //! - With `AirIntegration` compiled and a healthy Air updates daemon attached
 //!   to the runtime environment, checks the daemon's configured update server,
 //!   downloads the offered package through the Air `DownloadUpdate` RPC into
-//!   `~/.fiddee/cache/updates/update-<version>.bin` with the manifest
-//!   checksum, writes the manifest Ed25519 signature to `<path>.sig`, verifies
-//!   the package with `Verify_Installer`, and answers the `downloaded`
-//!   payload; an Air check RPC failure falls back to the native feed.
+//!   `~/.fiddee/cache/updates/update-<version>.bin` with the manifest checksum,
+//!   writes the manifest Ed25519 signature to `<path>.sig`, verifies the
+//!   package with `Verify_Installer`, and answers the `downloaded` payload; an
+//!   Air check RPC failure falls back to the native feed.
 //! - Native path: reads `Latest_Release`, selects the asset for this machine
 //!   with `Platform_Asset` and downloads it with `Download_Asset` into
 //!   `~/.fiddee/cache/updates/`.
@@ -59,10 +59,7 @@
 /// `idle` state carrying the error, emitting one `update:download` OTel span.
 ///
 /// Never returns `Err`; failures are reported in the `error` field.
-pub async fn Fn(
-	RunTime:Arc<ApplicationRunTime>,
-) -> Result<Value, String> {
-
+pub async fn Fn(RunTime: Arc<ApplicationRunTime>) -> Result<Value, String> {
 	#[cfg(feature = "Telemetry")]
 	let Started = crate::Diagnostics::NowNano::Fn();
 
@@ -70,12 +67,9 @@ pub async fn Fn(
 
 	crate::otel_span!(
 		Common::Generated::TelemetrySchema::Event::UpdateDownload.ID(),
-
 		Started,
-
 		&[(
 			Common::Generated::TelemetrySchema::OTelAttributes::UpdateStage,
-
 			"download"
 		)]
 	);
@@ -83,14 +77,13 @@ pub async fn Fn(
 	Result
 }
 
-async fn Run(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
-
+async fn Run(RunTime: Arc<ApplicationRunTime>) -> Result<Value, String> {
 	#[cfg(feature = "AirIntegration")]
 	{
 		if let Some(mut Client) = Shared_Air::Client(&RunTime).await {
-		if let Some(Payload) = Air_Download(&mut Client).await {
-			return Ok(Payload);
-		}
+			if let Some(Payload) = Air_Download(&mut Client).await {
+				return Ok(Payload);
+			}
 		}
 	}
 
@@ -145,33 +138,22 @@ async fn Run(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 
 			let SigName = format!("{Name}.sig");
 
-			let (DeclaredSize, Sha256URL, AscURL, SigURL) = Asset_Details(
-				&Assets,
-
-				&Name,
-
-				&Sha256Name,
-
-				&AscName,
-
-				&SigName,
-			);
+			let (DeclaredSize, Sha256URL, AscURL, SigURL) =
+				Asset_Details(&Assets, &Name, &Sha256Name, &AscName, &SigName);
 
 			// `Download_Asset` stores the last `/` segment with spaces replaced
 			// by `-`; the cache-side sidecar paths mirror that placement.
-			let CacheName = Name
-				.rsplit('/')
-				.next()
-				.unwrap_or(&Name)
-				.replace(' ', "-");
+			let CacheName =
+				Name.rsplit('/').next().unwrap_or(&Name).replace(' ', "-");
 
-			let Sha256Path = Cache_Directory().join(format!("{CacheName}.sha256"));
+			let Sha256Path =
+				Cache_Directory().join(format!("{CacheName}.sha256"));
 
 			let AscPath = Cache_Directory().join(format!("{CacheName}.asc"));
 
 			let SigPath = Cache_Directory().join(format!("{CacheName}.sig"));
 
-			let Remove_All = |Installer:&Path| {
+			let Remove_All = |Installer: &Path| {
 				let _ = std::fs::remove_file(Installer);
 
 				let _ = std::fs::remove_file(&Sha256Path);
@@ -186,10 +168,8 @@ async fn Run(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 					if DeclaredSize > 0 {
 						match std::fs::metadata(&Path) {
 							Ok(Metadata)
-
 								if Verify_Size(
 									Metadata.len(),
-
 									DeclaredSize,
 								) => {},
 
@@ -229,9 +209,7 @@ async fn Run(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 
 					for (Suffix, URL, Sidecar) in [
 						("sha256", Sha256URL, &Sha256Path),
-
 						("asc", AscURL, &AscPath),
-
 						("sig", SigURL, &SigPath),
 					] {
 						match URL {
@@ -254,9 +232,10 @@ async fn Run(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 							},
 
 							None => {
-								// No sidecar is published for this release: a sidecar
-								// beside a same-named installer from an earlier download
-								// must not be applied to the new bytes.
+								// No sidecar is published for this release: a
+								// sidecar beside a same-named installer from an
+								// earlier download must not be applied to the
+								// new bytes.
 								let _ = std::fs::remove_file(Sidecar);
 							},
 						}
@@ -311,18 +290,15 @@ async fn Run(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 /// caller falls back to the native GitHub feed.
 #[cfg(feature = "AirIntegration")]
 async fn Air_Download(
-	Client:&mut AirServiceClient<tonic::transport::Channel>,
+	Client: &mut AirServiceClient<tonic::transport::Channel>,
 ) -> Option<Value> {
-
 	let Answer = match Shared_Air::Check(Client, &Current_Version()).await {
 		Ok(Answer) => Answer,
 
 		Err(Why) => {
 			dev_log!(
 				"update",
-
 				"update: Air check failed, using native feed: {}",
-
 				Why
 			);
 
@@ -366,11 +342,8 @@ async fn Air_Download(
 
 	let Path = match Shared_Air::Download(
 		Client,
-
 		&Answer.DownloadURL,
-
 		&Target,
-
 		&Answer.Checksum,
 	)
 	.await
@@ -396,7 +369,6 @@ async fn Air_Download(
 		let _ = std::fs::remove_file(&Signature_Path);
 	} else if let Err(Error) =
 		std::fs::write(&Signature_Path, Answer.Signature.trim())
-
 	{
 		let _ = std::fs::remove_file(&Path);
 
@@ -446,21 +418,22 @@ async fn Air_Download(
 /// that name with the suffix appended. A missing or differently-cased entry
 /// yields a declared size of `0` (not declared) and no sidecar URL.
 fn Asset_Details(
-	Assets:&[Value],
+	Assets: &[Value],
 
-	Name:&str,
+	Name: &str,
 
-	Sha256Name:&str,
+	Sha256Name: &str,
 
-	AscName:&str,
+	AscName: &str,
 
-	SigName:&str,
+	SigName: &str,
 ) -> (u64, Option<String>, Option<String>, Option<String>) {
-
-	let URL_Of = |Wanted:&str| {
+	let URL_Of = |Wanted: &str| {
 		Assets
 			.iter()
-			.find(|Each| Each.get("name").and_then(Value::as_str) == Some(Wanted))
+			.find(|Each| {
+				Each.get("name").and_then(Value::as_str) == Some(Wanted)
+			})
 			.and_then(|Each| Each.get("url").and_then(Value::as_str))
 			.map(str::to_string)
 	};
@@ -471,11 +444,8 @@ fn Asset_Details(
 			.find(|Each| Each.get("name").and_then(Value::as_str) == Some(Name))
 			.and_then(|Each| Each.get("size").and_then(Value::as_u64))
 			.unwrap_or(0),
-
 		URL_Of(Sha256Name),
-
 		URL_Of(AscName),
-
 		URL_Of(SigName),
 	)
 }
@@ -492,19 +462,16 @@ mod Test {
 				"size": 4096,
 				"url": "https://example.invalid/installer",
 			}),
-
 			json!({
 				"name": "Land_1.2.3_x64-setup.exe.sha256",
 				"size": 64,
 				"url": "https://example.invalid/sha256",
 			}),
-
 			json!({
 				"name": "Land_1.2.3_x64-setup.exe.asc",
 				"size": 256,
 				"url": "https://example.invalid/asc",
 			}),
-
 			json!({
 				"name": "Land_1.2.3_x64-setup.exe.sig",
 				"size": 128,
@@ -514,13 +481,9 @@ mod Test {
 
 		let (Size, Sha256, Asc, Sig) = super::Asset_Details(
 			&Assets,
-
 			"Land_1.2.3_x64-setup.exe",
-
 			"Land_1.2.3_x64-setup.exe.sha256",
-
 			"Land_1.2.3_x64-setup.exe.asc",
-
 			"Land_1.2.3_x64-setup.exe.sig",
 		);
 
@@ -543,12 +506,10 @@ mod Test {
 				"size": 4096,
 				"url": "https://example.invalid/installer",
 			}),
-
 			json!({
 				"name": "Land_1.2.3_x64-setup.exe.sha256",
 				"url": "https://example.invalid/sha256",
 			}),
-
 			json!({
 				"name": "Land_1.2.3_x64-setup.exe.sig",
 				"url": "https://example.invalid/sig",
@@ -557,13 +518,9 @@ mod Test {
 
 		let (Size, Sha256, Asc, Sig) = super::Asset_Details(
 			&Assets,
-
 			"land_1.2.3_x64-setup.exe",
-
 			"land_1.2.3_x64-setup.exe.sha256",
-
 			"land_1.2.3_x64-setup.exe.asc",
-
 			"land_1.2.3_x64-setup.exe.sig",
 		);
 
@@ -586,13 +543,9 @@ mod Test {
 
 		let (Size, Sha256, Asc, Sig) = super::Asset_Details(
 			&Assets,
-
 			"Land_1.2.3_x64-setup.exe",
-
 			"Land_1.2.3_x64-setup.exe.sha256",
-
 			"Land_1.2.3_x64-setup.exe.asc",
-
 			"Land_1.2.3_x64-setup.exe.sig",
 		);
 
@@ -613,7 +566,6 @@ use std::{
 };
 
 use serde_json::{Value, json};
-
 #[cfg(feature = "AirIntegration")]
 use Air::Vine::Generated::air::air_service_client::AirServiceClient;
 
@@ -621,10 +573,8 @@ use crate::{
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
-
-use super::Shared::Air as Shared_Air;
-
 use super::Shared::{
+	Air as Shared_Air,
 	Cache::{
 		Cache_Directory::Fn as Cache_Directory,
 		Download_Asset::Fn as Download_Asset,

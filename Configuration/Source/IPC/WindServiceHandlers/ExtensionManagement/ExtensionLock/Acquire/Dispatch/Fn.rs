@@ -6,8 +6,7 @@
 ///
 /// Returns a parameter error when `requestId` or `extensionId` is missing or
 /// not a string, or when the waiter's channel is closed.
-pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-
+pub async fn Fn(Arguments: Vec<Value>) -> Result<Value, String> {
 	let (WindowID, RequestID, ExtensionID) =
 		match super::super::Lookup::Request_Triple::Fn(&Arguments) {
 			Some((WindowID, RequestID, ExtensionID)) => {
@@ -28,9 +27,9 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		let Receiver = {
 			let mut Table = Map::Fn().lock();
 
-			let State = Table
-				.entry(ExtensionID.clone())
-				.or_insert_with(ExtensionState::ContractExtensionState::default);
+			let State = Table.entry(ExtensionID.clone()).or_insert_with(
+				ExtensionState::ContractExtensionState::default,
+			);
 
 			if State.Held.is_none() {
 				State.Held = Some(RequestID.clone());
@@ -47,15 +46,16 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			let (Sender, Receiver) = oneshot::channel();
 
 			State.Waiters.push_back(Waiter::ContractWaiterRow {
-				RequestID:RequestID.clone(),
-				WindowID:WindowID.clone(),
+				RequestID: RequestID.clone(),
+				WindowID: WindowID.clone(),
 				Sender,
 			});
 
 			Receiver
 		};
 
-		let mut Pending = Guard::ContractGuardRow { ExtensionID, RequestID, Armed:true };
+		let mut Pending =
+			Guard::ContractGuardRow { ExtensionID, RequestID, Armed: true };
 
 		match Receiver.await {
 			Ok(()) => {
@@ -89,14 +89,13 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 		if Actor
 			.send(LockCommand::Acquire {
-				window:WindowID.clone(),
-				request:RequestID.clone(),
-				extension:ExtensionID.clone(),
-				reply:Reply,
+				window: WindowID.clone(),
+				request: RequestID.clone(),
+				extension: ExtensionID.clone(),
+				reply: Reply,
 			})
 			.await
 			.is_err()
-
 		{
 			return Err(
 				"extension lock reactor is not accepting commands".to_string()
@@ -106,8 +105,12 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		// Armed before awaiting the grant reply: dropping this future while
 		// queued or after the actor granted (but before it was observed) sends
 		// the synchronous cleanup command to the owning actor.
-		let mut Pending =
-			Guard::ContractGuardRow { ExtensionID, RequestID, Actor, Armed:true };
+		let mut Pending = Guard::ContractGuardRow {
+			ExtensionID,
+			RequestID,
+			Actor,
+			Armed: true,
+		};
 
 		match Response.await {
 			Ok(Grant::Granted) => {

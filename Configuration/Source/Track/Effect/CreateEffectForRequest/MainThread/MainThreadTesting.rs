@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares the testing family leaves: `Matches::Fn` (method predicate)
-//!   and `CreateEffect::Fn` (effect constructor).
+//! - Declares the testing family leaves: `Matches::Fn` (method predicate) and
+//!   `CreateEffect::Fn` (effect constructor).
 //! - `Matches::Fn(&str) -> bool`: true only for the live standalone Mountain
 //!   cancel command `cancelExtensionTestRun`.
 //! - `CreateEffect::Fn<R:Runtime>(&str, Value) -> Option<Result<MappedEffect,
@@ -14,9 +14,9 @@
 //!
 //! - This router holds no logic; `Matches` owns the live claimed set and
 //!   `CreateEffect` owns the cancel state, fan-out and error behavior.
-//! - Every other testing arm was refused by the generated MainThread
-//!   ownership gate and deleted with its EffectClaims rows; the testing state
-//!   lives in `ApplicationState.Feature.MainThread.Testing` and
+//! - Every other testing arm was refused by the generated MainThread ownership
+//!   gate and deleted with its EffectClaims rows; the testing state lives in
+//!   `ApplicationState.Feature.MainThread.Testing` and
 //!   `Environment::TestProvider`.
 //!
 //! Schema index: this file declares its children and holds no definition of its

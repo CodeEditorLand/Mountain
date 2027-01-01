@@ -7,8 +7,7 @@
 /// edge makes the source depend on the destination.
 ///
 /// A node not present in `Graph` has an empty impact.
-pub fn Fn(Graph:&Connective, Target:&Node) -> Vec<Node> {
-
+pub fn Fn(Graph: &Connective, Target: &Node) -> Vec<Node> {
 	let mut Seen = Vec::new();
 
 	if !Connective_Has(Graph, Target) {

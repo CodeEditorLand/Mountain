@@ -22,23 +22,21 @@ use super::{
 
 /// Accumulates dense same-style tokens and tracks UTF-16 coverage.
 pub struct Sink {
+	Tokens: Vec<Token::SyntaxHighlightingToken>,
 
-	Tokens:Vec<Token::SyntaxHighlightingToken>,
+	Covered: u64,
 
-	Covered:u64,
-
-	Saturated:bool,
+	Saturated: bool,
 }
 
 impl Sink {
-
 	/// Creates an empty sink.
 	pub fn New() -> Self {
-		Self { Tokens:Vec::new(), Covered:0, Saturated:false }
+		Self { Tokens: Vec::new(), Covered: 0, Saturated: false }
 	}
 
 	/// Appends `Text` with the given foreground index and font-style bitmask.
-	pub fn Push(&mut self, Foreground:u32, FontStyle:u8, Text:&str) {
+	pub fn Push(&mut self, Foreground: u32, FontStyle: u8, Text: &str) {
 		if Text.is_empty() {
 			return;
 		}
@@ -68,7 +66,7 @@ impl Sink {
 		self.Covered = self.Covered.saturating_add(Length);
 
 		self.Tokens.push(Token::SyntaxHighlightingToken {
-			Length:Length as u32,
+			Length: Length as u32,
 
 			Foreground,
 
@@ -77,7 +75,7 @@ impl Sink {
 	}
 
 	/// Appends `Text` using the style mapped from `Scope`.
-	pub fn PushScope(&mut self, Scope:Scope, Text:&str) {
+	pub fn PushScope(&mut self, Scope: Scope, Text: &str) {
 		let Style = StyleOf(Scope);
 
 		self.Push(Style.Foreground, Style.FontStyle, Text);
@@ -85,7 +83,10 @@ impl Sink {
 
 	/// Finishes the token stream, adding a default-foreground tail for any
 	/// source not covered because the token budget was reached.
-	pub fn Finish(mut self, Source:&str) -> Vec<Token::SyntaxHighlightingToken> {
+	pub fn Finish(
+		mut self,
+		Source: &str,
+	) -> Vec<Token::SyntaxHighlightingToken> {
 		let Total = Source.encode_utf16().count() as u64;
 
 		let Remaining = Total.saturating_sub(self.Covered);
@@ -108,9 +109,9 @@ impl Sink {
 			self.Tokens.push(Token::SyntaxHighlightingToken {
 				Length,
 
-				Foreground:FOREGROUND_DEFAULT,
+				Foreground: FOREGROUND_DEFAULT,
 
-				FontStyle:0,
+				FontStyle: 0,
 			});
 		} else if let Some(Last) = self.Tokens.last_mut() {
 			// Keep the dense invariant at the budget: the final token absorbs

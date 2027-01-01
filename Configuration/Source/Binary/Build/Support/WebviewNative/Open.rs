@@ -26,8 +26,7 @@
 
 /// Opens the webview inspector, using Tauri in debug builds and the native
 /// WebView2 controller on release Windows.
-pub fn Fn(Window:&tauri::WebviewWindow<tauri::Wry>) {
-
+pub fn Fn(Window: &tauri::WebviewWindow<tauri::Wry>) {
 	#[cfg(debug_assertions)]
 	{
 		Window.open_devtools();
@@ -55,14 +54,12 @@ pub fn Fn(Window:&tauri::WebviewWindow<tauri::Wry>) {
 				if let Err(Error) = Opened {
 					log::warn!(
 						"[WebviewNative] Failed to open WebView2 DevTools: {}",
-
 						Error
 					);
 				}
 			}) {
 				log::warn!(
 					"[WebviewNative] Failed to schedule WebView2 DevTools open: {}",
-
 					Error
 				);
 			}

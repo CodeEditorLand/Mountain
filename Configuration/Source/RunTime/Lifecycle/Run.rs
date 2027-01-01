@@ -14,23 +14,21 @@
 
 /// Generation-bound driver over one lifecycle `Machine`.
 pub struct Run {
-
 	/// Pure transition owner.
-	Machine:Machine,
+	Machine: Machine,
 
 	/// Generation captured from `Begin`.
-	Generation:u64,
+	Generation: u64,
 }
 
 impl Run {
-
 	/// Begins a new lifecycle run for `Flow`.
-	pub fn Begin(Flow:Flow) -> Result<Self, Refusal> {
+	pub fn Begin(Flow: Flow) -> Result<Self, Refusal> {
 		let mut Machine = Machine::New(Flow);
 
 		let Record = Machine.Begin()?;
 
-		Ok(Self { Machine, Generation:Record.Generation })
+		Ok(Self { Machine, Generation: Record.Generation })
 	}
 
 	/// Flow owned by the run.
@@ -43,7 +41,7 @@ impl Run {
 	pub fn Generation(&self) -> u64 { self.Generation }
 
 	/// Completes the current planned phase.
-	pub fn Complete(&mut self, Phase:Phase) -> Result<Record, Refusal> {
+	pub fn Complete(&mut self, Phase: Phase) -> Result<Record, Refusal> {
 		self.Machine.Complete(self.Generation, Phase)
 	}
 
@@ -51,9 +49,9 @@ impl Run {
 	pub fn Fail(
 		&mut self,
 
-		Phase:Phase,
+		Phase: Phase,
 
-		Reason:impl Into<String>,
+		Reason: impl Into<String>,
 	) -> Result<Record, Refusal> {
 		self.Machine.Fail(self.Generation, Phase, Reason)
 	}

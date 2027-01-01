@@ -18,7 +18,6 @@
 
 #[cfg(not(feature = "ReactorRegistry"))]
 impl ExtensionStateExtensionRegistryRow {
-
 	/// Resets the provider-handle counter to `1`.
 	///
 	/// Default mode only: synchronous relaxed atomic store.
@@ -27,7 +26,6 @@ impl ExtensionStateExtensionRegistryRow {
 
 		dev_log!(
 			"extensions",
-
 			"[ExtensionRegistry] Provider handle counter reset for a fresh \
 			 extension-host session"
 		);
@@ -36,7 +34,6 @@ impl ExtensionStateExtensionRegistryRow {
 
 #[cfg(feature = "ReactorRegistry")]
 impl ExtensionStateExtensionRegistryRow {
-
 	/// Resets the provider-handle counter to `1` through the owning actor.
 	///
 	/// # Reactor mode
@@ -48,7 +45,6 @@ impl ExtensionStateExtensionRegistryRow {
 
 		dev_log!(
 			"extensions",
-
 			"[ExtensionRegistry] Provider handle counter reset for a fresh \
 			 extension-host session"
 		);
@@ -56,15 +52,17 @@ impl ExtensionStateExtensionRegistryRow {
 }
 
 #[cfg(not(feature = "ReactorRegistry"))]
-use std::{path::PathBuf, sync::{
+use std::{
+	path::PathBuf,
+	sync::{
 		Arc,
 		atomic::{AtomicU32, Ordering as AtomicOrdering},
-	}};
+	},
+};
 
 #[cfg(not(feature = "ReactorRegistry"))]
 #[cfg(not(feature = "ReactorRegistry"))]
 use parking_lot::Mutex;
-
 #[cfg(not(feature = "ReactorRegistry"))]
 use tauri::Wry;
 
@@ -72,6 +70,5 @@ use crate::{
 	ApplicationState::State::ExtensionState::ExtensionRegistry::ExtensionStateExtensionRegistryRow,
 	dev_log,
 };
-
 #[cfg(not(feature = "ReactorRegistry"))]
 use crate::Environment::CommandProvider::Types::CommandHandler::TypesCommandHandler as CommandHandler;

@@ -11,11 +11,12 @@
 //! - Windows probes `SystemParametersInfoW(SPI_GETSCREENREADER)`, the call
 //!   Electron makes for `app.accessibilitySupportEnabled`.
 //! - macOS reads the `com.apple.universalaccess` `voiceOverOnOffKey` preference
-//!   through CoreFoundation, the value `NSWorkspace.sharedWorkspace.voiceOverEnabled`
-//!   mirrors and Chromium observes for VoiceOver screen-reader detection.
+//!   through CoreFoundation, the value
+//!   `NSWorkspace.sharedWorkspace.voiceOverEnabled` mirrors and Chromium
+//!   observes for VoiceOver screen-reader detection.
 //! - Linux mirrors Chromium's `AtkUtilAuraLinux::ShouldEnableAccessibility`:
-//!   `ACCESSIBILITY_ENABLED` / `GNOME_ACCESSIBILITY` / `QT_ACCESSIBILITY`
-//!   exact `"1"` (enable) or `"0"` (disable) wins first; then the session
+//!   `ACCESSIBILITY_ENABLED` / `GNOME_ACCESSIBILITY` / `QT_ACCESSIBILITY` exact
+//!   `"1"` (enable) or `"0"` (disable) wins first; then the session
 //!   `org.a11y.Bus` `org.a11y.Status.IsEnabled` property through `gdbus`; then
 //!   `gsettings get org.gnome.desktop.interface toolkit-accessibility`. Each
 //!   external command is bounded by a 500 ms timeout and a missing tool or
@@ -36,10 +37,8 @@
 
 /// Whether the sandbox payload advertises screen-reader accessibility support.
 pub fn Fn() -> bool {
-
 	if let Some(Value) =
 		Hosted::Environment::Read::String("LAND_ACCESSIBILITY_SUPPORT")
-
 	{
 		if let Some(Enabled) = Override(&Value) {
 			return Enabled;
@@ -50,8 +49,7 @@ pub fn Fn() -> bool {
 }
 
 /// The explicit environment override, or `None` when the probe decides.
-pub(crate) fn Override(Value:&str) -> Option<bool> {
-
+pub(crate) fn Override(Value: &str) -> Option<bool> {
 	match Value.trim().to_ascii_lowercase().as_str() {
 		"1" | "true" | "on" | "yes" | "enabled" => Some(true),
 
@@ -63,10 +61,9 @@ pub(crate) fn Override(Value:&str) -> Option<bool> {
 
 /// The OS screen-reader probe (Electron's `app.accessibilitySupportEnabled`).
 fn Probe() -> bool {
-
 	#[cfg(target_os = "windows")]
 	{
-		let mut Enabled:i32 = 0;
+		let mut Enabled: i32 = 0;
 
 		// SAFETY: `SystemParametersInfoW` with `SPI_GETSCREENREADER` writes one
 		// `BOOL` into the pointed-to value; `Enabled` is a live stack `i32`.
@@ -114,27 +111,27 @@ fn ProbeMacVoiceOver() -> bool {
 	#[link(name = "CoreFoundation", kind = "framework")]
 	unsafe extern "C" {
 		fn CFStringCreateWithCString(
-			Allocator:*const c_void,
-			Text:*const c_char,
-			Encoding:u32,
+			Allocator: *const c_void,
+			Text: *const c_char,
+			Encoding: u32,
 		) -> *const c_void;
 
 		fn CFPreferencesCopyAppValue(
-			Key:*const c_void,
-			Application:*const c_void,
+			Key: *const c_void,
+			Application: *const c_void,
 		) -> *const c_void;
 
-		fn CFGetTypeID(Value:*const c_void) -> usize;
+		fn CFGetTypeID(Value: *const c_void) -> usize;
 
 		fn CFBooleanGetTypeID() -> usize;
 
-		fn CFBooleanGetValue(Value:*const c_void) -> u8;
+		fn CFBooleanGetValue(Value: *const c_void) -> u8;
 
-		fn CFRelease(Value:*const c_void);
+		fn CFRelease(Value: *const c_void);
 	}
 
 	/// `kCFStringEncodingUTF8` from CoreFoundation's `CFStringEncoding`.
-	const UTF8_ENCODING:u32 = 0x0800_0100;
+	const UTF8_ENCODING: u32 = 0x0800_0100;
 
 	// SAFETY: every CoreFoundation call receives live pointers created in this
 	// block; null results are checked before use and every non-null created or
@@ -184,18 +181,13 @@ fn ProbeMacVoiceOver() -> bool {
 
 /// Chromium's Linux accessibility enable variables, in precedence order.
 #[cfg(target_os = "linux")]
-const LINUX_ACCESSIBILITY_ENVIRONMENT:[&str; 3] = [
-	"ACCESSIBILITY_ENABLED",
+const LINUX_ACCESSIBILITY_ENVIRONMENT: [&str; 3] =
+	["ACCESSIBILITY_ENABLED", "GNOME_ACCESSIBILITY", "QT_ACCESSIBILITY"];
 
-	"GNOME_ACCESSIBILITY",
-
-	"QT_ACCESSIBILITY",
-];
-
-/// Chromium's exact `"1"`/`"0"` environment override, or `None` for any other value.
+/// Chromium's exact `"1"`/`"0"` environment override, or `None` for any other
+/// value.
 #[cfg(any(target_os = "linux", test))]
-pub(crate) fn EnvironmentOverride(Value:&str) -> Option<bool> {
-
+pub(crate) fn EnvironmentOverride(Value: &str) -> Option<bool> {
 	match Value {
 		"1" => Some(true),
 
@@ -207,9 +199,10 @@ pub(crate) fn EnvironmentOverride(Value:&str) -> Option<bool> {
 
 /// Parses the `org.a11y.Status.IsEnabled` GVariant boolean (`(<true>,)`).
 #[cfg(any(target_os = "linux", test))]
-pub(crate) fn ParseDBusBoolean(Text:&str) -> Option<bool> {
-
-	for Token in Text.split(|Character:char| !Character.is_ascii_alphanumeric()) {
+pub(crate) fn ParseDBusBoolean(Text: &str) -> Option<bool> {
+	for Token in
+		Text.split(|Character: char| !Character.is_ascii_alphanumeric())
+	{
 		if Token.eq_ignore_ascii_case("true") {
 			return Some(true);
 		}
@@ -224,8 +217,7 @@ pub(crate) fn ParseDBusBoolean(Text:&str) -> Option<bool> {
 
 /// Parses `gsettings get org.gnome.desktop.interface toolkit-accessibility`.
 #[cfg(any(target_os = "linux", test))]
-pub(crate) fn ParseGSettingsBoolean(Text:&str) -> Option<bool> {
-
+pub(crate) fn ParseGSettingsBoolean(Text: &str) -> Option<bool> {
 	match Text.trim().to_ascii_lowercase().as_str() {
 		"true" => Some(true),
 
@@ -235,10 +227,10 @@ pub(crate) fn ParseGSettingsBoolean(Text:&str) -> Option<bool> {
 	}
 }
 
-/// Linux probe mirroring Chromium's `AtkUtilAuraLinux::ShouldEnableAccessibility`.
+/// Linux probe mirroring Chromium's
+/// `AtkUtilAuraLinux::ShouldEnableAccessibility`.
 #[cfg(target_os = "linux")]
 fn ProbeLinux() -> bool {
-
 	for Name in LINUX_ACCESSIBILITY_ENVIRONMENT {
 		if let Some(Value) = Hosted::Environment::Read::String(Name) {
 			if let Some(Enabled) = EnvironmentOverride(&Value) {
@@ -249,29 +241,18 @@ fn ProbeLinux() -> bool {
 
 	if let Some(Enabled) = RunLinuxProbe(
 		"gdbus",
-
 		&[
 			"call",
-
 			"--session",
-
 			"--dest",
-
 			"org.a11y.Bus",
-
 			"--object-path",
-
 			"/org/a11y/bus",
-
 			"--method",
-
 			"org.freedesktop.DBus.Properties.Get",
-
 			"org.a11y.Status",
-
 			"IsEnabled",
 		],
-
 		ParseDBusBoolean,
 	) {
 		return Enabled;
@@ -279,9 +260,7 @@ fn ProbeLinux() -> bool {
 
 	RunLinuxProbe(
 		"gsettings",
-
 		&["get", "org.gnome.desktop.interface", "toolkit-accessibility"],
-
 		ParseGSettingsBoolean,
 	)
 	.unwrap_or(false)
@@ -289,15 +268,17 @@ fn ProbeLinux() -> bool {
 
 /// Runs one bounded Linux probe command and parses its stdout.
 #[cfg(target_os = "linux")]
-fn RunLinuxProbe<F>(Program:&str, Arguments:&[&str], Parse:F) -> Option<bool>
+fn RunLinuxProbe<F>(
+	Program: &str,
+	Arguments: &[&str],
+	Parse: F,
+) -> Option<bool>
 where
-	F:FnOnce(&str) -> Option<bool>, {
-
+	F: FnOnce(&str) -> Option<bool>, {
 	let Outcome = Hosted::Process::Run::Block(
 		&Hosted::Process::Specification::New(Program)
 			.With_Arguments(Arguments.iter().copied())
 			.With_Timeout(std::time::Duration::from_millis(500)),
-
 		&Hosted::Process::Cancellation::New(),
 	)
 	.ok()?;

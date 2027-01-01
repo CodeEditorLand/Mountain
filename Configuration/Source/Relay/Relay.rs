@@ -5,11 +5,10 @@
 /// # Errors
 ///
 /// Returns `Invalid_Args:` for non-JSON `Args`.
-pub fn Fn(Surface:&str, Args:&str) -> Result<String, String> {
-
+pub fn Fn(Surface: &str, Args: &str) -> Result<String, String> {
 	let Limit = Hosted::Boundary::Limit::Default();
 
-	let Parsed:serde_json::Value = Hosted::Boundary::Decode::Fn(Args, &Limit)
+	let Parsed: serde_json::Value = Hosted::Boundary::Decode::Fn(Args, &Limit)
 		.map_err(|Error| format!("Invalid_Args:{}", Error.Message))?;
 
 	Ok(serde_json::json!({

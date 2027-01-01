@@ -45,11 +45,10 @@
 /// The signature allows `Error_Common::Enum`, but the current body logs and
 /// counts per-path failures and always returns `Ok(())`.
 pub async fn Fn(
-	ApplicationHandle:AppHandle,
+	ApplicationHandle: AppHandle,
 
 	_State:&crate::ApplicationState::State::ExtensionState::State::ExtensionStateStateRow,
 ) -> Result<(), Error_Common::ErrorCommon> {
-
 	dev_log!("extensions", "[ExtensionScanner] Starting extension scan...");
 
 	// --- Fast path: pre-baked manifest cache ---
@@ -77,7 +76,6 @@ pub async fn Fn(
 	if !UsePrebakedCache {
 		dev_log!(
 			"extensions",
-
 			"[ExtensionScanner] Custom extension scan path override or Test \
 			 switch active; skipping pre-baked manifest cache and scanning \
 			 configured paths live"
@@ -95,7 +93,6 @@ pub async fn Fn(
 
 							match super::LoadFromCache::Fn(
 								&BinaryDir.to_path_buf(),
-
 								&ScanPaths,
 							)
 							.await
@@ -113,12 +110,10 @@ pub async fn Fn(
 
 									dev_log!(
 										"extensions",
-
 										"[ExtensionScanner] Cache hit: {} extensions \
 								 loaded in <50ms (live scan skipped). State \
 								 has {} entries.",
 										CachedCount,
-
 										StateCount
 									);
 
@@ -184,7 +179,6 @@ pub async fn Fn(
 
 									dev_log!(
 										"extensions",
-
 										"[ExtensionScanner] Cache hit supplement: \
 								 live-scanning {} user-writable path(s) in \
 								 the background",
@@ -436,7 +430,7 @@ pub async fn Fn(
 		false => {},
 	}
 
-	let ScanPaths:Vec<PathBuf> = _State.Registry.GetExtensionScanPaths();
+	let ScanPaths: Vec<PathBuf> = _State.Registry.GetExtensionScanPaths();
 
 	dev_log!(
 		"extensions",
@@ -506,7 +500,8 @@ pub async fn Fn(
 	})
 	.await;
 
-	let mut All:BBTreeMap<String, ExtensionDescriptionStateDTO> = BBTreeMap::new();
+	let mut All: BBTreeMap<String, ExtensionDescriptionStateDTO> =
+		BBTreeMap::new();
 
 	let mut SuccessfulScans = 0usize;
 
@@ -580,7 +575,7 @@ pub async fn Fn(
 async fn InstallScanned(
 	State:&crate::ApplicationState::State::ExtensionState::State::ExtensionStateStateRow,
 
-	Extensions:BBTreeMap<String, ExtensionDescriptionStateDTO>,
+	Extensions: BBTreeMap<String, ExtensionDescriptionStateDTO>,
 ) -> (usize, usize) {
 	let Installed = Extensions.len();
 
@@ -603,6 +598,7 @@ use std::path::PathBuf;
 use Common::Error::Common as Error_Common;
 use serde_json::{Value, json};
 use tauri::{AppHandle, Emitter};
+use bbtree::unsync::BBTreeMap;
 
 use crate::{
 	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::ExtensionExtensionDescriptionStateDTO as ExtensionDescriptionStateDTO,
@@ -613,5 +609,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-use bbtree::unsync::BBTreeMap;

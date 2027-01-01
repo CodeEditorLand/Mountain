@@ -10,7 +10,6 @@
 //! - Callers must unregister on success and error paths.
 
 impl MountainVinegRPCServiceMountainVinegRPCService {
-
 	/// Registers an operation for potential cancellation.
 	/// Call this only from handlers that will also call UnregisterOperation
 	/// on both the success and error completion paths.
@@ -21,7 +20,7 @@ impl MountainVinegRPCServiceMountainVinegRPCService {
 	pub async fn RegisterOperation(
 		&self,
 
-		request_id:u64,
+		request_id: u64,
 	) -> tokio_util::sync::CancellationToken {
 		let token = tokio_util::sync::CancellationToken::new();
 
@@ -29,7 +28,6 @@ impl MountainVinegRPCServiceMountainVinegRPCService {
 
 		dev_log!(
 			"grpc",
-
 			"[MountainVinegRPCService] Registered operation {} for \
 			 cancellation",
 			request_id
@@ -40,5 +38,4 @@ impl MountainVinegRPCServiceMountainVinegRPCService {
 }
 
 use super::super::MountainVinegRPCServiceMountainVinegRPCService;
-
 use crate::dev_log;

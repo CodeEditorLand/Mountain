@@ -7,11 +7,10 @@
 /// Returns an error string when the source or destination is missing or
 /// invalid, the fetch fails or the file cannot be written.
 pub(crate) async fn Fn(
-	command:&str,
+	command: &str,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Option<Result<Value, String>> {
-
 	if command != "download:download" {
 		return None;
 	}
@@ -34,7 +33,6 @@ pub(crate) async fn Fn(
 
 	let (From, Target) = match (
 		From.is_empty(),
-
 		Arguments.get(1).and_then(super::Target_Path::Fn),
 	) {
 		(true, _) => {
@@ -62,7 +60,6 @@ pub(crate) async fn Fn(
 		if let Err(Error) = tokio::fs::create_dir_all(Parent).await {
 			return Some(Err(format!(
 				"download:download: directory {} unavailable: {Error}",
-
 				Parent.display()
 			)));
 		}
@@ -73,7 +70,6 @@ pub(crate) async fn Fn(
 		.connect_timeout(Duration::from_secs(10))
 		.timeout(Duration::from_secs(120))
 		.build()
-
 	{
 		Ok(Client) => {
 			match Client.get(&From).send().await {
@@ -95,7 +91,6 @@ pub(crate) async fn Fn(
 						false => {
 							return Some(Err(format!(
 								"download:download: source answered {}",
-
 								Response.status()
 							)));
 						},
@@ -129,7 +124,6 @@ pub(crate) async fn Fn(
 		Err(Error) => {
 			Some(Err(format!(
 				"download:download: writing {} failed: {Error}",
-
 				Target.display()
 			)))
 		},

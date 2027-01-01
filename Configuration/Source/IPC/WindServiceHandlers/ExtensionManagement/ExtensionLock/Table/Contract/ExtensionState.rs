@@ -3,15 +3,14 @@
 /// Lock state for one extension id.
 #[derive(Default)]
 pub struct ContractExtensionState {
-
 	/// The request currently holding the lock, if any.
-	pub Held:Option<String>,
+	pub Held: Option<String>,
 
 	/// The window that currently holds the lock, when known.
-	pub HeldWindow:Option<String>,
+	pub HeldWindow: Option<String>,
 
 	/// Requests waiting for the lock, in arrival order.
-	pub Waiters:VecDeque<Waiter::ContractWaiterRow>,
+	pub Waiters: VecDeque<Waiter::ContractWaiterRow>,
 }
 
 use std::collections::VecDeque;

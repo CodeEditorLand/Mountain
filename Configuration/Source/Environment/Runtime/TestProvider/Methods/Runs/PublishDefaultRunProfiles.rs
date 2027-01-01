@@ -1,7 +1,6 @@
 //! # LibraryMountain::Environment::Runtime::TestProvider::Methods::Runs::PublishDefaultRunProfiles: leaf
 
 impl MountainEnvironment {
-
 	/// Sends the current default-profile map to the extension host
 	/// (`ExtHostTesting.$setDefaultRunProfiles`).
 	pub(crate) async fn PublishDefaultRunProfiles(&self) {
@@ -22,18 +21,14 @@ use Common::{
 	Testing,
 	Testing::QualityTesting as _,
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
 
 use super::super::super::super::super::super::MountainEnvironment::{
 	MountainEnvironment,
 	SubscriptionProvider,
 };
-
 use crate::{
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,

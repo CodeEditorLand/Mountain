@@ -15,4 +15,4 @@
 /// spawn/poll margin. Exit observation is polled directly through
 /// `Lifecycle::PollCocoonExit::Fn`, so the health-monitor tick is not part of
 /// this budget.
-pub(super) const Const:u64 = 8_000;
+pub(super) const Const: u64 = 8_000;

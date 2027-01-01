@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ScannedExtensions::SetAll: SetAll
 
 impl ExtensionStateScannedExtensionsRow {
-
 	/// Sets all scanned extensions.
 	///
 	/// Default mode only: removes every existing key one at a time, then
@@ -10,7 +9,7 @@ impl ExtensionStateScannedExtensionsRow {
 	pub fn SetAll(
 		&self,
 
-		extensions:BBTreeMap<String, ExtensionDescriptionStateDTO>,
+		extensions: BBTreeMap<String, ExtensionDescriptionStateDTO>,
 	) {
 		let mut Keys = Vec::new();
 
@@ -38,9 +37,7 @@ impl ExtensionStateScannedExtensionsRow {
 
 		dev_log!(
 			"extensions",
-
 			"[ScannedExtensions] Scanned extensions updated ({} extensions)",
-
 			Count
 		);
 	}
@@ -59,7 +56,7 @@ impl ExtensionStateScannedExtensionsRow {
 	pub async fn SetAll(
 		&self,
 
-		extensions:BBTreeMap<String, ExtensionDescriptionStateDTO>,
+		extensions: BBTreeMap<String, ExtensionDescriptionStateDTO>,
 	) {
 		let Count = extensions.len();
 
@@ -67,9 +64,7 @@ impl ExtensionStateScannedExtensionsRow {
 
 		dev_log!(
 			"extensions",
-
 			"[ScannedExtensions] Scanned extensions updated ({} extensions)",
-
 			Count
 		);
 	}

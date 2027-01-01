@@ -2,18 +2,15 @@
 
 #[cfg(not(feature = "ReactorWorkspaceState"))]
 impl WorkspaceStateWorkspaceStateRow {
-
 	/// Sets the workspace folders.
-	pub fn SetWorkSpaceFolders(&self, folders:Vec<WorkSpaceFolderStateDTO>) {
+	pub fn SetWorkSpaceFolders(&self, folders: Vec<WorkSpaceFolderStateDTO>) {
 		let mut guard = self.Inner.lock();
 
 		guard.WorkSpaceFolders = folders;
 
 		dev_log!(
 			"workspaces",
-
 			"[WorkspaceState] Workspace folders updated ({} folders)",
-
 			guard.WorkSpaceFolders.len()
 		);
 	}
@@ -21,7 +18,6 @@ impl WorkspaceStateWorkspaceStateRow {
 
 #[cfg(feature = "ReactorWorkspaceState")]
 impl WorkspaceStateWorkspaceStateRow {
-
 	/// Sets the workspace folders.
 	///
 	/// # Reactor mode
@@ -34,7 +30,7 @@ impl WorkspaceStateWorkspaceStateRow {
 	pub async fn SetWorkSpaceFolders(
 		&self,
 
-		folders:Vec<WorkSpaceFolderStateDTO>,
+		folders: Vec<WorkSpaceFolderStateDTO>,
 	) {
 		let Count = folders.len();
 
@@ -42,9 +38,7 @@ impl WorkspaceStateWorkspaceStateRow {
 
 		dev_log!(
 			"workspaces",
-
 			"[WorkspaceState] Workspace folders updated ({} folders)",
-
 			Count
 		);
 	}

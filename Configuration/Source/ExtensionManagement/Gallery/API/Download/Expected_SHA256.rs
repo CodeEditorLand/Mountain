@@ -5,10 +5,9 @@
 /// `properties.*` (string or `{ sha256, value }` object). Non-digest values
 /// are ignored so malformed metadata never blocks an install.
 pub(in crate::ExtensionManagement::Gallery) fn Fn(
-	Meta:&Value,
+	Meta: &Value,
 ) -> Option<String> {
-
-	fn Candidate(Value:&Value) -> Option<String> {
+	fn Candidate(Value: &Value) -> Option<String> {
 		match Value {
 			Value::String(Text) if Is_SHA256_Hex::Fn(Text.trim()) => {
 				Some(Text.trim().to_string())
@@ -17,7 +16,6 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 			Value::Object(Fields) => {
 				for Key in ["sha256", "sha256sum", "hash", "value"] {
 					if let Some(Text) = Fields.get(Key).and_then(Value::as_str)
-
 					{
 						if Is_SHA256_Hex::Fn(Text.trim()) {
 							return Some(Text.trim().to_string());
@@ -35,7 +33,6 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 	for Container in [Some(Meta), Meta.get("files"), Meta.get("properties")]
 		.into_iter()
 		.flatten()
-
 	{
 		for Key in ["sha256", "checksum", "hash"] {
 			if let Some(Value) = Container.get(Key) {

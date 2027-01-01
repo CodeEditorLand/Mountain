@@ -4,17 +4,16 @@
 /// comment state instead of leaving it Mountain-only. Shared with
 /// `MainThreadServices` so the trait and MainThread streams stay identical.
 pub fn Fn(
-	Environment:&MountainEnvironment,
+	Environment: &MountainEnvironment,
 
-	Action:&str,
+	Action: &str,
 
-	ControllerHandle:&str,
+	ControllerHandle: &str,
 
-	ThreadHandle:&str,
+	ThreadHandle: &str,
 
-	Thread:Option<Value>,
+	Thread: Option<Value>,
 ) {
-
 	let mut Payload = json!({
 		"action": Action,
 		"controllerHandle": ControllerHandle,
@@ -34,17 +33,13 @@ pub fn Fn(
 	if let Err(Error) = Environment
 		.ApplicationHandle
 		.emit("sky://comments/threads-changed", Payload)
-
 	{
 		crate::dev_log!(
 			"comments",
-
 			"warn: [CommentsProvider] sky://comments/threads-changed emit \
 			 failed for action '{}' thread '{}': {}",
 			Action,
-
 			ThreadHandle,
-
 			Error
 		);
 	}

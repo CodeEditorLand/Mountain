@@ -6,8 +6,7 @@
 /// one-element buffer list. The emitted JSON keeps the `WebviewMessage`
 /// envelope fields and adds the canonical `{ handle, message, buffers }` keys
 /// the Sky handler reads.
-pub(crate) fn Fn(Message:Value) -> (Value, Value) {
-
+pub(crate) fn Fn(Message: Value) -> (Value, Value) {
 	if let Value::Object(Object) = &Message {
 		if Object.contains_key("message") {
 			if let Some(Buffers) = Object
@@ -15,11 +14,9 @@ pub(crate) fn Fn(Message:Value) -> (Value, Value) {
 				.or_else(|| Object.get("transfer"))
 				.or_else(|| Object.get("arrayBuffers"))
 				.cloned()
-
 			{
 				return (
 					Object.get("message").cloned().unwrap_or(Value::Null),
-
 					Buffers,
 				);
 			}
@@ -28,13 +25,12 @@ pub(crate) fn Fn(Message:Value) -> (Value, Value) {
 
 	if let Value::Array(Items) = &Message {
 		let IsByteArray = !Items.is_empty()
-
 			&& Items
 				.iter()
 				.all(|Item| Item.as_u64().map(|N| N <= 255).unwrap_or(false));
 
 		if IsByteArray {
-			let Bytes:Vec<u8> = Items
+			let Bytes: Vec<u8> = Items
 				.iter()
 				.filter_map(|Item| Item.as_u64().map(|N| N as u8))
 				.collect();
@@ -46,17 +42,11 @@ pub(crate) fn Fn(Message:Value) -> (Value, Value) {
 	(Message, Value::Array(Vec::new()))
 }
 
-
 use Common::{Error::Common as Error_Common, IPC::SkyEvent};
-
 use base64::{Engine as _, engine::general_purpose::STANDARD};
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::Value;
-
 use tauri::{Emitter, Listener, Manager};
 
 use super::super::super::super::super::super::MountainEnvironment::MountainEnvironment;
-
 use crate::dev_log;

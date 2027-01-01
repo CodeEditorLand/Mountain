@@ -26,7 +26,6 @@ use super::Unsupported;
 
 /// Builds the `EditorState` behavioural suite.
 pub fn Fn() -> Suite {
-
 	#[cfg(feature = "ReactorMainThread")]
 	{
 		use std::sync::Arc;
@@ -47,17 +46,12 @@ pub fn Fn() -> Suite {
 
 		Suite::new(
 			"State::EditorState",
-
 			Family,
-
 			vec![
 				Verify(
 					"tabs-full-crud-vocabulary",
-
 					"EditorState::Tabs",
-
 					Family,
-
 					|| {
 						let State = EditorState::default();
 
@@ -66,14 +60,10 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
-
 				Verify(
 					"groups-full-crud-vocabulary",
-
 					"EditorState::Groups",
-
 					Family,
-
 					|| {
 						let State = EditorState::default();
 
@@ -83,14 +73,10 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
-
 				Verify(
 					"insets-full-crud-vocabulary",
-
 					"EditorState::Insets",
-
 					Family,
-
 					|| {
 						let State = EditorState::default();
 
@@ -100,77 +86,58 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
-
 				Verify(
 					"decoration-types-full-crud-vocabulary",
-
 					"EditorState::DecorationTypes",
-
 					Family,
-
 					|| {
 						let State = EditorState::default();
 
 						Run(async move {
 							Vocabulary(
 								&State.DecorationTypes,
-
 								"EditorState.DecorationTypes",
 							)
 							.await;
 						});
 					},
 				),
-
 				Verify(
 					"text-editors-full-crud-vocabulary",
-
 					"EditorState::TextEditors",
-
 					Family,
-
 					|| {
 						let State = EditorState::default();
 
 						Run(async move {
 							Vocabulary(
 								&State.TextEditors,
-
 								"EditorState.TextEditors",
 							)
 							.await;
 						});
 					},
 				),
-
 				Verify(
 					"diff-information-full-crud-vocabulary",
-
 					"EditorState::DiffInformation",
-
 					Family,
-
 					|| {
 						let State = EditorState::default();
 
 						Run(async move {
 							Vocabulary(
 								&State.DiffInformation,
-
 								"EditorState.DiffInformation",
 							)
 							.await;
 						});
 					},
 				),
-
 				Verify(
 					"next-tab-id-mints-contiguously-from-one",
-
 					"EditorState::NextTabID",
-
 					Family,
-
 					|| {
 						let State = EditorState::default();
 
@@ -180,56 +147,42 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
-
 				Verify(
 					"next-inset-id-mints-contiguously-from-one",
-
 					"EditorState::NextInsetID",
-
 					Family,
-
 					|| {
 						let State = EditorState::default();
 
 						Run(async move {
 							Counter(
 								&State.NextInsetID,
-
 								"EditorState.NextInsetID",
 							)
 							.await;
 						});
 					},
 				),
-
 				Verify(
 					"next-group-id-mints-contiguously-from-one",
-
 					"EditorState::NextGroupID",
-
 					Family,
-
 					|| {
 						let State = EditorState::default();
 
 						Run(async move {
 							Counter(
 								&State.NextGroupID,
-
 								"EditorState.NextGroupID",
 							)
 							.await;
 						});
 					},
 				),
-
 				Verify(
 					"cloned-handles-share-actor-and-registries-stay-independent",
-
 					"EditorState::Tabs",
-
 					Family,
-
 					|| {
 						let State = EditorState::default();
 
@@ -239,25 +192,20 @@ pub fn Fn() -> Suite {
 							assert!(
 								Arc::ptr_eq(
 									&Tabs.Snapshot(),
-
 									&State.Tabs.Snapshot()
 								),
-
 								"EditorState.Tabs: clones must share the latest snapshot"
 							);
 
 							Tabs.Insert(
 								"tab-shared",
-
 								json!({ "id":"tab-shared" }),
 							)
 							.await;
 
 							assert_eq!(
 								State.Tabs.Get("tab-shared"),
-
 								Some(json!({ "id":"tab-shared" })),
-
 								"EditorState.Tabs: clone write must be visible through the original handle"
 							);
 
@@ -265,9 +213,7 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.Groups.Len(),
-
 								0,
-
 								"EditorState.Groups: registries must be independent actors"
 							);
 
@@ -277,14 +223,10 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
-
 				Verify(
 					"concurrent-writers-retain-every-update",
-
 					"EditorState::Tabs",
-
 					Family,
-
 					|| {
 						let State = EditorState::default();
 
@@ -293,21 +235,16 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
-
 				Verify(
 					"concurrent-counter-mints-are-unique-and-contiguous",
-
 					"EditorState::NextTabID",
-
 					Family,
-
 					|| {
 						let State = EditorState::default();
 
 						Run(async move {
 							ConcurrentCounter(
 								&State.NextTabID,
-
 								"EditorState.NextTabID",
 							)
 							.await;

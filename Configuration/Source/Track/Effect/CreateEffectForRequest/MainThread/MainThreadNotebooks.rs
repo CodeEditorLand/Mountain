@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - The MainThread notebook wire methods (`tryCreateNotebook`,
-//!   `tryOpenNotebook`, `trySaveNotebook`, `tryShowNotebookDocument`, the kernel
-//!   lifecycle and execution methods, serializer and cell-status-bar
+//!   `tryOpenNotebook`, `trySaveNotebook`, `tryShowNotebookDocument`, the
+//!   kernel lifecycle and execution methods, serializer and cell-status-bar
 //!   registrations and both notebook `postMessage` shapes) are owned by the
 //!   stock renderer: every generated `MainThreadProtocol` row for
 //!   `MainThreadNotebook*` is `StockRenderer` (`RawRelay=true`,
@@ -21,23 +21,25 @@
 //!     ext-host protocol has no notebook-close method.
 //!   - `Kernel::PostRendererMessage::Fn`,
 //!     `Kernel::ProvideKernelSourceActions::Fn` and
-//!     `Kernel::ProvideVariables::Fn` are the `sky:notebook:*` IPC entry points;
-//!     `Kernel::PullKernelSourceActions::Fn` and
+//!     `Kernel::ProvideVariables::Fn` are the `sky:notebook:*` IPC entry
+//!     points; `Kernel::PullKernelSourceActions::Fn` and
 //!     `Kernel::PullKernelVariables::Fn` implement them.
 //!   - `Document::HydrateNotebookFromEnvironment::Fn` (with its
 //!     `HydrateNotebook::Fn`, `ReadNotebookBytes::Fn` and
 //!     `ProvideCellStatusBar::Fn` leaves) is the
 //!     `NotebookProvider::OpenNotebookDocument` hydration path;
-//!     `Document::SaveNotebook::Fn` is the `NotebookProvider::SaveNotebookDocument`
-//!     serialization path (`ExtHostNotebook$notebookToData` ->
-//!     `sky://workspace/save`); `Document::NotebookModelAddData::Fn` builds the
-//!     `addedDocuments` entry that `NotebookProvider::OpenNotebookDocument`
-//!     sends through `ExtHostNotebook$acceptDocumentAndEditorsDelta`.
-//!   - `Serializer::NormalizeNotebookData::Fn`, `Serializer::SerializerFor::Fn`,
-//!     `Serializer::SerializerCellOf::Fn`, `Serializer::PatternMatches::Fn`,
-//!     `Serializer::Base64Of::Fn`, `Serializer::BytesOf::Fn` and
-//!     `Serializer::NormalizeOutputItem::Fn` normalize serializer data and
-//!     select serializers; `Cell::NotebookCellDTOOf::Fn`, `Cell::CellURIOf::Fn`,
+//!     `Document::SaveNotebook::Fn` is the
+//!     `NotebookProvider::SaveNotebookDocument` serialization path
+//!     (`ExtHostNotebook$notebookToData` -> `sky://workspace/save`);
+//!     `Document::NotebookModelAddData::Fn` builds the `addedDocuments` entry
+//!     that `NotebookProvider::OpenNotebookDocument` sends through
+//!     `ExtHostNotebook$acceptDocumentAndEditorsDelta`.
+//!   - `Serializer::NormalizeNotebookData::Fn`,
+//!     `Serializer::SerializerFor::Fn`, `Serializer::SerializerCellOf::Fn`,
+//!     `Serializer::PatternMatches::Fn`, `Serializer::Base64Of::Fn`,
+//!     `Serializer::BytesOf::Fn` and `Serializer::NormalizeOutputItem::Fn`
+//!     normalize serializer data and select serializers;
+//!     `Cell::NotebookCellDTOOf::Fn`, `Cell::CellURIOf::Fn`,
 //!     `Cell::SourceLinesOf::Fn` and `Cell::URIComponentsOfText::Fn` map cell
 //!     DTOs and URIs; `Transport::NotifyExtHost::Fn` sends ext-host
 //!     notifications.
@@ -52,8 +54,9 @@
 //!   serializers, cell status bar, save, versioned model changes and output
 //!   events). Sky's `InstallNotebooks` yields to it and keeps only the
 //!   Mountain-origin DOM mirror plus a non-native fallback.
-//! - `NotebookProvider` serves Mountain-origin callers of the `Notebook::WorkbenchNotebook`
-//!   surface; it is not a second owner for ext-host notebook frames.
+//! - `NotebookProvider` serves Mountain-origin callers of the
+//!   `Notebook::WorkbenchNotebook` surface; it is not a second owner for
+//!   ext-host notebook frames.
 //! - Hydration is limited to `file:` URIs (`ReadNotebookBytes::Fn`):
 //!   `untitled:` notebooks open empty and other schemes stay empty with an
 //!   `ipc` warning.

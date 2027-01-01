@@ -17,7 +17,7 @@
 //!   does not reuse the tag across requests anyway.
 
 /// Compile-time tag prefix shared by every embedded asset ETag.
-const TAG:&str = concat!("land-", env!("CARGO_PKG_VERSION"));
+const TAG: &str = concat!("land-", env!("CARGO_PKG_VERSION"));
 
 /// Weak ETag for embedded (asset_resolver) bytes: compile-time tag + length.
 ///
@@ -26,7 +26,6 @@ const TAG:&str = concat!("land-", env!("CARGO_PKG_VERSION"));
 /// process-wide `BBTreeMap`; that spent O(bytes) CPU and map memory to produce
 /// a validator that `Cache-Control: no-store` responses never reuse. The
 /// length-derived weak tag is O(1) to build and needs no memoization.
-pub(super) fn Fn(_CleanPath:&str, Length:usize) -> String {
-
+pub(super) fn Fn(_CleanPath: &str, Length: usize) -> String {
 	format!("W/\"{TAG}-{Length:x}\"")
 }

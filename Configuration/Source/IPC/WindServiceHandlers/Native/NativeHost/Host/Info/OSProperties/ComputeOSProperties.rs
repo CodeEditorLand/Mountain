@@ -3,7 +3,6 @@
 /// Computes the Electron-shaped OS properties from platform commands and
 /// sysinfo.
 pub(super) fn Fn() -> Value {
-
 	let OSType = match std::env::consts::OS {
 		"macos" => "Darwin",
 
@@ -20,7 +19,6 @@ pub(super) fn Fn() -> Value {
 			Hosted::Process::Run::Block(
 				&Hosted::Process::Specification::New("sw_vers")
 					.With_Arguments(["-productVersion"]),
-
 				&Hosted::Process::Cancellation::New(),
 			)
 			.ok()
@@ -33,7 +31,6 @@ pub(super) fn Fn() -> Value {
 			Hosted::Process::Run::Block(
 				&Hosted::Process::Specification::New("cmd")
 					.With_Arguments(["/c", "ver"]),
-
 				&Hosted::Process::Cancellation::New(),
 			)
 			.ok()
@@ -55,7 +52,6 @@ pub(super) fn Fn() -> Value {
 			Hosted::Process::Run::Block(
 				&Hosted::Process::Specification::New("uname")
 					.With_Arguments(["-r"]),
-
 				&Hosted::Process::Cancellation::New(),
 			)
 			.ok()
@@ -83,7 +79,7 @@ pub(super) fn Fn() -> Value {
 		None => {},
 	}
 
-	let CPUs:Vec<Value> = M!(Sys.as_ref().map(|Sys| {
+	let CPUs: Vec<Value> = M!(Sys.as_ref().map(|Sys| {
 		Sys.cpus()
 			.iter()
 			.map(|CPU| {

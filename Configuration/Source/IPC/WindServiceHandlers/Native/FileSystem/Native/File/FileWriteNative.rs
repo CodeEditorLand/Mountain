@@ -31,8 +31,7 @@
 ///
 /// Returns an error string when the path or content is missing, the buffer
 /// format is unsupported, the write fails, or the post-write stat fails.
-pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-
+pub async fn Fn(Arguments: Vec<Value>) -> Result<Value, String> {
 	let ResourceArg = Arguments.get(0).ok_or("Missing file path")?;
 
 	// Capture the `external` field (full file:// URI) from the URI object
@@ -57,13 +56,9 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	dev_log!(
 		"vfs",
-
 		"file:write ok path={} bytes={} ms={}",
-
 		Path,
-
 		Bytes.len(),
-
 		Clock.Uptime().saturating_sub(Start).as_millis()
 	);
 
@@ -79,38 +74,38 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		)
 	});
 
-	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-		match Vine::Client::Dispatch::SendNotification::Fn(
-			"cocoon-main".to_string(),
-
-			"$acceptModelSaved".to_string(),
-
-			json!({ "uri": FileURI }),
-		)
-		.await
-		{
-			Err(Error) => {
-				if format!("{:?}", Error).contains("ClientNotConnected") {
-					dev_log!(
-						"vfs-verbose",
-
-						"[FileWriteNative] $acceptModelSaved skipped (Cocoon \
+	Hosted::Execution::Spawn::Owned(
+		Hosted::Execution::Lane::ExecutionLane::Background,
+		async move {
+			match Vine::Client::Dispatch::SendNotification::Fn(
+				"cocoon-main".to_string(),
+				"$acceptModelSaved".to_string(),
+				json!({ "uri": FileURI }),
+			)
+			.await
+			{
+				Err(Error) => {
+					if format!("{:?}", Error).contains("ClientNotConnected") {
+						dev_log!(
+							"vfs-verbose",
+							"[FileWriteNative] $acceptModelSaved skipped (Cocoon \
 						 not yet connected)"
-					);
-				} else {
-					dev_log!(
-						"vfs",
-
-						"warn: [FileWriteNative] $acceptModelSaved notify \
+						);
+					} else {
+						dev_log!(
+							"vfs",
+							"warn: [FileWriteNative] $acceptModelSaved notify \
 						 failed: {:?}",
-						Error
-					);
-				}
-			},
+							Error
+						);
+					}
+				},
 
-			Ok(_) => {},
-		}
-	}).expect("Hosted::Execution spawn requires a Tokio runtime");
+				Ok(_) => {},
+			}
+		},
+	)
+	.expect("Hosted::Execution spawn requires a Tokio runtime");
 
 	// Return mtime/size so VS Code's DiskFileSystemProvider can update its
 	// FileStatWithMetadata cache - prevents a spurious "file changed on disk"
@@ -134,7 +129,6 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 }
 
 use serde_json::{Value, json};
-
 use Hosted::File::Port::{Async, Async::PortAsync as _, Local};
 
 use crate::{

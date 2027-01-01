@@ -1,8 +1,7 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::ManualSync::Apply: fn
 
 /// `manualSync/apply`.
-pub fn Fn(Id:&str) -> Result<serde_json::Value, String> {
-
+pub fn Fn(Id: &str) -> Result<serde_json::Value, String> {
 	let _Store = super::super::State::RequireStore::Fn("manualSync/apply")?;
 
 	let mut Guard = super::super::State::Shared::Fn().lock();

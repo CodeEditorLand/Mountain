@@ -40,27 +40,27 @@
 /// apply, or the platform opener rejects it; in those cases the process keeps
 /// running.
 pub async fn Fn(
-	ApplicationHandle:AppHandle,
+	ApplicationHandle: AppHandle,
 
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 ) -> Result<Value, String> {
-
 	#[cfg(feature = "AirIntegration")]
 	{
 		if let Some(mut Client) = super::Shared::Air::Client(&RunTime).await {
-		let (Path, Version) = super::Shared::Installer::Select_Installer::Fn()?;
+			let (Path, Version) =
+				super::Shared::Installer::Select_Installer::Fn()?;
 
-		let Version = Version.unwrap_or_else(Current_Version);
+			let Version = Version.unwrap_or_else(Current_Version);
 
-		super::Shared::Air::Apply(&mut Client, &Version, &Path).await?;
+			super::Shared::Air::Apply(&mut Client, &Version, &Path).await?;
 
-		ApplicationHandle.exit(0);
+			ApplicationHandle.exit(0);
 
-		return Ok(json!({
-			"applied": true,
-			"packagePath": Path.to_string_lossy(),
-			"quitting": true,
-		}));
+			return Ok(json!({
+				"applied": true,
+				"packagePath": Path.to_string_lossy(),
+				"quitting": true,
+			}));
 		}
 	}
 
@@ -81,11 +81,9 @@ pub async fn Fn(
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-
 use tauri::AppHandle;
 
 use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;
-
 use super::Shared::{
 	Contract::Current_Version::Fn as Current_Version,
 	Installer::Open_Installer::Fn as Open_Installer,

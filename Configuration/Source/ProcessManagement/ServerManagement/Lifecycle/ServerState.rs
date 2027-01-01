@@ -14,10 +14,10 @@
 /// Running server state.
 #[derive(Default)]
 pub(crate) struct LifecycleServerState {
+	pub(crate) Supervisor:
+		Option<Hosted::Platform::Process::Supervisor::Handle>,
 
-	pub(crate) Supervisor:Option<Hosted::Platform::Process::Supervisor::Handle>,
+	pub(crate) PID: Option<u32>,
 
-	pub(crate) PID:Option<u32>,
-
-	pub(crate) URL:Option<String>,
+	pub(crate) URL: Option<String>,
 }

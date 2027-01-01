@@ -31,12 +31,11 @@
 ///
 /// Returns `quickInput:showQuickPick failed: <error>` when the provider fails.
 pub async fn Fn(
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
-	let Items:Vec<QuickPickItem::DTOQuickPickItem> = M!(Arguments
+	let Items: Vec<QuickPickItem::DTOQuickPickItem> = M!(Arguments
 		.first()
 		.and_then(|V| V.as_array())
 		.map(|Arr| {
@@ -99,7 +98,7 @@ pub async fn Fn(
 		|> Default);
 
 	let Options = QuickPick::DTOQuickPick {
-		CanPickMany:Some(M!(
+		CanPickMany: Some(M!(
 			Arguments
 				|> Key(1)
 				|> Child("canPickMany")
@@ -107,7 +106,7 @@ pub async fn Fn(
 				|> Default
 		)),
 
-		PlaceHolder:M!(
+		PlaceHolder: M!(
 			Arguments
 				|> Key(1)
 				|> Child("placeholder")
@@ -115,7 +114,7 @@ pub async fn Fn(
 				|> Map(|S| S.to_string())
 		),
 
-		Title:M!(
+		Title: M!(
 			Arguments
 				|> Key(1)
 				|> Child("title")
@@ -123,7 +122,7 @@ pub async fn Fn(
 				|> Map(|S| S.to_string())
 		),
 
-		IgnoreFocusOut:Some(M!(
+		IgnoreFocusOut: Some(M!(
 			Arguments
 				|> Key(1)
 				|> Child("ignoreFocusOut")
@@ -131,7 +130,7 @@ pub async fn Fn(
 				|> Default
 		)),
 
-		MatchOnDescription:Some(M!(
+		MatchOnDescription: Some(M!(
 			Arguments
 				|> Key(1)
 				|> Child("matchOnDescription")
@@ -139,7 +138,7 @@ pub async fn Fn(
 				|> Default
 		)),
 
-		MatchOnDetail:Some(M!(
+		MatchOnDetail: Some(M!(
 			Arguments
 				|> Key(1)
 				|> Child("matchOnDetail")

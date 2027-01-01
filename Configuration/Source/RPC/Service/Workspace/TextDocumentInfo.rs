@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `WorkspaceTextDocumentInfoRowType`: serializable open-document metadata carrying `uri`, `version`
-//!   and `language_id`.
+//! - `WorkspaceTextDocumentInfoRowType`: serializable open-document metadata
+//!   carrying `uri`, `version` and `language_id`.
 //! - `MUST` round-trip through `serde` unchanged: every field is serialized.
 //!
 //! ## Limits
@@ -15,15 +15,14 @@
 /// document.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct WorkspaceTextDocumentInfoRowType {
-
 	/// Document URI.
-	pub uri:String,
+	pub uri: String,
 
 	/// Document version number.
-	pub version:i32,
+	pub version: i32,
 
 	/// Language identifier of the document.
-	pub language_id:String,
+	pub language_id: String,
 }
 
 use serde::{Deserialize, Serialize};

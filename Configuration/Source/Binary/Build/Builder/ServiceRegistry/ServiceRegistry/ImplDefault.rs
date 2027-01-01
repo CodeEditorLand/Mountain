@@ -9,7 +9,6 @@
 //! - None.
 
 impl Default for ServiceRegistryServiceRegistry {
-
 	fn default() -> Self { Self::new() }
 }
 

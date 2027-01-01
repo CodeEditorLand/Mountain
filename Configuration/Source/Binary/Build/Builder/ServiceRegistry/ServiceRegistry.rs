@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `ServiceRegistryServiceRegistry`: thread-safe `Arc<BBTreeMap<...>>` map of `LocalService::ServiceRegistryLocalService`
-//!   with an optional certificate manager; methods live in the child leaves
-//!   (`new`, `WithTLS`, `register`, `RegisterWithOptions`, `lookup`,
-//!   `AllServices`, `HealthCheck`, `unregister`, `GetTLSConfig`, `UsesTLS`,
-//!   `ImplDefault`).
+//! - `ServiceRegistryServiceRegistry`: thread-safe `Arc<BBTreeMap<...>>` map of
+//!   `LocalService::ServiceRegistryLocalService` with an optional certificate
+//!   manager; methods live in the child leaves (`new`, `WithTLS`, `register`,
+//!   `RegisterWithOptions`, `lookup`, `AllServices`, `HealthCheck`,
+//!   `unregister`, `GetTLSConfig`, `UsesTLS`, `ImplDefault`).
 //!
 //! ## Limits
 //!
@@ -57,12 +57,11 @@ mod Test;
 /// TLS configuration on demand.
 #[derive(Clone)]
 pub struct ServiceRegistryServiceRegistry {
-
 	/// Inner storage using a concurrent `BBTreeMap`
-	services:Arc<BBTreeMap<String, LocalService>>,
+	services: Arc<BBTreeMap<String, LocalService>>,
 
 	/// Optional certificate manager for HTTPS support
-	cert_manager:Option<Arc<std::sync::Mutex<CertificateManager>>>,
+	cert_manager: Option<Arc<std::sync::Mutex<CertificateManager>>>,
 }
 
 use std::sync::Arc;
@@ -70,5 +69,4 @@ use std::sync::Arc;
 use bbtree::BBTreeMap;
 
 use super::LocalService::ServiceRegistryLocalService as LocalService;
-
 use crate::Binary::Build::Support::CertificateManager::CertificateManager::CertificateManagerCertificateManager as CertificateManager;

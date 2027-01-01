@@ -2,26 +2,25 @@
 
 /// Records the latest open attempt for `URI` in `Services.URIOpenAttempts`.
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal) fn Fn(
-	RunTime:&Arc<ApplicationRunTime>,
+	RunTime: &Arc<ApplicationRunTime>,
 
-	URI:&str,
+	URI: &str,
 
-	Scheme:&str,
+	Scheme: &str,
 
-	StateName:&str,
+	StateName: &str,
 
-	Candidates:&[OpenerCandidate::ContractOpenerCandidate],
+	Candidates: &[OpenerCandidate::ContractOpenerCandidate],
 
-	Evaluations:&[OpenerEvaluation::ContractOpenerEvaluation],
+	Evaluations: &[OpenerEvaluation::ContractOpenerEvaluation],
 
-	Chosen:Option<&OpenerEvaluation::ContractOpenerEvaluation>,
+	Chosen: Option<&OpenerEvaluation::ContractOpenerEvaluation>,
 
-	TargetURI:Option<&str>,
+	TargetURI: Option<&str>,
 
-	Error:Option<&str>,
+	Error: Option<&str>,
 ) {
-
-	let CandidateRows:Vec<Value> = Candidates
+	let CandidateRows: Vec<Value> = Candidates
 		.iter()
 		.map(|Candidate| {
 			json!({
@@ -32,7 +31,7 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExt
 		})
 		.collect();
 
-	let EvaluationRows:Vec<Value> = Evaluations
+	let EvaluationRows: Vec<Value> = Evaluations
 		.iter()
 		.map(|Evaluation| {
 			json!({
@@ -47,10 +46,8 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExt
 	let _ = crate::MainThreadWriteSync!(
 		(&RunTime.Environment.ApplicationState.Feature.MainThread.Services)
 			.URIOpenAttempts,
-
 		Insert(
 			URI.to_string(),
-
 			json!({
 				"at": NowMillis::Fn(),
 				"candidates": CandidateRows,
@@ -74,5 +71,4 @@ use super::super::{
 	Contract::{OpenerCandidate, OpenerEvaluation},
 	URI::NowMillis,
 };
-
 use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;

@@ -2,9 +2,8 @@
 
 /// Collects the registered embedding model identifiers from every
 /// `EmbeddingProviders` entry (`model` / `modelId`).
-pub(in super::super::super) fn Fn(State:&LanguageModelState) -> Vec<String> {
-
-	let mut IDs:Vec<String> = State
+pub(in super::super::super) fn Fn(State: &LanguageModelState) -> Vec<String> {
+	let mut IDs: Vec<String> = State
 		.EmbeddingProviders
 		.Values()
 		.into_iter()

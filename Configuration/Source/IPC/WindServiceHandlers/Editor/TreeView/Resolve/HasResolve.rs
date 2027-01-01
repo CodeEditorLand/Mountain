@@ -8,13 +8,12 @@
 /// Returns `Err` when the `viewId` argument is empty or names no registered
 /// tree view (matching upstream `$hasResolve` throwing `NoTreeViewError`).
 pub async fn Fn(
-	_ApplicationHandle:AppHandle,
+	_ApplicationHandle: AppHandle,
 
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	let Payload = Arguments.first().cloned().unwrap_or(Value::Null);
 
 	let ViewID = Payload
@@ -28,35 +27,24 @@ pub async fn Fn(
 		return Err("tree:hasResolve requires viewId".to_string());
 	}
 
-	if !RunTime
-		.Environment
-		.ApplicationState
-		.Feature
-		.TreeViews
-		.Contains(&ViewID)
-
+	if !RunTime.Environment.ApplicationState.Feature.TreeViews.Contains(&ViewID)
 	{
 		return Err(format!(
 			"TreeView provider not found for view ID '{}'",
-
 			ViewID
 		));
 	}
 
 	let _ = Vine::Client::Connection::WaitForClientConnection::Fn(
 		"cocoon-main",
-
 		5000,
 	)
 	.await;
 
 	let Answer = Vine::Client::Dispatch::SendRequest::Fn(
 		"cocoon-main",
-
 		"ExtHostTreeViews$hasResolve".to_string(),
-
 		json!([ViewID]),
-
 		5000,
 	)
 	.await
@@ -102,7 +90,6 @@ pub async fn Fn(
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-
 use tauri::AppHandle;
 
 use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;

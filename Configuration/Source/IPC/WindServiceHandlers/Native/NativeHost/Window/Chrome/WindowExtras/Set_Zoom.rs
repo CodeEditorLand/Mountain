@@ -16,13 +16,12 @@
 /// signature is synchronous.
 #[cfg(not(feature = "ReactorWorkspaceState"))]
 pub fn Fn(
-	ApplicationHandle:&AppHandle,
+	ApplicationHandle: &AppHandle,
 
-	RunTime:&Arc<ApplicationRunTime>,
+	RunTime: &Arc<ApplicationRunTime>,
 
-	Arguments:&[Value],
+	Arguments: &[Value],
 ) -> Result<Value, String> {
-
 	let Level = Arguments
 		.first()
 		.and_then(Value::as_f64)
@@ -56,13 +55,12 @@ pub fn Fn(
 /// `ReactorWorkspaceState` mode: awaits the workspace window-state write.
 #[cfg(feature = "ReactorWorkspaceState")]
 pub async fn Fn(
-	ApplicationHandle:&AppHandle,
+	ApplicationHandle: &AppHandle,
 
-	RunTime:&Arc<ApplicationRunTime>,
+	RunTime: &Arc<ApplicationRunTime>,
 
-	Arguments:&[Value],
+	Arguments: &[Value],
 ) -> Result<Value, String> {
-
 	let Level = Arguments
 		.first()
 		.and_then(Value::as_f64)

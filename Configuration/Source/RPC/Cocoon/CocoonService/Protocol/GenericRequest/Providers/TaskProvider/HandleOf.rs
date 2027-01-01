@@ -2,8 +2,7 @@
 
 /// Reads a numeric provider handle from a number, numeric string or
 /// `{ handle }` wrapper.
-pub(super) fn Fn(Value:Option<&Value>) -> Option<u32> {
-
+pub(super) fn Fn(Value: Option<&Value>) -> Option<u32> {
 	match Value {
 		Some(Value::Number(Number)) => {
 			Number.as_u64().and_then(|Raw| {

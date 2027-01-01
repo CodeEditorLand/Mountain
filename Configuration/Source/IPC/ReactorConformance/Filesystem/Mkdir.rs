@@ -16,14 +16,12 @@
 //!   contract instead of invoking the native handler.
 
 use Reactor::Conformance::Check;
-
 use serde_json::json;
 
 use super::{super::Runtime::TempDirectory, Detached};
 
 /// Builds every `file:mkdir` detached-path check.
-pub(super) async fn Cases(Dir:&TempDirectory, Wire:&str) -> Vec<Check> {
-
+pub(super) async fn Cases(Dir: &TempDirectory, Wire: &str) -> Vec<Check> {
 	let Sub = Dir.join("mkdir");
 
 	std::fs::create_dir(&Sub).expect("create mkdir fixture directory");
@@ -42,9 +40,7 @@ pub(super) async fn Cases(Dir:&TempDirectory, Wire:&str) -> Vec<Check> {
 
 		Detached::Expect_Null(
 			&Outcome,
-
 			"creates-single-directory",
-
 			&mut Problems,
 		);
 
@@ -56,9 +52,7 @@ pub(super) async fn Cases(Dir:&TempDirectory, Wire:&str) -> Vec<Check> {
 
 		Checks.push(Detached::Verdict(
 			Wire,
-
 			"creates-single-directory",
-
 			Problems,
 		));
 	}
@@ -75,9 +69,7 @@ pub(super) async fn Cases(Dir:&TempDirectory, Wire:&str) -> Vec<Check> {
 
 		Detached::Expect_Null(
 			&Outcome,
-
 			"creates-nested-recursively",
-
 			&mut Problems,
 		);
 
@@ -89,9 +81,7 @@ pub(super) async fn Cases(Dir:&TempDirectory, Wire:&str) -> Vec<Check> {
 
 		Checks.push(Detached::Verdict(
 			Wire,
-
 			"creates-nested-recursively",
-
 			Problems,
 		));
 	}
@@ -110,9 +100,7 @@ pub(super) async fn Cases(Dir:&TempDirectory, Wire:&str) -> Vec<Check> {
 
 		Detached::Expect_Null(
 			&Outcome,
-
 			"existing-directory-is-idempotent",
-
 			&mut Problems,
 		);
 
@@ -124,9 +112,7 @@ pub(super) async fn Cases(Dir:&TempDirectory, Wire:&str) -> Vec<Check> {
 
 		Checks.push(Detached::Verdict(
 			Wire,
-
 			"existing-directory-is-idempotent",
-
 			Problems,
 		));
 	}
@@ -146,11 +132,8 @@ pub(super) async fn Cases(Dir:&TempDirectory, Wire:&str) -> Vec<Check> {
 
 		Detached::Expect_Error_Prefix(
 			&Outcome,
-
 			"blocked-by-regular-file",
-
 			"Failed to mkdir: ",
-
 			&mut Problems,
 		);
 
@@ -163,9 +146,7 @@ pub(super) async fn Cases(Dir:&TempDirectory, Wire:&str) -> Vec<Check> {
 
 		Checks.push(Detached::Verdict(
 			Wire,
-
 			"blocked-by-regular-file",
-
 			Problems,
 		));
 	}
@@ -176,7 +157,6 @@ pub(super) async fn Cases(Dir:&TempDirectory, Wire:&str) -> Vec<Check> {
 
 		let Outcome = Detached::Try(
 			Wire,
-
 			&[json!({
 				"fsPath": Path.to_string_lossy(),
 				"scheme": "file",
@@ -205,11 +185,8 @@ pub(super) async fn Cases(Dir:&TempDirectory, Wire:&str) -> Vec<Check> {
 
 		Detached::Expect_Error(
 			&Outcome,
-
 			"missing-path-argument",
-
 			"Missing directory path",
-
 			&mut Problems,
 		);
 
@@ -224,19 +201,14 @@ pub(super) async fn Cases(Dir:&TempDirectory, Wire:&str) -> Vec<Check> {
 
 		Detached::Expect_Error(
 			&Outcome,
-
 			"malformed-path-argument",
-
 			"File path must be a string or URI object with path/fsPath field",
-
 			&mut Problems,
 		);
 
 		Checks.push(Detached::Verdict(
 			Wire,
-
 			"malformed-path-argument",
-
 			Problems,
 		));
 	}

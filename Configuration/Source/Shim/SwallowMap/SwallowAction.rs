@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `SwallowMapSwallowAction`: what to do with an intercepted method: `Swallow`, `Passthrough`,
-//!   `Mixed` or `Discard`.
+//! - `SwallowMapSwallowAction`: what to do with an intercepted method:
+//!   `Swallow`, `Passthrough`, `Mixed` or `Discard`.
 //!
 //! ## Limits
 //!
@@ -12,7 +12,6 @@
 /// What to do with an intercepted method.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum SwallowMapSwallowAction {
-
 	/// Let the shim handle the method and return its own response.
 	Swallow,
 

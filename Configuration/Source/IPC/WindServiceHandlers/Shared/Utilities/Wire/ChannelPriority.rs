@@ -14,8 +14,7 @@
 //!   priority is `Normal`.
 
 /// Maps a wire command to its Echo scheduler priority.
-pub fn Fn(Command:&str) -> EchoPriority {
-
+pub fn Fn(Command: &str) -> EchoPriority {
 	use std::str::FromStr;
 
 	match Common::IPC::Channel::Enum::from_str(Command) {
@@ -29,7 +28,9 @@ pub fn Fn(Command:&str) -> EchoPriority {
 					EchoPriority::Normal
 				},
 
-				Common::IPC::Channel::Priority::ChannelPriorityEnum::Low => EchoPriority::Low,
+				Common::IPC::Channel::Priority::ChannelPriorityEnum::Low => {
+					EchoPriority::Low
+				},
 			}
 		},
 

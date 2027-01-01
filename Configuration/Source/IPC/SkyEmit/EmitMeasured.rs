@@ -13,17 +13,15 @@
 /// `Hosted::Diagnostic` and still reaches the legacy `dev_log!` output through
 /// the sink installed in `IPC::DevLog::Sink::InitEager`.
 pub(in crate::IPC::SkyEmit) fn Fn<P, E>(
-	Channel:&str,
+	Channel: &str,
 
-	Payload:P,
+	Payload: P,
 
-	Emit:E,
+	Emit: E,
 ) -> Result<(), String>
 where
 	P: Serialize,
-
 	E: FnOnce(&str, P) -> Result<(), String>, {
-
 	let Bytes = PayloadBytes(&Payload);
 
 	match Emit(Channel, Payload) {
@@ -89,29 +87,28 @@ pub mod Diagnostics {
 	use std::sync::{Mutex, MutexGuard, OnceLock};
 
 	use ::Hosted::Execution::BestEffort::{Metrics, Outcome};
-
 	use ::Reactor::Ring;
 
 	/// Maximum failed-emit gap entries retained by the bounded ring.
-	pub const GAP_CAPACITY:usize = 64;
+	pub const GAP_CAPACITY: usize = 64;
 
 	/// Maximum distinct channels tracked in `per_channel_failed`.
-	pub const CHANNEL_CAPACITY:usize = 128;
+	pub const CHANNEL_CAPACITY: usize = 128;
 
 	/// Maximum bytes retained for one clipped text field.
-	pub const TEXT_LIMIT:usize = 160;
+	pub const TEXT_LIMIT: usize = 160;
 
 	/// One bounded record of a failed renderer emit.
 	#[derive(Debug, Clone, PartialEq, Eq)]
 	pub struct Gap {
 		/// Renderer channel the emit targeted (clipped).
-		pub channel:String,
+		pub channel: String,
 
 		/// Transport error text (clipped).
-		pub error:String,
+		pub error: String,
 
 		/// Monotonic per-process gap sequence.
-		pub sequence:u64,
+		pub sequence: u64,
 	}
 
 	/// Owned diagnostic snapshot of the logged renderer emit wrapper.
@@ -119,62 +116,62 @@ pub mod Diagnostics {
 	pub struct Snapshot {
 		/// Typed outcome counters: `delivered` successful emits, `failed`
 		/// emits whose transport returned an error.
-		pub metrics:Metrics,
+		pub metrics: Metrics,
 
 		/// Gap entries evicted from the bounded ring.
-		pub gaps_evicted:u64,
+		pub gaps_evicted: u64,
 
 		/// Retained failed-emit gaps, oldest-first.
-		pub last_gaps:Vec<Gap>,
+		pub last_gaps: Vec<Gap>,
 
 		/// Failed emit count per channel, bounded to `CHANNEL_CAPACITY`
 		/// distinct channels.
-		pub per_channel_failed:BBTreeMap<String, u64>,
+		pub per_channel_failed: BBTreeMap<String, u64>,
 
 		/// Failures on channels that could not be added to the per-channel map
 		/// because it was already at `CHANNEL_CAPACITY`.
-		pub channels_omitted:u64,
+		pub channels_omitted: u64,
 	}
 
 	/// Locked counters, gap ring and per-channel failure map.
 	struct State {
-		metrics:Metrics,
+		metrics: Metrics,
 
-		gaps:Ring<Gap>,
+		gaps: Ring<Gap>,
 
-		gap_sequence:u64,
+		gap_sequence: u64,
 
-		per_channel_failed:BBTreeMap<String, u64>,
+		per_channel_failed: BBTreeMap<String, u64>,
 
-		channels_omitted:u64,
+		channels_omitted: u64,
 	}
 
 	/// Process-wide or locally owned emit diagnostics.
 	pub struct Recorder {
-		state:Mutex<State>,
+		state: Mutex<State>,
 	}
 
 	impl Recorder {
 		/// Build empty diagnostics with the default bounded ring and map.
 		pub fn New() -> Self {
 			Self {
-				state:Mutex::new(State {
-					metrics:Metrics::new(),
+				state: Mutex::new(State {
+					metrics: Metrics::new(),
 
-					gaps:Ring::new(GAP_CAPACITY),
+					gaps: Ring::new(GAP_CAPACITY),
 
-					gap_sequence:0,
+					gap_sequence: 0,
 
-					per_channel_failed:BBTreeMap::new(),
+					per_channel_failed: BBTreeMap::new(),
 
-					channels_omitted:0,
+					channels_omitted: 0,
 				}),
 			}
 		}
 
 		/// The process-wide diagnostics shared by every logged emit.
 		pub fn Shared() -> &'static Self {
-			static SHARED:OnceLock<Recorder> = OnceLock::new();
+			static SHARED: OnceLock<Recorder> = OnceLock::new();
 
 			SHARED.get_or_init(Self::New)
 		}
@@ -192,20 +189,20 @@ pub mod Diagnostics {
 		pub fn RecordDelivered(&self) {
 			let mut State = self.Lock();
 
-			State.metrics.record(&Outcome::Delivered { value:() });
+			State.metrics.record(&Outcome::Delivered { value: () });
 		}
 
 		/// Count one emit the renderer transport rejected and record a bounded
 		/// gap with the channel and error text.
-		pub fn RecordFailed(&self, Channel:&str, Error:&str) {
+		pub fn RecordFailed(&self, Channel: &str, Error: &str) {
 			let mut State = self.Lock();
 
 			let ErrorText = Clip(Error, TEXT_LIMIT);
 
 			State.metrics.record(&Outcome::<()>::Failed {
-				error:ErrorText.clone(),
+				error: ErrorText.clone(),
 
-				attempts:1,
+				attempts: 1,
 			});
 
 			State.gap_sequence = State.gap_sequence.saturating_add(1);
@@ -213,11 +210,11 @@ pub mod Diagnostics {
 			let Sequence = State.gap_sequence;
 
 			let _ = State.gaps.push(Gap {
-				channel:Clip(Channel, TEXT_LIMIT),
+				channel: Clip(Channel, TEXT_LIMIT),
 
-				error:ErrorText,
+				error: ErrorText,
 
-				sequence:Sequence,
+				sequence: Sequence,
 			});
 
 			let Key = Clip(Channel, TEXT_LIMIT);
@@ -238,15 +235,15 @@ pub mod Diagnostics {
 			let State = self.Lock();
 
 			Snapshot {
-				metrics:State.metrics,
+				metrics: State.metrics,
 
-				gaps_evicted:State.gaps.dropped(),
+				gaps_evicted: State.gaps.dropped(),
 
-				last_gaps:State.gaps.iter().cloned().collect(),
+				last_gaps: State.gaps.iter().cloned().collect(),
 
-				per_channel_failed:State.per_channel_failed.clone(),
+				per_channel_failed: State.per_channel_failed.clone(),
 
-				channels_omitted:State.channels_omitted,
+				channels_omitted: State.channels_omitted,
 			}
 		}
 	}
@@ -266,7 +263,7 @@ pub mod Diagnostics {
 
 	/// Clip `Value` to at most `Limit` bytes on a character boundary, appending
 	/// an ellipsis when truncated.
-	fn Clip(Value:&str, Limit:usize) -> String {
+	fn Clip(Value: &str, Limit: usize) -> String {
 		if Value.len() <= Limit {
 			return Value.to_string();
 		}

@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -36,13 +35,11 @@ fn Fn() {
 
 		assert_eq!(
 			All.get("acme.a").map(|Extension| Extension.Name.clone()),
-
 			Some("Aye".to_string())
 		);
 
 		assert_eq!(
 			All.get("acme.b").map(|Extension| Extension.Name.clone()),
-
 			Some("Bee".to_string())
 		);
 
@@ -53,12 +50,11 @@ fn Fn() {
 
 		assert_eq!(
 			State.Get("acme.a").map(|Extension| Extension.Name),
-
 			Some("Aye".to_string())
 		);
 
 		// `range_cloned` yields identifiers in ascending order.
-		let Keys:Vec<String> = State
+		let Keys: Vec<String> = State
 			.ScannedExtensions
 			.range_cloned::<String, _>(..)
 			.map(|(Identifier, _)| Identifier)
@@ -75,7 +71,6 @@ fn Fn() {
 
 		assert_eq!(
 			State.Get("acme.a").map(|Extension| Extension.Name),
-
 			Some("Updated".to_string())
 		);
 
@@ -115,12 +110,11 @@ fn Fn() {
 
 			assert_eq!(
 				State.Get(Identifier).map(|Extension| Extension.Name),
-
 				Some(Name.to_string())
 			);
 		}
 
-		let ReplacedKeys:Vec<String> = State
+		let ReplacedKeys: Vec<String> = State
 			.ScannedExtensions
 			.range_cloned::<String, _>(..)
 			.map(|(Identifier, _)| Identifier)
@@ -128,12 +122,9 @@ fn Fn() {
 
 		assert_eq!(
 			ReplacedKeys,
-
 			vec![
 				"acme.x".to_string(),
-
 				"acme.y".to_string(),
-
 				"acme.z".to_string()
 			]
 		);
@@ -180,15 +171,11 @@ use crate::ApplicationState::{
 	State::ExtensionState::ScannedExtensions::ExtensionStateScannedExtensionsRow as ScannedExtensions,
 };
 
-fn Extension(Identifier:&str, Name:&str) -> ExtensionDescriptionStateDTO {
-
+fn Extension(Identifier: &str, Name: &str) -> ExtensionDescriptionStateDTO {
 	ExtensionDescriptionStateDTO::CreateMinimal(
 		json!({ "value": Identifier }),
-
 		Name.to_string(),
-
 		"1.0.0".to_string(),
-
 		"acme".to_string(),
 	)
 	.expect("minimal extension")

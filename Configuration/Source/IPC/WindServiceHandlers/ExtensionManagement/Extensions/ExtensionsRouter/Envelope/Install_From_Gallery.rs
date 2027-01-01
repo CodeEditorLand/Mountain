@@ -11,20 +11,17 @@
 /// its `profileLocation`/`operation` in the completed-install event. A
 /// non-object value is omitted.
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsRouter) async fn Fn(
-	Extension:&Value,
+	Extension: &Value,
 
-	Options:&Value,
+	Options: &Value,
 
-	ApplicationHandle:&tauri::AppHandle,
+	ApplicationHandle: &tauri::AppHandle,
 
-	RunTime:&Arc<ApplicationRunTime>,
+	RunTime: &Arc<ApplicationRunTime>,
 ) -> Result<Value, String> {
-
 	dev_log!(
 		"extensions",
-
 		"extensions:installFromGallery downloading and installing {}",
-
 		super::super::Identity::ID_From_Value::Fn(Extension).ok_or_else(
 			|| {
 				String::from(
@@ -39,7 +36,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Extensi
 	// `IGalleryExtension` envelope rather than a pre-downloaded URI. The
 	// options object travels as `Args[1]`, the slot `Commit_Install` reads
 	// `profileLocation` and `operation` from.
-	let mut InstallArgs:Vec<Value> = vec![Extension.clone()];
+	let mut InstallArgs: Vec<Value> = vec![Extension.clone()];
 
 	if Options.is_object() {
 		InstallArgs.push(Options.clone());
@@ -47,9 +44,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Extensi
 
 	ExtensionInstall::Fn::Fn(
 		ApplicationHandle.clone(),
-
 		RunTime.clone(),
-
 		InstallArgs,
 	)
 	.await
@@ -58,7 +53,6 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Extensi
 use std::sync::Arc;
 
 use Common::ExtensionManagement::ContractExtensionManagement as _;
-
 use serde_json::{Value, json};
 
 use crate::{

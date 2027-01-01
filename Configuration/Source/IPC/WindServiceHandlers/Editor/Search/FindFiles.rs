@@ -19,9 +19,9 @@
 //!
 //! - Validates the positional shapes only: `IncludePattern` is a glob string or
 //!   a `{ base, pattern }` RelativePattern object with a non-empty `pattern`;
-//!   `ExcludePattern` is a glob string, a `string[]`, or a
-//!   `{ base, pattern }` RelativePattern object. Other shapes are refused with
-//!   a typed message instead of being forwarded as JSON.
+//!   `ExcludePattern` is a glob string, a `string[]`, or a `{ base, pattern }`
+//!   RelativePattern object. Other shapes are refused with a typed message
+//!   instead of being forwarded as JSON.
 //! - The provider (`FindFilesInWorkSpace`) returns URIs in ascending `resource`
 //!   order deduplicated by URI string (stable `sort_by` then `dedup_by`), which
 //!   is the contract callers may rely on.
@@ -34,11 +34,10 @@
 /// Returns `Err` when slot 0 (the include pattern) is missing or when the
 /// `findFiles` effect cannot be built or fails.
 pub async fn Fn(
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	let IncludePattern = Arguments.first().cloned().ok_or_else(|| {
 		"search:findFiles requires include pattern in slot 0".to_string()
 	})?;
@@ -49,11 +48,13 @@ pub async fn Fn(
 	let IncludeValid = match &IncludePattern {
 		Value::String(Pattern) => !Pattern.trim().is_empty(),
 
-		Value::Object(Object) => Object
-			.get("pattern")
-			.and_then(Value::as_str)
-			.map(|Pattern| !Pattern.trim().is_empty())
-			.unwrap_or(false),
+		Value::Object(Object) => {
+			Object
+				.get("pattern")
+				.and_then(Value::as_str)
+				.map(|Pattern| !Pattern.trim().is_empty())
+				.unwrap_or(false)
+		},
 
 		_ => false,
 	};
@@ -71,21 +72,29 @@ pub async fn Fn(
 
 		Some(Value::String(Pattern)) => !Pattern.trim().is_empty(),
 
-		Some(Value::Array(Items)) => Items.iter().all(|Item| match Item {
-			Value::String(Pattern) => !Pattern.trim().is_empty(),
-			Value::Object(Object) => Object
+		Some(Value::Array(Items)) => {
+			Items.iter().all(|Item| {
+				match Item {
+					Value::String(Pattern) => !Pattern.trim().is_empty(),
+					Value::Object(Object) => {
+						Object
+							.get("pattern")
+							.and_then(Value::as_str)
+							.map(|Pattern| !Pattern.trim().is_empty())
+							.unwrap_or(false)
+					},
+					_ => false,
+				}
+			})
+		},
+
+		Some(Value::Object(Object)) => {
+			Object
 				.get("pattern")
 				.and_then(Value::as_str)
 				.map(|Pattern| !Pattern.trim().is_empty())
-				.unwrap_or(false),
-			_ => false,
-		}),
-
-		Some(Value::Object(Object)) => Object
-			.get("pattern")
-			.and_then(Value::as_str)
-			.map(|Pattern| !Pattern.trim().is_empty())
-			.unwrap_or(false),
+				.unwrap_or(false)
+		},
 
 		_ => false,
 	};

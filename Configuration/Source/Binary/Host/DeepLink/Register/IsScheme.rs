@@ -11,7 +11,6 @@
 //! - Grammar check only; does not verify OS support.
 
 /// Whether `Value` is a valid URI scheme name.
-pub(super) fn Fn(Value:&str) -> bool {
-
+pub(super) fn Fn(Value: &str) -> bool {
 	Common::URI::Scheme::Validate::SchemeSyntax(Value)
 }

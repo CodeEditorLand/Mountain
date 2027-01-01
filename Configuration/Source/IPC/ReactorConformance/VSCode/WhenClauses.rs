@@ -52,7 +52,6 @@ use super::Check::{Fn as Verify, Windows_Only};
 
 /// Builds the `VSCode::WhenClauses` behavioural suite.
 pub fn Fn() -> Suite {
-
 	let Family = "VSCode::WhenClauses";
 
 	let Evaluate = "VSCode::WhenClauses::Evaluate";
@@ -65,19 +64,19 @@ pub fn Fn() -> Suite {
 
 	let Negate_Endpoint = "VSCode::WhenClauses::Negate";
 
-	let mut Checks:Vec<Check> = Vec::new();
+	let mut Checks: Vec<Check> = Vec::new();
 
-	let Normalized = |Source:&str| -> String {
+	let Normalized = |Source: &str| -> String {
 		Serialize(&Parse(Source).expect("when clause must parse"))
 	};
 
-	let Negated = |Source:&str| -> String {
+	let Negated = |Source: &str| -> String {
 		let Parsed = Parse(Source).expect("when clause must parse");
 
 		Serialize(&Negate(&Parsed))
 	};
 
-	let Implies_Source = |P:&str, Q:&str| -> bool {
+	let Implies_Source = |P: &str, Q: &str| -> bool {
 		let Left = Parse(P).expect("left clause must parse");
 
 		let Right = Parse(Q).expect("right clause must parse");
@@ -189,11 +188,8 @@ pub fn Fn() -> Suite {
 	// `b && a || a && b`: `&&` binds tighter than `||` and `!` negates).
 	Checks.push(Verify(
 		"boolean-operators-and-precedence",
-
 		Evaluate,
-
 		Family,
-
 		|| {
 			let Context = json!({ "a":true, "b":false, "c":"5", "d":"d" });
 
@@ -236,19 +232,16 @@ pub fn Fn() -> Suite {
 
 		assert!(EvaluateClause(
 			Expression,
-
 			&json!({ "a":"x", "b":{ "x":false } })
 		));
 
 		assert!(EvaluateClause(
 			Expression,
-
 			&json!({ "a":"x", "b":{ "x":true } })
 		));
 
 		assert!(!EvaluateClause(
 			Expression,
-
 			&json!({ "a":"prototype", "b":{} })
 		));
 	}));
@@ -258,23 +251,18 @@ pub fn Fn() -> Suite {
 	// and the prototype key).
 	Checks.push(Verify(
 		"not-in-operator-membership",
-
 		Membership,
-
 		Family,
-
 		|| {
 			let Expression = Some("a not in b");
 
 			assert!(!EvaluateClause(
 				Expression,
-
 				&json!({ "a":3, "b":[3, 2, 1] })
 			));
 
 			assert!(!EvaluateClause(
 				Expression,
-
 				&json!({ "a":3, "b":[1, 2, 3] })
 			));
 
@@ -286,7 +274,6 @@ pub fn Fn() -> Suite {
 
 			assert!(!EvaluateClause(
 				Expression,
-
 				&json!({ "a":"x", "b":["x"] })
 			));
 
@@ -296,19 +283,16 @@ pub fn Fn() -> Suite {
 
 			assert!(!EvaluateClause(
 				Expression,
-
 				&json!({ "a":"x", "b":{ "x":false } })
 			));
 
 			assert!(!EvaluateClause(
 				Expression,
-
 				&json!({ "a":"x", "b":{ "x":true } })
 			));
 
 			assert!(EvaluateClause(
 				Expression,
-
 				&json!({ "a":"prototype", "b":{} })
 			));
 		},
@@ -383,9 +367,9 @@ pub fn Fn() -> Suite {
 	// `key1 != false` are equivalent to `key1`; `key1 == false` and
 	// `key1 != true` are equivalent to `!key1`).
 	Checks.push(Verify("true-false-normalization", Evaluate, Family, || {
-		let Truthy:Value = json!({ "key1":true });
+		let Truthy: Value = json!({ "key1":true });
 
-		let Missing:Value = json!({});
+		let Missing: Value = json!({});
 
 		for Context in [&Truthy, &Missing] {
 			let Value = EvaluateClause(Some("key1"), Context);
@@ -407,11 +391,8 @@ pub fn Fn() -> Suite {
 	// contextkey.ts `ContextKeyAndExpr`/`ContextKeyOrExpr` normalization.
 	Checks.push(Verify(
 		"serialize-folds-constants-and-duplicates",
-
 		Serialize_Endpoint,
-
 		Family,
-
 		|| {
 			for (Source, Expected) in [
 				("true", "true"),
@@ -442,18 +423,14 @@ pub fn Fn() -> Suite {
 	// :257-276 (`issue #106524` distributing AND normalizes).
 	Checks.push(Verify(
 		"serialize-distributes-or-over-and",
-
 		Serialize_Endpoint,
-
 		Family,
-
 		|| {
 			for (Source, Expected) in [
 				("a && b", "a && b"),
 				("(a || b) && c", "a && c || b && c"),
 				(
 					"(a || b) && (c || d)",
-
 					"a && c || a && d || b && c || b && d",
 				),
 				("(a || b) && c && d", "a && c && d || b && c && d"),
@@ -467,7 +444,6 @@ pub fn Fn() -> Suite {
 
 			assert!(ExprEquals(
 				&Parse("(a || b) && c").unwrap(),
-
 				&Parse("a && c || b && c").unwrap()
 			));
 		},
@@ -480,11 +456,8 @@ pub fn Fn() -> Suite {
 	// :881-883 and `ContextKeyInExpr.serialize` at :968-970).
 	Checks.push(Verify(
 		"serialize-leaf-syntax",
-
 		Serialize_Endpoint,
-
 		Family,
-
 		|| {
 			for (Source, Expected) in [
 				("foo.bar==enabled", "foo.bar == 'enabled'"),
@@ -561,11 +534,8 @@ pub fn Fn() -> Suite {
 	// contextkey.ts:893-898, :980-985, :1504-1509.
 	Checks.push(Verify(
 		"negate-leaf-operators",
-
 		Negate_Endpoint,
-
 		Family,
-
 		|| {
 			for (Source, Expected) in [
 				("a > 1", "a <= 1"),
@@ -597,11 +567,8 @@ pub fn Fn() -> Suite {
 	// implies `true`).
 	Checks.push(Verify(
 		"implies-matrix",
-
 		"VSCode::WhenClauses::Implies",
-
 		Family,
-
 		|| {
 			for (P, Q, Expected) in [
 				("a && b", "a", true),
@@ -634,11 +601,8 @@ pub fn Fn() -> Suite {
 	// on unnormalized expression trees and through `Parse::Fn`.
 	Checks.push(Verify(
 		"normalize-folds-sorts-and-distributes",
-
 		"VSCode::WhenClauses::Normalize",
-
 		Family,
-
 		|| {
 			assert_eq!(Parse("key1 == true").unwrap(), Parse("key1").unwrap());
 
@@ -646,7 +610,6 @@ pub fn Fn() -> Suite {
 
 			assert_eq!(
 				Parse("key1 == false").unwrap(),
-
 				Parse("!key1").unwrap()
 			);
 
@@ -654,27 +617,21 @@ pub fn Fn() -> Suite {
 
 			assert_ne!(
 				Parse("key1 == 'true'").unwrap(),
-
 				Parse("key1").unwrap()
 			);
 
 			assert!(ExprEquals(
 				&Parse("(a || b) && c").unwrap(),
-
 				&Parse("a && c || b && c").unwrap()
 			));
 
 			assert_eq!(
 				Serialize(&Normalize(WhenExpression::And(vec![
 					WhenExpression::Defined("b".to_string()),
-
 					WhenExpression::True,
-
 					WhenExpression::Defined("a".to_string()),
-
 					WhenExpression::Defined("b".to_string()),
 				]))),
-
 				"a && b"
 			);
 
@@ -682,13 +639,10 @@ pub fn Fn() -> Suite {
 				Serialize(&Normalize(WhenExpression::And(vec![
 					WhenExpression::And(vec![
 						WhenExpression::Defined("b".to_string()),
-
 						WhenExpression::Defined("c".to_string()),
 					]),
-
 					WhenExpression::Defined("a".to_string()),
 				]))),
-
 				"a && b && c"
 			);
 
@@ -696,35 +650,29 @@ pub fn Fn() -> Suite {
 				Serialize(&Normalize(WhenExpression::Not(Box::new(
 					WhenExpression::And(vec![
 						WhenExpression::Defined("a".to_string()),
-
 						WhenExpression::Defined("b".to_string()),
 					]),
 				)))),
-
 				"!a || !b"
 			);
 
 			assert_eq!(
 				Serialize(&Normalize(WhenExpression::Or(vec![
 					WhenExpression::Defined("A".to_string()),
-
 					WhenExpression::Not(Box::new(WhenExpression::Defined(
 						"A".to_string(),
 					))),
 				]))),
-
 				"true"
 			);
 
 			assert_eq!(
 				Serialize(&Normalize(WhenExpression::And(vec![
 					WhenExpression::Defined("A".to_string()),
-
 					WhenExpression::Not(Box::new(WhenExpression::Defined(
 						"A".to_string(),
 					))),
 				]))),
-
 				"false"
 			);
 		},
@@ -736,11 +684,8 @@ pub fn Fn() -> Suite {
 	// :1023-1025 (`ContextKeyNotInExpr.evaluate` is the complement).
 	Checks.push(Verify(
 		"evaluate-strict-membership",
-
 		Membership,
-
 		Family,
-
 		|| {
 			let Context = json!({
 				"a": 3,
@@ -785,7 +730,6 @@ pub fn Fn() -> Suite {
 
 			assert!(EvaluateClause(
 				Some("item in 'list'"),
-
 				&json!({ "item": "x", "list": ["x"] })
 			));
 
@@ -800,17 +744,13 @@ pub fn Fn() -> Suite {
 	// keys; non-file URIs stay case-sensitive).
 	Checks.push(Windows_Only(
 		"windows-file-uri-membership-is-case-insensitive",
-
 		Membership,
-
 		Family,
-
 		|| {
 			let Expression = Some("a in b");
 
 			assert!(EvaluateClause(
 				Expression,
-
 				&json!({
 					"a": "file:///c%3A/Users/path/file.ts",
 					"b": ["file:///c%3A/users/path/file.ts"]
@@ -819,7 +759,6 @@ pub fn Fn() -> Suite {
 
 			assert!(EvaluateClause(
 				Expression,
-
 				&json!({
 					"a": "file:///c%3A/users/path/file.ts",
 					"b": ["file:///c%3A/Users/path/file.ts"]
@@ -828,7 +767,6 @@ pub fn Fn() -> Suite {
 
 			assert!(EvaluateClause(
 				Expression,
-
 				&json!({
 					"a": "file:///c%3A/Users/path/file.ts",
 					"b": { "file:///c%3A/users/path/file.ts": true }
@@ -837,7 +775,6 @@ pub fn Fn() -> Suite {
 
 			assert!(!EvaluateClause(
 				Expression,
-
 				&json!({
 					"a": "git:/path/File.ts",
 					"b": ["git:/path/file.ts"]
@@ -846,7 +783,6 @@ pub fn Fn() -> Suite {
 
 			assert!(EvaluateClause(
 				Expression,
-
 				&json!({
 					"a": "file:///c%3A/Users/path/file.ts",
 					"b": ["file:///c%3A/Users/path/file.ts"]
@@ -857,7 +793,6 @@ pub fn Fn() -> Suite {
 
 			assert!(!EvaluateClause(
 				Not,
-
 				&json!({
 					"a": "file:///c%3A/Users/path/file.ts",
 					"b": ["file:///c%3A/users/path/file.ts"]
@@ -866,7 +801,6 @@ pub fn Fn() -> Suite {
 
 			assert!(!EvaluateClause(
 				Not,
-
 				&json!({
 					"a": "file:///c%3A/users/path/file.ts",
 					"b": ["file:///c%3A/Users/path/file.ts"]
@@ -875,7 +809,6 @@ pub fn Fn() -> Suite {
 
 			assert!(EvaluateClause(
 				Not,
-
 				&json!({
 					"a": "git:/path/File.ts",
 					"b": ["git:/path/file.ts"]
@@ -956,11 +889,8 @@ pub fn Fn() -> Suite {
 	// `m`/`s`/`i` flags from contextkey.test.ts:101-102, :117.
 	Checks.push(Verify(
 		"evaluate-regex-subject-and-flags",
-
 		Evaluate,
-
 		Family,
-
 		|| {
 			let Context = json!({
 				"lines": "one\ntwo",
@@ -979,7 +909,6 @@ pub fn Fn() -> Suite {
 
 			assert!(EvaluateClause(
 				Some("object =~ /^\\[object Object\\]$/"),
-
 				&Context
 			));
 
@@ -993,7 +922,6 @@ pub fn Fn() -> Suite {
 
 			assert!(EvaluateClause(
 				Some("path =~ /a[/]b/"),
-
 				&json!({ "path": "a/b" })
 			));
 		},
@@ -1006,11 +934,8 @@ pub fn Fn() -> Suite {
 	// `false` against a non-numeric text operand).
 	Checks.push(Verify(
 		"evaluate-numeric-and-text-comparisons",
-
 		Comparisons,
-
 		Family,
-
 		|| {
 			let Context = json!({
 				"flag": true,

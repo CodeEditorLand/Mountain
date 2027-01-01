@@ -6,11 +6,8 @@ use ::Reactor::{
 	Actor::{Outbox, Reactor},
 	Latest,
 };
-
 use serde_json::Value;
-
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use tokio::sync::oneshot;
 
 use super::{PendingCommand::PendingCommand, PendingSnapshot::PendingSnapshot};
@@ -21,52 +18,57 @@ use super::{PendingCommand::PendingCommand, PendingSnapshot::PendingSnapshot};
 /// Senders never leave the actor except by being resolved or dropped; the
 /// published snapshot carries only pending ids and the next sequence.
 pub struct PendingReactor {
-
 	/// Pending awaited DAP responses keyed by request `seq`.
-	Pending:BBTreeMap<u64, oneshot::Sender<Value>>,
+	Pending: BBTreeMap<u64, oneshot::Sender<Value>>,
 
 	/// Next DAP request sequence to allocate.
-	NextSeq:u64,
+	NextSeq: u64,
 
 	/// Latest-value cell shared with the handle's snapshot readers.
-	Snapshot:Latest<Arc<PendingSnapshot>>,
+	Snapshot: Latest<Arc<PendingSnapshot>>,
 }
 
 impl PendingReactor {
-
 	/// Creates a reactor owning the pending map and next sequence from
 	/// `Initial`, publishing snapshots to `Snapshot`.
 	///
 	/// The pending map always starts empty because senders are never stored
 	/// in a snapshot.
 	pub fn new(
-		Initial:Arc<PendingSnapshot>,
+		Initial: Arc<PendingSnapshot>,
 
-		Snapshot:Latest<Arc<PendingSnapshot>>,
+		Snapshot: Latest<Arc<PendingSnapshot>>,
 	) -> Self {
-		Self { Pending:BBTreeMap::new(), NextSeq:Initial.NextDAPSeq, Snapshot }
+		Self {
+			Pending: BBTreeMap::new(),
+			NextSeq: Initial.NextDAPSeq,
+			Snapshot,
+		}
 	}
 
 	/// Publishes a new immutable snapshot of the pending ids and next
 	/// sequence.
 	fn Publish(&self) {
-		let IDs:BBTreeSet<u64> = self.Pending.keys().copied().collect();
+		let IDs: BBTreeSet<u64> = self.Pending.keys().copied().collect();
 
 		self.Snapshot.publish(Arc::new(PendingSnapshot {
-			PendingDAPRequests:IDs,
+			PendingDAPRequests: IDs,
 
-			NextDAPSeq:self.NextSeq,
+			NextDAPSeq: self.NextSeq,
 		}));
 	}
 }
 
 impl Reactor for PendingReactor {
-
 	type Command = PendingCommand;
 
 	type Event = ();
 
-	fn handle(&mut self, command:Self::Command, _out:&mut Outbox<Self::Event>) {
+	fn handle(
+		&mut self,
+		command: Self::Command,
+		_out: &mut Outbox<Self::Event>,
+	) {
 		match command {
 			PendingCommand::NextSequence { reply } => {
 				let Seq = self.NextSeq;

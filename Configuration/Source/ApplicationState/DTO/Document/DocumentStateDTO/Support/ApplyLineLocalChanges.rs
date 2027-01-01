@@ -5,14 +5,13 @@
 /// Changes are grouped per line and applied in reverse column order so an
 /// earlier edit on the same line does not shift the columns of a later one.
 pub(crate) fn Fn(
-	Lines:&[String],
+	Lines: &[String],
 
-	RPCChange:&[RPCModelContentChangeDTO],
+	RPCChange: &[RPCModelContentChangeDTO],
 ) -> Vec<String> {
-
 	let mut Result = Lines.to_vec();
 
-	let mut ByLine:BBTreeMap<usize, Vec<&RPCModelContentChangeDTO>> =
+	let mut ByLine: BBTreeMap<usize, Vec<&RPCModelContentChangeDTO>> =
 		BBTreeMap::new();
 
 	for Change in RPCChange {
@@ -32,15 +31,11 @@ pub(crate) fn Fn(
 			if Start > End || End > Line.len() {
 				dev_log!(
 					"model",
-
 					"error: invalid line-local range on line {}: start ({}) > \
 					 end ({}) or beyond line length {}",
 					LineNumber,
-
 					Start,
-
 					End,
-
 					Line.len()
 				);
 
@@ -55,13 +50,9 @@ pub(crate) fn Fn(
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use Common::{Error::Common as Error_Common, Utility::URLSerializationHelper};
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::Value;
-
 use url::Url;
 
 use crate::{

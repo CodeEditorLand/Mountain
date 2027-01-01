@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - Declares `HealthServiceRegistryRow`: the map of discovered services keyed by name plus the
-//!   discovery schedule (`last_discovery`, `discovery_interval`).
+//! - Declares `HealthServiceRegistryRow`: the map of discovered services keyed
+//!   by name plus the discovery schedule (`last_discovery`,
+//!   `discovery_interval`).
 //!
 //! ## Limits
 //!
@@ -16,20 +17,17 @@
 /// Known services and the schedule on which discovery refreshes them.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct HealthServiceRegistryRow {
-
 	/// Discovered services keyed by service name.
-	pub services:BBTreeMap<String, ServiceInfo::HealthServiceInfoRow>,
+	pub services: BBTreeMap<String, ServiceInfo::HealthServiceInfoRow>,
 
 	/// Unix epoch timestamp in milliseconds of the last discovery pass.
-	pub last_discovery:u64,
+	pub last_discovery: u64,
 
 	/// Milliseconds between discovery passes.
-	pub discovery_interval:u64,
+	pub discovery_interval: u64,
 }
 
-
 use serde::{Deserialize, Serialize};
+use bbtree::unsync::BBTreeMap;
 
 use crate::IPC::StatusReporter::Health::ServiceInfo;
-
-use bbtree::unsync::BBTreeMap;

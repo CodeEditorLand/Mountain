@@ -11,8 +11,7 @@
 //! - Fixed origin `land://code.editor.land`.
 
 /// Build an error response with CORS headers
-pub(crate) fn Fn(status:u16, message:&str) -> Response<Vec<u8>> {
-
+pub(crate) fn Fn(status: u16, message: &str) -> Response<Vec<u8>> {
 	let body = serde_json::json!({
 		"error": message,
 		"status": status

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Const`: the single `Mutex<Record::DedupStateRecordRow>` slot `dev_log!` locks; holds
-//!   the last logged key and its repeat count.
+//! - `Const`: the single `Mutex<Record::DedupStateRecordRow>` slot `dev_log!`
+//!   locks; holds the last logged key and its repeat count.
 //! - `MUST` keep only the most recent key so identical consecutive lines
 //!   collapse to one line plus a `(xN)` tail when the key changes or
 //!   `FlushDedup::Fn` runs.
@@ -22,7 +22,8 @@ pub mod Record {
 	//!
 	//! ## Contract
 	//!
-	//! - `DedupStateRecordRow`: the last logged key and its consecutive repeat count.
+	//! - `DedupStateRecordRow`: the last logged key and its consecutive repeat
+	//!   count.
 	//!
 	//! ## Limits
 	//!
@@ -32,15 +33,18 @@ pub mod Record {
 	/// One dedup slot: last key plus its repeat count.
 	pub struct DedupStateRecordRow {
 		/// Last logged dedup key.
-		pub LastKey:String,
+		pub LastKey: String,
 
 		/// Number of consecutive occurrences of `LastKey`.
-		pub Count:u64,
+		pub Count: u64,
 	}
 }
 
 /// Shared dedup state locked by `dev_log!` and flushed by `FlushDedup`.
-pub static Const:Mutex<Record::DedupStateRecordRow> =
-	Mutex::new(Record::DedupStateRecordRow { Count:0, LastKey:String::new() });
+pub static Const: Mutex<Record::DedupStateRecordRow> =
+	Mutex::new(Record::DedupStateRecordRow {
+		Count: 0,
+		LastKey: String::new(),
+	});
 
 use std::sync::Mutex;

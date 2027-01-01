@@ -14,12 +14,10 @@
 //!   tables; arguments are never inspected.
 
 use Reactor::Coverage::Flags;
-
 use Common::IPC::Channel::Priority::ChannelPriorityEnum as Lane;
 
 /// Build the metadata flags for `command`.
-pub fn Fn(command:&str) -> Flags {
-
+pub fn Fn(command: &str) -> Flags {
 	let mut flags = Flags::EMPTY;
 
 	if super::Known::Fn(command).is_some() {

@@ -3,58 +3,54 @@
 use std::collections::VecDeque;
 
 use ::Reactor::Actor::{Outbox, Reactor as ReactorActor};
-
 use tokio::sync::oneshot;
 
 use super::Command::{Command, Grant};
 
 /// One queued lock request owned by the extension reactor.
 struct Waiter {
-
 	/// Request id supplied to `acquire`.
-	RequestID:String,
+	RequestID: String,
 
 	/// Window that made the request, when the proxy supplied one.
-	WindowID:Option<String>,
+	WindowID: Option<String>,
 
 	/// Wakes the waiting acquire handler when the lock is handed over.
-	Sender:oneshot::Sender<Grant>,
+	Sender: oneshot::Sender<Grant>,
 }
 
 /// Sole owner of one extension id's lock state.
 pub struct LockReactor {
-
 	/// Extension id this actor owns.
-	ExtensionID:String,
+	ExtensionID: String,
 
 	/// Request currently holding the lock, if any.
-	Held:Option<String>,
+	Held: Option<String>,
 
 	/// Window that currently holds the lock, when known.
-	HeldWindow:Option<String>,
+	HeldWindow: Option<String>,
 
 	/// Requests waiting for the lock, in arrival order.
-	Waiters:VecDeque<Waiter>,
+	Waiters: VecDeque<Waiter>,
 }
 
 impl LockReactor {
-
 	/// Creates an idle lock reactor for `ExtensionID`.
-	pub fn New(ExtensionID:String) -> Self {
+	pub fn New(ExtensionID: String) -> Self {
 		Self {
 			ExtensionID,
 
-			Held:None,
+			Held: None,
 
-			HeldWindow:None,
+			HeldWindow: None,
 
-			Waiters:VecDeque::new(),
+			Waiters: VecDeque::new(),
 		}
 	}
 
 	/// Applies one command. Kept separate from `handle` so the state machine
 	/// can be tested synchronously without a Tokio runtime.
-	pub(crate) fn Apply(&mut self, Command:Command) {
+	pub(crate) fn Apply(&mut self, Command: Command) {
 		match Command {
 			Command::Acquire { window, request, extension, reply } => {
 				debug_assert_eq!(extension, self.ExtensionID);
@@ -79,9 +75,9 @@ impl LockReactor {
 				}
 
 				self.Waiters.push_back(Waiter {
-					RequestID:request,
-					WindowID:window,
-					Sender:reply,
+					RequestID: request,
+					WindowID: window,
+					Sender: reply,
 				});
 			},
 
@@ -155,12 +151,15 @@ impl LockReactor {
 }
 
 impl ReactorActor for LockReactor {
-
 	type Command = Command;
 
 	type Event = ();
 
-	fn handle(&mut self, Command:Self::Command, _Out:&mut Outbox<Self::Event>) {
+	fn handle(
+		&mut self,
+		Command: Self::Command,
+		_Out: &mut Outbox<Self::Event>,
+	) {
 		self.Apply(Command);
 	}
 }

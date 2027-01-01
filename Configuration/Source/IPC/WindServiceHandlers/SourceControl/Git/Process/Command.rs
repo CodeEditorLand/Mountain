@@ -34,49 +34,48 @@ use super::{
 
 /// Typed commands accepted by `GitProcessActor`.
 pub enum Command {
-
 	/// Request admission for one invocation identified by `Token`.
 	Begin {
-		Token:u64,
+		Token: u64,
 
-		OperationID:String,
+		OperationID: String,
 
-		Repo:Option<String>,
+		Repo: Option<String>,
 
-		Reply:oneshot::Sender<BeginOutcome>,
+		Reply: oneshot::Sender<BeginOutcome>,
 	},
 
 	/// Record the spawned PID for `Token`/`Generation`.
 	Started {
-		Token:u64,
+		Token: u64,
 
-		Generation:u64,
+		Generation: u64,
 
-		PID:u32,
+		PID: u32,
 
-		Reply:oneshot::Sender<StartedOutcome>,
+		Reply: oneshot::Sender<StartedOutcome>,
 	},
 
 	/// Report the terminal outcome for `Token`/`Generation`.
 	Complete {
-		Token:u64,
+		Token: u64,
 
-		Generation:u64,
+		Generation: u64,
 
-		Outcome:WorkerOutcome,
+		Outcome: WorkerOutcome,
 
-		Reply:oneshot::Sender<CompleteOutcome>,
+		Reply: oneshot::Sender<CompleteOutcome>,
 	},
 
 	/// Cancel every tracked invocation whose wire operation id matches.
-	Cancel { OperationID:String, Reply:oneshot::Sender<CancelOutcome> },
+	Cancel { OperationID: String, Reply: oneshot::Sender<CancelOutcome> },
 
 	/// Cancel one actor token.
-	Cancel_Token { Token:u64, Reply:oneshot::Sender<CancelTokenOutcome> },
+	Cancel_Token { Token: u64, Reply: oneshot::Sender<CancelTokenOutcome> },
 
 	/// Capture tracked invocations and the actor epoch.
-	Snapshot { Reply:oneshot::Sender<Snapshot> },
+	Snapshot { Reply: oneshot::Sender<Snapshot> },
 
 	/// Close the actor to new invocations and signal tracked work.
-	Shutdown { Reply:oneshot::Sender<ShutdownOutcome> },
+	Shutdown { Reply: oneshot::Sender<ShutdownOutcome> },
 }

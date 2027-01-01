@@ -19,16 +19,14 @@
 /// Returns `Ok(())` on both success and failure; a failure is logged as a
 /// warning and the workbench continues in degraded mode.
 pub async fn Fn(
-	ApplicationHandle:&tauri::AppHandle,
+	ApplicationHandle: &tauri::AppHandle,
 
-	Environment:&std::sync::Arc<MountainEnvironment>,
+	Environment: &std::sync::Arc<MountainEnvironment>,
 ) -> Result<(), String> {
-
 	match InitializeCocoon(ApplicationHandle, Environment).await {
 		Ok(()) => {
 			dev_log!(
 				"cocoon",
-
 				"[Cocoon] [Start] Cocoon sidecar started successfully."
 			);
 
@@ -38,9 +36,7 @@ pub async fn Fn(
 		Err(e) => {
 			dev_log!(
 				"cocoon",
-
 				"warn: [Cocoon] [Start] Cocoon unavailable (degraded mode): {}",
-
 				e
 			);
 

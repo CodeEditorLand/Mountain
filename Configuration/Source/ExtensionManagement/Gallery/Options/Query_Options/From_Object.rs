@@ -1,11 +1,10 @@
 //! # LibraryMountain::ExtensionManagement::Gallery::Options::Query_Options::From_Object: From_Object
 
 impl OptionsQuery_Options {
-
 	/// Reads `productVersion`, `preRelease`/`includePreRelease` and
 	/// `compatible` from one options object (or an extension envelope's
 	/// `properties`).
-	pub fn From_Object(Object:&Map<String, Value>, Defaults:&Self) -> Self {
+	pub fn From_Object(Object: &Map<String, Value>, Defaults: &Self) -> Self {
 		let mut Out = Defaults.clone();
 
 		let Properties = Object.get("properties").and_then(Value::as_object);
@@ -87,19 +86,18 @@ impl OptionsQuery_Options {
 				Properties.and_then(|Properties| Properties.get("exclude"))
 			})
 			.and_then(Value::as_array)
-
 		{
 			Out.Exclude = Exclude
 				.iter()
 				.filter_map(|Each| {
-					Each.as_str().map(str::trim).or_else(|| {
-						Each.get("id").and_then(Value::as_str)
-					})
-					.or_else(|| {
-						Each.get("identifier")
-							.and_then(|Identifier| Identifier.get("id"))
-							.and_then(Value::as_str)
-					})
+					Each.as_str()
+						.map(str::trim)
+						.or_else(|| Each.get("id").and_then(Value::as_str))
+						.or_else(|| {
+							Each.get("identifier")
+								.and_then(|Identifier| Identifier.get("id"))
+								.and_then(Value::as_str)
+						})
 				})
 				.map(str::to_string)
 				.filter(|Each| !Each.is_empty())
@@ -116,7 +114,6 @@ impl OptionsQuery_Options {
 			})
 			.map(str::trim)
 			.filter(|Text| !Text.is_empty())
-
 		{
 			Out.Source = Source.to_string();
 		}

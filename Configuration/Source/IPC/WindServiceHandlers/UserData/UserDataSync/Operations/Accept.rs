@@ -1,8 +1,9 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::Operations::Accept: fn
 
 /// `userDataSync:accept`.
-pub fn Fn(Arguments:&[serde_json::Value]) -> Result<serde_json::Value, String> {
-
+pub fn Fn(
+	Arguments: &[serde_json::Value],
+) -> Result<serde_json::Value, String> {
 	let _Store = super::super::State::RequireStore::Fn("accept")?;
 
 	let SyncResource = Arguments.first().ok_or_else(|| {
@@ -10,22 +11,21 @@ pub fn Fn(Arguments:&[serde_json::Value]) -> Result<serde_json::Value, String> {
 	})?;
 
 	let Key = super::ResourceKey::Fn(SyncResource).ok_or_else(|| {
-		String::from("accept expects syncResource.resource (the sync resource key)")
+		String::from(
+			"accept expects syncResource.resource (the sync resource key)",
+		)
 	})?;
 
-	let Uri = Arguments
-		.get(1)
-		.and_then(super::UriString::Fn)
-		.ok_or_else(|| {
+	let Uri =
+		Arguments.get(1).and_then(super::UriString::Fn).ok_or_else(|| {
 			String::from("accept expects a URI-shaped resource at index 1")
 		})?;
 
-	let Apply = Arguments
-		.get(3)
-		.ok_or_else(|| String::from("accept expects the apply flag at index 3"))?;
+	let Apply = Arguments.get(3).ok_or_else(|| {
+		String::from("accept expects the apply flag at index 3")
+	})?;
 
 	let ApplyValid = Apply.is_boolean()
-
 		|| Apply
 			.as_object()
 			.map(|Value| Value.contains_key("force"))

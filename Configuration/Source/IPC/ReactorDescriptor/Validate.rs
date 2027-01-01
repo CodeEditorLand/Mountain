@@ -18,11 +18,10 @@
 use super::{ArgSource, ArgSpec};
 
 /// Whether `Text` is non-empty.
-pub const fn Non_Empty(Text:&str) -> bool { Text.len() > 0 }
+pub const fn Non_Empty(Text: &str) -> bool { Text.len() > 0 }
 
 /// Whether `Left` and `Right` are byte-identical.
-pub const fn Bytes_Equal(Left:&str, Right:&str) -> bool {
-
+pub const fn Bytes_Equal(Left: &str, Right: &str) -> bool {
 	let Left = Left.as_bytes();
 
 	let Right = Right.as_bytes();
@@ -46,8 +45,7 @@ pub const fn Bytes_Equal(Left:&str, Right:&str) -> bool {
 
 /// Whether `Left` is byte-wise less than `Right`, the same order as
 /// `str::cmp` for UTF-8 text.
-pub const fn Bytes_Less(Left:&str, Right:&str) -> bool {
-
+pub const fn Bytes_Less(Left: &str, Right: &str) -> bool {
 	let Left = Left.as_bytes();
 
 	let Right = Right.as_bytes();
@@ -72,8 +70,7 @@ pub const fn Bytes_Less(Left:&str, Right:&str) -> bool {
 }
 
 /// Whether `Capability` equals the channel wire with `:` spelled as `.`.
-pub const fn Dotted_Wire_Equals(Wire:&str, Capability:&str) -> bool {
-
+pub const fn Dotted_Wire_Equals(Wire: &str, Capability: &str) -> bool {
 	let Wire = Wire.as_bytes();
 
 	let Capability = Capability.as_bytes();
@@ -103,17 +100,15 @@ pub const fn Dotted_Wire_Equals(Wire:&str, Capability:&str) -> bool {
 /// Whether `Capability` follows the domain capability naming policy for
 /// `Channel`: `<namespace>.<verb>`, the channel wire with `:` spelled as `.`.
 pub const fn Capability_Valid(
-	Channel:Common::IPC::Channel::Enum,
+	Channel: Common::IPC::Channel::Enum,
 
-	Capability:&str,
+	Capability: &str,
 ) -> bool {
-
 	Dotted_Wire_Equals(Channel.AsStr(), Capability)
 }
 
 /// Whether the declared argument specs satisfy the table's structural policy.
-pub const fn Args_Valid(Args:&[ArgSpec::ArgumentSpec]) -> bool {
-
+pub const fn Args_Valid(Args: &[ArgSpec::ArgumentSpec]) -> bool {
 	let mut Index = 0;
 
 	let mut Optional_Seen = false;

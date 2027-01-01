@@ -11,13 +11,12 @@
 //! - Replaces any token already stored under `RequestID`.
 
 impl ServiceRendererService {
-
 	/// Registers one in-flight operation on `Connection` and returns its
 	/// cancellation token.
 	pub(in super::super) fn Register_Operation(
-		Connection:&RendererConnection::ContractRendererConnection,
+		Connection: &RendererConnection::ContractRendererConnection,
 
-		RequestID:u64,
+		RequestID: u64,
 	) -> tokio_util::sync::CancellationToken {
 		let Token = tokio_util::sync::CancellationToken::new();
 
@@ -27,4 +26,7 @@ impl ServiceRendererService {
 	}
 }
 
-use super::super::{super::super::Contract::RendererConnection, ServiceRendererService};
+use super::super::{
+	super::super::Contract::RendererConnection,
+	ServiceRendererService,
+};

@@ -6,23 +6,20 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
-
 use serde_json::Value;
-
 use tokio::sync::{OnceCell, oneshot};
 
 use super::{
 	Command::Command,
 	PerformanceStatsReactor::PerformanceStatsReactor,
 };
-
 use crate::{
 	IPC::AdvancedFeatures::PerformanceStats::AdvancedFeaturesPerformanceStats as PerformanceStats,
 	dev_log,
 };
 
 /// Bounded capacity of the performance-stats reactor's command mailbox.
-pub(super) const CommandCapacity:usize = 64;
+pub(super) const CommandCapacity: usize = 64;
 
 /// Cheaply cloneable handle to the performance-stats reactor.
 ///
@@ -32,17 +29,15 @@ pub(super) const CommandCapacity:usize = 64;
 /// `Arc<PerformanceStats>`.
 #[derive(Clone)]
 pub struct Handle {
-
 	/// Latest immutable snapshot of the performance-stats aggregate.
-	Snapshot:Latest<Arc<PerformanceStats>>,
+	Snapshot: Latest<Arc<PerformanceStats>>,
 
 	/// Handle to the lazily started actor. Shared across clones through `Arc`
 	/// so concurrent first ticks initialize it exactly once.
-	Actor:Arc<OnceCell<ReactorHandle<Command>>>,
+	Actor: Arc<OnceCell<ReactorHandle<Command>>>,
 }
 
 impl Handle {
-
 	/// Creates a handle whose snapshot is the zeroed performance stats.
 	///
 	/// Does not spawn a task, so it is safe to call outside a Tokio runtime
@@ -50,30 +45,30 @@ impl Handle {
 	/// the first tick.
 	pub fn new() -> Self {
 		Self::WithState(PerformanceStats {
-			average_processing_time_ms:0.0,
+			average_processing_time_ms: 0.0,
 
-			connection_uptime:0,
+			connection_uptime: 0,
 
-			error_count:0,
+			error_count: 0,
 
-			last_update:0,
+			last_update: 0,
 
-			peak_message_rate:0,
+			peak_message_rate: 0,
 
-			total_messages_received:0,
+			total_messages_received: 0,
 
-			total_messages_sent:0,
+			total_messages_sent: 0,
 		})
 	}
 
 	/// Creates a handle whose snapshot is `Initial`.
 	///
 	/// Does not spawn a task; the actor starts lazily on the first tick.
-	pub(crate) fn WithState(Initial:PerformanceStats) -> Self {
+	pub(crate) fn WithState(Initial: PerformanceStats) -> Self {
 		Self {
-			Snapshot:Latest::new(Arc::new(Initial)),
+			Snapshot: Latest::new(Arc::new(Initial)),
 
-			Actor:Arc::new(OnceCell::new()),
+			Actor: Arc::new(OnceCell::new()),
 		}
 	}
 
@@ -81,11 +76,11 @@ impl Handle {
 	///
 	/// No mutex is taken and the aggregate is not cloned; the closure borrows
 	/// the snapshot directly for its duration.
-	pub fn Read<R>(&self, Access:impl FnOnce(&PerformanceStats) -> R) -> R {
+	pub fn Read<R>(&self, Access: impl FnOnce(&PerformanceStats) -> R) -> R {
 		let Snapshot = self.Snapshot.borrow();
 
 		Access({
-			let Eliminated:&PerformanceStats = &**Snapshot;
+			let Eliminated: &PerformanceStats = &**Snapshot;
 
 			Eliminated
 		})
@@ -113,7 +108,7 @@ impl Handle {
 	async fn Request<T>(
 		&self,
 
-		Build:impl FnOnce(oneshot::Sender<T>) -> Command,
+		Build: impl FnOnce(oneshot::Sender<T>) -> Command,
 	) -> Option<T> {
 		let Actor = self.Actor().await;
 
@@ -122,7 +117,6 @@ impl Handle {
 		if Actor.send(Build(Reply)).await.is_err() {
 			dev_log!(
 				"ipc",
-
 				"warn: [WindAdvancedSync] Performance stats reactor is not \
 				 accepting commands; tick skipped"
 			);
@@ -147,13 +141,10 @@ impl Handle {
 					let (Actor, _Task) = spawn(
 						PerformanceStatsReactor::new(
 							Initial,
-
 							self.Snapshot.clone(),
 						),
-
 						CommandCapacity,
-
-						|_Event:()| {},
+						|_Event: ()| {},
 					);
 
 					Actor

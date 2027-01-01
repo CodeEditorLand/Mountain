@@ -2,34 +2,33 @@
 
 /// Builds a route record from its parts.
 pub(super) fn Fn(
-	Name:&str,
+	Name: &str,
 
-	Shell_Text:&str,
+	Shell_Text: &str,
 
-	Workbench_Text:&str,
+	Workbench_Text: &str,
 
-	ExtensionHost_Text:&str,
+	ExtensionHost_Text: &str,
 
-	Transport_Text:&str,
+	Transport_Text: &str,
 
-	Compile_Text:&str,
+	Compile_Text: &str,
 ) -> RouteRecordRow {
-
 	RouteRecordRow {
-		Route:Name.to_string(),
+		Route: Name.to_string(),
 
-		Shell:Shell::From_Str::Fn(Shell_Text).expect("preset shell"),
+		Shell: Shell::From_Str::Fn(Shell_Text).expect("preset shell"),
 
-		Workbench:Workbench::From_Str::Fn(Workbench_Text)
+		Workbench: Workbench::From_Str::Fn(Workbench_Text)
 			.expect("preset workbench"),
 
-		ExtensionHost:ExtensionHost::From_Str::Fn(ExtensionHost_Text)
+		ExtensionHost: ExtensionHost::From_Str::Fn(ExtensionHost_Text)
 			.expect("preset extension host"),
 
-		Transport:Transport::From_Str::Fn(Transport_Text)
+		Transport: Transport::From_Str::Fn(Transport_Text)
 			.expect("preset transport"),
 
-		Compile:Compile_Text
+		Compile: Compile_Text
 			.split(',')
 			.filter(|Item| !Item.is_empty())
 			.map(str::to_string)

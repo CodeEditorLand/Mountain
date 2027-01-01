@@ -6,13 +6,10 @@ use ::Reactor::{
 	Actor::{Outbox, Reactor},
 	Latest,
 };
-
 use serde_json::{Value, json};
-
 use bbtree::unsync::BBTreeMap;
 
 use super::{SessionCommand::SessionCommand, SessionSnapshot::SessionSnapshot};
-
 use crate::ApplicationState::State::FeatureState::Runtime::Debug::{
 	BreakpointEntry::DebugBreakpointEntryRowType as BreakpointEntry,
 	DebugSessionEntry::DebugDebugSessionEntry as DebugSessionEntry,
@@ -25,50 +22,48 @@ use crate::ApplicationState::State::FeatureState::Runtime::Debug::{
 /// `Arc<SessionSnapshot>` before replying, so readers observe whole-value
 /// snapshots without a mutex.
 pub struct SessionReactor {
-
 	/// Active debug sessions indexed by session id.
-	DebugSessions:BBTreeMap<String, DebugSessionEntry>,
+	DebugSessions: BBTreeMap<String, DebugSessionEntry>,
 
 	/// Ext-host debug adapter handles keyed by session id.
-	DebugAdapterHandles:BBTreeMap<String, u32>,
+	DebugAdapterHandles: BBTreeMap<String, u32>,
 
 	/// Breakpoints keyed by breakpoint id.
-	Breakpoints:BBTreeMap<String, BreakpointEntry>,
+	Breakpoints: BBTreeMap<String, BreakpointEntry>,
 
 	/// Focused debug session id.
-	ActiveDebugSessionID:Option<String>,
+	ActiveDebugSessionID: Option<String>,
 
 	/// Focused stack item.
-	ActiveStackItem:Option<Value>,
+	ActiveStackItem: Option<Value>,
 
 	/// Per-session debug console snapshots keyed by session id.
-	DebugConsoles:BBTreeMap<String, Value>,
+	DebugConsoles: BBTreeMap<String, Value>,
 
 	/// Latest-value cell shared with the handle's snapshot readers.
-	Snapshot:Latest<Arc<SessionSnapshot>>,
+	Snapshot: Latest<Arc<SessionSnapshot>>,
 }
 
 impl SessionReactor {
-
 	/// Creates a reactor owning the state in `Initial` and publishing
 	/// snapshots to `Snapshot`.
 	pub fn new(
-		Initial:Arc<SessionSnapshot>,
+		Initial: Arc<SessionSnapshot>,
 
-		Snapshot:Latest<Arc<SessionSnapshot>>,
+		Snapshot: Latest<Arc<SessionSnapshot>>,
 	) -> Self {
 		Self {
-			DebugSessions:Initial.DebugSessions.clone(),
+			DebugSessions: Initial.DebugSessions.clone(),
 
-			DebugAdapterHandles:Initial.DebugAdapterHandles.clone(),
+			DebugAdapterHandles: Initial.DebugAdapterHandles.clone(),
 
-			Breakpoints:Initial.Breakpoints.clone(),
+			Breakpoints: Initial.Breakpoints.clone(),
 
-			ActiveDebugSessionID:Initial.ActiveDebugSessionID.clone(),
+			ActiveDebugSessionID: Initial.ActiveDebugSessionID.clone(),
 
-			ActiveStackItem:Initial.ActiveStackItem.clone(),
+			ActiveStackItem: Initial.ActiveStackItem.clone(),
 
-			DebugConsoles:Initial.DebugConsoles.clone(),
+			DebugConsoles: Initial.DebugConsoles.clone(),
 
 			Snapshot,
 		}
@@ -77,28 +72,31 @@ impl SessionReactor {
 	/// Publishes a new immutable snapshot of the actor's state.
 	fn Publish(&self) {
 		self.Snapshot.publish(Arc::new(SessionSnapshot {
-			DebugSessions:self.DebugSessions.clone(),
+			DebugSessions: self.DebugSessions.clone(),
 
-			DebugAdapterHandles:self.DebugAdapterHandles.clone(),
+			DebugAdapterHandles: self.DebugAdapterHandles.clone(),
 
-			Breakpoints:self.Breakpoints.clone(),
+			Breakpoints: self.Breakpoints.clone(),
 
-			ActiveDebugSessionID:self.ActiveDebugSessionID.clone(),
+			ActiveDebugSessionID: self.ActiveDebugSessionID.clone(),
 
-			ActiveStackItem:self.ActiveStackItem.clone(),
+			ActiveStackItem: self.ActiveStackItem.clone(),
 
-			DebugConsoles:self.DebugConsoles.clone(),
+			DebugConsoles: self.DebugConsoles.clone(),
 		}));
 	}
 }
 
 impl Reactor for SessionReactor {
-
 	type Command = SessionCommand;
 
 	type Event = ();
 
-	fn handle(&mut self, command:Self::Command, _out:&mut Outbox<Self::Event>) {
+	fn handle(
+		&mut self,
+		command: Self::Command,
+		_out: &mut Outbox<Self::Event>,
+	) {
 		match command {
 			SessionCommand::RegisterSession { entry, reply } => {
 				let SessionID = entry.Body.SessionID.clone();
@@ -123,13 +121,11 @@ impl Reactor for SessionReactor {
 					let _ = self.DebugConsoles.remove(&session_id);
 
 					if self.ActiveDebugSessionID.as_deref()
-
 						== Some(session_id.as_str())
-
 					{
 						self.ActiveDebugSessionID = None;
 
-						let mut Remaining:Vec<String> =
+						let mut Remaining: Vec<String> =
 							self.DebugSessions.keys().cloned().collect();
 
 						Remaining.sort();
@@ -146,7 +142,6 @@ impl Reactor for SessionReactor {
 						.and_then(Value::as_str)
 						.map(str::to_string)
 						.as_deref()
-
 						== Some(session_id.as_str());
 
 					if StackOwnedBySession {
@@ -211,9 +206,7 @@ impl Reactor for SessionReactor {
 
 			SessionCommand::ClearActiveSession { session_id, reply } => {
 				if self.ActiveDebugSessionID.as_deref()
-
 					== Some(session_id.as_str())
-
 				{
 					self.ActiveDebugSessionID = None;
 				}
@@ -244,7 +237,7 @@ impl Reactor for SessionReactor {
 			} => {
 				let Key = session_id.clone();
 
-				let mut Lines:Vec<Value> = self
+				let mut Lines: Vec<Value> = self
 					.DebugConsoles
 					.get(&Key)
 					.and_then(|Entry| Entry.get("lines"))

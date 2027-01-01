@@ -14,7 +14,6 @@
 /// family's own cancel verb already takes, not the correlation id.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Enum {
-
 	/// `search:cancel(searchID)` - flips the cooperative flag the ripgrep walk
 	/// polls per entry and aborts the spawned search task.
 	Search(u64),

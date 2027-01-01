@@ -1,26 +1,25 @@
 impl PerformanceMetricsThroughputMetrics {
-
 	/// Create zeroed counters with `StartTime` set to now.
 	pub fn new() -> Self {
 		Self::With_Clock(Arc::new(Hosted::Time::System_Clock::New()))
 	}
 
 	/// Create zeroed counters over an injected monotonic clock.
-	pub fn With_Clock(Clock:Arc<dyn Hosted::Time::Clock>) -> Self {
+	pub fn With_Clock(Clock: Arc<dyn Hosted::Time::Clock>) -> Self {
 		let Now = Clock.Uptime();
 
 		Self {
-			BytesReceived:0,
+			BytesReceived: 0,
 
-			BytesSent:0,
+			BytesSent: 0,
 
 			Clock,
 
-			MessagesReceived:0,
+			MessagesReceived: 0,
 
-			MessagesSent:0,
+			MessagesSent: 0,
 
-			StartTime:Now,
+			StartTime: Now,
 		}
 	}
 }

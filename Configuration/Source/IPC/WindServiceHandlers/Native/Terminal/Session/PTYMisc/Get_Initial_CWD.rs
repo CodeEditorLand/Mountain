@@ -3,18 +3,16 @@
 /// `localPty:getInitialCwd(id)`: the terminal state's recorded working
 /// directory, which `setCwd` can update.
 pub fn Fn(
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	Arguments:&[Value],
+	Arguments: &[Value],
 ) -> Result<Value, String> {
-
 	match RunTime
 		.Environment
 		.ApplicationState
 		.Feature
 		.Terminals
 		.Get(super::ID_From_Args::Fn(Arguments))
-
 	{
 		Some(State) => Ok(json!(State.GetWorkingDirectory())),
 

@@ -11,8 +11,7 @@
 //! - Read-only query; no allocation when the feature is off.
 
 /// Whether `command` resolves to an ExtHost-side generated RPC method row.
-pub fn Fn(command:&str) -> bool {
-
+pub fn Fn(command: &str) -> bool {
 	#[cfg(feature = "Surface_Generated")]
 	{
 		super::Match::Method(command)

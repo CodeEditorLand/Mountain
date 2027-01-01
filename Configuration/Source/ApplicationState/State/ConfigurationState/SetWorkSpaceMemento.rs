@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::SetWorkSpaceMemento: SetWorkSpaceMemento
 
 impl StateConfigurationState {
-
 	/// Sets all workspace memento storage.
 	///
 	/// Default mode replaces the entries of the shared concurrent map in
@@ -13,7 +12,7 @@ impl StateConfigurationState {
 	pub fn SetWorkSpaceMemento(
 		&self,
 
-		storage:BBTreeMap<String, serde_json::Value>,
+		storage: BBTreeMap<String, serde_json::Value>,
 	) {
 		let Count = storage.len();
 
@@ -21,9 +20,7 @@ impl StateConfigurationState {
 
 		dev_log!(
 			"config",
-
 			"[ConfigurationState] Workspace memento storage updated ({} keys)",
-
 			Count
 		);
 	}
@@ -34,7 +31,7 @@ impl StateConfigurationState {
 	pub async fn SetWorkSpaceMemento(
 		&self,
 
-		storage:BBTreeMap<String, serde_json::Value>,
+		storage: BBTreeMap<String, serde_json::Value>,
 	) {
 		let Count = storage.len();
 
@@ -43,14 +40,13 @@ impl StateConfigurationState {
 
 		dev_log!(
 			"config",
-
 			"[ConfigurationState] Workspace memento storage updated ({} keys)",
-
 			Count
 		);
 	}
 }
 
+use bbtree::unsync::BBTreeMap;
 
 use crate::{
 	ApplicationState::State::ConfigurationState::{
@@ -59,5 +55,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-use bbtree::unsync::BBTreeMap;

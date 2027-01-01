@@ -7,13 +7,12 @@
 /// Returns an explicit error when the extension host is not ready or the
 /// `extensionHost.close` notification cannot be sent.
 pub async fn Fn(
-	ApplicationHandle:AppHandle,
+	ApplicationHandle: AppHandle,
 
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	SessionID:String,
+	SessionID: String,
 ) -> Result<Value, String> {
-
 	let SessionLabel =
 		if SessionID.is_empty() { "-" } else { SessionID.as_str() };
 
@@ -47,7 +46,6 @@ pub async fn Fn(
 
 	super::super::Contract::EmitClosePhase::Fn(
 		&ApplicationHandle,
-
 		json!({
 			"phase": "ShutdownRequested",
 			"sessionId": SessionID.as_str(),
@@ -63,9 +61,7 @@ pub async fn Fn(
 
 	if let Err(Error) = Vine::Client::Dispatch::SendNotification::Fn(
 		SideCar.clone(),
-
 		"extensionHost.close".to_string(),
-
 		Parameters,
 	)
 	.await
@@ -76,15 +72,12 @@ pub async fn Fn(
 
 		dev_log!(
 			"exthost",
-
 			"warn: extensionhostdebugservice:close notify failed: {}",
-
 			Error
 		);
 
 		super::super::Contract::EmitClosePhase::Fn(
 			&ApplicationHandle,
-
 			json!({
 				"error": Error.to_string(),
 				"phase": "Failed",
@@ -130,7 +123,6 @@ pub async fn Fn(
 	if ExitObserved {
 		dev_log!(
 			"exthost",
-
 			"extensionhostdebugservice:close: Cocoon exit observed (session \
 			 '{}')",
 			SessionLabel
@@ -138,11 +130,9 @@ pub async fn Fn(
 	} else {
 		dev_log!(
 			"exthost",
-
 			"warn: extensionhostdebugservice:close: Cocoon did not exit \
 			 within {} ms; hard-killing (session '{}')",
 			super::super::Contract::ExitBudgetMilliseconds::Const,
-
 			SessionLabel
 		);
 
@@ -151,7 +141,6 @@ pub async fn Fn(
 
 	super::super::Contract::EmitClosePhase::Fn(
 		&ApplicationHandle,
-
 		json!({
 			"forced": !ExitObserved,
 			"phase": "Exited",
@@ -170,7 +159,6 @@ pub async fn Fn(
 use std::{sync::Arc, time::Duration};
 
 use serde_json::{Value, json};
-
 use tauri::AppHandle;
 
 use crate::{

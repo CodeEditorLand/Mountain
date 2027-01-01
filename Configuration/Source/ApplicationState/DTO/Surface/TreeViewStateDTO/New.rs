@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::TreeViewStateDTO::New: New
 
 impl SurfaceTreeViewStateDTO {
-
 	/// Creates a new `Struct` with validation.
 	///
 	/// # Errors
@@ -9,23 +8,24 @@ impl SurfaceTreeViewStateDTO {
 	/// Returns an error when `ViewIdentifier` or `SideCarIdentifier` exceeds
 	/// 128 bytes.
 	pub fn New(
-		ViewIdentifier:String,
+		ViewIdentifier: String,
 
-		Provider:Option<Arc<dyn TreeView::Provider::TreeViewProviderTrait + Send + Sync>>,
+		Provider: Option<
+			Arc<dyn TreeView::Provider::TreeViewProviderTrait + Send + Sync>,
+		>,
 
-		SideCarIdentifier:Option<String>,
+		SideCarIdentifier: Option<String>,
 
-		CanSelectMany:bool,
+		CanSelectMany: bool,
 
-		HasHandleDrag:bool,
+		HasHandleDrag: bool,
 
-		HasHandleDrop:bool,
+		HasHandleDrop: bool,
 	) -> Result<Self, String> {
 		// Validate view identifier length
 		if ViewIdentifier.len() > MaxViewIdentifierLength {
 			return Err(format!(
 				"View identifier exceeds maximum length of {} bytes",
-
 				MaxViewIdentifierLength
 			));
 		}
@@ -36,7 +36,6 @@ impl SurfaceTreeViewStateDTO {
 				if SideCarID.len() > MaxSidecarIdentifierLength {
 					return Err(format!(
 						"SideCar identifier exceeds maximum length of {} bytes",
-
 						MaxSidecarIdentifierLength
 					));
 				}
@@ -46,20 +45,20 @@ impl SurfaceTreeViewStateDTO {
 		}
 
 		Ok(Self {
-			Badge:None,
+			Badge: None,
 			CanSelectMany,
-			CheckboxStates:Arc::new(BBTreeMap::new()),
-			Description:None,
-			ExpandedNodes:Arc::new(BBTreeMap::new()),
+			CheckboxStates: Arc::new(BBTreeMap::new()),
+			Description: None,
+			ExpandedNodes: Arc::new(BBTreeMap::new()),
 			HasHandleDrag,
 			HasHandleDrop,
-			HasResolve:false,
-			IsVisible:false,
-			Message:None,
+			HasResolve: false,
+			IsVisible: false,
+			Message: None,
 			Provider,
-			SelectedHandles:Arc::new(Vec::new()),
+			SelectedHandles: Arc::new(Vec::new()),
 			SideCarIdentifier,
-			Title:None,
+			Title: None,
 			ViewIdentifier,
 		})
 	}
@@ -68,13 +67,12 @@ impl SurfaceTreeViewStateDTO {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use Common::{TreeView, TreeView::Provider::TreeViewProviderTrait as _};
 
 use crate::ApplicationState::DTO::Surface::TreeViewStateDTO::{
-	SurfaceTreeViewStateDTO,
 	Support::{
 		MaxSidecarIdentifierLength::Const as MaxSidecarIdentifierLength,
 		MaxViewIdentifierLength::Const as MaxViewIdentifierLength,
 	},
+	SurfaceTreeViewStateDTO,
 };

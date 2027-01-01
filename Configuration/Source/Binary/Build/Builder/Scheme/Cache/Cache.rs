@@ -14,11 +14,11 @@
 /// Uses a BBTreeMap to store cached responses by URL path with a TTL and a
 /// maximum entry count; entries older than `CacheTTL` are ignored and removed,
 /// and the oldest entry is evicted when the cache is full.
-pub(super) static Static:RwLock<Option<BBTreeMap<String, CacheEntry>>> =
+pub(super) static Static: RwLock<Option<BBTreeMap<String, CacheEntry>>> =
 	RwLock::new(None);
 
 use std::sync::RwLock;
 
-use super::CacheEntry::CacheCacheEntry as CacheEntry;
-
 use bbtree::unsync::BBTreeMap;
+
+use super::CacheEntry::CacheCacheEntry as CacheEntry;

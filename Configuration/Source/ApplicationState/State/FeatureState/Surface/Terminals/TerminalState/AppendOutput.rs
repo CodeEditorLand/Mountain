@@ -2,7 +2,6 @@
 
 #[cfg(feature = "ReactorTerminalState")]
 impl TerminalsTerminalState {
-
 	/// Buffers a pre-start PTY output chunk through the registry reactor, or
 	/// reports the terminal's started bit.
 	///
@@ -10,7 +9,7 @@ impl TerminalsTerminalState {
 	/// `Some(false)` when the chunk was appended to the bounded pending buffer,
 	/// and `None` when `id` is absent (callers treat that as emit live,
 	/// matching the default `unwrap_or(true)`).
-	pub async fn AppendOutput(&self, id:u64, Chunk:&[u8]) -> Option<bool> {
+	pub async fn AppendOutput(&self, id: u64, Chunk: &[u8]) -> Option<bool> {
 		self.Reactor.AppendOutput(id, Chunk.to_vec()).await
 	}
 }

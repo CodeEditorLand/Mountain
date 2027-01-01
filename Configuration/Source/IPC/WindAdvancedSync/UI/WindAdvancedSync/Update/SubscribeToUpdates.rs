@@ -1,12 +1,11 @@
 impl UIWindAdvancedSync {
-
 	/// Subscribe to real-time updates
 	pub async fn SubscribeToUpdates(
 		&self,
 
-		Target:String,
+		Target: String,
 
-		subscriber:String,
+		subscriber: String,
 	) -> Result<(), String> {
 		#[cfg(not(feature = "ReactorWindSync"))]
 		{

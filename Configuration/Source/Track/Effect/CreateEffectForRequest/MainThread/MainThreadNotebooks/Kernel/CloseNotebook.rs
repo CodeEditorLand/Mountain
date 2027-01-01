@@ -9,11 +9,10 @@
 /// directly, which is why it is a standalone function rather than a
 /// `Matches::Fn`/`CreateEffect::Fn` arm.
 pub async fn Fn(
-	run_time:&Arc<ApplicationRunTime>,
+	run_time: &Arc<ApplicationRunTime>,
 
-	Parameters:Value,
+	Parameters: Value,
 ) -> Result<Value, String> {
-
 	let State =
 		&run_time.Environment.ApplicationState.Feature.MainThread.Notebooks;
 
@@ -35,7 +34,7 @@ pub async fn Fn(
 			_ => URI.clone(),
 		};
 
-		let RemovedEditors:Vec<String> = State
+		let RemovedEditors: Vec<String> = State
 			.Editors
 			.Keys()
 			.into_iter()
@@ -58,7 +57,7 @@ pub async fn Fn(
 			crate::MainThreadWrite!(State.Editors, Remove(EditorID));
 		}
 
-		let RemainingVisible:Vec<String> = State
+		let RemainingVisible: Vec<String> = State
 			.Editors
 			.Keys()
 			.into_iter()
@@ -77,7 +76,6 @@ pub async fn Fn(
 			// Evict the closed document and every execution bound to it; the
 			// ext host and Sky are told about the close.
 			State.Documents,
-
 			Remove(&Key)
 		);
 
@@ -89,11 +87,9 @@ pub async fn Fn(
 					KeyText(Execution.get("uri").unwrap_or(&Value::Null)) == Key
 				})
 				.unwrap_or(false)
-
 			{
 				crate::MainThreadWrite!(
 					State.Executions,
-
 					Remove(&ExecutionKey)
 				);
 			}
@@ -107,11 +103,9 @@ pub async fn Fn(
 					KeyText(Execution.get("uri").unwrap_or(&Value::Null)) == Key
 				})
 				.unwrap_or(false)
-
 			{
 				crate::MainThreadWrite!(
 					State.NotebookExecutions,
-
 					Remove(&ExecutionKey)
 				);
 			}
@@ -119,7 +113,6 @@ pub async fn Fn(
 
 		super::super::Transport::NotifyExtHost::Fn(
 			"ExtHostNotebook$acceptDocumentAndEditorsDelta",
-
 			json!({
 				"value": {
 					"newActiveEditor": Value::Null,
@@ -133,9 +126,7 @@ pub async fn Fn(
 
 		let _ = crate::IPC::SkyEmit::LogSkyEmit(
 			&run_time.Environment.ApplicationHandle,
-
 			SkyEvent::Enum::NotebookClosed.AsStr(),
-
 			json!({ "uri": URI }),
 		);
 	}
@@ -150,13 +141,10 @@ pub async fn Fn(
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use Common::IPC::SkyEvent;
 
 use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;
-
 use super::super::super::super::Utilities::{
 	KeyText::Fn as KeyText,
 	ValueAt::Fn as ValueAt,

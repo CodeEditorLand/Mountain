@@ -22,8 +22,7 @@
 //!   non-path arm breaks that reader.
 
 /// Maps a gRPC wire method name to an Echo scheduler priority lane.
-pub fn Fn(Method:&str) -> EchoPriority {
-
+pub fn Fn(Method: &str) -> EchoPriority {
 	match Method {
 		"FileSystem.ReadFile"
 		| "FileSystem.WriteFile"

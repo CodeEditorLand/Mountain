@@ -2,11 +2,10 @@
 
 /// Enqueues one waiter and awaits its granted permit.
 pub(crate) async fn Fn(
-	SideCarIdentifier:&str,
+	SideCarIdentifier: &str,
 
-	Priority:u8,
+	Priority: u8,
 ) -> Result<OwnedSemaphorePermit, Error_Common::ErrorCommon> {
-
 	let (Sender, Receiver) = oneshot::channel();
 
 	let Sequence = PrioritySequence.fetch_add(1, Ordering::Relaxed);
@@ -21,17 +20,17 @@ pub(crate) async fn Fn(
 		let State =
 			Guard.entry(SideCarIdentifier.to_string()).or_insert_with(|| {
 				PriorityState {
-					Dispatcher:false,
+					Dispatcher: false,
 
-					Permits:Arc::new(Semaphore::new(
+					Permits: Arc::new(Semaphore::new(
 						MaxConcurrentSidecarRequests,
 					)),
 
-					Queue:Vec::new(),
+					Queue: Vec::new(),
 				}
 			});
 
-		State.Queue.push(PriorityWaiter { Grant:Sender, Priority, Sequence });
+		State.Queue.push(PriorityWaiter { Grant: Sender, Priority, Sequence });
 
 		if State.Dispatcher {
 			false
@@ -41,14 +40,17 @@ pub(crate) async fn Fn(
 			true
 		}
 	} {
-		Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, RunPriorityDispatcher(SideCarIdentifier.to_string())).expect("Hosted::Execution spawn requires a Tokio runtime");
+		Hosted::Execution::Spawn::Owned(
+			Hosted::Execution::Lane::ExecutionLane::Background,
+			RunPriorityDispatcher(SideCarIdentifier.to_string()),
+		)
+		.expect("Hosted::Execution spawn requires a Tokio runtime");
 	}
 
 	Receiver.await.map_err(|_| {
 		Error_Common::ErrorCommon::IPCError {
-			Description:format!(
+			Description: format!(
 				"priority dispatcher for '{}' stopped before granting a slot",
-
 				SideCarIdentifier
 			),
 		}
@@ -56,20 +58,20 @@ pub(crate) async fn Fn(
 }
 
 use std::sync::{
-		Arc,
-		Mutex,
-		OnceLock,
-		atomic::{AtomicU64, Ordering},
-	};
+	Arc,
+	Mutex,
+	OnceLock,
+	atomic::{AtomicU64, Ordering},
+};
 
-use Common::{Error::Common as Error_Common, IPC, IPC::Provider::IPCProviderTrait as _};
-
+use Common::{
+	Error::Common as Error_Common,
+	IPC,
+	IPC::Provider::IPCProviderTrait as _,
+};
 use async_trait::async_trait;
-
 use serde_json::Value;
-
 use tokio::sync::{OwnedSemaphorePermit, Semaphore, oneshot, watch};
-
 use Vine::Client;
 
 use super::{
@@ -88,6 +90,4 @@ use super::{
 	},
 	RunPriorityDispatcher::Fn as RunPriorityDispatcher,
 };
-
 use crate::dev_log;
-

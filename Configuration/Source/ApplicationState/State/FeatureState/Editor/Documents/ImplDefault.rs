@@ -2,15 +2,13 @@
 
 #[cfg(not(feature = "ReactorDocuments"))]
 impl Default for EditorDocuments {
-
 	fn default() -> Self {
 		dev_log!(
 			"model",
-
 			"[DocumentState] Initializing default document state..."
 		);
 
-		Self { OpenDocuments:Arc::new(BBTreeMap::new()) }
+		Self { OpenDocuments: Arc::new(BBTreeMap::new()) }
 	}
 }
 
@@ -19,15 +17,13 @@ impl Default for EditorDocuments {
 /// the actor starts lazily on the first async write.
 #[cfg(feature = "ReactorDocuments")]
 impl Default for EditorDocuments {
-
 	fn default() -> Self {
 		dev_log!(
 			"model",
-
 			"[DocumentState] Initializing default document state..."
 		);
 
-		Self { OpenDocuments:super::Reactor::Handle::Handle::new() }
+		Self { OpenDocuments: super::Reactor::Handle::Handle::new() }
 	}
 }
 

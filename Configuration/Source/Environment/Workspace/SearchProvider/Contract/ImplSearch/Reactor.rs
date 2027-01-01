@@ -5,11 +5,11 @@
 //! - Same wire contract as the default `ImplSearch`: compiles the pattern and
 //!   include/exclude globs, walks workspace/explicit folders in parallel with
 //!   `ignore::WalkBuilder`, applies hidden/symlink/size/context/timeout
-//!   options, and returns the engine-emitted page
-//!   `{ files: FileMatch[], limitHit, messages }` for the requested page.
-//!   Empty/whitespace-only patterns and invalid include/exclude globs are
-//!   refused with `InvalidArgument`; a cancelled or empty-root search returns
-//!   the cancelled empty page.
+//!   options, and returns the engine-emitted page `{ files: FileMatch[],
+//!   limitHit, messages }` for the requested page. Empty/whitespace-only
+//!   patterns and invalid include/exclude globs are refused with
+//!   `InvalidArgument`; a cancelled or empty-root search returns the cancelled
+//!   empty page.
 //! - Collection is bounded: the shared `SearchResults` keeps only the
 //!   lexicographically smallest `offset + max_results` distinct `resource`
 //!   files (saturating addition; `max_results == 0` retains none). Duplicate
@@ -51,7 +51,6 @@
 
 #[async_trait]
 impl Search::WorkbenchSearch for MountainEnvironment {
-
 	/// Runs a text search over the open workspace folders and returns the
 	/// matching files as a JSON array of `FileMatch` objects.
 	///
@@ -62,13 +61,13 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 	async fn TextSearch(
 		&self,
 
-		QueryValue:Value,
+		QueryValue: Value,
 
-		OptionsValue:Value,
+		OptionsValue: Value,
 	) -> Result<Value, Error_Common::ErrorCommon> {
-		let Query:TextSearchQuery = serde_json::from_value(QueryValue)?;
+		let Query: TextSearchQuery = serde_json::from_value(QueryValue)?;
 
-		let Options:TextSearchOptions =
+		let Options: TextSearchOptions =
 			M!(serde_json::from_value(OptionsValue) |> Default);
 
 		// Host-side root/pattern normalization: an empty or whitespace-only
@@ -76,16 +75,16 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 		// of a silent empty page or a silently ignored filter.
 		if Query.pattern.trim().is_empty() {
 			return Err(Error_Common::ErrorCommon::InvalidArgument {
-				ArgumentName:"pattern".into(),
-				Reason:"text search pattern must not be empty".into(),
+				ArgumentName: "pattern".into(),
+				Reason: "text search pattern must not be empty".into(),
 			});
 		}
 
 		for Pattern in M!(Options.include.clone() |> Default).iter() {
 			Glob::new(Pattern).map_err(|Error| {
 				Error_Common::ErrorCommon::InvalidArgument {
-					ArgumentName:"include".into(),
-					Reason:Error.to_string(),
+					ArgumentName: "include".into(),
+					Reason: Error.to_string(),
 				}
 			})?;
 		}
@@ -93,17 +92,15 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 		for Pattern in M!(Options.exclude.clone() |> Default).iter() {
 			Glob::new(Pattern).map_err(|Error| {
 				Error_Common::ErrorCommon::InvalidArgument {
-					ArgumentName:"exclude".into(),
-					Reason:Error.to_string(),
+					ArgumentName: "exclude".into(),
+					Reason: Error.to_string(),
 				}
 			})?;
 		}
 
 		dev_log!(
 			"search",
-
 			"[SearchProvider] Performing text search for: {:?}",
-
 			Query
 		);
 
@@ -127,19 +124,19 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 
 		let Matcher = Builder.build(&CompiledPattern).map_err(|Error| {
 			Error_Common::ErrorCommon::InvalidArgument {
-				ArgumentName:"pattern".into(),
-				Reason:Error.to_string(),
+				ArgumentName: "pattern".into(),
+				Reason: Error.to_string(),
 			}
 		})?;
 
 		// Pre-compile include/exclude glob patterns so the walker can
 		// filter files cheaply without regex overhead per-entry.
-		let IncludePatterns:Vec<GlobMatcher> = M!(Options.include |> Default)
+		let IncludePatterns: Vec<GlobMatcher> = M!(Options.include |> Default)
 			.iter()
 			.filter_map(|P| Glob::new(P).ok().map(|G| G.compile_matcher()))
 			.collect();
 
-		let ExcludePatterns:Vec<GlobMatcher> = M!(Options.exclude |> Default)
+		let ExcludePatterns: Vec<GlobMatcher> = M!(Options.exclude |> Default)
 			.iter()
 			.filter_map(|P| Glob::new(P).ok().map(|G| G.compile_matcher()))
 			.collect();
@@ -169,7 +166,7 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 
 		let AfterContext = Options.after_context.unwrap_or(0);
 
-		let Folders:Vec<PathBuf> = match Options.folders.as_deref() {
+		let Folders: Vec<PathBuf> = match Options.folders.as_deref() {
 			Some(Explicit) if !Explicit.is_empty() => {
 				Explicit.iter().filter_map(|Each| Folder_Path(Each)).collect()
 			},
@@ -188,7 +185,6 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 		if Folders.is_empty() {
 			dev_log!(
 				"search",
-
 				"warn: [SearchProvider] No workspace folders to search in."
 			);
 
@@ -200,7 +196,7 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 		// per entry - this is the only mechanism that can stop the
 		// synchronous parallel walk mid-flight (task aborts only land at
 		// await points).
-		let CancelFlag:Option<Cancellation> =
+		let CancelFlag: Option<Cancellation> =
 			Options.search_id.and_then(|ID| {
 				self.ApplicationState.Feature.Search.CancellationFlag(ID)
 			});
@@ -240,9 +236,11 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 		// (`useIgnoreFiles`, `useGlobalIgnoreFiles`, `useParentIgnoreFiles`).
 		let UseIgnoreFiles = Options.use_ignore_files.unwrap_or(true);
 
-		let UseGlobalIgnoreFiles = Options.use_global_ignore_files.unwrap_or(false);
+		let UseGlobalIgnoreFiles =
+			Options.use_global_ignore_files.unwrap_or(false);
 
-		let UseParentIgnoreFiles = Options.use_parent_ignore_files.unwrap_or(false);
+		let UseParentIgnoreFiles =
+			Options.use_parent_ignore_files.unwrap_or(false);
 
 		let WalkMatcher = Matcher.clone();
 
@@ -260,35 +258,42 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 
 				let Handle = self.ApplicationHandle.clone();
 
-				Some(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-					loop {
-						tokio::time::sleep(Duration::from_millis(200)).await;
+				Some(
+					Hosted::Execution::Spawn::Owned(
+						Hosted::Execution::Lane::ExecutionLane::Background,
+						async move {
+							loop {
+								tokio::time::sleep(Duration::from_millis(200))
+									.await;
 
-						EmitProgress(&Handle, &ClientID, {
-							let mut Guard = match Matches.lock() {
-								Ok(Guard) => Guard,
+								EmitProgress(&Handle, &ClientID, {
+									let mut Guard = match Matches.lock() {
+										Ok(Guard) => Guard,
 
-								Err(Poisoned) => Poisoned.into_inner(),
-							};
+										Err(Poisoned) => Poisoned.into_inner(),
+									};
 
-							Guard.TakeProgress()
-						});
+									Guard.TakeProgress()
+								});
 
-						if Done.load(Ordering::Relaxed) {
-							break;
-						}
-					}
+								if Done.load(Ordering::Relaxed) {
+									break;
+								}
+							}
 
-					EmitProgress(&Handle, &ClientID, {
-						let mut Guard = match Matches.lock() {
-							Ok(Guard) => Guard,
+							EmitProgress(&Handle, &ClientID, {
+								let mut Guard = match Matches.lock() {
+									Ok(Guard) => Guard,
 
-							Err(Poisoned) => Poisoned.into_inner(),
-						};
+									Err(Poisoned) => Poisoned.into_inner(),
+								};
 
-						Guard.TakeProgress()
-					});
-				}).expect("Hosted::Execution spawn requires a Tokio runtime"))
+								Guard.TakeProgress()
+							});
+						},
+					)
+					.expect("Hosted::Execution spawn requires a Tokio runtime"),
+				)
 			},
 
 			_ => None,
@@ -308,190 +313,200 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 		#[cfg(feature = "ReactorBestEffort")]
 		let PatternForWalker = Query.pattern.clone();
 
-		match Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::ExecutionLane::Background, move || {
-			for FolderPath in Folders {
-				if CancelFlag.as_ref().is_some_and(|F| F.Is_Cancelled()) {
-					break;
-				}
+		match Hosted::Execution::Spawn::Blocking(
+			Hosted::Execution::Lane::ExecutionLane::Background,
+			move || {
+				for FolderPath in Folders {
+					if CancelFlag.as_ref().is_some_and(|F| F.Is_Cancelled()) {
+						break;
+					}
 
-				{
 					{
-						let mut WalkBuilderInst = WalkBuilder::new(&FolderPath);
+						{
+							let mut WalkBuilderInst =
+								WalkBuilder::new(&FolderPath);
 
-						// Hidden files: off by default unless caller opts in.
-						WalkBuilderInst.hidden(!IncludeHidden);
+							// Hidden files: off by default unless caller opts
+							// in.
+							WalkBuilderInst.hidden(!IncludeHidden);
 
-						// Symlinks: follow by default.
-						WalkBuilderInst.follow_links(FollowSymlinks);
+							// Symlinks: follow by default.
+							WalkBuilderInst.follow_links(FollowSymlinks);
 
-						// `.gitignore`/`.ignore` follow `useIgnoreFiles`; global
-						// gitignore and parent ignore files default off like VS Code.
-						WalkBuilderInst.git_ignore(UseIgnoreFiles);
+							// `.gitignore`/`.ignore` follow `useIgnoreFiles`;
+							// global gitignore and parent ignore files default
+							// off like VS Code.
+							WalkBuilderInst.git_ignore(UseIgnoreFiles);
 
-						WalkBuilderInst.git_exclude(UseIgnoreFiles);
+							WalkBuilderInst.git_exclude(UseIgnoreFiles);
 
-						WalkBuilderInst.ignore(UseIgnoreFiles);
+							WalkBuilderInst.ignore(UseIgnoreFiles);
 
-						WalkBuilderInst.git_global(UseIgnoreFiles && UseGlobalIgnoreFiles);
+							WalkBuilderInst.git_global(
+								UseIgnoreFiles && UseGlobalIgnoreFiles,
+							);
 
-						WalkBuilderInst.parents(UseParentIgnoreFiles);
+							WalkBuilderInst.parents(UseParentIgnoreFiles);
 
-						let Matcher = WalkMatcher.clone();
+							let Matcher = WalkMatcher.clone();
 
-						let AllMatchesWalker = AllMatchesRef.clone();
-
-						let IncludePatterns = IncludePatterns.clone();
-
-						let ExcludePatterns = ExcludePatterns.clone();
-
-						let FolderPathClone = FolderPath.clone();
-
-						let CancelFlag = CancelFlag.clone();
-
-						#[cfg(feature = "ReactorBestEffort")]
-						let TimedOutThread = TimedOutWalker.clone();
-
-						#[cfg(feature = "ReactorBestEffort")]
-						let PatternForThread = PatternForWalker.clone();
-
-						WalkBuilderInst.build_parallel().run(move || {
-							let mut Searcher = SearcherBuilder::new()
-								.line_number(true)
-								.before_context(BeforeContext)
-								.after_context(AfterContext)
-								.build();
-
-							let Matcher = Matcher.clone();
-
-							let AllMatches = AllMatchesWalker.clone();
+							let AllMatchesWalker = AllMatchesRef.clone();
 
 							let IncludePatterns = IncludePatterns.clone();
 
 							let ExcludePatterns = ExcludePatterns.clone();
 
-							let FolderPath = FolderPathClone.clone();
+							let FolderPathClone = FolderPath.clone();
 
 							let CancelFlag = CancelFlag.clone();
 
 							#[cfg(feature = "ReactorBestEffort")]
-							let TimedOut = TimedOutThread.clone();
+							let TimedOutThread = TimedOutWalker.clone();
 
 							#[cfg(feature = "ReactorBestEffort")]
-							let PatternForCallback = PatternForThread.clone();
+							let PatternForThread = PatternForWalker.clone();
 
-							let Deadline = TimeoutMs.map(|Ms| {
-								Clock
-									.Uptime()
-									.saturating_add(Duration::from_millis(Ms))
-							});
+							WalkBuilderInst.build_parallel().run(move || {
+								let mut Searcher = SearcherBuilder::new()
+									.line_number(true)
+									.before_context(BeforeContext)
+									.after_context(AfterContext)
+									.build();
 
-							Box::new(move |EntryResult| {
-								// Cancelled via search:cancel - stop all walker
-								// threads.
-								if CancelFlag
-									.as_ref()
-									.is_some_and(|F| F.Is_Cancelled())
+								let Matcher = Matcher.clone();
 
-								{
-									return ignore::WalkState::Quit;
-								}
+								let AllMatches = AllMatchesWalker.clone();
 
-								// Timed out - stop the walk the same way.
+								let IncludePatterns = IncludePatterns.clone();
+
+								let ExcludePatterns = ExcludePatterns.clone();
+
+								let FolderPath = FolderPathClone.clone();
+
+								let CancelFlag = CancelFlag.clone();
+
 								#[cfg(feature = "ReactorBestEffort")]
-								if Degradation::NoteDeadline(
-									Deadline,
+								let TimedOut = TimedOutThread.clone();
 
-									Clock.Uptime(),
+								#[cfg(feature = "ReactorBestEffort")]
+								let PatternForCallback =
+									PatternForThread.clone();
 
-									&TimedOut,
-								) {
-									return ignore::WalkState::Quit;
-								}
+								let Deadline = TimeoutMs.map(|Ms| {
+									Clock.Uptime().saturating_add(
+										Duration::from_millis(Ms),
+									)
+								});
 
-								#[cfg(not(feature = "ReactorBestEffort"))]
-								if Deadline.is_some_and(|Limit| {
-									Clock.Uptime() >= Limit
-								}) {
-									return ignore::WalkState::Quit;
-								}
+								Box::new(move |EntryResult| {
+									// Cancelled via search:cancel - stop all
+									// walker threads.
+									if CancelFlag
+										.as_ref()
+										.is_some_and(|F| F.Is_Cancelled())
+									{
+										return ignore::WalkState::Quit;
+									}
 
-								match EntryResult {
-									Ok(Entry) => {
-										if Entry
-											.file_type()
-											.map_or(false, |ft| ft.is_file())
+									// Timed out - stop the walk the same way.
+									#[cfg(feature = "ReactorBestEffort")]
+									if Degradation::NoteDeadline(
+										Deadline,
+										Clock.Uptime(),
+										&TimedOut,
+									) {
+										return ignore::WalkState::Quit;
+									}
 
-										{
-											let EntryPath = Entry.path();
+									#[cfg(not(feature = "ReactorBestEffort"))]
+									if Deadline.is_some_and(|Limit| {
+										Clock.Uptime() >= Limit
+									}) {
+										return ignore::WalkState::Quit;
+									}
 
-											// Apply include/exclude glob
-											// patterns relative
-											// to the workspace folder so
-											// `**/*.ts` matches
-											// nested files without requiring
-											// absolute paths.
-											let RelPath = EntryPath
-												.strip_prefix(&FolderPath)
-												.unwrap_or(EntryPath)
-												.to_string_lossy();
+									match EntryResult {
+										Ok(Entry) => {
+											if Entry
+												.file_type()
+												.map_or(false, |ft| {
+													ft.is_file()
+												}) {
+												let EntryPath = Entry.path();
 
-											// Exclude takes priority over
-											// include.
+												// Apply include/exclude glob
+												// patterns relative
+												// to the workspace folder so
+												// `**/*.ts` matches
+												// nested files without
+												// requiring absolute paths.
+												let RelPath = EntryPath
+													.strip_prefix(&FolderPath)
+													.unwrap_or(EntryPath)
+													.to_string_lossy();
 
-											if !ExcludePatterns.is_empty()
+												// Exclude takes priority over
+												// include.
 
-												&& ExcludePatterns.iter().any(
-													|P| P.is_match(&*RelPath),
-												) {
-												return ignore::WalkState::Continue;
-											}
+												if !ExcludePatterns.is_empty()
+													&& ExcludePatterns
+														.iter()
+														.any(|P| {
+															P.is_match(
+																&*RelPath,
+															)
+														}) {
+													return ignore::WalkState::Continue;
+												}
 
-											if !(IncludePatterns.is_empty()
-												|| IncludePatterns.iter().any(
-													|P| P.is_match(&*RelPath),
-												)) {
-												return ignore::WalkState::Continue;
-											}
+												if !(IncludePatterns.is_empty()
+													|| IncludePatterns
+														.iter()
+														.any(|P| {
+															P.is_match(
+																&*RelPath,
+															)
+														})) {
+													return ignore::WalkState::Continue;
+												}
 
-											// Skip files over the configured
-											// size cap.
-											if let Some(Cap) = MaxFileSize {
-												if let Ok(Meta) =
-													Entry.metadata()
-
-												{
-													if Meta.len() > Cap {
-														return ignore::WalkState::Continue;
+												// Skip files over the
+												// configured size cap.
+												if let Some(Cap) = MaxFileSize {
+													if let Ok(Meta) =
+														Entry.metadata()
+													{
+														if Meta.len() > Cap {
+															return ignore::WalkState::Continue;
+														}
 													}
 												}
-											}
 
-											let Sink = PerFileSink {
-												after_cap:AfterContext,
-												after_remaining:0,
-												before:Vec::new(),
-												before_cap:BeforeContext,
-												matcher:Matcher.clone(),
-												own:Vec::new(),
-												path:EntryPath.to_path_buf(),
-												results:AllMatches.clone(),
-											};
+												let Sink = PerFileSink {
+													after_cap: AfterContext,
+													after_remaining: 0,
+													before: Vec::new(),
+													before_cap: BeforeContext,
+													matcher: Matcher.clone(),
+													own: Vec::new(),
+													path: EntryPath
+														.to_path_buf(),
+													results: AllMatches.clone(),
+												};
 
-											match Searcher.search_path(
-												&Matcher, EntryPath, Sink,
-											) {
-												Err(Error) => {
-													dev_log!(
-														"search",
-
-														"warn: [SearchProvider] Error \
+												match Searcher.search_path(
+													&Matcher, EntryPath, Sink,
+												) {
+													Err(Error) => {
+														dev_log!(
+															"search",
+															"warn: [SearchProvider] Error \
 														 searching path {}: {}",
-														EntryPath.display(),
+															EntryPath.display(),
+															Error
+														);
 
-														Error
-													);
-
-													#[cfg(feature = "ReactorBestEffort")]
+														#[cfg(feature = "ReactorBestEffort")]
 													Degradation::Diagnostics::Shared()
 														.RecordFileError(
 															&PatternForCallback,
@@ -502,31 +517,31 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 
 															&Error.to_string(),
 														);
-												},
+													},
 
-												Ok(_) => {},
+													Ok(_) => {},
+												}
 											}
-										}
-									},
+										},
 
-									Err(_) => {},
-								}
+										Err(_) => {},
+									}
 
-								ignore::WalkState::Continue
-							})
-						});
+									ignore::WalkState::Continue
+								})
+							});
+						}
 					}
 				}
-			}
-		}).await
+			},
+		)
+		.await
 		.await
 		{
 			Err(Error) => {
 				dev_log!(
 					"search",
-
 					"warn: [SearchProvider] search walk task failed: {}",
-
 					Error
 				);
 
@@ -544,7 +559,7 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 			let _ = Task.await;
 		}
 
-		let FinalMatches:Vec<FileMatch> = {
+		let FinalMatches: Vec<FileMatch> = {
 			let mut Guard = M!(Locked(AllMatches));
 
 			let Results = std::mem::take(&mut *Guard);
@@ -554,7 +569,7 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 			Results.FinishPage(Offset, MaxResults)
 		};
 
-		let TotalLineMatches:usize =
+		let TotalLineMatches: usize =
 			FinalMatches.iter().map(|F| F.matches.len()).sum();
 
 		// The engine reports its own limit state: the page is full when it has
@@ -563,23 +578,20 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 		// boundary only marshals `{ files, limitHit, messages }`.
 		let DeadlineReached = TimeoutMs.is_some_and(|Ms| {
 			Clock.Uptime().saturating_sub(SearchStarted)
-
 				>= Duration::from_millis(Ms)
 		});
 
-		let CancelledWalk = CancellationProbe
-			.as_ref()
-			.is_some_and(|F| F.Is_Cancelled());
+		let CancelledWalk =
+			CancellationProbe.as_ref().is_some_and(|F| F.Is_Cancelled());
 
-		let LimitHit =
-			FinalMatches.len() >= MaxResults || DeadlineReached || CancelledWalk;
+		let LimitHit = FinalMatches.len() >= MaxResults
+			|| DeadlineReached
+			|| CancelledWalk;
 
-		let Messages:Vec<String> = if DeadlineReached {
+		let Messages: Vec<String> = if DeadlineReached {
 			vec![format!(
 				"search stopped at timeout_ms={:?} after returning {} file(s)",
-
 				TimeoutMs,
-
 				FinalMatches.len()
 			)]
 		} else if CancelledWalk {
@@ -593,13 +605,10 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 
 		dev_log!(
 			"search",
-
 			"[SearchProvider] returned {} files / {} line-matches for \
 			 pattern={:?}",
 			FinalMatches.len(),
-
 			TotalLineMatches,
-
 			Query.pattern
 		);
 
@@ -615,21 +624,15 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 					"search walk hit timeout_ms={:?} after {} ms; returning \
 					 {} retained file(s) as a partial page",
 					TimeoutMs,
-
 					ElapsedMillis,
-
 					FinalMatches.len()
 				);
 
 				Degradation::Diagnostics::Shared().RecordTimeout(
 					&Query.pattern,
-
 					Options.client_id.as_deref(),
-
 					FinalMatches.len(),
-
 					ElapsedMillis,
-
 					&Detail,
 				);
 
@@ -637,7 +640,6 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 			} else if CancelFlagOutcome
 				.as_ref()
 				.is_some_and(|F| F.Is_Cancelled())
-
 			{
 				Degradation::Diagnostics::Shared()
 					.RecordCancelled(&Query.pattern, FinalMatches.len());
@@ -650,36 +652,33 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 
 /// Serialize each claimed file once and emit one progress batch outside the
 /// collection lock.
-fn EmitProgress(Handle:&tauri::AppHandle, ClientID:&str, Batch:Vec<FileMatch>) {
-
+fn EmitProgress(
+	Handle: &tauri::AppHandle,
+	ClientID: &str,
+	Batch: Vec<FileMatch>,
+) {
 	if Batch.is_empty() {
 		return;
 	}
 
-	let Files:Vec<Value> = Batch.iter().map(|Each| json!(Each)).collect();
+	let Files: Vec<Value> = Batch.iter().map(|Each| json!(Each)).collect();
 
 	#[cfg(feature = "ReactorBestEffort")]
 	{
 		if let Err(Error) = Handle.emit(
 			"sky://search/progress",
-
 			json!({ "clientID": ClientID, "files": Files }),
 		) {
 			Degradation::Diagnostics::Shared().RecordProgressEmitFailed(
 				ClientID,
-
 				Batch.len(),
-
 				&Error.to_string(),
 			);
 
 			dev_log!(
 				"search",
-
 				"warn: [SearchProvider] progress emit failed for client {}: {}",
-
 				ClientID,
-
 				Error
 			);
 		}
@@ -689,9 +688,7 @@ fn EmitProgress(Handle:&tauri::AppHandle, ClientID:&str, Batch:Vec<FileMatch>) {
 	{
 		let _ = crate::IPC::SkyEmit::LogSkyEmit(
 			Handle,
-
 			"sky://search/progress",
-
 			json!({ "clientID": ClientID, "files": Files }),
 		);
 	}
@@ -707,22 +704,18 @@ use std::{
 	time::{Duration, Instant},
 };
 
-use Common::{Error::Common as Error_Common, Search, Search::WorkbenchSearch as _};
-
+use Common::{
+	Error::Common as Error_Common,
+	Search,
+	Search::WorkbenchSearch as _,
+};
 use Hosted::Time::Cancellation;
-
 use async_trait::async_trait;
-
 use globset::{Glob, GlobMatcher};
-
 use grep_regex::RegexMatcherBuilder;
-
 use grep_searcher::SearcherBuilder;
-
 use ignore::WalkBuilder;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
 
 use crate::{
@@ -762,14 +755,13 @@ pub mod Degradation {
 	};
 
 	use ::Hosted::Execution::BestEffort::{Metrics, Outcome};
-
 	use ::Reactor::Ring;
 
 	/// Maximum gap entries retained by the bounded ring.
-	pub const GAP_CAPACITY:usize = 64;
+	pub const GAP_CAPACITY: usize = 64;
 
 	/// Maximum bytes retained for one clipped text field.
-	pub const TEXT_LIMIT:usize = 160;
+	pub const TEXT_LIMIT: usize = 160;
 
 	/// Why a search degradation gap was recorded.
 	#[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -811,7 +803,7 @@ pub mod Degradation {
 		fn fmt(
 			&self,
 
-			Formatter:&mut std::fmt::Formatter<'_>,
+			Formatter: &mut std::fmt::Formatter<'_>,
 		) -> std::fmt::Result {
 			Formatter.write_str(self.as_str())
 		}
@@ -821,28 +813,28 @@ pub mod Degradation {
 	#[derive(Debug, Clone, PartialEq, Eq)]
 	pub struct Gap {
 		/// Why the gap was recorded.
-		pub kind:GapKind,
+		pub kind: GapKind,
 
 		/// Search pattern (clipped).
-		pub pattern:String,
+		pub pattern: String,
 
 		/// Caller-supplied progress correlation id, when present.
-		pub client_id:Option<String>,
+		pub client_id: Option<String>,
 
 		/// Whether the returned result is an incomplete page.
-		pub partial:bool,
+		pub partial: bool,
 
 		/// Retained/emitted file count at the failure boundary.
-		pub files:usize,
+		pub files: usize,
 
 		/// Elapsed search time in milliseconds (zero when not measured).
-		pub elapsed_ms:u64,
+		pub elapsed_ms: u64,
 
 		/// Human-readable detail (clipped).
-		pub detail:String,
+		pub detail: String,
 
 		/// Monotonic per-process gap sequence.
-		pub sequence:u64,
+		pub sequence: u64,
 	}
 
 	/// Owned diagnostic snapshot of bounded text search degradation.
@@ -850,88 +842,88 @@ pub mod Degradation {
 	pub struct Snapshot {
 		/// Typed outcome counters (`degraded` partial/file fallbacks,
 		/// `skipped` cancellations, `failed` walk/progress failures).
-		pub metrics:Metrics,
+		pub metrics: Metrics,
 
 		/// Searches that hit `timeout_ms` and returned a partial page.
-		pub timed_out:u64,
+		pub timed_out: u64,
 
 		/// Searches marked partial because of a timeout.
-		pub partial:u64,
+		pub partial: u64,
 
 		/// Searches stopped by cooperative cancellation.
-		pub cancelled:u64,
+		pub cancelled: u64,
 
 		/// Walk tasks that failed with a `JoinError`.
-		pub walk_failed:u64,
+		pub walk_failed: u64,
 
 		/// Per-file search errors that were skipped.
-		pub file_errors:u64,
+		pub file_errors: u64,
 
 		/// Progress events that could not be emitted.
-		pub progress_emit_failed:u64,
+		pub progress_emit_failed: u64,
 
 		/// Gap entries evicted from the bounded ring.
-		pub gaps_evicted:u64,
+		pub gaps_evicted: u64,
 
 		/// Retained gap entries, oldest-first.
-		pub last_gaps:Vec<Gap>,
+		pub last_gaps: Vec<Gap>,
 	}
 
 	/// Locked counters and the bounded gap ring.
 	struct State {
-		metrics:Metrics,
+		metrics: Metrics,
 
-		timed_out:u64,
+		timed_out: u64,
 
-		partial:u64,
+		partial: u64,
 
-		cancelled:u64,
+		cancelled: u64,
 
-		walk_failed:u64,
+		walk_failed: u64,
 
-		file_errors:u64,
+		file_errors: u64,
 
-		progress_emit_failed:u64,
+		progress_emit_failed: u64,
 
-		gaps:Ring<Gap>,
+		gaps: Ring<Gap>,
 
-		gap_sequence:u64,
+		gap_sequence: u64,
 	}
 
 	/// Process-wide or locally owned search degradation diagnostics.
 	pub struct Recorder {
-		state:Mutex<State>,
+		state: Mutex<State>,
 	}
 
 	impl Recorder {
 		/// Build empty diagnostics with the default bounded gap ring.
 		pub fn New() -> Self {
 			Self {
-				state:Mutex::new(State {
-					metrics:Metrics::new(),
+				state: Mutex::new(State {
+					metrics: Metrics::new(),
 
-					timed_out:0,
+					timed_out: 0,
 
-					partial:0,
+					partial: 0,
 
-					cancelled:0,
+					cancelled: 0,
 
-					walk_failed:0,
+					walk_failed: 0,
 
-					file_errors:0,
+					file_errors: 0,
 
-					progress_emit_failed:0,
+					progress_emit_failed: 0,
 
-					gaps:Ring::new(GAP_CAPACITY),
+					gaps: Ring::new(GAP_CAPACITY),
 
-					gap_sequence:0,
+					gap_sequence: 0,
 				}),
 			}
 		}
 
 		/// The process-wide diagnostics shared by every text search.
 		pub fn Shared() -> &'static Self {
-			static SHARED:OnceLock<Recorder> = OnceLock::new();
+			static SHARED: OnceLock<Recorder> = OnceLock::new();
 
 			SHARED.get_or_init(Self::New)
 		}
@@ -946,21 +938,23 @@ pub mod Degradation {
 		}
 
 		/// Append one bounded gap with clipped text fields.
-		fn PushGap(State:&mut State, Gap:Gap) { let _ = State.gaps.push(Gap); }
+		fn PushGap(State: &mut State, Gap: Gap) {
+			let _ = State.gaps.push(Gap);
+		}
 
 		/// Record a walk that hit its deadline and returned a partial page.
 		pub fn RecordTimeout(
 			&self,
 
-			Pattern:&str,
+			Pattern: &str,
 
-			ClientID:Option<&str>,
+			ClientID: Option<&str>,
 
-			Files:usize,
+			Files: usize,
 
-			ElapsedMillis:u64,
+			ElapsedMillis: u64,
 
-			Detail:&str,
+			Detail: &str,
 		) {
 			let mut State = self.Lock();
 
@@ -969,9 +963,9 @@ pub mod Degradation {
 			State.partial = State.partial.saturating_add(1);
 
 			State.metrics.record(&Outcome::Degraded {
-				value:(),
+				value: (),
 
-				fallback:"partial results returned after timeout".to_string(),
+				fallback: "partial results returned after timeout".to_string(),
 			});
 
 			State.gap_sequence = State.gap_sequence.saturating_add(1);
@@ -980,35 +974,34 @@ pub mod Degradation {
 
 			Self::PushGap(
 				&mut State,
-
 				Gap {
-					kind:GapKind::Timeout,
+					kind: GapKind::Timeout,
 
-					pattern:Clip(Pattern, TEXT_LIMIT),
+					pattern: Clip(Pattern, TEXT_LIMIT),
 
-					client_id:ClientID.map(|Each| Clip(Each, TEXT_LIMIT)),
+					client_id: ClientID.map(|Each| Clip(Each, TEXT_LIMIT)),
 
-					partial:true,
+					partial: true,
 
-					files:Files,
+					files: Files,
 
-					elapsed_ms:ElapsedMillis,
+					elapsed_ms: ElapsedMillis,
 
-					detail:Clip(Detail, TEXT_LIMIT),
+					detail: Clip(Detail, TEXT_LIMIT),
 
-					sequence:Sequence,
+					sequence: Sequence,
 				},
 			);
 		}
 
 		/// Record a walk stopped by cooperative cancellation.
-		pub fn RecordCancelled(&self, Pattern:&str, Files:usize) {
+		pub fn RecordCancelled(&self, Pattern: &str, Files: usize) {
 			let mut State = self.Lock();
 
 			State.cancelled = State.cancelled.saturating_add(1);
 
 			State.metrics.record(&Outcome::<()>::Skipped {
-				reason:"search cancelled".to_string(),
+				reason: "search cancelled".to_string(),
 			});
 
 			State.gap_sequence = State.gap_sequence.saturating_add(1);
@@ -1017,38 +1010,37 @@ pub mod Degradation {
 
 			Self::PushGap(
 				&mut State,
-
 				Gap {
-					kind:GapKind::Cancelled,
+					kind: GapKind::Cancelled,
 
-					pattern:Clip(Pattern, TEXT_LIMIT),
+					pattern: Clip(Pattern, TEXT_LIMIT),
 
-					client_id:None,
+					client_id: None,
 
-					partial:Files > 0,
+					partial: Files > 0,
 
-					files:Files,
+					files: Files,
 
-					elapsed_ms:0,
+					elapsed_ms: 0,
 
-					detail:"search stopped at a cooperative cancellation flag"
+					detail: "search stopped at a cooperative cancellation flag"
 						.to_string(),
 
-					sequence:Sequence,
+					sequence: Sequence,
 				},
 			);
 		}
 
 		/// Record a blocking walk task that failed to join.
-		pub fn RecordWalkFailed(&self, Pattern:&str, Detail:&str) {
+		pub fn RecordWalkFailed(&self, Pattern: &str, Detail: &str) {
 			let mut State = self.Lock();
 
 			State.walk_failed = State.walk_failed.saturating_add(1);
 
 			State.metrics.record(&Outcome::<()>::Failed {
-				error:Clip(Detail, TEXT_LIMIT),
+				error: Clip(Detail, TEXT_LIMIT),
 
-				attempts:1,
+				attempts: 1,
 			});
 
 			State.gap_sequence = State.gap_sequence.saturating_add(1);
@@ -1057,37 +1049,36 @@ pub mod Degradation {
 
 			Self::PushGap(
 				&mut State,
-
 				Gap {
-					kind:GapKind::WalkFailed,
+					kind: GapKind::WalkFailed,
 
-					pattern:Clip(Pattern, TEXT_LIMIT),
+					pattern: Clip(Pattern, TEXT_LIMIT),
 
-					client_id:None,
+					client_id: None,
 
-					partial:true,
+					partial: true,
 
-					files:0,
+					files: 0,
 
-					elapsed_ms:0,
+					elapsed_ms: 0,
 
-					detail:Clip(Detail, TEXT_LIMIT),
+					detail: Clip(Detail, TEXT_LIMIT),
 
-					sequence:Sequence,
+					sequence: Sequence,
 				},
 			);
 		}
 
 		/// Record one file that could not be searched; the walk continued.
-		pub fn RecordFileError(&self, Pattern:&str, Path:&str, Error:&str) {
+		pub fn RecordFileError(&self, Pattern: &str, Path: &str, Error: &str) {
 			let mut State = self.Lock();
 
 			State.file_errors = State.file_errors.saturating_add(1);
 
 			State.metrics.record(&Outcome::Degraded {
-				value:(),
+				value: (),
 
-				fallback:"file skipped after search error".to_string(),
+				fallback: "file skipped after search error".to_string(),
 			});
 
 			State.gap_sequence = State.gap_sequence.saturating_add(1);
@@ -1096,23 +1087,22 @@ pub mod Degradation {
 
 			Self::PushGap(
 				&mut State,
-
 				Gap {
-					kind:GapKind::FileError,
+					kind: GapKind::FileError,
 
-					pattern:Clip(Pattern, TEXT_LIMIT),
+					pattern: Clip(Pattern, TEXT_LIMIT),
 
-					client_id:None,
+					client_id: None,
 
-					partial:false,
+					partial: false,
 
-					files:0,
+					files: 0,
 
-					elapsed_ms:0,
+					elapsed_ms: 0,
 
-					detail:Clip(&format!("{}: {}", Path, Error), TEXT_LIMIT),
+					detail: Clip(&format!("{}: {}", Path, Error), TEXT_LIMIT),
 
-					sequence:Sequence,
+					sequence: Sequence,
 				},
 			);
 		}
@@ -1121,11 +1111,11 @@ pub mod Degradation {
 		pub fn RecordProgressEmitFailed(
 			&self,
 
-			ClientID:&str,
+			ClientID: &str,
 
-			BatchFiles:usize,
+			BatchFiles: usize,
 
-			Error:&str,
+			Error: &str,
 		) {
 			let mut State = self.Lock();
 
@@ -1133,9 +1123,9 @@ pub mod Degradation {
 				State.progress_emit_failed.saturating_add(1);
 
 			State.metrics.record(&Outcome::<()>::Failed {
-				error:Clip(Error, TEXT_LIMIT),
+				error: Clip(Error, TEXT_LIMIT),
 
-				attempts:1,
+				attempts: 1,
 			});
 
 			State.gap_sequence = State.gap_sequence.saturating_add(1);
@@ -1144,31 +1134,28 @@ pub mod Degradation {
 
 			Self::PushGap(
 				&mut State,
-
 				Gap {
-					kind:GapKind::ProgressEmitFailed,
+					kind: GapKind::ProgressEmitFailed,
 
-					pattern:String::new(),
+					pattern: String::new(),
 
-					client_id:Some(Clip(ClientID, TEXT_LIMIT)),
+					client_id: Some(Clip(ClientID, TEXT_LIMIT)),
 
-					partial:false,
+					partial: false,
 
-					files:BatchFiles,
+					files: BatchFiles,
 
-					elapsed_ms:0,
+					elapsed_ms: 0,
 
-					detail:Clip(
+					detail: Clip(
 						&format!(
 							"progress batch of {} file(s) not emitted: {}",
-
 							BatchFiles, Error
 						),
-
 						TEXT_LIMIT,
 					),
 
-					sequence:Sequence,
+					sequence: Sequence,
 				},
 			);
 		}
@@ -1178,23 +1165,23 @@ pub mod Degradation {
 			let State = self.Lock();
 
 			Snapshot {
-				metrics:State.metrics,
+				metrics: State.metrics,
 
-				timed_out:State.timed_out,
+				timed_out: State.timed_out,
 
-				partial:State.partial,
+				partial: State.partial,
 
-				cancelled:State.cancelled,
+				cancelled: State.cancelled,
 
-				walk_failed:State.walk_failed,
+				walk_failed: State.walk_failed,
 
-				file_errors:State.file_errors,
+				file_errors: State.file_errors,
 
-				progress_emit_failed:State.progress_emit_failed,
+				progress_emit_failed: State.progress_emit_failed,
 
-				gaps_evicted:State.gaps.dropped(),
+				gaps_evicted: State.gaps.dropped(),
 
-				last_gaps:State.gaps.iter().cloned().collect(),
+				last_gaps: State.gaps.iter().cloned().collect(),
 			}
 		}
 	}
@@ -1215,11 +1202,11 @@ pub mod Degradation {
 	/// Check the walker's deadline and mark the search timed out when it has
 	/// passed. Returns whether the walk must quit.
 	pub(super) fn NoteDeadline(
-		Deadline:Option<Duration>,
+		Deadline: Option<Duration>,
 
-		Now:Duration,
+		Now: Duration,
 
-		TimedOut:&AtomicBool,
+		TimedOut: &AtomicBool,
 	) -> bool {
 		if Deadline.is_some_and(|Limit| Now >= Limit) {
 			TimedOut.store(true, Ordering::Relaxed);
@@ -1232,7 +1219,7 @@ pub mod Degradation {
 
 	/// Clip `Value` to at most `Limit` bytes on a character boundary, appending
 	/// an ellipsis when truncated.
-	fn Clip(Value:&str, Limit:usize) -> String {
+	fn Clip(Value: &str, Limit: usize) -> String {
 		if Value.len() <= Limit {
 			return Value.to_string();
 		}
@@ -1271,9 +1258,7 @@ mod Test {
 
 		assert!(!Degradation::NoteDeadline(
 			Some(Now + Duration::from_secs(5)),
-
 			Now,
-
 			&Flag
 		));
 
@@ -1291,13 +1276,9 @@ mod Test {
 
 		Recorder.RecordTimeout(
 			"needle",
-
 			Some("client-1"),
-
 			3,
-
 			42,
-
 			"search walk hit timeout_ms=5; partial page",
 		);
 
@@ -1364,13 +1345,11 @@ mod Test {
 
 		assert_eq!(
 			Snapshot.last_gaps[1].kind,
-
 			Degradation::GapKind::WalkFailed
 		);
 
 		assert_eq!(
 			Snapshot.last_gaps[2].kind,
-
 			Degradation::GapKind::ProgressEmitFailed
 		);
 
@@ -1388,9 +1367,7 @@ mod Test {
 		for Index in 0..(Degradation::GAP_CAPACITY as u64 + Extra) {
 			Recorder.RecordFileError(
 				"needle",
-
 				&format!("C:/workspace/file-{Index}.ts"),
-
 				"permission denied",
 			);
 		}
@@ -1399,7 +1376,6 @@ mod Test {
 
 		assert_eq!(
 			Snapshot.file_errors,
-
 			Degradation::GAP_CAPACITY as u64 + Extra
 		);
 
@@ -1430,7 +1406,6 @@ mod Test {
 
 		assert_eq!(
 			Degradation::Snapshot(),
-
 			Degradation::Diagnostics::Shared().Snapshot()
 		);
 	}

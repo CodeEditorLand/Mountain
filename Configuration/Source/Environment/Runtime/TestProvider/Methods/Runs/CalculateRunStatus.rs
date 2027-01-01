@@ -1,7 +1,6 @@
 //! # LibraryMountain::Environment::Runtime::TestProvider::Methods::Runs::CalculateRunStatus: leaf
 
 impl MountainEnvironment {
-
 	/// Derives a run's final status from its stored per-test results.
 	///
 	/// Empty results are `Passed`; any `Errored` result wins over `Failed`;
@@ -9,7 +8,7 @@ impl MountainEnvironment {
 	pub(crate) async fn CalculateRunStatus(
 		&self,
 
-		RunIdentifier:&str,
+		RunIdentifier: &str,
 	) -> TestRunStatus::TestProviderTestRunStatusEnumType {
 		#[cfg(not(feature = "ReactorTestProvider"))]
 		let TestRunRecord = self
@@ -33,17 +32,13 @@ impl MountainEnvironment {
 				if TestRunRecord.Results.is_empty() {
 					TestRunStatus::TestProviderTestRunStatusEnumType::Passed
 				} else {
-					let HasFailed = TestRunRecord
-						.Results
-						.values()
-						.any(|R| R.Status == TestRunStatus::TestProviderTestRunStatusEnumType::Failed);
+					let HasFailed = TestRunRecord.Results.values().any(|R| {
+						R.Status == TestRunStatus::TestProviderTestRunStatusEnumType::Failed
+					});
 
-					if TestRunRecord
-						.Results
-						.values()
-						.any(|R| R.Status == TestRunStatus::TestProviderTestRunStatusEnumType::Errored)
-
-					{
+					if TestRunRecord.Results.values().any(|R| {
+						R.Status == TestRunStatus::TestProviderTestRunStatusEnumType::Errored
+					}) {
 						TestRunStatus::TestProviderTestRunStatusEnumType::Errored
 					} else if HasFailed {
 						TestRunStatus::TestProviderTestRunStatusEnumType::Failed
@@ -67,11 +62,8 @@ use Common::{
 	Testing,
 	Testing::QualityTesting as _,
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
 
 use super::super::super::super::{
@@ -81,7 +73,6 @@ use super::super::super::super::{
 	},
 	TestRunStatus,
 };
-
 use crate::{
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,

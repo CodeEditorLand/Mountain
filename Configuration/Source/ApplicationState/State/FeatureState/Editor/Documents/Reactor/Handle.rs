@@ -10,17 +10,14 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
-
 use bbtree::BBTreeMap;
-
 use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
 
 use super::{Command::Command, DocumentReactor::DocumentReactor};
-
 use crate::ApplicationState::DTO::Document::DocumentStateDTO::DocumentDocumentStateDTO as DocumentStateDTO;
 
 /// Bounded capacity of the document actor's command mailbox.
-pub(super) const CommandCapacity:usize = 64;
+pub(super) const CommandCapacity: usize = 64;
 
 /// Cheaply cloneable handle to the open-document reactor.
 ///
@@ -30,22 +27,20 @@ pub(super) const CommandCapacity:usize = 64;
 /// immutable `Arc<BBTreeMap<...>>` snapshot.
 #[derive(Clone)]
 pub struct Handle {
-
 	/// Latest immutable snapshot of the open-document map.
-	Snapshot:Latest<Arc<BBTreeMap<String, DocumentStateDTO>>>,
+	Snapshot: Latest<Arc<BBTreeMap<String, DocumentStateDTO>>>,
 
 	/// Handle to the lazily started actor. Shared across clones through `Arc`
 	/// so concurrent first writes initialize it exactly once.
-	Actor:Arc<OnceCell<ReactorHandle<Command>>>,
+	Actor: Arc<OnceCell<ReactorHandle<Command>>>,
 
 	/// Async gate that orders write requests issued through this handle (and
 	/// its clones) so read-modify-write updates do not overwrite each other.
 	/// Never taken by readers.
-	WriteGate:Arc<AsyncMutex<()>>,
+	WriteGate: Arc<AsyncMutex<()>>,
 }
 
 impl Handle {
-
 	/// Creates a handle whose snapshot is an empty document map.
 	///
 	/// Does not spawn a task, so it is safe to call outside a Tokio runtime
@@ -53,11 +48,11 @@ impl Handle {
 	/// actor starts lazily on the first async write.
 	pub fn new() -> Self {
 		Self {
-			Snapshot:Latest::new(Arc::new(BBTreeMap::new())),
+			Snapshot: Latest::new(Arc::new(BBTreeMap::new())),
 
-			Actor:Arc::new(OnceCell::new()),
+			Actor: Arc::new(OnceCell::new()),
 
-			WriteGate:Arc::new(AsyncMutex::new(())),
+			WriteGate: Arc::new(AsyncMutex::new(())),
 		}
 	}
 
@@ -75,30 +70,28 @@ impl Handle {
 	pub fn read<Q, R>(
 		&self,
 
-		key:&Q,
+		key: &Q,
 
-		Access:impl FnOnce(&String, &DocumentStateDTO) -> R,
+		Access: impl FnOnce(&String, &DocumentStateDTO) -> R,
 	) -> Option<R>
 	where
 		String: Borrow<Q>,
-
 		Q: Ord + ?Sized, {
 		let Snapshot = self.Snapshot.borrow();
 
-		let Map:&BBTreeMap<String, DocumentStateDTO> = &**Snapshot;
+		let Map: &BBTreeMap<String, DocumentStateDTO> = &**Snapshot;
 
 		Map.read(key, Access)
 	}
 
 	/// Whether the latest snapshot holds an entry for `key`.
-	pub fn contains_key<Q>(&self, key:&Q) -> bool
+	pub fn contains_key<Q>(&self, key: &Q) -> bool
 	where
 		String: Borrow<Q>,
-
 		Q: Ord + ?Sized, {
 		let Snapshot = self.Snapshot.borrow();
 
-		let Map:&BBTreeMap<String, DocumentStateDTO> = &**Snapshot;
+		let Map: &BBTreeMap<String, DocumentStateDTO> = &**Snapshot;
 
 		Map.contains_key(key)
 	}
@@ -107,24 +100,23 @@ impl Handle {
 	pub fn scan<Q, R>(
 		&self,
 
-		range:impl RangeBounds<Q>,
+		range: impl RangeBounds<Q>,
 
-		Access:impl FnMut(&String, &DocumentStateDTO) -> ControlFlow<R>,
+		Access: impl FnMut(&String, &DocumentStateDTO) -> ControlFlow<R>,
 	) -> Option<R>
 	where
 		String: Borrow<Q>,
-
 		Q: Ord + ?Sized, {
 		let Snapshot = self.Snapshot.borrow();
 
-		let Map:&BBTreeMap<String, DocumentStateDTO> = &**Snapshot;
+		let Map: &BBTreeMap<String, DocumentStateDTO> = &**Snapshot;
 
 		Map.scan::<Q, R>(range, Access)
 	}
 
 	/// Inserts a new document or replaces the document stored at `uri`, then
 	/// awaits the reply sent after the new snapshot is published.
-	pub async fn insert(&self, uri:String, document:DocumentStateDTO) {
+	pub async fn insert(&self, uri: String, document: DocumentStateDTO) {
 		let _Gate = self.WriteGate.lock().await;
 
 		self.InsertOrdered(uri, document).await;
@@ -135,7 +127,7 @@ impl Handle {
 	/// Awaits the reply sent after the new snapshot is published, so a caller
 	/// that receives `Some(document)` can rely on the removal being visible
 	/// to readers.
-	pub async fn remove(&self, uri:&str) -> Option<DocumentStateDTO> {
+	pub async fn remove(&self, uri: &str) -> Option<DocumentStateDTO> {
 		let _Gate = self.WriteGate.lock().await;
 
 		let Actor = self.Actor().await;
@@ -143,14 +135,12 @@ impl Handle {
 		let (Reply, Removed) = oneshot::channel();
 
 		if Actor
-			.send(Command::Remove { uri:uri.to_owned(), reply:Reply })
+			.send(Command::Remove { uri: uri.to_owned(), reply: Reply })
 			.await
 			.is_err()
-
 		{
 			dev_log!(
 				"model",
-
 				"warn: [DocumentState] Document reactor is not accepting \
 				 commands; remove skipped"
 			);
@@ -170,10 +160,9 @@ impl Handle {
 
 		let (Reply, Applied) = oneshot::channel();
 
-		if Actor.send(Command::Clear { reply:Reply }).await.is_err() {
+		if Actor.send(Command::Clear { reply: Reply }).await.is_err() {
 			dev_log!(
 				"model",
-
 				"warn: [DocumentState] Document reactor is not accepting \
 				 commands; clear skipped"
 			);
@@ -195,9 +184,9 @@ impl Handle {
 	pub async fn update<R>(
 		&self,
 
-		uri:&str,
+		uri: &str,
 
-		Transform:impl FnOnce(&str, &mut DocumentStateDTO) -> R,
+		Transform: impl FnOnce(&str, &mut DocumentStateDTO) -> R,
 	) -> Option<R> {
 		let _Gate = self.WriteGate.lock().await;
 
@@ -224,10 +213,8 @@ impl Handle {
 
 					let (Actor, _Task) = spawn(
 						DocumentReactor::new(Initial, self.Snapshot.clone()),
-
 						CommandCapacity,
-
-						|_Event:()| {},
+						|_Event: ()| {},
 					);
 
 					Actor
@@ -238,20 +225,18 @@ impl Handle {
 
 	/// Sends one `AddOrUpdate` command to the already-started (or starting)
 	/// actor and waits for its reply. Callers hold the write-ordering gate.
-	async fn InsertOrdered(&self, uri:String, document:DocumentStateDTO) {
+	async fn InsertOrdered(&self, uri: String, document: DocumentStateDTO) {
 		let Actor = self.Actor().await;
 
 		let (Reply, Applied) = oneshot::channel();
 
 		if Actor
-			.send(Command::AddOrUpdate { uri, document, reply:Reply })
+			.send(Command::AddOrUpdate { uri, document, reply: Reply })
 			.await
 			.is_err()
-
 		{
 			dev_log!(
 				"model",
-
 				"warn: [DocumentState] Document reactor is not accepting \
 				 commands; add/update skipped"
 			);

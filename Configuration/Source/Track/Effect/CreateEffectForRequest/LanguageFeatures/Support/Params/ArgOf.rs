@@ -10,8 +10,7 @@
 //! - Returns `null` when `Index` is out of range.
 
 /// Reads one positional argument with a `null` fallback.
-pub fn Fn(Parameters:&Value, Index:usize) -> Value {
-
+pub fn Fn(Parameters: &Value, Index: usize) -> Value {
 	Parameters.get(Index).cloned().unwrap_or(Value::Null)
 }
 

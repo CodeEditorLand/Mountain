@@ -23,18 +23,15 @@
 //!   not that the target accepted them.
 
 /// Sends the native paste shortcut and reports whether it was dispatched.
-pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
-
+pub async fn Fn(_Arguments: Vec<Value>) -> Result<Value, String> {
 	#[cfg(target_os = "macos")]
 	{
 		match Hosted::Process::Run::Await(
 			&Hosted::Process::Specification::New("osascript").With_Arguments([
 				"-e",
-
 				"tell application \"System Events\" to keystroke \"v\" using \
 				 command down",
 			]),
-
 			&Hosted::Process::Cancellation::New(),
 		)
 		.await
@@ -49,14 +46,19 @@ pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 	{
 		#[link(name = "user32")]
 		unsafe extern "system" {
-			fn keybd_event(bVk:u8, bScan:u8, dwFlags:u32, dwExtraInfo:usize);
+			fn keybd_event(
+				bVk: u8,
+				bScan: u8,
+				dwFlags: u32,
+				dwExtraInfo: usize,
+			);
 		}
 
-		const VK_CONTROL:u8 = 0x11;
+		const VK_CONTROL: u8 = 0x11;
 
-		const VK_V:u8 = 0x56;
+		const VK_V: u8 = 0x56;
 
-		const KEYEVENTF_KEYUP:u32 = 0x0002;
+		const KEYEVENTF_KEYUP: u32 = 0x0002;
 
 		unsafe {
 			keybd_event(VK_CONTROL, 0, 0, 0);

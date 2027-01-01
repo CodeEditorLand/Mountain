@@ -17,7 +17,6 @@
 //!   cannot await.
 
 impl ExtensionStateProviderRegistrationRow {
-
 	/// Spawns a typed `RegisterProvider` write on Tauri's async runtime.
 	///
 	/// Use from synchronous boundaries that cannot await; async callers should
@@ -25,37 +24,42 @@ impl ExtensionStateProviderRegistrationRow {
 	pub fn RegisterProviderDetached(
 		&self,
 
-		handle:u32,
+		handle: u32,
 
-		provider:ProviderRegistrationDTO,
+		provider: ProviderRegistrationDTO,
 	) {
 		let _ = self.Registrations.Replace_LanguageFeature(
 			&format!("handle:{}", handle),
-
 			&provider.SideCarIdentifier,
 		);
 
 		let Handle = self.LanguageProviders.clone();
 
-		Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-			Handle.RegisterProvider(handle, provider).await;
-		});
+		Hosted::Execution::Spawn::Tauri(
+			Hosted::Execution::Lane::ExecutionLane::Background,
+			async move {
+				Handle.RegisterProvider(handle, provider).await;
+			},
+		);
 	}
 
 	/// Spawns a typed `UnregisterProvider` write on Tauri's async runtime.
 	///
 	/// Use from synchronous boundaries that cannot await; async callers should
 	/// await `UnregisterProvider` so the new snapshot is visible on return.
-	pub fn UnregisterProviderDetached(&self, handle:u32) {
+	pub fn UnregisterProviderDetached(&self, handle: u32) {
 		let _ = self
 			.Registrations
 			.Release_LanguageFeature(&format!("handle:{}", handle));
 
 		let Handle = self.LanguageProviders.clone();
 
-		Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-			let _ = Handle.UnregisterProvider(handle).await;
-		});
+		Hosted::Execution::Spawn::Tauri(
+			Hosted::Execution::Lane::ExecutionLane::Background,
+			async move {
+				let _ = Handle.UnregisterProvider(handle).await;
+			},
+		);
 	}
 
 	/// Spawns a typed `Clear` write on Tauri's async runtime.
@@ -69,9 +73,12 @@ impl ExtensionStateProviderRegistrationRow {
 
 		let Handle = self.LanguageProviders.clone();
 
-		Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-			let _ = Handle.Clear().await;
-		});
+		Hosted::Execution::Spawn::Tauri(
+			Hosted::Execution::Lane::ExecutionLane::Background,
+			async move {
+				let _ = Handle.Clear().await;
+			},
+		);
 	}
 }
 

@@ -12,13 +12,15 @@
 ///
 /// # Errors
 ///
-/// Returns `InstallError::ContractInstallError::SourceMissing` when the path does not exist
-/// and `InstallError::ContractInstallError::SignatureArchiveRequired` for any existing path:
-/// the caller must supply the detached signature archive.
-pub fn Fn(Path:&Path) -> Result<(), InstallError::ContractInstallError> {
-
+/// Returns `InstallError::ContractInstallError::SourceMissing` when the path
+/// does not exist
+/// and `InstallError::ContractInstallError::SignatureArchiveRequired` for any
+/// existing path: the caller must supply the detached signature archive.
+pub fn Fn(Path: &Path) -> Result<(), InstallError::ContractInstallError> {
 	if !Path.exists() {
-		return Err(InstallError::ContractInstallError::SourceMissing(Path.to_path_buf()));
+		return Err(InstallError::ContractInstallError::SourceMissing(
+			Path.to_path_buf(),
+		));
 	}
 
 	Err(InstallError::ContractInstallError::SignatureArchiveRequired(

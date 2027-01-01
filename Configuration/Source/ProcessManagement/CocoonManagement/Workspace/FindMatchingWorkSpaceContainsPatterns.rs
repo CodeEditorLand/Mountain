@@ -24,19 +24,18 @@
 /// segment-by-segment (`\` escapes a glob character within a segment).
 /// Matching is bounded to depth 3 and 4096 entries per workspace root.
 pub(crate) fn Fn(
-	Folders:&[std::path::PathBuf],
+	Folders: &[std::path::PathBuf],
 
-	Patterns:&[String],
+	Patterns: &[String],
 ) -> Vec<String> {
-
-	const MaxEntriesPerRoot:usize = 4096;
+	const MaxEntriesPerRoot: usize = 4096;
 
 	// Keep the caller's pattern order (a `BBTreeSet` returned the patterns in
 	// random hash order, so the activation events fired in a different order
 	// on every boot). `Seen` still collapses duplicates.
-	let mut Matched:Vec<String> = Vec::new();
+	let mut Matched: Vec<String> = Vec::new();
 
-	let mut Seen:BBTreeSet<String> = BBTreeSet::new();
+	let mut Seen: BBTreeSet<String> = BBTreeSet::new();
 
 	for Folder in Folders {
 		if !Folder.is_dir() {
@@ -44,9 +43,9 @@ pub(crate) fn Fn(
 		}
 
 		// Collect up to MaxEntriesPerRoot paths relative to the folder.
-		let mut Entries:Vec<String> = Vec::new();
+		let mut Entries: Vec<String> = Vec::new();
 
-		let mut Stack:Vec<(std::path::PathBuf, usize)> =
+		let mut Stack: Vec<(std::path::PathBuf, usize)> =
 			vec![(Folder.clone(), 0)];
 
 		while let Some((Current, Depth)) = Stack.pop() {
@@ -78,7 +77,7 @@ pub(crate) fn Fn(
 
 				if IsDir
 					&& Depth + 1 < {
-						let Eliminated:usize = 3;
+						let Eliminated: usize = 3;
 
 						Eliminated
 					} {
@@ -99,7 +98,6 @@ pub(crate) fn Fn(
 			}
 		}
 	}
-
 
 	Matched
 }

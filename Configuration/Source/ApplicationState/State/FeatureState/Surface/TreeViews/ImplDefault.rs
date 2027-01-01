@@ -2,15 +2,13 @@
 
 #[cfg(not(feature = "ReactorSurfaceState"))]
 impl Default for SurfaceTreeViews {
-
 	fn default() -> Self {
 		dev_log!(
 			"extensions",
-
 			"[TreeViewState] Initializing default tree view state..."
 		);
 
-		Self { ActiveTreeViews:Arc::new(BBTreeMap::new()) }
+		Self { ActiveTreeViews: Arc::new(BBTreeMap::new()) }
 	}
 }
 
@@ -19,15 +17,13 @@ impl Default for SurfaceTreeViews {
 /// actor starts lazily on the first async write.
 #[cfg(feature = "ReactorSurfaceState")]
 impl Default for SurfaceTreeViews {
-
 	fn default() -> Self {
 		dev_log!(
 			"extensions",
-
 			"[TreeViewState] Initializing default tree view state..."
 		);
 
-		Self { ActiveTreeViews:super::Reactor::Handle::Handle::new() }
+		Self { ActiveTreeViews: super::Reactor::Handle::Handle::new() }
 	}
 }
 

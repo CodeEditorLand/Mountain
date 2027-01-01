@@ -2,15 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `lookup(<Name>) -> Option<LocalService::ServiceRegistryLocalService>`: returns a clone of the
-//!   registered service, or `None` when unknown.
+//! - `lookup(<Name>) -> Option<LocalService::ServiceRegistryLocalService>`:
+//!   returns a clone of the registered service, or `None` when unknown.
 //!
 //! ## Limits
 //!
 //! - Logs hit and miss; clones the record.
 
 impl ServiceRegistryServiceRegistry {
-
 	/// Looks up a service by domain name and returns a clone.
 	///
 	/// # Examples
@@ -23,7 +22,7 @@ impl ServiceRegistryServiceRegistry {
 	/// 	println!("Service running on port {}", svc.port);
 	/// }
 	/// ```
-	pub fn lookup(&self, name:&str) -> Option<LocalService> {
+	pub fn lookup(&self, name: &str) -> Option<LocalService> {
 		dev_log!("lifecycle", "[ServiceRegistry] Looking up service: {}", name);
 
 		let service = self.services.get_cloned(name);
@@ -33,9 +32,7 @@ impl ServiceRegistryServiceRegistry {
 		} else {
 			dev_log!(
 				"lifecycle",
-
 				"[ServiceRegistry] Service {} not found",
-
 				name
 			);
 		}
@@ -45,7 +42,6 @@ impl ServiceRegistryServiceRegistry {
 }
 
 use super::ServiceRegistryServiceRegistry;
-
 use crate::{
 	Binary::Build::Builder::ServiceRegistry::LocalService::ServiceRegistryLocalService as LocalService,
 	dev_log,

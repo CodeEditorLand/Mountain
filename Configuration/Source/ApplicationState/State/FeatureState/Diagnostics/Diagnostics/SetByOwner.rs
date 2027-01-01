@@ -2,14 +2,13 @@
 
 #[cfg(not(feature = "ReactorDiagnostics"))]
 impl DiagnosticsDiagnostics {
-
 	/// Sets all diagnostics for a specific owner.
 	pub fn SetByOwner(
 		&self,
 
-		owner:String,
+		owner: String,
 
-		diagnostics:BBTreeMap<String, Vec<MarkerDataDTO>>,
+		diagnostics: BBTreeMap<String, Vec<MarkerDataDTO>>,
 	) {
 		let _ = self.Registrations.Replace_Diagnostic(&owner, &owner);
 
@@ -19,7 +18,6 @@ impl DiagnosticsDiagnostics {
 
 		dev_log!(
 			"extensions",
-
 			"[DiagnosticsState] Diagnostics updated for owner"
 		);
 	}
@@ -27,7 +25,6 @@ impl DiagnosticsDiagnostics {
 
 #[cfg(feature = "ReactorDiagnostics")]
 impl DiagnosticsDiagnostics {
-
 	/// Sets all diagnostics for a specific owner.
 	///
 	/// # Reactor mode
@@ -37,9 +34,9 @@ impl DiagnosticsDiagnostics {
 	pub async fn SetByOwner(
 		&self,
 
-		owner:String,
+		owner: String,
 
-		diagnostics:BBTreeMap<String, Vec<MarkerDataDTO>>,
+		diagnostics: BBTreeMap<String, Vec<MarkerDataDTO>>,
 	) {
 		let _ = self.Registrations.Replace_Diagnostic(&owner, &owner);
 
@@ -47,7 +44,6 @@ impl DiagnosticsDiagnostics {
 
 		dev_log!(
 			"extensions",
-
 			"[DiagnosticsState] Diagnostics updated for owner"
 		);
 	}
@@ -56,7 +52,6 @@ impl DiagnosticsDiagnostics {
 use std::sync::Arc;
 
 use bbtree::unsync::BBTreeMap;
-
 use Common::Contract::Diagnostic::DTO::MarkerData::DTOMarkerData as MarkerDataDTO;
 
 use crate::{

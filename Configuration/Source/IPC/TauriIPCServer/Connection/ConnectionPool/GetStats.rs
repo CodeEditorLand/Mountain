@@ -1,5 +1,4 @@
 impl ConnectionConnectionPool {
-
 	/// Counts active and healthy handles and reports the available permits.
 	pub async fn GetStats(&self) -> ConnectionStats {
 		let mut total_connections = 0usize;
@@ -17,13 +16,13 @@ impl ConnectionConnectionPool {
 		});
 
 		ConnectionStats {
-			available_permits:self.Semaphore.available_permits(),
+			available_permits: self.Semaphore.available_permits(),
 
-			connection_timeout:self.ConnectionTimeout,
+			connection_timeout: self.ConnectionTimeout,
 
 			healthy_connections,
 
-			max_connections:self.MaxConnections,
+			max_connections: self.MaxConnections,
 
 			total_connections,
 		}

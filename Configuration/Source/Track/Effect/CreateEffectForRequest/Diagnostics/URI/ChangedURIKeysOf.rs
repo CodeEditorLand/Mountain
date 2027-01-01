@@ -19,9 +19,8 @@
 /// `[uri, markers]` shape and `{ uri, markers }` objects; entries whose URI
 /// cannot be parsed are skipped (the provider skips them too).
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Editor::Diagnostics) fn Fn(
-	Entries:&Value,
+	Entries: &Value,
 ) -> Vec<String> {
-
 	let mut Keys = Vec::new();
 
 	let mut Seen = BBTreeSet::new();
@@ -39,7 +38,6 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Editor::Diagnostic
 					Map.get("uri")
 						.or_else(|| Map.get("resource"))
 						.or_else(|| Map.get("uriComponents")),
-
 					Map.get("markers").or_else(|| Map.get("diagnostics")),
 				)
 			},
@@ -60,7 +58,6 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Editor::Diagnostic
 		}
 
 		let Ok(URI) = crate::VSCode::base::common::uri::URI::from::Fn(URIValue)
-
 		else {
 			continue;
 		};
@@ -78,5 +75,4 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Editor::Diagnostic
 }
 
 use serde_json::Value;
-
 use bbtree::unsync::BBTreeSet;

@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `StateBuildConfiguration`: `strict_validation`, `enable_snapshots` and `verbose_logging`
-//!   flags; `ImplDefault` selects strict/verbose logging in `Debug` builds and
-//!   leaves `enable_snapshots` false.
+//! - `StateBuildConfiguration`: `strict_validation`, `enable_snapshots` and
+//!   `verbose_logging` flags; `ImplDefault` selects strict/verbose logging in
+//!   `Debug` builds and leaves `enable_snapshots` false.
 //!
 //! ## Limits
 //!
@@ -17,13 +17,12 @@ pub mod ImplDefault;
 /// state.
 #[derive(Debug)]
 pub struct StateBuildConfiguration {
-
 	/// Run `ValidateCapabilities` before building state.
-	pub strict_validation:bool,
+	pub strict_validation: bool,
 
 	/// Unused by `BuildWithConfig`; reserved on the config surface.
-	pub enable_snapshots:bool,
+	pub enable_snapshots: bool,
 
 	/// Log the build configuration through `dev_log!`.
-	pub verbose_logging:bool,
+	pub verbose_logging: bool,
 }

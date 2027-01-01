@@ -33,20 +33,16 @@ mod Tint;
 /// `set_icon`, is logged and does not panic.
 #[tauri::command]
 pub fn SwitchTrayIcon(
-	App:AppHandle,
+	App: AppHandle,
 
-	IsDarkMode:bool,
+	IsDarkMode: bool,
 
-	PreserveColors:Option<bool>,
+	PreserveColors: Option<bool>,
 ) {
-
 	dev_log!(
 		"window",
-
 		"[UI] [Tray] Switching icon. IsDarkMode: {}, PreserveColors: {}",
-
 		IsDarkMode,
-
 		PreserveColors.unwrap_or(false)
 	);
 
@@ -56,7 +52,6 @@ pub fn SwitchTrayIcon(
 		None => {
 			dev_log!(
 				"window",
-
 				"warn: [UI] [Tray] No embedded app icon to restore"
 			);
 
@@ -66,9 +61,7 @@ pub fn SwitchTrayIcon(
 
 	let Tinted = Tint::Optional(
 		Icon.rgba(),
-
 		IsDarkMode,
-
 		PreserveColors.unwrap_or(false),
 	);
 
@@ -85,9 +78,7 @@ pub fn SwitchTrayIcon(
 				Err(e) => {
 					dev_log!(
 						"window",
-
 						"error: [UI] [Tray] Failed to set icon: {}",
-
 						e
 					)
 				},
@@ -97,7 +88,6 @@ pub fn SwitchTrayIcon(
 		None => {
 			dev_log!(
 				"window",
-
 				"warn: [UI] [Tray] Tray with ID 'tray' not found."
 			)
 		},
@@ -107,10 +97,9 @@ pub fn SwitchTrayIcon(
 /// Returns the embedded app icon as a process-lifetime reference so its RGBA
 /// bytes can be read (`Image::rgba` borrows for the image's own lifetime).
 fn Source_Icon(
-	App:&AppHandle,
+	App: &AppHandle,
 ) -> Option<&'static tauri::image::Image<'static>> {
-
-	static Source:std::sync::OnceLock<tauri::image::Image<'static>> =
+	static Source: std::sync::OnceLock<tauri::image::Image<'static>> =
 		std::sync::OnceLock::new();
 
 	if let Some(Icon) = Source.get() {
@@ -121,9 +110,7 @@ fn Source_Icon(
 
 	let _ = Source.set(tauri::image::Image::new_owned(
 		Borrowed.rgba().to_vec(),
-
 		Borrowed.width(),
-
 		Borrowed.height(),
 	));
 

@@ -11,11 +11,10 @@
 //!   the optional `folder` and the optional `requestId`, and calls
 //!   `Search::WorkbenchSearch::TextSearch`.
 //! - When `requestId` is present the handler is the Mountain sender for
-//!   `ExtHostWorkspace$handleTextSearchResult`: it streams one
-//!   `{ requestId, result: { resource, results } }` notification per matched
-//!   file (`TextSearchResultOf`, `SendTextSearchResults`) through the Cocoon
-//!   reverse route and replies the `ITextSearchComplete` shape
-//!   `{ "limitHit": false }`.
+//!   `ExtHostWorkspace$handleTextSearchResult`: it streams one `{ requestId,
+//!   result: { resource, results } }` notification per matched file
+//!   (`TextSearchResultOf`, `SendTextSearchResults`) through the Cocoon reverse
+//!   route and replies the `ITextSearchComplete` shape `{ "limitHit": false }`.
 //! - Without `requestId` it keeps the generic `{ "matches": <FileMatch[]> }`
 //!   reply so non-`$startTextSearch` callers are unchanged.
 //! - `TextSearchOptionsOf::Fn(&Params) -> Value` normalizes the
@@ -25,13 +24,13 @@
 //!   `use*IgnoreFiles`, `maxResults`, `surroundingContext` ->
 //!   `beforeContext`/`afterContext`) and sets `folders` from the `folder` URI
 //!   components so one explicit folder searches that root.
-//! - `TextSearchResultOf::Fn(&Matches) -> Vec<Value>` converts each
-//!   `FileMatch` (`resource`, `matches[]` with `preview`, 1-based
-//!   `lineNumber`, 0-based `columns`, context lines) into the vanilla raw
-//!   `IFileMatch` shape expected by `$handleTextSearchResult`: a
-//!   `URIComponents` `resource` and `results` of `ITextSearchMatch`
-//!   (`previewText`, `rangeLocations` with 1-based source/preview positions)
-//!   plus `ITextSearchContext` rows for before/after context.
+//! - `TextSearchResultOf::Fn(&Matches) -> Vec<Value>` converts each `FileMatch`
+//!   (`resource`, `matches[]` with `preview`, 1-based `lineNumber`, 0-based
+//!   `columns`, context lines) into the vanilla raw `IFileMatch` shape expected
+//!   by `$handleTextSearchResult`: a `URIComponents` `resource` and `results`
+//!   of `ITextSearchMatch` (`previewText`, `rangeLocations` with 1-based
+//!   source/preview positions) plus `ITextSearchContext` rows for before/after
+//!   context.
 //! - Refuses a query/provider failure with a `-32000` error frame carrying
 //!   `findTextInFiles: <error>` (mechanism: `Result`).
 //!
@@ -42,8 +41,8 @@
 //!   `CancelOperation` race, unlike the Track passthrough).
 //! - Preview options are not re-applied: each match sends the Mountain preview
 //!   line (`preview`, capped at 512 bytes by the provider) as `previewText`;
-//!   multi-line ranges, captures and
-//!   `webviewIndex`/`cellFragment` are not emitted.
+//!   multi-line ranges, captures and `webviewIndex`/`cellFragment` are not
+//!   emitted.
 //! - `surroundingContext` maps to both before and after context; a query that
 //!   carries `beforeContext`/`afterContext` directly is not remapped
 //!   (`ITextQueryBuilderOptions` is the upstream MainThread shape).
@@ -54,7 +53,8 @@
 //!   a failed direct send is logged, never rolled back into the reply.
 //!
 //! Because: `MainThreadWorkspaceShape.$startTextSearch` is the only upstream
-//! caller of `$handleTextSearchResult`, and its Relay wire is `findTextInFiles`.
+//! caller of `$handleTextSearchResult`, and its Relay wire is
+//! `findTextInFiles`.
 
 /// Normalizes the search request options and folder root.
 mod TextSearchOptionsOf;
@@ -75,13 +75,12 @@ mod Test;
 /// Never returns `Err(Status)`; a provider failure answers a `-32000` error
 /// frame through `FileSystem::Err::Fn`.
 pub async fn Fn(
-	RequestID:u64,
+	RequestID: u64,
 
-	Params:Value,
+	Params: Value,
 
-	Environment:&MountainEnvironment,
+	Environment: &MountainEnvironment,
 ) -> Response<GenericResponse> {
-
 	let RawPattern = Params
 		.get("pattern")
 		.or_else(|| Params.get("query"))
@@ -92,24 +91,26 @@ pub async fn Fn(
 	let Query = match RawPattern {
 		Value::Object(_) => RawPattern,
 
-		Value::String(Text) => json!({
-			"isCaseSensitive": Params
-				.get("isCaseSensitive")
-				.and_then(Value::as_bool)
-				.unwrap_or(false),
+		Value::String(Text) => {
+			json!({
+				"isCaseSensitive": Params
+					.get("isCaseSensitive")
+					.and_then(Value::as_bool)
+					.unwrap_or(false),
 
-			"isRegExp": Params
-				.get("isRegExp")
-				.and_then(Value::as_bool)
-				.unwrap_or(false),
+				"isRegExp": Params
+					.get("isRegExp")
+					.and_then(Value::as_bool)
+					.unwrap_or(false),
 
-			"isWordMatch": Params
-				.get("isWordMatch")
-				.and_then(Value::as_bool)
-				.unwrap_or(false),
+				"isWordMatch": Params
+					.get("isWordMatch")
+					.and_then(Value::as_bool)
+					.unwrap_or(false),
 
-			"pattern": Text,
-		}),
+				"pattern": Text,
+			})
+		},
 
 		_ => Params.clone(),
 	};
@@ -122,48 +123,45 @@ pub async fn Fn(
 		.and_then(Value::as_u64);
 
 	match Environment.TextSearch(Query, Options).await {
+		Ok(Page) => {
+			match SearchRequestID {
+				Some(SearchRequestID) => {
+					SendTextSearchResults::Fn(&Page, SearchRequestID).await;
 
-		Ok(Page) => match SearchRequestID {
-			Some(SearchRequestID) => {
-				SendTextSearchResults::Fn(&Page, SearchRequestID).await;
+					// `TextSearch` emits the limit state: a timeout reports
+					// `limitHit: true` with its message.
+					super::FileSystem::Ok::Fn(
+						RequestID,
+						&json!({ "limitHit": Page.get("limitHit").and_then(Value::as_bool).unwrap_or(false) }),
+					)
+				},
 
-				// `TextSearch` emits the limit state: a timeout reports
-				// `limitHit: true` with its message.
-				super::FileSystem::Ok::Fn(
-					RequestID,
-
-					&json!({ "limitHit": Page.get("limitHit").and_then(Value::as_bool).unwrap_or(false) }),
-				)
-			},
-
-			None => {
-				// `TextSearch` answers the engine-emitted page
-				// `{ files, limitHit, messages }`; the generic reply keeps the
-				// historical `{ matches: <FileMatch[]> }` shape over that page.
-				super::FileSystem::Ok::Fn(
-					RequestID,
-
-					&json!({ "matches": Page.get("files").cloned().unwrap_or(Value::Null) }),
-				)
-			},
+				None => {
+					// `TextSearch` answers the engine-emitted page
+					// `{ files, limitHit, messages }`; the generic reply keeps
+					// the historical `{ matches: <FileMatch[]> }` shape over
+					// that page.
+					super::FileSystem::Ok::Fn(
+						RequestID,
+						&json!({ "matches": Page.get("files").cloned().unwrap_or(Value::Null) }),
+					)
+				},
+			}
 		},
 
-		Err(Error) => super::FileSystem::Err::Fn(
-			RequestID,
-
-			-32000,
-
-			format!("findTextInFiles: {}", Error),
-		),
+		Err(Error) => {
+			super::FileSystem::Err::Fn(
+				RequestID,
+				-32000,
+				format!("findTextInFiles: {}", Error),
+			)
+		},
 	}
 }
 
 use serde_json::{Value, json};
-
 use tonic::Response;
-
 use Vine::Generated::GenericResponse;
-
 use Common::{Search, Search::WorkbenchSearch as _};
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

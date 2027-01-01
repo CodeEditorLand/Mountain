@@ -1,10 +1,8 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::WebviewStateDTO::Support::MaxTitleLength: MaxTitleLength
 
 /// Maximum title length
-pub(crate) const Const:usize = 256;
+pub(crate) const Const: usize = 256;
 
 use Common::Webview::DTO;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::Value;

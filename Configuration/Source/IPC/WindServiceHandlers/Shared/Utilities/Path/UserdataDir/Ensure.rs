@@ -22,10 +22,8 @@
 
 /// Creates the userdata directories and default files on first call.
 pub fn Fn() {
-
 	if super::Initialized::Const
 		.swap(true, std::sync::atomic::Ordering::Relaxed)
-
 	{
 		return;
 	}
@@ -34,21 +32,13 @@ pub fn Fn() {
 
 	let Dirs = [
 		format!("{}/User", Base),
-
 		format!("{}/User/globalStorage", Base),
-
 		format!("{}/User/profiles/__default__profile__", Base),
-
 		format!("{}/User/snippets", Base),
-
 		format!("{}/User/prompts", Base),
-
 		format!("{}/User/cacheHome", Base),
-
 		format!("{}/logs", Base),
-
 		format!("{}/User/workspaceStorage", Base),
-
 		format!(
 			"{}/CachedConfigurations/defaults/\
 			 __default__profile__-configurationDefaultsOverrides",
@@ -61,15 +51,11 @@ pub fn Fn() {
 	for Directory in &Dirs {
 		if let Err(E) =
 			Port.Create_Directory(std::path::Path::new(Directory), true)
-
 		{
 			dev_log!(
 				"lifecycle",
-
 				"Failed to create userdata dir {}: {}",
-
 				Directory,
-
 				E
 			);
 		}
@@ -77,13 +63,9 @@ pub fn Fn() {
 
 	let DefaultFiles = [
 		(format!("{}/User/settings.json", Base), "{}"),
-
 		(format!("{}/User/keybindings.json", Base), "[]"),
-
 		(format!("{}/User/tasks.json", Base), "{}"),
-
 		(format!("{}/User/extensions.json", Base), "[]"),
-
 		(format!("{}/User/mcp.json", Base), "{}"),
 	];
 
@@ -94,11 +76,8 @@ pub fn Fn() {
 			if let Err(E) = Port.Write(At, DefaultContent.as_bytes()) {
 				dev_log!(
 					"lifecycle",
-
 					"Failed to create default file {}: {}",
-
 					FilePath,
-
 					E
 				);
 			}

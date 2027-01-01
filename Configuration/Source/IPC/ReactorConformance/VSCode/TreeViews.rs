@@ -30,11 +30,10 @@
 //!   unknown view id when `isVisible` is true (`extHostTreeViews.ts:287-296`)
 //!   and `$setExpanded`/`$changeCheckboxState` throw for unknown ids;
 //!   Mountain's state-level `SetVisible`, `SetExpanded`, `SetSelection` and
-//!   `Update` remain no-ops for an absent id (asserted as a state invariant:
-//!   an absent id never creates a row), while the host-boundary
-//!   `TreeViewProvider` helpers and the `tree:hasResolve` /
-//!   `tree:checkboxChanged` IPC handlers refuse unknown ids with
-//!   `TreeViewProviderNotFound`.
+//!   `Update` remain no-ops for an absent id (asserted as a state invariant: an
+//!   absent id never creates a row), while the host-boundary `TreeViewProvider`
+//!   helpers and the `tree:hasResolve` / `tree:checkboxChanged` IPC handlers
+//!   refuse unknown ids with `TreeViewProviderNotFound`.
 //! - Mountain's `TreeViewStateDTO` enforces byte caps on the view identifier,
 //!   sidecar identifier, title, description, message and badge. Those caps are
 //!   Mountain validation, not VS Code expectations, so they are not asserted.
@@ -44,7 +43,6 @@ use Reactor::Conformance::{Check, Suite};
 
 /// Builds the `VSCode::TreeViews` behavioural suite.
 pub fn Fn() -> Suite {
-
 	let Family = "VSCode::TreeViews";
 
 	#[cfg(feature = "ReactorSurfaceState")]
@@ -56,27 +54,21 @@ pub fn Fn() -> Suite {
 			},
 			IPC::ReactorConformance::Runtime::Run,
 		};
-
 		use super::Check::Fn as Verify;
 
 		let Registry = "VSCode::TreeViews::Registry";
 
 		let Presentation = "VSCode::TreeViews::Presentation";
 
-		let mut Checks:Vec<Check> = Vec::new();
+		let mut Checks: Vec<Check> = Vec::new();
 
-		let TreeView = |Identifier:&str| -> TreeViewStateDTO {
+		let TreeView = |Identifier: &str| -> TreeViewStateDTO {
 			TreeViewStateDTO::New(
 				Identifier.to_string(),
-
 				None,
-
 				Some("cocoon-main".to_string()),
-
 				false,
-
 				false,
-
 				false,
 			)
 			.expect("tree view DTO")
@@ -89,11 +81,8 @@ pub fn Fn() -> Suite {
 		// has no views, no rows and no entry for a missing view id.
 		Checks.push(Verify(
 			"empty-registry-has-no-views",
-
 			Registry,
-
 			Family,
-
 			|| {
 				let State = TreeViewsState::default();
 
@@ -117,41 +106,28 @@ pub fn Fn() -> Suite {
 		// has no resolve support.
 		Checks.push(Verify(
 			"register-proxy-views-with-options",
-
 			Registry,
-
 			Family,
-
 			|| {
 				let State = TreeViewsState::default();
 
 				Run(async {
 					let Explorer = TreeViewStateDTO::New(
 						"workbench.view.explorer".to_string(),
-
 						None,
-
 						Some("cocoon-main".to_string()),
-
 						true,
-
 						true,
-
 						false,
 					)
 					.expect("explorer DTO");
 
 					let Outline = TreeViewStateDTO::New(
 						"workbench.view.outline".to_string(),
-
 						None,
-
 						Some("cocoon-main".to_string()),
-
 						false,
-
 						false,
-
 						true,
 					)
 					.expect("outline DTO");
@@ -159,7 +135,6 @@ pub fn Fn() -> Suite {
 					State
 						.AddOrUpdate(
 							"workbench.view.explorer".to_string(),
-
 							Explorer,
 						)
 						.await;
@@ -167,7 +142,6 @@ pub fn Fn() -> Suite {
 					State
 						.AddOrUpdate(
 							"workbench.view.outline".to_string(),
-
 							Outline,
 						)
 						.await;
@@ -186,13 +160,11 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						Stored.ViewIdentifier,
-
 						"workbench.view.explorer"
 					);
 
 					assert_eq!(
 						Stored.SideCarIdentifier,
-
 						Some("cocoon-main".to_string())
 					);
 
@@ -224,7 +196,6 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						Outline.SideCarIdentifier,
-
 						Some("cocoon-main".to_string())
 					);
 
@@ -241,14 +212,12 @@ pub fn Fn() -> Suite {
 					assert_eq!(
 						All.get("workbench.view.explorer")
 							.map(|View| View.ViewIdentifier.as_str()),
-
 						Some("workbench.view.explorer")
 					);
 
 					assert_eq!(
 						All.get("workbench.view.outline")
 							.map(|View| View.ViewIdentifier.as_str()),
-
 						Some("workbench.view.outline")
 					);
 
@@ -267,11 +236,8 @@ pub fn Fn() -> Suite {
 		// leaves the count unchanged.
 		Checks.push(Verify(
 			"duplicate-registration-replaces-existing-view",
-
 			Registry,
-
 			Family,
-
 			|| {
 				let State = TreeViewsState::default();
 
@@ -279,22 +245,16 @@ pub fn Fn() -> Suite {
 					State
 						.AddOrUpdate(
 							"workbench.view.explorer".to_string(),
-
 							TreeView("workbench.view.explorer"),
 						)
 						.await;
 
 					let mut Replaced = TreeViewStateDTO::New(
 						"workbench.view.explorer".to_string(),
-
 						None,
-
 						Some("cocoon-main".to_string()),
-
 						true,
-
 						false,
-
 						false,
 					)
 					.expect("replacement DTO");
@@ -306,7 +266,6 @@ pub fn Fn() -> Suite {
 					State
 						.AddOrUpdate(
 							"workbench.view.explorer".to_string(),
-
 							Replaced,
 						)
 						.await;
@@ -319,7 +278,6 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						Stored.Title,
-
 						Some("Explorer (Reopened)".to_string())
 					);
 
@@ -343,11 +301,8 @@ pub fn Fn() -> Suite {
 		// untouched).
 		Checks.push(Verify(
 			"remove-view-keeps-siblings",
-
 			Registry,
-
 			Family,
-
 			|| {
 				let State = TreeViewsState::default();
 
@@ -355,7 +310,6 @@ pub fn Fn() -> Suite {
 					State
 						.AddOrUpdate(
 							"workbench.view.explorer".to_string(),
-
 							TreeView("workbench.view.explorer"),
 						)
 						.await;
@@ -363,7 +317,6 @@ pub fn Fn() -> Suite {
 					State
 						.AddOrUpdate(
 							"workbench.view.outline".to_string(),
-
 							TreeView("workbench.view.outline"),
 						)
 						.await;
@@ -380,7 +333,6 @@ pub fn Fn() -> Suite {
 						State
 							.Get("workbench.view.outline")
 							.map(|View| View.ViewIdentifier),
-
 						Some("workbench.view.outline".to_string())
 					);
 
@@ -417,7 +369,6 @@ pub fn Fn() -> Suite {
 					State
 						.AddOrUpdate(
 							Identifier.to_string(),
-
 							TreeView(Identifier),
 						)
 						.await;
@@ -440,7 +391,6 @@ pub fn Fn() -> Suite {
 				State
 					.AddOrUpdate(
 						"workbench.view.explorer".to_string(),
-
 						TreeView("workbench.view.explorer"),
 					)
 					.await;
@@ -451,7 +401,6 @@ pub fn Fn() -> Suite {
 					State
 						.Get("workbench.view.explorer")
 						.map(|View| View.ViewIdentifier),
-
 					Some("workbench.view.explorer".to_string())
 				);
 			});
@@ -466,11 +415,8 @@ pub fn Fn() -> Suite {
 		// sibling hidden.
 		Checks.push(Verify(
 			"set-visible-updates-existing-view-only",
-
 			"VSCode::TreeViews::Visibility",
-
 			Family,
-
 			|| {
 				let State = TreeViewsState::default();
 
@@ -478,7 +424,6 @@ pub fn Fn() -> Suite {
 					State
 						.AddOrUpdate(
 							"workbench.view.explorer".to_string(),
-
 							TreeView("workbench.view.explorer"),
 						)
 						.await;
@@ -486,7 +431,6 @@ pub fn Fn() -> Suite {
 					State
 						.AddOrUpdate(
 							"workbench.view.outline".to_string(),
-
 							TreeView("workbench.view.outline"),
 						)
 						.await;
@@ -495,7 +439,6 @@ pub fn Fn() -> Suite {
 						State
 							.Get("workbench.view.explorer")
 							.map(|View| View.IsVisible),
-
 						Some(false)
 					);
 
@@ -503,7 +446,6 @@ pub fn Fn() -> Suite {
 						State
 							.Get("workbench.view.outline")
 							.map(|View| View.IsVisible),
-
 						Some(false)
 					);
 
@@ -513,7 +455,6 @@ pub fn Fn() -> Suite {
 						State
 							.Get("workbench.view.explorer")
 							.map(|View| View.IsVisible),
-
 						Some(true)
 					);
 
@@ -521,7 +462,6 @@ pub fn Fn() -> Suite {
 						State
 							.Get("workbench.view.outline")
 							.map(|View| View.IsVisible),
-
 						Some(false)
 					);
 
@@ -530,7 +470,6 @@ pub fn Fn() -> Suite {
 							.GetAll()
 							.get("workbench.view.explorer")
 							.map(|View| View.IsVisible),
-
 						Some(true)
 					);
 
@@ -540,7 +479,6 @@ pub fn Fn() -> Suite {
 						State
 							.Get("workbench.view.explorer")
 							.map(|View| View.IsVisible),
-
 						Some(false)
 					);
 
@@ -562,11 +500,8 @@ pub fn Fn() -> Suite {
 		// through the registry unchanged.
 		Checks.push(Verify(
 			"text-fields-persist-through-registry",
-
 			Presentation,
-
 			Family,
-
 			|| {
 				let State = TreeViewsState::default();
 
@@ -599,13 +534,11 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						Explorer.Description,
-
 						Some("Workspace".to_string())
 					);
 
 					assert_eq!(
 						Explorer.Message,
-
 						Some("No folder open".to_string())
 					);
 
@@ -614,7 +547,6 @@ pub fn Fn() -> Suite {
 					State
 						.AddOrUpdate(
 							"workbench.view.explorer".to_string(),
-
 							Explorer,
 						)
 						.await;
@@ -627,13 +559,11 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						Stored.Description,
-
 						Some("Workspace".to_string())
 					);
 
 					assert_eq!(
 						Stored.Message,
-
 						Some("No folder open".to_string())
 					);
 
@@ -651,11 +581,8 @@ pub fn Fn() -> Suite {
 		// runs the mutation and never creates a row.
 		Checks.push(Verify(
 			"update-refreshes-only-an-existing-view",
-
 			Presentation,
-
 			Family,
-
 			|| {
 				let State = TreeViewsState::default();
 
@@ -663,7 +590,6 @@ pub fn Fn() -> Suite {
 					State
 						.AddOrUpdate(
 							"workbench.view.explorer".to_string(),
-
 							TreeView("workbench.view.explorer"),
 						)
 						.await;
@@ -672,11 +598,9 @@ pub fn Fn() -> Suite {
 						State
 							.Update(
 								"workbench.view.explorer",
-
 								|Identifier, View| {
 									assert_eq!(
 										Identifier,
-
 										"workbench.view.explorer"
 									);
 
@@ -696,13 +620,11 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						Refreshed.Title,
-
 						Some("Explorer Updated".to_string())
 					);
 
 					assert_eq!(
 						Refreshed.Description,
-
 						Some("Folder".to_string())
 					);
 
@@ -721,7 +643,6 @@ pub fn Fn() -> Suite {
 							.Update("workbench.view.missing", move |_, View| {
 								UpdateRan.store(
 									true,
-
 									std::sync::atomic::Ordering::SeqCst,
 								);
 
@@ -748,11 +669,8 @@ pub fn Fn() -> Suite {
 		// update an existing view only.
 		Checks.push(Verify(
 			"per-item-expansion-and-selection-state",
-
 			"VSCode::TreeViews::Items",
-
 			Family,
-
 			|| {
 				let State = TreeViewsState::default();
 
@@ -760,40 +678,22 @@ pub fn Fn() -> Suite {
 					State
 						.AddOrUpdate(
 							"workbench.view.explorer".to_string(),
-
 							TreeView("workbench.view.explorer"),
 						)
 						.await;
 
 					State
-						.SetExpanded(
-							"workbench.view.explorer",
-
-							"item-a",
-
-							true,
-						)
+						.SetExpanded("workbench.view.explorer", "item-a", true)
 						.await;
 
 					State
-						.SetExpanded(
-							"workbench.view.explorer",
-
-							"item-b",
-
-							false,
-						)
+						.SetExpanded("workbench.view.explorer", "item-b", false)
 						.await;
 
 					State
 						.SetSelection(
 							"workbench.view.explorer",
-
-							vec![
-								"item-a".to_string(),
-
-								"item-b".to_string(),
-							],
+							vec!["item-a".to_string(), "item-b".to_string()],
 						)
 						.await;
 
@@ -801,42 +701,26 @@ pub fn Fn() -> Suite {
 						.Get("workbench.view.explorer")
 						.expect("stored view");
 
-					assert_eq!(
-						Stored.ExpandedNodes.get("item-a"),
-
-						Some(&true)
-					);
+					assert_eq!(Stored.ExpandedNodes.get("item-a"), Some(&true));
 
 					assert_eq!(
 						Stored.ExpandedNodes.get("item-b"),
-
 						Some(&false)
 					);
 
 					assert_eq!(
 						*Stored.SelectedHandles,
-						vec![
-							"item-a".to_string(),
-
-							"item-b".to_string()
-						]
+						vec!["item-a".to_string(), "item-b".to_string()]
 					);
 
 					// Per-item state updates never create an absent view.
 					State
-						.SetExpanded(
-							"workbench.view.missing",
-
-							"item-a",
-
-							true,
-						)
+						.SetExpanded("workbench.view.missing", "item-a", true)
 						.await;
 
 					State
 						.SetSelection(
 							"workbench.view.missing",
-
 							vec!["item-a".to_string()],
 						)
 						.await;
@@ -855,11 +739,8 @@ pub fn Fn() -> Suite {
 		// and their Link<Owns> ownership edges.
 		Checks.push(Verify(
 			"descriptor-capability-coverage",
-
 			"VSCode::TreeViews::Descriptor",
-
 			Family,
-
 			|| {
 				let Rows =
 					crate::Surface::Projection::Capability::Rows("TreeView");
@@ -867,15 +748,18 @@ pub fn Fn() -> Suite {
 				assert!(!Rows.is_empty());
 
 				assert!(Rows.iter().any(|Row| {
-					Row.Body.Family == "Service" && Row.Body.Member == "TreeView"
+					Row.Body.Family == "Service"
+						&& Row.Body.Member == "TreeView"
 				}));
 
 				assert!(Rows.iter().any(|Row| {
-					Row.Body.Shape == "IPC" && Row.Body.Member == "tree:getChildren"
+					Row.Body.Shape == "IPC"
+						&& Row.Body.Member == "tree:getChildren"
 				}));
 
 				assert!(Rows.iter().any(|Row| {
-					Row.Body.Family == "Surface" && Row.Body.Member.contains("createTreeView")
+					Row.Body.Family == "Surface"
+						&& Row.Body.Member.contains("createTreeView")
 				}));
 
 				for Row in &Rows {
@@ -899,9 +783,10 @@ pub fn Fn() -> Suite {
 					}
 				}
 
-				let Count =
-					crate::Surface::Projection::Capability::Validate("TreeView")
-						.expect("capability rows validate");
+				let Count = crate::Surface::Projection::Capability::Validate(
+					"TreeView",
+				)
+				.expect("capability rows validate");
 
 				assert_eq!(Count, Rows.len());
 
@@ -912,14 +797,15 @@ pub fn Fn() -> Suite {
 					Graph
 						.Containers
 						.iter()
-						.filter(|Each| matches!(
-							Each,
+						.filter(|Each| {
+							matches!(
+								Each,
 
-							Common::Notice::ContainerRef::Resolved(_, TypeTag)
-								if TypeTag.as_str() == "SurfaceDescriptor"
-						))
+								Common::Notice::ContainerRef::Resolved(_, TypeTag)
+									if TypeTag.as_str() == "SurfaceDescriptor"
+							)
+						})
 						.count(),
-
 					Rows.len()
 				);
 
@@ -930,14 +816,16 @@ pub fn Fn() -> Suite {
 				assert!(Graph.Is_Acyclic());
 
 				assert_eq!(
-					crate::Surface::Projection::Capability::Instances("TreeView")
-						.len(),
-
+					crate::Surface::Projection::Capability::Instances(
+						"TreeView"
+					)
+					.len(),
 					Rows.len()
 				);
 
-				let _ =
-					crate::Surface::Projection::Capability::Measurement("TreeView");
+				let _ = crate::Surface::Projection::Capability::Measurement(
+					"TreeView",
+				);
 			},
 		));
 
@@ -948,16 +836,11 @@ pub fn Fn() -> Suite {
 	{
 		Suite::new(
 			"VSCode::TreeViews",
-
 			Family,
-
 			vec![Check::Unsupported(
 				"VSCode::TreeViews::Registry/feature-off",
-
 				"VSCode::TreeViews::Registry",
-
 				Family,
-
 				"ReactorSurfaceState not compiled: no tree-view state reactor is available to exercise",
 			)],
 		)

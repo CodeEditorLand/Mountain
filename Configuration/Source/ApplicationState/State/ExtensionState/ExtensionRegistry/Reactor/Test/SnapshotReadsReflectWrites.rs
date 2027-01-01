@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let State = ExtensionRegistry::default();
 
 	let Runtime = tokio::runtime::Builder::new_current_thread()
@@ -14,10 +13,9 @@ fn Fn() {
 		State
 			.RegisterCommand(
 				"alpha".to_string(),
-
 				CommandHandler::<Wry>::Proxied {
-					SideCarIdentifier:"cocoon-main".to_string(),
-					CommandIdentifier:"alpha".to_string(),
+					SideCarIdentifier: "cocoon-main".to_string(),
+					CommandIdentifier: "alpha".to_string(),
 				},
 			)
 			.await;
@@ -28,7 +26,6 @@ fn Fn() {
 
 		assert!(matches!(
 			Commands.get("alpha"),
-
 			Some(CommandHandler::Proxied { .. })
 		));
 
@@ -46,14 +43,12 @@ fn Fn() {
 		State
 			.SetExtensionScanPaths(vec![
 				PathBuf::from("/a"),
-
 				PathBuf::from("/b"),
 			])
 			.await;
 
 		assert_eq!(
 			State.GetExtensionScanPaths(),
-
 			vec![PathBuf::from("/a"), PathBuf::from("/b")]
 		);
 
@@ -61,7 +56,6 @@ fn Fn() {
 
 		assert_eq!(
 			State.GetExtensionScanPaths(),
-
 			vec![PathBuf::from("/a"), PathBuf::from("/b"), PathBuf::from("/c")]
 		);
 
@@ -71,7 +65,6 @@ fn Fn() {
 
 		assert_eq!(
 			State.GetEnabledProposedAPIs().get("ext.a").cloned(),
-
 			Some(vec!["api.one".to_string()])
 		);
 
@@ -81,7 +74,6 @@ fn Fn() {
 
 		assert_eq!(
 			State.GetEnabledProposedAPIs().get("ext.a").cloned(),
-
 			Some(vec!["api.one".to_string(), "api.two".to_string()])
 		);
 
@@ -97,7 +89,6 @@ fn Fn() {
 
 		assert_eq!(
 			APIs.get("ext.b").cloned(),
-
 			Some(vec!["api.three".to_string()])
 		);
 
@@ -112,10 +103,9 @@ fn Fn() {
 use std::path::PathBuf;
 
 use tauri::Wry;
+use bbtree::unsync::BBTreeMap;
 
 use crate::{
 	ApplicationState::State::ExtensionState::ExtensionRegistry::ExtensionStateExtensionRegistryRow as ExtensionRegistry,
 	Environment::CommandProvider::Types::CommandHandler::TypesCommandHandler as CommandHandler,
 };
-
-use bbtree::unsync::BBTreeMap;

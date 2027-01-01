@@ -23,8 +23,7 @@
 //! - Logs the path under the `nativehost` topic; always `Ok`, never `Err`.
 
 /// Moves argument 0 to the OS trash and reports whether the command succeeded.
-pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-
+pub async fn Fn(Arguments: Vec<Value>) -> Result<Value, String> {
 	let Path = M!(Arguments |> Key(0) |> Texted |> Or("") |> Genic);
 
 	if Path.is_empty() {
@@ -44,11 +43,9 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 						.With_Environment([("MOVE_TARGET", Path.as_str())])
 						.With_Arguments([
 							"-e",
-
 							"tell application \"Finder\" to delete POSIX file \
 						 (system attribute \"MOVE_TARGET\")",
 						]),
-
 					&Hosted::Process::Cancellation::New(),
 				)
 				.await
@@ -61,7 +58,6 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 				let Gio = Hosted::Process::Run::Await(
 					&Hosted::Process::Specification::New("gio")
 						.With_Arguments(["trash", Path.as_str()]),
-
 					&Hosted::Process::Cancellation::New(),
 				)
 				.await
@@ -74,7 +70,6 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 					Hosted::Process::Run::Await(
 						&Hosted::Process::Specification::New("trash")
 							.With_Arguments([Path.as_str()]),
-
 						&Hosted::Process::Cancellation::New(),
 					)
 					.await
@@ -92,12 +87,9 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 						.With_Environment([("MOVE_TARGET", Path.as_str())])
 						.With_Arguments([
 							"-NoProfile",
-
 							"-Command",
-
 							include_str!("TrashItem.ps1").trim(),
 						]),
-
 					&Hosted::Process::Cancellation::New(),
 				)
 				.await

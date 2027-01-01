@@ -2,7 +2,7 @@
 
 /// Extra transport budget on top of the participant timeout for the
 /// `$onWillRunFileOperation` round trip.
-pub(crate) const Const:u64 = 5_000;
+pub(crate) const Const: u64 = 5_000;
 
 use std::{path::PathBuf, sync::{
 		Arc,
@@ -44,4 +44,3 @@ use crate::{
 	VSCode::workbench::api::common::extHostTypeConverters::GlobPattern::to::ExtractRelativeBase,
 	dev_log,
 };
-

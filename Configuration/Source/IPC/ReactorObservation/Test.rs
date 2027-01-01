@@ -31,10 +31,9 @@ mod UnifiedObservation;
 mod UnlistedCommand;
 
 /// Serializes tests that touch process-wide observation state.
-static SERIAL:Mutex<()> = Mutex::new(());
+static SERIAL: Mutex<()> = Mutex::new(());
 
 /// Acquire the module test lock, recovering poisoning.
 fn Serial() -> MutexGuard<'static, ()> {
-
 	SERIAL.lock().unwrap_or_else(|poisoned| poisoned.into_inner())
 }

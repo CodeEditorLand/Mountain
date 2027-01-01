@@ -2,9 +2,8 @@
 
 /// Strips JSONC `//`/`/* */` comments and trailing commas so `serde_json` can
 /// parse `.vscode/launch.json`.
-pub(crate) fn Fn(Text:&str) -> String {
-
-	let Source:Vec<char> = Text.chars().collect();
+pub(crate) fn Fn(Text: &str) -> String {
+	let Source: Vec<char> = Text.chars().collect();
 
 	let mut WithoutComments = String::with_capacity(Text.len());
 
@@ -58,9 +57,7 @@ pub(crate) fn Fn(Text:&str) -> String {
 				Index += 2;
 
 				while Index + 1 < Source.len()
-
 					&& !(Source[Index] == '*' && Source[Index + 1] == '/')
-
 				{
 					Index += 1;
 				}
@@ -76,7 +73,7 @@ pub(crate) fn Fn(Text:&str) -> String {
 		Index += 1;
 	}
 
-	let Source:Vec<char> = WithoutComments.chars().collect();
+	let Source: Vec<char> = WithoutComments.chars().collect();
 
 	let mut Clean = String::with_capacity(WithoutComments.len());
 
@@ -119,15 +116,12 @@ pub(crate) fn Fn(Text:&str) -> String {
 			let mut Lookahead = Index + 1;
 
 			while Lookahead < Source.len() && Source[Lookahead].is_whitespace()
-
 			{
 				Lookahead += 1;
 			}
 
 			if Lookahead < Source.len()
-
 				&& (Source[Lookahead] == '}' || Source[Lookahead] == ']')
-
 			{
 				Index += 1;
 
@@ -151,11 +145,8 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

@@ -40,7 +40,7 @@ use Hosted::Object::{
 };
 
 /// The one process-wide per-object ownership ledger.
-pub static Objects:Registry = Registry::New();
+pub static Objects: Registry = Registry::New();
 
 /// Registers a new object exclusively under `Owner`.
 ///
@@ -48,8 +48,7 @@ pub static Objects:Registry = Registry::New();
 ///
 /// Returns the typed `Hosted::Object::Rejection::Rejection` (duplicate,
 /// invalid key or invalid owner) without mutating the family's payload map.
-pub fn Register(Family:&str, ID:&str, Owner:&str) -> Result<(), Rejection> {
-
+pub fn Register(Family: &str, ID: &str, Owner: &str) -> Result<(), Rejection> {
 	Objects.Register(Family, ID, Owner::New(Owner), ()).map(|_| ())
 }
 
@@ -59,8 +58,7 @@ pub fn Register(Family:&str, ID:&str, Owner:&str) -> Result<(), Rejection> {
 ///
 /// Returns `Rejection::Duplicate` when another owner owns the key and
 /// `Rejection::Invalid_Key`/`Rejection::Invalid_Owner` for malformed input.
-pub fn Upsert(Family:&str, ID:&str, Owner:&str) -> Result<(), Rejection> {
-
+pub fn Upsert(Family: &str, ID: &str, Owner: &str) -> Result<(), Rejection> {
 	Objects.Upsert(Family, ID, Owner::New(Owner), ()).map(|_| ())
 }
 
@@ -70,14 +68,12 @@ pub fn Upsert(Family:&str, ID:&str, Owner:&str) -> Result<(), Rejection> {
 ///
 /// Returns `Rejection::Unknown` for an unregistered key and
 /// `Rejection::Not_Owner` for another owner.
-pub fn Dispose(Family:&str, ID:&str, Owner:&str) -> Result<(), Rejection> {
-
+pub fn Dispose(Family: &str, ID: &str, Owner: &str) -> Result<(), Rejection> {
 	Objects.Dispose(Family, ID, &Owner::New(Owner)).map(|_| ())
 }
 
 /// Disposes every object owned by `Owner`; returns how many were removed.
-pub fn Dispose_Owner(Owner:&str) -> usize {
-
+pub fn Dispose_Owner(Owner: &str) -> usize {
 	Objects.Dispose_Owner(&Owner::New(Owner))
 }
 
@@ -88,15 +84,14 @@ pub fn Dispose_Owner(Owner:&str) -> usize {
 /// Returns the typed refusal when the object is unknown, the owner does not
 /// match, the handle is malformed or another object owns the handle.
 pub fn Attach_Dom(
-	Family:&str,
+	Family: &str,
 
-	ID:&str,
+	ID: &str,
 
-	Owner:&str,
+	Owner: &str,
 
-	Handle:&str,
+	Handle: &str,
 ) -> Result<(), Rejection> {
-
 	Objects.Attach_Dom(Family, ID, &Owner::New(Owner), Handle)
 }
 
@@ -106,25 +101,22 @@ pub fn Attach_Dom(
 ///
 /// Returns `Rejection::Unknown` or `Rejection::Not_Owner`.
 pub fn Detach_Dom(
-	Family:&str,
+	Family: &str,
 
-	ID:&str,
+	ID: &str,
 
-	Owner:&str,
+	Owner: &str,
 ) -> Result<Option<String>, Rejection> {
-
 	Objects.Detach_Dom(Family, ID, &Owner::New(Owner))
 }
 
 /// Returns the owner text of a registered object, if any.
-pub fn Owner_Of(Family:&str, ID:&str) -> Option<String> {
-
+pub fn Owner_Of(Family: &str, ID: &str) -> Option<String> {
 	Objects.Owner_Of(Family, ID).map(|Owner| Owner.As_Str().to_string())
 }
 
 /// Compares observed DOM handles with the registered associations.
-pub fn Audit_Dom(Observed:&[String]) -> Dom_Audit {
-
+pub fn Audit_Dom(Observed: &[String]) -> Dom_Audit {
 	Objects.Audit_Dom(Observed)
 }
 
@@ -135,8 +127,7 @@ pub fn Counters() -> Counters { Objects.Counters() }
 pub fn Clear() -> usize { Objects.Clear() }
 
 /// The owner of a status bar entry owned by `ExtensionIdentifier`.
-pub fn Status_Owner(ExtensionIdentifier:&str) -> String {
-
+pub fn Status_Owner(ExtensionIdentifier: &str) -> String {
 	let Trimmed = ExtensionIdentifier.trim();
 
 	if Trimmed.is_empty() {
@@ -147,24 +138,17 @@ pub fn Status_Owner(ExtensionIdentifier:&str) -> String {
 }
 
 /// Upserts the ownership record of a status bar entry.
-pub fn Upsert_Status_Item(EntryIdentifier:&str, ExtensionIdentifier:&str) {
-
+pub fn Upsert_Status_Item(EntryIdentifier: &str, ExtensionIdentifier: &str) {
 	if let Err(Cause) = Upsert(
 		Common::Generated::ObjectOwnership::StatusItem,
-
 		EntryIdentifier,
-
 		&Status_Owner(ExtensionIdentifier),
 	) {
 		crate::dev_log!(
 			"object-ownership",
-
 			"[ObjectOwnership] status item `{}` refused: {} ({})",
-
 			EntryIdentifier,
-
 			Cause,
-
 			Cause.Code()
 		);
 	}
@@ -177,11 +161,10 @@ pub fn Upsert_Status_Item(EntryIdentifier:&str, ExtensionIdentifier:&str) {
 /// no-op so disposal of an entry created before the ledger existed still
 /// preserves behavior.
 pub fn Dispose_Status_Item(
-	EntryIdentifier:&str,
+	EntryIdentifier: &str,
 
-	ExtensionIdentifier:Option<&str>,
+	ExtensionIdentifier: Option<&str>,
 ) {
-
 	let Family = Common::Generated::ObjectOwnership::StatusItem;
 
 	let Some(Recorded) = Objects.Owner_Of(Family, EntryIdentifier) else {
@@ -194,13 +177,9 @@ pub fn Dispose_Status_Item(
 		Some(Expected) => {
 			crate::dev_log!(
 				"object-ownership",
-
 				"[ObjectOwnership] status item `{}` disposal owner mismatch: recorded {} attempted {}",
-
 				EntryIdentifier,
-
 				Recorded.As_Str(),
-
 				Expected
 			);
 
@@ -213,61 +192,43 @@ pub fn Dispose_Status_Item(
 	if let Err(Cause) = Objects.Dispose(Family, EntryIdentifier, &Owner) {
 		crate::dev_log!(
 			"object-ownership",
-
 			"[ObjectOwnership] status item `{}` disposal refused: {} ({})",
-
 			EntryIdentifier,
-
 			Cause,
-
 			Cause.Code()
 		);
 	}
 }
 
 /// Registers a native command id under `mountain:command`.
-pub fn Register_Command(Command:&str) {
-
+pub fn Register_Command(Command: &str) {
 	if let Err(Cause) = Register(
 		Common::Generated::ObjectOwnership::Command,
-
 		Command,
-
 		"mountain:command",
 	) {
 		crate::dev_log!(
 			"object-ownership",
-
 			"[ObjectOwnership] command `{}` registration refused: {} ({})",
-
 			Command,
-
 			Cause,
-
 			Cause.Code()
 		);
 	}
 }
 
 /// Disposes a native command id owned by `mountain:command`.
-pub fn Dispose_Command(Command:&str) {
-
+pub fn Dispose_Command(Command: &str) {
 	if let Err(Cause) = Dispose(
 		Common::Generated::ObjectOwnership::Command,
-
 		Command,
-
 		"mountain:command",
 	) {
 		crate::dev_log!(
 			"object-ownership",
-
 			"[ObjectOwnership] command `{}` disposal refused: {} ({})",
-
 			Command,
-
 			Cause,
-
 			Cause.Code()
 		);
 	}

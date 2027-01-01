@@ -4,6 +4,6 @@
 ///
 /// Detection spawns `defaults`, `reg`, `gsettings` or `xfconf-query`, so the
 /// answer is computed once and later calls read the cache.
-pub(super) static Const:OnceLock<bool> = OnceLock::new();
+pub(super) static Const: OnceLock<bool> = OnceLock::new();
 
 use std::sync::OnceLock;

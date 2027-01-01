@@ -10,7 +10,8 @@
 //!   that search cancelled through `SettingsSearch::Cancellation`; an empty
 //!   query or an empty `SettingsSearchProviders` registry returns the typed
 //!   error. A live search runs `SettingsSearch::StartAISettingsSearch::Fn` and
-//!   emits `sky://aiSettingsSearch/started` with `{ providers, query, searchID }`.
+//!   emits `sky://aiSettingsSearch/started` with `{ providers, query, searchID
+//!   }`.
 //! - `MUST` keep real state in
 //!   `ApplicationState.Feature.MainThread.LanguageModels`: providers, tools,
 //!   embedding/AI provider registrations, chat requests, streamed response
@@ -31,12 +32,11 @@
 
 /// Builds the language-model effect for `MethodName`, or `None` when not
 /// matched.
-pub fn Fn<R:Runtime>(
-	MethodName:&str,
+pub fn Fn<R: Runtime>(
+	MethodName: &str,
 
-	Parameters:Value,
+	Parameters: Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		"startAISettingsSearch" => {
 			effect!(run_time, {
@@ -125,11 +125,8 @@ pub fn Fn<R:Runtime>(
 
 				let Started = super::SettingsSearch::StartAISettingsSearch::Fn(
 					&run_time,
-
 					Query.clone(),
-
 					Option,
-
 					if SearchID.is_empty() {
 						None
 					} else {
@@ -141,9 +138,7 @@ pub fn Fn<R:Runtime>(
 				if let Err(Error) =
 					run_time.Environment.ApplicationHandle.emit_to(
 						"main",
-
 						"sky://aiSettingsSearch/started",
-
 						json!({
 							"providers": Started.clone(),
 							"query": Query.clone(),
@@ -152,9 +147,7 @@ pub fn Fn<R:Runtime>(
 					) {
 					crate::dev_log!(
 						"ipc",
-
 						"warn: [SkyEmit] targeted renderer emit failed: {:?}",
-
 						Error
 					);
 				}
@@ -172,7 +165,6 @@ pub fn Fn<R:Runtime>(
 }
 
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Runtime};
 
 use crate::Track::Effect::{

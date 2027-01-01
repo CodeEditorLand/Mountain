@@ -7,15 +7,14 @@
 ///
 /// Propagates provider-lookup and forward failures as `Error_Common::Enum`.
 pub(crate) async fn Fn(
-	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment: &crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	Provider:ProviderType::DTOProviderType,
+	Provider: ProviderType::DTOProviderType,
 
-	Item:&Value,
+	Item: &Value,
 
-	Method:&str,
+	Method: &str,
 ) -> Result<Option<Value>, Error_Common::ErrorCommon> {
-
 	super::super::super::super::super::ProviderLookup::Lookup::ReconcileLifecycle::Fn(Environment);
 
 	let SessionID = Item
@@ -25,7 +24,6 @@ pub(crate) async fn Fn(
 
 	let (Some(SessionID), Some(ItemID)) = (
 		SessionID,
-
 		Item.get("_itemId")
 			.and_then(TextOf)
 			.or_else(|| Item.get("itemId").and_then(TextOf)),
@@ -43,7 +41,7 @@ pub(crate) async fn Fn(
 		}
 	});
 
-	let ByHandle:Option<ProviderRegistrationDTO> = Handle
+	let ByHandle: Option<ProviderRegistrationDTO> = Handle
 		.and_then(|Handle| u32::try_from(Handle).ok())
 		.and_then(|Handle| {
 			Environment
@@ -94,11 +92,8 @@ pub(crate) async fn Fn(
 
 	super::super::Forward::Request_Registration::Fn(
 		Environment,
-
 		&Registration,
-
 		Method,
-
 		vec![Value::String(SessionID), Value::String(ItemID)],
 	)
 	.await
@@ -108,11 +103,8 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::ProviderType,
 };
-
 use serde_json::Value;
-
 use url::Url;
 
 use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO;
-
 use super::{TextOf::Fn as TextOf, URLOf::Fn as URLOf};

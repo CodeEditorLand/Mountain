@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::Clear: Clear
 
 impl WebviewsWebviewState {
-
 	/// Clears all active webviews.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
 	pub fn Clear(&self) {

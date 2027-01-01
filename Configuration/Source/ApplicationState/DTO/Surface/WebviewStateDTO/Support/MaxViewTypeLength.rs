@@ -1,10 +1,8 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::WebviewStateDTO::Support::MaxViewTypeLength: MaxViewTypeLength
 
 /// Maximum view type length
-pub(crate) const Const:usize = 128;
+pub(crate) const Const: usize = 128;
 
 use Common::Webview::DTO;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::Value;

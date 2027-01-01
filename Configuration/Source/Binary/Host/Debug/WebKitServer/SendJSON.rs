@@ -12,13 +12,12 @@
 
 /// Sends a JSON response with the given status code.
 pub(super) fn Fn(
-	stream:&mut std::net::TcpStream,
+	stream: &mut std::net::TcpStream,
 
-	status:u16,
+	status: u16,
 
-	value:&Value,
+	value: &Value,
 ) -> io::Result<()> {
-
 	let body = serde_json::to_string(value).map_err(|_| {
 		io::Error::new(io::ErrorKind::InvalidInput, "serialization error")
 	})?;
@@ -45,9 +44,7 @@ pub(super) fn Fn(
 			 application/json\r\nContent-Length: {}\r\nConnection: \
 			 close\r\n\r\n",
 			status,
-
 			status_text,
-
 			body.len()
 		)
 		.as_bytes(),

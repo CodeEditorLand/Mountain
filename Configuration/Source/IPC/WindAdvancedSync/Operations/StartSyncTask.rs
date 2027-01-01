@@ -31,39 +31,43 @@ pub mod SyncOnce;
 
 /// Spawns the 5 s document-sync tick loop for `Sync`.
 #[cfg(not(feature = "ReactorWindSync"))]
-pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
-
+pub(crate) async fn Fn(Sync: &WindAdvancedSync) {
 	let document_sync = Sync.document_sync.clone();
 
 	let runtime = Sync.runtime.clone();
 
-	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-		let mut interval = interval(Duration::from_secs(5));
+	Hosted::Execution::Spawn::Owned(
+		Hosted::Execution::Lane::ExecutionLane::Background,
+		async move {
+			let mut interval = interval(Duration::from_secs(5));
 
-		loop {
-			interval.tick().await;
+			loop {
+				interval.tick().await;
 
-			// Emit sync event - off by default. The Sky renderer has no
-			// subscriber for this channel; every emit just queued behind
-			// keystrokes on the shared Tauri IPC pipe. Set
-			// `LAND_SYNC_STATUS_EMIT=1` to opt in for debugging / future Sky
-			// consumers.
-			SyncOnce::Fn(&document_sync, |Event, Payload| {
-				if Hosted::Environment::Read::String("LAND_SYNC_STATUS_EMIT")
+				// Emit sync event - off by default. The Sky renderer has no
+				// subscriber for this channel; every emit just queued behind
+				// keystrokes on the shared Tauri IPC pipe. Set
+				// `LAND_SYNC_STATUS_EMIT=1` to opt in for debugging / future
+				// Sky consumers.
+				SyncOnce::Fn(&document_sync, |Event, Payload| {
+					if Hosted::Environment::Read::String(
+						"LAND_SYNC_STATUS_EMIT",
+					)
 					.is_some()
-
-				{
-					runtime
-						.Environment
-						.ApplicationHandle
-						.emit(Event, Payload)
-						.is_ok()
-				} else {
-					false
-				}
-			});
-		}
-	}).expect("Hosted::Execution spawn requires a Tokio runtime");
+					{
+						runtime
+							.Environment
+							.ApplicationHandle
+							.emit(Event, Payload)
+							.is_ok()
+					} else {
+						false
+					}
+				});
+			}
+		},
+	)
+	.expect("Hosted::Execution spawn requires a Tokio runtime");
 }
 
 /// Reactor mode: spawns the same 5 s timer task, but each tick sends the typed
@@ -71,8 +75,7 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 /// state. The `LAND_SYNC_STATUS_EMIT` gate is read once per task, before the
 /// loop, and the Tauri emit runs after the actor reply.
 #[cfg(feature = "ReactorWindSync")]
-pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
-
+pub(crate) async fn Fn(Sync: &WindAdvancedSync) {
 	let document_sync = Sync.document_sync.clone();
 
 	let runtime = Sync.runtime.clone();
@@ -80,56 +83,59 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 	let EmitEnabled =
 		Hosted::Environment::Read::String("LAND_SYNC_STATUS_EMIT").is_some();
 
-	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-		let mut interval = interval(Duration::from_secs(5));
+	Hosted::Execution::Spawn::Owned(
+		Hosted::Execution::Lane::ExecutionLane::Background,
+		async move {
+			let mut interval = interval(Duration::from_secs(5));
 
-		loop {
-			interval.tick().await;
+			loop {
+				interval.tick().await;
 
-			SyncOnce::Fn(&document_sync, |Event, Payload| {
-				if EmitEnabled {
-					runtime
-						.Environment
-						.ApplicationHandle
-						.emit(Event, Payload)
-						.is_ok()
-				} else {
-					false
-				}
-			})
-			.await;
-		}
-	}).expect("Hosted::Execution spawn requires a Tokio runtime");
+				SyncOnce::Fn(&document_sync, |Event, Payload| {
+					if EmitEnabled {
+						runtime
+							.Environment
+							.ApplicationHandle
+							.emit(Event, Payload)
+							.is_ok()
+					} else {
+						false
+					}
+				})
+				.await;
+			}
+		},
+	)
+	.expect("Hosted::Execution spawn requires a Tokio runtime");
 }
 
 #[cfg(all(test, not(feature = "ReactorWindSync")))]
 mod Test {
 	/// A tick that holds the guard across `emit` blocks forever, so the bound
 	/// is what turns the hang into a failure instead of a stuck suite.
-	const Bound:Duration = Duration::from_secs(2);
+	const Bound: Duration = Duration::from_secs(2);
 
 	/// Builds a state with one modified document (`a.rs`) for the tick test.
 	fn Documents() -> Arc<Mutex<DocumentSynchronization>> {
 		Arc::new(Mutex::new(DocumentSynchronization {
-			last_sync_time:0,
-			pending_changes:BBTreeMap::new(),
-			sync_status:SyncStatus {
-				conflicted_documents:0,
-				last_sync_duration_ms:0,
-				offline_documents:0,
-				synced_documents:0,
-				total_documents:0,
+			last_sync_time: 0,
+			pending_changes: BBTreeMap::new(),
+			sync_status: SyncStatus {
+				conflicted_documents: 0,
+				last_sync_duration_ms: 0,
+				offline_documents: 0,
+				synced_documents: 0,
+				total_documents: 0,
 			},
-			synchronized_documents:BBTreeMap::from([(
+			synchronized_documents: BBTreeMap::from([(
 				"a.rs".to_string(),
-
 				SynchronizedDocument {
-					content_hash:"0".to_string(),
-					document_id:"a.rs".to_string(),
-					file_path:"/tmp/a.rs".to_string(),
-					last_modified:0,
-					sync_state:SyncState::Modified,
-					version:1,
+					content_hash: "0".to_string(),
+					document_id: "a.rs".to_string(),
+					file_path: "/tmp/a.rs".to_string(),
+					last_modified: 0,
+					sync_state: SyncState::Modified,
+					version: 1,
 				},
 			)]),
 		}))
@@ -152,7 +158,7 @@ mod Test {
 			let ListenerDocuments = Arc::clone(&Documents);
 
 			let _ =
-				Sender.send(SyncOnce(&Documents, |_Event, Payload:Value| {
+				Sender.send(SyncOnce(&Documents, |_Event, Payload: Value| {
 					let Reentered =
 						ListenerDocuments.lock().expect("document sync");
 
@@ -162,24 +168,26 @@ mod Test {
 
 					true
 				}));
-		}).expect("Hosted thread spawn");
+		})
+		.expect("Hosted thread spawn");
 
 		assert_eq!(
 			tokio::time::timeout(Bound, Receiver)
 				.await
 				.expect("sync tick held document_sync across emit")
 				.expect("sync tick thread panicked"),
-
 			1
 		);
 	}
 
-	use std::{sync::{Arc, Mutex}, time::Duration};
+	use std::{
+		sync::{Arc, Mutex},
+		time::Duration,
+	};
 
 	use serde_json::Value;
 
 	use super::SyncOnce::Fn as SyncOnce;
-
 	use crate::IPC::WindAdvancedSync::Document::{
 		DocumentSynchronization::DocumentDocumentSynchronization as DocumentSynchronization,
 		SyncState::DocumentSyncState as SyncState,
@@ -188,13 +196,15 @@ mod Test {
 	};
 }
 
-use std::{sync::{Arc, Mutex}, time::{Duration, SystemTime}};
+use std::{
+	sync::{Arc, Mutex},
+	time::{Duration, SystemTime},
+};
 
 use serde_json::Value;
-
 use tauri::Emitter;
-
 use tokio::time::interval;
+use bbtree::unsync::BBTreeMap;
 
 use crate::{
 	IPC::WindAdvancedSync::{
@@ -206,5 +216,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-use bbtree::unsync::BBTreeMap;

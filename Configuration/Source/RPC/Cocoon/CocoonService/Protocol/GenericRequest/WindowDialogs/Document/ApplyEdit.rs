@@ -31,13 +31,12 @@ mod PayloadOf;
 
 /// Awaits Sky's `sky://workspace/applyEdit` round-trip and returns its boolean.
 pub async fn Fn(
-	RequestID:u64,
+	RequestID: u64,
 
-	Params:Value,
+	Params: Value,
 
-	Environment:&MountainEnvironment,
+	Environment: &MountainEnvironment,
 ) -> Response<GenericResponse> {
-
 	match crate::Environment::UserInterfaceProvider::Request::SendUserInterfaceRequest::Fn(
 		Environment,
 
@@ -69,9 +68,7 @@ pub async fn Fn(
 }
 
 use serde_json::{Value, json};
-
 use tonic::Response;
-
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

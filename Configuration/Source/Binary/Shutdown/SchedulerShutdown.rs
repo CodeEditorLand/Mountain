@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `SchedulerShutdown(<SchedulerForShutdown>) -> Result<(), String>`: takes
-//!   exclusive ownership of the `Arc<Echo::Scheduler::EchoScheduler>` and awaits
-//!   `Stop()`, which signals every worker to stop and waits at most
+//!   exclusive ownership of the `Arc<Echo::Scheduler::EchoScheduler>` and
+//!   awaits `Stop()`, which signals every worker to stop and waits at most
 //!   `StopTimeout` per worker.
 //! - Refuses a scheduler still shared elsewhere: `Err("Scheduler not
 //!   exclusively owned")` (mechanism: `Arc::try_unwrap`/`match`).
@@ -22,9 +22,8 @@
 /// Returns `Err("Scheduler not exclusively owned")` when another `Arc` clone
 /// still references the scheduler.
 pub async fn SchedulerShutdown(
-	SchedulerForShutdown:Arc<Scheduler>,
+	SchedulerForShutdown: Arc<Scheduler>,
 ) -> Result<(), String> {
-
 	dev_log!("lifecycle", "[Shutdown] [Scheduler] Stopping Echo scheduler...");
 
 	// Try to get exclusive ownership for shutdown
@@ -34,7 +33,6 @@ pub async fn SchedulerShutdown(
 
 			dev_log!(
 				"lifecycle",
-
 				"[Shutdown] [Scheduler] Echo scheduler stopped successfully."
 			);
 

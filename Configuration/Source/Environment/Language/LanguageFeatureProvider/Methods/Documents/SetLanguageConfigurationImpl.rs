@@ -1,15 +1,14 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Documents::SetLanguageConfigurationImpl: leaf
 
 impl MountainEnvironment {
-
 	/// Stores the language configuration for `LanguageID` and emits
 	/// `sky://language/configure`.
 	pub(crate) async fn SetLanguageConfigurationImpl(
 		&self,
 
-		LanguageID:String,
+		LanguageID: String,
 
-		Configuration:Value,
+		Configuration: Value,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		crate::MainThreadWrite!(
 			self.ApplicationState
@@ -17,15 +16,12 @@ impl MountainEnvironment {
 				.MainThread
 				.Services
 				.LanguageConfigurations,
-
 			Insert(LanguageID.clone(), Configuration.clone())
 		);
 
 		let _ = crate::IPC::SkyEmit::LogSkyEmit(
 			&self.ApplicationHandle,
-
 			SkyEvent::Enum::LanguageConfigure.AsStr(),
-
 			json!({
 				"configuration": Configuration,
 				"languageId": LanguageID,
@@ -55,13 +51,9 @@ use Common::{
 		Registry::ContractRegistryTrait as _,
 	},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

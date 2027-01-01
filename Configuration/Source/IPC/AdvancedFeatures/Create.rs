@@ -4,8 +4,8 @@
 //!
 //! - `mountain_create_collaboration_session(<AppHandle>, <SessionID>,
 //!   <Permissions>) -> Result<(), String>`: creates a fresh
-//!   `CollaborationSession::AdvancedFeaturesCollaborationSession` with the requested permissions on the
-//!   `Features` aggregator.
+//!   `CollaborationSession::AdvancedFeaturesCollaborationSession` with the
+//!   requested permissions on the `Features` aggregator.
 //! - Refuses a missing `Features` state with the error `"AdvancedFeatures not
 //!   found in application state"` (mechanism: `match` on `try_state`).
 //!
@@ -22,13 +22,12 @@
 /// permissions.
 #[tauri::command]
 pub async fn mountain_create_collaboration_session(
-	app_handle:tauri::AppHandle,
+	app_handle: tauri::AppHandle,
 
-	session_id:String,
+	session_id: String,
 
-	permissions:CollaborationPermissions,
+	permissions: CollaborationPermissions,
 ) -> Result<(), String> {
-
 	dev_log!("lifecycle", "Tauri command: create_collaboration_session");
 
 	match app_handle.try_state::<Features>() {

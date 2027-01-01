@@ -2,16 +2,15 @@
 
 /// Records the ext-host text-editor selection snapshot for `Handle`.
 pub fn Fn(
-	ApplicationHandle:&tauri::AppHandle<tauri::Wry>,
+	ApplicationHandle: &tauri::AppHandle<tauri::Wry>,
 
-	Handle:&str,
+	Handle: &str,
 
-	Selection:Value,
+	Selection: Value,
 ) -> Option<CustomEditorDocumentState> {
-
 	let State =
 		WithDocuments(|Documents| -> Option<CustomEditorDocumentState> {
-			let Entries:Vec<(String, CustomEditorDocumentState)> =
+			let Entries: Vec<(String, CustomEditorDocumentState)> =
 				Documents.range_cloned::<String, _>(..).collect();
 
 			for (Key, mut State) in Entries {
@@ -31,9 +30,7 @@ pub fn Fn(
 
 	EmitSky(
 		ApplicationHandle,
-
 		"sky://editor/apply-text-edits",
-
 		json!({
 			"dirty": State.Dirty,
 			"edits": [],
@@ -57,13 +54,9 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
-
 use url::Url;
 
 use super::super::{
@@ -72,7 +65,6 @@ use super::super::{
 	State::WithDocuments::Fn as WithDocuments,
 	Types::CustomEditorDocumentState::TypesCustomEditorDocumentState as CustomEditorDocumentState,
 };
-
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::DocumentCustomDocumentStateDTO as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,

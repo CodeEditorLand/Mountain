@@ -2,20 +2,18 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl DebugDebugStateRow {
-
 	/// Registers a debug adapter descriptor factory.
 	pub fn RegisterDebugAdapterDescriptorFactory(
 		&self,
 
-		debug_type:String,
+		debug_type: String,
 
-		factory_handle:u32,
+		factory_handle: u32,
 
-		sidecar_identifier:String,
+		sidecar_identifier: String,
 	) -> Result<(), String> {
 		if let Err(Refusal) = self.Registrations.Replace_Debug(
 			&format!("factory:{factory_handle}"),
-
 			&sidecar_identifier,
 		) {
 			return Err(Refusal.Message);
@@ -23,10 +21,8 @@ impl DebugDebugStateRow {
 
 		let _ = self.DebugAdapterDescriptorFactories.insert(
 			debug_type,
-
 			DebugAdapterDescriptorFactoryRegistration::New(
 				factory_handle,
-
 				sidecar_identifier,
 			),
 		);
@@ -37,20 +33,18 @@ impl DebugDebugStateRow {
 
 #[cfg(feature = "ReactorDebug")]
 impl DebugDebugStateRow {
-
 	/// Registers a debug adapter descriptor factory.
 	pub async fn RegisterDebugAdapterDescriptorFactory(
 		&self,
 
-		debug_type:String,
+		debug_type: String,
 
-		factory_handle:u32,
+		factory_handle: u32,
 
-		sidecar_identifier:String,
+		sidecar_identifier: String,
 	) -> Result<(), String> {
 		if let Err(Refusal) = self.Registrations.Replace_Debug(
 			&format!("factory:{factory_handle}"),
-
 			&sidecar_identifier,
 		) {
 			return Err(Refusal.Message);
@@ -59,9 +53,7 @@ impl DebugDebugStateRow {
 		self.Registry
 			.RegisterAdapterDescriptorFactory(
 				debug_type,
-
 				factory_handle,
-
 				sidecar_identifier,
 			)
 			.await;
@@ -71,9 +63,9 @@ impl DebugDebugStateRow {
 }
 
 use std::sync::{
-		Arc,
-		atomic::{AtomicU64, Ordering},
-	};
+	Arc,
+	atomic::{AtomicU64, Ordering},
+};
 
 use parking_lot::Mutex;
 

@@ -12,7 +12,7 @@
 //! - Fixed at compile time; the registries never grow beyond these bounds.
 
 /// Maximum distinct gap methods retained by the shared gap ring.
-pub const GAP:usize = 128;
+pub const GAP: usize = 128;
 
 /// Maximum distinct surfaces retained by each direction's observation ledger.
-pub const LEDGER:usize = 256;
+pub const LEDGER: usize = 256;

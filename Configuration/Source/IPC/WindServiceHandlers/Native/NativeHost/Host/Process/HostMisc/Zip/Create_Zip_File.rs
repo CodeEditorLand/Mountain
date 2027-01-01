@@ -10,8 +10,7 @@
 ///
 /// Returns `Err` when argument 0 is not a usable path, when the target file
 /// cannot be created, or when finishing the archive fails.
-pub fn Fn(Arguments:&[Value]) -> Result<Value, String> {
-
+pub fn Fn(Arguments: &[Value]) -> Result<Value, String> {
 	let Target = Arguments
 		.first()
 		.and_then(super::Path_From_Value::Fn)
@@ -22,7 +21,6 @@ pub fn Fn(Arguments:&[Value]) -> Result<Value, String> {
 			std::fs::create_dir_all(Parent).map_err(|Error| {
 				format!(
 					"createZipFile: creating {} failed: {Error}",
-
 					Parent.display()
 				)
 			})?;
@@ -33,7 +31,6 @@ pub fn Fn(Arguments:&[Value]) -> Result<Value, String> {
 		std::fs::File::create(&Target).map_err(|Error| {
 			format!(
 				"createZipFile: creating {} failed: {Error}",
-
 				Target.display()
 			)
 		})?,
@@ -42,10 +39,10 @@ pub fn Fn(Arguments:&[Value]) -> Result<Value, String> {
 	let Options = zip::write::SimpleFileOptions::default()
 		.compression_method(zip::CompressionMethod::Deflated);
 
-	let mut Skipped:Vec<Value> = Vec::new();
+	let mut Skipped: Vec<Value> = Vec::new();
 
 	for Entry in {
-		let Eliminated:Vec<Value> =
+		let Eliminated: Vec<Value> =
 			M!(Arguments |> Key(1) |> Listed |> Clone |> Default);
 
 		Eliminated
@@ -56,14 +53,13 @@ pub fn Fn(Arguments:&[Value]) -> Result<Value, String> {
 			continue;
 		}
 
-		let Bytes:Vec<u8> = match Entry.get("contents") {
+		let Bytes: Vec<u8> = match Entry.get("contents") {
 			Some(Value::String(Text)) => Text.as_bytes().to_vec(),
 
 			_ => {
 				let Source = match Entry
 					.get("source")
 					.and_then(super::Path_From_Value::Fn)
-
 				{
 					Some(Source) => Source,
 
@@ -118,4 +114,3 @@ use serde_json::{Value, json};
 use tauri::{AppHandle, Manager};
 
 use crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::{ ArgBool::Fn as ArgBool, ArgString::Fn as ArgString };
-

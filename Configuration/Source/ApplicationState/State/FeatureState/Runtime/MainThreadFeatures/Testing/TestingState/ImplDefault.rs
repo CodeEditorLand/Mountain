@@ -1,36 +1,34 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Testing::TestingState::ImplDefault: ImplDefault
 
 impl Default for TestingTestingState {
-
 	fn default() -> Self {
 		Self {
-			Controllers:Registry::new(),
+			Controllers: Registry::new(),
 
-			Coverage:Registry::new(),
+			Coverage: Registry::new(),
 
-			Diffs:Registry::new(),
+			Diffs: Registry::new(),
 
-			DiffSubscribers:Registry::new(),
+			DiffSubscribers: Registry::new(),
 
-			Items:Registry::new(),
+			Items: Registry::new(),
 
-			Messages:Registry::new(),
+			Messages: Registry::new(),
 
-			NextRunID:IDCounter::new(1),
+			NextRunID: IDCounter::new(1),
 
-			Outputs:Registry::new(),
+			Outputs: Registry::new(),
 
-			Profiles:Registry::new(),
+			Profiles: Registry::new(),
 
-			Retired:Registry::new(),
+			Retired: Registry::new(),
 
-			RunConfigs:Registry::new(),
+			RunConfigs: Registry::new(),
 
-			Runs:Registry::new(),
+			Runs: Registry::new(),
 		}
 	}
 }
-
 
 use std::sync::atomic::AtomicU64;
 

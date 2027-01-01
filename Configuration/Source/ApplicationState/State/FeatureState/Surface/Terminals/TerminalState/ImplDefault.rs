@@ -2,23 +2,21 @@
 
 #[cfg(not(feature = "ReactorTerminalState"))]
 impl Default for TerminalsTerminalState {
-
 	fn default() -> Self {
 		dev_log!(
 			"terminal",
-
 			"[TerminalState] Initializing default terminal state..."
 		);
 
 		Self {
-			Inner:Arc::new(Mutex::new(Terminals {
-				ActiveTerminals:BBTreeMap::new(),
+			Inner: Arc::new(Mutex::new(Terminals {
+				ActiveTerminals: BBTreeMap::new(),
 
-				AutoReplies:Vec::new(),
+				AutoReplies: Vec::new(),
 
-				NextTerminalIdentifier:1,
+				NextTerminalIdentifier: 1,
 
-				RevivedIDMap:BBTreeMap::new(),
+				RevivedIDMap: BBTreeMap::new(),
 			})),
 		}
 	}
@@ -30,15 +28,13 @@ impl Default for TerminalsTerminalState {
 /// write.
 #[cfg(feature = "ReactorTerminalState")]
 impl Default for TerminalsTerminalState {
-
 	fn default() -> Self {
 		dev_log!(
 			"terminal",
-
 			"[TerminalState] Initializing default terminal state..."
 		);
 
-		Self { Reactor:super::Reactor::Handle::Handle::new() }
+		Self { Reactor: super::Reactor::Handle::Handle::new() }
 	}
 }
 
@@ -46,7 +42,6 @@ use std::sync::Arc;
 
 #[cfg(not(feature = "ReactorTerminalState"))]
 use bbtree::BBTreeMap;
-
 #[cfg(not(feature = "ReactorTerminalState"))]
 use parking_lot::Mutex;
 

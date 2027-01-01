@@ -1,28 +1,27 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Lifecycle::DisposeCustomEditorEdits: leaf
 
 impl MountainEnvironment {
-
 	/// Disposes specific edit ids through `$disposeEdits`.
 	pub async fn DisposeCustomEditorEdits(
 		&self,
 
-		ViewType:String,
+		ViewType: String,
 
-		ResourceURI:Url,
+		ResourceURI: Url,
 
-		EditIDs:Vec<u32>,
+		EditIDs: Vec<u32>,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		if ViewType.is_empty() {
 			return Err(Error_Common::ErrorCommon::InvalidArgument {
-				ArgumentName:"ViewType".to_string(),
-				Reason:"ViewType cannot be empty".to_string(),
+				ArgumentName: "ViewType".to_string(),
+				Reason: "ViewType cannot be empty".to_string(),
 			});
 		}
 
 		if ResourceURI.as_str().is_empty() {
 			return Err(Error_Common::ErrorCommon::InvalidArgument {
-				ArgumentName:"ResourceURI".to_string(),
-				Reason:"ResourceURI cannot be empty".to_string(),
+				ArgumentName: "ResourceURI".to_string(),
+				Reason: "ResourceURI cannot be empty".to_string(),
 			});
 		}
 
@@ -31,19 +30,17 @@ impl MountainEnvironment {
 		let Resource = ResourceURI.to_string();
 
 		{
-			let Eliminated:Arc<dyn IPC::Provider::IPCProviderTrait> = self.Require();
+			let Eliminated: Arc<dyn IPC::Provider::IPCProviderTrait> =
+				self.Require();
 
 			Eliminated
 		}
 		.SendNotificationToSideCar(
 			Sidecar,
-
 			format!(
 				"{}$disposeEdits",
-
 				Target::Enum::ExtHostCustomEditors.GetTargetPrefix()
 			),
-
 			json!([json!({ "external": Resource }), ViewType.clone(), EditIDs]),
 		)
 		.await?;
@@ -74,13 +71,9 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
-
 use url::Url;
 
 use super::super::super::super::{
@@ -91,7 +84,6 @@ use super::super::super::super::{
 		WithDocuments::Fn as WithDocuments,
 	},
 };
-
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::DocumentCustomDocumentStateDTO as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,

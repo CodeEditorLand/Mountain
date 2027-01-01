@@ -11,26 +11,22 @@
 /// Returns `Err` for read-only targets, missing config paths, JSON
 /// serialization failures or file write failures.
 pub(crate) async fn Fn(
-	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment: &crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	key:String,
+	key: String,
 
-	value:Value,
+	value: Value,
 
-	Target:Target::Enum,
+	Target: Target::Enum,
 
-	overrides:Overrides::DTOOverrides,
+	overrides: Overrides::DTOOverrides,
 
-	scope_to_language:Option<bool>,
+	scope_to_language: Option<bool>,
 ) -> Result<(), Error_Common::ErrorCommon> {
-
 	dev_log!(
 		"config",
-
 		"[ConfigurationProvider] Updating key '{}' in target {:?}",
-
 		key,
-
 		Target
 	);
 
@@ -46,15 +42,12 @@ pub(crate) async fn Fn(
 
 	if let Err(Issue) =
 		super::super::Runtime::Validate::ValueFor(Environment, &key, &value)
-
 	{
 		dev_log!(
 			"config",
-
 			"warn: [ConfigurationProvider] Configuration value for '{}' does \
 			 not match the declared model: {}",
 			key,
-
 			Issue
 		);
 	}
@@ -264,15 +257,15 @@ pub(crate) async fn Fn(
 
 	// Read the file, normalize it into the nested configuration tree, modify it
 	// by dot path, and write it back.
-	let OriginalBytes:Option<Vec<u8>> =
+	let OriginalBytes: Option<Vec<u8>> =
 		runtime.Run(ReadFile(config_path.clone())).await.ok();
 
 	let bytes = OriginalBytes.clone().unwrap_or_default();
 
-	let Parsed:Value = serde_json::from_slice(&bytes)
+	let Parsed: Value = serde_json::from_slice(&bytes)
 		.unwrap_or_else(|_| Value::Object(Map::new()));
 
-	let mut current_config:Value = match Parsed.as_object() {
+	let mut current_config: Value = match Parsed.as_object() {
 		Some(Object) => {
 			Value::Object(super::super::Loading::NormalizeSettingsTree(Object))
 		},
@@ -293,30 +286,23 @@ pub(crate) async fn Fn(
 
 	let LanguageOverride = super::super::Runtime::Update::SelectLanguage(
 		scope_to_language,
-
 		RequestedLanguage.as_deref(),
-
 		ExistingLanguageOverride,
 	);
 
 	if let Value::Object(ref mut RootMap) = current_config {
 		super::super::Runtime::Update::Apply(
 			RootMap,
-
 			&key,
-
 			value.clone(),
-
 			LanguageOverride.as_deref(),
 		);
 
 		dev_log!(
 			"config",
-
 			"[ConfigurationProvider] Updated configuration key '{}' \
 			 (language: {:?})",
 			key,
-
 			LanguageOverride
 		);
 	}
@@ -324,11 +310,8 @@ pub(crate) async fn Fn(
 	runtime
 		.Run(WriteFileBytes(
 			config_path.clone(),
-
 			serde_json::to_vec_pretty(&current_config)?,
-
 			true,
-
 			true,
 		))
 		.await?;
@@ -354,11 +337,8 @@ pub(crate) async fn Fn(
 				let _ = runtime
 					.Run(WriteFileBytes(
 						config_path.clone(),
-
 						Previous.clone(),
-
 						true,
-
 						true,
 					))
 					.await;
@@ -395,10 +375,8 @@ pub(crate) async fn Fn(
 	// one `$acceptConfigurationChanged` reaches the ext host.
 	super::PublishConfigurationChange::Publish(
 		Environment,
-
 		super::super::Runtime::Change::Change::ForLanguage(
 			&key,
-
 			LanguageOverride.as_deref(),
 		),
 	)
@@ -474,14 +452,11 @@ use Common::{
 		WriteFileBytes::Fn as WriteFileBytes,
 	},
 };
-
 use serde_json::{Map, Value, json};
-
 use tauri::Manager;
 
 use crate::{
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
-
 use super::UpdateMemoryConfiguration;

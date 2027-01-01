@@ -19,7 +19,6 @@
 
 /// Starts the local debug REPL when the research-preview flag is on.
 pub fn Fn() {
-
 	if !Enabled::Fn() {
 		return;
 	}
@@ -35,11 +34,8 @@ pub fn Fn() {
 		M!(Take_Ok(TcpListener::bind(("127.0.0.1", Port)), It, Cause, {
 			crate::ResearchPreview!(
 				"repl",
-
 				"bind 127.0.0.1:{}: {}",
-
 				Port,
-
 				Cause
 			);
 
@@ -52,9 +48,13 @@ pub fn Fn() {
 
 	Hosted::Execution::Spawn::Thread("land-thread", 0, move || {
 		for Stream in Listener.incoming().flatten() {
-			Hosted::Execution::Spawn::Thread("land-thread", 0, move || Serve::Fn(Stream)).expect("Hosted thread spawn");
+			Hosted::Execution::Spawn::Thread("land-thread", 0, move || {
+				Serve::Fn(Stream)
+			})
+			.expect("Hosted thread spawn");
 		}
-	}).expect("Hosted thread spawn");
+	})
+	.expect("Hosted thread spawn");
 }
 
 use std::net::TcpListener;

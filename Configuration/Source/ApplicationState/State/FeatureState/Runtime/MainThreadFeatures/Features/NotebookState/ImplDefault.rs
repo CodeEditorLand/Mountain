@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::NotebookState::ImplDefault: ImplDefault
 
 impl Default for FeaturesNotebookState {
-
 	fn default() -> Self {
 		Self {
 			CellStatusBarEvents:Registry::new(),
@@ -46,7 +45,6 @@ impl Default for FeaturesNotebookState {
 		}
 	}
 }
-
 
 use std::sync::atomic::AtomicU64;
 

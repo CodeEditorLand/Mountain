@@ -6,8 +6,7 @@
 /// # Errors
 ///
 /// Returns a string error naming the malformed part or unknown frame type.
-pub fn Fn(Bytes:&[u8], Expect_Context:bool) -> Result<Frame, String> {
-
+pub fn Fn(Bytes: &[u8], Expect_Context: bool) -> Result<Frame, String> {
 	if Expect_Context {
 		let mut Pos = 0usize;
 
@@ -25,30 +24,34 @@ pub fn Fn(Bytes:&[u8], Expect_Context:bool) -> Result<Frame, String> {
 			Ok(Frame::Request {
 				Type,
 
-				ID:Header_Int(&Header, 1)?,
+				ID: Header_Int(&Header, 1)?,
 
-				Channel:Header_String(&Header, 2)?,
+				Channel: Header_String(&Header, 2)?,
 
-				Name:Header_String(&Header, 3)?,
+				Name: Header_String(&Header, 3)?,
 
-				Arg:Body,
+				Arg: Body,
 			})
 		},
 
 		RequestType::PromiseCancel::Const
 		| RequestType::EventDispose::Const => {
-			Ok(Frame::Cancel { Type, ID:Header_Int(&Header, 1)? })
+			Ok(Frame::Cancel { Type, ID: Header_Int(&Header, 1)? })
 		},
 
 		ResponseType::Initialize::Const => {
-			Ok(Frame::Response { Type, ID:0, Data:Value::Undefined })
+			Ok(Frame::Response { Type, ID: 0, Data: Value::Undefined })
 		},
 
 		ResponseType::PromiseSuccess::Const
 		| ResponseType::PromiseError::Const
 		| ResponseType::PromiseErrorObj::Const
 		| ResponseType::EventFire::Const => {
-			Ok(Frame::Response { Type, ID:Header_Int(&Header, 1)?, Data:Body })
+			Ok(Frame::Response {
+				Type,
+				ID: Header_Int(&Header, 1)?,
+				Data: Body,
+			})
 		},
 
 		Other => Err(format!("protocol: unknown frame type {Other}")),

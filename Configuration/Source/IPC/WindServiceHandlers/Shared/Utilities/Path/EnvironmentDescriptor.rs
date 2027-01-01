@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Schema::EnvironmentDescriptorSchema`: the one typed `LandEnvironmentDescriptor` owned by
+//! - `Schema::EnvironmentDescriptorSchema`: the one typed
+//!   `LandEnvironmentDescriptor` owned by
 //!   `Common::EnvironmentDescriptor::Schema` and consumed here through the
 //!   declared Common dependency. `GetEnvironmentPaths` serializes it for Wind
 //!   and `ConstructExtensionHostInitializationData` derives Cocoon's
@@ -12,8 +13,8 @@
 //! - `Common::EnvironmentDescriptor::Schema::Fields:&[(&str, &str)]`: wire
 //!   field names paired with their TypeScript projection kind in wire order.
 //! - `Resolve::Fn(ApplicationHandle, ScanPaths) ->
-//!   Result<Common::EnvironmentDescriptor::Schema::EnvironmentDescriptorSchema, String>`: resolves
-//!   every descriptor path from the existing policy owners
+//!   Result<Common::EnvironmentDescriptor::Schema::EnvironmentDescriptorSchema,
+//!   String>`: resolves every descriptor path from the existing policy owners
 //!   (`UserdataDir::Resolve`, `UserExtensionDirectory`, the extension scan
 //!   paths, `DevLog::SessionTimestamp`, `std::env::temp_dir`, Tauri `home_dir`)
 //!   and creates `<logsPath>/window1` best-effort.

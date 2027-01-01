@@ -1,5 +1,4 @@
 impl WindServiceAdaptersWindConfigurationService {
-
 	/// Writes `value` for `key` to user settings with default overrides.
 	///
 	/// # Errors
@@ -8,9 +7,9 @@ impl WindServiceAdaptersWindConfigurationService {
 	pub async fn UpdateValue(
 		&self,
 
-		key:String,
+		key: String,
 
-		value:serde_json::Value,
+		value: serde_json::Value,
 	) -> Result<(), String> {
 		M!(self
 			.provider

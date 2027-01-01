@@ -9,8 +9,7 @@
 ///
 /// Returns an error string when the client cannot be built, the request fails,
 /// the status is not successful, or the body is unreadable.
-pub async fn Fn(Query:&str, Offset:u64, Size:u64) -> Result<Value, String> {
-
+pub async fn Fn(Query: &str, Offset: u64, Size: u64) -> Result<Value, String> {
 	Search_With::Fn(Query, Offset, Size, "", "", "", "").await
 }
 

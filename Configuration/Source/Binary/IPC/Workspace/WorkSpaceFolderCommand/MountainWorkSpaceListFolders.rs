@@ -16,8 +16,7 @@
 #[tauri::command]
 pub async fn MountainWorkSpaceListFolders(
 	state:State<'_, Arc<ApplicationState>>,
-) -> Result<Vec<WorkSpaceFolderPayload::WorkSpaceFolderCommandWorkSpaceFolderPayloadRowType>, String> {
-
+) -> Result<Vec<WorkSpaceFolderPayload::WorkSpaceFolderCommandWorkSpaceFolderPayloadRowType>, String>{
 	Ok(state
 		.Workspace
 		.GetWorkSpaceFolders()
@@ -31,5 +30,4 @@ use std::sync::Arc;
 use tauri::State;
 
 use crate::ApplicationState::State::ApplicationState::StateApplicationState as ApplicationState;
-
 use super::WorkSpaceFolderPayload;

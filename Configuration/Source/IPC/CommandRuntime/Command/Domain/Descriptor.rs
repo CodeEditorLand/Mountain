@@ -1,7 +1,6 @@
 //! # LibraryMountain::IPC::CommandRuntime::Command::Domain::Descriptor: command to descriptor lookup
 
 impl super::Enum {
-
 	/// The static descriptor describing this command.
 	pub fn descriptor(&self) -> &'static CommandDescriptorStruct {
 		crate::IPC::CommandRuntime::Slice::Enum::Domain

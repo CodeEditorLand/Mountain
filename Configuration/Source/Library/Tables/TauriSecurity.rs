@@ -63,7 +63,6 @@ pub mod Profiles {
 /// The profile name the build script baked from `LandBundleProfile`.
 #[cfg(feature = "TauriProfileACL")]
 fn Active_Profile_Name() -> Option<&'static str> {
-
 	option_env!("LandBundleProfile")
 }
 
@@ -71,7 +70,6 @@ fn Active_Profile_Name() -> Option<&'static str> {
 /// `TauriProfileACL` feature is enabled and `LandBundleProfile` names one.
 #[cfg(feature = "TauriProfileACL")]
 fn Active_Profile_Row() -> Option<&'static Profiles::ProfileSecurity> {
-
 	Active_Profile_Name().and_then(Profiles::Row_For_Profile)
 }
 
@@ -79,14 +77,12 @@ fn Active_Profile_Row() -> Option<&'static Profiles::ProfileSecurity> {
 /// `TauriProfileACL`; `None` when the aggregate table applies.
 #[cfg(feature = "TauriProfileACL")]
 pub fn Active_Surface() -> Option<&'static Profiles::SecuritySurface> {
-
 	Active_Profile_Row().and_then(|Row| Profiles::SURFACES.get(Row.Surface))
 }
 
 /// The capability identifier of the active surface.
 #[cfg(feature = "TauriProfileACL")]
 pub fn Active_Capability_Identifier() -> &'static str {
-
 	Active_Profile_Row()
 		.map(|Row| Row.CapabilityIdentifier)
 		.unwrap_or(CAPABILITY_IDENTIFIER)
@@ -100,7 +96,6 @@ pub fn Active_Capability_Identifier() -> &'static str { CAPABILITY_IDENTIFIER }
 /// under `TauriProfileACL`, the aggregate `ALLOWED_COMMANDS` otherwise.
 #[cfg(feature = "TauriProfileACL")]
 pub fn Active_Allowed_Commands() -> &'static [&'static str] {
-
 	Active_Surface()
 		.map(|Surface| Surface.AllowedCommands)
 		.unwrap_or(ALLOWED_COMMANDS)
@@ -114,7 +109,6 @@ pub fn Active_Allowed_Commands() -> &'static [&'static str] { ALLOWED_COMMANDS }
 /// The permissions granted by the active surface.
 #[cfg(feature = "TauriProfileACL")]
 pub fn Active_Permissions() -> &'static [&'static str] {
-
 	Active_Surface().map(|Surface| Surface.Permissions).unwrap_or(PERMISSIONS)
 }
 
@@ -125,7 +119,6 @@ pub fn Active_Permissions() -> &'static [&'static str] { PERMISSIONS }
 /// The CSP directives of the active surface.
 #[cfg(feature = "TauriProfileACL")]
 pub fn Active_Csp() -> &'static [(&'static str, &'static str)] {
-
 	Active_Surface().map(|Surface| Surface.Csp).unwrap_or(CSP)
 }
 
@@ -138,8 +131,7 @@ pub fn Active_Csp() -> &'static [(&'static str, &'static str)] { CSP }
 ///
 /// `const fn` so the sorted invariant is checked by rustc in every profile at
 /// no runtime cost.
-const fn Is_Strictly_Ascending(Table:&[&str]) -> bool {
-
+const fn Is_Strictly_Ascending(Table: &[&str]) -> bool {
 	let mut Index = 1usize;
 
 	while Index < Table.len() {
@@ -182,8 +174,7 @@ const fn Is_Strictly_Ascending(Table:&[&str]) -> bool {
 }
 
 /// Whether every CSP directive name in `Table` is non-empty.
-const fn Csp_Names_Are_Non_Empty(Table:&[(&str, &str)]) -> bool {
-
+const fn Csp_Names_Are_Non_Empty(Table: &[(&str, &str)]) -> bool {
 	let mut Index = 0usize;
 
 	while Index < Table.len() {
@@ -200,28 +191,21 @@ const fn Csp_Names_Are_Non_Empty(Table:&[(&str, &str)]) -> bool {
 /// Whether every generated profile surface is non-empty, sorted and unique.
 #[cfg(feature = "TauriProfileACL")]
 const fn Profile_Surfaces_Are_Well_Formed() -> bool {
-
 	let mut Index = 0usize;
 
 	while Index < Profiles::SURFACES.len() {
 		let Surface = Profiles::SURFACES[Index];
 
 		if Surface.AllowedCommands.is_empty()
-
 			|| Surface.Permissions.is_empty()
-
 			|| Surface.Csp.is_empty()
-
 		{
 			return false;
 		}
 
 		if !Is_Strictly_Ascending(Surface.AllowedCommands)
-
 			|| !Is_Strictly_Ascending(Surface.Permissions)
-
 			|| !Csp_Names_Are_Non_Empty(Surface.Csp)
-
 		{
 			return false;
 		}
@@ -236,8 +220,7 @@ const fn Profile_Surfaces_Are_Well_Formed() -> bool {
 // unsorted or duplicate-bearing generated capability/permission/command/CSP
 // table must fail the build, not silently disable or weaken the generated
 // Tauri security view.
-const _:() = {
-
+const _: () = {
 	assert!(!CAPABILITY_IDENTIFIER.is_empty());
 
 	assert!(!PERMISSIONS.is_empty());
@@ -256,8 +239,7 @@ const _:() = {
 // Under the opt-in `TauriProfileACL` feature the generated profile table is
 // also proven non-empty and well-formed at compile time, in every profile.
 #[cfg(feature = "TauriProfileACL")]
-const _:() = {
-
+const _: () = {
 	assert!(!Profiles::PROFILES.is_empty());
 
 	assert!(!Profiles::SURFACES.is_empty());
@@ -272,11 +254,10 @@ const _:() = {
 /// The authorization policy snapshot for the active generated Tauri surface:
 /// the active command allowlist and plugin permission grants.
 pub fn Authorization_Policy() -> Hosted::Authorization::Policy<'static> {
-
 	Hosted::Authorization::Policy {
-		TauriAllowedCommands:Active_Allowed_Commands(),
+		TauriAllowedCommands: Active_Allowed_Commands(),
 
-		TauriGrantedPermissions:Active_Permissions(),
+		TauriGrantedPermissions: Active_Permissions(),
 
 		..Default::default()
 	}
@@ -290,11 +271,9 @@ pub fn Authorization_Policy() -> Hosted::Authorization::Policy<'static> {
 /// the evaluator owns the decision and its denial reason. Case-sensitive,
 /// matching Tauri's verbatim wire-name matching. Plugin commands
 /// (`plugin:<name>|<command>`) are not part of this table.
-pub fn Is_Allowed_Command(Wire:&str) -> bool {
-
+pub fn Is_Allowed_Command(Wire: &str) -> bool {
 	Hosted::Authorization::Permits(
 		&[Hosted::Authorization::Requirement::TauriCommand(Wire)],
-
 		&Authorization_Policy(),
 	)
 }
@@ -303,11 +282,9 @@ pub fn Is_Allowed_Command(Wire:&str) -> bool {
 /// generated capability (`PERMISSIONS`, sorted at compile time).
 ///
 /// Delegates to `Hosted::Authorization::Permits` for the allow/deny rule.
-pub fn Is_Granted_Permission(Permission:&str) -> bool {
-
+pub fn Is_Granted_Permission(Permission: &str) -> bool {
 	Hosted::Authorization::Permits(
 		&[Hosted::Authorization::Requirement::TauriPermission(Permission)],
-
 		&Authorization_Policy(),
 	)
 }
@@ -316,8 +293,7 @@ pub fn Is_Granted_Permission(Permission:&str) -> bool {
 ///
 /// Linear scan: the table has a handful of directives and is not required to
 /// be sorted by the generator.
-pub fn Csp_Directive(Name:&str) -> Option<&'static str> {
-
+pub fn Csp_Directive(Name: &str) -> Option<&'static str> {
 	Active_Csp()
 		.iter()
 		.find(|(Directive, _)| *Directive == Name)

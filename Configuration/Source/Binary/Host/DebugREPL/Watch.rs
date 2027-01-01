@@ -10,8 +10,7 @@
 //! - In-memory only; poisoned mutex is recovered.
 
 /// Records one watcher line in the bounded ring, dropping the oldest when full.
-pub fn Fn(Line:impl Into<String>) {
-
+pub fn Fn(Line: impl Into<String>) {
 	let mut Guard = M!(Locked(Buffer::Fn()));
 
 	if Guard.len() >= Capacity::Const {

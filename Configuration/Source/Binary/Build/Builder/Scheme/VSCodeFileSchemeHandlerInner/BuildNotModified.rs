@@ -13,8 +13,7 @@
 /// `304 Not Modified` carrying `ETag`, `Cache-Control`,
 /// `Access-Control-Allow-Origin` and `Cross-Origin-Resource-Policy` with an
 /// empty body.
-pub(super) fn Fn(ETag:&str, CacheControl:&str) -> Response<Vec<u8>> {
-
+pub(super) fn Fn(ETag: &str, CacheControl: &str) -> Response<Vec<u8>> {
 	Builder::new()
 		.status(304)
 		.header("ETag", ETag)

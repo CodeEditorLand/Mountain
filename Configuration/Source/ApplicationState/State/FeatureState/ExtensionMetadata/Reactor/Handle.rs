@@ -6,11 +6,8 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
-
 use bbtree::BBTreeMap;
-
 use serde_json::{Map, Value};
-
 use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
 
 use super::{
@@ -20,7 +17,7 @@ use super::{
 };
 
 /// Bounded capacity of the extension metadata actor's command mailbox.
-pub(super) const CommandCapacity:usize = 64;
+pub(super) const CommandCapacity: usize = 64;
 
 /// Cheaply cloneable handle to the extension metadata reactor.
 ///
@@ -36,21 +33,19 @@ pub(super) const CommandCapacity:usize = 64;
 /// commands sent to the owning actor.
 #[derive(Clone)]
 pub struct Handle {
-
 	/// Latest immutable snapshot of the metadata map.
-	Snapshot:Latest<Arc<SnapshotMap>>,
+	Snapshot: Latest<Arc<SnapshotMap>>,
 
 	/// Handle to the lazily started actor. Shared across clones through `Arc`
 	/// so concurrent first commands initialize it exactly once.
-	Actor:Arc<OnceCell<ReactorHandle<Command>>>,
+	Actor: Arc<OnceCell<ReactorHandle<Command>>>,
 
 	/// Async gate that orders commands issued through this handle (and its
 	/// clones). Never taken by snapshot readers.
-	WriteGate:Arc<AsyncMutex<()>>,
+	WriteGate: Arc<AsyncMutex<()>>,
 }
 
 impl Handle {
-
 	/// Creates a handle whose snapshot is an empty metadata map.
 	///
 	/// Does not spawn a task, so it is safe to call outside a Tokio runtime
@@ -58,11 +53,11 @@ impl Handle {
 	/// The actor starts lazily on the first async command.
 	pub fn new() -> Self {
 		Self {
-			Snapshot:Latest::new(Arc::new(BBTreeMap::new())),
+			Snapshot: Latest::new(Arc::new(BBTreeMap::new())),
 
-			Actor:Arc::new(OnceCell::new()),
+			Actor: Arc::new(OnceCell::new()),
 
-			WriteGate:Arc::new(AsyncMutex::new(())),
+			WriteGate: Arc::new(AsyncMutex::new(())),
 		}
 	}
 
@@ -70,11 +65,11 @@ impl Handle {
 	///
 	/// No mutex is taken and the map is not cloned; the closure borrows the
 	/// snapshot directly for its duration.
-	pub fn Read<R>(&self, Access:impl FnOnce(&SnapshotMap) -> R) -> R {
+	pub fn Read<R>(&self, Access: impl FnOnce(&SnapshotMap) -> R) -> R {
 		let Snapshot = self.Snapshot.borrow();
 
 		Access({
-			let Eliminated:&SnapshotMap = &**Snapshot;
+			let Eliminated: &SnapshotMap = &**Snapshot;
 
 			Eliminated
 		})
@@ -88,12 +83,12 @@ impl Handle {
 	}
 
 	/// Returns the stored metadata object for `ID` from the latest snapshot.
-	pub fn Get(&self, ID:&str) -> Option<Value> {
+	pub fn Get(&self, ID: &str) -> Option<Value> {
 		self.Read(|Map| Map.read(ID, |_, Stored| Stored.clone()))
 	}
 
 	/// Whether the latest snapshot holds an entry for `ID`.
-	pub fn Contains(&self, ID:&str) -> bool {
+	pub fn Contains(&self, ID: &str) -> bool {
 		self.Read(|Map| Map.contains_key(ID))
 	}
 
@@ -137,15 +132,15 @@ impl Handle {
 	pub async fn Merge(
 		&self,
 
-		ID:&str,
+		ID: &str,
 
-		Metadata:&Map<String, Value>,
+		Metadata: &Map<String, Value>,
 	) -> Option<Value> {
 		self.Dispatch(|reply| {
 			Command::Merge {
-				id:ID.to_string(),
+				id: ID.to_string(),
 
-				metadata:Metadata.clone(),
+				metadata: Metadata.clone(),
 
 				reply,
 			}
@@ -156,8 +151,8 @@ impl Handle {
 	/// Removes the entry for `ID` through the owning actor; `Some(bool)` tells
 	/// whether an entry existed, `None` when the actor is not accepting
 	/// commands.
-	pub async fn Remove(&self, ID:&str) -> Option<bool> {
-		self.Dispatch(|reply| Command::Remove { id:ID.to_string(), reply })
+	pub async fn Remove(&self, ID: &str) -> Option<bool> {
+		self.Dispatch(|reply| Command::Remove { id: ID.to_string(), reply })
 			.await
 	}
 
@@ -169,8 +164,8 @@ impl Handle {
 
 	/// Reads the entry for `ID` through the owning actor (typed `Get`
 	/// command), linearized with writes.
-	pub async fn GetAsync(&self, ID:&str) -> Option<Value> {
-		self.Dispatch(|reply| Command::Get { id:ID.to_string(), reply })
+	pub async fn GetAsync(&self, ID: &str) -> Option<Value> {
+		self.Dispatch(|reply| Command::Get { id: ID.to_string(), reply })
 			.await
 			.flatten()
 	}
@@ -188,8 +183,8 @@ impl Handle {
 
 	/// Reads whether `ID` exists through the owning actor (typed `Contains`
 	/// command).
-	pub async fn ContainsAsync(&self, ID:&str) -> Option<bool> {
-		self.Dispatch(|reply| Command::Contains { id:ID.to_string(), reply })
+	pub async fn ContainsAsync(&self, ID: &str) -> Option<bool> {
+		self.Dispatch(|reply| Command::Contains { id: ID.to_string(), reply })
 			.await
 	}
 
@@ -201,7 +196,7 @@ impl Handle {
 	async fn Dispatch<R>(
 		&self,
 
-		Build:impl FnOnce(oneshot::Sender<R>) -> Command,
+		Build: impl FnOnce(oneshot::Sender<R>) -> Command,
 	) -> Option<R>
 	where
 		R: Send + 'static, {
@@ -214,7 +209,6 @@ impl Handle {
 		if Actor.send(Build(Reply)).await.is_err() {
 			dev_log!(
 				"extensions",
-
 				"warn: [ExtensionMetadata] Extension metadata reactor is not \
 				 accepting commands; command skipped"
 			);
@@ -238,13 +232,10 @@ impl Handle {
 					let (Actor, _Task) = spawn(
 						ExtensionMetadataReactor::new(
 							Initial,
-
 							self.Snapshot.clone(),
 						),
-
 						CommandCapacity,
-
-						|_Event:()| {},
+						|_Event: ()| {},
 					);
 
 					Actor

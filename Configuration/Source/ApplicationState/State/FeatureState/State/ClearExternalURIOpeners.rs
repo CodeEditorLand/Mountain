@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::State::ClearExternalURIOpeners: ClearExternalURIOpeners
 
 impl FeatureStateStateRow {
-
 	/// Removes every legacy external URI opener mirror row.
 	///
 	/// Called when a new Cocoon channel opens so a stale opener cannot survive
@@ -12,7 +11,7 @@ impl FeatureStateStateRow {
 	pub async fn ClearExternalURIOpeners(&self) {
 		#[cfg(not(feature = "ReactorMainThread"))]
 		{
-			let mut Schemes:Vec<String> = Vec::new();
+			let mut Schemes: Vec<String> = Vec::new();
 
 			let _ =
 				self.ExternalURIOpeners.scan::<String, ()>(.., |Scheme, _| {

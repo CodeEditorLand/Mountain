@@ -1,7 +1,6 @@
 //! # LibraryMountain::RPC::Service::Terminals::GetTerminalProcessID: read a terminal process id
 
 impl ServiceTerminalsRow {
-
 	/// Reads a terminal's process id through the attached provider.
 	///
 	/// # Errors
@@ -10,7 +9,7 @@ impl ServiceTerminalsRow {
 	pub async fn GetTerminalProcessID(
 		&self,
 
-		TerminalID:u64,
+		TerminalID: u64,
 	) -> Result<Option<u32>, Error_Common::ErrorCommon> {
 		match &self.Provider {
 			Some(Provider) => Provider.GetTerminalProcessID(TerminalID).await,

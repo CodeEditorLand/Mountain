@@ -6,11 +6,11 @@
 //!   lanes; `Interactive` carries direct user-facing work, `Normal` carries
 //!   standard effect and IPC work, `Background` carries deferrable work.
 //! - `Class` maps each Mountain lane to the one owner
-//!   `Hosted::Execution::Lane::ReactorLanesLaneEnum`; the owner's registry, semaphores and
-//!   counters are shared, not copied.
+//!   `Hosted::Execution::Lane::ReactorLanesLaneEnum`; the owner's registry,
+//!   semaphores and counters are shared, not copied.
 //! - `From<Echo::Task::Priority::TaskPriorityEnum>` and
-//!   `From<Common::IPC::Channel::Priority::ChannelPriorityEnum>` map `High -> Interactive`,
-//!   `Normal -> Normal`, `Low -> Background` one-to-one.
+//!   `From<Common::IPC::Channel::Priority::ChannelPriorityEnum>` map `High ->
+//!   Interactive`, `Normal -> Normal`, `Low -> Background` one-to-one.
 //! - `Index` returns the lane's fixed slot `0..=2`; `Capacity` returns the
 //!   lane's compiled default permit count from `Capacity::Base`.
 //!
@@ -25,7 +25,6 @@
 /// The admission lane of a bounded execution task.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 pub enum ReactorLanesLaneEnum {
-
 	/// Direct user-facing work; bounded by `Capacity::Interactive` (64).
 	Interactive,
 
@@ -37,7 +36,6 @@ pub enum ReactorLanesLaneEnum {
 }
 
 impl ReactorLanesLaneEnum {
-
 	/// Fixed slot index of this lane in the registry.
 	pub const fn Index(self) -> usize {
 		match self {
@@ -52,11 +50,15 @@ impl ReactorLanesLaneEnum {
 	/// The shared `Hosted::Execution` lane for this Mountain lane.
 	pub const fn Class(self) -> Hosted::Execution::Lane::ExecutionLane {
 		match self {
-			Self::Interactive => Hosted::Execution::Lane::ExecutionLane::Interactive,
+			Self::Interactive => {
+				Hosted::Execution::Lane::ExecutionLane::Interactive
+			},
 
 			Self::Normal => Hosted::Execution::Lane::ExecutionLane::Normal,
 
-			Self::Background => Hosted::Execution::Lane::ExecutionLane::Background,
+			Self::Background => {
+				Hosted::Execution::Lane::ExecutionLane::Background
+			},
 		}
 	}
 
@@ -65,8 +67,7 @@ impl ReactorLanesLaneEnum {
 }
 
 impl From<Echo::Task::Priority::TaskPriorityEnum> for ReactorLanesLaneEnum {
-
-	fn from(Priority:Echo::Task::Priority::TaskPriorityEnum) -> Self {
+	fn from(Priority: Echo::Task::Priority::TaskPriorityEnum) -> Self {
 		match Priority {
 			Echo::Task::Priority::TaskPriorityEnum::High => Self::Interactive,
 
@@ -77,15 +78,24 @@ impl From<Echo::Task::Priority::TaskPriorityEnum> for ReactorLanesLaneEnum {
 	}
 }
 
-impl From<Common::IPC::Channel::Priority::ChannelPriorityEnum> for ReactorLanesLaneEnum {
-
-	fn from(Priority:Common::IPC::Channel::Priority::ChannelPriorityEnum) -> Self {
+impl From<Common::IPC::Channel::Priority::ChannelPriorityEnum>
+	for ReactorLanesLaneEnum
+{
+	fn from(
+		Priority: Common::IPC::Channel::Priority::ChannelPriorityEnum,
+	) -> Self {
 		match Priority {
-			Common::IPC::Channel::Priority::ChannelPriorityEnum::High => Self::Interactive,
+			Common::IPC::Channel::Priority::ChannelPriorityEnum::High => {
+				Self::Interactive
+			},
 
-			Common::IPC::Channel::Priority::ChannelPriorityEnum::Normal => Self::Normal,
+			Common::IPC::Channel::Priority::ChannelPriorityEnum::Normal => {
+				Self::Normal
+			},
 
-			Common::IPC::Channel::Priority::ChannelPriorityEnum::Low => Self::Background,
+			Common::IPC::Channel::Priority::ChannelPriorityEnum::Low => {
+				Self::Background
+			},
 		}
 	}
 }

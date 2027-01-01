@@ -2,12 +2,11 @@
 
 #[cfg(not(feature = "ReactorTasks"))]
 impl RuntimeTasksRow {
-
 	/// Remembers the id minted for a canonical task signature.
-	pub fn RememberTaskSignature(&self, signature:String, id:u64) {
+	pub fn RememberTaskSignature(&self, signature: String, id: u64) {
 		let _ = self.TaskSignatures.insert(signature, id);
 
-		let Keys:Vec<String> = self
+		let Keys: Vec<String> = self
 			.TaskSignatures
 			.range_cloned::<String, _>(..)
 			.map(|(Signature, _)| Signature)
@@ -25,7 +24,6 @@ impl RuntimeTasksRow {
 
 #[cfg(feature = "ReactorTasks")]
 impl RuntimeTasksRow {
-
 	/// Remembers the id minted for a canonical task signature.
 	///
 	/// # Reactor mode
@@ -34,7 +32,7 @@ impl RuntimeTasksRow {
 	/// `RememberTaskSignature` command to the task reactor and awaits the
 	/// reply sent after the new snapshot is published. The actor applies the
 	/// same lexicographic eviction beyond `MaxRetainedSignatures`.
-	pub async fn RememberTaskSignature(&self, signature:String, id:u64) {
+	pub async fn RememberTaskSignature(&self, signature: String, id: u64) {
 		self.Reactor.RememberTaskSignature(signature, id).await;
 	}
 }

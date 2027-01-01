@@ -12,18 +12,17 @@
 //!   `process_cocoon_request`; `Status` errors become `GenericResponse` errors.
 
 impl MountainVinegRPCServiceMountainVinegRPCService {
-
 	/// Creates a new service and installs its reverse-RPC request handler on
 	/// the Vine multiplexer.
 	pub fn Create(
-		ApplicationHandle:AppHandle,
+		ApplicationHandle: AppHandle,
 
-		RunTime:Arc<ApplicationRunTime>,
+		RunTime: Arc<ApplicationRunTime>,
 	) -> Self {
 		dev_log!("grpc", "[MountainVinegRPCService] New instance created");
 
 		let Service = Self {
-			ActiveOperations:Arc::new(BBTreeMap::new()),
+			ActiveOperations: Arc::new(BBTreeMap::new()),
 
 			ApplicationHandle,
 
@@ -70,11 +69,8 @@ impl MountainVinegRPCServiceMountainVinegRPCService {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use tauri::AppHandle;
-
 use tonic::{Request, Status};
-
 use Vine::Generated::{
 	GenericRequest,
 	GenericResponse,
@@ -83,7 +79,6 @@ use Vine::Generated::{
 };
 
 use super::super::MountainVinegRPCServiceMountainVinegRPCService;
-
 use crate::{
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,

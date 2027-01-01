@@ -5,15 +5,14 @@
 /// `Range`/`Position` semantics. Falls back to EOF when line/character
 /// exceeds the source length.
 pub(crate) fn Fn(
-	LineOffsets:&[usize],
+	LineOffsets: &[usize],
 
-	Source:&str,
+	Source: &str,
 
-	Line:usize,
+	Line: usize,
 
-	Character:usize,
+	Character: usize,
 ) -> usize {
-
 	if Line >= LineOffsets.len() {
 		return Source.len();
 	}
@@ -28,7 +27,6 @@ pub(crate) fn Fn(
 
 		if Newline > LineStart
 			&& Source.as_bytes().get(Newline - 1) == Some(&b'\r')
-
 		{
 			Newline - 1
 		} else {
@@ -40,7 +38,7 @@ pub(crate) fn Fn(
 
 	let LineText = &Source[LineStart..LineEnd.min(Source.len())];
 
-	let mut UTF16Count:usize = 0;
+	let mut UTF16Count: usize = 0;
 
 	for (ByteOffset, Char) in LineText.char_indices() {
 		if UTF16Count >= Character {

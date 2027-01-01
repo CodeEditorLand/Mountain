@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::SetValue: SetValue
 
 impl WorkspaceMergedConfigurationStateDTO {
-
 	/// Sets a value in the configuration using a dot-separated path, creating
 	/// nested objects as needed.
 	///
@@ -11,16 +10,15 @@ impl WorkspaceMergedConfigurationStateDTO {
 	pub fn SetValue(
 		&mut self,
 
-		Section:&str,
+		Section: &str,
 
-		Value:Value,
+		Value: Value,
 	) -> Result<(), String> {
 		let Depth = Section.matches('.').count();
 
 		if Depth > MaxConfigurationDepth {
 			return Err(format!(
 				"Configuration path depth {} exceeds maximum of {}",
-
 				Depth, MaxConfigurationDepth
 			));
 		}
@@ -33,15 +31,12 @@ impl WorkspaceMergedConfigurationStateDTO {
 
 		Self::SetValueRecursive(
 			&mut self.Data,
-
 			&{
-				let Eliminated:Vec<&str> = Section.split('.').collect();
+				let Eliminated: Vec<&str> = Section.split('.').collect();
 
 				Eliminated
 			},
-
 			0,
-
 			Value,
 		);
 
@@ -50,13 +45,12 @@ impl WorkspaceMergedConfigurationStateDTO {
 }
 
 use serde::{Deserialize, Serialize};
-
 use serde_json::Value;
 
 use crate::{
 	ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::{
-		WorkspaceMergedConfigurationStateDTO,
 		Support::MaxConfigurationDepth::Const as MaxConfigurationDepth,
+		WorkspaceMergedConfigurationStateDTO,
 	},
 	dev_log,
 };

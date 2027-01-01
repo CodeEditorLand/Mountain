@@ -4,18 +4,14 @@
 /// answers whether the helper exited successfully.
 #[cfg(target_os = "linux")]
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn(
-	Title:&str,
+	Title: &str,
 
-	Body:&str,
+	Body: &str,
 ) -> bool {
-
-	let mut Arguments:Vec<String> = vec![
+	let mut Arguments: Vec<String> = vec![
 		String::from("--app-name"),
-
 		String::from("Land"),
-
 		String::from("--"),
-
 		Title.to_string(),
 	];
 
@@ -26,7 +22,6 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostM
 	Hosted::Process::Run::Block(
 		&Hosted::Process::Specification::New("notify-send")
 			.With_Arguments(Arguments),
-
 		&Hosted::Process::Cancellation::New(),
 	)
 	.is_ok_and(|Output| Output.Success)
@@ -39,4 +34,3 @@ use serde_json::{Value, json};
 use tauri::{AppHandle, Manager};
 
 use crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::{ ArgBool::Fn as ArgBool, ArgString::Fn as ArgString };
-

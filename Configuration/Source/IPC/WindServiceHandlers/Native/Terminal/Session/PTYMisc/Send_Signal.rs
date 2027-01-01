@@ -3,11 +3,10 @@
 /// `localPty:sendSignal(id, signal)`: send `signal` (a name like `SIGINT` or a
 /// number) to the terminal's process.
 pub fn Fn(
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	Arguments:&[Value],
+	Arguments: &[Value],
 ) -> Result<Value, String> {
-
 	let ID = super::ID_From_Args::Fn(Arguments);
 
 	let Signal = match Arguments.get(1) {
@@ -22,7 +21,9 @@ pub fn Fn(
 
 	if ID == 0 || Signal.is_empty() {
 		return Store::Foundation::Discard::Ack::Fn(
-			Store::Foundation::Discard::Reason::DiscardReasonRow::New("Terminal:PTYMisc"),
+			Store::Foundation::Discard::Reason::DiscardReasonRow::New(
+				"Terminal:PTYMisc",
+			),
 		);
 	}
 
@@ -33,7 +34,6 @@ pub fn Fn(
 		.Terminals
 		.Get(ID)
 		.and_then(|State| State.OSProcessIdentifier)
-
 	{
 		#[cfg(unix)]
 		{
@@ -42,12 +42,9 @@ pub fn Fn(
 			let _ = Hosted::Process::Run::Block(
 				&Hosted::Process::Specification::New("kill").With_Arguments([
 					String::from("-s"),
-
 					Signal.clone(),
-
 					PID.to_string(),
 				]),
-
 				&Hosted::Process::Cancellation::New(),
 			);
 		}
@@ -56,7 +53,9 @@ pub fn Fn(
 	}
 
 	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::DiscardReasonRow::New("Terminal:PTYMisc"),
+		Store::Foundation::Discard::Reason::DiscardReasonRow::New(
+			"Terminal:PTYMisc",
+		),
 	)
 }
 

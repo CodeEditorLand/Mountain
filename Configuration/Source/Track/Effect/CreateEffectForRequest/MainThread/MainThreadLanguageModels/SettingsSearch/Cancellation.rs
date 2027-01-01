@@ -2,12 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `SettingsSearchState::CancellationSettingsSearchState`: cancelled search ids plus one watch sender
-//!   per search currently fanning out.
+//! - `SettingsSearchState::CancellationSettingsSearchState`: cancelled search
+//!   ids plus one watch sender per search currently fanning out.
 //! - `CancelledSettingsSearches::Static`: the process-wide `OnceLock` holding
 //!   the state.
 //! - `SettingsSearchStates::Fn() -> &'static
-//!   Mutex<SettingsSearchState::CancellationSettingsSearchState>`: returns the process-wide state.
+//!   Mutex<SettingsSearchState::CancellationSettingsSearchState>`: returns the
+//!   process-wide state.
 //! - `CancelSettingsSearch::Fn(&str)`: records a cancellation and wakes the
 //!   in-flight fan-out.
 //! - `IsSettingsSearchCancelled::Fn(&str) -> bool`: whether the search was

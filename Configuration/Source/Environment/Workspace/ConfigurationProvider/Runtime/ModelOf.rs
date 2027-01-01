@@ -17,13 +17,12 @@
 
 /// Builds one vanilla `ConfigurationModel` (`{ contents, keys, overrides }`)
 /// from a settings map.
-pub(crate) fn Fn(Raw:&Value) -> Value {
-
+pub(crate) fn Fn(Raw: &Value) -> Value {
 	let mut Contents = serde_json::Map::new();
 
-	let mut Keys:Vec<String> = Vec::new();
+	let mut Keys: Vec<String> = Vec::new();
 
-	let mut Overrides:Vec<Value> = Vec::new();
+	let mut Overrides: Vec<Value> = Vec::new();
 
 	let Normalized = match Raw.as_object() {
 		Some(Object) => super::super::Loading::NormalizeSettingsTree(Object),
@@ -41,14 +40,12 @@ pub(crate) fn Fn(Raw:&Value) -> Value {
 						InsertSetting(&mut Block, InnerKey, InnerValue.clone());
 					}
 
-					let mut OverrideKeys:Vec<String> = Vec::new();
+					let mut OverrideKeys: Vec<String> = Vec::new();
 
 					for (InnerKey, InnerValue) in &Block {
 						FlattenSettingKeys(
 							InnerKey,
-
 							InnerValue,
-
 							&mut OverrideKeys,
 						);
 					}
@@ -87,14 +84,13 @@ pub(crate) fn Fn(Raw:&Value) -> Value {
 /// Inserts one settings entry into `Tree`, splitting dotted keys into nested
 /// object nodes (mirrors vanilla `toValuesTree`).
 fn InsertSetting(
-	Tree:&mut serde_json::Map<String, Value>,
+	Tree: &mut serde_json::Map<String, Value>,
 
-	Key:&str,
+	Key: &str,
 
-	Entry:Value,
+	Entry: Value,
 ) {
-
-	let Parts:Vec<&str> = Key.split('.').collect();
+	let Parts: Vec<&str> = Key.split('.').collect();
 
 	let (Last, Parents) = match Parts.split_last() {
 		Some((Last, Parents)) => (*Last, Parents),
@@ -124,8 +120,7 @@ fn InsertSetting(
 }
 
 /// Flattens one setting entry into dotted leaf keys, appending to `Out`.
-fn FlattenSettingKeys(Prefix:&str, Entry:&Value, Out:&mut Vec<String>) {
-
+fn FlattenSettingKeys(Prefix: &str, Entry: &Value, Out: &mut Vec<String>) {
 	match Entry.as_object() {
 		Some(Object) if !Object.is_empty() => {
 			for (Key, Child) in Object {

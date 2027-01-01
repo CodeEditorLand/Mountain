@@ -17,7 +17,6 @@ use crate::IPC::{
 
 #[test]
 fn test_performance_tick() {
-
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -65,7 +64,6 @@ fn test_performance_tick() {
 
 		assert_eq!(
 			First.last_update,
-
 			Payload["last_update"].as_u64().expect("last_update")
 		);
 
@@ -88,19 +86,19 @@ fn test_performance_tick() {
 
 		// Tick preserves non-monitored counters seeded in the initial state.
 		let Seeded = PerformanceStatsHandle::WithState(PerformanceStats {
-			average_processing_time_ms:2.5,
+			average_processing_time_ms: 2.5,
 
-			connection_uptime:40,
+			connection_uptime: 40,
 
-			error_count:3,
+			error_count: 3,
 
-			last_update:1,
+			last_update: 1,
 
-			peak_message_rate:5,
+			peak_message_rate: 5,
 
-			total_messages_received:7,
+			total_messages_received: 7,
 
-			total_messages_sent:9,
+			total_messages_sent: 9,
 		});
 
 		let SeededPayload = Seeded.Tick().await.expect("serialized stats");
@@ -125,14 +123,13 @@ fn test_performance_tick() {
 		// serialized payload and a re-entrant listener can read the snapshot.
 		let Wrapper = PerformanceStatsHandle::new();
 
-		let Events:Mutex<Vec<(String, Value)>> = Mutex::new(Vec::new());
+		let Events: Mutex<Vec<(String, Value)>> = Mutex::new(Vec::new());
 
 		let Listener = Wrapper.clone();
 
-		RefreshPerformance(&Wrapper, |Event, Payload:Value| {
+		RefreshPerformance(&Wrapper, |Event, Payload: Value| {
 			assert_eq!(
 				Listener.Read(|Snapshot| Snapshot.connection_uptime),
-
 				10
 			);
 

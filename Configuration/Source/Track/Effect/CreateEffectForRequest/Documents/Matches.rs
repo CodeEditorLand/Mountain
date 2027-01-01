@@ -11,7 +11,6 @@
 //! - Reads the generated `EffectClaims` table only; no effect construction.
 
 /// Returns `true` when `MethodName` is `Document.Save` or `Document.SaveAs`.
-pub fn Fn(MethodName:&str) -> bool {
-
+pub fn Fn(MethodName: &str) -> bool {
 	crate::EffectClaims::Claimed_Exact("Documents", MethodName)
 }

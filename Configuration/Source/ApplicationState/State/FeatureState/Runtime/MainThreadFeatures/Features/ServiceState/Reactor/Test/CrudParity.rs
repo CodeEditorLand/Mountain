@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Runtime = tokio::runtime::Builder::new_multi_thread()
 		.worker_threads(2)
 		.enable_all()
@@ -15,7 +14,7 @@ fn Fn() {
 		// Every service-state registry is an independent reactor actor; run the
 		// full command vocabulary against each one so no field was left on the
 		// synchronous mutex implementation.
-		let Registries:Vec<(&str, &Registry)> = vec![
+		let Registries: Vec<(&str, &Registry)> = vec![
 			("PowerSaveBlockers", &State.PowerSaveBlockers),
 			("PowerState", &State.PowerState),
 			("Tunnels", &State.Tunnels),
@@ -65,12 +64,10 @@ fn Fn() {
 			("WordDefinitions", &State.WordDefinitions),
 			(
 				"InlineCompletionsUnificationState",
-
 				&State.InlineCompletionsUnificationState,
 			),
 			(
 				"NewSymbolNamesTriggerSupport",
-
 				&State.NewSymbolNamesTriggerSupport,
 			),
 			("ExtensionLocks", &State.ExtensionLocks),
@@ -106,7 +103,6 @@ fn Fn() {
 			("CanonicalURIProviders", &State.CanonicalURIProviders),
 			(
 				"EditSessionIdentityProviders",
-
 				&State.EditSessionIdentityProviders,
 			),
 			("AITextSearchProviders", &State.AITextSearchProviders),
@@ -114,9 +110,7 @@ fn Fn() {
 
 		assert_eq!(
 			Registries.len(),
-
 			82,
-
 			"every service-state registry must be covered"
 		);
 
@@ -137,9 +131,7 @@ fn Fn() {
 			// Insert, replace and read-your-writes.
 			assert_eq!(
 				Registry.Insert("k1", json!({ "n":1 })).await,
-
 				None,
-
 				"{Name}: first insert"
 			);
 
@@ -149,25 +141,19 @@ fn Fn() {
 
 			assert_eq!(
 				Registry.Get("k1"),
-
 				Some(json!({ "n":1 })),
-
 				"{Name}: read after insert"
 			);
 
 			assert_eq!(
 				Registry.Insert("k1", json!({ "n":2 })).await,
-
 				Some(json!({ "n":1 })),
-
 				"{Name}: replace returns the replaced value"
 			);
 
 			assert_eq!(
 				Registry.Get("k1"),
-
 				Some(json!({ "n":2 })),
-
 				"{Name}: read after replace"
 			);
 
@@ -178,21 +164,17 @@ fn Fn() {
 						Entry["n"] = json!(5);
 					})
 					.await,
-
 				"{Name}: update existing"
 			);
 
 			assert!(
 				!Registry.Update("missing", |_| {}).await,
-
 				"{Name}: update missing"
 			);
 
 			assert_eq!(
 				Registry.Get("k1"),
-
 				Some(json!({ "n":5 })),
-
 				"{Name}: update result"
 			);
 
@@ -203,21 +185,17 @@ fn Fn() {
 						Entry.insert("flag".to_string(), json!(true));
 					})
 					.await,
-
 				"{Name}: update entry existing"
 			);
 
 			assert!(
 				!Registry.UpdateEntry("missing", |_| {}).await,
-
 				"{Name}: update entry missing"
 			);
 
 			assert_eq!(
 				Registry.Get("k1"),
-
 				Some(json!({ "n":5, "flag":true })),
-
 				"{Name}: update entry result"
 			);
 
@@ -229,40 +207,31 @@ fn Fn() {
 						Entry.insert("x".to_string(), json!(1));
 					})
 					.await,
-
 				"{Name}: update entry coerces scalar"
 			);
 
 			assert_eq!(
 				Registry.Get("scalar"),
-
 				Some(json!({ "x":1 })),
-
 				"{Name}: coerced entry"
 			);
 
 			// Merge inserts missing keys and shallow-merges objects.
 			assert_eq!(
 				Registry.Merge("k1", json!({ "extra":4 })).await,
-
 				Some(json!({ "n":5, "flag":true, "extra":4 })),
-
 				"{Name}: merge existing"
 			);
 
 			assert_eq!(
 				Registry.Merge("fresh", json!({ "k":1 })).await,
-
 				Some(json!({ "k":1 })),
-
 				"{Name}: merge missing"
 			);
 
 			assert_eq!(
 				Registry.Get("fresh"),
-
 				Some(json!({ "k":1 })),
-
 				"{Name}: merge read"
 			);
 
@@ -275,17 +244,13 @@ fn Fn() {
 
 			assert_eq!(
 				Registry.Get("list"),
-
 				Some(json!([1, 2])),
-
 				"{Name}: append array"
 			);
 
 			assert_eq!(
 				Registry.Get("scalar2"),
-
 				Some(json!(["x"])),
-
 				"{Name}: append coerces scalar"
 			);
 
@@ -295,77 +260,57 @@ fn Fn() {
 
 			assert_eq!(
 				Registry.Get("object"),
-
 				Some(json!({ "items":["a", "b"] })),
-
 				"{Name}: append field"
 			);
 
 			assert!(
 				Registry.SetField("object", "name", json!("named")).await,
-
 				"{Name}: set field existing"
 			);
 
 			assert!(
 				!Registry.SetField("missing", "name", json!("none")).await,
-
 				"{Name}: set field missing"
 			);
 
 			assert_eq!(
 				Registry.Get("object"),
-
 				Some(json!({ "items":["a", "b"], "name":"named" })),
-
 				"{Name}: set field result"
 			);
 
 			// Increment.
 			assert_eq!(
 				Registry.Increment("count").await,
-
 				1,
-
 				"{Name}: first increment"
 			);
 
 			assert_eq!(
 				Registry.Increment("count").await,
-
 				2,
-
 				"{Name}: second increment"
 			);
 
 			assert_eq!(
 				Registry.Get("count"),
-
 				Some(json!(2)),
-
 				"{Name}: increment read"
 			);
 
 			// Sorted keys, values and the shared snapshot.
 			assert_eq!(
 				Registry.Keys(),
-
 				vec![
 					"count".to_string(),
-
 					"fresh".to_string(),
-
 					"k1".to_string(),
-
 					"list".to_string(),
-
 					"object".to_string(),
-
 					"scalar".to_string(),
-
 					"scalar2".to_string(),
 				],
-
 				"{Name}: keys sorted"
 			);
 
@@ -375,26 +320,20 @@ fn Fn() {
 
 			assert_eq!(
 				Registry.Read(|Map| Map.len()),
-
 				7,
-
 				"{Name}: borrowed read length"
 			);
 
 			// Remove returns the removed value; a second remove is None.
 			assert_eq!(
 				Registry.Remove("k1").await,
-
 				Some(json!({ "n":5, "flag":true, "extra":4 })),
-
 				"{Name}: remove existing"
 			);
 
 			assert_eq!(
 				Registry.Remove("k1").await,
-
 				None,
-
 				"{Name}: remove missing"
 			);
 
@@ -413,7 +352,6 @@ fn Fn() {
 
 		assert!(std::sync::Arc::ptr_eq(
 			&First.Snapshot(),
-
 			&State.PowerSaveBlockers.Snapshot()
 		));
 
@@ -421,9 +359,7 @@ fn Fn() {
 
 		assert_eq!(
 			State.PowerSaveBlockers.Get("shared"),
-
 			Some(json!({ "handle":"shared" })),
-
 			"clone write must be visible through the original handle"
 		);
 
@@ -431,9 +367,7 @@ fn Fn() {
 
 		assert_eq!(
 			State.AITextSearchProviders.Len(),
-
 			0,
-
 			"registries must be independent actors"
 		);
 	});

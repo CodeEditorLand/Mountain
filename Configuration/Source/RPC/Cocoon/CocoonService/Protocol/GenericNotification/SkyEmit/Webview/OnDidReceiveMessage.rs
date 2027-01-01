@@ -18,8 +18,7 @@
 //!   and is not reported to the caller.
 
 /// Relay a webview message as a `sky://webview/post-message` event.
-pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
-
+pub fn Fn(Params: Value, Environment: &MountainEnvironment) {
 	let Handle = M!(Params |> Key("handle") |> Numbered |> Or(0));
 
 	let Message = match Params.get("stringMessage").and_then(Value::as_str) {
@@ -32,7 +31,7 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 		Some(Value::String(Text)) => json!([Text]),
 
 		Some(Value::Array(Items)) => {
-			let Bytes:Vec<u8> = Items
+			let Bytes: Vec<u8> = Items
 				.iter()
 				.filter_map(|Item| {
 					Item.as_u64().filter(|N| *N <= 255).map(|N| N as u8)
@@ -63,11 +62,8 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 }
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use Common::IPC::SkyEvent;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

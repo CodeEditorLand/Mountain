@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `ExtensionStateProviderRegistrationRow`: holds language providers in a `BBTreeMap<u64, ...>` keyed by
-//!   handle (reactor mode: a `Reactor::Handle::Handle` reading the same ordered
-//!   view from immutable snapshots).
+//! - `ExtensionStateProviderRegistrationRow`: holds language providers in a
+//!   `BBTreeMap<u64, ...>` keyed by handle (reactor mode: a
+//!   `Reactor::Handle::Handle` reading the same ordered view from immutable
+//!   snapshots).
 //! - `GetProviders() -> BBTreeMap<u32, ProviderRegistrationDTO>`: returns all
 //!   providers keyed by their `u32` handle.
 //! - `RegisterProvider(<handle>, <provider>)`: inserts or replaces the provider
@@ -24,16 +25,17 @@
 //! - `ReactorExtensionState`: `LanguageProviders` is a cheaply cloneable
 //!   `Reactor::Handle::Handle`. `Reactor::ProviderRegistrationReactor` solely
 //!   owns the table once started and publishes an immutable
-//!   `Arc<Reactor::Snapshot::ReactorSnapshotTypeType>` through `Reactor::Latest` after every
-//!   write. Reads borrow the latest snapshot with no mutex and go through the
-//!   handle's `BBTreeMap`-compatible `read`/`scan`/`range_cloned`/
-//!   `contains_key` facade, so read getters and read-only callers keep their
-//!   synchronous signatures and closure shapes. Writes are typed
-//!   `Reactor::Command::Command`s sent through the handle's async write gate.
+//!   `Arc<Reactor::Snapshot::ReactorSnapshotTypeType>` through
+//!   `Reactor::Latest` after every write. Reads borrow the latest snapshot with
+//!   no mutex and go through the handle's `BBTreeMap`-compatible
+//!   `read`/`scan`/`range_cloned`/ `contains_key` facade, so read getters and
+//!   read-only callers keep their synchronous signatures and closure shapes.
+//!   Writes are typed `Reactor::Command::Command`s sent through the handle's
+//!   async write gate.
 //! - `Default` never spawns a task: a reactor-mode handle starts with an empty
 //!   snapshot and lazily starts its actor on the first write, so
-//!   `ProviderRegistration::ExtensionStateProviderRegistrationRow::default()` is valid outside a Tokio
-//!   runtime.
+//!   `ProviderRegistration::ExtensionStateProviderRegistrationRow::default()`
+//!   is valid outside a Tokio runtime.
 //!
 //! ## Reactor-mode signature changes
 //!
@@ -67,11 +69,10 @@
 #[cfg(not(feature = "ReactorExtensionState"))]
 #[derive(Clone)]
 pub struct ExtensionStateProviderRegistrationRow {
-
 	/// Registered language providers by handle (handles are `u32`; the map
 	/// key is `u64` because a thread-shared `BBTreeMap` needs a key with an
 	/// inline key and only 64- and 128-bit integers have one).
-	pub LanguageProviders:Arc<BBTreeMap<u64, ProviderRegistrationDTO>>,
+	pub LanguageProviders: Arc<BBTreeMap<u64, ProviderRegistrationDTO>>,
 
 	/// Typed provider-registration broker: one owner per provider handle.
 	pub Registrations:
@@ -86,10 +87,9 @@ pub struct ExtensionStateProviderRegistrationRow {
 #[cfg(feature = "ReactorExtensionState")]
 #[derive(Clone)]
 pub struct ExtensionStateProviderRegistrationRow {
-
 	/// Handle to the provider registration reactor; reads mirror `BBTreeMap`
 	/// over the latest immutable snapshot and writes are typed commands.
-	pub LanguageProviders:Reactor::Handle::Handle,
+	pub LanguageProviders: Reactor::Handle::Handle,
 
 	/// Typed provider-registration broker: one owner per provider handle.
 	pub Registrations:

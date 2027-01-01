@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - Language detection is a rule contract over the generated association tables:
-//!   exact filename associations outrank filename patterns, filename patterns
-//!   outrank extension suffixes, the longest matching suffix wins, and matching
-//!   is case-insensitive on the lowercased basename (VS Code's language
-//!   registry rules).
+//! - Language detection is a rule contract over the generated association
+//!   tables: exact filename associations outrank filename patterns, filename
+//!   patterns outrank extension suffixes, the longest matching suffix wins, and
+//!   matching is case-insensitive on the lowercased basename (VS Code's
+//!   language registry rules).
 //! - Unknown, missing and empty paths fall back to `plaintext` (absence is
 //!   explicit, never a guessed language).
 //! - Representative rows pin the rule precedence, not the generated table
@@ -19,7 +19,6 @@
 /// Extension matching is case-insensitive and uses the last extension.
 #[test]
 fn CaseInsensitiveAndMultiDot() {
-
 	assert_eq!(Fn(Path::new("src/main.RS")), "rust");
 
 	assert_eq!(Fn(Path::new("Component.TSX")), "typescriptreact");
@@ -32,7 +31,6 @@ fn CaseInsensitiveAndMultiDot() {
 /// Exact filename associations win over extension suffixes and patterns.
 #[test]
 fn ExactFilenameWinsOverPatternsAndExtensions() {
-
 	assert_eq!(Fn(Path::new("Dockerfile")), "dockerfile");
 
 	assert_eq!(Fn(Path::new("deploy/Makefile")), "makefile");
@@ -46,7 +44,6 @@ fn ExactFilenameWinsOverPatternsAndExtensions() {
 /// The longest registered extension suffix wins.
 #[test]
 fn LongestExtensionWins() {
-
 	assert_eq!(Fn(Path::new("notes.agent.md")), "chatagent");
 
 	assert_eq!(Fn(Path::new("plain.md")), "markdown");
@@ -57,7 +54,6 @@ fn LongestExtensionWins() {
 /// Generated filename patterns outrank extension suffixes but not exact names.
 #[test]
 fn PatternsOutrankExtensions() {
-
 	assert_eq!(Fn(Path::new("Dockerfile.dev")), "dockerfile");
 
 	assert_eq!(Fn(Path::new(".env.local")), "dotenv");
@@ -72,7 +68,6 @@ fn PatternsOutrankExtensions() {
 /// Missing, empty and unknown extensions fall back to `plaintext`.
 #[test]
 fn UnknownExtensionsFallBackToPlaintext() {
-
 	assert_eq!(Fn(Path::new("src/unknown")), "plaintext");
 
 	assert_eq!(Fn(Path::new("src/unknown.xyz")), "plaintext");

@@ -1,18 +1,14 @@
 //! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Lookup::Lookup: leaf
 
 /// Returns the registration for `Scheme`, if any.
-pub fn Fn(Scheme:&str) -> Option<Registration> {
-
+pub fn Fn(Scheme: &str) -> Option<Registration> {
 	let Normalized = Scheme.trim().to_ascii_lowercase();
 
 	Registry.read().ByScheme.get(&Normalized).cloned()
 }
 
-
 use once_cell::sync::Lazy;
-
 use parking_lot::RwLock;
-
 use serde_json::{Value, json};
 
 use crate::{

@@ -1,8 +1,7 @@
 //! # LibraryMountain::Environment::Interface::WindowProvider::Editor::TabFromStored: fn
 
 /// Builds a tab DTO from a stored tab record.
-pub(crate) fn Fn(Key:&str, Stored:&Value) -> Window::DTO::Tab::Tab::TabTab {
-
+pub(crate) fn Fn(Key: &str, Stored: &Value) -> Window::DTO::Tab::Tab::TabTab {
 	let InputKind = match Stored
 		.get("inputKind")
 		.and_then(Value::as_u64)
@@ -40,34 +39,34 @@ pub(crate) fn Fn(Key:&str, Stored:&Value) -> Window::DTO::Tab::Tab::TabTab {
 	);
 
 	Window::DTO::Tab::Tab::TabTab {
-		Label:TextField::Fn(Stored, &["label"])
+		Label: TextField::Fn(Stored, &["label"])
 			.unwrap_or_else(|| Key.to_string()),
 
-		IsActive:Stored
+		IsActive: Stored
 			.get("active")
 			.or_else(|| Stored.get("isActive"))
 			.and_then(Value::as_bool)
 			.unwrap_or(false),
 
-		IsDirty:Stored
+		IsDirty: Stored
 			.get("dirty")
 			.or_else(|| Stored.get("isDirty"))
 			.and_then(Value::as_bool)
 			.unwrap_or(false),
 
-		IsPinned:Stored
+		IsPinned: Stored
 			.get("pinned")
 			.or_else(|| Stored.get("isPinned"))
 			.and_then(Value::as_bool)
 			.unwrap_or(false),
 
-		IsPreview:Stored
+		IsPreview: Stored
 			.get("preview")
 			.or_else(|| Stored.get("isPreview"))
 			.and_then(Value::as_bool)
 			.unwrap_or(false),
 
-		IsGroupActive:Stored
+		IsGroupActive: Stored
 			.get("groupActive")
 			.or_else(|| Stored.get("isGroupActive"))
 			.and_then(Value::as_bool)
@@ -79,20 +78,15 @@ pub(crate) fn Fn(Key:&str, Stored:&Value) -> Window::DTO::Tab::Tab::TabTab {
 	}
 }
 
-
 use Common::{
 	Configuration::{DTO::Overrides, Provider::ConfigurationProvider as _},
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Window,
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
 
 use super::super::{

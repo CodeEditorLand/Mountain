@@ -1,5 +1,4 @@
 impl WindServiceAdaptersWindServiceAdapter {
-
 	/// Builds the Wind file service from the runtime's reader and writer
 	/// providers.
 	///
@@ -9,14 +8,13 @@ impl WindServiceAdaptersWindServiceAdapter {
 
 		Ok(WindFileService::new(
 			{
-				let Eliminated:Arc<dyn Reader::ContractReader> =
+				let Eliminated: Arc<dyn Reader::ContractReader> =
 					self.runtime.Environment.Require();
 
 				Eliminated
 			},
-
 			{
-				let Eliminated:Arc<dyn Writer::ContractWriter> =
+				let Eliminated: Arc<dyn Writer::ContractWriter> =
 					self.runtime.Environment.Require();
 
 				Eliminated

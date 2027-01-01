@@ -1,14 +1,13 @@
 impl ServerServer {
-
 	/// Encodes a server-initiated `Promise` request to a renderer channel.
 	pub fn Request_Client(
 		&mut self,
 
-		Channel:&str,
+		Channel: &str,
 
-		Command:&str,
+		Command: &str,
 
-		Arg:&Value,
+		Arg: &Value,
 	) -> (i64, Vec<u8>) {
 		let ID = self.Next_Client_ID;
 
@@ -16,16 +15,11 @@ impl ServerServer {
 
 		(
 			ID,
-
 			Protocol::Encode::EncodeRequest::Fn(
 				RequestType::Promise::Const,
-
 				ID,
-
 				Channel,
-
 				Command,
-
 				Arg,
 			),
 		)

@@ -2,14 +2,13 @@
 
 /// Inspects one configuration key for the requested overrides.
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Configuration) async fn Fn(
-	run_time:&Arc<ApplicationRunTime>,
+	run_time: &Arc<ApplicationRunTime>,
 
-	Key:String,
+	Key: String,
 
-	Overrides:Overrides::DTOOverrides,
+	Overrides: Overrides::DTOOverrides,
 ) -> Result<Value, String> {
-
-	let provider:Arc<dyn Configuration::Inspector::ConfigurationInspector> =
+	let provider: Arc<dyn Configuration::Inspector::ConfigurationInspector> =
 		run_time.Environment.Require();
 
 	let result = provider.InspectConfigurationValue(Key, Overrides).await;
@@ -32,7 +31,6 @@ use Common::{
 	Configuration::{DTO::Overrides, Inspector::ConfigurationInspector as _},
 	Environment::Requires::EnvironmentRequires as _,
 };
-
 use serde_json::Value;
 
 use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;

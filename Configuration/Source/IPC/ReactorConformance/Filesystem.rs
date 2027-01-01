@@ -5,15 +5,16 @@
 //! - `Fn()` builds one behavioural `Suite` named `"FileSystem::Differential"`
 //!   for family `"FileSystem"`.
 //! - With `ReactorCommands` compiled, the suite iterates
-//!   `CommandDescriptor::All::File::Fn()` in table order (strict ascending
-//!   wire order) and appends the cases registered for each wire. A descriptor
-//!   wire with no registered cases appends a `Gap` check so it can never be
+//!   `CommandDescriptor::All::File::Fn()` in table order (strict ascending wire
+//!   order) and appends the cases registered for each wire. A descriptor wire
+//!   with no registered cases appends a `Gap` check so it can never be
 //!   certified `Exact`.
 //! - For the six context-free wires (`file:exists`, `file:readFile`,
 //!   `file:readdir`, `file:realpath`, `file:stat`, `file:writeFile`) each case
-//!   compares the native handler with `CommandRuntime::Dispatch::Try::Fn::<Slice::File>` and
-//!   records `Passed` only on exact outcome parity (metadata shape, size, type
-//!   and bytes for writes).
+//!   compares the native handler with
+//!   `CommandRuntime::Dispatch::Try::Fn::<Slice::File>` and records `Passed`
+//!   only on exact outcome parity (metadata shape, size, type and bytes for
+//!   writes).
 //! - For the six detached write wires (`file:cloneFile`, `file:copy`,
 //!   `file:delete`, `file:mkdir`, `file:move`, `file:rename`) the native
 //!   handlers require an `ApplicationRunTime`, which this in-process suite
@@ -30,8 +31,8 @@
 //!   suite detects drift between the two paths but does not independently
 //!   specify expected results. For the six detached write wires the documented
 //!   native contract is the oracle; the native handler itself is not invoked.
-//! - Fixtures live under a unique `Runtime::TempDirectory` removed when the suite
-//!   finishes; cases never depend on the current working directory.
+//! - Fixtures live under a unique `Runtime::TempDirectory` removed when the
+//!   suite finishes; cases never depend on the current working directory.
 
 use Reactor::Conformance::{Check, Suite};
 
@@ -82,17 +83,14 @@ mod WriteFile;
 
 /// Builds the differential filesystem conformance suite.
 pub fn Fn() -> Suite {
-
 	#[cfg(feature = "ReactorCommands")]
 	{
 		super::Runtime::Run(async {
 			let Dir = super::Runtime::TempDirectory::Fn("filesystem");
 
-			let mut Checks:Vec<Check> = Vec::new();
+			let mut Checks: Vec<Check> = Vec::new();
 
-			for Descriptor in crate::IPC::CommandDescriptor::All::File::Fn()
-
-			{
+			for Descriptor in crate::IPC::CommandDescriptor::All::File::Fn() {
 				let Wire = Descriptor.wire;
 
 				match Wire {
@@ -147,11 +145,8 @@ pub fn Fn() -> Suite {
 					Unknown => {
 						Checks.push(Check::Gap(
 							format!("{Unknown}/no-differential-oracle"),
-
 							Unknown,
-
 							"FileSystem",
-
 							"no differential oracle is registered for this descriptor wire",
 						));
 					},
@@ -166,16 +161,11 @@ pub fn Fn() -> Suite {
 	{
 		Suite::new(
 			"FileSystem::Differential",
-
 			"FileSystem",
-
 			vec![Check::Unsupported(
 				"filesystem/differential-oracle",
-
 				"FileSystem",
-
 				"FileSystem",
-
 				"ReactorCommands not compiled: no descriptor wires are available to compare",
 			)],
 		)

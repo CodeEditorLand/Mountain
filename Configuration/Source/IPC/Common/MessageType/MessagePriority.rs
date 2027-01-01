@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `MessageTypeMessagePriorityEnumType`: priority ladder `Low = 0`, `Normal = 1` (default), `High = 2`,
-//!   `Critical = 3`, ordered for `<` / `>` comparisons.
+//! - `MessageTypeMessagePriorityEnumType`: priority ladder `Low = 0`, `Normal =
+//!   1` (default), `High = 2`, `Critical = 3`, ordered for `<` / `>`
+//!   comparisons.
 //! - `Default` yields `Normal`.
 //!
 //! ## Limits
@@ -13,7 +14,8 @@
 
 pub mod ImplDefault;
 
-/// Priority carried by an `IPCMessage::MessageTypeIPCMessage` or `IPCCommand::MessageTypeIPCCommandRow`.
+/// Priority carried by an `IPCMessage::MessageTypeIPCMessage` or
+/// `IPCCommand::MessageTypeIPCCommandRow`.
 #[derive(
 	Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize,
 )]

@@ -2,31 +2,27 @@
 
 /// Applies the parsed `title` option and emits `WebviewOptionsChanged`.
 pub(crate) async fn Fn(
-	env:&MountainEnvironment,
+	env: &MountainEnvironment,
 
-	handle:String,
+	handle: String,
 
-	options_value:Value,
+	options_value: Value,
 ) -> Result<(), Error_Common::ErrorCommon> {
-
 	dev_log!(
 		"extensions",
-
 		"[WebviewProvider] Setting options for Webview: {}",
-
 		handle
 	);
 
 	match env.ApplicationHandle.get_webview_window(&handle) {
 		Some(webview_window) => {
-			let options_map:BBTreeMap<String, Value> = serde_json::from_value(
+			let options_map: BBTreeMap<String, Value> = serde_json::from_value(
 				options_value.clone(),
 			)
 			.map_err(|error| {
 				Error_Common::ErrorCommon::SerializationError {
-					Description:format!(
+					Description: format!(
 						"Failed to parse Webview options: {}",
-
 						error
 					),
 				}
@@ -37,9 +33,8 @@ pub(crate) async fn Fn(
 				Some(title) => {
 					webview_window.set_title(title).map_err(|error| {
 						Error_Common::ErrorCommon::UserInterfaceInteraction {
-							Reason:format!(
+							Reason: format!(
 								"Failed to set Webview title: {}",
-
 								error
 							),
 						}
@@ -77,14 +72,12 @@ pub(crate) async fn Fn(
 	env.ApplicationHandle
 		.emit::<Value>(
 			SkyEvent::Enum::WebviewOptionsChanged.AsStr(),
-
 			json!({ "Handle": handle, "Options": options_value }),
 		)
 		.map_err(|error| {
 			Error_Common::ErrorCommon::IPCError {
-				Description:format!(
+				Description: format!(
 					"Failed to emit Webview options changed event: {}",
-
 					error
 				),
 			}
@@ -101,16 +94,12 @@ use Common::{
 	IPC,
 	IPC::{Provider::IPCProviderTrait as _, SkyEvent},
 };
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
+use bbtree::unsync::BBTreeMap;
 
 use super::super::super::super::super::{
 	MountainEnvironment::MountainEnvironment,
 	Utility,
 };
-
 use crate::dev_log;
-
-use bbtree::unsync::BBTreeMap;

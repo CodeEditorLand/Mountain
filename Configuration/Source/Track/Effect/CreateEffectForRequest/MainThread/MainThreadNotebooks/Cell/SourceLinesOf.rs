@@ -2,8 +2,7 @@
 
 /// Splits a cell source (string or line array) into the ext-host `source`
 /// line array.
-pub(in super::super) fn Fn(Source:&Value) -> Vec<String> {
-
+pub(in super::super) fn Fn(Source: &Value) -> Vec<String> {
 	match Source {
 		Value::Array(Items) => {
 			Items

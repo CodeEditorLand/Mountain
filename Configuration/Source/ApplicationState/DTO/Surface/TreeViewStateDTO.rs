@@ -10,8 +10,8 @@
 //! - `IsNative() -> bool` and `IsProxy() -> bool`: true when `Provider` or
 //!   `SideCarIdentifier` is `Some`.
 //! - `CheckboxStates` holds per-item checkbox state keyed by tree item handle
-//!   (written by the `tree:checkboxChanged` IPC handler), `ExpandedNodes`
-//!   holds per-item expansion state keyed by tree item handle, `SelectedHandles`
+//!   (written by the `tree:checkboxChanged` IPC handler), `ExpandedNodes` holds
+//!   per-item expansion state keyed by tree item handle, `SelectedHandles`
 //!   holds the ordered selection, and `HasResolve` caches the `$hasResolve`
 //!   answer (written by `tree:hasResolve`). `SetExpanded` and `SetSelection`
 //!   own the per-item state writes; `PersistTreeViewState` /
@@ -31,53 +31,54 @@
 /// provider. Not serialisable because `Provider` holds `Arc<dyn Trait>`.
 #[derive(Clone)]
 pub struct SurfaceTreeViewStateDTO {
-
 	/// The unique identifier for this tree view.
-	pub ViewIdentifier:String,
+	pub ViewIdentifier: String,
 
 	/// A reference to the native provider, if one exists for this view.
 	/// This will be `None` for extension-provided (proxied) tree views.
-	pub Provider:Option<Arc<dyn TreeView::Provider::TreeViewProviderTrait + Send + Sync>>,
+	pub Provider: Option<
+		Arc<dyn TreeView::Provider::TreeViewProviderTrait + Send + Sync>,
+	>,
 
 	/// The identifier of the sidecar process that hosts the provider logic.
 	/// This will be `Some` for extension-provided (proxied) tree views.
-	pub SideCarIdentifier:Option<String>,
+	pub SideCarIdentifier: Option<String>,
 
 	/// Whether the tree view supports selecting multiple items.
-	pub CanSelectMany:bool,
+	pub CanSelectMany: bool,
 
 	/// Whether the tree view supports drag and drop for its items.
-	pub HasHandleDrag:bool,
+	pub HasHandleDrag: bool,
 
 	/// Whether the tree view supports dropping items onto it.
-	pub HasHandleDrop:bool,
+	pub HasHandleDrop: bool,
 
 	/// An optional message to display in the tree view's UI.
-	pub Message:Option<String>,
+	pub Message: Option<String>,
 
 	/// The title of the tree view.
-	pub Title:Option<String>,
+	pub Title: Option<String>,
 
 	/// An optional description that appears with the title.
-	pub Description:Option<String>,
+	pub Description: Option<String>,
 
 	/// Badge to display on the tree view (typically a count or string)
-	pub Badge:Option<String>,
+	pub Badge: Option<String>,
 
 	/// Whether the tree view panel is currently visible in the workbench.
-	pub IsVisible:bool,
+	pub IsVisible: bool,
 
 	/// Per-item checkbox state keyed by tree item handle.
-	pub CheckboxStates:Arc<BBTreeMap<String, bool>>,
+	pub CheckboxStates: Arc<BBTreeMap<String, bool>>,
 
 	/// Per-item expansion state keyed by tree item handle.
-	pub ExpandedNodes:Arc<BBTreeMap<String, bool>>,
+	pub ExpandedNodes: Arc<BBTreeMap<String, bool>>,
 
 	/// Ordered selected tree item handles.
-	pub SelectedHandles:Arc<Vec<String>>,
+	pub SelectedHandles: Arc<Vec<String>>,
 
 	/// Whether the provider implements `resolveTreeItem` (`$hasResolve`).
-	pub HasResolve:bool,
+	pub HasResolve: bool,
 }
 
 mod Support;
@@ -103,5 +104,4 @@ pub mod IsProxy;
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use Common::{TreeView, TreeView::Provider::TreeViewProviderTrait as _};

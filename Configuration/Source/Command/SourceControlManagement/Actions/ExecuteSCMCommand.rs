@@ -36,24 +36,21 @@
 /// commit message, a missing workspace folder, a `RunGit` failure, or a
 /// non-zero git exit.
 pub async fn ExecuteSCMCommand(
-	State:State<'_, Arc<ApplicationState>>,
+	State: State<'_, Arc<ApplicationState>>,
 
-	CommandName:String,
+	CommandName: String,
 
-	Arguments:Value,
+	Arguments: Value,
 ) -> Result<Value, String> {
-
 	dev_log!("commands", "executing SCM command: {}", CommandName);
 
 	let CWD = RepositoryCWD::Fn(State.inner())?;
 
-	let GitArgs:Vec<String> = match CommandName.as_str() {
+	let GitArgs: Vec<String> = match CommandName.as_str() {
 		"git.commit" | "commit" => {
 			vec![
 				"commit".into(),
-
 				"-m".into(),
-
 				M!(Arguments
 				|> Str
 				|> Map(str::to_owned)
@@ -107,7 +104,6 @@ pub async fn ExecuteSCMCommand(
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-
 use tauri::{State, command};
 
 use crate::{

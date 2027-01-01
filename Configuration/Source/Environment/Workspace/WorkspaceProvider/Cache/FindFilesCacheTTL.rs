@@ -9,7 +9,7 @@
 /// during Cmd+P fuzzy match (typically 5-10 calls in 200 ms) AND per
 /// breadcrumb / quick-pick refresh; each walk traverses tens of thousands of
 /// files, so a cache lookup short-circuits all but the first walk in a burst.
-pub(crate) const Const:Duration = Duration::from_millis(2500);
+pub(crate) const Const: Duration = Duration::from_millis(2500);
 
 use std::{path::PathBuf, sync::{
 		Arc,
@@ -51,4 +51,3 @@ use crate::{
 	VSCode::workbench::api::common::extHostTypeConverters::GlobPattern::to::ExtractRelativeBase,
 	dev_log,
 };
-

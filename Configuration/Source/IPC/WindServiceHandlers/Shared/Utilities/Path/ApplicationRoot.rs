@@ -17,7 +17,8 @@
 //! written by `Set`.
 
 /// The cached real path of `/Static/Application/`.
-pub(crate) static Root:std::sync::OnceLock<String> = std::sync::OnceLock::new();
+pub(crate) static Root: std::sync::OnceLock<String> =
+	std::sync::OnceLock::new();
 
 /// Returns the cached static application root, if set.
 pub mod Get;

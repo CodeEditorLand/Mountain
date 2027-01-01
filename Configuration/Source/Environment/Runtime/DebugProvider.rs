@@ -67,13 +67,14 @@
 //!   `ExtHostDebugService` method names; Cocoon's reverse dispatcher must map
 //!   them to the ext-host proxy for delivery.
 //! - Native renderer ownership decision: extension-host debug sessions,
-//!   breakpoints, adapter descriptors, stack focus and DAP messages are owned by
-//!   stock `MainThreadDebugService` / `IDebugService` / `DebugAdapterManager` on
-//!   the native renderer path (`NativeExtensionHostRPC::IsActive()` is true once
-//!   Wind's native extension-host port relays a frame). On that path
-//!   Mountain-native debug sessions and the parallel Mountain session/breakpoint
-//!   store are explicitly unsupported: the `Debug::ContractDebug` boundary answers
-//!   `StartDebugging`, `StopDebugging`, `SendCommand`, `Evaluate`,
+//!   breakpoints, adapter descriptors, stack focus and DAP messages are owned
+//!   by stock `MainThreadDebugService` / `IDebugService` /
+//!   `DebugAdapterManager` on the native renderer path
+//!   (`NativeExtensionHostRPC::IsActive()` is true once Wind's native
+//!   extension-host port relays a frame). On that path Mountain-native debug
+//!   sessions and the parallel Mountain session/breakpoint store are explicitly
+//!   unsupported: the `Debug::ContractDebug` boundary answers `StartDebugging`,
+//!   `StopDebugging`, `SendCommand`, `Evaluate`,
 //!   configuration-provider/adapter-factory registration, tracker/visualizer
 //!   registration, `GetBreakpoints`, `AddBreakpoints` and `RemoveBreakpoints`
 //!   with a structured `NotImplemented` refusal, active-session/stack/console
@@ -113,8 +114,8 @@
 //!   nothing; debug events fan out out-of-band through Cocoon
 //!   `ExtHostDebugService` `$accept*` notifications and `sky://debug/*` events.
 //!
-//! Cohesive mechanism: the Debug::ContractDebug impl delegates to the child modules;
-//! splitting the impl would separate one provider surface.
+//! Cohesive mechanism: the Debug::ContractDebug impl delegates to the child
+//! modules; splitting the impl would separate one provider surface.
 
 /// Connects to a debug adapter over a Unix pipe or Windows named pipe.
 pub mod ConnectPipeServerAdapter;
@@ -162,14 +163,13 @@ pub use Helpers::*;
 /// parallel Mountain session/breakpoint store are explicitly unsupported.
 /// Non-native shells (no renderer relay) keep the full fallback behavior.
 pub(crate) fn IsStockDebugOwner() -> bool {
-
 	crate::IPC::WindServiceHandlers::ExtensionManagement::Cocoon::NativeExtensionHostRPC::IsActive()
 }
 
 /// Generated descriptor address of the stock-owned debug start row
 /// (`MainThreadDebugServiceShape.$startDebugging`, generated from the upstream
 /// MainThreadProtocol facts into `Generated/Transport/SurfaceDescriptor.rs`).
-const STOCK_DEBUG_DESCRIPTOR_ID:&str =
+const STOCK_DEBUG_DESCRIPTOR_ID: &str =
 	"MainThreadProtocol:MainThreadDebugServiceShape.$startDebugging";
 
 /// Admits one Mountain debug fallback operation through the generated
@@ -180,8 +180,7 @@ const STOCK_DEBUG_DESCRIPTOR_ID:&str =
 /// `Owner_Gate`) is the only admitted owner and the Mountain fallback is
 /// refused; outside that path the fallback is admitted. No local owner-gate
 /// table is stored here.
-pub(crate) fn AdmitDebugFallback(Feature:&str) -> Result<(), String> {
-
+pub(crate) fn AdmitDebugFallback(Feature: &str) -> Result<(), String> {
 	if !IsStockDebugOwner() {
 		return Ok(());
 	}
@@ -207,10 +206,11 @@ pub(crate) fn AdmitDebugFallback(Feature:&str) -> Result<(), String> {
 
 /// Structured `NotImplemented` refusal for the Mountain-native debug fallback
 /// while the stock renderer owns the native debug path.
-pub(crate) fn RequireDebugFallback(Feature:&str) -> Result<(), Error_Common::ErrorCommon> {
-
-	AdmitDebugFallback(Feature).map_err(|Why| Error_Common::ErrorCommon::NotImplemented {
-		FeatureName: Why,
+pub(crate) fn RequireDebugFallback(
+	Feature: &str,
+) -> Result<(), Error_Common::ErrorCommon> {
+	AdmitDebugFallback(Feature).map_err(|Why| {
+		Error_Common::ErrorCommon::NotImplemented { FeatureName: Why }
 	})
 }
 

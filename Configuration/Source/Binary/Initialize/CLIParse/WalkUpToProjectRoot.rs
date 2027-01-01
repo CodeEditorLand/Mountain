@@ -20,27 +20,19 @@
 /// directory, `current_dir()` is the build folder, which has no source files.
 /// Walking up to the nearest project root gives extensions a workspace folder
 /// they can actually scan.
-pub(super) fn Fn(Start:&Path) -> PathBuf {
-
-	const Markers:&[&str] = &[
+pub(super) fn Fn(Start: &Path) -> PathBuf {
+	const Markers: &[&str] = &[
 		"Cargo.toml",
-
 		"package.json",
-
 		".git",
-
 		"pyproject.toml",
-
 		"go.mod",
-
 		"pnpm-workspace.yaml",
-
 		"deno.json",
-
 		"deno.jsonc",
 	];
 
-	let mut Cursor:&Path = Start;
+	let mut Cursor: &Path = Start;
 
 	loop {
 		for Marker in Markers {

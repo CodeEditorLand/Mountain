@@ -1,5 +1,4 @@
 impl WindServiceAdaptersWindConfigurationService {
-
 	/// Reads the value of `key` with default overrides.
 	///
 	/// # Errors
@@ -8,7 +7,7 @@ impl WindServiceAdaptersWindConfigurationService {
 	pub async fn GetValue(
 		&self,
 
-		key:String,
+		key: String,
 	) -> Result<serde_json::Value, String> {
 		M!(self
 			.provider

@@ -5,13 +5,12 @@
 /// Ordering: the map is read under the guard (or the latest immutable snapshot
 /// under `ReactorTerminalState`), the guard is released, and only then is the
 /// event emitted.
-pub(super) fn Fn<F>(Terminals:&TerminalState, Emit:F) -> usize
+pub(super) fn Fn<F>(Terminals: &TerminalState, Emit: F) -> usize
 where
 	F: Fn(&str, Value) -> bool, {
+	let mut Count: usize = 0;
 
-	let mut Count:usize = 0;
-
-	let mut Payloads:Vec<Value> = Vec::new();
+	let mut Payloads: Vec<Value> = Vec::new();
 
 	for (TerminalID, Name, PID) in Terminals.ActiveIdentities() {
 		Payloads.push(serde_json::json!({

@@ -1,10 +1,12 @@
 /// Idle age, in seconds, after which a collaboration session is pruned.
-pub(in crate::IPC::AdvancedFeatures::Model::Features) const Const:u64 = 300;
+pub(in crate::IPC::AdvancedFeatures::Model::Features) const Const: u64 = 300;
 
-use std::{sync::{Arc, Mutex}, time::{Duration, SystemTime}};
+use std::{
+	sync::{Arc, Mutex},
+	time::{Duration, SystemTime},
+};
 
 use tauri::Emitter;
-
 use tokio::time::interval;
 
 use crate::{

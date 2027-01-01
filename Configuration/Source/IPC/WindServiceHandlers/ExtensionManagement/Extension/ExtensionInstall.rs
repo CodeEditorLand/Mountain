@@ -30,9 +30,9 @@
 //!   the registry metadata carries one, verifies a registry-published signature
 //!   archive against the staged VSIX unless the options carry
 //!   `donotVerifySignature: true`/`verifySignature: false`, and leaves the
-//!   cached VSIX under `<FiddeeRoot>/cache/extensions/`. An install argument object carrying a
-//!   `sha256`/`checksum`/`hash` digest is verified against the local VSIX with
-//!   `VSIXInstaller::Verify_SHA256` before extraction.
+//!   cached VSIX under `<FiddeeRoot>/cache/extensions/`. An install argument
+//!   object carrying a `sha256`/`checksum`/`hash` digest is verified against
+//!   the local VSIX with `VSIXInstaller::Verify_SHA256` before extraction.
 //! - Signature verification is opt-in and caller-supplied. An install argument
 //!   object (in `Args[0]` or the options object `Args[1]`) may carry
 //!   `signatureArchivePath`/`signatureArchive` (camelCase or PascalCase) with

@@ -4,7 +4,6 @@
 /// path or cache filename.
 #[test]
 fn rejects_unsafe_segments() {
-
 	assert!(Hosted::ExtensionCompatibility::Is_Safe_Registry_Segment(
 		"publisher"
 	));

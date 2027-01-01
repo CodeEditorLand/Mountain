@@ -2,21 +2,20 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl DebugDebugStateRow {
-
 	/// Appends one line to `SessionID`'s debug console buffer and returns the
 	/// updated `{ sessionId, lines }` snapshot.
 	pub fn AppendDebugConsole(
 		&self,
 
-		SessionID:&str,
+		SessionID: &str,
 
-		Category:&str,
+		Category: &str,
 
-		Output:&str,
+		Output: &str,
 	) -> serde_json::Value {
 		let Key = SessionID.to_string();
 
-		let mut Lines:Vec<serde_json::Value> = self
+		let mut Lines: Vec<serde_json::Value> = self
 			.DebugConsoles
 			.read(&Key, |_, Entry| {
 				Entry
@@ -55,26 +54,25 @@ impl DebugDebugStateRow {
 
 #[cfg(feature = "ReactorDebug")]
 impl DebugDebugStateRow {
-
 	/// Appends one line to `SessionID`'s debug console buffer and returns the
 	/// updated `{ sessionId, lines }` snapshot.
 	pub async fn AppendDebugConsole(
 		&self,
 
-		SessionID:&str,
+		SessionID: &str,
 
-		Category:&str,
+		Category: &str,
 
-		Output:&str,
+		Output: &str,
 	) -> serde_json::Value {
 		self.Sessions.AppendConsole(SessionID, Category, Output).await
 	}
 }
 
 use std::sync::{
-		Arc,
-		atomic::{AtomicU64, Ordering},
-	};
+	Arc,
+	atomic::{AtomicU64, Ordering},
+};
 
 use parking_lot::Mutex;
 

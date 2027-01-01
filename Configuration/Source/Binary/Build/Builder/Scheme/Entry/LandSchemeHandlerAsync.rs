@@ -27,19 +27,21 @@
 /// 	},
 /// );
 /// ```
-pub fn Fn<R:tauri::Runtime>(
-	_ctx:tauri::UriSchemeContext<'_, R>,
+pub fn Fn<R: tauri::Runtime>(
+	_ctx: tauri::UriSchemeContext<'_, R>,
 
-	request:tauri::http::request::Request<Vec<u8>>,
+	request: tauri::http::request::Request<Vec<u8>>,
 
-	responder:tauri::UriSchemeResponder,
+	responder: tauri::UriSchemeResponder,
 ) {
-
 	// A per-request OS thread is unbounded and pays ~100µs of spawn cost for
 	// every asset; the shared blocking pool reuses workers and is bounded.
 	// The handler does synchronous (possibly loopback HTTP) work, so it must
 	// not run on the UI thread that invokes this callback.
-	Hosted::Execution::Spawn::Tauri_Blocking(Hosted::Execution::Lane::ExecutionLane::Background, move || {
-		responder.respond(super::LandSchemeHandler::Fn(&request));
-	});
+	Hosted::Execution::Spawn::Tauri_Blocking(
+		Hosted::Execution::Lane::ExecutionLane::Background,
+		move || {
+			responder.respond(super::LandSchemeHandler::Fn(&request));
+		},
+	);
 }

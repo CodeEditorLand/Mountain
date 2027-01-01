@@ -12,8 +12,8 @@
 //!   `configuration`.
 //! - `setLanguageConfiguration`, `changeLanguage`, `setLanguageStatus` and
 //!   `removeLanguageStatus` delegate to the matching
-//!   `LanguageFeature::Registry::ContractRegistryTrait` method on the run-time environment;
-//!   provider errors propagate as effect error strings.
+//!   `LanguageFeature::Registry::ContractRegistryTrait` method on the run-time
+//!   environment; provider errors propagate as effect error strings.
 //! - `setLanguageConfiguration` mirrors `wordPattern` to the ext host through
 //!   `MainThread::Families::MainThreadServices::SendSetWordDefinitions::Fn`.
 //!
@@ -31,12 +31,11 @@
 ///
 /// The effect currently resolves to `Ok`; an unknown method returns `None`
 /// before an effect is built.
-pub fn Fn<R:Runtime>(
-	MethodName:&str,
+pub fn Fn<R: Runtime>(
+	MethodName: &str,
 
-	Parameters:Value,
+	Parameters: Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		"Languages.GetAll" => {
 			effect!(run_time, {
@@ -54,8 +53,10 @@ pub fn Fn<R:Runtime>(
 					.range_cloned::<String, _>(..)
 					.collect();
 
-				let mut merged:BBTreeMap<String, serde_json::Map<String, Value>> =
-					BBTreeMap::new();
+				let mut merged: BBTreeMap<
+					String,
+					serde_json::Map<String, Value>,
+				> = BBTreeMap::new();
 
 				for DTO in Snapshot.values() {
 					let Contributes =
@@ -84,7 +85,6 @@ pub fn Fn<R:Runtime>(
 
 								seed.insert(
 									"extensions".to_string(),
-
 									json!([]),
 								);
 
@@ -92,7 +92,6 @@ pub fn Fn<R:Runtime>(
 
 								seed.insert(
 									"filenamePatterns".to_string(),
-
 									json!([]),
 								);
 
@@ -100,7 +99,6 @@ pub fn Fn<R:Runtime>(
 
 								seed.insert(
 									"configuration".to_string(),
-
 									Value::Null,
 								);
 
@@ -108,14 +106,12 @@ pub fn Fn<R:Runtime>(
 							});
 
 						let merge_array =
-							|Target:&mut serde_json::Map<String, Value>,
-							 key:&str,
-							 incoming:&Value| {
+							|Target: &mut serde_json::Map<String, Value>,
+							 key: &str,
+							 incoming: &Value| {
 								let incoming_arr = M!(Let_Some(
 									incoming.get(key).and_then(Value::as_array),
-
 									incoming_arr,
-
 									{
 										return;
 									}
@@ -131,7 +127,6 @@ pub fn Fn<R:Runtime>(
 											if !bucket_arr
 												.iter()
 												.any(|e| e == v)
-
 											{
 												bucket_arr.push(v.clone());
 											}
@@ -156,13 +151,11 @@ pub fn Fn<R:Runtime>(
 							|> Key("configuration")
 							|> Map(Value::is_null)
 							|> Or(true))
-
 						{
 							match M!(Entry |> Key("configuration")) {
 								Some(cfg) => {
 									Existing.insert(
 										"configuration".to_string(),
-
 										cfg.clone(),
 									);
 								},
@@ -173,14 +166,12 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
-				let result:Vec<Value> =
+				let result: Vec<Value> =
 					merged.into_values().map(Value::Object).collect();
 
 				dev_log!(
 					"ipc",
-
 					"[Languages.GetAll] returning {} languages",
-
 					result.len()
 				);
 
@@ -228,7 +219,6 @@ pub fn Fn<R:Runtime>(
 					.Environment
 					.SetLanguageConfiguration(
 						LanguageID.clone(),
-
 						Configuration.clone(),
 					)
 					.await
@@ -384,16 +374,12 @@ pub fn Fn<R:Runtime>(
 	}
 }
 
-
 use Common::LanguageFeature::Registry::ContractRegistryTrait as _;
-
 use serde_json::{Value, json};
-
 use tauri::Runtime;
+use bbtree::unsync::BBTreeMap;
 
 use crate::{
 	Track::Effect::MappedEffectType::MappedEffect::MappedEffectTypeMappedEffect as MappedEffect,
 	dev_log,
 };
-
-use bbtree::unsync::BBTreeMap;

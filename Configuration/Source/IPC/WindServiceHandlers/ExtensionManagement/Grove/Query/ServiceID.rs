@@ -11,9 +11,8 @@
 
 /// Extracts the required `serviceID` string from a payload object.
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(
-	Payload:&Value,
+	Payload: &Value,
 ) -> Option<String> {
-
 	Payload
 		.get("serviceID")
 		.or_else(|| Payload.get("service_id"))

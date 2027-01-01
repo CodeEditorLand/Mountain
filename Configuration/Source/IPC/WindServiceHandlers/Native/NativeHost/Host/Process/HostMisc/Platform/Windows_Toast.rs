@@ -4,16 +4,13 @@
 /// and answers whether the PowerShell script exited successfully.
 #[cfg(windows)]
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn(
-	Title:&str,
+	Title: &str,
 
-	Body:&str,
+	Body: &str,
 ) -> bool {
-
 	let XML = format!(
 		"<toast><visual><binding template=\"ToastText02\"><text id=\"1\">{}</text><text id=\"2\">{}</text></binding></visual></toast>",
-
 		super::XML_Escape::Fn(Title),
-
 		super::XML_Escape::Fn(Body)
 	);
 
@@ -35,14 +32,10 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostM
 	Hosted::Process::Run::Block(
 		&Hosted::Process::Specification::New("powershell").With_Arguments([
 			"-NoProfile",
-
 			"-NonInteractive",
-
 			"-EncodedCommand",
-
 			Encoded.as_str(),
 		]),
-
 		&Hosted::Process::Cancellation::New(),
 	)
 	.is_ok_and(|Output| Output.Success)
@@ -55,4 +48,3 @@ use serde_json::{Value, json};
 use tauri::{AppHandle, Manager};
 
 use crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::{ ArgBool::Fn as ArgBool, ArgString::Fn as ArgString };
-

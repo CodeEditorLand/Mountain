@@ -16,11 +16,10 @@
 
 /// Attaches the IPC server handle the reporter reads from.
 pub(crate) fn Fn(
-	Reporter:&mut Struct,
+	Reporter: &mut Struct,
 
 	Server:Arc<crate::IPC::TauriIPCServer::Server::TauriIPCServer::ServerTauriIPCServer>,
 ) {
-
 	Reporter.ipc_server = Some(Server);
 }
 

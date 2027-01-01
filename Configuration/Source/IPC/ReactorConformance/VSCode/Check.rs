@@ -4,8 +4,8 @@
 //!
 //! - `Fn(Name, Endpoint, Family, Body)` runs `Body`; a normal return records
 //!   `Passed`, a panic records `Failed` with the panic message.
-//! - The check name is `"{Endpoint}/{Name}"`, the endpoint is `Endpoint` and the
-//!   family is `Family`.
+//! - The check name is `"{Endpoint}/{Name}"`, the endpoint is `Endpoint` and
+//!   the family is `Family`.
 //! - `Windows_Only(Name, Endpoint, Family, Body)` behaves like `Fn` on Windows
 //!   and records one `Unsupported` check on other platforms.
 //!
@@ -21,15 +21,14 @@ use Reactor::Conformance::Check as Conformance_Check;
 /// Runs one behavioural VS Code-oracle check and converts a panic into
 /// `Failed`.
 pub fn Fn(
-	Name:&str,
+	Name: &str,
 
-	Endpoint:&str,
+	Endpoint: &str,
 
-	Family:&str,
+	Family: &str,
 
-	Body:impl FnOnce(),
+	Body: impl FnOnce(),
 ) -> Conformance_Check {
-
 	let Check_Name = format!("{Endpoint}/{Name}");
 
 	match std::panic::catch_unwind(std::panic::AssertUnwindSafe(Body)) {
@@ -38,11 +37,8 @@ pub fn Fn(
 		Err(Payload) => {
 			Conformance_Check::Failed(
 				Check_Name,
-
 				Endpoint,
-
 				Family,
-
 				if let Some(Text) = Payload.downcast_ref::<&str>() {
 					(*Text).to_string()
 				} else if let Some(Text) = Payload.downcast_ref::<String>() {
@@ -59,25 +55,21 @@ pub fn Fn(
 /// Runs a Windows-only path-spelling check; other platforms record one
 /// `Unsupported` check.
 pub fn Windows_Only(
-	Name:&str,
+	Name: &str,
 
-	Endpoint:&str,
+	Endpoint: &str,
 
-	Family:&str,
+	Family: &str,
 
-	Body:impl FnOnce(),
+	Body: impl FnOnce(),
 ) -> Conformance_Check {
-
 	if cfg!(windows) {
 		Fn(Name, Endpoint, Family, Body)
 	} else {
 		Conformance_Check::Unsupported(
 			format!("{Endpoint}/{Name}"),
-
 			Endpoint,
-
 			Family,
-
 			"VS Code Windows path-spelling oracle is not applicable on this platform",
 		)
 	}

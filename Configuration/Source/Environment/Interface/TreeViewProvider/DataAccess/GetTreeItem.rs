@@ -24,20 +24,16 @@
 /// Returns `TreeViewProviderNotFound` when the view is unknown or has no
 /// provider, and propagates native and RPC errors.
 pub(crate) async fn Fn(
-	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	env: &crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	view_identifier:String,
+	view_identifier: String,
 
-	element_handle:String,
+	element_handle: String,
 ) -> Result<Value, Error_Common::ErrorCommon> {
-
 	dev_log!(
 		"extensions",
-
 		"[TreeViewProvider] Getting item for view '{}', handle: {}",
-
 		view_identifier,
-
 		element_handle
 	);
 
@@ -57,27 +53,23 @@ pub(crate) async fn Fn(
 					match info.SideCarIdentifier {
 						Some(side_car_id) => {
 							return {
-								let Eliminated:Arc<dyn IPC::Provider::IPCProviderTrait> =
-									env.Require();
+								let Eliminated: Arc<
+									dyn IPC::Provider::IPCProviderTrait,
+								> = env.Require();
 
 								Eliminated
 							}
 							.SendRequestToSideCar(
 								side_car_id,
-
 								format!(
 									"{}$getTreeItem",
-
 									Target::Enum::ExtHostTreeView
 										.GetTargetPrefix()
 								),
-
 								serde_json::json!([
 									view_identifier,
-
 									element_handle
 								]),
-
 								5000,
 							)
 							.await;
@@ -93,7 +85,7 @@ pub(crate) async fn Fn(
 	}
 
 	Err(Error_Common::ErrorCommon::TreeViewProviderNotFound {
-		ViewIdentifier:view_identifier,
+		ViewIdentifier: view_identifier,
 	})
 }
 
@@ -105,7 +97,6 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
-
 use serde_json::Value;
 
 use crate::dev_log;

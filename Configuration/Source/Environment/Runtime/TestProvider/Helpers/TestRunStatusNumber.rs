@@ -1,8 +1,9 @@
 //! # LibraryMountain::Environment::Runtime::TestProvider::Helpers::TestRunStatusNumber: leaf
 
 /// Maps a provider run status to the extHost `TestResultState` number.
-pub(crate) fn Fn(Status:&TestRunStatus::TestProviderTestRunStatusEnumType) -> u64 {
-
+pub(crate) fn Fn(
+	Status: &TestRunStatus::TestProviderTestRunStatusEnumType,
+) -> u64 {
 	match Status {
 		TestRunStatus::TestProviderTestRunStatusEnumType::Queued => 1,
 
@@ -27,11 +28,8 @@ use Common::{
 	Testing,
 	Testing::QualityTesting as _,
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
 
 use crate::{

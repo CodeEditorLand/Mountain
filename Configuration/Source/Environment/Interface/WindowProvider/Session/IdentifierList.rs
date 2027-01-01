@@ -1,8 +1,7 @@
 //! # LibraryMountain::Environment::Interface::WindowProvider::Session::IdentifierList: fn
 
 /// Normalises a list of opaque item values to identifier strings.
-pub(crate) fn Fn(Value_:Option<&Value>) -> Vec<String> {
-
+pub(crate) fn Fn(Value_: Option<&Value>) -> Vec<String> {
 	let mut Out = Vec::new();
 
 	if let Some(Value::Array(Items)) = Value_ {
@@ -18,7 +17,6 @@ pub(crate) fn Fn(Value_:Option<&Value>) -> Vec<String> {
 						.or_else(|| Object.get("label"))
 						.or_else(|| Object.get("handle"))
 						.and_then(Value::as_str)
-
 					{
 						Out.push(Text.to_string());
 					}
@@ -32,20 +30,15 @@ pub(crate) fn Fn(Value_:Option<&Value>) -> Vec<String> {
 	Out
 }
 
-
 use Common::{
 	Configuration::{DTO::Overrides, Provider::ConfigurationProvider as _},
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Window,
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
 
 use super::super::super::super::MountainEnvironment::{

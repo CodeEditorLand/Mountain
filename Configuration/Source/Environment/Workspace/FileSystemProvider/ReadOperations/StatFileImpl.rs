@@ -7,11 +7,10 @@
 ///
 /// Returns `Err` when path security rejects `path` or IO fails.
 pub(crate) async fn Fn(
-	env:&MountainEnvironment,
+	env: &MountainEnvironment,
 
-	path:&PathBuf,
+	path: &PathBuf,
 ) -> Result<Stat::DTOStat, Error_Common::ErrorCommon> {
-
 	Utility::PathSecurity::Fn::Fn(&env.ApplicationState, path)?;
 
 	let Port = Async::Adapter::New(Local::PortLocal::New());
@@ -36,18 +35,18 @@ pub(crate) async fn Fn(
 	}
 
 	Ok(Stat::DTOStat {
-		CreationTime:Metadata.Created_Millis(),
+		CreationTime: Metadata.Created_Millis(),
 
-		FileType:file_type,
+		FileType: file_type,
 
-		ModificationTime:Metadata.Modified_Millis(),
+		ModificationTime: Metadata.Modified_Millis(),
 
 		// Permissions are not captured yet: Unix mode bits and Windows
 		// attributes are not extracted, so this defaults to inherited
 		// permissions.
-		Permissions:None,
+		Permissions: None,
 
-		Size:Metadata.Size,
+		Size: Metadata.Size,
 	})
 }
 
@@ -57,7 +56,6 @@ use Common::{
 	Error::Common as Error_Common,
 	FileSystem::DTO::{Stat, Type},
 };
-
 use Hosted::File::Port::{Async, Async::PortAsync as _, Local};
 
 use super::super::super::super::{

@@ -3,7 +3,6 @@
 /// One machine registration `{ id, name, isCurrent }`.
 #[derive(Clone, Debug, Default)]
 pub struct Machine {
-
 	/// Machine id.
 	pub Id: String,
 

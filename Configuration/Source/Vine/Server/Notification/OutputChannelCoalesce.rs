@@ -18,13 +18,10 @@
 /// Coalesces one output-channel append through the canonical Vine buffer.
 ///
 /// Returns `true` when queued, `false` when the caller must flush inline.
-pub fn Fn(Handle:&AppHandle, Channel:String, Value:String) -> bool {
-
+pub fn Fn(Handle: &AppHandle, Channel: String, Value: String) -> bool {
 	Vine::Server::Notification::Output::OutputChannelCoalesce::Fn(
 		Arc::new(VineHostImplTauriRendererEmitter::New(Handle.clone())),
-
 		Channel,
-
 		Value,
 	)
 }

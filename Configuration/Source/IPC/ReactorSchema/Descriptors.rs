@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - Every row of `CommandDescriptor::All::File::Fn()` is registered under
-//!   id = `wire`, plane `Wind`, mechanism `Descriptor`, namespace/name split at
-//!   the first `:` (falling back to the last `.`), provider = handler `target`,
+//! - Every row of `CommandDescriptor::All::File::Fn()` is registered under id =
+//!   `wire`, plane `Wind`, mechanism `Descriptor`, namespace/name split at the
+//!   first `:` (falling back to the last `.`), provider = handler `target`,
 //!   source `CommandDescriptor::File`.
 //! - The contract is `Contract::ReadOnlyRequest()` when the wire verb (text
 //!   after the last `:`) starts with `read`, `stat`, `exists` or `realpath`,
@@ -27,7 +27,6 @@
 //! - Argument source positions are not encoded in the signature parameters,
 //!   which follow `args` declaration order.
 
-
 use Reactor::{
 	Routing::Contract,
 	Schema::{Descriptor, Mechanism, Param, Plane, ReturnKind, Signature},
@@ -41,11 +40,10 @@ use super::{
 /// Register every compiled command descriptor into `Into` (first id wins) and
 /// record its routing provenance.
 pub fn Collect(
-	Into:&mut BBTreeMap<String, Descriptor>,
+	Into: &mut BBTreeMap<String, Descriptor>,
 
-	Provenance:&mut ProvenanceMap,
+	Provenance: &mut ProvenanceMap,
 ) {
-
 	for Command in crate::IPC::CommandDescriptor::All::File::Fn() {
 		let (Namespace, Name) = Split_Wire(Command.wire);
 
@@ -53,41 +51,34 @@ pub fn Collect(
 
 		Provenance.record(
 			Command.wire,
-
 			Sources::Descriptor,
-
 			"ReactorCommands",
-
 			None,
-
 			Some(Command.capability),
-
 			Some(Contract),
 		);
 
 		Merge(
 			Into,
-
 			Descriptor {
-				id:Command.wire.to_string(),
-				plane:Plane::Wind,
-				mechanism:Mechanism::Descriptor,
-				namespace:Namespace,
-				name:Name,
-				signature:Some(Signature_Of(Command)),
-				contract:Contract,
-				capability:Some(Command.capability),
-				fallback:Some(Command.fallback),
-				provider:Command.target.to_string(),
-				source:"CommandDescriptor::File".to_string(),
+				id: Command.wire.to_string(),
+				plane: Plane::Wind,
+				mechanism: Mechanism::Descriptor,
+				namespace: Namespace,
+				name: Name,
+				signature: Some(Signature_Of(Command)),
+				contract: Contract,
+				capability: Some(Command.capability),
+				fallback: Some(Command.fallback),
+				provider: Command.target.to_string(),
+				source: "CommandDescriptor::File".to_string(),
 			},
 		);
 	}
 }
 
 /// Split a wire string into namespace and name at the first `:`, else last `.`.
-pub fn Split_Wire(Wire:&str) -> (String, String) {
-
+pub fn Split_Wire(Wire: &str) -> (String, String) {
 	if let Some(Colon) = Wire.find(':') {
 		return (Wire[..Colon].to_string(), Wire[Colon + 1..].to_string());
 	}
@@ -100,14 +91,12 @@ pub fn Split_Wire(Wire:&str) -> (String, String) {
 }
 
 /// Descriptor contract inferred from the wire verb.
-pub fn Contract_Of(Wire:&str) -> Contract {
-
+pub fn Contract_Of(Wire: &str) -> Contract {
 	let Verb = Wire.rsplit(':').next().unwrap_or(Wire);
 
 	if ["read", "stat", "exists", "realpath"]
 		.iter()
 		.any(|Prefix| Verb.starts_with(*Prefix))
-
 	{
 		Contract::ReadOnlyRequest()
 	} else {
@@ -117,9 +106,8 @@ pub fn Contract_Of(Wire:&str) -> Contract {
 
 /// The declared type label of one argument kind.
 pub fn Arg_Type(
-	Kind:crate::IPC::CommandDescriptor::ArgKind::ArgumentKind,
+	Kind: crate::IPC::CommandDescriptor::ArgKind::ArgumentKind,
 ) -> &'static str {
-
 	use crate::IPC::CommandDescriptor::ArgKind::ArgumentKind;
 
 	match Kind {
@@ -141,23 +129,22 @@ pub fn Arg_Type(
 pub fn Signature_Of(
 	Command:&crate::IPC::CommandDescriptor::CommandDescriptor::CommandDescriptor,
 ) -> Signature {
-
-	let Params:Vec<Param> = Command
+	let Params: Vec<Param> = Command
 		.args
 		.iter()
 		.map(|Argument| {
 			Param {
-				name:Argument.name.to_string(),
-				ty:Arg_Type(Argument.kind).to_string(),
-				optional:!Argument.required,
-				rest:false,
+				name: Argument.name.to_string(),
+				ty: Arg_Type(Argument.kind).to_string(),
+				optional: !Argument.required,
+				rest: false,
 			}
 		})
 		.collect();
 
 	let Returns = Command.result_layout.to_string();
 
-	let Rendered:Vec<String> = Params
+	let Rendered: Vec<String> = Params
 		.iter()
 		.map(|Param| {
 			let Rest = if Param.rest { "..." } else { "" };
@@ -175,13 +162,13 @@ pub fn Signature_Of(
 	let Raw = format!("{}({}): {}", Command.wire, Rendered.join(", "), Returns);
 
 	Signature {
-		params:Params,
+		params: Params,
 
-		return_kind:ReturnKind::Classify(&Returns),
+		return_kind: ReturnKind::Classify(&Returns),
 
-		returns:Returns,
+		returns: Returns,
 
-		raw:Raw,
+		raw: Raw,
 	}
 }
 

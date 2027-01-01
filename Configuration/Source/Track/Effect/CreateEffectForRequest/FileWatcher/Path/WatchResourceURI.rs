@@ -4,9 +4,8 @@
 /// `URIComponents`), reconstructing `scheme://authority/path` when the
 /// ext-host object carries no `external` field.
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Files::FileWatcher) fn Fn(
-	Resource:&Value,
+	Resource: &Value,
 ) -> String {
-
 	match Resource {
 		Value::String(Text) => Text.clone(),
 
@@ -15,7 +14,6 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Files::FileWatcher
 				.get("external")
 				.or_else(|| Object.get("value"))
 				.and_then(Value::as_str)
-
 			{
 				if !Text.is_empty() {
 					return Text.to_string();
@@ -30,14 +28,11 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Files::FileWatcher
 			if !Scheme.is_empty() {
 				return format!(
 					"{}://{}{}",
-
 					Scheme,
-
 					Object
 						.get("authority")
 						.and_then(Value::as_str)
 						.unwrap_or(""),
-
 					Path
 				);
 			}

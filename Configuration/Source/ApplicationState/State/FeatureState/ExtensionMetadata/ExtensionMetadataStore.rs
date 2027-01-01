@@ -4,7 +4,7 @@
 ///
 /// Default mode: the process-global mutex-guarded map.
 #[cfg(not(feature = "ReactorExtensionMetadata"))]
-pub(crate) static Const:OnceLock<Mutex<BBTreeMap<String, Value>>> =
+pub(crate) static Const: OnceLock<Mutex<BBTreeMap<String, Value>>> =
 	OnceLock::new();
 
 /// Metadata reactor handle shared by every caller in the process.
@@ -21,7 +21,5 @@ pub(crate) static Const:OnceLock<
 use std::sync::OnceLock;
 
 use bbtree::BBTreeMap;
-
 use parking_lot::Mutex;
-
 use serde_json::{Map, Value, json};

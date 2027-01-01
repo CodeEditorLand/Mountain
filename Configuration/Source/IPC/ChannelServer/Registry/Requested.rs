@@ -10,8 +10,8 @@
 //! - `Gaps(Requested) -> Vec<String>`: every requested channel name `Classify`
 //!   returns `None` for; an unclassified requested channel is a gap and the
 //!   requested-channel gate fails on any gap.
-//! - `MUST` derive every classification from `HasChannel`, `RendererChannels` and
-//!   `KnownUnserved`, never a hand list.
+//! - `MUST` derive every classification from `HasChannel`, `RendererChannels`
+//!   and `KnownUnserved`, never a hand list.
 //!
 //! ## Limits
 //!
@@ -23,9 +23,9 @@ use crate::IPC::ChannelServer::Registry::{
 	RendererChannels,
 };
 
-/// Classify one requested channel as `Mountain`, `Renderer`, `Unserved` or unclassified (`None`).
-pub fn Classify(Name:&str) -> Option<&'static str> {
-
+/// Classify one requested channel as `Mountain`, `Renderer`, `Unserved` or
+/// unclassified (`None`).
+pub fn Classify(Name: &str) -> Option<&'static str> {
 	if HasChannel(Name) {
 		return Some("Mountain");
 	}
@@ -42,8 +42,7 @@ pub fn Classify(Name:&str) -> Option<&'static str> {
 }
 
 /// Every requested channel name with no owner classification.
-pub fn Gaps(Requested:&[&str]) -> Vec<String> {
-
+pub fn Gaps(Requested: &[&str]) -> Vec<String> {
 	Requested
 		.iter()
 		.filter(|Name| Classify(Name).is_none())

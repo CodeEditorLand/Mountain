@@ -2,7 +2,6 @@
 
 #[tokio::test]
 async fn Fn() {
-
 	let State = DebugState::default();
 
 	// Sequence allocation starts at one and advances through the actor.
@@ -35,7 +34,6 @@ async fn Fn() {
 			.await
 			.await
 			.expect("response delivered"),
-
 		Message
 	);
 
@@ -80,7 +78,6 @@ async fn Fn() {
 			.await
 			.await
 			.expect("replacement delivered"),
-
 		json!({ "ok": true })
 	);
 

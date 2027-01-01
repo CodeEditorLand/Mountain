@@ -1,8 +1,7 @@
 //! # LibraryMountain::Environment::Transport::StorageProvider::Sync::RegisteredSyncKeys: leaf
 
 /// Returns the deduplicated registered sync keys for one scope.
-pub(crate) fn Fn(IsGlobalScope:bool) -> Vec<String> {
-
+pub(crate) fn Fn(IsGlobalScope: bool) -> Vec<String> {
 	let Prefix =
 		format!("{}\u{1f}", if IsGlobalScope { "global" } else { "workspace" });
 
@@ -25,37 +24,34 @@ pub(crate) fn Fn(IsGlobalScope:bool) -> Vec<String> {
 	Keys
 }
 
-use std::{io::{Read, Write}, path::PathBuf, sync::{
+use std::{
+	io::{Read, Write},
+	path::PathBuf,
+	sync::{
 		Arc,
 		Mutex,
 		OnceLock,
 		atomic::{AtomicBool, AtomicU64, Ordering},
-	}, time::{SystemTime, UNIX_EPOCH}};
+	},
+	time::{SystemTime, UNIX_EPOCH},
+};
 
 use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
-
 use Common::{
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Storage,
 	Storage::Provider::StorageProviderTrait as _,
 };
-
 use async_trait::async_trait;
-
 use flate2::{Compression, read::GzDecoder, write::GzEncoder};
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use tokio::fs;
+use bbtree::unsync::BBTreeSet;
 
 use super::{
 	super::super::super::{MountainEnvironment::MountainEnvironment, Utility},
 	SyncKeys::Fn as SyncKeys,
 };
-
 use crate::dev_log;
-
-use bbtree::unsync::BBTreeSet;

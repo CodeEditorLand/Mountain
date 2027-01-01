@@ -1,5 +1,4 @@
 impl PerformanceMetricsPerformanceMetrics {
-
 	/// Increment `FailedMessages` and stamp `LastUpdated`.
 	pub fn RecordFailure(&mut self) {
 		self.FailedMessages += 1;

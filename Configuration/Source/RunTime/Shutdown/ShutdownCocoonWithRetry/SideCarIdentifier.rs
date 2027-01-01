@@ -10,4 +10,4 @@
 //! - Static identifier only.
 
 /// Sidecar identifier Cocoon is registered under in the Vine pool.
-pub(super) const Const:&str = "cocoon-main";
+pub(super) const Const: &str = "cocoon-main";

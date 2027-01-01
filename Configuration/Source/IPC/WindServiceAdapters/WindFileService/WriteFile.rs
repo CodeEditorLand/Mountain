@@ -1,5 +1,4 @@
 impl WindServiceAdaptersWindFileService {
-
 	/// Writes `content` to `path`, creating or overwriting the file.
 	///
 	/// # Errors
@@ -8,14 +7,14 @@ impl WindServiceAdaptersWindFileService {
 	pub async fn WriteFile(
 		&self,
 
-		path:String,
+		path: String,
 
-		content:Vec<u8>,
+		content: Vec<u8>,
 	) -> Result<(), String> {
 		self.writer
 			.WriteFile(&PathBuf::from(path), content, true, true)
 			.await
-			.map_err(|e:Error_Common::ErrorCommon| e.to_string())
+			.map_err(|e: Error_Common::ErrorCommon| e.to_string())
 	}
 }
 

@@ -13,7 +13,7 @@ use std::sync::OnceLock;
 
 use Reactor::Coverage::CoveragePlan;
 
-static PLAN:OnceLock<CoveragePlan> = OnceLock::new();
+static PLAN: OnceLock<CoveragePlan> = OnceLock::new();
 
 /// Return the process-wide coverage plan, building it once.
 pub fn Fn() -> &'static CoveragePlan { PLAN.get_or_init(super::Build::Fn) }

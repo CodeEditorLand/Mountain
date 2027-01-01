@@ -18,18 +18,17 @@
 //!
 //! - Resolves against the CWD at forward time; a missing CWD leaves relative
 //!   paths unchanged.
-//! - An optional-value flag's following non-flag token is left to the positional
-//!   pass; the only optional flags are inspector ports, which `AbsolutizeValue`
-//!   leaves unchanged.
+//! - An optional-value flag's following non-flag token is left to the
+//!   positional pass; the only optional flags are inspector ports, which
+//!   `AbsolutizeValue` leaves unchanged.
 
 /// Converts relative path arguments to absolute paths before forwarding.
-pub fn Fn(Args:&[OsString]) -> Vec<String> {
-
+pub fn Fn(Args: &[OsString]) -> Vec<String> {
 	let CWD = std::env::current_dir().ok();
 
-	let mut Out:Vec<String> = Vec::new();
+	let mut Out: Vec<String> = Vec::new();
 
-	let mut Pending:Vec<crate::CLI::FlagValue::CLIFlagPathEnum> = Vec::new();
+	let mut Pending: Vec<crate::CLI::FlagValue::CLIFlagPathEnum> = Vec::new();
 
 	let mut AfterDoubleDash = false;
 
@@ -79,7 +78,6 @@ pub fn Fn(Args:&[OsString]) -> Vec<String> {
 		if Text.len() > 2 && Text.starts_with("-F") && !Text.starts_with("--") {
 			Out.push(format!(
 				"-F{}",
-
 				AbsolutizeValue::Fn(&Text[2..], CWD.as_deref())
 			));
 
@@ -88,9 +86,7 @@ pub fn Fn(Args:&[OsString]) -> Vec<String> {
 
 		if Text.starts_with('-') {
 			if Text.starts_with("--")
-
 				&& let Some((Flag, Value)) = Text.split_once('=')
-
 			{
 				let Absolutized = match crate::CLI::FlagValue::PathMode(Flag) {
 					crate::CLI::FlagValue::CLIFlagPathEnum::Path => {
@@ -98,7 +94,10 @@ pub fn Fn(Args:&[OsString]) -> Vec<String> {
 					},
 
 					crate::CLI::FlagValue::CLIFlagPathEnum::Goto => {
-						crate::CLI::GotoTarget::Absolutize(Value, CWD.as_deref())
+						crate::CLI::GotoTarget::Absolutize(
+							Value,
+							CWD.as_deref(),
+						)
 					},
 
 					crate::CLI::FlagValue::CLIFlagPathEnum::VSIX => {
@@ -109,7 +108,9 @@ pub fn Fn(Args:&[OsString]) -> Vec<String> {
 						}
 					},
 
-					crate::CLI::FlagValue::CLIFlagPathEnum::Leave => Value.to_string(),
+					crate::CLI::FlagValue::CLIFlagPathEnum::Leave => {
+						Value.to_string()
+					},
 				};
 
 				Out.push(format!("{Flag}={Absolutized}"));

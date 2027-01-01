@@ -1,8 +1,7 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Dispatch::Checksum::Route::Fn: Route
 
 /// Dispatches one `checksum:*` command, or `None` for an unknown command.
-pub fn Fn(Command:&str, Arguments:&[Value]) -> Option<Result<Value, String>> {
-
+pub fn Fn(Command: &str, Arguments: &[Value]) -> Option<Result<Value, String>> {
 	if Command != "checksum:checksum" {
 		return None;
 	}

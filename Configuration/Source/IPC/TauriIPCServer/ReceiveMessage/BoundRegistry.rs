@@ -2,19 +2,16 @@
 /// Late/duplicate-cancel detection degrades for a single window; the IPC
 /// server itself never panics.
 pub(in crate::IPC::TauriIPCServer::ReceiveMessage) fn Fn(
-	Name:&str,
+	Name: &str,
 
-	Guard:&mut bbtree::unsync::BBTreeSet<(String, String)>,
+	Guard: &mut bbtree::unsync::BBTreeSet<(String, String)>,
 ) {
-
 	if Guard.len() >= RegistryLimit {
 		dev_log!(
 			"ipc",
-
 			"warn: [TauriIPCServer] {} registry reached {} entries - clearing \
 			 to stay bounded",
 			Name,
-
 			RegistryLimit
 		);
 

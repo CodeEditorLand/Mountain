@@ -1,7 +1,6 @@
 //! # LibraryMountain::Environment::Core::MountainEnvironment::Types::MountainEnvironment::IsAirAvailable: leaf
 
 impl MountainEnvironment {
-
 	/// Checks whether the Air service is reachable and healthy.
 	///
 	/// Calls the Air gRPC `HealthCheck` RPC on a cloned client (tonic
@@ -16,7 +15,6 @@ impl MountainEnvironment {
 
 				match tokio::time::timeout(
 					std::time::Duration::from_secs(2),
-
 					Client.health_check(HealthCheckRequest {}),
 				)
 				.await
@@ -26,7 +24,6 @@ impl MountainEnvironment {
 
 						dev_log!(
 							"lifecycle",
-
 							"[MountainEnvironment] Air health check: \
 							 healthy={}",
 							Healthy
@@ -38,7 +35,6 @@ impl MountainEnvironment {
 					Ok(Err(Status)) => {
 						dev_log!(
 							"lifecycle",
-
 							"warn: [MountainEnvironment] Air health check \
 							 failed: {}",
 							Status
@@ -50,7 +46,6 @@ impl MountainEnvironment {
 					Err(_) => {
 						dev_log!(
 							"lifecycle",
-
 							"warn: [MountainEnvironment] Air health check \
 							 timed out"
 						);
@@ -63,7 +58,6 @@ impl MountainEnvironment {
 			None => {
 				dev_log!(
 					"lifecycle",
-
 					"[MountainEnvironment] No Air client configured"
 				);
 
@@ -81,14 +75,16 @@ use Air::Vine::Generated::air::{
 	HealthCheckRequest,
 	air_service_client::AirServiceClient,
 };
-
 use Common::{
 	Authentication,
 	Chat,
 	Command::{Executor, Executor::CommandExecutor as _},
 	Comments,
 	Configuration,
-	Configuration::{Inspector::ConfigurationInspector as _, Provider::ConfigurationProvider as _},
+	Configuration::{
+		Inspector::ConfigurationInspector as _,
+		Provider::ConfigurationProvider as _,
+	},
 	CustomEditor,
 	Debug,
 	Decoration,
@@ -133,13 +129,13 @@ use Common::{
 	Webview::Provider::WebviewProviderTrait as _,
 	Window,
 	Workspace,
-	Workspace::{EditApplier::WorkspaceEditApplier as _, Provider::WorkspaceProviderTrait as _},
+	Workspace::{
+		EditApplier::WorkspaceEditApplier as _,
+		Provider::WorkspaceProviderTrait as _,
+	},
 };
-
 use async_trait::async_trait;
-
 use serde_json::Value;
-
 use tauri::{AppHandle, Manager, Wry};
 
 use crate::{
@@ -152,9 +148,7 @@ use crate::{
 	},
 	dev_log,
 };
-
 // Import the macro for generating trait implementations
 // Note: Macros annotated with #[macro_export] are available at crate root
 use crate::impl_provider;
-
 use super::TypesMountainEnvironment as MountainEnvironment;

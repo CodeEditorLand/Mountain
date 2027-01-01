@@ -1,9 +1,8 @@
 //! # LibraryMountain::Environment::Interface::StatusBarProvider::EntryManagement::ReplayStatusBarEntries: fn
 
 /// Replays every active status bar entry to the extension host.
-pub(crate) async fn Fn(env:&MountainEnvironment) {
-
-	let Items:Vec<Value> = env
+pub(crate) async fn Fn(env: &MountainEnvironment) {
+	let Items: Vec<Value> = env
 		.ApplicationState
 		.Feature
 		.Markers
@@ -24,9 +23,7 @@ use Common::{
 	IPC::{DTO::Target, Provider::IPCProviderTrait as _, SkyEvent},
 	StatusBar::DTO::StatusBarDTORow,
 };
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
 
 use super::{
@@ -34,5 +31,4 @@ use super::{
 	SendStaticEntries,
 	StaticEntryDTOOf::Fn as StaticEntryDTOOf,
 };
-
 use crate::dev_log;

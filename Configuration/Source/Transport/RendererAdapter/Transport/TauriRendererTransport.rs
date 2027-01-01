@@ -16,9 +16,8 @@ pub mod New;
 
 /// Current transport: forwards through a Tauri `AppHandle`.
 pub struct TransportTauriRendererTransport {
-
 	/// Handle used for dispatch and every emitted event.
-	Handle:AppHandle,
+	Handle: AppHandle,
 }
 
 use tauri::AppHandle;

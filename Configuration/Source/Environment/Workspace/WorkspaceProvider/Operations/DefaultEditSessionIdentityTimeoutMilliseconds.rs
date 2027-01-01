@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Operations::DefaultEditSessionIdentityTimeoutMilliseconds: leaf
 
 /// Default timeout sent to `$onWillCreateEditSessionIdentity` participants.
-pub(crate) const Const:u64 = 10_000;
+pub(crate) const Const: u64 = 10_000;
 
 use std::{path::PathBuf, sync::{
 		Arc,
@@ -43,4 +43,3 @@ use crate::{
 	VSCode::workbench::api::common::extHostTypeConverters::GlobPattern::to::ExtractRelativeBase,
 	dev_log,
 };
-

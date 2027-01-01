@@ -1,5 +1,4 @@
 impl IPCConfigurationBridge {
-
 	/// Handle configuration changes from Wind
 	///
 	/// # Errors
@@ -14,11 +13,10 @@ impl IPCConfigurationBridge {
 	pub async fn WindConfigurationChange(
 		&self,
 
-		new_config:serde_json::Value,
+		new_config: serde_json::Value,
 	) -> Result<(), String> {
 		dev_log!(
 			"config",
-
 			"[ConfigurationBridge] Handling Wind configuration change"
 		);
 
@@ -31,7 +29,7 @@ impl IPCConfigurationBridge {
 			format!("Failed to parse Wind configuration: {Error}")
 		})?;
 
-		let Eliminated:WindDesktopConfiguration =
+		let Eliminated: WindDesktopConfiguration =
 			Deserialize::deserialize(new_config).map_err(|Error| {
 				format!("Failed to parse Wind configuration: {Error}")
 			})?;
@@ -40,7 +38,6 @@ impl IPCConfigurationBridge {
 
 		dev_log!(
 			"config",
-
 			"[ConfigurationBridge] Wind configuration change handled"
 		);
 

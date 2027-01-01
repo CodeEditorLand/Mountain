@@ -4,20 +4,49 @@
 /// encoding.
 #[test]
 fn numeric_run_keys_and_state_numbers() {
-
 	assert_eq!(TestRunKey(7), "test-run-7");
 
-	assert_eq!(TestRunStatusNumber(&TestRunStatus::TestProviderTestRunStatusEnumType::Queued), 1);
+	assert_eq!(
+		TestRunStatusNumber(
+			&TestRunStatus::TestProviderTestRunStatusEnumType::Queued
+		),
+		1
+	);
 
-	assert_eq!(TestRunStatusNumber(&TestRunStatus::TestProviderTestRunStatusEnumType::Running), 2);
+	assert_eq!(
+		TestRunStatusNumber(
+			&TestRunStatus::TestProviderTestRunStatusEnumType::Running
+		),
+		2
+	);
 
-	assert_eq!(TestRunStatusNumber(&TestRunStatus::TestProviderTestRunStatusEnumType::Passed), 3);
+	assert_eq!(
+		TestRunStatusNumber(
+			&TestRunStatus::TestProviderTestRunStatusEnumType::Passed
+		),
+		3
+	);
 
-	assert_eq!(TestRunStatusNumber(&TestRunStatus::TestProviderTestRunStatusEnumType::Failed), 4);
+	assert_eq!(
+		TestRunStatusNumber(
+			&TestRunStatus::TestProviderTestRunStatusEnumType::Failed
+		),
+		4
+	);
 
-	assert_eq!(TestRunStatusNumber(&TestRunStatus::TestProviderTestRunStatusEnumType::Skipped), 5);
+	assert_eq!(
+		TestRunStatusNumber(
+			&TestRunStatus::TestProviderTestRunStatusEnumType::Skipped
+		),
+		5
+	);
 
-	assert_eq!(TestRunStatusNumber(&TestRunStatus::TestProviderTestRunStatusEnumType::Errored), 6);
+	assert_eq!(
+		TestRunStatusNumber(
+			&TestRunStatus::TestProviderTestRunStatusEnumType::Errored
+		),
+		6
+	);
 
 	assert_eq!(ResultStateName(6), "errored");
 
@@ -28,7 +57,6 @@ fn numeric_run_keys_and_state_numbers() {
 /// legacy Mountain aliases normalize to the same text.
 #[test]
 fn upstream_test_and_profile_ids_normalize() {
-
 	let Ext = json!({
 		"extId": "controller\u{0000}suite\u{0000}case",
 		"label": "case",
@@ -36,7 +64,6 @@ fn upstream_test_and_profile_ids_normalize() {
 
 	assert_eq!(
 		TestIDOf(&Ext, "fallback"),
-
 		"controller\u{0000}suite\u{0000}case"
 	);
 
@@ -44,7 +71,6 @@ fn upstream_test_and_profile_ids_normalize() {
 
 	assert_eq!(
 		TestIDOf(&json!({ "TestIdentifier": "provider-case" }), "fallback"),
-
 		"provider-case"
 	);
 
@@ -52,7 +78,6 @@ fn upstream_test_and_profile_ids_normalize() {
 
 	assert_eq!(
 		TestIDOf(&json!({ "testId": "update-case" }), "fallback"),
-
 		"update-case"
 	);
 
@@ -72,11 +97,8 @@ use Common::{
 	Testing,
 	Testing::QualityTesting as _,
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
 
 use super::{
@@ -94,7 +116,6 @@ use super::{
 	TestRunStatus,
 	*,
 };
-
 use crate::{
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,

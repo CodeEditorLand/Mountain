@@ -13,33 +13,27 @@
 /// Propagates provider-lookup and forward failures as
 /// `Error_Common::Enum`.
 pub(crate) async fn Fn(
-	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment: &crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	Provider:ProviderType::DTOProviderType,
+	Provider: ProviderType::DTOProviderType,
 
-	DocumentURI:&Url,
+	DocumentURI: &Url,
 
-	Parameters:Vec<serde_json::Value>,
+	Parameters: Vec<serde_json::Value>,
 ) -> Result<Option<serde_json::Value>, Error_Common::ErrorCommon> {
-
 	super::super::super::Support::FeatureMethods::Forward::Request::Fn(
 		Environment,
-
 		Provider,
-
 		DocumentURI,
-
 		Parameters,
 	)
 	.await
 }
 
-
 use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::ProviderType,
 };
-
 use url::Url;
 
 use crate::{

@@ -1,16 +1,15 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::Get: Get
 
 impl WebviewsWebviewState {
-
 	/// Gets a webview by its ID.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
-	pub fn Get(&self, id:&str) -> Option<WebviewStateDTO> {
+	pub fn Get(&self, id: &str) -> Option<WebviewStateDTO> {
 		self.ActiveWebviews.read(id, |_, Webview| Webview.clone())
 	}
 
 	/// Gets a webview by its ID from the latest immutable snapshot.
 	#[cfg(feature = "ReactorSurfaceState")]
-	pub fn Get(&self, id:&str) -> Option<WebviewStateDTO> {
+	pub fn Get(&self, id: &str) -> Option<WebviewStateDTO> {
 		self.Webviews.Read(|Tables| {
 			Tables.ActiveWebviews.get(id).map(|Webview| (**Webview).clone())
 		})

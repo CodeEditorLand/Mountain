@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -27,7 +26,6 @@ fn Fn() {
 
 		assert_eq!(
 			State.Get("beta").map(|Webview| Webview.Title),
-
 			Some("Panel beta".to_string())
 		);
 
@@ -40,7 +38,6 @@ fn Fn() {
 		for Handle in ["alpha", "beta", "gamma"] {
 			assert_eq!(
 				All.get(Handle).map(|Webview| Webview.Title.clone()),
-
 				Some(format!("Panel {Handle}"))
 			);
 		}
@@ -55,7 +52,6 @@ fn Fn() {
 
 		assert_eq!(
 			State.Get("alpha").map(|Webview| Webview.Title),
-
 			Some("Panel alpha".to_string())
 		);
 
@@ -74,7 +70,6 @@ fn Fn() {
 
 		assert_eq!(
 			State.Get("beta").map(|Webview| Webview.Title),
-
 			Some("Beta Renamed".to_string())
 		);
 
@@ -82,7 +77,6 @@ fn Fn() {
 
 		assert_eq!(
 			State.Get("beta").map(|Webview| (Webview.Ready, Webview.IsVisible)),
-
 			Some((true, true))
 		);
 
@@ -118,7 +112,6 @@ fn Fn() {
 
 		assert_eq!(
 			Clone.Get("delta").map(|Webview| Webview.Title),
-
 			Some("Panel delta".to_string())
 		);
 
@@ -126,7 +119,6 @@ fn Fn() {
 
 		assert_eq!(
 			State.Get("delta").map(|Webview| Webview.Title),
-
 			Some("Delta Renamed".to_string())
 		);
 
@@ -148,38 +140,30 @@ fn Fn() {
 	});
 }
 
-fn Panel(Handle:&str) -> WebviewStateDTO {
-
+fn Panel(Handle: &str) -> WebviewStateDTO {
 	WebviewStateDTO::New(
 		Handle.to_string(),
-
 		"land.webview".to_string(),
-
 		format!("Panel {Handle}"),
-
 		ContentOptions(),
-
 		serde_json::json!({}),
-
 		"cocoon-main".to_string(),
-
 		"publisher.extension".to_string(),
 	)
 	.expect("webview DTO")
 }
 
 fn ContentOptions() -> Common::Webview::DTO::WebviewDTORow {
-
 	Common::Webview::DTO::WebviewDTORow {
-		EnableCommandURIs:None,
+		EnableCommandURIs: None,
 
-		EnableScripts:None,
+		EnableScripts: None,
 
-		EnableForms:None,
+		EnableForms: None,
 
-		PortMapping:None,
+		PortMapping: None,
 
-		LocalResourceRoots:None,
+		LocalResourceRoots: None,
 	}
 }
 

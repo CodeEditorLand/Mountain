@@ -8,7 +8,7 @@
 	feature = "ResearchPreview",
 	feature = "Telemetry"
 ))]
-pub fn Fn(Tag:&str, DefaultWhenUnset:bool) -> bool {
+pub fn Fn(Tag: &str, DefaultWhenUnset: bool) -> bool {
 	match Hosted::Environment::Read::String(
 		Common::Probe::Diagnostics::Trace::Variable_Trace::Const,
 	) {

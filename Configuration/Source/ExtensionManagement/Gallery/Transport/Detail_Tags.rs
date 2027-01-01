@@ -4,24 +4,18 @@
 /// or `None` when the safe identifier check fails or the detail cannot be read
 /// (a tag filter then drops the entry instead of guessing that it matches).
 pub(in crate::ExtensionManagement::Gallery) async fn Fn(
-	Namespace:&str,
+	Namespace: &str,
 
-	Name:&str,
+	Name: &str,
 ) -> Option<Vec<String>> {
-
 	if !Hosted::ExtensionCompatibility::Is_Safe_Registry_Segment(Namespace)
-
 		|| !Hosted::ExtensionCompatibility::Is_Safe_Registry_Segment(Name)
-
 	{
 		return None;
 	}
 
-	let Url = format!(
-		"{}/{Namespace}/{Name}",
-
-		Common::Probe::Gallery::Service()
-	);
+	let Url =
+		format!("{}/{Namespace}/{Name}", Common::Probe::Gallery::Service());
 
 	let Response = Send_With_Retry::Fn(&Url).await.ok()?;
 
@@ -29,7 +23,7 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 		return None;
 	}
 
-	let Body:Value = Response.json().await.ok()?;
+	let Body: Value = Response.json().await.ok()?;
 
 	let Tags = Body.get("tags")?.as_array()?;
 

@@ -1,12 +1,14 @@
 //! # LibraryMountain::Environment::Interface::WebviewProvider::Cache::State::CacheCapacity: leaf
 
 /// Maximum number of cached `(extension, view type)` payloads.
-pub(crate) const Const:usize = 64;
+pub(crate) const Const: usize = 64;
 
-use std::{sync::{Mutex, OnceLock}, time::Instant};
+use std::{
+	sync::{Mutex, OnceLock},
+	time::Instant,
+};
 
 use self::Const as CacheCapacity;
-
 use super::{
 	super::Operations::{
 		Clear::Fn as Clear,
@@ -17,4 +19,3 @@ use super::{
 	Cache::Fn as Cache,
 	Entry::StateEntryRowType as Entry,
 };
-

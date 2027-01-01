@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	// Default mode is synchronous and needs no Tokio runtime.
 	assert!(tokio::runtime::Handle::try_current().is_err());
 
@@ -16,16 +15,13 @@ fn Fn() {
 
 	assert_eq!(
 		State.GetResolvedCache(&ResolvedKeybindingStamp::New(0, None, 0)),
-
 		None
 	);
 
 	// Every reader and writer works synchronously outside a runtime.
 	State.AddKeybinding(
 		"cmd.a".to_string(),
-
 		"ctrl+a".to_string(),
-
 		Some("editorFocus".to_string()),
 	);
 
@@ -54,7 +50,8 @@ fn Fn() {
 	// built from the new revision misses until the cache is rebuilt.
 	assert_eq!(State.GetResolvedCache(&Stamp), Some(Rules));
 
-	let CurrentStamp = ResolvedKeybindingStamp::New(State.GetRevision(), None, 0);
+	let CurrentStamp =
+		ResolvedKeybindingStamp::New(State.GetRevision(), None, 0);
 
 	assert_eq!(State.GetResolvedCache(&CurrentStamp), None);
 }

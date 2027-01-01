@@ -4,7 +4,7 @@
 mod Test {
 	/// Bound on the monitor thread's reply; a listener that blocked the emit
 	/// would hit this instead of hanging the suite.
-	const Bound:Duration = Duration::from_secs(2);
+	const Bound: Duration = Duration::from_secs(2);
 
 	/// Build a one-session map with `last_activity` set to 100.
 	fn Sessions() -> Arc<BBTreeMap<String, CollaborationSession>> {
@@ -12,18 +12,17 @@ mod Test {
 
 		let _ = Sessions.insert(
 			"session-1".to_string(),
-
 			CollaborationSession {
-				active_documents:Vec::new(),
-				last_activity:100,
-				participants:vec!["alice".to_string()],
-				permissions:CollaborationPermissions {
-					can_comment:false,
-					can_edit:true,
-					can_share:false,
-					can_view:true,
+				active_documents: Vec::new(),
+				last_activity: 100,
+				participants: vec!["alice".to_string()],
+				permissions: CollaborationPermissions {
+					can_comment: false,
+					can_edit: true,
+					can_share: false,
+					can_view: true,
 				},
-				session_id:"session-1".to_string(),
+				session_id: "session-1".to_string(),
 			},
 		);
 
@@ -34,7 +33,6 @@ mod Test {
 	/// call still returns one active session within `Bound`.
 	#[tokio::test]
 	async fn collaboration_sessions_survive_a_listener_that_reenters_the_guard()
-
 	{
 		let Sessions = Sessions();
 
@@ -47,10 +45,8 @@ mod Test {
 
 			let _ = Sender.send(PublishActiveSessions(
 				&Sessions,
-
 				200,
-
-				|_Event, Active:&[CollaborationSession]| {
+				|_Event, Active: &[CollaborationSession]| {
 					let _ = ListenerSessions.contains_key("session-1");
 
 					assert_eq!(Active.len(), 1);
@@ -69,7 +65,6 @@ mod Test {
 				)
 				.expect("collaboration monitor thread panicked")
 				.expect("collaboration sessions emit failed"),
-
 			1
 		);
 
@@ -81,19 +76,19 @@ mod Test {
 	use bbtree::BBTreeMap;
 
 	use super::PublishActiveSessions;
-
 	use crate::IPC::AdvancedFeatures::{
 		CollaborationPermissions::AdvancedFeaturesCollaborationPermissions as CollaborationPermissions,
 		CollaborationSession::AdvancedFeaturesCollaborationSession as CollaborationSession,
 	};
 }
 
-use std::{sync::{Arc, Mutex}, time::{Duration, SystemTime}};
+use std::{
+	sync::{Arc, Mutex},
+	time::{Duration, SystemTime},
+};
 
 use bbtree::BBTreeMap;
-
 use tauri::Emitter;
-
 use tokio::time::interval;
 
 use crate::{

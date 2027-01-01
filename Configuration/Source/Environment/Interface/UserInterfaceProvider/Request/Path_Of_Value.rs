@@ -4,8 +4,7 @@
 
 /// Extracts a filesystem path from one dialog reply item (bare path string or
 /// `{ fsPath | path }` object).
-pub(crate) fn Fn(Value:&Value) -> Option<PathBuf> {
-
+pub(crate) fn Fn(Value: &Value) -> Option<PathBuf> {
 	match Value {
 		Value::String(Text) => {
 			match Text.is_empty() {
@@ -44,22 +43,15 @@ use Common::{
 		Provider,
 	},
 };
-
 use async_trait::async_trait;
-
 use serde::Serialize;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use tauri_plugin_dialog::{DialogExt, FilePath};
-
 use tokio::time::{Duration, timeout};
 
 use super::super::super::super::{
 	MountainEnvironment::MountainEnvironment,
 	Utility,
 };
-
 use crate::dev_log;

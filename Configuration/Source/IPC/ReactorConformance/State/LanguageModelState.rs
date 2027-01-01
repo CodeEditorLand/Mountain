@@ -28,7 +28,6 @@ use super::Unsupported;
 
 /// Builds the `LanguageModelState` behavioural suite.
 pub fn Fn() -> Suite {
-
 	#[cfg(feature = "ReactorMainThread")]
 	{
 		use std::sync::Arc;
@@ -52,131 +51,101 @@ pub fn Fn() -> Suite {
 
 		Suite::new(
 			"State::LanguageModelState",
-
 			Family,
-
 			vec![
 				Verify(
 					"providers-full-crud-vocabulary",
-
 					"LanguageModelState::Providers",
-
 					Family,
-
 					|| {
 						let State = LanguageModelState::default();
 
 						Run(async move {
 							Vocabulary(
 								&State.Providers,
-
 								"LanguageModelState.Providers",
 							)
 							.await;
 						});
 					},
 				),
-
 				Verify(
 					"chat-requests-full-crud-vocabulary",
-
 					"LanguageModelState::ChatRequests",
-
 					Family,
-
 					|| {
 						let State = LanguageModelState::default();
 
 						Run(async move {
 							Vocabulary(
 								&State.ChatRequests,
-
 								"LanguageModelState.ChatRequests",
 							)
 							.await;
 						});
 					},
 				),
-
 				Verify(
 					"responses-full-crud-vocabulary",
-
 					"LanguageModelState::Responses",
-
 					Family,
-
 					|| {
 						let State = LanguageModelState::default();
 
 						Run(async move {
 							Vocabulary(
 								&State.Responses,
-
 								"LanguageModelState.Responses",
 							)
 							.await;
 						});
 					},
 				),
-
 				Verify(
 					"selected-models-full-crud-vocabulary",
-
 					"LanguageModelState::SelectedModels",
-
 					Family,
-
 					|| {
 						let State = LanguageModelState::default();
 
 						Run(async move {
 							Vocabulary(
 								&State.SelectedModels,
-
 								"LanguageModelState.SelectedModels",
 							)
 							.await;
 						});
 					},
 				),
-
 				Verify(
 					"all-registries-support-reactor-round-trip",
-
 					"LanguageModelState::AllRegistries",
-
 					Family,
-
 					|| {
 						let State = LanguageModelState::default();
 
 						Run(async move {
-							let Registries:Vec<(&str, &Registry)> = vec![
+							let Registries: Vec<(&str, &Registry)> = vec![
 								("Providers", &State.Providers),
 								("Tools", &State.Tools),
 								(
 									"EmbeddingProviders",
-
 									&State.EmbeddingProviders,
 								),
 								(
 									"AIEmbeddingVectorProviders",
-
 									&State.AIEmbeddingVectorProviders,
 								),
 								(
 									"RelatedInformationProviders",
-
 									&State.RelatedInformationProviders,
 								),
 								(
 									"SettingsSearchProviders",
-
 									&State.SettingsSearchProviders,
 								),
 								(
 									"FileIgnoreProviders",
-
 									&State.FileIgnoreProviders,
 								),
 								("ChatRequests", &State.ChatRequests),
@@ -186,18 +155,15 @@ pub fn Fn() -> Suite {
 								("Embeddings", &State.Embeddings),
 								(
 									"RelatedInformation",
-
 									&State.RelatedInformation,
 								),
 								(
 									"SettingsSearchResults",
-
 									&State.SettingsSearchResults,
 								),
 								("ProxyProviders", &State.ProxyProviders),
 								(
 									"MCPServerDefinitionProviders",
-
 									&State.MCPServerDefinitionProviders,
 								),
 							];
@@ -206,14 +172,10 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
-
 				Verify(
 					"cloned-handles-share-actor-and-registries-stay-independent",
-
 					"LanguageModelState::Providers",
-
 					Family,
-
 					|| {
 						let State = LanguageModelState::default();
 
@@ -223,26 +185,21 @@ pub fn Fn() -> Suite {
 							assert!(
 								Arc::ptr_eq(
 									&Providers.Snapshot(),
-
 									&State.Providers.Snapshot()
 								),
-
 								"LanguageModelState.Providers: clones must share the latest snapshot"
 							);
 
 							Providers
 								.Insert(
 									"provider-shared",
-
 									json!({ "vendor":"shared" }),
 								)
 								.await;
 
 							assert_eq!(
 								State.Providers.Get("provider-shared"),
-
 								Some(json!({ "vendor":"shared" })),
-
 								"LanguageModelState.Providers: clone write must be visible through the original handle"
 							);
 
@@ -250,9 +207,7 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.MCPServerDefinitionProviders.Len(),
-
 								0,
-
 								"LanguageModelState.MCPServerDefinitionProviders: registries must be independent actors"
 							);
 
@@ -262,21 +217,16 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
-
 				Verify(
 					"concurrent-writers-retain-every-update",
-
 					"LanguageModelState::ChatRequests",
-
 					Family,
-
 					|| {
 						let State = LanguageModelState::default();
 
 						Run(async move {
 							Concurrent(
 								&State.ChatRequests,
-
 								"LanguageModelState.ChatRequests",
 							)
 							.await;
@@ -291,9 +241,7 @@ pub fn Fn() -> Suite {
 	{
 		Unsupported(
 			"State::LanguageModelState",
-
 			"LanguageModelState",
-
 			"ReactorMainThread",
 		)
 	}

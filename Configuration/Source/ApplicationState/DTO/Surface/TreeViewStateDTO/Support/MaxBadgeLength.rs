@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::TreeViewStateDTO::Support::MaxBadgeLength: MaxBadgeLength
 
 /// Maximum badge length (serialized JSON)
-pub(crate) const Const:usize = 2048;
+pub(crate) const Const: usize = 2048;
 
 use std::sync::Arc;
 

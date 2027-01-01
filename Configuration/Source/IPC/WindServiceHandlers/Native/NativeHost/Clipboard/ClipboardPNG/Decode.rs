@@ -2,18 +2,17 @@
 
 /// Largest accepted width or height; rejects decompression bombs before any
 /// allocation scales with the declared dimensions.
-const MAX_DIMENSION:usize = 16_384;
+const MAX_DIMENSION: usize = 16_384;
 
 /// Largest accepted decoded RGBA output in bytes (64 MiB).
-const MAX_OUTPUT_BYTES:usize = 64 * 1024 * 1024;
+const MAX_OUTPUT_BYTES: usize = 64 * 1024 * 1024;
 
 /// Decode an 8-bit non-interlaced PNG (grey, RGB or RGBA) into RGBA8 pixels:
 /// `(width, height, rgba)`. Answers `None` for any other shape, a dimension
 /// over `MAX_DIMENSION`, an output over `MAX_OUTPUT_BYTES`, a corrupt stream
 /// or one that yields fewer decompressed bytes than the expected scanlines.
 /// Decompression is bounded to the expected scanline byte count.
-pub fn Fn(PNG:&[u8]) -> Option<(usize, usize, Vec<u8>)> {
-
+pub fn Fn(PNG: &[u8]) -> Option<(usize, usize, Vec<u8>)> {
 	let Chunks = Read_Chunks(PNG)?;
 
 	let Header = Chunks.iter().find(|Each| &Each.Kind == b"IHDR")?;
@@ -24,21 +23,15 @@ pub fn Fn(PNG:&[u8]) -> Option<(usize, usize, Vec<u8>)> {
 
 	let Width = u32::from_be_bytes([
 		Header.Data[0],
-
 		Header.Data[1],
-
 		Header.Data[2],
-
 		Header.Data[3],
 	]) as usize;
 
 	let Height = u32::from_be_bytes([
 		Header.Data[4],
-
 		Header.Data[5],
-
 		Header.Data[6],
-
 		Header.Data[7],
 	]) as usize;
 
@@ -68,7 +61,7 @@ pub fn Fn(PNG:&[u8]) -> Option<(usize, usize, Vec<u8>)> {
 		},
 	};
 
-	let mut Compressed:Vec<u8> = Vec::new();
+	let mut Compressed: Vec<u8> = Vec::new();
 
 	for Each in &Chunks {
 		if &Each.Kind == b"IDAT" {
@@ -76,7 +69,7 @@ pub fn Fn(PNG:&[u8]) -> Option<(usize, usize, Vec<u8>)> {
 		}
 	}
 
-	let mut Raw:Vec<u8> = Vec::new();
+	let mut Raw: Vec<u8> = Vec::new();
 
 	let Stride = Width.checked_mul(Channels)?;
 
@@ -94,7 +87,6 @@ pub fn Fn(PNG:&[u8]) -> Option<(usize, usize, Vec<u8>)> {
 	// small compressed stream cannot expand without limit.
 	let mut Limited = std::io::Read::take(
 		flate2::read::ZlibDecoder::new(Compressed.as_slice()),
-
 		Expected as u64,
 	);
 
@@ -106,11 +98,11 @@ pub fn Fn(PNG:&[u8]) -> Option<(usize, usize, Vec<u8>)> {
 		return None;
 	}
 
-	let mut Previous:Vec<u8> = vec![0u8; Stride];
+	let mut Previous: Vec<u8> = vec![0u8; Stride];
 
-	let mut Current:Vec<u8> = vec![0u8; Stride];
+	let mut Current: Vec<u8> = vec![0u8; Stride];
 
-	let mut Out:Vec<u8> = Vec::with_capacity(Output_Bytes);
+	let mut Out: Vec<u8> = Vec::with_capacity(Output_Bytes);
 
 	for Y in 0..Height {
 		let Row_Start = Y * Row_Bytes;

@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Documents::Clear: Clear
 
 impl EditorDocuments {
-
 	/// Clears all open documents.
 	#[cfg(not(feature = "ReactorDocuments"))]
 	pub fn Clear(&self) {
@@ -30,7 +29,6 @@ impl EditorDocuments {
 }
 
 use std::sync::Arc;
-
 
 use crate::{
 	ApplicationState::{

@@ -7,7 +7,10 @@ use ::Reactor::{
 	Latest,
 };
 
-use super::{Command::Command, Snapshot::ReactorSnapshotTypeType as SnapshotMap};
+use super::{
+	Command::Command,
+	Snapshot::ReactorSnapshotTypeType as SnapshotMap,
+};
 
 /// Typed reactor that solely owns the output channel table.
 ///
@@ -16,24 +19,22 @@ use super::{Command::Command, Snapshot::ReactorSnapshotTypeType as SnapshotMap};
 /// a new immutable snapshot through `Reactor::Latest`, then replies so a
 /// writer that awaits the reply can immediately observe it.
 pub struct OutputChannelsReactor {
-
 	/// The channel table owned by this actor.
-	Channels:SnapshotMap,
+	Channels: SnapshotMap,
 
 	/// Latest-value cell shared with the handle's snapshot readers.
-	Snapshot:Latest<Arc<SnapshotMap>>,
+	Snapshot: Latest<Arc<SnapshotMap>>,
 }
 
 impl OutputChannelsReactor {
-
 	/// Creates a reactor owning the rows of `Initial` and publishing snapshots
 	/// to `Snapshot`.
 	pub fn new(
-		Initial:Arc<SnapshotMap>,
+		Initial: Arc<SnapshotMap>,
 
-		Snapshot:Latest<Arc<SnapshotMap>>,
+		Snapshot: Latest<Arc<SnapshotMap>>,
 	) -> Self {
-		Self { Channels:(*Initial).clone(), Snapshot }
+		Self { Channels: (*Initial).clone(), Snapshot }
 	}
 
 	/// Publishes a fresh immutable snapshot of the owned table.
@@ -44,12 +45,12 @@ impl OutputChannelsReactor {
 	/// Appends `Value` to `Buffer`, trimming the head when the buffer would
 	/// exceed 10 MB. Keeps 1 MB of headroom below the cap after the new value
 	/// fits, and trims on a UTF-8 character boundary.
-	fn AppendWithinCap(Buffer:&mut String, Value:&str) {
-		const MaxBufferSize:usize = 10 * 1_048_576;
+	fn AppendWithinCap(Buffer: &mut String, Value: &str) {
+		const MaxBufferSize: usize = 10 * 1_048_576;
 
 		if Buffer.len() + Value.len() > MaxBufferSize {
-			let mut TrimSize:usize = Buffer.len().saturating_sub({
-				let Eliminated:usize = MaxBufferSize
+			let mut TrimSize: usize = Buffer.len().saturating_sub({
+				let Eliminated: usize = MaxBufferSize
 					.saturating_sub(Value.len())
 					.saturating_sub(1_048_576);
 
@@ -70,12 +71,15 @@ impl OutputChannelsReactor {
 }
 
 impl Reactor for OutputChannelsReactor {
-
 	type Command = Command;
 
 	type Event = ();
 
-	fn handle(&mut self, command:Self::Command, _out:&mut Outbox<Self::Event>) {
+	fn handle(
+		&mut self,
+		command: Self::Command,
+		_out: &mut Outbox<Self::Event>,
+	) {
 		match command {
 			Command::AddOrUpdate { id, channel, reply } => {
 				let _ = self.Channels.insert(id, Arc::new(channel));
@@ -150,7 +154,6 @@ impl Reactor for OutputChannelsReactor {
 					Some(Entry) => {
 						Self::AppendWithinCap(
 							&mut Arc::make_mut(Entry).Buffer,
-
 							&value,
 						);
 

@@ -2,9 +2,13 @@
 
 /// Interval below which a second (path, kind) event for the same handle is
 /// ignored. Tuned for FSEvents coalescing.
-pub(crate) const Const:Duration = Duration::from_millis(100);
+pub(crate) const Const: Duration = Duration::from_millis(100);
 
-use std::{path::PathBuf, sync::{Arc, Mutex}, time::{Duration, Instant}};
+use std::{
+	path::PathBuf,
+	sync::{Arc, Mutex},
+	time::{Duration, Instant},
+};
 
 use Common::{
 	Environment::Requires::EnvironmentRequires as _,
@@ -13,15 +17,10 @@ use Common::{
 	IPC,
 	IPC::{Provider::IPCProviderTrait as _, SkyEvent},
 };
-
 use async_trait::async_trait;
-
 use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};
-
 use serde_json::json;
-
 use tokio::sync::mpsc as TokioMPSC;
 
 use super::super::super::super::super::MountainEnvironment::MountainEnvironment;
-
 use crate::dev_log;

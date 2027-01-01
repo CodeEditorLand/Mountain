@@ -1,8 +1,7 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Wire::Positions: fn
 
 /// Serialises a list of zero-based positions as one-based wire positions.
-pub(crate) fn Fn(Positions:&[PositionDTO::DTOPosition]) -> Value {
-
+pub(crate) fn Fn(Positions: &[PositionDTO::DTOPosition]) -> Value {
 	Value::Array(Positions.iter().map(Position).collect())
 }
 
@@ -12,9 +11,7 @@ use Common::LanguageFeature::DTO::{
 	Range as RangeDTO,
 	TextEdit as TextEditDTO,
 };
-
 use serde_json::{Map, Value, json};
-
 use url::Url;
 
 use super::Position::Fn as Position;

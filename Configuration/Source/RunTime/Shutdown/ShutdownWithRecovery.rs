@@ -16,27 +16,26 @@
 //!   error.
 
 impl ApplicationRunTime {
-
 	/// Runs every shutdown step, collecting errors into one summary.
 	///
 	/// # Errors
 	///
 	/// Returns `Error_Common::Enum::Unknown` naming the count and list of
 	/// steps that failed.
-	pub async fn ShutdownWithRecovery(&self) -> Result<(), Error_Common::ErrorCommon> {
+	pub async fn ShutdownWithRecovery(
+		&self,
+	) -> Result<(), Error_Common::ErrorCommon> {
 		dev_log!(
 			"lifecycle",
-
 			"[ApplicationRunTime] Initiating robust shutdown with recovery..."
 		);
 
-		let mut ShutdownErrors:Vec<String> = Vec::new();
+		let mut ShutdownErrors: Vec<String> = Vec::new();
 
 		match self.ShutdownCocoonWithRetry().await {
 			Ok(()) => {
 				dev_log!(
 					"lifecycle",
-
 					"[ApplicationRunTime] Cocoon shutdown successful"
 				)
 			},
@@ -47,7 +46,6 @@ impl ApplicationRunTime {
 
 				dev_log!(
 					"lifecycle",
-
 					"warn: [ApplicationRunTime] Cocoon shutdown failed, \
 					 continuing..."
 				);
@@ -58,7 +56,6 @@ impl ApplicationRunTime {
 			Ok(()) => {
 				dev_log!(
 					"lifecycle",
-
 					"[ApplicationRunTime] Terminal disposal successful"
 				)
 			},
@@ -69,7 +66,6 @@ impl ApplicationRunTime {
 
 				dev_log!(
 					"lifecycle",
-
 					"warn: [ApplicationRunTime] Terminal disposal failed, \
 					 continuing..."
 				);
@@ -80,7 +76,6 @@ impl ApplicationRunTime {
 			Ok(()) => {
 				dev_log!(
 					"lifecycle",
-
 					"[ApplicationRunTime] Application state saved"
 				)
 			},
@@ -90,7 +85,6 @@ impl ApplicationRunTime {
 
 				dev_log!(
 					"lifecycle",
-
 					"warn: [ApplicationRunTime] Failed to save application \
 					 state, continuing..."
 				);
@@ -101,11 +95,9 @@ impl ApplicationRunTime {
 
 		if !ShutdownErrors.is_empty() {
 			Err(Error_Common::ErrorCommon::Unknown {
-				Description:format!(
+				Description: format!(
 					"Shutdown completed with {} errors: {:?}",
-
 					ShutdownErrors.len(),
-
 					ShutdownErrors
 				),
 			})

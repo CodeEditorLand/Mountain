@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `DTOForwardAllowList` serializes and deserializes the allowed external domains under
-//!   the `domains` JSON key (mechanism: `serde` field name).
+//! - `DTOForwardAllowList` serializes and deserializes the allowed external
+//!   domains under the `domains` JSON key (mechanism: `serde` field name).
 //!
 //! ## Limits
 //!
@@ -13,9 +13,8 @@
 /// returned by `dns_get_forward_allowlist`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct DTOForwardAllowList {
-
 	/// Allowed external domains, with trailing dot.
-	pub domains:Vec<String>,
+	pub domains: Vec<String>,
 }
 
 use serde::{Deserialize, Serialize};

@@ -41,23 +41,21 @@
 
 /// One resolved workspace configuration layer plus its provenance.
 pub struct Layer {
-
 	/// Workspace-layer settings (object), or `{}` when unavailable.
-	pub Value:Value,
+	pub Value: Value,
 
 	/// `state`, `file` or `unavailable`.
-	pub Source:&'static str,
+	pub Source: &'static str,
 
 	/// Settings file path used or considered, when known.
-	pub Path:Option<String>,
+	pub Path: Option<String>,
 
 	/// Why the workspace layer is unavailable, when it is.
-	pub Reason:Option<String>,
+	pub Reason: Option<String>,
 }
 
 /// Resolves the workspace configuration layer from state or the settings file.
-pub fn Resolve(State:&ApplicationState) -> Layer {
-
+pub fn Resolve(State: &ApplicationState) -> Layer {
 	let StateLayer = (&State.Configuration).GetWorkSpaceConfiguration();
 
 	let StateHasKeys =
@@ -67,13 +65,13 @@ pub fn Resolve(State:&ApplicationState) -> Layer {
 
 	if StateHasKeys {
 		return Layer {
-			Value:StateLayer,
+			Value: StateLayer,
 
-			Source:"state",
+			Source: "state",
 
-			Path:StatePath.map(|Each| Each.display().to_string()),
+			Path: StatePath.map(|Each| Each.display().to_string()),
 
-			Reason:None,
+			Reason: None,
 		};
 	}
 
@@ -88,13 +86,13 @@ pub fn Resolve(State:&ApplicationState) -> Layer {
 			.map(|Folder| Folder.join(".vscode").join("settings.json"))
 	}) else {
 		return Layer {
-			Value:json!({}),
+			Value: json!({}),
 
-			Source:"unavailable",
+			Source: "unavailable",
 
-			Path:None,
+			Path: None,
 
-			Reason:Some(String::from(
+			Reason: Some(String::from(
 				"unavailable: no workspace folder is open and ApplicationState \
 				 has no configuration path; the workspace layer is not loaded",
 			)),
@@ -108,25 +106,25 @@ pub fn Resolve(State:&ApplicationState) -> Layer {
 			match ParseSettings(&Text) {
 				Ok(Parsed) => {
 					Layer {
-						Value:Parsed,
+						Value: Parsed,
 
-						Source:"file",
+						Source: "file",
 
-						Path:Some(PathText),
+						Path: Some(PathText),
 
-						Reason:None,
+						Reason: None,
 					}
 				},
 
 				Err(Why) => {
 					Layer {
-						Value:json!({}),
+						Value: json!({}),
 
-						Source:"unavailable",
+						Source: "unavailable",
 
-						Path:Some(PathText.clone()),
+						Path: Some(PathText.clone()),
 
-						Reason:Some(format!(
+						Reason: Some(format!(
 							"unavailable: workspace settings at {PathText} {Why}"
 						)),
 					}
@@ -136,13 +134,13 @@ pub fn Resolve(State:&ApplicationState) -> Layer {
 
 		Err(Error) => {
 			Layer {
-				Value:json!({}),
+				Value: json!({}),
 
-				Source:"unavailable",
+				Source: "unavailable",
 
-				Path:Some(PathText.clone()),
+				Path: Some(PathText.clone()),
 
-				Reason:Some(format!(
+				Reason: Some(format!(
 					"unavailable: cannot read workspace settings at {PathText}: {Error}"
 				)),
 			}
@@ -152,8 +150,7 @@ pub fn Resolve(State:&ApplicationState) -> Layer {
 
 /// Parses workspace settings text with the same JSON parser Mountain's loader
 /// uses; returns the settings object or an explicit reason why it is unusable.
-pub fn ParseSettings(Text:&str) -> Result<Value, String> {
-
+pub fn ParseSettings(Text: &str) -> Result<Value, String> {
 	match serde_json::from_str::<Value>(Text) {
 		Ok(Value::Object(Map)) => Ok(Value::Object(Map)),
 
@@ -170,7 +167,6 @@ pub fn ParseSettings(Text:&str) -> Result<Value, String> {
 
 /// Answers the `config` / `configuration` form.
 pub fn Fn() -> String {
-
 	let State = match super::StateOf() {
 		Ok(Each) => Each,
 
@@ -199,5 +195,4 @@ pub fn Fn() -> String {
 use serde_json::{Value, json};
 
 use crate::ApplicationState::State::ApplicationState::StateApplicationState as ApplicationState;
-
 use super::super::super::Reply;

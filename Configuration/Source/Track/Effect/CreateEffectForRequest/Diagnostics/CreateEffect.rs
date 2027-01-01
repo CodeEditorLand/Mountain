@@ -45,12 +45,11 @@
 /// # Errors
 ///
 /// Returns `Err(String)` when `SetDiagnostics` or `ClearDiagnostics` fails.
-pub fn Fn<R:Runtime>(
-	MethodName:&str,
+pub fn Fn<R: Runtime>(
+	MethodName: &str,
 
-	Parameters:Value,
+	Parameters: Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	let MethodName = MethodName.to_string();
 
 	match MethodName.as_str() {
@@ -58,7 +57,7 @@ pub fn Fn<R:Runtime>(
 			let MethodName = MethodName.clone();
 
 			effect!(run_time, {
-				let provider:Arc<dyn Diagnostic::Manager::DiagnosticManager> =
+				let provider: Arc<dyn Diagnostic::Manager::DiagnosticManager> =
 					run_time.Environment.Require();
 
 				let owner = StringAt(&Parameters, 0);
@@ -102,9 +101,7 @@ pub fn Fn<R:Runtime>(
 
 						NotifyDiagnosticsChanged::Fn(
 							&owner,
-
 							ChangedURIs,
-
 							Pairs,
 						)
 						.await;
@@ -117,7 +114,7 @@ pub fn Fn<R:Runtime>(
 
 		"Diagnostic.Clear" | "clear" | "MainThreadDiagnosticsShape.clear" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Diagnostic::Manager::DiagnosticManager> =
+				let provider: Arc<dyn Diagnostic::Manager::DiagnosticManager> =
 					run_time.Environment.Require();
 
 				let owner = StringAt(&Parameters, 0);
@@ -126,7 +123,7 @@ pub fn Fn<R:Runtime>(
 				// ext-host mirror receives a refreshed pair for every
 				// previously owned URI (the old `uris: []` payload left stale
 				// markers behind). Sorted for deterministic wire output.
-				let mut PriorURIs:Vec<String> = run_time
+				let mut PriorURIs: Vec<String> = run_time
 					.Environment
 					.ApplicationState
 					.Feature
@@ -173,9 +170,7 @@ use Common::{
 	Diagnostic::Manager::DiagnosticManager as _,
 	Environment::Requires::EnvironmentRequires as _,
 };
-
 use serde_json::{Value, json};
-
 use tauri::Runtime;
 
 use crate::Track::Effect::{
@@ -185,7 +180,6 @@ use crate::Track::Effect::{
 	},
 	MappedEffectType::MappedEffect::MappedEffectTypeMappedEffect as MappedEffect,
 };
-
 use super::{
 	Mirror::{MirrorPairsFor, NotifyDiagnosticsChanged},
 	Origin::StampExtHostOrigin,

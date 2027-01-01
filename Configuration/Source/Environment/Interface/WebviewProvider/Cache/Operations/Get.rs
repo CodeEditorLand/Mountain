@@ -1,8 +1,7 @@
 //! # LibraryMountain::Environment::Interface::WebviewProvider::Cache::Operations::Get: leaf
 
 /// Returns the cached HTML for the pair, if any.
-pub(crate) fn Fn(ExtensionIdentifier:&str, ViewType:&str) -> Option<String> {
-
+pub(crate) fn Fn(ExtensionIdentifier: &str, ViewType: &str) -> Option<String> {
 	Cache()
 		.lock()
 		.ok()?
@@ -10,7 +9,10 @@ pub(crate) fn Fn(ExtensionIdentifier:&str, ViewType:&str) -> Option<String> {
 		.map(|Entry| Entry.HTML.clone())
 }
 
-use std::{sync::{Mutex, OnceLock}, time::Instant};
+use std::{
+	sync::{Mutex, OnceLock},
+	time::Instant,
+};
 
 use super::{
 	super::State::{
@@ -22,6 +24,4 @@ use super::{
 	KeyOf::Fn as KeyOf,
 	Put::Fn as Put,
 };
-
 use self::Fn as Get;
-

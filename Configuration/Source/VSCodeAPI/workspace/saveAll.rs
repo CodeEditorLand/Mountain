@@ -11,9 +11,9 @@
 //!   bool}`) and returns the relay instruction
 //!   `{"event":"sky://editor/saveAll","payload":{"includeUntitled":bool}}`; a
 //!   missing or non-boolean flag becomes `false`.
-//! - `workspacesaveAll` (`ImplSurface`) implements `Surface::Projection::Contract::Surface`
-//!   under `Surface_Generated`: `Handle(Args)` delegates to
-//!   `Effect::Relay::Fn`.
+//! - `workspacesaveAll` (`ImplSurface`) implements
+//!   `Surface::Projection::Contract::Surface` under `Surface_Generated`:
+//!   `Handle(Args)` delegates to `Effect::Relay::Fn`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
 //!
 //! ## Limits

@@ -13,26 +13,25 @@
 //!   other; only the `Struct` shell itself is new.
 
 /// Returns a second handle over the same shared reporter state.
-pub(crate) fn Fn(Reporter:&StatusReporterReporter) -> StatusReporterReporter {
-
+pub(crate) fn Fn(Reporter: &StatusReporterReporter) -> StatusReporterReporter {
 	StatusReporterReporter {
-		discovered_services:Reporter.discovered_services.clone(),
+		discovered_services: Reporter.discovered_services.clone(),
 
-		error_count:Reporter.error_count.clone(),
+		error_count: Reporter.error_count.clone(),
 
-		health_monitor:Reporter.health_monitor.clone(),
+		health_monitor: Reporter.health_monitor.clone(),
 
-		ipc_server:Reporter.ipc_server.clone(),
+		ipc_server: Reporter.ipc_server.clone(),
 
-		performance_metrics:Reporter.performance_metrics.clone(),
+		performance_metrics: Reporter.performance_metrics.clone(),
 
-		runtime:Reporter.runtime.clone(),
+		runtime: Reporter.runtime.clone(),
 
-		service_registry:Reporter.service_registry.clone(),
+		service_registry: Reporter.service_registry.clone(),
 
-		start_time:Reporter.start_time,
+		start_time: Reporter.start_time,
 
-		status_history:Reporter.status_history.clone(),
+		status_history: Reporter.status_history.clone(),
 	}
 }
 

@@ -57,13 +57,12 @@ mod Properties_Of;
 
 /// Show the open dialog and return the chosen URIs.
 pub async fn Fn(
-	RequestID:u64,
+	RequestID: u64,
 
-	Params:Value,
+	Params: Value,
 
-	Environment:&MountainEnvironment,
+	Environment: &MountainEnvironment,
 ) -> Response<GenericResponse> {
-
 	let Options = Options_Of::Fn(&Params);
 
 	let Properties = Properties_Of::Fn(Options);
@@ -101,12 +100,12 @@ pub async fn Fn(
 
 	match Environment
 		.ShowOpenDialog(Some(OpenDialog::DTOOpenDialog {
-			Base:Dialog::DTODialog {
-				Title:Text_Of::Fn(Options, "title"),
+			Base: Dialog::DTODialog {
+				Title: Text_Of::Fn(Options, "title"),
 
-				DefaultPath:DefaultPath_Of::Fn(Options),
+				DefaultPath: DefaultPath_Of::Fn(Options),
 
-				FilterList:Filters_Of::Fn(Options),
+				FilterList: Filters_Of::Fn(Options),
 			},
 
 			CanSelectMany,
@@ -115,9 +114,9 @@ pub async fn Fn(
 
 			CanSelectFiles,
 
-			OpenLabel:Text_Of::Fn(Options, "openLabel"),
+			OpenLabel: Text_Of::Fn(Options, "openLabel"),
 
-			Properties:match Properties.is_empty() {
+			Properties: match Properties.is_empty() {
 				true => None,
 
 				false => Some(Properties),
@@ -126,7 +125,7 @@ pub async fn Fn(
 		.await
 	{
 		Ok(Some(Paths)) => {
-			let URIs:Vec<Value> = Paths
+			let URIs: Vec<Value> = Paths
 				.iter()
 				.map(|P| {
 					crate::VSCode::base::common::uri::URI::file::Fn(
@@ -145,9 +144,7 @@ pub async fn Fn(
 		Err(Error) => {
 			super::super::super::FileSystem::Err::Fn(
 				RequestID,
-
 				-32000,
-
 				Error.to_string(),
 			)
 		},
@@ -155,15 +152,12 @@ pub async fn Fn(
 }
 
 use serde_json::{Value, json};
-
 use tonic::Response;
-
 use Common::UserInterface::{
 	DTO::{Dialog, OpenDialog},
 	Provider,
 	Provider::UserInterfaceProviderTrait as _,
 };
-
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

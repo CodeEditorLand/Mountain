@@ -1,9 +1,7 @@
 impl ServiceInfoServiceRegistryRow {
-
 	/// Whether `DiscoveryInterval` has elapsed since `LastDiscovery`.
 	pub fn ShouldDiscover(&self) -> bool {
 		self.Clock.Uptime().saturating_sub(self.LastDiscovery)
-
 			>= self.DiscoveryInterval
 	}
 }

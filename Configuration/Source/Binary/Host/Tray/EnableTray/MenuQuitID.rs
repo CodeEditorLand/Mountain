@@ -9,4 +9,4 @@
 //! - Constant only.
 
 /// Tray menu item id: quit the application.
-pub(super) const Const:&str = "land-tray-quit";
+pub(super) const Const: &str = "land-tray-quit";

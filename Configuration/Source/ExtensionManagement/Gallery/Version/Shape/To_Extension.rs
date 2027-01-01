@@ -3,21 +3,18 @@
 /// One search entry mapped to the gallery extension shape the workbench
 /// revives (`identifier`, `publisher`, `versions`, display metadata).
 pub(in crate::ExtensionManagement::Gallery) fn Fn(
-	Entry:&Value,
+	Entry: &Value,
 
-	Preferred:&str,
+	Preferred: &str,
 
-	Options:&Query_Options::OptionsQuery_Options,
+	Options: &Query_Options::OptionsQuery_Options,
 ) -> Option<Value> {
-
 	let Namespace = Entry.get("namespace")?.as_str()?;
 
 	let Name = Entry.get("name")?.as_str()?;
 
 	if !Hosted::ExtensionCompatibility::Is_Safe_Registry_Segment(Namespace)
-
 		|| !Hosted::ExtensionCompatibility::Is_Safe_Registry_Segment(Name)
-
 	{
 		return None;
 	}

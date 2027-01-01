@@ -17,13 +17,10 @@
 //! shelling out.
 
 /// Ask the renderer to open `url` in the system browser.
-pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
-
+pub fn Fn(Params: Value, Environment: &MountainEnvironment) {
 	let _ = crate::IPC::SkyEmit::LogSkyEmit(
 		&Environment.ApplicationHandle,
-
 		"sky://native/openExternal",
-
 		json!({ "url": M!(Params |> Key("url") |> Texted |> Or("") |> Genic) }),
 	);
 }

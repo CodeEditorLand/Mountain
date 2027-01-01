@@ -22,11 +22,10 @@
 
 /// Dispatches one `languagePacks:*` command, or `None` when unknown.
 pub fn Route(
-	Command:&str,
+	Command: &str,
 
-	_Arguments:&[Value],
+	_Arguments: &[Value],
 ) -> Option<Result<Value, String>> {
-
 	match Command {
 		"languagePacks:getAvailableLanguages"
 		| "languagePacks:getInstalledLanguages" => Some(Ok(json!([]))),
@@ -51,7 +50,6 @@ mod Test {
 			Route("languagePacks:getAvailableLanguages", &[])
 				.expect("available arm")
 				.unwrap(),
-
 			json!([])
 		);
 
@@ -59,7 +57,6 @@ mod Test {
 			Route("languagePacks:getInstalledLanguages", &[])
 				.expect("installed arm")
 				.unwrap(),
-
 			json!([])
 		);
 
@@ -67,7 +64,6 @@ mod Test {
 			Route("languagePacks:getBuiltInExtensionTranslationsUri", &[])
 				.expect("translations arm")
 				.unwrap(),
-
 			Value::Null
 		);
 

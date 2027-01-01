@@ -2,11 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<VSIXPath>, <SignatureArchivePath>) -> Result<SignatureReport::ContractSignatureReport,
-//!   InstallError::ContractInstallError>`: verifies a signed VSIX using the detached
-//!   `.signature.zip` archive Microsoft's `vsce-sign` produces. The archive
-//!   must hold `.signature.manifest` and `.signature.p7s` at its root. Steps,
-//!   in order:
+//! - `Fn(<VSIXPath>, <SignatureArchivePath>) ->
+//!   Result<SignatureReport::ContractSignatureReport,
+//!   InstallError::ContractInstallError>`: verifies a signed VSIX using the
+//!   detached `.signature.zip` archive Microsoft's `vsce-sign` produces. The
+//!   archive must hold `.signature.manifest` and `.signature.p7s` at its root.
+//!   Steps, in order:
 //!   1. open the archive (zip, at most 16 entries) and read both entries with
 //!      size caps (32 MiB manifest, 4 MiB signature);
 //!   2. verify the CMS/PKCS#7 signature over the manifest bytes against an
@@ -15,14 +16,14 @@
 //!   4. check the package size/SHA-256, every listed entry's size/SHA-256 and
 //!      full entry coverage (`Signature_Package::Fn`).
 //!   Returns the signer subject/issuer, certificate validity flag, manifest
-//!   and package SHA-256 hex, verified entry count, `Trust::IntegrityOnlyUntrusted`
-//!   and a `TrustEvaluation` that records every check beyond integrity as a
-//!   `TrustCheck::NotEvaluated` gap: the chain is `NoRootData` (chain material
-//!   is embedded: the signer is self-issued or the SignedData embeds a
-//!   certificate whose subject names the signer's issuer, but no trust store is
-//!   modelled to anchor it) or `ChainUnavailable` (no such issuer certificate
-//!   accompanies the signer), revocation and timestamp are `NotModelled`. No
-//!   gap is ever reported as a pass.
+//!   and package SHA-256 hex, verified entry count,
+//! `Trust::IntegrityOnlyUntrusted`   and a `TrustEvaluation` that records every
+//! check beyond integrity as a   `TrustCheck::NotEvaluated` gap: the chain is
+//! `NoRootData` (chain material   is embedded: the signer is self-issued or the
+//! SignedData embeds a   certificate whose subject names the signer's issuer,
+//! but no trust store is   modelled to anchor it) or `ChainUnavailable` (no
+//! such issuer certificate   accompanies the signer), revocation and timestamp
+//! are `NotModelled`. No   gap is ever reported as a pass.
 //! - `Require_Trusted::Fn`: the strict variant that accepts the report only
 //!   when the signer certificate's SHA-256 matches an operator-configured pin
 //!   (`Trusted_Signer_SHA256`) and the certificate is inside its validity
@@ -34,9 +35,9 @@
 //!   evaluated; `Fn` always reports `IntegrityOnlyUntrusted` with every
 //!   beyond-integrity check recorded as a `TrustCheck::NotEvaluated` gap
 //!   (`TrustGap::NoRootData`/`ChainUnavailable` for the chain, `NotModelled`
-//!   for revocation and timestamp), and only `Require_Trusted::Fn` upgrades
-//!   it to `TrustedAnchor` for an exact configured leaf-certificate pin, which
-//!   is a pin over the leaf certificate only (the `Evaluation` stays
+//!   for revocation and timestamp), and only `Require_Trusted::Fn` upgrades it
+//!   to `TrustedAnchor` for an exact configured leaf-certificate pin, which is
+//!   a pin over the leaf certificate only (the `Evaluation` stays
 //!   `Not_Evaluated()`). Signer identity from `Fn` alone is "whoever owns the
 //!   embedded key", not "a trusted publisher".
 //! - The signature archive is taken from the caller; `Gallery::API::Download`
@@ -51,17 +52,17 @@
 pub mod Require_Trusted;
 
 /// Entry names inside a `vsce-sign` signature archive.
-const MANIFEST_ENTRY:&str = ".signature.manifest";
+const MANIFEST_ENTRY: &str = ".signature.manifest";
 
-const SIGNATURE_ENTRY:&str = ".signature.p7s";
+const SIGNATURE_ENTRY: &str = ".signature.p7s";
 
 /// A signature archive holds exactly these two entries; anything larger is
 /// refused before reading.
-const MAX_SIGNATURE_ARCHIVE_ENTRIES:usize = 16;
+const MAX_SIGNATURE_ARCHIVE_ENTRIES: usize = 16;
 
-const MAX_MANIFEST_BYTES:u64 = 32 * 1024 * 1024;
+const MAX_MANIFEST_BYTES: u64 = 32 * 1024 * 1024;
 
-const MAX_SIGNATURE_BYTES:u64 = 4 * 1024 * 1024;
+const MAX_SIGNATURE_BYTES: u64 = 4 * 1024 * 1024;
 
 /// Verifies a signed VSIX against its detached signature archive.
 ///
@@ -77,13 +78,17 @@ const MAX_SIGNATURE_BYTES:u64 = 4 * 1024 * 1024;
 /// `SignatureEntryMissing`, `SignatureEntryTampered`, `SignatureEntryUnlisted`
 /// or `ArchiveRead` statuses from the manifest/package checks.
 pub fn Fn(
-	VSIXPath:&Path,
+	VSIXPath: &Path,
 
-	SignatureArchivePath:&Path,
-) -> Result<SignatureReport::ContractSignatureReport, InstallError::ContractInstallError> {
-
+	SignatureArchivePath: &Path,
+) -> Result<
+	SignatureReport::ContractSignatureReport,
+	InstallError::ContractInstallError,
+> {
 	if !VSIXPath.exists() {
-		return Err(InstallError::ContractInstallError::SourceMissing(VSIXPath.to_path_buf()));
+		return Err(InstallError::ContractInstallError::SourceMissing(
+			VSIXPath.to_path_buf(),
+		));
 	}
 
 	if !SignatureArchivePath.exists() {
@@ -94,82 +99,91 @@ pub fn Fn(
 
 	let mut Archive =
 		ZipArchive::new(File::open(SignatureArchivePath).map_err(|Error| {
-			InstallError::ContractInstallError::SignatureArchiveInvalid(format!(
-				"{}: {Error}",
-
-				SignatureArchivePath.display()
-			))
+			InstallError::ContractInstallError::SignatureArchiveInvalid(
+				format!("{}: {Error}", SignatureArchivePath.display()),
+			)
 		})?)
 		.map_err(|Error| {
-			InstallError::ContractInstallError::SignatureArchiveInvalid(format!(
-				"{} is not a readable zip: {Error}",
-
-				SignatureArchivePath.display()
-			))
+			InstallError::ContractInstallError::SignatureArchiveInvalid(
+				format!(
+					"{} is not a readable zip: {Error}",
+					SignatureArchivePath.display()
+				),
+			)
 		})?;
 
 	if Archive.len() > MAX_SIGNATURE_ARCHIVE_ENTRIES {
-		return Err(InstallError::ContractInstallError::SignatureArchiveInvalid(format!(
-			"{} has {} entries (limit {MAX_SIGNATURE_ARCHIVE_ENTRIES})",
-
-			SignatureArchivePath.display(),
-
-			Archive.len()
-		)));
+		return Err(
+			InstallError::ContractInstallError::SignatureArchiveInvalid(
+				format!(
+					"{} has {} entries (limit {MAX_SIGNATURE_ARCHIVE_ENTRIES})",
+					SignatureArchivePath.display(),
+					Archive.len()
+				),
+			),
+		);
 	}
 
-	let mut ManifestBytes:Vec<u8> = Vec::new();
+	let mut ManifestBytes: Vec<u8> = Vec::new();
 
 	{
 		let Entry = Archive.by_name(MANIFEST_ENTRY).map_err(|Error| {
-			InstallError::ContractInstallError::SignatureManifestMissing(format!(
-				"{}: {MANIFEST_ENTRY} is missing: {Error}",
-
-				SignatureArchivePath.display()
-			))
+			InstallError::ContractInstallError::SignatureManifestMissing(
+				format!(
+					"{}: {MANIFEST_ENTRY} is missing: {Error}",
+					SignatureArchivePath.display()
+				),
+			)
 		})?;
 
 		if Entry.size() > MAX_MANIFEST_BYTES {
-			return Err(InstallError::ContractInstallError::SignatureManifestInvalid(format!(
-				"{MANIFEST_ENTRY} is {} bytes (limit {MAX_MANIFEST_BYTES})",
-
-				Entry.size()
-			)));
+			return Err(
+				InstallError::ContractInstallError::SignatureManifestInvalid(
+					format!(
+						"{MANIFEST_ENTRY} is {} bytes (limit {MAX_MANIFEST_BYTES})",
+						Entry.size()
+					),
+				),
+			);
 		}
 
 		Entry
 			.take(MAX_MANIFEST_BYTES + 1)
 			.read_to_end(&mut ManifestBytes)
 			.map_err(|Error| {
-				InstallError::ContractInstallError::SignatureManifestInvalid(format!(
-					"{MANIFEST_ENTRY} is unreadable: {Error}"
-				))
+				InstallError::ContractInstallError::SignatureManifestInvalid(
+					format!("{MANIFEST_ENTRY} is unreadable: {Error}"),
+				)
 			})?;
 	}
 
 	if ManifestBytes.len() as u64 > MAX_MANIFEST_BYTES {
-		return Err(InstallError::ContractInstallError::SignatureManifestInvalid(format!(
-			"{MANIFEST_ENTRY} exceeds the {MAX_MANIFEST_BYTES}-byte limit"
-		)));
+		return Err(
+			InstallError::ContractInstallError::SignatureManifestInvalid(
+				format!(
+					"{MANIFEST_ENTRY} exceeds the {MAX_MANIFEST_BYTES}-byte limit"
+				),
+			),
+		);
 	}
 
-	let mut SignatureBytes:Vec<u8> = Vec::new();
+	let mut SignatureBytes: Vec<u8> = Vec::new();
 
 	{
 		let Entry = Archive.by_name(SIGNATURE_ENTRY).map_err(|Error| {
 			InstallError::ContractInstallError::SignatureMissing(format!(
 				"{}: {SIGNATURE_ENTRY} is missing: {Error}",
-
 				SignatureArchivePath.display()
 			))
 		})?;
 
 		if Entry.size() > MAX_SIGNATURE_BYTES {
-			return Err(InstallError::ContractInstallError::SignatureInvalid(format!(
-				"{SIGNATURE_ENTRY} is {} bytes (limit {MAX_SIGNATURE_BYTES})",
-
-				Entry.size()
-			)));
+			return Err(InstallError::ContractInstallError::SignatureInvalid(
+				format!(
+					"{SIGNATURE_ENTRY} is {} bytes (limit {MAX_SIGNATURE_BYTES})",
+					Entry.size()
+				),
+			));
 		}
 
 		Entry
@@ -183,9 +197,11 @@ pub fn Fn(
 	}
 
 	if SignatureBytes.len() as u64 > MAX_SIGNATURE_BYTES {
-		return Err(InstallError::ContractInstallError::SignatureInvalid(format!(
-			"{SIGNATURE_ENTRY} exceeds the {MAX_SIGNATURE_BYTES}-byte limit"
-		)));
+		return Err(InstallError::ContractInstallError::SignatureInvalid(
+			format!(
+				"{SIGNATURE_ENTRY} exceeds the {MAX_SIGNATURE_BYTES}-byte limit"
+			),
+		));
 	}
 
 	// The signature is verified over the raw manifest bytes before the
@@ -197,7 +213,6 @@ pub fn Fn(
 	let PackageBytes = fs::read(VSIXPath).map_err(|Error| {
 		InstallError::ContractInstallError::ArchiveRead(format!(
 			"{}: {Error}",
-
 			VSIXPath.display()
 		))
 	})?;
@@ -215,33 +230,33 @@ pub fn Fn(
 	};
 
 	let Evaluation = SignatureReport::TrustEvaluation {
-		Chain:SignatureReport::TrustCheck::NotEvaluated(ChainGap),
+		Chain: SignatureReport::TrustCheck::NotEvaluated(ChainGap),
 
-		Revocation:SignatureReport::TrustCheck::NotEvaluated(
+		Revocation: SignatureReport::TrustCheck::NotEvaluated(
 			SignatureReport::TrustGap::NotModelled,
 		),
 
-		Timestamp:SignatureReport::TrustCheck::NotEvaluated(
+		Timestamp: SignatureReport::TrustCheck::NotEvaluated(
 			SignatureReport::TrustGap::NotModelled,
 		),
 	};
 
 	Ok(SignatureReport::ContractSignatureReport {
-		SignerSubject:Signer.Subject,
+		SignerSubject: Signer.Subject,
 
-		SignerIssuer:Signer.Issuer,
+		SignerIssuer: Signer.Issuer,
 
-		SignerCertificateValid:Signer.CertificateValid,
+		SignerCertificateValid: Signer.CertificateValid,
 
-		CertificateSHA256:Signer.CertificateSHA256,
+		CertificateSHA256: Signer.CertificateSHA256,
 
-		ManifestSHA256:Hosted::Digest::Bytes::Fn(&ManifestBytes),
+		ManifestSHA256: Hosted::Digest::Bytes::Fn(&ManifestBytes),
 
-		PackageSHA256:Hosted::Digest::Bytes::Fn(&PackageBytes),
+		PackageSHA256: Hosted::Digest::Bytes::Fn(&PackageBytes),
 
 		VerifiedEntries,
 
-		Trust:SignatureReport::Trust::IntegrityOnlyUntrusted,
+		Trust: SignatureReport::Trust::IntegrityOnlyUntrusted,
 
 		Evaluation,
 	})

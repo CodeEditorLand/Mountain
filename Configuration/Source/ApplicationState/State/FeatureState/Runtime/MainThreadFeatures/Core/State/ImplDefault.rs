@@ -1,24 +1,22 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::State::ImplDefault: ImplDefault
 
 impl Default for CoreStateRow {
-
 	fn default() -> Self {
 		Self {
-			Chat:Default::default(),
+			Chat: Default::default(),
 
-			Editors:Default::default(),
+			Editors: Default::default(),
 
-			LanguageModels:Default::default(),
+			LanguageModels: Default::default(),
 
-			Notebooks:Default::default(),
+			Notebooks: Default::default(),
 
-			Services:Default::default(),
+			Services: Default::default(),
 
-			Testing:Default::default(),
+			Testing: Default::default(),
 		}
 	}
 }
-
 
 use std::sync::atomic::AtomicU64;
 

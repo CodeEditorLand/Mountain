@@ -1,6 +1,5 @@
 //! # LibraryMountain::IPC::ReactorConformance::Test::RoutingIsStructural: routing invariants pass but never certify Exact on their own
 
-
 use Reactor::{
 	Conformance::{OracleKind, Report, Suite},
 	Routing::Fidelity,
@@ -8,8 +7,7 @@ use Reactor::{
 
 #[test]
 fn Fn() {
-
-	let Routing:Suite = crate::IPC::ReactorConformance::Routing::Fn();
+	let Routing: Suite = crate::IPC::ReactorConformance::Routing::Fn();
 
 	assert_eq!(Routing.name, "Routing::Policy");
 
@@ -29,7 +27,7 @@ fn Fn() {
 
 		let Catalog = Catalog::Current();
 
-		let Failures:Vec<String> = Routing
+		let Failures: Vec<String> = Routing
 			.checks()
 			.iter()
 			.filter(|Check| !Check.is_passed())
@@ -38,7 +36,6 @@ fn Fn() {
 
 		assert!(
 			Failures.is_empty(),
-
 			"routing structural failures: {Failures:#?}"
 		);
 
@@ -58,18 +55,16 @@ fn Fn() {
 
 		assert!(Routing.checks().iter().all(|Check| Check.family == "Routing"));
 
-		let Names:BBTreeSet<&str> =
+		let Names: BBTreeSet<&str> =
 			Routing.checks().iter().map(|Check| Check.name.as_str()).collect();
 
 		assert_eq!(
 			Names.len(),
-
 			Routing.len(),
-
 			"routing check names must be unique"
 		);
 
-		let Find = |Name:&str| {
+		let Find = |Name: &str| {
 			Routing
 				.checks()
 				.iter()
@@ -84,9 +79,7 @@ fn Fn() {
 
 			for Suffix in [
 				"strict-parity-native-exact",
-
 				"removed-capability-strict-gap",
-
 				"removed-capability-compatible-legacy",
 			] {
 				let Check = Find(&format!("{Wire}/{Suffix}"));
@@ -100,7 +93,7 @@ fn Fn() {
 		}
 
 		// Every generated case endpoint resolves deterministically.
-		let Case_Endpoints:BBTreeSet<&'static str> =
+		let Case_Endpoints: BBTreeSet<&'static str> =
 			Cases::Fn().into_iter().map(|Case| Case.endpoint).collect();
 
 		assert!(!Case_Endpoints.is_empty());
@@ -108,7 +101,10 @@ fn Fn() {
 		for Endpoint in &Case_Endpoints {
 			let Check = Find(&format!("{Endpoint}/compatible-deterministic"));
 
-			assert!(Check.is_passed(), "{Endpoint} determinism check must pass");
+			assert!(
+				Check.is_passed(),
+				"{Endpoint} determinism check must pass"
+			);
 
 			assert_eq!(Check.endpoint, *Endpoint);
 		}
@@ -119,7 +115,6 @@ fn Fn() {
 
 			assert!(
 				Check.is_passed(),
-
 				"{Endpoint} explicit-gap check must pass"
 			);
 
@@ -136,25 +131,22 @@ fn Fn() {
 
 		let Certificates = Structural_Only.certificates();
 
-		let Folded_Endpoints:BBTreeSet<String> = Case_Endpoints
+		let Folded_Endpoints: BBTreeSet<String> = Case_Endpoints
 			.iter()
 			.map(|Endpoint| Endpoint.to_ascii_lowercase())
 			.collect();
 
 		assert_eq!(
 			Certificates.len(),
-
 			Folded_Endpoints.len(),
-
 			"one canonical certificate per ASCII case-insensitive (endpoint, family) group"
 		);
 
-		let Folded_Certificates:BBTreeSet<(String, String)> = Certificates
+		let Folded_Certificates: BBTreeSet<(String, String)> = Certificates
 			.iter()
 			.map(|Certificate| {
 				(
 					Certificate.endpoint.to_ascii_lowercase(),
-
 					Certificate.family.to_ascii_lowercase(),
 				)
 			})
@@ -183,11 +175,8 @@ fn Fn() {
 
 			assert_eq!(
 				Structural_Only.fidelity_for(&Certificate.endpoint),
-
 				Fidelity::Unverified,
-
 				"structural-only endpoint {} must stay Unverified",
-
 				Certificate.endpoint
 			);
 		}
@@ -199,27 +188,24 @@ fn Fn() {
 
 		#[cfg(feature = "ReactorCommands")]
 		{
-			let Descriptor_Endpoints:BBTreeSet<&'static str> =
+			let Descriptor_Endpoints: BBTreeSet<&'static str> =
 				crate::IPC::CommandDescriptor::All::File::Fn()
 					.iter()
 					.map(|Descriptor| Descriptor.wire)
 					.collect();
 
 			for Certificate in Certificates {
-				if Descriptor_Endpoints.contains(Certificate.endpoint.as_str()) {
+				if Descriptor_Endpoints.contains(Certificate.endpoint.as_str())
+				{
 					assert_eq!(
 						Behavioural_Only.fidelity_for(&Certificate.endpoint),
-
 						Fidelity::Exact
 					);
 				} else {
 					assert_eq!(
 						Behavioural_Only.fidelity_for(&Certificate.endpoint),
-
 						Fidelity::Unverified,
-
 						"non-descriptor endpoint {} must stay Unverified without a behavioural suite",
-
 						Certificate.endpoint
 					);
 				}

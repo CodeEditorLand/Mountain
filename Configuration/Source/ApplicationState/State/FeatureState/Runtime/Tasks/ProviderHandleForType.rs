@@ -2,15 +2,12 @@
 
 #[cfg(not(feature = "ReactorTasks"))]
 impl RuntimeTasksRow {
-
 	/// Returns the handle registered for `task_type`, if any.
-	pub fn ProviderHandleForType(&self, task_type:&str) -> Option<u32> {
+	pub fn ProviderHandleForType(&self, task_type: &str) -> Option<u32> {
 		self.TaskProviders.range_cloned::<u64, _>(..).find_map(
 			|(_, Provider)| {
 				if Provider.get("type").and_then(Value::as_str)
-
 					== Some(task_type)
-
 				{
 					Provider
 						.get("handle")
@@ -26,21 +23,18 @@ impl RuntimeTasksRow {
 
 #[cfg(feature = "ReactorTasks")]
 impl RuntimeTasksRow {
-
 	/// Returns the handle registered for `task_type`, if any.
 	///
 	/// # Reactor mode
 	///
 	/// Borrows the latest immutable snapshot synchronously with no mutex and
 	/// scans providers in ascending handle order.
-	pub fn ProviderHandleForType(&self, task_type:&str) -> Option<u32> {
+	pub fn ProviderHandleForType(&self, task_type: &str) -> Option<u32> {
 		self.Reactor.Read(|Snapshot| {
 			Snapshot.TaskProviders.range_cloned::<u64, _>(..).find_map(
 				|(_, Provider)| {
 					if Provider.get("type").and_then(Value::as_str)
-
 						== Some(task_type)
-
 					{
 						Provider
 							.get("handle")

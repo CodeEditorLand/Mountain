@@ -4,7 +4,6 @@
 /// variant).
 #[derive(Clone, Copy)]
 pub(super) enum DispatcherRoute {
-
 	/// Read a file by path (`fs.readFile`, `File_Read`).
 	FSReadFile,
 

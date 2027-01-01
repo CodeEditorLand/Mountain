@@ -3,24 +3,22 @@
 /// Mountain-side navigation and view-state bookkeeping for one live handle.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct TypesCustomEditorNavigationState {
-
 	/// Whether the ext host accepted a custom-text-editor navigation
 	/// controller for the handle.
-	pub NavigationActive:bool,
+	pub NavigationActive: bool,
 
 	/// Whether the ext host accepted a custom-editor outline resolver for the
 	/// handle.
-	pub OutlineResolved:bool,
+	pub OutlineResolved: bool,
 
 	/// Captured view-state ids the ext host owns for the handle, sorted and
 	/// unique.
-	pub ViewStates:Vec<u32>,
+	pub ViewStates: Vec<u32>,
 }
 
 /// One navigation/view-state transition noted from a reverse call.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Change {
-
 	/// `$resolveCustomEditorOutline` returned its acceptance flag.
 	OutlineResolved(bool),
 
@@ -41,12 +39,11 @@ pub enum Change {
 }
 
 impl TypesCustomEditorNavigationState {
-
 	/// Clears all navigation state for a fresh resolve.
 	pub fn Reset(&mut self) { *self = Self::default(); }
 
 	/// Applies one transition; view-state ids stay sorted and unique.
-	pub fn Apply(&mut self, Change:Change) {
+	pub fn Apply(&mut self, Change: Change) {
 		match Change {
 			Change::OutlineResolved(Resolved) => {
 				self.OutlineResolved = Resolved;
@@ -63,7 +60,6 @@ impl TypesCustomEditorNavigationState {
 			// A capture only succeeds against a live navigation controller.
 			Change::ViewStateCaptured(StateID) => {
 				if self.NavigationActive && !self.ViewStates.contains(&StateID)
-
 				{
 					self.ViewStates.push(StateID);
 
@@ -73,7 +69,6 @@ impl TypesCustomEditorNavigationState {
 
 			// Restore consumes the state in the ext host; release drops it.
 			Change::ViewStateRestored(StateID)
-
 			| Change::ViewStateReleased(StateID) => {
 				self.ViewStates.retain(|Each| *Each != StateID);
 			},
@@ -191,7 +186,6 @@ mod Test {
 
 		assert_eq!(
 			State.ToValue(),
-
 			json!({
 				"active": true,
 				"outlineResolved": true,
@@ -205,7 +199,6 @@ mod Test {
 
 		assert_eq!(
 			State.ToValue(),
-
 			json!({
 				"active": false,
 				"outlineResolved": false,

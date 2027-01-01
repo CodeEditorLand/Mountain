@@ -9,9 +9,9 @@
 //! - `Effect::Resolve::Fn(Args) -> Result<String, String>`: parses Args and
 //!   returns the sky://window/showTextDocument event instruction with the
 //!   extracted URI.
-//! - `windowshowTextDocument` (`ImplSurface`) implements `Surface::Projection::Contract::Surface`
-//!   under `Surface_Generated`: `Handle(Args)` delegates to
-//!   `Effect::Resolve::Fn`.
+//! - `windowshowTextDocument` (`ImplSurface`) implements
+//!   `Surface::Projection::Contract::Surface` under `Surface_Generated`:
+//!   `Handle(Args)` delegates to `Effect::Resolve::Fn`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
 //!
 //! ## Limits

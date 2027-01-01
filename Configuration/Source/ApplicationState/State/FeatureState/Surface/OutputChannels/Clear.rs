@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::OutputChannels::Clear: Clear
 
 impl SurfaceOutputChannels {
-
 	/// Clears all output channels.
 	#[cfg(not(feature = "ReactorOutput"))]
 	pub fn Clear(&self) {
@@ -36,7 +35,6 @@ impl SurfaceOutputChannels {
 }
 
 use std::sync::Arc;
-
 
 use crate::{
 	ApplicationState::{

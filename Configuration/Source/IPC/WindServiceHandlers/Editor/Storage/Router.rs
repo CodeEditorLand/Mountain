@@ -26,15 +26,14 @@
 /// Routes a storage command and returns `Some` with the handler result, or
 /// `None` when the command is not handled.
 pub(crate) async fn route(
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	ApplicationHandle:tauri::AppHandle,
+	ApplicationHandle: tauri::AppHandle,
 
-	command:&str,
+	command: &str,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Option<Result<Value, String>> {
-
 	Compositional::Lookup! {
 		Match: command,
 
@@ -152,7 +151,6 @@ use crate::{
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
-
 use super::{
 	StorageDelete::Fn as StorageDelete,
 	StorageGet::Fn as StorageGet,

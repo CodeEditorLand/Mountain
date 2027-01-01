@@ -20,32 +20,28 @@
 /// Returns `InvalidArgument` when `DebugType` is empty, or `Unknown` when
 /// storing the registration fails.
 pub(crate) async fn Fn(
-	Environment:&MountainEnvironment,
+	Environment: &MountainEnvironment,
 
-	DebugType:String,
+	DebugType: String,
 
-	ProviderHandle:u32,
+	ProviderHandle: u32,
 
-	SideCarIdentifier:String,
+	SideCarIdentifier: String,
 ) -> Result<(), Error_Common::ErrorCommon> {
-
 	// Validate debug type is non-empty
 	if DebugType.is_empty() {
 		return Err(Error_Common::ErrorCommon::InvalidArgument {
-			ArgumentName:"DebugType".to_string(),
-			Reason:"DebugType cannot be empty".to_string(),
+			ArgumentName: "DebugType".to_string(),
+			Reason: "DebugType cannot be empty".to_string(),
 		});
 	}
 
 	dev_log!(
 		"exthost",
-
 		"[DebugProvider] Registering DebugConfigurationProvider for type '{}' \
 		 (handle: {}, sidecar: {})",
 		DebugType,
-
 		ProviderHandle,
-
 		SideCarIdentifier
 	);
 
@@ -57,9 +53,7 @@ pub(crate) async fn Fn(
 		.Debug
 		.RegisterDebugConfigurationProvider(
 			DebugType,
-
 			ProviderHandle,
-
 			SideCarIdentifier,
 		);
 
@@ -70,14 +64,13 @@ pub(crate) async fn Fn(
 		.Debug
 		.RegisterDebugConfigurationProvider(
 			DebugType,
-
 			ProviderHandle,
-
 			SideCarIdentifier,
 		)
 		.await;
 
-	Registration.map_err(|e| Error_Common::ErrorCommon::Unknown { Description:e })?;
+	Registration
+		.map_err(|e| Error_Common::ErrorCommon::Unknown { Description: e })?;
 
 	Ok(())
 }

@@ -35,32 +35,30 @@
 /// One parsed Air update-check answer.
 #[cfg(feature = "AirIntegration")]
 pub(crate) struct Check_Answer {
-
 	/// Whether the daemon offers an update.
-	pub(crate) Available:bool,
+	pub(crate) Available: bool,
 
 	/// Offered version.
-	pub(crate) Version:String,
+	pub(crate) Version: String,
 
 	/// Package download URL.
-	pub(crate) DownloadURL:String,
+	pub(crate) DownloadURL: String,
 
 	/// Primary SHA-256 checksum (empty when the manifest declares none).
-	pub(crate) Checksum:String,
+	pub(crate) Checksum: String,
 
 	/// Base64 Ed25519 signature (empty when the manifest declares none).
-	pub(crate) Signature:String,
+	pub(crate) Signature: String,
 
 	/// Daemon-reported error (empty on success).
-	pub(crate) Error:String,
+	pub(crate) Error: String,
 }
 
 /// Returns a healthy Air client cloned from the runtime environment.
 #[cfg(feature = "AirIntegration")]
 pub(crate) async fn Client(
-	RunTime:&Arc<ApplicationRunTime>,
+	RunTime: &Arc<ApplicationRunTime>,
 ) -> Option<AirServiceClient<tonic::transport::Channel>> {
-
 	let Client = RunTime.Environment.AirClient.clone()?;
 
 	match RunTime.Environment.IsAirAvailable().await {
@@ -73,22 +71,20 @@ pub(crate) async fn Client(
 /// Calls the Air `CheckForUpdates` RPC for the running version.
 #[cfg(feature = "AirIntegration")]
 pub(crate) async fn Check(
-	Client:&mut AirServiceClient<tonic::transport::Channel>,
+	Client: &mut AirServiceClient<tonic::transport::Channel>,
 
-	Current_Version:&str,
+	Current_Version: &str,
 ) -> Result<Check_Answer, String> {
-
 	let Request = AirUpdateCheckRequest {
-		channel:String::from("stable"),
+		channel: String::from("stable"),
 
-		current_version:Current_Version.to_string(),
+		current_version: Current_Version.to_string(),
 
-		request_id:Hosted::Identity::UUID::Mint(),
+		request_id: Hosted::Identity::UUID::Mint(),
 	};
 
 	let Response = tokio::time::timeout(
 		Duration::from_secs(15),
-
 		Client.check_for_updates(Request),
 	)
 	.await
@@ -97,47 +93,45 @@ pub(crate) async fn Check(
 	.into_inner();
 
 	Ok(Check_Answer {
-		Available:Response.update_available,
+		Available: Response.update_available,
 
-		Checksum:Response.checksum,
+		Checksum: Response.checksum,
 
-		DownloadURL:Response.download_url,
+		DownloadURL: Response.download_url,
 
-		Error:Response.error,
+		Error: Response.error,
 
-		Signature:Response.signature,
+		Signature: Response.signature,
 
-		Version:Response.version,
+		Version: Response.version,
 	})
 }
 
 /// Calls the Air `DownloadUpdate` RPC for one package.
 #[cfg(feature = "AirIntegration")]
 pub(crate) async fn Download(
-	Client:&mut AirServiceClient<tonic::transport::Channel>,
+	Client: &mut AirServiceClient<tonic::transport::Channel>,
 
-	URL:&str,
+	URL: &str,
 
-	Destination:&Path,
+	Destination: &Path,
 
-	Checksum:&str,
+	Checksum: &str,
 ) -> Result<String, String> {
-
 	let Request = AirDownloadRequest {
-		checksum:Checksum.to_string(),
+		checksum: Checksum.to_string(),
 
-		destination_path:Destination.to_string_lossy().into_owned(),
+		destination_path: Destination.to_string_lossy().into_owned(),
 
-		headers:HashMap::new(),
+		headers: HashMap::new(),
 
-		request_id:Hosted::Identity::UUID::Mint(),
+		request_id: Hosted::Identity::UUID::Mint(),
 
-		url:URL.to_string(),
+		url: URL.to_string(),
 	};
 
 	let Response = tokio::time::timeout(
 		Duration::from_secs(600),
-
 		Client.download_update(Request),
 	)
 	.await
@@ -163,24 +157,22 @@ pub(crate) async fn Download(
 /// Calls the Air `ApplyUpdate` RPC for one staged package.
 #[cfg(feature = "AirIntegration")]
 pub(crate) async fn Apply(
-	Client:&mut AirServiceClient<tonic::transport::Channel>,
+	Client: &mut AirServiceClient<tonic::transport::Channel>,
 
-	Version:&str,
+	Version: &str,
 
-	Update_Path:&Path,
+	Update_Path: &Path,
 ) -> Result<(), String> {
-
 	let Request = AirApplyUpdateRequest {
-		request_id:Hosted::Identity::UUID::Mint(),
+		request_id: Hosted::Identity::UUID::Mint(),
 
-		update_path:Update_Path.to_string_lossy().into_owned(),
+		update_path: Update_Path.to_string_lossy().into_owned(),
 
-		version:Version.to_string(),
+		version: Version.to_string(),
 	};
 
 	let Response = tokio::time::timeout(
 		Duration::from_secs(120),
-
 		Client.apply_update(Request),
 	)
 	.await
@@ -200,12 +192,7 @@ pub(crate) async fn Apply(
 }
 
 #[cfg(feature = "AirIntegration")]
-use std::{
-	collections::HashMap,
-	path::Path,
-	sync::Arc,
-	time::Duration,
-};
+use std::{collections::HashMap, path::Path, sync::Arc, time::Duration};
 
 #[cfg(feature = "AirIntegration")]
 use Air::Vine::Generated::air::{

@@ -5,14 +5,12 @@
 pub(crate) fn Fn(
 	Registry:&crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::CoreRegistryRowType,
 
-	ProviderHandle:u32,
+	ProviderHandle: u32,
 ) -> Option<String> {
-
 	for Scheme in Registry.Keys() {
 		let Matches = Registry
 			.Get(&Scheme)
 			.and_then(|Entry| Entry.get("handle").and_then(Value::as_u64))
-
 			== Some(u64::from(ProviderHandle));
 
 		if Matches {
@@ -65,4 +63,3 @@ use crate::{
 	VSCode::workbench::api::common::extHostTypeConverters::GlobPattern::to::ExtractRelativeBase,
 	dev_log,
 };
-

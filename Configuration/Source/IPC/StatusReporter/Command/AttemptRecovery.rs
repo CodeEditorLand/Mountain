@@ -21,9 +21,8 @@
 /// recovery itself fails.
 #[tauri::command]
 pub async fn mountain_attempt_recovery(
-	app_handle:tauri::AppHandle,
+	app_handle: tauri::AppHandle,
 ) -> Result<(), String> {
-
 	dev_log!("lifecycle", "Tauri command: attempt_recovery");
 
 	match app_handle.try_state::<Reporter>() {
@@ -38,6 +37,9 @@ pub async fn mountain_attempt_recovery(
 use tauri::Manager;
 
 use crate::{
-	IPC::StatusReporter::Reporter::{Attempt, StatusReporterReporter as Reporter},
+	IPC::StatusReporter::Reporter::{
+		Attempt,
+		StatusReporterReporter as Reporter,
+	},
 	dev_log,
 };

@@ -40,46 +40,42 @@ pub(crate) type Prepare_Handler =
 /// Commit attempt handler: prepared install plan to a future.
 pub(crate) type Commit_Handler = Arc<
 	dyn Fn(InstallPlan) -> Box_Future<Result<Reply, Failure>> + Send + Sync,
-
 >;
 
 /// One flight's injectable execution plan.
 #[derive(Clone)]
 pub(crate) struct Work {
-
 	/// Logical single-flight key of this flight.
-	pub(crate) key:FlightKey,
+	pub(crate) key: FlightKey,
 
 	/// Prepare/download attempt handler.
-	pub(crate) prepare:Prepare_Handler,
+	pub(crate) prepare: Prepare_Handler,
 
 	/// Commit handler; `Some` only for install flights.
-	pub(crate) commit:Option<Commit_Handler>,
+	pub(crate) commit: Option<Commit_Handler>,
 }
 
 impl Work {
-
 	/// Build a download flight (no commit stage).
-	pub(crate) fn Download(key:FlightKey, prepare:Prepare_Handler) -> Self {
-		Self { key, prepare, commit:None }
+	pub(crate) fn Download(key: FlightKey, prepare: Prepare_Handler) -> Self {
+		Self { key, prepare, commit: None }
 	}
 
 	/// Build an install flight with a prepare and a commit handler.
 	pub(crate) fn Install(
-		key:FlightKey,
+		key: FlightKey,
 
-		prepare:Prepare_Handler,
+		prepare: Prepare_Handler,
 
-		commit:Commit_Handler,
+		commit: Commit_Handler,
 	) -> Self {
-		Self { key, prepare, commit:Some(commit) }
+		Self { key, prepare, commit: Some(commit) }
 	}
 }
 
 /// Payload produced by a prepare or commit handler.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) enum Reply {
-
 	/// Terminal value: the cached URI (download) or installed envelope
 	/// (commit).
 	Value(Value),

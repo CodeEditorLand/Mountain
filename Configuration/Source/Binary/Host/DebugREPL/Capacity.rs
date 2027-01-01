@@ -9,4 +9,4 @@
 //! - Fixed at compile time.
 
 /// How many watcher lines are kept.
-pub(in super::super) const Const:usize = 256;
+pub(in super::super) const Const: usize = 256;

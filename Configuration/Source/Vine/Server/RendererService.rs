@@ -28,11 +28,12 @@
 //! - Mountain emits reach attached streams through
 //!   `Transport::RendererAdapter::Operations::Emit::Fn`: the first attached
 //!   stream attaches the service's emitter to the shared
-//!   `Transport::gRPCRendererTransport::TransportgRPCRendererTransport` and installs it in the renderer
-//!   port; the last detached stream detaches it and restores
-//!   `Transport::TauriRendererTransport::TransportTauriRendererTransport`. While no stream is attached
-//!   `Transport::gRPCRendererTransport::TransportgRPCRendererTransport::Emit` refuses, so the Tauri
-//!   emit path is unchanged.
+//!   `Transport::gRPCRendererTransport::TransportgRPCRendererTransport` and
+//!   installs it in the renderer port; the last detached stream detaches it and
+//!   restores `Transport::TauriRendererTransport::TransportTauriRendererTransport`.
+//!   While no stream is attached
+//!   `Transport::gRPCRendererTransport::TransportgRPCRendererTransport::Emit`
+//!   refuses, so the Tauri emit path is unchanged.
 //! - `MUST` validate each request before dispatch: non-empty method name of at
 //!   most 128 bytes and a parameter payload of at most 4 MB.
 //! - `MUST` register every dispatched request in its connection's

@@ -1,10 +1,9 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::WorkingCopy::SetDirty: SetDirty
 
 impl EditorWorkingCopy {
-
 	/// Mark a URI as dirty or clean.
 	#[cfg(not(feature = "ReactorDocuments"))]
-	pub fn SetDirty(&self, URI:&str, Dirty:bool) {
+	pub fn SetDirty(&self, URI: &str, Dirty: bool) {
 		let mut Guard = self.DirtyURIs.lock();
 
 		if Dirty {
@@ -12,9 +11,7 @@ impl EditorWorkingCopy {
 
 			dev_log!(
 				"workingcopy",
-
 				"[WorkingCopyState] URI marked dirty: {}",
-
 				URI
 			);
 		} else {
@@ -22,9 +19,7 @@ impl EditorWorkingCopy {
 
 			dev_log!(
 				"workingcopy",
-
 				"[WorkingCopyState] URI marked clean: {}",
-
 				URI
 			);
 		}
@@ -32,23 +27,19 @@ impl EditorWorkingCopy {
 
 	/// Mark a URI as dirty or clean through the typed working-copy reactor.
 	#[cfg(feature = "ReactorDocuments")]
-	pub async fn SetDirty(&self, URI:&str, Dirty:bool) {
+	pub async fn SetDirty(&self, URI: &str, Dirty: bool) {
 		self.DirtyURIs.set_dirty(URI, Dirty).await;
 
 		if Dirty {
 			dev_log!(
 				"workingcopy",
-
 				"[WorkingCopyState] URI marked dirty: {}",
-
 				URI
 			);
 		} else {
 			dev_log!(
 				"workingcopy",
-
 				"[WorkingCopyState] URI marked clean: {}",
-
 				URI
 			);
 		}
@@ -63,4 +54,3 @@ use crate::{
 	ApplicationState::State::FeatureState::Editor::WorkingCopy::EditorWorkingCopy,
 	dev_log,
 };
-

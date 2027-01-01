@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `Create(<AppHandle>) -> Self`: builds the service with the unary
-//!   connection registered and a fresh `gRPCRendererTransport::TransportgRPCRendererTransport`.
+//!   connection registered and a fresh
+//!   `gRPCRendererTransport::TransportgRPCRendererTransport`.
 //!
 //! ## Limits
 //!
@@ -11,21 +12,22 @@
 //!   `open_stream` / `watch`.
 
 impl ServiceRendererService {
-
 	/// Builds the service with the unary connection registered.
-	pub fn Create(ApplicationHandle:AppHandle) -> Self {
-		let Transport = Arc::new(gRPCRendererTransport::TransportgRPCRendererTransport::New(
-			ApplicationHandle.clone(),
-		));
+	pub fn Create(ApplicationHandle: AppHandle) -> Self {
+		let Transport = Arc::new(
+			gRPCRendererTransport::TransportgRPCRendererTransport::New(
+				ApplicationHandle.clone(),
+			),
+		);
 
 		let Unary = Arc::new(RendererConnection::ContractRendererConnection {
-			ChannelID:0,
+			ChannelID: 0,
 
-			ActiveOperations:Arc::new(BBTreeMap::new()),
+			ActiveOperations: Arc::new(BBTreeMap::new()),
 
-			Outbound:None,
+			Outbound: None,
 
-			WatchFilter:None,
+			WatchFilter: None,
 		});
 
 		let mut Connections = BBTreeMap::new();
@@ -37,28 +39,28 @@ impl ServiceRendererService {
 
 			Transport,
 
-			Connections:Arc::new(RwLock::new(Connections)),
+			Connections: Arc::new(RwLock::new(Connections)),
 
-			NextChannelID:Arc::new(AtomicU64::new(1)),
+			NextChannelID: Arc::new(AtomicU64::new(1)),
 
-			Streams:Arc::new(AtomicUsize::new(0)),
+			Streams: Arc::new(AtomicUsize::new(0)),
 
-			TransportLock:Arc::new(Mutex::new(())),
+			TransportLock: Arc::new(Mutex::new(())),
 		}
 	}
 }
 
 use std::sync::{
-		Arc,
-		atomic::{AtomicU64, AtomicUsize},
-	};
+	Arc,
+	atomic::{AtomicU64, AtomicUsize},
+};
 
 use bbtree::BBTreeMap;
-
 use parking_lot::{Mutex, RwLock};
-
 use tauri::AppHandle;
 
-use super::super::{super::super::Contract::RendererConnection, ServiceRendererService};
-
+use super::super::{
+	super::super::Contract::RendererConnection,
+	ServiceRendererService,
+};
 use crate::Transport::RendererAdapter::Transport::gRPCRendererTransport;

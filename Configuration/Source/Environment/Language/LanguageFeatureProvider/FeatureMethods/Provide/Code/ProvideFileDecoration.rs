@@ -25,10 +25,10 @@
 //! - Does not distinguish an absent provider from a `null` reply.
 
 /// Relay-level reverse wire the file-decoration provider is invoked under.
-pub(crate) const INVOCATION_METHOD:&str = "$provideFileDecoration";
+pub(crate) const INVOCATION_METHOD: &str = "$provideFileDecoration";
 
 /// CamelCase provider-boundary registration wire for `FileDecoration`.
-pub(crate) const REGISTRATION_WIRE:&str = "registerFileDecorationProvider";
+pub(crate) const REGISTRATION_WIRE: &str = "registerFileDecorationProvider";
 
 /// Provides file decoration for the resource URI through the matching
 /// `FileDecoration` provider.
@@ -37,20 +37,15 @@ pub(crate) const REGISTRATION_WIRE:&str = "registerFileDecorationProvider";
 ///
 /// Propagates provider-lookup and forward failures as `Error_Common::Enum`.
 pub(crate) async fn Fn(
-	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment: &crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	resource_uri:Url,
+	resource_uri: Url,
 ) -> Result<Option<Value>, Error_Common::ErrorCommon> {
-
 	super::super::super::Forward::Request_Method::Fn(
 		Environment,
-
 		ProviderType::DTOProviderType::FileDecoration,
-
 		&resource_uri,
-
 		INVOCATION_METHOD,
-
 		vec![json!({ "external": resource_uri.to_string(), "$mid": 1 })],
 	)
 	.await
@@ -60,7 +55,5 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::ProviderType,
 };
-
 use serde_json::{Value, json};
-
 use url::Url;

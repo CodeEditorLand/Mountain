@@ -20,11 +20,10 @@
 /// Returns `model:get requires uri` when the first argument is missing or not
 /// a string.
 pub async fn Fn(
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	let URI = M!(
 		Arguments
 			|> First

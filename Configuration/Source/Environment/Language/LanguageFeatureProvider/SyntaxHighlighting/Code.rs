@@ -41,7 +41,6 @@ use super::{
 /// declaration keyword.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Declaration {
-
 	/// No pending declaration.
 	None,
 
@@ -54,30 +53,28 @@ enum Declaration {
 
 /// Mutable per-range lexer state.
 struct State {
-
 	/// Whether `/` may start a regex literal (JavaScript/TypeScript).
-	RegexAllowed:bool,
+	RegexAllowed: bool,
 
 	/// Pending declaration context for the next identifier.
-	Declaration:Declaration,
+	Declaration: Declaration,
 
 	/// Brace depth inside a template interpolation (`StopAtBrace` mode).
-	BraceDepth:u32,
+	BraceDepth: u32,
 }
 
 /// Tokenizes `Source` as `Language` (a code language with a `CodeSpec`).
-pub fn Fn(Source:&str, Language:Language, Sink:&mut Sink) {
-
+pub fn Fn(Source: &str, Language: Language, Sink: &mut Sink) {
 	let Some(Spec) = SpecOf(Language) else {
 		return;
 	};
 
 	let mut State = State {
-		RegexAllowed:true,
+		RegexAllowed: true,
 
-		Declaration:Declaration::None,
+		Declaration: Declaration::None,
 
-		BraceDepth:0,
+		BraceDepth: 0,
 	};
 
 	let _ = LexLoop(Source, Language, Spec, Sink, 0, &mut State, 0, false);
@@ -86,23 +83,22 @@ pub fn Fn(Source:&str, Language:Language, Sink:&mut Sink) {
 /// Lexes from `Pos`. With `StopAtBrace`, returns just after the `}` that
 /// closes the current template interpolation (tracking nested braces).
 fn LexLoop(
-	Source:&str,
+	Source: &str,
 
-	Language:Language,
+	Language: Language,
 
-	Spec:&'static Spec,
+	Spec: &'static Spec,
 
-	Sink:&mut Sink,
+	Sink: &mut Sink,
 
-	mut Pos:usize,
+	mut Pos: usize,
 
-	State:&mut State,
+	State: &mut State,
 
-	Nesting:u32,
+	Nesting: u32,
 
-	StopAtBrace:bool,
+	StopAtBrace: bool,
 ) -> usize {
-
 	let Bytes = Source.as_bytes();
 
 	let Length = Bytes.len();
@@ -155,13 +151,9 @@ fn LexLoop(
 			if Scan::StartsWith(Source, Pos, Open) {
 				let End = Scan::BlockCommentEnd(
 					Source,
-
 					Pos,
-
 					Open,
-
 					Close,
-
 					Spec.NestedBlocks,
 				);
 
@@ -196,9 +188,7 @@ fn LexLoop(
 			}
 
 			if (Byte == b'b' || Byte == b'c')
-
 				&& Bytes.get(Pos + 1) == Some(&b'"')
-
 			{
 				Sink.PushScope(Scope::String, &Source[Pos..Pos + 1]);
 
@@ -245,21 +235,16 @@ fn LexLoop(
 		// C# verbatim strings: @"...", $@"...", @$"...".
 		if Language == Language::CSharp {
 			let Verbatim = if Byte == b'@' && Bytes.get(Pos + 1) == Some(&b'"')
-
 			{
 				Some(1usize)
 			} else if Byte == b'$'
 				&& Bytes.get(Pos + 1) == Some(&b'@')
-
 				&& Bytes.get(Pos + 2) == Some(&b'"')
-
 			{
 				Some(2usize)
 			} else if Byte == b'@'
 				&& Bytes.get(Pos + 1) == Some(&b'$')
-
 				&& Bytes.get(Pos + 2) == Some(&b'"')
-
 			{
 				Some(2usize)
 			} else {
@@ -285,21 +270,13 @@ fn LexLoop(
 		if Spec.TripleDoubleQuotes && Scan::StartsWith(Source, Pos, "\"\"\"") {
 			let End = Scan::DelimitedEnd(
 				Source,
-
 				Pos,
-
 				3,
-
 				"\"\"\"",
-
 				true,
-
 				Language == Language::Java,
-
 				false,
-
 				Scope::String,
-
 				Sink,
 			);
 
@@ -329,21 +306,13 @@ fn LexLoop(
 		if Spec.BacktickRaw && Byte == b'`' {
 			let End = Scan::DelimitedEnd(
 				Source,
-
 				Pos,
-
 				1,
-
 				"`",
-
 				true,
-
 				false,
-
 				false,
-
 				Scope::String,
-
 				Sink,
 			);
 
@@ -360,21 +329,13 @@ fn LexLoop(
 		if Spec.DoubleQuoteIdentifier && Byte == b'"' {
 			let End = Scan::DelimitedEnd(
 				Source,
-
 				Pos,
-
 				1,
-
 				"\"",
-
 				false,
-
 				false,
-
 				true,
-
 				Scope::Variable,
-
 				Sink,
 			);
 
@@ -391,21 +352,13 @@ fn LexLoop(
 		if Spec.BacktickIdentifier && Byte == b'`' {
 			let End = Scan::DelimitedEnd(
 				Source,
-
 				Pos,
-
 				1,
-
 				"`",
-
 				false,
-
 				false,
-
 				true,
-
 				Scope::Variable,
-
 				Sink,
 			);
 
@@ -450,17 +403,11 @@ fn LexLoop(
 		if Byte == b'\'' {
 			let End = LexQuoted(
 				Source,
-
 				Pos,
-
 				b'\'',
-
 				Spec.SingleQuoteMultiline,
-
 				!Spec.DoubledQuoteEscape,
-
 				Spec.DoubledQuoteEscape,
-
 				Sink,
 			);
 
@@ -475,10 +422,8 @@ fn LexLoop(
 
 		// Numbers (including leading-dot fractions).
 		if Byte.is_ascii_digit()
-
 			|| (Byte == b'.'
 				&& Bytes.get(Pos + 1).is_some_and(|Next| Next.is_ascii_digit()))
-
 		{
 			let End = Scan::NumberEnd(Source, Pos, Spec.DoubledQuoteEscape);
 
@@ -513,7 +458,6 @@ fn LexLoop(
 			&& Bytes
 				.get(Pos + 1)
 				.is_some_and(|Next| *Next == b':' || *Next == b'=')
-
 		{
 			let mut End = Pos + 1;
 
@@ -576,7 +520,6 @@ fn LexLoop(
 				if State.BraceDepth == 0 {
 					Sink.PushScope(
 						Scope::Punctuation,
-
 						&Source[Start..Start + 1],
 					);
 
@@ -616,19 +559,18 @@ fn LexLoop(
 
 /// Classifies one identifier word and updates `State`.
 fn LexWord(
-	Source:&str,
+	Source: &str,
 
-	Word:&str,
+	Word: &str,
 
-	WordEnd:usize,
+	WordEnd: usize,
 
-	Spec:&'static Spec,
+	Spec: &'static Spec,
 
-	Sink:&mut Sink,
+	Sink: &mut Sink,
 
-	State:&mut State,
+	State: &mut State,
 ) {
-
 	let CaseInsensitive = Spec.CaseInsensitive;
 
 	if State.Declaration == Declaration::Function {
@@ -743,7 +685,6 @@ fn LexWord(
 		if let Some(Index) = Scan::NextNonWhitespaceIndex(Source, WordEnd) {
 			if Source.as_bytes().get(Index + 1).copied() != Some(b'=') {
 				if let Some(After) = Scan::NextNonWhitespace(Source, Index + 1)
-
 				{
 					if matches!(After, b'(' | b'[' | b'{') {
 						Sink.PushScope(Scope::FunctionCall, Word);
@@ -771,16 +712,14 @@ fn LexWord(
 }
 
 /// Whether a keyword leaves the parser in a position where `/` starts a regex.
-fn KeywordAllowsRegex(Word:&str) -> bool {
-
+fn KeywordAllowsRegex(Word: &str) -> bool {
 	!matches!(Word, "this" | "super" | "true" | "false" | "null" | "undefined")
 }
 
 /// Detects a Rust raw-string prefix at `Pos`: optional `b`/`c`, `r`, zero or
 /// more `#`, then `"`. Returns `(prefix length including the opening quote,
 /// hash count)`.
-fn RustRawPrefix(Source:&str, Pos:usize) -> Option<(usize, usize)> {
-
+fn RustRawPrefix(Source: &str, Pos: usize) -> Option<(usize, usize)> {
 	let Bytes = Source.as_bytes();
 
 	let Length = Bytes.len();
@@ -814,8 +753,7 @@ fn RustRawPrefix(Source:&str, Pos:usize) -> Option<(usize, usize)> {
 
 /// End index of a Rust raw string whose content starts at `Start` and closes
 /// with `"` followed by `Hashes` `#` characters; unterminated runs to EOF.
-fn RustRawEnd(Source:&str, Start:usize, Hashes:usize) -> usize {
-
+fn RustRawEnd(Source: &str, Start: usize, Hashes: usize) -> usize {
 	let Bytes = Source.as_bytes();
 
 	let Length = Bytes.len();
@@ -850,8 +788,7 @@ fn RustRawEnd(Source:&str, Start:usize, Hashes:usize) -> usize {
 }
 
 /// Lexes a Rust `'...'` char literal or `'a` lifetime starting at `Start`.
-fn LexRustQuote(Source:&str, Start:usize, Sink:&mut Sink) -> usize {
-
+fn LexRustQuote(Source: &str, Start: usize, Sink: &mut Sink) -> usize {
 	let Bytes = Source.as_bytes();
 
 	if Start + 1 < Bytes.len() {
@@ -877,8 +814,7 @@ fn LexRustQuote(Source:&str, Start:usize, Sink:&mut Sink) -> usize {
 
 /// Lexes a C# verbatim string whose opening quote is at `QuotePos`; `""`
 /// inside is an escaped quote and newlines are allowed.
-fn LexVerbatim(Source:&str, QuotePos:usize, Sink:&mut Sink) -> usize {
-
+fn LexVerbatim(Source: &str, QuotePos: usize, Sink: &mut Sink) -> usize {
 	let Bytes = Source.as_bytes();
 
 	let Length = Bytes.len();
@@ -914,38 +850,29 @@ fn LexVerbatim(Source:&str, QuotePos:usize, Sink:&mut Sink) -> usize {
 
 /// Lexes a single-delimiter string/char literal starting at `QuotePos`.
 fn LexQuoted(
-	Source:&str,
+	Source: &str,
 
-	QuotePos:usize,
+	QuotePos: usize,
 
-	Quote:u8,
+	Quote: u8,
 
-	Multiline:bool,
+	Multiline: bool,
 
-	BackslashEscapes:bool,
+	BackslashEscapes: bool,
 
-	DoubledClose:bool,
+	DoubledClose: bool,
 
-	Sink:&mut Sink,
+	Sink: &mut Sink,
 ) -> usize {
-
 	Scan::DelimitedEnd(
 		Source,
-
 		QuotePos,
-
 		1,
-
 		if Quote == b'"' { "\"" } else { "'" },
-
 		Multiline,
-
 		BackslashEscapes,
-
 		DoubledClose,
-
 		Scope::String,
-
 		Sink,
 	)
 }
@@ -953,19 +880,18 @@ fn LexQuoted(
 /// Lexes a JavaScript/TypeScript template literal starting at the backtick
 /// `Start`, recursively lexing `${...}` expressions as code.
 fn LexTemplate(
-	Source:&str,
+	Source: &str,
 
-	Start:usize,
+	Start: usize,
 
-	Language:Language,
+	Language: Language,
 
-	Spec:&'static Spec,
+	Spec: &'static Spec,
 
-	Sink:&mut Sink,
+	Sink: &mut Sink,
 
-	Nesting:u32,
+	Nesting: u32,
 ) -> usize {
-
 	let Bytes = Source.as_bytes();
 
 	let Length = Bytes.len();
@@ -1023,28 +949,21 @@ fn LexTemplate(
 
 			if Nesting < MAX_TEMPLATE_NESTING {
 				let mut Inner = State {
-					RegexAllowed:true,
+					RegexAllowed: true,
 
-					Declaration:Declaration::None,
+					Declaration: Declaration::None,
 
-					BraceDepth:0,
+					BraceDepth: 0,
 				};
 
 				Pos = LexLoop(
 					Source,
-
 					Language,
-
 					Spec,
-
 					Sink,
-
 					Pos,
-
 					&mut Inner,
-
 					Nesting + 1,
-
 					true,
 				);
 			} else {
@@ -1075,8 +994,7 @@ fn LexTemplate(
 /// Skips an interpolation body starting just after `${`, returning the index
 /// just past the matching `}` (or the source length). Quoted strings and
 /// escapes are skipped conservatively; used only at the nesting budget.
-fn SkipBalancedBrace(Source:&str, Start:usize) -> usize {
-
+fn SkipBalancedBrace(Source: &str, Start: usize) -> usize {
 	let Bytes = Source.as_bytes();
 
 	let Length = Bytes.len();
@@ -1144,8 +1062,7 @@ fn SkipBalancedBrace(Source:&str, Start:usize) -> usize {
 
 /// End index of a JavaScript/TypeScript regex literal starting at `/`, or
 /// `None` when no closing `/` exists on the same line.
-fn RegexLiteralEnd(Source:&str, Start:usize) -> Option<usize> {
-
+fn RegexLiteralEnd(Source: &str, Start: usize) -> Option<usize> {
 	let Bytes = Source.as_bytes();
 
 	let Length = Bytes.len();

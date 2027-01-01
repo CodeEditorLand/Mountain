@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(<RunTime>, <Arguments>) -> Result<Value, String>`: handles wire method
-//!   `quickInput:showInputBox`; builds `InputBox::DTOInputBoxRowType` from the object in
-//!   argument 0 (`prompt`, `placeholder`, `password`, `value`,
+//!   `quickInput:showInputBox`; builds `InputBox::DTOInputBoxRowType` from the
+//!   object in argument 0 (`prompt`, `placeholder`, `password`, `value`,
 //!   `valueSelection`, `title`, `ignoreFocusOut`), calls `ShowInputBox` and
 //!   returns the entered string, or `null` when cancelled.
 //! - `MUST` treat a missing or non-string option as `None`, with `password`
@@ -22,17 +22,16 @@
 ///
 /// Returns `quickInput:showInputBox failed: <error>` when the provider fails.
 pub async fn Fn(
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	let ValueSelection = Selection_Of(&Arguments);
 
 	let Result = RunTime
 		.Environment
 		.ShowInputBox(Some(InputBox::DTOInputBoxRowType {
-			IgnoreFocusOut:Some(M!(
+			IgnoreFocusOut: Some(M!(
 				Arguments
 					|> First
 					|> Child("ignoreFocusOut")
@@ -40,7 +39,7 @@ pub async fn Fn(
 					|> Default
 			)),
 
-			IsPassword:Some(M!(
+			IsPassword: Some(M!(
 				Arguments
 					|> First
 					|> Child("password")
@@ -48,7 +47,7 @@ pub async fn Fn(
 					|> Default
 			)),
 
-			PlaceHolder:M!(
+			PlaceHolder: M!(
 				Arguments
 					|> First
 					|> Child("placeholder")
@@ -56,7 +55,7 @@ pub async fn Fn(
 					|> Map(|S| S.to_string())
 			),
 
-			Prompt:M!(
+			Prompt: M!(
 				Arguments
 					|> First
 					|> Child("prompt")
@@ -64,7 +63,7 @@ pub async fn Fn(
 					|> Map(|S| S.to_string())
 			),
 
-			Title:M!(
+			Title: M!(
 				Arguments
 					|> First
 					|> Child("title")
@@ -72,7 +71,7 @@ pub async fn Fn(
 					|> Map(|S| S.to_string())
 			),
 
-			Value:M!(
+			Value: M!(
 				Arguments
 					|> First
 					|> Child("value")
@@ -87,15 +86,17 @@ pub async fn Fn(
 			format!("quickInput:showInputBox failed: {}", Error)
 		})?;
 
-	use Common::UserInterface::{DTO::InputBox, Provider::UserInterfaceProviderTrait as _};
+	use Common::UserInterface::{
+		DTO::InputBox,
+		Provider::UserInterfaceProviderTrait as _,
+	};
 
 	Ok(Result.map(|S| json!(S)).unwrap_or(Value::Null))
 }
 
 /// Reads an optional `[start, end]` character-offset pair from the first
 /// argument object; malformed or out-of-range pairs are ignored.
-fn Selection_Of(Arguments:&[Value]) -> Option<(u32, u32)> {
-
+fn Selection_Of(Arguments: &[Value]) -> Option<(u32, u32)> {
 	let Pair = Arguments.first()?.get("valueSelection")?.as_array()?;
 
 	if Pair.len() != 2 {

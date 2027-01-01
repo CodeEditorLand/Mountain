@@ -1,8 +1,7 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Wire::TextEdits: fn
 
 /// Maps an extHost `TextEdit` DTO array to typed edits.
-pub(crate) fn Fn(Value:&Value) -> Option<Vec<TextEditDTO::DTOTextEdit>> {
-
+pub(crate) fn Fn(Value: &Value) -> Option<Vec<TextEditDTO::DTOTextEdit>> {
 	Value
 		.as_array()?
 		.iter()
@@ -13,17 +12,17 @@ pub(crate) fn Fn(Value:&Value) -> Option<Vec<TextEditDTO::DTOTextEdit>> {
 				FlatRange::Fn(Object.get("range")?)?;
 
 			Some(TextEditDTO::DTOTextEdit {
-				NewText:Object
+				NewText: Object
 					.get("newText")
 					.or_else(|| Object.get("text"))?
 					.as_str()?
 					.to_string(),
 
-				Range:RangeDTO::DTORange {
+				Range: RangeDTO::DTORange {
 					EndColumn,
-					EndLineNumber:EndLine,
+					EndLineNumber: EndLine,
 					StartColumn,
-					StartLineNumber:StartLine,
+					StartLineNumber: StartLine,
 				},
 			})
 		})
@@ -36,9 +35,7 @@ use Common::LanguageFeature::DTO::{
 	Range as RangeDTO,
 	TextEdit as TextEditDTO,
 };
-
 use serde_json::{Map, Value, json};
-
 use url::Url;
 
 use super::FlatRange;

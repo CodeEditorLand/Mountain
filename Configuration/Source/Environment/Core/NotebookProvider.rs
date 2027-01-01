@@ -80,12 +80,13 @@
 //! - Cocoon's reverse table also maps `ExtHostNotebook$searchInNotebooks` and
 //!   `ExtHostNotebookKernels$executeCells`/`$cancelCells` (with
 //!   `notebook.*`/bare aliases) for Sky and workbench callers. The Common
-//!   `Notebook::WorkbenchNotebook` now exposes `SearchInNotebooks`, `ExecuteCells` and
-//!   `CancelCells`, and this provider forwards them to those routes. The
-//!   compiled ext host has no `$provideNotebookDocumentBackups` method, so no
-//!   route exists for it.
+//!   `Notebook::WorkbenchNotebook` now exposes `SearchInNotebooks`,
+//!   `ExecuteCells` and `CancelCells`, and this provider forwards them to those
+//!   routes. The compiled ext host has no `$provideNotebookDocumentBackups`
+//!   method, so no route exists for it.
 //! - Documents are never removed from `Notebooks.Documents` by this provider;
-//!   no close-notebook operation exists in the Common `Notebook::WorkbenchNotebook` (the
+//!   no close-notebook operation exists in the Common
+//!   `Notebook::WorkbenchNotebook` (the
 //!   `MainThreadNotebooks::Kernel::CloseNotebook::Fn` effect evicts them
 //!   instead).
 //! - `SearchInNotebooks` returns the ext host's opaque reply; `ExecuteCells`
@@ -95,14 +96,13 @@
 
 #[async_trait]
 impl Notebook::WorkbenchNotebook for MountainEnvironment {
-
 	/// Opens (or returns) the notebook document at `URI`.
 	async fn OpenNotebookDocument(
 		&self,
 
-		URI:Url,
+		URI: Url,
 
-		Options:Option<Value>,
+		Options: Option<Value>,
 	) -> Result<Url, Error_Common::ErrorCommon> {
 		let Key = URI.to_string();
 
@@ -124,10 +124,8 @@ impl Notebook::WorkbenchNotebook for MountainEnvironment {
 
 			crate::MainThreadWrite!(
 				State.Documents,
-
 				Insert(
 					Key.clone(),
-
 					json!({
 						"cells": Options
 					.pointer("/content/cells")
@@ -178,9 +176,10 @@ impl Notebook::WorkbenchNotebook for MountainEnvironment {
 
 		// Announce a newly created document to the extension host so
 		// `onDidOpenNotebookDocument` fires there with the hydrated cells. The
-		// MainThread `tryOpenNotebook` arm that used to own this announcement is
-		// refused by the stock-renderer ownership gate; this provider is the live
-		// owner for the Mountain-origin `Notebook::WorkbenchNotebook` path.
+		// MainThread `tryOpenNotebook` arm that used to own this announcement
+		// is refused by the stock-renderer ownership gate; this provider is the
+		// live owner for the Mountain-origin `Notebook::WorkbenchNotebook`
+		// path.
 		if Added {
 			let Document = State.Documents.Get(&Key).unwrap_or(Value::Null);
 
@@ -206,17 +205,13 @@ impl Notebook::WorkbenchNotebook for MountainEnvironment {
 
 		let _ = crate::IPC::SkyEmit::LogSkyEmit(
 			&self.ApplicationHandle,
-
 			SkyEvent::Enum::EditorOpenDocument.AsStr(),
-
 			json!({ "uri": Key.clone(), "viewColumn": Value::Null }),
 		);
 
 		let _ = crate::IPC::SkyEmit::LogSkyEmit(
 			&self.ApplicationHandle,
-
 			SkyEvent::Enum::NotebookOpened.AsStr(),
-
 			json!({
 				"cells": State
 					.Documents
@@ -247,7 +242,7 @@ impl Notebook::WorkbenchNotebook for MountainEnvironment {
 	async fn SaveNotebookDocument(
 		&self,
 
-		URI:Url,
+		URI: Url,
 	) -> Result<bool, Error_Common::ErrorCommon> {
 		let Key = URI.to_string();
 
@@ -255,7 +250,6 @@ impl Notebook::WorkbenchNotebook for MountainEnvironment {
 			.ApplicationHandle
 			.try_state::<Arc<ApplicationRunTime>>()
 			.map(|State| State.inner().clone())
-
 		{
 			return crate::Track::Effect::CreateEffectForRequest::MainThread::Families::MainThreadNotebooks::Document::SaveNotebook::Fn(
 				&RunTime,
@@ -274,7 +268,6 @@ impl Notebook::WorkbenchNotebook for MountainEnvironment {
 
 		Ok(crate::MainThreadWrite!(
 			(&self.ApplicationState.Feature.MainThread.Notebooks).Documents,
-
 			Update(&Key, |Document| {
 				if let Some(Object) = Document.as_object_mut() {
 					Object.insert("dirty".to_string(), json!(false));
@@ -285,7 +278,6 @@ impl Notebook::WorkbenchNotebook for MountainEnvironment {
 						.get("version")
 						.and_then(Value::as_i64)
 						.unwrap_or(0)
-
 						+ 1;
 
 					Object.insert("version".to_string(), json!(Version));
@@ -298,11 +290,11 @@ impl Notebook::WorkbenchNotebook for MountainEnvironment {
 	async fn ApplyNotebookDocumentChanges(
 		&self,
 
-		URI:Url,
+		URI: Url,
 
-		Version:i64,
+		Version: i64,
 
-		Changes:Value,
+		Changes: Value,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		let Key = URI.to_string();
 
@@ -311,10 +303,8 @@ impl Notebook::WorkbenchNotebook for MountainEnvironment {
 		if !State.Documents.Contains(&Key) {
 			crate::MainThreadWrite!(
 				State.Documents,
-
 				Insert(
 					Key.clone(),
-
 					json!({
 						"cells": [],
 						"dirty": false,
@@ -330,7 +320,6 @@ impl Notebook::WorkbenchNotebook for MountainEnvironment {
 
 		crate::MainThreadWrite!(
 			State.Documents,
-
 			Update(&Key, move |Document| {
 				if let Some(Object) = Document.as_object_mut() {
 					Object.insert("version".to_string(), json!(Version));
@@ -343,7 +332,6 @@ impl Notebook::WorkbenchNotebook for MountainEnvironment {
 
 					if let Some(Cells) =
 						Changes.get("cells").and_then(Value::as_array)
-
 					{
 						Object.insert("cells".to_string(), json!(Cells));
 
@@ -363,13 +351,13 @@ impl Notebook::WorkbenchNotebook for MountainEnvironment {
 	async fn RegisterNotebookSerializer(
 		&self,
 
-		NotebookType:String,
+		NotebookType: String,
 
-		ProviderHandle:u32,
+		ProviderHandle: u32,
 
-		SideCarIdentifier:String,
+		SideCarIdentifier: String,
 
-		Options:Option<Value>,
+		Options: Option<Value>,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		if let Err(Refusal) = self
 			.ApplicationState
@@ -379,22 +367,19 @@ impl Notebook::WorkbenchNotebook for MountainEnvironment {
 			.Registrations
 			.Replace_Notebook(
 				&format!("serializer:{}", ProviderHandle),
-
 				&SideCarIdentifier,
 			) {
 			return Err(Error_Common::ErrorCommon::ProviderRegistration {
-				ProviderType:"NotebookSerializer".to_string(),
+				ProviderType: "NotebookSerializer".to_string(),
 
-				Reason:Refusal.Message,
+				Reason: Refusal.Message,
 			});
 		}
 
 		crate::MainThreadWrite!(
 			self.ApplicationState.Feature.MainThread.Notebooks.Serializers,
-
 			Insert(
 				ProviderHandle.to_string(),
-
 				json!({
 					"handle": ProviderHandle,
 					"notebookType": NotebookType,
@@ -412,11 +397,11 @@ impl Notebook::WorkbenchNotebook for MountainEnvironment {
 	async fn RegisterNotebookController(
 		&self,
 
-		NotebookType:String,
+		NotebookType: String,
 
-		ControllerID:String,
+		ControllerID: String,
 
-		Label:String,
+		Label: String,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		if let Err(Refusal) = self
 			.ApplicationState
@@ -426,22 +411,19 @@ impl Notebook::WorkbenchNotebook for MountainEnvironment {
 			.Registrations
 			.Replace_Notebook(
 				&format!("controller:{}", ControllerID),
-
 				"Mountain/Notebooks",
 			) {
 			return Err(Error_Common::ErrorCommon::ProviderRegistration {
-				ProviderType:"NotebookController".to_string(),
+				ProviderType: "NotebookController".to_string(),
 
-				Reason:Refusal.Message,
+				Reason: Refusal.Message,
 			});
 		}
 
 		crate::MainThreadWrite!(
 			self.ApplicationState.Feature.MainThread.Notebooks.Controllers,
-
 			Insert(
 				ControllerID.clone(),
-
 				json!({
 					"controllerID": ControllerID,
 					"label": Label,
@@ -457,9 +439,9 @@ impl Notebook::WorkbenchNotebook for MountainEnvironment {
 	async fn RegisterNotebookRenderer(
 		&self,
 
-		RendererID:String,
+		RendererID: String,
 
-		Options:Value,
+		Options: Value,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		if let Err(Refusal) = self
 			.ApplicationState
@@ -469,22 +451,19 @@ impl Notebook::WorkbenchNotebook for MountainEnvironment {
 			.Registrations
 			.Replace_Notebook(
 				&format!("renderer:{}", RendererID),
-
 				"Mountain/Notebooks",
 			) {
 			return Err(Error_Common::ErrorCommon::ProviderRegistration {
-				ProviderType:"NotebookRenderer".to_string(),
+				ProviderType: "NotebookRenderer".to_string(),
 
-				Reason:Refusal.Message,
+				Reason: Refusal.Message,
 			});
 		}
 
 		crate::MainThreadWrite!(
 			self.ApplicationState.Feature.MainThread.Notebooks.Renderers,
-
 			Insert(
 				RendererID.clone(),
-
 				json!({
 					"options": Options,
 					"rendererId": RendererID,
@@ -499,9 +478,9 @@ impl Notebook::WorkbenchNotebook for MountainEnvironment {
 	async fn RegisterNotebookCellStatusBarItemProvider(
 		&self,
 
-		NotebookType:String,
+		NotebookType: String,
 
-		ProviderHandle:u32,
+		ProviderHandle: u32,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		if let Err(Refusal) = self
 			.ApplicationState
@@ -511,13 +490,12 @@ impl Notebook::WorkbenchNotebook for MountainEnvironment {
 			.Registrations
 			.Replace_Notebook(
 				&format!("statusbar:{}", ProviderHandle),
-
 				"Mountain/Notebooks",
 			) {
 			return Err(Error_Common::ErrorCommon::ProviderRegistration {
-				ProviderType:"NotebookCellStatusBarProvider".to_string(),
+				ProviderType: "NotebookCellStatusBarProvider".to_string(),
 
-				Reason:Refusal.Message,
+				Reason: Refusal.Message,
 			});
 		}
 
@@ -527,10 +505,8 @@ impl Notebook::WorkbenchNotebook for MountainEnvironment {
 				.MainThread
 				.Notebooks
 				.CellStatusBarProviders,
-
 			Insert(
 				ProviderHandle.to_string(),
-
 				json!({
 					"handle": ProviderHandle,
 					"notebookType": NotebookType,
@@ -545,9 +521,9 @@ impl Notebook::WorkbenchNotebook for MountainEnvironment {
 	async fn RegisterNotebookKernelSourceActionProvider(
 		&self,
 
-		NotebookType:String,
+		NotebookType: String,
 
-		ProviderHandle:u32,
+		ProviderHandle: u32,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		if let Err(Refusal) = self
 			.ApplicationState
@@ -557,13 +533,12 @@ impl Notebook::WorkbenchNotebook for MountainEnvironment {
 			.Registrations
 			.Replace_Notebook(
 				&format!("kernel:{}", ProviderHandle),
-
 				"Mountain/Notebooks",
 			) {
 			return Err(Error_Common::ErrorCommon::ProviderRegistration {
-				ProviderType:"NotebookKernelSourceActionProvider".to_string(),
+				ProviderType: "NotebookKernelSourceActionProvider".to_string(),
 
-				Reason:Refusal.Message,
+				Reason: Refusal.Message,
 			});
 		}
 
@@ -573,10 +548,8 @@ impl Notebook::WorkbenchNotebook for MountainEnvironment {
 				.MainThread
 				.Notebooks
 				.KernelSourceActionProviders,
-
 			Insert(
 				ProviderHandle.to_string(),
-
 				json!({
 					"handle": ProviderHandle,
 					"notebookType": NotebookType,
@@ -591,7 +564,7 @@ impl Notebook::WorkbenchNotebook for MountainEnvironment {
 	async fn CreateRendererMessaging(
 		&self,
 
-		RendererID:String,
+		RendererID: String,
 	) -> Result<u32, Error_Common::ErrorCommon> {
 		let State = &self.ApplicationState.Feature.MainThread.Notebooks;
 
@@ -599,10 +572,8 @@ impl Notebook::WorkbenchNotebook for MountainEnvironment {
 
 		crate::MainThreadWrite!(
 			State.RendererMessages,
-
 			Insert(
 				Handle.to_string(),
-
 				json!({
 					"handle": Handle,
 					"messages": [],
@@ -621,7 +592,7 @@ impl Notebook::WorkbenchNotebook for MountainEnvironment {
 		let Registry =
 			&self.ApplicationState.Feature.MainThread.Notebooks.Documents;
 
-		let Documents:Vec<(String, Value)> = Registry
+		let Documents: Vec<(String, Value)> = Registry
 			.Keys()
 			.into_iter()
 			.filter_map(|Key| {
@@ -639,7 +610,7 @@ impl Notebook::WorkbenchNotebook for MountainEnvironment {
 	async fn GetNotebookDocument(
 		&self,
 
-		URI:Url,
+		URI: Url,
 	) -> Result<Option<NotebookDocument>, Error_Common::ErrorCommon> {
 		let Key = URI.to_string();
 
@@ -651,7 +622,7 @@ impl Notebook::WorkbenchNotebook for MountainEnvironment {
 			return Ok(Some(NotebookDocumentOf::Fn(&Key, &Document)));
 		}
 
-		let Documents:Vec<(String, Value)> = State
+		let Documents: Vec<(String, Value)> = State
 			.Documents
 			.Keys()
 			.into_iter()
@@ -667,22 +638,17 @@ impl Notebook::WorkbenchNotebook for MountainEnvironment {
 			if DocumentKey == Path {
 				return Ok(Some(NotebookDocumentOf::Fn(
 					&DocumentKey,
-
 					&Document,
 				)));
 			}
 
 			if let Some(DocumentURI) = Document.get("uri") {
 				if DocumentURI.as_str() == Some(Key.as_str())
-
 					|| DocumentURI.get("path").and_then(Value::as_str)
-
 						== Some(Path.as_str())
-
 				{
 					return Ok(Some(NotebookDocumentOf::Fn(
 						&DocumentKey,
-
 						&Document,
 					)));
 				}
@@ -696,11 +662,10 @@ impl Notebook::WorkbenchNotebook for MountainEnvironment {
 	async fn OnDidOpenNotebookDocument(
 		&self,
 
-		ListenerHandle:u32,
+		ListenerHandle: u32,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"notebooks.onDidOpenNotebookDocument",
-
 			ListenerHandle,
 		);
 
@@ -711,11 +676,10 @@ impl Notebook::WorkbenchNotebook for MountainEnvironment {
 	async fn OnDidChangeNotebookDocument(
 		&self,
 
-		ListenerHandle:u32,
+		ListenerHandle: u32,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"notebooks.onDidChangeNotebookDocument",
-
 			ListenerHandle,
 		);
 
@@ -726,11 +690,10 @@ impl Notebook::WorkbenchNotebook for MountainEnvironment {
 	async fn OnWillSaveNotebookDocument(
 		&self,
 
-		ListenerHandle:u32,
+		ListenerHandle: u32,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"notebooks.onWillSaveNotebookDocument",
-
 			ListenerHandle,
 		);
 
@@ -741,11 +704,10 @@ impl Notebook::WorkbenchNotebook for MountainEnvironment {
 	async fn OnDidSaveNotebookDocument(
 		&self,
 
-		ListenerHandle:u32,
+		ListenerHandle: u32,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"notebooks.onDidSaveNotebookDocument",
-
 			ListenerHandle,
 		);
 
@@ -756,11 +718,10 @@ impl Notebook::WorkbenchNotebook for MountainEnvironment {
 	async fn OnDidCloseNotebookDocument(
 		&self,
 
-		ListenerHandle:u32,
+		ListenerHandle: u32,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"notebooks.onDidCloseNotebookDocument",
-
 			ListenerHandle,
 		);
 
@@ -771,11 +732,10 @@ impl Notebook::WorkbenchNotebook for MountainEnvironment {
 	async fn OnDidChangeNotebookCellExecutionState(
 		&self,
 
-		ListenerHandle:u32,
+		ListenerHandle: u32,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"notebooks.onDidChangeNotebookCellExecutionState",
-
 			ListenerHandle,
 		);
 
@@ -787,37 +747,30 @@ impl Notebook::WorkbenchNotebook for MountainEnvironment {
 	async fn SearchInNotebooks(
 		&self,
 
-		Handle:u32,
+		Handle: u32,
 
-		TextQuery:Value,
+		TextQuery: Value,
 
-		ViewTypeFileTargets:Value,
+		ViewTypeFileTargets: Value,
 
-		OtherViewTypeFileTargets:Value,
+		OtherViewTypeFileTargets: Value,
 	) -> Result<Value, Error_Common::ErrorCommon> {
 		Vine::Client::Dispatch::SendRequest::Fn(
 			"cocoon-main",
-
 			"ExtHostNotebook$searchInNotebooks".to_string(),
-
 			json!([
 				Handle,
-
 				TextQuery,
-
 				ViewTypeFileTargets,
-
 				OtherViewTypeFileTargets
 			]),
-
 			5000,
 		)
 		.await
 		.map_err(|Error| {
 			Error_Common::ErrorCommon::IPCError {
-				Description:format!(
+				Description: format!(
 					"Notebook.SearchInNotebooks failed: {}",
-
 					Error
 				),
 			}
@@ -828,26 +781,23 @@ impl Notebook::WorkbenchNotebook for MountainEnvironment {
 	async fn ExecuteCells(
 		&self,
 
-		KernelHandle:u32,
+		KernelHandle: u32,
 
-		NotebookURI:String,
+		NotebookURI: String,
 
-		CellHandles:Vec<Value>,
+		CellHandles: Vec<Value>,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		Vine::Client::Dispatch::SendRequest::Fn(
 			"cocoon-main",
-
 			"ExtHostNotebookKernels$executeCells".to_string(),
-
 			json!([KernelHandle, NotebookURI, CellHandles]),
-
 			5000,
 		)
 		.await
 		.map(|_| ())
 		.map_err(|Error| {
 			Error_Common::ErrorCommon::IPCError {
-				Description:format!("Notebook.ExecuteCells failed: {}", Error),
+				Description: format!("Notebook.ExecuteCells failed: {}", Error),
 			}
 		})
 	}
@@ -856,26 +806,23 @@ impl Notebook::WorkbenchNotebook for MountainEnvironment {
 	async fn CancelCells(
 		&self,
 
-		KernelHandle:u32,
+		KernelHandle: u32,
 
-		NotebookURI:String,
+		NotebookURI: String,
 
-		CellHandles:Vec<Value>,
+		CellHandles: Vec<Value>,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		Vine::Client::Dispatch::SendRequest::Fn(
 			"cocoon-main",
-
 			"ExtHostNotebookKernels$cancelCells".to_string(),
-
 			json!([KernelHandle, NotebookURI, CellHandles]),
-
 			5000,
 		)
 		.await
 		.map(|_| ())
 		.map_err(|Error| {
 			Error_Common::ErrorCommon::IPCError {
-				Description:format!("Notebook.CancelCells failed: {}", Error),
+				Description: format!("Notebook.CancelCells failed: {}", Error),
 			}
 		})
 	}
@@ -899,15 +846,10 @@ use Common::{
 		Document::NotebookDocument::DocumentNotebookDocument as NotebookDocument,
 	},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Manager;
-
 use url::Url;
 
 use super::{MountainEnvironment, SubscriptionProvider};
-
 use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;

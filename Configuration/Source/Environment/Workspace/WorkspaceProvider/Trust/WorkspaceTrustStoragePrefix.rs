@@ -4,7 +4,7 @@
 /// one workspace; the workspace identifier is appended. The stock renderer's
 /// `content.trust.model.key` list is bridged through
 /// `WorkspaceTrustMementoKey` / `PublishWorkspaceTrustBridge`.
-pub(crate) const Const:&str = "workspace.trust.";
+pub(crate) const Const: &str = "workspace.trust.";
 
 use std::{path::PathBuf, sync::{
 		Arc,
@@ -46,4 +46,3 @@ use crate::{
 	VSCode::workbench::api::common::extHostTypeConverters::GlobPattern::to::ExtractRelativeBase,
 	dev_log,
 };
-

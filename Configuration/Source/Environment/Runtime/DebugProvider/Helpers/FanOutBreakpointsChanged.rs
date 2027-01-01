@@ -3,13 +3,12 @@
 /// Emits `sky://debug/breakpointsChanged` and sends the same delta to Cocoon
 /// as `$onDidChangeBreakpoints`.
 pub(crate) async fn Fn(
-	Environment:&MountainEnvironment,
+	Environment: &MountainEnvironment,
 
-	Added:Vec<Value>,
+	Added: Vec<Value>,
 
-	Removed:Vec<Value>,
+	Removed: Vec<Value>,
 ) {
-
 	let Delta = json!({
 		"added": Added,
 		"changed": [],
@@ -31,24 +30,21 @@ pub(crate) async fn Fn(
 		)));
 
 	if let Err(Error) = {
-		let Eliminated:Arc<dyn IPC::Provider::IPCProviderTrait> = Environment.Require();
+		let Eliminated: Arc<dyn IPC::Provider::IPCProviderTrait> =
+			Environment.Require();
 
 		Eliminated
 	}
 	.SendNotificationToSideCar(
 		"cocoon-main".to_string(),
-
 		"$onDidChangeBreakpoints".to_string(),
-
 		Delta,
 	)
 	.await
 	{
 		dev_log!(
 			"debug",
-
 			"warn: [DebugProvider] breakpoint fan-out failed: {:?}",
-
 			Error
 		);
 	}
@@ -64,13 +60,9 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
 
 use crate::{

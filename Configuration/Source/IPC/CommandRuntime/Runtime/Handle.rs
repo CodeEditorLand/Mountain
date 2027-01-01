@@ -15,18 +15,15 @@
 //!   shared runtime (see `Test::Support::Run`) or completions queued after that
 //!   runtime is dropped are lost.
 
-static HANDLE:OnceLock<ProactorHandle<Completion::Struct>> = OnceLock::new();
+static HANDLE: OnceLock<ProactorHandle<Completion::Struct>> = OnceLock::new();
 
 /// Returns the process-wide bounded command proactor handle, spawning it once.
 pub fn Fn() -> &'static ProactorHandle<Completion::Struct> {
-
 	HANDLE.get_or_init(|| {
 		let (Handle, _Task) = spawn_proactor(
 			Proactor::Struct,
-
 			Capacity::Const,
-
-			|_Event:Event::Enum| {},
+			|_Event: Event::Enum| {},
 		);
 
 		Handle

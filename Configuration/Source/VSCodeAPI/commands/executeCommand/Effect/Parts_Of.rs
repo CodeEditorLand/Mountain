@@ -1,8 +1,7 @@
 //! # VSCodeAPI::commands::executeCommand::Effect::Parts_Of: tile function
 
 /// Extracts `(command id, args)` from JSON call arguments.
-pub(super) fn Fn(Args:&Value) -> (String, Value) {
-
+pub(super) fn Fn(Args: &Value) -> (String, Value) {
 	match Args {
 		Value::Object(Object) => {
 			let Args = Object
@@ -18,7 +17,6 @@ pub(super) fn Fn(Args:&Value) -> (String, Value) {
 					.and_then(Value::as_str)
 					.unwrap_or("")
 					.to_string(),
-
 				Args,
 			)
 		},
@@ -28,7 +26,6 @@ pub(super) fn Fn(Args:&Value) -> (String, Value) {
 
 			(
 				Items.first().and_then(Value::as_str).unwrap_or("").to_string(),
-
 				Args,
 			)
 		},

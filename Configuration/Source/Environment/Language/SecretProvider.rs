@@ -59,7 +59,6 @@
 
 #[async_trait]
 impl Secret::Provider::SecretProviderTrait for MountainEnvironment {
-
 	/// Retrieves a secret from the OS keychain.
 	///
 	/// Returns `Ok(None)` when the entry does not exist.
@@ -71,27 +70,22 @@ impl Secret::Provider::SecretProviderTrait for MountainEnvironment {
 	async fn GetSecret(
 		&self,
 
-		ExtensionIdentifier:String,
+		ExtensionIdentifier: String,
 
-		Key:String,
+		Key: String,
 	) -> Result<Option<String>, Error_Common::ErrorCommon> {
 		EnsureKeyringStore::Fn();
 
 		dev_log!(
 			"storage-verbose",
-
 			"[SecretProvider] Getting secret for ext: '{}', key: '{}'",
-
 			ExtensionIdentifier,
-
 			Key
 		);
 
 		dev_log!(
 			"storage-verbose",
-
 			"[SecretProvider] Using local keyring for ext: '{}'",
-
 			ExtensionIdentifier
 		);
 
@@ -99,11 +93,8 @@ impl Secret::Provider::SecretProviderTrait for MountainEnvironment {
 
 		let Entry = M!(Take_Keyring(
 			Entry::new(&ServiceName, &Key),
-
 			e,
-
 			Key,
-
 			"warn: [SecretProvider] Keyring unavailable for key '{}', \
 			 returning None",
 			return Ok(None)
@@ -121,7 +112,7 @@ impl Secret::Provider::SecretProviderTrait for MountainEnvironment {
 			Err(Error) => {
 				Err(Error_Common::ErrorCommon::SecretsAccess {
 					Key,
-					Reason:Error.to_string(),
+					Reason: Error.to_string(),
 				})
 			},
 		}
@@ -135,29 +126,24 @@ impl Secret::Provider::SecretProviderTrait for MountainEnvironment {
 	async fn StoreSecret(
 		&self,
 
-		ExtensionIdentifier:String,
+		ExtensionIdentifier: String,
 
-		Key:String,
+		Key: String,
 
-		Value:String,
+		Value: String,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		EnsureKeyringStore::Fn();
 
 		dev_log!(
 			"storage-verbose",
-
 			"[SecretProvider] Storing secret for ext: '{}', key: '{}'",
-
 			ExtensionIdentifier,
-
 			Key
 		);
 
 		dev_log!(
 			"storage-verbose",
-
 			"[SecretProvider] Using local keyring for ext: '{}'",
-
 			ExtensionIdentifier
 		);
 
@@ -165,11 +151,8 @@ impl Secret::Provider::SecretProviderTrait for MountainEnvironment {
 
 		let Entry = M!(Take_Keyring(
 			Entry::new(&ServiceName, &Key),
-
 			e,
-
 			Key,
-
 			"warn: [SecretProvider] Keyring unavailable for key '{}', cannot \
 			 store",
 			return Ok(())
@@ -177,8 +160,8 @@ impl Secret::Provider::SecretProviderTrait for MountainEnvironment {
 
 		Entry.set_password(&Value).map_err(|Error| {
 			Error_Common::ErrorCommon::SecretsAccess {
-				Key:Key.clone(),
-				Reason:Error.to_string(),
+				Key: Key.clone(),
+				Reason: Error.to_string(),
 			}
 		})?;
 
@@ -200,27 +183,22 @@ impl Secret::Provider::SecretProviderTrait for MountainEnvironment {
 	async fn DeleteSecret(
 		&self,
 
-		ExtensionIdentifier:String,
+		ExtensionIdentifier: String,
 
-		Key:String,
+		Key: String,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		EnsureKeyringStore::Fn();
 
 		dev_log!(
 			"storage-verbose",
-
 			"[SecretProvider] Deleting secret for ext: '{}', key: '{}'",
-
 			ExtensionIdentifier,
-
 			Key
 		);
 
 		dev_log!(
 			"storage-verbose",
-
 			"[SecretProvider] Using local keyring for ext: '{}'",
-
 			ExtensionIdentifier
 		);
 
@@ -228,11 +206,8 @@ impl Secret::Provider::SecretProviderTrait for MountainEnvironment {
 
 		let Entry = M!(Take_Keyring(
 			Entry::new(&ServiceName, &Key),
-
 			e,
-
 			Key,
-
 			"warn: [SecretProvider] Keyring unavailable for key '{}', cannot \
 			 delete",
 			return Ok(())
@@ -250,7 +225,7 @@ impl Secret::Provider::SecretProviderTrait for MountainEnvironment {
 			Err(Error) => {
 				Err(Error_Common::ErrorCommon::SecretsAccess {
 					Key,
-					Reason:Error.to_string(),
+					Reason: Error.to_string(),
 				})
 			},
 		}
@@ -264,9 +239,9 @@ impl Secret::Provider::SecretProviderTrait for MountainEnvironment {
 	async fn GetSecretKeys(
 		&self,
 
-		ExtensionIdentifier:String,
+		ExtensionIdentifier: String,
 	) -> Result<Vec<String>, Error_Common::ErrorCommon> {
-		let Keys:Vec<String> = self
+		let Keys: Vec<String> = self
 			.ApplicationState
 			.Feature
 			.MainThread
@@ -285,7 +260,7 @@ impl Secret::Provider::SecretProviderTrait for MountainEnvironment {
 			})
 			.unwrap_or_default();
 
-		let Persisted:Vec<String> = Load_Key_Index::Fn()
+		let Persisted: Vec<String> = Load_Key_Index::Fn()
 			.get(&ExtensionIdentifier)
 			.and_then(|Entry| Entry.get("keys"))
 			.and_then(|Keys| Keys.as_array())
@@ -312,7 +287,7 @@ impl Secret::Provider::SecretProviderTrait for MountainEnvironment {
 	async fn OnDidChangeSecret(
 		&self,
 
-		ListenerHandle:u32,
+		ListenerHandle: u32,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe::Fn(
 			"secret.onDidChangeSecret",
@@ -357,13 +332,9 @@ use Common::{
 	Secret,
 	Secret::Provider::SecretProviderTrait as _,
 };
-
 use async_trait::async_trait;
-
 use keyring_core::{Entry, Error as KeyringError};
-
 use serde_json::{Value, json};
 
 use super::super::MountainEnvironment::MountainEnvironment;
-
 use crate::dev_log;

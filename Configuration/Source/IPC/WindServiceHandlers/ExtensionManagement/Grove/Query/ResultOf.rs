@@ -11,13 +11,12 @@
 
 /// Builds a `ServiceRegistrationResult` object.
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(
-	Success:bool,
+	Success: bool,
 
-	Service_ID:Option<String>,
+	Service_ID: Option<String>,
 
-	Error:Option<String>,
+	Error: Option<String>,
 ) -> Value {
-
 	json!({
 		"error": Error,
 		"service_id": Service_ID,

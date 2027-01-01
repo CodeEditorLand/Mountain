@@ -1,5 +1,4 @@
 impl ServerTauriIPCServer {
-
 	/// Encrypts a message on a fresh `SecureMessageChannel` and sends it on
 	/// `secure_message`.
 	///
@@ -9,21 +8,21 @@ impl ServerTauriIPCServer {
 	pub async fn SendSecure(
 		&self,
 
-		channel:&str,
+		channel: &str,
 
-		data:serde_json::Value,
+		data: serde_json::Value,
 	) -> Result<(), String> {
 		let secure_channel = M!(SecureMessageChannel::new()
 			|> Context("Failed to create secure channel"))?;
 
 		let Message = TauriIPCMessage {
-			channel:channel.to_string(),
+			channel: channel.to_string(),
 
 			data,
 
-			sender:Some("mountain".to_string()),
+			sender: Some("mountain".to_string()),
 
-			timestamp:Hosted::Time::Now_Millis::Fn(),
+			timestamp: Hosted::Time::Now_Millis::Fn(),
 		};
 
 		let encrypted_message = M!(secure_channel.EncryptMessage(&Message)
@@ -31,7 +30,6 @@ impl ServerTauriIPCServer {
 
 		self.send(
 			"secure_message",
-
 			M!(serde_json::to_value(encrypted_message)
 			|> Context("Failed to serialize encrypted Message"))?,
 		)

@@ -1,15 +1,14 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Workspace::ManagedSettings::Normalize::Entry::Managed: normalize managed settings
 
 /// Normalize a raw managed-settings object into the canonical dot-key bag.
-pub fn Fn(Raw:&Value) -> Value {
-
+pub fn Fn(Raw: &Value) -> Value {
 	let Some(RawMap) = Raw.as_object() else {
 		return json!({});
 	};
 
 	let mut ScalarRest = Raw.clone();
 
-	let mut PresentBlocks:Vec<&str> = Vec::new();
+	let mut PresentBlocks: Vec<&str> = Vec::new();
 
 	for Block in WholeBlocks::Const {
 		match RawMap.get(*Block).is_some_and(Value::is_object) {
@@ -53,7 +52,6 @@ pub fn Fn(Raw:&Value) -> Value {
 	// leaves.
 	if let Some(Permissions) =
 		RawMap.get("permissions").and_then(Value::as_object)
-
 	{
 		for (Key, Value) in Permissions {
 			let Flat = format!("permissions.{Key}");

@@ -15,5 +15,5 @@
 //!   source, refreshed by `Maintain LanguageAssociations`.
 
 /// Builtin language ids every Mountain language registry starts with.
-pub(crate) const Const:&[&str] =
+pub(crate) const Const: &[&str] =
 	crate::Generated_Fact_LanguageAssociations::LANGUAGE_IDS;

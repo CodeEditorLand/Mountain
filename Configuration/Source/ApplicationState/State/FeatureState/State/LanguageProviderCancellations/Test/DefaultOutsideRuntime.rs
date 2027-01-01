@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	// `default()` must be valid outside a Tokio runtime: the handle starts
 	// with an empty snapshot and spawns nothing.
 	let State = FeatureState::default();
@@ -19,6 +18,6 @@ fn Fn() {
 }
 
 use crate::ApplicationState::State::FeatureState::State::{
-	LanguageProviderCancellations::Handle::Handle,
 	FeatureStateStateRow as FeatureState,
+	LanguageProviderCancellations::Handle::Handle,
 };

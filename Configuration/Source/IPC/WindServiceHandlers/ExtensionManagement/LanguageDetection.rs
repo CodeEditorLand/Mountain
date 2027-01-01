@@ -20,11 +20,10 @@
 
 /// Dispatches one `languageDetection:*` command, or `None` when unknown.
 pub fn Route(
-	Command:&str,
+	Command: &str,
 
-	_Arguments:&[Value],
+	_Arguments: &[Value],
 ) -> Option<Result<Value, String>> {
-
 	match Command {
 		"languageDetection:detectLanguage" => {
 			Some(Store::Foundation::Discard::Ack::Fn(
@@ -50,7 +49,6 @@ mod Test {
 			Route("languageDetection:detectLanguage", &[json!("hello")])
 				.expect("detect arm")
 				.unwrap(),
-
 			Value::Null
 		);
 
@@ -58,7 +56,6 @@ mod Test {
 			Route("languageDetection:provideLanguageDetectionHints", &[])
 				.expect("hints arm")
 				.unwrap(),
-
 			json!({ "fileExtensions": { "extensions": [] } })
 		);
 

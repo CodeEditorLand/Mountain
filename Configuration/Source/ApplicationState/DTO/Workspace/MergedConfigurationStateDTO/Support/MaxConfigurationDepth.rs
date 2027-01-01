@@ -2,10 +2,9 @@
 
 /// Maximum configuration depth to prevent stack overflow from deeply nested
 /// paths
-pub(crate) const Const:usize = 50;
+pub(crate) const Const: usize = 50;
 
 use serde::{Deserialize, Serialize};
-
 use serde_json::Value;
 
 use crate::dev_log;

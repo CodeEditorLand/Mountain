@@ -14,20 +14,13 @@
 /// Reads a `{ line, character }` (or `_line`/`_character`) zero-based value or
 /// a `{ lineNumber, column }` one-based value into the zero-based DTO
 /// position.
-pub fn Fn(Value:&Value) -> Position::DTOPosition {
-
+pub fn Fn(Value: &Value) -> Position::DTOPosition {
 	let (Line, Character) = match Value.get("line").is_some()
-
 		|| Value.get("character").is_some()
-
 		|| Value.get("_line").is_some()
-
 		|| Value.get("_character").is_some()
-
 		|| Value.get("Line").is_some()
-
 		|| Value.get("Character").is_some()
-
 	{
 		true => {
 			let Character = Value
@@ -44,7 +37,6 @@ pub fn Fn(Value:&Value) -> Position::DTOPosition {
 					.or_else(|| Value.get("Line"))
 					.and_then(Value::as_u64)
 					.unwrap_or(0),
-
 				Character,
 			)
 		},
@@ -60,9 +52,8 @@ pub fn Fn(Value:&Value) -> Position::DTOPosition {
 		},
 	};
 
-	Position::DTOPosition { Column:Character as u32, LineNumber:Line as u32 }
+	Position::DTOPosition { Column: Character as u32, LineNumber: Line as u32 }
 }
 
 use Common::LanguageFeature::DTO::Position;
-
 use serde_json::Value;

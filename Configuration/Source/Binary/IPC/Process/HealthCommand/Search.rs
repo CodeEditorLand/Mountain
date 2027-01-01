@@ -22,9 +22,8 @@
 /// Does not currently return `Err`.
 #[tauri::command]
 pub async fn cocoon_search_service_health(
-	app_handle:tauri::AppHandle,
+	app_handle: tauri::AppHandle,
 ) -> Result<bool, String> {
-
 	match app_handle.try_state::<Arc<ApplicationRunTime>>() {
 		Some(RunTime) => {
 			let Folders = RunTime

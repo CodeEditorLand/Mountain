@@ -17,8 +17,9 @@
 //! ## Limits
 //!
 //! - Helpers read and update `ApplicationState.Feature.MainThread.Notebooks`;
-//!   kernel selection and execution are stock-renderer-owned (`MainThreadNotebookKernels`);
-//!   these entry points serve only Mountain-origin `sky:notebook:*` callers.
+//!   kernel selection and execution are stock-renderer-owned
+//!   (`MainThreadNotebookKernels`); these entry points serve only
+//!   Mountain-origin `sky:notebook:*` callers.
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.

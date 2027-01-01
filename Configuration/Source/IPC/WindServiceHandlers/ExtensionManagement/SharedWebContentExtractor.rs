@@ -17,11 +17,10 @@
 /// Dispatches one `sharedWebContentExtractor:*` command, or `None` when
 /// unknown.
 pub fn Route(
-	Command:&str,
+	Command: &str,
 
-	_Arguments:&[Value],
+	_Arguments: &[Value],
 ) -> Option<Result<Value, String>> {
-
 	match Command {
 		"sharedWebContentExtractor:readImage" => {
 			Some(Store::Foundation::Discard::Ack::Fn(
@@ -42,12 +41,10 @@ mod Test {
 		assert_eq!(
 			Route(
 				"sharedWebContentExtractor:readImage",
-
 				&[serde_json::json!("u")]
 			)
 			.expect("readImage arm")
 			.unwrap(),
-
 			Value::Null
 		);
 

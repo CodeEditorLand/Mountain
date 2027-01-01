@@ -37,61 +37,59 @@ use super::ParamCodec;
 /// A derived method codec: parameters, return shape and return kind.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MethodCodec {
-
 	/// Canonical descriptor id, for example `authentication.getAccounts`.
-	pub id:String,
+	pub id: String,
 
 	/// Parameters in declaration order.
-	pub params:Vec<ParamCodec>,
+	pub params: Vec<ParamCodec>,
 
 	/// Structural shape of the return type.
-	pub returns:Shape,
+	pub returns: Shape,
 
 	/// Coarse return classification copied from the signature.
-	pub return_kind:ReturnKind,
+	pub return_kind: ReturnKind,
 }
 
 /// The call-validation alias of [`MethodCodec`].
 pub type CallCodec = MethodCodec;
 
 impl MethodCodec {
-
 	/// Derive a method codec from one canonical descriptor and its signature.
 	pub fn From_Descriptor(
-		Descriptor:&Descriptor,
+		Descriptor: &Descriptor,
 
-		Signature:&Signature,
+		Signature: &Signature,
 	) -> Self {
-		let Params:Vec<ParamCodec> = Signature
+		let Params: Vec<ParamCodec> = Signature
 			.params
 			.iter()
 			.enumerate()
 			.map(|(Index, Param)| {
 				ParamCodec {
-					name:Param.name.clone(),
+					name: Param.name.clone(),
 
-					shape:Param_Shape(Descriptor, Index, Param),
+					shape: Param_Shape(Descriptor, Index, Param),
 
-					optional:Param.optional,
+					optional: Param.optional,
 
-					rest:Param.rest,
+					rest: Param.rest,
 				}
 			})
 			.collect();
 
 		Self {
-			id:Descriptor.id.clone(),
+			id: Descriptor.id.clone(),
 
-			params:Params,
+			params: Params,
 
-			returns:Shape::Parse(&Signature.returns),
+			returns: Shape::Parse(&Signature.returns),
 
-			return_kind:Signature.return_kind,
+			return_kind: Signature.return_kind,
 		}
 	}
 
 	/// Look up one parameter by exact name.
-	pub fn Find_Param(&self, Name:&str) -> Option<&ParamCodec> {
+	pub fn Find_Param(&self, Name: &str) -> Option<&ParamCodec> {
 		self.params.iter().find(|Param| Param.name == Name)
 	}
 
@@ -116,7 +114,7 @@ impl MethodCodec {
 	pub fn Validate_Args(
 		&self,
 
-		Args:&[serde_json::Value],
+		Args: &[serde_json::Value],
 	) -> Result<(), CodecError> {
 		let Min = self.Min_Args();
 
@@ -136,11 +134,8 @@ impl MethodCodec {
 
 			return Err(CodecError::new(
 				&Args_Path,
-
 				&format!("at least {}", Plural(Min)),
-
 				&Plural(Args.len()),
-
 				&format!("missing required argument \"{Missing}\""),
 			));
 		}
@@ -149,14 +144,10 @@ impl MethodCodec {
 			if Args.len() > Max {
 				return Err(CodecError::new(
 					&Args_Path,
-
 					&format!("at most {}", Plural(Max)),
-
 					&Plural(Args.len()),
-
 					&format!(
 						"too many arguments: expected at most {Max}, got {}",
-
 						Args.len()
 					),
 				));
@@ -178,7 +169,6 @@ impl MethodCodec {
 				Some(Value) => {
 					Param.shape.Validate_At(
 						Value,
-
 						&vec!["args".to_string(), format!("[{Index}]")],
 					)?;
 				},
@@ -187,14 +177,10 @@ impl MethodCodec {
 					if !Param.optional {
 						return Err(CodecError::new(
 							&vec!["args".to_string(), format!("[{Index}]")],
-
 							&Param.shape.Describe(),
-
 							"missing",
-
 							&format!(
 								"missing required argument \"{}\"",
-
 								Param.name
 							),
 						));
@@ -210,7 +196,7 @@ impl MethodCodec {
 	pub fn Validate_Named_Args(
 		&self,
 
-		Args:&serde_json::Map<String, serde_json::Value>,
+		Args: &serde_json::Map<String, serde_json::Value>,
 	) -> Result<(), CodecError> {
 		for Param in &self.params {
 			if Param.rest {
@@ -218,14 +204,10 @@ impl MethodCodec {
 					let Some(Items) = Value.as_array() else {
 						return Err(CodecError::new(
 							std::slice::from_ref(&Param.name),
-
 							&Param.shape.Describe(),
-
 							&Actual_Label(Value),
-
 							&format!(
 								"rest argument \"{}\" must be an array",
-
 								Param.name
 							),
 						));
@@ -246,7 +228,6 @@ impl MethodCodec {
 				Some(Value) => {
 					Param.shape.Validate_At(
 						Value,
-
 						std::slice::from_ref(&Param.name),
 					)?;
 				},
@@ -256,14 +237,10 @@ impl MethodCodec {
 				None => {
 					return Err(CodecError::new(
 						std::slice::from_ref(&Param.name),
-
 						&Param.shape.Describe(),
-
 						"missing",
-
 						&format!(
 							"missing required argument \"{}\"",
-
 							Param.name
 						),
 					));
@@ -278,7 +255,7 @@ impl MethodCodec {
 	pub fn Validate_Result(
 		&self,
 
-		Value:&serde_json::Value,
+		Value: &serde_json::Value,
 	) -> Result<(), CodecError> {
 		self.returns.Validate(Value)
 	}
@@ -286,15 +263,13 @@ impl MethodCodec {
 
 /// Shape of one parameter: `ArgKind` mapping for synthesized descriptor
 /// signatures, parsed type text for every other descriptor.
-fn Param_Shape(Descriptor:&Descriptor, Index:usize, Param:&Param) -> Shape {
-
+fn Param_Shape(Descriptor: &Descriptor, Index: usize, Param: &Param) -> Shape {
 	#[cfg(feature = "ReactorCommands")]
 	{
 		if Descriptor.mechanism == Reactor::Schema::Mechanism::Descriptor {
 			if let Some(Command) =
-				crate::IPC::CommandDescriptor::Find::Fn(
-					&Descriptor.id,
-				) {
+				crate::IPC::CommandDescriptor::Find::Fn(&Descriptor.id)
+			{
 				if let Some(Spec) = Command.args.get(Index) {
 					return super::Shape_For_ArgKind(Spec.kind);
 				}
@@ -306,9 +281,8 @@ fn Param_Shape(Descriptor:&Descriptor, Index:usize, Param:&Param) -> Shape {
 	{
 		if Descriptor.mechanism == Reactor::Schema::Mechanism::Descriptor {
 			if let Some(Command) =
-				crate::IPC::CommandDescriptor::Find::Fn(
-					&Descriptor.id,
-				) {
+				crate::IPC::CommandDescriptor::Find::Fn(&Descriptor.id)
+			{
 				if let Some(Spec) = Command.args.get(Index) {
 					return super::Shape_For_Domain_ArgKind(Spec.kind);
 				}
@@ -322,8 +296,7 @@ fn Param_Shape(Descriptor:&Descriptor, Index:usize, Param:&Param) -> Shape {
 }
 
 /// Render a count of arguments with correct pluralization.
-fn Plural(Count:usize) -> String {
-
+fn Plural(Count: usize) -> String {
 	if Count == 1 {
 		format!("{Count} argument")
 	} else {
@@ -332,8 +305,7 @@ fn Plural(Count:usize) -> String {
 }
 
 /// Short JSON kind label for diagnostics.
-fn Actual_Label(Value:&serde_json::Value) -> String {
-
+fn Actual_Label(Value: &serde_json::Value) -> String {
 	match Value {
 		serde_json::Value::Null => "null".to_string(),
 

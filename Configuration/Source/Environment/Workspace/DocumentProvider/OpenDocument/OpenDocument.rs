@@ -10,15 +10,14 @@
 /// Returns `Err` for an invalid URI, unreadable or non-UTF-8 disk content, or
 /// invalid custom-scheme content.
 pub(crate) async fn Fn(
-	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment: &crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	uri_components_dto:Value,
+	uri_components_dto: Value,
 
-	language_identifier:Option<String>,
+	language_identifier: Option<String>,
 
-	content:Option<String>,
+	content: Option<String>,
 ) -> Result<Url, Error_Common::ErrorCommon> {
-
 	let uri =
 		crate::VSCode::base::common::uri::URI::from::Fn(&uri_components_dto)?;
 
@@ -31,14 +30,11 @@ pub(crate) async fn Fn(
 		.Documents
 		.OpenDocuments
 		.read(uri.as_str(), |_, Document| Document.clone())
-
 	{
 		Some(existing_document) => {
 			dev_log!(
 				"model",
-
 				"[DocumentProvider] Document {} is already open.",
-
 				uri
 			);
 
@@ -50,7 +46,6 @@ pub(crate) async fn Fn(
 				Err(error) => {
 					dev_log!(
 						"model",
-
 						"error: [DocumentProvider] Failed to emit document \
 						 focus event: {}",
 						error
@@ -74,8 +69,8 @@ pub(crate) async fn Fn(
 			if uri.scheme() == "file" {
 				let file_path = uri.to_file_path().map_err(|_| {
 					Error_Common::ErrorCommon::InvalidArgument {
-						ArgumentName:"URI".into(),
-						Reason:"Cannot convert non-file URI to path".into(),
+						ArgumentName: "URI".into(),
+						Reason: "Cannot convert non-file URI to path".into(),
 					}
 				})?;
 
@@ -90,8 +85,8 @@ pub(crate) async fn Fn(
 
 				String::from_utf8(file_content_bytes).map_err(|error| {
 					Error_Common::ErrorCommon::FileSystemIO {
-						Description:error.to_string(),
-						Path:file_path,
+						Description: error.to_string(),
+						Path: file_path,
 					}
 				})?
 			} else {
@@ -99,7 +94,6 @@ pub(crate) async fn Fn(
 				// fall back to a registered FileSystemProvider read path.
 				dev_log!(
 					"model",
-
 					"[DocumentProvider] Non-native scheme '{}'. Attempting to \
 					 resolve from sidecar.",
 					uri.scheme()
@@ -107,17 +101,16 @@ pub(crate) async fn Fn(
 
 				let Provider = ProviderLookup::Lookup::GetMatchingProvider::Fn(
 					Environment,
-
 					&uri,
-
 					ProviderType::DTOProviderType::TextDocumentContent,
 				)
 				.await?;
 
 				match Provider {
 					Some(Registration) => {
-						let ipc_provider:Arc<dyn IPC::Provider::IPCProviderTrait> =
-							Environment.Require();
+						let ipc_provider: Arc<
+							dyn IPC::Provider::IPCProviderTrait,
+						> = Environment.Require();
 
 						let rpc_result = ipc_provider
 							.SendRequestToSideCar(
@@ -129,15 +122,11 @@ pub(crate) async fn Fn(
 										Registration.SideCarIdentifier.clone()
 									},
 								},
-
 								"$provideTextDocumentContent".to_string(),
-
 								json!([
 									Registration.Handle,
-
 									uri_components_dto
 								]),
-
 								10000,
 							)
 							.await?;
@@ -145,7 +134,7 @@ pub(crate) async fn Fn(
 						rpc_result.as_str().map(String::from).ok_or_else(
 							|| {
 								Error_Common::ErrorCommon::IPCError {
-									Description:format!(
+									Description: format!(
 										"Failed to get valid string content for \
 									 custom URI scheme '{}'",
 										uri.scheme()
@@ -197,8 +186,8 @@ pub(crate) async fn Fn(
 
 						String::from_utf8(Bytes).map_err(|error| {
 							Error_Common::ErrorCommon::FileSystemIO {
-								Description:error.to_string(),
-								Path:std::path::PathBuf::from(uri.path()),
+								Description: error.to_string(),
+								Path: std::path::PathBuf::from(uri.path()),
 							}
 						})?
 					},
@@ -210,9 +199,7 @@ pub(crate) async fn Fn(
 	// The rest of the flow is the same for all schemes.
 	let new_document = DocumentStateDTO::Create(
 		uri.clone(),
-
 		language_identifier,
-
 		file_content,
 	)?;
 
@@ -237,15 +224,12 @@ pub(crate) async fn Fn(
 
 	match LogSkyEmit(
 		&Environment.ApplicationHandle,
-
 		SkyEvent::Enum::DocumentsOpen.AsStr(),
-
 		dto_for_notification.clone(),
 	) {
 		Err(error) => {
 			dev_log!(
 				"model",
-
 				"error: [DocumentProvider] Failed to emit document open \
 				 event: {}",
 				error
@@ -257,7 +241,6 @@ pub(crate) async fn Fn(
 
 	crate::Environment::DocumentProvider::Notifications::NotifyModelAdded::Fn(
 		Environment,
-
 		&dto_for_notification,
 	)
 	.await;
@@ -276,11 +259,8 @@ use Common::{
 	IPC::{Provider::IPCProviderTrait as _, SkyEvent},
 	LanguageFeature::DTO::ProviderType,
 };
-
 use serde_json::{Value, json};
-
 use tauri::Manager;
-
 use url::Url;
 
 use crate::{
@@ -290,5 +270,4 @@ use crate::{
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
-
 use super::AlreadyOpenEvent;

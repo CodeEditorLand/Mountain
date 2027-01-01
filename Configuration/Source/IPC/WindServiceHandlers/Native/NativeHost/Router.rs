@@ -35,15 +35,14 @@
 /// `None` otherwise.
 #[Rail::gated]
 pub(crate) async fn route(
-	ApplicationHandle:tauri::AppHandle,
+	ApplicationHandle: tauri::AppHandle,
 
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	command:&str,
+	command: &str,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Option<Result<Value, String>> {
-
 	Compositional::Lookup! {
 		Match: command,
 
@@ -660,21 +659,20 @@ use crate::{
 /// window's scale factor (1.0 when no window or scale factor is available).
 /// Other hosts keep the historical `{ x: 0, y: 0 }` answer.
 #[cfg(target_os = "windows")]
-fn CursorScreenPoint(ApplicationHandle:&tauri::AppHandle) -> Value {
-
+fn CursorScreenPoint(ApplicationHandle: &tauri::AppHandle) -> Value {
 	#[repr(C)]
 	struct Point {
-		x:i32,
+		x: i32,
 
-		y:i32,
+		y: i32,
 	}
 
 	#[link(name = "user32")]
 	unsafe extern "system" {
-		fn GetCursorPos(lpPoint:*mut Point) -> i32;
+		fn GetCursorPos(lpPoint: *mut Point) -> i32;
 	}
 
-	let mut Cursor = Point { x:0, y:0 };
+	let mut Cursor = Point { x: 0, y: 0 };
 
 	if unsafe { GetCursorPos(&mut Cursor) } == 0 {
 		return json!({ "x": 0, "y": 0 });
@@ -697,7 +695,6 @@ fn CursorScreenPoint(ApplicationHandle:&tauri::AppHandle) -> Value {
 }
 
 #[cfg(not(target_os = "windows"))]
-fn CursorScreenPoint(_ApplicationHandle:&tauri::AppHandle) -> Value {
-
+fn CursorScreenPoint(_ApplicationHandle: &tauri::AppHandle) -> Value {
 	json!({ "x": 0, "y": 0 })
 }

@@ -24,9 +24,8 @@
 /// fails.
 #[tauri::command]
 pub async fn mountain_get_comprehensive_status(
-	app_handle:tauri::AppHandle,
+	app_handle: tauri::AppHandle,
 ) -> Result<ComprehensiveStatusReport, String> {
-
 	dev_log!("lifecycle", "Tauri command: get_comprehensive_status");
 
 	match app_handle.try_state::<Reporter>() {
@@ -36,10 +35,10 @@ pub async fn mountain_get_comprehensive_status(
 			let PerformanceMetrics = Read::Performance::Fn(&StatusReporter)?;
 
 			Ok(ComprehensiveStatusReport {
-				basic_status:BasicStatus,
-				health_status:Read::Health::Fn(&StatusReporter)?,
-				performance_metrics:PerformanceMetrics,
-				timestamp:Hosted::Time::Now_Millis::Fn(),
+				basic_status: BasicStatus,
+				health_status: Read::Health::Fn(&StatusReporter)?,
+				performance_metrics: PerformanceMetrics,
+				timestamp: Hosted::Time::Now_Millis::Fn(),
 			})
 		},
 

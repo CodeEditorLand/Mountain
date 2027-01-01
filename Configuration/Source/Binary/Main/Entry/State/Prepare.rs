@@ -18,13 +18,12 @@
 
 /// Builds state and workspace, scheduler, port and localhost URL.
 pub async fn Fn(
-	InitialFolders:Vec<std::path::PathBuf>,
+	InitialFolders: Vec<std::path::PathBuf>,
 
-	WorkSpaceConfigurationPath:Option<std::path::PathBuf>,
+	WorkSpaceConfigurationPath: Option<std::path::PathBuf>,
 
-	Route:crate::Route::Record::RouteRecordRow,
+	Route: crate::Route::Record::RouteRecordRow,
 ) -> Option<super::Prepared::StatePrepared> {
-
 	// ---------------------------------------------------------------------
 	// [Boot] [Telemetry] Hydrate runtime env from compile-baked
 	// Constants so spawned children (Cocoon Node, Sky webview)
@@ -39,8 +38,10 @@ pub async fn Fn(
 	// span enrichment and emits the session-start span. No-op in
 	// release builds or when the OTLP gate is closed.
 	// ---------------------------------------------------------------------
-	Common::Telemetry::Initialize::Fn(Common::Telemetry::Tier::TelemetryTier::Mountain)
-		.await;
+	Common::Telemetry::Initialize::Fn(
+		Common::Telemetry::Tier::TelemetryTier::Mountain,
+	)
+	.await;
 
 	// ---------------------------------------------------------------------
 	// [Boot] [State] ApplicationState (using StateBuild module)
@@ -64,7 +65,6 @@ pub async fn Fn(
 
 		let Launch = crate::Binary::Initialize::CLIParse::Fn(
 			InitialFolders,
-
 			WorkSpaceConfigurationPath,
 		);
 
@@ -96,14 +96,12 @@ pub async fn Fn(
 				.SetConfigurationPath(Some(WorkspaceFile.clone()))
 				.await;
 
-			let mut Folders:Vec<WorkSpaceFolderStateDTO> = Vec::new();
+			let mut Folders: Vec<WorkSpaceFolderStateDTO> = Vec::new();
 
 			for Folder in Launch.WorkspaceFolders.iter() {
 				match WorkSpaceFolderStateDTO::New(
 					Folder.URI.clone(),
-
 					Folder.Name.clone(),
-
 					Folder.Index,
 				) {
 					Ok(DTO) => Folders.push(DTO),
@@ -111,11 +109,9 @@ pub async fn Fn(
 					Err(Error) => {
 						dev_log!(
 							"lifecycle",
-
 							"warn: [Boot] [Workspace] Failed to build \
 							 workspace folder DTO for {}: {}",
 							Folder.URI,
-
 							Error
 						);
 					},
@@ -132,43 +128,35 @@ pub async fn Fn(
 
 			dev_log!(
 				"lifecycle",
-
 				"[Boot] [Workspace] Seeded workspace '{}' from {} with {} \
 				 folder(s).",
 				Launch.WorkspaceName.as_deref().unwrap_or("Workspace"),
-
 				WorkspaceFile.display(),
-
 				Launch.WorkspaceFolders.len()
 			);
 		} else if Launch.Folders.is_empty() {
 			dev_log!(
 				"lifecycle",
-
 				"[Boot] [Workspace] No initial folders resolved - editor will open in \"no folder\" mode."
 			);
 		} else {
-			let mut Folders:Vec<WorkSpaceFolderStateDTO> = Vec::new();
+			let mut Folders: Vec<WorkSpaceFolderStateDTO> = Vec::new();
 
 			for (Index, Path) in Launch.Folders.iter().enumerate() {
 				match WorkSpaceFolderStateDTO::New(
 					M!(Take_Ok(url::Url::from_directory_path(Path), U, (), {
 						dev_log!(
 							"lifecycle",
-
 							"warn: [Boot] [Workspace] Failed to build URL for {}; skipping",
-
 							Path.display()
 						);
 
 						continue;
 					})),
-
 					Path.file_name()
 						.and_then(|N| N.to_str())
 						.map(str::to_string)
 						.unwrap_or_else(|| Path.display().to_string()),
-
 					Index,
 				) {
 					Ok(DTO) => Folders.push(DTO),
@@ -176,11 +164,8 @@ pub async fn Fn(
 					Err(Error) => {
 						dev_log!(
 							"lifecycle",
-
 							"warn: [Boot] [Workspace] Failed to build folder DTO for {}: {}",
-
 							Path.display(),
-
 							Error
 						);
 					},
@@ -201,9 +186,7 @@ pub async fn Fn(
 
 				dev_log!(
 					"lifecycle",
-
 					"[Boot] [Workspace] Seeded {} workspace folder(s).",
-
 					Launch.Folders.len()
 				);
 			}
@@ -212,14 +195,12 @@ pub async fn Fn(
 
 	dev_log!(
 		"lifecycle",
-
 		"[Boot] [State] ApplicationState created with {} workspace folders.",
-
 		AppState.Workspace.GetWorkSpaceFolders().len()
 	);
 
 	// Create Arc for application state to be managed by Tauri
-	let AppStateArcForClosure:SharedApplicationState = Arc::new(AppState);
+	let AppStateArcForClosure: SharedApplicationState = Arc::new(AppState);
 
 	// ---------------------------------------------------------------------
 	// [Boot] [Runtime] Scheduler handles via Echo's `SchedulerBuilder`
@@ -234,7 +215,6 @@ pub async fn Fn(
 	let ServerPort = M!(Let_Some(SelectPort(), ServerPort, {
 		dev_log!(
 			"lifecycle",
-
 			"error: [Boot] [Localhost] No free port available"
 		);
 
@@ -244,7 +224,7 @@ pub async fn Fn(
 	let LocalhostURL = BuildPortURL(ServerPort);
 
 	Some(super::Prepared::StatePrepared {
-		AppStateArc:AppStateArcForClosure,
+		AppStateArc: AppStateArcForClosure,
 		Scheduler,
 		ServerPort,
 		LocalhostURL,
@@ -254,10 +234,7 @@ pub async fn Fn(
 
 use std::sync::Arc;
 
-use Echo::Scheduler::{
-	Builder::SchedulerBuilder as SchedulerBuilder,
-	EchoScheduler as Scheduler,
-};
+use Echo::Scheduler::{Builder::SchedulerBuilder, EchoScheduler as Scheduler};
 
 use crate::{
 	ApplicationState::State::ApplicationState::{

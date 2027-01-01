@@ -5,7 +5,6 @@
 #[cfg(not(feature = "ReactorDebug"))]
 #[derive(Clone)]
 pub struct DebugDebugStateRow {
-
 	/// Debug configuration providers organized by debug type.
 	pub DebugConfigurationProviders:
 		Arc<BBTreeMap<String, DebugConfigurationProviderRegistration>>,
@@ -21,17 +20,13 @@ pub struct DebugDebugStateRow {
 		Mutex<
 			bbtree::unsync::BBTreeMap<
 				u64,
-
 				tokio::sync::oneshot::Sender<serde_json::Value>,
-
 			>,
-
 		>,
-
 	>,
 
 	/// Monotonic DAP request sequence counter.
-	pub NextDAPSeq:Arc<AtomicU64>,
+	pub NextDAPSeq: Arc<AtomicU64>,
 
 	/// Debug adapter descriptor factories organized by debug type.
 	pub DebugAdapterDescriptorFactories:
@@ -42,35 +37,35 @@ pub struct DebugDebugStateRow {
 	/// (and optionally spawned); removed by `DebugProvider::StopDebugging`.
 	/// `SendCommand` reads this map to find
 	/// the writer for the targeted session.
-	pub DebugSessions:Arc<BBTreeMap<String, DebugSessionEntry>>,
+	pub DebugSessions: Arc<BBTreeMap<String, DebugSessionEntry>>,
 
 	/// Numeric ext-host debug adapter handles for inline-implementation
 	/// adapters, keyed by session id. `SendCommand` calls
 	/// `ExtHostDebugService.$sendDAMessage` with this handle and
 	/// `StopDebugging` calls `$stopDASession`.
-	pub DebugAdapterHandles:Arc<BBTreeMap<String, u32>>,
+	pub DebugAdapterHandles: Arc<BBTreeMap<String, u32>>,
 
 	/// Breakpoints registered via `debug:addBreakpoints`, keyed by
 	/// breakpoint id. Mountain keeps this as the authoritative store so
 	/// `debug:getBreakpoints` can be served locally without a Cocoon
 	/// round-trip.
-	pub Breakpoints:Arc<BBTreeMap<String, BreakpointEntry>>,
+	pub Breakpoints: Arc<BBTreeMap<String, BreakpointEntry>>,
 
 	/// Focused debug session id (`None` when no session is focused).
-	pub ActiveDebugSessionID:Arc<Mutex<Option<String>>>,
+	pub ActiveDebugSessionID: Arc<Mutex<Option<String>>>,
 
 	/// Focused stack item (`stackFrame` or `thread` DTO) or `None`.
-	pub ActiveStackItem:Arc<Mutex<Option<serde_json::Value>>>,
+	pub ActiveStackItem: Arc<Mutex<Option<serde_json::Value>>>,
 
 	/// Per-session debug console buffers keyed by session id. Each value is
 	/// `{ sessionId, lines: [{ category, output }] }`.
-	pub DebugConsoles:Arc<BBTreeMap<String, serde_json::Value>>,
+	pub DebugConsoles: Arc<BBTreeMap<String, serde_json::Value>>,
 
 	/// Last configurations provided per debug type.
-	pub ProvidedConfigurations:Arc<BBTreeMap<String, serde_json::Value>>,
+	pub ProvidedConfigurations: Arc<BBTreeMap<String, serde_json::Value>>,
 
 	/// Last resolved configuration per debug type.
-	pub ResolvedConfigurations:Arc<BBTreeMap<String, serde_json::Value>>,
+	pub ResolvedConfigurations: Arc<BBTreeMap<String, serde_json::Value>>,
 
 	/// Typed provider-registration broker: one owner per debug provider key.
 	pub Registrations:
@@ -92,15 +87,14 @@ pub struct DebugDebugStateRow {
 #[cfg(feature = "ReactorDebug")]
 #[derive(Clone)]
 pub struct DebugDebugStateRow {
-
 	/// Handle to the session/breakpoint/console reactor.
-	pub Sessions:super::Reactor::SessionHandle::Handle,
+	pub Sessions: super::Reactor::SessionHandle::Handle,
 
 	/// Handle to the provider/configuration registry reactor.
-	pub Registry:super::Reactor::RegistryHandle::Handle,
+	pub Registry: super::Reactor::RegistryHandle::Handle,
 
 	/// Handle to the pending DAP request reactor.
-	pub Pending:super::Reactor::PendingHandle::Handle,
+	pub Pending: super::Reactor::PendingHandle::Handle,
 
 	/// Typed provider-registration broker: one owner per debug provider key.
 	pub Registrations:
@@ -191,7 +185,6 @@ use std::sync::{
 };
 
 use bbtree::BBTreeMap;
-
 use parking_lot::Mutex;
 
 use crate::{

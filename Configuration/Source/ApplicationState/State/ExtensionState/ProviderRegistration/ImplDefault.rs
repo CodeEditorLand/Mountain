@@ -2,11 +2,9 @@
 
 #[cfg(not(feature = "ReactorExtensionState"))]
 impl Default for ExtensionStateProviderRegistrationRow {
-
 	fn default() -> Self {
 		dev_log!(
 			"extensions",
-
 			"[ProviderRegistration] Initializing default provider \
 			 registration..."
 		);
@@ -24,11 +22,9 @@ impl Default for ExtensionStateProviderRegistrationRow {
 /// actor starts lazily on the first async write.
 #[cfg(feature = "ReactorExtensionState")]
 impl Default for ExtensionStateProviderRegistrationRow {
-
 	fn default() -> Self {
 		dev_log!(
 			"extensions",
-
 			"[ProviderRegistration] Initializing default provider \
 			 registration..."
 		);
@@ -43,6 +39,7 @@ impl Default for ExtensionStateProviderRegistrationRow {
 
 use std::sync::Arc;
 
+use bbtree::BBTreeMap;
 
 use crate::{
 	ApplicationState::{
@@ -51,5 +48,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-use bbtree::BBTreeMap;

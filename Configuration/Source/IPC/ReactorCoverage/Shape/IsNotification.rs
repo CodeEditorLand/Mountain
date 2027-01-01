@@ -17,4 +17,4 @@
 //! - Case-sensitive method matching.
 
 /// Whether `command` is an event/notification rather than a request.
-pub fn Fn(command:&str) -> bool { crate::IPC::Notification::Fn(command) }
+pub fn Fn(command: &str) -> bool { crate::IPC::Notification::Fn(command) }

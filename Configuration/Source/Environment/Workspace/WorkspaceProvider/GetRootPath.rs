@@ -22,10 +22,9 @@
 //!   (for example a remote or untitled URI) yields `None`.
 
 /// Returns the single workspace folder's native path, if there is exactly one.
-pub fn Fn(Folders:&[WorkSpaceFolderStateDTO]) -> Option<String> {
-
+pub fn Fn(Folders: &[WorkSpaceFolderStateDTO]) -> Option<String> {
 	GetWorkspaceScope::Fn(None, &{
-		let Eliminated:Vec<Url> =
+		let Eliminated: Vec<Url> =
 			Folders.iter().map(|Folder| Folder.URI.clone()).collect();
 
 		Eliminated
@@ -40,5 +39,4 @@ mod Test;
 use url::Url;
 
 use super::GetWorkspaceScope;
-
 use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO;

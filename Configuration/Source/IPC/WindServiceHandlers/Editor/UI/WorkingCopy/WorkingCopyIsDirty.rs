@@ -21,11 +21,10 @@
 /// Returns `workingCopy:isDirty requires uri` when argument 0 is missing or
 /// not a string.
 pub async fn Fn(
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	Ok(json!(
 		RunTime.Environment.ApplicationState.Feature.WorkingCopy.IsDirty(
 			Arguments

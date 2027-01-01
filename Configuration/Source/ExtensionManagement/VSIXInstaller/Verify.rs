@@ -9,12 +9,13 @@
 //!   `.signature.zip` archive), so a bare path is refused with
 //!   `SignatureArchiveRequired` instead of a silent pass.
 //! - `Verify_Signature_Archive::Fn(<VSIXPath>, <SignatureArchivePath>) ->
-//!   Result<SignatureReport::ContractSignatureReport, InstallError::ContractInstallError>`: verifies the
-//!   Microsoft VSIX signing scheme: reads `.signature.manifest` and
-//!   `.signature.p7s` from the archive, verifies the CMS/PKCS#7 RSA signature
-//!   over the manifest bytes against an embedded signer certificate, then
-//!   checks the manifest's package size/SHA-256, every listed entry's
-//!   presence/size/SHA-256, and that no package file entry is left unlisted.
+//!   Result<SignatureReport::ContractSignatureReport,
+//!   InstallError::ContractInstallError>`: verifies the Microsoft VSIX signing
+//!   scheme: reads `.signature.manifest` and `.signature.p7s` from the archive,
+//!   verifies the CMS/PKCS#7 RSA signature over the manifest bytes against an
+//!   embedded signer certificate, then checks the manifest's package
+//!   size/SHA-256, every listed entry's presence/size/SHA-256, and that no
+//!   package file entry is left unlisted.
 //!   `Verify_Signature_Archive::Require_Trusted::Fn` is the strict variant: it
 //!   accepts a successful integrity report only when the signer certificate's
 //!   SHA-256 matches an operator-configured pin (`Trusted_Signer_SHA256`) and
@@ -44,9 +45,9 @@
 //!   SHA-256/384/512 is verified; ECDSA, RSA-PSS, SHA-1 and multi-signer
 //!   structures are refused as `SignatureUnsupported`.
 //! - The signature archive is taken from the caller; `Gallery::API::Download`
-//!   fetches a registry-published archive and calls this owner, but the
-//!   archive is not matched to a registry-published digest and the trust model
-//!   stays integrity-only plus the operator leaf-certificate pin.
+//!   fetches a registry-published archive and calls this owner, but the archive
+//!   is not matched to a registry-published digest and the trust model stays
+//!   integrity-only plus the operator leaf-certificate pin.
 
 /// Compares a VSIX file's SHA-256 with an expected digest.
 pub mod Verify_SHA256;

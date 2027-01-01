@@ -4,40 +4,39 @@
 /// shape VS Code's `debug:addBreakpoints` IPC argument carries.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct DebugBreakpointEntryRowType {
-
 	/// Opaque identifier assigned by VS Code (a UUID string).
-	pub id:String,
+	pub id: String,
 
 	/// Breakpoint kind: `"source"`, `"function"`, `"data"`, etc.
 	#[serde(default)]
-	pub kind:String,
+	pub kind: String,
 
 	/// Source URI string (present for source breakpoints).
 	#[serde(default)]
-	pub uri:String,
+	pub uri: String,
 
 	/// 1-based line number (present for source breakpoints).
 	#[serde(default)]
-	pub line:u64,
+	pub line: u64,
 
 	/// 1-based column (optional, source breakpoints).
 	#[serde(default)]
-	pub column:Option<u64>,
+	pub column: Option<u64>,
 
 	/// Whether the breakpoint is currently enabled.
 	#[serde(default = "super::DefaultTrue::Fn")]
-	pub enabled:bool,
+	pub enabled: bool,
 
 	/// Raw JSON value of the full breakpoint payload, preserved so
 	/// `debug:getBreakpoints` can round-trip the original shape.
 	#[serde(skip)]
-	pub raw:serde_json::Value,
+	pub raw: serde_json::Value,
 }
 
 use std::sync::{
-		Arc,
-		atomic::{AtomicU64, Ordering},
-	};
+	Arc,
+	atomic::{AtomicU64, Ordering},
+};
 
 use parking_lot::Mutex;
 

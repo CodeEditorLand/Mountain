@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - Declares the `{cat}` provider modules: `TerminalProvider`, `Terminal`,
-//!   `TerminalEnvironmentCollection`, `DebugProvider`,
-//!   `TestProvider`, `DiagnosticProvider`.
+//!   `TerminalEnvironmentCollection`, `DebugProvider`, `TestProvider`,
+//!   `DiagnosticProvider`.
 //! - `MUST` keep each provider at its declared module path; the module tree is
 //!   the provider registry.
 //!

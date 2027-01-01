@@ -2,12 +2,9 @@
 
 #[test]
 fn Fn() {
-
 	super::Support::Run(async {
 		use Reactor::Actor::{Outbox, Proactor};
-
 		use serde_json::{Value, json};
-
 		use tokio::sync::oneshot;
 
 		use super::super::Proactor::{
@@ -24,21 +21,19 @@ fn Fn() {
 
 		ProactorInstance.completed(
 			Completion::Struct {
-				wire:"storage:close",
-				outcome:Ok(json!({ "closed": true })),
-				reply:Reply,
+				wire: "storage:close",
+				outcome: Ok(json!({ "closed": true })),
+				reply: Reply,
 			},
-
 			&mut Out,
 		);
 
 		assert_eq!(
 			Response.await.expect("reply fulfilled"),
-
 			Ok(json!({ "closed": true }))
 		);
 
-		let Events:Vec<Event::Enum> = Out.into_iter().collect();
+		let Events: Vec<Event::Enum> = Out.into_iter().collect();
 
 		assert_eq!(Events.len(), 1);
 
@@ -57,21 +52,19 @@ fn Fn() {
 
 		ProactorInstance.completed(
 			Completion::Struct {
-				wire:"environment:get",
-				outcome:Err("boom".to_string()),
-				reply:Reply,
+				wire: "environment:get",
+				outcome: Err("boom".to_string()),
+				reply: Reply,
 			},
-
 			&mut Out,
 		);
 
 		assert_eq!(
 			Response.await.expect("reply fulfilled"),
-
 			Err("boom".to_string())
 		);
 
-		let Events:Vec<Event::Enum> = Out.into_iter().collect();
+		let Events: Vec<Event::Enum> = Out.into_iter().collect();
 
 		assert_eq!(Events.len(), 1);
 

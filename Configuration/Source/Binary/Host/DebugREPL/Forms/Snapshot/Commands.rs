@@ -48,27 +48,25 @@
 
 /// Default bounded wait for the workbench enumeration, in milliseconds, from
 /// the authored `DebugREPL.Snapshot` operation class.
-pub const DefaultTimeout:u64 =
+pub const DefaultTimeout: u64 =
 	Hosted::Backoff::Policy::Operation_Timeout_Milliseconds(
 		"DebugREPL.Snapshot",
 	);
 
 /// The WebView expression that enumerates the workbench command registry.
 pub fn Script() -> &'static str {
-
 	Script!("Binary/Host/DebugREPL/Forms/Snapshot/Commands")
 }
 
 /// Extracts sorted, de-duplicated command ids from a workbench result.
-pub fn NamesOf(Value:&Value) -> Option<Vec<String>> {
-
+pub fn NamesOf(Value: &Value) -> Option<Vec<String>> {
 	if Value.get("available").and_then(Value::as_bool) != Some(true) {
 		return None;
 	}
 
 	let Items = Value.get("commands")?.as_array()?;
 
-	let mut Names:Vec<String> = Items
+	let mut Names: Vec<String> = Items
 		.iter()
 		.filter_map(|Each| {
 			match Each {
@@ -109,10 +107,9 @@ pub fn NamesOf(Value:&Value) -> Option<Vec<String>> {
 
 /// The sorted command names registered in Mountain's `ExtensionRegistry`.
 fn Registry() -> Result<Vec<String>, Failure> {
-
 	let State = super::StateOf()?;
 
-	let mut Names:Vec<String> =
+	let mut Names: Vec<String> =
 		State.Extension.Registry.GetCommands().keys().cloned().collect();
 
 	Names.sort();
@@ -122,8 +119,7 @@ fn Registry() -> Result<Vec<String>, Failure> {
 
 /// Answers the `commands` form: workbench commands when reachable, else the
 /// Mountain registry.
-pub fn Fn(Request:&Request::DebugREPLRequestRow) -> String {
-
+pub fn Fn(Request: &Request::DebugREPLRequestRow) -> String {
 	let Mode = match &Request.JSON {
 		Some(JSON) => {
 			JSON.get("source")
@@ -184,7 +180,6 @@ pub fn Fn(Request:&Request::DebugREPLRequestRow) -> String {
 			if Mode == "workbench" {
 				return Reply::Err(Failure::New(
 					"unavailable",
-
 					format!("unavailable: {Reason}"),
 				));
 			}

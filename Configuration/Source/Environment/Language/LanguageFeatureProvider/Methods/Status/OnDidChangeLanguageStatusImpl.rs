@@ -1,12 +1,11 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Status::OnDidChangeLanguageStatusImpl: leaf
 
 impl MountainEnvironment {
-
 	/// Subscribes to language status item changes.
 	pub(crate) async fn OnDidChangeLanguageStatusImpl(
 		&self,
 
-		ListenerHandle:u32,
+		ListenerHandle: u32,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe::Fn(
 			"languages.onDidChangeLanguageStatus",
@@ -37,13 +36,9 @@ use Common::{
 		Registry::ContractRegistryTrait as _,
 	},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

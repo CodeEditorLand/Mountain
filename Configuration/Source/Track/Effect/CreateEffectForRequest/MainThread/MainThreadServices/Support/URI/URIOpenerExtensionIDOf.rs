@@ -1,8 +1,7 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadServices::Support::URI::URIOpenerExtensionIDOf: opener extension id reader
 
 /// Reads an extension identifier (`"id"` or `{ "value": "id" }`) as text.
-pub(crate) fn Fn(Value_:&Value) -> String {
-
+pub(crate) fn Fn(Value_: &Value) -> String {
 	match Value_ {
 		Value::String(Text) => Text.clone(),
 

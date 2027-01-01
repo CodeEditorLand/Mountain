@@ -28,14 +28,13 @@
 //!   host can pass its own identifier without changing the registry.
 
 /// Sidecar identifier of the extension host served by Mountain today.
-pub(crate) const DefaultSideCarIdentifier:&str = "cocoon-main";
+pub(crate) const DefaultSideCarIdentifier: &str = "cocoon-main";
 
-static WatchedExtensions:Hosted::SessionScope<String> =
+static WatchedExtensions: Hosted::SessionScope<String> =
 	Hosted::SessionScope::New();
 
 /// Records one shared extension storage id as watched for a sidecar.
-pub(crate) fn Watch(SideCarIdentifier:&str, ExtensionID:&str) {
-
+pub(crate) fn Watch(SideCarIdentifier: &str, ExtensionID: &str) {
 	if ExtensionID.is_empty() {
 		return;
 	}
@@ -48,8 +47,7 @@ pub(crate) fn Watch(SideCarIdentifier:&str, ExtensionID:&str) {
 
 /// Reports whether a sidecar registered the extension id for shared storage
 /// notifications.
-pub(crate) fn Contains(SideCarIdentifier:&str, ExtensionID:&str) -> bool {
-
+pub(crate) fn Contains(SideCarIdentifier: &str, ExtensionID: &str) -> bool {
 	if ExtensionID.is_empty() {
 		return false;
 	}
@@ -64,8 +62,7 @@ pub(crate) fn Contains(SideCarIdentifier:&str, ExtensionID:&str) -> bool {
 /// teardown never fails or leaves stale entries behind.
 pub(crate) fn Clear() { let _ = WatchedExtensions.Clear(); }
 
-fn ComposeWatchKey(SideCarIdentifier:&str, ExtensionID:&str) -> String {
-
+fn ComposeWatchKey(SideCarIdentifier: &str, ExtensionID: &str) -> String {
 	format!("{SideCarIdentifier}\u{1f}{ExtensionID}")
 }
 
@@ -76,7 +73,7 @@ mod Test {
 	use super::{Clear, Contains, Watch};
 
 	/// Serializes tests that share the process-wide registry.
-	static TestLock:Mutex<()> = Mutex::new(());
+	static TestLock: Mutex<()> = Mutex::new(());
 
 	#[test]
 	fn watch_is_scoped_by_sidecar_and_extension_id() {
@@ -109,7 +106,7 @@ mod Test {
 
 		let SideCar = "test-sidecar-thread-safe";
 
-		let Handles:Vec<_> = (0..8)
+		let Handles: Vec<_> = (0..8)
 			.map(|Index| {
 				let Name = format!("publisher.extension{Index}");
 
@@ -140,13 +137,9 @@ mod Test {
 
 		for Key in [
 			"workbench.activityBar.location",
-
 			"workbench.panel.alignment",
-
 			"releaseNotes/lastVersion",
-
 			"storage.serviceMachineId",
-
 			"branchProtection:file:///d%3A/example",
 		] {
 			assert!(!Contains(SideCar, Key), "{Key}");
@@ -234,7 +227,7 @@ mod Test {
 
 		let SideCar = "test-sidecar-clear-thread-safe";
 
-		let Handles:Vec<_> = (0..8)
+		let Handles: Vec<_> = (0..8)
 			.map(|Index| {
 				let Name = format!("publisher.extension{Index}");
 

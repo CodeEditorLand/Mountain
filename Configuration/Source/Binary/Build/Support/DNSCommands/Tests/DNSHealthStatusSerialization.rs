@@ -9,20 +9,19 @@
 /// Proves `DNSHealthStatus` JSON round-trip is lossless.
 #[test]
 fn Fn() {
-
 	let health = DNSHealthStatus {
-		forward_status:"active".to_string(),
+		forward_status: "active".to_string(),
 
-		last_error:None,
+		last_error: None,
 
-		server_status:"running".to_string(),
+		server_status: "running".to_string(),
 
-		zone_status:"active".to_string(),
+		zone_status: "active".to_string(),
 	};
 
 	let json = serde_json::to_string(&health).unwrap();
 
-	let deserialized:DNSHealthStatus = serde_json::from_str(&json).unwrap();
+	let deserialized: DNSHealthStatus = serde_json::from_str(&json).unwrap();
 
 	assert_eq!(deserialized.server_status, health.server_status);
 

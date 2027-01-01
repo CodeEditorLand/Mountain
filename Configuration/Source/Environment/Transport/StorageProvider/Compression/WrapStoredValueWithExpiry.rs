@@ -1,8 +1,7 @@
 //! # LibraryMountain::Environment::Transport::StorageProvider::Compression::WrapStoredValueWithExpiry: leaf
 
 /// Wraps a stored value in an expiry envelope when `ExpiresAt` is present.
-pub(crate) fn Fn(Stored:Value, ExpiresAt:Option<u64>) -> Value {
-
+pub(crate) fn Fn(Stored: Value, ExpiresAt: Option<u64>) -> Value {
 	match ExpiresAt {
 		Some(ExpiresAt) => {
 			let mut Envelope = serde_json::Map::new();
@@ -18,30 +17,29 @@ pub(crate) fn Fn(Stored:Value, ExpiresAt:Option<u64>) -> Value {
 	}
 }
 
-use std::{io::{Read, Write}, path::PathBuf, sync::{
+use std::{
+	io::{Read, Write},
+	path::PathBuf,
+	sync::{
 		Arc,
 		Mutex,
 		OnceLock,
 		atomic::{AtomicBool, AtomicU64, Ordering},
-	}, time::{SystemTime, UNIX_EPOCH}};
+	},
+	time::{SystemTime, UNIX_EPOCH},
+};
 
 use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
-
 use Common::{
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Storage,
 	Storage::Provider::StorageProviderTrait as _,
 };
-
 use async_trait::async_trait;
-
 use flate2::{Compression, read::GzDecoder, write::GzEncoder};
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use tokio::fs;
 
 use super::super::{
@@ -51,6 +49,4 @@ use super::super::{
 		ExpiryValueField::Const as ExpiryValueField,
 	},
 };
-
 use crate::dev_log;
-

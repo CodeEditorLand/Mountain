@@ -8,27 +8,22 @@
 /// Returns `Err` when no pattern or query object is supplied, when the
 /// provider fails, or when the spawned task joins with a non-cancel error.
 pub async fn Fn(
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	mut Arguments:Vec<Value>,
+	mut Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	let (QueryValue, mut OptionsValue, ClientID, Offset) = if Arguments
 		.first()
 		.map(|V| V.is_object())
 		.unwrap_or(false)
-
 	{
 		let ClientID =
 			Arguments.get(1).and_then(Value::as_str).map(str::to_owned);
 
 		(
 			Arguments.remove(0),
-
 			Arguments.first().cloned().unwrap_or(Value::Null),
-
 			ClientID,
-
 			Arguments.get(2).and_then(Value::as_u64),
 		)
 	} else {
@@ -56,7 +51,6 @@ pub async fn Fn(
 					Some(Include) => {
 						Options.insert(
 							"include".to_string(),
-
 							Value::Array(Include),
 						);
 					},
@@ -68,7 +62,6 @@ pub async fn Fn(
 					Some(Exclude) => {
 						Options.insert(
 							"exclude".to_string(),
-
 							Value::Array(Exclude),
 						);
 					},
@@ -80,7 +73,6 @@ pub async fn Fn(
 					Some(MaxResults) => {
 						Options.insert(
 							"maxResults".to_string(),
-
 							json!(MaxResults),
 						);
 					},
@@ -95,11 +87,8 @@ pub async fn Fn(
 						"isWordMatch": IsWord,
 						"pattern": Pattern,
 					}),
-
 					Value::Object(Options),
-
 					ClientID,
-
 					Offset,
 				)
 			},
@@ -189,18 +178,18 @@ pub async fn Fn(
 
 	dev_log!(
 		"search",
-
 		"search:textSearch id={} delegating to SearchProvider::TextSearch",
-
 		SearchID
 	);
 
 	// Clone what the spawned task needs before moving into the closure.
 	let Environment = RunTime.Environment.clone();
 
-	let Handle = Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-		Environment.TextSearch(QueryValue, OptionsValue).await
-	}).expect("Hosted::Execution spawn requires a Tokio runtime");
+	let Handle = Hosted::Execution::Spawn::Owned(
+		Hosted::Execution::Lane::ExecutionLane::Background,
+		async move { Environment.TextSearch(QueryValue, OptionsValue).await },
+	)
+	.expect("Hosted::Execution spawn requires a Tokio runtime");
 
 	#[cfg(not(feature = "ReactorSearch"))]
 	// swallow-policy: justified: active-search map insert returns the replaced
@@ -255,7 +244,8 @@ pub async fn Fn(
 		Err(JoinError) if JoinError.is_cancelled() => {
 			dev_log!("search", "search:textSearch id={} cancelled", SearchID);
 
-			// Same page shape the engine emits: `{ files, limitHit, messages }`.
+			// Same page shape the engine emits: `{ files, limitHit, messages
+			// }`.
 			Ok(json!({ "files": [], "limitHit": false, "messages": [] }))
 		},
 

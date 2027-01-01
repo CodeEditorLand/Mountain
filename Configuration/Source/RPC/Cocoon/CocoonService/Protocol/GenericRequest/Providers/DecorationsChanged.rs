@@ -37,13 +37,12 @@
 
 /// Forward a decoration provider's change to Sky and acknowledge it.
 pub fn Fn(
-	RequestID:u64,
+	RequestID: u64,
 
-	Params:Value,
+	Params: Value,
 
-	Environment:&MountainEnvironment,
+	Environment: &MountainEnvironment,
 ) -> Response<GenericResponse> {
-
 	let Handle = super::super::Parameters::At::Fn(&Params, "handle", 0)
 		.cloned()
 		.unwrap_or(Value::Null);
@@ -72,11 +71,8 @@ pub fn Fn(
 }
 
 use Common::IPC::SkyEvent;
-
 use serde_json::{Value, json};
-
 use tonic::Response;
-
 use Vine::Generated::GenericResponse;
 
 use crate::{

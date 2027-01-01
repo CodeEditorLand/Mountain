@@ -1,22 +1,21 @@
 //! # LibraryMountain::ExtensionManagement::Gallery::Options::Query_Options::ImplDefault: ImplDefault
 
 impl Default for OptionsQuery_Options {
-
 	fn default() -> Self {
 		Self {
-			ProductDate:None,
+			ProductDate: None,
 
-			ProductVersion:String::new(),
+			ProductVersion: String::new(),
 
-			IncludePreRelease:true,
+			IncludePreRelease: true,
 
-			Compatible:false,
+			Compatible: false,
 
-			Exclude:Vec::new(),
+			Exclude: Vec::new(),
 
-			Source:String::new(),
+			Source: String::new(),
 
-			VerifySignature:true,
+			VerifySignature: true,
 		}
 	}
 }

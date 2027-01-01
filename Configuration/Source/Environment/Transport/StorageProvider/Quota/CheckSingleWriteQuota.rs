@@ -4,15 +4,14 @@
 /// the live map. `StoredValue` is the already-prepared value; `None` means a
 /// deletion, which is always allowed.
 pub(crate) fn Fn(
-	Map:&BBTreeMap<String, Value>,
+	Map: &BBTreeMap<String, Value>,
 
-	Key:&str,
+	Key: &str,
 
-	StoredValue:Option<&Value>,
+	StoredValue: Option<&Value>,
 
-	ArgumentName:&str,
+	ArgumentName: &str,
 ) -> Result<(), Error_Common::ErrorCommon> {
-
 	let Some(StoredValue) = StoredValue else {
 		return Ok(());
 	};
@@ -32,7 +31,6 @@ pub(crate) fn Fn(
 	if Projected > MaximumScopeBytes {
 		return Err(QuotaError(
 			ArgumentName,
-
 			format!(
 				"Storage quota exceeded: {} bytes would exceed the {} byte \
 				 scope limit",
@@ -50,7 +48,6 @@ pub(crate) fn Fn(
 	if OwnerProjected > MaximumExtensionBytes {
 		return Err(QuotaError(
 			ArgumentName,
-
 			format!(
 				"Extension storage quota exceeded for '{}': {} bytes would \
 				 exceed the {} byte per-extension limit",
@@ -62,32 +59,30 @@ pub(crate) fn Fn(
 	Ok(())
 }
 
-use std::{io::{Read, Write}, path::PathBuf, sync::{
+use std::{
+	io::{Read, Write},
+	path::PathBuf,
+	sync::{
 		Arc,
 		Mutex,
 		OnceLock,
 		atomic::{AtomicBool, AtomicU64, Ordering},
-	}, time::{SystemTime, UNIX_EPOCH}};
+	},
+	time::{SystemTime, UNIX_EPOCH},
+};
 
 use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
-
 use bbtree::BBTreeMap;
-
 use Common::{
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Storage,
 	Storage::Provider::StorageProviderTrait as _,
 };
-
 use async_trait::async_trait;
-
 use flate2::{Compression, read::GzDecoder, write::GzEncoder};
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use tokio::fs;
 
 use super::{
@@ -104,6 +99,4 @@ use super::{
 	QuotaError::Fn as QuotaError,
 	TotalEncodedBytes::Fn as TotalEncodedBytes,
 };
-
 use crate::dev_log;
-

@@ -4,12 +4,9 @@
 /// document untouched, and must not be forwarded to Cocoon.
 #[test]
 fn stale_change_is_stale_and_not_notified() {
-
 	let mut Document = DocumentStateDTO::Create(
 		Url::parse("file:///test/stale.txt").unwrap(),
-
 		None,
-
 		"alpha\nbeta".to_string(),
 	)
 	.unwrap();
@@ -27,11 +24,8 @@ fn stale_change_is_stale_and_not_notified() {
 }
 
 use Common::{Error::Common as Error_Common, Utility::URLSerializationHelper};
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::{Value, json};
-
 use url::Url;
 
 use crate::{

@@ -38,7 +38,6 @@
 /// Supported export formats.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Format {
-
 	/// Full JSON envelope with every marker.
 	JSON,
 
@@ -50,7 +49,6 @@ pub(crate) enum Format {
 }
 
 impl Format {
-
 	/// Wire name of the format.
 	pub(crate) fn AsStr(&self) -> &'static str {
 		match self {
@@ -65,9 +63,8 @@ impl Format {
 
 /// Parses the `export` filter value.
 pub(crate) fn FormatOf(
-	Raw:&Value,
+	Raw: &Value,
 ) -> Result<Option<Format>, Error_Common::ErrorCommon> {
-
 	match Raw {
 		Value::Null => Ok(None),
 
@@ -85,11 +82,10 @@ pub(crate) fn FormatOf(
 
 				Other => {
 					Err(Error_Common::ErrorCommon::InvalidArgument {
-						ArgumentName:"export".to_string(),
+						ArgumentName: "export".to_string(),
 
-						Reason:format!(
+						Reason: format!(
 							"Unknown export format '{}': expected json, summary or sarif",
-
 							Other
 						),
 					})
@@ -107,9 +103,9 @@ pub(crate) fn FormatOf(
 
 		Other => {
 			Err(Error_Common::ErrorCommon::InvalidArgument {
-				ArgumentName:"export".to_string(),
+				ArgumentName: "export".to_string(),
 
-				Reason:format!(
+				Reason: format!(
 					"Expected a boolean, a format name or {{ format }} object, \
 				 got: {}",
 					Other
@@ -121,12 +117,11 @@ pub(crate) fn FormatOf(
 
 /// Builds the export value for `Resources` in `Format`.
 pub(crate) fn Fn(
-	Resources:&[(String, Vec<MarkerDataDTO>)],
+	Resources: &[(String, Vec<MarkerDataDTO>)],
 
-	Format:&Format,
+	Format: &Format,
 ) -> Value {
-
-	let mut Sorted:Vec<&(String, Vec<MarkerDataDTO>)> =
+	let mut Sorted: Vec<&(String, Vec<MarkerDataDTO>)> =
 		Resources.iter().collect();
 
 	Sorted.sort_by(|Left, Right| Left.0.cmp(&Right.0));
@@ -143,7 +138,7 @@ pub(crate) fn Fn(
 		},
 
 		Format::JSON => {
-			let Diagnostics:Vec<Value> = Sorted
+			let Diagnostics: Vec<Value> = Sorted
 				.iter()
 				.map(|Pair| json!({ "markers": (&Pair.1), "uri": (&Pair.0) }))
 				.collect();
@@ -157,7 +152,7 @@ pub(crate) fn Fn(
 		},
 
 		Format::Sarif => {
-			let mut Results:Vec<Value> = Vec::new();
+			let mut Results: Vec<Value> = Vec::new();
 
 			for Pair in &Sorted {
 				let URI = &Pair.0;
@@ -185,8 +180,7 @@ pub(crate) fn Fn(
 }
 
 /// Counts resources, markers and markers per severity.
-pub(crate) fn SummaryOf(Resources:&[(String, Vec<MarkerDataDTO>)]) -> Value {
-
+pub(crate) fn SummaryOf(Resources: &[(String, Vec<MarkerDataDTO>)]) -> Value {
 	let mut Markers = 0u64;
 
 	let mut Error = 0u64;
@@ -230,8 +224,7 @@ pub(crate) fn SummaryOf(Resources:&[(String, Vec<MarkerDataDTO>)]) -> Value {
 	})
 }
 
-fn SarifResult(URI:&str, Marker:&MarkerDataDTO) -> Value {
-
+fn SarifResult(URI: &str, Marker: &MarkerDataDTO) -> Value {
 	let StartLine = Marker.StartLineNumber.max(1);
 
 	let EndLine = Marker.EndLineNumber.max(StartLine);
@@ -260,7 +253,6 @@ fn SarifResult(URI:&str, Marker:&MarkerDataDTO) -> Value {
 
 	Result.insert(
 		"locations".to_string(),
-
 		json!([{
 			"physicalLocation": {
 				"artifactLocation": { "uri": URI },
@@ -276,7 +268,6 @@ fn SarifResult(URI:&str, Marker:&MarkerDataDTO) -> Value {
 
 	if let Some(Code) =
 		Marker.Code.as_ref().and_then(super::Suppression::CodeOf)
-
 	{
 		if !Code.is_empty() {
 			Result.insert("ruleId".to_string(), json!(Code));
@@ -305,7 +296,6 @@ fn SarifResult(URI:&str, Marker:&MarkerDataDTO) -> Value {
 }
 
 use serde_json::{Value, json};
-
 use Common::{
 	Contract::Diagnostic::DTO::MarkerData::DTOMarkerData as MarkerDataDTO,
 	Error::Common as Error_Common,

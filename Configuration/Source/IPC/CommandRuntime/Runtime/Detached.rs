@@ -22,8 +22,7 @@
 //!   effects run unchanged.
 
 /// Deletes a file, empty directory, or directory tree when `Recursive`.
-pub async fn Delete(Path:String, Recursive:bool) -> Result<Value, String> {
-
+pub async fn Delete(Path: String, Recursive: bool) -> Result<Value, String> {
 	if std::path::Path::new(&Path).is_dir() {
 		if Recursive {
 			tokio::fs::remove_dir_all(&Path).await
@@ -43,8 +42,7 @@ pub async fn Delete(Path:String, Recursive:bool) -> Result<Value, String> {
 }
 
 /// Renames `Source` to `Target`.
-pub async fn Rename(Source:String, Target:String) -> Result<Value, String> {
-
+pub async fn Rename(Source: String, Target: String) -> Result<Value, String> {
 	tokio::fs::rename(&Source, &Target).await.map_err(|E| {
 		format!("Failed to rename: {} -> {} ({})", Source, Target, E)
 	})?;
@@ -57,8 +55,7 @@ pub async fn Rename(Source:String, Target:String) -> Result<Value, String> {
 }
 
 /// Creates `Path` and any missing parent directories.
-pub async fn Mkdir(Path:String) -> Result<Value, String> {
-
+pub async fn Mkdir(Path: String) -> Result<Value, String> {
 	tokio::fs::create_dir_all(&Path)
 		.await
 		.map_err(|E| format!("Failed to mkdir: {} ({})", Path, E))?;
@@ -71,17 +68,14 @@ pub async fn Mkdir(Path:String) -> Result<Value, String> {
 }
 
 /// Copies `Source` to `Target`, creating the target parent directory first.
-pub async fn Clone(Source:String, Target:String) -> Result<Value, String> {
-
+pub async fn Clone(Source: String, Target: String) -> Result<Value, String> {
 	match std::path::Path::new(&Target).parent() {
 		Some(Parent) => {
 			if !Parent.as_os_str().is_empty() {
 				tokio::fs::create_dir_all(Parent).await.map_err(|E| {
 					format!(
 						"Failed to create target dir {}: {}",
-
 						Parent.display(),
-
 						E
 					)
 				})?;

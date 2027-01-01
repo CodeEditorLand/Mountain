@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::StoreImmediatelyMementoValue: StoreImmediatelyMementoValue
 
 impl StateConfigurationState {
-
 	/// VS Code `storeImmediately`: writes `Value` under `Key` in `Scope`
 	/// (recording `Target` metadata), or removes the key when `Value` is
 	/// `None`, then awaits `FlushMemento` so persistence hooks run before
@@ -13,13 +12,13 @@ impl StateConfigurationState {
 	pub async fn StoreImmediatelyMementoValue(
 		&self,
 
-		Scope:MementoScope,
+		Scope: MementoScope,
 
-		Key:String,
+		Key: String,
 
-		ValueToStore:Option<serde_json::Value>,
+		ValueToStore: Option<serde_json::Value>,
 
-		Target:MementoTarget,
+		Target: MementoTarget,
 	) {
 		match ValueToStore {
 			Some(Value) => {

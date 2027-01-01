@@ -35,11 +35,10 @@
 /// Always returns `Ok(Value::Null)`; selection work happens on a worker thread
 /// and errors there are only logged.
 pub async fn Fn(
-	ApplicationHandle:AppHandle,
+	ApplicationHandle: AppHandle,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	// Electron passes `(windowID, options)`; `options` is the last element,
 	// so take the last object argument.
 	let Options = Arguments
@@ -59,11 +58,8 @@ pub async fn Fn(
 
 	dev_log!(
 		"folder",
-
 		"pickFolderAndOpen requested (files={}, folders={})",
-
 		CanSelectFiles,
-
 		CanSelectFolders
 	);
 
@@ -71,7 +67,6 @@ pub async fn Fn(
 
 	let _ = Hosted::Execution::Spawn::Tauri_Blocking(
 		Hosted::Execution::Lane::ExecutionLane::Background,
-
 		move || {
 			match if CanSelectFolders {
 				Handle.dialog().file().blocking_pick_folder()
@@ -90,13 +85,13 @@ pub async fn Fn(
 						Some(State) => {
 							let PathBuf = PathBuf::from(&PathStr);
 
-							let Canonical = Hosted::File::Canonical::Fn(&PathBuf);
+							let Canonical =
+								Hosted::File::Canonical::Fn(&PathBuf);
 
 							match url::Url::from_directory_path(&Canonical) {
 								Ok(URI) => {
 									match WorkSpaceFolderStateDTO::New(
 										URI,
-
 										Canonical
 											.file_name()
 											.and_then(|N| N.to_str())
@@ -104,13 +99,11 @@ pub async fn Fn(
 											.unwrap_or_else(|| {
 												Canonical.display().to_string()
 											}),
-
 										0,
 									) {
 										Ok(DTO) => {
 											dev_log!(
 												"folder",
-
 												"pre-nav workspace-delta: \
 												 broadcasting 1 folder to Cocoon"
 											);
@@ -158,9 +151,9 @@ pub async fn Fn(
 												);
 
 												// swallow-policy: justified:
-												// Receiver.recv failure means the
-												// sender was dropped; expected
-												// failure
+												// Receiver.recv failure means
+												// the sender was dropped;
+												// expected failure
 												let _ = Receiver.recv();
 											}
 										},
@@ -201,12 +194,12 @@ pub async fn Fn(
 							match Window.url() {
 								Ok(CurrentURL) => {
 									// `tauri://localhost` has an opaque origin:
-									// `origin()` serialises as "null", so building
-									// the target from it produced `null/?folder=...
-									// ` and navigation failed with "relative URL
-									// without a base". Mutate the current URL
-									// instead - same scheme/host/path, query
-									// `folder=<path>`.
+									// `origin()` serialises as "null", so
+									// building the target from it produced
+									// `null/?folder=... ` and navigation failed
+									// with "relative URL without a base".
+									// Mutate the current URL instead - same
+									// scheme/host/path, query `folder=<path>`.
 									let mut Target = CurrentURL.clone();
 
 									Target.set_query(Some(
@@ -221,7 +214,11 @@ pub async fn Fn(
 
 									let NewURL = Target.to_string();
 
-									dev_log!("folder", "navigating: {}", NewURL);
+									dev_log!(
+										"folder",
+										"navigating: {}",
+										NewURL
+									);
 
 									// swallow-policy: justified: navigation is
 									// best-effort after the URL was parsed and

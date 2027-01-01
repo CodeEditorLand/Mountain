@@ -9,9 +9,8 @@
 //! - Constant only.
 
 impl CertificateManagerCertificateManager {
-
 	/// Keyring service name for certificate storage
-	pub(crate) const KeyringService:&'static str = "CodeEditorLand-TLS";
+	pub(crate) const KeyringService: &'static str = "CodeEditorLand-TLS";
 }
 
 use super::super::CertificateManagerCertificateManager;

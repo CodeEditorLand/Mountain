@@ -6,15 +6,13 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
-
 use serde_json::Value;
-
 use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
 
 use super::{Command::Command, ConfigurationReactor::ConfigurationReactor};
 
 /// Bounded capacity of a scope actor's command mailbox.
-pub(super) const CommandCapacity:usize = 64;
+pub(super) const CommandCapacity: usize = 64;
 
 /// Cheaply cloneable handle to one configuration scope's reactor.
 ///
@@ -24,22 +22,20 @@ pub(super) const CommandCapacity:usize = 64;
 /// latest immutable `Arc<Value>` snapshot.
 #[derive(Clone)]
 pub struct Handle {
-
 	/// Latest immutable snapshot of this scope's tree.
-	Snapshot:Latest<Arc<Value>>,
+	Snapshot: Latest<Arc<Value>>,
 
 	/// Handle to the lazily started actor. Shared across clones through `Arc`
 	/// so concurrent first writes initialize it exactly once.
-	Actor:Arc<OnceCell<ReactorHandle<Command>>>,
+	Actor: Arc<OnceCell<ReactorHandle<Command>>>,
 
 	/// Async gate that orders write requests issued through this handle (and
 	/// its clones) so read-modify-write updates do not overwrite each other.
 	/// Never taken by readers.
-	WriteGate:Arc<AsyncMutex<()>>,
+	WriteGate: Arc<AsyncMutex<()>>,
 }
 
 impl Handle {
-
 	/// Creates a handle whose snapshot is an empty JSON object.
 	///
 	/// Does not spawn a task, so it is safe to call outside a Tokio runtime
@@ -47,13 +43,13 @@ impl Handle {
 	/// tests). The actor starts lazily on the first async write.
 	pub fn new() -> Self {
 		Self {
-			Snapshot:Latest::new(Arc::new(Value::Object(
+			Snapshot: Latest::new(Arc::new(Value::Object(
 				serde_json::Map::new(),
 			))),
 
-			Actor:Arc::new(OnceCell::new()),
+			Actor: Arc::new(OnceCell::new()),
 
-			WriteGate:Arc::new(AsyncMutex::new(())),
+			WriteGate: Arc::new(AsyncMutex::new(())),
 		}
 	}
 
@@ -61,11 +57,11 @@ impl Handle {
 	///
 	/// No mutex is taken and the tree is not cloned; the closure borrows the
 	/// snapshot directly for its duration.
-	pub fn Read<R>(&self, Access:impl FnOnce(&Value) -> R) -> R {
+	pub fn Read<R>(&self, Access: impl FnOnce(&Value) -> R) -> R {
 		let Snapshot = self.Snapshot.borrow();
 
 		Access({
-			let Eliminated:&Value = &**Snapshot;
+			let Eliminated: &Value = &**Snapshot;
 
 			Eliminated
 		})
@@ -80,7 +76,7 @@ impl Handle {
 
 	/// Replaces this scope's tree through its owning actor and awaits the
 	/// reply sent after the new snapshot is published.
-	pub async fn Replace(&self, value:Value) {
+	pub async fn Replace(&self, value: Value) {
 		let _Gate = self.WriteGate.lock().await;
 
 		self.ReplaceOrdered(value).await;
@@ -92,8 +88,7 @@ impl Handle {
 	/// The read-modify-write sequence is serialized with other writes issued
 	/// through this handle and its clones, so concurrent updates do not lose
 	/// each other's keys. Readers remain lock-free and are never blocked.
-	pub async fn Update<Transform>(&self, Transform:Transform)
-
+	pub async fn Update<Transform>(&self, Transform: Transform)
 	where
 		Transform: FnOnce(&Value) -> Value, {
 		let _Gate = self.WriteGate.lock().await;
@@ -101,7 +96,7 @@ impl Handle {
 		let Current = self.Snapshot();
 
 		self.ReplaceOrdered(Transform({
-			let Eliminated:&Value = &Current;
+			let Eliminated: &Value = &Current;
 
 			Eliminated
 		}))
@@ -121,13 +116,10 @@ impl Handle {
 					let (Actor, _Task) = spawn(
 						ConfigurationReactor::new(
 							Initial,
-
 							self.Snapshot.clone(),
 						),
-
 						CommandCapacity,
-
-						|_Event:()| {},
+						|_Event: ()| {},
 					);
 
 					Actor
@@ -138,15 +130,14 @@ impl Handle {
 
 	/// Sends one `Replace` command to the already-started (or starting) actor
 	/// and waits for its reply. Callers hold the write-ordering gate.
-	async fn ReplaceOrdered(&self, value:Value) {
+	async fn ReplaceOrdered(&self, value: Value) {
 		let Actor = self.Actor().await;
 
 		let (Reply, Applied) = oneshot::channel();
 
-		if Actor.send(Command::Replace { value, reply:Reply }).await.is_err() {
+		if Actor.send(Command::Replace { value, reply: Reply }).await.is_err() {
 			dev_log!(
 				"config",
-
 				"warn: [ConfigurationState] Configuration reactor is not \
 				 accepting commands; replace skipped"
 			);

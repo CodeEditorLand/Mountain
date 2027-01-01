@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `TrackEvaluation`: aliases `Hosted::Predicate::Evaluation::TrackEvaluation`: `True` accepts the
+//! - `TrackEvaluation`: aliases
+//!   `Hosted::Predicate::Evaluation::TrackEvaluation`: `True` accepts the
 //!   method, `False` rejects it and `Unknown` means part of the predicate could
 //!   not be read.
 //! - `MUST` keep `Unknown` distinct from `False`.
@@ -12,4 +13,5 @@
 //! - Carries no reason or source text for `Unknown`.
 
 /// The answer an evaluation can give.
-pub type TrackEvaluation = Hosted::Predicate::Evaluation::PredicateEvaluationEnum;
+pub type TrackEvaluation =
+	Hosted::Predicate::Evaluation::PredicateEvaluationEnum;

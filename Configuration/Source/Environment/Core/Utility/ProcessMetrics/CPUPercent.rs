@@ -5,20 +5,15 @@
 /// Linux, `GetProcessTimes` over `GetSystemTimeAsFileTime` on Windows; `0.0`
 /// elsewhere or on a failed probe).
 pub fn Fn() -> f64 {
-
 	#[cfg(target_os = "macos")]
 	{
 		let Ok(Output) = Hosted::Process::Run::Block(
 			&Hosted::Process::Specification::New("ps").With_Arguments([
 				String::from("-o"),
-
 				String::from("%cpu="),
-
 				String::from("-p"),
-
 				std::process::id().to_string(),
 			]),
-
 			&Hosted::Process::Cancellation::New(),
 		) else {
 			return 0.0;
@@ -67,7 +62,7 @@ pub fn Fn() -> f64 {
 			},
 		};
 
-		let Fields:Vec<&str> = AfterComm.split_whitespace().collect();
+		let Fields: Vec<&str> = AfterComm.split_whitespace().collect();
 
 		let TicksPerSecond = 100.0;
 
@@ -86,7 +81,6 @@ pub fn Fn() -> f64 {
 				.get(19)
 				.and_then(|Value| Value.parse::<f64>().ok())
 				.unwrap_or(0.0)
-
 				/ TicksPerSecond;
 
 		if ElapsedSeconds <= 0.0 {
@@ -101,9 +95,9 @@ pub fn Fn() -> f64 {
 	{
 		#[repr(C)]
 		struct FileTime {
-			LowDateTime:u32,
+			LowDateTime: u32,
 
-			HighDateTime:u32,
+			HighDateTime: u32,
 		}
 
 		impl FileTime {
@@ -117,42 +111,38 @@ pub fn Fn() -> f64 {
 			fn GetCurrentProcess() -> *mut std::ffi::c_void;
 
 			fn GetProcessTimes(
-				hProcess:*mut std::ffi::c_void,
+				hProcess: *mut std::ffi::c_void,
 
-				lpCreationTime:*mut FileTime,
+				lpCreationTime: *mut FileTime,
 
-				lpExitTime:*mut FileTime,
+				lpExitTime: *mut FileTime,
 
-				lpKernelTime:*mut FileTime,
+				lpKernelTime: *mut FileTime,
 
-				lpUserTime:*mut FileTime,
+				lpUserTime: *mut FileTime,
 			) -> i32;
 
-			fn GetSystemTimeAsFileTime(lpSystemTimeAsFileTime:*mut FileTime);
+			fn GetSystemTimeAsFileTime(lpSystemTimeAsFileTime: *mut FileTime);
 		}
 
-		let mut Creation = FileTime { HighDateTime:0, LowDateTime:0 };
+		let mut Creation = FileTime { HighDateTime: 0, LowDateTime: 0 };
 
-		let mut Exit = FileTime { HighDateTime:0, LowDateTime:0 };
+		let mut Exit = FileTime { HighDateTime: 0, LowDateTime: 0 };
 
-		let mut Kernel = FileTime { HighDateTime:0, LowDateTime:0 };
+		let mut Kernel = FileTime { HighDateTime: 0, LowDateTime: 0 };
 
-		let mut User = FileTime { HighDateTime:0, LowDateTime:0 };
+		let mut User = FileTime { HighDateTime: 0, LowDateTime: 0 };
 
-		let mut Now = FileTime { HighDateTime:0, LowDateTime:0 };
+		let mut Now = FileTime { HighDateTime: 0, LowDateTime: 0 };
 
 		// SAFETY: plain Win32 queries on the current-process pseudo-handle
 		// with stack-owned output buffers; the return value is checked.
 		let Succeeded = unsafe {
 			GetProcessTimes(
 				GetCurrentProcess(),
-
 				&mut Creation,
-
 				&mut Exit,
-
 				&mut Kernel,
-
 				&mut User,
 			)
 		};

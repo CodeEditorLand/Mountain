@@ -1,22 +1,21 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::SetMementoValue: SetMementoValue
 
 impl StateConfigurationState {
-
 	/// Default-mode synchronous core: writes the map and records the scoped
 	/// change events and target metadata.
 	#[cfg(not(feature = "ReactorMementos"))]
 	pub(crate) fn ApplySetMementoValue(
 		&self,
 
-		Scope:MementoScope,
+		Scope: MementoScope,
 
-		Key:String,
+		Key: String,
 
-		Value:Value,
+		Value: Value,
 
-		Target:Option<MementoTarget>,
+		Target: Option<MementoTarget>,
 
-		External:bool,
+		External: bool,
 	) {
 		let Map = self.MementoMap(Scope);
 
@@ -42,15 +41,15 @@ impl StateConfigurationState {
 	pub async fn SetMementoValue(
 		&self,
 
-		Scope:MementoScope,
+		Scope: MementoScope,
 
-		Key:String,
+		Key: String,
 
-		Value:Value,
+		Value: Value,
 
-		Target:Option<MementoTarget>,
+		Target: Option<MementoTarget>,
 
-		External:bool,
+		External: bool,
 	) {
 		#[cfg(not(feature = "ReactorMementos"))]
 		{

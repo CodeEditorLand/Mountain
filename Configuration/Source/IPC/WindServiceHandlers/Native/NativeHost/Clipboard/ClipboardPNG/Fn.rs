@@ -1,15 +1,14 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::NativeHost::Clipboard::ClipboardPNG::Fn::Fn: PNG encoder
 
 /// Encode `Width x Height` RGBA8 pixels as PNG bytes.
-pub fn Fn(Width:usize, Height:usize, RGBA:&[u8]) -> Vec<u8> {
-
+pub fn Fn(Width: usize, Height: usize, RGBA: &[u8]) -> Vec<u8> {
 	if Width == 0 || Height == 0 {
 		return Vec::new();
 	}
 
 	let Row = Width.saturating_mul(4);
 
-	let mut Raw:Vec<u8> = Vec::with_capacity(Height * (1 + Row));
+	let mut Raw: Vec<u8> = Vec::with_capacity(Height * (1 + Row));
 
 	for Y in 0..Height {
 		Raw.push(0);
@@ -31,7 +30,6 @@ pub fn Fn(Width:usize, Height:usize, RGBA:&[u8]) -> Vec<u8> {
 
 	let mut Encoder = flate2::write::ZlibEncoder::new(
 		Vec::new(),
-
 		flate2::Compression::default(),
 	);
 
@@ -47,11 +45,11 @@ pub fn Fn(Width:usize, Height:usize, RGBA:&[u8]) -> Vec<u8> {
 		},
 	};
 
-	let mut Out:Vec<u8> = Vec::with_capacity(Compressed.len() + 64);
+	let mut Out: Vec<u8> = Vec::with_capacity(Compressed.len() + 64);
 
 	Out.extend_from_slice(&[0x89, b'P', b'N', b'G', 0x0D, 0x0A, 0x1A, 0x0A]);
 
-	let mut Header:Vec<u8> = Vec::with_capacity(13);
+	let mut Header: Vec<u8> = Vec::with_capacity(13);
 
 	Header.extend_from_slice(&(Width as u32).to_be_bytes());
 

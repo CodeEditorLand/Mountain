@@ -2,8 +2,7 @@
 
 /// Returns true when `Actual` equals one of `Filter`'s string values or the
 /// wildcard `*`. `Filter` is either a string or an array of strings.
-pub(crate) fn Fn(Filter:&Value, Actual:&str) -> bool {
-
+pub(crate) fn Fn(Filter: &Value, Actual: &str) -> bool {
 	match Filter {
 		Value::String(Expected) => Expected == "*" || Expected == Actual,
 
@@ -20,7 +19,5 @@ pub(crate) fn Fn(Filter:&Value, Actual:&str) -> bool {
 }
 
 use Common::LanguageFeature::DTO::ProviderType;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::Value;

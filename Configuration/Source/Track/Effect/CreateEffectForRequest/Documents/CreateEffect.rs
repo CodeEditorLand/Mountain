@@ -22,12 +22,11 @@
 ///
 /// Returns `Err(String)` when the URI is empty or invalid, or when the
 /// provider save call fails.
-pub fn Fn<R:Runtime>(
-	MethodName:&str,
+pub fn Fn<R: Runtime>(
+	MethodName: &str,
 
-	Parameters:Value,
+	Parameters: Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		"Document.Save" => {
 			effect!(run_time, {
@@ -47,8 +46,9 @@ pub fn Fn<R:Runtime>(
 
 		"Document.SaveAs" => {
 			effect!(run_time, {
-				let document_provider:Arc<dyn Document::Provider::DocumentProviderTrait> =
-					run_time.Environment.Require();
+				let document_provider: Arc<
+					dyn Document::Provider::DocumentProviderTrait,
+				> = run_time.Environment.Require();
 
 				let original_uri_str = StrAt(&Parameters, 0);
 
@@ -97,8 +97,9 @@ pub fn Fn<R:Runtime>(
 		// MainThreadDocumentsShape.$tryOpenDocument(uri, options).
 		"tryOpenDocument" => {
 			effect!(run_time, {
-				let document_provider:Arc<dyn Document::Provider::DocumentProviderTrait> =
-					run_time.Environment.Require();
+				let document_provider: Arc<
+					dyn Document::Provider::DocumentProviderTrait,
+				> = run_time.Environment.Require();
 
 				let URIValue = ValAt(&Parameters, 0);
 
@@ -114,8 +115,9 @@ pub fn Fn<R:Runtime>(
 		// untitled document with the requested language and content.
 		"tryCreateDocument" => {
 			effect!(run_time, {
-				let document_provider:Arc<dyn Document::Provider::DocumentProviderTrait> =
-					run_time.Environment.Require();
+				let document_provider: Arc<
+					dyn Document::Provider::DocumentProviderTrait,
+				> = run_time.Environment.Require();
 
 				let Options =
 					Parameters.get(0).cloned().unwrap_or_else(|| json!({}));
@@ -156,18 +158,14 @@ use Common::{
 	Document::Provider::DocumentProviderTrait as _,
 	Environment::Requires::EnvironmentRequires as _,
 };
-
 use serde_json::{Value, json};
-
 use tauri::Runtime;
-
 use url::Url;
 
 use super::{
 	Save::SaveDocumentAt::Fn as SaveDocumentAt,
 	URI::{ParsedURI::Fn as ParsedURI, URIString::Fn as URIString},
 };
-
 use crate::Track::Effect::{
 	CreateEffectForRequest::Utilities::Params::{
 		Text::StrAt::Fn as StrAt,

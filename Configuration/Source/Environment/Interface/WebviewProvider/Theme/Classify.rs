@@ -1,8 +1,7 @@
 //! # LibraryMountain::Environment::Interface::WebviewProvider::Theme::Classify: fn
 
 /// Classifies a color-theme id into the workbench's theme-kind vocabulary.
-pub(crate) fn Fn(ID:&str) -> &'static str {
-
+pub(crate) fn Fn(ID: &str) -> &'static str {
 	let Lower = ID.to_lowercase();
 
 	if Lower.contains("high contrast light") {
@@ -16,10 +15,11 @@ pub(crate) fn Fn(ID:&str) -> &'static str {
 	}
 }
 
-use Common::Configuration::{DTO::Overrides, Provider::ConfigurationProvider as _};
-
+use Common::Configuration::{
+	DTO::Overrides,
+	Provider::ConfigurationProvider as _,
+};
 use serde_json::Value;
 
 use super::super::super::super::super::MountainEnvironment::MountainEnvironment;
-
 use crate::dev_log;

@@ -1,7 +1,6 @@
 impl ServiceInfoServiceRegistryRow {
-
 	/// Insert or replace a service by name and stamp `LastDiscovery`.
-	pub fn Register(&mut self, Service:ServiceInfo::ServiceInfoServiceInfo) {
+	pub fn Register(&mut self, Service: ServiceInfo::ServiceInfoServiceInfo) {
 		self.Services.insert(Service.Name.clone(), Service);
 
 		self.LastDiscovery = self.Clock.Uptime();

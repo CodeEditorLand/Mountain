@@ -2,14 +2,13 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl DebugDebugStateRow {
-
 	/// Caches the last resolved configuration for `DebugType`.
 	pub fn SetResolvedConfiguration(
 		&self,
 
-		DebugType:&str,
+		DebugType: &str,
 
-		Configuration:serde_json::Value,
+		Configuration: serde_json::Value,
 	) {
 		let _ = self
 			.ResolvedConfigurations
@@ -19,23 +18,22 @@ impl DebugDebugStateRow {
 
 #[cfg(feature = "ReactorDebug")]
 impl DebugDebugStateRow {
-
 	/// Caches the last resolved configuration for `DebugType`.
 	pub async fn SetResolvedConfiguration(
 		&self,
 
-		DebugType:&str,
+		DebugType: &str,
 
-		Configuration:serde_json::Value,
+		Configuration: serde_json::Value,
 	) {
 		self.Registry.SetResolvedConfiguration(DebugType, Configuration).await;
 	}
 }
 
 use std::sync::{
-		Arc,
-		atomic::{AtomicU64, Ordering},
-	};
+	Arc,
+	atomic::{AtomicU64, Ordering},
+};
 
 use parking_lot::Mutex;
 

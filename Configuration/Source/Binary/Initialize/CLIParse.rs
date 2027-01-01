@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(Explicit: Vec<PathBuf>, Workspace: Option<PathBuf>) ->
-//!   Outcome::CLIParseOutcomeRow`: resolves the boot workspace in precedence order: an
-//!   explicit `--Workspace` file (or a `.code-workspace` path passed through
-//!   `--Folder`), explicit `--Folder` values, `Open` env entries
+//!   Outcome::CLIParseOutcomeRow`: resolves the boot workspace in precedence
+//!   order: an explicit `--Workspace` file (or a `.code-workspace` path passed
+//!   through `--Folder`), explicit `--Folder` values, `Open` env entries
 //!   (platform-separated; `.code-workspace` files enter workspace mode,
 //!   directories enter single-folder mode), top `RecentlyOpened.json` entry,
 //!   CWD walk-up to a project marker (unless `Walk` is off; skipped at `/`),
@@ -65,11 +65,13 @@ pub mod WalkUpToProjectRoot;
 ///
 /// Non-existent / non-directory folder entries are dropped with a warning;
 /// canonicalisation is best-effort and falls back to the raw path.
-pub fn Fn(Explicit:Vec<PathBuf>, Workspace:Option<PathBuf>) -> Outcome::CLIParseOutcomeRow {
+pub fn Fn(
+	Explicit: Vec<PathBuf>,
+	Workspace: Option<PathBuf>,
+) -> Outcome::CLIParseOutcomeRow {
+	let mut RequestedWorkspace: Option<PathBuf> = Workspace;
 
-	let mut RequestedWorkspace:Option<PathBuf> = Workspace;
-
-	let mut RequestedFolders:Vec<PathBuf> = Vec::new();
+	let mut RequestedFolders: Vec<PathBuf> = Vec::new();
 
 	for Path in Explicit {
 		if IsWorkspaceFile::Fn(&Path) {
@@ -81,21 +83,22 @@ pub fn Fn(Explicit:Vec<PathBuf>, Workspace:Option<PathBuf>) -> Outcome::CLIParse
 		}
 	}
 
-	let mut ResolvedWorkspace:Option<(PathBuf, ParseWorkspaceFile::WorkspaceProviderParseWorkspaceFile)> =
-		None;
+	let mut ResolvedWorkspace: Option<(
+		PathBuf,
+		ParseWorkspaceFile::WorkspaceProviderParseWorkspaceFile,
+	)> = None;
 
 	if let Some(Path) = RequestedWorkspace {
 		ResolvedWorkspace = LoadWorkspace(&Path);
 	}
 
-	let mut Collected:Vec<PathBuf> = RequestedFolders;
+	let mut Collected: Vec<PathBuf> = RequestedFolders;
 
 	if ResolvedWorkspace.is_none() && Collected.is_empty() {
 		match Hosted::Environment::Read::String("Open") {
 			Some(EnvironmentValue) => {
 				for Piece in EnvironmentValue
 					.split(Hosted::Platform::Path_List_Separator::Const)
-
 				{
 					let Piece = Piece.trim();
 
@@ -150,9 +153,7 @@ pub fn Fn(Explicit:Vec<PathBuf>, Workspace:Option<PathBuf>) -> Outcome::CLIParse
 		if Hosted::Environment::Read::String("Walk")
 			.map(|Value| Hosted::Text::Truthy::Fn(&Value))
 			.unwrap_or(true)
-
 			&& let Ok(CWD) = std::env::current_dir()
-
 		{
 			if !CWD.parent().is_none() {
 				Collected.push(WalkUpToProjectRoot::Fn(&CWD));
@@ -169,26 +170,22 @@ pub fn Fn(Explicit:Vec<PathBuf>, Workspace:Option<PathBuf>) -> Outcome::CLIParse
 	// Folder"; this just ensures something visible is there on first
 	// launch.
 	if ResolvedWorkspace.is_none()
-
 		&& Collected.is_empty()
-
 		&& let Some(Home) = dirs::home_dir()
-
 		&& Home.is_dir()
-
 	{
 		Collected.push(Home);
 	}
 
 	if let Some((WorkspaceFile, Document)) = ResolvedWorkspace {
 		return Outcome::CLIParseOutcomeRow {
-			Folders:Vec::new(),
+			Folders: Vec::new(),
 
-			WorkspaceFile:Some(WorkspaceFile),
+			WorkspaceFile: Some(WorkspaceFile),
 
-			WorkspaceFolders:Document.Folders,
+			WorkspaceFolders: Document.Folders,
 
-			WorkspaceName:Some(Document.Name),
+			WorkspaceName: Some(Document.Name),
 		};
 	}
 
@@ -198,7 +195,6 @@ pub fn Fn(Explicit:Vec<PathBuf>, Workspace:Option<PathBuf>) -> Outcome::CLIParse
 			if !Path.is_dir() {
 				crate::debug_log!(
 					"workspace",
-
 					"[LandFix:WsInit] Skipping non-directory workspace \
 					 folder: {}",
 					Path.display()
@@ -214,17 +210,19 @@ pub fn Fn(Explicit:Vec<PathBuf>, Workspace:Option<PathBuf>) -> Outcome::CLIParse
 	Outcome::CLIParseOutcomeRow {
 		Folders,
 
-		WorkspaceFile:None,
+		WorkspaceFile: None,
 
-		WorkspaceFolders:Vec::new(),
+		WorkspaceFolders: Vec::new(),
 
-		WorkspaceName:None,
+		WorkspaceName: None,
 	}
 }
 
 /// Reads and parses one `.code-workspace` file, normalising the stored path.
-fn LoadWorkspace(Path:&Path) -> Option<(PathBuf, ParseWorkspaceFile::WorkspaceProviderParseWorkspaceFile)> {
-
+fn LoadWorkspace(
+	Path: &Path,
+) -> Option<(PathBuf, ParseWorkspaceFile::WorkspaceProviderParseWorkspaceFile)>
+{
 	let Canonical = Hosted::File::Canonical::Fn(Path);
 
 	let Contents = match std::fs::read_to_string(&Canonical) {
@@ -233,11 +231,8 @@ fn LoadWorkspace(Path:&Path) -> Option<(PathBuf, ParseWorkspaceFile::WorkspacePr
 		Err(Error) => {
 			crate::debug_log!(
 				"workspace",
-
 				"[LandFix:WsInit] Failed to read workspace file {}: {}",
-
 				Canonical.display(),
-
 				Error
 			);
 
@@ -251,9 +246,7 @@ fn LoadWorkspace(Path:&Path) -> Option<(PathBuf, ParseWorkspaceFile::WorkspacePr
 		None => {
 			crate::debug_log!(
 				"workspace",
-
 				"[LandFix:WsInit] Failed to parse workspace file {}",
-
 				Canonical.display()
 			);
 

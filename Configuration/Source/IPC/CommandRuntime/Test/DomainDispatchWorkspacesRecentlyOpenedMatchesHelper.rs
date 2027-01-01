@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	super::Support::Run(async {
 		use serde_json::json;
 
@@ -16,15 +15,17 @@ fn Fn() {
 
 		assert!(Direct.is_ok());
 
-		let Fast =
-			Dispatch::Try::Fn::<Slice::Domain>(Wire::Workspaces_Get_Recently_Opened, &[]).await;
+		let Fast = Dispatch::Try::Fn::<Slice::Domain>(
+			Wire::Workspaces_Get_Recently_Opened,
+			&[],
+		)
+		.await;
 
 		assert_eq!(Fast, Some(Direct));
 
 		// Extra arguments are ignored, matching the native router row.
 		let Again = Dispatch::Try::Fn::<Slice::Domain>(
 			Wire::Workspaces_Get_Recently_Opened,
-
 			&[json!("ignored")],
 		)
 		.await;

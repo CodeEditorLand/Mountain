@@ -28,17 +28,16 @@
 /// Returns `"Failed to reveal tree item in view '<ViewID>': <Error>"` when the
 /// tree-view provider refuses the call.
 pub async fn RevealTreeViewItem(
-	ApplicationHandle:AppHandle<Wry>,
+	ApplicationHandle: AppHandle<Wry>,
 
-	_State:State<'_, Arc<ApplicationState>>,
+	_State: State<'_, Arc<ApplicationState>>,
 
-	ViewID:String,
+	ViewID: String,
 
-	ItemHandle:String,
+	ItemHandle: String,
 
-	Options:Option<Value>,
+	Options: Option<Value>,
 ) -> Result<Value, String> {
-
 	Hosted::Diagnostic_Verbose!(
 		Hosted::Diagnostic::Code::MountainCommandProgress,
 
@@ -57,14 +56,12 @@ pub async fn RevealTreeViewItem(
 	let RunTime =
 		ApplicationHandle.state::<Arc<ApplicationRunTime>>().inner().clone();
 
-	let Environment:Arc<MountainEnvironment> = RunTime.Environment.clone();
+	let Environment: Arc<MountainEnvironment> = RunTime.Environment.clone();
 
 	match Environment
 		.RevealTreeItem(
 			ViewID.clone(),
-
 			ItemHandle,
-
 			Options.unwrap_or(json!({})),
 		)
 		.await
@@ -74,7 +71,6 @@ pub async fn RevealTreeViewItem(
 		Err(Error) => {
 			let ErrorMessage = format!(
 				"Failed to reveal tree item in view '{}': {}",
-
 				ViewID, Error
 			);
 
@@ -99,9 +95,7 @@ pub async fn RevealTreeViewItem(
 use std::sync::Arc;
 
 use Common::{TreeView, TreeView::Provider::TreeViewProviderTrait as _};
-
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Manager, State, Wry, command};
 
 use crate::{

@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `TestProviderTestRunStatusEnumType` has the variants `Queued`, `Running`, `Passed`, `Failed`, `Skipped`
-//!   and `Errored`; a run moves from `Queued` to `Running` to one terminal
-//!   state.
+//! - `TestProviderTestRunStatusEnumType` has the variants `Queued`, `Running`,
+//!   `Passed`, `Failed`, `Skipped` and `Errored`; a run moves from `Queued` to
+//!   `Running` to one terminal state.
 //!
 //! ## Limits
 //!
@@ -17,7 +17,6 @@
 /// (Passed, Failed, Skipped, Errored).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum TestProviderTestRunStatusEnumType {
-
 	/// Test is queued and awaiting execution.
 	Queued,
 

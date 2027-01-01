@@ -25,18 +25,14 @@
 ///
 /// Propagates provider-lookup and forward failures as `Error_Common::Enum`.
 pub(crate) async fn Fn(
-	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment: &crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	item_dto:Value,
+	item_dto: Value,
 ) -> Result<Option<Value>, Error_Common::ErrorCommon> {
-
 	super::super::super::super::Hierarchy::Request::Fn(
 		Environment,
-
 		ProviderType::DTOProviderType::CallHierarchy,
-
 		&item_dto,
-
 		"$provideCallHierarchyIncomingCalls",
 	)
 	.await
@@ -46,5 +42,4 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::ProviderType,
 };
-
 use serde_json::Value;

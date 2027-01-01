@@ -8,9 +8,9 @@
 //!   `fcd` / `vscode-*` URI scheme protocols, adds the dialog and fs plugins,
 //!   registers the opt-in `TauriUpdater` updater plugin (which reads the
 //!   `plugins.updater` config projected from `binary.updater`), registers the
-//!   invoke handler wrapped by `TauriInvokeGate::Fn` (the
-//!   generated static allowlist gate in front of Tauri's ACL-authorised
-//!   dispatch) and builds the application.
+//!   invoke handler wrapped by `TauriInvokeGate::Fn` (the generated static
+//!   allowlist gate in front of Tauri's ACL-authorised dispatch) and builds the
+//!   application.
 //! - `MountainChannelFrame::MountainChannelFrameCommand`: Tauri command
 //!   delegating to
 //!   `IPC::ChannelServer::Dispatch::Command::MountainChannelFrame` when
@@ -24,9 +24,8 @@
 
 /// Builds the Tauri application from the prepared boot state.
 pub fn Fn(
-	Prepared:super::super::State::Prepared::StatePrepared,
+	Prepared: super::super::State::Prepared::StatePrepared,
 ) -> Option<tauri::App> {
-
 	// ---------------------------------------------------------------------
 	// [Boot] [Logging] Log level resolution (using LogLevel module)
 	// ---------------------------------------------------------------------
@@ -44,11 +43,8 @@ pub fn Fn(
 	} else {
 		dev_log!(
 			"lifecycle",
-
 			"[Boot] [Route] LocalhostPlugin SKIPPED for {} (Workbench={})",
-
 			Prepared.Route.Route,
-
 			crate::Route::Dimension::Workbench::As_Str::Fn(
 				Prepared.Route.Workbench
 			)
@@ -471,9 +467,7 @@ pub fn Fn(
 	Some(M!(Take_Ok(Built, App, Error, {
 		dev_log!(
 			"lifecycle",
-
 			"error: [Boot] [Tauri] Failed to build application: {}",
-
 			Error
 		);
 
@@ -492,19 +486,17 @@ use tauri::App;
 /// from the release binary. `tauri-plugin-fs` itself stays linked through
 /// `tauri-plugin-dialog` for `FilePath`/scope types.
 #[cfg(feature = "PluginFS")]
-fn WithFSPlugin<R:tauri::Runtime>(
-	Builder:tauri::Builder<R>,
+fn WithFSPlugin<R: tauri::Runtime>(
+	Builder: tauri::Builder<R>,
 ) -> tauri::Builder<R> {
-
 	Builder.plugin(tauri_plugin_fs::init())
 }
 
 /// No-op when `PluginFS` is off (the default).
 #[cfg(not(feature = "PluginFS"))]
-fn WithFSPlugin<R:tauri::Runtime>(
-	Builder:tauri::Builder<R>,
+fn WithFSPlugin<R: tauri::Runtime>(
+	Builder: tauri::Builder<R>,
 ) -> tauri::Builder<R> {
-
 	Builder
 }
 
@@ -517,19 +509,17 @@ fn WithFSPlugin<R:tauri::Runtime>(
 /// to the frontend; those commands stay ACL-denied. Off by default until the
 /// offline cargo registry carries `minisign-verify` and `osakit`.
 #[cfg(feature = "TauriUpdater")]
-fn WithUpdaterPlugin<R:tauri::Runtime>(
-	Builder:tauri::Builder<R>,
+fn WithUpdaterPlugin<R: tauri::Runtime>(
+	Builder: tauri::Builder<R>,
 ) -> tauri::Builder<R> {
-
 	Builder.plugin(tauri_plugin_updater::Builder::new().build())
 }
 
 /// No-op when `TauriUpdater` is off (the default).
 #[cfg(not(feature = "TauriUpdater"))]
-fn WithUpdaterPlugin<R:tauri::Runtime>(
-	Builder:tauri::Builder<R>,
+fn WithUpdaterPlugin<R: tauri::Runtime>(
+	Builder: tauri::Builder<R>,
 ) -> tauri::Builder<R> {
-
 	Builder
 }
 

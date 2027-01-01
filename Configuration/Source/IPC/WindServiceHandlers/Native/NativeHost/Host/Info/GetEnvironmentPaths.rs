@@ -42,12 +42,13 @@
 /// Returns `Err` when `app_data_dir` or `home_dir` cannot be resolved, or when
 /// the typed descriptor cannot be serialized.
 pub async fn Fn(
-	ApplicationHandle:AppHandle,
+	ApplicationHandle: AppHandle,
 
-	RunTime:std::sync::Arc<crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime>,
+	RunTime: std::sync::Arc<
+		crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime,
+	>,
 ) -> Result<Value, String> {
-
-	let ScanPaths:Vec<std::path::PathBuf> = RunTime
+	let ScanPaths: Vec<std::path::PathBuf> = RunTime
 		.Environment
 		.ApplicationState
 		.Extension
@@ -62,13 +63,9 @@ pub async fn Fn(
 
 	dev_log!(
 		"config",
-
 		"getEnvironmentPaths: userDataDir={} logsPath={} homeDir={}",
-
 		Descriptor.user_data_dir,
-
 		Descriptor.logs_path,
-
 		Descriptor.home_dir
 	);
 
@@ -78,5 +75,4 @@ pub async fn Fn(
 }
 
 use serde_json::Value;
-
 use tauri::AppHandle;

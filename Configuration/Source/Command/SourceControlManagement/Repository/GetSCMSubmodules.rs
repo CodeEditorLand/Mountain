@@ -35,22 +35,19 @@
 /// folder resolves to a local path, and git's trimmed stderr (or an exit-code
 /// message) when `git submodule status --recursive` exits non-zero.
 pub async fn GetSCMSubmodules(
-	State:State<'_, Arc<ApplicationState>>,
+	State: State<'_, Arc<ApplicationState>>,
 
-	ProviderIdentifier:String,
+	ProviderIdentifier: String,
 ) -> Result<Value, String> {
-
 	dev_log!(
 		"commands",
-
 		"reading submodules for provider: {}",
-
 		ProviderIdentifier
 	);
 
 	let CWD = RepositoryCWD::Fn(State.inner())?;
 
-	let Args:Vec<String> =
+	let Args: Vec<String> =
 		vec!["submodule".into(), "status".into(), "--recursive".into()];
 
 	let (ExitCode, Stdout, Stderr) =
@@ -64,7 +61,7 @@ pub async fn GetSCMSubmodules(
 		});
 	}
 
-	let Submodules:Vec<Value> = Stdout
+	let Submodules: Vec<Value> = Stdout
 		.lines()
 		.filter(|Line| !Line.trim().is_empty())
 		.map(|Line| {
@@ -100,7 +97,6 @@ pub async fn GetSCMSubmodules(
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-
 use tauri::{State, command};
 
 use crate::{

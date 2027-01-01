@@ -6,27 +6,26 @@
 //! indexes/names), using the same `extUriBiasedIgnorePathCase` policy.
 
 use serde_json::{Value, json};
-
 use url::Url;
 
-use super::{Fn as ToWorkspaceFolders, Folder::ToWorkspaceFoldersFolder as ResolvedFolder};
+use super::{
+	Fn as ToWorkspaceFolders,
+	Folder::ToWorkspaceFoldersFolder as ResolvedFolder,
+};
 
-fn URI(Text:&str) -> Url { Url::parse(Text).expect("test URI") }
+fn URI(Text: &str) -> Url { Url::parse(Text).expect("test URI") }
 
 fn Config() -> Url { URI("file:///src/test.code-workspace") }
 
-fn Resolve(Configured:Value) -> Vec<ResolvedFolder> {
-
+fn Resolve(Configured: Value) -> Vec<ResolvedFolder> {
 	ToWorkspaceFolders(
 		Configured.as_array().expect("configured folders array"),
-
 		&Config(),
 	)
 }
 
 #[test]
 fn SingleAbsoluteFolder() {
-
 	let Actual = Resolve(json!([{ "path": "/src/test" }]));
 
 	assert_eq!(Actual.len(), 1);
@@ -44,7 +43,6 @@ fn SingleAbsoluteFolder() {
 
 #[test]
 fn SingleRelativeFolder() {
-
 	let Actual = Resolve(json!([{ "path": "./test" }]));
 
 	assert_eq!(Actual.len(), 1);
@@ -62,7 +60,6 @@ fn SingleRelativeFolder() {
 
 #[test]
 fn SingleAbsoluteFolderWithName() {
-
 	let Actual = Resolve(json!([{ "name": "hello", "path": "/src/test" }]));
 
 	assert_eq!(Actual.len(), 1);
@@ -78,7 +75,6 @@ fn SingleAbsoluteFolderWithName() {
 
 #[test]
 fn MultipleUniqueAbsoluteFolders() {
-
 	let Actual = Resolve(json!([
 		{ "path": "/src/test2" },
 
@@ -116,7 +112,6 @@ fn MultipleUniqueAbsoluteFolders() {
 
 #[test]
 fn MultipleUniqueAbsoluteFoldersWithNames() {
-
 	let Actual = Resolve(json!([
 		{ "path": "/src/test2" },
 
@@ -154,7 +149,6 @@ fn MultipleUniqueAbsoluteFoldersWithNames() {
 
 #[test]
 fn MultipleUniqueAbsoluteAndRelativeFolders() {
-
 	let Actual = Resolve(json!([
 		{ "path": "/src/test2" },
 
@@ -192,7 +186,6 @@ fn MultipleUniqueAbsoluteAndRelativeFolders() {
 
 #[test]
 fn MultipleAbsoluteFoldersWithDuplicates() {
-
 	let Actual = Resolve(json!([
 		{ "path": "/src/test2" },
 
@@ -222,7 +215,6 @@ fn MultipleAbsoluteFoldersWithDuplicates() {
 
 #[test]
 fn MultipleAbsoluteAndRelativeFoldersWithDuplicates() {
-
 	let Actual = Resolve(json!([
 		{ "path": "/src/test2" },
 
@@ -262,7 +254,6 @@ fn MultipleAbsoluteAndRelativeFoldersWithDuplicates() {
 
 #[test]
 fn MultipleAbsoluteAndRelativeFoldersWithInvalidPaths() {
-
 	let Actual = Resolve(json!([
 		{ "path": "/src/test2" },
 
@@ -302,7 +293,6 @@ fn MultipleAbsoluteAndRelativeFoldersWithInvalidPaths() {
 
 #[test]
 fn URIEntriesResolveAndKeepRawURI() {
-
 	let Actual = Resolve(json!([
 		{ "uri": "file:///src/test" },
 
@@ -332,7 +322,6 @@ fn URIEntriesResolveAndKeepRawURI() {
 
 #[test]
 fn PathAndURIEntriesDeduplicate() {
-
 	let Actual = Resolve(json!([
 		{ "path": "/src/test" },
 
@@ -354,7 +343,6 @@ fn PathAndURIEntriesDeduplicate() {
 
 #[test]
 fn EmptyNameFallsBackToBasename() {
-
 	let Actual = Resolve(json!([{ "name": "", "path": "/src/test" }]));
 
 	assert_eq!(Actual.len(), 1);
@@ -364,7 +352,6 @@ fn EmptyNameFallsBackToBasename() {
 
 #[test]
 fn MalformedEntriesAreDropped() {
-
 	let Actual = Resolve(json!([
 		null,
 
@@ -391,9 +378,7 @@ fn MalformedEntriesAreDropped() {
 
 	assert_eq!(
 		Actual.len(),
-
 		1,
-
 		"expected only the valid entry, got {Actual:?}"
 	);
 
@@ -406,7 +391,6 @@ fn MalformedEntriesAreDropped() {
 
 #[test]
 fn TrailingSlashesOnPathsAreNormalized() {
-
 	let Actual = Resolve(json!([
 		{ "path": "/src/test/" },
 
@@ -426,7 +410,6 @@ fn TrailingSlashesOnPathsAreNormalized() {
 
 #[test]
 fn TrailingSlashOnURIEntryIsKeptAndDistinct() {
-
 	let Actual = Resolve(json!([
 		{ "uri": "file:///src/test/" },
 
@@ -450,7 +433,6 @@ fn TrailingSlashOnURIEntryIsKeptAndDistinct() {
 
 #[test]
 fn ParentAndCurrentSegmentsResolveAgainstConfigFolder() {
-
 	let Actual = Resolve(json!([
 		{ "path": "../abc/test" },
 
@@ -476,12 +458,10 @@ fn ParentAndCurrentSegmentsResolveAgainstConfigFolder() {
 
 #[test]
 fn WorkspaceConfigAtRootResolvesRelativeFolder() {
-
 	let Actual = ToWorkspaceFolders(
 		json!([{ "path": "./test" }])
 			.as_array()
 			.expect("configured folders array"),
-
 		&URI("file:///test.code-workspace"),
 	);
 
@@ -496,7 +476,6 @@ fn WorkspaceConfigAtRootResolvesRelativeFolder() {
 
 #[test]
 fn RemoteWorkspaceResolvesRelativePathsAndPreservesAuthority() {
-
 	let Config =
 		URI("vscode-remote://ssh-remote+host/home/user/test.code-workspace");
 
@@ -510,7 +489,6 @@ fn RemoteWorkspaceResolvesRelativePathsAndPreservesAuthority() {
 		])
 		.as_array()
 		.expect("configured folders array"),
-
 		&Config,
 	);
 
@@ -518,7 +496,6 @@ fn RemoteWorkspaceResolvesRelativePathsAndPreservesAuthority() {
 
 	assert_eq!(
 		Actual[0].URI,
-
 		URI("vscode-remote://ssh-remote+host/home/user/test")
 	);
 
@@ -535,7 +512,6 @@ fn RemoteWorkspaceResolvesRelativePathsAndPreservesAuthority() {
 
 #[test]
 fn NonFileURIsIgnorePathCaseForDuplicates() {
-
 	let Config = URI("vscode-remote://authority/home/user/test.code-workspace");
 
 	let Actual = ToWorkspaceFolders(
@@ -548,7 +524,6 @@ fn NonFileURIsIgnorePathCaseForDuplicates() {
 		])
 		.as_array()
 		.expect("configured folders array"),
-
 		&Config,
 	);
 
@@ -563,7 +538,6 @@ fn NonFileURIsIgnorePathCaseForDuplicates() {
 
 #[test]
 fn FileURIsIgnorePathCaseOnNonLinuxHosts() {
-
 	let Actual = Resolve(json!([
 		{ "path": "/src/Test" },
 
@@ -583,7 +557,6 @@ fn FileURIsIgnorePathCaseOnNonLinuxHosts() {
 
 #[test]
 fn WindowsDriveFormConfigKeepsDriveForRootedPaths() {
-
 	let Config = URI("file:///c:/src/test.code-workspace");
 
 	let Actual = ToWorkspaceFolders(
@@ -600,7 +573,6 @@ fn WindowsDriveFormConfigKeepsDriveForRootedPaths() {
 		])
 		.as_array()
 		.expect("configured folders array"),
-
 		&Config,
 	);
 
@@ -639,7 +611,6 @@ fn WindowsDriveFormConfigKeepsDriveForRootedPaths() {
 
 #[test]
 fn RelativeURIEntryIsMadeAbsolute() {
-
 	let Actual = Resolve(json!([{ "uri": "foo:relative/path" }]));
 
 	assert_eq!(Actual.len(), 1);
@@ -655,7 +626,6 @@ fn RelativeURIEntryIsMadeAbsolute() {
 
 #[test]
 fn EmptyBasenameFallsBackToAuthority() {
-
 	let Actual = Resolve(json!([{ "uri": "foo://authority" }]));
 
 	assert_eq!(Actual.len(), 1);
@@ -667,7 +637,6 @@ fn EmptyBasenameFallsBackToAuthority() {
 
 #[test]
 fn PercentEncodedFolderNameIsDecoded() {
-
 	let Actual = Resolve(json!([{ "uri": "file:///src/my%20folder" }]));
 
 	assert_eq!(Actual.len(), 1);

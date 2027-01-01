@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::State::RemoveExternalURIOpenersByOpenerID: RemoveExternalURIOpenersByOpenerID
 
 impl FeatureStateStateRow {
-
 	/// Removes every legacy opener mirror row registered by `OpenerID`.
 	///
 	/// Both storage modes expose the same `async fn` signature so callers need
@@ -9,17 +8,16 @@ impl FeatureStateStateRow {
 	/// removes them synchronously, while `ReactorMainThread` sends one typed
 	/// `RemoveByOpenerID` command to the owning actor so the prune is atomic
 	/// with respect to concurrent registrations.
-	pub async fn RemoveExternalURIOpenersByOpenerID(&self, OpenerID:&str) {
+	pub async fn RemoveExternalURIOpenersByOpenerID(&self, OpenerID: &str) {
 		#[cfg(not(feature = "ReactorMainThread"))]
 		{
 			use crate::ApplicationState::State::FeatureState::State::ExternalURIOpenerRegistration::StateExternalURIOpenerRegistration as ExternalURIOpenerRegistration;
 
-			let mut StaleSchemes:Vec<String> = Vec::new();
+			let mut StaleSchemes: Vec<String> = Vec::new();
 
 			let _ = self.ExternalURIOpeners.scan::<String, ()>(
 				..,
-
-				|Scheme, Registration:&ExternalURIOpenerRegistration| {
+				|Scheme, Registration: &ExternalURIOpenerRegistration| {
 					if Registration.OpenerID == OpenerID {
 						StaleSchemes.push(Scheme.to_string());
 					}

@@ -27,8 +27,7 @@
 ///
 /// Returns `themes:getActive failed: <error>` when the configuration lookup
 /// fails.
-pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
-
+pub async fn Fn(RunTime: Arc<ApplicationRunTime>) -> Result<Value, String> {
 	let ThemeID = M!(RunTime
 		.Environment
 		.GetConfigurationValue(
@@ -51,7 +50,10 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 		("dark", 2u8)
 	};
 
-	use Common::Configuration::{DTO::Overrides::DTOOverrides, Provider::ConfigurationProvider as _};
+	use Common::Configuration::{
+		DTO::Overrides::DTOOverrides,
+		Provider::ConfigurationProvider as _,
+	};
 
 	Ok(json!({
 		"id": ID,
@@ -65,7 +67,6 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 use std::sync::Arc;
 
 use Common::Configuration::DTO::Overrides;
-
 use serde_json::{Value, json};
 
 use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;

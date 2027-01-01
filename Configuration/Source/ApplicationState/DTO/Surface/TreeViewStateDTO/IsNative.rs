@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::TreeViewStateDTO::IsNative: IsNative
 
 impl SurfaceTreeViewStateDTO {
-
 	/// Checks if this is a native (Rust) tree view.
 	pub fn IsNative(&self) -> bool { self.Provider.is_some() }
 }

@@ -3,10 +3,10 @@
 //! ## Contract
 //!
 //! - `UpdateConfigurationValueAndNotify::Fn(&ApplicationRunTime,
-//!   ConfigurationRequest::RequestConfigurationRequest, &str) -> Result<Value, String>`: updates a
-//!   configuration value through the provider; the provider itself emits
-//!   `sky://configuration/changed` and sends Cocoon the full configuration
-//!   snapshot plus change once per successful write.
+//!   ConfigurationRequest::RequestConfigurationRequest, &str) -> Result<Value,
+//!   String>`: updates a configuration value through the provider; the provider
+//!   itself emits `sky://configuration/changed` and sends Cocoon the full
+//!   configuration snapshot plus change once per successful write.
 //! - `InspectValue::Fn(&ApplicationRunTime, String, Overrides::DTOOverrides) ->
 //!   Result<Value, String>`: inspects one configuration key for the requested
 //!   overrides.

@@ -10,8 +10,7 @@
 /// (counted/retried delivery); a non-accepted outcome is logged. Otherwise the
 /// direct `SendNotification` route is kept and a failure is logged instead of
 /// being discarded.
-pub(in super::super::super) async fn Fn(Models:Vec<String>) {
-
+pub(in super::super::super) async fn Fn(Models: Vec<String>) {
 	let Wire = "ExtHostEmbeddings$acceptEmbeddingModels";
 
 	let Payload = json!([Models]);

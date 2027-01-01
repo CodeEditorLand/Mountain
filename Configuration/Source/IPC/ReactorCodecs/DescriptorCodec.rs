@@ -24,10 +24,10 @@
 //! - `Validate_Args_With(args, mode)` selects the validation posture:
 //!   `Validation::Strict` is exactly `Validate_Args`; `Validation::Decode`
 //!   additionally accepts any value for an optional boolean argument because
-//!   `CommandRuntime::Decode::DecodeArg` coerces a present non-boolean
-//!   optional flag to `false`. `Validate_Args_For_Decode` is the
-//!   `Validation::Decode` convenience used by
-//!   `CommandRuntime::Decode::Validate` (one adapter for both descriptor slices).
+//!   `CommandRuntime::Decode::DecodeArg` coerces a present non-boolean optional
+//!   flag to `false`. `Validate_Args_For_Decode` is the `Validation::Decode`
+//!   convenience used by `CommandRuntime::Decode::Validate` (one adapter for
+//!   both descriptor slices).
 //! - `Validate_Result` accepts every JSON value because descriptor result
 //!   layouts are human-readable metadata, not machine schemas.
 //!
@@ -42,13 +42,12 @@
 //!   value, while `DecodeArg` coerces it to `false`; use `Validation::Decode` /
 //!   `Validate_Args_For_Decode` for wire arguments.
 //! - `CommandRuntime::Decode::Fn::Fn::<Slice::File>` and
-//!   `CommandRuntime::Decode::Fn::Fn::<Slice::Domain>` run `Validation::Decode` only
-//!   after the manual decode succeeds, so existing error strings are never
+//!   `CommandRuntime::Decode::Fn::Fn::<Slice::Domain>` run `Validation::Decode`
+//!   only after the manual decode succeeds, so existing error strings are never
 //!   rewritten and validation can only reject input the manual decoder accepted
 //!   (a drift guard, not a second decoder).
 
 use serde_json::Value;
-
 use Reactor::Codec::{CodecError, Shape};
 
 use super::{DescriptorArgument, DescriptorArgumentSource};
@@ -56,7 +55,6 @@ use super::{DescriptorArgument, DescriptorArgumentSource};
 /// Validation posture for [`DescriptorCodec::Validate_Args_With`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Validation {
-
 	/// Every declared argument that is present must satisfy its structural
 	/// shape.
 	Strict,
@@ -69,38 +67,30 @@ pub enum Validation {
 /// Structural argument codec derived from one command descriptor.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct DescriptorCodec {
-
 	/// Wire method string, for example `file:readFile`.
-	pub wire:String,
+	pub wire: String,
 
 	/// Declared arguments in descriptor order.
-	pub args:Vec<DescriptorArgument>,
+	pub args: Vec<DescriptorArgument>,
 
 	/// Result shape; always `Shape::Any` for descriptor codecs.
-	pub result:Shape,
+	pub result: Shape,
 
 	/// Human-readable result layout text verbatim from the descriptor.
-	pub result_layout:String,
+	pub result_layout: String,
 }
 
 impl DescriptorCodec {
-
 	/// Derive the codec for one wire, or `None` when the wire is unsupported
 	/// by every compiled descriptor table.
-	pub fn For(Wire:&str) -> Option<Self> {
+	pub fn For(Wire: &str) -> Option<Self> {
 		#[cfg(feature = "ReactorCommands")]
-		if let Some(Command) =
-			crate::IPC::CommandDescriptor::Find::Fn(Wire)
-
-		{
+		if let Some(Command) = crate::IPC::CommandDescriptor::Find::Fn(Wire) {
 			return Some(Self::From_Descriptor(Command));
 		}
 
 		#[cfg(feature = "ReactorDomainCommands")]
-		if let Some(Command) =
-			crate::IPC::CommandDescriptor::Find::Fn(Wire)
-
-		{
+		if let Some(Command) = crate::IPC::CommandDescriptor::Find::Fn(Wire) {
 			return Some(Self::From_Domain_Descriptor(Command));
 		}
 
@@ -121,7 +111,7 @@ impl DescriptorCodec {
 			feature = "ReactorDomainCommands"
 		))]
 		{
-			let mut Codecs:Vec<Self> = Vec::new();
+			let mut Codecs: Vec<Self> = Vec::new();
 
 			#[cfg(feature = "ReactorCommands")]
 			Codecs.extend(
@@ -156,18 +146,20 @@ impl DescriptorCodec {
 	pub fn From_Descriptor(
 		Command:&'static crate::IPC::CommandDescriptor::CommandDescriptor::CommandDescriptor,
 	) -> Self {
-		let Args:Vec<DescriptorArgument> = Command
+		let Args: Vec<DescriptorArgument> = Command
 			.args
 			.iter()
 			.map(|Spec| {
 				DescriptorArgument {
-					name:Spec.name.to_string(),
+					name: Spec.name.to_string(),
 
-					shape:super::Shape_For_ArgKind(Spec.kind),
+					shape: super::Shape_For_ArgKind(Spec.kind),
 
-					required:Spec.required,
+					required: Spec.required,
 
-					source:DescriptorArgumentSource::From_ArgSource(Spec.source),
+					source: DescriptorArgumentSource::From_ArgSource(
+						Spec.source,
+					),
 				}
 			})
 			.collect();
@@ -180,18 +172,18 @@ impl DescriptorCodec {
 	pub fn From_Domain_Descriptor(
 		Command:&'static crate::IPC::CommandDescriptor::CommandDescriptor::CommandDescriptor,
 	) -> Self {
-		let Args:Vec<DescriptorArgument> = Command
+		let Args: Vec<DescriptorArgument> = Command
 			.args
 			.iter()
 			.map(|Spec| {
 				DescriptorArgument {
-					name:Spec.name.to_string(),
+					name: Spec.name.to_string(),
 
-					shape:super::Shape_For_Domain_ArgKind(Spec.kind),
+					shape: super::Shape_For_Domain_ArgKind(Spec.kind),
 
-					required:Spec.required,
+					required: Spec.required,
 
-					source:DescriptorArgumentSource::From_Domain_ArgSource(
+					source: DescriptorArgumentSource::From_Domain_ArgSource(
 						Spec.source,
 					),
 				}
@@ -204,23 +196,23 @@ impl DescriptorCodec {
 	/// Assemble a descriptor codec from already mapped arguments.
 	#[cfg(any(feature = "ReactorCommands", feature = "ReactorDomainCommands"))]
 	fn From_Args(
-		Wire:&str,
-		Args:Vec<DescriptorArgument>,
-		Result_Layout:&str,
+		Wire: &str,
+		Args: Vec<DescriptorArgument>,
+		Result_Layout: &str,
 	) -> Self {
 		Self {
-			wire:Wire.to_string(),
+			wire: Wire.to_string(),
 
-			args:Args,
+			args: Args,
 
-			result:Shape::Any,
+			result: Shape::Any,
 
-			result_layout:Result_Layout.to_string(),
+			result_layout: Result_Layout.to_string(),
 		}
 	}
 
 	/// Validate positional arguments against the declared argument sources.
-	pub fn Validate_Args(&self, Args:&[Value]) -> Result<(), CodecError> {
+	pub fn Validate_Args(&self, Args: &[Value]) -> Result<(), CodecError> {
 		self.Validate_Args_With(Args, Validation::Strict)
 	}
 
@@ -228,12 +220,13 @@ impl DescriptorCodec {
 	pub fn Validate_Args_With(
 		&self,
 
-		Args:&[Value],
+		Args: &[Value],
 
-		Mode:Validation,
+		Mode: Validation,
 	) -> Result<(), CodecError> {
 		for Arg in &self.args {
-			let (Path, Found):(Vec<String>, Option<&Value>) = match Arg.source {
+			let (Path, Found): (Vec<String>, Option<&Value>) = match Arg.source
+			{
 				DescriptorArgumentSource::Positional(Index) => {
 					(
 						vec!["args".to_string(), format!("[{Index}]")],
@@ -248,7 +241,6 @@ impl DescriptorCodec {
 							"[0]".to_string(),
 							Key.to_string(),
 						],
-
 						Args.first()
 							.and_then(Value::as_object)
 							.and_then(|Map| Map.get(Key)),
@@ -259,12 +251,9 @@ impl DescriptorCodec {
 					(
 						vec![
 							"args".to_string(),
-
 							format!("[{index}]"),
-
 							key.to_string(),
 						],
-
 						Args.get(index)
 							.and_then(Value::as_object)
 							.and_then(|Map| Map.get(key)),
@@ -287,11 +276,8 @@ impl DescriptorCodec {
 				None if Arg.required => {
 					return Err(CodecError::new(
 						&Path,
-
 						&Arg.shape.Describe(),
-
 						"missing",
-
 						&format!("missing required argument \"{}\"", Arg.name),
 					));
 				},
@@ -307,13 +293,13 @@ impl DescriptorCodec {
 	pub fn Validate_Args_For_Decode(
 		&self,
 
-		Args:&[Value],
+		Args: &[Value],
 	) -> Result<(), CodecError> {
 		self.Validate_Args_With(Args, Validation::Decode)
 	}
 
 	/// Validate a result value; descriptor results are always `Any`.
-	pub fn Validate_Result(&self, Value:&Value) -> Result<(), CodecError> {
+	pub fn Validate_Result(&self, Value: &Value) -> Result<(), CodecError> {
 		self.result.Validate(Value)
 	}
 }

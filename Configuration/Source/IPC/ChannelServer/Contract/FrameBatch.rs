@@ -24,15 +24,15 @@
 //!   header is checked.
 
 /// Length of one big-endian `u32` frame length prefix.
-const HeaderBytes:usize =
+const HeaderBytes: usize =
 	Common::Generated::TransportPolicy::LENGTH_PREFIX_HEADER_BYTES;
 
 /// Maximum frames in one batch.
-const MaxItems:usize =
+const MaxItems: usize =
 	Common::Generated::TransportPolicy::TAURI_COALESCE_MAX_ITEMS;
 
 /// Maximum decoded batch bytes accepted from the renderer.
-const MaxBytes:usize =
+const MaxBytes: usize =
 	Common::Generated::TransportPolicy::TAURI_COALESCE_MAX_BYTES;
 
 /// Encodes ordered frames as base64 of length-prefixed concatenated bytes.
@@ -41,9 +41,8 @@ const MaxBytes:usize =
 ///
 /// Returns a string error when one frame is longer than a `u32` length header
 /// can address.
-pub fn Encode(Frames:&[Vec<u8>]) -> Result<String, String> {
-
-	let mut Bytes:Vec<u8> = Vec::new();
+pub fn Encode(Frames: &[Vec<u8>]) -> Result<String, String> {
+	let mut Bytes: Vec<u8> = Vec::new();
 
 	for Frame in Frames {
 		let Length = u32::try_from(Frame.len()).map_err(|_| {
@@ -66,8 +65,7 @@ pub fn Encode(Frames:&[Vec<u8>]) -> Result<String, String> {
 /// Returns a string error for invalid base64, a batch over the Transport
 /// Policy item/byte bounds, a truncated length header, a length past the end
 /// of the buffer or a zero-length frame.
-pub fn Decode(Text:&str) -> Result<Vec<Vec<u8>>, String> {
-
+pub fn Decode(Text: &str) -> Result<Vec<Vec<u8>>, String> {
 	// Standard base64 rejects whitespace, so the encoded text is at most
 	// `4 * ceil(MaxBytes / 3)` bytes; reject before allocating the decoded
 	// buffer for a payload that can never fit the byte budget.
@@ -89,7 +87,7 @@ pub fn Decode(Text:&str) -> Result<Vec<Vec<u8>>, String> {
 		));
 	}
 
-	let mut Frames:Vec<Vec<u8>> = Vec::new();
+	let mut Frames: Vec<Vec<u8>> = Vec::new();
 
 	let mut Offset = 0usize;
 

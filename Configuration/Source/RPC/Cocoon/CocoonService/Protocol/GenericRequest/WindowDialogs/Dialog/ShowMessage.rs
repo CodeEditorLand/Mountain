@@ -57,15 +57,14 @@ pub(crate) mod MessageOptions;
 
 /// Forward the message and optional pick list and return the selection.
 pub async fn Fn(
-	RequestID:u64,
+	RequestID: u64,
 
-	Params:Value,
+	Params: Value,
 
-	Environment:&MountainEnvironment,
+	Environment: &MountainEnvironment,
 
-	Severity:Severity::DTOSeverityEnum,
+	Severity: Severity::DTOSeverityEnum,
 ) -> Response<GenericResponse> {
-
 	// The `VSCodeAPI/window/showInformationMessage` tile owns message/items
 	// extraction; this arm keeps the caller's severity and the dialog result.
 	let Params_JSON =
@@ -80,26 +79,23 @@ pub async fn Fn(
 
 	let Limit = Hosted::Boundary::Limit::Default();
 
-	let Parsed:Value = Hosted::Boundary::Decode::Fn(&Instruction, &Limit)
+	let Parsed: Value = Hosted::Boundary::Decode::Fn(&Instruction, &Limit)
 		.unwrap_or(Value::Null);
 
 	let Message = M!(Owned(Parsed, "message", ""));
 
-	let Item:Option<Value> = M!(Parsed |> Key("items") |> Clone)
+	let Item: Option<Value> = M!(Parsed |> Key("items") |> Clone)
 		.filter(|Value| Value.as_array().is_some_and(|Item| !Item.is_empty()));
 
 	match Environment
 		.ShowMessage(
 			Severity,
-
 			Message,
-
 			MessageOptions::Fn(
 				Item.as_ref()
 					.and_then(Value::as_array)
 					.map(Vec::as_slice)
 					.unwrap_or(&[]),
-
 				OptionsSource_Of::Fn(&Params),
 			),
 		)
@@ -122,9 +118,7 @@ pub async fn Fn(
 		Err(Error) => {
 			super::super::super::FileSystem::Err::Fn(
 				RequestID,
-
 				-32000,
-
 				Error.to_string(),
 			)
 		},
@@ -132,11 +126,11 @@ pub async fn Fn(
 }
 
 use serde_json::{Value, json};
-
 use tonic::Response;
-
-use Common::UserInterface::{DTO::Severity, Provider::UserInterfaceProviderTrait as _};
-
+use Common::UserInterface::{
+	DTO::Severity,
+	Provider::UserInterfaceProviderTrait as _,
+};
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

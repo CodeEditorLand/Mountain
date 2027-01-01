@@ -6,13 +6,13 @@
 //!   `files` is the requested page (`offset` applied, ascending `resource`
 //!   order), `limit_hit` is true when the engine stopped collecting because it
 //!   filled the requested page or the walk hit its deadline, and `messages`
-//!   carries the user-visible reason, so the boundary only marshals
-//!   `{ files, limitHit, messages }` and never re-derives `limitHit` from the
-//!   returned file count.
-//! - `Of(Files, LimitHit, Messages)` builds the outcome from the final page
-//!   and the engine-side limit state.
-//! - `Cancelled()` returns the cancelled empty outcome:
-//!   `files: []`, `limitHit: false`, `messages: []`.
+//!   carries the user-visible reason, so the boundary only marshals `{ files,
+//!   limitHit, messages }` and never re-derives `limitHit` from the returned
+//!   file count.
+//! - `Of(Files, LimitHit, Messages)` builds the outcome from the final page and
+//!   the engine-side limit state.
+//! - `Cancelled()` returns the cancelled empty outcome: `files: []`, `limitHit:
+//!   false`, `messages: []`.
 //!
 //! ## Limits
 //!
@@ -28,32 +28,30 @@ use super::FileMatch::TypesFileMatchRowType as FileMatch;
 #[derive(Serialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct TypesSearchOutcomeRow {
-
 	/// The requested page of matched files.
-	pub(crate) files:Vec<FileMatch>,
+	pub(crate) files: Vec<FileMatch>,
 
 	/// True when the engine stopped at its page capacity or deadline.
-	pub(crate) limit_hit:bool,
+	pub(crate) limit_hit: bool,
 
 	/// User-visible reasons emitted by the engine (timeout message, ...).
-	pub(crate) messages:Vec<String>,
+	pub(crate) messages: Vec<String>,
 }
 
 impl TypesSearchOutcomeRow {
-
 	/// Build the outcome from the final page and the engine-side limit state.
 	pub(crate) fn Of(
-		Files:Vec<FileMatch>,
+		Files: Vec<FileMatch>,
 
-		LimitHit:bool,
+		LimitHit: bool,
 
-		Messages:Vec<String>,
+		Messages: Vec<String>,
 	) -> Self {
-		Self { files:Files, limit_hit:LimitHit, messages:Messages }
+		Self { files: Files, limit_hit: LimitHit, messages: Messages }
 	}
 
 	/// Outcome for a search that stopped before producing a page.
 	pub(crate) fn Cancelled() -> Self {
-		Self { files:Vec::new(), limit_hit:false, messages:Vec::new() }
+		Self { files: Vec::new(), limit_hit: false, messages: Vec::new() }
 	}
 }

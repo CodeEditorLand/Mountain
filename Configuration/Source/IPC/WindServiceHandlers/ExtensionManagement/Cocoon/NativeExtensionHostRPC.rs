@@ -27,19 +27,13 @@
 //!   applies.
 
 /// Whether the stock renderer's native extension-host RPC relay is active.
-pub(crate) static Const:AtomicBool = AtomicBool::new(false);
+pub(crate) static Const: AtomicBool = AtomicBool::new(false);
 
 /// Marks the native extension-host RPC relay active.
-pub(crate) fn MarkActive() {
-
-	Const.store(true, Ordering::Relaxed);
-}
+pub(crate) fn MarkActive() { Const.store(true, Ordering::Relaxed); }
 
 /// Whether the native extension-host RPC relay has been observed.
-pub(crate) fn IsActive() -> bool {
-
-	Const.load(Ordering::Relaxed)
-}
+pub(crate) fn IsActive() -> bool { Const.load(Ordering::Relaxed) }
 
 #[cfg(test)]
 mod Test {

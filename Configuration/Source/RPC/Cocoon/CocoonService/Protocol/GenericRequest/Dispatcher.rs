@@ -66,8 +66,8 @@
 //!   `Languages::TokensAtPosition`, which await Sky's round-trip to the
 //!   upstream workbench `MainThreadLanguages`; they are explicit routes because
 //!   the Track `Languages` domain does not claim tokenization.
-//! - Refuses a failed file-system, command or workspace call: returns
-//!   an error frame via `FileSystem::Err::Fn` (mechanism: `match` on `Result`).
+//! - Refuses a failed file-system, command or workspace call: returns an error
+//!   frame via `FileSystem::Err::Fn` (mechanism: `match` on `Result`).
 //! - Under `ReactorRPC`, every finished request is observed through
 //!   `ReactorRPC::Request::Finish` / `FinishResult`: existing structured
 //!   `-32601`/`-32000` frames are preserved, a silent null/empty success for an
@@ -115,11 +115,10 @@ mod Routes;
 
 /// Dispatch one `GenericRequest` by method name to its handler atom.
 pub async fn Fn(
-	Service:&CocoonCocoonService,
+	Service: &CocoonCocoonService,
 
-	request:Request<GenericRequestMsg>,
+	request: Request<GenericRequestMsg>,
 ) -> Result<Response<GenericResponse>, Status> {
-
 	let Request = request.into_inner();
 
 	let RequestID = Request.request_identifier;
@@ -129,18 +128,15 @@ pub async fn Fn(
 
 	dev_log!(
 		"cocoon",
-
 		"[CocoonService] generic request: method={} id={}",
-
 		Request.method,
-
 		RequestID
 	);
 
 	// Deserialise the generic parameter bytes through the shared boundary
 	// runtime; empty, non-UTF-8, malformed or boundary-rejected payloads keep
 	// the explicit typed default `null`.
-	let Params:serde_json::Value = if Request.parameter.is_empty() {
+	let Params: serde_json::Value = if Request.parameter.is_empty() {
 		serde_json::Value::Null
 	} else {
 		let Limit = Hosted::Boundary::Limit::Default();
@@ -159,7 +155,6 @@ pub async fn Fn(
 		None => {
 			dev_log!(
 				"cocoon",
-
 				"[CocoonService] generic method '{}' not in explicit routes; \
 				 trying Track passthrough",
 				Request.method
@@ -228,9 +223,7 @@ pub async fn Fn(
 			#[cfg(feature = "ReactorRPC")]
 			let Fallback = crate::RPC::ReactorRPC::Request::Finish(
 				&Request.method,
-
 				false,
-
 				Fallback,
 			);
 
@@ -239,15 +232,21 @@ pub async fn Fn(
 	};
 
 	let Response = Ok(match Route {
-		DispatcherRoute::FSReadFile => FileSystem::ReadFile::Fn(RequestID, Params).await,
+		DispatcherRoute::FSReadFile => {
+			FileSystem::ReadFile::Fn(RequestID, Params).await
+		},
 
 		DispatcherRoute::FSWriteFile => {
 			FileSystem::WriteFile::Fn(RequestID, Params, Environment).await
 		},
 
-		DispatcherRoute::FSStat => FileSystem::Stat::Fn(RequestID, Params).await,
+		DispatcherRoute::FSStat => {
+			FileSystem::Stat::Fn(RequestID, Params).await
+		},
 
-		DispatcherRoute::FSReaddir => FileSystem::Readdir::Fn(RequestID, Params).await,
+		DispatcherRoute::FSReaddir => {
+			FileSystem::Readdir::Fn(RequestID, Params).await
+		},
 
 		DispatcherRoute::FSCreateDir => {
 			FileSystem::CreateDir::Fn(RequestID, Params, Environment).await
@@ -309,11 +308,8 @@ pub async fn Fn(
 		DispatcherRoute::ShowInformation => {
 			WindowDialogs::ShowMessage::Fn(
 				RequestID,
-
 				Params,
-
 				Environment,
-
 				Severity::DTOSeverityEnum::Info,
 			)
 			.await
@@ -322,11 +318,8 @@ pub async fn Fn(
 		DispatcherRoute::ShowWarning => {
 			WindowDialogs::ShowMessage::Fn(
 				RequestID,
-
 				Params,
-
 				Environment,
-
 				Severity::DTOSeverityEnum::Warning,
 			)
 			.await
@@ -335,11 +328,8 @@ pub async fn Fn(
 		DispatcherRoute::ShowError => {
 			WindowDialogs::ShowMessage::Fn(
 				RequestID,
-
 				Params,
-
 				Environment,
-
 				Severity::DTOSeverityEnum::Error,
 			)
 			.await
@@ -348,9 +338,7 @@ pub async fn Fn(
 		DispatcherRoute::ShowMessage => {
 			WindowDialogs::ShowMessageRequest::Fn(
 				RequestID,
-
 				Params,
-
 				Environment,
 			)
 			.await
@@ -359,9 +347,7 @@ pub async fn Fn(
 		DispatcherRoute::CreateStatusBarItem => {
 			WindowDialogs::CreateStatusBarItem::Fn(
 				RequestID,
-
 				Params,
-
 				Environment,
 			)
 		},
@@ -373,9 +359,7 @@ pub async fn Fn(
 		DispatcherRoute::CreateWebviewPanel => {
 			WindowDialogs::CreateWebviewPanel::Fn(
 				RequestID,
-
 				Params,
-
 				Environment,
 			)
 		},
@@ -404,9 +388,13 @@ pub async fn Fn(
 			FileSystem::WriteFileURI::Fn(RequestID, Params, Environment).await
 		},
 
-		DispatcherRoute::StatURI => FileSystem::StatURI::Fn(RequestID, Params).await,
+		DispatcherRoute::StatURI => {
+			FileSystem::StatURI::Fn(RequestID, Params).await
+		},
 
-		DispatcherRoute::ReaddirURI => FileSystem::ReaddirURI::Fn(RequestID, Params).await,
+		DispatcherRoute::ReaddirURI => {
+			FileSystem::ReaddirURI::Fn(RequestID, Params).await
+		},
 
 		DispatcherRoute::Copy => {
 			FileSystem::Copy::Fn(RequestID, Params, Environment).await
@@ -420,31 +408,27 @@ pub async fn Fn(
 		// + `grep-searcher` - respecting `.gitignore`, doing parallel
 		// walks, and producing properly-constructed `URL` results.
 		DispatcherRoute::FindFiles => {
-			use Common::{Workspace, Workspace::Provider::WorkspaceProviderTrait as _};
+			use Common::{
+				Workspace,
+				Workspace::Provider::WorkspaceProviderTrait as _,
+			};
 
 			match Environment
 				.FindFilesInWorkSpace(
 					M!(Alias_Valued(
 						Params,
-
 						"pattern",
-
 						"include",
-
 						serde_json::Value::String("**".into())
 					)),
-
 					M!(
 						Params
 							|> Key("exclude")
 							|> Clone
 							|> Filtered(|V| !V.is_null())
 					),
-
 					M!(Params |> Key("maxResults") |> Numbered |> Map(|N| N as usize)),
-
 					M!(Params |> Key("useIgnoreFiles") |> Flagged |> Or(true)),
-
 					M!(Params |> Key("followSymlinks") |> Flagged |> Or(false)),
 				)
 				.await
@@ -452,7 +436,6 @@ pub async fn Fn(
 				Ok(URLs) => {
 					FileSystem::Ok::Fn(
 						RequestID,
-
 						&json!({ "uris": URLs.into_iter().map(|U| U.to_string()).collect::<Vec<_>>() }),
 					)
 				},
@@ -460,9 +443,7 @@ pub async fn Fn(
 				Err(Error) => {
 					FileSystem::Err::Fn(
 						RequestID,
-
 						-32000,
-
 						format!("findFiles: {}", Error),
 					)
 				},
@@ -473,7 +454,7 @@ pub async fn Fn(
 			FindTextInFiles::Fn(RequestID, Params, Environment).await
 		},
 
-// These method names come from Cocoon's language provider when the
+		// These method names come from Cocoon's language provider when the
 		// user triggers F12 / Go to References / Call Hierarchy. They use
 		// the generic JSON request channel instead of typed proto methods
 		// because `PrepareCallHierarchy` was never added to Vine.proto.
@@ -502,11 +483,10 @@ pub async fn Fn(
 					match Environment
 						.PrepareCallHierarchy(
 							DocURI,
-
 							Position::DTOPosition {
-								Column:Char as u32,
+								Column: Char as u32,
 
-								LineNumber:Line as u32,
+								LineNumber: Line as u32,
 							},
 						)
 						.await
@@ -516,9 +496,7 @@ pub async fn Fn(
 						Err(Error) => {
 							FileSystem::Err::Fn(
 								RequestID,
-
 								-32000,
-
 								format!("prepareCallHierarchy: {}", Error),
 							)
 						},
@@ -528,7 +506,6 @@ pub async fn Fn(
 				Err(_) => {
 					FileSystem::Ok::Fn(
 						RequestID,
-
 						&serde_json::Value::Array(Vec::new()),
 					)
 				},
@@ -559,11 +536,10 @@ pub async fn Fn(
 					match Environment
 						.PrepareTypeHierarchy(
 							DocURI,
-
 							Position::DTOPosition {
-								Column:Char as u32,
+								Column: Char as u32,
 
-								LineNumber:Line as u32,
+								LineNumber: Line as u32,
 							},
 						)
 						.await
@@ -573,9 +549,7 @@ pub async fn Fn(
 						Err(Error) => {
 							FileSystem::Err::Fn(
 								RequestID,
-
 								-32000,
-
 								format!("prepareTypeHierarchy: {}", Error),
 							)
 						},
@@ -585,7 +559,6 @@ pub async fn Fn(
 				Err(_) => {
 					FileSystem::Ok::Fn(
 						RequestID,
-
 						&serde_json::Value::Array(Vec::new()),
 					)
 				},
@@ -595,11 +568,8 @@ pub async fn Fn(
 		DispatcherRoute::ProviderAcknowledge => {
 			Providers::Acknowledge::Fn(
 				RequestID,
-
 				&Request.method,
-
 				Params,
-
 				Environment,
 			)
 		},
@@ -608,11 +578,8 @@ pub async fn Fn(
 		DispatcherRoute::TaskProvider => {
 			Providers::TaskProvider::Fn(
 				RequestID,
-
 				&Request.method,
-
 				Params,
-
 				Environment,
 			)
 		},
@@ -621,11 +588,8 @@ pub async fn Fn(
 		DispatcherRoute::TaskProvider => {
 			Providers::TaskProvider::Fn(
 				RequestID,
-
 				&Request.method,
-
 				Params,
-
 				Environment,
 			)
 			.await
@@ -650,11 +614,8 @@ pub async fn Fn(
 
 			Providers::Acknowledge::Fn(
 				RequestID,
-
 				&Request.method,
-
 				Params,
-
 				Environment,
 			)
 		},
@@ -695,7 +656,6 @@ pub async fn Fn(
 					if State.Providers.Contains(&Vendor) {
 						crate::MainThreadWrite!(
 							State.Providers,
-
 							Remove(&Vendor)
 						);
 
@@ -719,15 +679,12 @@ pub async fn Fn(
 			if RemovedModel {
 				FileSystem::Ok::Fn(
 					RequestID,
-
 					&json!({ "removed": true, "success": true }),
 				)
 			} else {
 				FileSystem::UnregisterProvider::Fn(
 					RequestID,
-
 					Params,
-
 					Environment,
 				)
 			}
@@ -736,9 +693,7 @@ pub async fn Fn(
 		DispatcherRoute::AsExternalURI => {
 			Providers::AsExternalURI::Resolution::Fn::Fn(
 				RequestID,
-
 				Params,
-
 				Environment,
 			)
 			.await
@@ -751,9 +706,7 @@ pub async fn Fn(
 		DispatcherRoute::ComputeFullSyntaxHighlighting => {
 			Languages::ComputeFullSyntaxHighlighting::Fn(
 				RequestID,
-
 				Params,
-
 				Environment,
 			)
 			.await
@@ -788,9 +741,7 @@ pub async fn Fn(
 	#[cfg(feature = "ReactorRPC")]
 	let Response = crate::RPC::ReactorRPC::Request::FinishResult(
 		&Request.method,
-
 		true,
-
 		Response,
 	);
 
@@ -798,16 +749,12 @@ pub async fn Fn(
 }
 
 use serde_json::{Value, json};
-
 use tonic::{Request, Response, Status};
-
 use url::Url;
-
 use Common::{
 	LanguageFeature::{DTO::Position, Registry::ContractRegistryTrait as _},
 	UserInterface::DTO::Severity,
 };
-
 use Vine::Generated::{GenericRequest as GenericRequestMsg, GenericResponse};
 
 use super::{
@@ -819,7 +766,5 @@ use super::{
 	Providers,
 	WindowDialogs,
 };
-
 use crate::{RPC::CocoonService::CocoonCocoonService, dev_log};
-
 use self::Route::DispatcherRoute;

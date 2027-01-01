@@ -18,16 +18,17 @@
 //! - `Scan::Facades_Of::Fn(Text) -> Vec<(usize, String)>`: `pub use` facade
 //!   lines found in product source (borrowed from `Boundary`); a facade
 //!   crossing a plane is refused.
-//! - `Report::Fn(MountainRoot) -> Result<Summary::BoundarySummaryRow, String>`: scans
-//!   `Configuration/Source`, `Configuration/Override/Surface`,
+//! - `Report::Fn(MountainRoot) -> Result<Summary::BoundarySummaryRow, String>`:
+//!   scans `Configuration/Source`, `Configuration/Override/Surface`,
 //!   `Configuration/Generated/Surface`, `Configuration/Generated/Rest` and
 //!   `Configuration/Build.rs` for forbidden references, `Keys`/`Research`
 //!   files, forbidden dependencies, local classification ledgers
 //!   (`Configuration/Classification.json`, `Configuration/RouteState.json`),
 //!   `pub use` facades, the generated row counts, the silent-null scan, and
 //!   checks that `README.md` declares the Product plane.
-//! - `Summary::BoundarySummaryRow::Passed` / `Summary::BoundarySummaryRow::Detail`: the pass predicate
-//!   and the deterministic detail line (see `Summary`).
+//! - `Summary::BoundarySummaryRow::Passed` /
+//!   `Summary::BoundarySummaryRow::Detail`: the pass predicate and the
+//!   deterministic detail line (see `Summary`).
 //! - `Check::Fn(MountainRoot) -> Result<String, String>`: hard gate.
 //! - `MUST NOT` read a source key to decide: the only external inputs are the
 //!   Maintain-owned generated tables (`Configuration/Generated/Surface/`) and

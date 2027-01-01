@@ -1,14 +1,13 @@
 impl Default for HealthStatusHealthMonitor {
-
 	fn default() -> Self {
 		Self {
-			HealthScore:100,
+			HealthScore: 100,
 
-			Issues:Vec::new(),
+			Issues: Vec::new(),
 
-			LastCheck:Hosted::Time::Now_Millis::Fn(),
+			LastCheck: Hosted::Time::Now_Millis::Fn(),
 
-			RecoveryAttempts:0,
+			RecoveryAttempts: 0,
 		}
 	}
 }

@@ -2,8 +2,7 @@
 
 /// Persists an explicit trust decision for the current workspace. Storage
 /// failures are logged and never fail the caller.
-pub(crate) async fn Fn(Environment:&MountainEnvironment, Trusted:bool) {
-
+pub(crate) async fn Fn(Environment: &MountainEnvironment, Trusted: bool) {
 	let Some(Key) = WorkspaceTrustStorageKey(Environment) else {
 		return;
 	};
@@ -15,11 +14,8 @@ pub(crate) async fn Fn(Environment:&MountainEnvironment, Trusted:bool) {
 		Ok(()) => {
 			dev_log!(
 				"workspaces",
-
 				"[WorkspaceProvider] Persisted trust={} for '{}'",
-
 				Trusted,
-
 				Key
 			);
 		},
@@ -27,11 +23,8 @@ pub(crate) async fn Fn(Environment:&MountainEnvironment, Trusted:bool) {
 		Err(Error) => {
 			dev_log!(
 				"workspaces",
-
 				"warn: [WorkspaceProvider] Failed to persist trust for '{}': {}",
-
 				Key,
-
 				Error
 			);
 		},
@@ -39,12 +32,16 @@ pub(crate) async fn Fn(Environment:&MountainEnvironment, Trusted:bool) {
 
 	// Forward the provider-initiated decision to the stock renderer's trust
 	// list so the workbench reads the same answer on its next hydrate.
-	if let Ok(Identifier) = Environment.ApplicationState.GetWorkSpaceIdentifier() {
+	if let Ok(Identifier) =
+		Environment.ApplicationState.GetWorkSpaceIdentifier()
+	{
 		let Changed = match WorkspaceTrustBridgeState().lock() {
 			Ok(mut Guard) => {
 				let Changed = Guard
 					.as_ref()
-					.map(|(Known, Value)| *Known != Identifier || *Value != Trusted)
+					.map(|(Known, Value)| {
+						*Known != Identifier || *Value != Trusted
+					})
 					.unwrap_or(true);
 
 				if Changed {
@@ -109,4 +106,3 @@ use super::PublishWorkspaceTrustBridge::Fn as PublishWorkspaceTrustBridge;
 use super::WorkspaceTrustBridgeState::Fn as WorkspaceTrustBridgeState;
 
 use super::WorkspaceTrustStorageKey::Fn as WorkspaceTrustStorageKey;
-

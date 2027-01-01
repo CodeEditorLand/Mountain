@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Entry::HistoryEntryRowType`: one recorded post-update snapshot for an owner/resource
-//!   pair: `sequence` (monotonic, starts at 1), `timestampMillis`, `owner`,
-//!   `uri`, `markers` (the full marker DTOs after the update, empty for a
-//!   clear), `truncated` and `kind` (`"set"` or `"clear"`). Serialized
-//!   camelCase.
+//! - `Entry::HistoryEntryRowType`: one recorded post-update snapshot for an
+//!   owner/resource pair: `sequence` (monotonic, starts at 1),
+//!   `timestampMillis`, `owner`, `uri`, `markers` (the full marker DTOs after
+//!   the update, empty for a clear), `truncated` and `kind` (`"set"` or
+//!   `"clear"`). Serialized camelCase.
 //! - `State`: bounded FIFO history: `Capacity` entries in total (default 256)
 //!   and `PerOwnerCapacity` entries per owner (default 64; `0` disables the
 //!   per-owner bound). Recording past either bound evicts the oldest entries
@@ -14,55 +14,54 @@
 //! - `Record(&mut State, Owner, URI, Markers, Truncated, Kind, TimestampMillis)
 //!   -> u64`: appends one entry, enforces both bounds and returns the assigned
 //!   sequence.
-//! - `Query(&State, Owners, URI, SinceSequence, Limit) -> Vec<Entry::HistoryEntryRowType>`:
-//!   returns matching entries newest-first, at most `Limit` (`0` yields none).
+//! - `Query(&State, Owners, URI, SinceSequence, Limit) ->
+//!   Vec<Entry::HistoryEntryRowType>`: returns matching entries newest-first,
+//!   at most `Limit` (`0` yields none).
 //! - `StoreRecord` / `StoreQuery` / `StoreClear`: process-wide history used by
 //!   the provider. `SetDiagnostics` records every changed URI,
 //!   `ClearDiagnostics` records every cleared URI with its prior markers and
 //!   `DisposeDiagnosticCollection` records the disposed owner's prior URIs.
 //! - History is read back through the `GetAllDiagnostics` filter key `history`
 //!   (`true` or `{ limit?, sinceSequence? }`), scoped by the same `owner` and
-//!   `uri` filter keys; the response is `{ count, history: [Entry::HistoryEntryRowType...]
-//!   }`.
+//!   `uri` filter keys; the response is `{ count, history:
+//!   [Entry::HistoryEntryRowType...] }`.
 //!
 //! ## Limits
 //!
 //! - In-memory only: history resets when the process exits and is not persisted
 //!   to disk or synchronized across remote hosts.
-//! - There is no dedicated `Common::Diagnostic::Manager::DiagnosticManager` method for
-//!   history yet; the filter key is the local read surface until the contract
-//!   grows one.
+//! - There is no dedicated `Common::Diagnostic::Manager::DiagnosticManager`
+//!   method for history yet; the filter key is the local read surface until the
+//!   contract grows one.
 //! - Every `SetDiagnostics` entry is recorded, including clears of URIs that
 //!   held no markers; the bounds above cap the noise.
 
 /// Bounded in-memory history state.
 #[derive(Debug, Clone)]
 pub(crate) struct State {
-
 	/// Recorded entries ordered oldest-first.
-	pub(crate) Entries:Vec<Entry::HistoryEntryRowType>,
+	pub(crate) Entries: Vec<Entry::HistoryEntryRowType>,
 
 	/// Maximum number of entries kept in total.
-	pub(crate) Capacity:usize,
+	pub(crate) Capacity: usize,
 
 	/// Maximum number of entries kept per owner (`0` disables the bound).
-	pub(crate) PerOwnerCapacity:usize,
+	pub(crate) PerOwnerCapacity: usize,
 
 	/// Sequence number that will be assigned to the next recorded entry.
-	pub(crate) NextSequence:u64,
+	pub(crate) NextSequence: u64,
 }
 
 impl Default for State {
-
 	fn default() -> Self {
 		Self {
-			Entries:Vec::new(),
+			Entries: Vec::new(),
 
-			Capacity:256,
+			Capacity: 256,
 
-			PerOwnerCapacity:64,
+			PerOwnerCapacity: 64,
 
-			NextSequence:1,
+			NextSequence: 1,
 		}
 	}
 }
@@ -70,21 +69,20 @@ impl Default for State {
 /// Appends one snapshot to `History`, enforcing the per-owner and total
 /// bounds, and returns its sequence number.
 pub(crate) fn Record(
-	History:&mut State,
+	History: &mut State,
 
-	Owner:&str,
+	Owner: &str,
 
-	URI:&str,
+	URI: &str,
 
-	Markers:Vec<MarkerDataDTO>,
+	Markers: Vec<MarkerDataDTO>,
 
-	Truncated:bool,
+	Truncated: bool,
 
-	Kind:&str,
+	Kind: &str,
 
-	TimestampMillis:u64,
+	TimestampMillis: u64,
 ) -> u64 {
-
 	let Sequence = History.NextSequence;
 
 	History.NextSequence = History.NextSequence.wrapping_add(1);
@@ -94,15 +92,15 @@ pub(crate) fn Record(
 
 		TimestampMillis,
 
-		Owner:Owner.to_string(),
+		Owner: Owner.to_string(),
 
-		URI:URI.to_string(),
+		URI: URI.to_string(),
 
 		Markers,
 
 		Truncated,
 
-		Kind:Kind.to_string(),
+		Kind: Kind.to_string(),
 	});
 
 	if History.PerOwnerCapacity > 0 {
@@ -115,7 +113,6 @@ pub(crate) fn Record(
 		let mut Index = 0;
 
 		while Owned > History.PerOwnerCapacity && Index < History.Entries.len()
-
 		{
 			if History.Entries[Index].Owner.as_str() == Owner {
 				History.Entries.remove(Index);
@@ -136,17 +133,16 @@ pub(crate) fn Record(
 
 /// Returns matching history entries newest-first, at most `Limit`.
 pub(crate) fn Query(
-	History:&State,
+	History: &State,
 
-	Owners:Option<&[String]>,
+	Owners: Option<&[String]>,
 
-	URI:Option<&str>,
+	URI: Option<&str>,
 
-	SinceSequence:Option<u64>,
+	SinceSequence: Option<u64>,
 
-	Limit:usize,
+	Limit: usize,
 ) -> Vec<Entry::HistoryEntryRowType> {
-
 	if Limit == 0 {
 		return Vec::new();
 	}
@@ -156,7 +152,6 @@ pub(crate) fn Query(
 	for Each in History.Entries.iter().rev() {
 		if let Some(Owners) = Owners {
 			if !Owners.iter().any(|Owner| Owner.as_str() == Each.Owner.as_str())
-
 			{
 				continue;
 			}
@@ -185,8 +180,7 @@ pub(crate) fn Query(
 }
 
 fn Shared() -> &'static Mutex<State> {
-
-	static SharedHistory:OnceLock<Mutex<State>> = OnceLock::new();
+	static SharedHistory: OnceLock<Mutex<State>> = OnceLock::new();
 
 	SharedHistory.get_or_init(|| Mutex::new(State::default()))
 }
@@ -195,17 +189,16 @@ fn NowMillis() -> u64 { Hosted::Time::Now_Millis::Fn() }
 
 /// Records one provider-driven snapshot in the process-wide history.
 pub(crate) fn StoreRecord(
-	Owner:&str,
+	Owner: &str,
 
-	URI:&str,
+	URI: &str,
 
-	Markers:Vec<MarkerDataDTO>,
+	Markers: Vec<MarkerDataDTO>,
 
-	Truncated:bool,
+	Truncated: bool,
 
-	Kind:&str,
+	Kind: &str,
 ) -> u64 {
-
 	let mut Guard = M!(Locked(Shared()));
 
 	Record(&mut Guard, Owner, URI, Markers, Truncated, Kind, NowMillis())
@@ -213,15 +206,14 @@ pub(crate) fn StoreRecord(
 
 /// Reads the process-wide history.
 pub(crate) fn StoreQuery(
-	Owners:Option<&[String]>,
+	Owners: Option<&[String]>,
 
-	URI:Option<&str>,
+	URI: Option<&str>,
 
-	SinceSequence:Option<u64>,
+	SinceSequence: Option<u64>,
 
-	Limit:usize,
+	Limit: usize,
 ) -> Vec<Entry::HistoryEntryRowType> {
-
 	let Guard = M!(Locked(Shared()));
 
 	Query(&Guard, Owners, URI, SinceSequence, Limit)
@@ -230,7 +222,6 @@ pub(crate) fn StoreQuery(
 /// Clears the process-wide history and resets its sequence counter.
 #[allow(dead_code)]
 pub(crate) fn StoreClear() {
-
 	let mut Guard = M!(Locked(Shared()));
 
 	Guard.Entries.clear();

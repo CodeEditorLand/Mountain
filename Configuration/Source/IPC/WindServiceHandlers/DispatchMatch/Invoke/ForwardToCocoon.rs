@@ -109,14 +109,13 @@ pub mod Accounting {
 	use std::sync::{Mutex, MutexGuard, OnceLock};
 
 	use ::Hosted::Execution::BestEffort::{Metrics, Outcome};
-
 	use ::Reactor::Ring;
 
 	/// Maximum forwarding gap entries retained by the bounded ring.
-	pub const GAP_CAPACITY:usize = 64;
+	pub const GAP_CAPACITY: usize = 64;
 
 	/// Maximum bytes retained for one clipped text field.
-	pub const TEXT_LIMIT:usize = 160;
+	pub const TEXT_LIMIT: usize = 160;
 
 	/// Whether a forwarded command was a request or a notification.
 	#[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -144,22 +143,22 @@ pub mod Accounting {
 	#[derive(Debug, Clone, PartialEq, Eq)]
 	pub struct Gap {
 		/// Domain tag of the forwarding call site (for example `"file"`).
-		pub domain:String,
+		pub domain: String,
 
 		/// Forwarded IPC command (clipped).
-		pub command:String,
+		pub command: String,
 
 		/// Whether the command was a request or a notification.
-		pub kind:Kind,
+		pub kind: Kind,
 
 		/// Static reason code (for example `"CocoonDisconnected"`).
-		pub reason:&'static str,
+		pub reason: &'static str,
 
 		/// Human-readable error detail (clipped).
-		pub detail:String,
+		pub detail: String,
 
 		/// Monotonic per-recorder gap sequence.
-		pub sequence:u64,
+		pub sequence: u64,
 	}
 
 	/// Owned diagnostic snapshot of Cocoon forwarding degradation.
@@ -167,60 +166,60 @@ pub mod Accounting {
 	pub struct Snapshot {
 		/// Typed outcome counters: request failures count `failed`, degraded
 		/// notifications count `degraded`.
-		pub metrics:Metrics,
+		pub metrics: Metrics,
 
 		/// Cumulative forwarded request failures.
-		pub request_failures:u64,
+		pub request_failures: u64,
 
 		/// Cumulative forwarded notifications acknowledged as degraded.
-		pub notification_degraded:u64,
+		pub notification_degraded: u64,
 
 		/// Gap entries evicted from the bounded ring.
-		pub gaps_evicted:u64,
+		pub gaps_evicted: u64,
 
 		/// Retained gaps, oldest-first.
-		pub last_gaps:Vec<Gap>,
+		pub last_gaps: Vec<Gap>,
 	}
 
 	/// Locked counters and bounded gap ring.
 	struct State {
-		metrics:Metrics,
+		metrics: Metrics,
 
-		request_failures:u64,
+		request_failures: u64,
 
-		notification_degraded:u64,
+		notification_degraded: u64,
 
-		gaps:Ring<Gap>,
+		gaps: Ring<Gap>,
 
-		gap_sequence:u64,
+		gap_sequence: u64,
 	}
 
 	/// Process-wide or locally owned forwarding diagnostics.
 	pub struct Recorder {
-		state:Mutex<State>,
+		state: Mutex<State>,
 	}
 
 	impl Recorder {
 		/// Build empty forwarding diagnostics with the bounded gap ring.
 		pub fn New() -> Self {
 			Self {
-				state:Mutex::new(State {
-					metrics:Metrics::new(),
+				state: Mutex::new(State {
+					metrics: Metrics::new(),
 
-					request_failures:0,
+					request_failures: 0,
 
-					notification_degraded:0,
+					notification_degraded: 0,
 
-					gaps:Ring::new(GAP_CAPACITY),
+					gaps: Ring::new(GAP_CAPACITY),
 
-					gap_sequence:0,
+					gap_sequence: 0,
 				}),
 			}
 		}
 
 		/// The process-wide diagnostics shared by every forwarding call site.
 		pub fn Shared() -> &'static Self {
-			static SHARED:OnceLock<Recorder> = OnceLock::new();
+			static SHARED: OnceLock<Recorder> = OnceLock::new();
 
 			SHARED.get_or_init(Self::New)
 		}
@@ -239,35 +238,30 @@ pub mod Accounting {
 		pub fn RecordRequestFailure(
 			&self,
 
-			Domain:&str,
+			Domain: &str,
 
-			Command:&str,
+			Command: &str,
 
-			Reason:&'static str,
+			Reason: &'static str,
 
-			Detail:&str,
+			Detail: &str,
 		) -> Snapshot {
 			let mut State = self.Lock();
 
 			State.request_failures = State.request_failures.saturating_add(1);
 
 			State.metrics.record(&Outcome::<()>::Failed {
-				error:Clip(Detail, TEXT_LIMIT),
+				error: Clip(Detail, TEXT_LIMIT),
 
-				attempts:1,
+				attempts: 1,
 			});
 
 			Self::Push(
 				&mut State,
-
 				Domain,
-
 				Command,
-
 				Kind::Request,
-
 				Reason,
-
 				Detail,
 			);
 
@@ -279,13 +273,13 @@ pub mod Accounting {
 		pub fn RecordNotificationDegraded(
 			&self,
 
-			Domain:&str,
+			Domain: &str,
 
-			Command:&str,
+			Command: &str,
 
-			Reason:&'static str,
+			Reason: &'static str,
 
-			Detail:&str,
+			Detail: &str,
 		) -> Snapshot {
 			let mut State = self.Lock();
 
@@ -293,22 +287,17 @@ pub mod Accounting {
 				State.notification_degraded.saturating_add(1);
 
 			State.metrics.record(&Outcome::<()>::Degraded {
-				value:(),
+				value: (),
 
-				fallback:Clip(Detail, TEXT_LIMIT),
+				fallback: Clip(Detail, TEXT_LIMIT),
 			});
 
 			Self::Push(
 				&mut State,
-
 				Domain,
-
 				Command,
-
 				Kind::Notification,
-
 				Reason,
-
 				Detail,
 			);
 
@@ -317,49 +306,49 @@ pub mod Accounting {
 
 		/// Push one clipped gap into the bounded ring.
 		fn Push(
-			State:&mut State,
+			State: &mut State,
 
-			Domain:&str,
+			Domain: &str,
 
-			Command:&str,
+			Command: &str,
 
-			Kind:Kind,
+			Kind: Kind,
 
-			Reason:&'static str,
+			Reason: &'static str,
 
-			Detail:&str,
+			Detail: &str,
 		) {
 			State.gap_sequence = State.gap_sequence.saturating_add(1);
 
 			let Sequence = State.gap_sequence;
 
 			let _ = State.gaps.push(Gap {
-				domain:Clip(Domain, TEXT_LIMIT),
+				domain: Clip(Domain, TEXT_LIMIT),
 
-				command:Clip(Command, TEXT_LIMIT),
+				command: Clip(Command, TEXT_LIMIT),
 
-				kind:Kind,
+				kind: Kind,
 
-				reason:Reason,
+				reason: Reason,
 
-				detail:Clip(Detail, TEXT_LIMIT),
+				detail: Clip(Detail, TEXT_LIMIT),
 
-				sequence:Sequence,
+				sequence: Sequence,
 			});
 		}
 
 		/// Build an owned snapshot from locked state.
-		fn Take(State:&State) -> Snapshot {
+		fn Take(State: &State) -> Snapshot {
 			Snapshot {
-				metrics:State.metrics,
+				metrics: State.metrics,
 
-				request_failures:State.request_failures,
+				request_failures: State.request_failures,
 
-				notification_degraded:State.notification_degraded,
+				notification_degraded: State.notification_degraded,
 
-				gaps_evicted:State.gaps.dropped(),
+				gaps_evicted: State.gaps.dropped(),
 
-				last_gaps:State.gaps.iter().cloned().collect(),
+				last_gaps: State.gaps.iter().cloned().collect(),
 			}
 		}
 
@@ -383,7 +372,7 @@ pub mod Accounting {
 
 	/// Clip `Value` to at most `Limit` bytes on a character boundary, appending
 	/// an ellipsis when truncated.
-	fn Clip(Value:&str, Limit:usize) -> String {
+	fn Clip(Value: &str, Limit: usize) -> String {
 		if Value.len() <= Limit {
 			return Value.to_string();
 		}
@@ -403,7 +392,7 @@ pub mod Accounting {
 #[cfg(feature = "ReactorBestEffort")]
 pub mod Classify {
 	/// Split `Command` into its leading namespace and trailing method segments.
-	pub fn Split(Command:&str) -> (&str, &str) {
+	pub fn Split(Command: &str) -> (&str, &str) {
 		crate::IPC::Notification::Split(Command)
 	}
 
@@ -412,7 +401,7 @@ pub mod Classify {
 	/// Delegates to `crate::IPC::Notification::Fn`, the single owner of the
 	/// heuristic in every build; no local copy of the telemetry/logger rules
 	/// exists.
-	pub fn IsNotification(Command:&str) -> bool {
+	pub fn IsNotification(Command: &str) -> bool {
 		crate::IPC::Notification::Fn(Command)
 	}
 }
@@ -422,13 +411,17 @@ pub mod Classify {
 #[cfg(feature = "ReactorBestEffort")]
 pub mod Failure {
 	use serde_json::Value;
-
-	use Store::Foundation::Discard::{self, Reason::DiscardReasonRow as Reason};
+	use Store::Foundation::Discard::{
+		self,
+		Reason::DiscardReasonRow as Reason,
+	};
 
 	use super::Accounting;
 
 	/// Map a Vine forwarding error to a static reason code.
-	pub fn ReasonOf(Error:&Vine::Error::VineError::ErrorVineError) -> &'static str {
+	pub fn ReasonOf(
+		Error: &Vine::Error::VineError::ErrorVineError,
+	) -> &'static str {
 		use Vine::Error::{
 			Delivery::ErrorDelivery as Delivery,
 			VineError::ErrorVineError as VineError,
@@ -442,7 +435,6 @@ pub mod Failure {
 			VineError::ClientNotConnected(_) => "CocoonDisconnected",
 
 			VineError::ConnectionFailed { .. }
-
 			| VineError::ConnectionLost(_) => "CocoonConnectionLost",
 
 			VineError::RequestCanceled { .. } => "CocoonRequestCanceled",
@@ -466,35 +458,28 @@ pub mod Failure {
 	/// Record a failed forwarded request and build its structured error naming
 	/// the reason, domain, command, route, detail and gap accounting.
 	pub fn RequestFailed(
-		Domain:&str,
+		Domain: &str,
 
-		Command:&str,
+		Command: &str,
 
-		ReasonCode:&'static str,
+		ReasonCode: &'static str,
 
-		Detail:&str,
+		Detail: &str,
 	) -> Result<Value, String> {
 		let Snapshot = Accounting::Shared()
 			.RecordRequestFailure(Domain, Command, ReasonCode, Detail);
 
 		crate::dev_log!(
 			"ipc",
-
 			"warn: IPC forward to Cocoon failed: reason='{}' domain='{}' \
 			 command='{}' detail='{}' gap_total={} gap_retained={} \
 			 gaps_evicted={}",
 			ReasonCode,
-
 			Domain,
-
 			Command,
-
 			Detail,
-
 			Snapshot.metrics.total(),
-
 			Snapshot.last_gaps.len(),
-
 			Snapshot.gaps_evicted
 		);
 
@@ -503,17 +488,11 @@ pub mod Failure {
 			 command='{}' route='cocoon-main' kind=request detail='{}' \
 			 gap_total={} gap_retained={} gaps_evicted={}",
 			ReasonCode,
-
 			Domain,
-
 			Command,
-
 			Detail,
-
 			Snapshot.metrics.total(),
-
 			Snapshot.last_gaps.len(),
-
 			Snapshot.gaps_evicted
 		))
 	}
@@ -521,35 +500,28 @@ pub mod Failure {
 	/// Record a degraded forwarded notification and answer a typed null
 	/// acknowledgement.
 	pub fn NotificationDegraded(
-		Domain:&str,
+		Domain: &str,
 
-		Command:&str,
+		Command: &str,
 
-		ReasonCode:&'static str,
+		ReasonCode: &'static str,
 
-		Detail:&str,
+		Detail: &str,
 	) -> Result<Value, String> {
 		let Snapshot = Accounting::Shared()
 			.RecordNotificationDegraded(Domain, Command, ReasonCode, Detail);
 
 		crate::dev_log!(
 			"ipc",
-
 			"warn: IPC forward notification degraded: reason='{}' domain='{}' \
 			 command='{}' detail='{}' gap_total={} gap_retained={} \
 			 gaps_evicted={}",
 			ReasonCode,
-
 			Domain,
-
 			Command,
-
 			Detail,
-
 			Snapshot.metrics.total(),
-
 			Snapshot.last_gaps.len(),
-
 			Snapshot.gaps_evicted
 		);
 
@@ -576,11 +548,11 @@ pub mod Forward {
 	/// request fails; notifications are submitted to the bounded best-effort
 	/// proactor and answer typed null acknowledgements.
 	pub async fn Send(
-		Domain:&'static str,
+		Domain: &'static str,
 
-		Command:&str,
+		Command: &str,
 
-		Payload:Value,
+		Payload: Value,
 	) -> Result<Value, String> {
 		crate::dev_log!("ipc", "{}: {} (→ Cocoon)", Domain, Command);
 
@@ -597,7 +569,6 @@ pub mod Forward {
 			if let Some(Detail) =
 				Hosted::Execution::Recovery::Outcome::Failure_Detail(
 					&Submitted,
-
 					"notification not accepted by proactor",
 				) {
 				Failure::NotificationDegraded(
@@ -620,26 +591,20 @@ pub mod Forward {
 			} else {
 				crate::dev_log!(
 					"ipc",
-
 					"{}: notification {} accepted by the Cocoon \
 					 best-effort proactor",
 					Domain,
-
 					Command
 				);
 
 				Failure::NotificationAccepted()
 			}
-		} else if Vine::Client::Connection::IsClientConnected::Fn(
-			"cocoon-main",
-		) {
+		} else if Vine::Client::Connection::IsClientConnected::Fn("cocoon-main")
+		{
 			match Vine::Client::Dispatch::SendRequest::Fn(
 				"cocoon-main",
-
 				Command.to_string(),
-
 				Payload,
-
 				10_000,
 			)
 			.await
@@ -651,11 +616,8 @@ pub mod Forward {
 
 					Failure::RequestFailed(
 						Domain,
-
 						Command,
-
 						Failure::ReasonOf(&Error),
-
 						&Detail,
 					)
 				},
@@ -663,21 +625,16 @@ pub mod Forward {
 		} else {
 			crate::dev_log!(
 				"ipc",
-
 				"{}: Cocoon disconnected - returning structured error for \
 				 request {}",
 				Domain,
-
 				Command
 			);
 
 			Failure::RequestFailed(
 				Domain,
-
 				Command,
-
 				"CocoonDisconnected",
-
 				"Cocoon sidecar 'cocoon-main' is not connected",
 			)
 		}
@@ -691,8 +648,10 @@ pub mod Deferred {
 	use std::fmt::Debug;
 
 	use serde_json::Value;
-
-	use Store::Foundation::Discard::{self, Reason::DiscardReasonRow as Reason};
+	use Store::Foundation::Discard::{
+		self,
+		Reason::DiscardReasonRow as Reason,
+	};
 
 	/// Build the outcome for a deferred command Cocoon rejected.
 	///
@@ -701,11 +660,11 @@ pub mod Deferred {
 	/// an explicit degraded gap and answer a typed degraded null
 	/// acknowledgement.
 	pub fn Rejected(
-		Command:&str,
+		Command: &str,
 
-		Tier:&str,
+		Tier: &str,
 
-		Error:&impl Debug,
+		Error: &impl Debug,
 	) -> Result<Value, String> {
 		let Flags = crate::IPC::ReactorCoverage::Shape::Flags::Fn(Command);
 
@@ -714,27 +673,20 @@ pub mod Deferred {
 		if Flags.is_notification() {
 			Gaps.record(
 				Command,
-
 				::Reactor::Coverage::Decision::Delegate,
-
 				"CocoonDeferredNotificationDegraded",
 			);
 
 			crate::dev_log!(
 				"ipc",
-
 				"warn: [NodeDeferred] notification {} deferred but Cocoon \
 				 rejected: {:?} (reason=CocoonDeferredNotificationDegraded, \
 				 route=NodeDeferred, tier={}, flags=0x{:X}, gap_total={}) - \
 				 returning degraded ack",
 				Command,
-
 				Error,
-
 				Tier,
-
 				Flags.bits(),
-
 				Gaps.total()
 			);
 
@@ -742,9 +694,7 @@ pub mod Deferred {
 		} else {
 			Gaps.record(
 				Command,
-
 				::Reactor::Coverage::Decision::Delegate,
-
 				"CocoonDeferredRejected",
 			);
 
@@ -754,20 +704,14 @@ pub mod Deferred {
 
 			crate::dev_log!(
 				"ipc",
-
 				"warn: [NodeDeferred] request {} deferred but Cocoon rejected: \
 				 {:?} (reason=CocoonDeferredRejected, route=NodeDeferred, \
 				 tier={}, flags=0x{:X}, gap_total={}, gap_count={})",
 				Command,
-
 				Error,
-
 				Tier,
-
 				Flags.bits(),
-
 				GapTotal,
-
 				GapCount
 			);
 
@@ -776,15 +720,10 @@ pub mod Deferred {
 				 method='{}' route='NodeDeferred' tier='{}' flags=0x{:X} \
 				 gap_total={} gap_count={} error={:?}",
 				Command,
-
 				Tier,
-
 				Flags.bits(),
-
 				GapTotal,
-
 				GapCount,
-
 				Error
 			))
 		}
@@ -796,7 +735,6 @@ mod Test {
 	use serde_json::{Value, json};
 
 	use crate::IPC::WindServiceHandlers::Shared::Utilities;
-
 	use super::{Accounting, Classify, Failure, Forward};
 
 	#[test]
@@ -828,11 +766,8 @@ mod Test {
 
 		let Outcome = Failure::RequestFailed(
 			"file",
-
 			"file:readFile",
-
 			"CocoonRequestTimeout",
-
 			"request timed out after 10000ms",
 		);
 
@@ -868,14 +803,10 @@ mod Test {
 		assert_eq!(
 			Failure::NotificationDegraded(
 				"telemetry",
-
 				"telemetry:log",
-
 				"CocoonNotificationDegraded",
-
 				"no Tokio runtime; notification not scheduled",
 			),
-
 			Ok(Value::Null)
 		);
 
@@ -906,11 +837,8 @@ mod Test {
 		for Index in 0..Recorded {
 			Recorder.RecordRequestFailure(
 				"test",
-
 				&format!("test:request{}", Index),
-
 				"CocoonRPCError",
-
 				&Long,
 			);
 		}
@@ -929,7 +857,6 @@ mod Test {
 
 		assert_eq!(
 			Snapshot.last_gaps[Accounting::GAP_CAPACITY - 1].command,
-
 			format!("test:request{}", Recorded - 1)
 		);
 
@@ -949,11 +876,8 @@ mod Test {
 
 		Recorder.RecordNotificationDegraded(
 			"test",
-
 			"telemetry:log",
-
 			"CocoonNotificationDegraded",
-
 			"no Tokio runtime",
 		);
 
@@ -969,13 +893,11 @@ mod Test {
 
 		assert_eq!(
 			Snapshot.last_gaps.last().map(|Gap| Gap.kind),
-
 			Some(Accounting::Kind::Notification)
 		);
 
 		assert_eq!(
 			Snapshot.last_gaps.last().map(|Gap| Gap.sequence),
-
 			Some((Recorded + 1) as u64)
 		);
 	}
@@ -986,19 +908,17 @@ mod Test {
 
 		assert_eq!(
 			Failure::ReasonOf(&VineError::RequestTimeout {
-				SideCarIdentifier:"cocoon-main".to_string(),
+				SideCarIdentifier: "cocoon-main".to_string(),
 
-				MethodName:"file:readFile".to_string(),
+				MethodName: "file:readFile".to_string(),
 
-				TimeoutMilliseconds:10_000,
+				TimeoutMilliseconds: 10_000,
 			}),
-
 			"CocoonRequestTimeout"
 		);
 
 		assert_eq!(
 			Failure::ReasonOf(&VineError::RPCError("boom".to_string())),
-
 			"CocoonRPCError"
 		);
 
@@ -1006,7 +926,6 @@ mod Test {
 			Failure::ReasonOf(&VineError::ClientNotConnected(
 				"cocoon-main".to_string()
 			)),
-
 			"CocoonDisconnected"
 		);
 	}
@@ -1017,9 +936,9 @@ mod Test {
 
 		let Command = "file:readFile".to_string();
 
-		let Arguments:Vec<Value> = vec![];
+		let Arguments: Vec<Value> = vec![];
 
-		let Outcome:Result<Value, String> =
+		let Outcome: Result<Value, String> =
 			forward_to_cocoon!("file", Command, Arguments);
 
 		let Error = Outcome.expect_err("disconnected request must be an error");
@@ -1042,7 +961,6 @@ mod Test {
 	async fn notification_forward_returns_typed_ack() {
 		assert_eq!(
 			Forward::Send("telemetry", "telemetry:log", json!([{}])).await,
-
 			Ok(Value::Null)
 		);
 	}
@@ -1051,8 +969,10 @@ mod Test {
 #[cfg(all(test, not(feature = "ReactorBestEffort")))]
 mod Test {
 	use serde_json::Value;
-
-	use Store::Foundation::Discard::{self, Reason::DiscardReasonRow as Reason};
+	use Store::Foundation::Discard::{
+		self,
+		Reason::DiscardReasonRow as Reason,
+	};
 
 	use crate::{IPC::WindServiceHandlers::Shared::Utilities, dev_log};
 
@@ -1060,9 +980,9 @@ mod Test {
 	async fn feature_off_disconnected_request_keeps_null_ack_shape() {
 		let Command = "file:readFile".to_string();
 
-		let Arguments:Vec<Value> = vec![];
+		let Arguments: Vec<Value> = vec![];
 
-		let Outcome:Result<Value, String> =
+		let Outcome: Result<Value, String> =
 			forward_to_cocoon!("file", Command, Arguments);
 
 		assert_eq!(Outcome, Ok(Value::Null));
@@ -1081,9 +1001,7 @@ mod DeferredTest {
 
 		let Outcome = Deferred::Rejected(
 			"cocoonforward:requestRejected",
-
 			"NodeDeferred",
-
 			&Error,
 		);
 
@@ -1108,12 +1026,9 @@ mod DeferredTest {
 		assert_eq!(
 			Deferred::Rejected(
 				"cocoonforward:onDidRejected",
-
 				"NodeDeferred",
-
 				&"Cocoon rejected the notification".to_string(),
 			),
-
 			Ok(Value::Null)
 		);
 

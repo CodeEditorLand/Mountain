@@ -1,14 +1,13 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Status::CreateLanguageStatusItemImpl: leaf
 
 impl MountainEnvironment {
-
 	/// Creates a language status item and returns its handle.
 	pub(crate) async fn CreateLanguageStatusItemImpl(
 		&self,
 
-		ID:String,
+		ID: String,
 
-		SelectorDTO:Value,
+		SelectorDTO: Value,
 	) -> Result<u32, Error_Common::ErrorCommon> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
@@ -60,13 +59,9 @@ use Common::{
 		Registry::ContractRegistryTrait as _,
 	},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

@@ -77,13 +77,12 @@ pub mod EmitInvocation;
 /// workspace state.
 #[cfg(not(feature = "ReactorWorkspaceState"))]
 pub fn Fn(
-	AppHandle:&AppHandle,
+	AppHandle: &AppHandle,
 
-	AppState:&ApplicationState,
+	AppState: &ApplicationState,
 
-	Target:&Target,
+	Target: &Target,
 ) -> Result<(), String> {
-
 	match Target {
 		Target::Path(Path) => EmitPath::Fn(AppHandle, AppState, Path),
 
@@ -106,13 +105,12 @@ pub fn Fn(
 /// directory target.
 #[cfg(feature = "ReactorWorkspaceState")]
 pub async fn Fn(
-	AppHandle:&AppHandle,
+	AppHandle: &AppHandle,
 
-	AppState:&ApplicationState,
+	AppState: &ApplicationState,
 
-	Target:&Target,
+	Target: &Target,
 ) -> Result<(), String> {
-
 	match Target {
 		Target::Path(Path) => EmitPath::Fn(AppHandle, AppState, Path).await,
 
@@ -131,5 +129,4 @@ pub async fn Fn(
 use tauri::AppHandle;
 
 use super::Parse::Target::Enum as Target;
-
 use crate::ApplicationState::State::ApplicationState::StateApplicationState as ApplicationState;

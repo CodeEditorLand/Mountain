@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	// `default()` must be valid outside a Tokio runtime: the handles start
 	// with empty snapshots and spawn no actor task.
 	let State = DebugState::default();

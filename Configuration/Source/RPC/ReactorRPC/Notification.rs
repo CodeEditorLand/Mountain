@@ -35,7 +35,6 @@
 use std::fmt::Display;
 
 use tonic::{Response, Status};
-
 use Vine::Generated::Empty;
 
 use super::{Classify::Kind, Observe::Outcome};
@@ -44,48 +43,43 @@ use super::{Classify::Kind, Observe::Outcome};
 /// generated `HandlerRegistry::STATE_CHANGING_NOTIFICATIONS` table (Maintain
 /// Codegen Sync derives it from the GenericNotification dispatcher result
 /// signatures and the generated RPC method facts; no hand list).
-pub const STATE_CHANGING:&[&str] =
+pub const STATE_CHANGING: &[&str] =
 	crate::IPC::Generated::HandlerRegistry::STATE_CHANGING_NOTIFICATIONS;
 
 /// Whether `method` names a state-changing notification.
-pub fn IsStateChanging(method:&str) -> bool { STATE_CHANGING.contains(&method) }
+pub fn IsStateChanging(method: &str) -> bool {
+	STATE_CHANGING.contains(&method)
+}
 
 /// Build the normal notification acknowledgement.
 fn Ack() -> Result<Response<Empty>, Status> { Ok(Response::new(Empty {})) }
 
 /// Record a handled notification acknowledged normally.
-pub fn Delivered(method:&str) {
-
+pub fn Delivered(method: &str) {
 	let classification = super::Classify::Notification(method, true);
 
 	super::Observe::Shared().RecordNotification(
 		method,
-
 		classification,
-
 		Outcome::Delivered,
 	);
 }
 
 /// Record a known notification whose handler signature cannot report failure
 /// as explicitly degraded/unverified.
-pub fn Degraded(method:&str) {
-
+pub fn Degraded(method: &str) {
 	let classification = super::Classify::Notification(method, true);
 
 	super::Observe::Shared().RecordNotification(
 		method,
-
 		classification,
-
 		Outcome::DegradedNotification,
 	);
 }
 
 /// Record an unknown notification as a bounded degradation/gap and still
 /// acknowledge the fire-and-forget frame.
-pub fn Unknown(method:&str) -> Result<Response<Empty>, Status> {
-
+pub fn Unknown(method: &str) -> Result<Response<Empty>, Status> {
 	let classification = super::Classify::Notification(method, false);
 
 	let outcome = if classification.kind == Kind::Gap {
@@ -96,9 +90,7 @@ pub fn Unknown(method:&str) -> Result<Response<Empty>, Status> {
 
 	super::Observe::Shared().RecordNotification(
 		method,
-
 		classification,
-
 		outcome,
 	);
 
@@ -106,21 +98,18 @@ pub fn Unknown(method:&str) -> Result<Response<Empty>, Status> {
 }
 
 /// Record and propagate a state-changing notification handler result.
-pub fn StateChanging<E:Display>(
-	method:&str,
+pub fn StateChanging<E: Display>(
+	method: &str,
 
-	result:Result<(), E>,
+	result: Result<(), E>,
 ) -> Result<Response<Empty>, Status> {
-
 	let classification = super::Classify::Notification(method, true);
 
 	match result {
 		Ok(()) => {
 			super::Observe::Shared().RecordNotification(
 				method,
-
 				classification,
-
 				Outcome::Delivered,
 			);
 
@@ -130,15 +119,12 @@ pub fn StateChanging<E:Display>(
 		Err(error) => {
 			super::Observe::Shared().RecordNotification(
 				method,
-
 				classification,
-
 				Outcome::Failed,
 			);
 
 			Err(Status::internal(format!(
 				"Notification '{}' failed: {}",
-
 				method, error
 			)))
 		},

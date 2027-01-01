@@ -34,7 +34,6 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::ProviderType,
 };
-
 use Reactor::{
 	Capability::Fallback,
 	Operation::{OperationError, OperationHandle, Operations, SubmitError},
@@ -59,37 +58,33 @@ use super::{
 	Shared,
 	State::{ProviderFailure, ProviderProactor, ProviderReply, State},
 };
-
 use crate::Environment::Language::ReactorProviders::Providers::Catalog::Catalog;
 
 /// One provider operation runtime bound to its completion proactor.
 pub struct Runtime {
-
 	/// Underlying `Reactor::Operation::Operations` handle.
-	operations:Operations<ProviderReply, ProviderFailure>,
+	operations: Operations<ProviderReply, ProviderFailure>,
 
 	/// Shared counters, ledger, broadcast channel and surface map.
-	state:Arc<State>,
+	state: Arc<State>,
 
 	/// Bounds, attempt policy and fallback policy.
-	config:Configuration,
+	config: Configuration,
 }
 
 /// One admitted provider operation that has not settled yet.
 pub struct Pending {
-
 	/// Generational key in the operation runtime.
-	key:RequestKey,
+	key: RequestKey,
 
 	/// Armed operation handle; `None` only while `Wait` owns it.
-	handle:Option<OperationHandle<ProviderReply, ProviderFailure>>,
+	handle: Option<OperationHandle<ProviderReply, ProviderFailure>>,
 
 	/// Shared state used to clean the surface map for non-control outcomes.
-	state:Arc<State>,
+	state: Arc<State>,
 }
 
 impl Pending {
-
 	/// The generational key for `Runtime::Cancel`.
 	pub fn Key(&self) -> RequestKey { self.key }
 
@@ -106,7 +101,6 @@ impl Pending {
 		// timed-out completions need the map entry until the proactor reads it.
 		if !matches!(
 			&result,
-
 			Err(OperationError::Cancelled) | Err(OperationError::TimedOut)
 		) {
 			self.state
@@ -137,21 +131,17 @@ impl Pending {
 }
 
 impl Runtime {
-
 	/// Build a runtime on the current Tokio runtime context.
-	pub fn New(config:Configuration) -> Self {
+	pub fn New(config: Configuration) -> Self {
 		let state = Arc::new(State::New(&config));
 
 		let state_for_sink = state.clone();
 
 		let (operations, _task) = spawn_operations(
-			ProviderProactor { state:state.clone() },
-
+			ProviderProactor { state: state.clone() },
 			config.capacity.max(1),
-
 			config.max_in_flight.max(1),
-
-			move |event:CompletionEvent| state_for_sink.Record_Event(&event),
+			move |event: CompletionEvent| state_for_sink.Record_Event(&event),
 		);
 
 		Self { operations, state, config }
@@ -159,7 +149,7 @@ impl Runtime {
 
 	/// The process-wide runtime on the shared Tokio runtime.
 	pub fn Shared() -> &'static Self {
-		static SHARED:OnceLock<Runtime> = OnceLock::new();
+		static SHARED: OnceLock<Runtime> = OnceLock::new();
 
 		SHARED.get_or_init(|| {
 			let _guard = Shared::Get().enter();
@@ -175,9 +165,9 @@ impl Runtime {
 	pub fn Submit(
 		&self,
 
-		invocation:Invocation,
+		invocation: Invocation,
 
-		invoker:Invoker,
+		invoker: Invoker,
 	) -> Result<Pending, Outcome> {
 		let kind = invocation.kind;
 
@@ -186,11 +176,9 @@ impl Runtime {
 		if method.is_empty() {
 			return Err(self.Gap(
 				Target::Kind(kind),
-
 				&method,
-
 				ProviderGap::InvalidRequest {
-					reason:"empty invocation method".to_string(),
+					reason: "empty invocation method".to_string(),
 				},
 			));
 		}
@@ -198,15 +186,13 @@ impl Runtime {
 		if invocation.sidecar.is_empty() {
 			return Err(self.Gap(
 				Target::Kind(kind),
-
 				&method,
-
 				ProviderGap::MissingExtHost {
-					kind:Kind_Label(kind),
+					kind: Kind_Label(kind),
 
-					method:method.clone(),
+					method: method.clone(),
 
-					sidecar:invocation.sidecar.clone(),
+					sidecar: invocation.sidecar.clone(),
 				},
 			));
 		}
@@ -214,13 +200,11 @@ impl Runtime {
 		let Some(descriptor) = Catalog::Current().descriptor(kind) else {
 			return Err(self.Gap(
 				Target::Kind(kind),
-
 				&method,
-
 				ProviderGap::Unsupported {
-					kind:Kind_Label(kind),
+					kind: Kind_Label(kind),
 
-					reason:"provider kind is not in the derived catalog"
+					reason: "provider kind is not in the derived catalog"
 						.to_string(),
 				},
 			));
@@ -229,11 +213,9 @@ impl Runtime {
 		if !descriptor.has_invocation() {
 			return Err(self.Gap(
 				Target::Kind(kind),
-
 				&method,
-
 				ProviderGap::Unsupported {
-					kind:Kind_Label(kind),
+					kind: Kind_Label(kind),
 
 					reason:
 						"no invocation surface was derived for the provider \
@@ -247,17 +229,14 @@ impl Runtime {
 			.invocation_methods
 			.iter()
 			.any(|candidate| *candidate == method.as_str())
-
 		{
 			return Err(self.Gap(
 				Target::Kind(kind),
-
 				&method,
-
 				ProviderGap::UnknownInvocation {
-					kind:Kind_Label(kind),
+					kind: Kind_Label(kind),
 
-					method:method.clone(),
+					method: method.clone(),
 				},
 			));
 		}
@@ -268,7 +247,7 @@ impl Runtime {
 
 		let factory_invocation = invocation;
 
-		let factory = move |_attempt:u32| {
+		let factory = move |_attempt: u32| {
 			let invocation = factory_invocation.clone();
 
 			let invoker = invoker.clone();
@@ -283,7 +262,7 @@ impl Runtime {
 						Ok(ProviderReply {
 							value,
 
-							target:Target::Kind(kind),
+							target: Target::Kind(kind),
 
 							method,
 						})
@@ -293,7 +272,7 @@ impl Runtime {
 						Err(ProviderFailure {
 							error,
 
-							target:Target::Kind(kind),
+							target: Target::Kind(kind),
 
 							method,
 						})
@@ -315,9 +294,9 @@ impl Runtime {
 				Ok(Pending {
 					key,
 
-					handle:Some(handle),
+					handle: Some(handle),
 
-					state:self.state.clone(),
+					state: self.state.clone(),
 				})
 			},
 
@@ -326,11 +305,9 @@ impl Runtime {
 
 				Err(self.Gap(
 					Target::Kind(kind),
-
 					&method,
-
 					ProviderGap::Overloaded {
-						max_in_flight:self.config.max_in_flight.max(1),
+						max_in_flight: self.config.max_in_flight.max(1),
 					},
 				))
 			},
@@ -351,9 +328,9 @@ impl Runtime {
 	pub fn Submit_Protocol(
 		&self,
 
-		invocation:ProtocolInvocation,
+		invocation: ProtocolInvocation,
 
-		invoker:ProtocolInvoker,
+		invoker: ProtocolInvoker,
 	) -> Result<Pending, Outcome> {
 		self.Submit_Protocol_Within(invocation, invoker, self.config.timeout)
 	}
@@ -367,11 +344,11 @@ impl Runtime {
 	pub fn Submit_Protocol_Within(
 		&self,
 
-		invocation:ProtocolInvocation,
+		invocation: ProtocolInvocation,
 
-		invoker:ProtocolInvoker,
+		invoker: ProtocolInvoker,
 
-		timeout:Duration,
+		timeout: Duration,
 	) -> Result<Pending, Outcome> {
 		let protocol = invocation.protocol.clone();
 
@@ -382,11 +359,9 @@ impl Runtime {
 		if method.is_empty() {
 			return Err(self.Gap(
 				target,
-
 				&method,
-
 				ProviderGap::InvalidRequest {
-					reason:"empty invocation method".to_string(),
+					reason: "empty invocation method".to_string(),
 				},
 			));
 		}
@@ -394,15 +369,13 @@ impl Runtime {
 		if invocation.sidecar.is_empty() {
 			return Err(self.Gap(
 				target,
-
 				&method,
-
 				ProviderGap::MissingExtHost {
-					kind:protocol.clone(),
+					kind: protocol.clone(),
 
-					method:method.clone(),
+					method: method.clone(),
 
-					sidecar:invocation.sidecar.clone(),
+					sidecar: invocation.sidecar.clone(),
 				},
 			));
 		}
@@ -410,13 +383,11 @@ impl Runtime {
 		let Some(descriptor) = Catalog::Current().protocol(&protocol) else {
 			return Err(self.Gap(
 				target,
-
 				&method,
-
 				ProviderGap::Unsupported {
-					kind:protocol.clone(),
+					kind: protocol.clone(),
 
-					reason:"protocol is not in the derived protocol catalog"
+					reason: "protocol is not in the derived protocol catalog"
 						.to_string(),
 				},
 			));
@@ -425,13 +396,11 @@ impl Runtime {
 		let Some(entry) = descriptor.method(&method) else {
 			return Err(self.Gap(
 				target,
-
 				&method,
-
 				ProviderGap::UnknownInvocation {
-					kind:protocol.clone(),
+					kind: protocol.clone(),
 
-					method:method.clone(),
+					method: method.clone(),
 				},
 			));
 		};
@@ -444,11 +413,9 @@ impl Runtime {
 		if !entry.request {
 			return Err(self.Gap(
 				target,
-
 				&method,
-
 				ProviderGap::InvalidRequest {
-					reason:format!(
+					reason: format!(
 						"protocol method {method} is a notification, not a \
 						 request"
 					),
@@ -460,7 +427,7 @@ impl Runtime {
 
 		let factory_invocation = invocation;
 
-		let factory = move |_attempt:u32| {
+		let factory = move |_attempt: u32| {
 			let invocation = factory_invocation.clone();
 
 			let invoker = invoker.clone();
@@ -493,9 +460,9 @@ impl Runtime {
 				Ok(Pending {
 					key,
 
-					handle:Some(handle),
+					handle: Some(handle),
 
-					state:self.state.clone(),
+					state: self.state.clone(),
 				})
 			},
 
@@ -504,11 +471,9 @@ impl Runtime {
 
 				Err(self.Gap(
 					target,
-
 					&method,
-
 					ProviderGap::Overloaded {
-						max_in_flight:self.config.max_in_flight.max(1),
+						max_in_flight: self.config.max_in_flight.max(1),
 					},
 				))
 			},
@@ -526,9 +491,9 @@ impl Runtime {
 	pub async fn Invoke(
 		&self,
 
-		invocation:Invocation,
+		invocation: Invocation,
 
-		invoker:Invoker,
+		invoker: Invoker,
 	) -> Outcome {
 		let fallback_invocation = invocation.clone();
 
@@ -549,9 +514,9 @@ impl Runtime {
 	pub async fn Invoke_Protocol(
 		&self,
 
-		invocation:ProtocolInvocation,
+		invocation: ProtocolInvocation,
 
-		invoker:ProtocolInvoker,
+		invoker: ProtocolInvoker,
 	) -> Outcome {
 		let fallback_invocation = invocation.clone();
 
@@ -563,9 +528,7 @@ impl Runtime {
 			Err(outcome) => {
 				self.Fallback_Protocol(
 					fallback_invocation,
-
 					fallback_invoker,
-
 					outcome,
 				)
 				.await
@@ -579,11 +542,11 @@ impl Runtime {
 	pub async fn Invoke_Protocol_Within(
 		&self,
 
-		invocation:ProtocolInvocation,
+		invocation: ProtocolInvocation,
 
-		invoker:ProtocolInvoker,
+		invoker: ProtocolInvoker,
 
-		timeout:Duration,
+		timeout: Duration,
 	) -> Outcome {
 		let fallback_invocation = invocation.clone();
 
@@ -595,9 +558,7 @@ impl Runtime {
 			Err(outcome) => {
 				self.Fallback_Protocol(
 					fallback_invocation,
-
 					fallback_invoker,
-
 					outcome,
 				)
 				.await
@@ -609,11 +570,11 @@ impl Runtime {
 	async fn Fallback(
 		&self,
 
-		invocation:Invocation,
+		invocation: Invocation,
 
-		invoker:Invoker,
+		invoker: Invoker,
 
-		gap_outcome:Outcome,
+		gap_outcome: Outcome,
 	) -> Outcome {
 		let eligible = matches!(
 			&gap_outcome,
@@ -646,11 +607,11 @@ impl Runtime {
 	async fn Fallback_Protocol(
 		&self,
 
-		invocation:ProtocolInvocation,
+		invocation: ProtocolInvocation,
 
-		invoker:ProtocolInvoker,
+		invoker: ProtocolInvoker,
 
-		gap_outcome:Outcome,
+		gap_outcome: Outcome,
 	) -> Outcome {
 		let eligible = matches!(
 			&gap_outcome,
@@ -685,7 +646,7 @@ impl Runtime {
 	pub fn MissingProvider(
 		&self,
 
-		kind:ProviderType::DTOProviderType,
+		kind: ProviderType::DTOProviderType,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		let outcome = self.ReportMissingProvider(kind);
 
@@ -697,18 +658,19 @@ impl Runtime {
 	}
 
 	/// Record and return a missing-provider gap without applying fallback.
-	pub fn ReportMissingProvider(&self, kind:ProviderType::DTOProviderType) -> Outcome {
+	pub fn ReportMissingProvider(
+		&self,
+		kind: ProviderType::DTOProviderType,
+	) -> Outcome {
 		self.Gap(
 			Target::Kind(kind),
-
 			"",
-
-			ProviderGap::MissingProvider { kind:Kind_Label(kind) },
+			ProviderGap::MissingProvider { kind: Kind_Label(kind) },
 		)
 	}
 
 	/// Cancel one live operation by key.
-	pub async fn Cancel(&self, key:RequestKey) -> bool {
+	pub async fn Cancel(&self, key: RequestKey) -> bool {
 		self.operations.cancel(key).await
 	}
 
@@ -729,25 +691,43 @@ impl Runtime {
 	/// Point-in-time counters of this runtime.
 	pub fn Metrics(&self) -> Metrics {
 		Metrics {
-			operations:self.operations.metrics(),
+			operations: self.operations.metrics(),
 
-			delivered:Common::Notice::ContainerCount::New(self.state.delivered.load(Ordering::Relaxed)),
+			delivered: Common::Notice::ContainerCount::New(
+				self.state.delivered.load(Ordering::Relaxed),
+			),
 
-			failed:Common::Notice::ContainerCount::New(self.state.failed.load(Ordering::Relaxed)),
+			failed: Common::Notice::ContainerCount::New(
+				self.state.failed.load(Ordering::Relaxed),
+			),
 
-			degraded:Common::Notice::ContainerCount::New(self.state.degraded.load(Ordering::Relaxed)),
+			degraded: Common::Notice::ContainerCount::New(
+				self.state.degraded.load(Ordering::Relaxed),
+			),
 
-			gaps:Common::Notice::ContainerCount::New(self.state.gaps.load(Ordering::Relaxed)),
+			gaps: Common::Notice::ContainerCount::New(
+				self.state.gaps.load(Ordering::Relaxed),
+			),
 
-			timed_out:Common::Notice::ContainerCount::New(self.state.timed_out.load(Ordering::Relaxed)),
+			timed_out: Common::Notice::ContainerCount::New(
+				self.state.timed_out.load(Ordering::Relaxed),
+			),
 
-			cancelled:Common::Notice::ContainerCount::New(self.state.cancelled.load(Ordering::Relaxed)),
+			cancelled: Common::Notice::ContainerCount::New(
+				self.state.cancelled.load(Ordering::Relaxed),
+			),
 
-			overloaded:Common::Notice::ContainerCount::New(self.state.overloaded.load(Ordering::Relaxed)),
+			overloaded: Common::Notice::ContainerCount::New(
+				self.state.overloaded.load(Ordering::Relaxed),
+			),
 
-			closed:Common::Notice::ContainerCount::New(self.state.closed.load(Ordering::Relaxed)),
+			closed: Common::Notice::ContainerCount::New(
+				self.state.closed.load(Ordering::Relaxed),
+			),
 
-			fallbacks:Common::Notice::ContainerCount::New(self.state.fallbacks.load(Ordering::Relaxed)),
+			fallbacks: Common::Notice::ContainerCount::New(
+				self.state.fallbacks.load(Ordering::Relaxed),
+			),
 		}
 	}
 
@@ -764,7 +744,7 @@ impl Runtime {
 	}
 
 	/// Record a structural gap and return its structured outcome.
-	fn Gap(&self, target:Target, method:&str, gap:ProviderGap) -> Outcome {
+	fn Gap(&self, target: Target, method: &str, gap: ProviderGap) -> Outcome {
 		self.state.Record_Gap(target, method, &gap);
 
 		Outcome::Gap(gap)

@@ -2,8 +2,7 @@
 
 /// Record the disabled set the boot path already applied to Cocoon's init
 /// payload, so the first runtime change diffs against the real state.
-pub fn Fn(Environment:&MountainEnvironment) {
-
+pub fn Fn(Environment: &MountainEnvironment) {
 	let Current = Disabled::Fn(Environment);
 
 	match Applied::Const.lock() {
@@ -22,7 +21,6 @@ use Common::{
 	Storage,
 	Storage::Provider::StorageProviderTrait as _,
 };
-
 use serde_json::{Value, json};
 
 use crate::{

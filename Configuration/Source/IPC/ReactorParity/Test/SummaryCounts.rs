@@ -9,10 +9,9 @@ use super::{
 
 #[test]
 fn Fn() {
-
 	let Catalog = Catalog::Current();
 
-	let Summary:&Summary = Catalog.summary();
+	let Summary: &Summary = Catalog.summary();
 
 	let Available = Catalog::available();
 
@@ -26,13 +25,11 @@ fn Fn() {
 
 	assert_eq!(
 		Summary.parity,
-
 		Catalog.plan().report(&Available, &Policy::Parity())
 	);
 
 	assert_eq!(
 		Summary.compatible,
-
 		Catalog.plan().report(&Available, &Policy::Compatible())
 	);
 
@@ -42,7 +39,6 @@ fn Fn() {
 			+ Summary.parity.degraded
 			+ Summary.parity.unverified
 			+ Summary.parity.gaps,
-
 		Summary.total
 	);
 
@@ -52,7 +48,6 @@ fn Fn() {
 			+ Summary.compatible.degraded
 			+ Summary.compatible.unverified
 			+ Summary.compatible.gaps,
-
 		Summary.total
 	);
 
@@ -61,7 +56,6 @@ fn Fn() {
 
 	for ((Label, Flag), Count) in
 		Source::Flags.iter().zip(Summary.sources.iter())
-
 	{
 		assert_eq!(Count.source, *Label);
 
@@ -75,19 +69,14 @@ fn Fn() {
 
 		assert_eq!(
 			Count.count, Expected,
-
 			"source count mismatch for {}",
-
 			Label
 		);
 
 		assert_eq!(
 			Summary.count(*Flag),
-
 			Expected,
-
 			"Summary::count mismatch for {}",
-
 			Label
 		);
 
@@ -108,7 +97,7 @@ fn Fn() {
 
 	assert_eq!(Summary.gaps, Summary.compatible.gap_endpoints);
 
-	let Structural:Vec<&'static str> = Catalog
+	let Structural: Vec<&'static str> = Catalog
 		.entries()
 		.iter()
 		.filter(|Entry| Entry.is_gap())
@@ -153,7 +142,12 @@ fn Fn() {
 
 	// Catalog::available matches the ReactorCommands plan's availability set.
 	#[cfg(feature = "ReactorCommands")]
-	assert_eq!(Available, crate::IPC::CommandRuntime::Plan::Available::Fn::<crate::IPC::CommandRuntime::Slice::File>());
+	assert_eq!(
+		Available,
+		crate::IPC::CommandRuntime::Plan::Available::Fn::<
+			crate::IPC::CommandRuntime::Slice::File,
+		>()
+	);
 
 	#[cfg(not(feature = "ReactorCommands"))]
 	assert!(Available.is_empty());

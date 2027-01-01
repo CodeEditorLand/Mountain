@@ -2,9 +2,8 @@
 
 #[cfg(not(feature = "ReactorTasks"))]
 impl RuntimeTasksRow {
-
 	/// Stores a fetched or resolved task DTO under its run-ID.
-	pub fn StoreTask(&self, id:u64, definition:Value) {
+	pub fn StoreTask(&self, id: u64, definition: Value) {
 		let _ = self.TaskDefinitions.insert(id, definition);
 
 		self.PruneTaskDefinitions();
@@ -13,7 +12,6 @@ impl RuntimeTasksRow {
 
 #[cfg(feature = "ReactorTasks")]
 impl RuntimeTasksRow {
-
 	/// Stores a fetched or resolved task DTO under its run-ID.
 	///
 	/// # Reactor mode
@@ -22,7 +20,7 @@ impl RuntimeTasksRow {
 	/// command to the task reactor and awaits the reply sent after the new
 	/// snapshot is published. The actor applies the same bounded
 	/// non-active-definition pruning as the default method.
-	pub async fn StoreTask(&self, id:u64, definition:Value) {
+	pub async fn StoreTask(&self, id: u64, definition: Value) {
 		self.Reactor.StoreTask(id, definition).await;
 	}
 }

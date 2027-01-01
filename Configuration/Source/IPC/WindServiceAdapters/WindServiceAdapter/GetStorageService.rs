@@ -1,5 +1,4 @@
 impl WindServiceAdaptersWindServiceAdapter {
-
 	/// Builds the Wind storage service from the runtime's storage provider.
 	///
 	/// Returns `Ok` unconditionally.
@@ -9,7 +8,7 @@ impl WindServiceAdaptersWindServiceAdapter {
 		dev_log!("ipc", "[WindServiceAdapters] Getting Wind storage service");
 
 		Ok(WindStorageService::new({
-			let Eliminated:Arc<dyn Storage::Provider::StorageProviderTrait> =
+			let Eliminated: Arc<dyn Storage::Provider::StorageProviderTrait> =
 				self.runtime.Environment.Require();
 
 			Eliminated

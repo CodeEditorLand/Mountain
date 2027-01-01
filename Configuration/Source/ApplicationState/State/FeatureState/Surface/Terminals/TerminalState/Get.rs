@@ -1,10 +1,9 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::Get: Get
 
 impl TerminalsTerminalState {
-
 	/// Gets a terminal by its ID.
 	#[cfg(not(feature = "ReactorTerminalState"))]
-	pub fn Get(&self, id:u64) -> Option<TerminalStateDTO> {
+	pub fn Get(&self, id: u64) -> Option<TerminalStateDTO> {
 		let Guard = self.Inner.lock();
 
 		Guard.ActiveTerminals.read(&id, |_, Terminal| Terminal.lock().clone())
@@ -12,7 +11,7 @@ impl TerminalsTerminalState {
 
 	/// Gets a terminal by its ID from the latest immutable snapshot.
 	#[cfg(feature = "ReactorTerminalState")]
-	pub fn Get(&self, id:u64) -> Option<TerminalStateDTO> {
+	pub fn Get(&self, id: u64) -> Option<TerminalStateDTO> {
 		self.Reactor.Read(|Snapshot| {
 			Snapshot
 				.ActiveTerminals

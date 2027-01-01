@@ -3,12 +3,11 @@
 /// Normalizes a stored `schemes` field (`"http"` or `["http", "https"]`) into
 /// lowercase, deduplicated, non-empty scheme names.
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal) fn Fn(
-	Value_:&Value,
+	Value_: &Value,
 ) -> Vec<String> {
+	let mut Schemes: Vec<String> = Vec::new();
 
-	let mut Schemes:Vec<String> = Vec::new();
-
-	let mut Push = |Raw:&str| {
+	let mut Push = |Raw: &str| {
 		let Scheme = Raw.trim().to_lowercase();
 
 		if !Scheme.is_empty() && !Schemes.contains(&Scheme) {

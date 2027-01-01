@@ -24,16 +24,15 @@
 /// of a stale `.code-workspace` path; `EnterWorkSpace` passes false because it
 /// records and hydrates its configuration path itself before broadcasting.
 #[cfg(not(feature = "ReactorWorkspaceState"))]
-pub fn Fn<R:tauri::Runtime>(
-	ApplicationHandle:&tauri::AppHandle<R>,
+pub fn Fn<R: tauri::Runtime>(
+	ApplicationHandle: &tauri::AppHandle<R>,
 
 	State:&crate::ApplicationState::State::ApplicationState::StateApplicationState,
 
-	Folders:Vec<WorkSpaceFolderStateDTO>,
+	Folders: Vec<WorkSpaceFolderStateDTO>,
 
-	ClearConfigurationPath:bool,
+	ClearConfigurationPath: bool,
 ) {
-
 	let PreviousIdentifier = super::WorkspaceMemento::CurrentIdentifier(State);
 
 	if ClearConfigurationPath {
@@ -52,16 +51,15 @@ pub fn Fn<R:tauri::Runtime>(
 /// workspace reactor, reconciles the workspace memento, then broadcasts the
 /// returned delta.
 #[cfg(feature = "ReactorWorkspaceState")]
-pub async fn Fn<R:tauri::Runtime>(
-	ApplicationHandle:&tauri::AppHandle<R>,
+pub async fn Fn<R: tauri::Runtime>(
+	ApplicationHandle: &tauri::AppHandle<R>,
 
 	State:&crate::ApplicationState::State::ApplicationState::StateApplicationState,
 
-	Folders:Vec<WorkSpaceFolderStateDTO>,
+	Folders: Vec<WorkSpaceFolderStateDTO>,
 
-	ClearConfigurationPath:bool,
+	ClearConfigurationPath: bool,
 ) {
-
 	let PreviousIdentifier = super::WorkspaceMemento::CurrentIdentifier(State);
 
 	if ClearConfigurationPath {
@@ -78,16 +76,15 @@ pub async fn Fn<R:tauri::Runtime>(
 
 /// Emits the broadcast, persists the additions and spawns the delta dispatch
 /// for a non-empty delta. An empty delta returns immediately.
-fn BroadcastAndNotify<R:tauri::Runtime>(
-	ApplicationHandle:&tauri::AppHandle<R>,
+fn BroadcastAndNotify<R: tauri::Runtime>(
+	ApplicationHandle: &tauri::AppHandle<R>,
 
 	State:&crate::ApplicationState::State::WorkspaceState::WorkspaceState::WorkspaceStateWorkspaceStateRow,
 
-	Added:Vec<WorkSpaceFolderStateDTO>,
+	Added: Vec<WorkSpaceFolderStateDTO>,
 
-	Removed:Vec<WorkSpaceFolderStateDTO>,
+	Removed: Vec<WorkSpaceFolderStateDTO>,
 ) {
-
 	// `tauri::Emitter` was previously imported here because the body
 	// called `.emit(...)` directly. Now routed through `LogSkyEmit`
 	// (which imports `Emitter` itself), so the local import would be
@@ -98,10 +95,10 @@ fn BroadcastAndNotify<R:tauri::Runtime>(
 		false => {},
 	}
 
-	let AddedWire:Vec<serde_json::Value> =
+	let AddedWire: Vec<serde_json::Value> =
 		Added.iter().map(FolderToWire).collect();
 
-	let RemovedWire:Vec<serde_json::Value> =
+	let RemovedWire: Vec<serde_json::Value> =
 		Removed.iter().map(FolderToWire).collect();
 
 	let Workspace = WorkspaceWire(State);
@@ -118,9 +115,7 @@ fn BroadcastAndNotify<R:tauri::Runtime>(
 
 	match LogSkyEmit(
 		ApplicationHandle,
-
 		SkyEvent::Enum::WorkSpacesChanged.AsStr(),
-
 		BroadcastPayload,
 	) {
 		Ok(()) => {},
@@ -128,7 +123,6 @@ fn BroadcastAndNotify<R:tauri::Runtime>(
 		Err(Error) => {
 			dev_log!(
 				"workspaces",
-
 				"warn: [LandFix:WsDelta] sky://workspaces/changed emit \
 				 failed: {}",
 				Error
@@ -143,7 +137,6 @@ fn BroadcastAndNotify<R:tauri::Runtime>(
 
 	let _ = Hosted::Execution::Spawn::Owned(
 		Hosted::Execution::Lane::ExecutionLane::Background,
-
 		async move {
 			DispatchDeltaWorkSpaceFolders(Added, Removed, Workspace).await;
 		},
@@ -151,9 +144,7 @@ fn BroadcastAndNotify<R:tauri::Runtime>(
 }
 
 use Common::IPC::SkyEvent;
-
 use serde_json::{Value, json};
-
 use Vine::Client;
 
 use crate::{

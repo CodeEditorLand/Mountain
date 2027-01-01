@@ -27,11 +27,10 @@
 ///
 /// Never returns `Err`.
 pub async fn Fn(
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	let RequestedPhase = ArgU64Or(&Arguments, 0, 1) as u8;
 
 	let Lifecycle = &RunTime.Environment.ApplicationState.Feature.Lifecycle;

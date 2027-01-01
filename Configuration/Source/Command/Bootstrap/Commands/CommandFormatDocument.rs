@@ -23,15 +23,14 @@
 
 /// A native command that orchestrates the "Format Document" action.
 pub(in crate::Command::Bootstrap) fn Fn(
-	_ApplicationHandle:AppHandle<Wry>,
+	_ApplicationHandle: AppHandle<Wry>,
 
-	_Window:WebviewWindow<Wry>,
+	_Window: WebviewWindow<Wry>,
 
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	_Argument:Value,
+	_Argument: Value,
 ) -> Pin<Box<dyn Future<Output = Result<Value, String>> + Send>> {
-
 	Box::pin(async move {
 		dev_log!("commands", "[Native Command] Executing Format Document...");
 
@@ -53,7 +52,6 @@ pub(in crate::Command::Bootstrap) fn Fn(
 			.Environment
 			.GetConfigurationValue(
 				Some("editor.tabSize".to_string()),
-
 				Overrides::DTOOverrides::default(),
 			)
 			.await
@@ -67,7 +65,6 @@ pub(in crate::Command::Bootstrap) fn Fn(
 			.Environment
 			.GetConfigurationValue(
 				Some("editor.insertSpaces".to_string()),
-
 				Overrides::DTOOverrides::default(),
 			)
 			.await
@@ -80,7 +77,7 @@ pub(in crate::Command::Bootstrap) fn Fn(
 		// 1. Get the formatting edits from the language feature provider.
 
 		match {
-			let Eliminated:Arc<dyn Registry::ContractRegistryTrait> =
+			let Eliminated: Arc<dyn Registry::ContractRegistryTrait> =
 				RunTime.Environment.Require();
 
 			Eliminated
@@ -93,7 +90,6 @@ pub(in crate::Command::Bootstrap) fn Fn(
 				if Edits.is_empty() {
 					dev_log!(
 						"commands",
-
 						"[Native Command] No formatting changes to apply."
 					);
 
@@ -109,16 +105,14 @@ pub(in crate::Command::Bootstrap) fn Fn(
 				// 3. Apply the workspace edit.
 				dev_log!(
 					"commands",
-
 					"[Native Command] Applying formatting edits..."
 				);
 
 				RunTime
 					.Run(ApplyEdit::Fn(RuntimeDTO {
-						Edits:vec![(
+						Edits: vec![(
 							serde_json::to_value(&URI)
 								.map_err(|Error| Error.to_string())?,
-
 							Edits
 								.into_iter()
 								.map(serde_json::to_value)
@@ -133,7 +127,6 @@ pub(in crate::Command::Bootstrap) fn Fn(
 			None => {
 				dev_log!(
 					"commands",
-
 					"[Native Command] No formatting provider found for this \
 					 document."
 				);
@@ -158,11 +151,8 @@ use Common::{
 	LanguageFeature::Registry,
 	Workspace::ApplyEdit,
 };
-
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, WebviewWindow, Wry};
-
 use url::Url;
 
 use crate::{

@@ -3,7 +3,6 @@
 use std::sync::Arc;
 
 use tokio::sync::mpsc;
-
 use tauri::AppHandle;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
@@ -12,18 +11,17 @@ use crate::Environment::MountainEnvironment::MountainEnvironment;
 ///
 /// Returns a sender that the event sink uses to schedule restarts.
 pub async fn Fn(
-    ApplicationHandle: &AppHandle,
+	ApplicationHandle: &AppHandle,
 
-    Environment: &Arc<MountainEnvironment>,
+	Environment: &Arc<MountainEnvironment>,
 ) -> mpsc::Sender<u64> {
+	let (Tx, mut Rx) = mpsc::channel::<u64>(8);
 
-    let (Tx, mut Rx) = mpsc::channel::<u64>(8);
+	let ApplicationHandle = ApplicationHandle.clone();
 
-    let ApplicationHandle = ApplicationHandle.clone();
+	let Environment = Arc::clone(Environment);
 
-    let Environment = Arc::clone(Environment);
-
-    crate::Hosted::Execution::Spawn::Owned(
+	crate::Hosted::Execution::Spawn::Owned(
         crate::Hosted::Execution::Lane::ExecutionLane::Background,
 
         async move {
@@ -60,5 +58,5 @@ pub async fn Fn(
         },
     ).expect("Hosted::Execution spawn requires a Tokio runtime");
 
-    Tx
+	Tx
 }

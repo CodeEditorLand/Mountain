@@ -10,9 +10,9 @@
 //!   JSON and returns the resolved UI language from
 //!   `EnvironmentProvider::ResolveLanguage` (`VSCODE_NLS_CONFIG`/`VSLANG`/
 //!   `LC_ALL`/`LANG`, normalized, default `en`).
-//! - `envlanguage` (`ImplSurface`) implements `Surface::Projection::Contract::Surface`
-//!   under `Surface_Generated`: `Handle(Args)` delegates to
-//!   `Effect::Resolve::Fn`.
+//! - `envlanguage` (`ImplSurface`) implements
+//!   `Surface::Projection::Contract::Surface` under `Surface_Generated`:
+//!   `Handle(Args)` delegates to `Effect::Resolve::Fn`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
 //!
 //! ## Limits

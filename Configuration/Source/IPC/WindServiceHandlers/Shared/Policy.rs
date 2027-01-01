@@ -17,11 +17,10 @@
 
 /// Dispatches one `policy:*` command, or `None` when unknown.
 pub fn Route(
-	Command:&str,
+	Command: &str,
 
-	_Arguments:&[Value],
+	_Arguments: &[Value],
 ) -> Option<Result<Value, String>> {
-
 	match Command {
 		"policy:serialize" => Some(Ok(json!({}))),
 
@@ -43,7 +42,6 @@ mod Test {
 	fn Policy_Serializes_Empty() {
 		assert_eq!(
 			Route("policy:serialize", &[]).expect("serialize arm").unwrap(),
-
 			json!({})
 		);
 

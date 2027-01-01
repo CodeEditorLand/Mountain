@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Shape_For_ArgKind` maps every `CommandDescriptor::ArgKind`
-//!   variant and `Shape_For_Domain_ArgKind` maps every
-//!   `CommandDescriptor::ArgKind` variant to the structural
-//!   shape its decoded value has. Both functions share one shape table:
+//! - `Shape_For_ArgKind` maps every `CommandDescriptor::ArgKind` variant and
+//!   `Shape_For_Domain_ArgKind` maps every `CommandDescriptor::ArgKind` variant
+//!   to the structural shape its decoded value has. Both functions share one
+//!   shape table:
 //!   - `Path` -> `string | { fsPath: string } | { path: string } |
 //!     { external: string }`: a plain path string or a URI-like object carrying
 //!     one of the string fields `PathExtraction` reads (extra fields are
@@ -46,41 +46,30 @@ use Reactor::Codec::Shape;
 
 #[cfg(feature = "ReactorCommands")]
 use crate::IPC::CommandDescriptor::ArgKind;
-
 #[cfg(feature = "ReactorDomainCommands")]
 use crate::IPC::CommandDescriptor::ArgKind as Domain_ArgKind;
 
 /// Structural shape for one `Path` argument.
 fn Path_Shape() -> Shape {
-
 	Shape::Union(vec![
 		Shape::String,
-
 		Shape::Object(vec![("fsPath".to_string(), Shape::String, false)]),
-
 		Shape::Object(vec![("path".to_string(), Shape::String, false)]),
-
 		Shape::Object(vec![("external".to_string(), Shape::String, false)]),
 	])
 }
 
 /// Structural shape for one `Content` argument.
 fn Content_Shape() -> Shape {
-
 	Shape::Union(vec![
 		Shape::String,
-
 		Shape::Array(Box::new(Shape::Any)),
-
 		Shape::Object(vec![(
 			"buffer".to_string(),
-
 			Shape::Union(vec![
 				Shape::String,
-
 				Shape::Array(Box::new(Shape::Any)),
 			]),
-
 			true,
 		)]),
 	])
@@ -88,8 +77,7 @@ fn Content_Shape() -> Shape {
 
 /// Structural shape for one declared `ReactorCommands` argument kind.
 #[cfg(feature = "ReactorCommands")]
-pub fn Shape_For_ArgKind(Kind:ArgKind::ArgumentKind) -> Shape {
-
+pub fn Shape_For_ArgKind(Kind: ArgKind::ArgumentKind) -> Shape {
 	match Kind {
 		ArgKind::ArgumentKind::Path => Path_Shape(),
 
@@ -107,8 +95,7 @@ pub fn Shape_For_ArgKind(Kind:ArgKind::ArgumentKind) -> Shape {
 
 /// Structural shape for one declared `ReactorDomainCommands` argument kind.
 #[cfg(feature = "ReactorDomainCommands")]
-pub fn Shape_For_Domain_ArgKind(Kind:Domain_ArgKind::ArgumentKind) -> Shape {
-
+pub fn Shape_For_Domain_ArgKind(Kind: Domain_ArgKind::ArgumentKind) -> Shape {
 	match Kind {
 		Domain_ArgKind::ArgumentKind::Path => Path_Shape(),
 

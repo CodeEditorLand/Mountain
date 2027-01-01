@@ -25,11 +25,10 @@
 //! - Missing or non-string fields are treated as empty.
 
 /// Computes `fsPath` with the drive letter lowercased.
-pub fn Fn(Components:&Value) -> String { Fn_With(Components, false) }
+pub fn Fn(Components: &Value) -> String { Fn_With(Components, false) }
 
 /// Computes `fsPath`, optionally keeping the drive letter case.
-pub fn Fn_With(Components:&Value, KeepDriveLetterCasing:bool) -> String {
-
+pub fn Fn_With(Components: &Value, KeepDriveLetterCasing: bool) -> String {
 	let Scheme = M!(Texted(Components, "scheme", ""));
 
 	let Authority = M!(Texted(Components, "authority", ""));
@@ -38,11 +37,8 @@ pub fn Fn_With(Components:&Value, KeepDriveLetterCasing:bool) -> String {
 
 	Hosted::URL::FS_Path::Fn_With(
 		&Scheme,
-
 		&Authority,
-
 		&Path,
-
 		KeepDriveLetterCasing,
 	)
 }

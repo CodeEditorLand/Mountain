@@ -29,7 +29,6 @@
 /// hook. Calling it again wraps the current hook, so it is meant to be called
 /// once at boot.
 pub fn Install() {
-
 	let Previous = panic::take_hook();
 
 	panic::set_hook(Box::new(move |Info| {
@@ -47,25 +46,19 @@ pub fn Install() {
 
 		let Line = format!(
 			"[PANIC] at {} (thread '{}'): {}",
-
 			(match Info.location() {
 				Some(Where) => {
 					format!(
 						"{}:{}:{}",
-
 						Where.file(),
-
 						Where.line(),
-
 						Where.column()
 					)
 				},
 
 				None => "unknown location".to_string(),
 			}),
-
 			thread::current().name().unwrap_or("<unnamed>").to_string(),
-
 			Message
 		);
 
@@ -79,7 +72,6 @@ pub fn Install() {
 			Some(Value) if Value != "0" => {
 				let Text = format!(
 					"[PANIC] backtrace:\n{}",
-
 					Backtrace::force_capture()
 				);
 
@@ -102,8 +94,7 @@ pub fn Install() {
 /// This path deliberately bypasses the `log` crate, the dev-log mutex and the
 /// panic hook's stderr writes: a panic raised by the logger while stdout and
 /// stderr are closed must still leave a durable record.
-fn Persist(Line:&str) {
-
+fn Persist(Line: &str) {
 	let Directory = match crate::IPC::DevLog::Path::AppDataPrefix::Fn() {
 		Some(Prefix) => {
 			std::path::PathBuf::from(Prefix)
@@ -116,7 +107,6 @@ fn Persist(Line:&str) {
 	if let Err(Why) = std::fs::create_dir_all(&Directory) {
 		Hosted::BestEffort_Stderr!(
 			"Mountain panic log directory {}: {Why}\n",
-
 			Directory.display()
 		);
 	}
@@ -125,7 +115,6 @@ fn Persist(Line:&str) {
 		.create(true)
 		.append(true)
 		.open(Directory.join("Mountain.panic.log"))
-
 	else {
 		return;
 	};

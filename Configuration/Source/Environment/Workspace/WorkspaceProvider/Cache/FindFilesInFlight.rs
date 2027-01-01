@@ -11,9 +11,9 @@
 /// same tree. The leader walks once, followers await and read the cache.
 pub(crate) fn Fn() -> &'static Mutex<BBTreeMap<FindFilesCacheKey, Arc<Notify>>>
 {
-
-	static InFlight:OnceLock<Mutex<BBTreeMap<FindFilesCacheKey, Arc<Notify>>>> =
-		OnceLock::new();
+	static InFlight: OnceLock<
+		Mutex<BBTreeMap<FindFilesCacheKey, Arc<Notify>>>,
+	> = OnceLock::new();
 
 	InFlight.get_or_init(|| Mutex::new(BBTreeMap::new()))
 }
@@ -61,4 +61,3 @@ use crate::{
 };
 
 use super::FindFilesCacheKey::CacheFindFilesCacheKey as FindFilesCacheKey;
-

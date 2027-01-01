@@ -1,25 +1,24 @@
 //! # LibraryMountain::ApplicationState::DTO::Document::DocumentStateDTO::CreateUnsafe: CreateUnsafe
 
 impl DocumentDocumentStateDTO {
-
 	/// Creates a new `Struct` without validation for internal use.
 	/// This should only be called with trusted data sources.
 	pub fn CreateUnsafe(
-		URI:Url,
+		URI: Url,
 
-		LanguageIdentifier:String,
+		LanguageIdentifier: String,
 
-		Lines:Vec<String>,
+		Lines: Vec<String>,
 
-		EOL:String,
+		EOL: String,
 
-		IsDirty:bool,
+		IsDirty: bool,
 
-		Encoding:String,
+		Encoding: String,
 
-		Version:i64,
+		Version: i64,
 
-		VersionIdentifier:i64,
+		VersionIdentifier: i64,
 	) -> Self {
 		Self {
 			EOL,
@@ -28,7 +27,7 @@ impl DocumentDocumentStateDTO {
 
 			IsDirty,
 
-			IsReadonly:false,
+			IsReadonly: false,
 
 			LanguageIdentifier,
 
@@ -44,11 +43,8 @@ impl DocumentDocumentStateDTO {
 }
 
 use Common::{Error::Common as Error_Common, Utility::URLSerializationHelper};
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::Value;
-
 use url::Url;
 
 use crate::{

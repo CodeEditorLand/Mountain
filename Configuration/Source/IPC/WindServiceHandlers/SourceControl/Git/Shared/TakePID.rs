@@ -14,8 +14,7 @@
 //!   liveness is not checked and a second call returns `None`.
 
 /// Removes and returns the PID registered for `<OperationID>`.
-pub fn Fn(OperationID:&str) -> Option<u32> {
-
+pub fn Fn(OperationID: &str) -> Option<u32> {
 	if OperationID.is_empty() {
 		return None;
 	}

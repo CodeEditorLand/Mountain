@@ -9,4 +9,4 @@
 //! - Milliseconds; advisory constant.
 
 /// Default timeout for operation cancellation
-pub const Const:u64 = 5000;
+pub const Const: u64 = 5000;

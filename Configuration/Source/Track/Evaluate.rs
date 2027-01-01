@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Predicate::TrackPredicateEnum, &str) -> Evaluation::TrackEvaluation`: delegates to
-//!   `Hosted::Predicate::Evaluate::Fn`.
+//! - `Fn(&Predicate::TrackPredicateEnum, &str) -> Evaluation::TrackEvaluation`:
+//!   delegates to `Hosted::Predicate::Evaluate::Fn`.
 //! - `MUST` answer `Unknown` for `Unsupported` for every method.
 //!
 //! ## Limits
@@ -12,8 +12,10 @@
 //!   rejection.
 
 /// Evaluate one form against one method name.
-pub fn Fn(Form:&Predicate::TrackPredicateEnum, Method:&str) -> Evaluation::TrackEvaluation {
-
+pub fn Fn(
+	Form: &Predicate::TrackPredicateEnum,
+	Method: &str,
+) -> Evaluation::TrackEvaluation {
 	Hosted::Predicate::Evaluate::Fn(Form, Method)
 }
 

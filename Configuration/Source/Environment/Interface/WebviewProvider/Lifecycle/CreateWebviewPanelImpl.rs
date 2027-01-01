@@ -3,36 +3,29 @@
 /// Lifecycle operations implementation for MountainEnvironment. Emits the
 /// `webview.create` OTLP span around the inner body.
 pub(crate) async fn Fn(
-	env:&MountainEnvironment,
+	env: &MountainEnvironment,
 
-	extension_data_value:Value,
+	extension_data_value: Value,
 
-	view_type:String,
+	view_type: String,
 
-	title:String,
+	title: String,
 
-	show_options_value:Value,
+	show_options_value: Value,
 
-	panel_options_value:Value,
+	panel_options_value: Value,
 
-	content_options_value:Value,
+	content_options_value: Value,
 ) -> Result<String, Error_Common::ErrorCommon> {
-
 	let Start = crate::IPC::DevLog::NowNano::Fn();
 
 	let Outcome = CreateWebviewPanelInner::Fn(
 		env,
-
 		extension_data_value,
-
 		view_type.clone(),
-
 		title,
-
 		show_options_value,
-
 		panel_options_value,
-
 		content_options_value,
 	)
 	.await;
@@ -45,16 +38,12 @@ pub(crate) async fn Fn(
 
 	crate::otel_span!(
 		Common::Generated::TelemetrySchema::Event::WebviewCreate.ID(),
-
 		Start,
-
 		&[
 			(
 				Common::Generated::TelemetrySchema::OTelAttributes::Viewtype,
-
 				view_type.as_str()
 			),
-
 			(Common::Generated::TelemetrySchema::OTelAttributes::Outcome, Kind)
 		]
 	);
@@ -63,9 +52,7 @@ pub(crate) async fn Fn(
 }
 
 use Common::{Error::Common as Error_Common, IPC::SkyEvent, Webview};
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager, WebviewWindowBuilder};
 
 use super::{
@@ -75,7 +62,6 @@ use super::{
 	},
 	CreateWebviewPanelInner,
 };
-
 use crate::{
 	ApplicationState::DTO::Surface::WebviewStateDTO::SurfaceWebviewStateDTO as WebviewStateDTO,
 	dev_log,

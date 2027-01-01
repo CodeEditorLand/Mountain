@@ -25,16 +25,14 @@
 
 /// Resolves the effective user configuration directory.
 pub fn Fn(
-	ApplicationHandle:&tauri::AppHandle,
+	ApplicationHandle: &tauri::AppHandle,
 ) -> Result<std::path::PathBuf, String> {
-
 	let Overrides = crate::CLI::LaunchOverrides::Get();
 
 	let Root = if let Some(Directory) = Overrides.UserDataDir.as_ref() {
 		Directory.clone()
 	} else if let Some(Value) =
 		Hosted::Environment::Read::String("USER_DATA_PATH")
-
 	{
 		if Value.trim().is_empty() {
 			ApplicationHandle

@@ -21,8 +21,7 @@
 ///
 /// Returns `Err(String)` when the path argument is missing, the directory
 /// cannot be opened, or an entry cannot be read.
-pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-
+pub async fn Fn(Arguments: Vec<Value>) -> Result<Value, String> {
 	let Path = extract_path_from_arg(
 		Arguments.get(0).ok_or("Missing directory path")?,
 	)?;
@@ -36,20 +35,20 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	let Port = Async::Adapter::New(Local::PortLocal::New());
 
-	let Entries = Port
-		.Read_Directory(std::path::Path::new(&Path))
-		.await
-		.map_err(|Error| {
-			match Error {
+	let Entries =
+		Port.Read_Directory(std::path::Path::new(&Path)).await.map_err(
+			|Error| {
+				match Error {
 				Error @ Hosted::File::Port::Error::PortErrorEnum::Not_Found(_) => {
 					format!("readdir: {} resource not found ({})", Path, Error)
 				},
 
 				Error => format!("Failed to readdir: {} ({})", Path, Error),
 			}
-		})?;
+			},
+		)?;
 
-	let mut Result:Vec<(String, u64)> = Entries
+	let mut Result: Vec<(String, u64)> = Entries
 		.into_iter()
 		.map(|Each| {
 			let FileType = match Each.Kind {
@@ -57,7 +56,8 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 				Entry_Kind::PortEntry_Kind::Directory => 2,
 
-				Entry_Kind::PortEntry_Kind::File | Entry_Kind::PortEntry_Kind::Unknown => 1,
+				Entry_Kind::PortEntry_Kind::File
+				| Entry_Kind::PortEntry_Kind::Unknown => 1,
 			};
 
 			(Each.Name, FileType)
@@ -77,7 +77,6 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 }
 
 use serde_json::{Value, json};
-
 use Hosted::File::Port::{Async, Async::PortAsync as _, Entry_Kind, Local};
 
 use crate::{

@@ -2,7 +2,6 @@
 
 /// `userDataSync:resetLocal`.
 pub fn Fn() -> Result<serde_json::Value, String> {
-
 	let _Store = super::super::State::RequireStore::Fn("resetLocal")?;
 
 	super::super::LocalData::Clear::Fn()?;

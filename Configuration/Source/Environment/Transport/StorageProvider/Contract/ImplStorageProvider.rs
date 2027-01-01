@@ -2,7 +2,6 @@
 
 #[async_trait]
 impl Storage::Provider::StorageProviderTrait for MountainEnvironment {
-
 	/// Retrieves a value from either global or workspace storage.
 	///
 	/// Returns `Ok(None)` for an empty key.
@@ -13,17 +12,14 @@ impl Storage::Provider::StorageProviderTrait for MountainEnvironment {
 	async fn GetStorageValue(
 		&self,
 
-		IsGlobalScope:bool,
+		IsGlobalScope: bool,
 
-		Key:&str,
+		Key: &str,
 	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		dev_log!(
 			"storage",
-
 			"[StorageProvider] Getting value from {} scope for key: {}",
-
 			(if IsGlobalScope { "Global" } else { "Workspace" }),
-
 			Key
 		);
 
@@ -34,8 +30,8 @@ impl Storage::Provider::StorageProviderTrait for MountainEnvironment {
 
 		if Key.len() > MaximumKeyBytes {
 			return Err(Error_Common::ErrorCommon::InvalidArgument {
-				ArgumentName:"Key".into(),
-				Reason:"Key length exceeds maximum allowed length of 1024 \
+				ArgumentName: "Key".into(),
+				Reason: "Key length exceeds maximum allowed length of 1024 \
 				        characters"
 					.into(),
 			});
@@ -75,9 +71,7 @@ impl Storage::Provider::StorageProviderTrait for MountainEnvironment {
 			Some(Stored) => {
 				match OpenStorageEntry(
 					Key,
-
 					&Stored,
-
 					Hosted::Time::Now_Millis::Fn(),
 				)
 				.await
@@ -93,30 +87,22 @@ impl Storage::Provider::StorageProviderTrait for MountainEnvironment {
 						#[cfg(not(feature = "ReactorMementos"))]
 						QueueStorageWrite(
 							self,
-
 							IsGlobalScope,
-
 							StorageMap.clone(),
 						);
 
 						#[cfg(feature = "ReactorMementos")]
 						QueueStorageWrite(
 							self,
-
 							IsGlobalScope,
-
 							StorageHandle.Snapshot(),
 						);
 
 						EmitStorageChanged(
 							self,
-
 							IsGlobalScope,
-
 							Some(Key),
-
 							true,
-
 							None,
 						);
 
@@ -145,11 +131,11 @@ impl Storage::Provider::StorageProviderTrait for MountainEnvironment {
 	async fn UpdateStorageValue(
 		&self,
 
-		IsGlobalScope:bool,
+		IsGlobalScope: bool,
 
-		Key:String,
+		Key: String,
 
-		ValueToSet:Option<Value>,
+		ValueToSet: Option<Value>,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		UpdateStorageValueInternal(self, IsGlobalScope, Key, ValueToSet, None)
 			.await
@@ -159,23 +145,19 @@ impl Storage::Provider::StorageProviderTrait for MountainEnvironment {
 	async fn UpdateStorageValueWithExpiry(
 		&self,
 
-		IsGlobalScope:bool,
+		IsGlobalScope: bool,
 
-		Key:String,
+		Key: String,
 
-		ValueToSet:Option<Value>,
+		ValueToSet: Option<Value>,
 
-		ExpiresAtUnixMilliseconds:Option<u64>,
+		ExpiresAtUnixMilliseconds: Option<u64>,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		UpdateStorageValueInternal(
 			self,
-
 			IsGlobalScope,
-
 			Key,
-
 			ValueToSet,
-
 			ExpiresAtUnixMilliseconds,
 		)
 		.await
@@ -185,13 +167,11 @@ impl Storage::Provider::StorageProviderTrait for MountainEnvironment {
 	async fn GetAllStorage(
 		&self,
 
-		IsGlobalScope:bool,
+		IsGlobalScope: bool,
 	) -> Result<Value, Error_Common::ErrorCommon> {
 		dev_log!(
 			"storage-verbose",
-
 			"[StorageProvider] Getting all values from {} scope.",
-
 			(if IsGlobalScope { "Global" } else { "Workspace" })
 		);
 
@@ -222,7 +202,7 @@ impl Storage::Provider::StorageProviderTrait for MountainEnvironment {
 		// Snapshot the entries first, then open any sealed/compressed/expiring
 		// envelopes. The scan closure is synchronous, so decryption cannot run
 		// inside it.
-		let mut Entries:Vec<(String, Value)> = Vec::new();
+		let mut Entries: Vec<(String, Value)> = Vec::new();
 
 		// swallow-policy: justified: in-memory map scan cannot fail; the scan
 		// result is informational
@@ -271,13 +251,9 @@ impl Storage::Provider::StorageProviderTrait for MountainEnvironment {
 			for Key in &ExpiredKeys {
 				EmitStorageChanged(
 					self,
-
 					IsGlobalScope,
-
 					Some(Key.as_str()),
-
 					true,
-
 					None,
 				);
 			}
@@ -296,19 +272,17 @@ impl Storage::Provider::StorageProviderTrait for MountainEnvironment {
 	async fn SetAllStorage(
 		&self,
 
-		IsGlobalScope:bool,
+		IsGlobalScope: bool,
 
-		FullState:Value,
+		FullState: Value,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		dev_log!(
 			"storage-verbose",
-
 			"[StorageProvider] Setting all values for {} scope.",
-
 			(if IsGlobalScope { "Global" } else { "Workspace" })
 		);
 
-		let mut DeserializedState:BBTreeMap<String, Value> =
+		let mut DeserializedState: BBTreeMap<String, Value> =
 			serde::Deserialize::deserialize(FullState)?;
 
 		// Reserved metadata supplied by the caller is dropped: the provider
@@ -326,7 +300,6 @@ impl Storage::Provider::StorageProviderTrait for MountainEnvironment {
 			if EncodedSize(Value) > MaximumValueBytes {
 				return Err(QuotaError(
 					"FullState",
-
 					format!(
 						"Value for key '{}' exceeds the maximum allowed size \
 						 of 10MB",
@@ -338,7 +311,7 @@ impl Storage::Provider::StorageProviderTrait for MountainEnvironment {
 
 		// Seal sensitive entries and compress large ones before they enter the
 		// map. Validate the quotas before mutating anything.
-		let ExistingKeys:Vec<String> =
+		let ExistingKeys: Vec<String> =
 			DeserializedState.keys().cloned().collect();
 
 		for ExistingKey in ExistingKeys {
@@ -385,14 +358,14 @@ impl Storage::Provider::StorageProviderTrait for MountainEnvironment {
 	async fn GetStorageKeys(
 		&self,
 
-		IsGlobalScope:bool,
+		IsGlobalScope: bool,
 	) -> Result<Vec<String>, Error_Common::ErrorCommon> {
-		let All = <Self as Storage::Provider::StorageProviderTrait>::GetAllStorage(
-			self,
-
-			IsGlobalScope,
-		)
-		.await?;
+		let All =
+			<Self as Storage::Provider::StorageProviderTrait>::GetAllStorage(
+				self,
+				IsGlobalScope,
+			)
+			.await?;
 
 		Ok(All
 			.as_object()
@@ -404,15 +377,17 @@ impl Storage::Provider::StorageProviderTrait for MountainEnvironment {
 	async fn GetStorageEntries(
 		&self,
 
-		IsGlobalScope:bool,
-	) -> Result<Vec<Storage::DTO::StorageEntry::DTOStorageEntry>, Error_Common::ErrorCommon>
-	{
-		let All = <Self as Storage::Provider::StorageProviderTrait>::GetAllStorage(
-			self,
-
-			IsGlobalScope,
-		)
-		.await?;
+		IsGlobalScope: bool,
+	) -> Result<
+		Vec<Storage::DTO::StorageEntry::DTOStorageEntry>,
+		Error_Common::ErrorCommon,
+	> {
+		let All =
+			<Self as Storage::Provider::StorageProviderTrait>::GetAllStorage(
+				self,
+				IsGlobalScope,
+			)
+			.await?;
 
 		Ok(All
 			.as_object()
@@ -421,11 +396,12 @@ impl Storage::Provider::StorageProviderTrait for MountainEnvironment {
 					.iter()
 					.map(|(Key, Value)| {
 						Storage::DTO::StorageEntry::DTOStorageEntry {
-							Key:Key.clone(),
-							Value:Value.clone(),
+							Key: Key.clone(),
+							Value: Value.clone(),
 						}
 					})
-					.collect::<Vec<Storage::DTO::StorageEntry::DTOStorageEntry>>()
+					.collect::<Vec<Storage::DTO::StorageEntry::DTOStorageEntry>>(
+					)
 			})
 			.unwrap_or_default())
 	}
@@ -435,11 +411,11 @@ impl Storage::Provider::StorageProviderTrait for MountainEnvironment {
 	async fn SetStorageExpiry(
 		&self,
 
-		IsGlobalScope:bool,
+		IsGlobalScope: bool,
 
-		Key:String,
+		Key: String,
 
-		ExpiresAtUnixMilliseconds:Option<u64>,
+		ExpiresAtUnixMilliseconds: Option<u64>,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		ValidateStorageKey(&Key)?;
 
@@ -482,10 +458,9 @@ impl Storage::Provider::StorageProviderTrait for MountainEnvironment {
 
 				None => {
 					return Err(Error_Common::ErrorCommon::InvalidArgument {
-						ArgumentName:"Key".into(),
-						Reason:format!(
+						ArgumentName: "Key".into(),
+						Reason: format!(
 							"Stored expiry envelope for '{}' has no value field",
-
 							Key
 						),
 					});
@@ -498,11 +473,8 @@ impl Storage::Provider::StorageProviderTrait for MountainEnvironment {
 
 		CheckSingleWriteQuota(
 			&StorageMap,
-
 			&Key,
-
 			Some(&NewStored),
-
 			"ExpiresAtUnixMilliseconds",
 		)?;
 
@@ -523,9 +495,7 @@ impl Storage::Provider::StorageProviderTrait for MountainEnvironment {
 
 		match OpenStorageEntry(
 			&Key,
-
 			&NewStoredForOpen,
-
 			Hosted::Time::Now_Millis::Fn(),
 		)
 		.await
@@ -533,13 +503,9 @@ impl Storage::Provider::StorageProviderTrait for MountainEnvironment {
 			OpenOutcome::Value(Value) => {
 				EmitStorageChanged(
 					self,
-
 					IsGlobalScope,
-
 					Some(Key.as_str()),
-
 					false,
-
 					Some(&Value),
 				);
 			},
@@ -556,21 +522,15 @@ impl Storage::Provider::StorageProviderTrait for MountainEnvironment {
 				#[cfg(feature = "ReactorMementos")]
 				QueueStorageWrite(
 					self,
-
 					IsGlobalScope,
-
 					StorageHandle.Snapshot(),
 				);
 
 				EmitStorageChanged(
 					self,
-
 					IsGlobalScope,
-
 					Some(Key.as_str()),
-
 					true,
-
 					None,
 				);
 			},
@@ -583,9 +543,9 @@ impl Storage::Provider::StorageProviderTrait for MountainEnvironment {
 	async fn GetStorageExpiry(
 		&self,
 
-		IsGlobalScope:bool,
+		IsGlobalScope: bool,
 
-		Key:&str,
+		Key: &str,
 	) -> Result<Option<u64>, Error_Common::ErrorCommon> {
 		if Key.is_empty() || IsReservedKey(Key) {
 			return Ok(None);
@@ -593,8 +553,8 @@ impl Storage::Provider::StorageProviderTrait for MountainEnvironment {
 
 		if Key.len() > MaximumKeyBytes {
 			return Err(Error_Common::ErrorCommon::InvalidArgument {
-				ArgumentName:"Key".into(),
-				Reason:"Key length exceeds maximum allowed length of 1024 \
+				ArgumentName: "Key".into(),
+				Reason: "Key length exceeds maximum allowed length of 1024 \
 				        characters"
 					.into(),
 			});
@@ -628,18 +588,18 @@ impl Storage::Provider::StorageProviderTrait for MountainEnvironment {
 	async fn SetStorageBinary(
 		&self,
 
-		IsGlobalScope:bool,
+		IsGlobalScope: bool,
 
-		Key:String,
+		Key: String,
 
-		Bytes:Vec<u8>,
+		Bytes: Vec<u8>,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		ValidateStorageKey(&Key)?;
 
 		if Bytes.len() > MaximumValueBytes {
 			return Err(Error_Common::ErrorCommon::InvalidArgument {
-				ArgumentName:"Bytes".into(),
-				Reason:"Binary value exceeds maximum allowed size of 10MB"
+				ArgumentName: "Bytes".into(),
+				Reason: "Binary value exceeds maximum allowed size of 10MB"
 					.into(),
 			});
 		}
@@ -691,13 +651,9 @@ impl Storage::Provider::StorageProviderTrait for MountainEnvironment {
 
 		EmitStorageChanged(
 			self,
-
 			IsGlobalScope,
-
 			Some(Key.as_str()),
-
 			false,
-
 			Some(&ValueToSet),
 		);
 
@@ -708,9 +664,9 @@ impl Storage::Provider::StorageProviderTrait for MountainEnvironment {
 	async fn GetStorageBinary(
 		&self,
 
-		IsGlobalScope:bool,
+		IsGlobalScope: bool,
 
-		Key:&str,
+		Key: &str,
 	) -> Result<Option<Vec<u8>>, Error_Common::ErrorCommon> {
 		if Key.is_empty() || IsReservedKey(Key) {
 			return Ok(None);
@@ -718,8 +674,8 @@ impl Storage::Provider::StorageProviderTrait for MountainEnvironment {
 
 		if Key.len() > MaximumKeyBytes {
 			return Err(Error_Common::ErrorCommon::InvalidArgument {
-				ArgumentName:"Key".into(),
-				Reason:"Key length exceeds maximum allowed length of 1024 \
+				ArgumentName: "Key".into(),
+				Reason: "Key length exceeds maximum allowed length of 1024 \
 				        characters"
 					.into(),
 			});
@@ -772,9 +728,7 @@ impl Storage::Provider::StorageProviderTrait for MountainEnvironment {
 				#[cfg(feature = "ReactorMementos")]
 				QueueStorageWrite(
 					self,
-
 					IsGlobalScope,
-
 					StorageHandle.Snapshot(),
 				);
 
@@ -791,9 +745,9 @@ impl Storage::Provider::StorageProviderTrait for MountainEnvironment {
 	async fn ApplyStorageTransaction(
 		&self,
 
-		IsGlobalScope:bool,
+		IsGlobalScope: bool,
 
-		Operations:Vec<(String, Option<Value>)>,
+		Operations: Vec<(String, Option<Value>)>,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		#[cfg(not(feature = "ReactorMementos"))]
 		let StorageMap = if IsGlobalScope {
@@ -822,12 +776,12 @@ impl Storage::Provider::StorageProviderTrait for MountainEnvironment {
 		// Stage every operation into a plain snapshot first. Any validation or
 		// quota failure returns before the live map is touched, so the
 		// rollback is simply "never mutate".
-		let mut Staged:BBTreeMap<String, Value> = StorageMap
+		let mut Staged: BBTreeMap<String, Value> = StorageMap
 			.range_cloned::<String, _>(..)
 			.filter(|(Key, _)| !IsReservedKey(Key))
 			.collect();
 
-		let mut Emitted:Vec<(String, bool, Option<Value>)> = Vec::new();
+		let mut Emitted: Vec<(String, bool, Option<Value>)> = Vec::new();
 
 		for (Key, ValueToSet) in Operations {
 			ValidateStorageKey(&Key)?;
@@ -835,14 +789,16 @@ impl Storage::Provider::StorageProviderTrait for MountainEnvironment {
 			match ValueToSet {
 				Some(Value) => {
 					if EncodedSize(&Value) > MaximumValueBytes {
-						return Err(Error_Common::ErrorCommon::InvalidArgument {
-							ArgumentName:"Operations".into(),
-							Reason:format!(
-								"Value for key '{}' exceeds the maximum \
+						return Err(
+							Error_Common::ErrorCommon::InvalidArgument {
+								ArgumentName: "Operations".into(),
+								Reason: format!(
+									"Value for key '{}' exceeds the maximum \
 								 allowed size of 10MB",
-								Key
-							),
-						});
+									Key
+								),
+							},
+						);
 					}
 
 					let Stored = PrepareStoredValue(&Key, &Value, None).await;
@@ -872,13 +828,9 @@ impl Storage::Provider::StorageProviderTrait for MountainEnvironment {
 		for (Key, Deleted, Value) in Emitted {
 			EmitStorageChanged(
 				self,
-
 				IsGlobalScope,
-
 				Some(Key.as_str()),
-
 				Deleted,
-
 				Value.as_ref(),
 			);
 		}
@@ -890,25 +842,24 @@ impl Storage::Provider::StorageProviderTrait for MountainEnvironment {
 	async fn RegisterStorageKeysToSync(
 		&self,
 
-		IsGlobalScope:bool,
+		IsGlobalScope: bool,
 
-		ExtensionID:String,
+		ExtensionID: String,
 
-		Keys:Vec<String>,
+		Keys: Vec<String>,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		if ExtensionID.is_empty() || ExtensionID.len() > 128 {
 			return Err(Error_Common::ErrorCommon::InvalidArgument {
-				ArgumentName:"ExtensionID".into(),
-				Reason:"ExtensionID must be between 1 and 128 bytes".into(),
+				ArgumentName: "ExtensionID".into(),
+				Reason: "ExtensionID must be between 1 and 128 bytes".into(),
 			});
 		}
 
 		if Keys.len() > MaximumSyncKeys {
 			return Err(Error_Common::ErrorCommon::InvalidArgument {
-				ArgumentName:"Keys".into(),
-				Reason:format!(
+				ArgumentName: "Keys".into(),
+				Reason: format!(
 					"At most {} keys may be registered for sync",
-
 					MaximumSyncKeys
 				),
 			});
@@ -940,7 +891,7 @@ impl Storage::Provider::StorageProviderTrait for MountainEnvironment {
 	async fn GetStorageSyncPayload(
 		&self,
 
-		IsGlobalScope:bool,
+		IsGlobalScope: bool,
 	) -> Result<Value, Error_Common::ErrorCommon> {
 		#[cfg(not(feature = "ReactorMementos"))]
 		let StorageMap = if IsGlobalScope {
@@ -1010,13 +961,9 @@ impl Storage::Provider::StorageProviderTrait for MountainEnvironment {
 			for Key in &ExpiredKeys {
 				EmitStorageChanged(
 					self,
-
 					IsGlobalScope,
-
 					Some(Key.as_str()),
-
 					true,
-
 					None,
 				);
 			}
@@ -1034,18 +981,17 @@ impl Storage::Provider::StorageProviderTrait for MountainEnvironment {
 	async fn ApplyStorageSyncPayload(
 		&self,
 
-		IsGlobalScope:bool,
+		IsGlobalScope: bool,
 
-		Payload:Value,
+		Payload: Value,
 	) -> Result<usize, Error_Common::ErrorCommon> {
 		if let Some(Version) =
 			Payload.get("schemaVersion").and_then(Value::as_u64)
-
 		{
 			if Version > CurrentSchemaVersion {
 				return Err(Error_Common::ErrorCommon::InvalidArgument {
-					ArgumentName:"Payload".into(),
-					Reason:format!(
+					ArgumentName: "Payload".into(),
+					Reason: format!(
 						"Sync payload schema version {} is newer than the \
 						 supported version {}",
 						Version, CurrentSchemaVersion
@@ -1058,8 +1004,8 @@ impl Storage::Provider::StorageProviderTrait for MountainEnvironment {
 
 		let Object = Entries.as_object().ok_or_else(|| {
 			Error_Common::ErrorCommon::InvalidArgument {
-				ArgumentName:"Payload".into(),
-				Reason:"Sync payload must contain an entries object".into(),
+				ArgumentName: "Payload".into(),
+				Reason: "Sync payload must contain an entries object".into(),
 			}
 		})?;
 
@@ -1087,7 +1033,7 @@ impl Storage::Provider::StorageProviderTrait for MountainEnvironment {
 	async fn OnDidChangeStorage(
 		&self,
 
-		ListenerHandle:u32,
+		ListenerHandle: u32,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe::Fn(
 			"storage.onDidChangeStorage",
@@ -1099,31 +1045,31 @@ impl Storage::Provider::StorageProviderTrait for MountainEnvironment {
 	}
 }
 
-use std::{io::{Read, Write}, path::PathBuf, sync::{
+use std::{
+	io::{Read, Write},
+	path::PathBuf,
+	sync::{
 		Arc,
 		Mutex,
 		OnceLock,
 		atomic::{AtomicBool, AtomicU64, Ordering},
-	}, time::{SystemTime, UNIX_EPOCH}};
+	},
+	time::{SystemTime, UNIX_EPOCH},
+};
 
 use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
-
 use Common::{
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Storage,
 	Storage::Provider::StorageProviderTrait as _,
 };
-
 use async_trait::async_trait;
-
 use flate2::{Compression, read::GzDecoder, write::GzEncoder};
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use tokio::fs;
+use bbtree::unsync::BBTreeMap;
 
 use super::super::{
 	super::super::{MountainEnvironment::MountainEnvironment, Utility},
@@ -1171,8 +1117,4 @@ use super::super::{
 		ValidateStorageKey::Fn as ValidateStorageKey,
 	},
 };
-
 use crate::dev_log;
-
-use bbtree::unsync::BBTreeMap;
-

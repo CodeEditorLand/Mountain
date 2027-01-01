@@ -1,12 +1,12 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Requests::ProvideStructuralDiff: leaf
 
 impl MountainEnvironment {
-
 	/// Provides a structural diff between two documents through the matching
 	/// `StructuralDiff` provider.
 	///
-	/// The `Registry::ContractRegistryTrait` contract does not declare this provider kind, so
-	/// the effect layer reaches the dispatch through this inherent helper.
+	/// The `Registry::ContractRegistryTrait` contract does not declare this
+	/// provider kind, so the effect layer reaches the dispatch through this
+	/// inherent helper.
 	///
 	/// # Errors
 	///
@@ -14,27 +14,22 @@ impl MountainEnvironment {
 	pub(crate) async fn ProvideStructuralDiff(
 		&self,
 
-		OriginalURI:Url,
+		OriginalURI: Url,
 
-		OriginalVersionDTO:Value,
+		OriginalVersionDTO: Value,
 
-		ModifiedURI:Url,
+		ModifiedURI: Url,
 
-		ModifiedVersionDTO:Value,
+		ModifiedVersionDTO: Value,
 
-		ContextDTO:Value,
+		ContextDTO: Value,
 	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideStructuralDiff::Fn(
 			self,
-
 			OriginalURI,
-
 			OriginalVersionDTO,
-
 			ModifiedURI,
-
 			ModifiedVersionDTO,
-
 			ContextDTO,
 		)
 		.await
@@ -60,15 +55,10 @@ use Common::{
 		Registry::ContractRegistryTrait as _,
 	},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
-
 use super::super::super::Support::FeatureMethods;

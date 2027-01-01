@@ -2,15 +2,13 @@
 
 #[cfg(not(feature = "ReactorOutput"))]
 impl Default for SurfaceOutputChannels {
-
 	fn default() -> Self {
 		dev_log!(
 			"output",
-
 			"[OutputChannelState] Initializing default output channel state..."
 		);
 
-		Self { OutputChannels:Arc::new(BBTreeMap::new()) }
+		Self { OutputChannels: Arc::new(BBTreeMap::new()) }
 	}
 }
 
@@ -19,15 +17,13 @@ impl Default for SurfaceOutputChannels {
 /// starts lazily on the first async write.
 #[cfg(feature = "ReactorOutput")]
 impl Default for SurfaceOutputChannels {
-
 	fn default() -> Self {
 		dev_log!(
 			"output",
-
 			"[OutputChannelState] Initializing default output channel state..."
 		);
 
-		Self { OutputChannels:super::Reactor::Handle::Handle::new() }
+		Self { OutputChannels: super::Reactor::Handle::Handle::new() }
 	}
 }
 

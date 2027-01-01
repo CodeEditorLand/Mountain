@@ -16,8 +16,7 @@
 ///
 /// Returns an error when no transport is installed or the transport refuses
 /// the event.
-pub fn Fn(Channel:&str, Payload:Value) -> Result<(), String> {
-
+pub fn Fn(Channel: &str, Payload: Value) -> Result<(), String> {
 	let Some(Transport) = Active::Fn() else {
 		return Err("Renderer transport not installed".to_string());
 	};
@@ -28,6 +27,9 @@ pub fn Fn(Channel:&str, Payload:Value) -> Result<(), String> {
 use serde_json::Value;
 
 use super::{
-	super::Contract::{RendererTransport, RendererTransport::ContractRendererTransport as _},
+	super::Contract::{
+		RendererTransport,
+		RendererTransport::ContractRendererTransport as _,
+	},
 	Active,
 };

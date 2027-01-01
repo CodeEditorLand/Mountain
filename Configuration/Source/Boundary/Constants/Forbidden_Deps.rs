@@ -2,4 +2,4 @@
 
 /// Research/driver crates the product build must never depend on.
 #[cfg(feature = "Surface_Generated")]
-pub const Const:[&str; 17] = Common::Boundary::Rule::ForbiddenDeps::Const;
+pub const Const: [&str; 17] = Common::Boundary::Rule::ForbiddenDeps::Const;

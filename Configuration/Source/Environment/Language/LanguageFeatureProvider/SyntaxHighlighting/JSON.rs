@@ -19,8 +19,7 @@
 use super::{Scan, Sink::Sink, Theme::Scope};
 
 /// Tokenizes `Source` as JSON or JSONC.
-pub fn Fn(Source:&str, AllowComments:bool, Sink:&mut Sink) {
-
+pub fn Fn(Source: &str, AllowComments: bool, Sink: &mut Sink) {
 	let Bytes = Source.as_bytes();
 
 	let Length = Bytes.len();
@@ -80,21 +79,13 @@ pub fn Fn(Source:&str, AllowComments:bool, Sink:&mut Sink) {
 			} else {
 				Pos = Scan::DelimitedEnd(
 					Source,
-
 					Pos,
-
 					1,
-
 					"\"",
-
 					false,
-
 					true,
-
 					false,
-
 					Scope::String,
-
 					Sink,
 				);
 			}
@@ -117,7 +108,6 @@ pub fn Fn(Source:&str, AllowComments:bool, Sink:&mut Sink) {
 
 			while End < Length
 				&& (Bytes[End].is_ascii_alphanumeric() || Bytes[End] == b'_')
-
 			{
 				End += 1;
 			}
@@ -155,8 +145,7 @@ pub fn Fn(Source:&str, AllowComments:bool, Sink:&mut Sink) {
 }
 
 /// End index of a JSON string starting at `Start` (the opening quote).
-fn StringEnd(Source:&str, Start:usize) -> usize {
-
+fn StringEnd(Source: &str, Start: usize) -> usize {
 	let Bytes = Source.as_bytes();
 
 	let Length = Bytes.len();
@@ -191,8 +180,7 @@ fn StringEnd(Source:&str, Start:usize) -> usize {
 }
 
 /// End index of a JSON number starting at `Start`.
-fn NumberEnd(Source:&str, Start:usize) -> usize {
-
+fn NumberEnd(Source: &str, Start: usize) -> usize {
 	let Bytes = Source.as_bytes();
 
 	let Length = Bytes.len();

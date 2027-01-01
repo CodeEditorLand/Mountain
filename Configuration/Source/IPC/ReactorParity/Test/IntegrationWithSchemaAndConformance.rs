@@ -6,7 +6,6 @@ use super::super::{Catalog::Catalog, Source::Source};
 
 #[test]
 fn Fn() {
-
 	let Catalog = Catalog::Current();
 
 	// Structural checks never promote a generated endpoint to Exact parity.
@@ -18,11 +17,8 @@ fn Fn() {
 			if Entry.sources.contains(Source::Descriptor) {
 				assert_eq!(
 					Report.fidelity_for(Entry.endpoint),
-
 					Fidelity::Exact,
-
 					"descriptor endpoint {} must be behaviourally certified",
-
 					Entry.endpoint
 				);
 
@@ -34,11 +30,8 @@ fn Fn() {
 			} else {
 				assert_eq!(
 					Report.fidelity_for(Entry.endpoint),
-
 					Fidelity::Unverified,
-
 					"generated endpoint {} has no behavioural certificate",
-
 					Entry.endpoint
 				);
 			}
@@ -49,12 +42,13 @@ fn Fn() {
 		// superset of the descriptor-backed catalog endpoints. Every
 		// descriptor endpoint must still be certified, and the per-entry loop
 		// above keeps every non-descriptor catalog endpoint Unverified.
-		let Exact = crate::IPC::ReactorConformance::Report::ExactEndpoints::Fn();
+		let Exact =
+			crate::IPC::ReactorConformance::Report::ExactEndpoints::Fn();
 
-		let Exact_Set:BBTreeSet<&str> =
+		let Exact_Set: BBTreeSet<&str> =
 			Exact.iter().map(String::as_str).collect();
 
-		let mut Expected:Vec<String> = Catalog
+		let mut Expected: Vec<String> = Catalog
 			.entries()
 			.iter()
 			.filter(|Entry| Entry.sources.contains(Source::Descriptor))
@@ -66,7 +60,6 @@ fn Fn() {
 		for Endpoint in &Expected {
 			assert!(
 				Exact_Set.contains(Endpoint.as_str()),
-
 				"descriptor endpoint {Endpoint} must be behaviourally certified"
 			);
 		}
@@ -84,7 +77,6 @@ fn Fn() {
 			let Descriptor = Schema.find(Entry.endpoint).unwrap_or_else(|| {
 				panic!(
 					"canonical schema is missing catalog endpoint {}",
-
 					Entry.endpoint
 				)
 			});
@@ -94,17 +86,13 @@ fn Fn() {
 
 				assert!(
 					Descriptor.capability.is_some(),
-
 					"{} needs capability metadata",
-
 					Entry.endpoint
 				);
 
 				assert!(
 					Descriptor.fallback.is_some(),
-
 					"{} needs fallback metadata",
-
 					Entry.endpoint
 				);
 			}

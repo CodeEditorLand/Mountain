@@ -90,11 +90,10 @@
 /// Returns `FileSystemNotFound` when the bootstrap bundle is missing and
 /// `IPCError` when the Node process cannot be spawned.
 pub(crate) async fn Fn(
-	ApplicationHandle:AppHandle,
+	ApplicationHandle: AppHandle,
 
-	Environment:Arc<MountainEnvironment>,
+	Environment: Arc<MountainEnvironment>,
 ) -> Result<(), Error_Common::ErrorCommon> {
-
 	Hosted::Platform::Process::Install_Exit_Hook();
 
 	let ScriptPath = super::ResolveBootstrapScript::Fn(&ApplicationHandle)?;
@@ -128,14 +127,12 @@ pub(crate) async fn Fn(
 
 	dev_log!(
 		"cocoon",
-
 		"[CocoonManagement] Cleared extension file-system provider registry \
 		 for fresh Cocoon"
 	);
 
 	dev_log!(
 		"cocoon",
-
 		"[CocoonManagement] Cleared reserved subscription registry for fresh \
 		 Cocoon"
 	);
@@ -152,9 +149,7 @@ pub(crate) async fn Fn(
 	// and left running.
 	super::SweepStaleCocoon::Fn::Fn(
 		super::super::Contract::CocoongRPCPort::Const,
-
 		&ResolvedNodeBinary.Path,
-
 		&ScriptPath,
 	);
 
@@ -249,13 +244,15 @@ pub(crate) async fn Fn(
 	let mut Command =
 		Hosted::Process::Specification::New(&ResolvedNodeBinary.Path);
 
-	let mut Arguments:Vec<String> = Vec::new();
+	let mut Arguments: Vec<String> = Vec::new();
 
 	// `--InspectExtensions` / `--InspectBreakExtensions` become Node's
 	// `--inspect[=host:port]` / `--inspect-brk[=host:port]` argument in front
 	// of the Cocoon bootstrap script, so the extension host publishes its
 	// inspector on the requested port (and pauses when `Break` was asked).
-	if let Some(Inspect) = crate::CLI::LaunchOverrides::Get().InspectExtensions.as_ref() {
+	if let Some(Inspect) =
+		crate::CLI::LaunchOverrides::Get().InspectExtensions.as_ref()
+	{
 		let Flag = match Inspect.Break {
 			true => "--inspect-brk",
 
@@ -286,7 +283,7 @@ pub(crate) async fn Fn(
 	let Restart_Tx =
 		super::SpawnRestartHandler::Fn(&ApplicationHandle, &Environment).await;
 
-	let Event_Sink:Hosted::Platform::Process::Supervisor::Event_Sink = {
+	let Event_Sink: Hosted::Platform::Process::Supervisor::Event_Sink = {
 		let Log_Forwarder = Arc::clone(&Log_Forwarder);
 
 		let Restart_Tx = Restart_Tx.clone();
@@ -308,7 +305,6 @@ pub(crate) async fn Fn(
 					if Lease_Attached {
 						dev_log!(
 							"cocoon",
-
 							"[CocoonManagement] Cocoon PID {} is owned by the \
 							 shared process lease",
 							PID
@@ -320,9 +316,7 @@ pub(crate) async fn Fn(
 
 					dev_log!(
 						"cocoon",
-
 						"[CocoonManagement] Cocoon process spawned [PID: {}]",
-
 						PID
 					);
 
@@ -332,12 +326,10 @@ pub(crate) async fn Fn(
 				Supervisor_Event::Lease_Failed { PID, Message, .. } => {
 					dev_log!(
 						"cocoon",
-
 						"warn: [CocoonManagement] failed to attach a \
 						 kill-on-close lease to Cocoon PID {}: {}; hard kill \
 						 falls back to tree termination",
 						PID,
-
 						Message
 					);
 				},
@@ -366,13 +358,10 @@ pub(crate) async fn Fn(
 
 					dev_log!(
 						"cocoon",
-
 						"warn: [CocoonHealth] Cocoon process crashed [PID: {}] \
 						 [Exit Code: {}] [Uptime: {}s]",
 						PID,
-
 						Exit_Code,
-
 						Elapsed.as_secs()
 					);
 
@@ -385,15 +374,12 @@ pub(crate) async fn Fn(
 
 					Health.AddIssue(HealthIssue::Custom(format!(
 						"ProcessCrashed (Exit code: {})",
-
 						Exit_Code
 					)));
 
 					dev_log!(
 						"cocoon",
-
 						"warn: [CocoonHealth] Health score: {}",
-
 						Health.HealthScore
 					);
 				},
@@ -406,7 +392,6 @@ pub(crate) async fn Fn(
 					if let Err(Error) = Restart_Tx.try_send(BackoffSecs) {
 						dev_log!(
 							"cocoon",
-
 							"warn: [CocoonHealth] Failed to schedule restart: \
 							 {:?}",
 							Error
@@ -415,11 +400,8 @@ pub(crate) async fn Fn(
 
 					dev_log!(
 						"cocoon",
-
 						"[CocoonHealth] Scheduling restart attempt {} in {}s",
-
 						Attempt,
-
 						BackoffSecs
 					);
 				},
@@ -431,7 +413,6 @@ pub(crate) async fn Fn(
 						Restart_Refusal::Suppressed => {
 							dev_log!(
 								"cocoon",
-
 								"[CocoonHealth] Restart suppressed for \
 								 deliberate shutdown/close"
 							);
@@ -463,9 +444,7 @@ pub(crate) async fn Fn(
 				Supervisor_Event::Failed { Message, .. } => {
 					dev_log!(
 						"cocoon",
-
 						"warn: [CocoonHealth] Error checking process status: {}",
-
 						Message
 					);
 
@@ -475,7 +454,6 @@ pub(crate) async fn Fn(
 
 					Health.AddIssue(HealthIssue::Custom(format!(
 						"ProcessCheckError: {}",
-
 						Message
 					)));
 				},
@@ -493,18 +471,18 @@ pub(crate) async fn Fn(
 		.With_Lease_Grace(Duration::from_millis(500))
 		.With_Restart(
 			Hosted::Platform::Process::Supervisor::Restart_Policy::Backoff {
-				Initial:Duration::from_secs(1),
+				Initial: Duration::from_secs(1),
 
-				Maximum:Duration::from_secs(16),
+				Maximum: Duration::from_secs(16),
 
 				Maximum_Attempts:
 					super::super::Contract::MaxRestartAttempts::Const,
 
-				Quiet_Window:Duration::from_secs(
+				Quiet_Window: Duration::from_secs(
 					super::super::Contract::RestartWindowSeconds::Const,
 				),
 
-				Reset_On_Start:true,
+				Reset_On_Start: true,
 			},
 		)
 		.With_Event_Sink(Event_Sink);
@@ -516,14 +494,12 @@ pub(crate) async fn Fn(
 
 			Err(Error) => {
 				return Err(Error_Common::ErrorCommon::IPCError {
-					Description:format!(
+					Description: format!(
 						"Failed to spawn Cocoon with node={} (source={}): \
 						 {}. Override with Pick=/absolute/path or install \
 						 Node.js.",
 						ResolvedNodeBinary.Path.display(),
-
 						ResolvedNodeBinary.Source.AsLabel(),
-
 						Error
 					),
 				});
@@ -537,7 +513,6 @@ pub(crate) async fn Fn(
 	// the Vine `cocoon-main` gRPC connect runs in a detached task below.
 	dev_log!(
 		"cocoon",
-
 		"[CocoonManagement] vanilla extension host shim spawned for {}; \
 		 self-handshaking over RPCProtocol",
 		crate::Relay::Target::Const.to_string()
@@ -553,7 +528,6 @@ pub(crate) async fn Fn(
 
 		dev_log!(
 			"cocoon",
-
 			"[CocoonManagement] Health monitor reset to active state"
 		);
 	}
@@ -561,11 +535,14 @@ pub(crate) async fn Fn(
 	// Start background health monitoring. Exit detection, crash recording and
 	// restart scheduling are owned by the supervisor actor and the event sink
 	// installed above.
-	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, super::super::Health::MonitorCocoonHealthTask::Fn::Fn()).expect("Hosted::Execution spawn requires a Tokio runtime");
+	Hosted::Execution::Spawn::Owned(
+		Hosted::Execution::Lane::ExecutionLane::Background,
+		super::super::Health::MonitorCocoonHealthTask::Fn::Fn(),
+	)
+	.expect("Hosted::Execution spawn requires a Tokio runtime");
 
 	dev_log!(
 		"cocoon",
-
 		"[CocoonManagement] Background health monitoring started"
 	);
 
@@ -577,7 +554,6 @@ pub(crate) async fn Fn(
 	// AirStart takes for Air.
 	let CocoonAddress = format!(
 		"http://127.0.0.1:{}",
-
 		super::super::Contract::CocoongRPCPort::Const
 	);
 
@@ -766,7 +742,6 @@ pub(crate) async fn Fn(
 use std::{sync::Arc, time::Duration};
 
 use Common::Error::Common as Error_Common;
-
 use tauri::AppHandle;
 
 use crate::{

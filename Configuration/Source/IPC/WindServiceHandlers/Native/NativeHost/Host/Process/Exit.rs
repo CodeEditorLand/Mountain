@@ -21,33 +21,30 @@
 
 /// Exits through the modelled shutdown funnel with the argument-0 exit code.
 pub async fn Fn(
-	ApplicationHandle:AppHandle,
+	ApplicationHandle: AppHandle,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	let Code =
 		(Arguments).get(0).and_then(::serde_json::Value::as_i64).unwrap_or(0)
-
 			as i32;
 
 	dev_log!("lifecycle", "nativeHost:exit code={}", Code);
 
 	crate::Binary::Shutdown::Exit::Fn(
 		&ApplicationHandle,
-
 		"IPCNativeHostExit",
-
 		Code,
 	);
 
 	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::DiscardReasonRow::New("NativeHost:Exit"),
+		Store::Foundation::Discard::Reason::DiscardReasonRow::New(
+			"NativeHost:Exit",
+		),
 	)
 }
 
 use serde_json::Value;
-
 use tauri::AppHandle;
 
 use crate::dev_log;

@@ -10,7 +10,6 @@
 //! - Overwrites an existing registration; no error channel.
 
 impl ServiceRegistryServiceRegistry {
-
 	/// Registers a plain-HTTP service with an optional health-check path.
 	///
 	/// # Examples
@@ -27,11 +26,11 @@ impl ServiceRegistryServiceRegistry {
 	pub fn register(
 		&self,
 
-		name:String,
+		name: String,
 
-		port:u16,
+		port: u16,
 
-		HealthCheckPath:Option<String>,
+		HealthCheckPath: Option<String>,
 	) {
 		self.RegisterWithOptions(name, port, None, false, HealthCheckPath);
 	}

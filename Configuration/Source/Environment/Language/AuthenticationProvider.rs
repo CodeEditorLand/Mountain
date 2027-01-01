@@ -2,10 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - Implements `Common::Authentication::ContractAuthentication` for `MountainEnvironment` on
-//!   top of `ApplicationState.Feature.MainThread.Services`
-//!   (`AuthenticationProviders`, `AuthenticationSessions`) and the existing
-//!   Cocoon reverse routes `ExtHostAuthentication$getSession` and
+//! - Implements `Common::Authentication::ContractAuthentication` for
+//!   `MountainEnvironment` on top of
+//!   `ApplicationState.Feature.MainThread.Services` (`AuthenticationProviders`,
+//!   `AuthenticationSessions`) and the existing Cocoon reverse routes
+//!   `ExtHostAuthentication$getSession` and
 //!   `ExtHostAuthentication$getAccounts`.
 //! - `RegisterAuthenticationProvider` stores `{ id, providerId, label, handle,
 //!   sidecar, options, registeredAt }` keyed by `ProviderID`;
@@ -118,17 +119,16 @@
 
 #[async_trait]
 impl Authentication::ContractAuthentication for MountainEnvironment {
-
 	/// Returns the first stored session matching `Scopes`, or asks the
 	/// extension host when the provider is registered.
 	async fn GetSession(
 		&self,
 
-		ProviderID:String,
+		ProviderID: String,
 
-		Scopes:Vec<String>,
+		Scopes: Vec<String>,
 
-		Options:Option<Value>,
+		Options: Option<Value>,
 	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
@@ -149,7 +149,6 @@ impl Authentication::ContractAuthentication for MountainEnvironment {
 		if let Some(Session) = Sessions
 			.into_iter()
 			.find(|Session| ScopesMatch::Fn(Session, &Scopes))
-
 		{
 			return Ok(Some(SerializeSession::Fn(&Session)?));
 		}
@@ -160,7 +159,7 @@ impl Authentication::ContractAuthentication for MountainEnvironment {
 
 		let Some(RunTime) = RuntimeOf::Fn(self) else {
 			return Err(Error_Common::ErrorCommon::IPCError {
-				Description:"ApplicationRunTime is not managed; cannot reach \
+				Description: "ApplicationRunTime is not managed; cannot reach \
 					the extension host authentication provider"
 					.to_string(),
 			});
@@ -172,19 +171,15 @@ impl Authentication::ContractAuthentication for MountainEnvironment {
 
 		let Answer = ProxyAuthentication(
 			self,
-
 			&RunTime,
-
 			"getSession",
-
 			json!([ProviderID, Scopes, OptionsValue]),
 		)
 		.await
 		.map_err(|Error| {
 			Error_Common::ErrorCommon::IPCError {
-				Description:format!(
+				Description: format!(
 					"Authentication.GetSession failed: {}",
-
 					Error
 				),
 			}
@@ -228,7 +223,7 @@ impl Authentication::ContractAuthentication for MountainEnvironment {
 	async fn GetAccounts(
 		&self,
 
-		ProviderID:String,
+		ProviderID: String,
 	) -> Result<Vec<Value>, Error_Common::ErrorCommon> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
@@ -245,9 +240,8 @@ impl Authentication::ContractAuthentication for MountainEnvironment {
 						serde_json::to_value(&Session.Account).map_err(
 							|Error| {
 								Error_Common::ErrorCommon::SerializationError {
-									Description:format!(
+									Description: format!(
 										"AuthenticationAccount: {}",
-
 										Error
 									),
 								}
@@ -266,7 +260,7 @@ impl Authentication::ContractAuthentication for MountainEnvironment {
 
 		let Some(RunTime) = RuntimeOf::Fn(self) else {
 			return Err(Error_Common::ErrorCommon::IPCError {
-				Description:"ApplicationRunTime is not managed; cannot reach \
+				Description: "ApplicationRunTime is not managed; cannot reach \
 					the extension host authentication provider"
 					.to_string(),
 			});
@@ -274,19 +268,15 @@ impl Authentication::ContractAuthentication for MountainEnvironment {
 
 		let Answer = ProxyAuthentication(
 			self,
-
 			&RunTime,
-
 			"getAccounts",
-
 			json!([ProviderID]),
 		)
 		.await
 		.map_err(|Error| {
 			Error_Common::ErrorCommon::IPCError {
-				Description:format!(
+				Description: format!(
 					"Authentication.GetAccounts failed: {}",
-
 					Error
 				),
 			}
@@ -299,20 +289,19 @@ impl Authentication::ContractAuthentication for MountainEnvironment {
 	async fn RegisterAuthenticationProvider(
 		&self,
 
-		ProviderID:String,
+		ProviderID: String,
 
-		Label:String,
+		Label: String,
 
-		ProviderHandle:u32,
+		ProviderHandle: u32,
 
-		SideCarIdentifier:String,
+		SideCarIdentifier: String,
 
-		Options:Option<Value>,
+		Options: Option<Value>,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		if ProviderID.is_empty() {
 			return Err(Invalid::Fn(
 				"ProviderID",
-
 				"An authentication provider requires a non-empty id"
 					.to_string(),
 			));
@@ -324,10 +313,8 @@ impl Authentication::ContractAuthentication for MountainEnvironment {
 				.MainThread
 				.Services
 				.AuthenticationProviders,
-
 			Insert(
 				ProviderID.clone(),
-
 				json!({
 					"handle": ProviderHandle,
 
@@ -353,13 +340,12 @@ impl Authentication::ContractAuthentication for MountainEnvironment {
 	async fn UnregisterAuthenticationProvider(
 		&self,
 
-		ProviderID:String,
+		ProviderID: String,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		crate::MainThreadWrite!(
 			State.AuthenticationProviders,
-
 			Remove(&ProviderID)
 		);
 
@@ -374,7 +360,6 @@ impl Authentication::ContractAuthentication for MountainEnvironment {
 
 			if let Some(Stored) = crate::MainThreadWrite!(
 				State.AuthenticationSessions,
-
 				Remove(&Key)
 			) {
 				Removed.push(Stored);
@@ -399,11 +384,11 @@ impl Authentication::ContractAuthentication for MountainEnvironment {
 	async fn CreateSession(
 		&self,
 
-		ProviderID:String,
+		ProviderID: String,
 
-		Scopes:Vec<String>,
+		Scopes: Vec<String>,
 
-		Options:Option<Value>,
+		Options: Option<Value>,
 	) -> Result<Value, Error_Common::ErrorCommon> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
@@ -416,14 +401,13 @@ impl Authentication::ContractAuthentication for MountainEnvironment {
 		if !State.AuthenticationProviders.Contains(&ProviderID) {
 			return Err(Invalid::Fn(
 				"ProviderID",
-
 				format!("Unknown authentication provider '{}'", ProviderID),
 			));
 		}
 
 		let Some(RunTime) = RuntimeOf::Fn(self) else {
 			return Err(Error_Common::ErrorCommon::IPCError {
-				Description:"ApplicationRunTime is not managed; cannot reach \
+				Description: "ApplicationRunTime is not managed; cannot reach \
 					the extension host authentication provider"
 					.to_string(),
 			});
@@ -435,19 +419,15 @@ impl Authentication::ContractAuthentication for MountainEnvironment {
 
 		let Answer = ProxyAuthentication(
 			self,
-
 			&RunTime,
-
 			"createSession",
-
 			json!([ProviderID, Scopes, OptionsValue]),
 		)
 		.await
 		.map_err(|Error| {
 			Error_Common::ErrorCommon::IPCError {
-				Description:format!(
+				Description: format!(
 					"Authentication.CreateSession failed: {}",
-
 					Error
 				),
 			}
@@ -455,7 +435,7 @@ impl Authentication::ContractAuthentication for MountainEnvironment {
 
 		if Answer.is_null() {
 			return Err(Error_Common::ErrorCommon::FeatureNotAvailable {
-				FeatureName:format!(
+				FeatureName: format!(
 					"Authentication::CreateSession for provider '{}' (the \
 					 extension host returned no session)",
 					ProviderID
@@ -479,21 +459,18 @@ impl Authentication::ContractAuthentication for MountainEnvironment {
 
 		let Serialized = serde_json::to_value(&Session).map_err(|Error| {
 			Error_Common::ErrorCommon::SerializationError {
-				Description:format!("AuthenticationSession: {}", Error),
+				Description: format!("AuthenticationSession: {}", Error),
 			}
 		})?;
 
 		crate::MainThreadWrite!(
 			State.AuthenticationSessions,
-
 			Insert(SessionKey::Fn(&ProviderID, &Session.ID), Serialized)
 		);
 
 		NotifySessionsChanged::Fn(
 			&ProviderID,
-
 			vec![Answer.clone()],
-
 			Vec::new(),
 		)
 		.await;
@@ -512,16 +489,14 @@ impl Authentication::ContractAuthentication for MountainEnvironment {
 	async fn RemoveSession(
 		&self,
 
-		ProviderID:String,
+		ProviderID: String,
 
-		SessionID:String,
+		SessionID: String,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		if !IsInternalProvider::Fn(&ProviderID)
-
 			&& State.AuthenticationProviders.Contains(&ProviderID)
-
 		{
 			let Some(RunTime) = RuntimeOf::Fn(self) else {
 				return Err(Error_Common::ErrorCommon::IPCError {
@@ -534,19 +509,15 @@ impl Authentication::ContractAuthentication for MountainEnvironment {
 
 			ProxyAuthentication(
 				self,
-
 				&RunTime,
-
 				"removeSession",
-
 				json!([ProviderID, SessionID]),
 			)
 			.await
 			.map_err(|Error| {
 				Error_Common::ErrorCommon::IPCError {
-					Description:format!(
+					Description: format!(
 						"Authentication.RemoveSession failed: {}",
-
 						Error
 					),
 				}
@@ -555,7 +526,6 @@ impl Authentication::ContractAuthentication for MountainEnvironment {
 
 		if let Some(Removed) = crate::MainThreadWrite!(
 			State.AuthenticationSessions,
-
 			Remove(&SessionKey::Fn(&ProviderID, &SessionID))
 		) {
 			NotifySessionsChanged::Fn(&ProviderID, Vec::new(), vec![Removed])
@@ -576,13 +546,12 @@ impl Authentication::ContractAuthentication for MountainEnvironment {
 	async fn ValidateToken(
 		&self,
 
-		ProviderID:String,
+		ProviderID: String,
 
-		Token:String,
+		Token: String,
 	) -> Result<Value, Error_Common::ErrorCommon> {
 		let Sessions = SessionsFor::Fn(
 			&self.ApplicationState.Feature.MainThread.Services,
-
 			&ProviderID,
 		)?;
 
@@ -615,13 +584,12 @@ impl Authentication::ContractAuthentication for MountainEnvironment {
 
 		Error_Common::ErrorCommon,
 
-	> {
+	>{
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		if IsInternalProvider::Fn(&ProviderID) {
 			if let Some(Session) =
 				SessionsFor::Fn(State, &ProviderID)?.into_iter().next()
-
 			{
 				return Ok(vec![Session]);
 			}
@@ -646,16 +614,14 @@ impl Authentication::ContractAuthentication for MountainEnvironment {
 			.collect();
 
 		if !Stored.is_empty()
-
 			|| !State.AuthenticationProviders.Contains(&ProviderID)
-
 		{
 			return Ok(Stored);
 		}
 
 		let Some(RunTime) = RuntimeOf::Fn(self) else {
 			return Err(Error_Common::ErrorCommon::IPCError {
-				Description:"ApplicationRunTime is not managed; cannot reach \
+				Description: "ApplicationRunTime is not managed; cannot reach \
 					the extension host authentication provider"
 					.to_string(),
 			});
@@ -667,19 +633,15 @@ impl Authentication::ContractAuthentication for MountainEnvironment {
 
 		let Answer = ProxyAuthentication(
 			self,
-
 			&RunTime,
-
 			"getSessions",
-
 			json!([ProviderID, Scopes, OptionsValue]),
 		)
 		.await
 		.map_err(|Error| {
 			Error_Common::ErrorCommon::IPCError {
-				Description:format!(
+				Description: format!(
 					"Authentication.GetSessions failed: {}",
-
 					Error
 				),
 			}
@@ -728,11 +690,10 @@ impl Authentication::ContractAuthentication for MountainEnvironment {
 	async fn OnDidChangeSessions(
 		&self,
 
-		ListenerHandle:u32,
+		ListenerHandle: u32,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"authentication.onDidChangeSessions",
-
 			ListenerHandle,
 		);
 
@@ -744,25 +705,24 @@ impl Authentication::ContractAuthentication for MountainEnvironment {
 	async fn GetSessionsFromChallenges(
 		&self,
 
-		ProviderID:String,
+		ProviderID: String,
 
-		Constraint:Value,
+		Constraint: Value,
 
-		Options:Option<Value>,
+		Options: Option<Value>,
 	) -> Result<Vec<Value>, Error_Common::ErrorCommon> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		if !State.AuthenticationProviders.Contains(&ProviderID) {
 			return Err(Invalid::Fn(
 				"ProviderID",
-
 				format!("Unknown authentication provider '{}'", ProviderID),
 			));
 		}
 
 		let Some(RunTime) = RuntimeOf::Fn(self) else {
 			return Err(Error_Common::ErrorCommon::IPCError {
-				Description:"ApplicationRunTime is not managed; cannot reach \
+				Description: "ApplicationRunTime is not managed; cannot reach \
 					the extension host authentication provider"
 					.to_string(),
 			});
@@ -774,19 +734,15 @@ impl Authentication::ContractAuthentication for MountainEnvironment {
 
 		let Answer = ProxyAuthentication(
 			self,
-
 			&RunTime,
-
 			"getSessionsFromChallenges",
-
 			json!([ProviderID, Constraint, OptionsValue]),
 		)
 		.await
 		.map_err(|Error| {
 			Error_Common::ErrorCommon::IPCError {
-				Description:format!(
+				Description: format!(
 					"Authentication.GetSessionsFromChallenges failed: {}",
-
 					Error
 				),
 			}
@@ -836,25 +792,24 @@ impl Authentication::ContractAuthentication for MountainEnvironment {
 	async fn CreateSessionFromChallenges(
 		&self,
 
-		ProviderID:String,
+		ProviderID: String,
 
-		Constraint:Value,
+		Constraint: Value,
 
-		Options:Option<Value>,
+		Options: Option<Value>,
 	) -> Result<Value, Error_Common::ErrorCommon> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		if !State.AuthenticationProviders.Contains(&ProviderID) {
 			return Err(Invalid::Fn(
 				"ProviderID",
-
 				format!("Unknown authentication provider '{}'", ProviderID),
 			));
 		}
 
 		let Some(RunTime) = RuntimeOf::Fn(self) else {
 			return Err(Error_Common::ErrorCommon::IPCError {
-				Description:"ApplicationRunTime is not managed; cannot reach \
+				Description: "ApplicationRunTime is not managed; cannot reach \
 					the extension host authentication provider"
 					.to_string(),
 			});
@@ -866,19 +821,15 @@ impl Authentication::ContractAuthentication for MountainEnvironment {
 
 		let Answer = ProxyAuthentication(
 			self,
-
 			&RunTime,
-
 			"createSessionFromChallenges",
-
 			json!([ProviderID, Constraint, OptionsValue]),
 		)
 		.await
 		.map_err(|Error| {
 			Error_Common::ErrorCommon::IPCError {
-				Description:format!(
+				Description: format!(
 					"Authentication.CreateSessionFromChallenges failed: {}",
-
 					Error
 				),
 			}
@@ -886,7 +837,7 @@ impl Authentication::ContractAuthentication for MountainEnvironment {
 
 		if Answer.is_null() {
 			return Err(Error_Common::ErrorCommon::FeatureNotAvailable {
-				FeatureName:format!(
+				FeatureName: format!(
 					"Authentication::CreateSessionFromChallenges for provider \
 					 '{}' (the extension host returned no session)",
 					ProviderID
@@ -910,21 +861,18 @@ impl Authentication::ContractAuthentication for MountainEnvironment {
 
 		let Serialized = serde_json::to_value(&Session).map_err(|Error| {
 			Error_Common::ErrorCommon::SerializationError {
-				Description:format!("AuthenticationSession: {}", Error),
+				Description: format!("AuthenticationSession: {}", Error),
 			}
 		})?;
 
 		crate::MainThreadWrite!(
 			State.AuthenticationSessions,
-
 			Insert(SessionKey::Fn(&ProviderID, &Session.ID), Serialized)
 		);
 
 		NotifySessionsChanged::Fn(
 			&ProviderID,
-
 			vec![Answer.clone()],
-
 			Vec::new(),
 		)
 		.await;
@@ -944,13 +892,13 @@ impl Authentication::ContractAuthentication for MountainEnvironment {
 	async fn RegisterDynamicAuthProvider(
 		&self,
 
-		ProviderID:String,
+		ProviderID: String,
 
-		Details:Value,
+		Details: Value,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		let Some(RunTime) = RuntimeOf::Fn(self) else {
 			return Err(Error_Common::ErrorCommon::IPCError {
-				Description:"ApplicationRunTime is not managed; cannot reach \
+				Description: "ApplicationRunTime is not managed; cannot reach \
 					the extension host authentication provider"
 					.to_string(),
 			});
@@ -985,19 +933,15 @@ impl Authentication::ContractAuthentication for MountainEnvironment {
 
 		ProxyAuthentication(
 			self,
-
 			&RunTime,
-
 			"registerDynamicAuthProvider",
-
 			Payload,
 		)
 		.await
 		.map_err(|Error| {
 			Error_Common::ErrorCommon::IPCError {
-				Description:format!(
+				Description: format!(
 					"Authentication.RegisterDynamicAuthProvider failed: {}",
-
 					Error
 				),
 			}
@@ -1010,10 +954,8 @@ impl Authentication::ContractAuthentication for MountainEnvironment {
 					.MainThread
 					.Services
 					.AuthenticationProviders,
-
 				Insert(
 					ProviderID.clone(),
-
 					json!({
 						"dynamic": true,
 						"handle": 0,
@@ -1036,11 +978,11 @@ impl Authentication::ContractAuthentication for MountainEnvironment {
 	async fn RegisterXaaAuthProvider(
 		&self,
 
-		Details:Value,
+		Details: Value,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		let Some(RunTime) = RuntimeOf::Fn(self) else {
 			return Err(Error_Common::ErrorCommon::IPCError {
-				Description:"ApplicationRunTime is not managed; cannot reach \
+				Description: "ApplicationRunTime is not managed; cannot reach \
 					the extension host authentication provider"
 					.to_string(),
 			});
@@ -1050,9 +992,8 @@ impl Authentication::ContractAuthentication for MountainEnvironment {
 			.await
 			.map_err(|Error| {
 				Error_Common::ErrorCommon::IPCError {
-					Description:format!(
+					Description: format!(
 						"Authentication.RegisterXaaAuthProvider failed: {}",
-
 						Error
 					),
 				}
@@ -1073,24 +1014,22 @@ impl Authentication::ContractAuthentication for MountainEnvironment {
 	async fn OnDidChangeDynamicAuthProviderTokens(
 		&self,
 
-		ProviderID:String,
+		ProviderID: String,
 
-		ClientID:Option<String>,
+		ClientID: Option<String>,
 
-		Tokens:Value,
+		Tokens: Value,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
-
 			"ExtHostAuthentication$onDidChangeDynamicAuthProviderTokens"
 				.to_string(),
-
 			json!([ProviderID, ClientID, Tokens]),
 		)
 		.await
 		.map_err(|Error| {
 			Error_Common::ErrorCommon::IPCError {
-				Description:format!(
+				Description: format!(
 					"Authentication.OnDidChangeDynamicAuthProviderTokens failed: \
 				 {}",
 					Error
@@ -1108,15 +1047,14 @@ impl Authentication::ContractAuthentication for MountainEnvironment {
 /// proactor; with the feature off it is the original 5 s `ProxyCocoon`
 /// request.
 async fn ProxyAuthentication(
-	Environment:&MountainEnvironment,
+	Environment: &MountainEnvironment,
 
-	RunTime:&Arc<ApplicationRunTime>,
+	RunTime: &Arc<ApplicationRunTime>,
 
-	Method:&str,
+	Method: &str,
 
-	Arguments:Value,
+	Arguments: Value,
 ) -> Result<Value, String> {
-
 	#[cfg(feature = "ReactorProviders")]
 	{
 		let _ = RunTime;
@@ -1135,13 +1073,9 @@ async fn ProxyAuthentication(
 	{
 		ProxyCocoon(
 			RunTime,
-
 			Target::Enum::ExtHostAuthentication,
-
 			Method,
-
 			Arguments,
-
 			5000,
 		)
 		.await

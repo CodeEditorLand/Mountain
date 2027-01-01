@@ -24,18 +24,17 @@
 #[derive(Deserialize, Debug, Clone, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct DocumentRPCRangeDTORowType {
-
 	/// Start line number (0-based)
-	pub StartLineNumber:usize,
+	pub StartLineNumber: usize,
 
 	/// Start column number (0-based)
-	pub StartColumn:usize,
+	pub StartColumn: usize,
 
 	/// End line number (0-based)
-	pub EndLineNumber:usize,
+	pub EndLineNumber: usize,
 
 	/// End column number (0-based)
-	pub EndColumn:usize,
+	pub EndColumn: usize,
 }
 
 mod MaxLineNumber;

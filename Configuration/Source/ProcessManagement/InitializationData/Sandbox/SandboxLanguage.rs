@@ -17,8 +17,7 @@
 /// memory layer included; multi-root workspaceFolder layers are not applied
 /// because this builder has no async environment), then the host environment,
 /// defaulting to `en`.
-pub(crate) fn Fn(State:&ApplicationState) -> String {
-
+pub(crate) fn Fn(State: &ApplicationState) -> String {
 	let Configured = State
 		.Configuration
 		.with_memory(|Memory| {

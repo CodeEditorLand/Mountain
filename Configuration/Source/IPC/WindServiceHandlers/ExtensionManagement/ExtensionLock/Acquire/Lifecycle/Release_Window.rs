@@ -1,8 +1,7 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::ExtensionLock::Acquire::Lifecycle::Release_Window: release window locks
 
 /// Releases every lock and waiter owned by one window.
-pub fn Fn(WindowID:&str) {
-
+pub fn Fn(WindowID: &str) {
 	#[cfg(not(feature = "ReactorExtensionLock"))]
 	{
 		let mut Table = Map::Fn().lock();

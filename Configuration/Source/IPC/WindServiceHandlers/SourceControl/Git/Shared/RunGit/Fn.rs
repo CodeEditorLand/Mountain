@@ -30,18 +30,15 @@
 /// spawning or waiting fails, or when the total deadline expires.
 #[cfg(feature = "ReactorGitProcess")]
 async fn Run_Reactor(
-	OperationID:&str,
+	OperationID: &str,
 
-	Args:&[String],
+	Args: &[String],
 
-	CWD:Option<&str>,
+	CWD: Option<&str>,
 ) -> Result<(i32, String, String), String> {
-
 	crate::IPC::WindServiceHandlers::SourceControl::Git::Process::Execute(
 		OperationID,
-
 		Args,
-
 		CWD,
 	)
 	.await
@@ -56,22 +53,17 @@ async fn Run_Reactor(
 /// timeout expires.
 #[cfg(not(feature = "ReactorGitProcess"))]
 async fn Run_Legacy(
-	OperationID:&str,
+	OperationID: &str,
 
-	Args:&[String],
+	Args: &[String],
 
-	CWD:Option<&str>,
+	CWD: Option<&str>,
 ) -> Result<(i32, String, String), String> {
-
 	dev_log!(
 		"git",
-
 		"[Git] exec-begin op={} cwd={} Arguments=[{}]",
-
 		OperationID,
-
 		CWD.unwrap_or("<inherit>"),
-
 		Args.join(" ")
 	);
 
@@ -87,10 +79,8 @@ async fn Run_Legacy(
 
 	let Output = Hosted::Process::Run::Await_Observed(
 		&Specification,
-
 		&Hosted::Process::Cancellation::New(),
-
-		&|PID:u32| {
+		&|PID: u32| {
 			RegisterPID(OperationID, PID);
 
 			// Publish the operation id so a `Cancel` envelope naming this
@@ -110,13 +100,9 @@ async fn Run_Legacy(
 		if matches!(&Error, Hosted::Process::Error::Spawn { .. }) {
 			dev_log!(
 				"git",
-
 				"[Git] exec-spawn-fail op={} Arguments=[{}] error={}",
-
 				OperationID,
-
 				Args.join(" "),
-
 				Error
 			);
 
@@ -131,21 +117,15 @@ async fn Run_Legacy(
 	if Output.Status == Hosted::Process::Status::TimedOut {
 		dev_log!(
 			"git",
-
 			"warn: [Git] exec-timeout op={} Arguments=[{}] after {}s - subprocess killed",
-
 			OperationID,
-
 			Args.join(" "),
-
 			GitExecTimeout.as_secs()
 		);
 
 		return Err(format!(
 			"git exec timed out after {}s: git {}",
-
 			GitExecTimeout.as_secs(),
-
 			Args.join(" ")
 		));
 	}
@@ -158,17 +138,11 @@ async fn Run_Legacy(
 
 	dev_log!(
 		"git",
-
 		"[Git] exec-done op={} Arguments=[{}] exit={} stdout={}B stderr={}B",
-
 		OperationID,
-
 		Args.join(" "),
-
 		ExitCode,
-
 		Stdout.len(),
-
 		Stderr.len()
 	);
 
@@ -184,7 +158,6 @@ use super::{
 	},
 	GitExecTimeout::Const as GitExecTimeout,
 };
-
 #[cfg(not(feature = "ReactorGitProcess"))]
 use crate::dev_log;
 
@@ -201,13 +174,12 @@ use crate::dev_log;
 /// Returns an error string when spawning or waiting fails, when the actor is
 /// closed or overloaded, or when the 30 s timeout expires.
 pub async fn Fn(
-	OperationID:&str,
+	OperationID: &str,
 
-	Args:&[String],
+	Args: &[String],
 
-	CWD:Option<&str>,
+	CWD: Option<&str>,
 ) -> Result<(i32, String, String), String> {
-
 	#[cfg(feature = "ReactorGitProcess")]
 	return Run_Reactor(OperationID, Args, CWD).await;
 

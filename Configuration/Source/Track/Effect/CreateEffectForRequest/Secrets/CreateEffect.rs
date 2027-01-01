@@ -9,10 +9,11 @@
 //! - All arms call `SecretsWorkbench::Run` (the generic
 //!   `Bridge<RequestResponse>` over the generated
 //!   `HostBoundaryIPC:IPC.secrets:workbench` SurfaceDescriptor row, which calls
-//!   `Common::Secret::Provider::Trait` under `Editor::Secrets::Namespace::Const`
-//!   with `Editor::Secrets::Key::Extension(extensionId, key)` keys), so the
-//!   fallback effect path shares the keyring entries and the Surface runtime
-//!   with `context.secrets` and the `secrets:workbench` channel.
+//!   `Common::Secret::Provider::Trait` under
+//!   `Editor::Secrets::Namespace::Const` with
+//!   `Editor::Secrets::Key::Extension(extensionId, key)` keys), so the fallback
+//!   effect path shares the keyring entries and the Surface runtime with
+//!   `context.secrets` and the `secrets:workbench` channel.
 //! - `getKeys` calls `Secret::Provider::Trait::GetSecretKeys` and returns the
 //!   session key list for the extension (`[]` when no key was written in this
 //!   process); a provider failure resolves to `Err(String)`.
@@ -40,16 +41,15 @@
 /// `MethodName` is not matched.
 ///
 /// The returned effect resolves to the provider result or its error string.
-pub fn Fn<R:Runtime>(
-	MethodName:&str,
+pub fn Fn<R: Runtime>(
+	MethodName: &str,
 
-	Parameters:Value,
+	Parameters: Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		"secrets.get" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Secret::Provider::SecretProviderTrait> =
+				let provider: Arc<dyn Secret::Provider::SecretProviderTrait> =
 					run_time.Environment.Require();
 
 				let (Key, ExtensionID) = ExtractSecretKey(&Parameters);
@@ -61,13 +61,17 @@ pub fn Fn<R:Runtime>(
 						&Key,
 					);
 
-				Run_Secret(provider.as_ref(), vec![json!("get"), json!(FullKey)]).await
+				Run_Secret(
+					provider.as_ref(),
+					vec![json!("get"), json!(FullKey)],
+				)
+				.await
 			})
 		},
 
 		"secrets.store" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Secret::Provider::SecretProviderTrait> =
+				let provider: Arc<dyn Secret::Provider::SecretProviderTrait> =
 					run_time.Environment.Require();
 
 				let (Key, ExtensionID) = ExtractSecretKey(&Parameters);
@@ -89,7 +93,6 @@ pub fn Fn<R:Runtime>(
 
 				Run_Secret(
 					provider.as_ref(),
-
 					vec![json!("set"), json!(FullKey), json!(SecretValue)],
 				)
 				.await
@@ -98,7 +101,7 @@ pub fn Fn<R:Runtime>(
 
 		"secrets.delete" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Secret::Provider::SecretProviderTrait> =
+				let provider: Arc<dyn Secret::Provider::SecretProviderTrait> =
 					run_time.Environment.Require();
 
 				let (Key, ExtensionID) = ExtractSecretKey(&Parameters);
@@ -110,14 +113,18 @@ pub fn Fn<R:Runtime>(
 						&Key,
 					);
 
-				Run_Secret(provider.as_ref(), vec![json!("delete"), json!(FullKey)]).await
+				Run_Secret(
+					provider.as_ref(),
+					vec![json!("delete"), json!(FullKey)],
+				)
+				.await
 			})
 		},
 
 		// MainThreadSecretStateShape.$getPassword(extensionId, key).
 		"getPassword" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Secret::Provider::SecretProviderTrait> =
+				let provider: Arc<dyn Secret::Provider::SecretProviderTrait> =
 					run_time.Environment.Require();
 
 				let ExtensionID = StringAt(&Parameters, 0);
@@ -131,14 +138,18 @@ pub fn Fn<R:Runtime>(
 						&Key,
 					);
 
-				Run_Secret(provider.as_ref(), vec![json!("get"), json!(FullKey)]).await
+				Run_Secret(
+					provider.as_ref(),
+					vec![json!("get"), json!(FullKey)],
+				)
+				.await
 			})
 		},
 
 		// MainThreadSecretStateShape.$setPassword(extensionId, key, value).
 		"setPassword" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Secret::Provider::SecretProviderTrait> =
+				let provider: Arc<dyn Secret::Provider::SecretProviderTrait> =
 					run_time.Environment.Require();
 
 				let ExtensionID = StringAt(&Parameters, 0);
@@ -156,7 +167,6 @@ pub fn Fn<R:Runtime>(
 
 				Run_Secret(
 					provider.as_ref(),
-
 					vec![json!("set"), json!(FullKey), json!(SecretValue)],
 				)
 				.await
@@ -166,7 +176,7 @@ pub fn Fn<R:Runtime>(
 		// MainThreadSecretStateShape.$deletePassword(extensionId, key).
 		"deletePassword" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Secret::Provider::SecretProviderTrait> =
+				let provider: Arc<dyn Secret::Provider::SecretProviderTrait> =
 					run_time.Environment.Require();
 
 				let ExtensionID = StringAt(&Parameters, 0);
@@ -180,7 +190,11 @@ pub fn Fn<R:Runtime>(
 						&Key,
 					);
 
-				Run_Secret(provider.as_ref(), vec![json!("delete"), json!(FullKey)]).await
+				Run_Secret(
+					provider.as_ref(),
+					vec![json!("delete"), json!(FullKey)],
+				)
+				.await
 			})
 		},
 
@@ -189,19 +203,22 @@ pub fn Fn<R:Runtime>(
 		// key registry it records on every StoreSecret.
 		"getKeys" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Secret::Provider::SecretProviderTrait> =
+				let provider: Arc<dyn Secret::Provider::SecretProviderTrait> =
 					run_time.Environment.Require();
 
 				let ExtensionID = StringAt(&Parameters, 0);
 
-				let Keys = Run_Secret(provider.as_ref(), vec![json!("keys")]).await?;
+				let Keys =
+					Run_Secret(provider.as_ref(), vec![json!("keys")]).await?;
 
-				let Keys:Vec<String> = Keys
+				let Keys: Vec<String> = Keys
 					.as_array()
 					.map(|Array| {
 						Array
 							.iter()
-							.filter_map(|Each| Each.as_str().map(str::to_string))
+							.filter_map(|Each| {
+								Each.as_str().map(str::to_string)
+							})
 							.collect()
 					})
 					.unwrap_or_default();
@@ -223,16 +240,14 @@ pub fn Fn<R:Runtime>(
 use std::sync::Arc;
 
 use Common::{Environment::Requires::EnvironmentRequires as _, Secret};
-
-use crate::IPC::WindServiceHandlers::Editor::Secrets::Operations::SecretsWorkbench::Run as Run_Secret;
-
 use serde_json::{Value, json};
-
 use tauri::Runtime;
 
-use super::Parameters::ExtractSecretKey::Fn as ExtractSecretKey;
-
-use crate::Track::Effect::{
-	CreateEffectForRequest::Utilities::Params::Text::StringAt::Fn as StringAt,
-	MappedEffectType::MappedEffect::MappedEffectTypeMappedEffect as MappedEffect,
+use crate::{
+	IPC::WindServiceHandlers::Editor::Secrets::Operations::SecretsWorkbench::Run as Run_Secret,
+	Track::Effect::{
+		CreateEffectForRequest::Utilities::Params::Text::StringAt::Fn as StringAt,
+		MappedEffectType::MappedEffect::MappedEffectTypeMappedEffect as MappedEffect,
+	},
 };
+use super::Parameters::ExtractSecretKey::Fn as ExtractSecretKey;

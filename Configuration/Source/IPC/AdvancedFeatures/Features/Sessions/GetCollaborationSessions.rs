@@ -1,5 +1,4 @@
 impl AdvancedFeaturesFeatures {
-
 	/// Return clones of every collaboration session in key order.
 	pub async fn GetCollaborationSessions(&self) -> Vec<CollaborationSession> {
 		self.collaboration_sessions

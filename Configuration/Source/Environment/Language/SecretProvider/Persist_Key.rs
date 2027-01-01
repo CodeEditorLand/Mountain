@@ -7,13 +7,11 @@
 //! never replaces the persisted index with an empty object.
 
 /// Records or forgets one key name in the persisted key index.
-pub(crate) fn Fn(ExtensionIdentifier:&str, Key:&str, Present:bool) {
-
+pub(crate) fn Fn(ExtensionIdentifier: &str, Key: &str, Present: bool) {
 	let Target = Keys_Path();
 
 	let Store = match Hosted::Persistence::Store::Store::Open(
 		&Target,
-
 		Hosted::Persistence::Options::Options::New(Keys_Schema),
 	) {
 		Ok(Store) => Store,
@@ -21,11 +19,8 @@ pub(crate) fn Fn(ExtensionIdentifier:&str, Key:&str, Present:bool) {
 		Err(Error) => {
 			dev_log!(
 				"storage-verbose",
-
 				"warn: [SecretProvider] failed to open key index {}: {}",
-
 				Target.display(),
-
 				Error
 			);
 
@@ -34,7 +29,7 @@ pub(crate) fn Fn(ExtensionIdentifier:&str, Key:&str, Present:bool) {
 	};
 
 	if let Err(Error) = Store.Modify(|Entries| {
-		let mut Map_Entries:serde_json::Map<String, Value> =
+		let mut Map_Entries: serde_json::Map<String, Value> =
 			std::mem::take(&mut *Entries).into_iter().collect();
 
 		if let Some(Array) = Map_Entries
@@ -42,11 +37,9 @@ pub(crate) fn Fn(ExtensionIdentifier:&str, Key:&str, Present:bool) {
 			.or_insert_with(|| json!({ "keys": [] }))
 			.get_mut("keys")
 			.and_then(|Keys| Keys.as_array_mut())
-
 		{
 			if Present {
 				if !Array.iter().any(|Existing| Existing.as_str() == Some(Key))
-
 				{
 					Array.push(json!(Key));
 				}
@@ -61,11 +54,8 @@ pub(crate) fn Fn(ExtensionIdentifier:&str, Key:&str, Present:bool) {
 	}) {
 		dev_log!(
 			"storage-verbose",
-
 			"warn: [SecretProvider] failed to write {}: {}",
-
 			Target.display(),
-
 			Error
 		);
 	}
@@ -76,16 +66,12 @@ use Common::{
 	Secret,
 	Secret::Provider::SecretProviderTrait as _,
 };
-
 use async_trait::async_trait;
-
 use keyring_core::{Entry, Error as KeyringError};
-
 use serde_json::{Value, json};
 
 use super::{
 	super::super::MountainEnvironment::MountainEnvironment,
 	Keys_Path::{Fn as Keys_Path, Schema as Keys_Schema},
 };
-
 use crate::dev_log;

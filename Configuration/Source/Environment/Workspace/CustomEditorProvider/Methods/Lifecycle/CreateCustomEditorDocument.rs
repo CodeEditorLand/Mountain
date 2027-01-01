@@ -1,18 +1,17 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Lifecycle::CreateCustomEditorDocument: leaf
 
 impl MountainEnvironment {
-
 	/// Opens a custom document through the vanilla `$createCustomDocument`.
 	pub async fn CreateCustomEditorDocument(
 		&self,
 
-		ViewType:String,
+		ViewType: String,
 
-		ResourceURI:Url,
+		ResourceURI: Url,
 
-		BackupID:Option<String>,
+		BackupID: Option<String>,
 
-		UntitledDocumentData:Option<Value>,
+		UntitledDocumentData: Option<Value>,
 	) -> Result<Value, Error_Common::ErrorCommon> {
 		ValidateCustomEditorCall(&ViewType, &ResourceURI, None)?;
 
@@ -24,37 +23,27 @@ impl MountainEnvironment {
 
 		let Result = ProxyCustomEditor(
 			&run_time,
-
 			&Sidecar,
-
 			"createCustomDocument",
-
 			json!([
 				json!({ "external": Resource }),
-
 				ViewType.clone(),
-
 				BackupID.clone(),
-
 				UntitledDocumentData.unwrap_or(Value::Null),
-
 				0
 			]),
-
 			30_000,
 		)
 		.await
-		.map_err(|Error| Error_Common::ErrorCommon::IPCError { Description:Error })?;
+		.map_err(|Error| {
+			Error_Common::ErrorCommon::IPCError { Description: Error }
+		})?;
 
 		let State = NoteCustomEditorDocumentOpened(
 			&ViewType,
-
 			&Resource,
-
 			&Sidecar,
-
 			Result.get("editable").and_then(Value::as_bool).unwrap_or(false),
-
 			BackupID,
 		);
 
@@ -78,13 +67,9 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
-
 use url::Url;
 
 use super::super::super::super::{
@@ -96,7 +81,6 @@ use super::super::super::super::{
 	},
 	State::LookupSidecarForViewType::Fn as LookupSidecarForViewType,
 };
-
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::DocumentCustomDocumentStateDTO as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,

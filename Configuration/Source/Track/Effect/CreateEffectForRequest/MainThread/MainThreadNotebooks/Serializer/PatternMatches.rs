@@ -1,8 +1,7 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadNotebooks::Serializer::PatternMatches: filename-pattern matcher
 
 /// Matches one notebook `filenamePattern` against a URI/path.
-pub(in super::super) fn Fn(Pattern:&Value, Candidate:&str) -> bool {
-
+pub(in super::super) fn Fn(Pattern: &Value, Candidate: &str) -> bool {
 	match Pattern {
 		Value::String(Text) => {
 			match globset::Glob::new(Text) {
@@ -17,7 +16,6 @@ pub(in super::super) fn Fn(Pattern:&Value, Candidate:&str) -> bool {
 				.get("include")
 				.map(|Each| Fn(Each, Candidate))
 				.unwrap_or(false)
-
 				&& !Object
 					.get("exclude")
 					.map(|Each| Fn(Each, Candidate))

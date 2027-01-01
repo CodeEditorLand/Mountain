@@ -12,8 +12,7 @@
 
 /// Record the child's exit so `extensionHostStarter:getExitInfo` can report
 /// the real code instead of the stub shape.
-pub fn Fn(Code:Option<i32>, Signal:Option<String>) {
-
+pub fn Fn(Code: Option<i32>, Signal: Option<String>) {
 	let mut Guard = match super::LastExit::Const.lock() {
 		Ok(Guard) => Guard,
 

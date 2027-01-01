@@ -8,12 +8,11 @@
 /// `Element/Sky`'s generated channel table), so registering one would swallow
 /// the key system-wide without an action. Every non-empty `userSettingsLabel`
 /// (or `accelerator` when the label is empty) is returned in `failed`.
-pub fn Fn(Arguments:&[Value]) -> Result<Value, String> {
-
-	let mut Failed:Vec<Value> = Vec::new();
+pub fn Fn(Arguments: &[Value]) -> Result<Value, String> {
+	let mut Failed: Vec<Value> = Vec::new();
 
 	for Each in {
-		let Eliminated:Vec<Value> = Arguments
+		let Eliminated: Vec<Value> = Arguments
 			.first()
 			.and_then(Value::as_array)
 			.cloned()
@@ -61,7 +60,6 @@ mod Test {
 				{ "userSettingsLabel": "" }
 			])])
 			.unwrap(),
-
 			json!({ "failed": ["Show Land", "Alt+Space"] })
 		);
 	}
@@ -75,4 +73,3 @@ mod Test {
 		assert_eq!(Sync(&[json!({})]).unwrap(), json!({ "failed": [] }));
 	}
 }
-

@@ -13,20 +13,16 @@
 /// during the one merge after the extension scan.
 #[test]
 fn Configuration_Merges_Once_Before_Vine_And_Cocoon_Start() {
-
 	let Source = include_str!("../PostSetup.rs");
 
 	assert_eq!(
 		Source.matches("ConfigurationInitializeFn(").count(),
-
 		1,
-
 		"PostSetup must initialize configuration exactly once"
 	);
 
 	assert!(
 		!Source.contains("LifecycleConfigurationRemergeAfterExtensionScan"),
-
 		"PostSetup must not emit the retired post-scan re-merge span"
 	);
 
@@ -40,7 +36,6 @@ fn Configuration_Merges_Once_Before_Vine_And_Cocoon_Start() {
 
 	assert!(
 		Configuration_At < Vine_At,
-
 		"configuration must merge before Vine starts"
 	);
 

@@ -1,7 +1,6 @@
 //! # LibraryMountain::RPC::Service::Terminals::ShowTerminal: show a terminal
 
 impl ServiceTerminalsRow {
-
 	/// Shows a terminal through the attached provider.
 	///
 	/// # Errors
@@ -10,9 +9,9 @@ impl ServiceTerminalsRow {
 	pub async fn ShowTerminal(
 		&self,
 
-		TerminalID:u64,
+		TerminalID: u64,
 
-		PreserveFocus:bool,
+		PreserveFocus: bool,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		match &self.Provider {
 			Some(Provider) => {

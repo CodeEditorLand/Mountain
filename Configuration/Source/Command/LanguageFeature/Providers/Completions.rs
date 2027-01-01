@@ -4,9 +4,10 @@
 //!
 //! - `ProvideCompletionsImpl(application_handle, uri, position, context) ->
 //!   Result<Value, String>`: validates the request, parses `uri`, `position` as
-//!   `Position::DTOPosition` and `context` as `CompletionContext::DTOCompletionContext`, and
-//!   invokes `ProvideCompletions` with a `None` cancellation token, returning
-//!   the JSON-encoded result.
+//!   `Position::DTOPosition` and `context` as
+//!   `CompletionContext::DTOCompletionContext`, and invokes
+//!   `ProvideCompletions` with a `None` cancellation token, returning the
+//!   JSON-encoded result.
 //! - Refuses invalid request parameters, an unparseable `uri`, a `position` or
 //!   `context` that fails DTO deserialisation, provider errors and JSON
 //!   serialisation errors (mechanism: `Result`).
@@ -26,22 +27,18 @@
 /// `position` or `context` cannot be deserialised, the provider returns an
 /// error, or the result cannot be serialised.
 pub(in crate::Command::LanguageFeature) async fn ProvideCompletionsImpl(
-	application_handle:AppHandle<Wry>,
+	application_handle: AppHandle<Wry>,
 
-	uri:String,
+	uri: String,
 
-	position:Value,
+	position: Value,
 
-	context:Value,
+	context: Value,
 ) -> Result<Value, String> {
-
 	dev_log!(
 		"commands",
-
 		"[Language Feature] Providing completions for: {} at {:?}",
-
 		uri,
-
 		position
 	);
 
@@ -49,9 +46,9 @@ pub(in crate::Command::LanguageFeature) async fn ProvideCompletionsImpl(
 
 	let document_uri = Url::parse(&uri).map_err(|error| error.to_string())?;
 
-	let position_dto:Position::DTOPosition = M!(serde_json::from_value(position.clone()) |> Context("Failed to parse position"))?;
+	let position_dto: Position::DTOPosition = M!(serde_json::from_value(position.clone()) |> Context("Failed to parse position"))?;
 
-	let context_dto:CompletionContext::DTOCompletionContext = M!(serde_json::from_value(context.clone()) |> Context("Failed to parse context"))?;
+	let context_dto: CompletionContext::DTOCompletionContext = M!(serde_json::from_value(context.clone()) |> Context("Failed to parse context"))?;
 
 	InvokeProvider(application_handle, |provider| {
 		async move {
@@ -61,11 +58,8 @@ pub(in crate::Command::LanguageFeature) async fn ProvideCompletionsImpl(
 				provider
 					.ProvideCompletions(
 						document_uri,
-
 						position_dto,
-
 						context_dto,
-
 						None,
 					)
 					.await?,
@@ -82,11 +76,8 @@ use Common::{
 		Registry,
 	},
 };
-
 use serde_json::Value;
-
 use tauri::{AppHandle, Wry};
-
 use url::Url;
 
 use crate::{

@@ -14,8 +14,8 @@
 //!
 //! ## Limits
 //!
-//! - Only the kinds in `CommandDescriptor::ArgKind` are accepted; each mismatch error
-//!   names the declared argument.
+//! - Only the kinds in `CommandDescriptor::ArgKind` are accepted; each mismatch
+//!   error names the declared argument.
 
 /// Validates one raw argument against its declared kind and returns its
 /// decoded typed value.
@@ -25,13 +25,14 @@
 /// Returns the path-extraction or content-decoder error for an invalid `Path`
 /// or `Content`, or a named shape error for any other mismatched kind.
 pub fn Fn(
-	Spec:&ArgSpec::ArgumentSpec,
+	Spec: &ArgSpec::ArgumentSpec,
 
-	Value:&Value,
+	Value: &Value,
 ) -> Result<DecodedValue::Enum, String> {
-
 	match Spec.kind {
-		ArgKind::ArgumentKind::Path => ExtractPath(Value).map(DecodedValue::Enum::Text),
+		ArgKind::ArgumentKind::Path => {
+			ExtractPath(Value).map(DecodedValue::Enum::Text)
+		},
 
 		ArgKind::ArgumentKind::String => {
 			Value
@@ -42,7 +43,9 @@ pub fn Fn(
 				})
 		},
 
-		ArgKind::ArgumentKind::JSON => Ok(DecodedValue::Enum::JSON((*Value).clone())),
+		ArgKind::ArgumentKind::JSON => {
+			Ok(DecodedValue::Enum::JSON((*Value).clone()))
+		},
 
 		ArgKind::ArgumentKind::Bool => {
 			match Value.as_bool() {
@@ -78,7 +81,6 @@ use crate::IPC::WindServiceHandlers::Shared::Utilities::{
 	Path::PathExtraction::Fn::Fn as ExtractPath,
 	Wire::BufferBytes::Fn as DecodeContent,
 };
-
 use super::{
 	crate::IPC::CommandDescriptor::{ArgKind, ArgSpec},
 	DecodedValue,

@@ -25,9 +25,8 @@
 /// report cannot be generated.
 #[tauri::command]
 pub async fn mountain_get_ipc_status(
-	app_handle:tauri::AppHandle,
+	app_handle: tauri::AppHandle,
 ) -> Result<serde_json::Value, String> {
-
 	dev_log!("lifecycle", "Tauri command: get_ipc_status");
 
 	match app_handle.try_state::<Reporter>() {
@@ -46,6 +45,9 @@ pub async fn mountain_get_ipc_status(
 use tauri::Manager;
 
 use crate::{
-	IPC::StatusReporter::Reporter::{Generate, StatusReporterReporter as Reporter},
+	IPC::StatusReporter::Reporter::{
+		Generate,
+		StatusReporterReporter as Reporter,
+	},
 	dev_log,
 };

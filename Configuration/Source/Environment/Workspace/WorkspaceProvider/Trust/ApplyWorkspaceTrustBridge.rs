@@ -6,8 +6,7 @@
 /// Returns `None` when neither store holds a decision, so the caller keeps its
 /// current value. A decision that changes `WorkspaceState` also sounds the
 /// extension-host trust notifications a transition sends.
-pub(crate) async fn Fn(Environment:&MountainEnvironment) -> Option<bool> {
-
+pub(crate) async fn Fn(Environment: &MountainEnvironment) -> Option<bool> {
 	let Trusted = MergeWorkspaceTrustBridge(Environment).await?;
 
 	let Current = Environment.ApplicationState.Workspace.GetTrustStatus();
@@ -19,12 +18,12 @@ pub(crate) async fn Fn(Environment:&MountainEnvironment) -> Option<bool> {
 		#[cfg(feature = "ReactorWorkspaceState")]
 		Environment.ApplicationState.Workspace.SetTrustStatus(Trusted).await;
 
-		for (Method, Payload) in NotifyWorkspaceTrustTransition(Current, Trusted) {
+		for (Method, Payload) in
+			NotifyWorkspaceTrustTransition(Current, Trusted)
+		{
 			match Vine::Client::Dispatch::SendNotification::Fn(
 				"cocoon-main".to_string(),
-
 				Method,
-
 				Payload,
 			)
 			.await
@@ -34,9 +33,7 @@ pub(crate) async fn Fn(Environment:&MountainEnvironment) -> Option<bool> {
 				Err(Error) => {
 					crate::dev_log!(
 						"ipc",
-
 						"warn: [SkyEmit] Cocoon notification failed: {:?}",
-
 						Error
 					);
 				},
@@ -46,7 +43,6 @@ pub(crate) async fn Fn(Environment:&MountainEnvironment) -> Option<bool> {
 
 	Some(Trusted)
 }
-
 
 use std::{path::PathBuf, sync::{
 		Arc,

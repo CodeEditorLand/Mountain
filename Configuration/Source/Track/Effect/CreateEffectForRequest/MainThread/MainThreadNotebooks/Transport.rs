@@ -7,8 +7,8 @@
 //! ## Limits
 //!
 //! - Fire-and-forget notifications; failures are logged and ignored. The
-//!   notebook editor-properties/document-changed Sky channels were owned by
-//!   the refused MainThread notebook arms and are removed: stock
+//!   notebook editor-properties/document-changed Sky channels were owned by the
+//!   refused MainThread notebook arms and are removed: stock
 //!   `MainThreadNotebookDocuments`/`MainThreadNotebookEditors` own ext-host
 //!   document and editor updates.
 //!

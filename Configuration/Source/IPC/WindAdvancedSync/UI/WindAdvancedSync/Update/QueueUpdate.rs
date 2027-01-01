@@ -1,10 +1,9 @@
 impl UIWindAdvancedSync {
-
 	/// Queue real-time update
 	pub async fn QueueUpdate(
 		&self,
 
-		update:RealTimeUpdate,
+		update: RealTimeUpdate,
 	) -> Result<(), String> {
 		#[cfg(not(feature = "ReactorWindSync"))]
 		{

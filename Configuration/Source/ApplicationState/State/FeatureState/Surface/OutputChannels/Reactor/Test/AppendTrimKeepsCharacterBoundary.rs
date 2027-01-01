@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -13,7 +12,7 @@ fn Fn() {
 
 		let Handle = &State.OutputChannels;
 
-		const Megabyte:usize = 1_048_576;
+		const Megabyte: usize = 1_048_576;
 
 		// The trim target lands in the middle of the two-byte `é`; the actor
 		// must back up to the previous UTF-8 character boundary.
@@ -28,7 +27,6 @@ fn Fn() {
 		Handle
 			.AddOrUpdate(
 				"build".to_string(),
-
 				OutputChannelStateDTO { Buffer, ..Default::default() },
 			)
 			.await;
@@ -41,7 +39,6 @@ fn Fn() {
 
 		assert!(
 			Stored.Buffer.starts_with('é'),
-
 			"trim must land on a character boundary"
 		);
 

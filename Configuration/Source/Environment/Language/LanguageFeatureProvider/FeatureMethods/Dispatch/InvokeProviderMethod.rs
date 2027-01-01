@@ -36,15 +36,14 @@
 /// Propagates `Error_Common::Enum::IPCError` from
 /// `InvokeProvider::ForwardCancellable`.
 pub(crate) async fn Fn(
-	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment: &crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	registration:&ProviderRegistrationDTO,
+	registration: &ProviderRegistrationDTO,
 
-	method:&str,
+	method: &str,
 
-	arguments:Vec<Value>,
+	arguments: Vec<Value>,
 ) -> Result<Value, Error_Common::ErrorCommon> {
-
 	// Prefer the cancellation token forwarded from the `$provide*` wire as a
 	// task-local, then fall back to the renderer-supplied request id at
 	// argument index 3.
@@ -70,17 +69,14 @@ pub(crate) async fn Fn(
 
 		let Invocation = BuildInvocation(
 			registration,
-
 			method,
-
 			&arguments,
-
 			RequestIdentifier,
 		);
 
 		let OwnedEnvironment = Environment.clone();
 
-		let Invoker:Invoker = Arc::new(move |Invocation:Invocation| {
+		let Invoker: Invoker = Arc::new(move |Invocation: Invocation| {
 			let Environment = OwnedEnvironment.clone();
 
 			let SideCar = Invocation.sidecar.clone();
@@ -100,13 +96,9 @@ pub(crate) async fn Fn(
 			Box::pin(async move {
 				super::super::InvokeProvider::ForwardCancellable(
 					SideCar,
-
 					Method,
-
 					Arguments,
-
 					Cancellations,
-
 					RequestID,
 				)
 				.await
@@ -121,17 +113,13 @@ pub(crate) async fn Fn(
 	{
 		super::super::InvokeProvider::ForwardCancellable(
 			registration.SideCarIdentifier.clone(),
-
 			method.to_string(),
-
 			json!(arguments),
-
 			Environment
 				.ApplicationState
 				.Feature
 				.LanguageProviderCancellations
 				.clone(),
-
 			RequestIdentifier,
 		)
 		.await
@@ -150,7 +138,6 @@ fn BuildInvocation(
 	request_id:Option<String>,
 ) -> crate::Environment::Language::ReactorProviders::Proactor::Invocation::Invocation
 {
-
 	crate::Environment::Language::ReactorProviders::Proactor::Invocation::Invocation {
 		kind:registration.ProviderType,
 
@@ -169,7 +156,6 @@ fn BuildInvocation(
 use std::sync::Arc;
 
 use Common::Error::Common as Error_Common;
-
 use serde_json::{Value, json};
 
 use crate::{
@@ -186,9 +172,7 @@ mod Test {
 	};
 
 	use Common::LanguageFeature::DTO::ProviderType;
-
 	use Reactor::Capability::Fallback;
-
 	use serde_json::json;
 
 	use crate::{
@@ -201,29 +185,28 @@ mod Test {
 			Shared,
 		},
 	};
-
 	use super::BuildInvocation;
 
 	/// Minimal registration carrying only the fields the invocation uses.
 	fn Registration(
-		kind:ProviderType::DTOProviderType,
+		kind: ProviderType::DTOProviderType,
 
-		handle:u32,
+		handle: u32,
 
-		sidecar:&str,
+		sidecar: &str,
 	) -> ProviderRegistrationDTO {
 		ProviderRegistrationDTO {
-			Handle:handle,
+			Handle: handle,
 
-			ProviderType:kind,
+			ProviderType: kind,
 
-			Selector:json!(null),
+			Selector: json!(null),
 
-			SideCarIdentifier:sidecar.to_string(),
+			SideCarIdentifier: sidecar.to_string(),
 
-			ExtensionIdentifier:json!("test.extension"),
+			ExtensionIdentifier: json!("test.extension"),
 
-			Options:None,
+			Options: None,
 		}
 	}
 
@@ -231,28 +214,29 @@ mod Test {
 	/// and renderer request id.
 	#[test]
 	fn explicit_method_invocation_carries_registration_and_request_id() {
-		let registration =
-			Registration(ProviderType::DTOProviderType::CallHierarchy, 7, "cocoon-main");
+		let registration = Registration(
+			ProviderType::DTOProviderType::CallHierarchy,
+			7,
+			"cocoon-main",
+		);
 
 		let arguments = vec![
 			json!(7),
-
 			json!("file:///workspace/main.rs"),
-
 			json!({ "lineNumber":1, "column":1 }),
 		];
 
 		let invocation = BuildInvocation(
 			&registration,
-
 			"$prepareCallHierarchy",
-
 			&arguments,
-
 			Some("request-1".to_string()),
 		);
 
-		assert_eq!(invocation.kind, ProviderType::DTOProviderType::CallHierarchy);
+		assert_eq!(
+			invocation.kind,
+			ProviderType::DTOProviderType::CallHierarchy
+		);
 
 		assert_eq!(invocation.method, "$prepareCallHierarchy");
 
@@ -266,11 +250,8 @@ mod Test {
 
 		let without = BuildInvocation(
 			&registration,
-
 			"$provideCallHierarchyIncomingCalls",
-
 			&arguments,
-
 			None,
 		);
 
@@ -288,19 +269,14 @@ mod Test {
 
 			let registration = Registration(
 				ProviderType::DTOProviderType::CallHierarchy,
-
 				11,
-
 				"cocoon-main",
 			);
 
 			let invocation = BuildInvocation(
 				&registration,
-
 				"$prepareCallHierarchy",
-
 				&[json!(11), json!("file:///workspace/main.rs")],
-
 				Some("req-hierarchy".to_string()),
 			);
 
@@ -308,12 +284,12 @@ mod Test {
 
 			let calls = Arc::new(AtomicUsize::new(0));
 
-			let invoker:Invoker = {
+			let invoker: Invoker = {
 				let seen = seen.clone();
 
 				let calls = calls.clone();
 
-				Arc::new(move |invocation:Invocation| -> InvokerFuture {
+				Arc::new(move |invocation: Invocation| -> InvokerFuture {
 					let seen = seen.clone();
 
 					let calls = calls.clone();
@@ -330,7 +306,6 @@ mod Test {
 
 			assert_eq!(
 				runtime.Invoke(invocation, invoker).await,
-
 				Outcome::Delivered(json!([{ "name":"main" }]))
 			);
 
@@ -362,13 +337,16 @@ mod Test {
 	#[test]
 	fn resolve_callback_gap_delegates_to_legacy_or_is_structured() {
 		Shared::Get().block_on(async {
-			let registration =
-				Registration(ProviderType::DTOProviderType::Completion, 3, "cocoon-main");
+			let registration = Registration(
+				ProviderType::DTOProviderType::Completion,
+				3,
+				"cocoon-main",
+			);
 
 			let arguments = vec![json!(3), json!({ "id":1 })];
 
-			let counting = |calls:Arc<AtomicUsize>| -> Invoker {
-				Arc::new(move |_invocation:Invocation| -> InvokerFuture {
+			let counting = |calls: Arc<AtomicUsize>| -> Invoker {
+				Arc::new(move |_invocation: Invocation| -> InvokerFuture {
 					let calls = calls.clone();
 
 					Box::pin(async move {
@@ -388,18 +366,13 @@ mod Test {
 					.Invoke(
 						BuildInvocation(
 							&registration,
-
 							"$resolveCompletionItem",
-
 							&arguments,
-
 							Some("req-resolve".to_string()),
 						),
-
 						counting(legacy_calls.clone()),
 					)
 					.await,
-
 				Outcome::Delivered(json!({ "label":"resolved" }))
 			);
 
@@ -419,25 +392,20 @@ mod Test {
 				.Invoke(
 					BuildInvocation(
 						&registration,
-
 						"$resolveCompletionItem",
-
 						&arguments,
-
 						None,
 					),
-
 					counting(unavailable_calls.clone()),
 				)
 				.await;
 
 			assert_eq!(
 				outcome,
-
 				Outcome::Gap(ProviderGap::UnknownInvocation {
-					kind:"Completion".to_string(),
+					kind: "Completion".to_string(),
 
-					method:"$resolveCompletionItem".to_string(),
+					method: "$resolveCompletionItem".to_string(),
 				})
 			);
 

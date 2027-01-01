@@ -8,17 +8,19 @@
 /// `Value` is returned to the caller; an `Err` from `Apply` writes nothing
 /// and the error propagates unchanged. The write fails as `Err` naming the
 /// store when the owner refuses the schema validation or the atomic write.
-pub fn Fn<T, F:FnOnce(&mut serde_json::Map<String, Value>) -> Result<T, String>>(
-	Method:&str,
+pub fn Fn<
+	T,
+	F: FnOnce(&mut serde_json::Map<String, Value>) -> Result<T, String>,
+>(
+	Method: &str,
 
-	Apply:F,
+	Apply: F,
 ) -> Result<T, String> {
-
 	let _Store = super::RequireStore::Fn(Method)?;
 
 	let Opened = super::super::StoreRecord::Open::Fn()?;
 
-	let mut Outcome:Option<Result<T, String>> = None;
+	let mut Outcome: Option<Result<T, String>> = None;
 
 	let Written = Opened.Modify(|Entries| {
 		let mut Parsed: serde_json::Map<String, Value> =
@@ -31,7 +33,6 @@ pub fn Fn<T, F:FnOnce(&mut serde_json::Map<String, Value>) -> Result<T, String>>
 		if !Parsed.contains_key("session") {
 			Parsed.insert(
 				"session".into(),
-
 				json!(super::super::StoreRoot::Fn::NewSession()),
 			);
 		}
@@ -64,9 +65,9 @@ pub fn Fn<T, F:FnOnce(&mut serde_json::Map<String, Value>) -> Result<T, String>>
 	match Outcome {
 		Some(Outcome) => Outcome,
 
-		None => Err(format!(
-			"sync store transaction {Method} produced no outcome"
-		)),
+		None => {
+			Err(format!("sync store transaction {Method} produced no outcome"))
+		},
 	}
 }
 

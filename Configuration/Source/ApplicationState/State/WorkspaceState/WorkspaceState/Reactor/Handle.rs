@@ -6,7 +6,6 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
-
 use tokio::sync::{OnceCell, oneshot};
 
 use super::{
@@ -14,7 +13,6 @@ use super::{
 	Snapshot::ReactorSnapshotRowType as Snapshot,
 	WorkspaceStateReactor::WorkspaceStateReactor,
 };
-
 use crate::{
 	ApplicationState::{
 		DTO::{
@@ -27,7 +25,7 @@ use crate::{
 };
 
 /// Bounded capacity of the workspace reactor's command mailbox.
-pub(super) const CommandCapacity:usize = 64;
+pub(super) const CommandCapacity: usize = 64;
 
 /// Cheaply cloneable handle to the workspace-state reactor.
 ///
@@ -37,17 +35,15 @@ pub(super) const CommandCapacity:usize = 64;
 /// `Arc<Snapshot>`.
 #[derive(Clone)]
 pub struct Handle {
-
 	/// Latest immutable snapshot of the workspace aggregate.
-	Snapshot:Latest<Arc<Snapshot>>,
+	Snapshot: Latest<Arc<Snapshot>>,
 
 	/// Handle to the lazily started actor. Shared across clones through `Arc`
 	/// so concurrent first writes initialize it exactly once.
-	Actor:Arc<OnceCell<ReactorHandle<Command>>>,
+	Actor: Arc<OnceCell<ReactorHandle<Command>>>,
 }
 
 impl Handle {
-
 	/// Creates a handle whose snapshot is the empty workspace aggregate.
 	///
 	/// Does not spawn a task, so it is safe to call outside a Tokio runtime
@@ -55,9 +51,9 @@ impl Handle {
 	/// The actor starts lazily on the first async write.
 	pub fn new() -> Self {
 		Self {
-			Snapshot:Latest::new(Arc::new(Snapshot::new())),
+			Snapshot: Latest::new(Arc::new(Snapshot::new())),
 
-			Actor:Arc::new(OnceCell::new()),
+			Actor: Arc::new(OnceCell::new()),
 		}
 	}
 
@@ -65,11 +61,11 @@ impl Handle {
 	///
 	/// No mutex is taken and the aggregate is not cloned; the closure borrows
 	/// the snapshot directly for its duration.
-	pub fn Read<R>(&self, Access:impl FnOnce(&Snapshot) -> R) -> R {
+	pub fn Read<R>(&self, Access: impl FnOnce(&Snapshot) -> R) -> R {
 		let Snapshot = self.Snapshot.borrow();
 
 		Access({
-			let Eliminated:&Snapshot = &**Snapshot;
+			let Eliminated: &Snapshot = &**Snapshot;
 
 			Eliminated
 		})
@@ -87,7 +83,7 @@ impl Handle {
 	pub(crate) async fn ReplaceFolders(
 		&self,
 
-		folders:Vec<WorkSpaceFolderStateDTO>,
+		folders: Vec<WorkSpaceFolderStateDTO>,
 	) -> (Vec<WorkSpaceFolderStateDTO>, Vec<WorkSpaceFolderStateDTO>) {
 		match self
 			.Request::<(Vec<WorkSpaceFolderStateDTO>, Vec<WorkSpaceFolderStateDTO>)>(
@@ -102,7 +98,7 @@ impl Handle {
 	}
 
 	/// Sets the trust flag through the owning actor.
-	pub(crate) async fn SetTrusted(&self, trusted:bool) {
+	pub(crate) async fn SetTrusted(&self, trusted: bool) {
 		let _ = self
 			.Request::<()>(|reply| Command::SetTrusted { trusted, reply })
 			.await;
@@ -112,7 +108,7 @@ impl Handle {
 	pub(crate) async fn SetConfigurationPath(
 		&self,
 
-		path:Option<std::path::PathBuf>,
+		path: Option<std::path::PathBuf>,
 	) {
 		let _ = self
 			.Request::<()>(|reply| {
@@ -122,14 +118,14 @@ impl Handle {
 	}
 
 	/// Sets the active document URI through the owning actor.
-	pub(crate) async fn SetActiveDocumentURI(&self, uri:Option<String>) {
+	pub(crate) async fn SetActiveDocumentURI(&self, uri: Option<String>) {
 		let _ = self
 			.Request::<()>(|reply| Command::SetActiveDocumentURI { uri, reply })
 			.await;
 	}
 
 	/// Replaces the window state through the owning actor.
-	pub(crate) async fn SetWindowState(&self, state:WindowStateDTO) {
+	pub(crate) async fn SetWindowState(&self, state: WindowStateDTO) {
 		let _ = self
 			.Request::<()>(|reply| Command::SetWindowState { state, reply })
 			.await;
@@ -140,11 +136,11 @@ impl Handle {
 	pub(crate) async fn SetWindowFocused(
 		&self,
 
-		Focused:bool,
+		Focused: bool,
 	) -> WindowFocusTransition {
 		match self
 			.Request::<WindowFocusTransition>(|reply| {
-				Command::SetWindowFocused { focused:Focused, reply }
+				Command::SetWindowFocused { focused: Focused, reply }
 			})
 			.await
 		{
@@ -152,11 +148,11 @@ impl Handle {
 
 			None => {
 				WindowFocusTransition {
-					State:self.Read(|Snapshot| Snapshot.WindowState.clone()),
+					State: self.Read(|Snapshot| Snapshot.WindowState.clone()),
 
-					FocusedChanged:false,
+					FocusedChanged: false,
 
-					ActiveChanged:false,
+					ActiveChanged: false,
 				}
 			},
 		}
@@ -168,7 +164,7 @@ impl Handle {
 	async fn Request<T>(
 		&self,
 
-		Build:impl FnOnce(oneshot::Sender<T>) -> Command,
+		Build: impl FnOnce(oneshot::Sender<T>) -> Command,
 	) -> Option<T> {
 		let Actor = self.Actor().await;
 
@@ -177,7 +173,6 @@ impl Handle {
 		if Actor.send(Build(Reply)).await.is_err() {
 			dev_log!(
 				"workspaces",
-
 				"warn: [WorkspaceState] Workspace reactor is not accepting \
 				 commands; write skipped"
 			);
@@ -201,13 +196,10 @@ impl Handle {
 					let (Actor, _Task) = spawn(
 						WorkspaceStateReactor::new(
 							Initial,
-
 							self.Snapshot.clone(),
 						),
-
 						CommandCapacity,
-
-						|_Event:()| {},
+						|_Event: ()| {},
 					);
 
 					Actor

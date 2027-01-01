@@ -9,14 +9,13 @@
 //! - Delegates rule matching to `Decide::Fn`.
 
 /// Quick check: should this method be swallowed (or discarded)?
-pub fn Fn(method:&str) -> bool {
-
+pub fn Fn(method: &str) -> bool {
 	let (action, _) = Decide::Fn(method);
 
 	matches!(
 		action,
-
-		SwallowAction::SwallowMapSwallowAction::Swallow | SwallowAction::SwallowMapSwallowAction::Discard
+		SwallowAction::SwallowMapSwallowAction::Swallow
+			| SwallowAction::SwallowMapSwallowAction::Discard
 	)
 }
 

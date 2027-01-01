@@ -3,15 +3,14 @@
 /// Registration entry for a `vscode.window.registerExternalUriOpener` call.
 #[derive(Clone, Debug)]
 pub struct StateExternalURIOpenerRegistration {
-
 	/// URI scheme this opener handles (e.g. `"http"`, `"https"`).
-	pub Scheme:String,
+	pub Scheme: String,
 
 	/// Extension identifier that registered the opener.
-	pub ExtensionID:String,
+	pub ExtensionID: String,
 
 	/// Opener identifier supplied by the extension.
-	pub OpenerID:String,
+	pub OpenerID: String,
 }
 
 use std::sync::{

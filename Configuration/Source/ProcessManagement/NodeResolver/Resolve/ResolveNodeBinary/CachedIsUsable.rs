@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&ResolvedNode::ContractResolvedNode) -> bool`: whether a cached resolution can still
-//!   be used. A filesystem probe result is usable while its binary exists; the
-//!   bare `node` PATH fallback is always usable because the OS resolves it at
-//!   spawn time.
+//! - `Fn(&ResolvedNode::ContractResolvedNode) -> bool`: whether a cached
+//!   resolution can still be used. A filesystem probe result is usable while
+//!   its binary exists; the bare `node` PATH fallback is always usable because
+//!   the OS resolves it at spawn time.
 //! - Refuses a vanished filesystem candidate with `false` (mechanism:
 //!   `Path::exists`).
 //!
@@ -14,8 +14,7 @@
 //! - Checks existence only, not that the binary is executable or runs.
 
 /// Whether a cached Node resolution can still be used.
-pub(super) fn Fn(Cached:&ResolvedNode::ContractResolvedNode) -> bool {
-
+pub(super) fn Fn(Cached: &ResolvedNode::ContractResolvedNode) -> bool {
 	if Cached.Source == NodeSource::ContractNodeSource::Path {
 		return true;
 	}
@@ -35,7 +34,6 @@ mod Tests {
 	use std::path::PathBuf;
 
 	use super::Fn;
-
 	use crate::ProcessManagement::NodeResolver::Contract::{
 		NodeSource,
 		ResolvedNode,
@@ -46,17 +44,17 @@ mod Tests {
 	#[test]
 	fn MissingFilesystemCandidateIsNotUsableButPathFallbackIs() {
 		assert!(!Fn(&ResolvedNode::ContractResolvedNode {
-			Path:PathBuf::from(
+			Path: PathBuf::from(
 				"mountain-node-binary-that-does-not-exist-9f3a7c",
 			),
 
-			Source:NodeSource::ContractNodeSource::Nvm,
+			Source: NodeSource::ContractNodeSource::Nvm,
 		}));
 
 		assert!(Fn(&ResolvedNode::ContractResolvedNode {
-			Path:PathBuf::from("node"),
+			Path: PathBuf::from("node"),
 
-			Source:NodeSource::ContractNodeSource::Path,
+			Source: NodeSource::ContractNodeSource::Path,
 		}));
 	}
 
@@ -64,9 +62,9 @@ mod Tests {
 	#[test]
 	fn ExistingCandidateIsUsable() {
 		assert!(Fn(&ResolvedNode::ContractResolvedNode {
-			Path:std::env::current_exe().expect("current exe"),
+			Path: std::env::current_exe().expect("current exe"),
 
-			Source:NodeSource::ContractNodeSource::Shipped,
+			Source: NodeSource::ContractNodeSource::Shipped,
 		}));
 	}
 }

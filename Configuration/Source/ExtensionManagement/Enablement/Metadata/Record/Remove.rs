@@ -6,19 +6,15 @@
 //! reports no change when the id was absent, so no write occurs then.
 
 /// Removes the persisted metadata for one extension id.
-pub fn Fn(ID:&str) {
-
+pub fn Fn(ID: &str) {
 	let Store = match Open::Fn() {
 		Ok(Store) => Store,
 
 		Err(Error) => {
 			dev_log!(
 				"extensions",
-
 				"warn: [ExtensionMetadata] failed to open {}: {}",
-
 				Path::Fn().display(),
-
 				Error
 			);
 
@@ -27,7 +23,7 @@ pub fn Fn(ID:&str) {
 	};
 
 	if let Err(Error) = Store.Modify(|Entries| {
-		let mut Map_Entries:Map<String, Value> =
+		let mut Map_Entries: Map<String, Value> =
 			std::mem::take(&mut *Entries).into_iter().collect();
 
 		let Base = ID.to_lowercase();
@@ -38,7 +34,7 @@ pub fn Fn(ID:&str) {
 
 		// A profile-scoped entry lives beside the base entry under
 		// `<id>@<profile location>`; uninstalling drops every scope for the id.
-		let Scoped:Vec<String> = Map_Entries
+		let Scoped: Vec<String> = Map_Entries
 			.keys()
 			.filter(|Key| Key.starts_with(&Prefix))
 			.cloned()
@@ -54,11 +50,8 @@ pub fn Fn(ID:&str) {
 	}) {
 		dev_log!(
 			"extensions",
-
 			"warn: [ExtensionMetadata] failed to write {}: {}",
-
 			Path::Fn().display(),
-
 			Error
 		);
 	}
@@ -67,7 +60,6 @@ pub fn Fn(ID:&str) {
 use std::{fs, path::PathBuf, sync::OnceLock};
 
 use parking_lot::Mutex;
-
 use serde_json::{Map, Value, json};
 
 use crate::{

@@ -15,8 +15,6 @@
 //!
 //! - The claim `Known` column is routing evidence, not schema metadata.
 
-
-
 use Reactor::Schema::{Mechanism, Plane};
 
 use super::{
@@ -26,7 +24,6 @@ use super::{
 
 #[test]
 fn Generated_Rows_Match_Embedded_Fact() {
-
 	let Store = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 		.join("../../Target/Knowledge.redb");
 
@@ -37,7 +34,8 @@ fn Generated_Rows_Match_Embedded_Fact() {
 
 	assert_eq!(Document.len(), crate::EffectClaims::All().len());
 
-	for (Row, &Claim) in Document.iter().zip(crate::EffectClaims::All().iter()) {
+	for (Row, &Claim) in Document.iter().zip(crate::EffectClaims::All().iter())
+	{
 		let Domain = crate::EffectClaims::Domain_Of(Claim);
 
 		let (Method, Kind) = crate::EffectClaims::Method_Of(Claim);
@@ -52,10 +50,9 @@ fn Generated_Rows_Match_Embedded_Fact() {
 
 #[test]
 fn Fn() {
-
 	let Current = Canonical::Current();
 
-	let mut First_Domain:BBTreeMap<String, String> = BBTreeMap::new();
+	let mut First_Domain: BBTreeMap<String, String> = BBTreeMap::new();
 
 	for &Row in crate::EffectClaims::All() {
 		let Domain = crate::EffectClaims::Domain_Of(Row);
@@ -114,7 +111,7 @@ fn Fn() {
 		assert!(Descriptor.fallback.is_none());
 	}
 
-	let Expected_Methods:BBTreeSet<&String> = First_Domain
+	let Expected_Methods: BBTreeSet<&String> = First_Domain
 		.keys()
 		.filter(|Method| !Earlier.contains(*Method))
 		.collect();

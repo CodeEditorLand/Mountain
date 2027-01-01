@@ -1,2 +1,2 @@
 /// native `Buffer`.
-pub const Const:u8 = 2;
+pub const Const: u8 = 2;

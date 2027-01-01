@@ -2,25 +2,24 @@
 
 #[async_trait]
 impl Decoration::ContractDecoration for MountainEnvironment {
-
 	/// Registers the ext-host file-decoration provider under `ProviderHandle`.
 	async fn RegisterFileDecorationProvider(
 		&self,
 
-		ProviderHandle:u32,
+		ProviderHandle: u32,
 
-		SideCarIdentifier:String,
+		SideCarIdentifier: String,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		let Registration = ProviderRegistrationDTO {
-			ExtensionIdentifier:json!(SideCarIdentifier.clone()),
+			ExtensionIdentifier: json!(SideCarIdentifier.clone()),
 
-			Handle:ProviderHandle,
+			Handle: ProviderHandle,
 
-			Options:None,
+			Options: None,
 
-			ProviderType:ProviderType::DTOProviderType::FileDecoration,
+			ProviderType: ProviderType::DTOProviderType::FileDecoration,
 
-			Selector:json!([{ "language": "*" }]),
+			Selector: json!([{ "language": "*" }]),
 
 			SideCarIdentifier,
 		};
@@ -45,7 +44,7 @@ impl Decoration::ContractDecoration for MountainEnvironment {
 	async fn UnregisterFileDecorationProvider(
 		&self,
 
-		ProviderHandle:u32,
+		ProviderHandle: u32,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		#[cfg(not(feature = "ReactorExtensionState"))]
 		self.ApplicationState
@@ -67,7 +66,7 @@ impl Decoration::ContractDecoration for MountainEnvironment {
 	async fn ProvideFileDecoration(
 		&self,
 
-		ResourceURI:Url,
+		ResourceURI: Url,
 	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		<MountainEnvironment as Common::LanguageFeature::Registry::ContractRegistryTrait>::ProvideFileDecoration(
 			self,
@@ -79,13 +78,9 @@ impl Decoration::ContractDecoration for MountainEnvironment {
 }
 
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
-
 use Common::{
 	Decoration,
 	Error::Common as Error_Common,

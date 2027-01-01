@@ -14,10 +14,10 @@
 //! - Fixed constants; there is no environment override.
 
 /// Maximum concurrently executing request/notification tasks per stream.
-pub const MaxConcurrent:usize = 16;
+pub const MaxConcurrent: usize = 16;
 
 /// Maximum admitted in-flight requests per stream (executing plus queued).
-pub const MaxAdmitted:usize = 64;
+pub const MaxAdmitted: usize = 64;
 
 /// Maximum pending notification tasks per stream.
-pub const MaxPendingNotifications:usize = 64;
+pub const MaxPendingNotifications: usize = 64;

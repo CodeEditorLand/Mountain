@@ -12,9 +12,8 @@
 
 /// Reads an optional semantic-token previous result id as a string from either
 /// the positional MainThread array or a named object.
-pub fn Fn(Parameters:&Value, Index:usize) -> Option<String> {
-
-	fn TextOf(Value:&Value) -> Option<String> {
+pub fn Fn(Parameters: &Value, Index: usize) -> Option<String> {
+	fn TextOf(Value: &Value) -> Option<String> {
 		match Value {
 			Value::String(Text) if !Text.is_empty() => Some(Text.clone()),
 

@@ -2,26 +2,22 @@
 
 #[async_trait]
 impl Debug::ContractDebug for MountainEnvironment {
-
 	/// Registers a debug configuration provider for `DebugType`.
 	async fn RegisterDebugConfigurationProvider(
 		&self,
 
-		DebugType:String,
+		DebugType: String,
 
-		ProviderHandle:u32,
+		ProviderHandle: u32,
 
-		SideCarIdentifier:String,
+		SideCarIdentifier: String,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		RequireDebugFallback("Debug::RegisterDebugConfigurationProvider")?;
 
 		RegisterDebugConfigurationProvider::Fn(
 			self,
-
 			DebugType,
-
 			ProviderHandle,
-
 			SideCarIdentifier,
 		)
 		.await
@@ -31,21 +27,18 @@ impl Debug::ContractDebug for MountainEnvironment {
 	async fn RegisterDebugAdapterDescriptorFactory(
 		&self,
 
-		DebugType:String,
+		DebugType: String,
 
-		FactoryHandle:u32,
+		FactoryHandle: u32,
 
-		SideCarIdentifier:String,
+		SideCarIdentifier: String,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		RequireDebugFallback("Debug::RegisterDebugAdapterDescriptorFactory")?;
 
 		RegisterDebugAdapterDescriptorFactory::Fn(
 			self,
-
 			DebugType,
-
 			FactoryHandle,
-
 			SideCarIdentifier,
 		)
 		.await
@@ -55,17 +48,15 @@ impl Debug::ContractDebug for MountainEnvironment {
 	async fn StartDebugging(
 		&self,
 
-		FolderURI:Option<Url>,
+		FolderURI: Option<Url>,
 
-		Configuration:Value,
+		Configuration: Value,
 	) -> Result<String, Error_Common::ErrorCommon> {
 		RequireDebugFallback("Debug::StartDebugging")?;
 
 		let SessionID = StartDebugging::Fn::Fn(
 			self,
-
 			FolderURI.clone(),
-
 			Configuration.clone(),
 		)
 		.await?;
@@ -73,18 +64,14 @@ impl Debug::ContractDebug for MountainEnvironment {
 		#[cfg(not(feature = "ReactorDebug"))]
 		self.RecordStartedSession(
 			&SessionID,
-
 			FolderURI.as_ref(),
-
 			&Configuration,
 		);
 
 		#[cfg(feature = "ReactorDebug")]
 		self.RecordStartedSession(
 			&SessionID,
-
 			FolderURI.as_ref(),
-
 			&Configuration,
 		)
 		.await;
@@ -100,11 +87,11 @@ impl Debug::ContractDebug for MountainEnvironment {
 	async fn SendCommand(
 		&self,
 
-		SessionID:String,
+		SessionID: String,
 
-		Command:String,
+		Command: String,
 
-		Arguments:Value,
+		Arguments: Value,
 	) -> Result<Value, Error_Common::ErrorCommon> {
 		RequireDebugFallback("Debug::SendCommand")?;
 
@@ -115,7 +102,7 @@ impl Debug::ContractDebug for MountainEnvironment {
 	async fn StopDebugging(
 		&self,
 
-		SessionID:String,
+		SessionID: String,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		RequireDebugFallback("Debug::StopDebugging")?;
 
@@ -141,9 +128,7 @@ impl Debug::ContractDebug for MountainEnvironment {
 
 		if let Some(Item) = State.GetActiveStackItem() {
 			if Item.get("sessionId").and_then(Value::as_str)
-
 				== Some(SessionID.as_str())
-
 			{
 				#[cfg(not(feature = "ReactorDebug"))]
 				State.SetActiveStackItem(None);
@@ -155,7 +140,7 @@ impl Debug::ContractDebug for MountainEnvironment {
 
 		// Promote a still-running session so the active pointer never dangles.
 		if State.GetActiveDebugSessionID().is_none() {
-			let mut Remaining:Vec<String> =
+			let mut Remaining: Vec<String> =
 				State.GetAllDebugSessions().keys().cloned().collect();
 
 			Remaining.sort();
@@ -171,7 +156,6 @@ impl Debug::ContractDebug for MountainEnvironment {
 
 		crate::MainThreadWrite!(
 			self.ApplicationState.Feature.MainThread.Services.DebugSessions,
-
 			UpdateEntry(&SessionID, |Session| {
 				Session.insert("terminated".to_string(), json!(true));
 
@@ -193,7 +177,9 @@ impl Debug::ContractDebug for MountainEnvironment {
 	}
 
 	/// Returns every tracked debug session.
-	async fn GetDebugSessions(&self) -> Result<Vec<Value>, Error_Common::ErrorCommon> {
+	async fn GetDebugSessions(
+		&self,
+	) -> Result<Vec<Value>, Error_Common::ErrorCommon> {
 		if IsStockDebugOwner() {
 			return Ok(Vec::new());
 		}
@@ -202,7 +188,7 @@ impl Debug::ContractDebug for MountainEnvironment {
 
 		let Active = State.GetActiveDebugSessionID();
 
-		let mut Sessions:Vec<Value> = State
+		let mut Sessions: Vec<Value> = State
 			.GetAllDebugSessions()
 			.values()
 			.map(|Session| SessionValue(self, Session, Active.as_deref()))
@@ -219,7 +205,9 @@ impl Debug::ContractDebug for MountainEnvironment {
 	}
 
 	/// Returns every stored breakpoint.
-	async fn GetBreakpoints(&self) -> Result<Vec<Value>, Error_Common::ErrorCommon> {
+	async fn GetBreakpoints(
+		&self,
+	) -> Result<Vec<Value>, Error_Common::ErrorCommon> {
 		RequireDebugFallback("Debug::GetBreakpoints")?;
 
 		Ok(self.ApplicationState.Feature.Debug.GetBreakpoints())
@@ -230,7 +218,7 @@ impl Debug::ContractDebug for MountainEnvironment {
 	async fn AddBreakpoints(
 		&self,
 
-		Breakpoints:Vec<Value>,
+		Breakpoints: Vec<Value>,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		RequireDebugFallback("Debug::AddBreakpoints")?;
 
@@ -240,7 +228,7 @@ impl Debug::ContractDebug for MountainEnvironment {
 			return Ok(());
 		}
 
-		let Added:Vec<Value> = Breakpoints
+		let Added: Vec<Value> = Breakpoints
 			.iter()
 			.filter_map(|Raw| {
 				BreakpointEntries::Fn(std::slice::from_ref(Raw))
@@ -266,11 +254,11 @@ impl Debug::ContractDebug for MountainEnvironment {
 	async fn RemoveBreakpoints(
 		&self,
 
-		Breakpoints:Vec<Value>,
+		Breakpoints: Vec<Value>,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		RequireDebugFallback("Debug::RemoveBreakpoints")?;
 
-		let mut IDs:Vec<String> = Breakpoints
+		let mut IDs: Vec<String> = Breakpoints
 			.iter()
 			.filter_map(|Each| {
 				match Each {
@@ -302,7 +290,7 @@ impl Debug::ContractDebug for MountainEnvironment {
 		let State = &self.ApplicationState.Feature.Debug;
 
 		#[cfg(not(feature = "ReactorDebug"))]
-		let Removed:Vec<Value> = IDs
+		let Removed: Vec<Value> = IDs
 			.iter()
 			.map(|ID| {
 				State
@@ -315,7 +303,7 @@ impl Debug::ContractDebug for MountainEnvironment {
 			.collect();
 
 		#[cfg(feature = "ReactorDebug")]
-		let Removed:Vec<Value> = State.Sessions.Read(|Snapshot| {
+		let Removed: Vec<Value> = State.Sessions.Read(|Snapshot| {
 			IDs.iter()
 				.map(|ID| {
 					Snapshot
@@ -342,11 +330,11 @@ impl Debug::ContractDebug for MountainEnvironment {
 	async fn RegisterDebugAdapterTrackerFactory(
 		&self,
 
-		DebugType:String,
+		DebugType: String,
 
-		FactoryHandle:u32,
+		FactoryHandle: u32,
 
-		SideCarIdentifier:String,
+		SideCarIdentifier: String,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		RequireDebugFallback("Debug::RegisterDebugAdapterTrackerFactory")?;
 
@@ -356,10 +344,8 @@ impl Debug::ContractDebug for MountainEnvironment {
 				.MainThread
 				.Services
 				.DebugTrackerFactories,
-
 			Insert(
 				format!("{}:{}", DebugType, FactoryHandle),
-
 				json!({
 					"debugType": DebugType,
 					"handle": FactoryHandle,
@@ -376,20 +362,18 @@ impl Debug::ContractDebug for MountainEnvironment {
 	async fn RegisterDebugVisualizationProvider(
 		&self,
 
-		DebugType:String,
+		DebugType: String,
 
-		ProviderHandle:u32,
+		ProviderHandle: u32,
 
-		SideCarIdentifier:String,
+		SideCarIdentifier: String,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		RequireDebugFallback("Debug::RegisterDebugVisualizationProvider")?;
 
 		crate::MainThreadWrite!(
 			self.ApplicationState.Feature.MainThread.Services.DebugVisualizers,
-
 			Insert(
 				ProviderHandle.to_string(),
-
 				json!({
 					"debugType": DebugType,
 					"handle": ProviderHandle,
@@ -406,11 +390,11 @@ impl Debug::ContractDebug for MountainEnvironment {
 	async fn RegisterDebugVisualizationTreeProvider(
 		&self,
 
-		DebugType:String,
+		DebugType: String,
 
-		ProviderHandle:u32,
+		ProviderHandle: u32,
 
-		SideCarIdentifier:String,
+		SideCarIdentifier: String,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		RequireDebugFallback("Debug::RegisterDebugVisualizationTreeProvider")?;
 
@@ -420,10 +404,8 @@ impl Debug::ContractDebug for MountainEnvironment {
 				.MainThread
 				.Services
 				.DebugVisualizerTrees,
-
 			Insert(
 				ProviderHandle.to_string(),
-
 				json!({
 					"debugType": DebugType,
 					"handle": ProviderHandle,
@@ -441,29 +423,26 @@ impl Debug::ContractDebug for MountainEnvironment {
 	async fn Evaluate(
 		&self,
 
-		SessionID:String,
+		SessionID: String,
 
-		FrameID:Option<u32>,
+		FrameID: Option<u32>,
 
-		Expression:String,
+		Expression: String,
 
-		Context:Option<String>,
+		Context: Option<String>,
 	) -> Result<Value, Error_Common::ErrorCommon> {
 		RequireDebugFallback("Debug::Evaluate")?;
 
 		let State = &self.ApplicationState.Feature.Debug;
 
 		if State.GetDebugSession(&SessionID).is_none()
-
 			&& State.GetDebugAdapterHandle(&SessionID).is_none()
-
 		{
 			return Err(Error_Common::ErrorCommon::InvalidArgument {
-				ArgumentName:"SessionID".to_string(),
+				ArgumentName: "SessionID".to_string(),
 
-				Reason:format!(
+				Reason: format!(
 					"No active debug session '{}' for evaluate",
-
 					SessionID
 				),
 			});
@@ -483,7 +462,9 @@ impl Debug::ContractDebug for MountainEnvironment {
 	}
 
 	/// Returns the stored task definitions as debug tasks.
-	async fn FetchDebugTasks(&self) -> Result<Vec<Value>, Error_Common::ErrorCommon> {
+	async fn FetchDebugTasks(
+		&self,
+	) -> Result<Vec<Value>, Error_Common::ErrorCommon> {
 		#[cfg(not(feature = "ReactorTasks"))]
 		{
 			Ok(self
@@ -523,9 +504,7 @@ impl Debug::ContractDebug for MountainEnvironment {
 			if let Some(Session) = State.GetDebugSession(&ActiveID) {
 				return Ok(Some(SessionValue(
 					self,
-
 					&Session,
-
 					Some(ActiveID.as_str()),
 				)));
 			}
@@ -549,9 +528,7 @@ impl Debug::ContractDebug for MountainEnvironment {
 
 				return Ok(Some(SessionValue(
 					self,
-
 					Session,
-
 					Some(ID.as_str()),
 				)));
 			}
@@ -621,9 +598,9 @@ impl Debug::ContractDebug for MountainEnvironment {
 	async fn ResolveDebugConfiguration(
 		&self,
 
-		FolderURI:Option<Url>,
+		FolderURI: Option<Url>,
 
-		Configuration:Value,
+		Configuration: Value,
 	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		let DebugType = Configuration
 			.get("type")
@@ -633,9 +610,9 @@ impl Debug::ContractDebug for MountainEnvironment {
 
 		if DebugType.is_empty() {
 			return Err(Error_Common::ErrorCommon::InvalidArgument {
-				ArgumentName:"Configuration".to_string(),
+				ArgumentName: "Configuration".to_string(),
 
-				Reason:"Missing 'type' field in debug configuration."
+				Reason: "Missing 'type' field in debug configuration."
 					.to_string(),
 			});
 		}
@@ -656,11 +633,12 @@ impl Debug::ContractDebug for MountainEnvironment {
 			return Ok(Some(Configuration));
 		}
 
-		let IPCProvider:Arc<dyn IPC::Provider::IPCProviderTrait> = self.Require();
+		let IPCProvider: Arc<dyn IPC::Provider::IPCProviderTrait> =
+			self.Require();
 
 		let FolderURIValue = FolderURI.as_ref().map(|Url| Url.as_str());
 
-		let mut ResolvedValue:Option<Value> = None;
+		let mut ResolvedValue: Option<Value> = None;
 
 		for Registration in &Providers {
 			if !Registration.Body.HasResolveMethod {
@@ -717,7 +695,6 @@ impl Debug::ContractDebug for MountainEnvironment {
 				#[cfg(not(feature = "ReactorDebug"))]
 				State.SetResolvedConfiguration(
 					&DebugType,
-
 					Configuration.clone(),
 				);
 
@@ -736,9 +713,9 @@ impl Debug::ContractDebug for MountainEnvironment {
 	async fn ProvideDebugConfigurations(
 		&self,
 
-		DebugType:String,
+		DebugType: String,
 
-		FolderURI:Option<Url>,
+		FolderURI: Option<Url>,
 	) -> Result<Vec<Value>, Error_Common::ErrorCommon> {
 		let State = &self.ApplicationState.Feature.Debug;
 
@@ -750,11 +727,12 @@ impl Debug::ContractDebug for MountainEnvironment {
 				.unwrap_or_default());
 		}
 
-		let IPCProvider:Arc<dyn IPC::Provider::IPCProviderTrait> = self.Require();
+		let IPCProvider: Arc<dyn IPC::Provider::IPCProviderTrait> =
+			self.Require();
 
 		let FolderURIValue = FolderURI.as_ref().map(|Url| Url.as_str());
 
-		let mut Configurations:Vec<Value> = Vec::new();
+		let mut Configurations: Vec<Value> = Vec::new();
 
 		let mut Called = false;
 
@@ -819,7 +797,7 @@ impl Debug::ContractDebug for MountainEnvironment {
 	async fn OnDidChangeBreakpoints(
 		&self,
 
-		ListenerHandle:u32,
+		ListenerHandle: u32,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe::Fn(
 			"debug.onDidChangeBreakpoints",
@@ -834,7 +812,7 @@ impl Debug::ContractDebug for MountainEnvironment {
 	async fn OnDidStartDebugSession(
 		&self,
 
-		ListenerHandle:u32,
+		ListenerHandle: u32,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe::Fn(
 			"debug.onDidStartDebugSession",
@@ -849,7 +827,7 @@ impl Debug::ContractDebug for MountainEnvironment {
 	async fn OnDidTerminateDebugSession(
 		&self,
 
-		ListenerHandle:u32,
+		ListenerHandle: u32,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe::Fn(
 			"debug.onDidTerminateDebugSession",
@@ -864,7 +842,7 @@ impl Debug::ContractDebug for MountainEnvironment {
 	async fn OnDidChangeActiveDebugSession(
 		&self,
 
-		ListenerHandle:u32,
+		ListenerHandle: u32,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe::Fn(
 			"debug.onDidChangeActiveDebugSession",
@@ -879,7 +857,7 @@ impl Debug::ContractDebug for MountainEnvironment {
 	async fn OnDidReceiveDebugSessionCustomEvent(
 		&self,
 
-		ListenerHandle:u32,
+		ListenerHandle: u32,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe::Fn(
 			"debug.onDidReceiveDebugSessionCustomEvent",
@@ -901,13 +879,9 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
 
 use super::super::{
@@ -928,7 +902,6 @@ use super::super::{
 	StartDebugging,
 	StopDebugging,
 };
-
 use crate::{
 	ApplicationState::State::{
 		ApplicationState::StateApplicationState as ApplicationState,

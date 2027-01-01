@@ -2,14 +2,13 @@
 
 #[cfg(not(feature = "ReactorKeybindings"))]
 impl KeybindingsKeybindingStateRow {
-
 	/// Cache a resolved rule list under the stamp it was built from.
 	pub fn SetResolvedCache(
 		&self,
 
-		Stamp:ResolvedKeybindingStamp,
+		Stamp: ResolvedKeybindingStamp,
 
-		Rules:serde_json::Value,
+		Rules: serde_json::Value,
 	) {
 		self.Inner.lock().ResolvedCache =
 			Some(ResolvedKeybindingCache { Stamp, Rules });
@@ -18,7 +17,6 @@ impl KeybindingsKeybindingStateRow {
 
 #[cfg(feature = "ReactorKeybindings")]
 impl KeybindingsKeybindingStateRow {
-
 	/// Cache a resolved rule list under the stamp it was built from.
 	///
 	/// # Reactor mode
@@ -31,9 +29,9 @@ impl KeybindingsKeybindingStateRow {
 	pub async fn SetResolvedCache(
 		&self,
 
-		Stamp:ResolvedKeybindingStamp,
+		Stamp: ResolvedKeybindingStamp,
 
-		Rules:serde_json::Value,
+		Rules: serde_json::Value,
 	) {
 		self.Handle.SetResolvedCache(Stamp, Rules).await;
 	}
@@ -45,7 +43,6 @@ use std::sync::{
 };
 
 use parking_lot::Mutex;
-
 use serde::{Deserialize, Serialize};
 
 use crate::{

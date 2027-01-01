@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Runtime = tokio::runtime::Builder::new_multi_thread()
 		.worker_threads(4)
 		.enable_all()
@@ -23,15 +22,14 @@ fn Fn() {
 				State
 					.AddOrUpdateCustomDocument(
 						format!("doc{Index}"),
-
 						CustomDocumentStateDTO {
-							URI:Url::parse(&format!("file:///doc{Index}.md"))
+							URI: Url::parse(&format!("file:///doc{Index}.md"))
 								.expect("url"),
-							ViewType:format!("view{Index}"),
-							SideCarIdentifier:"cocoa".to_string(),
-							IsEditable:true,
-							BackupIdentifier:None,
-							Edits:BBTreeMap::new(),
+							ViewType: format!("view{Index}"),
+							SideCarIdentifier: "cocoa".to_string(),
+							IsEditable: true,
+							BackupIdentifier: None,
+							Edits: BBTreeMap::new(),
 						},
 					)
 					.await;
@@ -39,21 +37,20 @@ fn Fn() {
 				State
 					.AddOrUpdateStatusBarItem(
 						format!("bar{Index}"),
-
 						StatusBarDTO {
-							EntryIdentifier:format!("bar{Index}"),
-							ItemIdentifier:format!("item{Index}"),
-							ExtensionIdentifier:"ext".to_string(),
-							Name:None,
-							Text:format!("text{Index}"),
-							Tooltip:None,
-							HasTooltipProvider:false,
-							Command:None,
-							Color:None,
-							BackgroundColor:None,
-							IsAlignedLeft:false,
-							Priority:None,
-							AccessibilityInformation:None,
+							EntryIdentifier: format!("bar{Index}"),
+							ItemIdentifier: format!("item{Index}"),
+							ExtensionIdentifier: "ext".to_string(),
+							Name: None,
+							Text: format!("text{Index}"),
+							Tooltip: None,
+							HasTooltipProvider: false,
+							Command: None,
+							Color: None,
+							BackgroundColor: None,
+							IsAlignedLeft: false,
+							Priority: None,
+							AccessibilityInformation: None,
 						},
 					)
 					.await;
@@ -66,17 +63,13 @@ fn Fn() {
 
 		assert_eq!(
 			State.GetCustomDocuments().len(),
-
 			32,
-
 			"every concurrent custom document must survive"
 		);
 
 		assert_eq!(
 			State.GetStatusBarItems().len(),
-
 			32,
-
 			"every concurrent status bar item must survive"
 		);
 
@@ -86,7 +79,6 @@ fn Fn() {
 					.GetCustomDocuments()
 					.get(&format!("doc{Index}"))
 					.map(|Document| Document.ViewType.clone()),
-
 				Some(format!("view{Index}"))
 			);
 
@@ -95,21 +87,17 @@ fn Fn() {
 					.GetStatusBarItems()
 					.get(&format!("bar{Index}"))
 					.map(|Item| Item.Text.clone()),
-
 				Some(format!("text{Index}"))
 			);
 		}
 	});
 }
 
-
 use url::Url;
-
 use Common::StatusBar::DTO::StatusBarDTORow as StatusBarDTO;
+use bbtree::unsync::BBTreeMap;
 
 use crate::ApplicationState::{
 	DTO::Document::CustomDocumentStateDTO::DocumentCustomDocumentStateDTO as CustomDocumentStateDTO,
 	State::FeatureState::Diagnostics::Markers::DiagnosticsMarkers as MarkerState,
 };
-
-use bbtree::unsync::BBTreeMap;

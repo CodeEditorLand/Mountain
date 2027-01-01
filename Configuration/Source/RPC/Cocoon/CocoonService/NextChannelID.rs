@@ -4,6 +4,6 @@
 /// Shared with
 /// `Vine::Server::MountainVinegRPCService::MountainVinegRPCService::MountainVinegRPCServiceMountainVinegRPCService::open_channel_from_cocoon`
 /// so channel ids stay unique across both stream directions.
-pub(crate) static Const:AtomicU64 = AtomicU64::new(1);
+pub(crate) static Const: AtomicU64 = AtomicU64::new(1);
 
 use std::sync::atomic::AtomicU64;

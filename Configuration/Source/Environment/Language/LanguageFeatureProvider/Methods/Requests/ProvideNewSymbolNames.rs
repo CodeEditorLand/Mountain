@@ -1,12 +1,12 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Requests::ProvideNewSymbolNames: leaf
 
 impl MountainEnvironment {
-
 	/// Provides new symbol names for a range through the matching
 	/// `NewSymbolNames` provider.
 	///
-	/// The `Registry::ContractRegistryTrait` contract does not declare this provider kind, so
-	/// the effect layer reaches the dispatch through this inherent helper.
+	/// The `Registry::ContractRegistryTrait` contract does not declare this
+	/// provider kind, so the effect layer reaches the dispatch through this
+	/// inherent helper.
 	///
 	/// # Errors
 	///
@@ -14,19 +14,16 @@ impl MountainEnvironment {
 	pub(crate) async fn ProvideNewSymbolNames(
 		&self,
 
-		DocumentURI:Url,
+		DocumentURI: Url,
 
-		RangeDTO:Value,
+		RangeDTO: Value,
 
-		TriggerKindDTO:Value,
+		TriggerKindDTO: Value,
 	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideNewSymbolNames::Fn(
 			self,
-
 			DocumentURI,
-
 			RangeDTO,
-
 			TriggerKindDTO,
 		)
 		.await
@@ -52,15 +49,10 @@ use Common::{
 		Registry::ContractRegistryTrait as _,
 	},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
-
 use super::super::super::Support::FeatureMethods;

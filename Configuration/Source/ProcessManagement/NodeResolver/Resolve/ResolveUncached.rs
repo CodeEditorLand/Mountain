@@ -2,12 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<ApplicationHandle>) -> ResolvedNode::ContractResolvedNode`: probes in order
-//!   `TryOverride`, `TryShipped`, `TryFnm`, `TryVolta`, `TryAsdf`, `TryNvm`,
-//!   `TryHomebrew` and returns the first `Some`.
+//! - `Fn(<ApplicationHandle>) -> ResolvedNode::ContractResolvedNode`: probes in
+//!   order `TryOverride`, `TryShipped`, `TryFnm`, `TryVolta`, `TryAsdf`,
+//!   `TryNvm`, `TryHomebrew` and returns the first `Some`.
 //! - Refuses an unresolved chain by returning bare `node` with
-//!   `NodeSource::ContractNodeSource::Path` and logging the fallback (mechanism: fallthrough
-//!   after the `match` arms).
+//!   `NodeSource::ContractNodeSource::Path` and logging the fallback
+//!   (mechanism: fallthrough after the `match` arms).
 //!
 //! ## Limits
 //!
@@ -16,8 +16,9 @@
 //! - Does not verify the chosen binary runs; each probe checks only existence.
 
 /// Runs the Node probe ladder and returns the first hit or the PATH fallback.
-pub fn Fn<R:Runtime>(ApplicationHandle:&AppHandle<R>) -> ResolvedNode::ContractResolvedNode {
-
+pub fn Fn<R: Runtime>(
+	ApplicationHandle: &AppHandle<R>,
+) -> ResolvedNode::ContractResolvedNode {
 	match TryOverride::Fn() {
 		Some(Found) => {
 			return Found;
@@ -76,15 +77,14 @@ pub fn Fn<R:Runtime>(ApplicationHandle:&AppHandle<R>) -> ResolvedNode::ContractR
 
 	dev_log!(
 		"cocoon",
-
 		"[NodeResolver] No specific install found; falling back to `node` on \
 		 PATH"
 	);
 
 	ResolvedNode::ContractResolvedNode {
-		Path:PathBuf::from("node"),
+		Path: PathBuf::from("node"),
 
-		Source:NodeSource::ContractNodeSource::Path,
+		Source: NodeSource::ContractNodeSource::Path,
 	}
 }
 

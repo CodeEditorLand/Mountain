@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Declares `HealthServiceStatus`: lifecycle state of a discovered service: `Running`,
-//!   `Degraded`, `Stopped` or `Error`.
+//! - Declares `HealthServiceStatus`: lifecycle state of a discovered service:
+//!   `Running`, `Degraded`, `Stopped` or `Error`.
 //!
 //! ## Limits
 //!
@@ -14,7 +14,6 @@
 /// Lifecycle state of a discovered service.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum HealthServiceStatus {
-
 	/// Service is running normally.
 	Running,
 

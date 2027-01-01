@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::Count: Count
 
 impl WebviewsWebviewState {
-
 	/// Gets the count of active webviews.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
 	pub fn Count(&self) -> usize {

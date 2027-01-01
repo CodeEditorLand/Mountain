@@ -7,8 +7,8 @@
 //!   flag declaration order; `count` returns the same number by flag.
 //! - `parity` and `compatible` are the `PlanReport`s of `Catalog::plan()` under
 //!   `Policy::Parity()` and `Policy::Compatible()` with `Catalog::available()`.
-//! - `gaps` lists the sorted endpoint names of entries that declare no usable candidate
-//!   (`Entry::is_gap`).
+//! - `gaps` lists the sorted endpoint names of entries that declare no usable
+//!   candidate (`Entry::is_gap`).
 //!
 //! ## Limits
 //!
@@ -24,41 +24,38 @@ use super::{Catalog::Catalog, Source::Source};
 /// Count of catalog endpoints contributed by one fact table.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SourceCount {
-
 	/// Provenance flag counted.
-	pub flag:Source,
+	pub flag: Source,
 
 	/// Stable label of the flag (`Source::Flags`).
-	pub source:&'static str,
+	pub source: &'static str,
 
 	/// Endpoints whose provenance contains `flag`.
-	pub count:usize,
+	pub count: usize,
 }
 
 /// Runtime parity summary of the whole catalog.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Summary {
-
 	/// Endpoints in the catalog.
-	pub total:usize,
+	pub total: usize,
 
 	/// Endpoint counts per individual source flag, in `Source::Flags` order.
-	pub sources:Vec<SourceCount>,
+	pub sources: Vec<SourceCount>,
 
 	/// Resolution report under strict `Policy::Parity()`.
-	pub parity:PlanReport,
+	pub parity: PlanReport,
 
 	/// Resolution report under `Policy::Compatible()`.
-	pub compatible:PlanReport,
+	pub compatible: PlanReport,
 
 	/// Sorted names of endpoints that declare no usable candidate.
-	pub gaps:Vec<&'static str>,
+	pub gaps: Vec<&'static str>,
 }
 
 impl Summary {
-
 	/// Build the summary of `Catalog` against `Catalog::available()`.
-	pub fn Build(Catalog:&Catalog) -> Self {
+	pub fn Build(Catalog: &Catalog) -> Self {
 		let Entries = Catalog.entries();
 
 		let Available = Catalog::available();
@@ -67,9 +64,9 @@ impl Summary {
 			.iter()
 			.map(|(Label, Flag)| {
 				SourceCount {
-					flag:*Flag,
-					source:Label,
-					count:Entries
+					flag: *Flag,
+					source: Label,
+					count: Entries
 						.iter()
 						.filter(|Entry| Entry.sources.contains(*Flag))
 						.count(),
@@ -84,20 +81,22 @@ impl Summary {
 			.collect();
 
 		Self {
-			total:Entries.len(),
+			total: Entries.len(),
 
-			sources:Sources,
+			sources: Sources,
 
-			parity:Catalog.plan().report(&Available, &Policy::Parity()),
+			parity: Catalog.plan().report(&Available, &Policy::Parity()),
 
-			compatible:Catalog.plan().report(&Available, &Policy::Compatible()),
+			compatible: Catalog
+				.plan()
+				.report(&Available, &Policy::Compatible()),
 
-			gaps:Gaps,
+			gaps: Gaps,
 		}
 	}
 
 	/// Endpoints whose provenance contains `Flag`.
-	pub fn count(&self, Flag:Source) -> usize {
+	pub fn count(&self, Flag: Source) -> usize {
 		self.sources
 			.iter()
 			.find(|Each| Each.flag == Flag)

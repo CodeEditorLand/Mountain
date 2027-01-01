@@ -1,5 +1,4 @@
 impl ServerTauriIPCServer {
-
 	/// Validates the channel's required permissions against a security context;
 	/// an operation with no required permission returns `Ok(())` without
 	/// building a context.
@@ -9,7 +8,7 @@ impl ServerTauriIPCServer {
 	pub async fn ValidateMessagePermissions(
 		&self,
 
-		Message:&TauriIPCMessage,
+		Message: &TauriIPCMessage,
 	) -> Result<(), String> {
 		// Extract operation from channel name
 		let operation = Message.channel.replace("mountain_", "");

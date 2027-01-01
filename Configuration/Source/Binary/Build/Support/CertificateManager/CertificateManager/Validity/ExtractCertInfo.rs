@@ -11,17 +11,16 @@
 //! - Parse failures return `anyhow::Error`; only DNS and IP SANs are kept.
 
 impl CertificateManagerCertificateManager {
-
 	/// Extract certificate information from DER data; `is_ca` is stored as
 	/// `CertificateInfo::is_self_signed`.
 	pub(crate) fn ExtractCertInfo(
 		&self,
 
-		cert_der:&[u8],
+		cert_der: &[u8],
 
-		hostname:&str,
+		hostname: &str,
 
-		is_ca:bool,
+		is_ca: bool,
 	) -> Result<CertificateInfo> {
 		// Parse the X.509 certificate to extract information
 		let cert = x509_parser::parse_x509_certificate(cert_der)
@@ -39,9 +38,7 @@ impl CertificateManagerCertificateManager {
 		// Extract Subject Alternative Names
 		let mut sans = vec![
 			hostname.to_string(),
-
 			"127.0.0.1".to_string(),
-
 			"::1".to_string(),
 		];
 
@@ -62,7 +59,7 @@ impl CertificateManagerCertificateManager {
 		}
 
 		Ok(CertificateInfo {
-			is_self_signed:is_ca,
+			is_self_signed: is_ca,
 			issuer,
 			sans,
 			subject,
@@ -73,9 +70,7 @@ impl CertificateManagerCertificateManager {
 }
 
 use anyhow::Result;
-
 use x509_parser::extensions::ParsedExtension;
 
 use super::{super::CertificateManagerCertificateManager, SanNames};
-
 use crate::Binary::Build::Support::CertificateManager::CertificateInfo::CertificateManagerCertificateInfo as CertificateInfo;

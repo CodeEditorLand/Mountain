@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl DebugDebugStateRow {
-
 	/// Gets all registered debug configuration providers.
 	pub fn GetAllDebugConfigurationProviders(
 		&self,
@@ -13,7 +12,6 @@ impl DebugDebugStateRow {
 
 #[cfg(feature = "ReactorDebug")]
 impl DebugDebugStateRow {
-
 	/// Gets all registered debug configuration providers.
 	pub fn GetAllDebugConfigurationProviders(
 		&self,
@@ -31,12 +29,11 @@ impl DebugDebugStateRow {
 }
 
 use std::sync::{
-		Arc,
-		atomic::{AtomicU64, Ordering},
-	};
+	Arc,
+	atomic::{AtomicU64, Ordering},
+};
 
 use bbtree::unsync::BBTreeMap;
-
 use parking_lot::Mutex;
 
 use crate::{

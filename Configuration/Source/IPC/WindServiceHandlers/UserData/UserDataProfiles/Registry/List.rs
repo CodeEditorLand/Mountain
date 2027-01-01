@@ -1,7 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataProfiles::Registry::List: list profiles in insertion order
 
 impl UserDataProfilesRegistryRow {
-
 	/// Returns every stored profile in insertion order.
 	pub(in crate::IPC::WindServiceHandlers::UserData::UserDataProfiles) fn List(
 		&self,

@@ -14,7 +14,6 @@
 //! - Does not convert the effect's own error: it propagates unchanged.
 
 impl ApplicationRunTime {
-
 	/// Runs `Effect` through `Trait::Run`, failing when it exceeds `Timeout`.
 	///
 	/// # Errors
@@ -28,31 +27,31 @@ impl ApplicationRunTime {
 	pub async fn RunWithTimeout<TCapabilityProvider, TError, TOutput>(
 		&self,
 
-		Effect:Action::EffectActionRow<Arc<TCapabilityProvider>, TError, TOutput>,
+		Effect: Action::EffectActionRow<
+			Arc<TCapabilityProvider>,
+			TError,
+			TOutput,
+		>,
 
-		Timeout:std::time::Duration,
+		Timeout: std::time::Duration,
 	) -> Result<TOutput, TError>
 	where
 		TCapabilityProvider: ?Sized + Send + Sync + 'static,
-
 		<Self as Common::Environment::Has::EnvironmentHas>::EnvironmentType:
 			Requires::EnvironmentRequires<TCapabilityProvider>,
-
 		TError: From<Error_Common::ErrorCommon> + Send + Sync + 'static,
-
 		TOutput: Send + Sync + 'static, {
-		tokio::time::timeout(Timeout, EffectRunTime::Run(self, Effect)).await.map_err(
-			|_| {
+		tokio::time::timeout(Timeout, EffectRunTime::Run(self, Effect))
+			.await
+			.map_err(|_| {
 				Error_Common::ErrorCommon::Unknown {
-					Description:format!(
+					Description: format!(
 						"Effect execution timed out after {:?}",
-
 						Timeout
 					),
 				}
 				.into()
-			},
-		)?
+			})?
 	}
 }
 

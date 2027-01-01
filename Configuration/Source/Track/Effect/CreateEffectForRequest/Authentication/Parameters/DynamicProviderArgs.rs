@@ -2,8 +2,7 @@
 
 /// Reads the dynamic-provider arguments `(providerId, clientId)` from named
 /// fields or positional indices `0` and `1`.
-pub(in super::super) fn Fn(Parameters:&Value) -> (String, String) {
-
+pub(in super::super) fn Fn(Parameters: &Value) -> (String, String) {
 	let ProviderID = Parameters
 		.get("providerId")
 		.or_else(|| Parameters.get("authProviderId"))
@@ -14,7 +13,6 @@ pub(in super::super) fn Fn(Parameters:&Value) -> (String, String) {
 
 	(
 		ProviderID,
-
 		Parameters
 			.get("clientId")
 			.and_then(Value::as_str)

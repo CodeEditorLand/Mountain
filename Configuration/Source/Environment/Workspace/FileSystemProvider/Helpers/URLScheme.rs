@@ -1,8 +1,7 @@
 //! # LibraryMountain::Environment::Workspace::FileSystemProvider::Helpers::URLScheme: leaf
 
 /// Returns the non-`file` scheme of `URI`, or `None` for a local `file:` URI.
-pub(crate) fn Fn(URI:&Url) -> Option<String> {
-
+pub(crate) fn Fn(URI: &Url) -> Option<String> {
 	match URI.scheme() {
 		"file" => None,
 
@@ -21,11 +20,8 @@ use Common::{
 		Writer,
 	},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use url::Url;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

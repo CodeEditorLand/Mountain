@@ -8,15 +8,14 @@
 /// Proves `ForwardAllowList` JSON round-trip is lossless.
 #[test]
 fn Fn() {
-
 	let allowlist =
-		ForwardAllowList { domains:vec!["update.editor.land.".to_string()] };
+		ForwardAllowList { domains: vec!["update.editor.land.".to_string()] };
 
 	let json = serde_json::to_string(&allowlist).unwrap();
 
 	assert!(json.contains("\"domains\":"));
 
-	let deserialized:ForwardAllowList = serde_json::from_str(&json).unwrap();
+	let deserialized: ForwardAllowList = serde_json::from_str(&json).unwrap();
 
 	assert_eq!(deserialized.domains, allowlist.domains);
 

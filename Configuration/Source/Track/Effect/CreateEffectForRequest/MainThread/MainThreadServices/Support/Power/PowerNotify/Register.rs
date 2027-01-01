@@ -3,19 +3,18 @@
 /// Registers the process-wide suspend/resume callback once.
 #[cfg(target_os = "windows")]
 pub(crate) fn Fn() {
-
 	#[link(name = "powrprof")]
 	unsafe extern "system" {
 		fn PowerRegisterSuspendResumeNotification(
-			Flags:u32,
+			Flags: u32,
 
-			Recipient:*mut std::ffi::c_void,
+			Recipient: *mut std::ffi::c_void,
 
-			RegistrationHandle:*mut *mut std::ffi::c_void,
+			RegistrationHandle: *mut *mut std::ffi::c_void,
 		) -> u32;
 	}
 
-	static Registered:Once = Once::new();
+	static Registered: Once = Once::new();
 
 	Registered.call_once(|| {
 		let Parameters =

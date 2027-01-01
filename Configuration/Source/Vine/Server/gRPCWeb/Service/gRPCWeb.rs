@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Struct<S> { Inner }`: service produced by `gRPCWebLayer::ServicegRPCWebLayer`;
-//!   rewrites binary gRPC-Web requests to gRPC, adapts responses back and adds
-//!   CORS headers.
+//! - `Struct<S> { Inner }`: service produced by
+//!   `gRPCWebLayer::ServicegRPCWebLayer`; rewrites binary gRPC-Web requests to
+//!   gRPC, adapts responses back and adds CORS headers.
 //!
 //! ## Limits
 //!
@@ -16,8 +16,7 @@ pub mod ImplService;
 /// Service produced by `gRPCWebLayer`.
 #[derive(Clone)]
 pub struct ServicegRPCWeb<S> {
-
-	pub(super) Inner:S,
+	pub(super) Inner: S,
 }
 
 use tonic::body::Body as TonicBody;

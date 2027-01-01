@@ -1,5 +1,4 @@
 impl AdvancedFeaturesFeatures {
-
 	/// Insert or replace the cache entry under `message_id`, stamp it with now
 	/// and refresh `cache_size`.
 	///
@@ -10,21 +9,20 @@ impl AdvancedFeaturesFeatures {
 	pub async fn CacheMessage(
 		&self,
 
-		message_id:String,
+		message_id: String,
 
-		data:serde_json::Value,
+		data: serde_json::Value,
 
-		ttl:u64,
+		ttl: u64,
 	) -> Result<(), String> {
 		let mut cache = M!(self.message_cache.lock()
 			|> Context("Failed to access message cache"))?;
 
 		cache.cached_messages.insert(
 			message_id.clone(),
-
 			CachedMessage {
 				data,
-				timestamp:Hosted::Time::Now_Seconds::Fn(),
+				timestamp: Hosted::Time::Now_Seconds::Fn(),
 				ttl,
 			},
 		);

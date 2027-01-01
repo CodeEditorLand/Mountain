@@ -6,11 +6,8 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
-
 use bbtree::unsync::BBTreeMap;
-
 use serde_json::Value;
-
 use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
 
 use super::{
@@ -20,7 +17,7 @@ use super::{
 };
 
 /// Bounded capacity of a memento scope actor's command mailbox.
-pub(super) const CommandCapacity:usize = 64;
+pub(super) const CommandCapacity: usize = 64;
 
 /// Cheaply cloneable handle to one memento scope's reactor.
 ///
@@ -30,21 +27,19 @@ pub(super) const CommandCapacity:usize = 64;
 /// immutable `Arc<SnapshotMap>` snapshot.
 #[derive(Clone)]
 pub struct Handle {
-
 	/// Latest immutable snapshot of this scope's map.
-	Snapshot:Latest<Arc<SnapshotMap>>,
+	Snapshot: Latest<Arc<SnapshotMap>>,
 
 	/// Handle to the lazily started actor. Shared across clones through `Arc`
 	/// so concurrent first writes initialize it exactly once.
-	Actor:Arc<OnceCell<ReactorHandle<Command>>>,
+	Actor: Arc<OnceCell<ReactorHandle<Command>>>,
 
 	/// Async gate that orders write commands issued through this handle (and
 	/// its clones). Never taken by readers.
-	WriteGate:Arc<AsyncMutex<()>>,
+	WriteGate: Arc<AsyncMutex<()>>,
 }
 
 impl Handle {
-
 	/// Creates a handle whose snapshot is an empty memento map.
 	///
 	/// Does not spawn a task, so it is safe to call outside a Tokio runtime
@@ -52,11 +47,11 @@ impl Handle {
 	/// tests). The actor starts lazily on the first async write.
 	pub fn new() -> Self {
 		Self {
-			Snapshot:Latest::new(Arc::new(SnapshotMap::new())),
+			Snapshot: Latest::new(Arc::new(SnapshotMap::new())),
 
-			Actor:Arc::new(OnceCell::new()),
+			Actor: Arc::new(OnceCell::new()),
 
-			WriteGate:Arc::new(AsyncMutex::new(())),
+			WriteGate: Arc::new(AsyncMutex::new(())),
 		}
 	}
 
@@ -64,11 +59,11 @@ impl Handle {
 	///
 	/// No mutex is taken and the map is not cloned; the closure borrows the
 	/// snapshot directly for its duration.
-	pub fn Read<R>(&self, Access:impl FnOnce(&SnapshotMap) -> R) -> R {
+	pub fn Read<R>(&self, Access: impl FnOnce(&SnapshotMap) -> R) -> R {
 		let Snapshot = self.Snapshot.borrow();
 
 		Access({
-			let Eliminated:&SnapshotMap = &**Snapshot;
+			let Eliminated: &SnapshotMap = &**Snapshot;
 
 			Eliminated
 		})
@@ -89,12 +84,12 @@ impl Handle {
 	/// it. Returns `true` when the snapshot was published. Returns `false`
 	/// and leaves the handle unchanged when the actor has already started, in
 	/// which case callers must use `ReplaceAll`.
-	pub fn SeedInitial(&self, Storage:BBTreeMap<String, Value>) -> bool {
+	pub fn SeedInitial(&self, Storage: BBTreeMap<String, Value>) -> bool {
 		if self.Actor.get().is_some() {
 			return false;
 		}
 
-		let mut Next:SnapshotMap = SnapshotMap::new();
+		let mut Next: SnapshotMap = SnapshotMap::new();
 
 		for (Key, Value) in Storage {
 			let _ = Next.insert(Key, Value);
@@ -113,7 +108,7 @@ impl Handle {
 	pub fn WorkingCopy(&self) -> Arc<SnapshotMap> {
 		let Current = self.Snapshot();
 
-		let Working:SnapshotMap = SnapshotMap::new();
+		let Working: SnapshotMap = SnapshotMap::new();
 
 		let _ = Current.scan::<String, ()>(.., |Key, Stored| {
 			let _ = Working.insert(Key.clone(), Stored.clone());
@@ -125,7 +120,7 @@ impl Handle {
 	}
 
 	/// Reads one value from the latest snapshot.
-	pub fn GetValue(&self, Key:&str) -> Option<Value> {
+	pub fn GetValue(&self, Key: &str) -> Option<Value> {
 		self.Read(|Map| Map.read(Key, |_, Value| Value.clone()))
 	}
 
@@ -155,7 +150,7 @@ impl Handle {
 
 	/// Inserts or overwrites `Value` under `Key` through the owning actor and
 	/// awaits the reply sent after the new snapshot is published.
-	pub async fn SetValue(&self, Key:String, Value:Value) {
+	pub async fn SetValue(&self, Key: String, Value: Value) {
 		let _ = self.SwapValue(Key, Value).await;
 	}
 
@@ -169,17 +164,19 @@ impl Handle {
 	pub async fn SwapValue(
 		&self,
 
-		Key:String,
+		Key: String,
 
-		Value:Value,
+		Value: Value,
 	) -> Option<Option<Value>> {
-		self.Dispatch(|reply| Command::SetValue { key:Key, value:Value, reply })
-			.await
+		self.Dispatch(|reply| {
+			Command::SetValue { key: Key, value: Value, reply }
+		})
+		.await
 	}
 
 	/// Removes `Key` through the owning actor and awaits the reply sent after
 	/// the new snapshot is published.
-	pub async fn ClearValue(&self, Key:&str) {
+	pub async fn ClearValue(&self, Key: &str) {
 		let _ = self.TakeValue(Key).await;
 	}
 
@@ -191,16 +188,16 @@ impl Handle {
 	/// was absent. Change-event publishers use this so a clear of a missing key
 	/// emits no event and a concurrent clear reports the value it actually
 	/// removed.
-	pub async fn TakeValue(&self, Key:&str) -> Option<Option<Value>> {
+	pub async fn TakeValue(&self, Key: &str) -> Option<Option<Value>> {
 		self.Dispatch(|reply| {
-			Command::ClearValue { key:Key.to_string(), reply }
+			Command::ClearValue { key: Key.to_string(), reply }
 		})
 		.await
 	}
 
 	/// Replaces every entry with `Storage` through the owning actor and awaits
 	/// the reply sent after the new snapshot is published.
-	pub async fn ReplaceAll(&self, Storage:BBTreeMap<String, Value>) {
+	pub async fn ReplaceAll(&self, Storage: BBTreeMap<String, Value>) {
 		let _ = self.ReplaceAllReturningOld(Storage).await;
 	}
 
@@ -213,16 +210,16 @@ impl Handle {
 	pub async fn ReplaceAllReturningOld(
 		&self,
 
-		Storage:BBTreeMap<String, Value>,
+		Storage: BBTreeMap<String, Value>,
 	) -> Option<BBTreeMap<String, Value>> {
-		self.Dispatch(|reply| Command::ReplaceAll { storage:Storage, reply })
+		self.Dispatch(|reply| Command::ReplaceAll { storage: Storage, reply })
 			.await
 	}
 
 	/// Replaces every entry with the entries of `Storage` through the owning
 	/// actor and awaits the reply sent after the new snapshot is published.
-	pub async fn ReplaceSnapshot(&self, Storage:&SnapshotMap) {
-		let All:BBTreeMap<String, Value> =
+	pub async fn ReplaceSnapshot(&self, Storage: &SnapshotMap) {
+		let All: BBTreeMap<String, Value> =
 			Storage.range_cloned::<String, _>(..).collect();
 
 		self.ReplaceAll(All).await;
@@ -238,15 +235,17 @@ impl Handle {
 	/// Returns `None` only when the actor is not accepting commands (closed).
 	/// Change-event publishers use the returned map to decide whether the
 	/// scope had entries and therefore whether a clear-all event is due.
-	pub async fn ClearAllReturningOld(&self) -> Option<BBTreeMap<String, Value>> {
+	pub async fn ClearAllReturningOld(
+		&self,
+	) -> Option<BBTreeMap<String, Value>> {
 		self.Dispatch(|reply| Command::ClearAll { reply }).await
 	}
 
 	/// Reads one value through the owning actor (typed `GetValue` command),
 	/// linearized with writes. Returns `None` when the value is absent or the
 	/// actor is not accepting commands.
-	pub async fn GetValueAsync(&self, Key:&str) -> Option<Value> {
-		self.Dispatch(|reply| Command::GetValue { key:Key.to_string(), reply })
+	pub async fn GetValueAsync(&self, Key: &str) -> Option<Value> {
+		self.Dispatch(|reply| Command::GetValue { key: Key.to_string(), reply })
 			.await
 			.flatten()
 	}
@@ -265,7 +264,7 @@ impl Handle {
 	async fn Dispatch<R>(
 		&self,
 
-		Build:impl FnOnce(oneshot::Sender<R>) -> Command,
+		Build: impl FnOnce(oneshot::Sender<R>) -> Command,
 	) -> Option<R>
 	where
 		R: Send + 'static, {
@@ -278,7 +277,6 @@ impl Handle {
 		if Actor.send(Build(Reply)).await.is_err() {
 			dev_log!(
 				"config",
-
 				"warn: [ConfigurationState] Memento reactor is not accepting \
 				 commands; command skipped"
 			);
@@ -301,10 +299,8 @@ impl Handle {
 
 					let (Actor, _Task) = spawn(
 						MementoReactor::new(Initial, self.Snapshot.clone()),
-
 						CommandCapacity,
-
-						|_Event:()| {},
+						|_Event: ()| {},
 					);
 
 					Actor

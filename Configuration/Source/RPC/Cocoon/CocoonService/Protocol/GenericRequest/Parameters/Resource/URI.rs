@@ -2,8 +2,7 @@
 
 /// Returns the URI text of `Params` (bare string, `{uri}`, or first
 /// positional).
-pub fn Fn(Params:&Value) -> String {
-
+pub fn Fn(Params: &Value) -> String {
 	match Params {
 		Value::Array(Items) => super::URI_Value::Fn(Items.first()),
 

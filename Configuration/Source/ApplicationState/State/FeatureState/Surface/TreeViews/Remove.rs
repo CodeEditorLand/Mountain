@@ -1,10 +1,9 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::TreeViews::Remove: Remove
 
 impl SurfaceTreeViews {
-
 	/// Removes a tree view by its ID.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
-	pub fn Remove(&self, id:&str) {
+	pub fn Remove(&self, id: &str) {
 		self.ActiveTreeViews.remove(id);
 
 		dev_log!("extensions", "[TreeViewState] Tree view removed: {}", id);
@@ -18,7 +17,7 @@ impl SurfaceTreeViews {
 	/// `Remove` command's reply after the new snapshot is published. The
 	/// default mode signature is the synchronous map removal.
 	#[cfg(feature = "ReactorSurfaceState")]
-	pub async fn Remove(&self, id:&str) {
+	pub async fn Remove(&self, id: &str) {
 		self.ActiveTreeViews.Remove(id).await;
 
 		dev_log!("extensions", "[TreeViewState] Tree view removed: {}", id);
@@ -26,7 +25,6 @@ impl SurfaceTreeViews {
 }
 
 use std::sync::Arc;
-
 
 use crate::{
 	ApplicationState::{

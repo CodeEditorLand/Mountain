@@ -41,44 +41,42 @@ mod Test;
 /// Live descriptor of one registered service.
 #[derive(Clone, Serialize)]
 pub struct ServiceInfoServiceInfo {
-
 	/// Registered service name; also the registry key.
-	pub Name:String,
+	pub Name: String,
 
 	/// Service version string.
-	pub Version:String,
+	pub Version: String,
 
 	/// Current lifecycle state.
-	pub State:ServiceState::ServiceInfoServiceStateEnum,
+	pub State: ServiceState::ServiceInfoServiceStateEnum,
 
 	/// Monotonic uptime when the current state was entered (not serialised).
 	#[serde(skip)]
-	pub StateSince:Duration,
+	pub StateSince: Duration,
 
 	/// Last uptime reading refreshed by a heartbeat.
-	pub Uptime:Duration,
+	pub Uptime: Duration,
 
 	/// Most recent heartbeat uptime, if one was recorded (not serialised).
 	#[serde(skip)]
-	pub LastHeartbeat:Option<Duration>,
+	pub LastHeartbeat: Option<Duration>,
 
 	/// Names of services this service depends on.
-	pub Dependencies:Vec<String>,
+	pub Dependencies: Vec<String>,
 
 	/// Request/error counters and average response latency.
-	pub Performance:ServicePerformance::ServiceInfoServicePerformance,
+	pub Performance: ServicePerformance::ServiceInfoServicePerformance,
 
 	/// Optional network endpoint.
-	pub Endpoint:Option<ServiceEndpoint::ServiceInfoServiceEndpoint>,
+	pub Endpoint: Option<ServiceEndpoint::ServiceInfoServiceEndpoint>,
 
 	/// Injected monotonic clock for state, heartbeat and uptime readings.
 	#[serde(skip)]
-	Clock:Arc<dyn Hosted::Time::Clock>,
+	Clock: Arc<dyn Hosted::Time::Clock>,
 }
 
 impl std::fmt::Debug for ServiceInfoServiceInfo {
-
-	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+	fn fmt(&self, Formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		Formatter
 			.debug_struct("Struct")
 			.field("Name", &self.Name)

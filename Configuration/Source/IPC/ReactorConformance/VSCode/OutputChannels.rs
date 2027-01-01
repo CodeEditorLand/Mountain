@@ -35,7 +35,6 @@ use Reactor::Conformance::{Check, Suite};
 
 /// Builds the `VSCode::OutputChannels` behavioural suite.
 pub fn Fn() -> Suite {
-
 	let Family = "VSCode::OutputChannels";
 
 	#[cfg(feature = "ReactorOutput")]
@@ -47,25 +46,21 @@ pub fn Fn() -> Suite {
 			},
 			IPC::ReactorConformance::Runtime::Run,
 		};
-
 		use super::Check::Fn as Verify;
 
 		let Registry = "VSCode::OutputChannels::Registry";
 
 		let Content = "VSCode::OutputChannels::Content";
 
-		let mut Checks:Vec<Check> = Vec::new();
+		let mut Checks: Vec<Check> = Vec::new();
 
 		// Oracle: output.ts:289-304 (`registerChannel` stores a descriptor by
 		// id, `getChannels` lists every registered descriptor and `getChannel`
 		// returns the descriptor for an id or undefined).
 		Checks.push(Verify(
 			"register-distinct-channels",
-
 			Registry,
-
 			Family,
-
 			|| {
 				let State = OutputChannelsState::default();
 
@@ -78,7 +73,6 @@ pub fn Fn() -> Suite {
 				Run(async {
 					let First = OutputChannelStateDTO::Create(
 						"First",
-
 						Some("plaintext".to_string()),
 					)
 					.expect("create first channel");
@@ -104,7 +98,6 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						Stored.LanguageIdentifier,
-
 						Some("plaintext".to_string())
 					);
 
@@ -117,14 +110,12 @@ pub fn Fn() -> Suite {
 					assert_eq!(
 						All.get("out.first")
 							.map(|Channel| Channel.Name.as_str()),
-
 						Some("First")
 					);
 
 					assert_eq!(
 						All.get("out.second")
 							.map(|Channel| Channel.Name.as_str()),
-
 						Some("Second")
 					);
 				});
@@ -137,11 +128,8 @@ pub fn Fn() -> Suite {
 		// preserves another open channel).
 		Checks.push(Verify(
 			"remove-channel-keeps-siblings",
-
 			Registry,
-
 			Family,
-
 			|| {
 				let State = OutputChannelsState::default();
 
@@ -149,7 +137,6 @@ pub fn Fn() -> Suite {
 					State
 						.AddOrUpdate(
 							"out.first".to_string(),
-
 							OutputChannelStateDTO::Create("First", None)
 								.expect("create first channel"),
 						)
@@ -158,7 +145,6 @@ pub fn Fn() -> Suite {
 					State
 						.AddOrUpdate(
 							"out.second".to_string(),
-
 							OutputChannelStateDTO::Create("Second", None)
 								.expect("create second channel"),
 						)
@@ -174,7 +160,6 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						State.Get("out.second").expect("second channel").Name,
-
 						"Second"
 					);
 
@@ -195,11 +180,8 @@ pub fn Fn() -> Suite {
 		// `registry.getChannel(channel.id)` is undefined).
 		Checks.push(Verify(
 			"clear-empties-the-registry",
-
 			Registry,
-
 			Family,
-
 			|| {
 				let State = OutputChannelsState::default();
 
@@ -207,7 +189,6 @@ pub fn Fn() -> Suite {
 					State
 						.AddOrUpdate(
 							"out.first".to_string(),
-
 							OutputChannelStateDTO::Create("First", None)
 								.expect("create first channel"),
 						)
@@ -216,7 +197,6 @@ pub fn Fn() -> Suite {
 					State
 						.AddOrUpdate(
 							"out.second".to_string(),
-
 							OutputChannelStateDTO::Create("Second", None)
 								.expect("create second channel"),
 						)
@@ -237,7 +217,6 @@ pub fn Fn() -> Suite {
 					State
 						.AddOrUpdate(
 							"out.after".to_string(),
-
 							OutputChannelStateDTO::Create("After", None)
 								.expect("create channel after clear"),
 						)
@@ -250,7 +229,6 @@ pub fn Fn() -> Suite {
 							.Get("out.after")
 							.expect("channel after clear")
 							.Name,
-
 						"After"
 					);
 				});
@@ -264,18 +242,14 @@ pub fn Fn() -> Suite {
 		// and reports the duplicate.
 		Checks.push(Verify(
 			"duplicate-registration-keeps-existing",
-
 			Registry,
-
 			Family,
-
 			|| {
 				let State = OutputChannelsState::default();
 
 				Run(async {
 					let First = OutputChannelStateDTO::Create(
 						"First",
-
 						Some("plaintext".to_string()),
 					)
 					.expect("create first channel");
@@ -294,24 +268,18 @@ pub fn Fn() -> Suite {
 					assert!(
 						!State
 							.OutputChannels
-							.AddIfAbsent(
-								"out.first".to_string(),
-
-								Replacement,
-							)
+							.AddIfAbsent("out.first".to_string(), Replacement,)
 							.await
 					);
 
 					assert_eq!(State.Count(), 1);
 
-					let Stored =
-						State.Get("out.first").expect("first channel");
+					let Stored = State.Get("out.first").expect("first channel");
 
 					assert_eq!(Stored.Name, "First");
 
 					assert_eq!(
 						Stored.LanguageIdentifier,
-
 						Some("plaintext".to_string())
 					);
 				});
@@ -325,17 +293,13 @@ pub fn Fn() -> Suite {
 		// model).
 		Checks.push(Verify(
 			"append-accumulates-in-order",
-
 			Content,
-
 			Family,
-
 			|| {
 				let State = OutputChannelsState::default();
 
 				let mut Channel = OutputChannelStateDTO::Create(
 					"Build",
-
 					Some("log".to_string()),
 				)
 				.expect("create channel");
@@ -360,7 +324,6 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						Stored.GetBufferSize(),
-
 						"hello worldline\n".len()
 					);
 				});
@@ -373,11 +336,8 @@ pub fn Fn() -> Suite {
 		// empty buffer.
 		Checks.push(Verify(
 			"clear-empties-buffer-and-allows-append",
-
 			Content,
-
 			Family,
-
 			|| {
 				let State = OutputChannelsState::default();
 
@@ -423,40 +383,32 @@ pub fn Fn() -> Suite {
 		// update for the whole buffer) and outputServices.ts:87-89 (`replace`
 		// forwards the replacement to the channel model). The DTO `Replace`
 		// method owns the whole-buffer replacement and the 10,000,000-byte cap.
-		Checks.push(Verify(
-			"replace-replaces-buffer",
+		Checks.push(Verify("replace-replaces-buffer", Content, Family, || {
+			let State = OutputChannelsState::default();
 
-			Content,
+			let mut Channel = OutputChannelStateDTO::Create("Build", None)
+				.expect("create channel");
 
-			Family,
+			Channel.Append("old content").expect("append old content");
 
-			|| {
-				let State = OutputChannelsState::default();
+			Run(async {
+				State.AddOrUpdate("out.build".to_string(), Channel).await;
 
-				let mut Channel = OutputChannelStateDTO::Create("Build", None)
-					.expect("create channel");
+				let mut Stored =
+					State.Get("out.build").expect("stored channel");
 
-				Channel.Append("old content").expect("append old content");
+				Stored.Replace("new").expect("replace buffer");
 
-				Run(async {
-					State.AddOrUpdate("out.build".to_string(), Channel).await;
+				State.AddOrUpdate("out.build".to_string(), Stored).await;
 
-					let mut Stored =
-						State.Get("out.build").expect("stored channel");
+				let Replaced =
+					State.Get("out.build").expect("replaced channel");
 
-					Stored.Replace("new").expect("replace buffer");
+				assert_eq!(Replaced.Buffer, "new");
 
-					State.AddOrUpdate("out.build".to_string(), Stored).await;
-
-					let Replaced =
-						State.Get("out.build").expect("replaced channel");
-
-					assert_eq!(Replaced.Buffer, "new");
-
-					assert_eq!(Replaced.GetBufferSize(), "new".len());
-				});
-			},
-		));
+				assert_eq!(Replaced.GetBufferSize(), "new".len());
+			});
+		}));
 
 		// Descriptor coverage: the canonical SurfaceDescriptor projection
 		// attributes every output:* wire/handler row, the createOutputChannel
@@ -466,23 +418,23 @@ pub fn Fn() -> Suite {
 		// rows and their Link<Owns> ownership edges.
 		Checks.push(Verify(
 			"descriptor-capability-coverage",
-
 			"VSCode::OutputChannels::Descriptor",
-
 			Family,
-
 			|| {
-				let Rows =
-					crate::Surface::Projection::Capability::Rows("OutputChannel");
+				let Rows = crate::Surface::Projection::Capability::Rows(
+					"OutputChannel",
+				);
 
 				assert!(!Rows.is_empty());
 
 				assert!(Rows.iter().any(|Row| {
-					Row.Body.Family == "Service" && Row.Body.Member == "OutputChannel"
+					Row.Body.Family == "Service"
+						&& Row.Body.Member == "OutputChannel"
 				}));
 
 				assert!(Rows.iter().any(|Row| {
-					Row.Body.Shape == "IPC" && Row.Body.Member == "output:create"
+					Row.Body.Shape == "IPC"
+						&& Row.Body.Member == "output:create"
 				}));
 
 				for Row in &Rows {
@@ -506,29 +458,30 @@ pub fn Fn() -> Suite {
 					}
 				}
 
-				let Count =
-					crate::Surface::Projection::Capability::Validate(
-						"OutputChannel",
-					)
-					.expect("capability rows validate");
+				let Count = crate::Surface::Projection::Capability::Validate(
+					"OutputChannel",
+				)
+				.expect("capability rows validate");
 
 				assert_eq!(Count, Rows.len());
 
-				let Graph =
-					crate::Surface::Projection::Capability::Graph("OutputChannel");
+				let Graph = crate::Surface::Projection::Capability::Graph(
+					"OutputChannel",
+				);
 
 				assert_eq!(
 					Graph
 						.Containers
 						.iter()
-						.filter(|Each| matches!(
-							Each,
+						.filter(|Each| {
+							matches!(
+								Each,
 
-							Common::Notice::ContainerRef::Resolved(_, TypeTag)
-								if TypeTag.as_str() == "SurfaceDescriptor"
-						))
+								Common::Notice::ContainerRef::Resolved(_, TypeTag)
+									if TypeTag.as_str() == "SurfaceDescriptor"
+							)
+						})
 						.count(),
-
 					Rows.len()
 				);
 
@@ -543,14 +496,12 @@ pub fn Fn() -> Suite {
 						"OutputChannel"
 					)
 					.len(),
-
 					Rows.len()
 				);
 
-				let _ =
-					crate::Surface::Projection::Capability::Measurement(
-						"OutputChannel",
-					);
+				let _ = crate::Surface::Projection::Capability::Measurement(
+					"OutputChannel",
+				);
 			},
 		));
 
@@ -561,16 +512,11 @@ pub fn Fn() -> Suite {
 	{
 		Suite::new(
 			"VSCode::OutputChannels",
-
 			Family,
-
 			vec![Check::Unsupported(
 				"VSCode::OutputChannels::Registry/feature-off",
-
 				"VSCode::OutputChannels::Registry",
-
 				Family,
-
 				"ReactorOutput not compiled: no output-channel state reactor is available to exercise",
 			)],
 		)

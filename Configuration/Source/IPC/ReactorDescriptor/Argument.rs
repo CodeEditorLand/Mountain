@@ -12,11 +12,10 @@
 
 /// Reads the raw value for one declared argument, if present.
 pub fn Fn<'a>(
-	Spec:&ArgSpec::ArgumentSpec,
+	Spec: &ArgSpec::ArgumentSpec,
 
-	Arguments:&'a [Value],
+	Arguments: &'a [Value],
 ) -> Option<&'a Value> {
-
 	match Spec.source {
 		ArgSource::ArgumentSource::Positional(Index) => Arguments.get(Index),
 

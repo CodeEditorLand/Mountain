@@ -31,13 +31,12 @@
 /// read latch is held, and errors are logged inline as before.
 #[cfg(not(feature = "ReactorTauriFanout"))]
 pub(super) fn Fn(
-	Listeners:&BBTreeMap<String, Vec<ListenerCallback>>,
+	Listeners: &BBTreeMap<String, Vec<ListenerCallback>>,
 
-	Channel:&str,
+	Channel: &str,
 
-	Data:serde_json::Value,
+	Data: serde_json::Value,
 ) {
-
 	if Listeners
 		.read(Channel, |_, ChannelListeners| {
 			for Callback in ChannelListeners {
@@ -45,11 +44,9 @@ pub(super) fn Fn(
 					Err(e) => {
 						dev_log!(
 							"ipc",
-
 							"error: [TauriIPCServer] Error in listener for \
 							 channel {}: {}",
 							Channel,
-
 							e
 						);
 					},
@@ -59,13 +56,10 @@ pub(super) fn Fn(
 			}
 		})
 		.is_none()
-
 	{
 		dev_log!(
 			"ipc",
-
 			"[TauriIPCServer] No listeners found for channel: {}",
-
 			Channel
 		);
 	}
@@ -78,24 +72,21 @@ pub(super) fn Fn(
 /// later listeners.
 #[cfg(feature = "ReactorTauriFanout")]
 pub(super) fn Fn(
-	Listeners:&BBTreeMap<String, Vec<ListenerCallback>>,
+	Listeners: &BBTreeMap<String, Vec<ListenerCallback>>,
 
-	Channel:&str,
+	Channel: &str,
 
-	Data:serde_json::Value,
+	Data: serde_json::Value,
 
-	mut ReportError:impl FnMut(String),
+	mut ReportError: impl FnMut(String),
 ) {
-
 	let Callbacks =
 		Listeners.read(Channel, |_, ChannelListeners| ChannelListeners.clone());
 
 	let Some(Callbacks) = Callbacks else {
 		dev_log!(
 			"ipc",
-
 			"[TauriIPCServer] No listeners found for channel: {}",
-
 			Channel
 		);
 
@@ -146,14 +137,13 @@ pub mod Diagnostics {
 	use std::sync::{Mutex, MutexGuard, OnceLock};
 
 	use ::Hosted::Execution::BestEffort::{Metrics, Outcome};
-
 	use ::Reactor::Ring;
 
 	/// Maximum gap entries retained by the bounded ring.
-	pub const GAP_CAPACITY:usize = 64;
+	pub const GAP_CAPACITY: usize = 64;
 
 	/// Maximum bytes retained for one clipped text field.
-	pub const TEXT_LIMIT:usize = 160;
+	pub const TEXT_LIMIT: usize = 160;
 
 	/// Why a fanout gap was recorded.
 	#[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -180,7 +170,7 @@ pub mod Diagnostics {
 		fn fmt(
 			&self,
 
-			Formatter:&mut std::fmt::Formatter<'_>,
+			Formatter: &mut std::fmt::Formatter<'_>,
 		) -> std::fmt::Result {
 			Formatter.write_str(self.as_str())
 		}
@@ -190,16 +180,16 @@ pub mod Diagnostics {
 	#[derive(Debug, Clone, PartialEq, Eq)]
 	pub struct Gap {
 		/// Why the gap was recorded.
-		pub kind:GapKind,
+		pub kind: GapKind,
 
 		/// Channel the message arrived on (clipped).
-		pub channel:String,
+		pub channel: String,
 
 		/// Human-readable detail (clipped).
-		pub detail:String,
+		pub detail: String,
 
 		/// Monotonic per-process gap sequence.
-		pub sequence:u64,
+		pub sequence: u64,
 	}
 
 	/// Owned diagnostic snapshot of listener fanout.
@@ -208,46 +198,46 @@ pub mod Diagnostics {
 		/// Typed outcome counters: `delivered` messages with at least one
 		/// successful listener, `dropped` messages with no listeners, `failed`
 		/// listener callbacks.
-		pub metrics:Metrics,
+		pub metrics: Metrics,
 
 		/// Gap entries evicted from the bounded ring.
-		pub gaps_evicted:u64,
+		pub gaps_evicted: u64,
 
 		/// Retained gaps, oldest-first.
-		pub last_gaps:Vec<Gap>,
+		pub last_gaps: Vec<Gap>,
 	}
 
 	/// Locked counters and the bounded gap ring.
 	struct State {
-		metrics:Metrics,
+		metrics: Metrics,
 
-		gaps:Ring<Gap>,
+		gaps: Ring<Gap>,
 
-		gap_sequence:u64,
+		gap_sequence: u64,
 	}
 
 	/// Process-wide or locally owned fanout diagnostics.
 	pub struct Recorder {
-		state:Mutex<State>,
+		state: Mutex<State>,
 	}
 
 	impl Recorder {
 		/// Build empty diagnostics with the default bounded gap ring.
 		pub fn New() -> Self {
 			Self {
-				state:Mutex::new(State {
-					metrics:Metrics::new(),
+				state: Mutex::new(State {
+					metrics: Metrics::new(),
 
-					gaps:Ring::new(GAP_CAPACITY),
+					gaps: Ring::new(GAP_CAPACITY),
 
-					gap_sequence:0,
+					gap_sequence: 0,
 				}),
 			}
 		}
 
 		/// The process-wide diagnostics shared by every fanout.
 		pub fn Shared() -> &'static Self {
-			static SHARED:OnceLock<Recorder> = OnceLock::new();
+			static SHARED: OnceLock<Recorder> = OnceLock::new();
 
 			SHARED.get_or_init(Self::New)
 		}
@@ -265,15 +255,15 @@ pub mod Diagnostics {
 		pub fn RecordDelivered(&self) {
 			let mut State = self.Lock();
 
-			State.metrics.record(&Outcome::Delivered { value:() });
+			State.metrics.record(&Outcome::Delivered { value: () });
 		}
 
 		/// Count one message dropped because the channel has no listeners.
-		pub fn RecordNoListeners(&self, Channel:&str) {
+		pub fn RecordNoListeners(&self, Channel: &str) {
 			let mut State = self.Lock();
 
 			State.metrics.record(&Outcome::<()>::Dropped {
-				reason:"no listeners registered for channel".to_string(),
+				reason: "no listeners registered for channel".to_string(),
 			});
 
 			State.gap_sequence = State.gap_sequence.saturating_add(1);
@@ -282,27 +272,27 @@ pub mod Diagnostics {
 
 			// swallow-policy: justified: Vec::push returns unit; not a failure
 			let _ = State.gaps.push(Gap {
-				kind:GapKind::NoListeners,
+				kind: GapKind::NoListeners,
 
-				channel:Clip(Channel, TEXT_LIMIT),
+				channel: Clip(Channel, TEXT_LIMIT),
 
-				detail:"no listeners registered for channel; message dropped"
+				detail: "no listeners registered for channel; message dropped"
 					.to_string(),
 
-				sequence:Sequence,
+				sequence: Sequence,
 			});
 		}
 
 		/// Count one failing listener callback and record its error.
-		pub fn RecordListenerFailure(&self, Channel:&str, Error:&str) {
+		pub fn RecordListenerFailure(&self, Channel: &str, Error: &str) {
 			let mut State = self.Lock();
 
 			let ErrorText = Clip(Error, TEXT_LIMIT);
 
 			State.metrics.record(&Outcome::<()>::Failed {
-				error:ErrorText.clone(),
+				error: ErrorText.clone(),
 
-				attempts:1,
+				attempts: 1,
 			});
 
 			State.gap_sequence = State.gap_sequence.saturating_add(1);
@@ -311,13 +301,13 @@ pub mod Diagnostics {
 
 			// swallow-policy: justified: Vec::push returns unit; not a failure
 			let _ = State.gaps.push(Gap {
-				kind:GapKind::ListenerFailed,
+				kind: GapKind::ListenerFailed,
 
-				channel:Clip(Channel, TEXT_LIMIT),
+				channel: Clip(Channel, TEXT_LIMIT),
 
-				detail:ErrorText,
+				detail: ErrorText,
 
-				sequence:Sequence,
+				sequence: Sequence,
 			});
 		}
 
@@ -326,11 +316,11 @@ pub mod Diagnostics {
 			let State = self.Lock();
 
 			Snapshot {
-				metrics:State.metrics,
+				metrics: State.metrics,
 
-				gaps_evicted:State.gaps.dropped(),
+				gaps_evicted: State.gaps.dropped(),
 
-				last_gaps:State.gaps.iter().cloned().collect(),
+				last_gaps: State.gaps.iter().cloned().collect(),
 			}
 		}
 	}
@@ -350,7 +340,7 @@ pub mod Diagnostics {
 
 	/// Clip `Value` to at most `Limit` bytes on a character boundary, appending
 	/// an ellipsis when truncated.
-	fn Clip(Value:&str, Limit:usize) -> String {
+	fn Clip(Value: &str, Limit: usize) -> String {
 		if Value.len() <= Limit {
 			return Value.to_string();
 		}

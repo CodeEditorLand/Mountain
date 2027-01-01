@@ -3,9 +3,12 @@
 //! ## Contract
 //!
 //! - `WhenExpression::Enum`: parsed form of a when clause.
-//! - `CompareOperator::ContractCompareOperator`: relational comparison operator.
-//! - `CompareOperand::ContractCompareOperand`: numeric or textual comparison operand.
-//! - `Token::ContractTokenEnum`: lexical token produced by `Parse::Tokenize::Fn`.
+//! - `CompareOperator::ContractCompareOperator`: relational comparison
+//!   operator.
+//! - `CompareOperand::ContractCompareOperand`: numeric or textual comparison
+//!   operand.
+//! - `Token::ContractTokenEnum`: lexical token produced by
+//!   `Parse::Tokenize::Fn`.
 
 #[path = "Contract/CompareOperand.rs"]
 pub mod CompareOperand;

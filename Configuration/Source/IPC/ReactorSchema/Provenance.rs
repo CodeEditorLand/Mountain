@@ -24,13 +24,12 @@
 //! - Reverse transport rows (`Reverse/<Key>/<Request|Notification>`) are
 //!   canonical descriptors but not routing-catalog sources, so they record no
 //!   entry here and `ReactorParity::Catalog` counts stay unchanged.
-//! - Domain command descriptor rows (`CommandDescriptor::Domain`)
-//!   describe native Wind handlers already reachable through the default
-//!   dispatcher, not inbound generated surfaces, so they record no entry here
-//!   and `ReactorParity::Catalog` counts stay unchanged.
+//! - Domain command descriptor rows (`CommandDescriptor::Domain`) describe
+//!   native Wind handlers already reachable through the default dispatcher, not
+//!   inbound generated surfaces, so they record no entry here and
+//!   `ReactorParity::Catalog` counts stay unchanged.
 //! - The map is declared metadata compiled from the generated tables, not
 //!   behavioural proof.
-
 
 use Reactor::{Capability::Capability, Routing::Contract};
 
@@ -39,24 +38,24 @@ use Reactor::{Capability::Capability, Routing::Contract};
 pub struct Sources(u8);
 
 impl Sources {
-
-/// Rest `effectClaims` row (`crate::EffectClaims::All()`).
-	pub const EffectClaim:Self = Self(1 << 0);
+	/// Rest `effectClaims` row (`crate::EffectClaims::All()`).
+	pub const EffectClaim: Self = Self(1 << 0);
 
 	/// Maintain-generated RPC method row (`Generated::RPC::METHODS`).
-	pub const RPCMethod:Self = Self(1 << 1);
+	pub const RPCMethod: Self = Self(1 << 1);
 
 	/// Maintain-generated dispatch row (`Generated::RPC::DISPATCH`).
-	pub const RPCDispatch:Self = Self(1 << 2);
+	pub const RPCDispatch: Self = Self(1 << 2);
 
 	/// Maintain-generated handler row (`Generated::RPC::HANDLERS`).
-	pub const RPCHandler:Self = Self(1 << 3);
+	pub const RPCHandler: Self = Self(1 << 3);
 
 	/// Maintain-generated gap row (`Generated::RPC::GAPS`).
-	pub const RPCGap:Self = Self(1 << 4);
+	pub const RPCGap: Self = Self(1 << 4);
 
-	/// `ReactorCommands` command descriptor (`CommandDescriptor::All::File::Fn()`).
-	pub const Descriptor:Self = Self(1 << 5);
+	/// `ReactorCommands` command descriptor
+	/// (`CommandDescriptor::All::File::Fn()`).
+	pub const Descriptor: Self = Self(1 << 5);
 
 	/// Empty provenance.
 	pub const fn None() -> Self { Self(0) }
@@ -74,12 +73,12 @@ impl Sources {
 	}
 
 	/// Whether every bit of `Other` is present in `self`.
-	pub const fn contains(self, Other:Self) -> bool {
+	pub const fn contains(self, Other: Self) -> bool {
 		self.0 & Other.0 == Other.0
 	}
 
 	/// Combine two provenances.
-	pub const fn union(self, Other:Self) -> Self { Self(self.0 | Other.0) }
+	pub const fn union(self, Other: Self) -> Self { Self(self.0 | Other.0) }
 
 	/// Whether no source contributed.
 	pub const fn is_empty(self) -> bool { self.0 == 0 }
@@ -91,33 +90,30 @@ impl Sources {
 /// Accumulated provenance of one canonical id.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Record {
-
 	/// First non-empty owner in registration (routing precedence) order.
-	pub owner:String,
+	pub owner: String,
 
 	/// Routing fact tables that named this id.
-	pub sources:Sources,
+	pub sources: Sources,
 
 	/// First RPC row side registered for the id, when an RPC table named it.
-	pub side:Option<&'static str>,
+	pub side: Option<&'static str>,
 
 	/// Capability declared by a contributing command descriptor, when any.
-	pub capability:Option<Capability>,
+	pub capability: Option<Capability>,
 
 	/// Contract declared by a contributing command descriptor, when any.
-	pub contract:Option<Contract>,
+	pub contract: Option<Contract>,
 }
 
 /// Routing fact provenance keyed by canonical descriptor id.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Provenance {
-
 	/// Records sorted by id.
-	entries:BBTreeMap<String, Record>,
+	entries: BBTreeMap<String, Record>,
 }
 
 impl Provenance {
-
 	/// Create an empty provenance map.
 	pub fn new() -> Self { Self::default() }
 
@@ -127,29 +123,29 @@ impl Provenance {
 	pub fn record(
 		&mut self,
 
-		ID:&str,
+		ID: &str,
 
-		Source:Sources,
+		Source: Sources,
 
-		Owner:&str,
+		Owner: &str,
 
-		Side:Option<&'static str>,
+		Side: Option<&'static str>,
 
-		Capability:Option<Capability>,
+		Capability: Option<Capability>,
 
-		Contract:Option<Contract>,
+		Contract: Option<Contract>,
 	) {
 		let Record = self.entries.entry(ID.to_string()).or_insert_with(|| {
 			Record {
-				owner:String::new(),
+				owner: String::new(),
 
-				sources:Sources::None(),
+				sources: Sources::None(),
 
-				side:None,
+				side: None,
 
-				capability:None,
+				capability: None,
 
-				contract:None,
+				contract: None,
 			}
 		});
 
@@ -173,7 +169,7 @@ impl Provenance {
 	}
 
 	/// Look up the provenance record of one canonical id.
-	pub fn get(&self, ID:&str) -> Option<&Record> { self.entries.get(ID) }
+	pub fn get(&self, ID: &str) -> Option<&Record> { self.entries.get(ID) }
 
 	/// Every `(id, record)` pair sorted by id.
 	pub fn iter(&self) -> impl Iterator<Item = (&str, &Record)> + '_ {

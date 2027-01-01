@@ -31,14 +31,14 @@
 //!   (at least two segments) in an installer file name.
 //! - `Verify_Installer(&Path) -> Result<(), String>`: refuses a path outside
 //!   the cache, a checksum or signature sidecar passed as an installer, a
-//!   missing/non-file/empty installer, a package whose optional
-//!   `<name>.sha256` sidecar does not match the file's SHA-256, and a package
-//!   whose platform code signature fails
-//!   `Common::Domain::PlatformSignature::Verify::Fn` (Windows Authenticode,
-//!   macOS Gatekeeper/pkgutil, Linux detached `.asc`/`.sig`).
-//! - `Select_Installer() -> Result<(PathBuf, Option<String>), String>`:
-//!   selects the highest-version cached installer, verifies it and refuses one
-//!   whose parsed version is not newer than `Current_Version`.
+//!   missing/non-file/empty installer, a package whose optional `<name>.sha256`
+//!   sidecar does not match the file's SHA-256, and a package whose platform
+//!   code signature fails `Common::Domain::PlatformSignature::Verify::Fn`
+//!   (Windows Authenticode, macOS Gatekeeper/pkgutil, Linux detached
+//!   `.asc`/`.sig`).
+//! - `Select_Installer() -> Result<(PathBuf, Option<String>), String>`: selects
+//!   the highest-version cached installer, verifies it and refuses one whose
+//!   parsed version is not newer than `Current_Version`.
 //! - `Open_Installer() -> Result<PathBuf, String>`: selects through
 //!   `Select_Installer` and opens the verified installer with the platform
 //!   opener; refuses an empty cache, a non-newer installer, a failed

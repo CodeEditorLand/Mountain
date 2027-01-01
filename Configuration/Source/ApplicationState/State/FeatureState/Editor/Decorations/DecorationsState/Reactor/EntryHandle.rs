@@ -6,9 +6,7 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
-
 use serde_json::Value;
-
 use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
 
 use super::{
@@ -18,7 +16,7 @@ use super::{
 };
 
 /// Bounded capacity of the decoration entries actor's command mailbox.
-pub(super) const CommandCapacity:usize = 64;
+pub(super) const CommandCapacity: usize = 64;
 
 /// Cheaply cloneable handle to the decoration entries reactor.
 ///
@@ -28,21 +26,19 @@ pub(super) const CommandCapacity:usize = 64;
 /// latest immutable snapshot.
 #[derive(Clone)]
 pub struct Handle {
-
 	/// Latest immutable snapshot of the decoration entries.
-	Snapshot:Latest<Arc<SnapshotMap>>,
+	Snapshot: Latest<Arc<SnapshotMap>>,
 
 	/// Handle to the lazily started actor. Shared across clones through `Arc`
 	/// so concurrent first writes initialize it exactly once.
-	Actor:Arc<OnceCell<ReactorHandle<Command>>>,
+	Actor: Arc<OnceCell<ReactorHandle<Command>>>,
 
 	/// Async gate that orders write commands issued through this handle (and
 	/// its clones). Never taken by readers.
-	WriteGate:Arc<AsyncMutex<()>>,
+	WriteGate: Arc<AsyncMutex<()>>,
 }
 
 impl Handle {
-
 	/// Creates a handle whose snapshot is an empty decoration map.
 	///
 	/// Does not spawn a task, so it is safe to call outside a Tokio runtime
@@ -50,11 +46,11 @@ impl Handle {
 	/// The actor starts lazily on the first async write.
 	pub fn new() -> Self {
 		Self {
-			Snapshot:Latest::new(Arc::new(SnapshotMap::new())),
+			Snapshot: Latest::new(Arc::new(SnapshotMap::new())),
 
-			Actor:Arc::new(OnceCell::new()),
+			Actor: Arc::new(OnceCell::new()),
 
-			WriteGate:Arc::new(AsyncMutex::new(())),
+			WriteGate: Arc::new(AsyncMutex::new(())),
 		}
 	}
 
@@ -62,11 +58,11 @@ impl Handle {
 	///
 	/// No mutex is taken and the map is not cloned; the closure borrows the
 	/// snapshot directly for its duration.
-	pub fn Read<R>(&self, Access:impl FnOnce(&SnapshotMap) -> R) -> R {
+	pub fn Read<R>(&self, Access: impl FnOnce(&SnapshotMap) -> R) -> R {
 		let Snapshot = self.Snapshot.borrow();
 
 		Access({
-			let Eliminated:&SnapshotMap = &**Snapshot;
+			let Eliminated: &SnapshotMap = &**Snapshot;
 
 			Eliminated
 		})
@@ -81,20 +77,24 @@ impl Handle {
 
 	/// Stores or overwrites the decoration for `uri` through the owning actor
 	/// and awaits the reply sent after the new snapshot is published.
-	pub async fn SetDecoration(&self, uri:&str, decoration:Value) {
+	pub async fn SetDecoration(&self, uri: &str, decoration: Value) {
 		let _ = self
 			.Dispatch(|reply| {
-				Command::SetDecoration { uri:uri.to_owned(), decoration, reply }
+				Command::SetDecoration {
+					uri: uri.to_owned(),
+					decoration,
+					reply,
+				}
 			})
 			.await;
 	}
 
 	/// Removes the decoration for `uri` through the owning actor and awaits the
 	/// reply sent after the new snapshot is published.
-	pub async fn ClearDecoration(&self, uri:&str) {
+	pub async fn ClearDecoration(&self, uri: &str) {
 		let _ = self
 			.Dispatch(|reply| {
-				Command::ClearDecoration { uri:uri.to_owned(), reply }
+				Command::ClearDecoration { uri: uri.to_owned(), reply }
 			})
 			.await;
 	}
@@ -107,7 +107,7 @@ impl Handle {
 	async fn Dispatch<R>(
 		&self,
 
-		Build:impl FnOnce(oneshot::Sender<R>) -> Command,
+		Build: impl FnOnce(oneshot::Sender<R>) -> Command,
 	) -> Option<R>
 	where
 		R: Send + 'static, {
@@ -120,7 +120,6 @@ impl Handle {
 		if Actor.send(Build(Reply)).await.is_err() {
 			dev_log!(
 				"decorations",
-
 				"warn: [DecorationsState] Decoration entries reactor is not \
 				 accepting commands; write skipped"
 			);
@@ -143,10 +142,8 @@ impl Handle {
 
 					let (Actor, _Task) = spawn(
 						EntryReactor::new(Initial, self.Snapshot.clone()),
-
 						CommandCapacity,
-
-						|_Event:()| {},
+						|_Event: ()| {},
 					);
 
 					Actor

@@ -4,19 +4,17 @@
 /// `{ keys, overrides }`).
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct Change {
-
 	/// Changed dotted keys.
-	pub Keys:Vec<String>,
+	pub Keys: Vec<String>,
 
 	/// Override entries as `[identifier, [keys]]` pairs.
-	pub Overrides:Value,
+	pub Overrides: Value,
 }
 
 impl Change {
-
 	/// Builds the change for one key written to the base layer or to the
 	/// `[<language>]` block.
-	pub(crate) fn ForLanguage(Key:&str, Language:Option<&str>) -> Change {
+	pub(crate) fn ForLanguage(Key: &str, Language: Option<&str>) -> Change {
 		let Overrides =
 			match Language.filter(|Identifier| !Identifier.is_empty()) {
 				Some(Identifier) => json!([[Identifier, [Key]]]),
@@ -24,12 +22,12 @@ impl Change {
 				None => json!([]),
 			};
 
-		Change { Keys:vec![Key.to_string()], Overrides }
+		Change { Keys: vec![Key.to_string()], Overrides }
 	}
 
 	/// Builds a base-only change from changed keys.
-	pub(crate) fn FromKeys(Keys:Vec<String>) -> Change {
-		Change { Keys, Overrides:json!([]) }
+	pub(crate) fn FromKeys(Keys: Vec<String>) -> Change {
+		Change { Keys, Overrides: json!([]) }
 	}
 
 	/// Returns the vanilla `{ keys, overrides }` payload.

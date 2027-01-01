@@ -1,5 +1,4 @@
 impl IPCConfigurationBridge {
-
 	/// Get configuration status
 	///
 	/// # Errors
@@ -9,7 +8,6 @@ impl IPCConfigurationBridge {
 	) -> Result<ConfigurationStatus, String> {
 		dev_log!(
 			"config",
-
 			"[ConfigurationBridge] Getting configuration status"
 		);
 
@@ -18,7 +16,7 @@ impl IPCConfigurationBridge {
 		let is_valid = !mountain_config.is_null();
 
 		Ok(ConfigurationStatus {
-			configuration_keys:match mountain_config.as_object() {
+			configuration_keys: match mountain_config.as_object() {
 				Some(obj) => obj.keys().map(|k| k.clone()).collect(),
 
 				None => Vec::new(),
@@ -26,11 +24,10 @@ impl IPCConfigurationBridge {
 
 			is_valid,
 
-			last_sync:Hosted::Time::Now_Millis::Fn(),
+			last_sync: Hosted::Time::Now_Millis::Fn(),
 		})
 	}
 }
 
 use super::*;
-
 use crate::IPC::ConfigurationBridge::ConfigurationStatus::ConfigurationBridgeConfigurationStatus as ConfigurationStatus;

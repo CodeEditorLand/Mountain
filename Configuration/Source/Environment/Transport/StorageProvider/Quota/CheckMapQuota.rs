@@ -2,17 +2,15 @@
 
 /// Checks the scope and per-owner quotas for a complete plain map.
 pub(crate) fn Fn(
-	Map:&BBTreeMap<String, Value>,
+	Map: &BBTreeMap<String, Value>,
 
-	ArgumentName:&str,
+	ArgumentName: &str,
 ) -> Result<(), Error_Common::ErrorCommon> {
-
 	let Total = TotalEncodedBytesInMap(Map);
 
 	if Total > MaximumScopeBytes {
 		return Err(QuotaError(
 			ArgumentName,
-
 			format!(
 				"Storage quota exceeded: {} bytes exceeds the {} byte scope \
 				 limit",
@@ -35,7 +33,6 @@ pub(crate) fn Fn(
 		if Bytes > MaximumExtensionBytes {
 			return Err(QuotaError(
 				ArgumentName,
-
 				format!(
 					"Extension storage quota exceeded for '{}': {} bytes \
 					 exceeds the {} byte per-extension limit",
@@ -48,32 +45,30 @@ pub(crate) fn Fn(
 	Ok(())
 }
 
-use std::{io::{Read, Write}, path::PathBuf, sync::{
+use std::{
+	io::{Read, Write},
+	path::PathBuf,
+	sync::{
 		Arc,
 		Mutex,
 		OnceLock,
 		atomic::{AtomicBool, AtomicU64, Ordering},
-	}, time::{SystemTime, UNIX_EPOCH}};
+	},
+	time::{SystemTime, UNIX_EPOCH},
+};
 
 use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
-
 use bbtree::unsync::BBTreeMap;
-
 use Common::{
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Storage,
 	Storage::Provider::StorageProviderTrait as _,
 };
-
 use async_trait::async_trait;
-
 use flate2::{Compression, read::GzDecoder, write::GzEncoder};
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use tokio::fs;
 
 use super::{
@@ -92,6 +87,4 @@ use super::{
 	QuotaError::Fn as QuotaError,
 	TotalEncodedBytesInMap::Fn as TotalEncodedBytesInMap,
 };
-
 use crate::dev_log;
-

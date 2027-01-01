@@ -37,12 +37,10 @@ use Reactor::Conformance::{Check, Suite};
 
 /// Builds the `VSCode::ScannedExtensions` behavioural suite.
 pub fn Fn() -> Suite {
-
 	let Family = "VSCode::ScannedExtensions";
 
 	#[cfg(feature = "ReactorExtensionState")]
 	{
-
 		use serde_json::json;
 
 		use crate::{
@@ -52,22 +50,18 @@ pub fn Fn() -> Suite {
 			},
 			IPC::ReactorConformance::Runtime::Run,
 		};
-
 		use super::Check::Fn as Verify;
 
 		let Registry = "VSCode::ScannedExtensions::Registry";
 
-		let mut Checks:Vec<Check> = Vec::new();
+		let mut Checks: Vec<Check> = Vec::new();
 
 		let Description =
-			|Identifier:&str, Version:&str| -> ExtensionDescriptionStateDTO {
+			|Identifier: &str, Version: &str| -> ExtensionDescriptionStateDTO {
 				ExtensionDescriptionStateDTO::CreateMinimal(
 					json!({ "value": Identifier }),
-
 					Identifier.to_string(),
-
 					Version.to_string(),
-
 					"test".to_string(),
 				)
 				.expect("minimal extension description")
@@ -80,11 +74,8 @@ pub fn Fn() -> Suite {
 		// latter returning undefined for an unknown id).
 		Checks.push(Verify(
 			"empty-registry-has-no-extensions",
-
 			Registry,
-
 			Family,
-
 			|| {
 				let State = ScannedExtensionsState::default();
 
@@ -105,11 +96,8 @@ pub fn Fn() -> Suite {
 		// `getExtensionDescription`/`getAllExtensionDescriptions`).
 		Checks.push(Verify(
 			"add-or-update-registers-extension-metadata",
-
 			Registry,
-
 			Family,
-
 			|| {
 				let State = ScannedExtensionsState::default();
 
@@ -117,7 +105,6 @@ pub fn Fn() -> Suite {
 					State
 						.AddOrUpdate(
 							"pub.alpha".to_string(),
-
 							Description("pub.alpha", "1.0.0"),
 						)
 						.await;
@@ -133,7 +120,6 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						Stored.Identifier,
-
 						json!({ "value": "pub.alpha" })
 					);
 
@@ -152,7 +138,6 @@ pub fn Fn() -> Suite {
 					assert_eq!(
 						All.get("pub.alpha")
 							.map(|Extension| { Extension.Version.as_str() }),
-
 						Some("1.0.0")
 					);
 				});
@@ -166,11 +151,8 @@ pub fn Fn() -> Suite {
 		// (`deltaExtensions` removes first, then adds the replacement).
 		Checks.push(Verify(
 			"remove-then-add-same-identifier-at-new-version",
-
 			Registry,
-
 			Family,
-
 			|| {
 				let State = ScannedExtensionsState::default();
 
@@ -181,7 +163,6 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						State.Get("a").map(|Extension| Extension.Version),
-
 						Some("1.0.0".to_string())
 					);
 
@@ -206,7 +187,6 @@ pub fn Fn() -> Suite {
 					assert_eq!(
 						All.get("a")
 							.map(|Extension| Extension.Version.as_str()),
-
 						Some("2.0.0")
 					);
 				});
@@ -220,11 +200,8 @@ pub fn Fn() -> Suite {
 		// unknown identifier is a no-op.
 		Checks.push(Verify(
 			"remove-drops-only-target-extension",
-
 			Registry,
-
 			Family,
-
 			|| {
 				let State = ScannedExtensionsState::default();
 
@@ -233,7 +210,6 @@ pub fn Fn() -> Suite {
 						State
 							.AddOrUpdate(
 								Identifier.to_string(),
-
 								Description(Identifier, "1.0.0"),
 							)
 							.await;
@@ -281,11 +257,8 @@ pub fn Fn() -> Suite {
 		// remains usable afterwards.
 		Checks.push(Verify(
 			"set-all-replaces-the-registry",
-
 			Registry,
-
 			Family,
-
 			|| {
 				let State = ScannedExtensionsState::default();
 
@@ -293,7 +266,6 @@ pub fn Fn() -> Suite {
 					State
 						.AddOrUpdate(
 							"old.alpha".to_string(),
-
 							Description("old.alpha", "1.0.0"),
 						)
 						.await;
@@ -301,7 +273,6 @@ pub fn Fn() -> Suite {
 					State
 						.AddOrUpdate(
 							"old.beta".to_string(),
-
 							Description("old.beta", "1.0.0"),
 						)
 						.await;
@@ -312,13 +283,10 @@ pub fn Fn() -> Suite {
 						.SetAll(BBTreeMap::from([
 							(
 								"new.x".to_string(),
-
 								Description("new.x", "2.0.0"),
 							),
-
 							(
 								"new.y".to_string(),
-
 								Description("new.y", "3.0.0"),
 							),
 						]))
@@ -336,13 +304,11 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						State.Get("new.x").map(|Extension| Extension.Version),
-
 						Some("2.0.0".to_string())
 					);
 
 					assert_eq!(
 						State.Get("new.y").map(|Extension| Extension.Version),
-
 						Some("3.0.0".to_string())
 					);
 
@@ -357,7 +323,6 @@ pub fn Fn() -> Suite {
 					State
 						.AddOrUpdate(
 							"after.clear".to_string(),
-
 							Description("after.clear", "4.0.0"),
 						)
 						.await;
@@ -368,7 +333,6 @@ pub fn Fn() -> Suite {
 						State
 							.Get("after.clear")
 							.map(|Extension| Extension.Version),
-
 						Some("4.0.0".to_string())
 					);
 				});
@@ -381,11 +345,8 @@ pub fn Fn() -> Suite {
 		// scanned extension, and the registry remains usable for a later scan.
 		Checks.push(Verify(
 			"clear-drops-every-extension",
-
 			Registry,
-
 			Family,
-
 			|| {
 				let State = ScannedExtensionsState::default();
 
@@ -394,7 +355,6 @@ pub fn Fn() -> Suite {
 						State
 							.AddOrUpdate(
 								Identifier.to_string(),
-
 								Description(Identifier, "1.0.0"),
 							)
 							.await;
@@ -417,7 +377,6 @@ pub fn Fn() -> Suite {
 					State
 						.AddOrUpdate(
 							"clear.gamma".to_string(),
-
 							Description("clear.gamma", "1.1.0"),
 						)
 						.await;
@@ -428,7 +387,6 @@ pub fn Fn() -> Suite {
 						State
 							.Get("clear.gamma")
 							.map(|Extension| Extension.Version),
-
 						Some("1.1.0".to_string())
 					);
 				});
@@ -442,16 +400,11 @@ pub fn Fn() -> Suite {
 	{
 		Suite::new(
 			"VSCode::ScannedExtensions",
-
 			Family,
-
 			vec![Check::Unsupported(
 				"VSCode::ScannedExtensions::Registry/feature-off",
-
 				"VSCode::ScannedExtensions::Registry",
-
 				Family,
-
 				"ReactorExtensionState not compiled: no scanned-extension registry reactor is available to exercise",
 			)],
 		)

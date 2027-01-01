@@ -10,7 +10,6 @@
 //! - Does not generate or renew a certificate.
 
 impl CertificateManagerCertificateManager {
-
 	/// Get information about a server certificate
 	///
 	/// # Arguments
@@ -34,11 +33,10 @@ impl CertificateManagerCertificateManager {
 	/// # Ok(())
 	/// # }
 	/// ```
-	pub fn GetServerCertInfo(&self, hostname:&str) -> Option<CertificateInfo> {
+	pub fn GetServerCertInfo(&self, hostname: &str) -> Option<CertificateInfo> {
 		self.server_certs.read(hostname, |_, d| d.info.clone())
 	}
 }
 
 use super::super::CertificateManagerCertificateManager;
-
 use crate::Binary::Build::Support::CertificateManager::CertificateInfo::CertificateManagerCertificateInfo as CertificateInfo;

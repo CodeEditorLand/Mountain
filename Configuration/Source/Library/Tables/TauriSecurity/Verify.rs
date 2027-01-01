@@ -17,40 +17,33 @@
 //!   caller supplies the live values.
 //! - Drift is reported, never fatal: Tauri's ACL remains the enforcement layer.
 
-
-
 /// Differences between the compiled generated Tauri security table and the
 /// ACL/CSP state Tauri embedded for the active feature/profile build.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Drift {
-
 	/// Commands the generated static allowlist allows but Tauri's embedded ACL
 	/// does not. Tauri rejects these before dispatch.
-	pub Missing_From_ACL:Vec<String>,
+	pub Missing_From_ACL: Vec<String>,
 
 	/// Application commands Tauri's embedded ACL allows but the generated
 	/// static allowlist omits. The Mountain invoke gate rejects these.
-	pub Extra_In_ACL:Vec<String>,
+	pub Extra_In_ACL: Vec<String>,
 
 	/// Feature-gated handlers compiled into this build whose wire name is not
 	/// in the generated static allowlist.
-	pub Missing_Feature_Commands:Vec<String>,
+	pub Missing_Feature_Commands: Vec<String>,
 
 	/// CSP directives whose generated value differs from, or is absent in, the
 	/// embedded Tauri config (or embedded directives the table omits).
-	pub Csp_Mismatches:Vec<String>,
+	pub Csp_Mismatches: Vec<String>,
 }
 
 impl Drift {
-
 	/// Whether the generated table and the live security state agree.
 	pub fn Is_Clean(&self) -> bool {
 		self.Missing_From_ACL.is_empty()
-
 			&& self.Extra_In_ACL.is_empty()
-
 			&& self.Missing_Feature_Commands.is_empty()
-
 			&& self.Csp_Mismatches.is_empty()
 	}
 
@@ -61,20 +54,16 @@ impl Drift {
 			 static-only commands [{}]; acl-only commands [{}]; missing active \
 			 feature commands [{}]; csp [{}]",
 			Bounded(&self.Missing_From_ACL),
-
 			Bounded(&self.Extra_In_ACL),
-
 			Bounded(&self.Missing_Feature_Commands),
-
 			Bounded(&self.Csp_Mismatches)
 		)
 	}
 }
 
 /// First `LIMIT` entries joined with `, `, plus a count of the remainder.
-fn Bounded(Items:&[String]) -> String {
-
-	const LIMIT:usize = 12;
+fn Bounded(Items: &[String]) -> String {
+	const LIMIT: usize = 12;
 
 	if Items.is_empty() {
 		return String::from("(none)");
@@ -101,43 +90,44 @@ fn Bounded(Items:&[String]) -> String {
 /// application command wire names. Both sides are treated as sets; the live
 /// list is expected in ascending order
 /// (`RuntimeAuthority::app_command_allowlist`).
-pub fn Commands(Static_Commands:&[&str], Live_ACL:&[String]) -> Drift {
+pub fn Commands(Static_Commands: &[&str], Live_ACL: &[String]) -> Drift {
+	let Static: BBTreeSet<&str> = Static_Commands.iter().copied().collect();
 
-	let Static:BBTreeSet<&str> = Static_Commands.iter().copied().collect();
-
-	let Live:BBTreeSet<&str> = Live_ACL.iter().map(String::as_str).collect();
+	let Live: BBTreeSet<&str> = Live_ACL.iter().map(String::as_str).collect();
 
 	Drift {
-		Missing_From_ACL:Static
+		Missing_From_ACL: Static
 			.difference(&Live)
 			.map(|Each| (*Each).to_string())
 			.collect(),
 
-		Extra_In_ACL:Live
+		Extra_In_ACL: Live
 			.difference(&Static)
 			.map(|Each| (*Each).to_string())
 			.collect(),
 
-		Missing_Feature_Commands:Vec::new(),
+		Missing_Feature_Commands: Vec::new(),
 
-		Csp_Mismatches:Vec::new(),
+		Csp_Mismatches: Vec::new(),
 	}
 }
 
 /// Compare generated CSP directive/value pairs with the embedded Tauri
 /// config's directive/value pairs. Reports mismatched values and directives
 /// present on only one side.
-pub fn Csp(Generated:&[(&str, &str)], Live:&[(String, String)]) -> Vec<String> {
-
-	let Live_Map:BBTreeMap<&str, &str> = Live
+pub fn Csp(
+	Generated: &[(&str, &str)],
+	Live: &[(String, String)],
+) -> Vec<String> {
+	let Live_Map: BBTreeMap<&str, &str> = Live
 		.iter()
 		.map(|(Name, Value)| (Name.as_str(), Value.as_str()))
 		.collect();
 
-	let Generated_Names:BBTreeSet<&str> =
+	let Generated_Names: BBTreeSet<&str> =
 		Generated.iter().map(|(Name, _)| *Name).collect();
 
-	let mut Mismatches:Vec<String> = Vec::new();
+	let mut Mismatches: Vec<String> = Vec::new();
 
 	for (Name, Expected) in Generated {
 		match Live_Map.get(Name) {

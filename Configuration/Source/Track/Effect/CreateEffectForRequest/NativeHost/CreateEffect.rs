@@ -24,12 +24,11 @@
 ///
 /// Returns `Err(String)` when the URI is empty or uses a blocked scheme, the
 /// blocking task fails to join, or the opener fails.
-pub fn Fn<R:Runtime>(
-	MethodName:&str,
+pub fn Fn<R: Runtime>(
+	MethodName: &str,
 
-	Parameters:Value,
+	Parameters: Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		"NativeHost.OpenExternal" => {
 			effect!(_run_time, {
@@ -37,18 +36,16 @@ pub fn Fn<R:Runtime>(
 
 				let lower = uri.to_ascii_lowercase();
 
-				const BlockedSchemes:&[&str] =
+				const BlockedSchemes: &[&str] =
 					&["javascript:", "data:", "vbscript:", "file:"];
 
 				for scheme in BlockedSchemes {
 					if lower.starts_with(scheme) {
 						dev_log!(
 							"ipc",
-
 							"warn: [NativeHost.OpenExternal] rejected scheme \
 							 '{}': {}",
 							scheme,
-
 							uri
 						);
 
@@ -79,9 +76,7 @@ pub fn Fn<R:Runtime>(
 					Ok(()) => {
 						dev_log!(
 							"ipc",
-
 							"[NativeHost.OpenExternal] opened {}",
-
 							uri
 						);
 
@@ -90,11 +85,9 @@ pub fn Fn<R:Runtime>(
 					Err(e) => {
 						dev_log!(
 							"ipc",
-
 							"warn: [NativeHost.OpenExternal] failed uri={} \
 							 error={}",
 							uri,
-
 							e
 						);
 
@@ -109,7 +102,6 @@ pub fn Fn<R:Runtime>(
 }
 
 use serde_json::{Value, json};
-
 use tauri::Runtime;
 
 use crate::{

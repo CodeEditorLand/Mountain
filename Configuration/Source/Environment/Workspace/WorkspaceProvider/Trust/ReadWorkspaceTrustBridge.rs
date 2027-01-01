@@ -3,27 +3,25 @@
 /// Reads the stock renderer's `content.trust.model.key` text from global
 /// storage and decides whether it trusts the current workspace. Storage
 /// failures are logged and treated as "no bridge decision".
-pub(crate) async fn Fn(Environment:&MountainEnvironment) -> Option<bool> {
+pub(crate) async fn Fn(Environment: &MountainEnvironment) -> Option<bool> {
+	let Stored =
+		match Environment.GetStorageValue(true, WorkspaceTrustMementoKey).await
+		{
+			Ok(Some(Stored)) => Stored,
 
-	let Stored = match Environment.GetStorageValue(true, WorkspaceTrustMementoKey).await {
-		Ok(Some(Stored)) => Stored,
+			Ok(None) => return None,
 
-		Ok(None) => return None,
+			Err(Error) => {
+				dev_log!(
+					"workspaces",
+					"warn: [WorkspaceProvider] Failed to read bridge trust for '{}': {}",
+					WorkspaceTrustMementoKey,
+					Error
+				);
 
-		Err(Error) => {
-			dev_log!(
-				"workspaces",
-
-				"warn: [WorkspaceProvider] Failed to read bridge trust for '{}': {}",
-
-				WorkspaceTrustMementoKey,
-
-				Error
-			);
-
-			return None;
-		},
-	};
+				return None;
+			},
+		};
 
 	let Text = match Stored {
 		Value::String(Text) => Text,
@@ -33,7 +31,6 @@ pub(crate) async fn Fn(Environment:&MountainEnvironment) -> Option<bool> {
 
 	WorkspaceTrustBridgeDecision(Environment, &Text)
 }
-
 
 use std::{path::PathBuf, sync::{
 		Arc,

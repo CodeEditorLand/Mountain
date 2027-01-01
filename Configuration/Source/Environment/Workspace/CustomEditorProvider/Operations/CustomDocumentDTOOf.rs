@@ -1,17 +1,13 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Operations::CustomDocumentDTOOf: leaf
 
 /// Builds the `CustomDocumentStateDTO` mirrored into `ApplicationState`.
-pub fn Fn(State:&CustomEditorDocumentState) -> Option<CustomDocumentStateDTO> {
-
+pub fn Fn(State: &CustomEditorDocumentState) -> Option<CustomDocumentStateDTO> {
 	let URI = Url::parse(&State.Resource).ok()?;
 
 	let mut DTO = CustomDocumentStateDTO::New(
 		URI,
-
 		State.ViewType.clone(),
-
 		State.Sidecar.clone(),
-
 		State.IsEditable,
 	)
 	.ok()?;
@@ -21,7 +17,6 @@ pub fn Fn(State:&CustomEditorDocumentState) -> Option<CustomDocumentStateDTO> {
 	for Edit in &State.Edits {
 		let _ = DTO.AddEdit(
 			Edit.EditID,
-
 			json!({ "at": Edit.At, "label": Edit.Label }),
 		);
 	}
@@ -39,20 +34,15 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
-
 use url::Url;
 
 use super::super::super::{
 	super::super::MountainEnvironment::MountainEnvironment,
 	Types::CustomEditorDocumentState::TypesCustomEditorDocumentState as CustomEditorDocumentState,
 };
-
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::DocumentCustomDocumentStateDTO as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,

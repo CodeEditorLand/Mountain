@@ -2,8 +2,7 @@
 
 /// The extension identifier one value names: a string, its `id` field, its
 /// `identifier.id` envelope or an `extension` wrapper around any of those.
-pub(crate) fn Fn(Value:&Value) -> Option<String> {
-
+pub(crate) fn Fn(Value: &Value) -> Option<String> {
 	match Value {
 		Value::String(ID) => Some(ID.clone()),
 
@@ -16,7 +15,6 @@ pub(crate) fn Fn(Value:&Value) -> Option<String> {
 				.get("identifier")
 				.and_then(|Identifier| Identifier.get("id"))
 				.and_then(Value::as_str)
-
 			{
 				return Some(ID.to_string());
 			}
@@ -29,7 +27,6 @@ pub(crate) fn Fn(Value:&Value) -> Option<String> {
 use std::sync::Arc;
 
 use Common::ExtensionManagement::ContractExtensionManagement as _;
-
 use serde_json::{Value, json};
 
 use crate::{

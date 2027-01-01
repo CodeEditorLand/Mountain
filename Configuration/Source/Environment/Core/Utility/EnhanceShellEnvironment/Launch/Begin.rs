@@ -6,7 +6,6 @@
 /// work the caller performs before `Finish()` counts toward the
 /// shell's budget instead of extending it.
 pub fn Fn() -> Option<Probe> {
-
 	// TTY = launched from terminal = already has the user's shell env.
 	if IsTTY() {
 		return None;
@@ -15,7 +14,6 @@ pub fn Fn() -> Option<Probe> {
 	let Some(Shell) = Hosted::Environment::Read::String("SHELL")
 		.filter(|Value| !Value.trim().is_empty())
 		.or_else(DefaultShell)
-
 	else {
 		return None;
 	};
@@ -31,9 +29,7 @@ pub fn Fn() -> Option<Probe> {
 			.With_Stdin(Hosted::Process::Stdin::Null)
 			.With_Stdout(Hosted::Process::Output::Capture)
 			.With_Stderr(Hosted::Process::Output::Null),
-
 		Hosted::Platform::Process::Policy::Owned,
-
 		None,
 	) {
 		// Hard cap so a misbehaving rc-file (network call in `.zshrc`,
@@ -42,7 +38,7 @@ pub fn Fn() -> Option<Probe> {
 		// launch delay; the merge must stay on the single-threaded boot
 		// path because `set_var` is unsound once Tokio workers exist.
 		Ok(Child) => {
-			let Clock:std::sync::Arc<dyn Hosted::Time::Clock> =
+			let Clock: std::sync::Arc<dyn Hosted::Time::Clock> =
 				std::sync::Arc::new(Hosted::Time::System_Clock::New());
 
 			let Deadline = Clock.Uptime() + Duration::from_millis(800);
@@ -59,6 +55,9 @@ use std::time::Duration;
 use Hosted::Time::Clock as _;
 
 use super::{
-	super::{Environment::IsTTY::Fn as IsTTY, State::Probe::StateProbe as Probe},
+	super::{
+		Environment::IsTTY::Fn as IsTTY,
+		State::Probe::StateProbe as Probe,
+	},
 	DefaultShell::Fn as DefaultShell,
 };

@@ -1,24 +1,23 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::ReplaceMementoValues: ReplaceMementoValues
 
 impl StateConfigurationState {
-
 	/// Default-mode synchronous core: replaces the scope map and records the
 	/// per-key change events and target metadata.
 	#[cfg(not(feature = "ReactorMementos"))]
 	pub(crate) fn ApplyReplaceMementoValues(
 		&self,
 
-		Scope:MementoScope,
+		Scope: MementoScope,
 
-		Storage:BBTreeMap<String, Value>,
+		Storage: BBTreeMap<String, Value>,
 
-		External:bool,
+		External: bool,
 	) {
 		let Map = self.MementoMap(Scope);
 
-		let Old:BBTreeMap<String, Value> =
+		let Old: BBTreeMap<String, Value> =
 			self.MementoChangeRegistry.Serialize(|| {
-				let Old:BBTreeMap<String, Value> =
+				let Old: BBTreeMap<String, Value> =
 					Map.range_cloned::<String, _>(..).collect();
 
 				ReplaceMemento::Fn(Map, Storage.clone());
@@ -39,11 +38,11 @@ impl StateConfigurationState {
 	pub async fn ReplaceMementoValues(
 		&self,
 
-		Scope:MementoScope,
+		Scope: MementoScope,
 
-		Storage:BBTreeMap<String, Value>,
+		Storage: BBTreeMap<String, Value>,
 
-		External:bool,
+		External: bool,
 	) {
 		#[cfg(not(feature = "ReactorMementos"))]
 		{
@@ -67,15 +66,12 @@ impl StateConfigurationState {
 	}
 }
 
-
 use serde_json::Value;
+use bbtree::unsync::BBTreeMap;
 
 #[cfg(not(feature = "ReactorMementos"))]
 use crate::ApplicationState::State::ConfigurationState::ReplaceMemento;
-
 use crate::ApplicationState::State::ConfigurationState::{
 	MementoChange::Scope::MementoChangeScopeEnum as MementoScope,
 	StateConfigurationState,
 };
-
-use bbtree::unsync::BBTreeMap;

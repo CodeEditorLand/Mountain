@@ -13,8 +13,7 @@
 /// Clears the navigation-history stack and returns JSON `null`.
 ///
 /// Always returns `Ok`; the cursor is reset to 0.
-pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
-
+pub async fn Fn(RunTime: Arc<ApplicationRunTime>) -> Result<Value, String> {
 	// Under `ReactorNavigation` the state writer is async (it awaits the
 	// navigation-history actor's reply); default mode keeps the original
 	// synchronous call.

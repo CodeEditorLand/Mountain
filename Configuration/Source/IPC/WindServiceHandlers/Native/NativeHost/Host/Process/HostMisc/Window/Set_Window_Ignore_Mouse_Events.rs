@@ -3,11 +3,10 @@
 /// `nativeHost:setWindowIgnoreMouseEvents(ignore)`: forwards to Tauri's
 /// cursor-event toggle on the main window.
 pub fn Fn(
-	ApplicationHandle:&AppHandle,
+	ApplicationHandle: &AppHandle,
 
-	Arguments:&[Value],
+	Arguments: &[Value],
 ) -> Result<Value, String> {
-
 	let Ignore = ArgBool(Arguments, 0);
 
 	if let Some(Window) = ApplicationHandle.get_webview_window("main") {
@@ -15,7 +14,9 @@ pub fn Fn(
 	}
 
 	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::DiscardReasonRow::New("NativeHost:HostMisc"),
+		Store::Foundation::Discard::Reason::DiscardReasonRow::New(
+			"NativeHost:HostMisc",
+		),
 	)
 }
 
@@ -26,4 +27,3 @@ use serde_json::{Value, json};
 use tauri::{AppHandle, Manager};
 
 use crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::{ ArgBool::Fn as ArgBool, ArgString::Fn as ArgString };
-

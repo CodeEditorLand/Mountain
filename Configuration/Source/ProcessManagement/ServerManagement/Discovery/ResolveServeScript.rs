@@ -16,9 +16,8 @@
 ///
 /// Returns `FileSystemNotFound` when none of the candidate paths exist.
 pub(crate) fn Fn(
-	ApplicationHandle:&AppHandle,
+	ApplicationHandle: &AppHandle,
 ) -> Result<PathBuf, Error_Common::ErrorCommon> {
-
 	let Candidates = Candidates::Fn(Some(ApplicationHandle));
 
 	let ScriptPath =
@@ -42,9 +41,7 @@ pub(crate) fn Fn(
 
 	dev_log!(
 		"lifecycle",
-
 		"[ServerManagement] Found vanilla server entry at: {}",
-
 		ScriptPath.display()
 	);
 
@@ -54,9 +51,7 @@ pub(crate) fn Fn(
 use std::path::PathBuf;
 
 use Common::Error::Common as Error_Common;
-
 use tauri::AppHandle;
 
 use super::Candidates;
-
 use crate::dev_log;

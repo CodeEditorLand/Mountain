@@ -1,13 +1,14 @@
 //! # FindTextInFiles::TextSearchOptionsOf: normalize the search options and folder root
 //!
-//! - `Fn(&Params) -> Value`: starts from the `options` object (or positional index
-//!   2), maps the upstream `ITextQueryBuilderOptions` fields onto Mountain's
-//!   `TextSearchOptions` (`includePattern` -> `include`, `excludePattern` ->
-//!   `exclude`, `ignoreSymlinks` -> `followSymlinks`, `disregardIgnoreFiles` ->
-//!   `useIgnoreFiles`, `disregardGlobalIgnoreFiles` -> `useGlobalIgnoreFiles`,
-//!   `disregardParentIgnoreFiles` -> `useParentIgnoreFiles`, `maxResults`,
-//!   `surroundingContext` -> `beforeContext` + `afterContext`) and sets
-//!   `folders` from the request's `folder` URI components (or positional index
+//! - `Fn(&Params) -> Value`: starts from the `options` object (or positional
+//!   index 2), maps the upstream `ITextQueryBuilderOptions` fields onto
+//!   Mountain's `TextSearchOptions` (`includePattern` -> `include`,
+//!   `excludePattern` -> `exclude`, `ignoreSymlinks` -> `followSymlinks`,
+//!   `disregardIgnoreFiles` -> `useIgnoreFiles`, `disregardGlobalIgnoreFiles`
+//!   -> `useGlobalIgnoreFiles`, `disregardParentIgnoreFiles` ->
+//!   `useParentIgnoreFiles`, `maxResults`, `surroundingContext` ->
+//!   `beforeContext` + `afterContext`) and sets `folders` from the request's
+//!   `folder` URI components (or positional index
 //!   1) so one explicit folder searches that root.
 //! - `FolderURIOf(&Value) -> Option<String>`: accepts a non-empty URI string,
 //!   an `{ external }`/`{ value }` string wrapper, or a `URIComponents` object
@@ -20,8 +21,7 @@
 //! - A non-object `options` value becomes `{}` instead of failing the search.
 
 /// Normalizes the search request options and explicit folder root.
-pub(super) fn Fn(Params:&Value) -> Value {
-
+pub(super) fn Fn(Params: &Value) -> Value {
 	let mut Options = Params
 		.get("options")
 		.or_else(|| Params.get(2))
@@ -40,17 +40,21 @@ pub(super) fn Fn(Params:&Value) -> Value {
 		}
 
 		if let Some(IncludePattern) = Object.get("includePattern").cloned() {
-			let List:Vec<String> = match IncludePattern {
+			let List: Vec<String> = match IncludePattern {
 				Value::String(Text) => vec![Text],
 
-				Value::Array(Items) => Items
-					.into_iter()
-					.filter_map(|Item| match Item {
-						Value::String(Text) => Some(Text),
+				Value::Array(Items) => {
+					Items
+						.into_iter()
+						.filter_map(|Item| {
+							match Item {
+								Value::String(Text) => Some(Text),
 
-						_ => None,
-					})
-					.collect(),
+								_ => None,
+							}
+						})
+						.collect()
+				},
 
 				_ => Vec::new(),
 			};
@@ -61,25 +65,29 @@ pub(super) fn Fn(Params:&Value) -> Value {
 		}
 
 		if let Some(ExcludePattern) = Object.get("excludePattern").cloned() {
-			let List:Vec<String> = match ExcludePattern {
+			let List: Vec<String> = match ExcludePattern {
 				Value::String(Text) => vec![Text],
 
-				Value::Array(Items) => Items
-					.iter()
-					.flat_map(|Item| {
-						match Item.get("pattern").unwrap_or(Item) {
-							Value::String(Text) => vec![Text.clone()],
+				Value::Array(Items) => {
+					Items
+						.iter()
+						.flat_map(|Item| {
+							match Item.get("pattern").unwrap_or(Item) {
+								Value::String(Text) => vec![Text.clone()],
 
-							Value::Array(Values) => Values
-								.iter()
-								.filter_map(Value::as_str)
-								.map(str::to_string)
-								.collect(),
+								Value::Array(Values) => {
+									Values
+										.iter()
+										.filter_map(Value::as_str)
+										.map(str::to_string)
+										.collect()
+								},
 
-							_ => Vec::new(),
-						}
-					})
-					.collect(),
+								_ => Vec::new(),
+							}
+						})
+						.collect()
+				},
 
 				_ => Vec::new(),
 			};
@@ -89,29 +97,25 @@ pub(super) fn Fn(Params:&Value) -> Value {
 			}
 		}
 
-		if let Some(Raw) = Object.get("ignoreSymlinks").and_then(Value::as_bool) {
+		if let Some(Raw) = Object.get("ignoreSymlinks").and_then(Value::as_bool)
+		{
 			Object.insert("followSymlinks".to_string(), json!(!Raw));
 		}
 
 		if let Some(Raw) =
 			Object.get("disregardIgnoreFiles").and_then(Value::as_bool)
-
 		{
 			Object.insert("useIgnoreFiles".to_string(), json!(!Raw));
 		}
 
-		if let Some(Raw) = Object
-			.get("disregardGlobalIgnoreFiles")
-			.and_then(Value::as_bool)
-
+		if let Some(Raw) =
+			Object.get("disregardGlobalIgnoreFiles").and_then(Value::as_bool)
 		{
 			Object.insert("useGlobalIgnoreFiles".to_string(), json!(!Raw));
 		}
 
-		if let Some(Raw) = Object
-			.get("disregardParentIgnoreFiles")
-			.and_then(Value::as_bool)
-
+		if let Some(Raw) =
+			Object.get("disregardParentIgnoreFiles").and_then(Value::as_bool)
 		{
 			Object.insert("useParentIgnoreFiles".to_string(), json!(!Raw));
 		}
@@ -122,7 +126,6 @@ pub(super) fn Fn(Params:&Value) -> Value {
 
 		if let Some(Context) =
 			Object.get("surroundingContext").and_then(Value::as_u64)
-
 		{
 			Object.insert("beforeContext".to_string(), json!(Context));
 
@@ -134,8 +137,7 @@ pub(super) fn Fn(Params:&Value) -> Value {
 }
 
 /// Reads a URI-shaped folder value as a parseable URI string.
-fn FolderURIOf(Value_:&Value) -> Option<String> {
-
+fn FolderURIOf(Value_: &Value) -> Option<String> {
 	match Value_ {
 		Value::String(Text) if !Text.is_empty() => Some(Text.clone()),
 
@@ -144,7 +146,6 @@ fn FolderURIOf(Value_:&Value) -> Option<String> {
 				.get("external")
 				.or_else(|| Object.get("value"))
 				.and_then(Value::as_str)
-
 			{
 				return Some(External.to_string());
 			}

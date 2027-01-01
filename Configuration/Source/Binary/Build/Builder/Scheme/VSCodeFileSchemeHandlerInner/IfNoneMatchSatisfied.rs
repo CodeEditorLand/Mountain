@@ -12,11 +12,10 @@
 /// True when the request carries an `If-None-Match` header that
 /// matches `ETag` (exact tag match or `*`).
 pub(super) fn Fn(
-	Request:&tauri::http::request::Request<Vec<u8>>,
+	Request: &tauri::http::request::Request<Vec<u8>>,
 
-	ETag:&str,
+	ETag: &str,
 ) -> bool {
-
 	Request
 		.headers()
 		.get("if-none-match")

@@ -9,8 +9,8 @@
 //! - `Prefix::Fn(Channel) -> Option<&'static str>`: the Mountain prefix, or
 //!   `None` for an unregistered channel.
 //! - `Method::Fn(Channel, Command) -> Option<String>`: `"{prefix}:{command}"`.
-//! - `Call::Fn(Transport, Channel, Command, Arg) -> Result<Reply::RegistryReplyRow,
-//!   String>`:
+//! - `Call::Fn(Transport, Channel, Command, Arg) ->
+//!   Result<Reply::RegistryReplyRow, String>`:
 //!   - `storage` -> `StorageChannel::Call::Fn` (vanilla command names,
 //!     two-scope provider), returning its `Value` plus the `onDidChangeStorage`
 //!     change list as `Published` events;
@@ -21,9 +21,9 @@
 //!   - unmapped channel -> `Err("Unknown channel: <channel>")`.
 //! - `Transport: &dyn RendererTransport`: the channel path carries the
 //!   transport, not a Tauri handle; `Registry` never names `tauri`.
-//! - `Reply::RegistryReplyRow { Value, Events }` / `Published::RegistryPublished { Channel, Event,
-//!   Data }`: the JSON reply and the server-pushed channel events to publish
-//!   after it.
+//! - `Reply::RegistryReplyRow { Value, Events }` /
+//!   `Published::RegistryPublished { Channel, Event, Data }`: the JSON reply
+//!   and the server-pushed channel events to publish after it.
 //! - `HasChannel::Fn(Channel) -> bool`.
 //! - `MUST` refuse unknown channels and unmapped methods explicitly - never a
 //!   silent `null` (mechanism: `Result`/`Err`).
@@ -40,9 +40,9 @@
 //! ## Categories
 //!
 //! - `Mapping` groups the channel table and lookup helpers: `Channels`,
-//!   `KnownUnserved`, `RendererChannels`, `Prefix`, `HasChannel`, `Method`
-//!   and `Requested`. `RendererChannels::Const()` and `KnownUnserved::Const()`
-//!   are projections over the generated `HandlerRegistry::STOCK_CHANNELS` rows;
+//!   `KnownUnserved`, `RendererChannels`, `Prefix`, `HasChannel`, `Method` and
+//!   `Requested`. `RendererChannels::Const()` and `KnownUnserved::Const()` are
+//!   projections over the generated `HandlerRegistry::STOCK_CHANNELS` rows;
 //!   `Requested::Classify`/`Requested::Gaps` own the requested-channel gate.
 //! - `Dispatch` groups reply shapes and dispatch: `Published`, `Reply`,
 //!   `ArgumentsOf` and `Call`.
@@ -58,5 +58,4 @@ pub mod Mapping;
 pub mod Dispatch;
 
 pub use Mapping::*;
-
 pub use Dispatch::*;

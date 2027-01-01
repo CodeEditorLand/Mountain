@@ -14,93 +14,90 @@
 //!   next target is tried.
 
 /// Starts the background delivery flusher once.
-pub fn Fn(AppHandle:tauri::AppHandle, AppState:Arc<ApplicationState>) {
-
+pub fn Fn(AppHandle: tauri::AppHandle, AppState: Arc<ApplicationState>) {
 	if Started.swap(true, Ordering::SeqCst) {
 		return;
 	}
 
-	Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-		loop {
-			let FocusRequested = FocusPending.swap(false, Ordering::SeqCst);
+	Hosted::Execution::Spawn::Tauri(
+		Hosted::Execution::Lane::ExecutionLane::Background,
+		async move {
+			loop {
+				let FocusRequested = FocusPending.swap(false, Ordering::SeqCst);
 
-			let HasWork = !Queue::Fn().lock().is_empty();
+				let HasWork = !Queue::Fn().lock().is_empty();
 
-			if !FocusRequested && !HasWork {
-				tokio::time::sleep(Duration::from_millis(200)).await;
+				if !FocusRequested && !HasWork {
+					tokio::time::sleep(Duration::from_millis(200)).await;
 
-				continue;
-			}
+					continue;
+				}
 
-			if FocusRequested {
-				if AppState.Feature.Lifecycle.GetPhase() >= 3 {
-					if let Some(MainWindow) =
-						AppHandle.get_webview_window("main")
+				if FocusRequested {
+					if AppState.Feature.Lifecycle.GetPhase() >= 3 {
+						if let Some(MainWindow) =
+							AppHandle.get_webview_window("main")
+						{
+							let _ = MainWindow.show();
 
-					{
-						let _ = MainWindow.show();
-
-						let _ = MainWindow.set_focus();
+							let _ = MainWindow.set_focus();
+						}
+					} else {
+						// Re-arm until the workbench is Restored; never steal
+						// focus from the hidden-until-ready boot.
+						FocusPending.store(true, Ordering::SeqCst);
 					}
-				} else {
-					// Re-arm until the workbench is Restored; never steal
-					// focus from the hidden-until-ready boot.
-					FocusPending.store(true, Ordering::SeqCst);
+				}
+
+				if !HasWork {
+					tokio::time::sleep(Duration::from_millis(100)).await;
+
+					continue;
+				}
+
+				while AppState.Feature.Lifecycle.GetPhase() < 3 {
+					tokio::time::sleep(Duration::from_millis(100)).await;
+				}
+
+				let Batch = {
+					let mut Guard = Queue::Fn().lock();
+
+					std::mem::take(&mut *Guard)
+				};
+
+				for Target in Batch {
+					#[cfg(not(feature = "ReactorWorkspaceState"))]
+					let Delivered = crate::Binary::Host::DeepLink::Route::Fn(
+						&AppHandle, &AppState, &Target,
+					);
+
+					#[cfg(feature = "ReactorWorkspaceState")]
+					let Delivered = crate::Binary::Host::DeepLink::Route::Fn(
+						&AppHandle, &AppState, &Target,
+					)
+					.await;
+
+					match Delivered {
+						Ok(()) => {
+							dev_log!(
+								"lifecycle",
+								"[SingleInstance] Delivered {:?}",
+								Target
+							);
+						},
+
+						Err(Error) => {
+							dev_log!(
+								"lifecycle",
+								"warn: [SingleInstance] Delivery failed: {}",
+								Error
+							);
+						},
+					}
 				}
 			}
-
-			if !HasWork {
-				tokio::time::sleep(Duration::from_millis(100)).await;
-
-				continue;
-			}
-
-			while AppState.Feature.Lifecycle.GetPhase() < 3 {
-				tokio::time::sleep(Duration::from_millis(100)).await;
-			}
-
-			let Batch = {
-				let mut Guard = Queue::Fn().lock();
-
-				std::mem::take(&mut *Guard)
-			};
-
-			for Target in Batch {
-				#[cfg(not(feature = "ReactorWorkspaceState"))]
-				let Delivered = crate::Binary::Host::DeepLink::Route::Fn(
-					&AppHandle, &AppState, &Target,
-				);
-
-				#[cfg(feature = "ReactorWorkspaceState")]
-				let Delivered = crate::Binary::Host::DeepLink::Route::Fn(
-					&AppHandle, &AppState, &Target,
-				)
-				.await;
-
-				match Delivered {
-					Ok(()) => {
-						dev_log!(
-							"lifecycle",
-
-							"[SingleInstance] Delivered {:?}",
-
-							Target
-						);
-					},
-
-					Err(Error) => {
-						dev_log!(
-							"lifecycle",
-
-							"warn: [SingleInstance] Delivery failed: {}",
-
-							Error
-						);
-					},
-				}
-			}
-		}
-	});
+		},
+	);
 }
 
 use std::{
@@ -115,7 +112,6 @@ use super::{
 	Queue,
 	Started::Static as Started,
 };
-
 use crate::{
 	ApplicationState::State::ApplicationState::StateApplicationState as ApplicationState,
 	dev_log,

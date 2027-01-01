@@ -62,7 +62,6 @@ mod RestartSettleMilliseconds;
 mod SideCarIdentifier;
 
 impl ApplicationRunTime {
-
 	/// Sends `$shutdown` to Cocoon with up to 3 attempts, waits for the ext
 	/// host's deactivation budget, marks the Vine client shutting down,
 	/// force-terminates only a still-alive child, and reports the graceful
@@ -74,7 +73,7 @@ impl ApplicationRunTime {
 	pub async fn ShutdownCocoonWithRetry(
 		&self,
 	) -> Result<(), Error_Common::ErrorCommon> {
-		let IPCProvider:Arc<dyn IPC::Provider::IPCProviderTrait> =
+		let IPCProvider: Arc<dyn IPC::Provider::IPCProviderTrait> =
 			self.Environment.Require();
 
 		// Mark this exit as deliberate before any frame is sent: a monitor
@@ -88,7 +87,7 @@ impl ApplicationRunTime {
 
 		let mut GracefulOk = false;
 
-		let mut LastError:Option<Error_Common::ErrorCommon> = None;
+		let mut LastError: Option<Error_Common::ErrorCommon> = None;
 
 		// Whether a host was running before the notification; gates the Sky
 		// lifecycle events so a no-host shutdown stays silent.
@@ -97,9 +96,7 @@ impl ApplicationRunTime {
 		if RunningBeforeSend {
 			EmitExtHostPhase::Fn(
 				&self.Environment.ApplicationHandle,
-
 				"ShutdownRequested",
-
 				false,
 			);
 		}
@@ -108,9 +105,7 @@ impl ApplicationRunTime {
 			match IPCProvider
 				.SendNotificationToSideCar(
 					SideCarIdentifier::Const.to_string(),
-
 					"$shutdown".to_string(),
-
 					serde_json::Value::Null,
 				)
 				.await
@@ -129,11 +124,9 @@ impl ApplicationRunTime {
 					if Attempts < MaximumAttempts {
 						dev_log!(
 							"lifecycle",
-
 							"warn: [ApplicationRunTime] Cocoon shutdown \
 							 attempt {} failed: {}. Retrying...",
 							Attempts,
-
 							Error
 						);
 
@@ -191,7 +184,6 @@ impl ApplicationRunTime {
 			if !ExitObserved {
 				dev_log!(
 					"lifecycle",
-
 					"warn: [ApplicationRunTime] Cocoon did not exit within \
 					 {} ms after $shutdown; forcing cleanup",
 					GracefulExitBudgetMilliseconds::Const
@@ -227,9 +219,7 @@ impl ApplicationRunTime {
 		if RunningBeforeSend {
 			EmitExtHostPhase::Fn(
 				&self.Environment.ApplicationHandle,
-
 				"Exited",
-
 				Forced,
 			);
 		}
@@ -239,7 +229,7 @@ impl ApplicationRunTime {
 		} else {
 			Err(LastError.unwrap_or_else(|| {
 				Error_Common::ErrorCommon::Unknown {
-					Description:"Failed to shutdown Cocoon after maximum \
+					Description: "Failed to shutdown Cocoon after maximum \
 					             retries"
 						.to_string(),
 				}

@@ -17,11 +17,10 @@
 /// data publishes the Tauri window label (`main`). Releasing the actual label,
 /// `main` and `1` covers both shapes and is a cheap no-op for identifiers the
 /// lock table never saw.
-pub(super) fn Fn(Window:&tauri::WebviewWindow<tauri::Wry>) {
-
+pub(super) fn Fn(Window: &tauri::WebviewWindow<tauri::Wry>) {
 	let Label = Window.label().to_string();
 
-	let mut Released:Vec<String> = Vec::new();
+	let mut Released: Vec<String> = Vec::new();
 
 	for ID in [Label.as_str(), "main", "1"] {
 		if Released.iter().any(|Each| Each.as_str() == ID) {
@@ -37,9 +36,7 @@ pub(super) fn Fn(Window:&tauri::WebviewWindow<tauri::Wry>) {
 
 	dev_log!(
 		"window",
-
 		"[UI] [Window] Released extension locks for window '{}'",
-
 		Label
 	);
 }

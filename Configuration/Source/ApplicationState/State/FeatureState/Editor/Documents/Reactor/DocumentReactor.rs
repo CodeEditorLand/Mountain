@@ -6,11 +6,9 @@ use ::Reactor::{
 	Actor::{Outbox, Reactor},
 	Latest,
 };
-
 use bbtree::BBTreeMap;
 
 use super::Command::Command;
-
 use crate::ApplicationState::DTO::Document::DocumentStateDTO::DocumentDocumentStateDTO as DocumentStateDTO;
 
 /// Typed reactor that solely owns the open-document map.
@@ -21,22 +19,20 @@ use crate::ApplicationState::DTO::Document::DocumentStateDTO::DocumentDocumentSt
 /// publishes it to the shared `Latest` before replying, so readers observe
 /// immutable snapshots and never block on a mutex.
 pub struct DocumentReactor {
-
 	/// The open-document map owned by this actor.
-	Documents:BBTreeMap<String, DocumentStateDTO>,
+	Documents: BBTreeMap<String, DocumentStateDTO>,
 
 	/// Latest-value cell shared with the handle's snapshot readers.
-	Snapshot:Latest<Arc<BBTreeMap<String, DocumentStateDTO>>>,
+	Snapshot: Latest<Arc<BBTreeMap<String, DocumentStateDTO>>>,
 }
 
 impl DocumentReactor {
-
 	/// Creates a reactor owning a copy of `Initial` and publishing snapshots
 	/// to `Snapshot`.
 	pub fn new(
-		Initial:Arc<BBTreeMap<String, DocumentStateDTO>>,
+		Initial: Arc<BBTreeMap<String, DocumentStateDTO>>,
 
-		Snapshot:Latest<Arc<BBTreeMap<String, DocumentStateDTO>>>,
+		Snapshot: Latest<Arc<BBTreeMap<String, DocumentStateDTO>>>,
 	) -> Self {
 		let Documents = BBTreeMap::new();
 
@@ -65,12 +61,15 @@ impl DocumentReactor {
 }
 
 impl Reactor for DocumentReactor {
-
 	type Command = Command;
 
 	type Event = ();
 
-	fn handle(&mut self, command:Self::Command, _out:&mut Outbox<Self::Event>) {
+	fn handle(
+		&mut self,
+		command: Self::Command,
+		_out: &mut Outbox<Self::Event>,
+	) {
 		match command {
 			Command::AddOrUpdate { uri, document, reply } => {
 				let _ = self.Documents.insert(uri, document);

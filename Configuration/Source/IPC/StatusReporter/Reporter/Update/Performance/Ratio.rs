@@ -2,7 +2,6 @@
 /// has been compressed yet.
 pub(in crate::IPC::StatusReporter::Reporter::Update::Performance) fn Fn() -> f64
 {
-
 	crate::IPC::TauriIPCServer::Compression::CompressionRatio::Fn()
 }
 

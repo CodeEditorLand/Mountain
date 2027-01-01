@@ -6,48 +6,47 @@
 ///
 /// # Errors
 ///
-/// Returns `Common::ErrorCommon` when the URI is not a file URI, the document is not
-/// open or the file cannot be read as UTF-8.
+/// Returns `Common::ErrorCommon` when the URI is not a file URI, the document
+/// is not open or the file cannot be read as UTF-8.
 pub(crate) async fn Fn(
-	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment: &crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	uri:&Url,
+	uri: &Url,
 ) -> Result<bool, Error_Common::ErrorCommon> {
-
 	dev_log!("model", "[DocumentProvider] Reverting document: {}", uri);
 
 	if uri.scheme() != "file" {
 		return Err(Error_Common::ErrorCommon::InvalidArgument {
-			ArgumentName:"URI".into(),
-			Reason:"RevertDocument requires a file:// URI".into(),
+			ArgumentName: "URI".into(),
+			Reason: "RevertDocument requires a file:// URI".into(),
 		});
 	}
 
 	let Path = uri.to_file_path().map_err(|_| {
 		Error_Common::ErrorCommon::InvalidArgument {
-			ArgumentName:"URI".into(),
-			Reason:"Cannot convert file URI to path".into(),
+			ArgumentName: "URI".into(),
+			Reason: "Cannot convert file URI to path".into(),
 		}
 	})?;
 
 	let Content = String::from_utf8(std::fs::read(&Path).map_err(|Error| {
 		Error_Common::ErrorCommon::FileSystemIO {
-			Description:Error.to_string(),
-			Path:Path.clone(),
+			Description: Error.to_string(),
+			Path: Path.clone(),
 		}
 	})?)
 	.map_err(|Error| {
 		Error_Common::ErrorCommon::FileSystemIO {
-			Description:Error.to_string(),
-			Path:Path.clone(),
+			Description: Error.to_string(),
+			Path: Path.clone(),
 		}
 	})?;
 
 	let (Lines, EOL) = AnalyzeTextLinesAndEOL(&Content);
 
-	let mut Replaced:Option<(i64, String)> = None;
+	let mut Replaced: Option<(i64, String)> = None;
 
-	let mut UpdateDocument = |_:&str, Document:&mut DocumentStateDTO| {
+	let mut UpdateDocument = |_: &str, Document: &mut DocumentStateDTO| {
 		Document.Lines = Lines.clone();
 
 		Document.EOL = EOL.clone();
@@ -67,7 +66,7 @@ pub(crate) async fn Fn(
 		.Feature
 		.Documents
 		.OpenDocuments
-		.update(uri.as_str(), |Key:&String, Document| {
+		.update(uri.as_str(), |Key: &String, Document| {
 			UpdateDocument(Key.as_str(), Document)
 		})
 		.is_none();
@@ -84,8 +83,8 @@ pub(crate) async fn Fn(
 
 	if Missing {
 		return Err(Error_Common::ErrorCommon::InvalidArgument {
-			ArgumentName:"URI".into(),
-			Reason:format!("Document is not open: {}", uri),
+			ArgumentName: "URI".into(),
+			Reason: format!("Document is not open: {}", uri),
 		});
 	}
 
@@ -95,13 +94,9 @@ pub(crate) async fn Fn(
 
 	super::Notifications::NotifyModelContentReplaced::Fn(
 		Environment,
-
 		uri,
-
 		NewVersion,
-
 		&NewContent,
-
 		false,
 	)
 	.await;
@@ -113,7 +108,6 @@ pub(crate) async fn Fn(
 }
 
 use Common::Error::Common as Error_Common;
-
 use url::Url;
 
 use crate::{

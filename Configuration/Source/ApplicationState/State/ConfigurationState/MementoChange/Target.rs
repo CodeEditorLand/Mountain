@@ -4,7 +4,6 @@
 /// `StorageTarget`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum Enum {
-
 	/// User-specific value that may sync across machines.
 	User,
 
@@ -13,7 +12,6 @@ pub enum Enum {
 }
 
 impl Enum {
-
 	/// Lower-case target name used in logs.
 	pub fn AsStr(&self) -> &'static str {
 		match self {
@@ -34,7 +32,7 @@ impl Enum {
 	}
 
 	/// Converts a numeric marker from VS Code's `TARGET_KEY` JSON map.
-	pub fn FromMarker(Marker:u8) -> Option<Self> {
+	pub fn FromMarker(Marker: u8) -> Option<Self> {
 		match Marker {
 			0 => Some(Self::User),
 

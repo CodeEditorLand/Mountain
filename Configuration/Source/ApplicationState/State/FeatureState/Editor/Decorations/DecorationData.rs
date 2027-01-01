@@ -3,25 +3,23 @@
 /// A single file/folder decoration: badge letter, tooltip, color hint.
 #[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct DecorationsDecorationDataRowType {
-
 	/// Single character badge shown in the explorer (e.g. "M" for modified).
-	pub Badge:Option<String>,
+	pub Badge: Option<String>,
 
 	/// Tooltip text displayed on hover.
-	pub Tooltip:Option<String>,
+	pub Tooltip: Option<String>,
 
 	/// Color hint for the item label (theme color ID, e.g.
 	/// "gitDecoration.modifiedResourceForeground").
-	pub Color:Option<String>,
+	pub Color: Option<String>,
 
 	/// Whether to propagate the badge to parent folders.
-	pub Propagate:Option<bool>,
+	pub Propagate: Option<bool>,
 }
 
 use std::sync::Arc;
 
 use parking_lot::Mutex;
-
 use serde_json::Value;
 
 use crate::dev_log;

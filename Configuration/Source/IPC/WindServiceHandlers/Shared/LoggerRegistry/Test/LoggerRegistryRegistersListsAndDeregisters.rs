@@ -1,11 +1,9 @@
 #[test]
 fn Logger_Registry_Registers_Lists_And_Deregisters() {
-
 	Clear::Fn();
 
 	RegisterFromArguments::Fn(&[
 		json!("window"),
-
 		json!({ "hidden": false, "name": "window" }),
 	]);
 
@@ -30,10 +28,8 @@ fn Logger_Registry_Registers_Lists_And_Deregisters() {
 	assert_eq!(
 		SetVisibilityFromArguments::Fn(&[
 			json!({ "id": "window" }),
-
 			json!(false)
 		]),
-
 		Some(("window".to_string(), false))
 	);
 
@@ -42,10 +38,8 @@ fn Logger_Registry_Registers_Lists_And_Deregisters() {
 	assert_eq!(
 		SetVisibilityFromArguments::Fn(&[
 			json!({ "path": "file:///logs/ext.log" }),
-
 			json!(true)
 		]),
-
 		Some(("file:///logs/ext.log".to_string(), true))
 	);
 

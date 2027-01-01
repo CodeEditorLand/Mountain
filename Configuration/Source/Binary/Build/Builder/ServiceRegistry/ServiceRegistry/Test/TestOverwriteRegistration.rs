@@ -10,12 +10,19 @@
 /// per name.
 #[test]
 fn Fn() {
-
 	let registry = ServiceRegistry::new();
 
-	registry.register("test.service.land".to_string(), 8080, Some("/old".to_string()));
+	registry.register(
+		"test.service.land".to_string(),
+		8080,
+		Some("/old".to_string()),
+	);
 
-	registry.register("test.service.land".to_string(), 9090, Some("/new".to_string()));
+	registry.register(
+		"test.service.land".to_string(),
+		9090,
+		Some("/new".to_string()),
+	);
 
 	let service = registry.lookup("test.service.land").unwrap();
 
@@ -29,7 +36,6 @@ fn Fn() {
 			.iter()
 			.filter(|Each| Each.name == "test.service.land")
 			.count(),
-
 		1
 	);
 }

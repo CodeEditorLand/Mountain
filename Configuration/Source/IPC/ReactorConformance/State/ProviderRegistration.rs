@@ -27,26 +27,23 @@ use super::Unsupported;
 
 /// Builds the `ProviderRegistration` behavioural suite.
 pub fn Fn() -> Suite {
-
 	#[cfg(feature = "ReactorExtensionState")]
 	{
 		use std::{ops::ControlFlow, sync::Arc};
 
 		use Common::LanguageFeature::DTO::ProviderType;
-
 		use serde_json::json;
 
 		use crate::{
 			ApplicationState::{
 				DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
 				State::ExtensionState::ProviderRegistration::{
-					Reactor::Handle::Handle as ProviderHandle,
 					ExtensionStateProviderRegistrationRow as ProviderRegistration,
+					Reactor::Handle::Handle as ProviderHandle,
 				},
 			},
 			IPC::ReactorConformance::Runtime::Run,
 		};
-
 		use super::Check::Fn as Verify;
 
 		let Family = "ProviderRegistration";
@@ -59,35 +56,30 @@ pub fn Fn() -> Suite {
 
 		let Snapshot = "ProviderRegistration::Snapshot";
 
-		let Provider = |Handle:u32, Language:&str| {
+		let Provider = |Handle: u32, Language: &str| {
 			ProviderRegistrationDTO {
-				ExtensionIdentifier:json!("ext.one"),
+				ExtensionIdentifier: json!("ext.one"),
 
 				Handle,
 
-				Options:None,
+				Options: None,
 
-				ProviderType:ProviderType::DTOProviderType::Hover,
+				ProviderType: ProviderType::DTOProviderType::Hover,
 
-				Selector:json!([{ "language": Language }]),
+				Selector: json!([{ "language": Language }]),
 
-				SideCarIdentifier:"cocoon-main".to_string(),
+				SideCarIdentifier: "cocoon-main".to_string(),
 			}
 		};
 
 		Suite::new(
 			"State::ProviderRegistration",
-
 			Family,
-
 			vec![
 				Verify(
 					"default-is-empty-and-reads-are-side-effect-free",
-
 					Read,
-
 					Family,
-
 					|| {
 						let State = ProviderRegistration::default();
 
@@ -113,7 +105,6 @@ pub fn Fn() -> Suite {
 
 						assert_eq!(
 							State.LanguageProviders.read(&0u64, |_, _| ()),
-
 							None
 						);
 
@@ -123,7 +114,6 @@ pub fn Fn() -> Suite {
 								.scan::<u64, ()>(.., |_, _| {
 									ControlFlow::Continue(())
 								}),
-
 							None
 						);
 
@@ -132,7 +122,6 @@ pub fn Fn() -> Suite {
 								.LanguageProviders
 								.range_cloned::<u64, _>(..)
 								.count(),
-
 							0
 						);
 
@@ -147,14 +136,10 @@ pub fn Fn() -> Suite {
 						assert_eq!(Constructed.len(), 0);
 					},
 				),
-
 				Verify(
 					"register-lookup-and-ordered-reads",
-
 					RegisterProvider,
-
 					Family,
-
 					|| {
 						let State = ProviderRegistration::default();
 
@@ -181,7 +166,6 @@ pub fn Fn() -> Suite {
 								assert_eq!(
 									All.get(&Handle)
 										.map(|Provider| Provider.Handle),
-
 									Some(Handle)
 								);
 							}
@@ -190,7 +174,6 @@ pub fn Fn() -> Suite {
 								State
 									.GetProvider(3)
 									.map(|Provider| Provider.Handle),
-
 								Some(3)
 							);
 
@@ -204,7 +187,6 @@ pub fn Fn() -> Suite {
 									.into_iter()
 									.map(|Provider| Provider.Handle)
 									.collect::<Vec<_>>(),
-
 								vec![7, 9]
 							);
 
@@ -214,7 +196,6 @@ pub fn Fn() -> Suite {
 									.into_iter()
 									.map(|Provider| Provider.Handle)
 									.collect::<Vec<_>>(),
-
 								vec![3]
 							);
 
@@ -222,7 +203,7 @@ pub fn Fn() -> Suite {
 								State.GetProvidersForLanguage("go").is_empty()
 							);
 
-							let Keys:Vec<u64> = State
+							let Keys: Vec<u64> = State
 								.LanguageProviders
 								.range_cloned::<u64, _>(..)
 								.map(|(Handle, _)| Handle)
@@ -253,7 +234,6 @@ pub fn Fn() -> Suite {
 									.read(&3u64, |Key, Provider| {
 										(*Key, Provider.Handle)
 									}),
-
 								Some((3, 3))
 							);
 
@@ -261,11 +241,10 @@ pub fn Fn() -> Suite {
 								State
 									.LanguageProviders
 									.read(&404u64, |_, _| ()),
-
 								None
 							);
 
-							let mut Visited:Vec<u64> = Vec::new();
+							let mut Visited: Vec<u64> = Vec::new();
 
 							let Broke = State
 								.LanguageProviders
@@ -289,20 +268,15 @@ pub fn Fn() -> Suite {
 									.scan::<u64, ()>(.., |_, _| {
 										ControlFlow::Continue(())
 									}),
-
 								None
 							);
 						});
 					},
 				),
-
 				Verify(
 					"replace-updates-unique-handle-in-place",
-
 					RegisterProvider,
-
 					Family,
-
 					|| {
 						let State = ProviderRegistration::default();
 
@@ -335,7 +309,6 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								Replaced.Selector,
-
 								json!([{ "language": "go" }])
 							);
 
@@ -345,7 +318,6 @@ pub fn Fn() -> Suite {
 									.into_iter()
 									.map(|Provider| Provider.Handle)
 									.collect::<Vec<_>>(),
-
 								vec![9]
 							);
 
@@ -355,11 +327,10 @@ pub fn Fn() -> Suite {
 									.into_iter()
 									.map(|Provider| Provider.Handle)
 									.collect::<Vec<_>>(),
-
 								vec![7]
 							);
 
-							let Keys:Vec<u64> = State
+							let Keys: Vec<u64> = State
 								.LanguageProviders
 								.range_cloned::<u64, _>(..)
 								.map(|(Handle, _)| Handle)
@@ -372,7 +343,6 @@ pub fn Fn() -> Suite {
 								State
 									.GetProvider(3)
 									.map(|Provider| Provider.Handle),
-
 								Some(3)
 							);
 
@@ -380,20 +350,15 @@ pub fn Fn() -> Suite {
 								State
 									.GetProvider(9)
 									.map(|Provider| Provider.Handle),
-
 								Some(9)
 							);
 						});
 					},
 				),
-
 				Verify(
 					"unregister-reports-existence-and-removes-only-target",
-
 					UnregisterProvider,
-
 					Family,
-
 					|| {
 						let State = ProviderRegistration::default();
 
@@ -428,7 +393,6 @@ pub fn Fn() -> Suite {
 								State
 									.GetProvider(7)
 									.map(|Provider| Provider.Handle),
-
 								Some(7)
 							);
 
@@ -436,7 +400,6 @@ pub fn Fn() -> Suite {
 								State
 									.GetProvider(3)
 									.map(|Provider| Provider.Handle),
-
 								Some(3)
 							);
 
@@ -456,14 +419,10 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
-
 				Verify(
 					"snapshots-are-immutable-copy-on-write",
-
 					Snapshot,
-
 					Family,
-
 					|| {
 						let State = ProviderRegistration::default();
 
@@ -486,7 +445,6 @@ pub fn Fn() -> Suite {
 
 							assert!(
 								Empty.is_empty(),
-
 								"published snapshot must stay immutable"
 							);
 
@@ -530,27 +488,22 @@ pub fn Fn() -> Suite {
 
 							assert!(
 								Arc::ptr_eq(&Stored_One, &Stored_One_After),
-
 								"unchanged provider must be shared"
 							);
 
 							assert!(
 								!Arc::ptr_eq(&Stored_Two, &Stored_Two_After),
-
 								"updated provider must be replaced"
 							);
 
 							assert_eq!(
 								Stored_Two_After.Selector,
-
 								json!([{ "language": "go" }])
 							);
 
 							assert_eq!(
 								Stored_Two.Selector,
-
 								json!([{ "language": "typescript" }]),
-
 								"old snapshot value must stay immutable"
 							);
 
@@ -561,7 +514,6 @@ pub fn Fn() -> Suite {
 
 							assert!(Arc::ptr_eq(
 								&Handle.Snapshot(),
-
 								&Clone.Snapshot()
 							));
 
@@ -575,7 +527,6 @@ pub fn Fn() -> Suite {
 
 							assert!(Arc::ptr_eq(
 								&Handle.Snapshot(),
-
 								&Clone.Snapshot()
 							));
 
@@ -587,7 +538,6 @@ pub fn Fn() -> Suite {
 
 							assert!(Arc::ptr_eq(
 								&Handle.Snapshot(),
-
 								&Clone.Snapshot()
 							));
 
@@ -595,14 +545,10 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
-
 				Verify(
 					"concurrent-unique-registrations-are-all-retained",
-
 					RegisterProvider,
-
 					Family,
-
 					|| {
 						let State = ProviderRegistration::default();
 
@@ -638,13 +584,13 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(State.GetProviders().len(), 12);
 
-							let Keys:Vec<u64> = State
+							let Keys: Vec<u64> = State
 								.LanguageProviders
 								.range_cloned::<u64, _>(..)
 								.map(|(Handle, _)| Handle)
 								.collect();
 
-							let Expected:Vec<u64> =
+							let Expected: Vec<u64> =
 								(0..12u64).map(|Index| 100 + Index).collect();
 
 							assert_eq!(Keys, Expected);
@@ -655,7 +601,6 @@ pub fn Fn() -> Suite {
 									.into_iter()
 									.map(|Provider| Provider.Handle)
 									.collect::<Vec<_>>(),
-
 								vec![100, 102, 104, 106, 108, 110]
 							);
 
@@ -665,7 +610,6 @@ pub fn Fn() -> Suite {
 									.into_iter()
 									.map(|Provider| Provider.Handle)
 									.collect::<Vec<_>>(),
-
 								vec![101, 103, 105, 107, 109, 111]
 							);
 
@@ -676,21 +620,16 @@ pub fn Fn() -> Suite {
 									State
 										.GetProvider(Handle_Number)
 										.map(|Provider| Provider.Handle),
-
 									Some(Handle_Number)
 								);
 							}
 						});
 					},
 				),
-
 				Verify(
 					"separate-instances-are-independent",
-
 					Read,
-
 					Family,
-
 					|| {
 						let First = ProviderRegistration::default();
 
@@ -715,7 +654,6 @@ pub fn Fn() -> Suite {
 
 							assert!(!Arc::ptr_eq(
 								&First.LanguageProviders.Snapshot(),
-
 								&Second.LanguageProviders.Snapshot()
 							));
 
@@ -731,9 +669,7 @@ pub fn Fn() -> Suite {
 	{
 		Unsupported(
 			"State::ProviderRegistration",
-
 			"ProviderRegistration",
-
 			"ReactorExtensionState",
 		)
 	}

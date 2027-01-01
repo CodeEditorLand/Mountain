@@ -24,11 +24,10 @@
 /// Returns `keybinding:lookup requires commandID` when argument 0 is missing
 /// or not a string.
 pub async fn Fn(
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	let Binding = RunTime
 		.Environment
 		.ApplicationState

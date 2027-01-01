@@ -1,12 +1,11 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Status::OnDidChangeSyntaxHighlightingImpl: leaf
 
 impl MountainEnvironment {
-
 	/// Subscribes to syntax-highlighting changes.
 	pub(crate) async fn OnDidChangeSyntaxHighlightingImpl(
 		&self,
 
-		ListenerHandle:u32,
+		ListenerHandle: u32,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		crate::Environment::MountainEnvironment::SubscriptionProvider::Subscribe::Fn(
 			"languages.onDidChangeSyntaxHighlighting",
@@ -37,13 +36,9 @@ use Common::{
 		Registry::ContractRegistryTrait as _,
 	},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

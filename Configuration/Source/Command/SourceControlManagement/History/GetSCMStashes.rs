@@ -25,22 +25,19 @@
 /// Returns an error string when no workspace folder resolves, `RunGit`
 /// fails, or git exits non-zero.
 pub async fn GetSCMStashes(
-	State:State<'_, Arc<ApplicationState>>,
+	State: State<'_, Arc<ApplicationState>>,
 
-	ProviderIdentifier:String,
+	ProviderIdentifier: String,
 ) -> Result<Value, String> {
-
 	dev_log!(
 		"commands",
-
 		"reading stashes for provider: {}",
-
 		ProviderIdentifier
 	);
 
 	let CWD = RepositoryCWD::Fn(State.inner())?;
 
-	let Args:Vec<String> =
+	let Args: Vec<String> =
 		vec!["stash".into(), "list".into(), "--format=%gd%09%gs%09%ci".into()];
 
 	let (ExitCode, Stdout, Stderr) =
@@ -54,7 +51,7 @@ pub async fn GetSCMStashes(
 		});
 	}
 
-	let Stashes:Vec<Value> = Stdout
+	let Stashes: Vec<Value> = Stdout
 		.lines()
 		.filter(|Line| !Line.trim().is_empty())
 		.map(|Line| {
@@ -78,7 +75,6 @@ pub async fn GetSCMStashes(
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-
 use tauri::{State, command};
 
 use crate::{

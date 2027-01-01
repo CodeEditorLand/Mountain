@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::TreeViewStateDTO::Support::MaxTitleLength: MaxTitleLength
 
 /// Maximum title length
-pub(crate) const Const:usize = 256;
+pub(crate) const Const: usize = 256;
 
 use std::sync::Arc;
 

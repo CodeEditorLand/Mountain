@@ -2,16 +2,13 @@
 
 #[cfg(not(feature = "ReactorWorkspaceState"))]
 impl WorkspaceStateWorkspaceStateRow {
-
 	/// Sets the workspace configuration path.
-	pub fn SetConfigurationPath(&self, path:Option<std::path::PathBuf>) {
+	pub fn SetConfigurationPath(&self, path: Option<std::path::PathBuf>) {
 		self.Inner.lock().WorkSpaceConfigurationPath = path.clone();
 
 		dev_log!(
 			"workspaces",
-
 			"[WorkspaceState] Configuration path updated to: {:?}",
-
 			path
 		);
 	}
@@ -19,7 +16,6 @@ impl WorkspaceStateWorkspaceStateRow {
 
 #[cfg(feature = "ReactorWorkspaceState")]
 impl WorkspaceStateWorkspaceStateRow {
-
 	/// Sets the workspace configuration path.
 	///
 	/// # Reactor mode
@@ -28,14 +24,12 @@ impl WorkspaceStateWorkspaceStateRow {
 	/// `SetConfigurationPath` command to the workspace-state reactor and
 	/// awaits the reply sent after the new immutable snapshot is published.
 	/// The default mode signature is the synchronous locked write.
-	pub async fn SetConfigurationPath(&self, path:Option<std::path::PathBuf>) {
+	pub async fn SetConfigurationPath(&self, path: Option<std::path::PathBuf>) {
 		self.Handle.SetConfigurationPath(path.clone()).await;
 
 		dev_log!(
 			"workspaces",
-
 			"[WorkspaceState] Configuration path updated to: {:?}",
-
 			path
 		);
 	}

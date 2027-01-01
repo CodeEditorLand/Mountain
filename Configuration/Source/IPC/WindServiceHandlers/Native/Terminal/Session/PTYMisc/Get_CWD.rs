@@ -2,18 +2,16 @@
 
 /// `localPty:getCwd(id)`: the terminal process's current directory.
 pub fn Fn(
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	Arguments:&[Value],
+	Arguments: &[Value],
 ) -> Result<Value, String> {
-
 	match RunTime
 		.Environment
 		.ApplicationState
 		.Feature
 		.Terminals
 		.Get(super::ID_From_Args::Fn(Arguments))
-
 	{
 		Some(State) => {
 			let Fallback = State.GetWorkingDirectory();

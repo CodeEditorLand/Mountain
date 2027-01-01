@@ -10,8 +10,7 @@
 //! - Falls back to `<temp>/land-server` when the app data dir is unavailable.
 
 /// Server data directory (`LandServerDataDir` or `<app data dir>/Server`).
-pub fn Fn(ApplicationHandle:&AppHandle) -> PathBuf {
-
+pub fn Fn(ApplicationHandle: &AppHandle) -> PathBuf {
 	if let Some(Text) = Hosted::Environment::Read::String("LandServerDataDir") {
 		if !Text.trim().is_empty() {
 			return PathBuf::from(Text);

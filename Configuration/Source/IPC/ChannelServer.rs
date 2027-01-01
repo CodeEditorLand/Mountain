@@ -12,10 +12,11 @@
 //!   frames through the `MountainChannelFrame` Tauri event `{ frame: number[]
 //!   }` in arrival order.
 //! - `Dispatch::Command::MountainChannelFrame(App, frame: Option<Vec<u8>>,
-//!   batch: Option<String>) -> Result<Contract::ChannelReply::ContractChannelReply, String>`:
-//!   requires exactly one of `frame` and `batch`; the single-frame path feeds
-//!   one raw frame into the managed `Server` state machine
-//!   (`Server/Server.rs`), executes the matching handler (`Registry/Call.rs` /
+//!   batch: Option<String>) ->
+//!   Result<Contract::ChannelReply::ContractChannelReply, String>`: requires
+//!   exactly one of `frame` and `batch`; the single-frame path feeds one raw
+//!   frame into the managed `Server` state machine (`Server/Server.rs`),
+//!   executes the matching handler (`Registry/Call.rs` /
 //!   `StorageChannel/Call.rs`) through a `TauriRendererTransport` and returns
 //!   the reply frame (`Initialize`, `PromiseSuccess`, `PromiseError`) when the
 //!   frame produces one. The batch path decodes frames and runs each through
@@ -26,9 +27,10 @@
 //!   transport's `Emit` sink.
 //! - `Dispatch::EmitFrame::Fn(Transport, Frame)`: the channel server's single
 //!   push site; it never names `tauri::Emitter`.
-//! - `Contract::NewState::Fn() -> Contract::Shared::ContractShared`: the managed
-//!   `Arc<Mutex<Server>>` state; `Entry` manages it at boot when the route uses
-//!   the channel server (`Route::Branch::Predicate::Uses_Channel_Server::Fn`).
+//! - `Contract::NewState::Fn() -> Contract::Shared::ContractShared`: the
+//!   managed `Arc<Mutex<Server>>` state; `Entry` manages it at boot when the
+//!   route uses the channel server
+//!   (`Route::Branch::Predicate::Uses_Channel_Server::Fn`).
 //! - `MUST` refuse unknown channels (`Unknown channel: <name>`), unknown
 //!   storage commands (`Method not found: storage.<command>`) and unhandled
 //!   Mountain methods (`Unhandled IPC command: ...`) as `PromiseError` frames -

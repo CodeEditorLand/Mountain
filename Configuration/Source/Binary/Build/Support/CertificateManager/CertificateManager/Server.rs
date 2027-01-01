@@ -16,7 +16,8 @@
 //!   convenience wrapper around `GetServerCert`.
 //! - `GetCACertPEM::Fn() -> Option<Vec<u8>>`: cached CA certificate PEM.
 //! - `GetServerCertInfo::Fn(<Hostname>) -> Option<CertificateInfo>` and
-//!   `GetAllCerts::Fn() -> BBTreeMap<String, CertificateInfo>`: cached metadata.
+//!   `GetAllCerts::Fn() -> BBTreeMap<String, CertificateInfo>`: cached
+//!   metadata.
 //!
 //! ## Limits
 //!

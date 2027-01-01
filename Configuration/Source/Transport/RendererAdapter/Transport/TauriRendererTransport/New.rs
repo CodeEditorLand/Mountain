@@ -9,9 +9,8 @@
 //! - Stores the handle only; no event is emitted.
 
 impl TransportTauriRendererTransport {
-
 	/// Wraps the given `AppHandle`.
-	pub fn New(Handle:AppHandle) -> Self { Self { Handle } }
+	pub fn New(Handle: AppHandle) -> Self { Self { Handle } }
 }
 
 use tauri::AppHandle;

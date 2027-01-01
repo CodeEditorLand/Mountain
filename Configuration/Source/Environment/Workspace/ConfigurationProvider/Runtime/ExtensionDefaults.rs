@@ -19,27 +19,23 @@
 /// Returns `Error_Common::Enum::Unknown` when the generated built-in default
 /// tree cannot be decoded.
 pub(crate) fn Fn(
-	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment: &crate::Environment::MountainEnvironment::MountainEnvironment,
 ) -> Result<Value, Error_Common::ErrorCommon> {
-
 	let mut Tree = match super::Defaults::Fn()? {
 		Value::Object(Map) => Map,
 
 		_ => Map::new(),
 	};
 
-	let Extensions = Environment
-		.ApplicationState
-		.Extension
-		.ScannedExtensions
-		.GetAll();
+	let Extensions =
+		Environment.ApplicationState.Extension.ScannedExtensions.GetAll();
 
 	for (_, Extension) in Extensions {
 		let Some(Contributes) = Extension.Contributes.as_ref() else {
 			continue;
 		};
 
-		let mut Nodes:Vec<&Value> = Vec::new();
+		let mut Nodes: Vec<&Value> = Vec::new();
 
 		match Contributes.get("configuration") {
 			Some(Value::Array(Items)) => Nodes.extend(Items.iter()),
@@ -52,7 +48,6 @@ pub(crate) fn Fn(
 		for Node in Nodes {
 			let Some(Properties) =
 				Node.get("properties").and_then(Value::as_object)
-
 			else {
 				continue;
 			};
@@ -61,19 +56,15 @@ pub(crate) fn Fn(
 				if let Some(Default) = Property.get("default") {
 					super::super::Loading::SetDottedValue(
 						&mut Tree,
-
 						Key,
-
 						Default.clone(),
 					);
 				}
 			}
 		}
 
-		let Some(Defaults) = Contributes
-			.get("configurationDefaults")
-			.and_then(Value::as_object)
-
+		let Some(Defaults) =
+			Contributes.get("configurationDefaults").and_then(Value::as_object)
 		else {
 			continue;
 		};
@@ -82,9 +73,7 @@ pub(crate) fn Fn(
 			if !super::super::Loading::IsLanguageOverrideKey(Key) {
 				super::super::Loading::SetDottedValue(
 					&mut Tree,
-
 					Key,
-
 					Default.clone(),
 				);
 
@@ -107,9 +96,7 @@ pub(crate) fn Fn(
 				for (Dotted_Key, Entry_Value) in Block {
 					super::super::Loading::SetDottedValue(
 						Block_Map,
-
 						Dotted_Key,
-
 						Entry_Value.clone(),
 					);
 				}
@@ -121,5 +108,4 @@ pub(crate) fn Fn(
 }
 
 use Common::Error::Common as Error_Common;
-
 use serde_json::{Map, Value};

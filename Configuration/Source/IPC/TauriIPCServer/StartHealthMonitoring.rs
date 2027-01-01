@@ -21,62 +21,61 @@
 //! - The first tick fires immediately rather than after 30 seconds.
 
 /// Spawns the 30 s health monitor for `connection_id`.
-pub(crate) async fn Fn(Pool:&ConnectionPool, connection_id:&str) {
-
+pub(crate) async fn Fn(Pool: &ConnectionPool, connection_id: &str) {
 	let health_checker = Pool.HealthChecker.clone();
 
 	let active_connection = Pool.ActiveConnection.clone();
 
 	let connection_id = connection_id.to_string();
 
-	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-		let mut interval = tokio::time::interval(Duration::from_secs(30));
+	Hosted::Execution::Spawn::Owned(
+		Hosted::Execution::Lane::ExecutionLane::Background,
+		async move {
+			let mut interval = tokio::time::interval(Duration::from_secs(30));
 
-		loop {
-			interval.tick().await;
+			loop {
+				interval.tick().await;
 
-			let checker = health_checker.lock().await;
+				let checker = health_checker.lock().await;
 
-			let Handle = active_connection
-				.read(&connection_id, |_, Handle| Handle.clone());
+				let Handle = active_connection
+					.read(&connection_id, |_, Handle| Handle.clone());
 
-			let Some(mut Handle) = Handle else {
-				// The connection has been removed from the pool, stop
-				// monitoring
-				break;
-			};
+				let Some(mut Handle) = Handle else {
+					// The connection has been removed from the pool, stop
+					// monitoring
+					break;
+				};
 
-			let is_healthy = checker.CheckConnectionHealth(&mut Handle).await;
+				let is_healthy =
+					checker.CheckConnectionHealth(&mut Handle).await;
 
-			if active_connection
-				.update(&connection_id, |_, Handle| {
-					Handle.UpdateHealth(is_healthy);
+				if active_connection
+					.update(&connection_id, |_, Handle| {
+						Handle.UpdateHealth(is_healthy);
 
-					if !Handle.IsHealthy() {
-						dev_log!(
-							"ipc",
-
-							"Connection {} marked as unhealthy (score: {:.1})",
-
-							Handle.id,
-
-							Handle.health_score
-						);
-					}
-				})
-				.is_none()
-
-			{
-				// The connection has been removed from the pool, stop
-				// monitoring
-				break;
+						if !Handle.IsHealthy() {
+							dev_log!(
+								"ipc",
+								"Connection {} marked as unhealthy (score: {:.1})",
+								Handle.id,
+								Handle.health_score
+							);
+						}
+					})
+					.is_none()
+				{
+					// The connection has been removed from the pool, stop
+					// monitoring
+					break;
+				}
 			}
-		}
-	}).expect("Hosted::Execution spawn requires a Tokio runtime");
+		},
+	)
+	.expect("Hosted::Execution spawn requires a Tokio runtime");
 }
 
 use std::time::Duration;
 
 use super::super::Connection::ConnectionPool::ConnectionConnectionPool as ConnectionPool;
-
 use crate::dev_log;

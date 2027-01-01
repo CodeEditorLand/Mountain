@@ -1,23 +1,22 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Navigation::ResolveCustomEditorInlineDiff: leaf
 
 impl MountainEnvironment {
-
 	/// Resolves an inline custom-editor diff through
 	/// `$resolveCustomEditorInlineDiff`.
 	pub async fn ResolveCustomEditorInlineDiff(
 		&self,
 
-		ViewType:String,
+		ViewType: String,
 
-		OriginalResource:Url,
+		OriginalResource: Url,
 
-		ModifiedResource:Url,
+		ModifiedResource: Url,
 
-		Handle:String,
+		Handle: String,
 
-		InitData:Value,
+		InitData: Value,
 
-		Position:u32,
+		Position: u32,
 	) -> Result<Value, Error_Common::ErrorCommon> {
 		ValidateCustomEditorCall(&ViewType, &OriginalResource, Some(&Handle))?;
 
@@ -25,31 +24,23 @@ impl MountainEnvironment {
 
 		ProxyCustomEditor(
 			&self.CustomEditorRunTime(),
-
 			&Sidecar,
-
 			"resolveCustomEditorInlineDiff",
-
 			json!([
 				json!({ "external": OriginalResource.to_string() }),
-
 				json!({ "external": ModifiedResource.to_string() }),
-
 				Handle,
-
 				ViewType,
-
 				NormalizeCustomEditorInitData(InitData),
-
 				Position,
-
 				0
 			]),
-
 			30_000,
 		)
 		.await
-		.map_err(|Error| Error_Common::ErrorCommon::IPCError { Description:Error })
+		.map_err(|Error| {
+			Error_Common::ErrorCommon::IPCError { Description: Error }
+		})
 	}
 }
 
@@ -63,13 +54,9 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
-
 use url::Url;
 
 use super::super::super::super::{
@@ -81,7 +68,6 @@ use super::super::super::super::{
 	},
 	State::LookupSidecarForViewType::Fn as LookupSidecarForViewType,
 };
-
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::DocumentCustomDocumentStateDTO as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,

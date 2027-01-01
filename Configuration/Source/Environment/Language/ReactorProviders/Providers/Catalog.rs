@@ -75,9 +75,7 @@
 use std::sync::OnceLock;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use Common::LanguageFeature::DTO::ProviderType;
-
 use Reactor::{
 	Capability::{
 		Capability,
@@ -113,70 +111,67 @@ const Relay_Providers:&[(&str, &str)] = &[(
 
 /// Facts-derived provider descriptor catalog.
 pub struct Catalog {
-
 	/// Provider kind descriptors sorted by discriminant.
-	descriptors:Vec<Descriptor>,
+	descriptors: Vec<Descriptor>,
 
 	/// Registration API descriptors sorted by dotted key.
-	apis:Vec<APIDescriptor>,
+	apis: Vec<APIDescriptor>,
 
 	/// Derived non-`ProviderType` ExtHost protocol descriptors sorted by key.
-	protocols:Vec<ProtocolDescriptor>,
+	protocols: Vec<ProtocolDescriptor>,
 
 	/// generated `ExtHostLanguageFeaturesShape` `$provide*`/`$prepare*`
 	/// methods.
-	generated_invocations:Vec<&'static str>,
+	generated_invocations: Vec<&'static str>,
 
 	/// generated `MainThreadLanguageFeaturesShape` `$register*` methods.
-	generated_registrations:Vec<&'static str>,
+	generated_registrations: Vec<&'static str>,
 
 	/// Routing plan over provider kind surfaces.
-	plan:Plan,
+	plan: Plan,
 
 	/// Capability plan assembled from the kind requirements.
-	capability_plan:CapabilityPlan,
+	capability_plan: CapabilityPlan,
 
 	/// Capabilities compiled as available (kinds with an invocation surface).
-	available:CapabilitySet,
+	available: CapabilitySet,
 
 	/// Lazily computed summary.
-	summary:OnceLock<Summary>,
+	summary: OnceLock<Summary>,
 }
 
 /// Mutable accumulator for one provider kind while deriving its descriptor.
 struct KindBuilder {
-
 	/// Provider kind being accumulated.
-	kind:ProviderType::DTOProviderType,
+	kind: ProviderType::DTOProviderType,
 
 	/// Registration wires grouped under the kind.
-	wires:Vec<RegistrationWire>,
+	wires: Vec<RegistrationWire>,
 }
 
 impl Catalog {
-
 	/// The process-wide catalog, built once on first access.
 	pub fn Current() -> &'static Self {
-		static CURRENT:OnceLock<Catalog> = OnceLock::new();
+		static CURRENT: OnceLock<Catalog> = OnceLock::new();
 
 		CURRENT.get_or_init(Self::Build)
 	}
 
 	/// Build a fresh catalog from the compiled fact tables.
 	pub fn Build() -> Self {
-		let mut kinds:BBTreeMap<u8, KindBuilder> = BBTreeMap::new();
+		let mut kinds: BBTreeMap<u8, KindBuilder> = BBTreeMap::new();
 
 		for (wire, kind) in Derive_MainThread_Registration() {
 			kinds
 				.entry(kind as u8)
-				.or_insert_with(|| KindBuilder { kind, wires:Vec::new() })
+				.or_insert_with(|| KindBuilder { kind, wires: Vec::new() })
 				.wires
 				.push(RegistrationWire {
 					wire,
 
-					table:"MainThreadLanguageFeaturesShape",
+					table: "MainThreadLanguageFeaturesShape",
 
-					generated_surface:Registration_Surface(wire),
+					generated_surface: Registration_Surface(wire),
 				});
 		}
 
@@ -205,12 +200,12 @@ impl Catalog {
 		for (kind, wire) in Relay_Kinds() {
 			kinds
 				.entry(kind as u8)
-				.or_insert_with(|| KindBuilder { kind, wires:Vec::new() })
+				.or_insert_with(|| KindBuilder { kind, wires: Vec::new() })
 				.wires
 				.push(RegistrationWire {
 					wire,
-					table:"GeneratedProviderSurface",
-					generated_surface:None,
+					table: "GeneratedProviderSurface",
+					generated_surface: None,
 				});
 		}
 
@@ -224,7 +219,7 @@ impl Catalog {
 
 		let apis = Collect_APIs(&descriptors, &all_protocols);
 
-		let referenced_protocols:BBTreeSet<String> =
+		let referenced_protocols: BBTreeSet<String> =
 			apis.iter().filter_map(|api| api.protocol.clone()).collect();
 
 		let (generated_invocations, generated_registrations) =
@@ -257,9 +252,7 @@ impl Catalog {
 				candidates.push(
 					Candidate::new(
 						Route::Native,
-
 						"reactor-providers:proactor",
-
 						Fidelity::Unverified,
 					)
 					.requiring(capability),
@@ -267,9 +260,7 @@ impl Catalog {
 
 				candidates.push(Candidate::new(
 					Route::Legacy,
-
 					"legacy:language-feature-provider",
-
 					Fidelity::Unverified,
 				));
 			}
@@ -277,11 +268,8 @@ impl Catalog {
 			surfaces.push(
 				Endpoint::new(
 					surface_name,
-
 					"LanguageFeatureProvider",
-
 					Contract::Request(),
-
 					candidates,
 				)
 				.requiring(Fidelity::Unverified),
@@ -298,8 +286,8 @@ impl Catalog {
 
 			apis,
 
-			protocols:{
-				let Eliminated:Vec<ProtocolDescriptor> = all_protocols
+			protocols: {
+				let Eliminated: Vec<ProtocolDescriptor> = all_protocols
 					.into_iter()
 					.filter(|protocol| {
 						// `ExtHostLanguageFeatures` is catalogued as the
@@ -325,7 +313,7 @@ impl Catalog {
 
 			available,
 
-			summary:OnceLock::new(),
+			summary: OnceLock::new(),
 		}
 	}
 
@@ -333,7 +321,10 @@ impl Catalog {
 	pub fn descriptors(&self) -> &[Descriptor] { &self.descriptors }
 
 	/// Look up one provider kind descriptor.
-	pub fn descriptor(&self, kind:ProviderType::DTOProviderType) -> Option<&Descriptor> {
+	pub fn descriptor(
+		&self,
+		kind: ProviderType::DTOProviderType,
+	) -> Option<&Descriptor> {
 		self.descriptors.iter().find(|descriptor| descriptor.kind == kind)
 	}
 
@@ -344,12 +335,12 @@ impl Catalog {
 	pub fn protocols(&self) -> &[ProtocolDescriptor] { &self.protocols }
 
 	/// Look up one protocol descriptor by its proxy target key.
-	pub fn protocol(&self, key:&str) -> Option<&ProtocolDescriptor> {
+	pub fn protocol(&self, key: &str) -> Option<&ProtocolDescriptor> {
 		self.protocols.iter().find(|protocol| protocol.key == key)
 	}
 
 	/// Look up one registration API descriptor by exact dotted key.
-	pub fn api(&self, key:&str) -> Option<&APIDescriptor> {
+	pub fn api(&self, key: &str) -> Option<&APIDescriptor> {
 		self.apis.iter().find(|api| api.key == key)
 	}
 
@@ -383,24 +374,23 @@ impl Catalog {
 	pub fn resolve(
 		&self,
 
-		surface:&str,
+		surface: &str,
 
-		policy:&Policy,
+		policy: &Policy,
 	) -> Reactor::Routing::Decision {
 		self.plan.resolve(surface, &self.available, policy)
 	}
 }
 
 /// Enrich one provider kind builder into a descriptor.
-fn Describe_Kind(builder:KindBuilder) -> Descriptor {
-
+fn Describe_Kind(builder: KindBuilder) -> Descriptor {
 	let kind = builder.kind;
 
 	let label = format!("{kind:?}");
 
 	let mut gaps = Vec::new();
 
-	let mut invocation_methods:Vec<&'static str> = Vec::new();
+	let mut invocation_methods: Vec<&'static str> = Vec::new();
 
 	#[cfg(feature = "Surface_Generated")]
 	{
@@ -418,9 +408,7 @@ fn Describe_Kind(builder:KindBuilder) -> Descriptor {
 				}
 
 				if !row.Method.starts_with("$provide")
-
 					&& !row.Method.starts_with("$prepare")
-
 				{
 					continue;
 				}
@@ -463,7 +451,7 @@ fn Describe_Kind(builder:KindBuilder) -> Descriptor {
 	let primary_invocation = invocation_methods.first().copied();
 
 	if primary_invocation.is_none() {
-		gaps.push(Gap::ProviderKindWithoutInvocation { kind:label.clone() });
+		gaps.push(Gap::ProviderKindWithoutInvocation { kind: label.clone() });
 	}
 
 	let mut generated_invocations = Vec::new();
@@ -479,17 +467,15 @@ fn Describe_Kind(builder:KindBuilder) -> Descriptor {
 				if Relay_Providers
 					.iter()
 					.any(|(declared, _)| *declared == *method)
-
 					&& Relay_Invocation_Is_Declared(method)
-
 				{
 					continue;
 				}
 
 				gaps.push(Gap::InvocationNotListedInRPC {
-					kind:label.clone(),
+					kind: label.clone(),
 
-					method:(*method).to_string(),
+					method: (*method).to_string(),
 				});
 			},
 		}
@@ -498,12 +484,11 @@ fn Describe_Kind(builder:KindBuilder) -> Descriptor {
 	for wire in &builder.wires {
 		if wire.table == "MainThreadLanguageFeaturesShape"
 			&& wire.generated_surface.is_none()
-
 		{
 			gaps.push(Gap::RegistrationWireNotListedInRPC {
-				kind:label.clone(),
+				kind: label.clone(),
 
-				wire:wire.wire.to_string(),
+				wire: wire.wire.to_string(),
 			});
 		}
 	}
@@ -518,14 +503,14 @@ fn Describe_Kind(builder:KindBuilder) -> Descriptor {
 
 	if feature_surface.is_none() {
 		gaps.push(Gap::ProviderKindWithoutFeatureSurface {
-			kind:label.clone(),
+			kind: label.clone(),
 		});
 	} else if let Some(surface) = feature_surface {
 		if !schema_present {
 			gaps.push(Gap::FeatureSurfaceNotInSchema {
-				kind:label.clone(),
+				kind: label.clone(),
 
-				surface:surface.to_string(),
+				surface: surface.to_string(),
 			});
 		}
 	}
@@ -535,7 +520,7 @@ fn Describe_Kind(builder:KindBuilder) -> Descriptor {
 
 		label,
 
-		registration_wires:builder.wires,
+		registration_wires: builder.wires,
 
 		invocation_methods,
 
@@ -556,14 +541,14 @@ fn Describe_Kind(builder:KindBuilder) -> Descriptor {
 /// Derive registration API descriptors from the typed Rest projections.
 #[cfg(feature = "ReactorSchema")]
 fn Collect_APIs(
-	descriptors:&[Descriptor],
+	descriptors: &[Descriptor],
 
-	protocols:&[ProtocolDescriptor],
+	protocols: &[ProtocolDescriptor],
 ) -> Vec<APIDescriptor> {
-
 	use crate::{Generated_Fact_VSCodeAPI, Generated_Fact_VSCodeDts};
 
-	let mut rows:BBTreeMap<String, (String, String, String)> = BBTreeMap::new();
+	let mut rows: BBTreeMap<String, (String, String, String)> =
+		BBTreeMap::new();
 
 	for row in Generated_Fact_VSCodeAPI::Rows {
 		let key = row.Key;
@@ -589,9 +574,7 @@ fn Collect_APIs(
 
 		rows.entry(format!("{namespace}.{name}")).or_insert((
 			namespace.to_string(),
-
 			name.to_string(),
-
 			"vscode-dts".to_string(),
 		));
 	}
@@ -620,7 +603,7 @@ fn Collect_APIs(
 			let mut gaps = Vec::new();
 
 			if provider_kind.is_none() && protocol.is_none() {
-				gaps.push(Gap::APIWithoutProviderKind { api:key.clone() });
+				gaps.push(Gap::APIWithoutProviderKind { api: key.clone() });
 			}
 
 			APIDescriptor {
@@ -638,7 +621,7 @@ fn Collect_APIs(
 
 				feature_surface,
 
-				invocation_method:kind_descriptor
+				invocation_method: kind_descriptor
 					.and_then(|descriptor| descriptor.primary_invocation),
 
 				generated_surface,
@@ -655,19 +638,17 @@ fn Collect_APIs(
 /// compiled, so no registration API rows are derived.
 #[cfg(not(feature = "ReactorSchema"))]
 fn Collect_APIs(
-	_descriptors:&[Descriptor],
+	_descriptors: &[Descriptor],
 
-	_protocols:&[ProtocolDescriptor],
+	_protocols: &[ProtocolDescriptor],
 ) -> Vec<APIDescriptor> {
-
 	Vec::new()
 }
 
 /// Split a dotted API key into namespace and member when the member is a
 /// `register*Provider` name.
 #[cfg(feature = "ReactorSchema")]
-fn Registration_API(key:&str) -> Option<(&str, &str)> {
-
+fn Registration_API(key: &str) -> Option<(&str, &str)> {
 	let (namespace, name) = key.split_once('.')?;
 
 	if !Is_Registration_Name(name) {
@@ -679,12 +660,9 @@ fn Registration_API(key:&str) -> Option<(&str, &str)> {
 
 /// Whether `name` is a `register*Provider` member.
 #[cfg(feature = "ReactorSchema")]
-fn Is_Registration_Name(name:&str) -> bool {
-
+fn Is_Registration_Name(name: &str) -> bool {
 	name.starts_with("register")
-
 		&& name.ends_with("Provider")
-
 		&& name.len() > "registerProvider".len()
 }
 
@@ -692,11 +670,10 @@ fn Is_Registration_Name(name:&str) -> bool {
 /// registration wire tokens.
 #[cfg(feature = "ReactorSchema")]
 fn Match_Kind(
-	name:&str,
+	name: &str,
 
-	descriptors:&[Descriptor],
+	descriptors: &[Descriptor],
 ) -> Option<ProviderType::DTOProviderType> {
-
 	let stripped = name.strip_prefix("register").unwrap_or(name);
 
 	let candidate =
@@ -706,7 +683,7 @@ fn Match_Kind(
 		return None;
 	}
 
-	let mut best:Option<(usize, ProviderType::DTOProviderType)> = None;
+	let mut best: Option<(usize, ProviderType::DTOProviderType)> = None;
 
 	for descriptor in descriptors {
 		for wire in &descriptor.registration_wires {
@@ -719,7 +696,6 @@ fn Match_Kind(
 			if !(candidate == token
 				|| candidate.starts_with(&token)
 				|| token.starts_with(&candidate))
-
 			{
 				continue;
 			}
@@ -740,8 +716,7 @@ fn Match_Kind(
 /// alphanumerics only, then strip a leading `register` and a trailing
 /// `provider`/`support` (both spellings occur in camelCase and snake_case
 /// wires).
-fn Wire_Token(wire:&str) -> String {
-
+fn Wire_Token(wire: &str) -> String {
 	let normalized = Normalize(wire);
 
 	let stripped = normalized.strip_prefix("register").unwrap_or(&normalized);
@@ -759,9 +734,9 @@ fn Wire_Token(wire:&str) -> String {
 /// registration table, and each wire's kind is matched through the generated
 /// generated facts (`Provide_Method`, `ILanguageFeaturesService` surfaces) plus
 /// the kind label and legacy wire tokens. No camelCase wire is listed by hand.
-fn Derive_MainThread_Registration() -> Vec<(&'static str, ProviderType::DTOProviderType)> {
-
-	let mut kinds:Vec<ProviderType::DTOProviderType> = Vec::new();
+fn Derive_MainThread_Registration()
+-> Vec<(&'static str, ProviderType::DTOProviderType)> {
+	let mut kinds: Vec<ProviderType::DTOProviderType> = Vec::new();
 
 	for &(_, kind) in
 		crate::Track::Effect::CreateEffectForRequest::LanguageFeatures::Registration::Const
@@ -771,7 +746,7 @@ fn Derive_MainThread_Registration() -> Vec<(&'static str, ProviderType::DTOProvi
 		}
 	}
 
-	let mut wires:Vec<&'static str> = Vec::new();
+	let mut wires: Vec<&'static str> = Vec::new();
 
 	for Row in crate::MainThreadOwnership::Rows() {
 		if Row.Body.Shape != "MainThreadLanguageFeaturesShape" {
@@ -787,19 +762,19 @@ fn Derive_MainThread_Registration() -> Vec<(&'static str, ProviderType::DTOProvi
 		}
 	}
 
-	let mut assigned:Vec<Option<ProviderType::DTOProviderType>> =
+	let mut assigned: Vec<Option<ProviderType::DTOProviderType>> =
 		wires.iter().map(|wire| Match_MainThread_Wire(wire, &kinds)).collect();
 
-	let matched:Vec<ProviderType::DTOProviderType> =
+	let matched: Vec<ProviderType::DTOProviderType> =
 		assigned.iter().flatten().copied().collect();
 
-	let unmatched:Vec<usize> = assigned
+	let unmatched: Vec<usize> = assigned
 		.iter()
 		.enumerate()
 		.filter_map(|(index, kind)| kind.is_none().then_some(index))
 		.collect();
 
-	let remaining:Vec<ProviderType::DTOProviderType> = kinds
+	let remaining: Vec<ProviderType::DTOProviderType> = kinds
 		.iter()
 		.copied()
 		.filter(|kind| {
@@ -822,11 +797,10 @@ fn Derive_MainThread_Registration() -> Vec<(&'static str, ProviderType::DTOProvi
 /// tokens and word sets; returns `None` when no kind or more than one kind
 /// wins the best score.
 fn Match_MainThread_Wire(
-	wire:&str,
+	wire: &str,
 
-	kinds:&[ProviderType::DTOProviderType],
+	kinds: &[ProviderType::DTOProviderType],
 ) -> Option<ProviderType::DTOProviderType> {
-
 	let token = Wire_Token(wire);
 
 	if token.is_empty() {
@@ -835,7 +809,7 @@ fn Match_MainThread_Wire(
 
 	let wire_words = Wire_Words(wire);
 
-	let mut best:Option<(u32, ProviderType::DTOProviderType)> = None;
+	let mut best: Option<(u32, ProviderType::DTOProviderType)> = None;
 
 	let mut ambiguous = false;
 
@@ -850,7 +824,6 @@ fn Match_MainThread_Wire(
 
 		if let Some(score) =
 			Word_Score(&wire_words, &Words(&format!("{kind:?}")))
-
 		{
 			Record_Best(&mut best, &mut ambiguous, score, kind);
 		}
@@ -866,15 +839,14 @@ fn Match_MainThread_Wire(
 /// Keep the highest-scoring kind; a tie between two different kinds marks the
 /// match ambiguous.
 fn Record_Best(
-	best:&mut Option<(u32, ProviderType::DTOProviderType)>,
+	best: &mut Option<(u32, ProviderType::DTOProviderType)>,
 
-	ambiguous:&mut bool,
+	ambiguous: &mut bool,
 
-	score:u32,
+	score: u32,
 
-	kind:ProviderType::DTOProviderType,
+	kind: ProviderType::DTOProviderType,
 ) {
-
 	match best {
 		None => *best = Some((score, kind)),
 
@@ -893,9 +865,8 @@ fn Record_Best(
 /// Normalized tokens that identify one provider kind: its label, its legacy
 /// registration wire token, and under `Surface_Generated` its generated
 /// `Provide_Method` and feature-surface member.
-fn Kind_Tokens(kind:ProviderType::DTOProviderType) -> Vec<String> {
-
-	let mut tokens:Vec<String> = Vec::new();
+fn Kind_Tokens(kind: ProviderType::DTOProviderType) -> Vec<String> {
+	let mut tokens: Vec<String> = Vec::new();
 
 	tokens.push(Normalize(&format!("{kind:?}")));
 
@@ -911,7 +882,6 @@ fn Kind_Tokens(kind:ProviderType::DTOProviderType) -> Vec<String> {
 			if let Some(rest) = method
 				.strip_prefix("provide")
 				.or_else(|| method.strip_prefix("prepare"))
-
 			{
 				tokens.push(Normalize(rest));
 			}
@@ -938,8 +908,7 @@ fn Kind_Tokens(kind:ProviderType::DTOProviderType) -> Vec<String> {
 }
 
 /// Legacy snake-case registration wire for one provider kind.
-fn Legacy_Wire(kind:ProviderType::DTOProviderType) -> Option<&'static str> {
-
+fn Legacy_Wire(kind: ProviderType::DTOProviderType) -> Option<&'static str> {
 	crate::Track::Effect::CreateEffectForRequest::LanguageFeatures::Registration::Const
 		.iter()
 		.find_map(|&(wire, candidate)| (candidate == kind).then_some(wire))
@@ -949,8 +918,7 @@ fn Legacy_Wire(kind:ProviderType::DTOProviderType) -> Option<&'static str> {
 /// MainThread method for the provider kind. Used only to pair the one
 /// upstream-named registration wire whose token shares no substring with its
 /// kind label or generated provide method.
-fn Kind_Has_Provide_Method(kind:ProviderType::DTOProviderType) -> bool {
-
+fn Kind_Has_Provide_Method(kind: ProviderType::DTOProviderType) -> bool {
 	let token = Normalize(&format!("{kind:?}"));
 
 	crate::EffectClaims::All().iter().any(|&Row| {
@@ -958,14 +926,12 @@ fn Kind_Has_Provide_Method(kind:ProviderType::DTOProviderType) -> bool {
 
 		crate::EffectClaims::Domain_Of(Row) == "MainThread"
 			&& (method.starts_with("provide") || method.starts_with("prepare"))
-
 			&& Normalize(method).contains(token.as_str())
 	})
 }
 
 /// Token match score: exact beats prefix, prefix beats containment.
-fn Match_Score(token:&str, candidate:&str) -> Option<u32> {
-
+fn Match_Score(token: &str, candidate: &str) -> Option<u32> {
 	if token == candidate {
 		return Some(1000 + candidate.len() as u32);
 	}
@@ -991,8 +957,7 @@ fn Match_Score(token:&str, candidate:&str) -> Option<u32> {
 
 /// Word-set match score: a kind whose words are all in the wire scores above a
 /// wire whose words are all in the kind.
-fn Word_Score(wire_words:&[String], kind_words:&[String]) -> Option<u32> {
-
+fn Word_Score(wire_words: &[String], kind_words: &[String]) -> Option<u32> {
 	if wire_words.is_empty() || kind_words.is_empty() {
 		return None;
 	}
@@ -1000,14 +965,12 @@ fn Word_Score(wire_words:&[String], kind_words:&[String]) -> Option<u32> {
 	let kind_subset = kind_words.iter().all(|word| wire_words.contains(word));
 
 	if !kind_subset && !wire_words.iter().all(|word| kind_words.contains(word))
-
 	{
 		return None;
 	}
 
 	let overlap =
 		kind_words.iter().filter(|word| wire_words.contains(word)).count()
-
 			as u32;
 
 	if kind_subset {
@@ -1018,8 +981,7 @@ fn Word_Score(wire_words:&[String], kind_words:&[String]) -> Option<u32> {
 }
 
 /// Lowercase words of a camelCase, PascalCase or snake_case identifier.
-fn Words(text:&str) -> Vec<String> {
-
+fn Words(text: &str) -> Vec<String> {
 	let mut words = Vec::new();
 
 	let mut current = String::new();
@@ -1051,8 +1013,7 @@ fn Words(text:&str) -> Vec<String> {
 
 /// Words of a registration wire without its leading `register` and trailing
 /// `provider`/`support`.
-fn Wire_Words(wire:&str) -> Vec<String> {
-
+fn Wire_Words(wire: &str) -> Vec<String> {
 	let mut words = Words(wire);
 
 	if words.first().is_some_and(|word| word == "register") {
@@ -1060,7 +1021,6 @@ fn Wire_Words(wire:&str) -> Vec<String> {
 	}
 
 	if words.last().is_some_and(|word| word == "provider" || word == "support")
-
 	{
 		words.pop();
 	}
@@ -1069,8 +1029,7 @@ fn Wire_Words(wire:&str) -> Vec<String> {
 }
 
 /// Lowercase ASCII alphanumerics of `text`, dropping every other character.
-pub(crate) fn Normalize(text:&str) -> String {
-
+pub(crate) fn Normalize(text: &str) -> String {
 	text.chars()
 		.filter(|character| character.is_ascii_alphanumeric())
 		.map(|character| character.to_ascii_lowercase())
@@ -1080,7 +1039,6 @@ pub(crate) fn Normalize(text:&str) -> String {
 /// Provider kinds and camelCase registration wires derived from the
 /// manifest-declared relay invocations in `Relay_Providers`.
 fn Relay_Kinds() -> Vec<(ProviderType::DTOProviderType, &'static str)> {
-
 	let mut kinds = Vec::new();
 
 	for &(wire, registration_wire) in Relay_Providers {
@@ -1091,15 +1049,13 @@ fn Relay_Kinds() -> Vec<(ProviderType::DTOProviderType, &'static str)> {
 		let Some(token) = wire
 			.strip_prefix("$provide")
 			.or_else(|| wire.strip_prefix("$prepare"))
-
 		else {
 			continue;
 		};
 
-		let Ok(kind) =
-			serde_json::from_str::<ProviderType::DTOProviderType>(&format!("\"{token}\""))
-
-		else {
+		let Ok(kind) = serde_json::from_str::<ProviderType::DTOProviderType>(
+			&format!("\"{token}\""),
+		) else {
 			continue;
 		};
 
@@ -1115,14 +1071,12 @@ fn Relay_Kinds() -> Vec<(ProviderType::DTOProviderType, &'static str)> {
 /// request handler and, under `Surface_Generated`, no Generated RPC method row
 /// lists it (so the wire is a relay-level invocation rather than a generated
 /// RPC `ExtHostLanguageFeaturesShape` method).
-fn Relay_Invocation_Is_Declared(wire:&str) -> bool {
-
+fn Relay_Invocation_Is_Declared(wire: &str) -> bool {
 	let expected = format!("Reverse/{wire}/Request");
 
 	if !crate::Generated_Transport::Entries()
 		.iter()
 		.any(|entry| entry.ID == expected && entry.Handler.Wire == wire)
-
 	{
 		return false;
 	}
@@ -1140,8 +1094,7 @@ fn Relay_Invocation_Is_Declared(wire:&str) -> bool {
 
 /// Whether a generated `VSCodeAPI/<namespace>/<registration_wire>` surface
 /// lists the relay kind's camelCase registration wire.
-fn Relay_Registration_Wire_Is_Declared(wire:&str) -> bool {
-
+fn Relay_Registration_Wire_Is_Declared(wire: &str) -> bool {
 	#[cfg(feature = "Surface_Generated")]
 	{
 		crate::Surface::Projection::Surfaces::Rows().iter().any(|row| {
@@ -1166,12 +1119,12 @@ fn Relay_Registration_Wire_Is_Declared(wire:&str) -> bool {
 /// against the generated `VSCodeAPI/<namespace>/register*Provider` surface rows
 /// for kinds the map omits (CallHierarchy, TypeHierarchy, WorkspaceSymbol,
 /// FileDecoration).
-fn Feature_Surface(kind:ProviderType::DTOProviderType) -> Option<&'static str> {
-
+fn Feature_Surface(
+	kind: ProviderType::DTOProviderType,
+) -> Option<&'static str> {
 	#[cfg(feature = "Surface_Generated")]
 	{
 		if let Some(surface) = crate::Generated::ILanguageFeaturesService(kind)
-
 		{
 			return Some(surface);
 		}
@@ -1211,8 +1164,7 @@ fn Feature_Surface(kind:ProviderType::DTOProviderType) -> Option<&'static str> {
 
 /// Exact generated `VSCodeAPI/<namespace>/<member>` surface row for one API,
 /// when the generated `Surfaces` table lists it.
-fn Generated_Surface(namespace:&str, name:&str) -> Option<&'static str> {
-
+fn Generated_Surface(namespace: &str, name: &str) -> Option<&'static str> {
 	#[cfg(feature = "Surface_Generated")]
 	{
 		let surface = format!("VSCodeAPI/{namespace}/{name}");
@@ -1236,8 +1188,7 @@ fn Generated_Surface(namespace:&str, name:&str) -> Option<&'static str> {
 /// invocation method, when listed. Relay-only invocations are admitted from
 /// the generated transport manifest instead (see
 /// `Relay_Invocation_Is_Declared`).
-fn Invocation_Surface(method:&str) -> Option<String> {
-
+fn Invocation_Surface(method: &str) -> Option<String> {
 	#[cfg(feature = "Surface_Generated")]
 	{
 		let surface =
@@ -1256,8 +1207,7 @@ fn Invocation_Surface(method:&str) -> Option<String> {
 
 /// Exact generated method surface for a camelCase registration wire, when
 /// listed.
-fn Registration_Surface(wire:&str) -> Option<String> {
-
+fn Registration_Surface(wire: &str) -> Option<String> {
 	#[cfg(feature = "Surface_Generated")]
 	{
 		let surface =
@@ -1277,7 +1227,6 @@ fn Registration_Surface(wire:&str) -> Option<String> {
 /// Generated invocation and registration method counts from the RPC
 /// method table.
 fn Generated_Method_Counts() -> (Vec<&'static str>, Vec<&'static str>) {
-
 	#[cfg(feature = "Surface_Generated")]
 	{
 		let mut invocations = Vec::new();
@@ -1288,14 +1237,12 @@ fn Generated_Method_Counts() -> (Vec<&'static str>, Vec<&'static str>) {
 			if row.Shape == "ExtHostLanguageFeaturesShape"
 				&& (row.Method.starts_with("$provide")
 					|| row.Method.starts_with("$prepare"))
-
 			{
 				invocations.push(row.Method);
 			}
 
 			if row.Shape == "MainThreadLanguageFeaturesShape"
 				&& row.Method.starts_with("$register")
-
 			{
 				registrations.push(row.Method);
 			}
@@ -1319,8 +1266,7 @@ fn Generated_Method_Counts() -> (Vec<&'static str>, Vec<&'static str>) {
 }
 
 /// Whether the canonical schema plane holds a descriptor for `key`.
-fn Schema_Has(key:&str) -> bool {
-
+fn Schema_Has(key: &str) -> bool {
 	#[cfg(feature = "ReactorSchema")]
 	{
 		crate::IPC::ReactorSchema::Canonical::Canonical::find(key).is_some()

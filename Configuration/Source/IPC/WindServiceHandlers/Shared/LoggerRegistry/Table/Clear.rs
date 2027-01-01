@@ -10,7 +10,6 @@
 
 /// Drops every registration and visibility record (tests).
 pub fn Fn() {
-
 	if let Ok(mut Loggers) = Registry::Fn().lock() {
 		Loggers.clear();
 	}

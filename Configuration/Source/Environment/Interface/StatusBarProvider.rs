@@ -24,12 +24,11 @@ mod Tooltip;
 
 #[async_trait]
 impl StatusBarProviderTrait for MountainEnvironment {
-
 	/// Creates a new status bar entry or updates an existing one.
 	async fn SetStatusBarEntry(
 		&self,
 
-		entry:StatusBarDTORow,
+		entry: StatusBarDTORow,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		EntryManagement::SetStatusBarEntryImpl::Fn(self, entry).await
 	}
@@ -38,7 +37,7 @@ impl StatusBarProviderTrait for MountainEnvironment {
 	async fn DisposeStatusBarEntry(
 		&self,
 
-		entry_identifier:String,
+		entry_identifier: String,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		EntryManagement::DisposeStatusBarEntryImpl::Fn(self, entry_identifier)
 			.await
@@ -48,9 +47,9 @@ impl StatusBarProviderTrait for MountainEnvironment {
 	async fn SetStatusBarMessage(
 		&self,
 
-		message_identifier:String,
+		message_identifier: String,
 
-		text:String,
+		text: String,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		MessageManagement::Set::Fn(self, message_identifier, text).await
 	}
@@ -59,7 +58,7 @@ impl StatusBarProviderTrait for MountainEnvironment {
 	async fn DisposeStatusBarMessage(
 		&self,
 
-		message_identifier:String,
+		message_identifier: String,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		MessageManagement::Dispose::Fn(self, message_identifier).await
 	}
@@ -69,7 +68,7 @@ impl StatusBarProviderTrait for MountainEnvironment {
 	async fn ProvideTooltip(
 		&self,
 
-		entry_identifier:String,
+		entry_identifier: String,
 	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		Tooltip::ProvideTooltipImpl(self, entry_identifier).await
 	}
@@ -79,11 +78,8 @@ use Common::{
 	Error::Common as Error_Common,
 	StatusBar::{DTO::StatusBarDTORow, Provider::StatusBarProviderTrait},
 };
-
 use async_trait::async_trait;
-
 use serde_json::Value;
-
 /// Replays the active status bar entries to a freshly connected extension
 /// host.
 pub(crate) use EntryManagement::ReplayStatusBarEntries::Fn as ReplayStatusBarEntries;

@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn() -> Option<Value>`: reads and parses the `product.json` at the
-//!   application root (`Shared::Utilities::Path::ApplicationRoot::Get::Fn`)
-//!   and returns the document, or `None` when the root is unresolved, the file
-//!   is unreadable or the JSON does not parse.
+//!   application root (`Shared::Utilities::Path::ApplicationRoot::Get::Fn`) and
+//!   returns the document, or `None` when the root is unresolved, the file is
+//!   unreadable or the JSON does not parse.
 //! - `Gallery() -> Option<Value>`: the `extensionsGallery` object of that
 //!   document.
 //! - `MUST` be the one reader of the product document: the gallery manifest
@@ -21,7 +21,6 @@
 
 /// The parsed `product.json` document at the application root.
 pub fn Fn() -> Option<Value> {
-
 	let Root =
 		crate::IPC::WindServiceHandlers::Shared::Utilities::Path::ApplicationRoot::Get::Fn()?;
 
@@ -34,9 +33,6 @@ pub fn Fn() -> Option<Value> {
 }
 
 /// The `extensionsGallery` object of the product document.
-pub fn Gallery() -> Option<Value> {
-
-	Fn()?.get("extensionsGallery").cloned()
-}
+pub fn Gallery() -> Option<Value> { Fn()?.get("extensionsGallery").cloned() }
 
 use serde_json::Value;

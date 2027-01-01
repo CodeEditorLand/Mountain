@@ -18,7 +18,6 @@
 
 /// Returns the user-scope extension install directory.
 pub fn Fn() -> PathBuf {
-
 	// `--extensions-dir` wins over `Lodge`, matching `ScanPathConfigure` and
 	// `IsUserExtensionScanPath` so installs land in the root this launch
 	// scans.

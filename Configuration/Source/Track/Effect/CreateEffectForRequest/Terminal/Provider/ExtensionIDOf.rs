@@ -11,8 +11,7 @@
 
 /// Reads the contributing extension id from a named `extensionId` field or
 /// positional index `1`.
-pub(crate) fn Fn(Parameters:&Value) -> String {
-
+pub(crate) fn Fn(Parameters: &Value) -> String {
 	Parameters
 		.get("extensionId")
 		.or_else(|| Parameters.get("extension_id"))

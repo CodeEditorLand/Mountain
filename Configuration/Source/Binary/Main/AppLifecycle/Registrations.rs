@@ -26,13 +26,12 @@
 /// Enables the tray and registers native commands and the IPC server.
 #[Rail::gated]
 pub fn Fn(
-	app:&mut tauri::App,
+	app: &mut tauri::App,
 
-	app_handle:&tauri::AppHandle,
+	app_handle: &tauri::AppHandle,
 
-	app_state:&Arc<ApplicationState>,
+	app_state: &Arc<ApplicationState>,
 ) {
-
 	// -------------------------------------------------------------------------
 	// [UI] [Tray] Initialize System Tray
 	// -------------------------------------------------------------------------
@@ -75,12 +74,14 @@ pub fn Fn(
 	// headless build this argument is `()` and no relay code, trait or
 	// `sky://` string is compiled. See `Command::Composition`.
 	#[Rail::when("Capability/CommandRelay")]
-	let Relay:crate::Command::Composition::Relay = Some(Arc::new(
-		crate::Command::Relay::SkyCommandRelay::RelaySkyCommandRelay::New(app_handle.clone()),
+	let Relay: crate::Command::Composition::Relay = Some(Arc::new(
+		crate::Command::Relay::SkyCommandRelay::RelaySkyCommandRelay::New(
+			app_handle.clone(),
+		),
 	));
 
 	#[Rail::unless("Capability/CommandRelay")]
-	let Relay:crate::Command::Composition::Relay = ();
+	let Relay: crate::Command::Composition::Relay = ();
 
 	match RegisterCommands(app_handle, app_state, Relay) {
 		Err(e) => {
@@ -137,13 +138,12 @@ pub fn Fn(
 /// Registers the native commands, synchronously in default mode.
 #[cfg(not(feature = "ReactorRegistry"))]
 fn RegisterCommands(
-	app_handle:&tauri::AppHandle,
+	app_handle: &tauri::AppHandle,
 
-	app_state:&Arc<ApplicationState>,
+	app_state: &Arc<ApplicationState>,
 
-	Relay:crate::Command::Composition::Relay,
+	Relay: crate::Command::Composition::Relay,
 ) -> Result<(), String> {
-
 	CommandRegister(app_handle, app_state, Relay)
 }
 
@@ -162,22 +162,24 @@ fn RegisterCommands(
 /// multi-threaded Tauri runtime that drives the registry actors.
 #[cfg(feature = "ReactorRegistry")]
 fn RegisterCommands(
-	app_handle:&tauri::AppHandle,
+	app_handle: &tauri::AppHandle,
 
-	app_state:&Arc<ApplicationState>,
+	app_state: &Arc<ApplicationState>,
 
-	Relay:crate::Command::Composition::Relay,
+	Relay: crate::Command::Composition::Relay,
 ) -> Result<(), String> {
-
 	let Handle = app_handle.clone();
 
 	let State = Arc::clone(app_state);
 
 	let (Done, Wait) = std::sync::mpsc::sync_channel::<Result<(), String>>(1);
 
-	Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-		let _ = Done.send(CommandRegister(&Handle, &State, Relay).await);
-	});
+	Hosted::Execution::Spawn::Tauri(
+		Hosted::Execution::Lane::ExecutionLane::Background,
+		async move {
+			let _ = Done.send(CommandRegister(&Handle, &State, Relay).await);
+		},
+	);
 
 	Wait.recv().unwrap_or_else(|_| {
 		Err("command registration task ended without a result".to_string())

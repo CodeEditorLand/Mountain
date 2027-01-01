@@ -14,24 +14,23 @@
 /// One accepted lifecycle transition.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Record {
-
 	/// Monotonic sequence across every run of one machine.
-	pub Sequence:u64,
+	pub Sequence: u64,
 
 	/// Generation the transition belongs to.
-	pub Generation:u64,
+	pub Generation: u64,
 
 	/// Flow the machine owns.
-	pub Flow:Flow,
+	pub Flow: Flow,
 
 	/// State before the transition.
-	pub From:State,
+	pub From: State,
 
 	/// State after the transition.
-	pub To:State,
+	pub To: State,
 
 	/// Event that produced the transition.
-	pub Event:Event,
+	pub Event: Event,
 }
 
 use super::{Event, Flow, State};

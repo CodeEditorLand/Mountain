@@ -5,13 +5,11 @@
 /// JXA script cannot run.
 #[cfg(target_os = "macos")]
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn(
-	Script:&str,
+	Script: &str,
 ) -> Option<String> {
-
 	let Output = Hosted::Process::Run::Block(
 		&Hosted::Process::Specification::New("osascript")
 			.With_Arguments(["-e", Script]),
-
 		&Hosted::Process::Cancellation::New(),
 	)
 	.ok()?;
@@ -30,4 +28,3 @@ use serde_json::{Value, json};
 use tauri::{AppHandle, Manager};
 
 use crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::{ ArgBool::Fn as ArgBool, ArgString::Fn as ArgString };
-

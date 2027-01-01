@@ -1,11 +1,8 @@
 //! # LibraryMountain::ApplicationState::DTO::Document::CustomDocumentStateDTO::MaxViewTypeLength: MaxViewTypeLength
 
 /// Maximum length for ViewType string to prevent allocation attacks
-pub(crate) const Const:usize = 256;
-
+pub(crate) const Const: usize = 256;
 
 use serde::{Deserialize, Serialize};
-
 use url::Url;
-
 use Common::Utility::URLSerializationHelper;

@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	// Clones are valid outside a runtime and share the same snapshot cell.
 	let State = Handle::new();
 

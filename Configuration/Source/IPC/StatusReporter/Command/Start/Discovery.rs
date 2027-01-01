@@ -22,9 +22,8 @@
 /// loop cannot be started.
 #[tauri::command]
 pub async fn mountain_start_service_discovery(
-	app_handle:tauri::AppHandle,
+	app_handle: tauri::AppHandle,
 ) -> Result<(), String> {
-
 	dev_log!("lifecycle", "Tauri command: start_service_discovery");
 
 	match app_handle.try_state::<Reporter>() {
@@ -39,6 +38,9 @@ pub async fn mountain_start_service_discovery(
 use tauri::Manager;
 
 use crate::{
-	IPC::StatusReporter::Reporter::{Start, StatusReporterReporter as Reporter},
+	IPC::StatusReporter::Reporter::{
+		Start,
+		StatusReporterReporter as Reporter,
+	},
 	dev_log,
 };

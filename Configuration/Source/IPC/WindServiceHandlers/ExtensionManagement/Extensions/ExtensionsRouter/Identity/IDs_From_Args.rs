@@ -3,10 +3,9 @@
 /// Every extension identifier an argument list names: bare strings, `id`
 /// fields or `identifier.id` envelopes (flat or inside one array).
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsRouter) fn Fn(
-	Arguments:&[Value],
+	Arguments: &[Value],
 ) -> Vec<String> {
-
-	let mut Out:Vec<String> = Vec::new();
+	let mut Out: Vec<String> = Vec::new();
 
 	for Each in Arguments {
 		match Each {
@@ -40,7 +39,6 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Extensi
 use std::sync::Arc;
 
 use Common::ExtensionManagement::ContractExtensionManagement as _;
-
 use serde_json::{Value, json};
 
 use crate::{

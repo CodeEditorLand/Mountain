@@ -9,4 +9,4 @@
 //! - Bytes, not characters.
 
 /// Maximum method name length, matching `MountainService`.
-pub const Const:usize = 128;
+pub const Const: usize = 128;

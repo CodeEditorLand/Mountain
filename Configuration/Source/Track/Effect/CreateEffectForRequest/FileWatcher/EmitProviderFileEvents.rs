@@ -19,17 +19,16 @@
 /// correlated watch on the handle receives the original ext-host `session` so
 /// `ExtHostFileSystemEventService` matches it. Uncategorized/unknown change
 /// types are reported as changes.
-pub(crate) async fn Fn(Handle:u32, Changes:&Value) {
-
+pub(crate) async fn Fn(Handle: u32, Changes: &Value) {
 	let Some(Items) = Changes.as_array() else {
 		return;
 	};
 
-	let mut Created:Vec<String> = Vec::new();
+	let mut Created: Vec<String> = Vec::new();
 
-	let mut Changed:Vec<String> = Vec::new();
+	let mut Changed: Vec<String> = Vec::new();
 
-	let mut Deleted:Vec<String> = Vec::new();
+	let mut Deleted: Vec<String> = Vec::new();
 
 	for Change in Items {
 		let Kind = Change.get("type").and_then(Value::as_u64).unwrap_or(0);
@@ -55,7 +54,7 @@ pub(crate) async fn Fn(Handle:u32, Changes:&Value) {
 		return;
 	}
 
-	let Watches:Vec<ProviderWatch> = match ProviderWatchMap().lock() {
+	let Watches: Vec<ProviderWatch> = match ProviderWatchMap().lock() {
 		Ok(Guard) => {
 			Guard
 				.values()
@@ -70,7 +69,7 @@ pub(crate) async fn Fn(Handle:u32, Changes:&Value) {
 	for Watch in Watches {
 		let Root = PathOfURI(&Watch.RootURI);
 
-		let Within = |Items:&Vec<String>| -> Vec<String> {
+		let Within = |Items: &Vec<String>| -> Vec<String> {
 			Items
 				.iter()
 				.filter(|URI| ChangeWithinRoot(&Root, &PathOfURI(URI)))
@@ -108,9 +107,7 @@ pub(crate) async fn Fn(Handle:u32, Changes:&Value) {
 		{
 			match Vine::Client::Dispatch::SendNotification::Fn(
 				"cocoon-main".to_string(),
-
 				"$onFileEvent".to_string(),
-
 				json!({
 				"changed": Changed,
 				"created": Created,
@@ -125,9 +122,7 @@ pub(crate) async fn Fn(Handle:u32, Changes:&Value) {
 				Err(Error) => {
 					crate::dev_log!(
 						"ipc",
-
 						"warn: [SkyEmit] Cocoon notification failed: {:?}",
-
 						Error
 					);
 				},

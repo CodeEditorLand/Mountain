@@ -11,7 +11,6 @@
 //!   exists.
 
 impl WorkspaceWorkspaceService {
-
 	/// Returns the workspace root this handle was constructed with.
 	pub fn root(&self) -> Option<&std::path::Path> {
 		self.workspace_root.as_deref()
@@ -25,14 +24,15 @@ mod Test {
 	/// `new` has no root; `with_root` round-trips the supplied path.
 	#[test]
 	fn Root_Reflects_The_Constructor() {
-		assert!(super::super::WorkspaceWorkspaceService::new().root().is_none());
+		assert!(
+			super::super::WorkspaceWorkspaceService::new().root().is_none()
+		);
 
 		assert_eq!(
-			super::super::WorkspaceWorkspaceService::with_root(std::path::PathBuf::from(
-				"/tmp/land-workspace",
-			))
+			super::super::WorkspaceWorkspaceService::with_root(
+				std::path::PathBuf::from("/tmp/land-workspace",)
+			)
 			.root(),
-
 			Some(std::path::Path::new("/tmp/land-workspace"))
 		);
 	}

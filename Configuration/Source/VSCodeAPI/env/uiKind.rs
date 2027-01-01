@@ -8,9 +8,9 @@
 //!   symbol, line).
 //! - `Effect::Resolve::Fn(Args) -> Result<String, String>`: validates Args as
 //!   JSON and returns the constant UIKind.Desktop numeric value 1.
-//! - `envuiKind` (`ImplSurface`) implements `Surface::Projection::Contract::Surface`
-//!   under `Surface_Generated`: `Handle(Args)` delegates to
-//!   `Effect::Resolve::Fn`.
+//! - `envuiKind` (`ImplSurface`) implements
+//!   `Surface::Projection::Contract::Surface` under `Surface_Generated`:
+//!   `Handle(Args)` delegates to `Effect::Resolve::Fn`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
 //!
 //! ## Limits

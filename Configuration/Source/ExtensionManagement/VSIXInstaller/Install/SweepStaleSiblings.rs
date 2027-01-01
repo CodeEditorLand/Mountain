@@ -18,13 +18,12 @@
 
 /// Removes stale hidden staging/backup siblings left by interrupted installs.
 pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
-	InstallRoot:&Path,
+	InstallRoot: &Path,
 
-	Base:&str,
+	Base: &str,
 
-	MaxAge:Duration,
+	MaxAge: Duration,
 ) {
-
 	let Ok(Entries) = fs::read_dir(InstallRoot) else {
 		return;
 	};
@@ -41,7 +40,6 @@ pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 		};
 
 		if !Name.starts_with(&BackupPrefix) && !Name.starts_with(&StagingPrefix)
-
 		{
 			continue;
 		}
@@ -56,7 +54,6 @@ pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 
 		let Ok(Age) = Hosted::Time::System_Clock::System_Time_Now()
 			.duration_since(Modified)
-
 		else {
 			continue;
 		};
@@ -74,11 +71,8 @@ pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 		} {
 			dev_log!(
 				"extensions",
-
 				"warn: [VSIXInstaller] could not remove stale sibling {}: {}",
-
 				Path.display(),
-
 				Error
 			);
 		}

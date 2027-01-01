@@ -32,7 +32,6 @@ use Reactor::Conformance::{Check, Suite};
 
 /// Builds the `VSCode::Decorations` behavioural suite.
 pub fn Fn() -> Suite {
-
 	let Family = "VSCode::Decorations";
 
 	#[cfg(feature = "ReactorDecorations")]
@@ -50,7 +49,7 @@ pub fn Fn() -> Suite {
 
 		let TypeKeys = "VSCode::Decorations::TypeKeys";
 
-		let mut Checks:Vec<Check> = Vec::new();
+		let mut Checks: Vec<Check> = Vec::new();
 
 		// Oracle: decorationsService.test.ts:64-73 and :176-201
 		// (`getDecoration` returns undefined for a URI with no cached
@@ -59,11 +58,8 @@ pub fn Fn() -> Suite {
 		// unknown URI.
 		Checks.push(Verify(
 			"empty-state-has-no-decorations",
-
 			Entries,
-
 			Family,
-
 			|| {
 				let State = DecorationsState::default();
 
@@ -73,7 +69,6 @@ pub fn Fn() -> Suite {
 
 				assert_eq!(
 					State.GetDecoration("file:///work/missing.rs"),
-
 					None
 				);
 			},
@@ -87,11 +82,8 @@ pub fn Fn() -> Suite {
 		// only.
 		Checks.push(Verify(
 			"set-and-read-decoration-for-uri",
-
 			Entries,
-
 			Family,
-
 			|| {
 				let State = DecorationsState::default();
 
@@ -104,7 +96,6 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						State.GetDecoration("file:///work/a.rs"),
-
 						Some(Decoration)
 					);
 
@@ -122,11 +113,8 @@ pub fn Fn() -> Suite {
 		// through the cache unchanged.
 		Checks.push(Verify(
 			"file-decoration-fields-round-trip",
-
 			"VSCode::Decorations::FileDecoration",
-
 			Family,
-
 			|| {
 				let State = DecorationsState::default();
 
@@ -148,7 +136,6 @@ pub fn Fn() -> Suite {
 					State
 						.SetDecoration(
 							"file:///work/modified.rs",
-
 							Modified.clone(),
 						)
 						.await;
@@ -156,20 +143,17 @@ pub fn Fn() -> Suite {
 					State
 						.SetDecoration(
 							"file:///work/conflict.rs",
-
 							Conflict.clone(),
 						)
 						.await;
 
 					assert_eq!(
 						State.GetDecoration("file:///work/modified.rs"),
-
 						Some(Modified)
 					);
 
 					assert_eq!(
 						State.GetDecoration("file:///work/conflict.rs"),
-
 						Some(Conflict)
 					);
 
@@ -183,7 +167,6 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						Stored["color"],
-
 						json!("gitDecoration.modifiedResourceForeground")
 					);
 
@@ -199,11 +182,8 @@ pub fn Fn() -> Suite {
 		// the latest value.
 		Checks.push(Verify(
 			"overwrite-replaces-cached-decoration",
-
 			Entries,
-
 			Family,
-
 			|| {
 				let State = DecorationsState::default();
 
@@ -211,7 +191,6 @@ pub fn Fn() -> Suite {
 					State
 						.SetDecoration(
 							"file:///work/a.rs",
-
 							json!({ "badge":"M", "tooltip":"Modified" }),
 						)
 						.await;
@@ -219,7 +198,6 @@ pub fn Fn() -> Suite {
 					State
 						.SetDecoration(
 							"file:///work/a.rs",
-
 							json!({ "badge":"U", "tooltip":"Untracked" }),
 						)
 						.await;
@@ -228,7 +206,6 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						State.GetDecoration("file:///work/a.rs"),
-
 						Some(json!({ "badge":"U", "tooltip":"Untracked" }))
 					);
 				});
@@ -241,11 +218,8 @@ pub fn Fn() -> Suite {
 		// drops only that URI; clearing an absent URI is a no-op.
 		Checks.push(Verify(
 			"clear-removes-only-target-uri",
-
 			Entries,
-
 			Family,
-
 			|| {
 				let State = DecorationsState::default();
 
@@ -253,7 +227,6 @@ pub fn Fn() -> Suite {
 					State
 						.SetDecoration(
 							"file:///work/a.rs",
-
 							json!({ "badge":"A" }),
 						)
 						.await;
@@ -261,7 +234,6 @@ pub fn Fn() -> Suite {
 					State
 						.SetDecoration(
 							"file:///work/b.rs",
-
 							json!({ "badge":"B" }),
 						)
 						.await;
@@ -272,7 +244,6 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						State.GetDecoration("file:///work/b.rs"),
-
 						Some(json!({ "badge":"B" }))
 					);
 
@@ -284,7 +255,6 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						State.GetDecoration("file:///work/b.rs"),
-
 						Some(json!({ "badge":"B" }))
 					);
 				});
@@ -298,11 +268,8 @@ pub fn Fn() -> Suite {
 		// does not change the state.
 		Checks.push(Verify(
 			"get-all-returns-every-uri",
-
 			Entries,
-
 			Family,
-
 			|| {
 				let State = DecorationsState::default();
 
@@ -310,7 +277,6 @@ pub fn Fn() -> Suite {
 					State
 						.SetDecoration(
 							"file:///work/text.txt",
-
 							json!({ "badge":"M" }),
 						)
 						.await;
@@ -318,7 +284,6 @@ pub fn Fn() -> Suite {
 					State
 						.SetDecoration(
 							"file:///work/folder/",
-
 							json!({ "badge":"2" }),
 						)
 						.await;
@@ -326,7 +291,6 @@ pub fn Fn() -> Suite {
 					State
 						.SetDecoration(
 							"file:///work/folder/child.txt",
-
 							json!({ "badge":"M", "propagate":true }),
 						)
 						.await;
@@ -337,19 +301,16 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						All.get("file:///work/text.txt"),
-
 						Some(&json!({ "badge":"M" }))
 					);
 
 					assert_eq!(
 						All.get("file:///work/folder/"),
-
 						Some(&json!({ "badge":"2" }))
 					);
 
 					assert_eq!(
 						All.get("file:///work/folder/child.txt"),
-
 						Some(&json!({ "badge":"M", "propagate":true }))
 					);
 
@@ -357,7 +318,6 @@ pub fn Fn() -> Suite {
 
 					Detached.insert(
 						"file:///work/mutated.txt".to_string(),
-
 						json!({ "badge":"X" }),
 					);
 
@@ -365,7 +325,6 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						State.GetDecoration("file:///work/mutated.txt"),
-
 						None
 					);
 				});
@@ -381,11 +340,8 @@ pub fn Fn() -> Suite {
 		// already known, and a distinct key registers independently.
 		Checks.push(Verify(
 			"type-key-registration-reports-new-and-known",
-
 			TypeKeys,
-
 			Family,
-
 			|| {
 				let State = DecorationsState::default();
 
@@ -417,11 +373,8 @@ pub fn Fn() -> Suite {
 		// intact.
 		Checks.push(Verify(
 			"type-keys-survive-decoration-clear",
-
 			TypeKeys,
-
 			Family,
-
 			|| {
 				let State = DecorationsState::default();
 
@@ -431,7 +384,6 @@ pub fn Fn() -> Suite {
 					State
 						.SetDecoration(
 							"file:///work/a.rs",
-
 							json!({ "badge":"M" }),
 						)
 						.await;
@@ -458,16 +410,11 @@ pub fn Fn() -> Suite {
 	{
 		Suite::new(
 			"VSCode::Decorations",
-
 			Family,
-
 			vec![Check::Unsupported(
 				"VSCode::Decorations/feature-off",
-
 				"VSCode::Decorations::Entries",
-
 				Family,
-
 				"ReactorDecorations not compiled: no decoration-state reactor is available to exercise",
 			)],
 		)

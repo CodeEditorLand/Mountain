@@ -26,44 +26,43 @@ use super::Outcome::{
 
 /// Typed commands accepted by `NotificationProgressActor`.
 pub enum Command {
-
 	/// Start one notification progress item.
 	Begin {
-		ID:String,
+		ID: String,
 
-		Title:String,
+		Title: String,
 
-		Cancellable:bool,
+		Cancellable: bool,
 
-		Now:u64,
+		Now: u64,
 
-		Reply:oneshot::Sender<BeginOutcome>,
+		Reply: oneshot::Sender<BeginOutcome>,
 	},
 
 	/// Report progress for one notification progress item.
 	Update {
-		ID:String,
+		ID: String,
 
-		Message:String,
+		Message: String,
 
-		Increment:f64,
+		Increment: f64,
 
-		Now:u64,
+		Now: u64,
 
-		Reply:oneshot::Sender<UpdateOutcome>,
+		Reply: oneshot::Sender<UpdateOutcome>,
 	},
 
 	/// End one notification progress item, flushing any pending update first.
-	End { ID:String, Now:u64, Reply:oneshot::Sender<EndOutcome> },
+	End { ID: String, Now: u64, Reply: oneshot::Sender<EndOutcome> },
 
 	/// Cancel one notification progress item (settles Mountain's state; the
 	/// extension-host cancel notification remains Sky's responsibility).
-	Cancel { ID:String, Now:u64, Reply:oneshot::Sender<CancelOutcome> },
+	Cancel { ID: String, Now: u64, Reply: oneshot::Sender<CancelOutcome> },
 
 	/// Timer completion for the coalescing window armed for `ID` at
 	/// `Generation`.
-	FlushDue { ID:String, Generation:u64, Now:u64 },
+	FlushDue { ID: String, Generation: u64, Now: u64 },
 
 	/// Clear all active state and close the actor to writes.
-	Shutdown { Reply:oneshot::Sender<ShutdownOutcome> },
+	Shutdown { Reply: oneshot::Sender<ShutdownOutcome> },
 }

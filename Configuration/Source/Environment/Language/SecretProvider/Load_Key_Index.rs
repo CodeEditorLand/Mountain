@@ -8,10 +8,8 @@
 
 /// Reads the persisted key index; a missing or malformed file is empty.
 pub(crate) fn Fn() -> serde_json::Map<String, Value> {
-
 	let Store = match Hosted::Persistence::Store::Store::Open(
 		Keys_Path(),
-
 		Hosted::Persistence::Options::Options::New(Keys_Schema),
 	) {
 		Ok(Store) => Store,
@@ -33,16 +31,12 @@ use Common::{
 	Secret,
 	Secret::Provider::SecretProviderTrait as _,
 };
-
 use async_trait::async_trait;
-
 use keyring_core::{Entry, Error as KeyringError};
-
 use serde_json::{Value, json};
 
 use super::{
 	super::super::MountainEnvironment::MountainEnvironment,
 	Keys_Path::{Fn as Keys_Path, Schema as Keys_Schema},
 };
-
 use crate::dev_log;

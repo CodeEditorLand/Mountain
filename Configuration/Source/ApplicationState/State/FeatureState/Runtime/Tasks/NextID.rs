@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorTasks"))]
 impl RuntimeTasksRow {
-
 	/// Reserves the next unique run-ID (atomic fetch-add).
 	pub fn NextID(&self) -> u64 {
 		self.NextExecutionID.fetch_add(1, AtomicOrdering::Relaxed)
@@ -11,7 +10,6 @@ impl RuntimeTasksRow {
 
 #[cfg(feature = "ReactorTasks")]
 impl RuntimeTasksRow {
-
 	/// Reserves the next unique run-ID.
 	///
 	/// # Reactor mode

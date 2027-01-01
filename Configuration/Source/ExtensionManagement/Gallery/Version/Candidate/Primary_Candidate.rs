@@ -2,15 +2,12 @@
 
 /// The candidate for an entry's primary `version`.
 pub(in crate::ExtensionManagement::Gallery) fn Fn(
-	Entry:&Value,
+	Entry: &Value,
 ) -> Option<Version_Candidate::CandidateVersion_Candidate> {
-
 	let Version = Entry.get("version").and_then(Value::as_str)?;
 
 	if Version.is_empty()
-
 		|| !Hosted::ExtensionCompatibility::Is_Safe_Registry_Segment(Version)
-
 	{
 		return None;
 	}
@@ -56,7 +53,7 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 	let (Signature, Translations) = Version_Assets::Fn(Entry);
 
 	Some(Version_Candidate::CandidateVersion_Candidate {
-		Version:Version.to_string(),
+		Version: Version.to_string(),
 		TargetPlatform,
 		Download,
 		Engines,

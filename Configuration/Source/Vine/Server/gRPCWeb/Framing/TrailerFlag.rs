@@ -9,4 +9,4 @@
 //! - Private to `gRPCWeb`; only the trailer encoder reads it.
 
 /// gRPC-Web trailer frame flag (`0x80`).
-pub(super) const Const:u8 = 0x80;
+pub(super) const Const: u8 = 0x80;

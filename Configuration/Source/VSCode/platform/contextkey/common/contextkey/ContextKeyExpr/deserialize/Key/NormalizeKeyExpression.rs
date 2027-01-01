@@ -6,12 +6,11 @@
 /// cmd` order), and separate chord strokes with single spaces.
 /// `"CMD+Shift+p"` and `"meta+shift+P"` both normalise to
 /// `"shift+cmd+p"`.
-pub(crate) fn Fn(Expression:&str) -> String {
-
+pub(crate) fn Fn(Expression: &str) -> String {
 	Expression
 		.split_whitespace()
 		.map(|Stroke| {
-			let mut Modifiers:Vec<&str> = Vec::new();
+			let mut Modifiers: Vec<&str> = Vec::new();
 
 			let mut BaseKey = String::new();
 
@@ -30,7 +29,7 @@ pub(crate) fn Fn(Expression:&str) -> String {
 				}
 			}
 
-			Modifiers.sort_by_key(|Name:&&str| {
+			Modifiers.sort_by_key(|Name: &&str| {
 				match *Name {
 					"ctrl" => 0,
 					"shift" => 1,

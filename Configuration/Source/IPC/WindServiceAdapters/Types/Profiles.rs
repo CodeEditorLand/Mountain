@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `TypesProfiles`: Wind profile-state slice carrying every known profile (`all`),
-//!   the `home` directory and the active `profile` descriptor.
+//! - `TypesProfiles`: Wind profile-state slice carrying every known profile
+//!   (`all`), the `home` directory and the active `profile` descriptor.
 //! - `MUST` keep the serde field names as the wire keys (mechanism: derived
 //!   `Serialize` / `Deserialize` with no rename).
 //!
@@ -14,15 +14,14 @@
 /// Wind profile-state slice.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TypesProfiles {
-
 	/// All known profiles as opaque JSON values.
-	pub all:Vec<serde_json::Value>,
+	pub all: Vec<serde_json::Value>,
 
 	/// Profile home directory.
-	pub home:String,
+	pub home: String,
 
 	/// Active profile descriptor as opaque JSON.
-	pub profile:serde_json::Value,
+	pub profile: serde_json::Value,
 }
 
 use serde::{Deserialize, Serialize};

@@ -4,9 +4,11 @@
 /// default text, choices their first option, known variables their value and
 /// unknown braced variables empty text. Escaped characters are emitted
 /// literally.
-pub fn Fn(Snippet:&str, Context:&SnippetContext::MainThreadEditorsSnippetContext) -> String {
-
-	let Chars:Vec<char> = Snippet.chars().collect();
+pub fn Fn(
+	Snippet: &str,
+	Context: &SnippetContext::MainThreadEditorsSnippetContext,
+) -> String {
+	let Chars: Vec<char> = Snippet.chars().collect();
 
 	let mut Out = String::new();
 
@@ -55,19 +57,16 @@ pub fn Fn(Snippet:&str, Context:&SnippetContext::MainThreadEditorsSnippetContext
 		}
 
 		if matches!(Next, Some(Each) if Each.is_ascii_alphabetic() || Each == '_')
-
 		{
 			let mut End = Index + 1;
 
 			while End < Chars.len()
-
 				&& (Chars[End].is_ascii_alphanumeric() || Chars[End] == '_')
-
 			{
 				End += 1;
 			}
 
-			let Name:String = Chars[Index + 1..End].iter().collect();
+			let Name: String = Chars[Index + 1..End].iter().collect();
 
 			match super::ExpandSnippetVariable::Fn(&Name, Context) {
 				Some(Value) => Out.push_str(&Value),

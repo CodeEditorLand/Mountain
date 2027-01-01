@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Transport::IPCProvider::State::DedupRequests: leaf
 
 /// Process-wide in-flight deduplication table.
-pub(crate) static Const:OnceLock<Mutex<BBTreeMap<String, DedupEntry>>> =
+pub(crate) static Const: OnceLock<Mutex<BBTreeMap<String, DedupEntry>>> =
 	OnceLock::new();
 
 use std::sync::{
@@ -12,20 +12,18 @@ use std::sync::{
 };
 
 use bbtree::unsync::BBTreeMap;
-
-use Common::{Error::Common as Error_Common, IPC, IPC::Provider::IPCProviderTrait as _};
-
+use Common::{
+	Error::Common as Error_Common,
+	IPC,
+	IPC::Provider::IPCProviderTrait as _,
+};
 use async_trait::async_trait;
-
 use serde_json::Value;
-
 use tokio::sync::{OwnedSemaphorePermit, Semaphore, oneshot, watch};
-
 use Vine::Client;
 
 use super::super::{
 	super::super::MountainEnvironment::MountainEnvironment,
 	Types::DedupEntry::TypesDedupEntry as DedupEntry,
 };
-
 use crate::dev_log;

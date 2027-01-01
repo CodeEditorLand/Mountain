@@ -3,9 +3,8 @@
 /// Converts 1-based Monaco changes into the 0-based shape
 /// `DocumentStateDTO::ApplyChanges` expects.
 pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
-	Changes:&[Value],
+	Changes: &[Value],
 ) -> Value {
-
 	Value::Array(
 		Changes
 			.iter()

@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl DebugDebugStateRow {
-
 	/// Removes a session from the registry. Dropping the returned entry's
 	/// `StdinSender` triggers the adapter-spawn drain tasks to wind down
 	/// (their `recv()` returns `None`) which closes the adapter stdin and
@@ -10,7 +9,7 @@ impl DebugDebugStateRow {
 	pub fn UnregisterDebugSession(
 		&self,
 
-		SessionID:&str,
+		SessionID: &str,
 	) -> Option<DebugSessionEntry> {
 		let Removed = self.DebugSessions.remove(SessionID);
 
@@ -26,7 +25,7 @@ impl DebugDebugStateRow {
 				if Guard.as_deref() == Some(SessionID) {
 					*Guard = None;
 
-					let mut Remaining:Vec<String> =
+					let mut Remaining: Vec<String> =
 						self.GetAllDebugSessions().keys().cloned().collect();
 
 					Remaining.sort();
@@ -46,9 +45,7 @@ impl DebugDebugStateRow {
 					.and_then(serde_json::Value::as_str)
 					.map(str::to_string)
 					.as_deref()
-
 					== Some(SessionID)
-
 				{
 					*Stack = None;
 				}
@@ -61,7 +58,6 @@ impl DebugDebugStateRow {
 
 #[cfg(feature = "ReactorDebug")]
 impl DebugDebugStateRow {
-
 	/// Removes a session from the registry. Dropping the returned entry's
 	/// `StdinSender` triggers the adapter-spawn drain tasks to wind down
 	/// (their `recv()` returns `None`) which closes the adapter stdin and
@@ -69,16 +65,16 @@ impl DebugDebugStateRow {
 	pub async fn UnregisterDebugSession(
 		&self,
 
-		SessionID:&str,
+		SessionID: &str,
 	) -> Option<DebugSessionEntry> {
 		self.Sessions.UnregisterSession(SessionID).await
 	}
 }
 
 use std::sync::{
-		Arc,
-		atomic::{AtomicU64, Ordering},
-	};
+	Arc,
+	atomic::{AtomicU64, Ordering},
+};
 
 use parking_lot::Mutex;
 

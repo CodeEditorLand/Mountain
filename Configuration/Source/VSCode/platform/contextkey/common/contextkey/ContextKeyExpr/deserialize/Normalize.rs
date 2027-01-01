@@ -30,21 +30,15 @@
 //!   `true`/`false` instead of VS Code's `undefined`.
 
 /// Recursively normalizes an expression.
-pub(crate) fn Fn(Expression:WhenExpression) -> WhenExpression {
-
+pub(crate) fn Fn(Expression: WhenExpression) -> WhenExpression {
 	match Expression {
 		WhenExpression::True
 		| WhenExpression::False
 		| WhenExpression::Defined(_)
-
 		| WhenExpression::Equals(..)
-
 		| WhenExpression::NotEquals(..)
-
 		| WhenExpression::Matches(..)
-
 		| WhenExpression::Compare(..)
-
 		| WhenExpression::In(..) => Expression,
 
 		WhenExpression::Not(Inner) => {
@@ -56,12 +50,11 @@ pub(crate) fn Fn(Expression:WhenExpression) -> WhenExpression {
 		WhenExpression::And(Parts) => {
 			NormalizeAnd(
 				{
-					let Eliminated:Vec<WhenExpression> =
+					let Eliminated: Vec<WhenExpression> =
 						Parts.into_iter().map(Fn).collect();
 
 					Eliminated
 				},
-
 				true,
 			)
 		},
@@ -69,12 +62,11 @@ pub(crate) fn Fn(Expression:WhenExpression) -> WhenExpression {
 		WhenExpression::Or(Parts) => {
 			NormalizeOr(
 				{
-					let Eliminated:Vec<WhenExpression> =
+					let Eliminated: Vec<WhenExpression> =
 						Parts.into_iter().map(Fn).collect();
 
 					Eliminated
 				},
-
 				true,
 			)
 		},
@@ -83,12 +75,11 @@ pub(crate) fn Fn(Expression:WhenExpression) -> WhenExpression {
 
 /// `ContextKeyAndExpr._normalizeArr`: normalize the terms of a conjunction.
 pub(crate) fn NormalizeAnd(
-	Arr:Vec<WhenExpression>,
+	Arr: Vec<WhenExpression>,
 
-	ExtraRedundantCheck:bool,
+	ExtraRedundantCheck: bool,
 ) -> WhenExpression {
-
-	let mut Expr:Vec<WhenExpression> = Vec::new();
+	let mut Expr: Vec<WhenExpression> = Vec::new();
 
 	let mut HasTrue = false;
 
@@ -134,7 +125,6 @@ pub(crate) fn NormalizeAnd(
 		let OrIndex = match Expr
 			.iter()
 			.rposition(|Each| matches!(Each, WhenExpression::Or(_)))
-
 		{
 			Some(Index) => Index,
 
@@ -157,12 +147,11 @@ pub(crate) fn NormalizeAnd(
 
 		let ResultElement = NormalizeOr(
 			{
-				let Eliminated:Vec<WhenExpression> = LastParts
+				let Eliminated: Vec<WhenExpression> = LastParts
 					.into_iter()
 					.map(|Element| {
 						NormalizeAnd(
 							vec![Element, SecondToLast.clone()],
-
 							ExtraRedundantCheck,
 						)
 					})
@@ -170,7 +159,6 @@ pub(crate) fn NormalizeAnd(
 
 				Eliminated
 			},
-
 			Expr.is_empty(),
 		);
 
@@ -191,7 +179,7 @@ pub(crate) fn NormalizeAnd(
 
 	// A distributed OR that collapsed into a single AND must not stay nested.
 	if Expr.iter().any(|Each| matches!(Each, WhenExpression::And(_))) {
-		let mut Terms:Vec<WhenExpression> = Vec::new();
+		let mut Terms: Vec<WhenExpression> = Vec::new();
 
 		for Each in Expr {
 			match Each {
@@ -227,12 +215,11 @@ pub(crate) fn NormalizeAnd(
 
 /// `ContextKeyOrExpr._normalizeArr`: normalize the terms of a disjunction.
 pub(crate) fn NormalizeOr(
-	Arr:Vec<WhenExpression>,
+	Arr: Vec<WhenExpression>,
 
-	ExtraRedundantCheck:bool,
+	ExtraRedundantCheck: bool,
 ) -> WhenExpression {
-
-	let mut Expr:Vec<WhenExpression> = Vec::new();
+	let mut Expr: Vec<WhenExpression> = Vec::new();
 
 	let mut HasFalse = false;
 
@@ -292,9 +279,8 @@ pub(crate) fn NormalizeOr(
 }
 
 /// Removes adjacent duplicate terms from a sorted list.
-fn Dedup(Expr:Vec<WhenExpression>) -> Vec<WhenExpression> {
-
-	let mut Deduped:Vec<WhenExpression> = Vec::with_capacity(Expr.len());
+fn Dedup(Expr: Vec<WhenExpression>) -> Vec<WhenExpression> {
+	let mut Deduped: Vec<WhenExpression> = Vec::with_capacity(Expr.len());
 
 	for Each in Expr {
 		let Duplicate = Deduped

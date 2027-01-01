@@ -12,14 +12,13 @@
 /// Emits one ext-host lifecycle phase on the existing
 /// `sky://exthost/debug-close` channel; an emit failure is logged and never
 /// fails shutdown.
-pub(super) fn Fn<R:tauri::Runtime>(
-	ApplicationHandle:&tauri::AppHandle<R>,
+pub(super) fn Fn<R: tauri::Runtime>(
+	ApplicationHandle: &tauri::AppHandle<R>,
 
-	Phase:&str,
+	Phase: &str,
 
-	Forced:bool,
+	Forced: bool,
 ) {
-
 	let Payload = serde_json::json!({
 		"forced": Forced,
 		"phase": Phase,
@@ -38,9 +37,7 @@ pub(super) fn Fn<R:tauri::Runtime>(
 }
 
 use Common::IPC::SkyEvent;
-
 use tauri::Emitter;
 
 use super::SideCarIdentifier;
-
 use crate::dev_log;

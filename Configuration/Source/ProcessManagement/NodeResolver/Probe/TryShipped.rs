@@ -2,11 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<ApplicationHandle>) -> Option<ResolvedNode::ContractResolvedNode>`: tries the
-//!   `Shipped` resource row of `Common::Probe::ToolInstall` (`Node/bin/node`,
-//!   `Node/node.exe` on Windows), then the same relative path beside the
-//!   executable, then the `ExecutableRelative` sidecar (`node`/`node.exe`),
-//!   returning the first existing layout with `NodeSource::Shipped`.
+//! - `Fn(<ApplicationHandle>) -> Option<ResolvedNode::ContractResolvedNode>`:
+//!   tries the `Shipped` resource row of `Common::Probe::ToolInstall`
+//!   (`Node/bin/node`, `Node/node.exe` on Windows), then the same relative path
+//!   beside the executable, then the `ExecutableRelative` sidecar
+//!   (`node`/`node.exe`), returning the first existing layout with
+//!   `NodeSource::Shipped`.
 //! - `MUST` read its relative paths from `Common::Probe::ToolInstall`, never a
 //!   local literal (mechanism: `ToolInstall::Query::ShippedResource::Fn` and
 //!   `ToolInstall::Query::ShippedSidecar::Fn`).
@@ -18,10 +19,9 @@
 //! - Does not check the binary's version or executability.
 
 /// Returns the first existing bundled or sidecar Node binary.
-pub fn Fn<R:Runtime>(
-	ApplicationHandle:&AppHandle<R>,
+pub fn Fn<R: Runtime>(
+	ApplicationHandle: &AppHandle<R>,
 ) -> Option<ResolvedNode::ContractResolvedNode> {
-
 	let ExecutableName = NodeExecutableName::Fn();
 
 	let RelativeToResource =
@@ -30,13 +30,12 @@ pub fn Fn<R:Runtime>(
 	match ApplicationHandle
 		.path()
 		.resolve(RelativeToResource, BaseDirectory::Resource)
-
 	{
 		Ok(Resolved) => {
 			if Resolved.exists() {
 				return Some(ResolvedNode::ContractResolvedNode {
-					Path:Resolved,
-					Source:NodeSource::ContractNodeSource::Shipped,
+					Path: Resolved,
+					Source: NodeSource::ContractNodeSource::Shipped,
 				});
 			}
 		},
@@ -52,8 +51,8 @@ pub fn Fn<R:Runtime>(
 
 	if SiblingNode.exists() {
 		return Some(ResolvedNode::ContractResolvedNode {
-			Path:SiblingNode,
-			Source:NodeSource::ContractNodeSource::Shipped,
+			Path: SiblingNode,
+			Source: NodeSource::ContractNodeSource::Shipped,
 		});
 	}
 
@@ -66,8 +65,8 @@ pub fn Fn<R:Runtime>(
 
 	if SidecarNode.exists() {
 		return Some(ResolvedNode::ContractResolvedNode {
-			Path:SidecarNode,
-			Source:NodeSource::ContractNodeSource::Shipped,
+			Path: SidecarNode,
+			Source: NodeSource::ContractNodeSource::Shipped,
 		});
 	}
 
@@ -75,7 +74,6 @@ pub fn Fn<R:Runtime>(
 }
 
 use Common::Probe::ToolInstall;
-
 use tauri::{AppHandle, Manager, Runtime, path::BaseDirectory};
 
 use crate::ProcessManagement::NodeResolver::Contract::{

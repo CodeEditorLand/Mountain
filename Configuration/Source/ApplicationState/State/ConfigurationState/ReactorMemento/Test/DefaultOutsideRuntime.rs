@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	// A local handle can be built and read outside any Tokio runtime: no task
 	// is spawned until the first async write.
 	let Handle = Handle::new();
@@ -35,7 +34,6 @@ fn Fn() {
 
 	assert!(Seeded.SeedInitial(BBTreeMap::from([(
 		"seeded".to_string(),
-
 		json!({"value": 1}),
 	)])));
 
@@ -78,23 +76,18 @@ fn Fn() {
 
 		assert_eq!(
 			State.GetGlobalMementoValue("outside"),
-
 			Some(json!("global"))
 		);
 
 		assert_eq!(
 			State.GetWorkSpaceMementoValue("outside"),
-
 			Some(json!("workspace"))
 		);
 	});
 }
 
-
 use serde_json::json;
+use bbtree::unsync::BBTreeMap;
 
 use super::super::Handle::Handle;
-
 use crate::ApplicationState::State::ConfigurationState::StateConfigurationState as ConfigurationState;
-
-use bbtree::unsync::BBTreeMap;

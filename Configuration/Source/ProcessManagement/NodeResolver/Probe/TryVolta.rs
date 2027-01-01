@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> Option<ResolvedNode::ContractResolvedNode>`: resolves the `Volta` row of
-//!   `Common::Probe::ToolInstall` (`VOLTA_HOME` or `$HOME/.volta`, then `bin`)
-//!   and returns `<home>/bin/<node>` with `NodeSource::Volta` when the shim
-//!   exists.
+//! - `Fn() -> Option<ResolvedNode::ContractResolvedNode>`: resolves the `Volta`
+//!   row of `Common::Probe::ToolInstall` (`VOLTA_HOME` or `$HOME/.volta`, then
+//!   `bin`) and returns `<home>/bin/<node>` with `NodeSource::Volta` when the
+//!   shim exists.
 //! - `MUST` read its install root from `Common::Probe::ToolInstall`, never a
 //!   local literal (mechanism:
 //!   `ToolInstall::Query::FirstDir::Fn(ToolInstall::Environment::Volta::Const)`).
@@ -19,7 +19,6 @@
 
 /// Returns Volta's `bin/node` shim when it exists.
 pub fn Fn() -> Option<ResolvedNode::ContractResolvedNode> {
-
 	let ShimCandidate = ToolInstall::Query::FirstDir::Fn(
 		ToolInstall::Environment::Volta::Const,
 	)?
@@ -27,8 +26,8 @@ pub fn Fn() -> Option<ResolvedNode::ContractResolvedNode> {
 
 	if ShimCandidate.exists() {
 		return Some(ResolvedNode::ContractResolvedNode {
-			Path:ShimCandidate,
-			Source:NodeSource::ContractNodeSource::Volta,
+			Path: ShimCandidate,
+			Source: NodeSource::ContractNodeSource::Volta,
 		});
 	}
 

@@ -2,12 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `RuntimeTasksRow`: holds `ActiveExecutions` (run-ID -> full execution state JSON
-//!   with `state`, `pid`, `exitCode` and `taskId`), `TaskDefinitions` (run-ID
-//!   -> fetched/resolved task DTO), `TaskProviders` (extHost provider handle ->
-//!   `{ handle, type }`), `TaskSignatures` (canonical task signature -> run-ID,
-//!   used to keep a custom-execution id stable) and the `NextExecutionID`
-//!   counter behind `Arc`.
+//! - `RuntimeTasksRow`: holds `ActiveExecutions` (run-ID -> full execution
+//!   state JSON with `state`, `pid`, `exitCode` and `taskId`),
+//!   `TaskDefinitions` (run-ID -> fetched/resolved task DTO), `TaskProviders`
+//!   (extHost provider handle -> `{ handle, type }`), `TaskSignatures`
+//!   (canonical task signature -> run-ID, used to keep a custom-execution id
+//!   stable) and the `NextExecutionID` counter behind `Arc`.
 //! - Two storage modes share the same public read surface:
 //!   - Default (`not(feature = "ReactorTasks")`): the four maps are shared
 //!     `Arc<BBTreeMap<...>>` cells mutated in place and the counter is an
@@ -86,25 +86,24 @@
 #[cfg(not(feature = "ReactorTasks"))]
 #[derive(Clone)]
 pub struct RuntimeTasksRow {
-
 	/// Executions: run-ID → full execution state JSON.
-	pub ActiveExecutions:Arc<BBTreeMap<u64, Value>>,
+	pub ActiveExecutions: Arc<BBTreeMap<u64, Value>>,
 
 	/// Task definitions by run-ID (fetched or resolved DTOs).
-	pub TaskDefinitions:Arc<BBTreeMap<u64, Value>>,
+	pub TaskDefinitions: Arc<BBTreeMap<u64, Value>>,
 
 	/// Registered extHost task providers: handle → `{ handle, type }`.
 	///
 	/// The key is widened to `u64` because a shared `bbtree::BBTreeMap`
 	/// needs inline keys, which `Auto` gives to 64- and 128-bit integers
 	/// but not to `u32`.
-	pub TaskProviders:Arc<BBTreeMap<u64, Value>>,
+	pub TaskProviders: Arc<BBTreeMap<u64, Value>>,
 
 	/// Canonical task signature → run-ID minted by `$createTaskId`.
-	pub TaskSignatures:Arc<BBTreeMap<String, u64>>,
+	pub TaskSignatures: Arc<BBTreeMap<String, u64>>,
 
 	/// Monotonic counter used to stamp each new execution.
-	pub NextExecutionID:Arc<AtomicU64>,
+	pub NextExecutionID: Arc<AtomicU64>,
 
 	/// Typed provider-registration broker: one owner per task provider handle.
 	pub Registrations:
@@ -120,10 +119,9 @@ pub struct RuntimeTasksRow {
 #[cfg(feature = "ReactorTasks")]
 #[derive(Clone)]
 pub struct RuntimeTasksRow {
-
 	/// Handle to the task registry reactor; reads borrow the latest immutable
 	/// snapshot and writes are typed commands.
-	pub Reactor:Reactor::TasksHandle::TasksHandle,
+	pub Reactor: Reactor::TasksHandle::TasksHandle,
 
 	/// Typed provider-registration broker: one owner per task provider handle.
 	pub Registrations:
@@ -188,7 +186,6 @@ use std::sync::{
 
 #[cfg(not(feature = "ReactorTasks"))]
 use bbtree::BBTreeMap;
-
 #[cfg(not(feature = "ReactorTasks"))]
 use serde_json::Value;
 

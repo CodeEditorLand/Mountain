@@ -6,7 +6,6 @@ pub fn Fn() -> Map<String, Value> { Load::Fn() }
 use std::{fs, path::PathBuf, sync::OnceLock};
 
 use parking_lot::Mutex;
-
 use serde_json::{Map, Value, json};
 
 use crate::{

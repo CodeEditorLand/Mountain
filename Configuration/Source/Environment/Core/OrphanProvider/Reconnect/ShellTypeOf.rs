@@ -2,9 +2,10 @@
 
 /// Maps a terminal shell label to `TerminalShellType`.
 pub(crate) fn Fn(
-	Name:&str,
-) -> Option<Terminal::ShellIntegration::DTO::TerminalShellType::DTOTerminalShellType> {
-
+	Name: &str,
+) -> Option<
+	Terminal::ShellIntegration::DTO::TerminalShellType::DTOTerminalShellType,
+> {
 	use Common::Services::Surface::Terminal::ShellIntegration::DTO::TerminalShellType::DTOTerminalShellType as TerminalShellType;
 
 	match Name.trim().to_ascii_lowercase().as_str() {
@@ -25,13 +26,9 @@ pub(crate) fn Fn(
 }
 
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
-
 use Common::{
 	Decoration,
 	Error::Common as Error_Common,

@@ -11,20 +11,20 @@
 //!   `idle` when a usable store exists and `uninitialized` otherwise, conflicts
 //!   are always `[]` (the engine that produces conflicts is the stock renderer
 //!   engine), and lastSyncTime is the persisted number or `null`.
-//! - `Accept::Fn(Arguments)`: validates the upstream `UserDataSyncServiceChannel`
-//!   `accept` argument shape (`[syncResource, resource, content|null, apply]`):
-//!   `syncResource.resource` is the sync resource key, `resource` is a
-//!   URI-shaped object, `content` is a string or null, `apply` is a boolean or
-//!   `{ force: boolean }`; the accepted content is stored in the local version
-//!   record.
+//! - `Accept::Fn(Arguments)`: validates the upstream
+//!   `UserDataSyncServiceChannel` `accept` argument shape (`[syncResource,
+//!   resource, content|null, apply]`): `syncResource.resource` is the sync
+//!   resource key, `resource` is a URI-shaped object, `content` is a string or
+//!   null, `apply` is a boolean or `{ force: boolean }`; the accepted content
+//!   is stored in the local version record.
 //! - `Replace::Fn(Arguments)`: validates `handle.uri` (URI-shaped) and records
 //!   the local content of that handle.
 //! - `ResetLocal::Fn()`: clears the local version record and fires
 //!   `onDidResetLocal`.
 //! - `ResetRemote`/`Reset`/`CleanUpRemoteData`: clear every remote resource and
 //!   collection in the store record.
-//! - `GetRemoteActivityData`: writes `{ resources: { r: { content, ref,
-//!   created } } }` from the store record to the target URI path.
+//! - `GetRemoteActivityData`: writes `{ resources: { r: { content, ref, created
+//!   } } }` from the store record to the target URI path.
 //! - `ExtractActivityData`: reads the JSON activity document at the source URI
 //!   path and writes it to the target URI path.
 //! - `UpdateAccount`: persists `{ authenticationProviderId, token }` (or clears
@@ -52,8 +52,8 @@
 //!   and the desktop shared process hosts it upstream; these operations are the
 //!   shared-process service surface the desktop workbench calls. No merge
 //!   result is invented by Mountain.
-//! - Activity extraction copies the store JSON; upstream's activity log
-//!   format is not synthesized.
+//! - Activity extraction copies the store JSON; upstream's activity log format
+//!   is not synthesized.
 
 pub mod InitialData;
 

@@ -21,8 +21,8 @@
 //!   `ExtHostDebugService.$acceptDebugSessionCustomEvent`.
 //! - `Debug.Start` MUST treat an empty folder URI as `None` and default the
 //!   configuration to `{ "type": "node" }`.
-//! - MainThread debug-service methods register through `Common::Debug::ContractDebug`
-//!   (`registerDebugConfigurationProvider`,
+//! - MainThread debug-service methods register through
+//!   `Common::Debug::ContractDebug` (`registerDebugConfigurationProvider`,
 //!   `registerDebugAdapterDescriptorFactory`), start/stop through
 //!   `startDebugging`/`stopDebugging`, forward DAP commands through
 //!   `customDebugAdapterRequest`, emit `sky://debug/dap-message` for

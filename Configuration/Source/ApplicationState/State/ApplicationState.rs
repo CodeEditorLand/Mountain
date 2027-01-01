@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `StateApplicationState`: container holding workspace, configuration, extension, feature
-//!   and UI state, test provider state and global/workspace memento paths.
+//! - `StateApplicationState`: container holding workspace, configuration,
+//!   extension, feature and UI state, test provider state and global/workspace
+//!   memento paths.
 //! - `GetWorkSpaceIdentifier() -> Result<String, Error_Common::Enum>`: hashes
 //!   the configuration path or first workspace folder URI to a 16-hex-digit id,
 //!   or returns `"NO_WORKSPACE"` when neither exists.
@@ -21,31 +22,30 @@
 /// extension, feature, and UI state, plus memento storage paths and test
 /// provider state.
 pub struct StateApplicationState {
-
 	/// Workspace state containing workspace folders, trust, and active
 	/// document.
-	pub Workspace:WorkspaceState,
+	pub Workspace: WorkspaceState,
 
 	/// Configuration and storage state.
-	pub Configuration:ConfigurationState,
+	pub Configuration: ConfigurationState,
 
 	/// Extension management state.
-	pub Extension:ExtensionState,
+	pub Extension: ExtensionState,
 
 	/// Feature-specific state.
-	pub Feature:FeatureState,
+	pub Feature: FeatureState,
 
 	/// User interface request state.
-	pub UI:UIState,
+	pub UI: UIState,
 
 	/// Test provider state.
-	pub TestProviderState:Arc<RwLock<TestProviderState>>,
+	pub TestProviderState: Arc<RwLock<TestProviderState>>,
 
 	/// Global memento storage path.
-	pub GlobalMementoPath:Arc<Mutex<std::path::PathBuf>>,
+	pub GlobalMementoPath: Arc<Mutex<std::path::PathBuf>>,
 
 	/// Optional workspace memento storage path.
-	pub WorkSpaceMementoPath:Arc<Mutex<Option<std::path::PathBuf>>>,
+	pub WorkSpaceMementoPath: Arc<Mutex<Option<std::path::PathBuf>>>,
 }
 
 pub mod SharedApplicationState;
@@ -61,7 +61,6 @@ pub mod GetWorkSpaceIdentifier;
 use std::sync::Arc;
 
 use parking_lot::{Mutex, RwLock};
-
 use Common::Error::Common as Error_Common;
 
 use crate::{

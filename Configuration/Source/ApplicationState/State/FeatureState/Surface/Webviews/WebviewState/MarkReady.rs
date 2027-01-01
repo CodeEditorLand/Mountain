@@ -1,10 +1,9 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::MarkReady: MarkReady
 
 impl WebviewsWebviewState {
-
 	/// Marks the webview `id` ready; answers whether the id was present.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
-	pub fn MarkReady(&self, id:&str) -> bool {
+	pub fn MarkReady(&self, id: &str) -> bool {
 		self.ActiveWebviews
 			.update(id, |_, Webview| {
 				Webview.MarkReady();
@@ -18,7 +17,7 @@ impl WebviewsWebviewState {
 	/// Under `ReactorSurfaceState` this is an `async fn`; the default mode
 	/// signature is the synchronous map update.
 	#[cfg(feature = "ReactorSurfaceState")]
-	pub async fn MarkReady(&self, id:&str) -> bool {
+	pub async fn MarkReady(&self, id: &str) -> bool {
 		self.Webviews.MarkReady(id).await
 	}
 }

@@ -31,7 +31,6 @@
 /// by-value implementation (identity, no clone), every other `Serialize`
 /// payload autorefs to the `&T` implementation and converts once.
 pub trait IntoPayload {
-
 	/// Convert `self` into the transport payload.
 	///
 	/// # Errors
@@ -41,12 +40,10 @@ pub trait IntoPayload {
 }
 
 impl IntoPayload for Value {
-
 	fn IntoPayload(self) -> Result<Value, String> { Ok(self) }
 }
 
-impl<T:Serialize> IntoPayload for &T {
-
+impl<T: Serialize> IntoPayload for &T {
 	fn IntoPayload(self) -> Result<Value, String> {
 		serde_json::to_value(self).map_err(|Error| Error.to_string())
 	}
@@ -60,14 +57,13 @@ impl<T:Serialize> IntoPayload for &T {
 /// # Errors
 ///
 /// Returns the transport error text (installed transport or Tauri emit).
-pub fn Fn<R:tauri::Runtime, P:Serialize>(
-	Handle:&AppHandle<R>,
+pub fn Fn<R: tauri::Runtime, P: Serialize>(
+	Handle: &AppHandle<R>,
 
-	Channel:&str,
+	Channel: &str,
 
-	Payload:P,
+	Payload: P,
 ) -> Result<(), String> {
-
 	match Active::Fn() {
 		Some(Transport) => Transport.Emit(Channel, Payload.IntoPayload()?),
 
@@ -81,9 +77,7 @@ pub fn Fn<R:tauri::Runtime, P:Serialize>(
 			if crate::IPC::SkyEmit::Coalesce::Coalescable(Channel) {
 				match crate::IPC::SkyEmit::Coalesce::Submit(
 					Handle,
-
 					Channel,
-
 					Payload.IntoPayload()?,
 				) {
 					Ok(()) => Ok(()),
@@ -96,7 +90,6 @@ pub fn Fn<R:tauri::Runtime, P:Serialize>(
 				}
 			} else if let Some(Target) =
 				crate::IPC::SkyEmit::Coalesce::TargetOf(Channel)
-
 			{
 				Handle
 					.emit_to(Target, Channel, &Payload)
@@ -111,12 +104,13 @@ pub fn Fn<R:tauri::Runtime, P:Serialize>(
 }
 
 use serde::Serialize;
-
 use serde_json::Value;
-
 use tauri::{AppHandle, Emitter};
 
 use super::{
-	super::Contract::{RendererTransport, RendererTransport::ContractRendererTransport as _},
+	super::Contract::{
+		RendererTransport,
+		RendererTransport::ContractRendererTransport as _,
+	},
 	Active,
 };

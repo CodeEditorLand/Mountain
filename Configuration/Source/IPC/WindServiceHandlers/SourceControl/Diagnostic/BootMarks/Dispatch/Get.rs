@@ -4,8 +4,7 @@
 ///
 /// Answers an empty array when the pending table is poisoned, the emit fails,
 /// the response channel closes or the timeout expires.
-pub async fn Fn(ApplicationHandle:tauri::AppHandle) -> Result<Value, String> {
-
+pub async fn Fn(ApplicationHandle: tauri::AppHandle) -> Result<Value, String> {
 	let RequestID = Hosted::Identity::UUID::Mint();
 
 	let (Sender, Receiver) = oneshot::channel::<Value>();
@@ -22,7 +21,6 @@ pub async fn Fn(ApplicationHandle:tauri::AppHandle) -> Result<Value, String> {
 
 	match ApplicationHandle.emit::<Value>(
 		super::super::Contract::RequestChannel::Const,
-
 		json!({ "requestID": RequestID }),
 	) {
 		Ok(_) => {},
@@ -64,7 +62,6 @@ pub async fn Fn(ApplicationHandle:tauri::AppHandle) -> Result<Value, String> {
 
 			dev_log!(
 				"diagnostic",
-
 				"getBootMarks: timed out waiting for webview"
 			);
 
@@ -74,9 +71,7 @@ pub async fn Fn(ApplicationHandle:tauri::AppHandle) -> Result<Value, String> {
 }
 
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use tokio::sync::oneshot;
 
 use crate::dev_log;

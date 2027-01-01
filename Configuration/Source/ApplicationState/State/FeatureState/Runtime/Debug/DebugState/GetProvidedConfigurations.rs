@@ -2,12 +2,11 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl DebugDebugStateRow {
-
 	/// Returns the cached configurations provided for `DebugType`.
 	pub fn GetProvidedConfigurations(
 		&self,
 
-		DebugType:&str,
+		DebugType: &str,
 	) -> Option<Vec<serde_json::Value>> {
 		self.ProvidedConfigurations
 			.read(DebugType, |_, Entry| Entry.as_array().cloned())
@@ -17,12 +16,11 @@ impl DebugDebugStateRow {
 
 #[cfg(feature = "ReactorDebug")]
 impl DebugDebugStateRow {
-
 	/// Returns the cached configurations provided for `DebugType`.
 	pub fn GetProvidedConfigurations(
 		&self,
 
-		DebugType:&str,
+		DebugType: &str,
 	) -> Option<Vec<serde_json::Value>> {
 		self.Registry.Read(|Snapshot| {
 			Snapshot
@@ -34,9 +32,9 @@ impl DebugDebugStateRow {
 }
 
 use std::sync::{
-		Arc,
-		atomic::{AtomicU64, Ordering},
-	};
+	Arc,
+	atomic::{AtomicU64, Ordering},
+};
 
 use parking_lot::Mutex;
 

@@ -1,7 +1,6 @@
 /// What `Begin` wants the caller to do next.
 #[derive(Clone, Debug, PartialEq)]
 pub enum ServerBegin {
-
 	/// Reply to the renderer with these exact frame bytes.
 	Reply(Vec<u8>),
 
@@ -9,19 +8,19 @@ pub enum ServerBegin {
 	/// `Finish_*` call.
 	Call {
 		/// Request id from the client.
-		ID:i64,
+		ID: i64,
 
 		/// Promise or EventListen.
-		Kind:CallKind,
+		Kind: CallKind,
 
 		/// Vanilla channel name.
-		Channel:String,
+		Channel: String,
 
 		/// Command (Promise) or event name (EventListen).
-		Command:String,
+		Command: String,
 
 		/// Decoded JSON argument.
-		Arg:Value,
+		Arg: Value,
 	},
 
 	/// Nothing to send back (cancel/dispose, client response).
@@ -29,7 +28,6 @@ pub enum ServerBegin {
 }
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::Value;
 
 use crate::IPC::ChannelServer::{
@@ -38,6 +36,9 @@ use crate::IPC::ChannelServer::{
 		Shape::{Frame::ShapeFrame as Frame, RequestType, ResponseType},
 	},
 	Registry,
-	Server::{Begin::ServerBegin as Begin, CallKind::ServerCallKind as CallKind},
+	Server::{
+		Begin::ServerBegin as Begin,
+		CallKind::ServerCallKind as CallKind,
+	},
 	VQL,
 };

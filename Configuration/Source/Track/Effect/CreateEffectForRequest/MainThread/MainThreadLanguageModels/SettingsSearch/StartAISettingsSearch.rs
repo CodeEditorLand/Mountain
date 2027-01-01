@@ -21,15 +21,14 @@
 /// send. With the feature off the original `ReverseRequestCancellable` /
 /// `Utilities::ReverseRequest` calls are unchanged.
 pub async fn Fn(
-	run_time:&Arc<ApplicationRunTime>,
+	run_time: &Arc<ApplicationRunTime>,
 
-	Query:String,
+	Query: String,
 
-	Option:Value,
+	Option: Value,
 
-	SearchID:Option<String>,
+	SearchID: Option<String>,
 ) -> Vec<Value> {
-
 	let State = &run_time
 		.Environment
 		.ApplicationState
@@ -37,18 +36,15 @@ pub async fn Fn(
 		.MainThread
 		.LanguageModels;
 
-	let mut Started:Vec<Value> = Vec::new();
+	let mut Started: Vec<Value> = Vec::new();
 
 	for Key in State.SettingsSearchProviders.Keys() {
 		if let Some(ID) = SearchID.as_deref() {
 			if super::Cancellation::IsSettingsSearchCancelled::Fn(ID) {
 				dev_log!(
 					"mainthread",
-
 					"[MainThreadLanguageModels] AI settings search {} cancelled before provider {}",
-
 					ID,
-
 					Key
 				);
 
@@ -83,24 +79,17 @@ pub async fn Fn(
 		let Outcome = if let Some(ID) = SearchID.as_deref() {
 			super::ReverseRequestCancellable::Fn(
 				run_time,
-
 				"ExtHostAiSettingsSearch$startSearch",
-
 				Parameters,
-
 				15000,
-
 				super::Cancellation::SettingsSearchSignal::Fn(ID),
 			)
 			.await
 		} else {
 			ReverseRequest(
 				run_time,
-
 				"ExtHostAiSettingsSearch$startSearch",
-
 				Parameters,
-
 				15000,
 			)
 			.await

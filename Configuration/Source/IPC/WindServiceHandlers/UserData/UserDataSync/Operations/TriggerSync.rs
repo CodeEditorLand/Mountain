@@ -1,8 +1,9 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::Operations::TriggerSync: fn
 
 /// `userDataAutoSync:triggerSync`.
-pub fn Fn(_Arguments:&[serde_json::Value]) -> Result<serde_json::Value, String> {
-
+pub fn Fn(
+	_Arguments: &[serde_json::Value],
+) -> Result<serde_json::Value, String> {
 	if super::super::State::UsableStore::Fn().is_none() {
 		return Ok(serde_json::Value::Null);
 	}

@@ -17,58 +17,57 @@ use super::Outcome::TerminalOutcome;
 /// Typed events emitted by `GitProcessActor`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Event {
-
 	/// The invocation was admitted with a free concurrency slot.
-	Admitted { Token:u64, Generation:u64 },
+	Admitted { Token: u64, Generation: u64 },
 
 	/// The invocation was appended to the bounded FIFO queue.
-	Queued { Token:u64, Generation:u64, Depth:usize },
+	Queued { Token: u64, Generation: u64, Depth: usize },
 
 	/// A queued invocation was admitted when a slot freed.
-	Promoted { Token:u64, Generation:u64 },
+	Promoted { Token: u64, Generation: u64 },
 
 	/// The invocation was refused because the queue was full.
-	RejectedOverloaded { Token:u64, Generation:u64 },
+	RejectedOverloaded { Token: u64, Generation: u64 },
 
 	/// The invocation was refused because its actor token is already tracked.
-	DuplicateToken { Token:u64 },
+	DuplicateToken { Token: u64 },
 
 	/// A command was refused because the actor is closed.
-	RefusedClosed { Token:Option<u64> },
+	RefusedClosed { Token: Option<u64> },
 
 	/// The worker registered the spawned PID.
-	Started { Token:u64, Generation:u64, PID:u32 },
+	Started { Token: u64, Generation: u64, PID: u32 },
 
 	/// The invocation settled with the applied terminal classification.
 	Completed {
-		Token:u64,
+		Token: u64,
 
-		Generation:u64,
+		Generation: u64,
 
-		Terminal:TerminalOutcome,
+		Terminal: TerminalOutcome,
 
-		PID:Option<u32>,
+		PID: Option<u32>,
 	},
 
 	/// A queued invocation was cancelled before it started.
-	Cancelled { Token:u64, Generation:u64, Queued:bool },
+	Cancelled { Token: u64, Generation: u64, Queued: bool },
 
 	/// Cancellation was requested for a running invocation.
-	CancelRequested { Token:u64, Generation:u64, PID:Option<u32> },
+	CancelRequested { Token: u64, Generation: u64, PID: Option<u32> },
 
 	/// A wire operation id cancellation was processed.
-	CancelByID { OperationID:String, Matched:usize, QueuedCancelled:usize },
+	CancelByID { OperationID: String, Matched: usize, QueuedCancelled: usize },
 
 	/// A completion or PID report did not match a tracked token/generation.
-	StaleCompletion { Token:u64, Generation:u64 },
+	StaleCompletion { Token: u64, Generation: u64 },
 
 	/// An admitted invocation was abandoned because its caller disappeared
 	/// before a worker could take ownership.
-	Abandoned { Token:u64, Generation:u64 },
+	Abandoned { Token: u64, Generation: u64 },
 
 	/// A snapshot of `Entries` tracked invocations was taken.
-	SnapshotTaken { Entries:usize },
+	SnapshotTaken { Entries: usize },
 
 	/// The actor closed to new invocations and signalled tracked work.
-	Shutdown { Cancelled:usize, Queued:usize },
+	Shutdown { Cancelled: usize, Queued: usize },
 }

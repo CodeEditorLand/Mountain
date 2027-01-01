@@ -1,2 +1,2 @@
 /// `VSBuffer`.
-pub const Const:u8 = 3;
+pub const Const: u8 = 3;

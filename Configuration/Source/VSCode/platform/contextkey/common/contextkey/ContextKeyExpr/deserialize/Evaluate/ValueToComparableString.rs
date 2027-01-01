@@ -4,8 +4,7 @@
 /// `String(value)` does: `null` -> `"null"`, booleans and numbers use their
 /// JavaScript spelling, arrays join their elements with `,` (a `null` element
 /// becomes empty) and any object becomes `"[object Object]"`.
-pub(super) fn Fn(ContextValue:&Value) -> String {
-
+pub(super) fn Fn(ContextValue: &Value) -> String {
 	match ContextValue {
 		Value::Null => "null".to_string(),
 

@@ -2,8 +2,7 @@
 
 /// Sends `ExtHostTelemetry$onDidChangeTelemetryLevel` after the telemetry
 /// setting changed. Send failures are logged and swallowed.
-pub async fn Fn(Environment:&MountainEnvironment) {
-
+pub async fn Fn(Environment: &MountainEnvironment) {
 	M!(Vine::Client::Dispatch::SendNotification::Fn(
 		"cocoon-main".to_string(),
 
@@ -20,7 +19,11 @@ pub async fn Fn(Environment:&MountainEnvironment) {
 		)));
 }
 
-use std::{collections::hash_map::DefaultHasher, hash::{Hash, Hasher}, sync::OnceLock};
+use std::{
+	collections::hash_map::DefaultHasher,
+	hash::{Hash, Hasher},
+	sync::OnceLock,
+};
 
 use Common::{
 	Environment::Values::DTO::{
@@ -29,18 +32,13 @@ use Common::{
 	},
 	Error::Common as Error_Common,
 };
-
 use async_trait::async_trait;
-
 use serde_json::Value;
-
 use tauri::Manager;
-
 use url::Url;
 
 use crate::Environment::{
 	MountainEnvironment::{MountainEnvironment, SubscriptionProvider},
 	Terminal,
 };
-
 use super::TelemetryLevelPayload;

@@ -1,10 +1,9 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Operations::GetCustomEditorDocumentByHandle: leaf
 
 /// Returns the document state owning a live webview handle.
-pub fn Fn(Handle:&str) -> Option<CustomEditorDocumentState> {
-
+pub fn Fn(Handle: &str) -> Option<CustomEditorDocumentState> {
 	WithDocuments(|Documents| {
-		let Entries:Vec<(String, CustomEditorDocumentState)> =
+		let Entries: Vec<(String, CustomEditorDocumentState)> =
 			Documents.range_cloned::<String, _>(..).collect();
 
 		Entries
@@ -24,13 +23,9 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
-
 use url::Url;
 
 use super::super::super::{
@@ -38,7 +33,6 @@ use super::super::super::{
 	State::WithDocuments::Fn as WithDocuments,
 	Types::CustomEditorDocumentState::TypesCustomEditorDocumentState as CustomEditorDocumentState,
 };
-
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::DocumentCustomDocumentStateDTO as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,

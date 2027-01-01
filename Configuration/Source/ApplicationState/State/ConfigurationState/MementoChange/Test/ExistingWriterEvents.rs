@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -11,10 +10,10 @@ fn Fn() {
 	Runtime.block_on(async {
 		let State = ConfigurationState::default();
 
-		let GlobalEvents:Arc<Mutex<Vec<Event>>> =
+		let GlobalEvents: Arc<Mutex<Vec<Event>>> =
 			Arc::new(Mutex::new(Vec::new()));
 
-		let WorkspaceEvents:Arc<Mutex<Vec<Event>>> =
+		let WorkspaceEvents: Arc<Mutex<Vec<Event>>> =
 			Arc::new(Mutex::new(Vec::new()));
 
 		let _GlobalSubscription = {
@@ -30,9 +29,7 @@ fn Fn() {
 
 			State.OnDidChangeMementoValue(
 				Scope::WorkSpace,
-
 				None,
-
 				move |Event| {
 					Sink.lock().expect("events lock").push(Event.clone());
 				},
@@ -73,7 +70,6 @@ fn Fn() {
 		{
 			State.SetGlobalMemento(BBTreeMap::from([
 				("legacy".to_string(), json!(2)),
-
 				("added".to_string(), json!(3)),
 			]));
 		}
@@ -83,7 +79,6 @@ fn Fn() {
 			State
 				.SetGlobalMemento(BBTreeMap::from([
 					("legacy".to_string(), json!(2)),
-
 					("added".to_string(), json!(3)),
 				]))
 				.await;
@@ -96,17 +91,13 @@ fn Fn() {
 
 			assert!(Events.iter().any(|Event| {
 				Event.Body.Key.as_deref() == Some("legacy")
-
 					&& Event.Body.OldValue == Some(json!(1))
-
 					&& Event.Body.NewValue == Some(json!(2))
 			}));
 
 			assert!(Events.iter().any(|Event| {
 				Event.Body.Key.as_deref() == Some("added")
-
 					&& Event.Body.OldValue.is_none()
-
 					&& Event.Body.NewValue == Some(json!(3))
 			}));
 		}
@@ -175,7 +166,6 @@ fn Fn() {
 		{
 			State.SetWorkSpaceMemento(BBTreeMap::from([(
 				"w".to_string(),
-
 				json!("replaced"),
 			)]));
 
@@ -187,7 +177,6 @@ fn Fn() {
 			State
 				.SetWorkSpaceMemento(BBTreeMap::from([(
 					"w".to_string(),
-
 					json!("replaced"),
 				)]))
 				.await;
@@ -216,6 +205,7 @@ fn Fn() {
 use std::sync::{Arc, Mutex};
 
 use serde_json::json;
+use bbtree::unsync::BBTreeMap;
 
 use crate::ApplicationState::State::ConfigurationState::{
 	MementoChange::{
@@ -225,5 +215,3 @@ use crate::ApplicationState::State::ConfigurationState::{
 	},
 	StateConfigurationState as ConfigurationState,
 };
-
-use bbtree::unsync::BBTreeMap;

@@ -2,16 +2,14 @@
 
 #[cfg(not(feature = "ReactorUIState"))]
 impl StateUIState {
-
 	/// Adds a pending user interface request.
 	pub fn AddPendingRequest(
 		&self,
 
-		id:String,
+		id: String,
 
-		sender:tokio::sync::oneshot::Sender<
+		sender: tokio::sync::oneshot::Sender<
 			Result<serde_json::Value, Error_Common::ErrorCommon>,
-
 		>,
 	) {
 		let mut guard = self.PendingUserInterfaceRequest.lock();
@@ -24,7 +22,6 @@ impl StateUIState {
 
 #[cfg(feature = "ReactorUIState")]
 impl StateUIState {
-
 	/// Adds a pending user interface request.
 	///
 	/// # Reactor mode
@@ -37,11 +34,10 @@ impl StateUIState {
 	pub async fn AddPendingRequest(
 		&self,
 
-		id:String,
+		id: String,
 
-		sender:tokio::sync::oneshot::Sender<
+		sender: tokio::sync::oneshot::Sender<
 			Result<serde_json::Value, Error_Common::ErrorCommon>,
-
 		>,
 	) {
 		self.PendingUserInterfaceRequest.Add(id, sender).await;
@@ -55,8 +51,6 @@ use std::sync::Arc;
 
 #[cfg(not(feature = "ReactorUIState"))]
 use parking_lot::Mutex;
-
 use Common::Error::Common as Error_Common;
 
 use crate::{ApplicationState::State::UIState::StateUIState, dev_log};
-

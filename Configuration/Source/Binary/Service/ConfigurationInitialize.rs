@@ -20,14 +20,12 @@
 /// Returns `Err("Failed to initialize and merge configurations: <Error>")`
 /// when the configuration provider fails; the error is also logged.
 pub async fn Fn(
-	Environment:&std::sync::Arc<MountainEnvironment>,
+	Environment: &std::sync::Arc<MountainEnvironment>,
 ) -> Result<(), String> {
-
 	match initialize_and_merge_configurations(Environment).await {
 		Ok(()) => {
 			dev_log!(
 				"config",
-
 				"[Config] [Initialize] Configuration initialized and merged \
 				 successfully."
 			);

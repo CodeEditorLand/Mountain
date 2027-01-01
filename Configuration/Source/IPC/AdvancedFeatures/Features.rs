@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `AdvancedFeaturesFeatures`: shared advanced-feature state holding the runtime handle, the
-//!   cumulative `PerformanceStats`, the collaboration-session map and the
-//!   `MessageCache`.
+//! - `AdvancedFeaturesFeatures`: shared advanced-feature state holding the
+//!   runtime handle, the cumulative `PerformanceStats`, the
+//!   collaboration-session map and the `MessageCache`.
 //! - `StartMonitoring() -> Result<(), String>`: spawns the three monitor tasks
 //!   (`MonitorPerformance`, `CleanupCache`, `MonitorCollaborationSessions`) and
 //!   returns `Ok(())`.
@@ -27,9 +27,10 @@
 //! - `StartMonitoring` spawns detached tasks; a panicking monitor is not
 //!   reported to the caller.
 //!
-//! Cohesive mechanism: `AdvancedFeaturesFeatures`, `SessionIdleTimeoutSeconds::Const` and
-//! `PublishActiveSessions::Fn` share the collaboration-session map; the const
-//! and the free helper exist only for `MonitorCollaborationSessions`.
+//! Cohesive mechanism: `AdvancedFeaturesFeatures`,
+//! `SessionIdleTimeoutSeconds::Const` and `PublishActiveSessions::Fn` share the
+//! collaboration-session map; the const and the free helper exist only for
+//! `MonitorCollaborationSessions`.
 
 #[path = "Features/Lifecycle.rs"]
 pub mod Lifecycle;
@@ -46,9 +47,8 @@ pub mod Metrics;
 /// Shared advanced-feature state; clones share the same maps and counters.
 #[derive(Clone)]
 pub struct AdvancedFeaturesFeatures {
-
 	/// Runtime handle used to emit Tauri events.
-	pub(in crate::IPC::AdvancedFeatures) runtime:Arc<ApplicationRunTime>,
+	pub(in crate::IPC::AdvancedFeatures) runtime: Arc<ApplicationRunTime>,
 
 	/// Cumulative performance counters behind a mutex.
 	pub(in crate::IPC::AdvancedFeatures) performance_stats:
@@ -59,7 +59,8 @@ pub struct AdvancedFeaturesFeatures {
 		Arc<BBTreeMap<String, CollaborationSession>>,
 
 	/// Message cache behind a mutex.
-	pub(in crate::IPC::AdvancedFeatures) message_cache:Arc<Mutex<MessageCache>>,
+	pub(in crate::IPC::AdvancedFeatures) message_cache:
+		Arc<Mutex<MessageCache>>,
 }
 
 #[path = "Features/SessionIdleTimeoutSeconds.rs"]
@@ -71,10 +72,12 @@ pub mod PublishActiveSessions;
 #[path = "Features/Test.rs"]
 pub mod Test;
 
-use std::{sync::{Arc, Mutex}, time::{Duration, SystemTime}};
+use std::{
+	sync::{Arc, Mutex},
+	time::{Duration, SystemTime},
+};
 
 use bbtree::BBTreeMap;
-
 use tauri::Emitter;
 
 use crate::{

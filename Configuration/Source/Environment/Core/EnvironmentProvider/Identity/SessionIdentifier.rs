@@ -1,9 +1,13 @@
 //! # LibraryMountain::Environment::Core::EnvironmentProvider::Identity::SessionIdentifier: static
 
 /// Process-lifetime session identifier.
-pub(crate) static Const:OnceLock<String> = OnceLock::new();
+pub(crate) static Const: OnceLock<String> = OnceLock::new();
 
-use std::{collections::hash_map::DefaultHasher, hash::{Hash, Hasher}, sync::OnceLock};
+use std::{
+	collections::hash_map::DefaultHasher,
+	hash::{Hash, Hasher},
+	sync::OnceLock,
+};
 
 use Common::{
 	Environment::Values::DTO::{
@@ -12,15 +16,10 @@ use Common::{
 	},
 	Error::Common as Error_Common,
 };
-
 use async_trait::async_trait;
-
 use serde_json::Value;
-
 use tauri::Manager;
-
 use url::Url;
 
 use super::super::super::{MountainEnvironment, SubscriptionProvider};
-
 use crate::Environment::Terminal;

@@ -31,12 +31,11 @@
 /// Returns `Err(String)` when a path is empty, base64 decoding fails, a
 /// byte-array content is passed to `WriteFile`, or a reader/writer call
 /// fails.
-pub fn Fn<R:Runtime>(
-	MethodName:&str,
+pub fn Fn<R: Runtime>(
+	MethodName: &str,
 
-	Parameters:Value,
+	Parameters: Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		"FileSystem.ReadFile" | "readFile" => {
 			effect!(run_time, {
@@ -44,7 +43,6 @@ pub fn Fn<R:Runtime>(
 
 				super::Paths::RequireNonEmptyPath::Fn(
 					"FileSystem.ReadFile",
-
 					path_str,
 				)?;
 
@@ -61,7 +59,7 @@ pub fn Fn<R:Runtime>(
 					return Ok(json!(payload));
 				}
 
-				let fs_reader:Arc<dyn Reader::ContractReader> =
+				let fs_reader: Arc<dyn Reader::ContractReader> =
 					run_time.Environment.Require();
 
 				let path = super::Paths::LocalPathOf::Fn(path_str);
@@ -80,7 +78,6 @@ pub fn Fn<R:Runtime>(
 
 				super::Paths::RequireNonEmptyPath::Fn(
 					"FileSystem.WriteFile",
-
 					path_str,
 				)?;
 
@@ -112,7 +109,7 @@ pub fn Fn<R:Runtime>(
 					_ => vec![],
 				};
 
-				let fs_writer:Arc<dyn Writer::ContractWriter> =
+				let fs_writer: Arc<dyn Writer::ContractWriter> =
 					run_time.Environment.Require();
 
 				M!(fs_writer
@@ -129,11 +126,10 @@ pub fn Fn<R:Runtime>(
 
 				super::Paths::RequireNonEmptyPath::Fn(
 					"FileSystem.ReadDirectory",
-
 					path_str,
 				)?;
 
-				let fs_reader:Arc<dyn Reader::ContractReader> =
+				let fs_reader: Arc<dyn Reader::ContractReader> =
 					run_time.Environment.Require();
 
 				let path = super::Paths::LocalPathOf::Fn(path_str);
@@ -154,11 +150,10 @@ pub fn Fn<R:Runtime>(
 				// ReadFile, WriteFile, ReadDirectory ordering.
 				super::Paths::RequireNonEmptyPath::Fn(
 					"FileSystem.Stat",
-
 					path_str,
 				)?;
 
-				let fs_reader:Arc<dyn Reader::ContractReader> =
+				let fs_reader: Arc<dyn Reader::ContractReader> =
 					run_time.Environment.Require();
 
 				let path = super::Paths::LocalPathOf::Fn(path_str);
@@ -173,7 +168,7 @@ pub fn Fn<R:Runtime>(
 
 		"FileSystem.CreateDirectory" => {
 			effect!(run_time, {
-				let fs_writer:Arc<dyn Writer::ContractWriter> =
+				let fs_writer: Arc<dyn Writer::ContractWriter> =
 					run_time.Environment.Require();
 
 				let path_str = StrAt(&Parameters, 0);
@@ -190,7 +185,7 @@ pub fn Fn<R:Runtime>(
 
 		"FileSystem.Delete" => {
 			effect!(run_time, {
-				let fs_writer:Arc<dyn Writer::ContractWriter> =
+				let fs_writer: Arc<dyn Writer::ContractWriter> =
 					run_time.Environment.Require();
 
 				let path_str = StrAt(&Parameters, 0);
@@ -209,7 +204,7 @@ pub fn Fn<R:Runtime>(
 
 		"FileSystem.Rename" => {
 			effect!(run_time, {
-				let fs_writer:Arc<dyn Writer::ContractWriter> =
+				let fs_writer: Arc<dyn Writer::ContractWriter> =
 					run_time.Environment.Require();
 
 				let source = StrAt(&Parameters, 0);
@@ -232,7 +227,7 @@ pub fn Fn<R:Runtime>(
 
 		"FileSystem.Copy" => {
 			effect!(run_time, {
-				let fs_writer:Arc<dyn Writer::ContractWriter> =
+				let fs_writer: Arc<dyn Writer::ContractWriter> =
 					run_time.Environment.Require();
 
 				let source = StrAt(&Parameters, 0);
@@ -293,11 +288,8 @@ pub fn Fn<R:Runtime>(
 
 				dev_log!(
 					"fs",
-
 					"[ensureActivation] scheme '{}' registered={}; acknowledged",
-
 					Scheme,
-
 					Registered
 				);
 
@@ -339,9 +331,7 @@ pub fn Fn<R:Runtime>(
 				// transport closed is an expected failure
 				let _ = crate::IPC::SkyEmit::LogSkyEmit(
 					&run_time.Environment.ApplicationHandle,
-
 					"sky://vfs/fileChange",
-
 					json!({ "changes": Changes, "handle": Handle }),
 				);
 
@@ -370,9 +360,7 @@ pub fn Fn<R:Runtime>(
 				// transport closed is an expected failure
 				let _ = crate::IPC::SkyEmit::LogSkyEmit(
 					&run_time.Environment.ApplicationHandle,
-
 					"sky://editor/openDocument",
-
 					json!({
 						"preserveFocus": false,
 						"uri": URI,
@@ -395,15 +383,12 @@ pub fn Fn<R:Runtime>(
 use std::sync::Arc;
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
-
 use Common::{
 	Environment::Requires::EnvironmentRequires as _,
 	FileSystem::{Reader, Writer},
 	IPC::Provider::IPCProviderTrait as _,
 };
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Runtime};
 
 use crate::{

@@ -1,11 +1,8 @@
 //! # LibraryMountain::ApplicationState::DTO::Document::CustomDocumentStateDTO::MaxEditsPerDocument: MaxEditsPerDocument
 
 /// Maximum number of edits to track per document
-pub(crate) const Const:usize = 1000;
-
+pub(crate) const Const: usize = 1000;
 
 use serde::{Deserialize, Serialize};
-
 use url::Url;
-
 use Common::Utility::URLSerializationHelper;

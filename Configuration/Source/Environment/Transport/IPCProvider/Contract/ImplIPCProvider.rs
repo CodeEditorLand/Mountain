@@ -2,16 +2,15 @@
 
 #[async_trait]
 impl IPC::Provider::IPCProviderTrait for MountainEnvironment {
-
 	/// Sends a fire-and-forget notification to a specified sidecar.
 	async fn SendNotificationToSideCar(
 		&self,
 
-		SideCarIdentifier:String,
+		SideCarIdentifier: String,
 
-		Method:String,
+		Method: String,
 
-		Parameters:Value,
+		Parameters: Value,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		#[cfg(feature = "ReactorBestEffort")]
 		{
@@ -19,9 +18,7 @@ impl IPC::Provider::IPCProviderTrait for MountainEnvironment {
 
 			let Submitted = super::super::ReactorBestEffort::Submit::Fn(
 				SideCarIdentifier.clone(),
-
 				Method.clone(),
-
 				Parameters,
 			);
 
@@ -31,7 +28,6 @@ impl IPC::Provider::IPCProviderTrait for MountainEnvironment {
 			let Answer =
 				match Hosted::Execution::Recovery::Outcome::Failure_Detail(
 					&Submitted,
-
 					"notification submission failed",
 				) {
 					Some(Description) => {
@@ -81,9 +77,7 @@ impl IPC::Provider::IPCProviderTrait for MountainEnvironment {
 					true => {
 						match Client::Dispatch::SendNotification::Fn(
 							SideCarIdentifier.clone(),
-
 							Method.clone(),
-
 							Parameters,
 						)
 						.await
@@ -93,9 +87,8 @@ impl IPC::Provider::IPCProviderTrait for MountainEnvironment {
 							Err(Error) => {
 								(
 									"error",
-
 									Err(Error_Common::ErrorCommon::IPCError {
-										Description:Error.to_string(),
+										Description: Error.to_string(),
 									}),
 								)
 							},
@@ -105,19 +98,15 @@ impl IPC::Provider::IPCProviderTrait for MountainEnvironment {
 					false => {
 						let Depth = Queue::Operations::Enqueue::Fn(
 							&SideCarIdentifier,
-
 							Method.clone(),
-
 							Parameters,
 						);
 
 						dev_log!(
 							"ipc",
-
 							"sidecar '{}' not connected; queued notification \
 						 (depth {})",
 							SideCarIdentifier,
-
 							Depth
 						);
 
@@ -159,9 +148,9 @@ impl IPC::Provider::IPCProviderTrait for MountainEnvironment {
 	async fn SendNotificationBatchToSideCar(
 		&self,
 
-		SideCarIdentifier:String,
+		SideCarIdentifier: String,
 
-		Notifications:Vec<(String, Value)>,
+		Notifications: Vec<(String, Value)>,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		#[cfg(feature = "ReactorBestEffort")]
 		{
@@ -169,28 +158,27 @@ impl IPC::Provider::IPCProviderTrait for MountainEnvironment {
 
 			let mut Outcome = "accepted";
 
-			let mut Answer:Result<(), Error_Common::ErrorCommon> = Ok(());
+			let mut Answer: Result<(), Error_Common::ErrorCommon> = Ok(());
 
 			for (Method, Parameters) in Notifications {
 				let Submitted = super::super::ReactorBestEffort::Submit::Fn(
 					SideCarIdentifier.clone(),
-
 					Method,
-
 					Parameters,
 				);
 
 				if let Some(Description) =
 					Hosted::Execution::Recovery::Outcome::Failure_Detail(
 						&Submitted,
-
 						"notification batch submission failed",
 					) {
 					Outcome = Hosted::Execution::Recovery::Outcome::Label(
 						Submitted.kind(),
 					);
 
-					Answer = Err(Error_Common::ErrorCommon::IPCError { Description });
+					Answer = Err(Error_Common::ErrorCommon::IPCError {
+						Description,
+					});
 
 					break;
 				}
@@ -233,16 +221,15 @@ impl IPC::Provider::IPCProviderTrait for MountainEnvironment {
 						if let Err(Error) =
 							Client::Dispatch::SendNotification::Fn(
 								SideCarIdentifier.clone(),
-
 								Method,
-
 								Parameters,
 							)
 							.await
 						{
-							Failure = Some(Error_Common::ErrorCommon::IPCError {
-								Description:Error.to_string(),
-							});
+							Failure =
+								Some(Error_Common::ErrorCommon::IPCError {
+									Description: Error.to_string(),
+								});
 
 							break;
 						}
@@ -258,17 +245,14 @@ impl IPC::Provider::IPCProviderTrait for MountainEnvironment {
 				false => {
 					let Depth = Queue::Operations::EnqueueBatch::Fn(
 						&SideCarIdentifier,
-
 						Notifications,
 					);
 
 					dev_log!(
 						"ipc",
-
 						"sidecar '{}' not connected; queued notification batch \
 					 (depth {})",
 						SideCarIdentifier,
-
 						Depth
 					);
 
@@ -310,23 +294,20 @@ impl IPC::Provider::IPCProviderTrait for MountainEnvironment {
 	async fn SendRequestToSideCar(
 		&self,
 
-		SideCarIdentifier:String,
+		SideCarIdentifier: String,
 
-		Method:String,
+		Method: String,
 
-		Parameters:Value,
+		Parameters: Value,
 
-		TimeoutMilliseconds:u64,
+		TimeoutMilliseconds: u64,
 	) -> Result<Value, Error_Common::ErrorCommon> {
 		let Start = crate::IPC::DevLog::NowNano::Fn();
 
 		let Answer = SendRequestRaw(
 			&SideCarIdentifier,
-
 			Method.clone(),
-
 			Parameters,
-
 			TimeoutMilliseconds,
 		)
 		.await;
@@ -336,11 +317,8 @@ impl IPC::Provider::IPCProviderTrait for MountainEnvironment {
 
 		RecordRequestSpan(
 			&SideCarIdentifier,
-
 			&Method,
-
 			Start,
-
 			match &Answer {
 				Ok(_) => "ok",
 
@@ -357,27 +335,23 @@ impl IPC::Provider::IPCProviderTrait for MountainEnvironment {
 	async fn SendRequestToSideCarCancellable(
 		&self,
 
-		SideCarIdentifier:String,
+		SideCarIdentifier: String,
 
-		Method:String,
+		Method: String,
 
-		Parameters:Value,
+		Parameters: Value,
 
-		TimeoutMilliseconds:u64,
+		TimeoutMilliseconds: u64,
 
-		CancelSignal:watch::Receiver<bool>,
+		CancelSignal: watch::Receiver<bool>,
 	) -> Result<Value, Error_Common::ErrorCommon> {
 		let Start = crate::IPC::DevLog::NowNano::Fn();
 
 		let (Answer, Outcome) = SendRequestCancellableRaw(
 			&SideCarIdentifier,
-
 			Method.clone(),
-
 			Parameters,
-
 			TimeoutMilliseconds,
-
 			CancelSignal,
 		)
 		.await;
@@ -396,27 +370,23 @@ impl IPC::Provider::IPCProviderTrait for MountainEnvironment {
 	async fn SendRequestToSideCarWithPriority(
 		&self,
 
-		SideCarIdentifier:String,
+		SideCarIdentifier: String,
 
-		Method:String,
+		Method: String,
 
-		Parameters:Value,
+		Parameters: Value,
 
-		TimeoutMilliseconds:u64,
+		TimeoutMilliseconds: u64,
 
-		Priority:u8,
+		Priority: u8,
 	) -> Result<Value, Error_Common::ErrorCommon> {
 		let Start = crate::IPC::DevLog::NowNano::Fn();
 
 		let Answer = SendRequestWithPriority(
 			&SideCarIdentifier,
-
 			Method.clone(),
-
 			Parameters,
-
 			TimeoutMilliseconds,
-
 			Priority,
 		)
 		.await;
@@ -426,11 +396,8 @@ impl IPC::Provider::IPCProviderTrait for MountainEnvironment {
 
 		RecordRequestSpan(
 			&SideCarIdentifier,
-
 			&Method,
-
 			Start,
-
 			match &Answer {
 				Ok(_) => "ok",
 
@@ -447,27 +414,23 @@ impl IPC::Provider::IPCProviderTrait for MountainEnvironment {
 	async fn SendRequestToSideCarDeduplicated(
 		&self,
 
-		SideCarIdentifier:String,
+		SideCarIdentifier: String,
 
-		Method:String,
+		Method: String,
 
-		Parameters:Value,
+		Parameters: Value,
 
-		TimeoutMilliseconds:u64,
+		TimeoutMilliseconds: u64,
 
-		DeduplicationKey:String,
+		DeduplicationKey: String,
 	) -> Result<Value, Error_Common::ErrorCommon> {
 		let Start = crate::IPC::DevLog::NowNano::Fn();
 
 		let Answer = SendRequestDeduplicated(
 			SideCarIdentifier.clone(),
-
 			Method.clone(),
-
 			Parameters,
-
 			TimeoutMilliseconds,
-
 			DeduplicationKey,
 		)
 		.await;
@@ -477,11 +440,8 @@ impl IPC::Provider::IPCProviderTrait for MountainEnvironment {
 
 		RecordRequestSpan(
 			&SideCarIdentifier,
-
 			&Method,
-
 			Start,
-
 			match &Answer {
 				Ok(_) => "ok",
 
@@ -496,20 +456,20 @@ impl IPC::Provider::IPCProviderTrait for MountainEnvironment {
 }
 
 use std::sync::{
-		Arc,
-		Mutex,
-		OnceLock,
-		atomic::{AtomicU64, Ordering},
-	};
+	Arc,
+	Mutex,
+	OnceLock,
+	atomic::{AtomicU64, Ordering},
+};
 
-use Common::{Error::Common as Error_Common, IPC, IPC::Provider::IPCProviderTrait as _};
-
+use Common::{
+	Error::Common as Error_Common,
+	IPC,
+	IPC::Provider::IPCProviderTrait as _,
+};
 use async_trait::async_trait;
-
 use serde_json::Value;
-
 use tokio::sync::{OwnedSemaphorePermit, Semaphore, oneshot, watch};
-
 use Vine::Client;
 
 use super::super::{
@@ -524,6 +484,4 @@ use super::super::{
 		WarnIfSlow::Fn as WarnIfSlow,
 	},
 };
-
 use crate::dev_log;
-

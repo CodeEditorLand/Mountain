@@ -40,8 +40,8 @@
 //!   executions) is stock-renderer-owned (`MainThreadNotebookKernels`); the
 //!   Mountain `Notebooks.Kernels`/`KernelSourceActions`/`Executions` state is
 //!   written only by `NotebookProvider` registrations and the live
-//!   `sky:notebook:*` helpers, and no refused `MainThreadNotebooks` arm
-//!   evicts kernels.
+//!   `sky:notebook:*` helpers, and no refused `MainThreadNotebooks` arm evicts
+//!   kernels.
 //! - Closed notebook documents are evicted by
 //!   `MainThreadNotebooks::Kernel::CloseNotebook::Fn` (Sky's
 //!   `sky:notebook:closed` IPC arm), which removes the document, its editors
@@ -252,7 +252,6 @@ macro_rules! MainThreadWriteSync {
 ///   feature.
 #[macro_export]
 macro_rules! MainThreadNext {
-
 	($Counter:expr) => {{
 		#[cfg(not(feature = "ReactorMainThread"))]
 		{
@@ -269,5 +268,4 @@ macro_rules! MainThreadNext {
 use std::sync::atomic::{AtomicU64, Ordering as AtomicOrdering};
 
 use parking_lot::Mutex;
-
 use serde_json::{Value, json};

@@ -29,8 +29,7 @@
 ///
 /// Returns `Err` when removal fails with a permission error that cannot be
 /// elevated, when `osascript` fails to spawn, or on any other removal error.
-pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
-
+pub async fn Fn(_Arguments: Vec<Value>) -> Result<Value, String> {
 	#[cfg(target_os = "windows")]
 	{
 		let Directory = super::super::Windows::Target_Dir();
@@ -39,9 +38,7 @@ pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 
 		dev_log!(
 			"shell-cmd",
-
 			"uninstallShellCommand: removing {}",
-
 			Target.display()
 		);
 
@@ -77,9 +74,7 @@ pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 
 		dev_log!(
 			"shell-cmd",
-
 			"uninstallShellCommand: removing {}",
-
 			Target.display()
 		);
 
@@ -105,17 +100,14 @@ pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
 						&Hosted::Process::Specification::New("osascript")
 							.With_Environment([(
 								"SH_TARGET",
-
 								Target.to_string_lossy().to_string(),
 							)])
 							.With_Arguments([
 								"-e",
-
 								"do shell script (\"rm -f \" & quoted form of \
 								 (system attribute \"SH_TARGET\")) with \
 								 administrator privileges",
 							]),
-
 						&Hosted::Process::Cancellation::New(),
 					)
 					.await
@@ -143,11 +135,9 @@ use serde_json::Value;
 
 #[cfg(target_os = "windows")]
 use super::CLIName::Const as CLIName;
-
 #[cfg(not(target_os = "windows"))]
 use super::{
 	CLIName::Const as CLIName,
 	SymlinkDirectory::Const as SymlinkDirectory,
 };
-
 use crate::dev_log;

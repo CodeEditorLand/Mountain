@@ -31,31 +31,28 @@
 /// Returns `"Failed to get children for tree view '<ViewID>': <Error>"` when
 /// the tree-view provider refuses the request.
 pub async fn GetTreeViewChildren(
-	ApplicationHandle:AppHandle<Wry>,
+	ApplicationHandle: AppHandle<Wry>,
 
-	_State:State<'_, Arc<ApplicationState>>,
+	_State: State<'_, Arc<ApplicationState>>,
 
-	ViewID:String,
+	ViewID: String,
 
-	ElementHandle:Option<String>,
+	ElementHandle: Option<String>,
 ) -> Result<Value, String> {
-
 	dev_log!(
 		"commands",
-
 		"getting TreeView children for '{}', element: {:?}",
-
 		ViewID,
-
 		ElementHandle
 	);
 
 	let RunTime =
 		ApplicationHandle.state::<Arc<ApplicationRunTime>>().inner().clone();
 
-	let Environment:Arc<MountainEnvironment> = RunTime.Environment.clone();
+	let Environment: Arc<MountainEnvironment> = RunTime.Environment.clone();
 
-	let TreeProvider:Arc<dyn TreeView::Provider::TreeViewProviderTrait> = Environment.Require();
+	let TreeProvider: Arc<dyn TreeView::Provider::TreeViewProviderTrait> =
+		Environment.Require();
 
 	match TreeProvider.GetChildren(ViewID.clone(), ElementHandle).await {
 		Ok(Children) => Ok(json!(Children)),
@@ -63,7 +60,6 @@ pub async fn GetTreeViewChildren(
 		Err(Error) => {
 			let ErrorMessage = format!(
 				"Failed to get children for tree view '{}': {}",
-
 				ViewID, Error
 			);
 
@@ -81,9 +77,7 @@ use Common::{
 	TreeView,
 	TreeView::Provider::TreeViewProviderTrait as _,
 };
-
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Manager, State, Wry, command};
 
 use crate::{

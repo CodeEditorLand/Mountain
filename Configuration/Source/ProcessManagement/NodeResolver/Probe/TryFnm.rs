@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> Option<ResolvedNode::ContractResolvedNode>`: tries the `Fnm` rows of
-//!   `Common::Probe::ToolInstall` in order - `FNM_MULTISHELL_PATH/bin/<node>`,
-//!   then `$HOME/.local/share/fnm/current/bin/<node>` and
+//! - `Fn() -> Option<ResolvedNode::ContractResolvedNode>`: tries the `Fnm` rows
+//!   of `Common::Probe::ToolInstall` in order -
+//!   `FNM_MULTISHELL_PATH/bin/<node>`, then
+//!   `$HOME/.local/share/fnm/current/bin/<node>` and
 //!   `$HOME/Library/Caches/fnm_multishells/current/bin/<node>` - returning the
 //!   first existing candidate with `NodeSource::Fnm`.
 //! - `MUST` read its candidate directories from `Common::Probe::ToolInstall`,
@@ -20,10 +21,8 @@
 
 /// Returns the first existing fnm Node binary candidate.
 pub fn Fn() -> Option<ResolvedNode::ContractResolvedNode> {
-
 	for Row in
 		ToolInstall::Query::Rows::Fn(ToolInstall::Environment::Fnm::Const)
-
 	{
 		let Some(Directory) = ToolInstall::Query::Dir::Fn(Row) else {
 			continue;
@@ -33,8 +32,8 @@ pub fn Fn() -> Option<ResolvedNode::ContractResolvedNode> {
 
 		if Candidate.exists() {
 			return Some(ResolvedNode::ContractResolvedNode {
-				Path:Candidate,
-				Source:NodeSource::ContractNodeSource::Fnm,
+				Path: Candidate,
+				Source: NodeSource::ContractNodeSource::Fnm,
 			});
 		}
 	}

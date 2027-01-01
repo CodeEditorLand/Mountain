@@ -41,12 +41,11 @@
 /// A response with file contents and correct MIME type, a `204` for `.map`
 /// probes, a `404` when unresolved, or a `500` when a panic is caught or the
 /// response cannot be built.
-pub fn Fn<R:tauri::Runtime>(
-	AppHandle:&tauri::AppHandle<R>,
+pub fn Fn<R: tauri::Runtime>(
+	AppHandle: &tauri::AppHandle<R>,
 
-	Request:&tauri::http::request::Request<Vec<u8>>,
+	Request: &tauri::http::request::Request<Vec<u8>>,
 ) -> Response<Vec<u8>> {
-
 	// The scheme handler runs inside the wkwebview URL loading code
 	// (Objective-C FFI). A panic here crosses an `extern "C"` boundary
 	// that cannot unwind - the process aborts immediately. Catch the
@@ -71,15 +70,12 @@ pub fn Fn<R:tauri::Runtime>(
 
 		dev_log!(
 			"lifecycle",
-
 			"error: [LandFix:VSCodeFile] caught panic in scheme handler: {}",
-
 			Info
 		);
 
 		super::super::super::State::Response::BuildErrorResponse::Fn(
 			500,
-
 			&format!("Internal Server Error (caught panic: {})", Info),
 		)
 	}))

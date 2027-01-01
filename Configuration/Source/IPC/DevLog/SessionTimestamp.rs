@@ -15,8 +15,7 @@
 
 /// Cached local-time `%Y%m%dT%H%M%S` session stamp.
 pub fn Fn() -> String {
-
-	static Stamp:OnceLock<String> = OnceLock::new();
+	static Stamp: OnceLock<String> = OnceLock::new();
 
 	Stamp
 		.get_or_init(|| {

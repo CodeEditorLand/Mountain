@@ -5,8 +5,8 @@
 //! - `Fn(&std::fs::Metadata) -> Value`: returns VS Code's `IStat` shape `{
 //!   type, size, mtime, ctime }` with `type` `1` (file), `2` (directory) or
 //!   `64` (symlink), tested symlink-first.
-//! - `From_Port(&Hosted::File::Port::Metadata::PortMetadataRow) -> Value`: the same
-//!   `IStat` shape encoded from the typed file-operation port metadata.
+//! - `From_Port(&Hosted::File::Port::Metadata::PortMetadataRow) -> Value`: the
+//!   same `IStat` shape encoded from the typed file-operation port metadata.
 //! - `MUST` emit `type` from the symlink/directory/file test so it matches what
 //!   the readdir atoms emit.
 //! - `MUST` fall back to `mtime` when `created()` is unavailable.
@@ -17,8 +17,7 @@
 //! - A timestamp before the epoch also reads as `0`.
 
 /// Encodes filesystem metadata as VS Code's `IStat` JSON shape.
-pub fn Fn(Metadata:&std::fs::Metadata) -> Value {
-
+pub fn Fn(Metadata: &std::fs::Metadata) -> Value {
 	let FileType = if Metadata.is_symlink() {
 		64
 	} else if Metadata.is_dir() {
@@ -48,13 +47,17 @@ pub fn Fn(Metadata:&std::fs::Metadata) -> Value {
 }
 
 /// Encodes typed file-operation port metadata as VS Code's `IStat` JSON shape.
-pub fn From_Port(Metadata:&Hosted::File::Port::Metadata::PortMetadataRow) -> Value {
-
+pub fn From_Port(
+	Metadata: &Hosted::File::Port::Metadata::PortMetadataRow,
+) -> Value {
 	let FileType = if Metadata.Symlink
-		|| Metadata.Kind == Hosted::File::Port::Entry_Kind::PortEntry_Kind::Symbolic_Link
+		|| Metadata.Kind
+			== Hosted::File::Port::Entry_Kind::PortEntry_Kind::Symbolic_Link
 	{
 		64
-	} else if Metadata.Kind == Hosted::File::Port::Entry_Kind::PortEntry_Kind::Directory {
+	} else if Metadata.Kind
+		== Hosted::File::Port::Entry_Kind::PortEntry_Kind::Directory
+	{
 		2
 	} else {
 		1

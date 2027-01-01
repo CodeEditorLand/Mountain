@@ -1,6 +1,5 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::Terminal::Session::Test: replay and layout helper tests
 
-
 use serde_json::json;
 
 use super::{
@@ -8,23 +7,18 @@ use super::{
 	TerminalProcessDetails::Fn as TerminalProcessDetails,
 	TerminalReplayEvent::Fn as TerminalReplayEvent,
 };
-
 use crate::ApplicationState::DTO::Surface::TerminalStateDTO::SurfaceTerminalStateDTO as TerminalStateDTO;
 
-fn Terminal(Identifier:u64) -> TerminalStateDTO {
-
+fn Terminal(Identifier: u64) -> TerminalStateDTO {
 	let mut Terminal = TerminalStateDTO::Create(
 		Identifier,
-
 		"terminal".to_string(),
-
 		&json!({
 			"cols": 132,
 			"cwd": "C:\\work",
 			"rows": 40,
 			"shellPath": "powershell.exe",
 		}),
-
 		"powershell.exe".to_string(),
 	)
 	.expect("terminal state");
@@ -40,12 +34,10 @@ fn Terminal(Identifier:u64) -> TerminalStateDTO {
 
 #[test]
 fn ReplayEventPreservesOrderedOutputAndDimensions() {
-
 	let Terminal = Terminal(3);
 
 	let Event = TerminalReplayEvent(
 		&Terminal,
-
 		b"PTY_REPLAY_SEQ:0\r\nPTY_REPLAY_SEQ:1\r\n",
 	);
 
@@ -59,20 +51,17 @@ fn ReplayEventPreservesOrderedOutputAndDimensions() {
 
 	assert_eq!(
 		Events[0]["data"].as_str().expect("data"),
-
 		"PTY_REPLAY_SEQ:0\r\nPTY_REPLAY_SEQ:1\r\n"
 	);
 
 	assert_eq!(
 		Event["commands"]["commands"].as_array().expect("commands").len(),
-
 		0
 	);
 }
 
 #[test]
 fn ProcessDetailsCarriesLiveIdentityAndTrustNonce() {
-
 	let Terminal = Terminal(3);
 
 	let Details =
@@ -97,7 +86,6 @@ fn ProcessDetailsCarriesLiveIdentityAndTrustNonce() {
 
 #[test]
 fn ExpandLayoutMapsRevivedIDsAndDropsMissingTerminals() {
-
 	let mut Revived = Terminal(9);
 
 	Revived.RestoredFromID = 7;
@@ -144,7 +132,6 @@ fn ExpandLayoutMapsRevivedIDsAndDropsMissingTerminals() {
 
 #[test]
 fn ExpandLayoutDropsEmptyTabsAndExpandsLiveIDs() {
-
 	let Terminals = BBTreeMap::from([(4, Terminal(4))]);
 
 	let Layout = json!({
@@ -169,8 +156,7 @@ fn ExpandLayoutDropsEmptyTabsAndExpandsLiveIDs() {
 	assert_eq!(Expanded["background"].as_array().expect("background").len(), 0);
 }
 
-fn ReplaySequences(Data:&str) -> Vec<u32> {
-
+fn ReplaySequences(Data: &str) -> Vec<u32> {
 	Data.split("\r\n")
 		.filter_map(|Line| {
 			Line.trim()
@@ -182,10 +168,9 @@ fn ReplaySequences(Data:&str) -> Vec<u32> {
 
 #[test]
 fn ReplayEventRestoresPlainCompletedOutputExactlyOnce() {
-
 	let Terminal = Terminal(5);
 
-	let Original:String = (0..=100)
+	let Original: String = (0..=100)
 		.map(|Sequence| format!("PTY_REPLAY_SEQ:{Sequence}\r\n"))
 		.collect();
 
@@ -198,10 +183,9 @@ fn ReplayEventRestoresPlainCompletedOutputExactlyOnce() {
 
 #[test]
 fn ReplayEventStripsCapturedConPTYRepaintBeforeRestoring() {
-
 	let Terminal = Terminal(5);
 
-	let Original:String = (0..=99)
+	let Original: String = (0..=99)
 		.map(|Sequence| format!("PTY_REPLAY_SEQ:{Sequence}\r\n"))
 		.collect();
 

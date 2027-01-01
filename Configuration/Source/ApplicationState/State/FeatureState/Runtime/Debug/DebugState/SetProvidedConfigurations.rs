@@ -2,18 +2,16 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl DebugDebugStateRow {
-
 	/// Caches the configurations provided for `DebugType`.
 	pub fn SetProvidedConfigurations(
 		&self,
 
-		DebugType:&str,
+		DebugType: &str,
 
-		Configurations:Vec<serde_json::Value>,
+		Configurations: Vec<serde_json::Value>,
 	) {
 		let _ = self.ProvidedConfigurations.insert(
 			DebugType.to_string(),
-
 			serde_json::Value::Array(Configurations),
 		);
 	}
@@ -21,14 +19,13 @@ impl DebugDebugStateRow {
 
 #[cfg(feature = "ReactorDebug")]
 impl DebugDebugStateRow {
-
 	/// Caches the configurations provided for `DebugType`.
 	pub async fn SetProvidedConfigurations(
 		&self,
 
-		DebugType:&str,
+		DebugType: &str,
 
-		Configurations:Vec<serde_json::Value>,
+		Configurations: Vec<serde_json::Value>,
 	) {
 		self.Registry
 			.SetProvidedConfigurations(DebugType, Configurations)
@@ -37,9 +34,9 @@ impl DebugDebugStateRow {
 }
 
 use std::sync::{
-		Arc,
-		atomic::{AtomicU64, Ordering},
-	};
+	Arc,
+	atomic::{AtomicU64, Ordering},
+};
 
 use parking_lot::Mutex;
 

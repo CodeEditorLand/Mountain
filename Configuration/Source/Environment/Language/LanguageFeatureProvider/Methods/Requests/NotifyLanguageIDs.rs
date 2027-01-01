@@ -1,7 +1,6 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Requests::NotifyLanguageIDs: leaf
 
 impl MountainEnvironment {
-
 	/// Sends `$acceptLanguageIds` to `cocoon-main` with the current language
 	/// registry.
 	///

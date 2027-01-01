@@ -2,17 +2,16 @@
 
 /// Records an undone edit and its resulting dirty flag.
 pub fn Fn(
-	ApplicationHandle:&tauri::AppHandle<tauri::Wry>,
+	ApplicationHandle: &tauri::AppHandle<tauri::Wry>,
 
-	ViewType:&str,
+	ViewType: &str,
 
-	Resource:&str,
+	Resource: &str,
 
-	EditID:u32,
+	EditID: u32,
 
-	IsDirty:bool,
+	IsDirty: bool,
 ) -> Option<CustomEditorDocumentState> {
-
 	let Key = CustomEditorDocumentKey(ViewType, Resource);
 
 	let State =
@@ -20,11 +19,8 @@ pub fn Fn(
 			let mut State = Documents.get_cloned(&Key).unwrap_or_else(|| {
 				NewDocumentState(
 					ViewType,
-
 					Resource,
-
 					&LookupSidecarForViewType(ViewType),
-
 					true,
 				)
 			});
@@ -35,7 +31,6 @@ pub fn Fn(
 
 			if let Some(Position) =
 				State.Edits.iter().position(|Edit| Edit.EditID == EditID)
-
 			{
 				State.CurrentEditIndex = Position as i64 - 1;
 			} else if State.CurrentEditIndex > -1 {
@@ -49,9 +44,7 @@ pub fn Fn(
 
 	EmitSky(
 		ApplicationHandle,
-
 		"sky://editor/apply-text-edits",
-
 		json!({
 			"dirty": State.Dirty,
 			"editID": EditID,
@@ -75,13 +68,9 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
-
 use url::Url;
 
 use super::super::{
@@ -100,7 +89,6 @@ use super::super::{
 		CustomEditorPhase::TypesCustomEditorPhase as CustomEditorPhase,
 	},
 };
-
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::DocumentCustomDocumentStateDTO as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,

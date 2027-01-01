@@ -8,8 +8,7 @@
 /// `Hosted::Regex::Cache::Fn` (least-recently-used, 256 entries, bounded
 /// compiled-program/DFA/nesting limits), replacing the previous unbounded
 /// local map. An invalid pattern yields `None`.
-pub(super) fn Fn(Pattern:&str, Flags:&str) -> Option<regex::Regex> {
-
+pub(super) fn Fn(Pattern: &str, Flags: &str) -> Option<regex::Regex> {
 	let mut Active = String::new();
 
 	for Flag in Flags.chars() {

@@ -17,35 +17,39 @@
 //!   because the host trait returns `()`; `RegisterLanguageProvider` answers
 //!   `false` for an unknown provider type.
 
-impl Vine::Host::VineHost::HostVineHost for MountainVinegRPCServiceMountainVinegRPCService {
-
+impl Vine::Host::VineHost::HostVineHost
+	for MountainVinegRPCServiceMountainVinegRPCService
+{
 	fn ApplicationState(
 		&self,
-	) -> &dyn Vine::Host::ApplicationStateAccess::HostApplicationStateAccess {
+	) -> &dyn Vine::Host::ApplicationStateAccess::HostApplicationStateAccess
+	{
 		self
 	}
 
-	fn EmitToRenderer(&self, Channel:&str, Payload:serde_json::Value) {
+	fn EmitToRenderer(&self, Channel: &str, Payload: serde_json::Value) {
 		let _ = crate::IPC::SkyEmit::LogSkyEmit(
 			&self.ApplicationHandle,
-
 			Channel,
-
 			Payload,
 		);
 	}
 
-	fn RendererEmitter(&self) -> Arc<dyn Vine::Host::RendererEmitter::HostRendererEmitter> {
+	fn RendererEmitter(
+		&self,
+	) -> Arc<dyn Vine::Host::RendererEmitter::HostRendererEmitter> {
 		Arc::new(crate::Vine::Server::VineHostImpl::TauriRendererEmitter::VineHostImplTauriRendererEmitter::New(
 			self.ApplicationHandle.clone(),
 		))
 	}
 
-	fn IPCProvider(&self) -> Arc<dyn Common::Workbench::IPC::Provider::IPCProviderTrait> {
+	fn IPCProvider(
+		&self,
+	) -> Arc<dyn Common::Workbench::IPC::Provider::IPCProviderTrait> {
 		Arc::new(VineIPCProvider::MountainVinegRPCServiceVineIPCProvider)
 	}
 
-	fn UnregisterProvider(&self, Handle:u32) {
+	fn UnregisterProvider(&self, Handle: u32) {
 		#[cfg(not(feature = "ReactorExtensionState"))]
 		self.RunTime
 			.Environment
@@ -67,9 +71,9 @@ impl Vine::Host::VineHost::HostVineHost for MountainVinegRPCServiceMountainVineg
 	fn RegisterCommandInRegistry(
 		&self,
 
-		CommandID:&str,
+		CommandID: &str,
 
-		SideCarIdentifier:&str,
+		SideCarIdentifier: &str,
 	) {
 		#[cfg(feature = "ReactorRegistry")]
 		{
@@ -83,26 +87,28 @@ impl Vine::Host::VineHost::HostVineHost for MountainVinegRPCServiceMountainVineg
 
 			let SideCarIdentifier = SideCarIdentifier.to_string();
 
-			Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-				use tauri::Wry;
+			Hosted::Execution::Spawn::Tauri(
+				Hosted::Execution::Lane::ExecutionLane::Background,
+				async move {
+					use tauri::Wry;
 
 				use crate::Environment::CommandProvider::Types::CommandHandler::TypesCommandHandler as CommandHandler;
 
-				RunTime
-					.Environment
-					.ApplicationState
-					.Extension
-					.Registry
-					.RegisterCommand(
-						CommandID.clone(),
-
-						CommandHandler::<Wry>::Proxied {
-							CommandIdentifier:CommandID,
-							SideCarIdentifier,
-						},
-					)
-					.await;
-			});
+					RunTime
+						.Environment
+						.ApplicationState
+						.Extension
+						.Registry
+						.RegisterCommand(
+							CommandID.clone(),
+							CommandHandler::<Wry>::Proxied {
+								CommandIdentifier: CommandID,
+								SideCarIdentifier,
+							},
+						)
+						.await;
+				},
+			);
 		}
 
 		#[cfg(not(feature = "ReactorRegistry"))]
@@ -114,10 +120,9 @@ impl Vine::Host::VineHost::HostVineHost for MountainVinegRPCServiceMountainVineg
 				.Registry
 				.RegisterCommand(
 					CommandID.to_string(),
-
 					CommandHandler::<Wry>::Proxied {
-						CommandIdentifier:CommandID.to_string(),
-						SideCarIdentifier:SideCarIdentifier.to_string(),
+						CommandIdentifier: CommandID.to_string(),
+						SideCarIdentifier: SideCarIdentifier.to_string(),
 					},
 				);
 
@@ -127,7 +132,7 @@ impl Vine::Host::VineHost::HostVineHost for MountainVinegRPCServiceMountainVineg
 		}
 	}
 
-	fn UnregisterCommandInRegistry(&self, CommandID:&str) {
+	fn UnregisterCommandInRegistry(&self, CommandID: &str) {
 		#[cfg(feature = "ReactorRegistry")]
 		{
 			// See `RegisterCommandInRegistry`: the host trait method is
@@ -137,15 +142,18 @@ impl Vine::Host::VineHost::HostVineHost for MountainVinegRPCServiceMountainVineg
 
 			let CommandID = CommandID.to_string();
 
-			Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-				RunTime
-					.Environment
-					.ApplicationState
-					.Extension
-					.Registry
-					.UnregisterCommand(&CommandID)
-					.await;
-			});
+			Hosted::Execution::Spawn::Tauri(
+				Hosted::Execution::Lane::ExecutionLane::Background,
+				async move {
+					RunTime
+						.Environment
+						.ApplicationState
+						.Extension
+						.Registry
+						.UnregisterCommand(&CommandID)
+						.await;
+				},
+			);
 		}
 
 		#[cfg(not(feature = "ReactorRegistry"))]
@@ -160,52 +168,58 @@ impl Vine::Host::VineHost::HostVineHost for MountainVinegRPCServiceMountainVineg
 		}
 	}
 
-	fn SpawnSendTextToTerminal(&self, TerminalID:u64, Text:String) {
+	fn SpawnSendTextToTerminal(&self, TerminalID: u64, Text: String) {
 		let RunTime = self.RunTime.clone();
 
-		Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-			M!(crate::IPC::WindServiceHandlers::Native::Terminal::Session::TerminalSendText::Fn(
-				RunTime,
+		Hosted::Execution::Spawn::Tauri(
+			Hosted::Execution::Lane::ExecutionLane::Background,
+			async move {
+				M!(crate::IPC::WindServiceHandlers::Native::Terminal::Session::TerminalSendText::Fn(
+					RunTime,
 
-				vec![serde_json::json!(TerminalID), serde_json::json!(Text)],
-			)
-			.await |> Best_Effort(|Error| crate::dev_log!(
-				"terminal",
+					vec![serde_json::json!(TerminalID), serde_json::json!(Text)],
+				)
+				.await |> Best_Effort(|Error| crate::dev_log!(
+					"terminal",
 
-				"warn: [Vine] SpawnSendTextToTerminal failed for terminal \
-				 {}: {}",
-				TerminalID,
+					"warn: [Vine] SpawnSendTextToTerminal failed for terminal \
+					 {}: {}",
+					TerminalID,
 
-				Error
-			)));
-		});
+					Error
+				)));
+			},
+		);
 	}
 
-	fn SpawnDisposeTerminal(&self, TerminalID:u64) {
+	fn SpawnDisposeTerminal(&self, TerminalID: u64) {
 		let RunTime = self.RunTime.clone();
 
-		Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-			M!(crate::IPC::WindServiceHandlers::Native::Terminal::Session::TerminalDispose::Fn(
-				RunTime,
+		Hosted::Execution::Spawn::Tauri(
+			Hosted::Execution::Lane::ExecutionLane::Background,
+			async move {
+				M!(crate::IPC::WindServiceHandlers::Native::Terminal::Session::TerminalDispose::Fn(
+					RunTime,
 
-				vec![serde_json::json!(TerminalID)],
-			)
-			.await |> Best_Effort(|Error| crate::dev_log!(
-				"terminal",
+					vec![serde_json::json!(TerminalID)],
+				)
+				.await |> Best_Effort(|Error| crate::dev_log!(
+					"terminal",
 
-				"warn: [Vine] SpawnDisposeTerminal failed for terminal {}: \
-				 {}",
-				TerminalID,
+					"warn: [Vine] SpawnDisposeTerminal failed for terminal {}: \
+					 {}",
+					TerminalID,
 
-				Error
-			)));
-		});
+					Error
+				)));
+			},
+		);
 	}
 
 	fn CreateTerminal<'a>(
 		&'a self,
 
-		Options:&'a serde_json::Value,
+		Options: &'a serde_json::Value,
 	) -> futures::future::BoxFuture<'a, Option<serde_json::Value>> {
 		let Options = Options.clone();
 
@@ -213,11 +227,14 @@ impl Vine::Host::VineHost::HostVineHost for MountainVinegRPCServiceMountainVineg
 
 		use Common::{
 			Environment::Requires::EnvironmentRequires as _,
-			Services::Surface::{Terminal, Terminal::Provider::TerminalProviderTrait as _},
+			Services::Surface::{
+				Terminal,
+				Terminal::Provider::TerminalProviderTrait as _,
+			},
 		};
 
 		Box::pin(async move {
-			let Provider:Arc<dyn Terminal::Provider::TerminalProviderTrait> =
+			let Provider: Arc<dyn Terminal::Provider::TerminalProviderTrait> =
 				Environment.Require();
 
 			Provider.CreateTerminal(Options).await.ok()
@@ -227,11 +244,11 @@ impl Vine::Host::VineHost::HostVineHost for MountainVinegRPCServiceMountainVineg
 	fn RegisterLanguageProvider(
 		&self,
 
-		Handle:u32,
+		Handle: u32,
 
-		TypeName:&str,
+		TypeName: &str,
 
-		Payload:&serde_json::Value,
+		Payload: &serde_json::Value,
 	) -> bool {
 		let ProvType = Compositional::Lookup! {
 			Match: TypeName,
@@ -360,7 +377,6 @@ impl Vine::Host::VineHost::HostVineHost for MountainVinegRPCServiceMountainVineg
 					"providerId",
 					serde_json::json!("")
 				)) }]),
-
 					Some(serde_json::json!({
 						"label": M!(Alias_Valued(
 							Payload,
@@ -387,7 +403,6 @@ impl Vine::Host::VineHost::HostVineHost for MountainVinegRPCServiceMountainVineg
 			ProviderType::DTOProviderType::Task => {
 				(
 					serde_json::json!([{ "language": "*" }]),
-
 					Some(serde_json::json!({ "type": M!(Alias_Valued(
 					Payload,
 					"type",
@@ -400,11 +415,8 @@ impl Vine::Host::VineHost::HostVineHost for MountainVinegRPCServiceMountainVineg
 			ProviderType::DTOProviderType::FileSystem => {
 				let Scheme = M!(Alias_Valued(
 					Payload,
-
 					"scheme",
-
 					"scheme",
-
 					serde_json::json!("")
 				));
 
@@ -416,7 +428,6 @@ impl Vine::Host::VineHost::HostVineHost for MountainVinegRPCServiceMountainVineg
 
 						_ => serde_json::json!([{ "language": "*" }]),
 					},
-
 					Some(serde_json::json!({ "scheme": Scheme })),
 				)
 			},
@@ -424,11 +435,8 @@ impl Vine::Host::VineHost::HostVineHost for MountainVinegRPCServiceMountainVineg
 			_ => {
 				let Selector = M!(Alias_Valued(
 					Payload,
-
 					"languageSelector",
-
 					"language_selector",
-
 					serde_json::json!([{"language":"*"}])
 				));
 
@@ -448,13 +456,10 @@ impl Vine::Host::VineHost::HostVineHost for MountainVinegRPCServiceMountainVineg
 		};
 
 		let DTO = ProviderRegistrationDTO {
-			ExtensionIdentifier:M!(Alias_Valued(
+			ExtensionIdentifier: M!(Alias_Valued(
 				Payload,
-
 				"extensionId",
-
 				"extension_id",
-
 				serde_json::Value::Null
 			)),
 
@@ -462,11 +467,11 @@ impl Vine::Host::VineHost::HostVineHost for MountainVinegRPCServiceMountainVineg
 
 			Options,
 
-			ProviderType:ProvType,
+			ProviderType: ProvType,
 
 			Selector,
 
-			SideCarIdentifier:"cocoon-main".to_string(),
+			SideCarIdentifier: "cocoon-main".to_string(),
 		};
 
 		#[cfg(not(feature = "ReactorExtensionState"))]
@@ -495,4 +500,7 @@ impl Vine::Host::VineHost::HostVineHost for MountainVinegRPCServiceMountainVineg
 
 use std::sync::Arc;
 
-use super::super::{super::VineIPCProvider, MountainVinegRPCServiceMountainVinegRPCService};
+use super::super::{
+	super::VineIPCProvider,
+	MountainVinegRPCServiceMountainVinegRPCService,
+};

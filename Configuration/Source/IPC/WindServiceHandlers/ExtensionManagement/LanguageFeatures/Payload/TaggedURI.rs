@@ -2,9 +2,8 @@
 
 /// The tagged URI shape the extension host expects.
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures) fn Fn(
-	URI:&Url,
+	URI: &Url,
 ) -> Value {
-
 	json!({ "$mid": 1, "external": URI.to_string() })
 }
 
@@ -17,11 +16,8 @@ use Common::{
 		Registry::ContractRegistryTrait as _,
 	},
 };
-
 use serde::Serialize;
-
 use serde_json::{Value, json};
-
 use url::Url;
 
 use crate::{

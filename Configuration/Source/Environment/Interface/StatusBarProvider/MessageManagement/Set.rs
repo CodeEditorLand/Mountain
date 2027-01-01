@@ -19,37 +19,30 @@
 ///
 /// Returns `UserInterfaceInteraction` when the event cannot be emitted.
 pub(crate) async fn Fn(
-	env:&MountainEnvironment,
+	env: &MountainEnvironment,
 
-	message_identifier:String,
+	message_identifier: String,
 
-	text:String,
+	text: String,
 ) -> Result<(), Error_Common::ErrorCommon> {
-
 	dev_log!(
 		"lifecycle",
-
 		"[StatusBarProvider] Setting status message '{}': {}",
-
 		message_identifier,
-
 		text
 	);
 
 	LogSkyEmit(
 		&env.ApplicationHandle,
-
 		SkyEvent::Enum::StatusBarSetMessage.AsStr(),
-
 		json!({ "id": message_identifier, "text": text }),
 	)
 	.map_err(|error| {
-		Error_Common::ErrorCommon::UserInterfaceInteraction { Reason:error }
+		Error_Common::ErrorCommon::UserInterfaceInteraction { Reason: error }
 	})
 }
 
 use Common::{Error::Common as Error_Common, IPC::SkyEvent};
-
 use serde_json::json;
 
 use crate::{

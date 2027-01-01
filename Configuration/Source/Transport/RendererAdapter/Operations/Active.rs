@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> Option<Arc<dyn RendererTransport::ContractRendererTransport>>`: the active renderer
-//!   transport, when one is installed.
+//! - `Fn() -> Option<Arc<dyn RendererTransport::ContractRendererTransport>>`:
+//!   the active renderer transport, when one is installed.
 //!
 //! ## Limits
 //!
@@ -11,7 +11,6 @@
 
 /// The active renderer transport, when one is installed.
 pub fn Fn() -> Option<Arc<dyn RendererTransport::ContractRendererTransport>> {
-
 	PortSlot::Fn().read().clone()
 }
 

@@ -13,4 +13,4 @@
 //! - Eviction is FIFO by line; the newest line is always retained.
 
 /// Maximum number of debug console lines retained per session.
-pub const Value:usize = 10_000;
+pub const Value: usize = 10_000;

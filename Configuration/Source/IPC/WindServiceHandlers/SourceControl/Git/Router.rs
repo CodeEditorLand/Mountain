@@ -24,15 +24,14 @@
 ///
 /// Returns `Some(Err)` when the matched handler returns an error string.
 pub(crate) async fn route(
-	ApplicationHandle:tauri::AppHandle,
+	ApplicationHandle: tauri::AppHandle,
 
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	command:&str,
+	command: &str,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Option<Result<Value, String>> {
-
 	let _ = ApplicationHandle;
 
 	let _ = RunTime;

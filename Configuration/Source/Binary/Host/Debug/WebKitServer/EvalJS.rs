@@ -18,11 +18,10 @@
 /// Returns an error string when the window is missing, the eval callback
 /// fails, the 5-second timeout expires, or the result is not valid JSON.
 pub(super) fn Fn(
-	window_opt:&Option<Arc<WebviewWindow<Wry>>>,
+	window_opt: &Option<Arc<WebviewWindow<Wry>>>,
 
-	js:&str,
+	js: &str,
 ) -> Result<Value, String> {
-
 	let window = window_opt.as_ref().ok_or("debug server not initialized")?;
 
 	let (tx, rx) = std::sync::mpsc::sync_channel(1);
@@ -41,5 +40,4 @@ pub(super) fn Fn(
 use std::{sync::Arc, time::Duration};
 
 use serde_json::Value;
-
 use tauri::{WebviewWindow, Wry};

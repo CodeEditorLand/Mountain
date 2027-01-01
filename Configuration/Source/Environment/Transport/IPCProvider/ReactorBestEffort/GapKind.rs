@@ -13,7 +13,6 @@
 /// Why a notification was recorded in the gap ring.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum GapKind {
-
 	/// The job was evicted from a full per-sidecar lane (drop-oldest).
 	Dropped,
 
@@ -22,7 +21,6 @@ pub enum GapKind {
 }
 
 impl GapKind {
-
 	/// The lowercase label of this gap kind.
 	pub const fn as_str(self) -> &'static str {
 		match self {
@@ -34,8 +32,7 @@ impl GapKind {
 }
 
 impl std::fmt::Display for GapKind {
-
-	fn fmt(&self, formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+	fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		formatter.write_str(self.as_str())
 	}
 }

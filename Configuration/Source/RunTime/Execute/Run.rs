@@ -30,7 +30,6 @@
 
 #[async_trait]
 impl EffectRunTime for ApplicationRunTime {
-
 	/// Applies `Effect` inline on an Echo worker, otherwise admits it on the
 	/// `Normal` execution lane (with `ReactorLanes`) or submits it to the Echo
 	/// scheduler at `Priority::Normal`, then awaits the oneshot reply.
@@ -42,21 +41,22 @@ impl EffectRunTime for ApplicationRunTime {
 	async fn Run<TCapabilityProvider, TError, TOutput>(
 		&self,
 
-		Effect:Action::EffectActionRow<Arc<TCapabilityProvider>, TError, TOutput>,
+		Effect: Action::EffectActionRow<
+			Arc<TCapabilityProvider>,
+			TError,
+			TOutput,
+		>,
 	) -> Result<TOutput, TError>
 	where
 		TCapabilityProvider: ?Sized + Send + Sync + 'static,
-
 		<Self as Common::Environment::Has::EnvironmentHas>::EnvironmentType:
 			Requires::EnvironmentRequires<TCapabilityProvider>,
-
 		TError: From<Error_Common::ErrorCommon> + Send + Sync + 'static,
-
 		TOutput: Send + Sync + 'static, {
 		let (ResultSender, ResultReceiver) =
 			tokio::sync::oneshot::channel::<Result<TOutput, TError>>();
 
-		let CapabilityProvider:Arc<TCapabilityProvider> =
+		let CapabilityProvider: Arc<TCapabilityProvider> =
 			self.Environment.Require();
 
 		// Already on an Echo worker: awaiting another submission to the same
@@ -78,11 +78,9 @@ impl EffectRunTime for ApplicationRunTime {
 			if ResultSender
 				.send(Effect.Apply(CapabilityProvider).await)
 				.is_err()
-
 			{
 				dev_log!(
 					"lifecycle",
-
 					"error: [ApplicationRunTime] Failed to send effect \
 					 result; receiver was dropped."
 				);
@@ -106,7 +104,8 @@ impl EffectRunTime for ApplicationRunTime {
 
 			dev_log!("lifecycle", "error: {}", Message);
 
-			Err(Error_Common::ErrorCommon::IPCError { Description:Message }.into())
+			Err(Error_Common::ErrorCommon::IPCError { Description: Message }
+				.into())
 		}))
 	}
 }
@@ -118,10 +117,8 @@ use Common::{
 	Environment::Requires::{self, EnvironmentRequires as _},
 	Error::Common as Error_Common,
 };
-
 #[cfg(not(feature = "ReactorLanes"))]
 use Echo::Task::Priority::TaskPriorityEnum as Priority;
-
 use async_trait::async_trait;
 
 use crate::{

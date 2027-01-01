@@ -1,8 +1,7 @@
 //! # LibraryMountain::Environment::Core::NotebookProvider::NotebookDocumentOf: fn
 
 /// Maps a stored notebook-document JSON value to the live DTO.
-pub(crate) fn Fn(Key:&str, Document:&Value) -> NotebookDocument {
-
+pub(crate) fn Fn(Key: &str, Document: &Value) -> NotebookDocument {
 	let URI = Document
 		.get("uri")
 		.and_then(Value::as_str)
@@ -48,16 +47,16 @@ pub(crate) fn Fn(Key:&str, Document:&Value) -> NotebookDocument {
 			Cells.push(NotebookCell {
 				DocumentURI,
 
-				ExecutionSummary:Cell
+				ExecutionSummary: Cell
 					.get("executionSummary")
 					.cloned()
 					.filter(|Each| !Each.is_null()),
 
-				Index:Index as u32,
+				Index: Index as u32,
 
 				Kind,
 
-				Metadata:Cell
+				Metadata: Cell
 					.get("metadata")
 					.cloned()
 					.filter(|Each| !Each.is_null()),
@@ -82,15 +81,10 @@ use Common::{
 		Document::NotebookDocument::DocumentNotebookDocument as NotebookDocument,
 	},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
-
 use url::Url;
 
 use super::super::{MountainEnvironment, SubscriptionProvider};
-
 use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;

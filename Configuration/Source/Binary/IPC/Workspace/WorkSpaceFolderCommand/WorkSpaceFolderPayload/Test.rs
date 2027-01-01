@@ -6,20 +6,18 @@ use super::WorkSpaceFolderCommandWorkSpaceFolderPayloadRowType;
 /// deserialise.
 #[test]
 fn URIFieldUsesCamelCaseWireName() {
-
 	let Payload = WorkSpaceFolderCommandWorkSpaceFolderPayloadRowType {
-		URI:"file:///workspace".to_string(),
+		URI: "file:///workspace".to_string(),
 
-		Name:"workspace".to_string(),
+		Name: "workspace".to_string(),
 
-		Index:0,
+		Index: 0,
 	};
 
 	let JSON = serde_json::to_value(&Payload).expect("serialise");
 
 	assert_eq!(
 		JSON,
-
 		serde_json::json!({
 			"uri": "file:///workspace",
 			"name": "workspace",
@@ -29,12 +27,13 @@ fn URIFieldUsesCamelCaseWireName() {
 
 	assert!(JSON.get("uRI").is_none());
 
-	let Legacy:WorkSpaceFolderCommandWorkSpaceFolderPayloadRowType = serde_json::from_value(serde_json::json!({
-		"index": 0,
-		"name": "workspace",
-		"uRI": "file:///workspace",
-	}))
-	.expect("legacy spelling");
+	let Legacy: WorkSpaceFolderCommandWorkSpaceFolderPayloadRowType =
+		serde_json::from_value(serde_json::json!({
+			"index": 0,
+			"name": "workspace",
+			"uRI": "file:///workspace",
+		}))
+		.expect("legacy spelling");
 
 	assert_eq!(Legacy.URI, Payload.URI);
 }

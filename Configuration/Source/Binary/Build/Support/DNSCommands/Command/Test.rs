@@ -19,11 +19,10 @@
 /// Propagates the error from `dns_resolve`.
 #[tauri::command]
 pub fn dns_test_resolution(
-	domain:String,
+	domain: String,
 
-	dns_port:State<DNSPort>,
+	dns_port: State<DNSPort>,
 ) -> Result<bool, String> {
-
 	let result = dns_resolve(domain, dns_port)?;
 
 	Ok(result.succeeded)

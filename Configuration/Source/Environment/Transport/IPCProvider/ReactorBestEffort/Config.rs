@@ -26,57 +26,54 @@ use ::Hosted::Execution::BestEffort::RetryPolicy;
 /// Bounds and retry policy for the best-effort notification proactor.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Configuration {
-
 	/// Maximum jobs retained per sidecar lane before the oldest is evicted.
-	pub per_sidecar_capacity:usize,
+	pub per_sidecar_capacity: usize,
 
 	/// Maximum gap entries retained by the bounded gap ring.
-	pub gap_capacity:usize,
+	pub gap_capacity: usize,
 
 	/// Bounded retry policy for transient delivery errors.
-	pub policy:RetryPolicy,
+	pub policy: RetryPolicy,
 }
 
 impl Configuration {
-
 	/// Default jobs retained per sidecar lane.
-	pub const DEFAULT_PER_SIDECAR_CAPACITY:usize = 256;
+	pub const DEFAULT_PER_SIDECAR_CAPACITY: usize = 256;
 
 	/// Default gap entries retained by the gap ring.
-	pub const DEFAULT_GAP_CAPACITY:usize = 64;
+	pub const DEFAULT_GAP_CAPACITY: usize = 64;
 
 	/// Default fixed backoff between delivery attempts, in milliseconds, from
 	/// the authored `Rpc.ReactorBestEffort.Backoff` operation class.
-	pub const DEFAULT_BACKOFF_MILLISECONDS:u64 =
+	pub const DEFAULT_BACKOFF_MILLISECONDS: u64 =
 		Hosted::Backoff::Policy::Operation_Retry_Milliseconds(
 			"Rpc.ReactorBestEffort.Backoff",
 		);
 
 	/// Largest accepted per-sidecar capacity.
-	pub const MAX_PER_SIDECAR_CAPACITY:usize = 4096;
+	pub const MAX_PER_SIDECAR_CAPACITY: usize = 4096;
 
 	/// Largest accepted gap-ring capacity.
-	pub const MAX_GAP_CAPACITY:usize = 1024;
+	pub const MAX_GAP_CAPACITY: usize = 1024;
 
 	/// Environment variable overriding the per-sidecar capacity.
-	pub const ENV_CAPACITY:&'static str = "LAND_REACTOR_NOTIFY_CAPACITY";
+	pub const ENV_CAPACITY: &'static str = "LAND_REACTOR_NOTIFY_CAPACITY";
 
 	/// Build a config, clamping both capacities into their valid ranges.
 	pub const fn new(
-		per_sidecar_capacity:usize,
+		per_sidecar_capacity: usize,
 
-		gap_capacity:usize,
+		gap_capacity: usize,
 
-		policy:RetryPolicy,
+		policy: RetryPolicy,
 	) -> Self {
 		Self {
-			per_sidecar_capacity:clamp(
+			per_sidecar_capacity: clamp(
 				per_sidecar_capacity,
-
 				Self::MAX_PER_SIDECAR_CAPACITY,
 			),
 
-			gap_capacity:clamp(gap_capacity, Self::MAX_GAP_CAPACITY),
+			gap_capacity: clamp(gap_capacity, Self::MAX_GAP_CAPACITY),
 
 			policy,
 		}
@@ -96,19 +93,15 @@ impl Configuration {
 }
 
 impl Default for Configuration {
-
 	fn default() -> Self {
 		Self::new(
 			Self::DEFAULT_PER_SIDECAR_CAPACITY,
-
 			Self::DEFAULT_GAP_CAPACITY,
-
 			RetryPolicy::with_backoff(
 				Hosted::Backoff::Policy::Policy::Resolve(
 					Hosted::Backoff::Policy::OperationClass::Interactive,
 				)
 				.MaxAttempts,
-
 				Duration::from_millis(Self::DEFAULT_BACKOFF_MILLISECONDS),
 			),
 		)
@@ -116,8 +109,7 @@ impl Default for Configuration {
 }
 
 /// Clamp a capacity into `1..=max`.
-const fn clamp(capacity:usize, max:usize) -> usize {
-
+const fn clamp(capacity: usize, max: usize) -> usize {
 	if capacity < 1 {
 		1
 	} else if capacity > max {

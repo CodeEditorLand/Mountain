@@ -53,18 +53,15 @@
 /// This function always returns `Ok`; path, read and parse failures are logged
 /// and reported as `null`.
 pub async fn Fn(
-	ApplicationHandle:AppHandle,
+	ApplicationHandle: AppHandle,
 
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	dev_log!(
 		"workspaces",
-
 		"{}",
-
 		Store::Foundation::Vocabulary::IPC::Workspaces_Enter_Workspace
 	);
 
@@ -104,7 +101,7 @@ pub async fn Fn(
 			// The object shape's `path` is a URI path (`/C:/...` on Windows),
 			// not a filesystem path; normalize it before reading the file. A
 			// `file://` string that failed URL conversion also lands here.
-			let FilePathBuf:std::path::PathBuf =
+			let FilePathBuf: std::path::PathBuf =
 				if FilePath.starts_with("file://") {
 					crate::VSCode::base::common::uri::URI::file::ToPath::Fn(
 						&FilePath,
@@ -116,9 +113,7 @@ pub async fn Fn(
 
 						if Text.len() >= 3
 							&& Text.starts_with('/')
-
 							&& Text.as_bytes()[1].is_ascii_alphabetic()
-
 							&& Text.as_bytes()[2] == b':'
 						{
 							std::path::PathBuf::from(&Text[1..])
@@ -138,7 +133,7 @@ pub async fn Fn(
 			match tokio::fs::read_to_string(&FilePathBuf).await {
 				Ok(Contents) => {
 					match {
-						let Eliminated:Result<serde_json::Value, _> =
+						let Eliminated: Result<serde_json::Value, _> =
 							serde_json::from_str(&Contents);
 
 						Eliminated
@@ -164,7 +159,7 @@ pub async fn Fn(
 								},
 							};
 
-							let Folders:Vec<WorkSpaceFolderStateDTO> =
+							let Folders: Vec<WorkSpaceFolderStateDTO> =
 								match url::Url::from_file_path(&FilePathBuf) {
 									Ok(ConfigURI) => {
 										ToWorkspaceFolders::Fn(
@@ -173,16 +168,13 @@ pub async fn Fn(
 												.and_then(Value::as_array)
 												.map(Vec::as_slice)
 												.unwrap_or(&[]),
-
 											&ConfigURI,
 										)
 										.into_iter()
 										.filter_map(|Folder| {
 											WorkSpaceFolderStateDTO::New(
 												Folder.URI,
-
 												Folder.Name,
-
 												Folder.Index,
 											)
 											.ok()
@@ -284,35 +276,27 @@ pub async fn Fn(
 							#[cfg(not(feature = "ReactorWorkspaceState"))]
 							UpdateWorkSpaceFoldersAndBroadcast(
 								&ApplicationHandle,
-
 								&RunTime.Environment.ApplicationState,
-
 								Folders,
-
 								false,
 							);
 
 							#[cfg(feature = "ReactorWorkspaceState")]
 							UpdateWorkSpaceFoldersAndBroadcast(
 								&ApplicationHandle,
-
 								&RunTime.Environment.ApplicationState,
-
 								Folders,
-
 								false,
 							)
 							.await;
 
 							match ApplicationHandle.emit(
 								"sky://workspace/enter",
-
 								serde_json::json!({ "uri": FilePath }),
 							) {
 								Err(Error) => {
 									dev_log!(
 										"workspaces",
-
 										"warn: [enterWorkspace] sky emit \
 										 failed: {}",
 										Error
@@ -334,9 +318,7 @@ pub async fn Fn(
 
 							dev_log!(
 								"workspaces",
-
 								"[enterWorkspace] loaded workspace from {}",
-
 								FilePath
 							);
 
@@ -348,11 +330,9 @@ pub async fn Fn(
 						Err(Error) => {
 							dev_log!(
 								"workspaces",
-
 								"warn: [enterWorkspace] JSON parse failed for \
 								 {}: {}",
 								FilePath,
-
 								Error
 							);
 						},
@@ -362,11 +342,8 @@ pub async fn Fn(
 				Err(Error) => {
 					dev_log!(
 						"workspaces",
-
 						"warn: [enterWorkspace] read failed for {}: {}",
-
 						FilePath,
-
 						Error
 					);
 				},
@@ -376,7 +353,6 @@ pub async fn Fn(
 		None => {
 			dev_log!(
 				"workspaces",
-
 				"warn: [enterWorkspace] no path in arguments"
 			);
 		},

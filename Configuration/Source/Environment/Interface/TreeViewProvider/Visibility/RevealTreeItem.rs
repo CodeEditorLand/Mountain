@@ -5,10 +5,10 @@
 //! - `Fn(<Environment>, <ViewIdentifier>, <ItemHandle>, <Options>) ->
 //!   Result<(), Error_Common::Enum>`: emits `TreeViewReveal` with `{itemHandle,
 //!   options, viewId}`.
-//! - Refuses an unknown view with `Error_Common::Enum::TreeViewProviderNotFound`
-//!   (matching upstream `$reveal` on an unknown tree view) and an emit failure
-//!   with `Error_Common::Enum::UserInterfaceInteraction` (mechanism:
-//!   `map_err`).
+//! - Refuses an unknown view with
+//!   `Error_Common::Enum::TreeViewProviderNotFound` (matching upstream
+//!   `$reveal` on an unknown tree view) and an emit failure with
+//!   `Error_Common::Enum::UserInterfaceInteraction` (mechanism: `map_err`).
 //!
 //! ## Limits
 //!
@@ -20,28 +20,24 @@
 ///
 /// Returns `Error_Common::Enum::UserInterfaceInteraction` when the emit fails.
 pub(crate) async fn Fn(
-	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	env: &crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	view_identifier:String,
+	view_identifier: String,
 
-	item_handle:String,
+	item_handle: String,
 
-	options:serde_json::Value,
+	options: serde_json::Value,
 ) -> Result<(), Error_Common::ErrorCommon> {
-
 	dev_log!(
 		"extensions",
-
 		"[TreeViewProvider] Revealing item '{}' in view '{}'",
-
 		item_handle,
-
 		view_identifier
 	);
 
 	if !env.ApplicationState.Feature.TreeViews.Contains(&view_identifier) {
 		return Err(Error_Common::ErrorCommon::TreeViewProviderNotFound {
-			ViewIdentifier:view_identifier,
+			ViewIdentifier: view_identifier,
 		});
 	}
 
@@ -55,9 +51,7 @@ pub(crate) async fn Fn(
 }
 
 use Common::{Error::Common as Error_Common, IPC::SkyEvent};
-
 use serde_json::json;
-
 use tauri::Emitter;
 
 use crate::dev_log;

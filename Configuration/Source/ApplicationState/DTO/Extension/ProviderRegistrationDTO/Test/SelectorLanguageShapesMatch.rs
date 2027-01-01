@@ -2,7 +2,6 @@
 
 #[test]
 fn SelectorLanguageShapesMatch() {
-
 	assert!(
 		DTO(json!([{ "language": "typescript" }]))
 			.MatchesSelector("file:///a.ts", "typescript")
@@ -32,9 +31,7 @@ fn SelectorLanguageShapesMatch() {
 }
 
 use Common::LanguageFeature::DTO::ProviderType;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::{Value, json};
 
 use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::{

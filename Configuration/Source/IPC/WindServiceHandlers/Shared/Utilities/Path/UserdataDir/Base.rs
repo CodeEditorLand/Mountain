@@ -13,6 +13,6 @@
 //!   writing the slot.
 
 /// The cached userdata base directory.
-pub(crate) static Const:OnceLock<String> = OnceLock::new();
+pub(crate) static Const: OnceLock<String> = OnceLock::new();
 
 use std::sync::OnceLock;

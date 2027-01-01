@@ -1,44 +1,42 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::LanguageModelState::ImplDefault: ImplDefault
 
 impl Default for FeaturesLanguageModelState {
-
 	fn default() -> Self {
 		Self {
-			AIEmbeddingVectorProviders:Registry::new(),
+			AIEmbeddingVectorProviders: Registry::new(),
 
-			ChatRequests:Registry::new(),
+			ChatRequests: Registry::new(),
 
-			EmbeddingProviders:Registry::new(),
+			EmbeddingProviders: Registry::new(),
 
-			Embeddings:Registry::new(),
+			Embeddings: Registry::new(),
 
-			FileIgnoreProviders:Registry::new(),
+			FileIgnoreProviders: Registry::new(),
 
-			MCPServerDefinitionProviders:Registry::new(),
+			MCPServerDefinitionProviders: Registry::new(),
 
-			Providers:Registry::new(),
+			Providers: Registry::new(),
 
-			ProxyProviders:Registry::new(),
+			ProxyProviders: Registry::new(),
 
-			RelatedInformation:Registry::new(),
+			RelatedInformation: Registry::new(),
 
-			RelatedInformationProviders:Registry::new(),
+			RelatedInformationProviders: Registry::new(),
 
-			Responses:Registry::new(),
+			Responses: Registry::new(),
 
-			SelectedModels:Registry::new(),
+			SelectedModels: Registry::new(),
 
-			SettingsSearchProviders:Registry::new(),
+			SettingsSearchProviders: Registry::new(),
 
-			SettingsSearchResults:Registry::new(),
+			SettingsSearchResults: Registry::new(),
 
-			ToolInvocations:Registry::new(),
+			ToolInvocations: Registry::new(),
 
-			Tools:Registry::new(),
+			Tools: Registry::new(),
 		}
 	}
 }
-
 
 use std::sync::atomic::AtomicU64;
 

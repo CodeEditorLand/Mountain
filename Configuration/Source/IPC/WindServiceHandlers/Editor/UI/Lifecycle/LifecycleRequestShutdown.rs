@@ -21,13 +21,10 @@
 /// # Errors
 ///
 /// Never returns `Err`; the process exits before the `Ok` value is observed.
-pub async fn Fn(ApplicationHandle:AppHandle) -> Result<Value, String> {
-
+pub async fn Fn(ApplicationHandle: AppHandle) -> Result<Value, String> {
 	crate::Binary::Shutdown::Exit::Fn(
 		&ApplicationHandle,
-
 		"LifecycleShutdown",
-
 		0,
 	);
 
@@ -39,5 +36,4 @@ pub async fn Fn(ApplicationHandle:AppHandle) -> Result<Value, String> {
 }
 
 use serde_json::Value;
-
 use tauri::AppHandle;

@@ -1,5 +1,4 @@
 impl UIWindAdvancedSync {
-
 	/// Update sync status
 	pub(in crate::IPC::WindAdvancedSync) async fn UpdateSyncStatus(&self) {
 		crate::IPC::WindAdvancedSync::Operations::UpdateSyncStatus::Fn(self)

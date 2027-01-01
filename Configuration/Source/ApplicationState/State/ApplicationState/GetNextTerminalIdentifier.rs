@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ApplicationState::GetNextTerminalIdentifier: GetNextTerminalIdentifier
 
 impl StateApplicationState {
-
 	/// Gets the next available unique identifier for a terminal instance.
 	#[cfg(not(feature = "ReactorTerminalState"))]
 	pub fn GetNextTerminalIdentifier(&self) -> u64 {
@@ -24,7 +23,6 @@ impl StateApplicationState {
 use std::sync::Arc;
 
 use parking_lot::{Mutex, RwLock};
-
 use Common::Error::Common as Error_Common;
 
 use crate::{

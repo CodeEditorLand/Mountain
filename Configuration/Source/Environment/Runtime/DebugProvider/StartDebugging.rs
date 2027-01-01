@@ -57,11 +57,11 @@
 //!   before the call is removed and the session is still registered without an
 //!   ext-host adapter handle (preserving the legacy `SendCommand` fallback).
 //! - Native renderer ownership: `DebugProvider::IsStockDebugOwner()`
-//!   (`NativeExtensionHostRPC::IsActive()`) is checked at the `Debug::ContractDebug`
-//!   boundary (`ImplDebug::StartDebugging`), which returns a structured
-//!   `NotImplemented` refusal before this module runs; the Mountain-native
-//!   spawn/connect/inline adapter path below is the non-native fallback only
-//!   (no renderer relay), so no build variant loses it.
+//!   (`NativeExtensionHostRPC::IsActive()`) is checked at the
+//!   `Debug::ContractDebug` boundary (`ImplDebug::StartDebugging`), which
+//!   returns a structured `NotImplemented` refusal before this module runs; the
+//!   Mountain-native spawn/connect/inline adapter path below is the non-native
+//!   fallback only (no renderer relay), so no build variant loses it.
 //! - `implementation` adapters stay inside Cocoon; `SendCommand` routes their
 //!   frames through `ExtHostDebugService.$sendDAMessage` with the handle
 //!   allocated here.
@@ -83,7 +83,7 @@ mod Test {
 		}"#,
 		);
 
-		let Parsed:serde_json::Value =
+		let Parsed: serde_json::Value =
 			serde_json::from_str(&Clean).expect("clean JSON parses");
 
 		assert_eq!(Parsed["version"], "0.2.0");
@@ -111,11 +111,8 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

@@ -4,9 +4,8 @@
 /// every `[<a>][<b>]` block naming `Identifier` contributes, with matching
 /// blocks merged recursively (multi-identifier blocks first, the single
 /// `[<Identifier>]` block last).
-pub(crate) fn Fn(Layer:&Value, Identifier:&str, Key:&str) -> Option<Value> {
-
-	let mut Result:Option<Value> = None;
+pub(crate) fn Fn(Layer: &Value, Identifier: &str, Key: &str) -> Option<Value> {
+	let mut Result: Option<Value> = None;
 
 	for (_, Block) in MatchingLanguageBlocks(Layer, Identifier) {
 		let Some(BlockObject) = Block.as_object() else {
@@ -27,16 +26,18 @@ pub(crate) fn Fn(Layer:&Value, Identifier:&str, Key:&str) -> Option<Value> {
 	Result
 }
 
-use std::{path::PathBuf, sync::{Arc, Mutex, OnceLock}, time::{Duration, Instant}};
+use std::{
+	path::PathBuf,
+	sync::{Arc, Mutex, OnceLock},
+	time::{Duration, Instant},
+};
 
 use Common::{
 	Effect::RunTime::EffectRunTime as _,
 	Error::Common as Error_Common,
 	FileSystem::ReadFile::Fn as ReadFile,
 };
-
 use serde_json::{Map, Value};
-
 use tauri::Manager;
 
 use crate::{
@@ -51,7 +52,6 @@ use crate::{
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
-
 use super::{
 	super::Merge::MergeValues::Fn as MergeValues,
 	MatchingLanguageBlocks::Fn as MatchingLanguageBlocks,

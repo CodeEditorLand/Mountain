@@ -12,9 +12,8 @@
 
 /// Stamps `origin: "extHost0"` on every marker in `Entries` that has no origin.
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Editor::Diagnostics) fn Fn(
-	Entries:&Value,
+	Entries: &Value,
 ) -> Value {
-
 	let mut Stamped = Entries.clone();
 
 	let Some(Items) = Stamped.as_array_mut() else {

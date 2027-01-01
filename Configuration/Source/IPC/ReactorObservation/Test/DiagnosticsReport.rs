@@ -13,12 +13,10 @@
 //!   native failure gap ring.
 
 use super::Serial;
-
 use crate::IPC::ReactorObservation::{Diagnostics, Record, Snapshot};
 
 #[test]
 fn Fn() {
-
 	let _Guard = Serial();
 
 	let Command = "ReactorObservationTest:diagnostics-notification";

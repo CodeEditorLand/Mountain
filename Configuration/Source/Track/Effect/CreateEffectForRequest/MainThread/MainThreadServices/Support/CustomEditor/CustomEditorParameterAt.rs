@@ -1,8 +1,7 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadServices::Support::CustomEditor::CustomEditorParameterAt: relay argument reader
 
 /// Reads a custom-editor relay argument by array position or named key.
-pub(crate) fn Fn(Parameters:&Value, Index:usize, Key:&str) -> Value {
-
+pub(crate) fn Fn(Parameters: &Value, Index: usize, Key: &str) -> Value {
 	match match Parameters {
 		Value::Object(Object) => {
 			Object

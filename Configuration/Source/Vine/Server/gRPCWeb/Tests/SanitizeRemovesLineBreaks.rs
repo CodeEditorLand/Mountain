@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Sanitize::Fn` removes every CR and LF from a header value so a value
-//!   can never inject a new header line.
+//! - `Sanitize::Fn` removes every CR and LF from a header value so a value can
+//!   never inject a new header line.
 //! - The transformation is length-preserving for line breaks (each CR/LF is
 //!   replaced by one space) and the result never contains CR or LF.
 //! - Values without line breaks, including the empty value, pass through
@@ -11,7 +11,6 @@
 
 #[test]
 fn Sanitize_Removes_Line_Breaks() {
-
 	for Input in ["a\r\nb", "\r", "\n", "\r\n\r\n", "ok\nvalue\r"] {
 		let Clean = Sanitize::Fn(Input.to_string());
 
@@ -23,8 +22,10 @@ fn Sanitize_Removes_Line_Breaks() {
 
 		assert_eq!(
 			Clean.chars().filter(|Each| *Each != ' ').collect::<String>(),
-
-			Input.chars().filter(|Each| *Each != '\r' && *Each != '\n').collect::<String>(),
+			Input
+				.chars()
+				.filter(|Each| *Each != '\r' && *Each != '\n')
+				.collect::<String>(),
 		);
 	}
 

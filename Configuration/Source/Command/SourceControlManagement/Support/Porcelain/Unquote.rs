@@ -13,16 +13,14 @@
 
 /// Unquotes one git C-style quoted path, decoding backslash escapes and octal
 /// byte sequences; an unquoted or malformed path is returned unchanged.
-pub(in crate::Command::SourceControlManagement) fn Fn(Path:&str) -> String {
-
+pub(in crate::Command::SourceControlManagement) fn Fn(Path: &str) -> String {
 	let Some(Inner) =
 		Path.strip_prefix('"').and_then(|Rest| Rest.strip_suffix('"'))
-
 	else {
 		return Path.to_string();
 	};
 
-	let mut Bytes:Vec<u8> = Vec::with_capacity(Inner.len());
+	let mut Bytes: Vec<u8> = Vec::with_capacity(Inner.len());
 
 	let mut Chars = Inner.chars().peekable();
 

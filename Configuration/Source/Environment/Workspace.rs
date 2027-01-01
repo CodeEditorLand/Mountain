@@ -20,8 +20,8 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
-/// `Command::Executor::CommandExecutor` provider: executes and manages the command
-/// registry.
+/// `Command::Executor::CommandExecutor` provider: executes and manages the
+/// command registry.
 pub mod CommandProvider;
 
 /// `ConfigurationProvider`: reads, writes, and watches workspace configuration.
@@ -54,5 +54,6 @@ pub mod WorkspaceProvider;
 /// `Search::WorkbenchSearch`: runs workspace-wide text and symbol searches.
 pub mod SearchProvider;
 
-/// `SynchronizationProvider`: implements `Synchronization::ProjectSynchronization`.
+/// `SynchronizationProvider`: implements
+/// `Synchronization::ProjectSynchronization`.
 pub mod SynchronizationProvider;

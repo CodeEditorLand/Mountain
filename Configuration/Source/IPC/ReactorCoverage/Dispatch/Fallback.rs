@@ -31,11 +31,8 @@
 use std::sync::Arc;
 
 use serde_json::Value;
-
 use tauri::AppHandle;
-
 use Reactor::Coverage::{Decision, Flags};
-
 use Store::Foundation::Discard::{self, Reason::DiscardReasonRow as Reason};
 
 use crate::{
@@ -46,15 +43,14 @@ use crate::{
 /// Classify one fallback command and return its covered outcome, or `None` to
 /// keep the existing fallback logic.
 pub async fn Fn(
-	command:&str,
+	command: &str,
 
-	Arguments:&[Value],
+	Arguments: &[Value],
 
-	_RunTime:&Arc<ApplicationRunTime>,
+	_RunTime: &Arc<ApplicationRunTime>,
 
-	_ApplicationHandle:&AppHandle,
+	_ApplicationHandle: &AppHandle,
 ) -> Option<Result<Value, String>> {
-
 	let flags = Shape::Flags::Fn(command);
 
 	let plan = Plan::Current::Fn();
@@ -65,15 +61,11 @@ pub async fn Fn(
 
 	#[cfg(feature = "ReactorParity")]
 	if !flags.contains(Flags::NOTIFICATION)
-
 		&& crate::IPC::ReactorParity::Runtime::CircuitOpen(decision)
-
 	{
 		crate::IPC::ReactorCoverage::Gap::Ring::Fn().record(
 			command,
-
 			decision,
-
 			"Coverage:CircuitOpen",
 		);
 
@@ -91,11 +83,8 @@ pub async fn Fn(
 
 		return Some(Err(format!(
 			"IPC coverage circuit open: method='{}' route={} implementation='{}'",
-
 			command,
-
 			decision.as_str(),
-
 			decision.required_implementation().unwrap_or("discard")
 		)));
 	}
@@ -124,11 +113,8 @@ pub async fn Fn(
 	if let Some(result) = &outcome {
 		crate::IPC::ReactorObservation::Record::Fallback(
 			command,
-
 			decision,
-
 			flags.contains(Flags::NOTIFICATION),
-
 			result.is_ok(),
 		);
 
@@ -139,11 +125,8 @@ pub async fn Fn(
 	if let Some(result) = &outcome {
 		crate::IPC::ReactorParity::Runtime::Observe(
 			command,
-
 			decision,
-
 			flags.contains(Flags::NOTIFICATION),
-
 			result.is_ok(),
 		);
 	}

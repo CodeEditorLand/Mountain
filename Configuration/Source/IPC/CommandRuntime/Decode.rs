@@ -22,8 +22,8 @@
 //!   decode and validates the raw arguments through the central
 //!   `ReactorCodecs::DescriptorCodec::For(wire)` table in decode-compatible
 //!   mode (`Validate_Args_For_Decode`). Manual decode stays authoritative for
-//!   acceptance, coercion and error strings; a codec failure is returned as
-//!   the structured `CodecError` rendered with `Display`.
+//!   acceptance, coercion and error strings; a codec failure is returned as the
+//!   structured `CodecError` rendered with `Display`.
 //! - The domain slice's remaining decode rules (56 rows whose handlers own
 //!   their coercers and error strings) live in `Remaining` and run first in
 //!   `Fn::Domain`, before the descriptor-driven match and generic validation.

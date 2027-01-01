@@ -14,14 +14,16 @@
 //!
 //! - Test support only; no network, no timing and no Tokio runtime of its own.
 
-use std::{collections::VecDeque, sync::{
+use std::{
+	collections::VecDeque,
+	sync::{
 		Arc,
 		Mutex,
 		atomic::{AtomicBool, AtomicU64, Ordering},
-	}};
+	},
+};
 
 use ::Hosted::Execution::BestEffort::RetryPolicy;
-
 use serde_json::json;
 
 use super::super::{Configuration, Job, Proactor, Transport};
@@ -29,7 +31,6 @@ use super::super::{Configuration, Job, Proactor, Transport};
 /// A scripted transport error for tests.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum FakeError {
-
 	/// A transient error where nothing was sent; retryable.
 	Transient(&'static str),
 
@@ -38,14 +39,12 @@ pub enum FakeError {
 }
 
 impl FakeError {
-
 	/// Whether this error is retryable.
 	pub fn is_retryable(&self) -> bool { matches!(self, Self::Transient(_)) }
 }
 
 impl std::fmt::Display for FakeError {
-
-	fn fmt(&self, formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+	fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		match self {
 			Self::Transient(message) | Self::Permanent(message) => {
 				formatter.write_str(message)
@@ -56,37 +55,35 @@ impl std::fmt::Display for FakeError {
 
 /// An in-memory `Transport` double with scripted failures.
 pub struct FakeTransport {
-
 	/// Whether `is_connected` reports true.
-	connected:AtomicBool,
+	connected: AtomicBool,
 
 	/// Scripted failures popped before a delivery succeeds.
-	pub failures:Mutex<VecDeque<FakeError>>,
+	pub failures: Mutex<VecDeque<FakeError>>,
 
 	/// Successfully delivered jobs in delivery order.
-	pub delivered:Mutex<Vec<Job>>,
+	pub delivered: Mutex<Vec<Job>>,
 
 	/// Jobs handed to the offline queue in enqueue order.
-	pub offline:Mutex<Vec<Job>>,
+	pub offline: Mutex<Vec<Job>>,
 
 	/// Number of `deliver` calls, including failed attempts.
-	pub calls:AtomicU64,
+	pub calls: AtomicU64,
 }
 
 impl FakeTransport {
-
 	/// Build a connected double with no scripted failures.
 	pub fn new() -> Self {
 		Self {
-			connected:AtomicBool::new(true),
+			connected: AtomicBool::new(true),
 
-			failures:Mutex::new(VecDeque::new()),
+			failures: Mutex::new(VecDeque::new()),
 
-			delivered:Mutex::new(Vec::new()),
+			delivered: Mutex::new(Vec::new()),
 
-			offline:Mutex::new(Vec::new()),
+			offline: Mutex::new(Vec::new()),
 
-			calls:AtomicU64::new(0),
+			calls: AtomicU64::new(0),
 		}
 	}
 
@@ -94,12 +91,12 @@ impl FakeTransport {
 	pub fn connected(&self) -> bool { self.connected.load(Ordering::SeqCst) }
 
 	/// Set whether the double reports connected.
-	pub fn set_connected(&self, connected:bool) {
+	pub fn set_connected(&self, connected: bool) {
 		self.connected.store(connected, Ordering::SeqCst);
 	}
 
 	/// Append scripted failures consumed by the next `deliver` calls.
-	pub fn fail_next(&self, errors:impl IntoIterator<Item = FakeError>) {
+	pub fn fail_next(&self, errors: impl IntoIterator<Item = FakeError>) {
 		self.failures.lock().unwrap().extend(errors);
 	}
 
@@ -136,12 +133,11 @@ impl FakeTransport {
 }
 
 impl Transport for FakeTransport {
-
 	type Error = FakeError;
 
-	fn is_connected(&self, _sidecar:&str) -> bool { self.connected() }
+	fn is_connected(&self, _sidecar: &str) -> bool { self.connected() }
 
-	async fn deliver(&self, job:Job) -> Result<(), Self::Error> {
+	async fn deliver(&self, job: Job) -> Result<(), Self::Error> {
 		self.calls.fetch_add(1, Ordering::SeqCst);
 
 		let failure = self.failures.lock().unwrap().pop_front();
@@ -157,7 +153,7 @@ impl Transport for FakeTransport {
 		}
 	}
 
-	fn enqueue_offline(&self, job:Job) -> usize {
+	fn enqueue_offline(&self, job: Job) -> usize {
 		let mut offline = self.offline.lock().unwrap();
 
 		offline.push(job);
@@ -165,34 +161,34 @@ impl Transport for FakeTransport {
 		offline.len()
 	}
 
-	fn is_retryable(&self, error:&Self::Error) -> bool { error.is_retryable() }
+	fn is_retryable(&self, error: &Self::Error) -> bool { error.is_retryable() }
 }
 
 /// Build a notification job for tests.
-pub fn job(sidecar:&str, method:&str) -> Job {
-
+pub fn job(sidecar: &str, method: &str) -> Job {
 	Job::new(sidecar, method, json!({ "method": method }))
 }
 
 /// Build a test config with zero retry backoff.
-pub fn config(capacity:usize, gap_capacity:usize, max_attempts:u32) -> Configuration {
-
+pub fn config(
+	capacity: usize,
+	gap_capacity: usize,
+	max_attempts: u32,
+) -> Configuration {
 	Configuration::new(capacity, gap_capacity, RetryPolicy::new(max_attempts))
 }
 
 /// Build a proactor over a shared fake transport.
 pub fn proactor(
-	transport:&Arc<FakeTransport>,
+	transport: &Arc<FakeTransport>,
 
-	config:Configuration,
+	config: Configuration,
 ) -> Arc<Proactor<FakeTransport>> {
-
 	Proactor::new(Arc::clone(transport), config)
 }
 
 /// Yield to the current-thread runtime until `condition` holds.
-pub async fn wait_until(mut condition:impl FnMut() -> bool) {
-
+pub async fn wait_until(mut condition: impl FnMut() -> bool) {
 	for _ in 0..100_000 {
 		if condition() {
 			return;

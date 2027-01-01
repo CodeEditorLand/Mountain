@@ -6,14 +6,12 @@
 /// decision to the renderer only when it differs from what the renderer
 /// already holds, and lets a renderer write that only repeats the last synced
 /// value skip the provider round trip.
-static Const:OnceLock<Mutex<Option<(String, bool)>>> = OnceLock::new();
+static Const: OnceLock<Mutex<Option<(String, bool)>>> = OnceLock::new();
 
 /// The bridge state slot, initialized on first use.
 pub(crate) fn Fn() -> &'static Mutex<Option<(String, bool)>> {
-
 	Const.get_or_init(|| Mutex::new(None))
 }
-
 
 use std::{path::PathBuf, sync::{
 		Arc,
@@ -55,4 +53,3 @@ use crate::{
 	VSCode::workbench::api::common::extHostTypeConverters::GlobPattern::to::ExtractRelativeBase,
 	dev_log,
 };
-

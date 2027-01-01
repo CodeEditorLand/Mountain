@@ -32,24 +32,20 @@
 /// Returns `IPCError` when serialization fails, the session's stdin channel is
 /// closed, or the reverse-RPC request fails.
 pub(crate) async fn Fn(
-	Environment:&MountainEnvironment,
+	Environment: &MountainEnvironment,
 
-	SessionID:String,
+	SessionID: String,
 
-	Command:String,
+	Command: String,
 
-	Arguments:Value,
+	Arguments: Value,
 ) -> Result<Value, Error_Common::ErrorCommon> {
-
 	dev_log!(
 		"exthost",
-
 		"[DebugProvider] SendCommand for session '{}' (command: '{}', args: \
 		 {:?})",
 		SessionID,
-
 		Command,
-
 		Arguments
 	);
 
@@ -87,7 +83,7 @@ pub(crate) async fn Fn(
 					let Body =
 						serde_json::to_vec(&DAPRequest).map_err(|Error| {
 							Error_Common::ErrorCommon::IPCError {
-								Description:format!(
+								Description: format!(
 									"Failed to serialize DAP request for \
 									 session {}: {}",
 									SessionID, Error
@@ -120,7 +116,7 @@ pub(crate) async fn Fn(
 						Debug.CancelPendingDAPRequest(RequestSeq).await;
 
 						return Err(Error_Common::ErrorCommon::IPCError {
-							Description:format!(
+							Description: format!(
 								"Adapter stdin channel for session {} closed: \
 								 {}",
 								SessionID, Error
@@ -135,7 +131,6 @@ pub(crate) async fn Fn(
 					// response; a timeout falls back to the transport ack.
 					match tokio::time::timeout(
 						std::time::Duration::from_millis(15000),
-
 						Receiver,
 					)
 					.await
@@ -180,13 +175,12 @@ pub(crate) async fn Fn(
 		.Feature
 		.Debug
 		.GetDebugAdapterHandle(&SessionID)
-
 	{
-		let IPCProvider:Arc<dyn IPC::Provider::IPCProviderTrait> = Environment.Require();
+		let IPCProvider: Arc<dyn IPC::Provider::IPCProviderTrait> =
+			Environment.Require();
 
 		let SendMethod = format!(
 			"{}$sendDAMessage",
-
 			Target::Enum::ExtHostDebugService.GetTargetPrefix()
 		);
 
@@ -199,9 +193,7 @@ pub(crate) async fn Fn(
 		match IPCProvider
 			.SendNotificationToSideCar(
 				TargetSidecar.clone(),
-
 				SendMethod,
-
 				json!([AdapterHandle, DAPRequest.clone()]),
 			)
 			.await
@@ -209,7 +201,6 @@ pub(crate) async fn Fn(
 			Ok(_) => {
 				match tokio::time::timeout(
 					std::time::Duration::from_millis(15000),
-
 					Receiver,
 				)
 				.await
@@ -242,11 +233,9 @@ pub(crate) async fn Fn(
 
 				dev_log!(
 					"exthost",
-
 					"warn: [DebugProvider] $sendDAMessage failed for \
 					 session {}: {:?}",
 					SessionID,
-
 					Error
 				);
 
@@ -261,19 +250,16 @@ pub(crate) async fn Fn(
 	// `RegisterDebugSession` has landed).
 	let SendDAPMethod = format!(
 		"{}$sendDAPRequest",
-
 		Target::Enum::ExtHostDebug.GetTargetPrefix()
 	);
 
-	let IPCProvider:Arc<dyn IPC::Provider::IPCProviderTrait> = Environment.Require();
+	let IPCProvider: Arc<dyn IPC::Provider::IPCProviderTrait> =
+		Environment.Require();
 
 	match crate::Environment::Runtime::DebugProvider::SendDebugRequest::Fn(
 		&IPCProvider,
-
 		&TargetSidecar,
-
 		&SendDAPMethod,
-
 		json!([{
 			"handle": Environment
 				.ApplicationState
@@ -283,7 +269,6 @@ pub(crate) async fn Fn(
 			"request": DAPRequest,
 			"sessionId": SessionID,
 		}]),
-
 		15000,
 	)
 	.await
@@ -293,11 +278,9 @@ pub(crate) async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"exthost",
-
 				"warn: [DebugProvider] reverse-RPC SendCommand failed for \
 				 session {}: {:?}",
 				SessionID,
-
 				Error
 			);
 
@@ -314,7 +297,6 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
-
 use serde_json::{Value, json};
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `SurfaceOutputChannels`: holds `OutputChannels`, the channel table keyed by channel id.
+//! - `SurfaceOutputChannels`: holds `OutputChannels`, the channel table keyed
+//!   by channel id.
 //!   - Default (`not(feature = "ReactorOutput")`): an `Arc<BBTreeMap<String,
 //!     OutputChannelStateDTO>>` mutated in place through the map's latches.
 //!   - `ReactorOutput`: a cheaply cloneable per-aggregate reactor handle
@@ -10,8 +11,8 @@
 //!     owns the table once started and publishes an immutable snapshot through
 //!     `Reactor::Latest`. Reads borrow the latest snapshot with no mutex; each
 //!     mutation is a typed command sent through the handle's async write gate.
-//! - `GetAll() -> BBTreeMap<String, OutputChannelStateDTO>`: clones every stored
-//!   channel.
+//! - `GetAll() -> BBTreeMap<String, OutputChannelStateDTO>`: clones every
+//!   stored channel.
 //! - `Get(<ID>) -> Option<OutputChannelStateDTO>`: clones the channel under
 //!   `<ID>`, or `None` when absent.
 //! - `AddOrUpdate(<ID>, <Channel>) -> ()`: inserts or replaces the channel.
@@ -37,7 +38,8 @@
 //!
 //! ## Limits
 //!
-//! - `GetAll` collects into a `BBTreeMap`, so its iteration order is unspecified.
+//! - `GetAll` collects into a `BBTreeMap`, so its iteration order is
+//!   unspecified.
 //! - Does not validate `<Channel>` or cap the number of channels.
 //! - Reactor mode snapshots share unchanged channels through `Arc`; a mutation
 //!   publishes a new snapshot and clones only the touched channel DTO (its
@@ -46,20 +48,19 @@
 /// Output channels state containing channels by ID.
 #[derive(Clone)]
 pub struct SurfaceOutputChannels {
-
 	/// Output channels organized by ID.
 	///
 	/// Default mode: shared map mutated in place. `ReactorOutput`: handle to
 	/// the output channels reactor, which owns the map after start.
 	#[cfg(not(feature = "ReactorOutput"))]
-	pub OutputChannels:Arc<BBTreeMap<String, OutputChannelStateDTO>>,
+	pub OutputChannels: Arc<BBTreeMap<String, OutputChannelStateDTO>>,
 
 	/// Output channels organized by ID.
 	///
 	/// `ReactorOutput` mode: handle reading the reactor's latest immutable
 	/// snapshot and sending it typed channel commands.
 	#[cfg(feature = "ReactorOutput")]
-	pub OutputChannels:Reactor::Handle::Handle,
+	pub OutputChannels: Reactor::Handle::Handle,
 }
 
 pub mod ImplDefault;

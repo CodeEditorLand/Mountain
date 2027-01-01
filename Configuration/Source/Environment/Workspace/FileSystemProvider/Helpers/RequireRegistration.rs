@@ -2,16 +2,18 @@
 
 /// Looks up the registration for `Scheme` or refuses it with a typed error.
 pub(crate) fn Fn(
-	Scheme:&str,
+	Scheme: &str,
 
-	ArgumentName:&str,
-) -> Result<Registry::Types::Registration::TypesRegistration, Error_Common::ErrorCommon> {
-
+	ArgumentName: &str,
+) -> Result<
+	Registry::Types::Registration::TypesRegistration,
+	Error_Common::ErrorCommon,
+> {
 	Registry::Lookup::Lookup::Fn(Scheme).ok_or_else(|| {
 		Error_Common::ErrorCommon::InvalidArgument {
-			ArgumentName:ArgumentName.to_string(),
+			ArgumentName: ArgumentName.to_string(),
 
-			Reason:Registry::Lookup::UnsupportedSchemeMessage::Fn(Scheme),
+			Reason: Registry::Lookup::UnsupportedSchemeMessage::Fn(Scheme),
 		}
 	})
 }
@@ -27,11 +29,8 @@ use Common::{
 		Writer,
 	},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use url::Url;
 
 use crate::Environment::{

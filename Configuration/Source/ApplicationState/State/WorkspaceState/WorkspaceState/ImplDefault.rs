@@ -2,29 +2,27 @@
 
 #[cfg(not(feature = "ReactorWorkspaceState"))]
 impl Default for WorkspaceStateWorkspaceStateRow {
-
 	/// Creates empty workspace state: no folders, no configuration path,
 	/// untrusted, default window state (focused/active until the live window
 	/// is read) and no active document.
 	fn default() -> Self {
 		dev_log!(
 			"workspaces",
-
 			"[WorkspaceState] Initializing default workspace state..."
 		);
 
 		Self {
-			Inner:Arc::new(Mutex::new(Workspace {
-				WorkSpaceFolders:Vec::new(),
+			Inner: Arc::new(Mutex::new(Workspace {
+				WorkSpaceFolders: Vec::new(),
 
-				WorkSpaceConfigurationPath:None,
+				WorkSpaceConfigurationPath: None,
 
-				WindowState:WindowStateDTO::default(),
+				WindowState: WindowStateDTO::default(),
 
-				ActiveDocumentURI:None,
+				ActiveDocumentURI: None,
 			})),
 
-			IsTrusted:Arc::new(AtomicBool::new(false)),
+			IsTrusted: Arc::new(AtomicBool::new(false)),
 		}
 	}
 }
@@ -34,15 +32,13 @@ impl Default for WorkspaceStateWorkspaceStateRow {
 /// runtime; the actor starts lazily on the first async write.
 #[cfg(feature = "ReactorWorkspaceState")]
 impl Default for WorkspaceStateWorkspaceStateRow {
-
 	fn default() -> Self {
 		dev_log!(
 			"workspaces",
-
 			"[WorkspaceState] Initializing default workspace state..."
 		);
 
-		Self { Handle:super::Reactor::Handle::Handle::new() }
+		Self { Handle: super::Reactor::Handle::Handle::new() }
 	}
 }
 
@@ -63,13 +59,12 @@ use crate::{
 			Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO,
 		},
 		State::WorkspaceState::WorkspaceState::{
-			WorkspaceStateWorkspaceStateRow,
 			Workspace::WorkspaceStateWorkspace as Workspace,
+			WorkspaceStateWorkspaceStateRow,
 		},
 	},
 	dev_log,
 };
-
 #[cfg(feature = "ReactorWorkspaceState")]
 use crate::{
 	ApplicationState::State::WorkspaceState::WorkspaceState::WorkspaceStateWorkspaceStateRow,

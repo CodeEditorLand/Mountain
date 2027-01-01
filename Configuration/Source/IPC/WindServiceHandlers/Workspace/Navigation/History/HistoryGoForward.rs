@@ -16,8 +16,7 @@
 /// or JSON `null` at the end or on an empty stack.
 ///
 /// Always returns `Ok`.
-pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
-
+pub async fn Fn(RunTime: Arc<ApplicationRunTime>) -> Result<Value, String> {
 	// Under `ReactorNavigation` the state mutator is async (it awaits the
 	// navigation-history actor's reply); default mode keeps the original
 	// synchronous call.

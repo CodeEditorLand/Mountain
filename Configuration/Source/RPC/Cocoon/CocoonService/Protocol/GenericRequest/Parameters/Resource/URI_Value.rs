@@ -1,8 +1,7 @@
 //! # LibraryMountain::RPC::Cocoon::CocoonService::GenericRequest::Parameters::Resource::URI_Value: URI value conversion
 
 /// Converts a raw value to URI text.
-pub(in super::super) fn Fn(Raw:Option<&Value>) -> String {
-
+pub(in super::super) fn Fn(Raw: Option<&Value>) -> String {
 	match Raw {
 		Some(Value::String(Text)) => Text.clone(),
 

@@ -22,17 +22,13 @@
 
 #[tonic::async_trait]
 impl MountainService for MountainVinegRPCServiceMountainVinegRPCService {
-
 	type OpenChannelFromCocoonStream = std::pin::Pin<
 		Box<
 			dyn tonic::codegen::tokio_stream::Stream<
 					Item = Result<Vine::Generated::Envelope, tonic::Status>,
-
 				> + Send
 				+ 'static,
-
 		>,
-
 	>;
 
 	/// Opens a bidirectional streaming channel from Cocoon.
@@ -47,7 +43,7 @@ impl MountainService for MountainVinegRPCServiceMountainVinegRPCService {
 	async fn open_channel_from_cocoon(
 		&self,
 
-		request:tonic::Request<tonic::Streaming<Vine::Generated::Envelope>>,
+		request: tonic::Request<tonic::Streaming<Vine::Generated::Envelope>>,
 	) -> Result<tonic::Response<Self::OpenChannelFromCocoonStream>, tonic::Status>
 	{
 		let ChannelID = crate::RPC::Cocoon::CocoonService::NextChannelID::Const
@@ -61,19 +57,14 @@ impl MountainService for MountainVinegRPCServiceMountainVinegRPCService {
 
 		dev_log!(
 			"grpc",
-
 			"[MountainVinegRPCService] open_channel_from_cocoon channel_id={}",
-
 			ChannelID
 		);
 
 		SpawnCocoonChannelReadPump::Fn(
 			self.clone(),
-
 			ChannelID,
-
 			request.into_inner(),
-
 			OutTx,
 		);
 
@@ -96,7 +87,7 @@ impl MountainService for MountainVinegRPCServiceMountainVinegRPCService {
 	async fn process_cocoon_request(
 		&self,
 
-		request:Request<GenericRequest>,
+		request: Request<GenericRequest>,
 	) -> Result<Response<GenericResponse>, Status> {
 		let RequestData = request.into_inner();
 
@@ -110,19 +101,14 @@ impl MountainService for MountainVinegRPCServiceMountainVinegRPCService {
 
 		dev_log!(
 			"grpc-verbose",
-
 			"[MountainVinegRPCService] recv id={} method={} size={}B",
-
 			RequestIdentifier,
-
 			MethodName,
-
 			RequestData.parameter.len()
 		);
 
 		let IsHotRPC = matches!(
 			MethodName.as_str(),
-
 			"$tree:register"
 				| "tree.register"
 				| "Configuration.Inspect"
@@ -132,15 +118,10 @@ impl MountainService for MountainVinegRPCServiceMountainVinegRPCService {
 		if IsHotRPC {
 			dev_log!(
 				"rpc-latency",
-
 				"[LandFix:RPC] grpc-recv method={} id={} size={} t_ns={}",
-
 				MethodName,
-
 				RequestIdentifier,
-
 				RequestData.parameter.len(),
-
 				Hosted::Time::Now_Nanos::Fn()
 			);
 		}
@@ -149,7 +130,6 @@ impl MountainService for MountainVinegRPCServiceMountainVinegRPCService {
 			Err(status) => {
 				dev_log!(
 					"grpc",
-
 					"warn: [MountainVinegRPCService] Request validation \
 					 failed: {}",
 					status
@@ -162,11 +142,8 @@ impl MountainService for MountainVinegRPCServiceMountainVinegRPCService {
 
 				return Ok(Response::new(Self::CreateErrorResponse(
 					RequestIdentifier,
-
 					-32602,
-
 					status.message().to_string(),
-
 					ErrorData,
 				)));
 			},
@@ -179,7 +156,7 @@ impl MountainService for MountainVinegRPCServiceMountainVinegRPCService {
 		// and parameterless methods send. Full per-method lazy
 		// deserialization would require threading raw bytes through
 		// `Track::SideCarRequest::Fn`.
-		let ParametersValue:Value = match RequestData.parameter.as_slice() {
+		let ParametersValue: Value = match RequestData.parameter.as_slice() {
 			b"" | b"null" => Value::Null,
 
 			b"{}" => Value::Object(serde_json::Map::new()),
@@ -210,11 +187,8 @@ impl MountainService for MountainVinegRPCServiceMountainVinegRPCService {
 
 					return Ok(Response::new(Self::CreateErrorResponse(
 						RequestIdentifier,
-
 						-32700,
-
 						msg,
-
 						ErrorData,
 					)));
 				}))
@@ -229,13 +203,9 @@ impl MountainService for MountainVinegRPCServiceMountainVinegRPCService {
 
 		let DispatchFuture = Track::SideCarRequest::Fn(
 			self.ApplicationHandle.clone(),
-
 			self.RunTime.clone(),
-
 			"cocoon-main",
-
 			MethodName.clone(),
-
 			ParametersValue,
 		);
 
@@ -279,13 +249,9 @@ impl MountainService for MountainVinegRPCServiceMountainVinegRPCService {
 				if IsHotRPC {
 					dev_log!(
 						"rpc-latency",
-
 						"[LandFix:RPC] dispatched method={} id={} elapsed={}ms",
-
 						MethodName,
-
 						RequestIdentifier,
-
 						Clock
 							.Uptime()
 							.saturating_sub(ReceiveInstant)
@@ -295,7 +261,6 @@ impl MountainService for MountainVinegRPCServiceMountainVinegRPCService {
 
 				dev_log!(
 					"grpc-verbose",
-
 					"[MountainVinegRPCService] Request [ID: {}] completed \
 					 successfully",
 					RequestIdentifier
@@ -303,7 +268,6 @@ impl MountainService for MountainVinegRPCServiceMountainVinegRPCService {
 
 				Ok(Response::new(Self::CreateSuccessResponse(
 					RequestIdentifier,
-
 					&SuccessfulResult,
 				)))
 			},
@@ -314,7 +278,6 @@ impl MountainService for MountainVinegRPCServiceMountainVinegRPCService {
 				let LooksLike404 = (MethodName == "FileSystem.ReadFile"
 					|| MethodName == "FileSystem.Stat"
 					|| MethodName == "FileSystem.ReadDirectory")
-
 					&& (LowerError.contains("resource not found")
 						|| LowerError.contains("not found")
 						|| LowerError.contains("enoent")
@@ -331,23 +294,18 @@ impl MountainService for MountainVinegRPCServiceMountainVinegRPCService {
 				if LooksLike404 {
 					dev_log!(
 						"grpc-verbose",
-
 						"[LandFix:MountainVinegRPC] Request [ID: {}] {} 404 \
 						 (benign): {}",
 						RequestIdentifier,
-
 						MethodName,
-
 						ErrorString
 					);
 				} else {
 					dev_log!(
 						"grpc",
-
 						"error: [MountainVinegRPCService] Request [ID: {}] \
 						 failed: {}",
 						RequestIdentifier,
-
 						ErrorString
 					);
 				}
@@ -361,11 +319,8 @@ impl MountainService for MountainVinegRPCServiceMountainVinegRPCService {
 
 				Ok(Response::new(Self::CreateErrorResponse(
 					RequestIdentifier,
-
 					ErrorCode,
-
 					ErrorString,
-
 					ErrorData,
 				)))
 			},
@@ -376,7 +331,7 @@ impl MountainService for MountainVinegRPCServiceMountainVinegRPCService {
 	async fn send_cocoon_notification(
 		&self,
 
-		request:Request<GenericNotification>,
+		request: Request<GenericNotification>,
 	) -> Result<Response<Empty>, Status> {
 		let NotificationData = request.into_inner();
 
@@ -384,16 +339,13 @@ impl MountainService for MountainVinegRPCServiceMountainVinegRPCService {
 
 		dev_log!(
 			"grpc-verbose",
-
 			"[MountainVinegRPCService] Received gRPC Notification: Method='{}'",
-
 			MethodName
 		);
 
 		if MethodName.is_empty() {
 			dev_log!(
 				"grpc",
-
 				"warn: [MountainVinegRPCService] Received notification with \
 				 empty method name"
 			);
@@ -403,7 +355,7 @@ impl MountainService for MountainVinegRPCServiceMountainVinegRPCService {
 			));
 		}
 
-		let Parameter:Value = if NotificationData.parameter.is_empty() {
+		let Parameter: Value = if NotificationData.parameter.is_empty() {
 			Value::Null
 		} else {
 			let Limit = Hosted::Boundary::Limit::Default();
@@ -1594,7 +1546,7 @@ impl MountainService for MountainVinegRPCServiceMountainVinegRPCService {
 	async fn cancel_operation(
 		&self,
 
-		request:Request<CancelOperationRequest>,
+		request: Request<CancelOperationRequest>,
 	) -> Result<Response<Empty>, Status> {
 		let cancel_request = request.into_inner();
 
@@ -1603,7 +1555,6 @@ impl MountainService for MountainVinegRPCServiceMountainVinegRPCService {
 
 		dev_log!(
 			"grpc",
-
 			"[MountainVinegRPCService] Received CancelOperation request for \
 			 RequestID: {}",
 			RequestIdentifierToCancel
@@ -1617,7 +1568,6 @@ impl MountainService for MountainVinegRPCServiceMountainVinegRPCService {
 
 				dev_log!(
 					"grpc",
-
 					"[MountainVinegRPCService] Successfully initiated \
 					 cancellation for operation {}",
 					RequestIdentifierToCancel
@@ -1629,7 +1579,6 @@ impl MountainService for MountainVinegRPCServiceMountainVinegRPCService {
 			None => {
 				dev_log!(
 					"grpc",
-
 					"warn: [MountainVinegRPCService] Cannot cancel operation \
 					 {}: operation not found (may have already completed)",
 					RequestIdentifierToCancel
@@ -1642,9 +1591,7 @@ impl MountainService for MountainVinegRPCServiceMountainVinegRPCService {
 }
 
 use serde_json::{Value, json};
-
 use tonic::{Request, Response, Status};
-
 use Vine::{
 	Generated::{
 		CancelOperationRequest,
@@ -1658,6 +1605,8 @@ use Vine::{
 	Host::VineHost::HostVineHost as VineHost,
 };
 
-use super::super::{super::SpawnCocoonChannelReadPump, MountainVinegRPCServiceMountainVinegRPCService};
-
+use super::super::{
+	super::SpawnCocoonChannelReadPump,
+	MountainVinegRPCServiceMountainVinegRPCService,
+};
 use crate::{Track, dev_log};

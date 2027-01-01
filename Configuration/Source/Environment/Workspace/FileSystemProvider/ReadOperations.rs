@@ -14,7 +14,8 @@
 //! - Refuses disallowed paths (mechanism: `Result` from path security), reading
 //!   a directory or listing a non-directory (mechanism: `Result` returning
 //!   `InvalidArgument`), and IO errors (mechanism: `From` the typed
-//!   `Hosted::File::Port::Error` taxonomy into `Common::Error::Common::ErrorCommon`).
+//!   `Hosted::File::Port::Error` taxonomy into
+//!   `Common::Error::Common::ErrorCommon`).
 //!
 //! ## Limits
 //!
@@ -45,7 +46,6 @@ use Common::{
 	Error::Common as Error_Common,
 	FileSystem::DTO::{Stat, Type},
 };
-
 use tokio::fs;
 
 use super::super::super::{MountainEnvironment::MountainEnvironment, Utility};

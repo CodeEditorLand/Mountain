@@ -10,8 +10,7 @@
 //! - Returns `None` when `grpc-status` is absent or not a `u16`.
 
 /// Read a trailers-only status from the inner response headers.
-pub(crate) fn Fn(Headers:&HeaderMap) -> Option<(u16, String)> {
-
+pub(crate) fn Fn(Headers: &HeaderMap) -> Option<(u16, String)> {
 	let Status = Headers
 		.get("grpc-status")
 		.and_then(|Value| Value.to_str().ok())
@@ -19,7 +18,6 @@ pub(crate) fn Fn(Headers:&HeaderMap) -> Option<(u16, String)> {
 
 	Some((
 		Status,
-
 		Sanitize::Fn(
 			Headers
 				.get("grpc-message")

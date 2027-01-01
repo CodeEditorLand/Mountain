@@ -1,10 +1,9 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::Contains: Contains
 
 impl TerminalsTerminalState {
-
 	/// Checks if a terminal exists.
 	#[cfg(not(feature = "ReactorTerminalState"))]
-	pub fn Contains(&self, id:u64) -> bool {
+	pub fn Contains(&self, id: u64) -> bool {
 		let Guard = self.Inner.lock();
 
 		Guard.ActiveTerminals.contains_key(&id)
@@ -12,7 +11,7 @@ impl TerminalsTerminalState {
 
 	/// Checks if a terminal exists in the latest immutable snapshot.
 	#[cfg(feature = "ReactorTerminalState")]
-	pub fn Contains(&self, id:u64) -> bool {
+	pub fn Contains(&self, id: u64) -> bool {
 		self.Reactor.Read(|Snapshot| Snapshot.ActiveTerminals.contains_key(&id))
 	}
 }

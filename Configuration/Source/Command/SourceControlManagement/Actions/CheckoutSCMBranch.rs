@@ -26,11 +26,10 @@
 /// Returns an error string when `BranchName` is empty or whitespace, no
 /// workspace folder resolves, `RunGit` fails, or git exits non-zero.
 pub async fn CheckoutSCMBranch(
-	State:State<'_, Arc<ApplicationState>>,
+	State: State<'_, Arc<ApplicationState>>,
 
-	BranchName:String,
+	BranchName: String,
 ) -> Result<Value, String> {
-
 	dev_log!("commands", "checking out branch: {}", BranchName);
 
 	if BranchName.trim().is_empty() {
@@ -39,7 +38,7 @@ pub async fn CheckoutSCMBranch(
 
 	let CWD = RepositoryCWD::Fn(State.inner())?;
 
-	let Args:Vec<String> = vec!["checkout".into(), BranchName.clone()];
+	let Args: Vec<String> = vec!["checkout".into(), BranchName.clone()];
 
 	let (ExitCode, _Stdout, Stderr) =
 		RunGit::Fn::Fn("scm:checkout", &Args, Some(&CWD)).await?;
@@ -58,7 +57,6 @@ pub async fn CheckoutSCMBranch(
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-
 use tauri::{State, command};
 
 use crate::{

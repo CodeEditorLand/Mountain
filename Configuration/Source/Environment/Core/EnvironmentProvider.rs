@@ -104,7 +104,6 @@
 
 #[async_trait]
 impl Common::Environment::Values::EnvironmentValues for MountainEnvironment {
-
 	/// Returns a stable digest of the host machine name.
 	async fn GetMachineID(&self) -> Result<String, Error_Common::ErrorCommon> {
 		let Host = Hosted::Environment::Read::String("COMPUTERNAME")
@@ -143,7 +142,6 @@ impl Common::Environment::Values::EnvironmentValues for MountainEnvironment {
 	async fn GetAppRoot(&self) -> Result<String, Error_Common::ErrorCommon> {
 		if let Ok(ResourceDirectory) =
 			self.ApplicationHandle.path().resource_dir()
-
 		{
 			return Ok(ResourceDirectory.to_string_lossy().to_string());
 		}
@@ -174,7 +172,9 @@ impl Common::Environment::Values::EnvironmentValues for MountainEnvironment {
 	}
 
 	/// Returns the default shell path, or `None` when unknown.
-	async fn GetShell(&self) -> Result<Option<String>, Error_Common::ErrorCommon> {
+	async fn GetShell(
+		&self,
+	) -> Result<Option<String>, Error_Common::ErrorCommon> {
 		let (DefaultProfile, _) = ResolveTerminalProfiles::Fn(self).await;
 
 		if DefaultProfile.Path.is_empty() {
@@ -185,7 +185,9 @@ impl Common::Environment::Values::EnvironmentValues for MountainEnvironment {
 	}
 
 	/// Reports whether telemetry is enabled by configuration.
-	async fn IsTelemetryEnabled(&self) -> Result<bool, Error_Common::ErrorCommon> {
+	async fn IsTelemetryEnabled(
+		&self,
+	) -> Result<bool, Error_Common::ErrorCommon> {
 		let Level = ConfigurationLookup::Fn(self, "telemetry.telemetryLevel")
 			.await
 			.and_then(|Each| Each.as_str().map(str::to_string));
@@ -235,9 +237,9 @@ impl Common::Environment::Values::EnvironmentValues for MountainEnvironment {
 	async fn OpenExternal(
 		&self,
 
-		URI:Url,
+		URI: Url,
 
-		Options:Option<Value>,
+		Options: Option<Value>,
 	) -> Result<bool, Error_Common::ErrorCommon> {
 		let AllowTunneling = Options
 			.as_ref()
@@ -293,7 +295,10 @@ impl Common::Environment::Values::EnvironmentValues for MountainEnvironment {
 
 	/// Resolves `URI` through the shared tunnel/remote authority resolver,
 	/// opening a tunnel on demand when a remote loopback URI has none.
-	async fn AsExternalURI(&self, URI:Url) -> Result<Url, Error_Common::ErrorCommon> {
+	async fn AsExternalURI(
+		&self,
+		URI: Url,
+	) -> Result<Url, Error_Common::ErrorCommon> {
 		match crate::RPC::CocoonService::Protocol::GenericRequest::Providers::AsExternalURI::Resolution::ResolveWithTunnel::Fn(
 			&URI, self,
 		)
@@ -313,11 +318,10 @@ impl Common::Environment::Values::EnvironmentValues for MountainEnvironment {
 	async fn OnDidChangeShell(
 		&self,
 
-		ListenerHandle:u32,
+		ListenerHandle: u32,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"env.onDidChangeShell",
-
 			ListenerHandle,
 		);
 
@@ -328,11 +332,10 @@ impl Common::Environment::Values::EnvironmentValues for MountainEnvironment {
 	async fn OnDidChangeTelemetryEnabled(
 		&self,
 
-		ListenerHandle:u32,
+		ListenerHandle: u32,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"env.onDidChangeTelemetryEnabled",
-
 			ListenerHandle,
 		);
 
@@ -343,11 +346,10 @@ impl Common::Environment::Values::EnvironmentValues for MountainEnvironment {
 	async fn OnDidChangeLogLevel(
 		&self,
 
-		ListenerHandle:u32,
+		ListenerHandle: u32,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"env.onDidChangeLogLevel",
-
 			ListenerHandle,
 		);
 
@@ -358,11 +360,10 @@ impl Common::Environment::Values::EnvironmentValues for MountainEnvironment {
 	async fn OnDidChangeRemoteName(
 		&self,
 
-		ListenerHandle:u32,
+		ListenerHandle: u32,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"env.onDidChangeRemoteName",
-
 			ListenerHandle,
 		);
 
@@ -376,7 +377,11 @@ pub mod Configuration;
 #[path = "EnvironmentProvider/Identity.rs"]
 pub mod Identity;
 
-use std::{collections::hash_map::DefaultHasher, hash::{Hash, Hasher}, sync::OnceLock};
+use std::{
+	collections::hash_map::DefaultHasher,
+	hash::{Hash, Hasher},
+	sync::OnceLock,
+};
 
 use Common::{
 	Environment::Values::DTO::{
@@ -385,19 +390,12 @@ use Common::{
 	},
 	Error::Common as Error_Common,
 };
-
 use async_trait::async_trait;
-
 use serde_json::Value;
-
 use tauri::Manager;
-
 use url::Url;
-
 pub use Configuration::*;
-
 pub use Identity::*;
 
 use super::{MountainEnvironment, SubscriptionProvider};
-
 use crate::{Environment::Terminal, dev_log};

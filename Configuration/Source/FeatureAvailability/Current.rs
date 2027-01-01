@@ -3,8 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn() -> &'static Report`: lazily selects the generated profile snapshot
-//!   (`Select::Fn()`), builds the canonical report row (`Report::Build` or `Report::Missing`)
-//!   once per process and returns the same immutable report afterwards.
+//!   (`Select::Fn()`), builds the canonical report row (`Report::Build` or
+//!   `Report::Missing`) once per process and returns the same immutable report
+//!   afterwards.
 //! - On first build every returned `Fallback::Notice` row is recorded through
 //!   `Fallback::Record`, which emits the structured OTel fallback counter/span
 //!   and fills the bounded ledger exactly once.
@@ -20,17 +21,14 @@ use super::{Fallback, Select};
 
 /// Returns the process-wide runtime availability report for this build.
 pub fn Fn() -> &'static super::Report::Report {
-
-	static CURRENT:LazyLock<super::Report::Report> = LazyLock::new(|| {
+	static CURRENT: LazyLock<super::Report::Report> = LazyLock::new(|| {
 		let Selection = Select::Fn();
 
 		match Selection.Body.Profile {
 			Some(Profile) => {
 				let Report = super::Report::Build(
 					Profile,
-
 					Selection.Body.Source,
-
 					Selection.Body.Ambiguous,
 				);
 

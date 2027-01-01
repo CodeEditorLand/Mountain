@@ -24,11 +24,10 @@
 /// Does not currently return `Err`; an unknown service returns `false`.
 #[tauri::command]
 pub async fn shared_process_service_health(
-	app_handle:tauri::AppHandle,
+	app_handle: tauri::AppHandle,
 
-	service:String,
+	service: String,
 ) -> Result<bool, String> {
-
 	match service.as_str() {
 		"storage" => {
 			Ok(match app_handle.try_state::<Arc<ApplicationState>>() {

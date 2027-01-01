@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - One process-wide state (`Shared::Fn` returns
-//!   `&'static LazyLock<parking_lot::Mutex<State>>`) owns the desktop
-//!   shared-process sync state: the configured store, the account, the machine
-//!   registry, the operation table and the auto-sync enablement. Every
-//!   `UserDataSync::Route` arm delegates here.
+//! - One process-wide state (`Shared::Fn` returns `&'static
+//!   LazyLock<parking_lot::Mutex<State>>`) owns the desktop shared-process sync
+//!   state: the configured store, the account, the machine registry, the
+//!   operation table and the auto-sync enablement. Every `UserDataSync::Route`
+//!   arm delegates here.
 //! - `StoreConfiguration`, `Account`, `Machine`, `Operation`, `State` are the
 //!   typed rows of the shared state (no stringly bags).
 //! - `Product::Fn() -> Option<serde_json::Map<String, Value>>`: the compiled
@@ -21,9 +21,9 @@
 //!   `Err` naming the method when no usable store is configured.
 //! - `WithStore::Fn(Method, Apply) -> Result<T, String>`: runs one
 //!   load-modify-save transaction on the Land store record through
-//!   `StoreRecord::Open::Fn` -> `Hosted::Persistence::Store::Modify`; the record
-//!   has `version`, `session`, `resources` (resource key -> `{ content, ref,
-//!   created }`) and `collections` (collection id -> resource key map).
+//!   `StoreRecord::Open::Fn` -> `Hosted::Persistence::Store::Modify`; the
+//!   record has `version`, `session`, `resources` (resource key -> `{ content,
+//!   ref, created }`) and `collections` (collection id -> resource key map).
 //! - `Persisted::Load::Fn` / `Persisted::Fn`: read and write `{ account,
 //!   machines, autoSync, lastSyncTime }` in `<FiddeeRoot>/sync/state.json`
 //!   (`land-sync-state` schema).
@@ -41,8 +41,8 @@
 //!   state on its own triggers and on channel initialization.
 //! - The product store configuration is read once per process (a changed
 //!   product.json applies on restart, like the workbench product itself).
-//! - The state record is one `Hosted::Persistence` record; large registries
-//!   are not sharded.
+//! - The state record is one `Hosted::Persistence` record; large registries are
+//!   not sharded.
 
 pub mod StoreConfiguration;
 

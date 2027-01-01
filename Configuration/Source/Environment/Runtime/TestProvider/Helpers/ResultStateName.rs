@@ -1,8 +1,7 @@
 //! # LibraryMountain::Environment::Runtime::TestProvider::Helpers::ResultStateName: leaf
 
 /// Maps the extHost `TestResultState` numbers to camel-case names.
-pub(crate) fn Fn(State:u64) -> &'static str {
-
+pub(crate) fn Fn(State: u64) -> &'static str {
 	match State {
 		1 => "queued",
 
@@ -29,11 +28,8 @@ use Common::{
 	Testing,
 	Testing::QualityTesting as _,
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
 
 use crate::{

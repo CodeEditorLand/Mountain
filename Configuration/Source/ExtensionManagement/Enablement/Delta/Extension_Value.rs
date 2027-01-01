@@ -3,11 +3,10 @@
 /// The serialized descriptor for one scanned extension, matched
 /// case-insensitively.
 pub(in crate::ExtensionManagement::Enablement) fn Fn(
-	Environment:&MountainEnvironment,
+	Environment: &MountainEnvironment,
 
-	ID:&str,
+	ID: &str,
 ) -> Option<Value> {
-
 	let Collection = &Environment.ApplicationState.Extension.ScannedExtensions;
 
 	(match Collection.Get(ID) {
@@ -31,7 +30,6 @@ use Common::{
 	Storage,
 	Storage::Provider::StorageProviderTrait as _,
 };
-
 use serde_json::{Value, json};
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

@@ -23,55 +23,55 @@
 /// Propagates `FileSystemNotFound` when the Grove binary is missing and
 /// `IPCError` when spawning or handshaking fails.
 pub async fn Fn(
-    ApplicationHandle: &tauri::AppHandle,
+	ApplicationHandle: &tauri::AppHandle,
 
-    Environment: &std::sync::Arc<crate::Environment::MountainEnvironment::MountainEnvironment>,
+	Environment: &std::sync::Arc<
+		crate::Environment::MountainEnvironment::MountainEnvironment,
+	>,
 ) -> Result<(), crate::Environment::Common::Error::Common::ErrorCommon> {
+	crate::dev_log!(
+		"grove",
+		"[GroveManagement] Initializing Grove sidecar manager..."
+	);
 
-    crate::dev_log!(
-        "grove",
+	// Skipping spawn (Spawn=false profiles) leaves extension-related IPC
+	// returning the empty-state envelope; the workbench loads with no
+	// extension activation.
+	if matches!(
+		crate::Hosted::Environment::Read::String("Spawn").as_deref(),
+		Some("0") | Some("false")
+	) {
+		crate::dev_log!(
+			"grove",
+			"[GroveManagement] Skipping spawn (Spawn=false)"
+		);
 
-        "[GroveManagement] Initializing Grove sidecar manager..."
-    );
+		return Ok(());
+	}
 
-    // Skipping spawn (Spawn=false profiles) leaves extension-related IPC
-    // returning the empty-state envelope; the workbench loads with no
-    // extension activation.
-    if matches!(
-        crate::Hosted::Environment::Read::String("Spawn").as_deref(),
+	#[cfg(feature = "ExtensionHostGrove")]
+	{
+		// An explicit launch (startup or starter kill/relaunch) re-enables
+		// automatic restarts; a shutdown/close suppression from a previous
+		// session must not leak into the new host.
+		super::AllowRestart::Fn().await;
 
-        Some("0") | Some("false")
-    ) {
-        crate::dev_log!("grove", "[GroveManagement] Skipping spawn (Spawn=false)");
+		super::super::Launch::LaunchAndManageGroveSideCar::Fn(
+			ApplicationHandle.clone(),
+			Environment.clone(),
+		)
+		.await
+	}
 
-        return Ok(());
-    }
+	#[cfg(not(feature = "ExtensionHostGrove"))]
+	{
+		crate::dev_log!(
+			"grove",
+			"[GroveManagement] Grove spawn gated off (feature=ExtensionHostGrove disabled)."
+		);
 
-    #[cfg(feature = "ExtensionHostGrove")]
-    {
-        // An explicit launch (startup or starter kill/relaunch) re-enables
-        // automatic restarts; a shutdown/close suppression from a previous
-        // session must not leak into the new host.
-        super::AllowRestart::Fn().await;
-
-        super::super::Launch::LaunchAndManageGroveSideCar::Fn(
-            ApplicationHandle.clone(),
-
-            Environment.clone(),
-        )
-        .await
-    }
-
-    #[cfg(not(feature = "ExtensionHostGrove"))]
-    {
-        crate::dev_log!(
-            "grove",
-
-            "[GroveManagement] Grove spawn gated off (feature=ExtensionHostGrove disabled)."
-        );
-
-        Ok(())
-    }
+		Ok(())
+	}
 }
 
 use std::sync::Arc;

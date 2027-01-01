@@ -2,7 +2,6 @@
 
 #[test]
 fn InvalidBlobsAreRefusedAndEmptyInputAnswersEmpty() {
-
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -14,10 +13,7 @@ fn InvalidBlobsAreRefusedAndEmptyInputAnswersEmpty() {
 		assert!(Decrypt::Fn(vec![json!("AAAA")]).await.is_err());
 
 		assert_eq!(
-			Decrypt::Fn(vec![json!("")])
-				.await
-				.expect("empty input"),
-
+			Decrypt::Fn(vec![json!("")]).await.expect("empty input"),
 			json!("")
 		);
 	});
@@ -25,7 +21,6 @@ fn InvalidBlobsAreRefusedAndEmptyInputAnswersEmpty() {
 
 #[test]
 fn RoundTripAndTamperedBlobAreDistinguished() {
-
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -43,7 +38,6 @@ fn RoundTripAndTamperedBlobAreDistinguished() {
 					Decrypt::Fn(vec![json!(SealedText)])
 						.await
 						.expect("decrypt sealed value"),
-
 					json!(Plaintext)
 				);
 
@@ -55,7 +49,6 @@ fn RoundTripAndTamperedBlobAreDistinguished() {
 
 				assert!(
 					Decrypt::Fn(vec![json!(Tampered)]).await.is_err(),
-
 					"tampered ciphertext must be refused, not treated as empty"
 				);
 			},
@@ -72,18 +65,17 @@ fn RoundTripAndTamperedBlobAreDistinguished() {
 
 #[test]
 fn DescriptorCapabilityCoverage() {
-
 	let Rows = crate::Surface::Projection::Capability::Rows("Encryption");
 
 	assert!(!Rows.is_empty());
 
-	assert!(Rows
-		.iter()
-		.any(|Row| Row.Body.Family == "Service" && Row.Body.Member == "Encryption"));
+	assert!(Rows.iter().any(|Row| {
+		Row.Body.Family == "Service" && Row.Body.Member == "Encryption"
+	}));
 
-	assert!(Rows
-		.iter()
-		.any(|Row| Row.Body.Shape == "IPC" && Row.Body.Member == "encryption:encrypt"));
+	assert!(Rows.iter().any(|Row| {
+		Row.Body.Shape == "IPC" && Row.Body.Member == "encryption:encrypt"
+	}));
 
 	for Row in &Rows {
 		if Row.Body.Shape == "IPC" || Row.Body.Shape == "Handler" {
@@ -95,12 +87,12 @@ fn DescriptorCapabilityCoverage() {
 
 			assert_eq!(
 				Row.Body.Implementation,
-
 				Common::Surface::State::Implementation::Enum::Native
 			);
 
 			assert!(
-				Row.Body.State >= Common::Surface::State::Lifecycle::Enum::Implemented
+				Row.Body.State
+					>= Common::Surface::State::Lifecycle::Enum::Implemented
 			);
 		}
 	}
@@ -116,14 +108,15 @@ fn DescriptorCapabilityCoverage() {
 		Graph
 			.Containers
 			.iter()
-			.filter(|Each| matches!(
-				Each,
+			.filter(|Each| {
+				matches!(
+					Each,
 
-				Common::Notice::ContainerRef::Resolved(_, TypeTag)
-					if TypeTag.as_str() == "SurfaceDescriptor"
-			))
+					Common::Notice::ContainerRef::Resolved(_, TypeTag)
+						if TypeTag.as_str() == "SurfaceDescriptor"
+				)
+			})
 			.count(),
-
 		Rows.len()
 	);
 
@@ -135,7 +128,6 @@ fn DescriptorCapabilityCoverage() {
 
 	assert_eq!(
 		crate::Surface::Projection::Capability::Instances("Encryption").len(),
-
 		Rows.len()
 	);
 
@@ -144,9 +136,4 @@ fn DescriptorCapabilityCoverage() {
 
 use serde_json::json;
 
-use super::{
-	Available,
-	Decrypt,
-	Encrypt,
-	Key,
-};
+use super::{Available, Decrypt, Encrypt, Key};

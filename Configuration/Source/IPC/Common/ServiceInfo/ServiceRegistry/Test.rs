@@ -4,11 +4,12 @@
 /// discovery interval and `MarkDiscovery` restarts it.
 #[test]
 fn discovery_interval_follows_the_injected_clock() {
-
 	let Clock = Arc::new(Manual_Clock::New(0));
 
-	let mut Registry =
-		super::ServiceInfoServiceRegistryRow::With_Clock(Duration::from_secs(60), Clock.clone());
+	let mut Registry = super::ServiceInfoServiceRegistryRow::With_Clock(
+		Duration::from_secs(60),
+		Clock.clone(),
+	);
 
 	assert!(!Registry.ShouldDiscover());
 

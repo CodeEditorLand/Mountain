@@ -55,7 +55,10 @@
 //! - The snapshot published by `Publish` is a point-in-time copy; the ledger
 //!   and counters are the cumulative evidence.
 
-use std::{collections::VecDeque, sync::{Arc, Mutex, OnceLock}};
+use std::{
+	collections::VecDeque,
+	sync::{Arc, Mutex, OnceLock},
+};
 
 use Reactor::{
 	Actor::{Outbox, Proactor},
@@ -69,7 +72,6 @@ use Reactor::{
 	RequestKey,
 	Ring,
 };
-
 use tokio::sync::{broadcast, oneshot};
 
 use super::{
@@ -91,185 +93,180 @@ use super::{
 
 /// State shared by the `Runtime` handle and the `InstallProactor` actor.
 pub(crate) struct Shared_State {
-
 	/// Sanitized bounds and deadlines fixed at construction.
-	pub(crate) config:Configuration,
+	pub(crate) config: Configuration,
 
 	/// The one coordinator guarded for short synchronous transitions.
-	pub(crate) coordinator:Mutex<Coordinator>,
+	pub(crate) coordinator: Mutex<Coordinator>,
 
 	/// Latest published snapshot; readers borrow it without taking the lock.
-	pub(crate) latest:Latest<Arc<Snapshot>>,
+	pub(crate) latest: Latest<Arc<Snapshot>>,
 
 	/// Bounded completion event broadcast channel (fed by the actor sink).
-	pub(crate) completions:broadcast::Sender<CompletionEvent>,
+	pub(crate) completions: broadcast::Sender<CompletionEvent>,
 
 	/// Operation runtime bound to the actor's completion mailbox; set once
 	/// immediately after the actor is spawned.
-	pub(crate) operations:OnceLock<Operations<Reply, Failure>>,
+	pub(crate) operations: OnceLock<Operations<Reply, Failure>>,
 }
 
 /// One logical flight owned by the coordinator.
 pub(crate) struct Flight {
-
 	/// Logical single-flight key.
-	pub(crate) key:FlightKey,
+	pub(crate) key: FlightKey,
 
 	/// Injectable work plan; cloned into each admitted attempt factory.
-	pub(crate) work:Work,
+	pub(crate) work: Work,
 
 	/// Generational key of the live operation, when admitted.
-	pub(crate) request:Option<RequestKey>,
+	pub(crate) request: Option<RequestKey>,
 
 	/// Current lifecycle stage.
-	pub(crate) stage:Stage,
+	pub(crate) stage: Stage,
 
 	/// One-shot replies for every caller awaiting this flight.
-	pub(crate) waiters:Vec<oneshot::Sender<Outcome>>,
+	pub(crate) waiters: Vec<oneshot::Sender<Outcome>>,
 
 	/// Cancellation scope cancelled while the prepare stage was live; blocks
 	/// commit. One `Hosted::Time::Scope` handle, not a private bool.
-	pub(crate) Cancelled:Hosted::Time::Cancellation,
+	pub(crate) Cancelled: Hosted::Time::Cancellation,
 
 	/// Duplicate callers coalesced onto this flight after the first.
-	pub(crate) coalesced:u64,
+	pub(crate) coalesced: u64,
 }
 
 impl Flight {
-
 	/// Build a new queued flight with its first waiter.
-	pub(crate) fn New(work:Work, waiter:oneshot::Sender<Outcome>) -> Self {
+	pub(crate) fn New(work: Work, waiter: oneshot::Sender<Outcome>) -> Self {
 		Self {
-			key:work.key.clone(),
+			key: work.key.clone(),
 
 			work,
 
-			request:None,
+			request: None,
 
-			stage:Stage::Queued,
+			stage: Stage::Queued,
 
-			waiters:vec![waiter],
+			waiters: vec![waiter],
 
-			Cancelled:Hosted::Time::Cancellation::New(),
+			Cancelled: Hosted::Time::Cancellation::New(),
 
-			coalesced:0,
+			coalesced: 0,
 		}
 	}
 
 	/// Observable view of this flight.
 	fn View(&self) -> FlightView {
 		FlightView {
-			key:self.key.clone(),
+			key: self.key.clone(),
 
-			stage:self.stage,
+			stage: self.stage,
 
-			request:self.request,
+			request: self.request,
 
-			waiters:self.waiters.len(),
+			waiters: self.waiters.len(),
 
-			coalesced:self.coalesced,
+			coalesced: self.coalesced,
 
-			cancel_requested:self.Cancelled.Is_Cancelled(),
+			cancel_requested: self.Cancelled.Is_Cancelled(),
 		}
 	}
 }
 
 /// What a settled prepare completion asks the coordinator to do next.
 enum Decision {
-
 	/// Finish the flight with this outcome.
 	Finalize(Outcome),
 
 	/// The prepare succeeded; admit the non-cancellable commit for this plan.
-	Start_Commit { work:Work, plan:InstallPlan },
+	Start_Commit { work: Work, plan: InstallPlan },
 }
 
 /// The one mutable state owner of the extension install/download proactor.
 pub(crate) struct Coordinator {
-
 	/// Active (preparing or committing) flights keyed by logical key.
-	pub(crate) active:BBTreeMap<FlightKey, Flight>,
+	pub(crate) active: BBTreeMap<FlightKey, Flight>,
 
 	/// Current generational request key to logical flight key index.
-	pub(crate) request_index:BBTreeMap<RequestKey, FlightKey>,
+	pub(crate) request_index: BBTreeMap<RequestKey, FlightKey>,
 
 	/// Queued flights in FIFO admission order.
-	pub(crate) queue:VecDeque<Flight>,
+	pub(crate) queue: VecDeque<Flight>,
 
 	/// Number of prepare/download operations holding a permit.
-	pub(crate) active_prepares:usize,
+	pub(crate) active_prepares: usize,
 
 	/// Number of commit operations holding a permit.
-	pub(crate) active_commits:usize,
+	pub(crate) active_commits: usize,
 
 	/// Monotonic snapshot publish sequence.
-	pub(crate) sequence:u64,
+	pub(crate) sequence: u64,
 
 	/// Whether the runtime was shut down.
-	pub(crate) closed:bool,
+	pub(crate) closed: bool,
 
 	/// Cumulative counters (the `operations` field is filled by `Runtime`).
-	pub(crate) counters:Metrics,
+	pub(crate) counters: Metrics,
 
 	/// Bounded ring of recent settlements and stale drops.
-	pub(crate) ledger:Ring<LedgerEntry>,
+	pub(crate) ledger: Ring<LedgerEntry>,
 
 	/// Most recent settlement, when any.
-	pub(crate) last:Option<LastSettlement>,
+	pub(crate) last: Option<LastSettlement>,
 }
 
 impl Coordinator {
-
 	/// Build an empty coordinator with a zeroed ledger ring.
-	pub(crate) fn New(config:&Configuration) -> Self {
+	pub(crate) fn New(config: &Configuration) -> Self {
 		Self {
-			active:BBTreeMap::new(),
+			active: BBTreeMap::new(),
 
-			request_index:BBTreeMap::new(),
+			request_index: BBTreeMap::new(),
 
-			queue:VecDeque::new(),
+			queue: VecDeque::new(),
 
-			active_prepares:0,
+			active_prepares: 0,
 
-			active_commits:0,
+			active_commits: 0,
 
-			sequence:0,
+			sequence: 0,
 
-			closed:false,
+			closed: false,
 
-			counters:Metrics::default(),
+			counters: Metrics::default(),
 
-			ledger:Ring::new(config.ledger_capacity),
+			ledger: Ring::new(config.ledger_capacity),
 
-			last:None,
+			last: None,
 		}
 	}
 
 	/// Publish a fresh immutable snapshot to the `Latest` cell.
-	pub(crate) fn Publish(&mut self, latest:&Latest<Arc<Snapshot>>) {
+	pub(crate) fn Publish(&mut self, latest: &Latest<Arc<Snapshot>>) {
 		self.sequence = self.sequence.wrapping_add(1);
 
 		latest.publish(Arc::new(Snapshot {
-			sequence:self.sequence,
+			sequence: self.sequence,
 
-			active:self.active.values().map(Flight::View).collect(),
+			active: self.active.values().map(Flight::View).collect(),
 
-			queued:self.queue.iter().map(Flight::View).collect(),
+			queued: self.queue.iter().map(Flight::View).collect(),
 
-			active_prepares:self.active_prepares,
+			active_prepares: self.active_prepares,
 
-			active_commits:self.active_commits,
+			active_commits: self.active_commits,
 
-			closed:self.closed,
+			closed: self.closed,
 
-			last:self.last.clone(),
+			last: self.last.clone(),
 		}));
 	}
 
 	/// Push one bounded ledger entry and count an eviction.
-	pub(crate) fn Record(&mut self, entry:LedgerEntry) {
+	pub(crate) fn Record(&mut self, entry: LedgerEntry) {
 		if self.ledger.push(entry).is_some() {
-			self.counters.ledger_dropped += Common::Notice::ContainerCount::One();
+			self.counters.ledger_dropped +=
+				Common::Notice::ContainerCount::One();
 		}
 	}
 
@@ -278,7 +275,7 @@ impl Coordinator {
 	pub(crate) fn Remove_Active(
 		&mut self,
 
-		flight_key:&FlightKey,
+		flight_key: &FlightKey,
 	) -> Option<Flight> {
 		let flight = self.active.remove(flight_key)?;
 
@@ -308,15 +305,15 @@ impl Coordinator {
 	pub(crate) fn Settle(
 		&mut self,
 
-		flight:Flight,
+		flight: Flight,
 
-		request_key:Option<RequestKey>,
+		request_key: Option<RequestKey>,
 
-		outcome:Outcome,
+		outcome: Outcome,
 
-		latest:&Latest<Arc<Snapshot>>,
+		latest: &Latest<Arc<Snapshot>>,
 
-		out:&mut Outbox<CompletionEvent>,
+		out: &mut Outbox<CompletionEvent>,
 	) {
 		let label = outcome.Label();
 
@@ -329,43 +326,57 @@ impl Coordinator {
 		let flight_key = flight.key.clone();
 
 		match label {
-			OutcomeLabel::Delivered => self.counters.completed += Common::Notice::ContainerCount::One(),
+			OutcomeLabel::Delivered => {
+				self.counters.completed += Common::Notice::ContainerCount::One()
+			},
 
-			OutcomeLabel::Failed => self.counters.failed += Common::Notice::ContainerCount::One(),
+			OutcomeLabel::Failed => {
+				self.counters.failed += Common::Notice::ContainerCount::One()
+			},
 
-			OutcomeLabel::Degraded => self.counters.degraded += Common::Notice::ContainerCount::One(),
+			OutcomeLabel::Degraded => {
+				self.counters.degraded += Common::Notice::ContainerCount::One()
+			},
 
-			OutcomeLabel::Gap => self.counters.gaps += Common::Notice::ContainerCount::One(),
+			OutcomeLabel::Gap => {
+				self.counters.gaps += Common::Notice::ContainerCount::One()
+			},
 
-			OutcomeLabel::Cancelled => self.counters.cancelled += Common::Notice::ContainerCount::One(),
+			OutcomeLabel::Cancelled => {
+				self.counters.cancelled += Common::Notice::ContainerCount::One()
+			},
 
-			OutcomeLabel::TimedOut => self.counters.timed_out += Common::Notice::ContainerCount::One(),
+			OutcomeLabel::TimedOut => {
+				self.counters.timed_out += Common::Notice::ContainerCount::One()
+			},
 
-			OutcomeLabel::Stale => self.counters.stale += Common::Notice::ContainerCount::One(),
+			OutcomeLabel::Stale => {
+				self.counters.stale += Common::Notice::ContainerCount::One()
+			},
 		}
 
 		self.Record(LedgerEntry {
-			key:Some(flight_key.clone()),
+			key: Some(flight_key.clone()),
 
-			request:request_key,
+			request: request_key,
 
-			outcome:label,
+			outcome: label,
 
 			stage,
 
 			waiters,
 
-			detail:detail.clone(),
+			detail: detail.clone(),
 		});
 
 		self.last = Some(LastSettlement {
-			flight:flight_key.clone(),
+			flight: flight_key.clone(),
 
-			outcome:label,
+			outcome: label,
 
 			stage,
 
-			detail:detail.clone(),
+			detail: detail.clone(),
 		});
 
 		// Reply to every waiter once. A caller that dropped its ticket only
@@ -375,11 +386,11 @@ impl Coordinator {
 		}
 
 		out.push(CompletionEvent {
-			key:request_key,
+			key: request_key,
 
-			flight:Some(flight_key),
+			flight: Some(flight_key),
 
-			outcome:label,
+			outcome: label,
 
 			stage,
 
@@ -397,11 +408,11 @@ impl Coordinator {
 	pub(crate) fn Reject_Stale(
 		&mut self,
 
-		request_key:RequestKey,
+		request_key: RequestKey,
 
-		latest:&Latest<Arc<Snapshot>>,
+		latest: &Latest<Arc<Snapshot>>,
 
-		out:&mut Outbox<CompletionEvent>,
+		out: &mut Outbox<CompletionEvent>,
 	) {
 		self.counters.stale += Common::Notice::ContainerCount::One();
 
@@ -410,29 +421,29 @@ impl Coordinator {
 		));
 
 		self.Record(LedgerEntry {
-			key:None,
+			key: None,
 
-			request:Some(request_key),
+			request: Some(request_key),
 
-			outcome:OutcomeLabel::Stale,
+			outcome: OutcomeLabel::Stale,
 
-			stage:Stage::Settled,
+			stage: Stage::Settled,
 
-			waiters:0,
+			waiters: 0,
 
-			detail:detail.clone(),
+			detail: detail.clone(),
 		});
 
 		out.push(CompletionEvent {
-			key:Some(request_key),
+			key: Some(request_key),
 
-			flight:None,
+			flight: None,
 
-			outcome:OutcomeLabel::Stale,
+			outcome: OutcomeLabel::Stale,
 
-			stage:Stage::Settled,
+			stage: Stage::Settled,
 
-			waiters:0,
+			waiters: 0,
 
 			detail,
 		});
@@ -444,20 +455,19 @@ impl Coordinator {
 	pub(crate) fn On_Completion(
 		&mut self,
 
-		completion:Completion<Reply, Failure>,
+		completion: Completion<Reply, Failure>,
 
-		operations:Option<&Operations<Reply, Failure>>,
+		operations: Option<&Operations<Reply, Failure>>,
 
-		config:&Configuration,
+		config: &Configuration,
 
-		latest:&Latest<Arc<Snapshot>>,
+		latest: &Latest<Arc<Snapshot>>,
 
-		out:&mut Outbox<CompletionEvent>,
+		out: &mut Outbox<CompletionEvent>,
 	) {
 		let request_key = completion.key;
 
 		let Some(flight_key) = self.request_index.get(&request_key).cloned()
-
 		else {
 			self.Reject_Stale(request_key, latest, out);
 
@@ -482,7 +492,6 @@ impl Coordinator {
 			match completion.outcome {
 				OperationOutcome::Completed(reply) => {
 					if flight.Cancelled.Is_Cancelled()
-
 						&& flight.stage == Stage::Preparing
 					{
 						// Cancellation won the race before the commit stage
@@ -498,16 +507,16 @@ impl Coordinator {
 							(Stage::Preparing, Reply::Prepared(plan)) => {
 								if flight.work.commit.is_some() {
 									Decision::Start_Commit {
-										work:flight.work.clone(),
+										work: flight.work.clone(),
 
 										plan,
 									}
 								} else {
 									Decision::Finalize(Outcome::Failed(
 										Failure {
-											stage:Stage::Preparing,
+											stage: Stage::Preparing,
 
-											message:String::from(
+											message: String::from(
 												"extension operation \
 												 returned an install plan \
 												 without a commit handler",
@@ -523,9 +532,9 @@ impl Coordinator {
 
 							(Stage::Committing, Reply::Prepared(_)) => {
 								Decision::Finalize(Outcome::Failed(Failure {
-									stage:Stage::Committing,
+									stage: Stage::Committing,
 
-									message:String::from(
+									message: String::from(
 										"extension commit returned a \
 											 prepare payload",
 									),
@@ -534,9 +543,9 @@ impl Coordinator {
 
 							_ => {
 								Decision::Finalize(Outcome::Failed(Failure {
-									stage:flight.stage,
+									stage: flight.stage,
 
-									message:String::from(
+									message: String::from(
 										"extension operation settled in an \
 										 unexpected stage",
 									),
@@ -548,7 +557,6 @@ impl Coordinator {
 
 				OperationOutcome::Failed(failure) => {
 					if flight.Cancelled.Is_Cancelled()
-
 						&& flight.stage == Stage::Preparing
 					{
 						Decision::Finalize(Outcome::Cancelled)
@@ -574,25 +582,22 @@ impl Coordinator {
 		match decision {
 			Decision::Start_Commit { work, plan } => {
 				let Some(operations) = operations else {
-					self.counters.commit_failures += Common::Notice::ContainerCount::One();
+					self.counters.commit_failures +=
+						Common::Notice::ContainerCount::One();
 
 					if let Some(flight) = self.Remove_Active(&flight_key) {
 						self.Settle(
 							flight,
-
 							Some(request_key),
-
 							Outcome::Failed(Failure {
-								stage:Stage::Committing,
+								stage: Stage::Committing,
 
-								message:String::from(
+								message: String::from(
 									"extension commit could not be \
 									 admitted: the coordinator is not ready",
 								),
 							}),
-
 							latest,
-
 							out,
 						);
 					}
@@ -601,25 +606,22 @@ impl Coordinator {
 				};
 
 				let Some(commit) = work.commit.clone() else {
-					self.counters.commit_failures += Common::Notice::ContainerCount::One();
+					self.counters.commit_failures +=
+						Common::Notice::ContainerCount::One();
 
 					if let Some(flight) = self.Remove_Active(&flight_key) {
 						self.Settle(
 							flight,
-
 							Some(request_key),
-
 							Outcome::Failed(Failure {
-								stage:Stage::Committing,
+								stage: Stage::Committing,
 
-								message:String::from(
+								message: String::from(
 									"extension commit could not be \
 									 admitted: no commit handler",
 								),
 							}),
-
 							latest,
-
 							out,
 						);
 					}
@@ -629,7 +631,7 @@ impl Coordinator {
 					return;
 				};
 
-				let factory = move |_attempt:u32| {
+				let factory = move |_attempt: u32| {
 					let commit = commit.clone();
 
 					let plan = plan.clone();
@@ -664,7 +666,8 @@ impl Coordinator {
 
 						self.active_commits += 1;
 
-						self.counters.commits_started += Common::Notice::ContainerCount::One();
+						self.counters.commits_started +=
+							Common::Notice::ContainerCount::One();
 
 						self.Publish(latest);
 
@@ -690,22 +693,19 @@ impl Coordinator {
 							},
 						};
 
-						self.counters.commit_failures += Common::Notice::ContainerCount::One();
+						self.counters.commit_failures +=
+							Common::Notice::ContainerCount::One();
 
 						if let Some(flight) = self.Remove_Active(&flight_key) {
 							self.Settle(
 								flight,
-
 								Some(request_key),
-
 								Outcome::Failed(Failure {
-									stage:Stage::Committing,
+									stage: Stage::Committing,
 
 									message,
 								}),
-
 								latest,
-
 								out,
 							);
 						}
@@ -719,13 +719,9 @@ impl Coordinator {
 				if let Some(flight) = self.Remove_Active(&flight_key) {
 					self.Settle(
 						flight,
-
 						Some(request_key),
-
 						outcome,
-
 						latest,
-
 						out,
 					);
 				}
@@ -739,13 +735,13 @@ impl Coordinator {
 	pub(crate) fn Pump(
 		&mut self,
 
-		operations:Option<&Operations<Reply, Failure>>,
+		operations: Option<&Operations<Reply, Failure>>,
 
-		config:&Configuration,
+		config: &Configuration,
 
-		latest:&Latest<Arc<Snapshot>>,
+		latest: &Latest<Arc<Snapshot>>,
 
-		out:&mut Outbox<CompletionEvent>,
+		out: &mut Outbox<CompletionEvent>,
 	) {
 		let Some(operations) = operations else {
 			return;
@@ -772,7 +768,8 @@ impl Coordinator {
 
 					self.active_prepares += 1;
 
-					self.counters.admitted += Common::Notice::ContainerCount::One();
+					self.counters.admitted +=
+						Common::Notice::ContainerCount::One();
 
 					changed = true;
 				},
@@ -796,11 +793,11 @@ impl Coordinator {
 	pub(crate) fn Admit_New(
 		&mut self,
 
-		mut flight:Flight,
+		mut flight: Flight,
 
-		operations:&Operations<Reply, Failure>,
+		operations: &Operations<Reply, Failure>,
 
-		config:&Configuration,
+		config: &Configuration,
 	) -> Result<RequestKey, Outcome> {
 		match Admit_Prepare(operations, &flight.work, config) {
 			Ok(request_key) => {
@@ -814,7 +811,8 @@ impl Coordinator {
 
 				self.active_prepares += 1;
 
-				self.counters.submitted += Common::Notice::ContainerCount::One();
+				self.counters.submitted +=
+					Common::Notice::ContainerCount::One();
 
 				self.counters.admitted += Common::Notice::ContainerCount::One();
 
@@ -831,9 +829,9 @@ impl Coordinator {
 	pub(crate) fn Cancel_Queued(
 		&mut self,
 
-		flight_key:&FlightKey,
+		flight_key: &FlightKey,
 
-		latest:&Latest<Arc<Snapshot>>,
+		latest: &Latest<Arc<Snapshot>>,
 	) -> Option<(Flight, CompletionEvent)> {
 		let index =
 			self.queue.iter().position(|flight| &flight.key == flight_key)?;
@@ -845,39 +843,39 @@ impl Coordinator {
 		self.counters.cancelled += Common::Notice::ContainerCount::One();
 
 		self.Record(LedgerEntry {
-			key:Some(flight.key.clone()),
+			key: Some(flight.key.clone()),
 
-			request:None,
+			request: None,
 
-			outcome:OutcomeLabel::Cancelled,
+			outcome: OutcomeLabel::Cancelled,
 
-			stage:Stage::Queued,
+			stage: Stage::Queued,
 
-			waiters:flight.waiters.len(),
+			waiters: flight.waiters.len(),
 
-			detail:detail.clone(),
+			detail: detail.clone(),
 		});
 
 		self.last = Some(LastSettlement {
-			flight:flight.key.clone(),
+			flight: flight.key.clone(),
 
-			outcome:OutcomeLabel::Cancelled,
+			outcome: OutcomeLabel::Cancelled,
 
-			stage:Stage::Queued,
+			stage: Stage::Queued,
 
-			detail:detail.clone(),
+			detail: detail.clone(),
 		});
 
 		let event = CompletionEvent {
-			key:None,
+			key: None,
 
-			flight:Some(flight.key.clone()),
+			flight: Some(flight.key.clone()),
 
-			outcome:OutcomeLabel::Cancelled,
+			outcome: OutcomeLabel::Cancelled,
 
-			stage:Stage::Queued,
+			stage: Stage::Queued,
 
-			waiters:flight.waiters.len(),
+			waiters: flight.waiters.len(),
 
 			detail,
 		};
@@ -893,9 +891,9 @@ impl Coordinator {
 	pub(crate) fn Cancel_All_Queued(
 		&mut self,
 
-		latest:&Latest<Arc<Snapshot>>,
+		latest: &Latest<Arc<Snapshot>>,
 	) -> Vec<(Flight, CompletionEvent)> {
-		let mut cancelled:Vec<(Flight, CompletionEvent)> = Vec::new();
+		let mut cancelled: Vec<(Flight, CompletionEvent)> = Vec::new();
 
 		while let Some(flight) = self.queue.pop_front() {
 			let detail = Some(String::from("cancelled while queued"));
@@ -903,39 +901,39 @@ impl Coordinator {
 			self.counters.cancelled += Common::Notice::ContainerCount::One();
 
 			self.Record(LedgerEntry {
-				key:Some(flight.key.clone()),
+				key: Some(flight.key.clone()),
 
-				request:None,
+				request: None,
 
-				outcome:OutcomeLabel::Cancelled,
+				outcome: OutcomeLabel::Cancelled,
 
-				stage:Stage::Queued,
+				stage: Stage::Queued,
 
-				waiters:flight.waiters.len(),
+				waiters: flight.waiters.len(),
 
-				detail:detail.clone(),
+				detail: detail.clone(),
 			});
 
 			self.last = Some(LastSettlement {
-				flight:flight.key.clone(),
+				flight: flight.key.clone(),
 
-				outcome:OutcomeLabel::Cancelled,
+				outcome: OutcomeLabel::Cancelled,
 
-				stage:Stage::Queued,
+				stage: Stage::Queued,
 
-				detail:detail.clone(),
+				detail: detail.clone(),
 			});
 
 			let event = CompletionEvent {
-				key:None,
+				key: None,
 
-				flight:Some(flight.key.clone()),
+				flight: Some(flight.key.clone()),
 
-				outcome:OutcomeLabel::Cancelled,
+				outcome: OutcomeLabel::Cancelled,
 
-				stage:Stage::Queued,
+				stage: Stage::Queued,
 
-				waiters:flight.waiters.len(),
+				waiters: flight.waiters.len(),
 
 				detail,
 			};
@@ -954,16 +952,15 @@ impl Coordinator {
 /// Admit one prepare/download attempt sequence to `Operations` without
 /// waiting for a permit.
 fn Admit_Prepare(
-	operations:&Operations<Reply, Failure>,
+	operations: &Operations<Reply, Failure>,
 
-	work:&Work,
+	work: &Work,
 
-	config:&Configuration,
+	config: &Configuration,
 ) -> Result<RequestKey, Outcome> {
+	let prepare: Prepare_Handler = work.prepare.clone();
 
-	let prepare:Prepare_Handler = work.prepare.clone();
-
-	let factory = move |attempt:u32| {
+	let factory = move |attempt: u32| {
 		let prepare = prepare.clone();
 
 		async move { prepare(attempt).await }
@@ -984,9 +981,9 @@ fn Admit_Prepare(
 
 		Err(SubmitError::Overloaded(_)) => {
 			Err(Outcome::Gap(InstallGap::Overloaded {
-				max_in_flight:config.max_in_flight.max(1),
+				max_in_flight: config.max_in_flight.max(1),
 
-				max_queue:config.max_queue,
+				max_queue: config.max_queue,
 			}))
 		},
 
@@ -997,13 +994,11 @@ fn Admit_Prepare(
 /// Completion-driven actor: reacts to settled operations and drives the
 /// coordinator. It never runs gallery or VSIX work itself.
 pub(crate) struct InstallProactor {
-
 	/// Shared coordinator and operation runtime.
-	pub(crate) shared:Arc<Shared_State>,
+	pub(crate) shared: Arc<Shared_State>,
 }
 
 impl Proactor for InstallProactor {
-
 	type Completion = Completion<Reply, Failure>;
 
 	type Event = CompletionEvent;
@@ -1011,9 +1006,9 @@ impl Proactor for InstallProactor {
 	fn completed(
 		&mut self,
 
-		completion:Completion<Reply, Failure>,
+		completion: Completion<Reply, Failure>,
 
-		out:&mut Outbox<CompletionEvent>,
+		out: &mut Outbox<CompletionEvent>,
 	) {
 		let mut coordinator = self
 			.shared
@@ -1023,13 +1018,9 @@ impl Proactor for InstallProactor {
 
 		coordinator.On_Completion(
 			completion,
-
 			self.shared.operations.get(),
-
 			&self.shared.config,
-
 			&self.shared.latest,
-
 			out,
 		);
 	}

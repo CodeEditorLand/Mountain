@@ -1,9 +1,8 @@
 impl ConnectionConnectionHandle {
-
 	/// Updates the score and error count from one operation outcome: +10 points
 	/// (capped at 100) and a cleared error count on success, -25 points
 	/// (floored at 0) and one more error on failure; stamps `last_used`.
-	pub fn UpdateHealth(&mut self, success:bool) {
+	pub fn UpdateHealth(&mut self, success: bool) {
 		if success {
 			self.health_score = (self.health_score + 10.0).min(100.0);
 

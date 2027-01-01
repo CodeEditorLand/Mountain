@@ -26,11 +26,10 @@
 ///
 /// Returns `Err` when the dialog worker thread join fails.
 pub async fn Fn(
-	ApplicationHandle:AppHandle,
+	ApplicationHandle: AppHandle,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	let Options =
 		(Arguments).get(0).cloned().unwrap_or(::serde_json::Value::Null);
 
@@ -43,26 +42,30 @@ pub async fn Fn(
 
 	let FiltersForThread = ParseDialogFilters(&Options);
 
-	match Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::ExecutionLane::Background, move || -> Option<String> {
-		let mut Builder = Handle.dialog().file().set_title(&Title);
+	match Hosted::Execution::Spawn::Blocking(
+		Hosted::Execution::Lane::ExecutionLane::Background,
+		move || -> Option<String> {
+			let mut Builder = Handle.dialog().file().set_title(&Title);
 
-		match DefaultPath.as_deref() {
-			Some(Path) => {
-				Builder = Builder.set_directory(Path);
-			},
+			match DefaultPath.as_deref() {
+				Some(Path) => {
+					Builder = Builder.set_directory(Path);
+				},
 
-			None => {},
-		}
+				None => {},
+			}
 
-		for Filter in &FiltersForThread {
-			let ExtRefs:Vec<&str> =
-				Filter.Extensions.iter().map(String::as_str).collect();
+			for Filter in &FiltersForThread {
+				let ExtRefs: Vec<&str> =
+					Filter.Extensions.iter().map(String::as_str).collect();
 
-			Builder = Builder.add_filter(&Filter.Name, &ExtRefs);
-		}
+				Builder = Builder.add_filter(&Filter.Name, &ExtRefs);
+			}
 
-		Builder.blocking_save_file().map(|P| P.to_string())
-	}).await
+			Builder.blocking_save_file().map(|P| P.to_string())
+		},
+	)
+	.await
 	.await
 	{
 		Ok(Some(Path)) => Ok(json!({ "canceled": false, "filePath": Path })),
@@ -74,9 +77,7 @@ pub async fn Fn(
 }
 
 use serde_json::{Value, json};
-
 use tauri::AppHandle;
-
 use tauri_plugin_dialog::DialogExt;
 
 use crate::IPC::WindServiceHandlers::Native::NativeDialog::ParseDialogFilters::Fn as ParseDialogFilters;

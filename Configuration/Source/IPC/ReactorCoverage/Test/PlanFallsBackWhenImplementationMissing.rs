@@ -24,7 +24,6 @@ use crate::IPC::ReactorCoverage::{Plan, Rules, Shape};
 
 #[test]
 fn Fn() {
-
 	let rules = Rules::Build::Fn();
 
 	assert!(!rules.is_empty());
@@ -73,7 +72,7 @@ fn Fn() {
 		assert_eq!(file.confidence(), Confidence::Certain);
 
 		// Missing native implementation: fall through to Delegate.
-		let without_native:Vec<&'static str> = available
+		let without_native: Vec<&'static str> = available
 			.iter()
 			.copied()
 			.filter(|id| *id != "native:reactor-commands")
@@ -82,7 +81,6 @@ fn Fn() {
 		let plan = CoveragePlan::new(
 			Policy::new(rules.clone(), Decision::Unavailable)
 				.with_fallback_reason("no coverage rule matched"),
-
 			&without_native,
 		);
 
@@ -98,7 +96,7 @@ fn Fn() {
 		assert!(delegated.is_covered());
 
 		// Missing native and delegate: fall through to Unavailable.
-		let without_delegate:Vec<&'static str> = without_native
+		let without_delegate: Vec<&'static str> = without_native
 			.iter()
 			.copied()
 			.filter(|id| *id != "delegate")
@@ -106,7 +104,6 @@ fn Fn() {
 
 		let plan = CoveragePlan::new(
 			Policy::new(rules.clone(), Decision::Unavailable),
-
 			&without_delegate,
 		);
 
@@ -125,13 +122,11 @@ fn Fn() {
 	// Missing alias implementation: alias rule exhausts to Unavailable.
 	let no_alias = CoveragePlan::new(
 		Policy::new(rules.clone(), Decision::Unavailable),
-
 		&[],
 	);
 
 	let alias = no_alias.classify(
 		"localFilesystem:stat",
-
 		Shape::Flags::Fn("localFilesystem:stat"),
 	);
 
@@ -156,7 +151,6 @@ fn Fn() {
 
 	let fallback_present = CoveragePlan::new(
 		Policy::new(Vec::new(), Decision::Delegate),
-
 		&["delegate"],
 	);
 
@@ -170,11 +164,8 @@ fn Fn() {
 	// Report: per-route totals and missing method names.
 	let samples = [
 		("localFilesystem:stat", Shape::Flags::Fn("localFilesystem:stat")),
-
 		("language:provideHover", Shape::Flags::Fn("language:provideHover")),
-
 		("telemetry:log", Shape::Flags::Fn("telemetry:log")),
-
 		("totallyUnknown:method", Shape::Flags::Fn("totallyUnknown:method")),
 	];
 

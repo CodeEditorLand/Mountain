@@ -1,10 +1,9 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::AppendField: AppendField
 
 impl Legacy {
-
 	/// Appends `Item` to the array field `Field` of the object stored under
 	/// `Key`, creating the entry, object and array as needed.
-	pub fn AppendField(&self, Key:&str, Field:&str, Item:Value) {
+	pub fn AppendField(&self, Key: &str, Field: &str, Item: Value) {
 		let mut Guard = self.Entries.lock();
 
 		let Entry = Guard.entry(Key.to_string()).or_insert_with(|| json!({}));
@@ -28,7 +27,6 @@ impl Legacy {
 		}
 	}
 }
-
 
 use std::sync::atomic::AtomicU64;
 

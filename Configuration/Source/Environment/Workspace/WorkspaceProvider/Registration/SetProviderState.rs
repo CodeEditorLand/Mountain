@@ -4,15 +4,14 @@
 pub(crate) fn Fn(
 	Registry:&crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::CoreRegistryRowType,
 
-	Scheme:&str,
+	Scheme: &str,
 
-	State:&str,
+	State: &str,
 
-	Field:&str,
+	Field: &str,
 
-	Value:Value,
+	Value: Value,
 ) {
-
 	// The detached reactor command closure must own its captures, so the
 	// borrowed `State`/`Field` labels become owned strings first.
 	let State = State.to_string();
@@ -21,7 +20,6 @@ pub(crate) fn Fn(
 
 	let _ = crate::MainThreadWriteSync!(
 		Registry,
-
 		UpdateEntry(Scheme, move |Entry| {
 			Entry.insert("state".to_string(), json!(State));
 
@@ -70,4 +68,3 @@ use crate::{
 	VSCode::workbench::api::common::extHostTypeConverters::GlobPattern::to::ExtractRelativeBase,
 	dev_log,
 };
-

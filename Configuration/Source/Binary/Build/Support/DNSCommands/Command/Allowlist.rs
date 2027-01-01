@@ -20,14 +20,13 @@
 /// Returns `"DNS server is not running"` when `dns_port.0 == 0`.
 #[tauri::command]
 pub fn dns_get_forward_allowlist(
-	dns_port:State<DNSPort>,
+	dns_port: State<DNSPort>,
 ) -> Result<ForwardAllowList, String> {
-
 	if dns_port.0 == 0 {
 		return Err("DNS server is not running".to_string());
 	}
 
-	Ok(ForwardAllowList { domains:vec!["update.editor.land.".to_string()] })
+	Ok(ForwardAllowList { domains: vec!["update.editor.land.".to_string()] })
 }
 
 use tauri::State;

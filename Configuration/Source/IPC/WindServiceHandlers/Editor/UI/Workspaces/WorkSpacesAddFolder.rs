@@ -37,11 +37,10 @@
 /// 0 is missing or not a string, and `workspaces:addFolder invalid URI:
 /// <error>` when the URI cannot be parsed.
 pub async fn Fn(
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	let URIStr = Arguments
 		.first()
 		.and_then(|V| V.as_str())
@@ -60,9 +59,7 @@ pub async fn Fn(
 
 	match WorkSpaceFolderStateDTO::New(
 		M!(Url::parse(&URIStr) |> Context("workspaces:addFolder invalid URI"))?,
-
 		Name,
-
 		Index,
 	) {
 		Ok(Folder) => {

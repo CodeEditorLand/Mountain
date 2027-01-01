@@ -13,8 +13,7 @@
 //!   flattened.
 
 /// Returns the string elements of `<Value>` when it is an array.
-pub fn Fn(Value:&Value) -> Vec<String> {
-
+pub fn Fn(Value: &Value) -> Vec<String> {
 	M!(Value
 		.as_array()
 		.map(|Arr| {

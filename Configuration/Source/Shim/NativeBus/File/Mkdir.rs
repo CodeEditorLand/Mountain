@@ -14,8 +14,7 @@
 /// # Errors
 ///
 /// Returns `Err` when the path is missing or invalid, or creation fails.
-pub(in super::super) async fn Fn(args:&[Value]) -> Result<Value, String> {
-
+pub(in super::super) async fn Fn(args: &[Value]) -> Result<Value, String> {
 	let path = extract_path(args.first().ok_or("file:mkdir missing path")?)?;
 
 	dev_log!("nativebus", "file:mkdir {}", path);
@@ -25,7 +24,9 @@ pub(in super::super) async fn Fn(args:&[Value]) -> Result<Value, String> {
 		.map_err(|e| format!("file:mkdir failed for {}: {}", path, e))?;
 
 	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::DiscardReasonRow::New("Shim:NativeBus"),
+		Store::Foundation::Discard::Reason::DiscardReasonRow::New(
+			"Shim:NativeBus",
+		),
 	)
 }
 

@@ -14,7 +14,6 @@
 /// leaf paths.
 #[test]
 fn ConfigurationModelNestsDottedKeysAndDerivesLeafKeys() {
-
 	let Model = ConfigurationModelOf::Fn(&json!({
 		"editor.fontSize": 14,
 		"files.exclude": { "**/.git": true },
@@ -23,7 +22,6 @@ fn ConfigurationModelNestsDottedKeysAndDerivesLeafKeys() {
 
 	assert_eq!(
 		Model["contents"],
-
 		json!({
 			"editor": { "fontSize": 14 },
 			"files": { "exclude": { "**/.git": true } },
@@ -31,7 +29,7 @@ fn ConfigurationModelNestsDottedKeysAndDerivesLeafKeys() {
 		})
 	);
 
-	let mut Keys:Vec<String> = Model["keys"]
+	let mut Keys: Vec<String> = Model["keys"]
 		.as_array()
 		.unwrap()
 		.iter()
@@ -42,12 +40,9 @@ fn ConfigurationModelNestsDottedKeysAndDerivesLeafKeys() {
 
 	assert_eq!(
 		Keys,
-
 		vec![
 			"editor.fontSize".to_string(),
-
 			"files.exclude.**/.git".to_string(),
-
 			"git.enabled".to_string(),
 		]
 	);

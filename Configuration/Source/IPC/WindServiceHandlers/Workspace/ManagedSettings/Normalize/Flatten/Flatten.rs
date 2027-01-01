@@ -2,13 +2,12 @@
 
 /// Flatten scalar leaves into dot-separated keys.
 pub(in crate::IPC::WindServiceHandlers::Workspace::ManagedSettings::Normalize) fn Fn(
-	Value:&Value,
+	Value: &Value,
 
-	Prefix:Option<&str>,
+	Prefix: Option<&str>,
 
-	Out:&mut Map<String, Value>,
+	Out: &mut Map<String, Value>,
 ) {
-
 	match Value {
 		Value::String(_) | Value::Number(_) | Value::Bool(_) => {
 			if let Some(Key) = Prefix {
@@ -20,7 +19,6 @@ pub(in crate::IPC::WindServiceHandlers::Workspace::ManagedSettings::Normalize) f
 			for (Key, Child) in Map {
 				Fn(
 					Child,
-
 					Some(
 						&(match Prefix {
 							Some(Head) => format!("{Head}.{Key}"),
@@ -28,7 +26,6 @@ pub(in crate::IPC::WindServiceHandlers::Workspace::ManagedSettings::Normalize) f
 							None => Key.clone(),
 						}),
 					),
-
 					Out,
 				);
 			}

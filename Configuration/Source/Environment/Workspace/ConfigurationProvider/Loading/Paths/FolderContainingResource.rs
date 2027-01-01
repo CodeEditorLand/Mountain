@@ -4,11 +4,10 @@
 /// path-boundary match), preferring the most specific (longest) folder path.
 /// `None` when the resource is absent, unparseable or outside every folder.
 pub(crate) fn Fn(
-	Folders:&[WorkSpaceFolderStateDTO],
+	Folders: &[WorkSpaceFolderStateDTO],
 
-	Resource:Option<&Value>,
+	Resource: Option<&Value>,
 ) -> Option<WorkSpaceFolderStateDTO> {
-
 	let Resource = ResourceURLOf(Resource)?;
 
 	Folders
@@ -19,9 +18,7 @@ pub(crate) fn Fn(
 			}
 
 			if Folder.URI.scheme() != Resource.scheme()
-
 				|| Folder.URI.authority() != Resource.authority()
-
 			{
 				return false;
 			}
@@ -39,16 +36,18 @@ pub(crate) fn Fn(
 		.cloned()
 }
 
-use std::{path::PathBuf, sync::{Arc, Mutex, OnceLock}, time::{Duration, Instant}};
+use std::{
+	path::PathBuf,
+	sync::{Arc, Mutex, OnceLock},
+	time::{Duration, Instant},
+};
 
 use Common::{
 	Effect::RunTime::EffectRunTime as _,
 	Error::Common as Error_Common,
 	FileSystem::ReadFile::Fn as ReadFile,
 };
-
 use serde_json::{Map, Value};
-
 use tauri::Manager;
 
 use crate::{
@@ -60,5 +59,4 @@ use crate::{
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
-
 use super::ResourceURLOf::Fn as ResourceURLOf;

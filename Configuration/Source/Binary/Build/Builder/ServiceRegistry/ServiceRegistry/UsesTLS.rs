@@ -10,7 +10,6 @@
 //! - Reads the stored flag only; does not verify the certificate.
 
 impl ServiceRegistryServiceRegistry {
-
 	/// Check if a service uses TLS
 	///
 	/// # Parameters
@@ -20,7 +19,7 @@ impl ServiceRegistryServiceRegistry {
 	/// # Returns
 	///
 	/// `true` if the service is configured to use TLS, `false` otherwise
-	pub fn UsesTLS(&self, name:&str) -> bool {
+	pub fn UsesTLS(&self, name: &str) -> bool {
 		self.lookup(name).map(|s| s.use_tls).unwrap_or(false)
 	}
 }

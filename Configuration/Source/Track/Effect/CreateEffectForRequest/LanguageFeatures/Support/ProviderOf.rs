@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&str) -> Option<ProviderType::DTOProviderType>`: looks up the provider kind
-//!   registered under `MethodName` in the generated `Registration::Const` table
-//!   (Maintain Codegen LanguageFeatureSurface).
+//! - `Fn(&str) -> Option<ProviderType::DTOProviderType>`: looks up the provider
+//!   kind registered under `MethodName` in the generated `Registration::Const`
+//!   table (Maintain Codegen LanguageFeatureSurface).
 //!
 //! ## Limits
 //!
@@ -13,8 +13,7 @@
 
 /// Looks up the provider kind registered under `MethodName` in
 /// `Registration::Const`.
-pub fn Fn(MethodName:&str) -> Option<ProviderType::DTOProviderType> {
-
+pub fn Fn(MethodName: &str) -> Option<ProviderType::DTOProviderType> {
 	for (Wire, Kind) in super::super::Registration::Const {
 		if *Wire == MethodName {
 			return Some(*Kind);

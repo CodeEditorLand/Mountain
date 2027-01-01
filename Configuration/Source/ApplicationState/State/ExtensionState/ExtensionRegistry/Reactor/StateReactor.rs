@@ -18,37 +18,35 @@ use super::{RegistrySnapshot::RegistrySnapshot, StateCommand::StateCommand};
 /// writer that awaits the reply can immediately observe the change and readers
 /// never block on a mutex.
 pub struct StateReactor {
-
 	/// Paths owned by this actor.
-	ExtensionScanPaths:Vec<PathBuf>,
+	ExtensionScanPaths: Vec<PathBuf>,
 
 	/// Enabled proposed APIs owned by this actor.
-	EnabledProposedAPIs:BBTreeMap<String, Vec<String>>,
+	EnabledProposedAPIs: BBTreeMap<String, Vec<String>>,
 
 	/// Next provider-handle value owned by this actor.
-	NextProviderHandle:u32,
+	NextProviderHandle: u32,
 
 	/// Latest-value cell shared with the handle's snapshot readers.
-	Snapshot:Latest<Arc<RegistrySnapshot>>,
+	Snapshot: Latest<Arc<RegistrySnapshot>>,
 }
 
 impl StateReactor {
-
 	/// Creates a reactor seeded from `Initial` and publishing snapshots to
 	/// `Snapshot`.
 	///
 	/// The provider-handle counter starts at 1, matching the default registry.
 	pub fn new(
-		Initial:Arc<RegistrySnapshot>,
+		Initial: Arc<RegistrySnapshot>,
 
-		Snapshot:Latest<Arc<RegistrySnapshot>>,
+		Snapshot: Latest<Arc<RegistrySnapshot>>,
 	) -> Self {
 		Self {
-			ExtensionScanPaths:Initial.ExtensionScanPaths.clone(),
+			ExtensionScanPaths: Initial.ExtensionScanPaths.clone(),
 
-			EnabledProposedAPIs:Initial.EnabledProposedAPIs.clone(),
+			EnabledProposedAPIs: Initial.EnabledProposedAPIs.clone(),
 
-			NextProviderHandle:1,
+			NextProviderHandle: 1,
 
 			Snapshot,
 		}
@@ -57,20 +55,23 @@ impl StateReactor {
 	/// Publishes a new immutable snapshot of the actor-owned read state.
 	fn Publish(&self) {
 		self.Snapshot.publish(Arc::new(RegistrySnapshot {
-			ExtensionScanPaths:self.ExtensionScanPaths.clone(),
+			ExtensionScanPaths: self.ExtensionScanPaths.clone(),
 
-			EnabledProposedAPIs:self.EnabledProposedAPIs.clone(),
+			EnabledProposedAPIs: self.EnabledProposedAPIs.clone(),
 		}));
 	}
 }
 
 impl Reactor for StateReactor {
-
 	type Command = StateCommand;
 
 	type Event = ();
 
-	fn handle(&mut self, command:Self::Command, _out:&mut Outbox<Self::Event>) {
+	fn handle(
+		&mut self,
+		command: Self::Command,
+		_out: &mut Outbox<Self::Event>,
+	) {
 		match command {
 			StateCommand::SetExtensionScanPaths { paths, reply } => {
 				self.ExtensionScanPaths = paths;

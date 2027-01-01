@@ -4,13 +4,10 @@
 ///
 /// An existing `file://` string (the canonical producer form) is returned
 /// unchanged; other shapes are converted through `LocationPath`.
-pub fn Fn(Location:&Value) -> Option<String> {
-
+pub fn Fn(Location: &Value) -> Option<String> {
 	match Location {
 		Value::String(Text)
-
 			if Text.starts_with("file://")
-
 				&& Hosted::URL::Is_File::Fn(Text) =>
 		{
 			// Keep a canonical URL string as produced by the scanner; a
@@ -23,9 +20,7 @@ pub fn Fn(Location:&Value) -> Option<String> {
 			for Key in ["external", "href"] {
 				if let Some(Text) = Map.get(Key).and_then(Value::as_str) {
 					if Text.starts_with("file://")
-
 						&& Hosted::URL::Is_File::Fn(Text)
-
 					{
 						return Some(Text.to_string());
 					}

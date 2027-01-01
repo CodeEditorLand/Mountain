@@ -23,8 +23,7 @@
 ///
 /// Returns an error string when `repoPath` or `treeish` is empty, when
 /// `git` cannot run, or when `git checkout` exits non-zero.
-pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-
+pub async fn Fn(Arguments: Vec<Value>) -> Result<Value, String> {
 	let OperationID = ArgString(&Arguments, 0);
 
 	let RepoPath = ArgString(&Arguments, 1);
@@ -37,7 +36,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		return Err("git:checkout requires repoPath and treeish".to_string());
 	}
 
-	let Argv:Vec<String> = if Detached {
+	let Argv: Vec<String> = if Detached {
 		vec!["checkout".to_string(), "--detach".to_string(), Treeish]
 	} else {
 		vec!["checkout".to_string(), Treeish]
@@ -51,7 +50,9 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	}
 
 	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::DiscardReasonRow::New("Git:HandleCheckout"),
+		Store::Foundation::Discard::Reason::DiscardReasonRow::New(
+			"Git:HandleCheckout",
+		),
 	)
 }
 

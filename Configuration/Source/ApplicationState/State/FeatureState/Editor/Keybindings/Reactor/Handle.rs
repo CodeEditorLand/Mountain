@@ -21,7 +21,7 @@ use crate::{
 };
 
 /// Bounded capacity of the keybinding reactor's command mailbox.
-pub(super) const CommandCapacity:usize = 64;
+pub(super) const CommandCapacity: usize = 64;
 
 /// Cheaply cloneable handle to the keybinding-state reactor.
 ///
@@ -31,17 +31,15 @@ pub(super) const CommandCapacity:usize = 64;
 /// `Arc<Snapshot>`.
 #[derive(Clone)]
 pub struct Handle {
-
 	/// Latest immutable snapshot of the keybinding aggregate.
-	Snapshot:Latest<Arc<Snapshot>>,
+	Snapshot: Latest<Arc<Snapshot>>,
 
 	/// Handle to the lazily started actor. Shared across clones through `Arc`
 	/// so concurrent first writes initialize it exactly once.
-	Actor:Arc<OnceCell<ReactorHandle<Command>>>,
+	Actor: Arc<OnceCell<ReactorHandle<Command>>>,
 }
 
 impl Handle {
-
 	/// Creates a handle whose snapshot is the empty keybinding aggregate.
 	///
 	/// Does not spawn a task, so it is safe to call outside a Tokio runtime
@@ -49,9 +47,9 @@ impl Handle {
 	/// The actor starts lazily on the first async write.
 	pub fn new() -> Self {
 		Self {
-			Snapshot:Latest::new(Arc::new(Snapshot::new())),
+			Snapshot: Latest::new(Arc::new(Snapshot::new())),
 
-			Actor:Arc::new(OnceCell::new()),
+			Actor: Arc::new(OnceCell::new()),
 		}
 	}
 
@@ -59,11 +57,11 @@ impl Handle {
 	///
 	/// No mutex is taken and the aggregate is not cloned; the closure borrows
 	/// the snapshot directly for its duration.
-	pub fn Read<R>(&self, Access:impl FnOnce(&Snapshot) -> R) -> R {
+	pub fn Read<R>(&self, Access: impl FnOnce(&Snapshot) -> R) -> R {
 		let Snapshot = self.Snapshot.borrow();
 
 		Access({
-			let Eliminated:&Snapshot = &**Snapshot;
+			let Eliminated: &Snapshot = &**Snapshot;
 
 			Eliminated
 		})
@@ -80,18 +78,18 @@ impl Handle {
 	pub(crate) async fn AddKeybinding(
 		&self,
 
-		CommandID:String,
+		CommandID: String,
 
-		Keybinding:String,
+		Keybinding: String,
 
-		When:Option<String>,
+		When: Option<String>,
 	) {
 		let _ = self
 			.Request::<()>(|reply| {
 				Command::AddKeybinding {
-					command_id:CommandID,
-					keybinding:Keybinding,
-					when:When,
+					command_id: CommandID,
+					keybinding: Keybinding,
+					when: When,
 					reply,
 				}
 			})
@@ -103,21 +101,21 @@ impl Handle {
 	pub(crate) async fn AddKeybindingFromSource(
 		&self,
 
-		CommandID:String,
+		CommandID: String,
 
-		Keybinding:String,
+		Keybinding: String,
 
-		When:Option<String>,
+		When: Option<String>,
 
-		Source:String,
+		Source: String,
 	) {
 		let _ = self
 			.Request::<()>(|reply| {
 				Command::AddKeybindingFromSource {
-					command_id:CommandID,
-					keybinding:Keybinding,
-					when:When,
-					source:Source,
+					command_id: CommandID,
+					keybinding: Keybinding,
+					when: When,
+					source: Source,
 					reply,
 				}
 			})
@@ -125,12 +123,12 @@ impl Handle {
 	}
 
 	/// Removes every entry for a command through the owning actor.
-	pub(crate) async fn RemoveKeybinding(&self, CommandID:&str) {
+	pub(crate) async fn RemoveKeybinding(&self, CommandID: &str) {
 		let CommandID = CommandID.to_owned();
 
 		let _ = self
 			.Request::<()>(|reply| {
-				Command::RemoveKeybinding { command_id:CommandID, reply }
+				Command::RemoveKeybinding { command_id: CommandID, reply }
 			})
 			.await;
 	}
@@ -138,11 +136,14 @@ impl Handle {
 	/// Removes every entry registered by a source through the owning actor and
 	/// returns the removed count (or `0` when the actor is no longer accepting
 	/// commands).
-	pub(crate) async fn RemoveKeybindingsBySource(&self, Source:&str) -> usize {
+	pub(crate) async fn RemoveKeybindingsBySource(
+		&self,
+		Source: &str,
+	) -> usize {
 		let Source = Source.to_owned();
 
 		self.Request::<usize>(|reply| {
-			Command::RemoveKeybindingsBySource { source:Source, reply }
+			Command::RemoveKeybindingsBySource { source: Source, reply }
 		})
 		.await
 		.unwrap_or(0)
@@ -152,13 +153,13 @@ impl Handle {
 	pub(crate) async fn SetResolvedCache(
 		&self,
 
-		Stamp:ResolvedKeybindingStamp,
+		Stamp: ResolvedKeybindingStamp,
 
-		Rules:serde_json::Value,
+		Rules: serde_json::Value,
 	) {
 		let _ = self
 			.Request::<()>(|reply| {
-				Command::SetResolvedCache { stamp:Stamp, rules:Rules, reply }
+				Command::SetResolvedCache { stamp: Stamp, rules: Rules, reply }
 			})
 			.await;
 	}
@@ -169,7 +170,7 @@ impl Handle {
 	async fn Request<T>(
 		&self,
 
-		Build:impl FnOnce(oneshot::Sender<T>) -> Command,
+		Build: impl FnOnce(oneshot::Sender<T>) -> Command,
 	) -> Option<T> {
 		let Actor = self.Actor().await;
 
@@ -178,7 +179,6 @@ impl Handle {
 		if Actor.send(Build(Reply)).await.is_err() {
 			dev_log!(
 				"keybinding",
-
 				"warn: [KeybindingState] Keybinding reactor is not accepting \
 				 commands; write skipped"
 			);
@@ -201,10 +201,8 @@ impl Handle {
 
 					let (Actor, _Task) = spawn(
 						KeybindingsReactor::new(Initial, self.Snapshot.clone()),
-
 						CommandCapacity,
-
-						|_Event:()| {},
+						|_Event: ()| {},
 					);
 
 					Actor

@@ -5,9 +5,8 @@
 pub(crate) fn Fn(
 	Registry:&crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::CoreRegistryRowType,
 
-	Scheme:&str,
+	Scheme: &str,
 ) -> Option<(u32, String)> {
-
 	let Entry = Registry.Get(Scheme)?;
 
 	let SideCar = Entry
@@ -19,7 +18,6 @@ pub(crate) fn Fn(
 
 	Some((
 		Entry.get("handle").and_then(Value::as_u64).unwrap_or(0) as u32,
-
 		SideCar,
 	))
 }
@@ -64,4 +62,3 @@ use crate::{
 	VSCode::workbench::api::common::extHostTypeConverters::GlobPattern::to::ExtractRelativeBase,
 	dev_log,
 };
-

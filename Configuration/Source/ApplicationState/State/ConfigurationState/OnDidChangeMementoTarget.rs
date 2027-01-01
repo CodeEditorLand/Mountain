@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::OnDidChangeMementoTarget: OnDidChangeMementoTarget
 
 impl StateConfigurationState {
-
 	/// Subscribes to storage-target metadata changes.
 	///
 	/// `Scope: None` receives events for both scopes; `Some(scope)` receives
@@ -10,9 +9,9 @@ impl StateConfigurationState {
 	pub fn OnDidChangeMementoTarget(
 		&self,
 
-		Scope:Option<MementoScope>,
+		Scope: Option<MementoScope>,
 
-		Callback:impl Fn(MementoScope) + Send + Sync + 'static,
+		Callback: impl Fn(MementoScope) + Send + Sync + 'static,
 	) -> Subscription {
 		self.MementoChangeRegistry.SubscribeTarget(Scope, Arc::new(Callback))
 	}

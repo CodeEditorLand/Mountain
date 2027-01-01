@@ -4,14 +4,12 @@
 /// `ApplicationRunTime` (the generic-request dispatcher's provider
 /// unregistration branch).
 pub async fn Fn(
-	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment: &crate::Environment::MountainEnvironment::MountainEnvironment,
 ) {
-
 	if let Some(RunTime) = Environment
 		.ApplicationHandle
 		.try_state::<Arc<ApplicationRunTime>>()
 		.map(|State| State.inner().clone())
-
 	{
 		super::Models::ChatModels::RefreshChatModelSet::Fn(&RunTime).await;
 	}

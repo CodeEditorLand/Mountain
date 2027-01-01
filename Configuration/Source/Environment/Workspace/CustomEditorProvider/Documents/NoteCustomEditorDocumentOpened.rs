@@ -1,18 +1,18 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Documents::NoteCustomEditorDocumentOpened: leaf
 
-/// Records `ResourceOpened` (with the restore backup id when opening from a backup) and returns the new state.
+/// Records `ResourceOpened` (with the restore backup id when opening from a
+/// backup) and returns the new state.
 pub fn Fn(
-	ViewType:&str,
+	ViewType: &str,
 
-	Resource:&str,
+	Resource: &str,
 
-	Sidecar:&str,
+	Sidecar: &str,
 
-	IsEditable:bool,
+	IsEditable: bool,
 
-	BackupID:Option<String>,
+	BackupID: Option<String>,
 ) -> CustomEditorDocumentState {
-
 	let Key = CustomEditorDocumentKey(ViewType, Resource);
 
 	let mut State = NewDocumentState(ViewType, Resource, Sidecar, IsEditable);
@@ -36,13 +36,9 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
-
 use url::Url;
 
 use super::super::{
@@ -54,7 +50,6 @@ use super::super::{
 	State::WithDocuments::Fn as WithDocuments,
 	Types::CustomEditorDocumentState::TypesCustomEditorDocumentState as CustomEditorDocumentState,
 };
-
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::DocumentCustomDocumentStateDTO as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,

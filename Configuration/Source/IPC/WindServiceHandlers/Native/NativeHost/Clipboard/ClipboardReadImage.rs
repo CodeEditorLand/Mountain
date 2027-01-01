@@ -23,8 +23,7 @@
 //! renderer.
 
 /// Reads the clipboard image as PNG bytes, or `[]` when unavailable.
-pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
-
+pub async fn Fn(_Arguments: Vec<Value>) -> Result<Value, String> {
 	match crate::IPC::WindServiceHandlers::Native::NativeHost::Clipboard::Access::Read_Image() {
 		Ok((Width, Height, Bytes)) => {
 			let PNG = super::ClipboardPNG::Fn::Fn(Width, Height, &Bytes);

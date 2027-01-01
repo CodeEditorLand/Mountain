@@ -5,11 +5,12 @@
 //! - `Fn(<Environment>, <ViewIdentifier>, <Badge>) -> Result<(),
 //!   Error_Common::Enum>`: stores `Badge.to_string()` via `SetBadge` when
 //!   `Some` and emits `TreeViewSetBadge` with `{badge, viewId}`.
-//! - Refuses an unknown view with `Error_Common::Enum::TreeViewProviderNotFound`
-//!   (matching upstream `$setBadge` throwing `NoTreeViewError`) and an emit
-//!   failure with `Error_Common::Enum::UserInterfaceInteraction` (mechanism:
-//!   `map_err`); a `SetBadge` failure is logged and does not fail the call
-//!   (mechanism: `match` on the `Result`).
+//! - Refuses an unknown view with
+//!   `Error_Common::Enum::TreeViewProviderNotFound` (matching upstream
+//!   `$setBadge` throwing `NoTreeViewError`) and an emit failure with
+//!   `Error_Common::Enum::UserInterfaceInteraction` (mechanism: `map_err`); a
+//!   `SetBadge` failure is logged and does not fail the call (mechanism:
+//!   `match` on the `Result`).
 //!
 //! ## Limits
 //!
@@ -26,26 +27,22 @@
 /// Returns `Error_Common::Enum::UserInterfaceInteraction` when the emit fails;
 /// a `SetBadge` failure is only logged.
 pub(crate) async fn Fn(
-	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	env: &crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	view_identifier:String,
+	view_identifier: String,
 
-	badge:Option<serde_json::Value>,
+	badge: Option<serde_json::Value>,
 ) -> Result<(), Error_Common::ErrorCommon> {
-
 	dev_log!(
 		"extensions",
-
 		"[TreeViewProvider] Setting badge for view '{}': {:?}",
-
 		view_identifier,
-
 		badge
 	);
 
 	if !env.ApplicationState.Feature.TreeViews.Contains(&view_identifier) {
 		return Err(Error_Common::ErrorCommon::TreeViewProviderNotFound {
-			ViewIdentifier:view_identifier,
+			ViewIdentifier: view_identifier,
 		});
 	}
 
@@ -53,7 +50,6 @@ pub(crate) async fn Fn(
 	#[cfg(not(feature = "ReactorSurfaceState"))]
 	env.ApplicationState.Feature.TreeViews.ActiveTreeViews.update(
 		&view_identifier,
-
 		|_, view_state| {
 			// Store the badge as its JSON string form.
 			match &badge {
@@ -62,11 +58,8 @@ pub(crate) async fn Fn(
 						Err(e) => {
 							dev_log!(
 								"extensions",
-
 								"warn: Failed to set badge for view '{}': {}",
-
 								view_identifier,
-
 								e
 							);
 						},
@@ -97,11 +90,8 @@ pub(crate) async fn Fn(
 							Err(e) => {
 								dev_log!(
 									"extensions",
-
 									"warn: Failed to set badge for view '{}': {}",
-
 									ViewIDForUpdate,
-
 									e
 								);
 							},
@@ -120,20 +110,17 @@ pub(crate) async fn Fn(
 	env.ApplicationHandle
 		.emit(
 			SkyEvent::Enum::TreeViewSetBadge.AsStr(),
-
 			json!({ "badge": badge, "viewId": view_identifier }),
 		)
 		.map_err(|Error| {
 			Error_Common::ErrorCommon::UserInterfaceInteraction {
-				Reason:format!("Failed to emit tree view badge: {}", Error),
+				Reason: format!("Failed to emit tree view badge: {}", Error),
 			}
 		})
 }
 
 use Common::{Error::Common as Error_Common, IPC::SkyEvent};
-
 use serde_json::json;
-
 use tauri::Emitter;
 
 use crate::dev_log;

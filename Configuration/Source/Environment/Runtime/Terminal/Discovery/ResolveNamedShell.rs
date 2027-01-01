@@ -4,13 +4,10 @@
 //! table owns aliases and candidate order.
 
 /// Resolves a profile name to its executable.
-pub(crate) fn Fn(Name:&str) -> Option<String> {
-
+pub(crate) fn Fn(Name: &str) -> Option<String> {
 	Common::Terminal::Resolve::ResolveNamedShell(
 		&super::HostProbe::HostProbe,
-
 		Common::Terminal::Platform::Current(),
-
 		Name,
 	)
 }

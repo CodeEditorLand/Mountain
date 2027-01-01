@@ -1,19 +1,17 @@
 impl ServiceInfoServiceRegistryRow {
-
 	/// Build an empty registry with the given discovery interval.
-	pub fn new(DiscoveryInterval:Duration) -> Self {
+	pub fn new(DiscoveryInterval: Duration) -> Self {
 		Self::With_Clock(
 			DiscoveryInterval,
-
 			Arc::new(Hosted::Time::System_Clock::New()),
 		)
 	}
 
 	/// Build an empty registry over an injected monotonic clock.
 	pub fn With_Clock(
-		DiscoveryInterval:Duration,
+		DiscoveryInterval: Duration,
 
-		Clock:Arc<dyn Hosted::Time::Clock>,
+		Clock: Arc<dyn Hosted::Time::Clock>,
 	) -> Self {
 		let Now = Clock.Uptime();
 
@@ -22,15 +20,14 @@ impl ServiceInfoServiceRegistryRow {
 
 			DiscoveryInterval,
 
-			LastDiscovery:Now,
+			LastDiscovery: Now,
 
-			Services:BBTreeMap::new(),
+			Services: BBTreeMap::new(),
 		}
 	}
 }
 
 use Hosted::Time::Clock as _;
+use bbtree::unsync::BBTreeMap;
 
 use super::*;
-
-use bbtree::unsync::BBTreeMap;

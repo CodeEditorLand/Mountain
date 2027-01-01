@@ -5,13 +5,12 @@
 /// is absent, or the `AddDocument` error.
 #[tauri::command]
 pub async fn mountain_add_document_for_sync(
-	app_handle:tauri::AppHandle,
+	app_handle: tauri::AppHandle,
 
-	document_id:String,
+	document_id: String,
 
-	file_path:String,
+	file_path: String,
 ) -> Result<(), String> {
-
 	dev_log!("lifecycle", "Tauri command: add_document_for_sync");
 
 	match app_handle.try_state::<Arc<WindAdvancedSync>>() {
@@ -23,12 +22,13 @@ pub async fn mountain_add_document_for_sync(
 	}
 }
 
-use std::{sync::{Arc, Mutex}, time::{Duration, SystemTime}};
+use std::{
+	sync::{Arc, Mutex},
+	time::{Duration, SystemTime},
+};
 
 use serde::{Deserialize, Serialize};
-
 use tokio::time::interval;
-
 use tauri::Manager;
 
 use crate::{
@@ -39,4 +39,3 @@ use crate::{
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
-

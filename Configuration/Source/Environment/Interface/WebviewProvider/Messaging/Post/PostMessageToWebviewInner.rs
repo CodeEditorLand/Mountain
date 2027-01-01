@@ -2,18 +2,15 @@
 
 /// Emits the message on the window, or reports `false` when absent.
 pub(crate) async fn Fn(
-	env:&MountainEnvironment,
+	env: &MountainEnvironment,
 
-	handle:String,
+	handle: String,
 
-	message:Value,
+	message: Value,
 ) -> Result<bool, Error_Common::ErrorCommon> {
-
 	dev_log!(
 		"extensions",
-
 		"[WebviewProvider] Posting message to Webview: {}",
-
 		handle
 	);
 
@@ -22,13 +19,13 @@ pub(crate) async fn Fn(
 			let (MessageValue, Buffers) = SplitWebviewMessage(message);
 
 			let webview_message = WebviewMessage {
-				MessageIdentifier:Hosted::Identity::UUID::Mint(),
+				MessageIdentifier: Hosted::Identity::UUID::Mint(),
 
-				MessageType:"request".to_string(),
+				MessageType: "request".to_string(),
 
-				Payload:MessageValue.clone(),
+				Payload: MessageValue.clone(),
 
-				Source:Some("host".to_string()),
+				Source: Some("host".to_string()),
 			};
 
 			let mut Payload = serde_json::to_value(&webview_message)
@@ -39,7 +36,6 @@ pub(crate) async fn Fn(
 
 				Object.insert(
 					"handle".to_string(),
-
 					serde_json::json!(handle.clone()),
 				);
 
@@ -49,14 +45,12 @@ pub(crate) async fn Fn(
 			webview_window
 				.emit::<Value>(
 					SkyEvent::Enum::WebviewPostMessage.AsStr(),
-
 					Payload,
 				)
 				.map_err(|error| {
 					Error_Common::ErrorCommon::IPCError {
-						Description:format!(
+						Description: format!(
 							"Failed to post message to Webview: {}",
-
 							error
 						),
 					}
@@ -64,9 +58,7 @@ pub(crate) async fn Fn(
 
 			dev_log!(
 				"extensions",
-
 				"[WebviewProvider] Message sent successfully to Webview: {}",
-
 				handle
 			);
 
@@ -75,7 +67,6 @@ pub(crate) async fn Fn(
 			#[cfg(not(feature = "ReactorSurfaceState"))]
 			let _ = env.ApplicationState.Feature.Webviews.UpdateRuntime(
 				&handle,
-
 				|State| {
 					State.Performance.MessagesPosted =
 						State.Performance.MessagesPosted.saturating_add(1);
@@ -103,9 +94,7 @@ pub(crate) async fn Fn(
 		None => {
 			dev_log!(
 				"extensions",
-
 				"warn: [WebviewProvider] Webview not found for message: {}",
-
 				handle
 			);
 
@@ -114,15 +103,10 @@ pub(crate) async fn Fn(
 	}
 }
 
-
 use Common::{Error::Common as Error_Common, IPC::SkyEvent};
-
 use base64::{Engine as _, engine::general_purpose::STANDARD};
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::Value;
-
 use tauri::{Emitter, Listener, Manager};
 
 use super::{
@@ -132,5 +116,4 @@ use super::{
 	},
 	SplitWebviewMessage::Fn as SplitWebviewMessage,
 };
-
 use crate::dev_log;

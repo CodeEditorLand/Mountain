@@ -7,23 +7,22 @@
 ///
 /// Same as `Search`.
 pub async fn Fn(
-	Query:&str,
+	Query: &str,
 
-	Offset:u64,
+	Offset: u64,
 
-	Size:u64,
+	Size: u64,
 
-	SortBy:&str,
+	SortBy: &str,
 
-	SortOrder:&str,
+	SortOrder: &str,
 
-	Category:&str,
+	Category: &str,
 
-	TargetPlatform:&str,
+	TargetPlatform: &str,
 
-	Options:&Query_Options::OptionsQuery_Options,
+	Options: &Query_Options::OptionsQuery_Options,
 ) -> Result<Value, String> {
-
 	let Parsed = Search_Filters::Extract(Query);
 
 	let Text = Parsed.Text.as_str();
@@ -48,7 +47,6 @@ pub async fn Fn(
 	// extensions unless the caller named a sort.
 	let (Effective_SortBy, mut Effective_SortOrder) = match (
 		Text.trim().is_empty() && SortBy.trim().is_empty(),
-
 		SortOrder.trim().is_empty(),
 	) {
 		(true, true) => ("downloadCount", "desc"),
@@ -61,10 +59,8 @@ pub async fn Fn(
 	// Count/rating/date sorts are most useful newest/highest first when the
 	// caller did not name an order.
 	if Effective_SortOrder.trim().is_empty()
-
 		&& matches!(
 			Normalize_SortBy::Fn(Effective_SortBy),
-
 			Some("downloadCount" | "averageRating" | "timestamp")
 		) {
 		Effective_SortOrder = "desc";
@@ -72,9 +68,7 @@ pub async fn Fn(
 
 	// Text sorts read naturally A→Z when the caller did not name an order.
 	if Effective_SortOrder.trim().is_empty()
-
 		&& Client_Sort_Key::Fn(Effective_SortBy).is_some()
-
 	{
 		Effective_SortOrder = "asc";
 	}
@@ -109,17 +103,11 @@ pub async fn Fn(
 
 	dev_log!(
 		"extensions",
-
 		"gallery: search '{}' offset={} size={} category='{}' source='{}'",
-
 		Text,
-
 		Offset,
-
 		Size,
-
 		Effective_Category,
-
 		Options.Source
 	);
 
@@ -131,7 +119,7 @@ pub async fn Fn(
 		return Err(format!("gallery: search answered {}", Response.status()));
 	}
 
-	let Body:Value = M!((Response
+	let Body: Value = M!((Response
 		.json()
 		.await) |> Context("gallery: search body unreadable"))?;
 
@@ -144,10 +132,10 @@ pub async fn Fn(
 	let Preferred =
 		Hosted::ExtensionCompatibility::Preferred_Platform(TargetPlatform);
 
-	let Excluded:Vec<String> =
+	let Excluded: Vec<String> =
 		Options.Exclude.iter().map(|Each| Each.to_lowercase()).collect();
 
-	let mut Gallery:Vec<Value> = Entries
+	let mut Gallery: Vec<Value> = Entries
 		.iter()
 		.filter(|Entry| {
 			if Excluded.is_empty() {
@@ -156,12 +144,7 @@ pub async fn Fn(
 
 			let ID = format!(
 				"{}.{}",
-
-				Entry
-					.get("namespace")
-					.and_then(Value::as_str)
-					.unwrap_or(""),
-
+				Entry.get("namespace").and_then(Value::as_str).unwrap_or(""),
 				Entry.get("name").and_then(Value::as_str).unwrap_or("")
 			);
 
@@ -173,7 +156,7 @@ pub async fn Fn(
 	// Open VSX search entries carry no tags; a `tag:` filter reads the
 	// extension's detail row and keeps entries that name every requested tag.
 	if !Parsed.Tags.is_empty() {
-		let mut Kept:Vec<Value> = Vec::new();
+		let mut Kept: Vec<Value> = Vec::new();
 
 		for Each in Gallery {
 			let ID = Each
@@ -203,7 +186,6 @@ pub async fn Fn(
 	if let Some(Key) = Client_Sort_Key::Fn(Effective_SortBy) {
 		let Descending = !matches!(
 			Normalize_SortOrder::Fn(Effective_SortOrder),
-
 			Some("asc")
 		);
 
@@ -240,7 +222,6 @@ use std::{
 use serde_json::{Map, Value, json};
 
 use crate::{
-	dev_log,
 	ExtensionManagement::Gallery::{
 		Options::{Query_Options, Search_Filters},
 		Sort::{
@@ -252,4 +233,5 @@ use crate::{
 		Transport::{Detail_Tags, Send_With_Retry},
 		Version::Shape::To_Extension,
 	},
+	dev_log,
 };

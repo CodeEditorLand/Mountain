@@ -23,12 +23,11 @@
 /// Applies bulk inserts and deletes to the request's storage scope and returns
 /// `null`. Malformed entries and provider errors are ignored.
 pub async fn Fn(
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
-	let provider:Arc<dyn Storage::Provider::StorageProviderTrait> =
+	let provider: Arc<dyn Storage::Provider::StorageProviderTrait> =
 		RunTime.Environment.Require();
 
 	let IsGlobalScope = RequestScope::Fn(&Arguments);
@@ -44,16 +43,13 @@ pub async fn Fn(
 									Some(Pair) => {
 										match (
 											M!(Pair |> First |> Texted),
-
 											M!(Pair |> Key(1)),
 										) {
 											(Some(Key), Some(Val)) => {
 												let _ = provider
 													.UpdateStorageValue(
 														IsGlobalScope,
-
 														Key.to_string(),
-
 														Some(Val.clone()),
 													)
 													.await;
@@ -75,9 +71,7 @@ pub async fn Fn(
 										let _ = provider
 											.UpdateStorageValue(
 												IsGlobalScope,
-
 												Key.clone(),
-
 												Some(Val.clone()),
 											)
 											.await;
@@ -101,9 +95,7 @@ pub async fn Fn(
 								let _ = provider
 									.UpdateStorageValue(
 										IsGlobalScope,
-
 										K.to_string(),
-
 										None,
 									)
 									.await;
@@ -135,7 +127,6 @@ use Common::{
 	Storage,
 	Storage::Provider::StorageProviderTrait as _,
 };
-
 use serde_json::Value;
 
 use crate::{

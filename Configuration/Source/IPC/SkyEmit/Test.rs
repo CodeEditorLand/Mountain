@@ -12,17 +12,17 @@ mod Test {
 	#[derive(Clone)]
 	struct CountedPayload {
 		/// The value the payload serialises.
-		Value:u32,
+		Value: u32,
 
 		/// How many times this payload has been serialised.
-		Serialisations:Arc<AtomicUsize>,
+		Serialisations: Arc<AtomicUsize>,
 	}
 
 	impl Serialize for CountedPayload {
-		fn serialize<S:serde::Serializer>(
+		fn serialize<S: serde::Serializer>(
 			&self,
 
-			Serializer:S,
+			Serializer: S,
 		) -> Result<S::Ok, S::Error> {
 			self.Serialisations.fetch_add(1, Ordering::SeqCst);
 
@@ -33,7 +33,7 @@ mod Test {
 	/// Stand-in for the transport emit. A real emit serialises the payload
 	/// exactly once, so the mock does the same and the count is the
 	/// emission's own cost.
-	fn MockEmit(Channel:&str, Payload:CountedPayload) -> Result<(), String> {
+	fn MockEmit(Channel: &str, Payload: CountedPayload) -> Result<(), String> {
 		assert_eq!(Channel, "sky://test/payload");
 
 		serde_json::to_value(&Payload)
@@ -50,7 +50,6 @@ mod Test {
 	fn one_emission_serialises_the_payload_once() {
 		assert!(
 			!crate::IPC::DevLog::IsEnabled::Fn("sky-emit"),
-
 			"run with Trace unset: this fixture asserts the unselected \
 			 construction"
 		);
@@ -59,18 +58,14 @@ mod Test {
 
 		EmitMeasured(
 			"sky://test/payload",
-
-			CountedPayload { Serialisations:Serialisations.clone(), Value:7 },
-
+			CountedPayload { Serialisations: Serialisations.clone(), Value: 7 },
 			MockEmit,
 		)
 		.unwrap();
 
 		assert_eq!(
 			Serialisations.load(Ordering::SeqCst),
-
 			1,
-
 			"only the transport serialises; measurement is unselected"
 		);
 	}
@@ -82,7 +77,6 @@ mod Test {
 	fn unselected_tag_measures_nothing() {
 		assert!(
 			!crate::IPC::DevLog::IsEnabled::Fn("sky-emit"),
-
 			"run with Trace unset: this fixture asserts the unselected \
 			 construction"
 		);
@@ -91,10 +85,9 @@ mod Test {
 
 		assert_eq!(
 			PayloadBytes(&CountedPayload {
-				Serialisations:Serialisations.clone(),
-				Value:7
+				Serialisations: Serialisations.clone(),
+				Value: 7
 			}),
-
 			0
 		);
 
@@ -120,10 +113,9 @@ mod Test {
 
 		assert_eq!(
 			PayloadBytes(&CountedPayload {
-				Serialisations:Serialisations.clone(),
-				Value:7
+				Serialisations: Serialisations.clone(),
+				Value: 7
 			}),
-
 			1
 		);
 
@@ -138,10 +130,9 @@ mod Test {
 
 		assert_eq!(
 			PayloadBytes(&CountedPayload {
-				Serialisations:Serialisations.clone(),
-				Value:7
+				Serialisations: Serialisations.clone(),
+				Value: 7
 			}),
-
 			0
 		);
 
@@ -163,7 +154,6 @@ mod Test {
 			EmitMeasured(Channel, json!({ "a": 1 }), |_, _| {
 				Err("renderer gone".to_string())
 			}),
-
 			Err("renderer gone".to_string())
 		);
 
@@ -222,7 +212,6 @@ mod Test {
 
 		assert_eq!(
 			Snapshot.per_channel_failed.get("sky://test/bounded").copied(),
-
 			Some(Total)
 		);
 
@@ -234,7 +223,6 @@ mod Test {
 
 		assert_eq!(
 			Snapshot.per_channel_failed.len(),
-
 			Diagnostics::CHANNEL_CAPACITY
 		);
 

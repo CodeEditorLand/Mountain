@@ -24,26 +24,23 @@
 ///
 /// Returns `Err` when the document model rejects the change.
 pub(crate) async fn ApplyDocumentChanges(
-	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment: &crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	uri:Url,
+	uri: Url,
 
-	new_version_identifier:i64,
+	new_version_identifier: i64,
 
-	changes_dto_collection:Value,
+	changes_dto_collection: Value,
 
-	is_dirty_after_change:bool,
+	is_dirty_after_change: bool,
 
-	is_undoing:bool,
+	is_undoing: bool,
 
-	is_redoing:bool,
+	is_redoing: bool,
 ) -> Result<(), Error_Common::ErrorCommon> {
-
 	dev_log!(
 		"model",
-
 		"[DocumentProvider] Applying changes to document: {}",
-
 		uri
 	);
 
@@ -62,9 +59,7 @@ pub(crate) async fn ApplyDocumentChanges(
 				.update(uri.as_str(), |_, document| {
 					Outcome = Some(document.ApplyChanges(
 						new_version_identifier,
-
 						&changes_dto_collection,
-
 						is_dirty_after_change,
 					));
 				});
@@ -82,9 +77,7 @@ pub(crate) async fn ApplyDocumentChanges(
 				.update(uri.as_str(), |_, document| {
 					document.ApplyChanges(
 						new_version_identifier,
-
 						&changes_dto_collection,
-
 						is_dirty_after_change,
 					)
 				})
@@ -101,7 +94,6 @@ pub(crate) async fn ApplyDocumentChanges(
 			None => {
 				dev_log!(
 					"model",
-
 					"warn: [DocumentProvider] Received changes for unknown \
 					 document: {}",
 					uri
@@ -112,15 +104,12 @@ pub(crate) async fn ApplyDocumentChanges(
 		}
 	})
 	.ShouldNotify()
-
 	{
 		dev_log!(
 			"model",
-
 			"warn: [DocumentProvider] Ignoring stale change for {} at version \
 			 {}",
 			uri,
-
 			new_version_identifier
 		);
 
@@ -129,17 +118,11 @@ pub(crate) async fn ApplyDocumentChanges(
 
 	super::Notifications::NotifyModelChanged::Fn(
 		Environment,
-
 		&uri,
-
 		new_version_identifier,
-
 		changes_dto_collection,
-
 		is_dirty_after_change,
-
 		is_undoing,
-
 		is_redoing,
 	)
 	.await;
@@ -148,9 +131,7 @@ pub(crate) async fn ApplyDocumentChanges(
 }
 
 use Common::Error::Common as Error_Common;
-
 use serde_json::Value;
-
 use url::Url;
 
 use crate::{Environment::Utility, dev_log};

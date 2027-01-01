@@ -13,8 +13,7 @@
 //!   liveness or ownership.
 
 /// Removes the registry entry for `<OperationID>`.
-pub fn Fn(OperationID:&str) {
-
+pub fn Fn(OperationID: &str) {
 	if OperationID.is_empty() {
 		return;
 	}

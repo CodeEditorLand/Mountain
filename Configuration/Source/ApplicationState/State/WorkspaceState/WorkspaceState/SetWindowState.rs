@@ -2,9 +2,8 @@
 
 #[cfg(not(feature = "ReactorWorkspaceState"))]
 impl WorkspaceStateWorkspaceStateRow {
-
 	/// Sets the window state.
-	pub fn SetWindowState(&self, state:WindowStateDTO) {
+	pub fn SetWindowState(&self, state: WindowStateDTO) {
 		self.Inner.lock().WindowState = state;
 
 		dev_log!("workspaces", "[WorkspaceState] Window state updated");
@@ -13,7 +12,6 @@ impl WorkspaceStateWorkspaceStateRow {
 
 #[cfg(feature = "ReactorWorkspaceState")]
 impl WorkspaceStateWorkspaceStateRow {
-
 	/// Sets the window state.
 	///
 	/// # Reactor mode
@@ -22,7 +20,7 @@ impl WorkspaceStateWorkspaceStateRow {
 	/// `SetWindowState` command to the workspace-state reactor and awaits the
 	/// reply sent after the new immutable snapshot is published. The default
 	/// mode signature is the synchronous locked write.
-	pub async fn SetWindowState(&self, state:WindowStateDTO) {
+	pub async fn SetWindowState(&self, state: WindowStateDTO) {
 		self.Handle.SetWindowState(state).await;
 
 		dev_log!("workspaces", "[WorkspaceState] Window state updated");

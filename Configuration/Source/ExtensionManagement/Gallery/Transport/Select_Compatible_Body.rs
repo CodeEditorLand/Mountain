@@ -6,17 +6,16 @@
 /// body's `allVersions` window. `None` means the registry has no accepted
 /// version for this identifier.
 pub(in crate::ExtensionManagement::Gallery) async fn Fn(
-	Body:Value,
+	Body: Value,
 
-	Publisher:&str,
+	Publisher: &str,
 
-	Name:&str,
+	Name: &str,
 
-	Preferred:&str,
+	Preferred: &str,
 
-	Options:&Query_Options::OptionsQuery_Options,
+	Options: &Query_Options::OptionsQuery_Options,
 ) -> Option<Value> {
-
 	if !Options.Active() {
 		return Some(Body);
 	}
@@ -45,7 +44,7 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 		return Some(Row);
 	}
 
-	let mut Candidates:Vec<Version_Candidate::CandidateVersion_Candidate> =
+	let mut Candidates: Vec<Version_Candidate::CandidateVersion_Candidate> =
 		Version_Candidates::Fn(&Body)
 			.into_iter()
 			.filter(|Each| Candidate_Accepted::Fn(Each, Options))
@@ -54,7 +53,6 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 	Candidates.sort_by(|Left, Right| {
 		Hosted::ExtensionCompatibility::Compare_Version(
 			&Right.Version,
-
 			&Left.Version,
 		)
 	});
@@ -66,11 +64,8 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 
 		if let Some(Next) = Fetch_Version_Body::Fn(
 			Publisher,
-
 			Name,
-
 			&Candidate.Version,
-
 			Preferred,
 		)
 		.await

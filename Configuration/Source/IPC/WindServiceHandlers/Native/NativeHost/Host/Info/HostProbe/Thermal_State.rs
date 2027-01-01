@@ -22,8 +22,7 @@
 //! - A failed platform probe answers `"nominal"`; `Ok` is always returned.
 
 /// Maps a macOS `CPU_Speed_Limit` percentage to a thermal state.
-pub(super) fn From_CPU_Speed_Limit(Limit:u32) -> &'static str {
-
+pub(super) fn From_CPU_Speed_Limit(Limit: u32) -> &'static str {
 	match Limit {
 		100 => "nominal",
 
@@ -34,14 +33,12 @@ pub(super) fn From_CPU_Speed_Limit(Limit:u32) -> &'static str {
 }
 
 /// Maps the Windows battery-saver flag to a thermal state.
-pub(super) fn From_Battery_Saver(Saver:bool) -> &'static str {
-
+pub(super) fn From_Battery_Saver(Saver: bool) -> &'static str {
 	if Saver { "fair" } else { "nominal" }
 }
 
 /// Maps a Linux thermal-zone temperature in millidegrees Celsius to a state.
-pub(super) fn From_Temperature_Millidegrees(Temperature:i64) -> &'static str {
-
+pub(super) fn From_Temperature_Millidegrees(Temperature: i64) -> &'static str {
 	if Temperature >= 95_000 {
 		"critical"
 	} else if Temperature >= 85_000 {
@@ -55,13 +52,11 @@ pub(super) fn From_Temperature_Millidegrees(Temperature:i64) -> &'static str {
 
 /// `nativeHost:getCurrentThermalState`.
 pub fn Fn() -> Result<Value, String> {
-
 	#[cfg(target_os = "macos")]
 	{
 		match Hosted::Process::Run::Block(
 			&Hosted::Process::Specification::New("pmset")
 				.With_Arguments(["-g", "therm"]),
-
 			&Hosted::Process::Cancellation::New(),
 		) {
 			Ok(Output) => {
@@ -90,38 +85,38 @@ pub fn Fn() -> Result<Value, String> {
 	{
 		#[repr(C)]
 		struct SystemPowerStatus {
-			ac_line_status:u8,
+			ac_line_status: u8,
 
-			battery_flag:u8,
+			battery_flag: u8,
 
-			battery_life_percent:u8,
+			battery_life_percent: u8,
 
-			system_status_flag:u8,
+			system_status_flag: u8,
 
-			battery_life_time:u32,
+			battery_life_time: u32,
 
-			battery_full_life_time:u32,
+			battery_full_life_time: u32,
 		}
 
 		#[link(name = "kernel32")]
 		unsafe extern "system" {
 			fn GetSystemPowerStatus(
-				lpSystemPowerStatus:*mut SystemPowerStatus,
+				lpSystemPowerStatus: *mut SystemPowerStatus,
 			) -> i32;
 		}
 
 		let mut Status = SystemPowerStatus {
-			ac_line_status:255,
+			ac_line_status: 255,
 
-			battery_flag:255,
+			battery_flag: 255,
 
-			battery_life_percent:255,
+			battery_life_percent: 255,
 
-			system_status_flag:0,
+			system_status_flag: 0,
 
-			battery_life_time:u32::MAX,
+			battery_life_time: u32::MAX,
 
-			battery_full_life_time:u32::MAX,
+			battery_full_life_time: u32::MAX,
 		};
 
 		let Succeeded = unsafe { GetSystemPowerStatus(&mut Status) };

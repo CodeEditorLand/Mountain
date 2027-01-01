@@ -3,22 +3,21 @@
 /// Routes debug commands, returning `Some(result)` for handled commands and
 /// `None` otherwise.
 pub(crate) async fn Fn(
-	_ApplicationHandle:tauri::AppHandle,
+	_ApplicationHandle: tauri::AppHandle,
 
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	command:&str,
+	command: &str,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Option<Result<Value, String>> {
-
 	match command {
-		// Grove dot wire `debug.startDebugging`: run the shared Debug.Start effect
-		// (session registration and optional DAP adapter spawn) and return its
-		// outcome. Under native extension-host RPC the provider boundary refuses
-		// Mountain-native debug sessions with a structured NotImplemented result
-		// (stock MainThreadDebugService owns debug there); the legacy colon IPC
-		// wire below only relays to Cocoon.
+		// Grove dot wire `debug.startDebugging`: run the shared Debug.Start
+		// effect (session registration and optional DAP adapter spawn) and
+		// return its outcome. Under native extension-host RPC the provider
+		// boundary refuses Mountain-native debug sessions with a structured
+		// NotImplemented result (stock MainThreadDebugService owns debug
+		// there); the legacy colon IPC wire below only relays to Cocoon.
 		"debug.startDebugging" => {
 			let Payload = Arguments.first().cloned().unwrap_or(Value::Null);
 
@@ -36,9 +35,7 @@ pub(crate) async fn Fn(
 				.or_else(|| Arguments.get(1).cloned())
 				.or_else(|| {
 					let LooksLikeConfig = Payload.get("type").is_some()
-
 						|| Payload.get("request").is_some()
-
 						|| Payload.get("name").is_some();
 
 					LooksLikeConfig.then(|| Payload.clone())
@@ -63,21 +60,18 @@ pub(crate) async fn Fn(
 			Some(Outcome.map(|_| json!(true)))
 		},
 
-		// `debug:startDebugging`: legacy colon IPC wire, the ext-host relay. Stock
-		// `MainThreadDebugService` / Cocoon owns ext-host debug sessions, so the
-		// colon wire only forwards; the native `Debug.Start` effect belongs to the
-		// Grove dot wire above.
+		// `debug:startDebugging`: legacy colon IPC wire, the ext-host relay.
+		// Stock `MainThreadDebugService` / Cocoon owns ext-host debug sessions,
+		// so the colon wire only forwards; the native `Debug.Start` effect
+		// belongs to the Grove dot wire above.
 		Store::Foundation::Vocabulary::IPC::Debug_Start_Debugging => {
-			Some(
-				super::ForwardToCocoon::Fn("debug", command, Arguments)
-					.await,
-			)
+			Some(super::ForwardToCocoon::Fn("debug", command, Arguments).await)
 		},
 
-		// Grove dot wire `debug.stopDebugging`: run the shared Debug.Stop effect
-		// (DAP disconnect, session teardown, Cocoon termination notice); refused
-		// with a structured NotImplemented result under native extension-host RPC
-		// like `debug.startDebugging`.
+		// Grove dot wire `debug.stopDebugging`: run the shared Debug.Stop
+		// effect (DAP disconnect, session teardown, Cocoon termination notice);
+		// refused with a structured NotImplemented result under native
+		// extension-host RPC like `debug.startDebugging`.
 		"debug.stopDebugging" => {
 			let Primary = super::PayloadText::Fn(&Arguments, "sessionId", 0);
 
@@ -120,10 +114,7 @@ pub(crate) async fn Fn(
 		// `debug:stopDebugging`: legacy colon IPC wire, the ext-host relay; the
 		// native `Debug.Stop` effect belongs to the Grove dot wire above.
 		Store::Foundation::Vocabulary::IPC::Debug_Stop_Debugging => {
-			Some(
-				super::ForwardToCocoon::Fn("debug", command, Arguments)
-					.await,
-			)
+			Some(super::ForwardToCocoon::Fn("debug", command, Arguments).await)
 		},
 
 		// `debug:addBreakpoints`: delegate to the debug provider so the one
@@ -261,19 +252,24 @@ pub(crate) async fn Fn(
 		},
 
 		// `debug:getSessions`: stock `MainThreadDebugService` / Cocoon owns
-		// extension-host debug sessions, so relay first. Only when Cocoon returns
-		// no session list (disconnected or null) fall back to the Mountain
-		// provider's native sessions.
+		// extension-host debug sessions, so relay first. Only when Cocoon
+		// returns no session list (disconnected or null) fall back to the
+		// Mountain provider's native sessions.
 		Store::Foundation::Vocabulary::IPC::Debug_Get_Sessions => {
-			match super::ForwardToCocoon::Fn("debug", command, Arguments).await {
-				Ok(Value::Null) => Some(
-					RunTime
-						.Environment
-						.GetDebugSessions()
-						.await
-						.map(|Sessions| json!(Sessions))
-						.map_err(|Error| format!("{}: {:?}", command, Error)),
-				),
+			match super::ForwardToCocoon::Fn("debug", command, Arguments).await
+			{
+				Ok(Value::Null) => {
+					Some(
+						RunTime
+							.Environment
+							.GetDebugSessions()
+							.await
+							.map(|Sessions| json!(Sessions))
+							.map_err(|Error| {
+								format!("{}: {:?}", command, Error)
+							}),
+					)
+				},
 
 				Other => Some(Other),
 			}
@@ -286,7 +282,6 @@ pub(crate) async fn Fn(
 
 			let Some(Handle) =
 				super::PayloadHandle::Fn(&Arguments, "handle", 1)
-
 			else {
 				return Some(Err(
 					"debug.registerDebugConfigurationProvider: missing handle"
@@ -315,7 +310,6 @@ pub(crate) async fn Fn(
 		"debug.unregisterDebugConfigurationProvider" => {
 			let Some(Handle) =
 				super::PayloadHandle::Fn(&Arguments, "handle", 0)
-
 			else {
 				return Some(Err(
 					"debug.unregisterDebugConfigurationProvider: missing \
@@ -353,7 +347,6 @@ pub(crate) async fn Fn(
 
 			let Some(Handle) =
 				super::PayloadHandle::Fn(&Arguments, "handle", 1)
-
 			else {
 				return Some(Err(
 					"debug.registerDebugAdapterDescriptorFactory: missing \
@@ -383,7 +376,6 @@ pub(crate) async fn Fn(
 		"debug.unregisterDebugAdapterDescriptorFactory" => {
 			let Some(Handle) =
 				super::PayloadHandle::Fn(&Arguments, "handle", 0)
-
 			else {
 				return Some(Err(
 					"debug.unregisterDebugAdapterDescriptorFactory: missing \
@@ -421,7 +413,6 @@ pub(crate) async fn Fn(
 
 			let Some(Handle) =
 				super::PayloadHandle::Fn(&Arguments, "handle", 1)
-
 			else {
 				return Some(Err(
 					"debug.registerDebugAdapterTrackerFactory: missing \
@@ -451,7 +442,6 @@ pub(crate) async fn Fn(
 		"debug.unregisterDebugAdapterTrackerFactory" => {
 			let Some(Handle) =
 				super::PayloadHandle::Fn(&Arguments, "handle", 0)
-
 			else {
 				return Some(Err(
 					"debug.unregisterDebugAdapterTrackerFactory: missing \
@@ -471,15 +461,12 @@ pub(crate) async fn Fn(
 				if Key
 					.rsplit_once(':')
 					.and_then(|(_, Tail)| Tail.parse::<u32>().ok())
-
 					== Some(Handle)
-
 				{
 					// swallow-policy: justified: MainThreadWrite Remove returns
 					// the removed factory; not a failure
 					let _ = crate::MainThreadWrite!(
 						State.DebugTrackerFactories,
-
 						Remove(&Key)
 					);
 				}
@@ -493,7 +480,8 @@ pub(crate) async fn Fn(
 		},
 
 		// Grove dot event subscriptions: record the listener handle through
-		// the same Debug::ContractDebug subscription path as the MainThread effects.
+		// the same Debug::ContractDebug subscription path as the MainThread
+		// effects.
 		"debug.onDidChangeBreakpoints"
 		| "debug.onDidStartDebugSession"
 		| "debug.onDidTerminateDebugSession"
@@ -554,7 +542,6 @@ pub(crate) async fn Fn(
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-
 use Common::Debug::ContractDebug as _;
 
 use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;

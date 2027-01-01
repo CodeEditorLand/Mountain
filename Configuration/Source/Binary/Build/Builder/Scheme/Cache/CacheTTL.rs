@@ -10,6 +10,6 @@
 //! - Fixed at compile time.
 
 /// How long a cached static-asset response stays valid.
-pub(super) const Const:Duration = Duration::from_secs(300);
+pub(super) const Const: Duration = Duration::from_secs(300);
 
 use std::time::Duration;

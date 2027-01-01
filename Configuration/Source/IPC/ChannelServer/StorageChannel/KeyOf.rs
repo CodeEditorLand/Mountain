@@ -1,8 +1,7 @@
 /// Extracts the required string `key` from `Arg`.
 pub(in crate::IPC::ChannelServer::StorageChannel) fn Fn(
-	Arg:&Value,
+	Arg: &Value,
 ) -> Result<String, String> {
-
 	Arg.get("key")
 		.ok_or_else(|| "Missing storage key".to_string())?
 		.as_str()
@@ -15,9 +14,7 @@ use Common::{
 	Storage,
 	Storage::Provider::StorageProviderTrait as _,
 };
-
 use serde_json::{Value, json};
-
 use tauri::Manager;
 
 use crate::{

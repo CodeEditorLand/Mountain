@@ -13,30 +13,29 @@
 /// Immutable view of one lifecycle machine.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Snapshot {
-
 	/// Flow the machine owns.
-	pub Flow:Flow,
+	pub Flow: Flow,
 
 	/// Current state.
-	pub State:State,
+	pub State: State,
 
 	/// Current or last run generation.
-	pub Generation:u64,
+	pub Generation: u64,
 
 	/// Ordered phases planned for the flow.
-	pub Planned:Vec<Phase>,
+	pub Planned: Vec<Phase>,
 
 	/// Phases completed in the current generation.
-	pub Completed:Vec<Phase>,
+	pub Completed: Vec<Phase>,
 
 	/// Failure reason when the run settled as `Failed`.
-	pub Failure:Option<String>,
+	pub Failure: Option<String>,
 
 	/// Last assigned history sequence.
-	pub Sequence:u64,
+	pub Sequence: u64,
 
 	/// Number of retained history records.
-	pub History:usize,
+	pub History: usize,
 }
 
 use super::{Flow, Phase, State};

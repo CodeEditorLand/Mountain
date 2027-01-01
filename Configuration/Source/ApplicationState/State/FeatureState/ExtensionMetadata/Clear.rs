@@ -5,10 +5,9 @@
 /// Default mode only: synchronous clear under the process-global mutex.
 #[cfg(not(feature = "ReactorExtensionMetadata"))]
 pub fn Fn() -> usize {
-
 	let mut Guard = Store().lock();
 
-	let mut Keys:Vec<String> = Vec::new();
+	let mut Keys: Vec<String> = Vec::new();
 
 	let _ = Guard.scan::<String, ()>(.., |Key, _| {
 		Keys.push(Key.clone());
@@ -38,14 +37,12 @@ pub fn Fn() -> usize {
 /// synchronous.
 #[cfg(feature = "ReactorExtensionMetadata")]
 pub async fn Fn() -> usize {
-
 	match Store().Clear().await {
 		Some(Removed) => Removed,
 
 		None => {
 			dev_log!(
 				"extensions",
-
 				"warn: [ExtensionMetadata] metadata reactor is not accepting \
 				 commands; clear skipped"
 			);
@@ -58,10 +55,8 @@ pub async fn Fn() -> usize {
 use std::sync::OnceLock;
 
 use parking_lot::Mutex;
-
 use serde_json::{Map, Value, json};
 
 use crate::ApplicationState::State::FeatureState::ExtensionMetadata::Store::Fn as Store;
-
 #[cfg(feature = "ReactorExtensionMetadata")]
 use crate::dev_log;

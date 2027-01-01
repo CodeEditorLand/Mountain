@@ -17,7 +17,7 @@
 //! written by `Set`.
 
 /// The cached localhost plugin base URL.
-pub(crate) static URL:std::sync::OnceLock<String> = std::sync::OnceLock::new();
+pub(crate) static URL: std::sync::OnceLock<String> = std::sync::OnceLock::new();
 
 /// Returns the cached localhost plugin base URL, if set.
 pub mod Get;

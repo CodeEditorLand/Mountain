@@ -35,8 +35,7 @@
 //!   passed as the argument is not echoed back.
 
 /// Infers a language identifier string from a file path.
-pub fn Fn(Path:&Path) -> String {
-
+pub fn Fn(Path: &Path) -> String {
 	let Some(Filename) = Path.file_name().and_then(OsStr::to_str) else {
 		return "plaintext".to_string();
 	};

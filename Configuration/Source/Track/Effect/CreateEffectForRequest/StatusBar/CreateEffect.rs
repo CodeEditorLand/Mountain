@@ -27,17 +27,17 @@
 /// `MethodName` is not matched.
 ///
 /// The returned effect resolves to `null` or an error string.
-pub fn Fn<R:Runtime>(
-	MethodName:&str,
+pub fn Fn<R: Runtime>(
+	MethodName: &str,
 
-	Parameters:Value,
+	Parameters: Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		// Temporary status-bar messages from the canonical channel family.
 		"$statusBar:set-message" => {
 			effect!(run_time, {
-				let provider:Arc<dyn StatusBarProviderTrait> = run_time.Environment.Require();
+				let provider: Arc<dyn StatusBarProviderTrait> =
+					run_time.Environment.Require();
 
 				let id = IDOf::Fn(&Parameters, &["id", "messageID"]);
 
@@ -71,7 +71,8 @@ pub fn Fn<R:Runtime>(
 
 		"$statusBar:dispose-message" => {
 			effect!(run_time, {
-				let provider:Arc<dyn StatusBarProviderTrait> = run_time.Environment.Require();
+				let provider: Arc<dyn StatusBarProviderTrait> =
+					run_time.Environment.Require();
 
 				let id = IDOf::Fn(&Parameters, &["id", "messageID"]);
 
@@ -93,7 +94,8 @@ pub fn Fn<R:Runtime>(
 
 		"$setStatusBarMessage" => {
 			effect!(run_time, {
-				let provider:Arc<dyn StatusBarProviderTrait> = run_time.Environment.Require();
+				let provider: Arc<dyn StatusBarProviderTrait> =
+					run_time.Environment.Require();
 
 				let message_id = Parameters
 					.get(0)
@@ -116,7 +118,8 @@ pub fn Fn<R:Runtime>(
 
 		"$disposeStatusBarMessage" => {
 			effect!(run_time, {
-				let provider:Arc<dyn StatusBarProviderTrait> = run_time.Environment.Require();
+				let provider: Arc<dyn StatusBarProviderTrait> =
+					run_time.Environment.Require();
 
 				let message_id = Parameters
 					.get(0)
@@ -145,7 +148,6 @@ mod Test {
 	fn IDOf_Reads_Named_Aliases_And_Positional() {
 		assert_eq!(
 			IDOf::Fn(&json!({ "messageID": "m-1" }), &["id", "messageID"]),
-
 			"m-1"
 		);
 
@@ -163,15 +165,15 @@ mod Test {
 
 use std::sync::Arc;
 
-use Common::{Environment::Requires::EnvironmentRequires as _, StatusBar::Provider::StatusBarProviderTrait};
-
+use Common::{
+	Environment::Requires::EnvironmentRequires as _,
+	StatusBar::Provider::StatusBarProviderTrait,
+};
 use serde_json::{Value, json};
-
 use tauri::Runtime;
 
 use crate::Track::Effect::{
 	CreateEffectForRequest::Utilities::Params::Text::StringAt::Fn as StringAt,
 	MappedEffectType::MappedEffect::MappedEffectTypeMappedEffect as MappedEffect,
 };
-
 use super::Parameters::IDOf;

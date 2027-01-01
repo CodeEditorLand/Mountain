@@ -9,4 +9,4 @@
 //! - Constant only.
 
 /// Tray icon id declared in `tauri.conf.json` (`app.trayIcon.id`).
-pub(super) const Const:&str = "Tray";
+pub(super) const Const: &str = "Tray";

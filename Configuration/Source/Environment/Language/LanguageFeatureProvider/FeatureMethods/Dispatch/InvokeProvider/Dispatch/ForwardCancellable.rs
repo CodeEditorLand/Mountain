@@ -13,23 +13,21 @@
 /// Returns `Error_Common::Enum::IPCError` when the request is cancelled, Vine
 /// returns an error or the spawned task cannot be joined.
 pub(crate) async fn Fn(
-	SideCarIdentifier:String,
+	SideCarIdentifier: String,
 
-	Method:String,
+	Method: String,
 
-	Arguments:Value,
+	Arguments: Value,
 
-	#[cfg(not(feature = "ReactorProviders"))] Cancellations:Arc<
+	#[cfg(not(feature = "ReactorProviders"))] Cancellations: Arc<
 		BBTreeMap<String, watch::Sender<bool>>,
-
 	>,
 
 	#[cfg(feature = "ReactorProviders")]
 	Cancellations:crate::ApplicationState::State::FeatureState::State::LanguageProviderCancellations::Handle::Handle,
 
-	RequestIdentifier:Option<String>,
+	RequestIdentifier: Option<String>,
 ) -> Result<Value, Error_Common::ErrorCommon> {
-
 	let (CancelSender, CancelReceiver) = watch::channel(false);
 
 	// If the renderer provided a request identifier, register the sender
@@ -50,22 +48,22 @@ pub(crate) async fn Fn(
 
 	let SideCarForLog = SideCarIdentifier.clone();
 
-	let mut Guard = CancelOnDrop { Armed:true, Sender:CancelSender };
+	let mut Guard = CancelOnDrop { Armed: true, Sender: CancelSender };
 
-	let Outcome = Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-		Cancellable::Fn(
-			&SideCarIdentifier,
-
-			Method,
-
-			Arguments,
-
-			ForwardTimeoutMilliseconds,
-
-			CancelReceiver,
-		)
-		.await
-	}).expect("Hosted::Execution spawn requires a Tokio runtime")
+	let Outcome = Hosted::Execution::Spawn::Owned(
+		Hosted::Execution::Lane::ExecutionLane::Background,
+		async move {
+			Cancellable::Fn(
+				&SideCarIdentifier,
+				Method,
+				Arguments,
+				ForwardTimeoutMilliseconds,
+				CancelReceiver,
+			)
+			.await
+		},
+	)
+	.expect("Hosted::Execution spawn requires a Tokio runtime")
 	.await;
 
 	Guard.Armed = false;
@@ -91,33 +89,31 @@ pub(crate) async fn Fn(
 			MethodName,
 		})) => {
 			Err(Error_Common::ErrorCommon::IPCError {
-				Description:format!(
+				Description: format!(
 					"request canceled: {}::{}",
-
 					SideCarIdentifier, MethodName
 				),
 			})
 		},
 
 		Ok(Err(Error)) => {
-			Err(Error_Common::ErrorCommon::IPCError { Description:Error.to_string() })
+			Err(Error_Common::ErrorCommon::IPCError {
+				Description: Error.to_string(),
+			})
 		},
 
 		Err(JoinError) => {
 			dev_log!(
 				"grpc",
-
 				"warn: [InvokeProvider] forward task for '{}::{}' failed to \
 				 join: {}",
 				SideCarForLog,
-
 				MethodForLog,
-
 				JoinError
 			);
 
 			Err(Error_Common::ErrorCommon::IPCError {
-				Description:format!("forward task join error: {}", JoinError),
+				Description: format!("forward task join error: {}", JoinError),
 			})
 		},
 	}
@@ -129,16 +125,12 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::ProviderType,
 };
-
 use serde_json::{Value, json};
-
 use tokio::sync::watch;
-
 use Vine::{
 	Client::Dispatch::SendRequest::Cancellable,
 	Error::VineError::ErrorVineError as VineError,
 };
-
 use bbtree::BBTreeMap;
 
 use crate::{
@@ -146,7 +138,6 @@ use crate::{
 	Environment::LanguageFeatureProvider::State::TaskLocal::ForwardRequestIdentifier,
 	dev_log,
 };
-
 use super::super::State::{
 	CancelOnDrop::StateCancelOnDrop as CancelOnDrop,
 	ForwardTimeoutMilliseconds::Const as ForwardTimeoutMilliseconds,

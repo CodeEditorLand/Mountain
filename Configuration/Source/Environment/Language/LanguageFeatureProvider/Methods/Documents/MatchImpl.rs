@@ -1,17 +1,16 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Documents::MatchImpl: leaf
 
 impl MountainEnvironment {
-
 	/// Returns the match score of `SelectorDTO` against the document at `URI`
 	/// with `LanguageID`.
 	pub(crate) async fn MatchImpl(
 		&self,
 
-		SelectorDTO:Value,
+		SelectorDTO: Value,
 
-		URI:Url,
+		URI: Url,
 
-		LanguageID:String,
+		LanguageID: String,
 	) -> Result<u32, Error_Common::ErrorCommon> {
 		let Registration =
 			crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO {
@@ -55,15 +54,10 @@ use Common::{
 		Registry::ContractRegistryTrait as _,
 	},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
-
 use super::super::super::Support::Registration;

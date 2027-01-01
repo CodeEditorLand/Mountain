@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `EditorWorkingCopy`: holds `DirtyURIs`, the set of URIs with unsaved changes behind
-//!   `Arc<Mutex<bbtree::unsync::BBTreeSet<String>>>` in default mode.
+//! - `EditorWorkingCopy`: holds `DirtyURIs`, the set of URIs with unsaved
+//!   changes behind `Arc<Mutex<bbtree::unsync::BBTreeSet<String>>>` in default
+//!   mode.
 //! - `SetDirty(<URI>, <Dirty>) -> ()`: inserts `<URI>` when `<Dirty>` is
 //!   `true`, removes it otherwise.
 //! - `IsDirty(<URI>) -> bool`, `GetAllDirty() -> Vec<String>` and
@@ -46,15 +47,14 @@
 /// Drives the dirty dot in editor tabs and the explorer badge count.
 #[derive(Clone)]
 pub struct EditorWorkingCopy {
-
 	/// URIs currently marked dirty, behind a shared mutex in default mode.
 	#[cfg(not(feature = "ReactorDocuments"))]
-	DirtyURIs:Arc<Mutex<bbtree::unsync::BBTreeSet<String>>>,
+	DirtyURIs: Arc<Mutex<bbtree::unsync::BBTreeSet<String>>>,
 
 	/// URIs currently marked dirty, owned by the working-copy reactor in
 	/// `ReactorDocuments` mode.
 	#[cfg(feature = "ReactorDocuments")]
-	DirtyURIs:Reactor::Handle::Handle,
+	DirtyURIs: Reactor::Handle::Handle,
 }
 
 pub mod ImplDefault;

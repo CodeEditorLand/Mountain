@@ -13,13 +13,12 @@
 /// Sends the legacy `$acceptDiagnosticsChanged` mirror notification to Cocoon;
 /// the result is best-effort and ignored.
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Editor::Diagnostics) async fn Fn(
-	Owner:&str,
+	Owner: &str,
 
-	URIs:Vec<String>,
+	URIs: Vec<String>,
 
-	Entries:Vec<Value>,
+	Entries: Vec<Value>,
 ) {
-
 	#[cfg(feature = "ReactorBestEffort")]
 	{
 		crate::IPC::WindServiceHandlers::Shared::Utilities::ReactorNotify::Notify(
@@ -35,9 +34,7 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Editor::Diagnostic
 	{
 		match Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
-
 			"$acceptDiagnosticsChanged".to_string(),
-
 			json!({ "entries": Entries, "owner": Owner, "uris": URIs }),
 		)
 		.await
@@ -47,9 +44,7 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Editor::Diagnostic
 			Err(Error) => {
 				crate::dev_log!(
 					"ipc",
-
 					"warn: [SkyEmit] Cocoon notification failed: {:?}",
-
 					Error
 				);
 			},

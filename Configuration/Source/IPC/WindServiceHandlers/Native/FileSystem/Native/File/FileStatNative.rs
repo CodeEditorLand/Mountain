@@ -22,8 +22,7 @@
 /// # Errors
 ///
 /// Returns `Err(String)` when the path argument is missing or the stat fails.
-pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-
+pub async fn Fn(Arguments: Vec<Value>) -> Result<Value, String> {
 	let Path =
 		extract_path_from_arg(Arguments.get(0).ok_or("Missing file path")?)?;
 
@@ -42,9 +41,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			if DevLog::IsBenignEnoent::Fn(&Path) {
 				DevLog::DebugOnce::Fn(
 					"vfs",
-
 					&format!("stat-enoent:{}", Path),
-
 					&format!("stat ENOENT (benign): {}", Path),
 				);
 			} else {
@@ -54,7 +51,10 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			// Suffix "resource not found" on ENOENT so Wind's file-system
 			// error classifier maps this to FileSystemError.FileNotFound
 			// rather than FileSystemError.Unknown.
-			if matches!(&E, Hosted::File::Port::Error::PortErrorEnum::Not_Found(_)) {
+			if matches!(
+				&E,
+				Hosted::File::Port::Error::PortErrorEnum::Not_Found(_)
+			) {
 				format!("stat: {} resource not found (path: {})", E, Path)
 			} else {
 				format!("Failed to stat file: {} (path: {})", E, Path)
@@ -64,11 +64,8 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	if !DevLog::IsBenignEnoent::Fn(&Path) {
 		dev_log!(
 			"vfs-verbose",
-
 			"stat OK: {} (dir={})",
-
 			Path,
-
 			Metadata.Is_Directory()
 		);
 	}
@@ -77,7 +74,6 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 }
 
 use serde_json::Value;
-
 use Hosted::File::Port::{Async, Async::PortAsync as _, Local};
 
 use crate::{

@@ -80,12 +80,11 @@ pub mod EmbeddedETag;
 /// Returns the asset bytes with MIME and cache headers, a `204` for `.map`
 /// probes, a JavaScript CSS shim for workbench CSS, or a `404` error response
 /// when no source resolves the path.
-pub(crate) fn Fn<R:tauri::Runtime>(
-	AppHandle:&tauri::AppHandle<R>,
+pub(crate) fn Fn<R: tauri::Runtime>(
+	AppHandle: &tauri::AppHandle<R>,
 
-	Request:&tauri::http::request::Request<Vec<u8>>,
+	Request: &tauri::http::request::Request<Vec<u8>>,
 ) -> Response<Vec<u8>> {
-
 	let URI = Request.uri().to_string();
 
 	// Per-asset-request line - every `<img src="vscode-file://...">` +
@@ -174,13 +173,10 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 	// renders as a transparent overlay over the workbench - the
 	// classic "blank webview" symptom.
 	if CleanPath.ends_with(".css")
-
 		&& CleanPath.starts_with("Static/Application/")
-
 	{
 		let LocalPath = format!(
 			"/Static/Application/{}",
-
 			CleanPath.trim_start_matches("Static/Application/")
 		);
 
@@ -191,18 +187,14 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 		// request.
 		let Body = Script!("Binary/Build/Builder/Scheme/CSSShim").replace(
 			"__LAND_CSS_URL__",
-
 			&serde_json::to_string(&LocalPath)
 				.unwrap_or_else(|_| String::from("\"\"")),
 		);
 
 		dev_log!(
 			"scheme-assets",
-
 			"[LandFix:VSCodeFile] css-shim {} -> _LOAD_CSS_WORKER({})",
-
 			CleanPath,
-
 			LocalPath
 		);
 
@@ -237,9 +229,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 
 		dev_log!(
 			"scheme-assets",
-
 			"[LandFix:VSCodeFile] os-abs candidate {}",
-
 			AbsolutePath
 		);
 
@@ -259,22 +249,19 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 				if IfNoneMatchSatisfied::Fn(Request, &Entry.ETag) {
 					dev_log!(
 						"scheme-assets",
-
 						"[LandFix:VSCodeFile] os-abs 304 {}",
-
 						AbsolutePath
 					);
 
 					return BuildNotModified::Fn(&Entry.ETag, CacheControl);
 				}
 
-				let (Body, Encoding):(Vec<u8>, Option<&str>) = if Request
+				let (Body, Encoding): (Vec<u8>, Option<&str>) = if Request
 					.headers()
 					.get("accept-encoding")
 					.and_then(|V| V.to_str().ok())
 					.map(|S| S.contains("br"))
 					.unwrap_or(false)
-
 				{
 					match Entry.AsBrotliSlice() {
 						Some(Slice) => (Slice.to_vec(), Some("br")),
@@ -287,15 +274,11 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 
 				dev_log!(
 					"scheme-assets",
-
 					"[LandFix:VSCodeFile] os-abs served {} ({}, {} bytes, \
 					 encoding={:?})",
 					AbsolutePath,
-
 					Entry.MIME,
-
 					Body.len(),
-
 					Encoding
 				);
 
@@ -333,9 +316,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 			Err(Error) if Error.kind() == std::io::ErrorKind::NotFound => {
 				dev_log!(
 					"lifecycle",
-
 					"warn: [LandFix:VSCodeFile] os-abs not on disk: {}",
-
 					AbsolutePath
 				);
 			},
@@ -343,11 +324,8 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 			Err(Error) => {
 				dev_log!(
 					"lifecycle",
-
 					"warn: [LandFix:VSCodeFile] os-abs mmap failure {}: {}",
-
 					AbsolutePath,
-
 					Error
 				);
 			},
@@ -365,7 +343,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 	// immutable for the process lifetime unless a live dev URL is active, so
 	// `Embedded_Cache` keeps them and a repeat request pays one copy into the
 	// response body instead of another decompression.
-	let Embedded:Option<std::sync::Arc<[u8]>> =
+	let Embedded: Option<std::sync::Arc<[u8]>> =
 		match super::Embedded_Cache::Get(&CleanPath) {
 			Some(Cached) => Some(Cached),
 
@@ -375,12 +353,11 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 						if Dev_Active::Fn() {
 							Some(std::sync::Arc::<[u8]>::from(Asset.bytes))
 						} else {
-							let Shared:std::sync::Arc<[u8]> =
+							let Shared: std::sync::Arc<[u8]> =
 								std::sync::Arc::from(Asset.bytes);
 
 							super::Embedded_Cache::Insert(
 								&CleanPath,
-
 								Shared.clone(),
 							);
 
@@ -403,9 +380,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 		if IfNoneMatchSatisfied::Fn(Request, &ETag) {
 			dev_log!(
 				"scheme-assets",
-
 				"[SchemeAssets] serve source=embedded path={} 304",
-
 				CleanPath
 			);
 
@@ -414,25 +389,17 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 
 		dev_log!(
 			"lifecycle",
-
 			"[LandFix:VSCodeFile] Serving (embedded) {} ({}, {} bytes)",
-
 			CleanPath,
-
 			MIME,
-
 			Bytes.len()
 		);
 
 		dev_log!(
 			"scheme-assets",
-
 			"[SchemeAssets] serve source=embedded path={} mime={} bytes={}",
-
 			CleanPath,
-
 			MIME,
-
 			Bytes.len()
 		);
 
@@ -627,11 +594,8 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 
 	dev_log!(
 		"lifecycle",
-
 		"warn: [LandFix:VSCodeFile] Not found: {} (resolved: {})",
-
 		URI,
-
 		CleanPath
 	);
 
@@ -641,5 +605,4 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 use tauri::http::response::{Builder, Response};
 
 use super::{super::State::Response::BuildErrorResponse, MIMEFromExtension};
-
 use crate::dev_log;

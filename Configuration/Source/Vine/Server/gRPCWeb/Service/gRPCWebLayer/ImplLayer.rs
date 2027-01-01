@@ -9,10 +9,11 @@
 //! - Constructs the wrapper only; no request adaptation happens here.
 
 impl<S> Layer<S> for ServicegRPCWebLayer {
-
 	type Service = gRPCWeb::ServicegRPCWeb<S>;
 
-	fn layer(&self, Inner:S) -> Self::Service { gRPCWeb::ServicegRPCWeb { Inner } }
+	fn layer(&self, Inner: S) -> Self::Service {
+		gRPCWeb::ServicegRPCWeb { Inner }
+	}
 }
 
 use tower::Layer;

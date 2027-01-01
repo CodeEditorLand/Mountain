@@ -13,8 +13,7 @@
 //! - Read-only probe; always `Ok`, never `Err`.
 
 /// Reports whether the main window is maximized, `false` when unavailable.
-pub async fn Fn(ApplicationHandle:AppHandle) -> Result<Value, String> {
-
+pub async fn Fn(ApplicationHandle: AppHandle) -> Result<Value, String> {
 	match ApplicationHandle.get_webview_window("main") {
 		Some(W) => Ok(json!(W.is_maximized().unwrap_or(false))),
 
@@ -23,5 +22,4 @@ pub async fn Fn(ApplicationHandle:AppHandle) -> Result<Value, String> {
 }
 
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Manager};

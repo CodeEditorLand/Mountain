@@ -20,20 +20,21 @@ use super::{
 /// publishes a new immutable `Arc<Snapshot>` through `Reactor::Latest`, then
 /// replies so a writer that awaits the reply can immediately observe it.
 pub struct SearchReactor {
-
 	/// The search auxiliary state owned by this actor.
-	State:Snapshot,
+	State: Snapshot,
 
 	/// Latest-value cell shared with the handle's snapshot readers.
-	Snapshot:Latest<Arc<Snapshot>>,
+	Snapshot: Latest<Arc<Snapshot>>,
 }
 
 impl SearchReactor {
-
 	/// Creates a reactor owning `Initial` and publishing snapshots to
 	/// `Snapshot`.
-	pub fn new(Initial:Arc<Snapshot>, Snapshot:Latest<Arc<Snapshot>>) -> Self {
-		Self { State:(*Initial).clone(), Snapshot }
+	pub fn new(
+		Initial: Arc<Snapshot>,
+		Snapshot: Latest<Arc<Snapshot>>,
+	) -> Self {
+		Self { State: (*Initial).clone(), Snapshot }
 	}
 
 	/// Publishes a fresh immutable snapshot of the owned state.
@@ -41,12 +42,15 @@ impl SearchReactor {
 }
 
 impl Reactor for SearchReactor {
-
 	type Command = Command;
 
 	type Event = ();
 
-	fn handle(&mut self, command:Self::Command, _out:&mut Outbox<Self::Event>) {
+	fn handle(
+		&mut self,
+		command: Self::Command,
+		_out: &mut Outbox<Self::Event>,
+	) {
 		match command {
 			Command::NextID { reply } => {
 				let SearchID = self.State.SearchIDCounter;
@@ -88,7 +92,6 @@ impl Reactor for SearchReactor {
 				let mut Outcome = CancelOutcome::default();
 
 				if let Some(Flag) = self.State.SearchCancellationFlags.get(&id)
-
 				{
 					let _ = Flag.Cancel();
 

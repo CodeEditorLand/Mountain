@@ -9,18 +9,16 @@
 /// Immutable marker state snapshot.
 #[derive(Clone)]
 pub struct Snapshot {
-
 	/// Active custom documents organized by ID.
-	pub ActiveCustomDocuments:BBTreeMap<String, Arc<CustomDocumentStateDTO>>,
+	pub ActiveCustomDocuments: BBTreeMap<String, Arc<CustomDocumentStateDTO>>,
 
 	/// Active status bar items organized by ID.
-	pub ActiveStatusBarItems:BBTreeMap<String, Arc<StatusBarDTO>>,
+	pub ActiveStatusBarItems: BBTreeMap<String, Arc<StatusBarDTO>>,
 }
 
 use std::sync::Arc;
 
 use Common::StatusBar::DTO::StatusBarDTORow as StatusBarDTO;
+use bbtree::unsync::BBTreeMap;
 
 use crate::ApplicationState::DTO::Document::CustomDocumentStateDTO::DocumentCustomDocumentStateDTO as CustomDocumentStateDTO;
-
-use bbtree::unsync::BBTreeMap;

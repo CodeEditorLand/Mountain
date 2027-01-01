@@ -13,4 +13,4 @@
 
 /// Stores `Path` in the one-time userdata directory slot, ignoring a second
 /// write.
-pub fn Fn(Path:String) { let _ = super::Base::Const.set(Path); }
+pub fn Fn(Path: String) { let _ = super::Base::Const.set(Path); }

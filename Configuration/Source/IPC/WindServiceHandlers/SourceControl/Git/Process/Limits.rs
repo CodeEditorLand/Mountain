@@ -19,36 +19,34 @@ use std::time::Duration;
 /// Bounds applied by `GitProcessActor` and its handle.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Limits {
-
 	/// Maximum number of concurrently running `git` invocations.
-	pub MaxInFlight:usize,
+	pub MaxInFlight: usize,
 
 	/// Maximum number of invocations waiting for a concurrency slot.
-	pub MaxQueue:usize,
+	pub MaxQueue: usize,
 
 	/// Maximum entries kept in the recent-outcome ledger.
-	pub MaxLedger:usize,
+	pub MaxLedger: usize,
 
 	/// Bounded command mailbox capacity used by `Handle`.
-	pub CommandCapacity:usize,
+	pub CommandCapacity: usize,
 
 	/// One total deadline per invocation, including queue wait.
-	pub ExecTimeout:Duration,
+	pub ExecTimeout: Duration,
 }
 
 impl Default for Limits {
-
 	fn default() -> Self {
 		Self {
-			MaxInFlight:8,
+			MaxInFlight: 8,
 
-			MaxQueue:64,
+			MaxQueue: 64,
 
-			MaxLedger:64,
+			MaxLedger: 64,
 
-			CommandCapacity:256,
+			CommandCapacity: 256,
 
-			ExecTimeout:super::super::Shared::RunGit::GitExecTimeout::Const,
+			ExecTimeout: super::super::Shared::RunGit::GitExecTimeout::Const,
 		}
 	}
 }

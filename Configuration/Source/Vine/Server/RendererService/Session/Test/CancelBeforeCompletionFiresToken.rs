@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let mut Session = Table::New(4);
 
 	let Token = Admit(&mut Session, 7);

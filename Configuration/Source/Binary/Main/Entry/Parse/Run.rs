@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> Option<Outcome::ParseOutcomeRowType>`: runs the pre-runtime boot prelude,
-//!   builds the Tokio runtime, splits argv into clap arguments and deep-link
-//!   targets, queues targets for readiness-gated delivery, parses the CLI verb
-//!   and resolves the Route record.
+//! - `Fn() -> Option<Outcome::ParseOutcomeRowType>`: runs the pre-runtime boot
+//!   prelude, builds the Tokio runtime, splits argv into clap arguments and
+//!   deep-link targets, queues targets for readiness-gated delivery, parses the
+//!   CLI verb and resolves the Route record.
 //! - Under `ReactorRuntime`, `MUST` tune the runtime through `RuntimeConfig`
 //!   and build it through `Hosted::Execution::Runtime::Build`; the handle
 //!   registered with `tauri::async_runtime::set` comes from
@@ -29,7 +29,6 @@ mod RuntimeConfig;
 
 /// Runs the pre-runtime prelude, builds the runtime and parses CLI and route.
 pub fn Fn() -> Option<super::Outcome::ParseOutcomeRowType> {
-
 	// -------------------------------------------------------------------------
 	// [Boot] [Environment] Kick off the interactive-shell env probe FIRST so
 	// the `$SHELL -ilc env` child runs concurrently with the dev-log sink open
@@ -45,7 +44,6 @@ pub fn Fn() -> Option<super::Outcome::ParseOutcomeRowType> {
 	// -------------------------------------------------------------------------
 	let IsTTYLaunch = Hosted::Environment::Read::String("TERM_PROGRAM")
 		.is_some()
-
 		|| Hosted::Environment::Read::String("TERM")
 			.is_some_and(|V| V != "dumb" && V != "unknown");
 
@@ -94,7 +92,7 @@ pub fn Fn() -> Option<super::Outcome::ParseOutcomeRowType> {
 	// -------------------------------------------------------------------------
 	if !IsTTYLaunch {
 		{
-			fn LoadEnvironmentFile(Path:&std::path::Path) -> bool {
+			fn LoadEnvironmentFile(Path: &std::path::Path) -> bool {
 				let Ok(Content) = std::fs::read_to_string(Path) else {
 					return false;
 				};
@@ -116,7 +114,6 @@ pub fn Fn() -> Option<super::Outcome::ParseOutcomeRowType> {
 								.trim_matches('\'');
 
 							if Hosted::Environment::Read::OS(CleanKey).is_none()
-
 							{
 								// SAFETY: set_var is called once per key during
 								// bootstrap before any
@@ -135,7 +132,7 @@ pub fn Fn() -> Option<super::Outcome::ParseOutcomeRowType> {
 				true
 			}
 
-			let mut Candidates:Vec<std::path::PathBuf> = Vec::new();
+			let mut Candidates: Vec<std::path::PathBuf> = Vec::new();
 
 			// Most-likely first: this branch only runs for non-TTY (bundle /
 			// Finder / `open`) launches where cwd is `/`, so the cwd-based
@@ -203,9 +200,7 @@ pub fn Fn() -> Option<super::Outcome::ParseOutcomeRowType> {
 				if LoadEnvironmentFile(&Candidate) {
 					dev_log!(
 						"lifecycle",
-
 						"[Boot] [Env] Loaded env from {}",
-
 						Candidate.display()
 					);
 
@@ -218,7 +213,6 @@ pub fn Fn() -> Option<super::Outcome::ParseOutcomeRowType> {
 			if !Loaded {
 				dev_log!(
 					"lifecycle",
-
 					"[Boot] [Env] No .env.Land / .env.Land.Sample found - \
 					 using defaults"
 				);
@@ -243,17 +237,13 @@ pub fn Fn() -> Option<super::Outcome::ParseOutcomeRowType> {
 	{
 		dev_log!(
 			"lifecycle",
-
 			"[LandFix:Profile] Active profile={} workbench={} bundle={} \
 			 compiler={}",
 			Hosted::Environment::Read::String("Profile")
 				.unwrap_or_else(|| String::from("unknown")),
-
 			Hosted::Environment::Read::String("Pack")
 				.unwrap_or_else(|| String::from("Unknown")),
-
 			Hosted::Environment::Read::String("Bundle").unwrap_or_default(),
-
 			Hosted::Environment::Read::String("Compiler")
 				.unwrap_or_else(|| String::from("default"))
 		);
@@ -282,9 +272,7 @@ pub fn Fn() -> Option<super::Outcome::ParseOutcomeRowType> {
 		Err(Error) => {
 			dev_log!(
 				"lifecycle",
-
 				"error: [Boot] [Runtime] Failed to build Tokio runtime: {}",
-
 				Error
 			);
 
@@ -299,23 +287,20 @@ pub fn Fn() -> Option<super::Outcome::ParseOutcomeRowType> {
 
 		dev_log!(
 			"lifecycle",
-
 			"[Boot] [Runtime] ReactorRuntime tuning: workers={} \
 			 max_blocking={} thread_name={}",
 			Config.WorkerThreads,
-
 			Config.MaxBlockingThreads,
-
 			RuntimeConfig::THREAD_NAME
 		);
 
 		match Hosted::Execution::Runtime::Build(
 			Hosted::Execution::Topology::Tokio {
-				WorkerThreads:Config.WorkerThreads,
+				WorkerThreads: Config.WorkerThreads,
 
-				MaxBlockingThreads:Config.MaxBlockingThreads,
+				MaxBlockingThreads: Config.MaxBlockingThreads,
 
-				ThreadName:RuntimeConfig::THREAD_NAME,
+				ThreadName: RuntimeConfig::THREAD_NAME,
 			},
 		) {
 			Ok(Runtime) => Runtime,
@@ -323,9 +308,7 @@ pub fn Fn() -> Option<super::Outcome::ParseOutcomeRowType> {
 			Err(Error) => {
 				dev_log!(
 					"lifecycle",
-
 					"error: [Boot] [Runtime] Failed to build Tokio runtime: {}",
-
 					Error
 				);
 
@@ -374,7 +357,6 @@ pub fn Fn() -> Option<super::Outcome::ParseOutcomeRowType> {
 
 		dev_log!(
 			"lifecycle",
-
 			"[Boot] [Runtime] ReactorRuntime: registered Mountain's Tokio \
 			 handle with Tauri"
 		);
@@ -390,7 +372,8 @@ pub fn Fn() -> Option<super::Outcome::ParseOutcomeRowType> {
 			// `scheme://` URIs are deep-link targets, not CLI verbs. The
 			// remaining arguments (program name, `Open`, flags and their
 			// values) go to the unchanged clap parser.
-			let RawArgs:Vec<std::ffi::OsString> = std::env::args_os().collect();
+			let RawArgs: Vec<std::ffi::OsString> =
+				std::env::args_os().collect();
 
 			let Split =
 				crate::Binary::Host::DeepLink::Parse::Split::Fn(&RawArgs);
@@ -399,7 +382,7 @@ pub fn Fn() -> Option<super::Outcome::ParseOutcomeRowType> {
 			// workspace mode at boot instead of being delivered later as a text
 			// document. Other positional targets keep their existing deep-link
 			// routing.
-			let mut PositionalWorkspace:Option<std::path::PathBuf> = None;
+			let mut PositionalWorkspace: Option<std::path::PathBuf> = None;
 
 			let mut Targets = Split.Targets;
 
@@ -421,12 +404,13 @@ pub fn Fn() -> Option<super::Outcome::ParseOutcomeRowType> {
 				}
 			}
 
-					true
-				});
+				true
+			});
 
-			let Parsed = <crate::CLI::Root::CLIRootRow as clap::Parser>::parse_from(
-				Split.CLIArgs,
-			);
+			let Parsed =
+				<crate::CLI::Root::CLIRootRow as clap::Parser>::parse_from(
+					Split.CLIArgs,
+				);
 
 			let Outcome = match crate::CLI::Run::Fn(Parsed.Verb) {
 				Ok(Each) => Each,
@@ -441,12 +425,16 @@ pub fn Fn() -> Option<super::Outcome::ParseOutcomeRowType> {
 			};
 
 			let Launch = match Outcome {
-				crate::CLI::Run::Outcome::RunOutcomeEnum::Launch(Launch) => Launch,
+				crate::CLI::Run::Outcome::RunOutcomeEnum::Launch(Launch) => {
+					Launch
+				},
 
-				crate::CLI::Run::Outcome::RunOutcomeEnum::Extension(Extension) => {
-					// Headless extension management: publish the profile roots the
-					// operation acts on, run the operation, then exit without
-					// building the Tauri app, state or window.
+				crate::CLI::Run::Outcome::RunOutcomeEnum::Extension(
+					Extension,
+				) => {
+					// Headless extension management: publish the profile roots
+					// the operation acts on, run the operation, then exit
+					// without building the Tauri app, state or window.
 					crate::CLI::LaunchOverrides::Set(
 						crate::CLI::LaunchOverrides::CLILaunchOverrides {
 							UserDataDir:Extension.UserDataDir.clone(),
@@ -458,7 +446,8 @@ pub fn Fn() -> Option<super::Outcome::ParseOutcomeRowType> {
 					);
 
 					let Result =
-						crate::ExtensionManagement::CLI::Run::Fn(&Extension).await;
+						crate::ExtensionManagement::CLI::Run::Fn(&Extension)
+							.await;
 
 					crate::Binary::Host::SingleInstance::Lock::Release::Fn();
 
@@ -475,7 +464,8 @@ pub fn Fn() -> Option<super::Outcome::ParseOutcomeRowType> {
 			};
 
 			// Queue the launch targets parsed from flags after the positional
-			// targets the argv split already extracted (goto/diff/merge/command).
+			// targets the argv split already extracted
+			// (goto/diff/merge/command).
 			for Goto in &Launch.Goto {
 				Targets.push(
 					crate::Binary::Host::DeepLink::Parse::Target::Enum::Goto(
@@ -510,22 +500,22 @@ pub fn Fn() -> Option<super::Outcome::ParseOutcomeRowType> {
 
 			crate::Binary::Host::SingleInstance::Deliver::Submit::Fn(Targets);
 
-			// Upstream `--wait`: the launch stays alive until its marker file is
-			// deleted. A launch that lands in this process (the primary) creates
-			// its own marker and the close watcher (`SingleInstance::Wait::
-			// Start_Primary`) exits the process once the marker disappears; a
-			// launch forwarded to a running primary already waited in
-			// `Boot::Fn` on `Secondary_Wait` before this parse runs.
+			// Upstream `--wait`: the launch stays alive until its marker file
+			// is deleted. A launch that lands in this process (the primary)
+			// creates its own marker and the close watcher
+			// (`SingleInstance::Wait:: Start_Primary`) exits the process once
+			// the marker disappears; a launch forwarded to a running primary
+			// already waited in `Boot::Fn` on `Secondary_Wait` before this
+			// parse runs.
 			if Launch.Wait {
-				match crate::Binary::Host::SingleInstance::Wait::Create_Marker() {
+				match crate::Binary::Host::SingleInstance::Wait::Create_Marker()
+				{
 					Some(Marker) => {
 						crate::Binary::Host::SingleInstance::Wait::Start_Primary(&Marker);
 
 						dev_log!(
 							"lifecycle",
-
 							"[Boot] [CLI] --Wait marker={} watches the window close",
-
 							Marker.display()
 						);
 					},
@@ -533,7 +523,6 @@ pub fn Fn() -> Option<super::Outcome::ParseOutcomeRowType> {
 					None => {
 						dev_log!(
 							"lifecycle",
-
 							"warn: [Boot] [CLI] --Wait marker could not be created; \
 							 the launcher does not wait for the window close"
 						);
@@ -550,35 +539,35 @@ pub fn Fn() -> Option<super::Outcome::ParseOutcomeRowType> {
 			// to the existing environment keys in each consumer.
 			crate::CLI::LaunchOverrides::Set(
 				crate::CLI::LaunchOverrides::CLILaunchOverrides {
-					UserDataDir:Launch.UserDataDir,
+					UserDataDir: Launch.UserDataDir,
 
-					ExtensionsDir:Launch.ExtensionsDir,
+					ExtensionsDir: Launch.ExtensionsDir,
 
-					ExtensionDevelopmentPath:Launch.ExtensionDevelopmentPath,
+					ExtensionDevelopmentPath: Launch.ExtensionDevelopmentPath,
 
-					ExtensionDevelopmentKind:Launch.ExtensionDevelopmentKind,
+					ExtensionDevelopmentKind: Launch.ExtensionDevelopmentKind,
 
-					ExtensionTestsPath:Launch.ExtensionTestsPath,
+					ExtensionTestsPath: Launch.ExtensionTestsPath,
 
-					Locale:Launch.Locale,
+					Locale: Launch.Locale,
 
-					DisableExtensions:Launch.DisableExtensions,
+					DisableExtensions: Launch.DisableExtensions,
 
-					DisableExtension:Launch.DisableExtension,
+					DisableExtension: Launch.DisableExtension,
 
-					EnableProposedAPI:Launch.EnableProposedAPI,
+					EnableProposedAPI: Launch.EnableProposedAPI,
 
-					InspectExtensions:Launch.InspectExtensions,
+					InspectExtensions: Launch.InspectExtensions,
 
-					InspectPtyHost:Launch.InspectPtyHost,
+					InspectPtyHost: Launch.InspectPtyHost,
 
-					InspectAgentHost:Launch.InspectAgentHost,
+					InspectAgentHost: Launch.InspectAgentHost,
 
-					InspectSharedProcess:Launch.InspectSharedProcess,
+					InspectSharedProcess: Launch.InspectSharedProcess,
 
-					DebugId:Launch.DebugId,
+					DebugId: Launch.DebugId,
 
-					ExtensionEnvironment:Launch.ExtensionEnvironment,
+					ExtensionEnvironment: Launch.ExtensionEnvironment,
 				},
 			);
 
@@ -608,17 +597,13 @@ pub fn Fn() -> Option<super::Outcome::ParseOutcomeRowType> {
 
 			dev_log!(
 				"lifecycle",
-
 				"[Boot] [Route] {}",
-
 				crate::Route::Describe::Fn(&Route)
 			);
 
 			dev_log!(
 				"lifecycle",
-
 				"[Boot] [Route] path={}",
-
 				crate::Route::Branch::Path::Runtime_Path::Fn(&Route)
 			);
 

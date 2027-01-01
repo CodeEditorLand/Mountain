@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorRegistry"))]
 impl ExtensionStateExtensionRegistryRow {
-
 	/// Gets the next available unique identifier for a provider registration.
 	///
 	/// Default mode only: synchronous relaxed atomic fetch-add. Under
@@ -14,7 +13,6 @@ impl ExtensionStateExtensionRegistryRow {
 		if current > u32::MAX / 2 {
 			dev_log!(
 				"extensions",
-
 				"warn: [ExtensionRegistry] GetNextProviderHandle near \
 				 overflow ({}); wrap is about to degenerate IDs",
 				current
@@ -27,7 +25,6 @@ impl ExtensionStateExtensionRegistryRow {
 
 #[cfg(feature = "ReactorRegistry")]
 impl ExtensionStateExtensionRegistryRow {
-
 	/// Gets the next available unique identifier for a provider registration.
 	///
 	/// # Reactor mode
@@ -43,7 +40,6 @@ impl ExtensionStateExtensionRegistryRow {
 		if current > u32::MAX / 2 {
 			dev_log!(
 				"extensions",
-
 				"warn: [ExtensionRegistry] GetNextProviderHandle near \
 				 overflow ({}); wrap is about to degenerate IDs",
 				current
@@ -55,15 +51,17 @@ impl ExtensionStateExtensionRegistryRow {
 }
 
 #[cfg(not(feature = "ReactorRegistry"))]
-use std::{path::PathBuf, sync::{
+use std::{
+	path::PathBuf,
+	sync::{
 		Arc,
 		atomic::{AtomicU32, Ordering as AtomicOrdering},
-	}};
+	},
+};
 
 #[cfg(not(feature = "ReactorRegistry"))]
 #[cfg(not(feature = "ReactorRegistry"))]
 use parking_lot::Mutex;
-
 #[cfg(not(feature = "ReactorRegistry"))]
 use tauri::Wry;
 
@@ -71,6 +69,5 @@ use crate::{
 	ApplicationState::State::ExtensionState::ExtensionRegistry::ExtensionStateExtensionRegistryRow,
 	dev_log,
 };
-
 #[cfg(not(feature = "ReactorRegistry"))]
 use crate::Environment::CommandProvider::Types::CommandHandler::TypesCommandHandler as CommandHandler;

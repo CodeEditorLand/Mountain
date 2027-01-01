@@ -2,13 +2,12 @@
 
 #[cfg(target_os = "windows")]
 pub(super) unsafe extern "system" fn Fn(
-	_Context:*mut c_void,
+	_Context: *mut c_void,
 
-	Type:u32,
+	Type: u32,
 
-	_Setting:*mut c_void,
+	_Setting: *mut c_void,
 ) -> u32 {
-
 	match Type {
 		// PBT_APMSUSPEND
 		0x0004 => PendingSuspend.store(true, Ordering::SeqCst),

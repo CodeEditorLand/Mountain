@@ -1,8 +1,7 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::ExtensionLock::Release::Request_ID: read the request id
 
 /// Reads `requestId` from either `[requestId]` or `[windowId, requestId]`.
-pub(super) fn Fn(Arguments:&[Value]) -> Option<&str> {
-
+pub(super) fn Fn(Arguments: &[Value]) -> Option<&str> {
 	// A two-or-more-argument call is the proxy shape, even when its window id
 	// is a string label such as `"main"`.
 	if Arguments.len() >= 2 {

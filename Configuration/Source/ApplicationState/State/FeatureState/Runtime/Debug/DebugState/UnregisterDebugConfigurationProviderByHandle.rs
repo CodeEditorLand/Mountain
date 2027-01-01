@@ -2,18 +2,16 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl DebugDebugStateRow {
-
 	/// Removes the configuration provider whose handle matches.
 	pub fn UnregisterDebugConfigurationProviderByHandle(
 		&self,
 
-		handle:u32,
+		handle: u32,
 	) -> Option<DebugConfigurationProviderRegistration> {
 		let mut Keys = Vec::new();
 
 		let _ = self.DebugConfigurationProviders.scan::<String, ()>(
 			..,
-
 			|DebugType, Provider| {
 				if Provider.Body.ProviderHandle == handle {
 					Keys.push(DebugType.clone());
@@ -31,9 +29,9 @@ impl DebugDebugStateRow {
 			if let Some(mut Providers) = self
 				.DebugConfigurationProviderLists
 				.read(&Key, |_, Providers| Providers.clone())
-
 			{
-				Providers.retain(|Provider| Provider.Body.ProviderHandle != handle);
+				Providers
+					.retain(|Provider| Provider.Body.ProviderHandle != handle);
 
 				if Providers.is_empty() {
 					let _ = self.DebugConfigurationProviderLists.remove(&Key);
@@ -55,12 +53,11 @@ impl DebugDebugStateRow {
 
 #[cfg(feature = "ReactorDebug")]
 impl DebugDebugStateRow {
-
 	/// Removes the configuration provider whose handle matches.
 	pub async fn UnregisterDebugConfigurationProviderByHandle(
 		&self,
 
-		handle:u32,
+		handle: u32,
 	) -> Option<DebugConfigurationProviderRegistration> {
 		let _ = self
 			.Registrations
@@ -71,9 +68,9 @@ impl DebugDebugStateRow {
 }
 
 use std::sync::{
-		Arc,
-		atomic::{AtomicU64, Ordering},
-	};
+	Arc,
+	atomic::{AtomicU64, Ordering},
+};
 
 use parking_lot::Mutex;
 

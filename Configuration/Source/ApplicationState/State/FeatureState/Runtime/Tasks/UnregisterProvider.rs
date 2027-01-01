@@ -2,18 +2,15 @@
 
 #[cfg(not(feature = "ReactorTasks"))]
 impl RuntimeTasksRow {
-
 	/// Removes an extHost task provider handle.
-	pub fn UnregisterProvider(&self, handle:u32) {
+	pub fn UnregisterProvider(&self, handle: u32) {
 		self.TaskProviders.remove(&u64::from(handle));
 
 		let _ = self.Registrations.Release_Task(u64::from(handle));
 
 		dev_log!(
 			"task",
-
 			"[TaskExecutionState] Task provider unregistered handle={}",
-
 			handle
 		);
 	}
@@ -21,7 +18,6 @@ impl RuntimeTasksRow {
 
 #[cfg(feature = "ReactorTasks")]
 impl RuntimeTasksRow {
-
 	/// Removes an extHost task provider handle.
 	///
 	/// # Reactor mode
@@ -30,16 +26,14 @@ impl RuntimeTasksRow {
 	/// `UnregisterProvider` command to the task reactor and awaits the reply
 	/// sent after the new snapshot is published. Removing an absent handle is
 	/// a no-op.
-	pub async fn UnregisterProvider(&self, handle:u32) {
+	pub async fn UnregisterProvider(&self, handle: u32) {
 		self.Reactor.UnregisterProvider(handle).await;
 
 		let _ = self.Registrations.Release_Task(u64::from(handle));
 
 		dev_log!(
 			"task",
-
 			"[TaskExecutionState] Task provider unregistered handle={}",
-
 			handle
 		);
 	}

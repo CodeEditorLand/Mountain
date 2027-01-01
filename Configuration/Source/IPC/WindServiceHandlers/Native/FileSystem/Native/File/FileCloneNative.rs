@@ -29,11 +29,10 @@
 /// Returns `Err(String)` when a path argument is missing, the target parent
 /// directory cannot be created, or `tokio::fs::copy` fails.
 pub async fn Fn(
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	let Source =
 		extract_path_from_arg(Arguments.get(0).ok_or("Missing source path")?)?;
 
@@ -58,9 +57,7 @@ pub async fn Fn(
 				tokio::fs::create_dir_all(Parent).await.map_err(|E| {
 					format!(
 						"Failed to create target dir {}: {}",
-
 						Parent.display(),
-
 						E
 					)
 				})?;
@@ -77,29 +74,30 @@ pub async fn Fn(
 	// Notify Cocoon so `onDidCreateFiles` fires for the newly copied file.
 	dev_log!("vfs", "file:clone ok {} -> {}", Source, Target);
 
-	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-		match Vine::Client::Dispatch::SendNotification::Fn(
-			"cocoon-main".to_string(),
-
-			"$acceptDidCreateFiles".to_string(),
-
-			json!({ "files": [{ "uri": NewURI }] }),
-		)
-		.await
-		{
-			Err(Error) => {
-				dev_log!(
-					"vfs",
-
-					"warn: [FileCloneNative] $acceptDidCreateFiles notify \
+	Hosted::Execution::Spawn::Owned(
+		Hosted::Execution::Lane::ExecutionLane::Background,
+		async move {
+			match Vine::Client::Dispatch::SendNotification::Fn(
+				"cocoon-main".to_string(),
+				"$acceptDidCreateFiles".to_string(),
+				json!({ "files": [{ "uri": NewURI }] }),
+			)
+			.await
+			{
+				Err(Error) => {
+					dev_log!(
+						"vfs",
+						"warn: [FileCloneNative] $acceptDidCreateFiles notify \
 					 failed: {:?}",
-					Error
-				);
-			},
+						Error
+					);
+				},
 
-			Ok(_) => {},
-		}
-	}).expect("Hosted::Execution spawn requires a Tokio runtime");
+				Ok(_) => {},
+			}
+		},
+	)
+	.expect("Hosted::Execution spawn requires a Tokio runtime");
 
 	Store::Foundation::Discard::Ack::Fn(
 		Store::Foundation::Discard::Reason::DiscardReasonRow::New(

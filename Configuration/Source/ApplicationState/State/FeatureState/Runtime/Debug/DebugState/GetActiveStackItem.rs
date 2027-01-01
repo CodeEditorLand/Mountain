@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl DebugDebugStateRow {
-
 	/// Returns the focused stack item, if one is recorded.
 	pub fn GetActiveStackItem(&self) -> Option<serde_json::Value> {
 		self.ActiveStackItem.lock().clone()
@@ -11,7 +10,6 @@ impl DebugDebugStateRow {
 
 #[cfg(feature = "ReactorDebug")]
 impl DebugDebugStateRow {
-
 	/// Returns the focused stack item, if one is recorded.
 	pub fn GetActiveStackItem(&self) -> Option<serde_json::Value> {
 		self.Sessions.Read(|Snapshot| Snapshot.ActiveStackItem.clone())
@@ -19,9 +17,9 @@ impl DebugDebugStateRow {
 }
 
 use std::sync::{
-		Arc,
-		atomic::{AtomicU64, Ordering},
-	};
+	Arc,
+	atomic::{AtomicU64, Ordering},
+};
 
 use parking_lot::Mutex;
 

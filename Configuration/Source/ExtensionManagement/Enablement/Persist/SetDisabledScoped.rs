@@ -4,20 +4,16 @@
 /// global memento and global storage provider; `Workspace = true` writes the
 /// workspace memento and workspace storage provider.
 pub async fn Fn(
-	Environment:&MountainEnvironment,
+	Environment: &MountainEnvironment,
 
-	IDs:&[String],
+	IDs: &[String],
 
-	Workspace:bool,
+	Workspace: bool,
 ) {
-
 	SetScoped::Fn(
 		Environment,
-
 		crate::Constants::DisabledExtensionsStoragePath,
-
 		IDs,
-
 		Workspace,
 	)
 	.await;
@@ -30,7 +26,6 @@ use Common::{
 	Storage,
 	Storage::Provider::StorageProviderTrait as _,
 };
-
 use serde_json::{Value, json};
 
 use crate::{

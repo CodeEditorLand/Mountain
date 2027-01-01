@@ -2,7 +2,6 @@
 
 /// Loads `{ account, machines, autoSync, lastSyncTime }`.
 pub fn Fn() -> State {
-
 	let mut Loaded = State::default();
 
 	Loaded.Store = super::ActiveStore::Fn().unwrap_or_default();
@@ -24,10 +23,8 @@ pub fn Fn() -> State {
 	};
 
 	if let Some(Account) = Record.Record.Entries.get("account") {
-		if let Some(Provider) = Account
-			.get("authenticationProviderId")
-			.and_then(Value::as_str)
-
+		if let Some(Provider) =
+			Account.get("authenticationProviderId").and_then(Value::as_str)
 		{
 			Loaded.Account.AuthenticationProviderId = Provider.to_string();
 		}
@@ -37,7 +34,9 @@ pub fn Fn() -> State {
 		}
 	}
 
-	if let Some(Machines) = Record.Record.Entries.get("machines").and_then(Value::as_array) {
+	if let Some(Machines) =
+		Record.Record.Entries.get("machines").and_then(Value::as_array)
+	{
 		for Entry in Machines {
 			let mut Machine = super::Machine::default();
 
@@ -49,7 +48,10 @@ pub fn Fn() -> State {
 				Machine.Name = Name.to_string();
 			}
 
-			Machine.IsCurrent = Entry.get("isCurrent").and_then(Value::as_bool).unwrap_or(false);
+			Machine.IsCurrent = Entry
+				.get("isCurrent")
+				.and_then(Value::as_bool)
+				.unwrap_or(false);
 
 			Loaded.Machines.push(Machine);
 		}
@@ -62,17 +64,12 @@ pub fn Fn() -> State {
 		.and_then(Value::as_bool)
 		.unwrap_or(false);
 
-	Loaded.LastSyncTime = Record
-		.Record
-		.Entries
-		.get("lastSyncTime")
-		.and_then(Value::as_i64);
+	Loaded.LastSyncTime =
+		Record.Record.Entries.get("lastSyncTime").and_then(Value::as_i64);
 
 	Loaded
 }
 
-use super::Machine;
-
-use super::State;
-
 use serde_json::Value;
+
+use super::{Machine, State};

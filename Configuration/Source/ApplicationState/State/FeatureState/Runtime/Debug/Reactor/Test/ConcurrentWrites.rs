@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Runtime = tokio::runtime::Builder::new_multi_thread()
 		.worker_threads(4)
 		.enable_all()
@@ -26,28 +25,26 @@ fn Fn() {
 			Tasks.push(tokio::spawn(async move {
 				State
 					.AddBreakpoints(vec![BreakpointEntry {
-						id:format!("bp-{Index:02}"),
+						id: format!("bp-{Index:02}"),
 
-						kind:"source".to_string(),
+						kind: "source".to_string(),
 
-						uri:format!("file:///source-{Index:02}.rs"),
+						uri: format!("file:///source-{Index:02}.rs"),
 
-						line:1,
+						line: 1,
 
-						column:Some(1),
+						column: Some(1),
 
-						enabled:true,
+						enabled: true,
 
-						raw:json!({ "id": format!("bp-{Index:02}") }),
+						raw: json!({ "id": format!("bp-{Index:02}") }),
 					}])
 					.await;
 
 				State
 					.RegisterDebugConfigurationProvider(
 						format!("type-{Index:02}"),
-
 						Index,
-
 						format!("sidecar-{Index}"),
 					)
 					.await
@@ -56,13 +53,9 @@ fn Fn() {
 				State
 					.RegisterDebugSession(DebugSessionEntry::New(
 						format!("session-{Index:02}"),
-
 						format!("type-{Index:02}"),
-
 						format!("sidecar-{Index}"),
-
 						None,
-
 						None,
 					))
 					.await
@@ -71,7 +64,6 @@ fn Fn() {
 				State
 					.RegisterDebugAdapterHandle(
 						&format!("session-{Index:02}"),
-
 						Index,
 					)
 					.await
@@ -91,7 +83,6 @@ fn Fn() {
 						.await
 						.await
 						.expect("response"),
-
 					Message
 				);
 			}));
@@ -112,7 +103,6 @@ fn Fn() {
 
 			assert!(
 				State.GetBreakpoints().iter().any(|Raw| Raw["id"] == json!(ID)),
-
 				"missing breakpoint {ID}"
 			);
 
@@ -120,21 +110,17 @@ fn Fn() {
 
 			assert!(
 				State.GetDebugSession(&SessionID).is_some(),
-
 				"missing session {SessionID}"
 			);
 
 			assert_eq!(
 				State.GetDebugAdapterHandle(&SessionID),
-
 				Some(Index),
-
 				"missing adapter handle for {SessionID}"
 			);
 
 			assert_eq!(
 				State.GetDebugSessionIDByAdapterHandle(Index),
-
 				Some(SessionID.clone())
 			);
 
@@ -142,7 +128,6 @@ fn Fn() {
 				State
 					.GetDebugConfigurationProvider(&format!("type-{Index:02}"))
 					.is_some(),
-
 				"missing provider type-{Index:02}"
 			);
 		}

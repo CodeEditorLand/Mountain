@@ -27,20 +27,17 @@
 /// Returns `Error_Common::Enum::FileSystemPermissionDenied` for an empty path,
 /// an untrusted workspace, or a path outside the registered workspace folders.
 pub fn Fn(
-	ApplicationState:&ApplicationState,
+	ApplicationState: &ApplicationState,
 
-	PathToCheck:&Path,
+	PathToCheck: &Path,
 ) -> Result<(), Error_Common::ErrorCommon> {
-
 	// Per-call verification line is one of the highest-volume tags
 	// (~15k hits per long session). The failure path below logs its own
 	// line; the success path is auditable from IPC-side request logs.
 	// Keep under `vfs-verbose` for deep debugging only.
 	dev_log!(
 		"vfs-verbose",
-
 		"[EnvironmentSecurity] Verifying path: {}",
-
 		PathToCheck.display()
 	);
 
@@ -53,8 +50,8 @@ pub fn Fn(
 	// handler.
 	if PathToCheck.as_os_str().is_empty() {
 		return Err(Error_Common::ErrorCommon::FileSystemPermissionDenied {
-			Path:PathToCheck.to_path_buf(),
-			Reason:"Empty path: caller must supply an explicit filesystem \
+			Path: PathToCheck.to_path_buf(),
+			Reason: "Empty path: caller must supply an explicit filesystem \
 			        path."
 				.to_string(),
 		});
@@ -82,7 +79,7 @@ pub fn Fn(
 	let Trusted = ApplicationState.Workspace.GetTrustStatus();
 
 	let Policy = Hosted::Authorization::Policy {
-		WorkspaceTrusted:Some(Trusted),
+		WorkspaceTrusted: Some(Trusted),
 
 		..Default::default()
 	};
@@ -97,8 +94,8 @@ pub fn Fn(
 		let _ = Outcome.Audit.Record();
 
 		return Err(Error_Common::ErrorCommon::FileSystemPermissionDenied {
-			Path:PathToCheck.to_path_buf(),
-			Reason:"Workspace is not trusted. File access is denied."
+			Path: PathToCheck.to_path_buf(),
+			Reason: "Workspace is not trusted. File access is denied."
 				.to_string(),
 		});
 	}
@@ -134,11 +131,8 @@ pub fn Fn(
 
 		// Try both canonical-canonical AND raw-raw - either match wins.
 		PathToCheck.starts_with(&FolderPath)
-
 			|| PathToCheck.starts_with(&CanonicalFolderPath)
-
 			|| CanonicalPathToCheck.starts_with(&FolderPath)
-
 			|| CanonicalPathToCheck.starts_with(&CanonicalFolderPath)
 	}) {
 		Ok(())
@@ -147,7 +141,7 @@ pub fn Fn(
 		// (URL-to-path conversion, canonicalisation drift) is debuggable
 		// without rebuilding. Tag is `vfs` so it appears under the
 		// default `short` trace set.
-		let FolderPaths:Vec<String> = FoldersGuard
+		let FolderPaths: Vec<String> = FoldersGuard
 			.iter()
 			.map(|F| {
 				F.URI
@@ -159,19 +153,15 @@ pub fn Fn(
 
 		dev_log!(
 			"vfs",
-
 			"[PathSecurity] reject path={} canonical={} folders=[{}]",
-
 			PathToCheck.display(),
-
 			CanonicalPathToCheck.display(),
-
 			FolderPaths.join(", ")
 		);
 
 		Err(Error_Common::ErrorCommon::FileSystemPermissionDenied {
-			Path:PathToCheck.to_path_buf(),
-			Reason:"Path is outside of the registered workspace folders."
+			Path: PathToCheck.to_path_buf(),
+			Reason: "Path is outside of the registered workspace folders."
 				.to_string(),
 		})
 	}
@@ -185,5 +175,4 @@ use crate::{
 	ApplicationState::State::ApplicationState::StateApplicationState as ApplicationState,
 	dev_log,
 };
-
 use super::IsTrustedSystemPath;

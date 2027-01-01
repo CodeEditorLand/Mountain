@@ -2,13 +2,12 @@
 
 /// Sets the HTML content of a Webview. Emits the `webview.setHtml` OTLP span.
 pub(crate) async fn Fn(
-	env:&MountainEnvironment,
+	env: &MountainEnvironment,
 
-	handle:String,
+	handle: String,
 
-	html:String,
+	html: String,
 ) -> Result<(), Error_Common::ErrorCommon> {
-
 	let Start = crate::IPC::DevLog::NowNano::Fn();
 
 	let Outcome = SetWebviewHTMLInner::Fn(env, handle.clone(), html).await;
@@ -21,16 +20,12 @@ pub(crate) async fn Fn(
 
 	crate::otel_span!(
 		Common::Generated::TelemetrySchema::Event::WebviewSetHTML.ID(),
-
 		Start,
-
 		&[
 			(
 				Common::Generated::TelemetrySchema::OTelAttributes::Handle,
-
 				handle.as_str()
 			),
-
 			(Common::Generated::TelemetrySchema::OTelAttributes::Outcome, Kind)
 		]
 	);
@@ -46,9 +41,7 @@ use Common::{
 	IPC,
 	IPC::{Provider::IPCProviderTrait as _, SkyEvent},
 };
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
 
 use super::{
@@ -58,6 +51,4 @@ use super::{
 	},
 	SetWebviewHTMLInner,
 };
-
 use crate::dev_log;
-

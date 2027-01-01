@@ -6,7 +6,7 @@
 /// advances its generation when an extension host exits, is killed or a fresh
 /// one is launched, so a new session reusing an old ext-host terminal id can
 /// never resolve to a dead host terminal id.
-pub(crate) static Const:Hosted::SessionScope<String, u64> =
+pub(crate) static Const: Hosted::SessionScope<String, u64> =
 	Hosted::SessionScope::New();
 
 use std::{
@@ -22,11 +22,8 @@ use Common::{
 	LanguageFeature::DTO::ProviderType,
 	Services::Surface::Terminal::Provider::TerminalProviderTrait as _,
 };
-
 use async_trait::async_trait;
-
 use parking_lot::Mutex;
-
 use portable_pty::{
 	CommandBuilder,
 	MasterPty,
@@ -34,18 +31,14 @@ use portable_pty::{
 	PtySize,
 	PtySystem,
 };
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use tokio::sync::mpsc as TokioMPSC;
 
 use super::super::super::super::super::{
 	MountainEnvironment::MountainEnvironment,
 	Utility,
 };
-
 use crate::{
 	ApplicationState::DTO::{
 		Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,

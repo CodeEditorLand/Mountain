@@ -7,25 +7,23 @@
 /// they need.
 #[derive(Clone)]
 pub struct ReactorSnapshotRowType {
-
 	/// Registered keybinding entries in insertion order.
-	pub(crate) Entries:Vec<KeybindingEntry>,
+	pub(crate) Entries: Vec<KeybindingEntry>,
 
 	/// Monotonic counter bumped on every entry mutation; cached resolved lists
 	/// keyed on an older revision are ignored.
-	pub(crate) Revision:u64,
+	pub(crate) Revision: u64,
 
 	/// Most recent resolved keybinding list, reused while the revision and
 	/// user file stamp still match.
-	pub(crate) ResolvedCache:Option<ResolvedKeybindingCache>,
+	pub(crate) ResolvedCache: Option<ResolvedKeybindingCache>,
 }
 
 impl ReactorSnapshotRowType {
-
 	/// Empty keybinding aggregate: no entries, revision zero and no resolved
 	/// cache.
 	pub fn new() -> Self {
-		Self { Entries:Vec::new(), Revision:0, ResolvedCache:None }
+		Self { Entries: Vec::new(), Revision: 0, ResolvedCache: None }
 	}
 }
 

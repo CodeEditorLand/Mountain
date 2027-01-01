@@ -1,10 +1,9 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Merge: Merge
 
 impl Legacy {
-
 	/// Inserts `Patch` when `Key` is absent; otherwise shallow-merges object
 	/// fields into an object entry (or replaces a non-object entry).
-	pub fn Merge(&self, Key:impl Into<String>, Patch:Value) -> Option<Value> {
+	pub fn Merge(&self, Key: impl Into<String>, Patch: Value) -> Option<Value> {
 		let Key = Key.into();
 
 		let mut Guard = self.Entries.lock();
@@ -14,7 +13,6 @@ impl Legacy {
 				if Existing.is_object() && Patch.is_object() {
 					if let (Some(Target), Some(Source)) =
 						(Existing.as_object_mut(), Patch.as_object())
-
 					{
 						for (Name, Value_) in Source {
 							Target.insert(Name.clone(), Value_.clone());
@@ -35,7 +33,6 @@ impl Legacy {
 		}
 	}
 }
-
 
 use std::sync::atomic::AtomicU64;
 

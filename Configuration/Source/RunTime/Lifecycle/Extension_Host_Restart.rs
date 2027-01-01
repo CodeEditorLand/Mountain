@@ -32,7 +32,6 @@
 //!   detached connect task owns that retry loop.
 
 impl ApplicationRunTime {
-
 	/// Restarts the supervised Cocoon extension host in canonical phase order.
 	///
 	/// # Errors
@@ -42,14 +41,13 @@ impl ApplicationRunTime {
 	pub async fn Restart_Extension_Host(
 		&self,
 
-		ApplicationHandle:&AppHandle,
+		ApplicationHandle: &AppHandle,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		let mut Lifecycle =
 			Run::Begin(Flow::Extension_Host_Restart).map_err(To_Error)?;
 
 		dev_log!(
 			"lifecycle",
-
 			"[Lifecycle] flow=extension-host-restart phase=quiesce"
 		);
 
@@ -90,7 +88,7 @@ impl ApplicationRunTime {
 			let _ = Lifecycle.Fail(Phase::Readiness, Reason.clone());
 
 			return Err(Error_Common::ErrorCommon::Unknown {
-				Description:format!("Cocoon readiness failed: {Reason}"),
+				Description: format!("Cocoon readiness failed: {Reason}"),
 			});
 		}
 
@@ -104,7 +102,6 @@ impl ApplicationRunTime {
 
 /// Waits for the started Cocoon generation to satisfy supervisor readiness.
 async fn Wait_Ready() -> Result<(), String> {
-
 	match Hosted::Platform::Process::Supervisor::Snapshot("cocoon") {
 		Some(Snapshot) => {
 			match Snapshot.Phase {
@@ -118,7 +115,6 @@ async fn Wait_Ready() -> Result<(), String> {
 							Handle.Wait_Ready().await.map_err(|Failure| {
 								format!(
 									"readiness timeout {:?}: {}",
-
 									Failure.Timeout, Failure.Last_Error
 								)
 							})
@@ -141,15 +137,13 @@ async fn Wait_Ready() -> Result<(), String> {
 	}
 }
 
-fn To_Error(Error:Refusal) -> Error_Common::ErrorCommon {
-
+fn To_Error(Error: Refusal) -> Error_Common::ErrorCommon {
 	Error_Common::ErrorCommon::Unknown {
-		Description:format!("reload lifecycle refused: {Error}"),
+		Description: format!("reload lifecycle refused: {Error}"),
 	}
 }
 
 use tauri::AppHandle;
-
 use Common::Error::Common as Error_Common;
 
 use crate::{
@@ -163,5 +157,4 @@ use crate::{
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
-
 use super::{Flow, Phase, Refusal, Run};

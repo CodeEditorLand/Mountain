@@ -2,16 +2,13 @@
 
 #[cfg(not(feature = "ReactorWorkspaceState"))]
 impl WorkspaceStateWorkspaceStateRow {
-
 	/// Sets the currently active document URI.
-	pub fn SetActiveDocumentURI(&self, uri:Option<String>) {
+	pub fn SetActiveDocumentURI(&self, uri: Option<String>) {
 		self.Inner.lock().ActiveDocumentURI = uri.clone();
 
 		dev_log!(
 			"workspaces",
-
 			"[WorkspaceState] Active document URI updated to: {:?}",
-
 			uri
 		);
 	}
@@ -19,7 +16,6 @@ impl WorkspaceStateWorkspaceStateRow {
 
 #[cfg(feature = "ReactorWorkspaceState")]
 impl WorkspaceStateWorkspaceStateRow {
-
 	/// Sets the currently active document URI.
 	///
 	/// # Reactor mode
@@ -28,14 +24,12 @@ impl WorkspaceStateWorkspaceStateRow {
 	/// `SetActiveDocumentURI` command to the workspace-state reactor and
 	/// awaits the reply sent after the new immutable snapshot is published.
 	/// The default mode signature is the synchronous locked write.
-	pub async fn SetActiveDocumentURI(&self, uri:Option<String>) {
+	pub async fn SetActiveDocumentURI(&self, uri: Option<String>) {
 		self.Handle.SetActiveDocumentURI(uri.clone()).await;
 
 		dev_log!(
 			"workspaces",
-
 			"[WorkspaceState] Active document URI updated to: {:?}",
-
 			uri
 		);
 	}

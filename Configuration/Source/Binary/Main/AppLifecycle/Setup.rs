@@ -32,19 +32,18 @@
 /// Returns an error when the main window cannot be built (`WindowBuild`).
 #[Rail::gated]
 pub fn Fn(
-	app:&mut tauri::App,
+	app: &mut tauri::App,
 
-	app_handle:tauri::AppHandle,
+	app_handle: tauri::AppHandle,
 
-	localhost_url:String,
+	localhost_url: String,
 
-	Route:crate::Route::Record::RouteRecordRow,
+	Route: crate::Route::Record::RouteRecordRow,
 
-	scheduler:Arc<Scheduler>,
+	scheduler: Arc<Scheduler>,
 
-	app_state:Arc<ApplicationState>,
+	app_state: Arc<ApplicationState>,
 ) -> Result<(), Box<dyn std::error::Error>> {
-
 	super::Prelude::Fn(&localhost_url, &Route);
 
 	// Opt-in OS protocol registration (`RegisterProtocol`); a no-op unless the
@@ -67,7 +66,6 @@ pub fn Fn(
 	// emits them once the workbench reaches Restored (phase 3).
 	crate::Binary::Host::SingleInstance::Deliver::Start::Fn(
 		app_handle_for_setup.clone(),
-
 		app_state.clone(),
 	);
 
@@ -75,11 +73,8 @@ pub fn Fn(
 
 	let Environment = super::Services::Fn(
 		&app_handle_for_setup,
-
 		&scheduler,
-
 		&app_state,
-
 		&Route,
 	);
 

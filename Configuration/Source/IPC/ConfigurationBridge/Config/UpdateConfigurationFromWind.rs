@@ -1,5 +1,4 @@
 impl IPCConfigurationBridge {
-
 	/// Update configuration from Wind frontend
 	///
 	/// # Errors
@@ -8,11 +7,10 @@ impl IPCConfigurationBridge {
 	pub async fn UpdateConfigurationFromWind(
 		&self,
 
-		wind_config:WindDesktopConfiguration,
+		wind_config: WindDesktopConfiguration,
 	) -> Result<(), String> {
 		dev_log!(
 			"config",
-
 			"[ConfigurationBridge] Updating configuration from Wind"
 		);
 
@@ -25,7 +23,6 @@ impl IPCConfigurationBridge {
 
 		dev_log!(
 			"config",
-
 			"[ConfigurationBridge] Configuration updated successfully"
 		);
 

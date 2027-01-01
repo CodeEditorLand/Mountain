@@ -14,20 +14,17 @@
 
 /// Return all registered command identifiers.
 pub async fn Fn(
-	RequestID:u64,
+	RequestID: u64,
 
-	Environment:&MountainEnvironment,
+	Environment: &MountainEnvironment,
 ) -> Response<GenericResponse> {
-
 	match Environment.GetAllCommands().await {
 		Ok(Commands) => super::super::FileSystem::Ok::Fn(RequestID, &Commands),
 
 		Err(Error) => {
 			super::super::FileSystem::Err::Fn(
 				RequestID,
-
 				-32000,
-
 				Error.to_string(),
 			)
 		},
@@ -35,9 +32,7 @@ pub async fn Fn(
 }
 
 use tonic::Response;
-
 use Common::Command::{Executor, Executor::CommandExecutor as _};
-
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

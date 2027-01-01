@@ -14,8 +14,7 @@
 //!   and is not reported to the caller.
 
 /// Advance a progress report by emitting `sky://progress/update`.
-pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
-
+pub fn Fn(Params: Value, Environment: &MountainEnvironment) {
 	let ID = M!(Params |> Key("id") |> Texted |> Or("") |> Genic);
 
 	let Message =
@@ -41,7 +40,6 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 }
 
 use serde_json::{Value, json};
-
 use tauri::Emitter;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

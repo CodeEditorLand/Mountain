@@ -10,13 +10,12 @@
 //! - Stores the inputs only; no polling happens here.
 
 impl ServicegRPCWebBody {
-
 	pub(in super::super) fn New(
-		Inner:TonicBody,
+		Inner: TonicBody,
 
-		Initial:Option<(u16, String)>,
+		Initial: Option<(u16, String)>,
 	) -> Self {
-		Self { Done:false, Initial, Inner, Trailer:None }
+		Self { Done: false, Initial, Inner, Trailer: None }
 	}
 }
 

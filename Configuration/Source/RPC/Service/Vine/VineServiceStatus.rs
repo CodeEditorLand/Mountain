@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `VineVineServiceStatus`: serializable connection status with `Connected`, `Disconnected`
-//!   and `Error` variants.
+//! - `VineVineServiceStatus`: serializable connection status with `Connected`,
+//!   `Disconnected` and `Error` variants.
 //!
 //! ## Limits
 //!
@@ -13,7 +13,6 @@
 /// Vine gRPC service connection status.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum VineVineServiceStatus {
-
 	/// The service is connected.
 	Connected,
 

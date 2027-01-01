@@ -2,7 +2,7 @@
 
 /// Monotonic session identifier for one reverse-bridged search-provider
 /// invocation.
-pub(crate) static Const:AtomicU64 = AtomicU64::new(1);
+pub(crate) static Const: AtomicU64 = AtomicU64::new(1);
 
 use std::{path::PathBuf, sync::{
 		Arc,
@@ -44,4 +44,3 @@ use crate::{
 	VSCode::workbench::api::common::extHostTypeConverters::GlobPattern::to::ExtractRelativeBase,
 	dev_log,
 };
-

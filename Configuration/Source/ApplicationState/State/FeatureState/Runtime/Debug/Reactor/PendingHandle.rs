@@ -6,11 +6,8 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
-
 use serde_json::Value;
-
 use bbtree::unsync::BBTreeSet;
-
 use tokio::sync::{OnceCell, oneshot};
 
 use super::{
@@ -18,11 +15,10 @@ use super::{
 	PendingReactor::PendingReactor,
 	PendingSnapshot::PendingSnapshot,
 };
-
 use crate::dev_log;
 
 /// Bounded capacity of the pending-request actor's command mailbox.
-pub(super) const CommandCapacity:usize = 64;
+pub(super) const CommandCapacity: usize = 64;
 
 /// Cheaply cloneable handle to the pending DAP request reactor.
 ///
@@ -31,17 +27,15 @@ pub(super) const CommandCapacity:usize = 64;
 /// borrow the latest immutable `Arc<PendingSnapshot>` of pending ids.
 #[derive(Clone)]
 pub struct Handle {
-
 	/// Latest immutable snapshot of the pending ids and next sequence.
-	Snapshot:Latest<Arc<PendingSnapshot>>,
+	Snapshot: Latest<Arc<PendingSnapshot>>,
 
 	/// Handle to the lazily started actor. Shared across clones through `Arc`
 	/// so concurrent first writes initialize it exactly once.
-	Actor:Arc<OnceCell<ReactorHandle<PendingCommand>>>,
+	Actor: Arc<OnceCell<ReactorHandle<PendingCommand>>>,
 }
 
 impl Handle {
-
 	/// Creates a handle whose snapshot has no pending requests and whose next
 	/// sequence is `1`.
 	///
@@ -50,13 +44,13 @@ impl Handle {
 	/// actor starts lazily on the first async command.
 	pub fn new() -> Self {
 		Self {
-			Snapshot:Latest::new(Arc::new(PendingSnapshot {
-				PendingDAPRequests:BBTreeSet::new(),
+			Snapshot: Latest::new(Arc::new(PendingSnapshot {
+				PendingDAPRequests: BBTreeSet::new(),
 
-				NextDAPSeq:1,
+				NextDAPSeq: 1,
 			})),
 
-			Actor:Arc::new(OnceCell::new()),
+			Actor: Arc::new(OnceCell::new()),
 		}
 	}
 
@@ -64,11 +58,11 @@ impl Handle {
 	///
 	/// No mutex is taken and the snapshot is not cloned; the closure borrows
 	/// it directly for its duration.
-	pub fn Read<R>(&self, Access:impl FnOnce(&PendingSnapshot) -> R) -> R {
+	pub fn Read<R>(&self, Access: impl FnOnce(&PendingSnapshot) -> R) -> R {
 		let Snapshot = self.Snapshot.borrow();
 
 		Access({
-			let Eliminated:&PendingSnapshot = &*Snapshot;
+			let Eliminated: &PendingSnapshot = &*Snapshot;
 
 			Eliminated
 		})
@@ -89,14 +83,12 @@ impl Handle {
 		let (Reply, Answer) = oneshot::channel();
 
 		if Actor
-			.send(PendingCommand::NextSequence { reply:Reply })
+			.send(PendingCommand::NextSequence { reply: Reply })
 			.await
 			.is_err()
-
 		{
 			dev_log!(
 				"debug",
-
 				"warn: [DebugState] Pending DAP reactor is not accepting \
 				 commands; sequence allocation skipped"
 			);
@@ -109,20 +101,18 @@ impl Handle {
 
 	/// Transfers `sender` into the owning actor under `seq` and awaits the
 	/// reply sent after the new pending-id snapshot is published.
-	pub async fn Register(&self, seq:u64, sender:oneshot::Sender<Value>) {
+	pub async fn Register(&self, seq: u64, sender: oneshot::Sender<Value>) {
 		let Actor = self.Actor().await;
 
 		let (Reply, Applied) = oneshot::channel();
 
 		if Actor
-			.send(PendingCommand::Register { seq, sender, reply:Reply })
+			.send(PendingCommand::Register { seq, sender, reply: Reply })
 			.await
 			.is_err()
-
 		{
 			dev_log!(
 				"debug",
-
 				"warn: [DebugState] Pending DAP reactor is not accepting \
 				 commands; register pending request skipped"
 			);
@@ -135,20 +125,18 @@ impl Handle {
 
 	/// Removes `seq` through the owning actor and sends `message` to its
 	/// waiter, returning whether a waiter existed and accepted it.
-	pub async fn Resolve(&self, seq:u64, message:Value) -> bool {
+	pub async fn Resolve(&self, seq: u64, message: Value) -> bool {
 		let Actor = self.Actor().await;
 
 		let (Reply, Answer) = oneshot::channel();
 
 		if Actor
-			.send(PendingCommand::Resolve { seq, message, reply:Reply })
+			.send(PendingCommand::Resolve { seq, message, reply: Reply })
 			.await
 			.is_err()
-
 		{
 			dev_log!(
 				"debug",
-
 				"warn: [DebugState] Pending DAP reactor is not accepting \
 				 commands; resolve pending request skipped"
 			);
@@ -161,20 +149,18 @@ impl Handle {
 
 	/// Drops the pending request for `seq` through the owning actor and
 	/// awaits the reply sent after the new pending-id snapshot is published.
-	pub async fn Cancel(&self, seq:u64) {
+	pub async fn Cancel(&self, seq: u64) {
 		let Actor = self.Actor().await;
 
 		let (Reply, Applied) = oneshot::channel();
 
 		if Actor
-			.send(PendingCommand::Cancel { seq, reply:Reply })
+			.send(PendingCommand::Cancel { seq, reply: Reply })
 			.await
 			.is_err()
-
 		{
 			dev_log!(
 				"debug",
-
 				"warn: [DebugState] Pending DAP reactor is not accepting \
 				 commands; cancel pending request skipped"
 			);
@@ -197,10 +183,8 @@ impl Handle {
 
 					let (Actor, _Task) = spawn(
 						PendingReactor::new(Initial, self.Snapshot.clone()),
-
 						CommandCapacity,
-
-						|_Event:()| {},
+						|_Event: ()| {},
 					);
 
 					Actor

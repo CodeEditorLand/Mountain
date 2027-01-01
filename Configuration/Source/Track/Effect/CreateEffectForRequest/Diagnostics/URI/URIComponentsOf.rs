@@ -13,9 +13,8 @@
 /// Builds tagged URI components from a stored URI key, preserving query and
 /// fragment (unlike `parse::Fn`, which keeps them inside `path`).
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Editor::Diagnostics) fn Fn(
-	URIKey:&str,
+	URIKey: &str,
 ) -> Value {
-
 	match url::Url::parse(URIKey) {
 		Ok(URL) => {
 			crate::VSCode::base::common::uri::URI::toJSON::Fn(json!({

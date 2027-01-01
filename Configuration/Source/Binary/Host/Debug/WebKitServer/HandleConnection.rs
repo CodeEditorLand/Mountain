@@ -16,18 +16,15 @@
 
 /// Handles a single HTTP connection, dispatches based on method and path.
 pub(super) fn Fn(
-	window_opt:&Option<Arc<WebviewWindow<Wry>>>,
+	window_opt: &Option<Arc<WebviewWindow<Wry>>>,
 
-	stream:&mut std::net::TcpStream,
+	stream: &mut std::net::TcpStream,
 ) -> io::Result<()> {
-
 	// Early check for window initialization
 	if window_opt.is_none() {
 		SendJSON::Fn(
 			stream,
-
 			503,
-
 			&json!({"error": "debug server not initialized"}),
 		)?;
 
@@ -44,12 +41,11 @@ pub(super) fn Fn(
 
 		let request_line = request_line.trim_end();
 
-		let parts:Vec<&str> = request_line.split_whitespace().collect();
+		let parts: Vec<&str> = request_line.split_whitespace().collect();
 
 		if parts.len() != 3 {
 			return Err(io::Error::new(
 				io::ErrorKind::InvalidInput,
-
 				"bad request line",
 			));
 		}
@@ -72,7 +68,6 @@ pub(super) fn Fn(
 				Some(idx) => {
 					headers.insert(
 						line[..idx].trim().to_uppercase(),
-
 						line[idx + 1..].trim().to_string(),
 					);
 				},
@@ -85,12 +80,10 @@ pub(super) fn Fn(
 
 		(
 			method,
-
 			path_and_query,
-
 			match headers.get("CONTENT-LENGTH") {
 				Some(len_str) => {
-					let len:usize = len_str.parse().unwrap_or(0);
+					let len: usize = len_str.parse().unwrap_or(0);
 
 					let mut body_bytes = vec![0; len];
 
@@ -121,7 +114,6 @@ pub(super) fn Fn(
 		("GET", "/health") => {
 			(
 				200,
-
 				json!({
 					"capabilities": [
 						"eval","execute","iframes","console","commands",
@@ -138,7 +130,6 @@ pub(super) fn Fn(
 		("GET", "/layers") => {
 			(
 				200,
-
 				json!({
 					"cocoon":   { "enabled": DebugServer::CocoonEnabled(DebugServer::Mode()),   "port": DebugServer::CocoonPort()   },
 					"mode": format!("{:?}", DebugServer::Mode()),
@@ -151,7 +142,6 @@ pub(super) fn Fn(
 		("GET", "/console") => {
 			match EvalJS::Fn(
 				window_opt,
-
 				Script!("Binary/Host/Debug/WebKitServer/Console"),
 			) {
 				Ok(value) => (200, json!({"logs": value})),
@@ -167,7 +157,6 @@ pub(super) fn Fn(
 				.ok_or_else(|| {
 					io::Error::new(
 						io::ErrorKind::InvalidInput,
-
 						"missing js parameter",
 					)
 				})?;
@@ -180,7 +169,7 @@ pub(super) fn Fn(
 		},
 
 		("POST", "/execute") => {
-			let parsed_body:Value = serde_json::from_str(&body)
+			let parsed_body: Value = serde_json::from_str(&body)
 				.map_err(|e| io::Error::new(io::ErrorKind::InvalidInput, e))?;
 
 			let js = parsed_body["js"].as_str().ok_or_else(|| {
@@ -206,7 +195,6 @@ pub(super) fn Fn(
 						Script!("Binary/Host/Debug/WebKitServer/IFrameExecute")
 							.replace(
 								"__LAND_BIND_PAYLOAD__",
-
 								&Payload.to_string(),
 							);
 
@@ -234,7 +222,6 @@ pub(super) fn Fn(
 		("GET", "/iframes") => {
 			match EvalJS::Fn(
 				window_opt,
-
 				Script!("Binary/Host/Debug/WebKitServer/IFrames"),
 			) {
 				Ok(value) => (200, json!({"iframes": value})),
@@ -247,7 +234,6 @@ pub(super) fn Fn(
 		("GET", "/commands") => {
 			match EvalJS::Fn(
 				window_opt,
-
 				Script!("Binary/Host/Debug/WebKitServer/Commands"),
 			) {
 				Ok(v) => (200, json!({"commands": v})),
@@ -257,7 +243,7 @@ pub(super) fn Fn(
 		},
 
 		("POST", "/command") => {
-			let parsed_body:Value = serde_json::from_str(&body)
+			let parsed_body: Value = serde_json::from_str(&body)
 				.map_err(|e| io::Error::new(io::ErrorKind::InvalidInput, e))?;
 
 			let id = parsed_body["id"].as_str().ok_or_else(|| {
@@ -284,7 +270,7 @@ pub(super) fn Fn(
 		},
 
 		("POST", "/vscode/diff") => {
-			let parsed_body:Value = serde_json::from_str(&body)
+			let parsed_body: Value = serde_json::from_str(&body)
 				.map_err(|e| io::Error::new(io::ErrorKind::InvalidInput, e))?;
 
 			let left = parsed_body["left"].as_str().unwrap_or("");
@@ -322,16 +308,15 @@ pub(super) fn Fn(
 	SendJSON::Fn(stream, status, &response_json)
 }
 
-use std::{io::{self, BufRead, BufReader, Read}, sync::Arc};
+use std::{
+	io::{self, BufRead, BufReader, Read},
+	sync::Arc,
+};
 
 use serde_json::{Value, json};
-
 use tauri::{WebviewWindow, Wry};
-
 use url::Url;
-
 use Common::Probe::DebugServer;
+use bbtree::unsync::BBTreeMap;
 
 use super::{EvalJS, ProxyToCocoon, SendJSON};
-
-use bbtree::unsync::BBTreeMap;

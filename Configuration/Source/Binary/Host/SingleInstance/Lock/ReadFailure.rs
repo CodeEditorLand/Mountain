@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `LockReadFailure`: `Missing` when no lockfile exists at the path, `Malformed` when
-//!   the file exists but is not a valid record.
+//! - `LockReadFailure`: `Missing` when no lockfile exists at the path,
+//!   `Malformed` when the file exists but is not a valid record.
 //!
 //! ## Limits
 //!
@@ -12,7 +12,6 @@
 /// Why the lockfile could not be read as a record.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum LockReadFailure {
-
 	/// No lockfile exists at the path.
 	Missing,
 

@@ -4,9 +4,9 @@
 //!
 //! - `Fn(&Struct) -> Result<(), String>`: scores connection state (25 points),
 //!   queue depth above 100 (15 points) and average latency above 100 ms (20
-//!   points) into `HealthMonitor::HealthHealthMonitorRow`, clamps the stored score at zero, and
-//!   raises `ipc-health-alert` when the unclamped score is below
-//!   `Reporter::Alert::Threshold::Const`.
+//!   points) into `HealthMonitor::HealthHealthMonitorRow`, clamps the stored
+//!   score at zero, and raises `ipc-health-alert` when the unclamped score is
+//!   below `Reporter::Alert::Threshold::Const`.
 //! - `MUST` release the health-monitor guard before calling
 //!   `Reporter::Emit::Alert::Fn` (mechanism: `drop(Monitor)` before the emit).
 //! - Refuses a silent connection error: `GetConnectionStatus` and
@@ -45,14 +45,15 @@ pub mod Now {
 /// # Errors
 /// Returns a string error when a lock is poisoned or the IPC server status
 /// calls fail.
-pub(crate) async fn Fn(Reporter:&StatusReporterReporter) -> Result<(), String> {
-
+pub(crate) async fn Fn(
+	Reporter: &StatusReporterReporter,
+) -> Result<(), String> {
 	let mut Monitor =
 		M!(Take_Ok(Reporter.health_monitor.lock(), Guard, Error, {
 			return Err(format!("Failed to access health monitor: {}", Error));
 		}));
 
-	let mut Score:f64 = 100.0;
+	let mut Score: f64 = 100.0;
 
 	let mut Issues = Vec::new();
 
@@ -65,11 +66,11 @@ pub(crate) async fn Fn(Reporter:&StatusReporterReporter) -> Result<(), String> {
 					Score -= 25.0;
 
 					Issues.push(HealthIssue {
-						description:"IPC connection lost".to_string(),
-						detected_at:Now::Fn(),
-						issue_type:HealthIssueType::ConnectionLoss,
-						resolved_at:None,
-						severity:SeverityLevel::Critical,
+						description: "IPC connection lost".to_string(),
+						detected_at: Now::Fn(),
+						issue_type: HealthIssueType::ConnectionLoss,
+						resolved_at: None,
+						severity: SeverityLevel::Critical,
 					});
 				},
 			}
@@ -86,15 +87,14 @@ pub(crate) async fn Fn(Reporter:&StatusReporterReporter) -> Result<(), String> {
 				Score -= 15.0;
 
 				Issues.push(HealthIssue {
-					description:format!(
+					description: format!(
 						"Message queue overflow: {} messages",
-
 						Queue
 					),
-					detected_at:Now::Fn(),
-					issue_type:HealthIssueType::QueueOverflow,
-					resolved_at:None,
-					severity:SeverityLevel::High,
+					detected_at: Now::Fn(),
+					issue_type: HealthIssueType::QueueOverflow,
+					resolved_at: None,
+					severity: SeverityLevel::High,
 				});
 			}
 		},
@@ -106,7 +106,6 @@ pub(crate) async fn Fn(Reporter:&StatusReporterReporter) -> Result<(), String> {
 		M!(Take_Ok(Reporter.performance_metrics.lock(), Guard, Error, {
 			return Err(format!(
 				"Failed to access performance metrics: {}",
-
 				Error
 			));
 		}));
@@ -115,15 +114,14 @@ pub(crate) async fn Fn(Reporter:&StatusReporterReporter) -> Result<(), String> {
 		Score -= 20.0;
 
 		Issues.push(HealthIssue {
-			description:format!(
+			description: format!(
 				"High latency detected: {:.2}ms",
-
 				Metrics.average_latency_ms
 			),
-			detected_at:Now::Fn(),
-			issue_type:HealthIssueType::HighLatency,
-			resolved_at:None,
-			severity:SeverityLevel::High,
+			detected_at: Now::Fn(),
+			issue_type: HealthIssueType::HighLatency,
+			resolved_at: None,
+			severity: SeverityLevel::High,
 		});
 	}
 
@@ -138,17 +136,13 @@ pub(crate) async fn Fn(Reporter:&StatusReporterReporter) -> Result<(), String> {
 	if Score < Alert::Threshold::Const {
 		dev_log!(
 			"lifecycle",
-
 			"warn: [StatusReporter] Health check failed: score {:.1}%",
-
 			Score
 		);
 
 		match Emit::Alert::Fn(
 			&Reporter.health_monitor,
-
 			Score,
-
 			|Event, Payload| {
 				Reporter
 					.runtime
@@ -163,9 +157,7 @@ pub(crate) async fn Fn(Reporter:&StatusReporterReporter) -> Result<(), String> {
 			Err(Error) => {
 				dev_log!(
 					"lifecycle",
-
 					"error: [StatusReporter] Failed to emit health alert: {}",
-
 					Error
 				);
 			},

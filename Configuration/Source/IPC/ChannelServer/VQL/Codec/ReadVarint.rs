@@ -1,13 +1,12 @@
 /// Reads one 7-bit little-endian VQL varint at `*Pos`.
 pub(in crate::IPC::ChannelServer::VQL) fn Fn(
-	Bytes:&[u8],
+	Bytes: &[u8],
 
-	Pos:&mut usize,
+	Pos: &mut usize,
 ) -> Result<u32, String> {
+	let mut Value: u32 = 0;
 
-	let mut Value:u32 = 0;
-
-	let mut Shift:u32 = 0;
+	let mut Shift: u32 = 0;
 
 	loop {
 		let Byte = *Bytes

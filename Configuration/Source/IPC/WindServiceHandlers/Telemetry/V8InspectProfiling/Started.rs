@@ -3,8 +3,7 @@
 /// The process-local profiling start timestamp in wall-clock epoch
 /// milliseconds.
 pub(super) fn Fn() -> &'static Mutex<Option<u64>> {
-
-	static Store:OnceLock<Mutex<Option<u64>>> = OnceLock::new();
+	static Store: OnceLock<Mutex<Option<u64>>> = OnceLock::new();
 
 	Store.get_or_init(|| Mutex::new(None))
 }

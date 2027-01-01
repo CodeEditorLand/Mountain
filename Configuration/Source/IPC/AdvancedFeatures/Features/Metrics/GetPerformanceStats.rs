@@ -1,5 +1,4 @@
 impl AdvancedFeaturesFeatures {
-
 	/// Return a refreshed clone of the performance stats.
 	pub async fn GetPerformanceStats(
 		&self,

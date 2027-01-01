@@ -23,23 +23,22 @@
 ///
 /// Never returns `Err`.
 pub async fn Fn(
-	ApplicationHandle:AppHandle,
+	ApplicationHandle: AppHandle,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	let ID = ArgString(&Arguments, 0);
 
 	let _ = crate::IPC::SkyEmit::LogSkyEmit(
 		&ApplicationHandle,
-
 		SkyEvent::Enum::ProgressEnd.AsStr(),
-
 		json!({ "id": ID }),
 	);
 
 	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::DiscardReasonRow::New("UI:ProgressEnd"),
+		Store::Foundation::Discard::Reason::DiscardReasonRow::New(
+			"UI:ProgressEnd",
+		),
 	)
 }
 

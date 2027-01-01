@@ -16,27 +16,26 @@
 /// Cumulative IPC performance counters.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct AdvancedFeaturesPerformanceStats {
-
 	/// Total messages counted as sent.
-	pub total_messages_sent:u64,
+	pub total_messages_sent: u64,
 
 	/// Total messages counted as received.
-	pub total_messages_received:u64,
+	pub total_messages_received: u64,
 
 	/// Running mean processing time, in milliseconds.
-	pub average_processing_time_ms:f64,
+	pub average_processing_time_ms: f64,
 
 	/// Peak message rate, in messages per second.
-	pub peak_message_rate:u32,
+	pub peak_message_rate: u32,
 
 	/// Total errors recorded.
-	pub error_count:u32,
+	pub error_count: u32,
 
 	/// UNIX timestamp, in seconds, of the last stats update.
-	pub last_update:u64,
+	pub last_update: u64,
 
 	/// Seconds since the previous stats calculation.
-	pub connection_uptime:u64,
+	pub connection_uptime: u64,
 }
 
 use serde::{Deserialize, Serialize};

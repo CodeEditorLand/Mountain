@@ -2,19 +2,18 @@
 
 /// Validates a caller-supplied key. Empty, overlong and reserved keys are
 /// refused.
-pub(crate) fn Fn(Key:&str) -> Result<(), Error_Common::ErrorCommon> {
-
+pub(crate) fn Fn(Key: &str) -> Result<(), Error_Common::ErrorCommon> {
 	if Key.is_empty() {
 		return Err(Error_Common::ErrorCommon::InvalidArgument {
-			ArgumentName:"Key".into(),
-			Reason:"Key cannot be empty".into(),
+			ArgumentName: "Key".into(),
+			Reason: "Key cannot be empty".into(),
 		});
 	}
 
 	if Key.len() > MaximumKeyBytes {
 		return Err(Error_Common::ErrorCommon::InvalidArgument {
-			ArgumentName:"Key".into(),
-			Reason:"Key length exceeds maximum allowed length of 1024 \
+			ArgumentName: "Key".into(),
+			Reason: "Key length exceeds maximum allowed length of 1024 \
 			        characters"
 				.into(),
 		});
@@ -22,10 +21,9 @@ pub(crate) fn Fn(Key:&str) -> Result<(), Error_Common::ErrorCommon> {
 
 	if IsReservedKey(Key) {
 		return Err(Error_Common::ErrorCommon::InvalidArgument {
-			ArgumentName:"Key".into(),
-			Reason:format!(
+			ArgumentName: "Key".into(),
+			Reason: format!(
 				"Key prefix '{}' is reserved for storage metadata",
-
 				ReservedPrefix
 			),
 		});
@@ -34,30 +32,29 @@ pub(crate) fn Fn(Key:&str) -> Result<(), Error_Common::ErrorCommon> {
 	Ok(())
 }
 
-use std::{io::{Read, Write}, path::PathBuf, sync::{
+use std::{
+	io::{Read, Write},
+	path::PathBuf,
+	sync::{
 		Arc,
 		Mutex,
 		OnceLock,
 		atomic::{AtomicBool, AtomicU64, Ordering},
-	}, time::{SystemTime, UNIX_EPOCH}};
+	},
+	time::{SystemTime, UNIX_EPOCH},
+};
 
 use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
-
 use Common::{
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Storage,
 	Storage::Provider::StorageProviderTrait as _,
 };
-
 use async_trait::async_trait;
-
 use flate2::{Compression, read::GzDecoder, write::GzEncoder};
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use tokio::fs;
 
 use super::{
@@ -70,6 +67,4 @@ use super::{
 	},
 	IsReservedKey::Fn as IsReservedKey,
 };
-
 use crate::dev_log;
-

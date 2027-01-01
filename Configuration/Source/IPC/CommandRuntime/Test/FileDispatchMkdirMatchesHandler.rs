@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	super::Support::Run(async {
 		use serde_json::{Value, json};
 
@@ -19,8 +18,11 @@ fn Fn() {
 		let NestedText = Nested.to_string_lossy().into_owned();
 
 		assert_eq!(
-			Dispatch::Try::Fn::<Slice::File>(Wire, &[json!(NestedText.clone())]).await,
-
+			Dispatch::Try::Fn::<Slice::File>(
+				Wire,
+				&[json!(NestedText.clone())]
+			)
+			.await,
 			Some(Ok(Value::Null))
 		);
 
@@ -29,7 +31,6 @@ fn Fn() {
 		// Re-creating an existing directory also succeeds.
 		assert_eq!(
 			Dispatch::Try::Fn::<Slice::File>(Wire, &[json!(NestedText)]).await,
-
 			Some(Ok(Value::Null))
 		);
 
@@ -39,13 +40,11 @@ fn Fn() {
 		assert_eq!(
 			Dispatch::Try::Fn::<Slice::File>(
 				Wire,
-
 				&vec![
 					json!({ "scheme":"file", "fsPath":URIDir.to_string_lossy() })
 				]
 			)
 			.await,
-
 			Some(Ok(Value::Null))
 		);
 
@@ -60,23 +59,23 @@ fn Fn() {
 
 		let BlockedText = Blocked.to_string_lossy().into_owned();
 
-		let BlockedOutcome =
-			Dispatch::Try::Fn::<Slice::File>(Wire, &[json!(BlockedText.clone())])
-				.await
-				.unwrap()
-				.unwrap_err();
+		let BlockedOutcome = Dispatch::Try::Fn::<Slice::File>(
+			Wire,
+			&[json!(BlockedText.clone())],
+		)
+		.await
+		.unwrap()
+		.unwrap_err();
 
 		assert!(
 			BlockedOutcome
 				.starts_with(&format!("Failed to mkdir: {} (", BlockedText)),
-
 			"unexpected mkdir error: {BlockedOutcome}"
 		);
 
 		// Missing and malformed directory argument errors match the handler.
 		assert_eq!(
 			Dispatch::Try::Fn::<Slice::File>(Wire, &[]).await,
-
 			Some(Err("Missing directory path".to_string()))
 		);
 

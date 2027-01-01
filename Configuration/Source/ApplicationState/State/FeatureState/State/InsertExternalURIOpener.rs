@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::State::InsertExternalURIOpener: InsertExternalURIOpener
 
 impl FeatureStateStateRow {
-
 	/// Mirrors one external URI opener registration into the legacy
 	/// scheme-keyed `ExternalURIOpeners` index (last registration per scheme
 	/// wins).
@@ -13,7 +12,7 @@ impl FeatureStateStateRow {
 	pub async fn InsertExternalURIOpener(
 		&self,
 
-		Scheme:String,
+		Scheme: String,
 
 		Registration:ExternalURIOpenerRegistration::StateExternalURIOpenerRegistration,
 	) {

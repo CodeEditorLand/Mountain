@@ -21,8 +21,7 @@
 
 /// Replace an output channel's contents with one text block.
 #[cfg(not(feature = "ReactorOutput"))]
-pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
-
+pub fn Fn(Params: Value, Environment: &MountainEnvironment) {
 	let Channel = M!(Params |> Key("channel") |> Texted |> Or("") |> Genic);
 
 	let Channel = match Channel.is_empty() {
@@ -51,7 +50,6 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	Environment.ApplicationState.Feature.OutputChannels.OutputChannels.update(
 		&Channel,
-
 		|_, Entry| {
 			Entry.Clear();
 		},
@@ -61,36 +59,26 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
-
 		"sky://output/clear",
-
-		OutputClearDTO { channel:Channel.clone() },
+		OutputClearDTO { channel: Channel.clone() },
 	) {
 		crate::dev_log!(
 			"sky-emit",
-
 			"[SkyEmit] fail target=main channel={} error={}",
-
 			"sky://output/clear",
-
 			Error
 		);
 	}
 
 	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
-
 		"sky://output/append",
-
-		OutputAppendDTO { channel:Channel, value:Text },
+		OutputAppendDTO { channel: Channel, value: Text },
 	) {
 		crate::dev_log!(
 			"sky-emit",
-
 			"[SkyEmit] fail target=main channel={} error={}",
-
 			"sky://output/append",
-
 			Error
 		);
 	}
@@ -99,8 +87,7 @@ pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
 /// `ReactorOutput` mode: awaits the typed `ClearContent` and `RecordAppend`
 /// commands before emitting the clear/append pair.
 #[cfg(feature = "ReactorOutput")]
-pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
-
+pub async fn Fn(Params: Value, Environment: &MountainEnvironment) {
 	let Channel = M!(Params |> Key("channel") |> Texted |> Or("") |> Genic);
 
 	let Channel = match Channel.is_empty() {
@@ -139,45 +126,33 @@ pub async fn Fn(Params:Value, Environment:&MountainEnvironment) {
 
 	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
-
 		"sky://output/clear",
-
-		OutputClearDTO { channel:Channel.clone() },
+		OutputClearDTO { channel: Channel.clone() },
 	) {
 		crate::dev_log!(
 			"sky-emit",
-
 			"[SkyEmit] fail target=main channel={} error={}",
-
 			"sky://output/clear",
-
 			Error
 		);
 	}
 
 	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
-
 		"sky://output/append",
-
-		OutputAppendDTO { channel:Channel, value:Text },
+		OutputAppendDTO { channel: Channel, value: Text },
 	) {
 		crate::dev_log!(
 			"sky-emit",
-
 			"[SkyEmit] fail target=main channel={} error={}",
-
 			"sky://output/append",
-
 			Error
 		);
 	}
 }
 
 use serde_json::Value;
-
 use tauri::Emitter;
-
 use Common::Generated::Contract::CrossLanguage::{
 	OutputAppendDTO,
 	OutputClearDTO,

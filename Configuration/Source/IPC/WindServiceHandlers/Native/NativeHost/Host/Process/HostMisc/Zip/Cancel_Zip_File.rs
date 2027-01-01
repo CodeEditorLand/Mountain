@@ -3,9 +3,10 @@
 /// `nativeHost:cancelZipFile(operationId)`: zips are written synchronously,
 /// so there is nothing in flight to cancel.
 pub fn Fn() -> Result<Value, String> {
-
 	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::DiscardReasonRow::New("NativeHost:HostMisc"),
+		Store::Foundation::Discard::Reason::DiscardReasonRow::New(
+			"NativeHost:HostMisc",
+		),
 	)
 }
 
@@ -16,4 +17,3 @@ use serde_json::{Value, json};
 use tauri::{AppHandle, Manager};
 
 use crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::{ ArgBool::Fn as ArgBool, ArgString::Fn as ArgString };
-

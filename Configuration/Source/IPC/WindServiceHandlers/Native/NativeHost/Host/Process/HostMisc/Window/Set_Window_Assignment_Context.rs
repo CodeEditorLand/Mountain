@@ -3,8 +3,7 @@
 /// `nativeHost:setWindowAssignmentContext(context, options?)`: records the
 /// window's telemetry assignment context in the process-local map; an absent
 /// or empty context clears it.
-pub fn Fn(Arguments:&[Value]) -> Result<Value, String> {
-
+pub fn Fn(Arguments: &[Value]) -> Result<Value, String> {
 	let Key = super::Window_Key::Fn(Arguments);
 
 	let Payload = super::Window_Payload::Fn(Arguments);
@@ -24,7 +23,9 @@ pub fn Fn(Arguments:&[Value]) -> Result<Value, String> {
 	}
 
 	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::DiscardReasonRow::New("NativeHost:HostMisc"),
+		Store::Foundation::Discard::Reason::DiscardReasonRow::New(
+			"NativeHost:HostMisc",
+		),
 	)
 }
 
@@ -35,4 +36,3 @@ use serde_json::{Value, json};
 use tauri::{AppHandle, Manager};
 
 use crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::{ ArgBool::Fn as ArgBool, ArgString::Fn as ArgString };
-

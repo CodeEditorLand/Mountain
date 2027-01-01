@@ -27,11 +27,11 @@
 //! - `ColorInfo(<Value>) -> Value`: clones a color-information object and
 //!   normalises its `range` field with `Range`; non-object values pass through
 //!   unchanged.
-//! - `TextEdits(<Value>) -> Option<Vec<TextEdit::DTOTextEdit>>`: maps an extHost
-//!   `TextEdit` DTO array (`{ range, text }` or `{ range, newText }`) to the
-//!   typed DTO with a flat one-based range.
-//! - `Locations(<Value>) -> Option<Vec<Location::DTOLocation>>`: maps an extHost
-//!   location or `LocationLink` DTO array (`uri`/`targetUri` plus
+//! - `TextEdits(<Value>) -> Option<Vec<TextEdit::DTOTextEdit>>`: maps an
+//!   extHost `TextEdit` DTO array (`{ range, text }` or `{ range, newText }`)
+//!   to the typed DTO with a flat one-based range.
+//! - `Locations(<Value>) -> Option<Vec<Location::DTOLocation>>`: maps an
+//!   extHost location or `LocationLink` DTO array (`uri`/`targetUri` plus
 //!   `range`/`targetRange`) to the typed DTO with a parsed `URL` and flat
 //!   one-based range.
 //! - Refuses nothing: every conversion returns a value; an unrecognised shape
@@ -40,8 +40,8 @@
 //! ## Limits
 //!
 //! - Does not infer whether `{ start: { lineNumber, column } }` was produced by
-//!   a zero-based `Position::DTOPosition` serialiser: `lineNumber`/`column` endpoint
-//!   keys are treated as one-based (the VSCode wire shape).
+//!   a zero-based `Position::DTOPosition` serialiser: `lineNumber`/`column`
+//!   endpoint keys are treated as one-based (the VSCode wire shape).
 //! - Does not rewrite range shapes nested anywhere except `stoppedLocation` and
 //!   `selectedSuggestionInfo.range`.
 //! - Does not validate line/column ordering or bounds.
@@ -66,5 +66,4 @@ pub mod RangeWire;
 pub mod PositionWire;
 
 pub use RangeWire::*;
-
 pub use PositionWire::*;

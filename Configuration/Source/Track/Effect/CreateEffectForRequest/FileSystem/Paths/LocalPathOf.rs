@@ -15,8 +15,7 @@
 /// path form the `Reader`/`Writer` trait impls take; non-`file` schemes stay
 /// verbatim so the provider bridge can forward them.
 #[inline]
-pub(crate) fn Fn(Text:&str) -> std::path::PathBuf {
-
+pub(crate) fn Fn(Text: &str) -> std::path::PathBuf {
 	std::path::PathBuf::from(StripFileURI(Text))
 }
 

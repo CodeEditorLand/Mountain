@@ -10,21 +10,20 @@
 
 /// The boot values prepared before Tauri builder construction.
 pub struct StatePrepared {
-
 	/// Shared application state managed by Tauri.
-	pub AppStateArc:SharedApplicationState,
+	pub AppStateArc: SharedApplicationState,
 
 	/// Echo scheduler handle used by setup and graceful shutdown.
-	pub Scheduler:Arc<Scheduler>,
+	pub Scheduler: Arc<Scheduler>,
 
 	/// Selected localhost port for the embedded server.
-	pub ServerPort:u16,
+	pub ServerPort: u16,
 
 	/// Localhost URL built from `ServerPort`.
-	pub LocalhostURL:String,
+	pub LocalhostURL: String,
 
 	/// The resolved build-organization route record.
-	pub Route:crate::Route::Record::RouteRecordRow,
+	pub Route: crate::Route::Record::RouteRecordRow,
 }
 
 use std::sync::Arc;

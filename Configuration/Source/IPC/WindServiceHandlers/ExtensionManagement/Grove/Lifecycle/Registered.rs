@@ -13,7 +13,6 @@
 /// One registered Grove service.
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) struct LifecycleRegistered
 {
-
 	/// Normalised `ServiceRegistration` JSON.
 	pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) Registration:
 		Value,

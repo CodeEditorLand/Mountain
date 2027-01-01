@@ -2,11 +2,10 @@
 
 /// Resolves the sidecar that hosts `SessionID`, falling back to `cocoon-main`.
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionHost) fn Fn(
-	RunTime:&ApplicationRunTime,
+	RunTime: &ApplicationRunTime,
 
-	SessionID:&str,
+	SessionID: &str,
 ) -> String {
-
 	if SessionID.is_empty() {
 		return DefaultSideCar::Const.to_string();
 	}
@@ -23,5 +22,4 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionHost) fn F
 }
 
 use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;
-
 use super::DefaultSideCar;

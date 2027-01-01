@@ -5,27 +5,30 @@
 /// (false -> true) and `$onDidChangeWorkspaceTrustedFolders` on every change.
 /// Empty when the value did not change. The caller sends each row to its
 /// sidecar.
-pub(crate) fn Fn(WasTrusted:bool, Trusted:bool) -> Vec<(String, serde_json::Value)> {
-
-	let mut Rows:Vec<(String, serde_json::Value)> = Vec::new();
+pub(crate) fn Fn(
+	WasTrusted: bool,
+	Trusted: bool,
+) -> Vec<(String, serde_json::Value)> {
+	let mut Rows: Vec<(String, serde_json::Value)> = Vec::new();
 
 	if Trusted == WasTrusted {
 		return Rows;
 	}
 
 	if Trusted {
-		Rows.push(("$onDidGrantWorkspaceTrust".to_string(), serde_json::json!({})));
+		Rows.push((
+			"$onDidGrantWorkspaceTrust".to_string(),
+			serde_json::json!({}),
+		));
 	}
 
 	Rows.push((
 		"$onDidChangeWorkspaceTrustedFolders".to_string(),
-
 		serde_json::json!({ "trusted": Trusted }),
 	));
 
 	Rows
 }
-
 
 use std::{path::PathBuf, sync::{
 		Arc,
@@ -67,4 +70,3 @@ use crate::{
 	VSCode::workbench::api::common::extHostTypeConverters::GlobPattern::to::ExtractRelativeBase,
 	dev_log,
 };
-

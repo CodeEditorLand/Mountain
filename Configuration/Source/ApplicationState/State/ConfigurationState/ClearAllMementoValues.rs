@@ -1,16 +1,15 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::ClearAllMementoValues: ClearAllMementoValues
 
 impl StateConfigurationState {
-
 	/// Default-mode synchronous core: clears the scope map and records the
 	/// change events and target metadata.
 	#[cfg(not(feature = "ReactorMementos"))]
 	pub(crate) fn ApplyClearAllMementoValues(
 		&self,
 
-		Scope:MementoScope,
+		Scope: MementoScope,
 
-		External:bool,
+		External: bool,
 	) {
 		let Map = self.MementoMap(Scope);
 
@@ -33,9 +32,9 @@ impl StateConfigurationState {
 	pub async fn ClearAllMementoValues(
 		&self,
 
-		Scope:MementoScope,
+		Scope: MementoScope,
 
-		External:bool,
+		External: bool,
 	) {
 		#[cfg(not(feature = "ReactorMementos"))]
 		{
@@ -52,9 +51,7 @@ impl StateConfigurationState {
 			if let Some(Old) = Handle.ClearAllReturningOld().await {
 				self.MementoChangeRegistry.RecordClearAll(
 					Scope,
-
 					External,
-
 					!Old.is_empty(),
 				);
 			}
@@ -62,14 +59,12 @@ impl StateConfigurationState {
 	}
 }
 
-#[cfg(not(feature = "ReactorMementos"))]
+use bbtree::unsync::BBTreeMap;
 
+#[cfg(not(feature = "ReactorMementos"))]
 #[cfg(not(feature = "ReactorMementos"))]
 use crate::ApplicationState::State::ConfigurationState::ReplaceMemento;
-
 use crate::ApplicationState::State::ConfigurationState::{
 	MementoChange::Scope::MementoChangeScopeEnum as MementoScope,
 	StateConfigurationState,
 };
-
-use bbtree::unsync::BBTreeMap;

@@ -2,14 +2,13 @@
 
 #[async_trait]
 impl Progress::WorkbenchProgress for MountainEnvironment {
-
 	/// Begins a progress report and returns its handle.
 	async fn BeginProgress(
 		&self,
 
-		Location:Progress::DTO::ProgressLocation::DTOProgressLocation,
+		Location: Progress::DTO::ProgressLocation::DTOProgressLocation,
 
-		Options:Value,
+		Options: Value,
 	) -> Result<u32, Error_Common::ErrorCommon> {
 		let Services = &self.ApplicationState.Feature.MainThread.Services;
 
@@ -17,10 +16,8 @@ impl Progress::WorkbenchProgress for MountainEnvironment {
 
 		crate::MainThreadWrite!(
 			Services.ProgressReports,
-
 			Insert(
 				Handle.to_string(),
-
 				json!({
 					"handle": Handle,
 					"location": Location,
@@ -31,9 +28,7 @@ impl Progress::WorkbenchProgress for MountainEnvironment {
 
 		if let Err(Error) = self.ApplicationHandle.emit_to(
 			"main",
-
 			"sky://progress/start",
-
 			json!({
 				"cancellable": Options
 			.get("cancellable")
@@ -47,11 +42,8 @@ impl Progress::WorkbenchProgress for MountainEnvironment {
 		) {
 			crate::dev_log!(
 				"progress",
-
 				"warn: [Progress] sky://progress/start emit failed handle={}: {}",
-
 				Handle,
-
 				Error
 			);
 		}
@@ -63,9 +55,9 @@ impl Progress::WorkbenchProgress for MountainEnvironment {
 	async fn ReportProgress(
 		&self,
 
-		Handle:u32,
+		Handle: u32,
 
-		Report:Value,
+		Report: Value,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		let Message =
 			Report.get("message").and_then(Value::as_str).unwrap_or("");
@@ -76,12 +68,10 @@ impl Progress::WorkbenchProgress for MountainEnvironment {
 
 		let Known = crate::MainThreadWrite!(
 			self.ApplicationState.Feature.MainThread.Services.ProgressReports,
-
 			Update(&Handle.to_string(), move |Entry| {
 				if let Some(Object) = Entry.as_object_mut() {
 					Object.insert(
 						"lastReport".to_string(),
-
 						ReportForUpdate.clone(),
 					);
 				}
@@ -91,9 +81,7 @@ impl Progress::WorkbenchProgress for MountainEnvironment {
 		if Known {
 			if let Err(Error) = self.ApplicationHandle.emit_to(
 				"main",
-
 				"sky://notification/progress-update",
-
 				json!({
 					"id": Handle.to_string(),
 					"increment": M!(Float(Report, "increment", 0.0)),
@@ -102,11 +90,9 @@ impl Progress::WorkbenchProgress for MountainEnvironment {
 			) {
 				crate::dev_log!(
 					"progress",
-
 					"warn: [Progress] sky://notification/progress-update \
 					 emit failed handle={}: {}",
 					Handle,
-
 					Error
 				);
 			}
@@ -116,10 +102,12 @@ impl Progress::WorkbenchProgress for MountainEnvironment {
 	}
 
 	/// Removes the stored progress report and closes it in Sky.
-	async fn EndProgress(&self, Handle:u32) -> Result<(), Error_Common::ErrorCommon> {
+	async fn EndProgress(
+		&self,
+		Handle: u32,
+	) -> Result<(), Error_Common::ErrorCommon> {
 		let Removed = crate::MainThreadWrite!(
 			self.ApplicationState.Feature.MainThread.Services.ProgressReports,
-
 			Remove(&Handle.to_string())
 		)
 		.is_some();
@@ -127,18 +115,14 @@ impl Progress::WorkbenchProgress for MountainEnvironment {
 		if Removed {
 			if let Err(Error) = self.ApplicationHandle.emit_to(
 				"main",
-
 				"sky://notification/progress-end",
-
 				json!({ "id": Handle.to_string() }),
 			) {
 				crate::dev_log!(
 					"progress",
-
 					"warn: [Progress] sky://notification/progress-end emit \
 					 failed handle={}: {}",
 					Handle,
-
 					Error
 				);
 			}
@@ -149,13 +133,9 @@ impl Progress::WorkbenchProgress for MountainEnvironment {
 }
 
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
-
 use Common::{
 	Decoration,
 	Error::Common as Error_Common,

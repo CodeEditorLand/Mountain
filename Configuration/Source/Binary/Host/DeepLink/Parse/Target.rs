@@ -18,7 +18,6 @@
 /// One external target extracted from argv or a CLI launch flag.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Enum {
-
 	/// A filesystem path (file, directory or `.code-workspace`).
 	Path(PathBuf),
 

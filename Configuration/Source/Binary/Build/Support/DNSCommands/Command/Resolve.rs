@@ -22,76 +22,70 @@
 //!   `editor.land` zone answer so the forward allowlist entry wins.
 
 /// Returns whether `Domain` is `editor.land` or a subdomain of it.
-fn In_Editor_Land(Domain:&str) -> bool {
-
+fn In_Editor_Land(Domain: &str) -> bool {
 	let Trimmed = Domain.trim().trim_end_matches('.');
 
 	Trimmed.eq_ignore_ascii_case("editor.land")
-
 		|| Hosted::Text::Ends_Ignore_ASCII_Case::Fn(Trimmed, ".editor.land")
 }
 
 /// Returns whether `Domain` is `update.editor.land` or a subdomain of it.
-fn In_Update_Editor_Land(Domain:&str) -> bool {
-
+fn In_Update_Editor_Land(Domain: &str) -> bool {
 	let Trimmed = Domain.trim().trim_end_matches('.');
 
 	Trimmed.eq_ignore_ascii_case("update.editor.land")
-
 		|| Hosted::Text::Ends_Ignore_ASCII_Case::Fn(
 			Trimmed,
-
 			".update.editor.land",
 		)
 }
 
 /// Builds the diagnostic answer for `Domain` (no server-port check).
-pub(super) fn Answer(Domain:&str) -> DNSResolutionResult {
-
+pub(super) fn Answer(Domain: &str) -> DNSResolutionResult {
 	if In_Update_Editor_Land(Domain) {
 		return DNSResolutionResult {
-			addresses:vec!["192.0.2.1".to_string()],
+			addresses: vec!["192.0.2.1".to_string()],
 
-			domain:Domain.to_string(),
+			domain: Domain.to_string(),
 
-			error:None,
+			error: None,
 
-			record_type:"A".to_string(),
+			record_type: "A".to_string(),
 
-			succeeded:true,
+			succeeded: true,
 
-			ttl:300,
+			ttl: 300,
 		};
 	}
 
 	if In_Editor_Land(Domain) {
 		return DNSResolutionResult {
-			addresses:vec!["127.0.0.1".to_string()],
+			addresses: vec!["127.0.0.1".to_string()],
 
-			domain:Domain.to_string(),
+			domain: Domain.to_string(),
 
-			error:None,
+			error: None,
 
-			record_type:"A".to_string(),
+			record_type: "A".to_string(),
 
-			succeeded:true,
+			succeeded: true,
 
-			ttl:3600,
+			ttl: 3600,
 		};
 	}
 
 	DNSResolutionResult {
-		addresses:vec![],
+		addresses: vec![],
 
-		domain:Domain.to_string(),
+		domain: Domain.to_string(),
 
-		error:Some("Domain not in forward allowlist".to_string()),
+		error: Some("Domain not in forward allowlist".to_string()),
 
-		record_type:"A".to_string(),
+		record_type: "A".to_string(),
 
-		succeeded:false,
+		succeeded: false,
 
-		ttl:0,
+		ttl: 0,
 	}
 }
 
@@ -102,11 +96,10 @@ pub(super) fn Answer(Domain:&str) -> DNSResolutionResult {
 /// Returns `"DNS server is not running"` when `dns_port.0 == 0`.
 #[tauri::command]
 pub fn dns_resolve(
-	domain:String,
+	domain: String,
 
-	dns_port:State<DNSPort>,
+	dns_port: State<DNSPort>,
 ) -> Result<DNSResolutionResult, String> {
-
 	if dns_port.0 == 0 {
 		return Err("DNS server is not running".to_string());
 	}
@@ -124,7 +117,11 @@ mod Test {
 	/// tolerates a trailing dot, and a label boundary is required.
 	#[test]
 	fn Allowlisted_Zones_Resolve_And_Unlisted_Domains_Are_Refused() {
-		for Domain in ["update.editor.land", "update.editor.land.", "cdn.update.editor.land"] {
+		for Domain in [
+			"update.editor.land",
+			"update.editor.land.",
+			"cdn.update.editor.land",
+		] {
 			let Result = Answer(Domain);
 
 			assert!(Result.succeeded, "{Domain} should resolve");
@@ -151,10 +148,14 @@ mod Test {
 		}
 
 		// The update zone wins over the general editor.land zone.
-		assert_ne!(Answer("update.editor.land").addresses, Answer("editor.land").addresses);
+		assert_ne!(
+			Answer("update.editor.land").addresses,
+			Answer("editor.land").addresses
+		);
 
 		// A label boundary is required: noteditor.land is outside the zone.
-		for Domain in ["noteditor.land", "example.com", "editor.land.evil.test"] {
+		for Domain in ["noteditor.land", "example.com", "editor.land.evil.test"]
+		{
 			let Result = Answer(Domain);
 
 			assert!(!Result.succeeded, "{Domain} must be refused");

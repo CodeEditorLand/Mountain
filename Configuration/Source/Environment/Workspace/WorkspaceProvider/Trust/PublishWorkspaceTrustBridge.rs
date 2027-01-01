@@ -10,21 +10,25 @@
 /// the renderer's `storage.onDidChangeStorage` listener receives the merged
 /// list without a second emit here. A missing workspace or a storage failure
 /// is logged and never fails the caller.
-pub(crate) async fn Fn(Environment:&MountainEnvironment, Trusted:bool) {
-
+pub(crate) async fn Fn(Environment: &MountainEnvironment, Trusted: bool) {
 	let Uris = WorkspaceTrustWorkspaceUris(Environment);
 
 	if Uris.is_empty() {
 		return;
 	}
 
-	let Targets:Vec<String> = Uris
+	let Targets: Vec<String> = Uris
 		.iter()
 		.map(|URI| URI.trim_end_matches('/').to_ascii_lowercase())
 		.collect();
 
-	let mut Info = match Environment.GetStorageValue(true, WorkspaceTrustMementoKey).await {
-		Ok(Some(Value::String(Text))) => serde_json::from_str::<Value>(&Text).unwrap_or_else(|_| json!({})),
+	let mut Info = match Environment
+		.GetStorageValue(true, WorkspaceTrustMementoKey)
+		.await
+	{
+		Ok(Some(Value::String(Text))) => {
+			serde_json::from_str::<Value>(&Text).unwrap_or_else(|_| json!({}))
+		},
 
 		Ok(Some(Value)) if Value.is_object() => Value,
 
@@ -35,13 +39,13 @@ pub(crate) async fn Fn(Environment:&MountainEnvironment, Trusted:bool) {
 		Info = json!({});
 	}
 
-	let Before:Vec<Value> = Info
+	let Before: Vec<Value> = Info
 		.get("uriTrustInfo")
 		.and_then(Value::as_array)
 		.cloned()
 		.unwrap_or_default();
 
-	let mut Entries:Vec<Value> = Before
+	let mut Entries: Vec<Value> = Before
 		.iter()
 		.filter(|Entry| {
 			WorkspaceTrustEntryUri(Entry).map_or(true, |Existing| {
@@ -80,25 +84,19 @@ pub(crate) async fn Fn(Environment:&MountainEnvironment, Trusted:bool) {
 	if let Err(Error) = Environment
 		.UpdateStorageValue(
 			true,
-
 			WorkspaceTrustMementoKey.to_string(),
-
 			Some(Value::String(Text)),
 		)
 		.await
 	{
 		dev_log!(
 			"workspaces",
-
 			"warn: [WorkspaceProvider] Failed to publish bridge trust for '{}': {}",
-
 			WorkspaceTrustMementoKey,
-
 			Error
 		);
 	}
 }
-
 
 use std::{path::PathBuf, sync::{
 		Arc,

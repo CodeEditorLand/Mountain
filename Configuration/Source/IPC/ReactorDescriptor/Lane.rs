@@ -4,8 +4,9 @@
 //!
 //! - `ReactorDescriptorLaneEnum` names `High`, `Normal` and `Low`, mirroring
 //!   `Common::IPC::Channel::Priority::ChannelPriorityEnum`.
-//! - `From<Common::IPC::Channel::Priority::ChannelPriorityEnum>` maps each channel priority
-//!   lane one-to-one so a descriptor's lane agrees with `Channel::Priority()`.
+//! - `From<Common::IPC::Channel::Priority::ChannelPriorityEnum>` maps each
+//!   channel priority lane one-to-one so a descriptor's lane agrees with
+//!   `Channel::Priority()`.
 //!
 //! ## Limits
 //!
@@ -14,7 +15,6 @@
 /// The scheduling lanes a command descriptor can declare.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum ReactorDescriptorLaneEnum {
-
 	/// Direct user action.
 	High,
 

@@ -2,8 +2,7 @@
 
 /// Returns the first channel marked visible in `Channels`, if any.
 #[cfg(not(feature = "ReactorOutput"))]
-pub(crate) fn Fn(Channels:&ChannelsState) -> Option<String> {
-
+pub(crate) fn Fn(Channels: &ChannelsState) -> Option<String> {
 	Channels
 		.range_cloned::<String, _>(..)
 		.find(|(_, State)| State.IsVisible)
@@ -13,8 +12,7 @@ pub(crate) fn Fn(Channels:&ChannelsState) -> Option<String> {
 /// `ReactorOutput` mode: returns the first visible channel in the latest
 /// snapshot, in ascending channel-id order like the default map.
 #[cfg(feature = "ReactorOutput")]
-pub(crate) fn Fn(Channels:&ChannelsState) -> Option<String> {
-
+pub(crate) fn Fn(Channels: &ChannelsState) -> Option<String> {
 	Channels.Read(|Stored| {
 		Stored
 			.iter()
@@ -31,9 +29,7 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::IPCProviderTrait as _, SkyEvent},
 };
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
 
 use crate::{
@@ -41,5 +37,4 @@ use crate::{
 	Environment::Utility,
 	dev_log,
 };
-
 use super::super::Types::ChannelsState::TypesChannelsStateTypeType as ChannelsState;

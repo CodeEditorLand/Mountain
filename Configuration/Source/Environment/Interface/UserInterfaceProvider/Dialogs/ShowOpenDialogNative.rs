@@ -3,11 +3,10 @@
 /// Local `tauri-plugin-dialog` open picker used when the Sky dialog request
 /// fails.
 pub(crate) async fn Fn(
-	Environment:&MountainEnvironment,
+	Environment: &MountainEnvironment,
 
-	Options:Option<OpenDialog::DTOOpenDialog>,
+	Options: Option<OpenDialog::DTOOpenDialog>,
 ) -> Result<Option<Vec<PathBuf>>, Error_Common::ErrorCommon> {
-
 	let mut Builder = Environment.ApplicationHandle.dialog().file();
 
 	let (CanSelectMany, CanSelectFolders, CanSelectFiles) = match Options {
@@ -31,7 +30,7 @@ pub(crate) async fn Fn(
 			match &opts.Base.FilterList {
 				Some(filters) => {
 					for filter in filters {
-						let extensions:Vec<&str> = filter
+						let extensions: Vec<&str> = filter
 							.ExtensionList
 							.iter()
 							.map(AsRef::as_ref)
@@ -51,13 +50,11 @@ pub(crate) async fn Fn(
 							.any(|Each| Each.as_str() == "multiSelections")
 					})
 				}),
-
 				opts.CanSelectFolders.unwrap_or_else(|| {
 					opts.Properties.as_ref().is_some_and(|List| {
 						List.iter().any(|Each| Each.as_str() == "openDirectory")
 					})
 				}),
-
 				opts.CanSelectFiles.unwrap_or_else(|| {
 					!opts.Properties.as_ref().is_some_and(|List| {
 						List.iter().any(|Each| Each.as_str() == "openDirectory")
@@ -69,28 +66,32 @@ pub(crate) async fn Fn(
 		None => (false, false, true),
 	};
 
-	let PickedPaths:Option<Vec<FilePath>> =
-		Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::ExecutionLane::Background, move || {
-			if CanSelectFolders {
-				if CanSelectMany {
-					Builder.blocking_pick_folders()
+	let PickedPaths: Option<Vec<FilePath>> =
+		Hosted::Execution::Spawn::Blocking(
+			Hosted::Execution::Lane::ExecutionLane::Background,
+			move || {
+				if CanSelectFolders {
+					if CanSelectMany {
+						Builder.blocking_pick_folders()
+					} else {
+						Builder.blocking_pick_folder().map(|p| vec![p])
+					}
+				} else if CanSelectFiles {
+					if CanSelectMany {
+						Builder.blocking_pick_files()
+					} else {
+						Builder.blocking_pick_file().map(|p| vec![p])
+					}
 				} else {
-					Builder.blocking_pick_folder().map(|p| vec![p])
+					None
 				}
-			} else if CanSelectFiles {
-				if CanSelectMany {
-					Builder.blocking_pick_files()
-				} else {
-					Builder.blocking_pick_file().map(|p| vec![p])
-				}
-			} else {
-				None
-			}
-		}).await
+			},
+		)
+		.await
 		.await
 		.map_err(|Error| {
 			Error_Common::ErrorCommon::UserInterfaceInteraction {
-				Reason:format!("Dialog task failed: {}", Error),
+				Reason: format!("Dialog task failed: {}", Error),
 			}
 		})?;
 
@@ -105,11 +106,13 @@ pub(crate) async fn Fn(
 			Ok(Path) => Resolved.push(Path),
 
 			Err(_) => {
-				return Err(Error_Common::ErrorCommon::UserInterfaceInteraction {
-					Reason:String::from(
-						"Open dialog returned a non-path result",
-					),
-				});
+				return Err(
+					Error_Common::ErrorCommon::UserInterfaceInteraction {
+						Reason: String::from(
+							"Open dialog returned a non-path result",
+						),
+					},
+				);
 			},
 		}
 	}
@@ -134,22 +137,15 @@ use Common::{
 		Provider,
 	},
 };
-
 use async_trait::async_trait;
-
 use serde::Serialize;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use tauri_plugin_dialog::{DialogExt, FilePath};
-
 use tokio::time::{Duration, timeout};
 
 use super::super::super::super::{
 	MountainEnvironment::MountainEnvironment,
 	Utility,
 };
-
 use crate::dev_log;

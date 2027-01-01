@@ -2,22 +2,27 @@
 
 /// Rebuilds a `CommentThread` DTO from a stored snapshot.
 pub(crate) fn Fn(
-	Key:&str,
+	Key: &str,
 
-	Stored:&Value,
-) -> Result<Comments::DTO::Thread::CommentThread::ThreadCommentThread, Error_Common::ErrorCommon> {
-
+	Stored: &Value,
+) -> Result<
+	Comments::DTO::Thread::CommentThread::ThreadCommentThread,
+	Error_Common::ErrorCommon,
+> {
 	let URI = Stored.get("uri").map(URIText).unwrap_or_default();
 
 	let Range = Stored.get("range").cloned().unwrap_or(Value::Null);
 
 	let CommentList = match Stored.get("comments") {
-		Some(Value::Array(Items)) => <Vec<Comments::DTO::Content::Comment::ContentComment> as serde::Deserialize>::deserialize(Value::Array(Items.clone()))
+		Some(Value::Array(Items)) => <Vec<
+			Comments::DTO::Content::Comment::ContentComment,
+		> as serde::Deserialize>::deserialize(
+			Value::Array(Items.clone())
+		)
 		.map_err(|Error| {
 			Error_Common::ErrorCommon::SerializationError {
-				Description:format!(
+				Description: format!(
 					"CommentThreads['{}'].comments: {}",
-
 					Key, Error
 				),
 			}

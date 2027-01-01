@@ -5,12 +5,10 @@
 /// configuration fails.
 #[tauri::command]
 pub async fn get_configuration_data(
-	app_handle:tauri::AppHandle,
+	app_handle: tauri::AppHandle,
 ) -> Result<serde_json::Value, String> {
-
 	dev_log!(
 		"config",
-
 		"[ConfigurationBridge] Tauri command: get_configuration_data"
 	);
 
@@ -25,7 +23,6 @@ pub async fn get_configuration_data(
 
 			dev_log!(
 				"config",
-
 				"[ConfigurationBridge] Configuration data retrieved \
 				 successfully"
 			);
@@ -51,9 +48,7 @@ use Common::{
 	},
 	Environment::Requires::EnvironmentRequires as _,
 };
-
 use serde::{Deserialize, Serialize};
-
 use tauri::Manager;
 
 use crate::{

@@ -20,8 +20,7 @@
 /// # Errors
 ///
 /// Returns `Err(String)` when the path argument is missing or the read fails.
-pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-
+pub async fn Fn(Arguments: Vec<Value>) -> Result<Value, String> {
 	let Path =
 		extract_path_from_arg(Arguments.get(0).ok_or("Missing file path")?)?;
 
@@ -32,10 +31,12 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	let Bytes =
 		Port.Read(std::path::Path::new(&Path)).await.map_err(|Error| {
 			match Error {
-				Error @ Hosted::File::Port::Error::PortErrorEnum::Not_Found(_) => {
+				Error
+				@ Hosted::File::Port::Error::PortErrorEnum::Not_Found(
+					_,
+				) => {
 					format!(
 						"readFile: {} resource not found (path: {})",
-
 						Error, Path
 					)
 				},
@@ -52,9 +53,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 }
 
 use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
-
 use serde_json::{Value, json};
-
 use Hosted::File::Port::{Async, Async::PortAsync as _, Local};
 
 use crate::{

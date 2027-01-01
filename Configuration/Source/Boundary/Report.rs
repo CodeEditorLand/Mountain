@@ -8,13 +8,12 @@
 /// `Configuration/Generated/Surface/Surfaces.rs` is unreadable, or when a
 /// scanned source file is unreadable or the silent-null scan refuses it.
 #[cfg(feature = "Surface_Generated")]
-pub fn Fn(MountainRoot:&Path) -> Result<BoundarySummaryRow, String> {
-
+pub fn Fn(MountainRoot: &Path) -> Result<BoundarySummaryRow, String> {
 	let Configuration = MountainRoot.join("Configuration");
 
 	let mut Summary = BoundarySummaryRow::default();
 
-	let mut Files:Vec<PathBuf> = Vec::new();
+	let mut Files: Vec<PathBuf> = Vec::new();
 
 	for Directory in ["Source", "Override", "Generated"] {
 		super::Scan::Rust_Files::Fn(&Configuration.join(Directory), &mut Files);
@@ -39,7 +38,6 @@ pub fn Fn(MountainRoot:&Path) -> Result<BoundarySummaryRow, String> {
 	for Path in Files.iter() {
 		if std::fs::canonicalize(Path).ok().is_some_and(|Item| {
 			Some(&Item) == Own.as_ref()
-
 				|| Own_Directory
 					.as_ref()
 					.is_some_and(|Directory| Item.starts_with(Directory))
@@ -74,12 +72,10 @@ pub fn Fn(MountainRoot:&Path) -> Result<BoundarySummaryRow, String> {
 			.ok()
 			.and_then(|Rest| Rest.to_str())
 			.is_some_and(|Rest| Rest.starts_with("Source"))
-
 		{
 			for (Line, Text) in super::Scan::Facades_Of::Fn(&Text) {
 				if let Some(Root) =
 					Common::Boundary::Rule::FacadeRoot::Fn(&Text)
-
 				{
 					if Common::Boundary::Rule::FacadeAllowed::Fn(
 						&Relative, &Root,
@@ -95,7 +91,7 @@ pub fn Fn(MountainRoot:&Path) -> Result<BoundarySummaryRow, String> {
 		}
 	}
 
-	let mut Research:Vec<String> = Vec::new();
+	let mut Research: Vec<String> = Vec::new();
 
 	Common::Boundary::Files::Research_Files::Fn(MountainRoot, &mut Research);
 
@@ -113,7 +109,8 @@ pub fn Fn(MountainRoot:&Path) -> Result<BoundarySummaryRow, String> {
 		}
 	}
 
-	let Surfaces = crate::Generated_Transport_SurfaceDescriptor::By_Family("Surface");
+	let Surfaces =
+		crate::Generated_Transport_SurfaceDescriptor::By_Family("Surface");
 
 	Summary.Generated_Rows = Surfaces.len();
 
@@ -135,6 +132,5 @@ pub fn Fn(MountainRoot:&Path) -> Result<BoundarySummaryRow, String> {
 use std::path::{Path, PathBuf};
 
 use crate::Boundary::Summary::BoundarySummaryRow;
-
 #[cfg(feature = "Surface_Generated")]
 use crate::RPC::Gate;

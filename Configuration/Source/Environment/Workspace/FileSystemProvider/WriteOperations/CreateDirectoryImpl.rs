@@ -8,13 +8,12 @@
 /// Returns `Err` when path security rejects `path`, the parent is a file, or
 /// directory creation fails.
 pub(crate) async fn Fn(
-	env:&MountainEnvironment,
+	env: &MountainEnvironment,
 
-	path:&PathBuf,
+	path: &PathBuf,
 
-	recursive:bool,
+	recursive: bool,
 ) -> Result<(), Error_Common::ErrorCommon> {
-
 	Utility::PathSecurity::Fn::Fn(&env.ApplicationState, path)?;
 
 	let Port = Async::Adapter::New(Local::PortLocal::New());
@@ -28,11 +27,10 @@ pub(crate) async fn Fn(
 					.await
 					.map_err(|Error| Error_Common::ErrorCommon::from(Error))?
 					.Is_File()
-
 				{
 					return Err(Error_Common::ErrorCommon::InvalidArgument {
-						ArgumentName:"Path".to_string(),
-						Reason:format!(
+						ArgumentName: "Path".to_string(),
+						Reason: format!(
 							"Cannot create directory: parent path is a file: \
 							 {}",
 							parent_path.display()
@@ -53,7 +51,6 @@ pub(crate) async fn Fn(
 use std::path::PathBuf;
 
 use Common::Error::Common as Error_Common;
-
 use Hosted::File::Port::{Async, Async::PortAsync as _, Local};
 
 use super::super::super::super::{

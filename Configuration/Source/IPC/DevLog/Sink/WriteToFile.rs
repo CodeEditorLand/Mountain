@@ -26,8 +26,7 @@
 //!   `Common::Probe::Diagnostics`.
 
 /// Append `Line` to the session log if the sink is open.
-pub fn Fn(Line:&str) {
-
+pub fn Fn(Line: &str) {
 	let Sink = InitFileSink::Fn();
 
 	match Sink.lock() {

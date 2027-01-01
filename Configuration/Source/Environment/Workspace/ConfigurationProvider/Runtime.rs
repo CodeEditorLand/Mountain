@@ -16,9 +16,10 @@
 //!   property default.
 //! - `ExtensionProperties` is the typed registry of the scanned extensions'
 //!   `contributes.configuration` property metadata (`Type`, `Enum`, `Scope`,
-//!   `Description`); `Validate::ValueFor` checks extension-declared keys against
-//!   it after the generated model, and `ExtensionProperties::ConfigurationScopes`
-//!   projects the `configurationScopes` init rows the extension host reads.
+//!   `Description`); `Validate::ValueFor` checks extension-declared keys
+//!   against it after the generated model, and
+//!   `ExtensionProperties::ConfigurationScopes` projects the
+//!   `configurationScopes` init rows the extension host reads.
 //! - `Get::Fn` resolves a section read with the `[<language>]` overlay;
 //!   `Inspect::Fn` resolves every scope and the effective value precedence
 //!   (language-scoped memory > folder > workspace > user > default, then base

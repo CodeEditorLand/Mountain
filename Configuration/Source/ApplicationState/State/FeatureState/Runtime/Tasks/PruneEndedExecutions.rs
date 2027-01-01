@@ -2,11 +2,10 @@
 
 #[cfg(not(feature = "ReactorTasks"))]
 impl RuntimeTasksRow {
-
 	/// Evicts the oldest ended executions beyond `MaxRetainedExecutions` and
 	/// drops their stored task definitions. Active entries are never evicted.
 	pub(crate) fn PruneEndedExecutions(&self) {
-		let Ended:Vec<u64> = self
+		let Ended: Vec<u64> = self
 			.ActiveExecutions
 			.range_cloned::<u64, _>(..)
 			.filter(|(_, Entry)| {
@@ -31,7 +30,6 @@ impl RuntimeTasksRow {
 
 #[cfg(feature = "ReactorTasks")]
 impl RuntimeTasksRow {
-
 	/// Evicts the oldest ended executions beyond `MaxRetainedExecutions` and
 	/// drops their stored task definitions. Active entries are never evicted.
 	///

@@ -3,11 +3,10 @@
 /// `window:getZoom()`: returns the VS Code zoom level recorded in the
 /// workspace `WindowStateDTO`.
 pub fn Fn(
-	_ApplicationHandle:&AppHandle,
+	_ApplicationHandle: &AppHandle,
 
-	RunTime:&Arc<ApplicationRunTime>,
+	RunTime: &Arc<ApplicationRunTime>,
 ) -> Result<Value, String> {
-
 	Ok(json!(
 		RunTime
 			.Environment

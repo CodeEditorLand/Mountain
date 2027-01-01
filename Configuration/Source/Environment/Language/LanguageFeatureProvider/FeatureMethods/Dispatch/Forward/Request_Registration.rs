@@ -3,16 +3,15 @@
 /// Invokes an already resolved registration under `Method` with `[handle,
 /// Parameters...]`.
 pub(crate) async fn Fn(
-	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment: &crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	Registration:&ProviderRegistrationDTO,
+	Registration: &ProviderRegistrationDTO,
 
-	Method:&str,
+	Method: &str,
 
-	Parameters:Vec<Value>,
+	Parameters: Vec<Value>,
 ) -> Result<Option<Value>, Error_Common::ErrorCommon> {
-
-	let mut Args:Vec<Value> = Vec::with_capacity(1 + Parameters.len());
+	let mut Args: Vec<Value> = Vec::with_capacity(1 + Parameters.len());
 
 	Args.push(json!(Registration.Handle));
 
@@ -20,11 +19,8 @@ pub(crate) async fn Fn(
 
 	let response = super::super::InvokeProviderMethod::Fn(
 		Environment,
-
 		Registration,
-
 		Method,
-
 		Args,
 	)
 	.await?;
@@ -40,9 +36,7 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::ProviderType,
 };
-
 use serde_json::{Value, json};
-
 use url::Url;
 
 use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO;

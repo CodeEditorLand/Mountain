@@ -1,8 +1,10 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::KeyboardLayout::Route::Fn: Route
 
 /// Dispatches one `keyboardLayout:*` command, or `None` for an unknown command.
-pub fn Fn(Command:&str, _Arguments:&[Value]) -> Option<Result<Value, String>> {
-
+pub fn Fn(
+	Command: &str,
+	_Arguments: &[Value],
+) -> Option<Result<Value, String>> {
 	if Command == "keyboardLayout:setWaylandKeymapDefault" {
 		// Wayland-only Electron-main setting: acknowledged as a no-op on
 		// every other platform (macOS/Windows have no Wayland keymap).

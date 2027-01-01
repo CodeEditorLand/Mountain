@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::TreeViews::Update: Update
 
 impl SurfaceTreeViews {
-
 	/// Applies `Update` to the tree view under `<id>` through the owning
 	/// reactor; answers whether the view existed.
 	///
@@ -12,16 +11,15 @@ impl SurfaceTreeViews {
 	pub async fn Update(
 		&self,
 
-		id:&str,
+		id: &str,
 
-		update:impl FnOnce(&str, &mut TreeViewStateDTO) + Send + 'static,
+		update: impl FnOnce(&str, &mut TreeViewStateDTO) + Send + 'static,
 	) -> bool {
 		self.ActiveTreeViews.Update(id, update).await
 	}
 }
 
 use std::sync::Arc;
-
 
 use crate::{
 	ApplicationState::{

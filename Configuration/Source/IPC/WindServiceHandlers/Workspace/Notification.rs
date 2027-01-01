@@ -17,13 +17,12 @@
 /// Routes a notification command and returns `Some` with the handler result,
 /// or `None` when the command is not one of the four notification methods.
 pub(crate) async fn route(
-	ApplicationHandle:tauri::AppHandle,
+	ApplicationHandle: tauri::AppHandle,
 
-	command:&str,
+	command: &str,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Option<Result<Value, String>> {
-
 	Compositional::Routes! {
 		Match: command,
 

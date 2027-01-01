@@ -6,9 +6,10 @@
 /// wall-clock gap larger than 45 s that the monotonic clock did not see (the
 /// host slept between ticks).
 pub(crate) async fn Fn(
-	State:Arc<crate::ApplicationState::State::ApplicationState::StateApplicationState>,
+	State: Arc<
+		crate::ApplicationState::State::ApplicationState::StateApplicationState,
+	>,
 ) {
-
 	Register();
 
 	let Clock = Hosted::Time::System_Clock::New();
@@ -45,7 +46,6 @@ pub(crate) async fn Fn(
 		// advances while the wall clock jumps. A merely slow tick advances both
 		// clocks together and is not reported as suspend/resume.
 		let Inferred = WallGap > std::time::Duration::from_secs(45)
-
 			&& MonoGap + std::time::Duration::from_secs(10) < WallGap;
 
 		let Suspend = OSSuspend || Inferred;
@@ -68,9 +68,7 @@ pub(crate) async fn Fn(
 			{
 				match Vine::Client::Dispatch::SendNotification::Fn(
 					"cocoon-main".to_string(),
-
 					"ExtHostPower$onDidSuspend".to_string(),
-
 					json!([]),
 				)
 				.await
@@ -80,9 +78,7 @@ pub(crate) async fn Fn(
 					Err(Error) => {
 						crate::dev_log!(
 							"ipc",
-
 							"warn: [SkyEmit] Cocoon notification failed: {:?}",
-
 							Error
 						);
 					},
@@ -106,9 +102,7 @@ pub(crate) async fn Fn(
 			{
 				match Vine::Client::Dispatch::SendNotification::Fn(
 					"cocoon-main".to_string(),
-
 					"ExtHostPower$onDidResume".to_string(),
-
 					json!([]),
 				)
 				.await
@@ -118,9 +112,7 @@ pub(crate) async fn Fn(
 					Err(Error) => {
 						crate::dev_log!(
 							"ipc",
-
 							"warn: [SkyEmit] Cocoon notification failed: {:?}",
-
 							Error
 						);
 					},

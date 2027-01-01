@@ -22,11 +22,10 @@
 /// Returns `model:close requires uri` when the first argument is missing or
 /// not a string.
 pub async fn Fn(
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	let URI = Arguments
 		.first()
 		.and_then(|V| V.as_str())
@@ -39,7 +38,9 @@ pub async fn Fn(
 	RunTime.Environment.ApplicationState.Feature.Documents.Remove(URI).await;
 
 	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::DiscardReasonRow::New("Model:ModelClose"),
+		Store::Foundation::Discard::Reason::DiscardReasonRow::New(
+			"Model:ModelClose",
+		),
 	)
 }
 

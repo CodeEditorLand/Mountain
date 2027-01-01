@@ -26,11 +26,10 @@
 /// Returns an error string when the resource argument is missing or its path
 /// cannot be extracted or is empty, or when the post-save stat fails.
 pub async fn Fn(
-	_runtime:Arc<ApplicationRunTime>,
+	_runtime: Arc<ApplicationRunTime>,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	let ResourceArg = Arguments
 		.first()
 		.ok_or("textFile:save requires a resource argument")?;
@@ -61,9 +60,7 @@ pub async fn Fn(
 			#[cfg(not(feature = "ReactorBestEffort"))]
 			let _ = Vine::Client::Dispatch::SendNotification::Fn(
 				"cocoon-main".to_string(),
-
 				"$acceptModelSaved".to_string(),
-
 				json!({ "uri": URI }),
 			);
 

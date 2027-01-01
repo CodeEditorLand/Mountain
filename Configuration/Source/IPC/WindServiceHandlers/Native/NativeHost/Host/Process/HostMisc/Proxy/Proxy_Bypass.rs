@@ -19,11 +19,10 @@
 //!   supported.
 
 /// Reports whether `Host`/`Port` is excluded from proxying by `Patterns`.
-pub(crate) fn Fn(Patterns:&str, Host:&str, Port:Option<u16>) -> bool {
-
+pub(crate) fn Fn(Patterns: &str, Host: &str, Port: Option<u16>) -> bool {
 	let Host = Host
 		.trim()
-		.trim_matches(|C:char| C == '[' || C == ']')
+		.trim_matches(|C: char| C == '[' || C == ']')
 		.trim_end_matches('.')
 		.to_ascii_lowercase();
 
@@ -32,8 +31,7 @@ pub(crate) fn Fn(Patterns:&str, Host:&str, Port:Option<u16>) -> bool {
 	}
 
 	for Raw in
-		Patterns.split(|C:char| C == ',' || C == ';' || C.is_whitespace())
-
+		Patterns.split(|C: char| C == ',' || C == ';' || C.is_whitespace())
 	{
 		let Pattern = Raw.trim();
 
@@ -63,9 +61,7 @@ pub(crate) fn Fn(Patterns:&str, Host:&str, Port:Option<u16>) -> bool {
 		// Drop a trailing path unless the pattern is an IPv4 CIDR block.
 		let Without_Path = match Without_Scheme.split_once('/') {
 			Some((Before, After))
-
 				if !Before.is_empty()
-
 					&& !After.chars().all(|C| C.is_ascii_digit()) =>
 			{
 				Before
@@ -125,13 +121,11 @@ pub(crate) fn Fn(Patterns:&str, Host:&str, Port:Option<u16>) -> bool {
 }
 
 /// Splits `host:port` (or `[v6]:port`) into the host and optional port.
-fn Split_Port(Pattern:&str) -> (&str, Option<u16>) {
-
+fn Split_Port(Pattern: &str) -> (&str, Option<u16>) {
 	if let Some(Rest) = Pattern.strip_prefix('[') {
 		if let Some((Host, After)) = Rest.split_once(']') {
 			return (
 				Host,
-
 				After.strip_prefix(':').and_then(|P| P.parse::<u16>().ok()),
 			);
 		}
@@ -151,8 +145,7 @@ fn Split_Port(Pattern:&str) -> (&str, Option<u16>) {
 }
 
 /// Matches an IPv4 `a.b.c.d/len` CIDR block against a literal IPv4 host.
-fn Cidr_Matches(Pattern:&str, Host:&str) -> bool {
-
+fn Cidr_Matches(Pattern: &str, Host: &str) -> bool {
 	let Some((Network, Bits)) = Pattern.split_once('/') else {
 		return false;
 	};
@@ -179,9 +172,8 @@ fn Cidr_Matches(Pattern:&str, Host:&str) -> bool {
 }
 
 /// Parses a dotted IPv4 literal into its network-order `u32` value.
-fn Ipv4(Text:&str) -> Option<u32> {
-
-	let Parts:Vec<&str> = Text.split('.').collect();
+fn Ipv4(Text: &str) -> Option<u32> {
+	let Parts: Vec<&str> = Text.split('.').collect();
 
 	if Parts.len() != 4 {
 		return None;
@@ -251,17 +243,13 @@ mod Test {
 	fn Semicolon_And_Comma_Lists_Are_Split() {
 		assert!(Bypass(
 			"localhost;127.*;*.local,corp.example",
-
 			"printer.local",
-
 			Some(80)
 		));
 
 		assert!(Bypass(
 			"localhost;127.*;*.local,corp.example",
-
 			"corp.example",
-
 			Some(80)
 		));
 

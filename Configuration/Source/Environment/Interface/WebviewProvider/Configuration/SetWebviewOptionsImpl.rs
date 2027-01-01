@@ -3,13 +3,12 @@
 /// Configuration operations implementation for MountainEnvironment. Emits the
 /// `webview.setOptions` OTLP span.
 pub(crate) async fn Fn(
-	env:&MountainEnvironment,
+	env: &MountainEnvironment,
 
-	handle:String,
+	handle: String,
 
-	options_value:Value,
+	options_value: Value,
 ) -> Result<(), Error_Common::ErrorCommon> {
-
 	let Start = crate::IPC::DevLog::NowNano::Fn();
 
 	let Outcome =
@@ -23,16 +22,12 @@ pub(crate) async fn Fn(
 
 	crate::otel_span!(
 		Common::Generated::TelemetrySchema::Event::WebviewSetOptions.ID(),
-
 		Start,
-
 		&[
 			(
 				Common::Generated::TelemetrySchema::OTelAttributes::Handle,
-
 				handle.as_str()
 			),
-
 			(Common::Generated::TelemetrySchema::OTelAttributes::Outcome, Kind)
 		]
 	);
@@ -48,9 +43,7 @@ use Common::{
 	IPC,
 	IPC::{Provider::IPCProviderTrait as _, SkyEvent},
 };
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
 
 use super::{
@@ -60,6 +53,4 @@ use super::{
 	},
 	SetWebviewOptionsInner,
 };
-
 use crate::dev_log;
-

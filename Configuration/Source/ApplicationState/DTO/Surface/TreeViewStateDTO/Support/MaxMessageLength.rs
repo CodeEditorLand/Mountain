@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::TreeViewStateDTO::Support::MaxMessageLength: MaxMessageLength
 
 /// Maximum message length
-pub(crate) const Const:usize = 1024;
+pub(crate) const Const: usize = 1024;
 
 use std::sync::Arc;
 

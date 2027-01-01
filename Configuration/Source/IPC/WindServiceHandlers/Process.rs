@@ -4,8 +4,8 @@
 //!
 //! - `MUST` declare the Playwright automation channel (`Playwright`), the
 //!   utility process worker channel (`UtilityProcessWorker`) and the MCP
-//!   management channels (`MCP`). Remote and process tunnels are not exposed
-//!   as IPC channels: Land ships no tunnel service, tunnel CLI or GitHub
+//!   management channels (`MCP`). Remote and process tunnels are not exposed as
+//!   IPC channels: Land ships no tunnel service, tunnel CLI or GitHub
 //!   credentials, and the stock workbench owns extension tunnel providers
 //!   through `MainThreadTunnelService` over the Cocoon-backed ext-host RPC.
 //!

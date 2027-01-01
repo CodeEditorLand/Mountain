@@ -36,50 +36,47 @@
 
 /// Default bounded wait for the renderer document snapshot, in milliseconds,
 /// from the authored `DebugREPL.Snapshot.Documents` operation class.
-pub const DefaultTimeout:u64 =
+pub const DefaultTimeout: u64 =
 	Hosted::Backoff::Policy::Operation_Timeout_Milliseconds(
 		"DebugREPL.Snapshot.Documents",
 	);
 
 /// The WebView expression that reads open documents and the active editor.
 pub fn Script() -> &'static str {
-
 	Script!("Binary/Host/DebugREPL/Forms/Snapshot/Documents")
 }
 
 /// Live renderer document facts, or why they could not be read.
 pub struct Live {
-
 	/// True when the renderer exposed at least one document source.
-	pub Available:bool,
+	pub Available: bool,
 
 	/// Which renderer service answered: `models`, `editor-groups` or
 	/// `code-editor-service`.
-	pub Via:Option<String>,
+	pub Via: Option<String>,
 
 	/// Monaco model summaries: `{uri, language, line_count, version, dirty?}`.
-	pub Models:Vec<Value>,
+	pub Models: Vec<Value>,
 
 	/// Editor-group resource URIs.
-	pub Editors:Vec<String>,
+	pub Editors: Vec<String>,
 
 	/// Active editor resource URI, when known.
-	pub Active:Option<String>,
+	pub Active: Option<String>,
 
 	/// Number of editor groups reported by `EditorGroups`, when available.
-	pub Groups:Option<u64>,
+	pub Groups: Option<u64>,
 
 	/// Why live documents are unavailable (`available:false` or an eval
 	/// failure rendered as `<kind>: <message>`).
-	pub Reason:Option<String>,
+	pub Reason: Option<String>,
 }
 
 impl Live {
-
 	/// Sorted, de-duplicated open-document URIs: Monaco models first, then
 	/// editor-group resources.
 	pub fn URIs(&self) -> Vec<String> {
-		let mut URIs:Vec<String> = self
+		let mut URIs: Vec<String> = self
 			.Models
 			.iter()
 			.filter_map(|Each| {
@@ -99,7 +96,7 @@ impl Live {
 	}
 
 	/// Returns the model summary for `URI`, if the renderer reported one.
-	pub fn Model(&self, URI:&str) -> Option<&Value> {
+	pub fn Model(&self, URI: &str) -> Option<&Value> {
 		self.Models
 			.iter()
 			.find(|Each| Each.get("uri").and_then(Value::as_str) == Some(URI))
@@ -108,27 +105,26 @@ impl Live {
 
 /// Reads the live renderer's open documents and active editor via eval.
 pub fn Read() -> Live {
-
 	match super::super::Eval::Run(Script(), DefaultTimeout) {
 		Ok((_, Payload, _)) => {
 			Live {
-				Available:Payload
+				Available: Payload
 					.get("available")
 					.and_then(Value::as_bool)
 					.unwrap_or(false),
 
-				Via:Payload
+				Via: Payload
 					.get("via")
 					.and_then(Value::as_str)
 					.map(str::to_string),
 
-				Models:Payload
+				Models: Payload
 					.get("models")
 					.and_then(Value::as_array)
 					.cloned()
 					.unwrap_or_default(),
 
-				Editors:Payload
+				Editors: Payload
 					.get("editors")
 					.and_then(Value::as_array)
 					.map(|Items| {
@@ -141,15 +137,15 @@ pub fn Read() -> Live {
 					})
 					.unwrap_or_default(),
 
-				Active:Payload
+				Active: Payload
 					.get("active")
 					.and_then(Value::as_str)
 					.filter(|Each| !Each.is_empty())
 					.map(str::to_string),
 
-				Groups:Payload.get("groups").and_then(Value::as_u64),
+				Groups: Payload.get("groups").and_then(Value::as_u64),
 
-				Reason:Payload
+				Reason: Payload
 					.get("reason")
 					.and_then(Value::as_str)
 					.map(str::to_string),
@@ -158,19 +154,19 @@ pub fn Read() -> Live {
 
 		Err(Problem) => {
 			Live {
-				Available:false,
+				Available: false,
 
-				Via:None,
+				Via: None,
 
-				Models:Vec::new(),
+				Models: Vec::new(),
 
-				Editors:Vec::new(),
+				Editors: Vec::new(),
 
-				Active:None,
+				Active: None,
 
-				Groups:None,
+				Groups: None,
 
-				Reason:Some(format!("{}: {}", Problem.kind, Problem.message)),
+				Reason: Some(format!("{}: {}", Problem.kind, Problem.message)),
 			}
 		},
 	}

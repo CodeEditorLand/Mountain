@@ -1,26 +1,22 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::RegisterViewProvider: RegisterViewProvider
 
 impl WebviewsWebviewState {
-
 	/// Stores the view provider registered for `ViewID`.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
 	pub fn RegisterViewProvider(
 		&self,
 
-		ViewID:String,
+		ViewID: String,
 
-		Registration:WebviewProviderRegistration,
+		Registration: WebviewProviderRegistration,
 	) {
 		if let Err(Refusal) = self
 			.Registrations
 			.Replace_Webview(&format!("view:{ViewID}"), &Registration.Sidecar)
-
 		{
 			dev_log!(
 				"extensions",
-
 				"[WebviewState] View provider registration refused: {}",
-
 				Refusal.Message
 			);
 
@@ -41,20 +37,17 @@ impl WebviewsWebviewState {
 	pub async fn RegisterViewProvider(
 		&self,
 
-		ViewID:String,
+		ViewID: String,
 
-		Registration:WebviewProviderRegistration,
+		Registration: WebviewProviderRegistration,
 	) {
 		if let Err(Refusal) = self
 			.Registrations
 			.Replace_Webview(&format!("view:{ViewID}"), &Registration.Sidecar)
-
 		{
 			dev_log!(
 				"extensions",
-
 				"[WebviewState] View provider registration refused: {}",
-
 				Refusal.Message
 			);
 

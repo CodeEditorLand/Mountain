@@ -21,39 +21,42 @@
 ///
 /// # Errors
 /// Never returns `Err`; the `Result` matches the Tauri command call shape.
-pub(crate) async fn Fn(Reporter:&StatusReporterReporter, Interval:u64) -> Result<(), String> {
-
+pub(crate) async fn Fn(
+	Reporter: &StatusReporterReporter,
+	Interval: u64,
+) -> Result<(), String> {
 	dev_log!(
 		"lifecycle",
-
 		"[StatusReporter] Starting periodic status reporting (interval: {}s)",
-
 		Interval
 	);
 
 	let Reporter = Clone::Fn(Reporter);
 
-	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-		let mut Interval = tokio::time::interval(Duration::from_secs(Interval));
+	Hosted::Execution::Spawn::Owned(
+		Hosted::Execution::Lane::ExecutionLane::Background,
+		async move {
+			let mut Interval =
+				tokio::time::interval(Duration::from_secs(Interval));
 
-		loop {
-			Interval.tick().await;
+			loop {
+				Interval.tick().await;
 
-			match Emit::Report::Fn(&Reporter).await {
-				Ok(()) => {},
+				match Emit::Report::Fn(&Reporter).await {
+					Ok(()) => {},
 
-				Err(Error) => {
-					dev_log!(
-						"lifecycle",
-
-						"error: [StatusReporter] Periodic reporting failed: {}",
-
-						Error
-					);
-				},
+					Err(Error) => {
+						dev_log!(
+							"lifecycle",
+							"error: [StatusReporter] Periodic reporting failed: {}",
+							Error
+						);
+					},
+				}
 			}
-		}
-	}).expect("Hosted::Execution spawn requires a Tokio runtime");
+		},
+	)
+	.expect("Hosted::Execution spawn requires a Tokio runtime");
 
 	Ok(())
 }

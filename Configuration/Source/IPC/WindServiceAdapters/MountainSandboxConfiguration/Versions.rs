@@ -1,20 +1,19 @@
 /// Component version strings for the host and embedded runtime.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub(in crate::IPC::WindServiceAdapters) struct MountainSandboxConfigurationVersions {
-
+pub(in crate::IPC::WindServiceAdapters) struct MountainSandboxConfigurationVersions
+{
 	/// Mountain version string.
-	pub mountain:String,
+	pub mountain: String,
 
 	/// Electron version string.
-	pub electron:String,
+	pub electron: String,
 
 	/// Chromium version string.
-	pub chrome:String,
+	pub chrome: String,
 
 	/// Node.js version string.
-	pub node:String,
+	pub node: String,
 }
-
 
 use serde::{Deserialize, Serialize};
 

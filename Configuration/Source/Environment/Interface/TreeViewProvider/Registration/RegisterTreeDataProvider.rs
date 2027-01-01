@@ -4,9 +4,10 @@
 //!
 //! - `Fn(<Environment>, <ViewIdentifier>, <Options>) -> Result<(),
 //!   Error_Common::Enum>`: deserialises `Options` into
-//!   `Common::TreeView::DTO::Options::DTOOptionsRow`, inserts a `TreeViewStateDTO`
-//!   into `ActiveTreeViews` under `<ViewIdentifier>` with `SideCarIdentifier =
-//!   "cocoon-main"`, and emits `TreeViewCreate` with `{options, viewId}`.
+//!   `Common::TreeView::DTO::Options::DTOOptionsRow`, inserts a
+//!   `TreeViewStateDTO` into `ActiveTreeViews` under `<ViewIdentifier>` with
+//!   `SideCarIdentifier = "cocoon-main"`, and emits `TreeViewCreate` with
+//!   `{options, viewId}`.
 //! - `MUST` overwrite any existing `ActiveTreeViews` entry for the same view.
 //! - Refuses invalid options with `Error_Common::Enum::InvalidArgument {
 //!   ArgumentName: "Options" }` (mechanism: `serde_json::from_value` `Result`),
@@ -25,61 +26,58 @@
 /// Returns `Error_Common::Enum::InvalidArgument` for unparseable options and
 /// `Error_Common::Enum::UserInterfaceInteraction` when the emit fails.
 pub(crate) async fn Fn(
-	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	env: &crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	view_identifier:String,
+	view_identifier: String,
 
-	options:serde_json::Value,
+	options: serde_json::Value,
 ) -> Result<(), Error_Common::ErrorCommon> {
-
 	dev_log!(
 		"extensions",
-
 		"[TreeViewProvider] Registering data provider for view: {}",
-
 		view_identifier
 	);
 
-	let options_dto:DTOOptionsRow =
-		serde_json::from_value(options.clone()).map_err(|error| {
+	let options_dto: DTOOptionsRow = serde_json::from_value(options.clone())
+		.map_err(|error| {
 			Error_Common::ErrorCommon::InvalidArgument {
-				ArgumentName:"Options".into(),
-				Reason:error.to_string(),
+				ArgumentName: "Options".into(),
+				Reason: error.to_string(),
 			}
 		})?;
 
 	// For now, assume all extension providers come from the main sidecar.
 
 	let new_state = TreeViewStateDTO {
-		Badge:None,
+		Badge: None,
 
-		CanSelectMany:options_dto.CanSelectMany,
+		CanSelectMany: options_dto.CanSelectMany,
 
-		CheckboxStates:std::sync::Arc::new(bbtree::BBTreeMap::new()),
+		CheckboxStates: std::sync::Arc::new(bbtree::BBTreeMap::new()),
 
-		Description:None,
+		Description: None,
 
-		ExpandedNodes:std::sync::Arc::new(bbtree::BBTreeMap::new()),
+		ExpandedNodes: std::sync::Arc::new(bbtree::BBTreeMap::new()),
 
-		HasHandleDrag:options_dto.HasHandleDrag,
+		HasHandleDrag: options_dto.HasHandleDrag,
 
-		HasHandleDrop:options_dto.HasHandleDrop,
+		HasHandleDrop: options_dto.HasHandleDrop,
 
-		HasResolve:false,
+		HasResolve: false,
 
-		IsVisible:false,
+		IsVisible: false,
 
-		Message:None,
+		Message: None,
 
-		Provider:None,
+		Provider: None,
 
-		SelectedHandles:std::sync::Arc::new(Vec::new()),
+		SelectedHandles: std::sync::Arc::new(Vec::new()),
 
-		SideCarIdentifier:Some("cocoon-main".to_string()),
+		SideCarIdentifier: Some("cocoon-main".to_string()),
 
-		Title:None,
+		Title: None,
 
-		ViewIdentifier:view_identifier.clone(),
+		ViewIdentifier: view_identifier.clone(),
 	};
 
 	#[cfg(not(feature = "ReactorSurfaceState"))]
@@ -104,12 +102,11 @@ pub(crate) async fn Fn(
 	env.ApplicationHandle
 		.emit(
 			SkyEvent::Enum::TreeViewCreate.AsStr(),
-
 			json!({ "options": options, "viewId": view_identifier }),
 		)
 		.map_err(|Error| {
 			Error_Common::ErrorCommon::UserInterfaceInteraction {
-				Reason:Error.to_string(),
+				Reason: Error.to_string(),
 			}
 		})?;
 
@@ -121,9 +118,7 @@ use Common::{
 	IPC::SkyEvent,
 	TreeView::DTO::Options::DTOOptionsRow,
 };
-
 use serde_json::json;
-
 use tauri::Emitter;
 
 use crate::{

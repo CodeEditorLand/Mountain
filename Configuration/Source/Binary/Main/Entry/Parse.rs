@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Run::Fn() -> Option<Outcome::ParseOutcomeRowType>`: runs the pre-runtime boot prelude,
-//!   builds the Tokio runtime, splits argv into clap arguments and deep-link
-//!   targets, queues the targets for readiness-gated delivery, parses the CLI
-//!   verb and resolves the `Route` record.
+//! - `Run::Fn() -> Option<Outcome::ParseOutcomeRowType>`: runs the pre-runtime
+//!   boot prelude, builds the Tokio runtime, splits argv into clap arguments
+//!   and deep-link targets, queues the targets for readiness-gated delivery,
+//!   parses the CLI verb and resolves the `Route` record.
 //! - `MUST` install the panic hook before building the Tokio runtime.
 //! - `MUST` hand the filtered `CLIArgs` (program name included) to clap and
 //!   never the raw argv.

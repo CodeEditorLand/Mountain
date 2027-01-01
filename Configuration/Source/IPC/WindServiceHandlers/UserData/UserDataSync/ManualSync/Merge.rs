@@ -1,8 +1,7 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::ManualSync::Merge: fn
 
 /// `manualSync/merge`.
-pub fn Fn(Id:&str) -> Result<serde_json::Value, String> {
-
+pub fn Fn(Id: &str) -> Result<serde_json::Value, String> {
 	let mut Guard = super::super::State::Shared::Fn().lock();
 
 	let Operation = Guard

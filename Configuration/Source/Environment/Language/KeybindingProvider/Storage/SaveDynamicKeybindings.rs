@@ -11,12 +11,11 @@
 /// Returns the write error so the caller can log it; the in-memory state has
 /// already been updated.
 pub(crate) async fn Fn(
-	Path:&std::path::Path,
+	Path: &std::path::Path,
 
-	Entries:&[KeybindingEntry],
+	Entries: &[KeybindingEntry],
 ) -> Result<(), String> {
-
-	let UserEntries:Vec<&KeybindingEntry> =
+	let UserEntries: Vec<&KeybindingEntry> =
 		Entries.iter().filter(|Entry| Entry.Source.is_none()).collect();
 
 	let Bindings = serde_json::to_value(&UserEntries)
@@ -24,7 +23,6 @@ pub(crate) async fn Fn(
 
 	let Store = Hosted::Persistence::Store::Store::Open(
 		Path,
-
 		Hosted::Persistence::Options::Options::New(
 			super::super::State::DynamicKeybindingsFile::Schema,
 		),
@@ -51,17 +49,12 @@ use Common::{
 	Keybinding,
 	Keybinding::WorkbenchKeybinding as _,
 };
-
 use async_trait::async_trait;
-
 use bbtree::unsync::BBTreeMap;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
 
 use super::super::super::super::MountainEnvironment::MountainEnvironment;
-
 use crate::{
 	ApplicationState::State::FeatureState::Editor::Keybindings::{
 		KeybindingEntry::KeybindingsKeybindingEntry as KeybindingEntry,

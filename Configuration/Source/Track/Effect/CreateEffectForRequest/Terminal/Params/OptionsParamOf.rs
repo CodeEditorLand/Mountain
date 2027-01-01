@@ -10,8 +10,7 @@
 //! - Returns `null` when neither the field nor the positional value exists.
 
 /// Reads an options object from the `options` field or positional index `1`.
-pub(crate) fn Fn(Parameters:&Value) -> Value {
-
+pub(crate) fn Fn(Parameters: &Value) -> Value {
 	Parameters.get("options").cloned().unwrap_or_else(|| ValAt(Parameters, 1))
 }
 

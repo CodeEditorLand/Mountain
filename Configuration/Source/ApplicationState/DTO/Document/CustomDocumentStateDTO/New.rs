@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Document::CustomDocumentStateDTO::New: New
 
 impl DocumentCustomDocumentStateDTO {
-
 	/// Creates a new `Struct` with validation.
 	///
 	/// # Errors
@@ -9,19 +8,18 @@ impl DocumentCustomDocumentStateDTO {
 	/// Returns an error when `ViewType` exceeds 256 bytes, `SideCarIdentifier`
 	/// exceeds 128 bytes, or `URI` is empty.
 	pub fn New(
-		URI:Url,
+		URI: Url,
 
-		ViewType:String,
+		ViewType: String,
 
-		SideCarIdentifier:String,
+		SideCarIdentifier: String,
 
-		IsEditable:bool,
+		IsEditable: bool,
 	) -> Result<Self, String> {
 		// Validate ViewType length
 		if ViewType.len() > MaxViewTypeLength {
 			return Err(format!(
 				"ViewType exceeds maximum length of {} bytes",
-
 				MaxViewTypeLength
 			));
 		}
@@ -30,7 +28,6 @@ impl DocumentCustomDocumentStateDTO {
 		if SideCarIdentifier.len() > MaxSidecarIdentifierLength {
 			return Err(format!(
 				"SideCarIdentifier exceeds maximum length of {} bytes",
-
 				MaxSidecarIdentifierLength
 			));
 		}
@@ -41,8 +38,8 @@ impl DocumentCustomDocumentStateDTO {
 		}
 
 		Ok(Self {
-			BackupIdentifier:None,
-			Edits:BBTreeMap::new(),
+			BackupIdentifier: None,
+			Edits: BBTreeMap::new(),
 			IsEditable,
 			SideCarIdentifier,
 			URI,
@@ -51,17 +48,13 @@ impl DocumentCustomDocumentStateDTO {
 	}
 }
 
-
 use serde::{Deserialize, Serialize};
-
 use url::Url;
-
 use Common::Utility::URLSerializationHelper;
+use bbtree::unsync::BBTreeMap;
 
 use crate::ApplicationState::DTO::Document::CustomDocumentStateDTO::{
+	DocumentCustomDocumentStateDTO,
 	MaxSidecarIdentifierLength::Const as MaxSidecarIdentifierLength,
 	MaxViewTypeLength::Const as MaxViewTypeLength,
-	DocumentCustomDocumentStateDTO,
 };
-
-use bbtree::unsync::BBTreeMap;

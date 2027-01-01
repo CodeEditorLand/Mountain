@@ -1,14 +1,13 @@
 //! # LibraryMountain::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::New: New
 
 impl WorkspaceWorkSpaceFolderStateDTORowType {
-
 	/// Creates a new `Struct` with validation.
 	///
 	/// # Errors
 	///
 	/// Returns an error when the URI is empty, the name exceeds 256 bytes, or
 	/// the index is 100 or more.
-	pub fn New(URI:Url, Name:String, Index:usize) -> Result<Self, String> {
+	pub fn New(URI: Url, Name: String, Index: usize) -> Result<Self, String> {
 		// Validate URI is not empty
 		if URI.as_str().is_empty() {
 			return Err("URI cannot be empty".to_string());
@@ -18,7 +17,6 @@ impl WorkspaceWorkSpaceFolderStateDTORowType {
 		if Name.len() > MaxFolderNameLength {
 			return Err(format!(
 				"Folder name exceeds maximum length of {} bytes",
-
 				MaxFolderNameLength
 			));
 		}
@@ -27,7 +25,6 @@ impl WorkspaceWorkSpaceFolderStateDTORowType {
 		if Index >= MaxWorkspaceFolders {
 			return Err(format!(
 				"Folder index {} exceeds maximum workspace folders count of {}",
-
 				Index, MaxWorkspaceFolders
 			));
 		}
@@ -37,15 +34,13 @@ impl WorkspaceWorkSpaceFolderStateDTORowType {
 }
 
 use serde::{Deserialize, Serialize};
-
 use url::Url;
-
 use Common::Utility::URLSerializationHelper;
 
 use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::{
-	WorkspaceWorkSpaceFolderStateDTORowType,
 	Support::{
 		MaxFolderNameLength::Const as MaxFolderNameLength,
 		MaxWorkspaceFolders::Const as MaxWorkspaceFolders,
 	},
+	WorkspaceWorkSpaceFolderStateDTORowType,
 };

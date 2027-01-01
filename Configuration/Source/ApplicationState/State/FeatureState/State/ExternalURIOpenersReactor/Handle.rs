@@ -22,7 +22,7 @@ use super::{
 use crate::ApplicationState::State::FeatureState::State::ExternalURIOpenerRegistration::StateExternalURIOpenerRegistration as ExternalURIOpenerRegistration;
 
 /// Bounded capacity of the opener mirror actor's command mailbox.
-pub(super) const CommandCapacity:usize = 64;
+pub(super) const CommandCapacity: usize = 64;
 
 /// Cheaply cloneable handle to the legacy external URI opener mirror reactor.
 ///
@@ -38,44 +38,42 @@ pub(super) const CommandCapacity:usize = 64;
 /// directly.
 #[derive(Clone)]
 pub struct Handle {
-
 	/// Latest immutable snapshot of the opener mirror.
-	Snapshot:Latest<Arc<Snapshot>>,
+	Snapshot: Latest<Arc<Snapshot>>,
 
 	/// Handle to the lazily started actor. Shared across clones through `Arc`
 	/// so concurrent first writes initialize it exactly once.
-	Actor:Arc<OnceCell<ReactorHandle<Command>>>,
+	Actor: Arc<OnceCell<ReactorHandle<Command>>>,
 
 	/// Async gate that orders write commands issued through this handle (and
 	/// its clones). Never taken by readers.
-	WriteGate:Arc<AsyncMutex<()>>,
+	WriteGate: Arc<AsyncMutex<()>>,
 }
 
 impl Handle {
-
 	/// Creates a handle whose snapshot is an empty opener mirror.
 	///
 	/// Does not spawn a task, so it is safe to call outside a Tokio runtime
-	/// (for example from `FeatureState::State::FeatureStateStateRow::default()` in
-	/// synchronous tests). The actor starts lazily on the first async write.
+	/// (for example from `FeatureState::State::FeatureStateStateRow::default()`
+	/// in synchronous tests). The actor starts lazily on the first async write.
 	pub fn new() -> Self {
 		Self {
-			Snapshot:Latest::new(Arc::new(Snapshot {
-				ExternalURIOpeners:Default::default(),
+			Snapshot: Latest::new(Arc::new(Snapshot {
+				ExternalURIOpeners: Default::default(),
 			})),
 
-			Actor:Arc::new(OnceCell::new()),
+			Actor: Arc::new(OnceCell::new()),
 
-			WriteGate:Arc::new(AsyncMutex::new(())),
+			WriteGate: Arc::new(AsyncMutex::new(())),
 		}
 	}
 
 	/// Runs `Access` with the latest immutable snapshot.
-	pub fn Read<R>(&self, Access:impl FnOnce(&Snapshot) -> R) -> R {
+	pub fn Read<R>(&self, Access: impl FnOnce(&Snapshot) -> R) -> R {
 		let Current = self.Snapshot.borrow();
 
 		Access({
-			let Eliminated:&Snapshot = &**Current;
+			let Eliminated: &Snapshot = &**Current;
 
 			Eliminated
 		})
@@ -93,13 +91,12 @@ impl Handle {
 	pub fn read<Q, R>(
 		&self,
 
-		key:&Q,
+		key: &Q,
 
-		f:impl FnOnce(&String, &ExternalURIOpenerRegistration) -> R,
+		f: impl FnOnce(&String, &ExternalURIOpenerRegistration) -> R,
 	) -> Option<R>
 	where
 		String: Borrow<Q>,
-
 		Q: Ord + ?Sized, {
 		self.Read(|Map| {
 			Map.ExternalURIOpeners
@@ -114,18 +111,16 @@ impl Handle {
 	pub fn scan<Q, R>(
 		&self,
 
-		range:impl RangeBounds<Q>,
+		range: impl RangeBounds<Q>,
 
-		mut f:impl FnMut(&String, &ExternalURIOpenerRegistration) -> ControlFlow<R>,
+		mut f: impl FnMut(&String, &ExternalURIOpenerRegistration) -> ControlFlow<R>,
 	) -> Option<R>
 	where
 		String: Borrow<Q>,
-
 		Q: Ord + ?Sized, {
 		self.Read(|Map| {
 			for (Scheme, Registration) in
 				Map.ExternalURIOpeners.range::<Q, _>(range)
-
 			{
 				if let ControlFlow::Break(Value) = f(Scheme, Registration) {
 					return Some(Value);
@@ -138,10 +133,9 @@ impl Handle {
 
 	/// Whether the mirror holds an opener registration under `key`. Mirrors
 	/// `BBTreeMap::contains_key`.
-	pub fn contains_key<Q>(&self, key:&Q) -> bool
+	pub fn contains_key<Q>(&self, key: &Q) -> bool
 	where
 		String: Borrow<Q>,
-
 		Q: Ord + ?Sized, {
 		self.Read(|Map| Map.ExternalURIOpeners.contains_key(key))
 	}
@@ -159,9 +153,9 @@ impl Handle {
 	pub async fn Insert(
 		&self,
 
-		scheme:String,
+		scheme: String,
 
-		registration:ExternalURIOpenerRegistration,
+		registration: ExternalURIOpenerRegistration,
 	) {
 		let _ = self
 			.Dispatch(|reply| Command::Insert { scheme, registration, reply })
@@ -173,14 +167,14 @@ impl Handle {
 	pub async fn Remove(
 		&self,
 
-		scheme:String,
+		scheme: String,
 	) -> Option<ExternalURIOpenerRegistration> {
 		self.Dispatch(|reply| Command::Remove { scheme, reply }).await.flatten()
 	}
 
 	/// Removes every scheme row registered by `opener_id` through the owning
 	/// actor and returns the removed schemes in ascending order.
-	pub async fn RemoveByOpenerID(&self, opener_id:String) -> Vec<String> {
+	pub async fn RemoveByOpenerID(&self, opener_id: String) -> Vec<String> {
 		self.Dispatch(|reply| Command::RemoveByOpenerID { opener_id, reply })
 			.await
 			.unwrap_or_default()
@@ -200,7 +194,7 @@ impl Handle {
 	async fn Dispatch<R>(
 		&self,
 
-		Build:impl FnOnce(oneshot::Sender<R>) -> Command,
+		Build: impl FnOnce(oneshot::Sender<R>) -> Command,
 	) -> Option<R>
 	where
 		R: Send + 'static, {
@@ -213,7 +207,6 @@ impl Handle {
 		if Actor.send(Build(Reply)).await.is_err() {
 			dev_log!(
 				"url",
-
 				"warn: [ExternalURIOpeners] opener mirror reactor is not \
 				 accepting commands; write skipped"
 			);
@@ -237,13 +230,10 @@ impl Handle {
 					let (Actor, _Task) = spawn(
 						ExternalURIOpenersReactor::new(
 							Initial,
-
 							self.Snapshot.clone(),
 						),
-
 						CommandCapacity,
-
-						|_Event:()| {},
+						|_Event: ()| {},
 					);
 
 					Actor

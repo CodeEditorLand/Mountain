@@ -2,397 +2,373 @@
 //!
 //! ## Contract
 //!
-//! - `ROWS` MUST hold one `Row::CommandDescriptorRow` per descriptor-backed file command in strict ascending
-//!   wire order (the order of `Channel::AsStr()`), so `All::File::Fn()` emits the table
-//!   `Find::Fn` binary-searches.
-//! - A row authors only the irreducible per-command policy: the Common channel variant,
-//!   declared argument specs, result layout, handler target, capability id, runtime context
-//!   and routing contract. `wire`, `lane`, `result`, `feature_gate`, `fallback` and `cancel`
-//!   are derived from `Common::IPC::Channel` and the slice gate by `Expand::Row_Of`.
-//! - `MUST NOT` be reordered or edited to add a derived column; add the policy to
-//!   `Row::CommandDescriptorRow`/`Expand` instead.
+//! - `ROWS` MUST hold one `Row::CommandDescriptorRow` per descriptor-backed
+//!   file command in strict ascending wire order (the order of
+//!   `Channel::AsStr()`), so `All::File::Fn()` emits the table `Find::Fn`
+//!   binary-searches.
+//! - A row authors only the irreducible per-command policy: the Common channel
+//!   variant, declared argument specs, result layout, handler target,
+//!   capability id, runtime context and routing contract. `wire`, `lane`,
+//!   `result`, `feature_gate`, `fallback` and `cancel` are derived from
+//!   `Common::IPC::Channel` and the slice gate by `Expand::Row_Of`.
+//! - `MUST NOT` be reordered or edited to add a derived column; add the policy
+//!   to `Row::CommandDescriptorRow`/`Expand` instead.
 //!
 //! ## Limits
 //!
-//! - Order, wire uniqueness, non-empty metadata, argument-shape invariants and the capability
-//!   naming policy are const-evaluated by `Expand::Valid`; the runtime behavior of the named
-//!   handlers is not proven here.
+//! - Order, wire uniqueness, non-empty metadata, argument-shape invariants and
+//!   the capability naming policy are const-evaluated by `Expand::Valid`; the
+//!   runtime behavior of the named handlers is not proven here.
 
 use Reactor::Routing::Contract;
 
 use super::{ArgKind, ArgSource, ArgSpec, Context, Row};
 
 /// The authored rows, in strict ascending wire order.
-pub const ROWS:&[Row::CommandDescriptorRow] = &[
+pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::FileCloneFile,
 
-		channel:Common::IPC::Channel::Enum::FileCloneFile,
-
-		args:&[
+		args: &[
 			ArgSpec::ArgumentSpec {
-				name:"source path",
+				name: "source path",
 
-				source:ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-				kind:ArgKind::ArgumentKind::Path,
+				kind: ArgKind::ArgumentKind::Path,
 
-				required:true,
+				required: true,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"target path",
+				name: "target path",
 
-				source:ArgSource::ArgumentSource::Positional(1),
+				source: ArgSource::ArgumentSource::Positional(1),
 
-				kind:ArgKind::ArgumentKind::Path,
+				kind: ArgKind::ArgumentKind::Path,
 
-				required:true,
+				required: true,
 			},
 		],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileCloneNative::Fn",
+		target: "IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileCloneNative::Fn",
 
-		capability:"file.clone",
+		capability: "file.clone",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::FileCopy,
 
-		channel:Common::IPC::Channel::Enum::FileCopy,
-
-		args:&[
+		args: &[
 			ArgSpec::ArgumentSpec {
-				name:"source path",
+				name: "source path",
 
-				source:ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-				kind:ArgKind::ArgumentKind::Path,
+				kind: ArgKind::ArgumentKind::Path,
 
-				required:true,
+				required: true,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"target path",
+				name: "target path",
 
-				source:ArgSource::ArgumentSource::Positional(1),
+				source: ArgSource::ArgumentSource::Positional(1),
 
-				kind:ArgKind::ArgumentKind::Path,
+				kind: ArgKind::ArgumentKind::Path,
 
-				required:true,
+				required: true,
 			},
 		],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileCloneNative::Fn",
+		target: "IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileCloneNative::Fn",
 
-		capability:"file.copy",
+		capability: "file.copy",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::FileDelete,
 
-		channel:Common::IPC::Channel::Enum::FileDelete,
-
-		args:&[
+		args: &[
 			ArgSpec::ArgumentSpec {
-				name:"file path",
+				name: "file path",
 
-				source:ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-				kind:ArgKind::ArgumentKind::Path,
+				kind: ArgKind::ArgumentKind::Path,
 
-				required:true,
+				required: true,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"recursive",
+				name: "recursive",
 
-				source:ArgSource::ArgumentSource::Field { index:1, key:"recursive" },
+				source: ArgSource::ArgumentSource::Field {
+					index: 1,
+					key: "recursive",
+				},
 
-				kind:ArgKind::ArgumentKind::Bool,
+				kind: ArgKind::ArgumentKind::Bool,
 
-				required:false,
-			},
-		],
-
-		result_layout:"null",
-
-		target:"IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileDeleteNative::Fn",
-
-		capability:"file.delete",
-
-		context:Context::CommandDescriptorContext::Runtime,
-
-		contract:Contract::Request(),
-	},
-
-	Row::CommandDescriptorRow {
-
-		channel:Common::IPC::Channel::Enum::FileExists,
-
-		args:&[ArgSpec::ArgumentSpec {
-			name:"file path",
-
-			source:ArgSource::ArgumentSource::Positional(0),
-
-			kind:ArgKind::ArgumentKind::Path,
-
-			required:true,
-		}],
-
-		result_layout:"boolean",
-
-		target:"IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileExistsNative::Fn",
-
-		capability:"file.exists",
-
-		context:Context::CommandDescriptorContext::Runtime,
-
-		contract:Contract::ReadOnlyRequest(),
-	},
-
-	Row::CommandDescriptorRow {
-
-		channel:Common::IPC::Channel::Enum::FileMkdir,
-
-		args:&[ArgSpec::ArgumentSpec {
-			name:"directory path",
-
-			source:ArgSource::ArgumentSource::Positional(0),
-
-			kind:ArgKind::ArgumentKind::Path,
-
-			required:true,
-		}],
-
-		result_layout:"null",
-
-		target:"IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileMkdirNative::Fn",
-
-		capability:"file.mkdir",
-
-		context:Context::CommandDescriptorContext::Runtime,
-
-		contract:Contract::Request(),
-	},
-
-	Row::CommandDescriptorRow {
-
-		channel:Common::IPC::Channel::Enum::FileMove,
-
-		args:&[
-			ArgSpec::ArgumentSpec {
-				name:"source path",
-
-				source:ArgSource::ArgumentSource::Positional(0),
-
-				kind:ArgKind::ArgumentKind::Path,
-
-				required:true,
-			},
-
-			ArgSpec::ArgumentSpec {
-				name:"target path",
-
-				source:ArgSource::ArgumentSource::Positional(1),
-
-				kind:ArgKind::ArgumentKind::Path,
-
-				required:true,
+				required: false,
 			},
 		],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileRenameNative::Fn",
+		target: "IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileDeleteNative::Fn",
 
-		capability:"file.move",
+		capability: "file.delete",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::FileExists,
 
-		channel:Common::IPC::Channel::Enum::FileReadFile,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "file path",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"file path",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::Path,
 
-			kind:ArgKind::ArgumentKind::Path,
-
-			required:true,
+			required: true,
 		}],
 
-		result_layout:"{ \"buffer\": base64 string }",
+		result_layout: "boolean",
 
-		target:"IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileReadNative::Fn",
+		target: "IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileExistsNative::Fn",
 
-		capability:"file.read",
+		capability: "file.exists",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::FileMkdir,
 
-		channel:Common::IPC::Channel::Enum::FileReaddir,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "directory path",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"directory path",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::Path,
 
-			kind:ArgKind::ArgumentKind::Path,
-
-			required:true,
+			required: true,
 		}],
 
-		result_layout:"[[name: string, fileType: 1|2|64]]",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileReaddirNative::Fn",
+		target: "IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileMkdirNative::Fn",
 
-		capability:"file.readdir",
+		capability: "file.mkdir",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::FileMove,
 
-		channel:Common::IPC::Channel::Enum::FileRealpath,
-
-		args:&[ArgSpec::ArgumentSpec {
-			name:"path",
-
-			source:ArgSource::ArgumentSource::Positional(0),
-
-			kind:ArgKind::ArgumentKind::Path,
-
-			required:true,
-		}],
-
-		result_layout:"{ \"$mid\": 1, \"scheme\": \"file\", \"authority\": string, \"path\": string, \"query\": \"\", \"fragment\": \"\" }",
-
-		target:"IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileRealpath::Fn",
-
-		capability:"file.realpath",
-
-		context:Context::CommandDescriptorContext::Runtime,
-
-		contract:Contract::ReadOnlyRequest(),
-	},
-
-	Row::CommandDescriptorRow {
-
-		channel:Common::IPC::Channel::Enum::FileRename,
-
-		args:&[
+		args: &[
 			ArgSpec::ArgumentSpec {
-				name:"source path",
+				name: "source path",
 
-				source:ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-				kind:ArgKind::ArgumentKind::Path,
+				kind: ArgKind::ArgumentKind::Path,
 
-				required:true,
+				required: true,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"target path",
+				name: "target path",
 
-				source:ArgSource::ArgumentSource::Positional(1),
+				source: ArgSource::ArgumentSource::Positional(1),
 
-				kind:ArgKind::ArgumentKind::Path,
+				kind: ArgKind::ArgumentKind::Path,
 
-				required:true,
+				required: true,
 			},
 		],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileRenameNative::Fn",
+		target: "IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileRenameNative::Fn",
 
-		capability:"file.rename",
+		capability: "file.move",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::FileReadFile,
 
-		channel:Common::IPC::Channel::Enum::FileStat,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "file path",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"file path",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::Path,
 
-			kind:ArgKind::ArgumentKind::Path,
-
-			required:true,
+			required: true,
 		}],
 
-		result_layout:"{ \"ctime\": number, \"mtime\": number, \"size\": number, \"type\": 1|2 }",
+		result_layout: "{ \"buffer\": base64 string }",
 
-		target:"IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileStatNative::Fn",
+		target: "IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileReadNative::Fn",
 
-		capability:"file.stat",
+		capability: "file.read",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::FileReaddir,
 
-		channel:Common::IPC::Channel::Enum::FileWriteFile,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "directory path",
 
-		args:&[
+			source: ArgSource::ArgumentSource::Positional(0),
+
+			kind: ArgKind::ArgumentKind::Path,
+
+			required: true,
+		}],
+
+		result_layout: "[[name: string, fileType: 1|2|64]]",
+
+		target: "IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileReaddirNative::Fn",
+
+		capability: "file.readdir",
+
+		context: Context::CommandDescriptorContext::Runtime,
+
+		contract: Contract::ReadOnlyRequest(),
+	},
+	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::FileRealpath,
+
+		args: &[ArgSpec::ArgumentSpec {
+			name: "path",
+
+			source: ArgSource::ArgumentSource::Positional(0),
+
+			kind: ArgKind::ArgumentKind::Path,
+
+			required: true,
+		}],
+
+		result_layout: "{ \"$mid\": 1, \"scheme\": \"file\", \"authority\": string, \"path\": string, \"query\": \"\", \"fragment\": \"\" }",
+
+		target: "IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileRealpath::Fn",
+
+		capability: "file.realpath",
+
+		context: Context::CommandDescriptorContext::Runtime,
+
+		contract: Contract::ReadOnlyRequest(),
+	},
+	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::FileRename,
+
+		args: &[
 			ArgSpec::ArgumentSpec {
-				name:"file path",
+				name: "source path",
 
-				source:ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-				kind:ArgKind::ArgumentKind::Path,
+				kind: ArgKind::ArgumentKind::Path,
 
-				required:true,
+				required: true,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"file content",
+				name: "target path",
 
-				source:ArgSource::ArgumentSource::Positional(1),
+				source: ArgSource::ArgumentSource::Positional(1),
 
-				kind:ArgKind::ArgumentKind::Content,
+				kind: ArgKind::ArgumentKind::Path,
 
-				required:true,
+				required: true,
 			},
 		],
 
-		result_layout:"{ \"ctime\": number, \"mtime\": number, \"size\": number, \"type\": 1|2 }",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileWriteNative::Fn",
+		target: "IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileRenameNative::Fn",
 
-		capability:"file.write",
+		capability: "file.rename",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
+	},
+	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::FileStat,
+
+		args: &[ArgSpec::ArgumentSpec {
+			name: "file path",
+
+			source: ArgSource::ArgumentSource::Positional(0),
+
+			kind: ArgKind::ArgumentKind::Path,
+
+			required: true,
+		}],
+
+		result_layout: "{ \"ctime\": number, \"mtime\": number, \"size\": number, \"type\": 1|2 }",
+
+		target: "IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileStatNative::Fn",
+
+		capability: "file.stat",
+
+		context: Context::CommandDescriptorContext::Runtime,
+
+		contract: Contract::ReadOnlyRequest(),
+	},
+	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::FileWriteFile,
+
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "file path",
+
+				source: ArgSource::ArgumentSource::Positional(0),
+
+				kind: ArgKind::ArgumentKind::Path,
+
+				required: true,
+			},
+			ArgSpec::ArgumentSpec {
+				name: "file content",
+
+				source: ArgSource::ArgumentSource::Positional(1),
+
+				kind: ArgKind::ArgumentKind::Content,
+
+				required: true,
+			},
+		],
+
+		result_layout: "{ \"ctime\": number, \"mtime\": number, \"size\": number, \"type\": 1|2 }",
+
+		target: "IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileWriteNative::Fn",
+
+		capability: "file.write",
+
+		context: Context::CommandDescriptorContext::Runtime,
+
+		contract: Contract::Request(),
 	},
 ];

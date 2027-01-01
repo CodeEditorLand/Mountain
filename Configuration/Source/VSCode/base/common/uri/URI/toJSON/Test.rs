@@ -9,7 +9,6 @@
 /// Objects gain `$mid: 1`; an existing tag is preserved.
 #[test]
 fn StampsMidWithoutOverwriting() {
-
 	let Parsed =
 		crate::VSCode::base::common::uri::URI::parse::Fn("file:///c:/x");
 
@@ -31,7 +30,6 @@ fn StampsMidWithoutOverwriting() {
 /// Non-object values pass through without a tag.
 #[test]
 fn NonObjectsPassThrough() {
-
 	assert_eq!(Fn(json!(null)), json!(null));
 
 	assert_eq!(Fn(json!("file:///x")), json!("file:///x"));

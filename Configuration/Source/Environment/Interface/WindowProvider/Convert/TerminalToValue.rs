@@ -4,7 +4,6 @@
 pub(crate) fn Fn(
 	Terminal:&crate::ApplicationState::DTO::Surface::TerminalStateDTO::SurfaceTerminalStateDTO,
 ) -> Value {
-
 	json!({
 		"cwd": Terminal
 			.CurrentWorkingDirectory
@@ -27,20 +26,15 @@ pub(crate) fn Fn(
 	})
 }
 
-
 use Common::{
 	Configuration::{DTO::Overrides, Provider::ConfigurationProvider as _},
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Window,
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
 
 use super::super::super::super::MountainEnvironment::{

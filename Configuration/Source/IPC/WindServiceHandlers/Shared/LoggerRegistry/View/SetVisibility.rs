@@ -9,8 +9,7 @@
 //! - In-memory only; ignores a poisoned lock.
 
 /// Records `Visible` for the logger named `Name`.
-pub fn Fn(Name:String, Visible:bool) {
-
+pub fn Fn(Name: String, Visible: bool) {
 	if let Ok(mut Map) = VisibilityMap::Fn().lock() {
 		let _ = Map.insert(Name, Visible);
 	}

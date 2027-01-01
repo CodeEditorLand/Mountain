@@ -3,11 +3,10 @@
 /// The string value `Name` of a `reg query` output, when its type is
 /// `REG_SZ` or `REG_EXPAND_SZ`.
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn(
-	Text:&str,
+	Text: &str,
 
-	Name:&str,
+	Name: &str,
 ) -> Option<String> {
-
 	for Line in Text.lines() {
 		let Trimmed = Line.trim();
 
@@ -38,4 +37,3 @@ use serde_json::{Value, json};
 use tauri::{AppHandle, Manager};
 
 use crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::{ ArgBool::Fn as ArgBool, ArgString::Fn as ArgString };
-

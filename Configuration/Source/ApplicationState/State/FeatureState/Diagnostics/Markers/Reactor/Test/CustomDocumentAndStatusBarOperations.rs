@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -11,32 +10,32 @@ fn Fn() {
 	Runtime.block_on(async {
 		let State = MarkerState::default();
 
-		let Document = |ViewType:&str| {
+		let Document = |ViewType: &str| {
 			CustomDocumentStateDTO {
-				URI:Url::parse("file:///note.md").expect("url"),
-				ViewType:ViewType.to_string(),
-				SideCarIdentifier:"cocoa".to_string(),
-				IsEditable:true,
-				BackupIdentifier:None,
-				Edits:BBTreeMap::new(),
+				URI: Url::parse("file:///note.md").expect("url"),
+				ViewType: ViewType.to_string(),
+				SideCarIdentifier: "cocoa".to_string(),
+				IsEditable: true,
+				BackupIdentifier: None,
+				Edits: BBTreeMap::new(),
 			}
 		};
 
-		let StatusItem = |Text:&str| {
+		let StatusItem = |Text: &str| {
 			StatusBarDTO {
-				EntryIdentifier:"entry".to_string(),
-				ItemIdentifier:"item".to_string(),
-				ExtensionIdentifier:"ext".to_string(),
-				Name:None,
-				Text:Text.to_string(),
-				Tooltip:None,
-				HasTooltipProvider:false,
-				Command:None,
-				Color:None,
-				BackgroundColor:None,
-				IsAlignedLeft:false,
-				Priority:None,
-				AccessibilityInformation:None,
+				EntryIdentifier: "entry".to_string(),
+				ItemIdentifier: "item".to_string(),
+				ExtensionIdentifier: "ext".to_string(),
+				Name: None,
+				Text: Text.to_string(),
+				Tooltip: None,
+				HasTooltipProvider: false,
+				Command: None,
+				Color: None,
+				BackgroundColor: None,
+				IsAlignedLeft: false,
+				Priority: None,
+				AccessibilityInformation: None,
 			}
 		};
 
@@ -54,13 +53,11 @@ fn Fn() {
 
 		assert_eq!(
 			Documents.get("alpha").map(|Document| Document.ViewType.as_str()),
-
 			Some("one")
 		);
 
 		assert_eq!(
 			Documents.get("beta").map(|Document| Document.ViewType.as_str()),
-
 			Some("two")
 		);
 
@@ -74,7 +71,6 @@ fn Fn() {
 				.GetCustomDocuments()
 				.get("alpha")
 				.map(|Document| Document.ViewType.clone()),
-
 			Some("updated".to_string())
 		);
 
@@ -103,7 +99,6 @@ fn Fn() {
 
 		assert_eq!(
 			Items.get("left").map(|Item| Item.Text.as_str()),
-
 			Some("hello")
 		);
 
@@ -113,7 +108,6 @@ fn Fn() {
 
 		assert_eq!(
 			State.GetStatusBarItems().get("left").map(|Item| Item.Text.clone()),
-
 			Some("updated".to_string())
 		);
 
@@ -129,14 +123,11 @@ fn Fn() {
 	});
 }
 
-
 use url::Url;
-
 use Common::StatusBar::DTO::StatusBarDTORow as StatusBarDTO;
+use bbtree::unsync::BBTreeMap;
 
 use crate::ApplicationState::{
 	DTO::Document::CustomDocumentStateDTO::DocumentCustomDocumentStateDTO as CustomDocumentStateDTO,
 	State::FeatureState::Diagnostics::Markers::DiagnosticsMarkers as MarkerState,
 };
-
-use bbtree::unsync::BBTreeMap;

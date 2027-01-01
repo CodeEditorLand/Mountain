@@ -10,9 +10,9 @@
 //! trust/validity policy fails only because the test certificate is
 //! self-signed, which is exactly the limit this crate documents.
 
-const VSIX_BASE64:&str = "UEsDBBQAAAAIAHuwml3ZzqSXPQAAADwAAAAWAAAAZXh0ZW5zaW9uL3BhY2thZ2UuanNvbgXBUQqAIBBAwbu8bxP79TZGGwm2xbpGEN29mZdrLK32XYxMK7pOLt0JaDmEzFYfHyYEbrFeTyUzxxQT3w9QSwMEFAAAAAgAe7CaXWzqqKweAAAAHAAAABEAAABleHRlbnNpb24vbWFpbi5qc0utKMgvKinWS0wuySxLLElVsFXQ0FSwtVOorrUGAFBLAQIUABQAAAAIAHuwml3ZzqSXPQAAADwAAAAWAAAAAAAAAAAAAAAAAAAAAABleHRlbnNpb24vcGFja2FnZS5qc29uUEsBAhQAFAAAAAgAe7CaXWzqqKweAAAAHAAAABEAAAAAAAAAAAAAAAAAcQAAAGV4dGVuc2lvbi9tYWluLmpzUEsFBgAAAAACAAIAgwAAAL4AAAAAAA==";
+const VSIX_BASE64: &str = "UEsDBBQAAAAIAHuwml3ZzqSXPQAAADwAAAAWAAAAZXh0ZW5zaW9uL3BhY2thZ2UuanNvbgXBUQqAIBBAwbu8bxP79TZGGwm2xbpGEN29mZdrLK32XYxMK7pOLt0JaDmEzFYfHyYEbrFeTyUzxxQT3w9QSwMEFAAAAAgAe7CaXWzqqKweAAAAHAAAABEAAABleHRlbnNpb24vbWFpbi5qc0utKMgvKinWS0wuySxLLElVsFXQ0FSwtVOorrUGAFBLAQIUABQAAAAIAHuwml3ZzqSXPQAAADwAAAAWAAAAAAAAAAAAAAAAAAAAAABleHRlbnNpb24vcGFja2FnZS5qc29uUEsBAhQAFAAAAAgAe7CaXWzqqKweAAAAHAAAABEAAAAAAAAAAAAAAAAAcQAAAGV4dGVuc2lvbi9tYWluLmpzUEsFBgAAAAACAAIAgwAAAL4AAAAAAA==";
 
-const MANIFEST_BASE64:&str = "eyJwYWNrYWdlIjp7InNpemUiOjM0MywiZGlnZXN0cyI6eyJzaGEyNTYiOiIvZXI1WUNuYkI2U1ZMMnhmcWNxaWRCUm51Z3NTblNtN1F2Q1FaZmRheVNZPSJ9fSwiZW50cmllcyI6eyJaWGgwWlc1emFXOXVMM0JoWTJ0aFoyVXVhbk52Ymc9PSI6eyJzaXplIjo2MCwiZGlnZXN0cyI6eyJzaGEyNTYiOiJNb3ZpV21WclVUcXhORnVBMGNPQlhYR1JpTXE0Z2RtZjIweXBkYlBicnFjPSJ9fSwiWlhoMFpXNXphVzl1TDIxaGFXNHVhbk09Ijp7InNpemUiOjI4LCJkaWdlc3RzIjp7InNoYTI1NiI6IjBYYnloVGVYdW5aTU4vNVZodDNSNTNCSWpQM0I4L0FBS2drQVg4T1l2d009In19fX0=";
+const MANIFEST_BASE64: &str = "eyJwYWNrYWdlIjp7InNpemUiOjM0MywiZGlnZXN0cyI6eyJzaGEyNTYiOiIvZXI1WUNuYkI2U1ZMMnhmcWNxaWRCUm51Z3NTblNtN1F2Q1FaZmRheVNZPSJ9fSwiZW50cmllcyI6eyJaWGgwWlc1emFXOXVMM0JoWTJ0aFoyVXVhbk52Ymc9PSI6eyJzaXplIjo2MCwiZGlnZXN0cyI6eyJzaGEyNTYiOiJNb3ZpV21WclVUcXhORnVBMGNPQlhYR1JpTXE0Z2RtZjIweXBkYlBicnFjPSJ9fSwiWlhoMFpXNXphVzl1TDIxaGFXNHVhbk09Ijp7InNpemUiOjI4LCJkaWdlc3RzIjp7InNoYTI1NiI6IjBYYnloVGVYdW5aTU4vNVZodDNSNTNCSWpQM0I4L0FBS2drQVg4T1l2d009In19fX0=";
 
 /// A second detached CMS signature over the same manifest bytes, produced by
 /// OpenSSL with signed attributes (`contentType`, `signingTime`,
@@ -21,7 +21,7 @@ const MANIFEST_BASE64:&str = "eyJwYWNrYWdlIjp7InNpemUiOjM0MywiZGlnZXN0cyI6eyJzaG
 /// `vsce-sign verify` reports `SignatureIntegrityPolicy for primary signature
 /// succeeded`. This covers the signed-attrs branch (messageDigest check and
 /// RFC 5652 SET re-tagging of the DER attributes before RSA verification).
-const P7S_WITH_ATTRIBUTES_BASE64:&str = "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";
+const P7S_WITH_ATTRIBUTES_BASE64: &str = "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";
 
 /// The embedded fixture verifies end to end (CMS signature over the manifest,
 /// package digest, per-entry digests and full coverage); tampering produces
@@ -29,7 +29,6 @@ const P7S_WITH_ATTRIBUTES_BASE64:&str = "MIIF4wYJKoZIhvcNAQcCoIIF1DCCBdACAQExDTA
 /// integrity-only result as untrusted.
 #[test]
 fn verifies_signed_fixture_and_reports_tampering() {
-
 	let Vsix = STANDARD.decode(VSIX_BASE64).expect("fixture vsix base64");
 
 	let Manifest =
@@ -39,9 +38,7 @@ fn verifies_signed_fixture_and_reports_tampering() {
 
 	let Root = std::env::temp_dir().join(format!(
 		"land-vsix-signature-{}-{}",
-
 		std::process::id(),
-
 		std::time::SystemTime::now()
 			.duration_since(std::time::UNIX_EPOCH)
 			.map(|Each| Each.as_nanos())
@@ -58,10 +55,8 @@ fn verifies_signed_fixture_and_reports_tampering() {
 
 	std::fs::write(
 		&ArchivePath,
-
 		Archive_With(&[
 			(".signature.manifest", Manifest.as_slice()),
-
 			(".signature.p7s", P7s.as_slice()),
 		]),
 	)
@@ -80,7 +75,6 @@ fn verifies_signed_fixture_and_reports_tampering() {
 	// beyond-integrity check is an explicit gap, never a pass.
 	assert_eq!(
 		Report.Evaluation,
-
 		SignatureReport::TrustEvaluation {
 			Chain: SignatureReport::TrustCheck::NotEvaluated(
 				SignatureReport::TrustGap::NoRootData
@@ -109,17 +103,13 @@ fn verifies_signed_fixture_and_reports_tampering() {
 
 	assert!(
 		Report.SignerSubject.contains("Land Test Signer"),
-
 		"unexpected subject: {}",
-
 		Report.SignerSubject
 	);
 
 	assert!(
 		Report.SignerIssuer.contains("Land Test Signer"),
-
 		"unexpected issuer: {}",
-
 		Report.SignerIssuer
 	);
 
@@ -130,7 +120,6 @@ fn verifies_signed_fixture_and_reports_tampering() {
 	// Strict entry point: integrity verified, signer not anchored -> untrusted.
 	assert!(matches!(
 		Require_Trusted::Fn(&VsixPath, &ArchivePath),
-
 		Err(InstallError::ContractInstallError::SignatureUntrusted(_))
 	));
 
@@ -139,27 +128,21 @@ fn verifies_signed_fixture_and_reports_tampering() {
 	// own SHA-256 pin is accepted as `TrustedAnchor`.
 	assert!(matches!(
 		Require_Trusted::With_Anchors(&VsixPath, &ArchivePath, &[]),
-
 		Err(InstallError::ContractInstallError::SignatureUntrusted(_))
 	));
 
 	assert!(matches!(
 		Require_Trusted::With_Anchors(
 			&VsixPath,
-
 			&ArchivePath,
-
 			&["c".repeat(64)]
 		),
-
 		Err(InstallError::ContractInstallError::SignatureUntrusted(_))
 	));
 
 	let Anchored = Require_Trusted::With_Anchors(
 		&VsixPath,
-
 		&ArchivePath,
-
 		&[Report.CertificateSHA256.clone()],
 	)
 	.expect("pinned signer certificate is accepted");
@@ -185,7 +168,6 @@ fn verifies_signed_fixture_and_reports_tampering() {
 
 	assert!(matches!(
 		Verify_Signature_Archive::Fn(&TamperedPath, &ArchivePath),
-
 		Err(InstallError::ContractInstallError::SignaturePackageMismatch(_))
 	));
 
@@ -200,10 +182,8 @@ fn verifies_signed_fixture_and_reports_tampering() {
 
 	std::fs::write(
 		&BadManifestArchive,
-
 		Archive_With(&[
 			(".signature.manifest", BadManifest.as_slice()),
-
 			(".signature.p7s", P7s.as_slice()),
 		]),
 	)
@@ -211,7 +191,6 @@ fn verifies_signed_fixture_and_reports_tampering() {
 
 	assert!(matches!(
 		Verify_Signature_Archive::Fn(&VsixPath, &BadManifestArchive),
-
 		Err(InstallError::ContractInstallError::SignatureInvalid(_))
 	));
 
@@ -220,10 +199,8 @@ fn verifies_signed_fixture_and_reports_tampering() {
 
 	std::fs::write(
 		&BadP7sArchive,
-
 		Archive_With(&[
 			(".signature.manifest", Manifest.as_slice()),
-
 			(".signature.p7s", b"not a CMS structure".as_slice()),
 		]),
 	)
@@ -231,7 +208,6 @@ fn verifies_signed_fixture_and_reports_tampering() {
 
 	assert!(matches!(
 		Verify_Signature_Archive::Fn(&VsixPath, &BadP7sArchive),
-
 		Err(InstallError::ContractInstallError::SignatureInvalid(_))
 	));
 
@@ -240,14 +216,12 @@ fn verifies_signed_fixture_and_reports_tampering() {
 
 	std::fs::write(
 		&NoManifest,
-
 		Archive_With(&[(".signature.p7s", P7s.as_slice())]),
 	)
 	.expect("write archive without manifest");
 
 	assert!(matches!(
 		Verify_Signature_Archive::Fn(&VsixPath, &NoManifest),
-
 		Err(InstallError::ContractInstallError::SignatureManifestMissing(_))
 	));
 
@@ -255,14 +229,12 @@ fn verifies_signed_fixture_and_reports_tampering() {
 
 	std::fs::write(
 		&NoSignature,
-
 		Archive_With(&[(".signature.manifest", Manifest.as_slice())]),
 	)
 	.expect("write archive without p7s");
 
 	assert!(matches!(
 		Verify_Signature_Archive::Fn(&VsixPath, &NoSignature),
-
 		Err(InstallError::ContractInstallError::SignatureMissing(_))
 	));
 
@@ -273,31 +245,26 @@ fn verifies_signed_fixture_and_reports_tampering() {
 
 	assert!(matches!(
 		Verify_Signature_Archive::Fn(&VsixPath, &Garbage),
-
 		Err(InstallError::ContractInstallError::SignatureArchiveInvalid(_))
 	));
 
 	assert!(matches!(
 		Verify_Signature_Archive::Fn(
 			&VsixPath,
-
 			&Root.join("absent.signature.zip")
 		),
-
 		Err(InstallError::ContractInstallError::SourceMissing(_))
 	));
 
 	assert!(matches!(
 		Verify_Signature_Archive::Fn(&Root.join("absent.vsix"), &ArchivePath),
-
 		Err(InstallError::ContractInstallError::SourceMissing(_))
 	));
 
 	let _ = std::fs::remove_dir_all(&Root);
 }
 
-fn Archive_With(Entries:&[(&str, &[u8])]) -> Vec<u8> {
-
+fn Archive_With(Entries: &[(&str, &[u8])]) -> Vec<u8> {
 	let mut Writer = zip::ZipWriter::new(std::io::Cursor::new(Vec::new()));
 
 	let Options = zip::write::SimpleFileOptions::default();
@@ -316,7 +283,6 @@ fn Archive_With(Entries:&[(&str, &[u8])]) -> Vec<u8> {
 /// either the messageDigest attribute or the RSA signature.
 #[test]
 fn verifies_signed_attributes_fixture() {
-
 	let Vsix = STANDARD.decode(VSIX_BASE64).expect("fixture vsix base64");
 
 	let Manifest =
@@ -328,9 +294,7 @@ fn verifies_signed_attributes_fixture() {
 
 	let Root = std::env::temp_dir().join(format!(
 		"land-vsix-signature-attrs-{}-{}",
-
 		std::process::id(),
-
 		std::time::SystemTime::now()
 			.duration_since(std::time::UNIX_EPOCH)
 			.map(|Each| Each.as_nanos())
@@ -347,10 +311,8 @@ fn verifies_signed_attributes_fixture() {
 
 	std::fs::write(
 		&ArchivePath,
-
 		Archive_With(&[
 			(".signature.manifest", Manifest.as_slice()),
-
 			(".signature.p7s", P7s.as_slice()),
 		]),
 	)
@@ -365,9 +327,7 @@ fn verifies_signed_attributes_fixture() {
 
 	assert!(
 		Report.SignerSubject.contains("Land Test Signer Two"),
-
 		"unexpected subject: {}",
-
 		Report.SignerSubject
 	);
 
@@ -383,10 +343,8 @@ fn verifies_signed_attributes_fixture() {
 
 	std::fs::write(
 		&BadArchive,
-
 		Archive_With(&[
 			(".signature.manifest", BadManifest.as_slice()),
-
 			(".signature.p7s", P7s.as_slice()),
 		]),
 	)
@@ -394,7 +352,6 @@ fn verifies_signed_attributes_fixture() {
 
 	assert!(matches!(
 		Verify_Signature_Archive::Fn(&VsixPath, &BadArchive),
-
 		Err(InstallError::ContractInstallError::SignatureInvalid(_))
 	));
 
@@ -409,10 +366,8 @@ fn verifies_signed_attributes_fixture() {
 
 	std::fs::write(
 		&BadSignatureArchive,
-
 		Archive_With(&[
 			(".signature.manifest", Manifest.as_slice()),
-
 			(".signature.p7s", BadP7s.as_slice()),
 		]),
 	)
@@ -420,7 +375,6 @@ fn verifies_signed_attributes_fixture() {
 
 	assert!(matches!(
 		Verify_Signature_Archive::Fn(&VsixPath, &BadSignatureArchive),
-
 		Err(InstallError::ContractInstallError::SignatureInvalid(_))
 	));
 

@@ -6,10 +6,9 @@
 /// values and `{ previousResultId | resultId | id }` DTOs are accepted for the
 /// MainThread and legacy senders.
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures) fn Fn(
-	Payload:&Value,
+	Payload: &Value,
 ) -> Option<String> {
-
-	fn TextOf(Value:&Value) -> Option<String> {
+	fn TextOf(Value: &Value) -> Option<String> {
 		match Value {
 			Value::String(Text) if !Text.is_empty() => Some(Text.clone()),
 
@@ -44,11 +43,8 @@ use Common::{
 		Registry::ContractRegistryTrait as _,
 	},
 };
-
 use serde::Serialize;
-
 use serde_json::{Value, json};
-
 use url::Url;
 
 use crate::{

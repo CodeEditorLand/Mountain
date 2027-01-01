@@ -2,8 +2,7 @@
 
 /// Reads the extHost provider handle from a positional `[handle, ...]` array
 /// or a named `handle`/`providerHandle` field.
-pub(super) fn Fn(Params:&Value) -> Option<u32> {
-
+pub(super) fn Fn(Params: &Value) -> Option<u32> {
 	let Raw = match Params {
 		Value::Array(Items) => Items.first(),
 

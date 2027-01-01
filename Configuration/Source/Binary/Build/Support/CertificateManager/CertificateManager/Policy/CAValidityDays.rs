@@ -9,9 +9,8 @@
 //! - Constant only.
 
 impl CertificateManagerCertificateManager {
-
 	/// Certificate validity period for CA (10 years)
-	pub(crate) const CAValidityDays:i64 = 365 * 10;
+	pub(crate) const CAValidityDays: i64 = 365 * 10;
 }
 
 use super::super::CertificateManagerCertificateManager;

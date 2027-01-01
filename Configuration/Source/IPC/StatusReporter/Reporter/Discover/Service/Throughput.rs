@@ -1,9 +1,8 @@
 /// Estimated calls per second (fixed per-service estimate; no per-service
 /// throughput counter exists yet).
 pub(in crate::IPC::StatusReporter::Reporter::Discover::Service) fn Fn(
-	Service:&str,
+	Service: &str,
 ) -> f64 {
-
 	match Service {
 		"EditorService" => 1000.0,
 

@@ -43,206 +43,190 @@
 /// token). Removes the `CHANNEL_REGISTRY` entry when the stream closes so
 /// stale senders are not retained.
 pub async fn Fn(
-	Service:MountainVinegRPCService,
+	Service: MountainVinegRPCService,
 
-	ChannelID:u64,
+	ChannelID: u64,
 
-	mut Inbound:tonic::Streaming<Vine::Generated::Envelope>,
+	mut Inbound: tonic::Streaming<Vine::Generated::Envelope>,
 
-	OutTx:tokio::sync::mpsc::Sender<Vine::Generated::Envelope>,
+	OutTx: tokio::sync::mpsc::Sender<Vine::Generated::Envelope>,
 ) {
-
 	#[cfg(feature = "ReactorSessions")]
 	{
-		Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::ExecutionLane::Background, super::CocoonSession::Run(
-			Service, ChannelID, Inbound, OutTx,
-		));
+		Hosted::Execution::Spawn::Tauri(
+			Hosted::Execution::Lane::ExecutionLane::Background,
+			super::CocoonSession::Run(Service, ChannelID, Inbound, OutTx),
+		);
 
 		return;
 	}
 
 	#[cfg(not(feature = "ReactorSessions"))]
 	{
-		Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-			while let Some(FrameResult) = Inbound.next().await {
-				let Frame = M!(Take_Ok(FrameResult, F, Status, {
-					dev_log!(
-						"grpc",
+		Hosted::Execution::Spawn::Tauri(
+			Hosted::Execution::Lane::ExecutionLane::Background,
+			async move {
+				while let Some(FrameResult) = Inbound.next().await {
+					let Frame = M!(Take_Ok(FrameResult, F, Status, {
+						dev_log!(
+							"grpc",
+							"[MountainVinegRPCService] channel_id={} inbound error: {}",
+							ChannelID,
+							Status
+						);
 
-						"[MountainVinegRPCService] channel_id={} inbound error: {}",
+						break;
+					}));
 
-						ChannelID,
-
-						Status
-					);
-
-					break;
-				}));
-
-				match M!(Take_Some_Or(Frame.payload, P, continue)) {
-					Payload::Notification(N) => {
-						#[cfg(feature = "ReactorRPC")]
-						{
-							let Method = N.method.clone();
-
-							let Result_ = Service
-								.send_cocoon_notification(Request::new(N))
-								.await;
-
-							Boundary::Handle_Notification_Result(
-								Boundary::Shared(),
-
-								ChannelID,
-
-								&Method,
-
-								Result_,
-							);
-						}
-
-						#[cfg(not(feature = "ReactorRPC"))]
-						{
-							let _ = Service
-								.send_cocoon_notification(Request::new(N))
-								.await;
-						}
-					},
-					Payload::Request(R) => {
-						let RequestIdentifier = R.request_identifier;
-
-						#[cfg(feature = "ReactorRPC")]
-						let Method = R.method.clone();
-
-						let DispatchResult = Service
-							.process_cocoon_request(Request::new(R))
-							.await;
-
-						#[cfg(feature = "ReactorRPC")]
-						match &DispatchResult {
-							Ok(gRPCResponse) => {
-								if let Some(Error) =
-									&gRPCResponse.get_ref().error
-								{
-									Boundary::Request_Error_Frame(
-										Boundary::Shared(),
-
-										ChannelID,
-
-										&Method,
-
-										RequestIdentifier,
-
-										Error.code,
-
-										&Error.message,
-									);
-								}
-							},
-							Err(Status) => {
-								Boundary::Request_Failed(
-									Boundary::Shared(),
-
-									ChannelID,
-
-									&Method,
-
-									RequestIdentifier,
-
-									Status,
-								);
-							},
-						}
-
-						if OutTx
-							.send(match DispatchResult {
-								Ok(gRPCResponse) => {
-									Envelope {
-										channel_id:ChannelID,
-										payload:Some(Payload::Response(
-											gRPCResponse.into_inner(),
-										)),
-									}
-								},
-								Err(Status) => {
-									Envelope {
-										channel_id:ChannelID,
-										payload:Some(Payload::Response(
-											GenericResponse {
-												error:Some(RPCError {
-													code:Status.code() as i32,
-													data:Vec::new(),
-													message:Status
-														.message()
-														.to_string(),
-												}),
-												request_identifier:
-													RequestIdentifier,
-												result:Vec::new(),
-											},
-										)),
-									}
-								},
-							})
-							.await
-							.is_err()
-
-						{
+					match M!(Take_Some_Or(Frame.payload, P, continue)) {
+						Payload::Notification(N) => {
 							#[cfg(feature = "ReactorRPC")]
 							{
-								Boundary::Outbound_Failed(Boundary::Shared());
+								let Method = N.method.clone();
 
-								dev_log!(
-									"grpc",
+								let Result_ = Service
+									.send_cocoon_notification(Request::new(N))
+									.await;
 
-									"warn: [MountainVinegRPCService] \
-									 channel_id={} request id={} '{}': outbound \
-									 response channel closed",
+								Boundary::Handle_Notification_Result(
+									Boundary::Shared(),
 									ChannelID,
-
-									RequestIdentifier,
-
-									Method
+									&Method,
+									Result_,
 								);
 							}
 
-							break;
-						}
-					},
-					Payload::Response(_) => {
-						dev_log!(
-							"grpc",
+							#[cfg(not(feature = "ReactorRPC"))]
+							{
+								let _ = Service
+									.send_cocoon_notification(Request::new(N))
+									.await;
+							}
+						},
+						Payload::Request(R) => {
+							let RequestIdentifier = R.request_identifier;
 
-							"[MountainVinegRPCService] channel_id={} unexpected \
+							#[cfg(feature = "ReactorRPC")]
+							let Method = R.method.clone();
+
+							let DispatchResult = Service
+								.process_cocoon_request(Request::new(R))
+								.await;
+
+							#[cfg(feature = "ReactorRPC")]
+							match &DispatchResult {
+								Ok(gRPCResponse) => {
+									if let Some(Error) =
+										&gRPCResponse.get_ref().error
+									{
+										Boundary::Request_Error_Frame(
+											Boundary::Shared(),
+											ChannelID,
+											&Method,
+											RequestIdentifier,
+											Error.code,
+											&Error.message,
+										);
+									}
+								},
+								Err(Status) => {
+									Boundary::Request_Failed(
+										Boundary::Shared(),
+										ChannelID,
+										&Method,
+										RequestIdentifier,
+										Status,
+									);
+								},
+							}
+
+							if OutTx
+								.send(match DispatchResult {
+									Ok(gRPCResponse) => {
+										Envelope {
+											channel_id: ChannelID,
+											payload: Some(Payload::Response(
+												gRPCResponse.into_inner(),
+											)),
+										}
+									},
+									Err(Status) => {
+										Envelope {
+											channel_id: ChannelID,
+											payload: Some(Payload::Response(
+												GenericResponse {
+													error: Some(RPCError {
+														code: Status.code()
+															as i32,
+														data: Vec::new(),
+														message: Status
+															.message()
+															.to_string(),
+													}),
+													request_identifier:
+														RequestIdentifier,
+													result: Vec::new(),
+												},
+											)),
+										}
+									},
+								})
+								.await
+								.is_err()
+							{
+								#[cfg(feature = "ReactorRPC")]
+								{
+									Boundary::Outbound_Failed(
+										Boundary::Shared(),
+									);
+
+									dev_log!(
+										"grpc",
+										"warn: [MountainVinegRPCService] \
+									 channel_id={} request id={} '{}': outbound \
+									 response channel closed",
+										ChannelID,
+										RequestIdentifier,
+										Method
+									);
+								}
+
+								break;
+							}
+						},
+						Payload::Response(_) => {
+							dev_log!(
+								"grpc",
+								"[MountainVinegRPCService] channel_id={} unexpected \
 							 Response frame; ignored",
-							ChannelID
-						);
-					},
-					Payload::Cancel(C) => {
-						let _ = Service.cancel_operation(Request::new(C)).await;
-					},
+								ChannelID
+							);
+						},
+						Payload::Cancel(C) => {
+							let _ =
+								Service.cancel_operation(Request::new(C)).await;
+						},
+					}
 				}
-			}
 
-			crate::RPC::Cocoon::CocoonService::CHANNEL_REGISTRY::Const
-				.remove(&ChannelID);
+				crate::RPC::Cocoon::CocoonService::CHANNEL_REGISTRY::Const
+					.remove(&ChannelID);
 
-			dev_log!(
-				"grpc",
-
-				"[MountainVinegRPCService] open_channel_from_cocoon \
+				dev_log!(
+					"grpc",
+					"[MountainVinegRPCService] open_channel_from_cocoon \
 				 channel_id={} closed",
-				ChannelID
-			);
-		});
+					ChannelID
+				);
+			},
+		);
 	}
 
 	use futures_util::StreamExt;
-
 	use Vine::Generated::{Envelope, envelope::Payload};
 }
 
 use tonic::Request;
-
 use Vine::Generated::{
 	GenericResponse,
 	RPCError,
@@ -250,7 +234,6 @@ use Vine::Generated::{
 };
 
 use super::MountainVinegRPCService::MountainVinegRPCServiceMountainVinegRPCService as MountainVinegRPCService;
-
 use crate::dev_log;
 
 /// Bounded transport-boundary accounting for the Cocoon→Mountain direction.
@@ -262,7 +245,6 @@ pub(crate) mod Boundary {
 	use std::sync::atomic::{AtomicU64, Ordering};
 
 	use tonic::Status;
-
 	use Vine::Generated::Empty;
 
 	use crate::{
@@ -278,84 +260,84 @@ pub(crate) mod Boundary {
 	/// Every field is one atomic; there are no per-method maps, queues or
 	/// buffers, so memory stays constant regardless of traffic.
 	pub(crate) struct Counters {
-		NotificationFailures:AtomicU64,
+		NotificationFailures: AtomicU64,
 
-		NotificationDrops:AtomicU64,
+		NotificationDrops: AtomicU64,
 
-		RequestFailures:AtomicU64,
+		RequestFailures: AtomicU64,
 
-		RequestRejections:AtomicU64,
+		RequestRejections: AtomicU64,
 
-		OutboundFailures:AtomicU64,
+		OutboundFailures: AtomicU64,
 
-		TaskPanics:AtomicU64,
+		TaskPanics: AtomicU64,
 	}
 
 	/// Copy of one counter set for diagnostics and tests.
 	#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 	pub(crate) struct BoundarySnapshot {
-		pub(crate) NotificationFailures:u64,
+		pub(crate) NotificationFailures: u64,
 
-		pub(crate) NotificationDrops:u64,
+		pub(crate) NotificationDrops: u64,
 
-		pub(crate) RequestFailures:u64,
+		pub(crate) RequestFailures: u64,
 
-		pub(crate) RequestRejections:u64,
+		pub(crate) RequestRejections: u64,
 
-		pub(crate) OutboundFailures:u64,
+		pub(crate) OutboundFailures: u64,
 
-		pub(crate) TaskPanics:u64,
+		pub(crate) TaskPanics: u64,
 	}
 
 	impl Counters {
 		/// Build a zeroed counter set.
 		pub(crate) const fn New() -> Self {
 			Self {
-				NotificationFailures:AtomicU64::new(0),
+				NotificationFailures: AtomicU64::new(0),
 
-				NotificationDrops:AtomicU64::new(0),
+				NotificationDrops: AtomicU64::new(0),
 
-				RequestFailures:AtomicU64::new(0),
+				RequestFailures: AtomicU64::new(0),
 
-				RequestRejections:AtomicU64::new(0),
+				RequestRejections: AtomicU64::new(0),
 
-				OutboundFailures:AtomicU64::new(0),
+				OutboundFailures: AtomicU64::new(0),
 
-				TaskPanics:AtomicU64::new(0),
+				TaskPanics: AtomicU64::new(0),
 			}
 		}
 
 		/// Increment one counter and return its new value.
-		fn Bump(Counter:&AtomicU64) -> u64 {
+		fn Bump(Counter: &AtomicU64) -> u64 {
 			Counter.fetch_add(1, Ordering::Relaxed).wrapping_add(1)
 		}
 
 		/// Copy the current counter values.
 		pub(crate) fn Snapshot(&self) -> BoundarySnapshot {
 			BoundarySnapshot {
-				NotificationFailures:self
+				NotificationFailures: self
 					.NotificationFailures
 					.load(Ordering::Relaxed),
 
-				NotificationDrops:self
+				NotificationDrops: self
 					.NotificationDrops
 					.load(Ordering::Relaxed),
 
-				RequestFailures:self.RequestFailures.load(Ordering::Relaxed),
+				RequestFailures: self.RequestFailures.load(Ordering::Relaxed),
 
-				RequestRejections:self
+				RequestRejections: self
 					.RequestRejections
 					.load(Ordering::Relaxed),
 
-				OutboundFailures:self.OutboundFailures.load(Ordering::Relaxed),
+				OutboundFailures: self.OutboundFailures.load(Ordering::Relaxed),
 
-				TaskPanics:self.TaskPanics.load(Ordering::Relaxed),
+				TaskPanics: self.TaskPanics.load(Ordering::Relaxed),
 			}
 		}
 	}
 
 	/// Process-wide counters for this direction.
-	static BOUNDARY:Counters = Counters::New();
+	static BOUNDARY: Counters = Counters::New();
 
 	/// The process-wide boundary counters.
 	pub(crate) fn Shared() -> &'static Counters { &BOUNDARY }
@@ -367,33 +349,28 @@ pub(crate) mod Boundary {
 	/// Notifications are fire-and-forget: the caller keeps the channel loop
 	/// running because there is no response frame to fail.
 	pub(crate) fn Notification_Failed(
-		counters:&Counters,
+		counters: &Counters,
 
-		channel_id:u64,
+		channel_id: u64,
 
-		method:&str,
+		method: &str,
 
-		status:&Status,
+		status: &Status,
 	) {
 		Counters::Bump(&counters.NotificationFailures);
 
 		ObserveShared().RecordNotification(
 			method,
-
 			Classify::Notification(method, false),
-
 			Outcome::Failed,
 		);
 
 		dev_log!(
 			"grpc",
-
 			"warn: [MountainVinegRPCService] channel_id={} notification '{}' \
 			 failed at the transport boundary: {}",
 			channel_id,
-
 			method,
-
 			status
 		);
 	}
@@ -402,13 +379,13 @@ pub(crate) mod Boundary {
 	/// error is recorded, counted and logged, and the loop continues either
 	/// way.
 	pub(crate) fn Handle_Notification_Result(
-		counters:&Counters,
+		counters: &Counters,
 
-		channel_id:u64,
+		channel_id: u64,
 
-		method:&str,
+		method: &str,
 
-		result:Result<tonic::Response<Empty>, Status>,
+		result: Result<tonic::Response<Empty>, Status>,
 	) {
 		if let Err(Status) = result {
 			Notification_Failed(counters, channel_id, method, &Status);
@@ -417,28 +394,24 @@ pub(crate) mod Boundary {
 
 	/// Count one notification dropped by the pending cap and record it as a
 	/// failed notification outcome in the bounded ReactorRPC registry.
-	pub(crate) fn Notification_Dropped(counters:&Counters, method:&str) {
+	pub(crate) fn Notification_Dropped(counters: &Counters, method: &str) {
 		Counters::Bump(&counters.NotificationDrops);
 
 		ObserveShared().RecordNotification(
 			method,
-
 			Classify::Notification(method, false),
-
 			Outcome::Failed,
 		);
 	}
 
 	/// Count one request rejected before dispatch (duplicate in-flight id or
 	/// session full) and record it as a failed request outcome.
-	pub(crate) fn Request_Rejected(counters:&Counters, method:&str) {
+	pub(crate) fn Request_Rejected(counters: &Counters, method: &str) {
 		Counters::Bump(&counters.RequestRejections);
 
 		ObserveShared().RecordRequest(
 			method,
-
 			Classify::Request(method, false),
-
 			Outcome::Failed,
 		);
 	}
@@ -450,17 +423,17 @@ pub(crate) mod Boundary {
 	/// `-32601` is recorded as `Unknown`/`Gap` (mirroring
 	/// `ReactorRPC::Request::Finish`) and every other code as `Failed`.
 	pub(crate) fn Request_Error_Frame(
-		counters:&Counters,
+		counters: &Counters,
 
-		channel_id:u64,
+		channel_id: u64,
 
-		method:&str,
+		method: &str,
 
-		request_id:u64,
+		request_id: u64,
 
-		code:i32,
+		code: i32,
 
-		message:&str,
+		message: &str,
 	) {
 		Counters::Bump(&counters.RequestFailures);
 
@@ -480,17 +453,12 @@ pub(crate) mod Boundary {
 
 		dev_log!(
 			"grpc",
-
 			"warn: [MountainVinegRPCService] channel_id={} request id={} '{}' \
 			 answered with error frame code={}: {}",
 			channel_id,
-
 			request_id,
-
 			method,
-
 			code,
-
 			message
 		);
 	}
@@ -502,48 +470,42 @@ pub(crate) mod Boundary {
 	/// The caller still sends a structured error frame built from `status` to
 	/// the peer.
 	pub(crate) fn Request_Failed(
-		counters:&Counters,
+		counters: &Counters,
 
-		channel_id:u64,
+		channel_id: u64,
 
-		method:&str,
+		method: &str,
 
-		request_id:u64,
+		request_id: u64,
 
-		status:&Status,
+		status: &Status,
 	) {
 		Counters::Bump(&counters.RequestFailures);
 
 		ObserveShared().RecordRequest(
 			method,
-
 			Classify::Request(method, false),
-
 			Outcome::Failed,
 		);
 
 		dev_log!(
 			"grpc",
-
 			"warn: [MountainVinegRPCService] channel_id={} request id={} '{}' \
 			 failed at the transport boundary: {}",
 			channel_id,
-
 			request_id,
-
 			method,
-
 			status
 		);
 	}
 
 	/// Count one outbound frame that could not be handed to the peer.
-	pub(crate) fn Outbound_Failed(counters:&Counters) {
+	pub(crate) fn Outbound_Failed(counters: &Counters) {
 		Counters::Bump(&counters.OutboundFailures);
 	}
 
 	/// Count one session task that ended abnormally.
-	pub(crate) fn Task_Abnormal(counters:&Counters) {
+	pub(crate) fn Task_Abnormal(counters: &Counters) {
 		Counters::Bump(&counters.TaskPanics);
 	}
 }
@@ -551,7 +513,6 @@ pub(crate) mod Boundary {
 #[cfg(all(test, feature = "ReactorRPC"))]
 mod Test {
 	use tonic::{Response, Status};
-
 	use Vine::Generated::Empty;
 
 	use super::Boundary::{
@@ -565,14 +526,13 @@ mod Test {
 		Request_Rejected,
 		Task_Abnormal,
 	};
-
 	use crate::RPC::ReactorRPC::Snapshot;
 
 	/// Per-method statistics from a ledger report, or zeroed defaults.
 	fn Stats(
-		report:&Reactor::Routing::ObservationReport,
+		report: &Reactor::Routing::ObservationReport,
 
-		method:&str,
+		method: &str,
 	) -> Reactor::Routing::EndpointStats {
 		report
 			.endpoints
@@ -584,17 +544,14 @@ mod Test {
 
 	#[test]
 	fn NotificationFailureIsRecordedFailedInSharedRegistry() {
-		static LOCAL:Counters = Counters::New();
+		static LOCAL: Counters = Counters::New();
 
 		let method = "reactor-rpc-test.mountain.pump.notification";
 
 		Handle_Notification_Result(
 			&LOCAL,
-
 			11,
-
 			method,
-
 			Err(Status::invalid_argument("Method name cannot be empty")),
 		);
 
@@ -611,11 +568,8 @@ mod Test {
 		// A following success must not fail or reset the cumulative counter.
 		Handle_Notification_Result(
 			&LOCAL,
-
 			11,
-
 			method,
-
 			Ok(Response::new(Empty {})),
 		);
 
@@ -630,19 +584,15 @@ mod Test {
 
 	#[test]
 	fn RequestStatusFailureIsRecordedFailedInSharedRegistry() {
-		static LOCAL:Counters = Counters::New();
+		static LOCAL: Counters = Counters::New();
 
 		let method = "reactor-rpc-test.mountain.pump.request.status";
 
 		Request_Failed(
 			&LOCAL,
-
 			11,
-
 			method,
-
 			5,
-
 			&Status::unavailable("transport down"),
 		);
 
@@ -659,21 +609,16 @@ mod Test {
 
 	#[test]
 	fn RequestErrorFrameIsRecordedFailedInSharedRegistry() {
-		static LOCAL:Counters = Counters::New();
+		static LOCAL: Counters = Counters::New();
 
 		let method = "reactor-rpc-test.mountain.pump.request.frame";
 
 		Request_Error_Frame(
 			&LOCAL,
-
 			11,
-
 			method,
-
 			6,
-
 			-32000,
-
 			"downstream failure",
 		);
 
@@ -690,7 +635,7 @@ mod Test {
 
 	#[test]
 	fn RequestUnknownMethodFrameIsRecordedAsGap() {
-		static LOCAL:Counters = Counters::New();
+		static LOCAL: Counters = Counters::New();
 
 		let method = "reactor-rpc-test.mountain.pump.request.unknown";
 
@@ -709,7 +654,7 @@ mod Test {
 
 	#[test]
 	fn DroppedNotificationAndRejectedRequestAreRecordedFailed() {
-		static LOCAL:Counters = Counters::New();
+		static LOCAL: Counters = Counters::New();
 
 		let notification = "reactor-rpc-test.mountain.pump.dropped";
 
@@ -734,7 +679,7 @@ mod Test {
 
 	#[test]
 	fn OutboundAndTaskCountersAreFixedSizeAndCumulative() {
-		static LOCAL:Counters = Counters::New();
+		static LOCAL: Counters = Counters::New();
 
 		for _ in 0..1000 {
 			Outbound_Failed(&LOCAL);

@@ -2,24 +2,21 @@
 
 /// Expands the braced body of `${...}` starting after the opening brace.
 pub fn Fn(
-	Chars:&[char],
+	Chars: &[char],
 
-	Start:usize,
+	Start: usize,
 
-	Context:&SnippetContext::MainThreadEditorsSnippetContext,
+	Context: &SnippetContext::MainThreadEditorsSnippetContext,
 ) -> (String, usize) {
-
 	let mut Index = Start;
 
 	while Index < Chars.len()
-
 		&& (Chars[Index].is_ascii_alphanumeric() || Chars[Index] == '_')
-
 	{
 		Index += 1;
 	}
 
-	let Name:String = Chars[Start..Index].iter().collect();
+	let Name: String = Chars[Start..Index].iter().collect();
 
 	let Some(Next) = Chars.get(Index).copied() else {
 		return (String::new(), Index);
@@ -30,7 +27,6 @@ pub fn Fn(
 			(
 				super::ExpandSnippetVariable::Fn(&Name, Context)
 					.unwrap_or_default(),
-
 				Index + 1,
 			)
 		},
@@ -61,7 +57,6 @@ pub fn Fn(
 
 			(
 				super::TransformSnippet::Fn(&Value, &Regex, &Format, &Options),
-
 				End,
 			)
 		},
@@ -73,8 +68,7 @@ pub fn Fn(
 /// Reads the first choice of a `${name|a,b,c|}` placeholder, honoring
 /// backslash-escaped `,`, `|` and `\`, and returns it with the index after the
 /// closing `|` (and `}` when present).
-fn ReadFirstChoice(Chars:&[char], Start:usize) -> (String, usize) {
-
+fn ReadFirstChoice(Chars: &[char], Start: usize) -> (String, usize) {
 	let mut Out = String::new();
 
 	let mut Index = Start;
@@ -134,7 +128,7 @@ mod Test {
 			"file:///work/demo.ts",
 		);
 
-		let Choices:Vec<char> = "1|one\\,two,three|}".chars().collect();
+		let Choices: Vec<char> = "1|one\\,two,three|}".chars().collect();
 
 		let (Text, End) = super::Fn(&Choices, 0, &Context);
 
@@ -142,7 +136,7 @@ mod Test {
 
 		assert_eq!(End, Choices.len());
 
-		let Transform:Vec<char> =
+		let Transform: Vec<char> =
 			r"TM_FILENAME/(.*)\..+$/${1:/upcase}/".chars().collect();
 
 		let (Text, End) = super::Fn(&Transform, 0, &Context);
@@ -154,10 +148,8 @@ mod Test {
 		assert_eq!(
 			super::super::ExpandSnippet::Fn(
 				"${TM_FILENAME/(.*)\\..+$/$1/}",
-
 				&Context
 			),
-
 			"demo"
 		);
 	}

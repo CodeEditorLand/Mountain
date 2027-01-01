@@ -1,8 +1,7 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Wire::Locations: fn
 
 /// Maps an extHost location or `LocationLink` DTO array to typed locations.
-pub(crate) fn Fn(Value:&Value) -> Option<Vec<LocationDTO::DTOLocation>> {
-
+pub(crate) fn Fn(Value: &Value) -> Option<Vec<LocationDTO::DTOLocation>> {
 	Value
 		.as_array()?
 		.iter()
@@ -20,11 +19,11 @@ pub(crate) fn Fn(Value:&Value) -> Option<Vec<LocationDTO::DTOLocation>> {
 				.or_else(|| Object.get("targetRange").and_then(FlatRange))?;
 
 			Some(LocationDTO::DTOLocation {
-				Range:RangeDTO::DTORange {
+				Range: RangeDTO::DTORange {
 					EndColumn,
-					EndLineNumber:EndLine,
+					EndLineNumber: EndLine,
 					StartColumn,
-					StartLineNumber:StartLine,
+					StartLineNumber: StartLine,
 				},
 
 				URI,
@@ -39,9 +38,7 @@ use Common::LanguageFeature::DTO::{
 	Range as RangeDTO,
 	TextEdit as TextEditDTO,
 };
-
 use serde_json::{Map, Value, json};
-
 use url::Url;
 
 use super::{super::RangeWire::FlatRange::Fn as FlatRange, URLOf::Fn as URLOf};

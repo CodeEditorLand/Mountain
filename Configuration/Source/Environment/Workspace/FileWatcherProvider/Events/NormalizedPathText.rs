@@ -2,8 +2,7 @@
 
 /// Normalizes a path for textual base-root comparison (separators, Windows
 /// extended-length prefixes and UNC spelling).
-pub(crate) fn Fn(Path:&std::path::Path) -> String {
-
+pub(crate) fn Fn(Path: &std::path::Path) -> String {
 	let mut Text = Hosted::Path::Slash::Fn(&Path.to_string_lossy());
 
 	// Windows extended-length prefixes (`\\?\C:\...` / `\\?\UNC\...`) are
@@ -22,7 +21,11 @@ pub(crate) fn Fn(Path:&std::path::Path) -> String {
 	Text
 }
 
-use std::{path::PathBuf, sync::{Arc, Mutex}, time::{Duration, Instant}};
+use std::{
+	path::PathBuf,
+	sync::{Arc, Mutex},
+	time::{Duration, Instant},
+};
 
 use Common::{
 	Environment::Requires::EnvironmentRequires as _,
@@ -31,15 +34,10 @@ use Common::{
 	IPC,
 	IPC::{Provider::IPCProviderTrait as _, SkyEvent},
 };
-
 use async_trait::async_trait;
-
 use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};
-
 use serde_json::json;
-
 use tokio::sync::mpsc as TokioMPSC;
 
 use super::super::super::super::MountainEnvironment::MountainEnvironment;
-
 use crate::dev_log;

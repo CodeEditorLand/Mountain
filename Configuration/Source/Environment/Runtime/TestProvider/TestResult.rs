@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `TestProviderTestResultRowType` records one test outcome: `TestIdentifier`, `FullName`, `Status`,
-//!   optional `DurationMs`, `ErrorMessage` and `StackTrace`.
+//! - `TestProviderTestResultRowType` records one test outcome:
+//!   `TestIdentifier`, `FullName`, `Status`, optional `DurationMs`,
+//!   `ErrorMessage` and `StackTrace`.
 //!
 //! ## Limits
 //!
@@ -16,24 +17,23 @@
 /// optional duration, and optional error details populated on failure.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TestProviderTestResultRowType {
-
 	/// Unique identifier for this test within its controller.
-	pub TestIdentifier:String,
+	pub TestIdentifier: String,
 
 	/// Fully-qualified human-readable test name.
-	pub FullName:String,
+	pub FullName: String,
 
 	/// Execution status (Passed, Failed, Skipped, Errored).
-	pub Status:TestRunStatus::TestProviderTestRunStatusEnumType,
+	pub Status: TestRunStatus::TestProviderTestRunStatusEnumType,
 
 	/// Execution duration in milliseconds, if measured.
-	pub DurationMs:Option<u64>,
+	pub DurationMs: Option<u64>,
 
 	/// Error message string, populated on failure.
-	pub ErrorMessage:Option<String>,
+	pub ErrorMessage: Option<String>,
 
 	/// Stack trace string, populated on failure.
-	pub StackTrace:Option<String>,
+	pub StackTrace: Option<String>,
 }
 
 use serde::{Deserialize, Serialize};

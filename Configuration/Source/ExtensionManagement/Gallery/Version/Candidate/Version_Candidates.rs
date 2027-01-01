@@ -3,10 +3,10 @@
 /// Every version candidate named by an entry's `allVersions` (object map or
 /// array), falling back to the entry's own `version`.
 pub(in crate::ExtensionManagement::Gallery) fn Fn(
-	Entry:&Value,
+	Entry: &Value,
 ) -> Vec<Version_Candidate::CandidateVersion_Candidate> {
-
-	let mut Out:Vec<Version_Candidate::CandidateVersion_Candidate> = Vec::new();
+	let mut Out: Vec<Version_Candidate::CandidateVersion_Candidate> =
+		Vec::new();
 
 	match Entry.get("allVersions") {
 		Some(Value::Object(All)) => {
@@ -36,9 +36,7 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 					_ => {
 						Push_Candidate::Fn(
 							&mut Out,
-
 							Key.as_str(),
-
 							&Value::Null,
 						);
 					},

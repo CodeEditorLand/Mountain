@@ -10,6 +10,6 @@
 //! - Written once; later calls leave the cell unchanged.
 
 /// Per-spawn WebSocket port cell, filled once by `InitializeWsConfig`.
-pub(crate) static Const:OnceLock<u16> = OnceLock::new();
+pub(crate) static Const: OnceLock<u16> = OnceLock::new();
 
 use std::sync::OnceLock;

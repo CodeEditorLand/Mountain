@@ -44,37 +44,36 @@
 #[derive(Serialize, Deserialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]
 pub struct DocumentDocumentStateDTO {
-
 	/// The unique resource identifier for this document.
 	#[serde(rename = "uri", alias = "uRI", with = "URLSerializationHelper")]
-	pub URI:Url,
+	pub URI: Url,
 
 	/// The VS Code language identifier (e.g., "rust", "typescript").
 	#[serde(skip_serializing_if = "String::is_empty")]
-	pub LanguageIdentifier:String,
+	pub LanguageIdentifier: String,
 
 	/// The version number, incremented on each change from the client.
-	pub Version:i64,
+	pub Version: i64,
 
 	/// The content of the document, split into lines.
-	pub Lines:Vec<String>,
+	pub Lines: Vec<String>,
 
 	/// The detected end-of-line sequence (e.g., `\n` or `\r\n`).
 	#[serde(rename = "eol", alias = "eOL")]
-	pub EOL:String,
+	pub EOL: String,
 
 	/// A flag indicating if the in-memory version has unsaved changes.
-	pub IsDirty:bool,
+	pub IsDirty: bool,
 
 	/// Whether the document is read-only (from disk permissions or the host).
 	#[serde(default)]
-	pub IsReadonly:bool,
+	pub IsReadonly: bool,
 
 	/// The detected file encoding (e.g., "utf8").
-	pub Encoding:String,
+	pub Encoding: String,
 
 	/// An internal version number, used for tracking changes within the host.
-	pub VersionIdentifier:i64,
+	pub VersionIdentifier: i64,
 }
 
 pub mod ApplyOutcome;
@@ -95,11 +94,8 @@ pub mod ApplyChanges;
 mod Test;
 
 use Common::{Error::Common as Error_Common, Utility::URLSerializationHelper};
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::Value;
-
 use url::Url;
 
 use crate::{

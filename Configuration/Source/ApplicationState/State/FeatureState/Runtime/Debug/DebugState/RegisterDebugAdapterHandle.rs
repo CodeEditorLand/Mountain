@@ -2,14 +2,13 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl DebugDebugStateRow {
-
 	/// Records the ext-host debug adapter handle allocated for `SessionID`.
 	pub fn RegisterDebugAdapterHandle(
 		&self,
 
-		SessionID:&str,
+		SessionID: &str,
 
-		Handle:u32,
+		Handle: u32,
 	) -> Result<(), String> {
 		let _ = self.DebugAdapterHandles.insert(SessionID.to_string(), Handle);
 
@@ -19,14 +18,13 @@ impl DebugDebugStateRow {
 
 #[cfg(feature = "ReactorDebug")]
 impl DebugDebugStateRow {
-
 	/// Records the ext-host debug adapter handle allocated for `SessionID`.
 	pub async fn RegisterDebugAdapterHandle(
 		&self,
 
-		SessionID:&str,
+		SessionID: &str,
 
-		Handle:u32,
+		Handle: u32,
 	) -> Result<(), String> {
 		self.Sessions.RegisterAdapterHandle(SessionID, Handle).await;
 
@@ -35,9 +33,9 @@ impl DebugDebugStateRow {
 }
 
 use std::sync::{
-		Arc,
-		atomic::{AtomicU64, Ordering},
-	};
+	Arc,
+	atomic::{AtomicU64, Ordering},
+};
 
 use parking_lot::Mutex;
 

@@ -23,40 +23,37 @@
 
 /// Builds the vanilla `IConfigurationInitData` payload from raw settings maps.
 pub(crate) fn Fn(
-	Merged:&Value,
+	Merged: &Value,
 
-	User:&Value,
+	User: &Value,
 
-	Workspace:&Value,
+	Workspace: &Value,
 
-	Folders:&[(Value, Value)],
+	Folders: &[(Value, Value)],
 ) -> Value {
-
 	ConfigurationData(Merged, User, Workspace, Folders, &[])
 }
 
 /// Builds the vanilla `IConfigurationInitData` payload with the
 /// `configurationScopes` extension-scope projection.
 pub(crate) fn ConfigurationData(
-	Merged:&Value,
+	Merged: &Value,
 
-	User:&Value,
+	User: &Value,
 
-	Workspace:&Value,
+	Workspace: &Value,
 
-	Folders:&[(Value, Value)],
+	Folders: &[(Value, Value)],
 
-	Configuration_Scopes:&[(String, String)],
+	Configuration_Scopes: &[(String, String)],
 ) -> Value {
-
 	let Empty = || json!({ "contents": {}, "keys": [], "overrides": [] });
 
-	let FoldersWire:Vec<Value> = Folders
+	let FoldersWire: Vec<Value> = Folders
 		.iter()
 		.map(|(URI, Settings)| {
 			json!([
 				URI,
-
 				crate::Environment::ConfigurationProvider::Runtime::ModelOf::Fn(
 					Settings
 				)

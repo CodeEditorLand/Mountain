@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `BoundarySummaryRow`: the boundary report fields (files scanned, forbidden refs, the
-//!   generated row counts, silent-null count, plane declaration).
+//! - `BoundarySummaryRow`: the boundary report fields (files scanned, forbidden
+//!   refs, the generated row counts, silent-null count, plane declaration).
 //! - `Struct::Passed()`: no forbidden references, files, dependencies, local
 //!   ledgers or facades, `Silent == 0`, `Generated_Rows > 0`,
 //!   `Generated_Candidate_Rows == 0` and `Plane_Declared`.
@@ -19,38 +19,37 @@
 #[cfg(feature = "Surface_Generated")]
 #[derive(Clone, Debug, Default)]
 pub struct BoundarySummaryRow {
-
 	/// Product source files scanned.
-	pub Files_Scanned:usize,
+	pub Files_Scanned: usize,
 
 	/// `file:line: token` rows where a code line references a forbidden token.
-	pub Forbidden_Refs:Vec<String>,
+	pub Forbidden_Refs: Vec<String>,
 
 	/// `Keys`/`Research` files found under `Configuration` or `Source`.
-	pub Research_Files:Vec<String>,
+	pub Research_Files: Vec<String>,
 
 	/// Forbidden dependency names declared in `Cargo.toml`.
-	pub Research_Deps:Vec<String>,
+	pub Research_Deps: Vec<String>,
 
 	/// Local classification ledgers that must never live in the product tree.
-	pub Local_Ledgers:Vec<String>,
+	pub Local_Ledgers: Vec<String>,
 
 	/// `pub use` facade lines under `Configuration/Source` (must be none).
-	pub Facades:Vec<String>,
+	pub Facades: Vec<String>,
 
 	/// Generated surface rows in
 	/// `Configuration/Generated/Surface/Surfaces.rs`.
-	pub Generated_Rows:usize,
+	pub Generated_Rows: usize,
 
 	/// Generated rows whose `State` is `Generated` (legacy candidate-derived;
 	/// 0 when every row is `ProductTile`).
-	pub Generated_Candidate_Rows:usize,
+	pub Generated_Candidate_Rows: usize,
 
 	/// Whether `README.md` declares the Product plane.
-	pub Plane_Declared:bool,
+	pub Plane_Declared: bool,
 
 	/// Silent-null scan count over `Configuration/Source`.
-	pub Silent:usize,
+	pub Silent: usize,
 }
 
 #[cfg(feature = "Surface_Generated")]

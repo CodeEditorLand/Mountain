@@ -11,15 +11,13 @@ mod Remove;
 
 /// In-memory MCP registry: installed servers plus the gallery manifest.
 pub(super) struct MCPRegistryRow {
-
-	pub(super) Installed:BBTreeMap<String, Value>,
+	pub(super) Installed: BBTreeMap<String, Value>,
 
 	/// Installed server ids in insertion order (lists `Installed`).
-	pub(super) Order:Vec<String>,
+	pub(super) Order: Vec<String>,
 
-	pub(super) Manifest:Option<Value>,
+	pub(super) Manifest: Option<Value>,
 }
 
 use bbtree::unsync::BBTreeMap;
-
 use serde_json::Value;

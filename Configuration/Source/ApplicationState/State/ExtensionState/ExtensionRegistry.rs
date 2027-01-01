@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `ExtensionStateExtensionRegistryRow`: holds the command map, the provider-handle counter (starts at
-//!   1), extension scan paths and enabled proposed APIs.
+//! - `ExtensionStateExtensionRegistryRow`: holds the command map, the
+//!   provider-handle counter (starts at 1), extension scan paths and enabled
+//!   proposed APIs.
 //! - `GetNextProviderHandle() -> u32`: returns the current counter and
 //!   increments it; logs a warning above `u32::MAX / 2`.
 //! - `RegisterCommand`/`UnregisterCommand`: insert or remove a command by name.
@@ -31,7 +32,8 @@
 //!     `Reactor::Latest` after every state write.
 //! - `Default` never spawns a task: both handles start with empty snapshots and
 //!   lazily start their actor on the first async write, so
-//!   `ExtensionRegistry::ExtensionStateExtensionRegistryRow::default()` is valid outside a Tokio runtime.
+//!   `ExtensionRegistry::ExtensionStateExtensionRegistryRow::default()` is
+//!   valid outside a Tokio runtime.
 //!
 //! ## Reactor-mode signature changes
 //!
@@ -58,18 +60,17 @@
 #[cfg(not(feature = "ReactorRegistry"))]
 #[derive(Clone)]
 pub struct ExtensionStateExtensionRegistryRow {
-
 	/// Registered commands keyed by name.
-	pub CommandRegistry:Arc<BBTreeMap<String, CommandHandler<Wry>>>,
+	pub CommandRegistry: Arc<BBTreeMap<String, CommandHandler<Wry>>>,
 
 	/// Counter for generating unique provider handles.
-	pub NextProviderHandle:Arc<AtomicU32>,
+	pub NextProviderHandle: Arc<AtomicU32>,
 
 	/// Paths to scan for extensions.
-	pub ExtensionScanPaths:Arc<Mutex<Vec<PathBuf>>>,
+	pub ExtensionScanPaths: Arc<Mutex<Vec<PathBuf>>>,
 
 	/// Enabled proposed APIs for extensions.
-	pub EnabledProposedAPIs:Arc<BBTreeMap<String, Vec<String>>>,
+	pub EnabledProposedAPIs: Arc<BBTreeMap<String, Vec<String>>>,
 }
 
 /// Extension registry containing command registry and provider handle state.
@@ -83,14 +84,13 @@ pub struct ExtensionStateExtensionRegistryRow {
 #[cfg(feature = "ReactorRegistry")]
 #[derive(Clone)]
 pub struct ExtensionStateExtensionRegistryRow {
-
 	/// Handle to the command registry reactor; reads borrow the latest
 	/// immutable command-map snapshot and writes are typed commands.
-	pub CommandRegistry:Reactor::CommandRegistryHandle::CommandRegistryHandle,
+	pub CommandRegistry: Reactor::CommandRegistryHandle::CommandRegistryHandle,
 
 	/// Handle to the registry state reactor owning scan paths, enabled
 	/// proposed APIs and the provider-handle counter.
-	pub State:Reactor::StateHandle::StateHandle,
+	pub State: Reactor::StateHandle::StateHandle,
 }
 
 pub mod ImplDefault;
@@ -125,17 +125,18 @@ pub mod EnableProposedAPI;
 pub mod Reactor;
 
 #[cfg(not(feature = "ReactorRegistry"))]
-use std::{path::PathBuf, sync::{
+use std::{
+	path::PathBuf,
+	sync::{
 		Arc,
 		atomic::{AtomicU32, Ordering as AtomicOrdering},
-	}};
+	},
+};
 
 #[cfg(not(feature = "ReactorRegistry"))]
 use bbtree::BBTreeMap;
-
 #[cfg(not(feature = "ReactorRegistry"))]
 use parking_lot::Mutex;
-
 #[cfg(not(feature = "ReactorRegistry"))]
 use tauri::Wry;
 

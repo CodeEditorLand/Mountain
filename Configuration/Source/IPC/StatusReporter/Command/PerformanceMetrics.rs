@@ -21,9 +21,8 @@
 /// read.
 #[tauri::command]
 pub async fn mountain_get_performance_metrics(
-	app_handle:tauri::AppHandle,
+	app_handle: tauri::AppHandle,
 ) -> Result<PerformanceMetrics, String> {
-
 	dev_log!("lifecycle", "Tauri command: get_performance_metrics");
 
 	match app_handle.try_state::<Reporter>() {

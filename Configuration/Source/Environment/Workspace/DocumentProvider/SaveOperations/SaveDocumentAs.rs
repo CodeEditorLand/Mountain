@@ -7,18 +7,15 @@
 /// Returns `Err` when the dialog or path conversion fails, the original
 /// document is unknown, or the write fails.
 pub(crate) async fn Fn(
-	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment: &crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	original_uri:Url,
+	original_uri: Url,
 
-	new_target_uri:Option<Url>,
+	new_target_uri: Option<Url>,
 ) -> Result<Option<Url>, Error_Common::ErrorCommon> {
-
 	dev_log!(
 		"model",
-
 		"[DocumentProvider] Saving document as: {}",
-
 		original_uri
 	);
 
@@ -44,8 +41,8 @@ pub(crate) async fn Fn(
 
 	let new_uri = Url::from_file_path(&new_path).map_err(|_| {
 		Error_Common::ErrorCommon::InvalidArgument {
-			ArgumentName:"NewPath".into(),
-			Reason:"Could not convert new path to URI".into(),
+			ArgumentName: "NewPath".into(),
+			Reason: "Could not convert new path to URI".into(),
 		}
 	})?;
 
@@ -64,11 +61,8 @@ pub(crate) async fn Fn(
 	runtime
 		.Run(WriteFileBytes(
 			new_path,
-
 			original_content.clone().into_bytes(),
-
 			true,
-
 			true,
 		))
 		.await?;
@@ -92,9 +86,7 @@ pub(crate) async fn Fn(
 
 	let mut new_document = DocumentStateDTO::Create(
 		new_uri.clone(),
-
 		old_document.as_ref().map(|d| d.LanguageIdentifier.clone()),
-
 		original_content,
 	)?;
 
@@ -134,20 +126,17 @@ pub(crate) async fn Fn(
 
 	crate::Environment::DocumentProvider::Notifications::NotifyModelAdded::Fn(
 		Environment,
-
 		&new_document_state,
 	)
 	.await;
 
 	match Environment.ApplicationHandle.emit(
 		SkyEvent::Enum::DocumentsRenamed.AsStr(),
-
 		json!({ "newUri": new_uri.to_string(), "oldUri": original_uri.to_string() }),
 	) {
 		Err(error) => {
 			dev_log!(
 				"model",
-
 				"error: [DocumentProvider] Failed to emit document renamed \
 				 event: {}",
 				error
@@ -169,11 +158,8 @@ use Common::{
 	IPC::SkyEvent,
 	UserInterface::{DTO::SaveDialog, ShowSaveDialog::Fn as ShowSaveDialog},
 };
-
 use serde_json::json;
-
 use tauri::{Emitter, Manager};
-
 use url::Url;
 
 use crate::{

@@ -3,10 +3,9 @@
 /// Last observed power state used to detect changes for the ext-host events.
 #[derive(Clone)]
 pub(super) struct PowerPowerSnapshot {
+	pub(super) Battery: bool,
 
-	pub(super) Battery:bool,
+	pub(super) Locked: bool,
 
-	pub(super) Locked:bool,
-
-	pub(super) Thermal:String,
+	pub(super) Thermal: String,
 }

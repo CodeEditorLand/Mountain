@@ -29,31 +29,26 @@
 /// Returns an error string when no workspace folder resolves, `RunGit`
 /// fails, or git exits non-zero for a reason other than missing git-lfs.
 pub async fn GetSCMLfsFiles(
-	State:State<'_, Arc<ApplicationState>>,
+	State: State<'_, Arc<ApplicationState>>,
 
-	ProviderIdentifier:String,
+	ProviderIdentifier: String,
 ) -> Result<Value, String> {
-
 	dev_log!(
 		"commands",
-
 		"reading LFS files for provider: {}",
-
 		ProviderIdentifier
 	);
 
 	let CWD = RepositoryCWD::Fn(State.inner())?;
 
-	let Args:Vec<String> = vec!["lfs".into(), "ls-files".into(), "-l".into()];
+	let Args: Vec<String> = vec!["lfs".into(), "ls-files".into(), "-l".into()];
 
 	let (ExitCode, Stdout, Stderr) =
 		RunGit::Fn::Fn("scm:lfs", &Args, Some(&CWD)).await?;
 
 	if ExitCode != 0 {
 		return match Stderr.contains("is not a git command")
-
 			|| Stderr.contains("git-lfs")
-
 		{
 			true => Ok(json!({ "available": false, "files": [] })),
 
@@ -67,7 +62,7 @@ pub async fn GetSCMLfsFiles(
 		};
 	}
 
-	let Files:Vec<Value> = Stdout
+	let Files: Vec<Value> = Stdout
 		.lines()
 		.filter(|Line| !Line.trim().is_empty())
 		.filter_map(|Line| {
@@ -106,7 +101,6 @@ pub async fn GetSCMLfsFiles(
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-
 use tauri::{State, command};
 
 use crate::{

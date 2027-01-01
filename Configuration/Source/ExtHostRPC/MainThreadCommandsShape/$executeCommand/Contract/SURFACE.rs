@@ -9,4 +9,4 @@
 //! - Static identifier only.
 
 /// Matched VS Code surface.
-pub const Const:&str = "ExtHostRPC/MainThreadCommandsShape/$executeCommand";
+pub const Const: &str = "ExtHostRPC/MainThreadCommandsShape/$executeCommand";

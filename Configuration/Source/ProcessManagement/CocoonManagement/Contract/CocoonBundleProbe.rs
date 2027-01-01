@@ -13,4 +13,4 @@
 
 /// Resource-root-relative path to the bundled entry module; generated from the
 /// one typed resource table (`ResourcePath::Tauri::Cocoon_Main_Script`).
-pub(crate) const Const:&str = crate::ResourcePath::Tauri::Cocoon_Main_Script;
+pub(crate) const Const: &str = crate::ResourcePath::Tauri::Cocoon_Main_Script;

@@ -25,8 +25,7 @@
 
 /// Persists the current global and workspace memento snapshots to their
 /// configured paths after flushing pending debounced storage writes.
-pub async fn Fn(AppState:&ApplicationState) {
-
+pub async fn Fn(AppState: &ApplicationState) {
 	MementoStore::Flush_All();
 
 	let GlobalPath = AppState.GlobalMementoPath.lock().clone();
@@ -53,7 +52,6 @@ pub async fn Fn(AppState:&ApplicationState) {
 		.lock()
 		.clone()
 		.filter(|Path| !Path.as_os_str().is_empty())
-
 	{
 		M!(MementoStore::Save(
 			&WorkSpacePath,

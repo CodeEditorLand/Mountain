@@ -13,8 +13,7 @@
 /// identifier/version segment, client build or request failure, non-success
 /// metadata status, unreadable metadata, a missing download asset, or a cache
 /// directory/write failure.
-pub async fn Fn(Identifier:&str, Version:&str) -> Result<Value, String> {
-
+pub async fn Fn(Identifier: &str, Version: &str) -> Result<Value, String> {
 	Download_With::Fn(Identifier, Version, "").await
 }
 

@@ -17,15 +17,14 @@
 /// optional description.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CommandsCommandRow {
-
 	/// Command identifier.
-	pub id:String,
+	pub id: String,
 
 	/// Command title.
-	pub title:String,
+	pub title: String,
 
 	/// Optional command description.
-	pub description:Option<String>,
+	pub description: Option<String>,
 }
 
 use serde::{Deserialize, Serialize};

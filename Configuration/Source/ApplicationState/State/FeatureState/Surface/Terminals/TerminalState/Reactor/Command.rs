@@ -25,7 +25,6 @@ use std::{path::PathBuf, sync::Arc};
 use tokio::sync::oneshot;
 
 use super::StartOutcome::ReactorStartOutcome as StartOutcome;
-
 use crate::ApplicationState::{
 	DTO::Surface::TerminalStateDTO::SurfaceTerminalStateDTO as TerminalStateDTO,
 	State::FeatureState::Surface::Terminals::AutoReplyRule::TerminalsAutoReplyRule as AutoReplyRule,
@@ -33,130 +32,129 @@ use crate::ApplicationState::{
 
 /// Typed commands accepted by the terminal registry reactor.
 pub enum Command {
-
 	/// Inserts or replaces a terminal and publishes a new snapshot.
 	AddOrUpdate {
 		/// Terminal identifier.
-		id:u64,
+		id: u64,
 
 		/// Complete terminal state to store.
-		terminal:TerminalStateDTO,
+		terminal: TerminalStateDTO,
 
 		/// Completes after the new snapshot has been published.
-		reply:oneshot::Sender<()>,
+		reply: oneshot::Sender<()>,
 	},
 
 	/// Removes a terminal when present and replies with the removed handle.
 	Remove {
 		/// Terminal identifier.
-		id:u64,
+		id: u64,
 
 		/// Replies with the removed shared terminal, or `None` when absent.
-		reply:oneshot::Sender<Option<Arc<TerminalStateDTO>>>,
+		reply: oneshot::Sender<Option<Arc<TerminalStateDTO>>>,
 	},
 
 	/// Drops every active terminal.
 	Clear {
 		/// Completes after the empty snapshot has been published.
-		reply:oneshot::Sender<()>,
+		reply: oneshot::Sender<()>,
 	},
 
 	/// Allocates the next unique terminal identifier.
 	AllocateIdentifier {
 		/// Replies with the allocated identifier.
-		reply:oneshot::Sender<u64>,
+		reply: oneshot::Sender<u64>,
 	},
 
 	/// Records a revived old-id to new-id mapping.
 	InsertRevivedID {
 		/// Pre-reload terminal id.
-		old:u64,
+		old: u64,
 
 		/// Newly assigned terminal id.
-		new:u64,
+		new: u64,
 
 		/// Completes after the new snapshot has been published.
-		reply:oneshot::Sender<()>,
+		reply: oneshot::Sender<()>,
 	},
 
 	/// Pops a revived mapping so each entry is consumed at most once.
 	PopRevivedID {
 		/// Pre-reload terminal id.
-		old:u64,
+		old: u64,
 
 		/// Replies with the mapped new id, or `None` when absent.
-		reply:oneshot::Sender<Option<u64>>,
+		reply: oneshot::Sender<Option<u64>>,
 	},
 
 	/// Installs an auto-reply rule with custom-over-default precedence.
 	InstallAutoReply {
 		/// Rule to install.
-		rule:AutoReplyRule,
+		rule: AutoReplyRule,
 
 		/// Completes after the new snapshot has been published.
-		reply:oneshot::Sender<()>,
+		reply: oneshot::Sender<()>,
 	},
 
 	/// Clears every session-wide auto-reply rule.
 	ClearAutoReplies {
 		/// Completes after the new snapshot has been published.
-		reply:oneshot::Sender<()>,
+		reply: oneshot::Sender<()>,
 	},
 
 	/// Sets an existing terminal's dynamic title.
 	UpdateTitle {
 		/// Terminal identifier.
-		id:u64,
+		id: u64,
 
 		/// New title value.
-		title:String,
+		title: String,
 
 		/// Reports whether the terminal existed.
-		reply:oneshot::Sender<bool>,
+		reply: oneshot::Sender<bool>,
 	},
 
 	/// Sets an existing terminal's shell type.
 	UpdateShellType {
 		/// Terminal identifier.
-		id:u64,
+		id: u64,
 
 		/// New shell type value.
-		shell_type:Option<String>,
+		shell_type: Option<String>,
 
 		/// Reports whether the terminal existed.
-		reply:oneshot::Sender<bool>,
+		reply: oneshot::Sender<bool>,
 	},
 
 	/// Sets an existing terminal's current working directory.
 	UpdateCWD {
 		/// Terminal identifier.
-		id:u64,
+		id: u64,
 
 		/// New working directory value.
-		cwd:Option<PathBuf>,
+		cwd: Option<PathBuf>,
 
 		/// Reports whether the terminal existed.
-		reply:oneshot::Sender<bool>,
+		reply: oneshot::Sender<bool>,
 	},
 
 	/// Marks a terminal started and decides its replay atomically.
 	Start {
 		/// Terminal identifier.
-		id:u64,
+		id: u64,
 
 		/// Replies with identity and replay, or `None` when absent.
-		reply:oneshot::Sender<Option<StartOutcome>>,
+		reply: oneshot::Sender<Option<StartOutcome>>,
 	},
 
 	/// Buffers a pre-start output chunk or reports the started bit.
 	AppendOutput {
 		/// Terminal identifier.
-		id:u64,
+		id: u64,
 
 		/// Output bytes produced by the PTY reader.
-		chunk:Vec<u8>,
+		chunk: Vec<u8>,
 
 		/// Replies `Some(started)` when present, `None` when absent.
-		reply:oneshot::Sender<Option<bool>>,
+		reply: oneshot::Sender<Option<bool>>,
 	},
 }

@@ -12,12 +12,10 @@
 /// Returns `Err(String)` when the cache holds no installer, verification
 /// fails, or the parsed version is not newer than `Current_Version`.
 pub fn Fn() -> Result<(PathBuf, Option<String>), String> {
-
 	let Installer =
 		super::super::Cache::Cached_Installer::Fn().ok_or_else(|| {
 			format!(
 				"update: no downloaded installer in {}",
-
 				super::super::Cache::Cache_Directory::Fn().display()
 			)
 		})?;
@@ -33,19 +31,14 @@ pub fn Fn() -> Result<(PathBuf, Option<String>), String> {
 		if !matches!(
 			super::super::Version::Compare_Version::Fn(
 				Version,
-
 				&super::super::Contract::Current_Version::Fn()
 			),
-
 			Ordering::Greater
 		) {
 			return Err(format!(
 				"update: cached installer {} version {} is not newer than {}",
-
 				Installer.display(),
-
 				Version,
-
 				super::super::Contract::Current_Version::Fn()
 			));
 		}
@@ -54,9 +47,6 @@ pub fn Fn() -> Result<(PathBuf, Option<String>), String> {
 	Ok((Installer, Version))
 }
 
-use std::{
-	cmp::Ordering,
-	path::PathBuf,
-};
+use std::{cmp::Ordering, path::PathBuf};
 
 use serde_json::Value;

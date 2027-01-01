@@ -2,11 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Highlight(<Source>, <LanguageID>) -> SyntaxHighlighting::DTOSyntaxHighlighting` returns
-//!   the `languages.computeFullSyntaxHighlighting` result: dense `Tokens`
-//!   (`Length` in UTF-16 code units, `Foreground` index into `ColorMap`,
-//!   `FontStyle` bitmask) that cover `Source` exactly and back to back, plus a
-//!   fixed dark-plus `ColorMap`.
+//! - `Highlight(<Source>, <LanguageID>) ->
+//!   SyntaxHighlighting::DTOSyntaxHighlighting` returns the
+//!   `languages.computeFullSyntaxHighlighting` result: dense `Tokens` (`Length`
+//!   in UTF-16 code units, `Foreground` index into `ColorMap`, `FontStyle`
+//!   bitmask) that cover `Source` exactly and back to back, plus a fixed
+//!   dark-plus `ColorMap`.
 //! - `Theme::Scope` is a TextMate-style scope name emitted by every lexer;
 //!   `Theme::StyleOf` maps a scope to a `(Foreground, FontStyle)` pair and
 //!   `Theme::Resolve` resolves a scope name to its style by longest matching
@@ -24,8 +25,9 @@
 //!   emission stops at `Limits::MAX_TOKENS` and the remaining source becomes
 //!   one default-foreground tail token; template interpolation recursion is
 //!   capped at `Limits::MAX_TEMPLATE_NESTING`.
-//! - `MUST NOT` change the `SyntaxHighlighting::DTOSyntaxHighlighting`/`Token::SyntaxHighlightingToken` wire
-//!   shape or font-style bit values.
+//! - `MUST NOT` change the
+//!   `SyntaxHighlighting::DTOSyntaxHighlighting`/
+//!   `Token::SyntaxHighlightingToken` wire shape or font-style bit values.
 //!
 //! ## Limits
 //!

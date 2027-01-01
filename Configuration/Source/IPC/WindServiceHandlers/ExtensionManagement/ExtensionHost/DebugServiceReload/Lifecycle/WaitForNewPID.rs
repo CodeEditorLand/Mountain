@@ -2,11 +2,10 @@
 
 /// Waits for `GetCocoonPID` to report a PID different from `OldPID`.
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionHost::DebugService::DebugServiceReload) async fn Fn(
-	OldPID:u32,
+	OldPID: u32,
 
-	BudgetMilliseconds:u64,
+	BudgetMilliseconds: u64,
 ) -> Option<u32> {
-
 	let Clock = Hosted::Time::System_Clock::New();
 
 	let Deadline = Clock

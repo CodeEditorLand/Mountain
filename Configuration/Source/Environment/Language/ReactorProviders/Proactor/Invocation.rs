@@ -3,7 +3,6 @@
 use std::{future::Future, pin::Pin, sync::Arc};
 
 use Common::LanguageFeature::DTO::ProviderType;
-
 use serde_json::Value;
 
 use super::Outcome::ProviderError;
@@ -11,7 +10,6 @@ use super::Outcome::ProviderError;
 /// Surface targeted by one operation in the shared provider proactor.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Target {
-
 	/// A `ProviderType::DTOProviderType` language-feature provider kind.
 	Kind(ProviderType::DTOProviderType),
 
@@ -23,52 +21,49 @@ pub enum Target {
 /// One provider invocation routed through the proactor.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Invocation {
-
 	/// Provider kind the invocation targets.
-	pub kind:ProviderType::DTOProviderType,
+	pub kind: ProviderType::DTOProviderType,
 
 	/// Exact ExtHost reverse-RPC method, for example `$provideHover`.
-	pub method:String,
+	pub method: String,
 
 	/// Sidecar identifier hosting the provider (`cocoon-main`).
-	pub sidecar:String,
+	pub sidecar: String,
 
 	/// Extension-host provider handle passed as the first wire argument.
-	pub handle:u32,
+	pub handle: u32,
 
 	/// Wire arguments including the handle at index 0.
-	pub arguments:Vec<Value>,
+	pub arguments: Vec<Value>,
 
 	/// Optional renderer request id / cancellation key.
-	pub request_id:Option<String>,
+	pub request_id: Option<String>,
 }
 
 /// One non-`ProviderType` protocol invocation routed through the shared
 /// proactor.
 #[derive(Clone, Debug, PartialEq)]
 pub struct ProtocolInvocation {
-
 	/// Protocol key from `Providers::Catalog::protocols()`.
-	pub protocol:String,
+	pub protocol: String,
 
 	/// Exact protocol method name with its leading `$`, for example
 	/// `$getSession`.
-	pub method:String,
+	pub method: String,
 
 	/// Sidecar identifier hosting the provider (`cocoon-main`).
-	pub sidecar:String,
+	pub sidecar: String,
 
 	/// Raw wire arguments or payload forwarded unchanged.
-	pub arguments:Value,
+	pub arguments: Value,
 
 	/// Optional renderer request id / cancellation key.
-	pub request_id:Option<String>,
+	pub request_id: Option<String>,
 }
 
 /// Boxed future returned by an `Invoker`.
 pub type InvokerFuture = Pin<
 	Box<dyn Future<Output = Result<Value, ProviderError>> + Send + 'static>,
-
 >;
 
 /// Caller-supplied existing provider path. The proactor owns admission,

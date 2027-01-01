@@ -2,14 +2,12 @@
 
 #[cfg(not(feature = "ReactorLifecycle"))]
 impl RuntimeLifecyclePhaseRow {
-
 	/// Return the current lifecycle phase.
 	pub fn GetPhase(&self) -> Phase { *self.CurrentPhase.lock() }
 }
 
 #[cfg(feature = "ReactorLifecycle")]
 impl RuntimeLifecyclePhaseRow {
-
 	/// Return the current lifecycle phase.
 	///
 	/// # Reactor mode
@@ -22,9 +20,7 @@ impl RuntimeLifecyclePhaseRow {
 use std::sync::Arc;
 
 use parking_lot::Mutex;
-
 use tokio::sync::Notify;
-
 use Common::IPC::SkyEvent;
 
 use crate::{

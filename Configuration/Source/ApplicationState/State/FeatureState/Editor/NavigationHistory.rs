@@ -25,10 +25,10 @@
 //!     one typed `Reactor::NavigationHistoryReactor::NavigationHistoryReactor`,
 //!     reached through a cheaply cloneable `Reactor::Handle::Handle`. There is
 //!     no `Arc<Mutex<History>>` in this path. Reads stay synchronous and borrow
-//!     the latest immutable `Arc<Reactor::Snapshot::ReactorSnapshotRowType>` published to
-//!     `Reactor::Latest` with no lock; writes are typed commands sent to the
-//!     owning actor, which mutates its owned aggregate, publishes a new
-//!     snapshot and then replies.
+//!     the latest immutable `Arc<Reactor::Snapshot::ReactorSnapshotRowType>`
+//!     published to `Reactor::Latest` with no lock; writes are typed commands
+//!     sent to the owning actor, which mutates its owned aggregate, publishes a
+//!     new snapshot and then replies.
 //! - `Default` never spawns a task: the reactor-mode handle starts with an
 //!   empty snapshot and lazily starts its actor on the first async write, so
 //!   `NavigationHistoryState::default()` is valid outside a Tokio runtime.

@@ -23,19 +23,17 @@
 /// # Errors
 ///
 /// Never returns `Err`.
-pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-
+pub async fn Fn(Arguments: Vec<Value>) -> Result<Value, String> {
 	let Some(Policies) = Arguments.first().and_then(Value::as_object) else {
 		return Ok(State::Policy::Managed::Fn());
 	};
 
-	let mut Collected:BBTreeMap<String, State::Policy::Kind::PolicyKindEnum> =
+	let mut Collected: BBTreeMap<String, State::Policy::Kind::PolicyKindEnum> =
 		BBTreeMap::new();
 
 	for Policy in Policies.values() {
 		let Some(ManagedSettings) =
 			Policy.get("managedSettings").and_then(Value::as_object)
-
 		else {
 			continue;
 		};
@@ -43,11 +41,14 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		for (Key, Definition) in ManagedSettings {
 			Collected.insert(
 				Key.clone(),
-
 				match Definition.get("type").and_then(Value::as_str) {
-					Some("boolean") => State::Policy::Kind::PolicyKindEnum::Boolean,
+					Some("boolean") => {
+						State::Policy::Kind::PolicyKindEnum::Boolean
+					},
 
-					Some("number") => State::Policy::Kind::PolicyKindEnum::Number,
+					Some("number") => {
+						State::Policy::Kind::PolicyKindEnum::Number
+					},
 
 					_ => State::Policy::Kind::PolicyKindEnum::String,
 				},
@@ -75,9 +76,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	Ok(State::Policy::Managed::Fn())
 }
 
-
 use serde_json::Value;
+use bbtree::unsync::BBTreeMap;
 
 use super::State;
-
-use bbtree::unsync::BBTreeMap;

@@ -9,9 +9,8 @@
 /// manifest request through the shared proactor with the same 15 s timeout and
 /// skips a vendor whose request fails, exactly as before.
 pub(in super::super::super) async fn Fn(
-	run_time:&Arc<ApplicationRunTime>,
+	run_time: &Arc<ApplicationRunTime>,
 ) -> Vec<String> {
-
 	let State = &run_time
 		.Environment
 		.ApplicationState
@@ -19,9 +18,9 @@ pub(in super::super::super) async fn Fn(
 		.MainThread
 		.LanguageModels;
 
-	let Vendors:Vec<String> = State.Providers.Keys();
+	let Vendors: Vec<String> = State.Providers.Keys();
 
-	let mut IDs:Vec<String> = Vec::new();
+	let mut IDs: Vec<String> = Vec::new();
 
 	for VendorKey in Vendors {
 		let VendorName = State
@@ -34,11 +33,8 @@ pub(in super::super::super) async fn Fn(
 
 		let Ok(Answer) = ReverseRequest(
 			run_time,
-
 			"ExtHostChatProvider$provideLanguageModelChatInfo",
-
 			json!([VendorName, { "silent": true }]),
-
 			15000,
 		)
 		.await
@@ -53,7 +49,6 @@ pub(in super::super::super) async fn Fn(
 		for Model in Models {
 			if let Some(Identifier) =
 				Model.get("identifier").and_then(Value::as_str)
-
 			{
 				IDs.push(Identifier.to_string());
 			}

@@ -5,17 +5,16 @@
 /// `IsDirty` is the workbench's answer to "is the model dirty after this
 /// change", so an undo back to the saved state arrives as `false`.
 pub(crate) fn Fn(
-	NewVersion:i64,
+	NewVersion: i64,
 
-	Changes:Value,
+	Changes: Value,
 
-	IsDirty:bool,
+	IsDirty: bool,
 
-	IsUndoing:bool,
+	IsUndoing: bool,
 
-	IsRedoing:bool,
+	IsRedoing: bool,
 ) -> Value {
-
 	json!({
 		"changes": Changes,
 		"isDirty": IsDirty,
@@ -32,9 +31,7 @@ use Common::{
 	IPC,
 	IPC::Provider::IPCProviderTrait as _,
 };
-
 use serde_json::{Value, json};
-
 use url::Url;
 
 use crate::dev_log;

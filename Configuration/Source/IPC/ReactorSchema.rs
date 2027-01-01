@@ -3,10 +3,10 @@
 //! ## Contract
 //!
 //! - `Canonical::Build()` compiles one `Reactor::Schema::Schema` from the
-//!   canonical generated `SurfaceDescriptor` row projection, the embedded
-//!   Rest signature facts and the compiled descriptor tables, in this
-//!   precedence order (first descriptor per id wins; later duplicates are
-//!   discarded without changing the kept row):
+//!   canonical generated `SurfaceDescriptor` row projection, the embedded Rest
+//!   signature facts and the compiled descriptor tables, in this precedence
+//!   order (first descriptor per id wins; later duplicates are discarded
+//!   without changing the kept row):
 //!   1. Canonical `SurfaceDescriptor` family `VSCodeAPI` rows (Maintain
 //!      `DeriveTransport`/`CodegenTransport` projection): `VSCodeDTSSurface`
 //!      pairs from every top-level namespace, including ambient declarations
@@ -25,10 +25,10 @@
 //!      `Provider`, source = `Source`, no capability or fallback; every typed
 //!      key must resolve to an existing canonical row, otherwise compilation
 //!      fails closed and no API-only routing descriptor is inserted.
-//!   3. `EffectClaims::All()` (projected from the canonical SurfaceDescriptor Effect rows): id = `Method`; absent ids
-//!      become plane `Unknown`, mechanism `EffectClaim`, namespace = `Domain`,
-//!      name = `Method`, conservative unknown contract, source
-//!      `effectClaims.json`.
+//!   3. `EffectClaims::All()` (projected from the canonical SurfaceDescriptor
+//!      Effect rows): id = `Method`; absent ids become plane `Unknown`,
+//!      mechanism `EffectClaim`, namespace = `Domain`, name = `Method`,
+//!      conservative unknown contract, source `effectClaims.json`.
 //!   4. `Generated::RPC` (`Surface_Generated`): `METHODS`, `DISPATCH`,
 //!      `HANDLERS` and `GAPS` rows keyed by `Surface`; plane from the row
 //!      `Side` (`ExtHost` -> `ExtHostRPC`, `MainThread` -> `RendererMain`,
@@ -39,31 +39,30 @@
 //!      `Generated::RPC::<TABLE>`. Provider is the row side for `METHODS`, the
 //!      handler `Provider` for `HANDLERS`, `MainThread` for `DISPATCH` and
 //!      empty for `GAPS`.
-//!   5. `CommandDescriptor::All::File::Fn()` (`ReactorCommands`): id =
+//!   5. `CommandDescriptor::All::File::Fn()` (`ReactorCommands`): id = `wire`,
+//!      plane `Wind`, mechanism `Descriptor`, namespace/name split at the first
+//!      `:` (or last `.`), signature synthesized from the declared `ArgSpec`
+//!      rows (parameter name verbatim, type = declared `ArgKind` label,
+//!      optional = not required) and `result_layout` (return kind classified
+//!      from that layout), contract `ReadOnlyRequest` when the wire verb starts
+//!      with `read`, `stat`, `exists` or `realpath`, otherwise `Request`,
+//!      capability/fallback from the descriptor, provider = handler `target`,
+//!      source `CommandDescriptor::File`.
+//!   6. `CommandDescriptor::All::Domain::Fn()` (`ReactorDomainCommands`): id =
 //!      `wire`, plane `Wind`, mechanism `Descriptor`, namespace/name split at
-//!      the first `:` (or last `.`), signature synthesized from the declared
+//!      the first `:` (or last `.`), a signature synthesized from the declared
 //!      `ArgSpec` rows (parameter name verbatim, type = declared `ArgKind`
 //!      label, optional = not required) and `result_layout` (return kind
-//!      classified from that layout), contract `ReadOnlyRequest` when the wire
-//!      verb starts with `read`, `stat`, `exists` or `realpath`, otherwise
-//!      `Request`, capability/fallback from the descriptor, provider = handler
-//!      `target`, source `CommandDescriptor::File`.
-//!   6. `CommandDescriptor::All::Domain::Fn()`
-//!      (`ReactorDomainCommands`): id = `wire`, plane `Wind`, mechanism
-//!      `Descriptor`, namespace/name split at the first `:` (or last `.`), a
-//!      signature synthesized from the declared `ArgSpec` rows (parameter name
-//!      verbatim, type = declared `ArgKind` label, optional = not required) and
-//!      `result_layout` (return kind classified from that layout), contract/
-//!      capability/fallback copied verbatim from the descriptor, empty provider
-//!      and source `CommandDescriptor::Domain`.
+//!      classified from that layout), contract/ capability/fallback copied
+//!      verbatim from the descriptor, empty provider and source
+//!      `CommandDescriptor::Domain`.
 //!   7. Canonical `SurfaceDescriptor` family `Reverse` rows (always compiled):
-//!      id = `<Shape>/<Member>` (`Reverse/<Key>/<Request|Notification>`),
-//!      plane `ExtHostRPC`, mechanism `ExtHostRPC`, namespace = row `Request`,
-//!      name = handler wire from the row `TypeSignature`, no signature,
-//!      contract `Request` for `/Request` rows and `Notification` for
-//!      `/Notification` rows (the conservative unknown contract otherwise),
-//!      provider = row `Handle` when present, source
-//!      `Generated_Transport_SurfaceDescriptor`.
+//!      id = `<Shape>/<Member>` (`Reverse/<Key>/<Request|Notification>`), plane
+//!      `ExtHostRPC`, mechanism `ExtHostRPC`, namespace = row `Request`, name =
+//!      handler wire from the row `TypeSignature`, no signature, contract
+//!      `Request` for `/Request` rows and `Notification` for `/Notification`
+//!      rows (the conservative unknown contract otherwise), provider = row
+//!      `Handle` when present, source `Generated_Transport_SurfaceDescriptor`.
 //! - `Canonical::Current()` builds once per process behind `OnceLock`;
 //!   `Canonical::summary()` and `Canonical::find(id)` delegate to it.
 //! - `Canonical::Provenance()` returns the routing fact provenance compiled in

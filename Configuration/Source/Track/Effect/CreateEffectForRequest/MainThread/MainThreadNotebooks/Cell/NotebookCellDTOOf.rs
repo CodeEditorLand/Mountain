@@ -4,15 +4,14 @@
 /// (`INotebookModelAddedData.cells`), accepting both the ext-host cell-data
 /// spelling (`kind`/`value`/`languageId`) and the raw cell spelling.
 pub(in super::super) fn Fn(
-	Cell:&Value,
+	Cell: &Value,
 
-	Index:usize,
+	Index: usize,
 
-	NotebookURI:&Value,
+	NotebookURI: &Value,
 
-	DocumentKey:&str,
+	DocumentKey: &str,
 ) -> Value {
-
 	let Handle =
 		Cell.get("handle").and_then(Value::as_u64).unwrap_or(Index as u64);
 

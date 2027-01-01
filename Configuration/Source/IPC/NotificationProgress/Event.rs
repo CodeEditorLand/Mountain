@@ -20,7 +20,6 @@ use serde_json::Value;
 /// Reason class of one emitted renderer event.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum EmitKind {
-
 	/// `sky://notification/progress-begin`.
 	Begin,
 
@@ -44,13 +43,12 @@ pub enum EmitKind {
 /// Typed events emitted by `NotificationProgressActor`.
 #[derive(Debug, Clone, PartialEq)]
 pub enum Event {
-
 	/// Emit `Payload` on the static renderer `Channel`.
-	Emit { Channel:&'static str, Payload:Value, Kind:EmitKind },
+	Emit { Channel: &'static str, Payload: Value, Kind: EmitKind },
 
 	/// Schedule one flush timer for `ID` at `Generation` after `After`.
-	ArmFlush { ID:String, Generation:u64, After:Duration },
+	ArmFlush { ID: String, Generation: u64, After: Duration },
 
 	/// The actor cleared all active items and closed.
-	Shutdown { Active:usize, Pending:usize },
+	Shutdown { Active: usize, Pending: usize },
 }

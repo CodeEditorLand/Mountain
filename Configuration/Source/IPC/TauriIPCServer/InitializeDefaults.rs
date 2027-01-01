@@ -17,6 +17,6 @@
 //! - The wrapper is `async` but awaits nothing.
 
 /// Seeds the standard permissions and roles through `Seed_Defaults`.
-pub(crate) async fn Fn(Manager:&PermissionManager) { Manager.Seed_Defaults(); }
+pub(crate) async fn Fn(Manager: &PermissionManager) { Manager.Seed_Defaults(); }
 
 use super::super::Security::PermissionManager::SecurityPermissionManager as PermissionManager;

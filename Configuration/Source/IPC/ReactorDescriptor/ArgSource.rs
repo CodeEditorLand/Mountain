@@ -3,7 +3,6 @@
 /// Where an argument is read from the positional IPC argument list.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum ArgumentSource {
-
 	/// Read `arguments[index]`.
 	Positional(usize),
 
@@ -11,5 +10,5 @@ pub enum ArgumentSource {
 	Named(&'static str),
 
 	/// Read `arguments[index][key]` from the argument object at `index`.
-	Field { index:usize, key:&'static str },
+	Field { index: usize, key: &'static str },
 }

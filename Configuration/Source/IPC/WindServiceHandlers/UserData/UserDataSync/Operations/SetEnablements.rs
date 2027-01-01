@@ -1,8 +1,9 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::Operations::SetEnablements: fn
 
 /// `userDataSyncMachines:setEnablements`.
-pub fn Fn(Arguments:&[serde_json::Value]) -> Result<serde_json::Value, String> {
-
+pub fn Fn(
+	Arguments: &[serde_json::Value],
+) -> Result<serde_json::Value, String> {
 	let _Store = super::super::State::RequireStore::Fn("setEnablements")?;
 
 	let _Enablements = Arguments.first().ok_or_else(|| {

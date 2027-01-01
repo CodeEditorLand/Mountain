@@ -2,26 +2,24 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl DebugDebugStateRow {
-
 	/// Records `SessionID` as the focused debug session.
-	pub fn SetActiveDebugSession(&self, SessionID:Option<String>) {
+	pub fn SetActiveDebugSession(&self, SessionID: Option<String>) {
 		*self.ActiveDebugSessionID.lock() = SessionID;
 	}
 }
 
 #[cfg(feature = "ReactorDebug")]
 impl DebugDebugStateRow {
-
 	/// Records `SessionID` as the focused debug session.
-	pub async fn SetActiveDebugSession(&self, SessionID:Option<String>) {
+	pub async fn SetActiveDebugSession(&self, SessionID: Option<String>) {
 		self.Sessions.SetActiveSession(SessionID).await;
 	}
 }
 
 use std::sync::{
-		Arc,
-		atomic::{AtomicU64, Ordering},
-	};
+	Arc,
+	atomic::{AtomicU64, Ordering},
+};
 
 use parking_lot::Mutex;
 

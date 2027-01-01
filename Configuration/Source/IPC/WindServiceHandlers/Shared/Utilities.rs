@@ -30,5 +30,4 @@ pub mod Wire;
 pub mod ReactorNotify;
 
 pub use Path::*;
-
 pub use Wire::*;

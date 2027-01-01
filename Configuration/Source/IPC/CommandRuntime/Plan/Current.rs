@@ -13,8 +13,7 @@
 //!   `Dispatch::TryWithPlan::Fn::<S>` with a locally assembled plan.
 
 /// Returns the process-wide default plan for the compiled descriptor slice.
-pub fn Fn<S:Slice::Trait>() -> &'static Reactor::Capability::Plan {
-
+pub fn Fn<S: Slice::Trait>() -> &'static Reactor::Capability::Plan {
 	match S::Selector {
 		Slice::Enum::File => File(),
 
@@ -24,11 +23,9 @@ pub fn Fn<S:Slice::Trait>() -> &'static Reactor::Capability::Plan {
 
 #[cfg(feature = "ReactorCommands")]
 fn File() -> &'static Reactor::Capability::Plan {
-
-	static CURRENT:LazyLock<Reactor::Capability::Plan> = LazyLock::new(|| {
+	static CURRENT: LazyLock<Reactor::Capability::Plan> = LazyLock::new(|| {
 		Reactor::Capability::Plan::assemble(
 			&super::Requirements::Fn::<Slice::File>(),
-
 			&super::Available::Fn::<Slice::File>(),
 		)
 	});
@@ -41,11 +38,9 @@ fn File() -> &'static Reactor::Capability::Plan { Disabled() }
 
 #[cfg(feature = "ReactorDomainCommands")]
 fn Domain() -> &'static Reactor::Capability::Plan {
-
-	static CURRENT:LazyLock<Reactor::Capability::Plan> = LazyLock::new(|| {
+	static CURRENT: LazyLock<Reactor::Capability::Plan> = LazyLock::new(|| {
 		Reactor::Capability::Plan::assemble(
 			&super::Requirements::Fn::<Slice::Domain>(),
-
 			&super::Available::Fn::<Slice::Domain>(),
 		)
 	});
@@ -56,13 +51,14 @@ fn Domain() -> &'static Reactor::Capability::Plan {
 #[cfg(not(feature = "ReactorDomainCommands"))]
 fn Domain() -> &'static Reactor::Capability::Plan { Disabled() }
 
-#[cfg(not(all(feature = "ReactorCommands", feature = "ReactorDomainCommands")))]
+#[cfg(not(all(
+	feature = "ReactorCommands",
+	feature = "ReactorDomainCommands"
+)))]
 fn Disabled() -> &'static Reactor::Capability::Plan {
-
-	static EMPTY:LazyLock<Reactor::Capability::Plan> = LazyLock::new(|| {
+	static EMPTY: LazyLock<Reactor::Capability::Plan> = LazyLock::new(|| {
 		Reactor::Capability::Plan::assemble(
 			&[] as &[Reactor::Capability::Requirement],
-
 			&Reactor::Capability::CapabilitySet::new(),
 		)
 	});

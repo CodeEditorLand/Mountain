@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(VSIXPath, SignatureArchivePath) -> Result<SignatureReport::ContractSignatureReport,
-//!   InstallError::ContractInstallError>`: runs `Verify_Signature_Archive::Fn` and accepts the
-//!   report only when the signer certificate is inside its validity window and
-//!   its SHA-256 (`SignatureReport::CertificateSHA256`) exactly matches one of
-//!   the configured pins (`Trusted_Signer_SHA256::Collect`: the
+//! - `Fn(VSIXPath, SignatureArchivePath) ->
+//!   Result<SignatureReport::ContractSignatureReport,
+//!   InstallError::ContractInstallError>`: runs `Verify_Signature_Archive::Fn`
+//!   and accepts the report only when the signer certificate is inside its
+//!   validity window and its SHA-256 (`SignatureReport::CertificateSHA256`)
+//!   exactly matches one of the configured pins
+//!   (`Trusted_Signer_SHA256::Collect`: the
 //!   `LAND_EXTENSION_TRUST_ANCHOR_SHA256` environment variable plus the
 //!   authored product document's `extensionsGallery.trustedSignerSHA256`). On a
 //!   match it answers the report with `Trust::TrustedAnchor` and the
@@ -15,9 +17,9 @@
 //!   anchors the leaf certificate only, it does not evaluate a chain,
 //!   revocation or timestamp); with no pins configured, an expired certificate
 //!   or an unlisted certificate it refuses with
-//!   `InstallError::ContractInstallError::SignatureUntrusted` naming the signer, the
-//!   certificate SHA-256, the number of configured pins and the checks that
-//!   were not evaluated.
+//!   `InstallError::ContractInstallError::SignatureUntrusted` naming the
+//!   signer, the certificate SHA-256, the number of configured pins and the
+//!   checks that were not evaluated.
 //! - `With_Anchors(VSIXPath, SignatureArchivePath, Anchors)` is the same
 //!   decision with an explicit pin list, so tests need not mutate the process
 //!   environment.
@@ -30,27 +32,28 @@
 //! - A pin trusts exactly the certificate whose DER bytes hash to it: there is
 //!   no certificate-chain, revocation, timestamp or Microsoft-root policy, and
 //!   the report's `Evaluation` says so through its `NotEvaluated` gaps (never
-//!   `Passed`). Pins are operator configuration only and are never fetched
-//!   from the gallery. An empty pin list stays fail-closed.
+//!   `Passed`). Pins are operator configuration only and are never fetched from
+//!   the gallery. An empty pin list stays fail-closed.
 
 /// Strict signature check against the configured signer-certificate pins.
 ///
 /// # Errors
 ///
 /// Same errors as `Verify_Signature_Archive::Fn`, plus
-/// `InstallError::ContractInstallError::SignatureUntrusted` whenever the integrity checks pass
-/// but the signer certificate is not valid or not one of the configured pins.
+/// `InstallError::ContractInstallError::SignatureUntrusted` whenever the
+/// integrity checks pass but the signer certificate is not valid or not one of
+/// the configured pins.
 pub fn Fn(
-	VSIXPath:&Path,
+	VSIXPath: &Path,
 
-	SignatureArchivePath:&Path,
-) -> Result<SignatureReport::ContractSignatureReport, InstallError::ContractInstallError> {
-
+	SignatureArchivePath: &Path,
+) -> Result<
+	SignatureReport::ContractSignatureReport,
+	InstallError::ContractInstallError,
+> {
 	With_Anchors(
 		VSIXPath,
-
 		SignatureArchivePath,
-
 		&Trusted_Signer_SHA256::Collect(),
 	)
 }
@@ -61,13 +64,15 @@ pub fn Fn(
 ///
 /// Same as `Fn`.
 pub(crate) fn With_Anchors(
-	VSIXPath:&Path,
+	VSIXPath: &Path,
 
-	SignatureArchivePath:&Path,
+	SignatureArchivePath: &Path,
 
-	Anchors:&[String],
-) -> Result<SignatureReport::ContractSignatureReport, InstallError::ContractInstallError> {
-
+	Anchors: &[String],
+) -> Result<
+	SignatureReport::ContractSignatureReport,
+	InstallError::ContractInstallError,
+> {
 	let Report = Verify_Signature_Archive::Fn(VSIXPath, SignatureArchivePath)?;
 
 	// Signature trust is decided by the single authorization evaluator: the
@@ -77,7 +82,6 @@ pub(crate) fn With_Anchors(
 	let SignatureTrust = if !Report.SignerCertificateValid {
 		Hosted::Authorization::SignatureTrust::Untrusted
 	} else if Trusted_Signer_SHA256::Matches(&Report.CertificateSHA256, Anchors)
-
 	{
 		Hosted::Authorization::SignatureTrust::Trusted
 	} else {
@@ -89,13 +93,12 @@ pub(crate) fn With_Anchors(
 
 	let Outcome = Hosted::Authorization::Evaluate(
 		&[Hosted::Authorization::Requirement::TrustedSignature],
-
 		&Policy,
 	);
 
 	if Outcome.Decision.Is_Allowed() {
 		return Ok(SignatureReport::ContractSignatureReport {
-			Trust:SignatureReport::Trust::TrustedAnchor,
+			Trust: SignatureReport::Trust::TrustedAnchor,
 
 			..Report
 		});
@@ -107,7 +110,6 @@ pub(crate) fn With_Anchors(
 		false => {
 			format!(
 				"signer certificate '{}' (SHA-256 {}) is outside its validity window",
-
 				Report.SignerSubject, Report.CertificateSHA256
 			)
 		},
@@ -115,11 +117,8 @@ pub(crate) fn With_Anchors(
 		true => {
 			format!(
 				"signer certificate '{}' (SHA-256 {}) is not in the configured trust-anchor list ({} pin(s) configured)",
-
 				Report.SignerSubject,
-
 				Report.CertificateSHA256,
-
 				Anchors.len()
 			)
 		},
@@ -137,7 +136,6 @@ pub(crate) fn With_Anchors(
 
 	Err(InstallError::ContractInstallError::SignatureUntrusted(format!(
 		"{}: signature integrity verified, but {Reason}; requireTrusted needs the signer certificate's SHA-256 pinned in LAND_EXTENSION_TRUST_ANCHOR_SHA256 or product.json extensionsGallery.trustedSignerSHA256{Un_Evaluated}",
-
 		VSIXPath.display()
 	)))
 }

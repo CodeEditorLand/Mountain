@@ -1,5 +1,4 @@
 impl CompressionMessageCompressor {
-
 	/// Decompresses gzip data back into IPC messages.
 	///
 	/// # Errors
@@ -13,7 +12,7 @@ impl CompressionMessageCompressor {
 	pub fn DecompressMessages(
 		&self,
 
-		CompressedData:&[u8],
+		CompressedData: &[u8],
 	) -> Result<Vec<TauriIPCMessage>, String> {
 		let mut decoder = GzDecoder::new(CompressedData);
 
@@ -30,7 +29,7 @@ impl CompressionMessageCompressor {
 		let Limit = Hosted::Boundary::Limit::Default();
 
 		Ok({
-			let Eliminated:Vec<TauriIPCMessage> = Deserialize::deserialize(
+			let Eliminated: Vec<TauriIPCMessage> = Deserialize::deserialize(
 				Hosted::Boundary::Decode::Fn(Text, &Limit).map_err(
 					|Error| format!("Failed to deserialize messages: {Error}"),
 				)?,

@@ -50,31 +50,29 @@ use super::{
 };
 
 /// A bounded per-sidecar fire-and-forget notification proactor.
-pub struct Proactor<T:Transport> {
-
+pub struct Proactor<T: Transport> {
 	/// The delivery port (Vine in production, an in-memory double in tests).
-	transport:Arc<T>,
+	transport: Arc<T>,
 
 	/// Bounds and retry policy captured at construction.
-	config:Configuration,
+	config: Configuration,
 
 	/// Locked lanes, gap ring and counters.
-	state:Mutex<State>,
+	state: Mutex<State>,
 }
 
-impl<T:Transport> Proactor<T> {
-
+impl<T: Transport> Proactor<T> {
 	/// Build a proactor over `transport` with `config`.
-	pub fn new(transport:Arc<T>, config:Configuration) -> Arc<Self> {
+	pub fn new(transport: Arc<T>, config: Configuration) -> Arc<Self> {
 		Arc::new(Self {
 			transport,
 			config,
-			state:Mutex::new(State::new(config)),
+			state: Mutex::new(State::new(config)),
 		})
 	}
 
 	/// Accept `job` into its sidecar's bounded FIFO lane and return at once.
-	pub fn submit(self: &Arc<Self>, job:Job) -> Outcome<()> {
+	pub fn submit(self: &Arc<Self>, job: Job) -> Outcome<()> {
 		if !Hosted::Execution::Runtime::Available() {
 			let mut state = self.lock();
 
@@ -82,7 +80,6 @@ impl<T:Transport> Proactor<T> {
 
 			return Outcome::degraded(
 				(),
-
 				"no Tokio runtime; notification not scheduled",
 			);
 		}
@@ -115,24 +112,19 @@ impl<T:Transport> Proactor<T> {
 
 			(
 				spawn_worker,
-
 				match evicted {
 					Some(evicted) => {
 						state.dropped = state.dropped.saturating_add(1);
 
 						Some(state.record_gap(
 							GapKind::Dropped,
-
 							&evicted.sidecar,
-
 							&evicted.method,
-
 							format!(
 								"per-sidecar queue capacity {} exceeded; dropped \
 							 oldest notification",
 								capacity
 							),
-
 							0,
 						))
 					},
@@ -158,25 +150,29 @@ impl<T:Transport> Proactor<T> {
 		let state = self.lock();
 
 		BestEffortMetrics {
-			submitted:Common::Notice::ContainerCount::New(state.submitted),
+			submitted: Common::Notice::ContainerCount::New(state.submitted),
 
-			delivered:Common::Notice::ContainerCount::New(state.delivered),
+			delivered: Common::Notice::ContainerCount::New(state.delivered),
 
-			queued_offline:Common::Notice::ContainerCount::New(state.queued_offline),
+			queued_offline: Common::Notice::ContainerCount::New(
+				state.queued_offline,
+			),
 
-			retried:Common::Notice::ContainerCount::New(state.retried),
+			retried: Common::Notice::ContainerCount::New(state.retried),
 
-			dropped:Common::Notice::ContainerCount::New(state.dropped),
+			dropped: Common::Notice::ContainerCount::New(state.dropped),
 
-			failed:Common::Notice::ContainerCount::New(state.failed),
+			failed: Common::Notice::ContainerCount::New(state.failed),
 
-			degraded:Common::Notice::ContainerCount::New(state.degraded),
+			degraded: Common::Notice::ContainerCount::New(state.degraded),
 
-			pending:Common::Notice::ContainerCount::New(state.pending() as u64),
+			pending: Common::Notice::ContainerCount::New(state.pending() as u64),
 
-			gaps_evicted:Common::Notice::ContainerCount::New(state.gaps.dropped() as u64),
+			gaps_evicted: Common::Notice::ContainerCount::New(
+				state.gaps.dropped() as u64,
+			),
 
-			last_gaps:state.gaps.iter().cloned().collect(),
+			last_gaps: state.gaps.iter().cloned().collect(),
 		}
 	}
 
@@ -190,12 +186,11 @@ impl<T:Transport> Proactor<T> {
 	}
 
 	/// Spawn the single worker that drains `sidecar`'s lane.
-	fn spawn_worker(self: &Arc<Self>, sidecar:String) {
+	fn spawn_worker(self: &Arc<Self>, sidecar: String) {
 		let proactor = Arc::clone(self);
 
 		let _Joined = Hosted::Execution::Spawn::Owned(
 			Hosted::Execution::Lane::ExecutionLane::Background,
-
 			async move {
 				let _guard =
 					WorkerGuard::new(Arc::clone(&proactor), sidecar.clone());
@@ -206,7 +201,7 @@ impl<T:Transport> Proactor<T> {
 	}
 
 	/// Drain the sidecar's lane in FIFO order until it is empty.
-	async fn run_lane(self: &Arc<Self>, sidecar:String) {
+	async fn run_lane(self: &Arc<Self>, sidecar: String) {
 		while let Some(job) = self.pop_next(&sidecar) {
 			self.process(job).await;
 		}
@@ -214,7 +209,7 @@ impl<T:Transport> Proactor<T> {
 
 	/// Pop the oldest job for `sidecar`; on an empty lane release the worker
 	/// mark and drop the empty lane.
-	fn pop_next(&self, sidecar:&str) -> Option<Job> {
+	fn pop_next(&self, sidecar: &str) -> Option<Job> {
 		let mut state = self.lock();
 
 		let job = {
@@ -239,7 +234,7 @@ impl<T:Transport> Proactor<T> {
 	}
 
 	/// Deliver one job or hand it to the offline queue.
-	async fn process(&self, job:Job) {
+	async fn process(&self, job: Job) {
 		if !self.transport.is_connected(&job.sidecar) {
 			// swallow-policy: justified: enqueue_offline returns the offline
 			// queue depth; not a failure
@@ -256,9 +251,7 @@ impl<T:Transport> Proactor<T> {
 
 		let attempted = Attempt::run_with(
 			self.config.policy,
-
 			|error| transport.is_retryable(error),
-
 			|_attempt| {
 				let transport = Arc::clone(&transport);
 
@@ -299,13 +292,9 @@ impl<T:Transport> Proactor<T> {
 
 					state.record_gap(
 						GapKind::Failed,
-
 						&job.sidecar,
-
 						&job.method,
-
 						detail,
-
 						attempts,
 					)
 				};
@@ -317,7 +306,7 @@ impl<T:Transport> Proactor<T> {
 
 	/// Release a worker's ownership mark; respawn if jobs remain after an
 	/// unexpected unwind.
-	pub(super) fn release_worker(self: &Arc<Self>, sidecar:&str) {
+	pub(super) fn release_worker(self: &Arc<Self>, sidecar: &str) {
 		let respawn = {
 			let mut state = self.lock();
 

@@ -20,16 +20,14 @@
 /// Returns `Err("Failed to initialize advanced features: <Error>")` when
 /// `InitializeAdvancedFeatures` fails; the error is also logged.
 pub fn AdvancedFeaturesRegister(
-	ApplicationHandle:&tauri::AppHandle,
+	ApplicationHandle: &tauri::AppHandle,
 
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 ) -> Result<(), String> {
-
 	match InitializeAdvancedFeatures(ApplicationHandle, RunTime) {
 		Ok(()) => {
 			dev_log!(
 				"lifecycle",
-
 				"[IPC] [AdvancedFeatures] Advanced features initialized \
 				 successfully."
 			);
@@ -40,9 +38,7 @@ pub fn AdvancedFeaturesRegister(
 		Err(e) => {
 			dev_log!(
 				"lifecycle",
-
 				"error: [IPC] [AdvancedFeatures] Failed to initialize: {}",
-
 				e
 			);
 

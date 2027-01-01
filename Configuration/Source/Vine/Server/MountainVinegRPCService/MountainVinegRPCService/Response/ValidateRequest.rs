@@ -10,7 +10,6 @@
 //! - Method-name limit comes from `ServiceConfig::MaxMethodNameLength::Const`.
 
 impl MountainVinegRPCServiceMountainVinegRPCService {
-
 	/// Validates a generic request before processing.
 	///
 	/// # Errors
@@ -20,7 +19,7 @@ impl MountainVinegRPCServiceMountainVinegRPCService {
 	pub(in super::super) fn ValidateRequest(
 		&self,
 
-		request:&GenericRequest,
+		request: &GenericRequest,
 	) -> Result<(), Status> {
 		if request.method.is_empty() {
 			return Err(Status::invalid_argument(
@@ -31,7 +30,6 @@ impl MountainVinegRPCServiceMountainVinegRPCService {
 		if request.method.len() > ServiceConfig::MaxMethodNameLength::Const {
 			return Err(Status::invalid_argument(format!(
 				"Method name exceeds maximum length of {} characters",
-
 				ServiceConfig::MaxMethodNameLength::Const
 			)));
 		}
@@ -47,7 +45,9 @@ impl MountainVinegRPCServiceMountainVinegRPCService {
 }
 
 use tonic::Status;
-
 use Vine::Generated::GenericRequest;
 
-use super::super::{super::ServiceConfig, MountainVinegRPCServiceMountainVinegRPCService};
+use super::super::{
+	super::ServiceConfig,
+	MountainVinegRPCServiceMountainVinegRPCService,
+};

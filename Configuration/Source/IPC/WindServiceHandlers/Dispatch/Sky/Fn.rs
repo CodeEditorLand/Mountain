@@ -23,36 +23,35 @@
 ///   `ReactorBestEffort`.
 #[Rail::gated]
 pub async fn Fn(
-	ApplicationHandle:AppHandle,
+	ApplicationHandle: AppHandle,
 
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 ) -> Result<Value, String> {
+	let mut TreeViewCount: usize = 0;
 
-	let mut TreeViewCount:usize = 0;
+	let SCMCount: usize = 0;
 
-	let SCMCount:usize = 0;
+	let SCMGroupCount: usize = 0;
 
-	let SCMGroupCount:usize = 0;
+	let SCMResourceUpdateCount: usize = 0;
 
-	let SCMResourceUpdateCount:usize = 0;
+	let SCMCommandCount: usize = 0;
 
-	let SCMCommandCount:usize = 0;
+	let mut ContextKeyCount: usize = 0;
 
-	let mut ContextKeyCount:usize = 0;
+	let mut CommandCount: usize = 0;
 
-	let mut CommandCount:usize = 0;
+	let mut TerminalCount: usize = 0;
 
-	let mut TerminalCount:usize = 0;
-
-	let mut TerminalDataBytes:usize = 0;
+	let mut TerminalDataBytes: usize = 0;
 
 	// ── Tree views ────────────────────────────────────────────────────────
 	// Payloads are built while the guard is held and emitted only after it
 	// is released: Tauri delivers an event to Rust listeners on the emitting
 	// thread, so a listener that re-enters `ActiveTreeViews` would otherwise
 	// deadlock against the replay's own guard.
-	let TreeViewPayloads:Vec<Value> = {
-		let mut Payloads:Vec<Value> = Vec::new();
+	let TreeViewPayloads: Vec<Value> = {
+		let mut Payloads: Vec<Value> = Vec::new();
 
 		#[cfg(not(feature = "ReactorSurfaceState"))]
 		{
@@ -122,14 +121,12 @@ pub async fn Fn(
 		if ApplicationHandle
 			.emit(
 				"sky://command/execute",
-
 				serde_json::json!({
 					"args": [Key, ContextValue],
 					"id": "_setContext",
 				}),
 			)
 			.is_ok()
-
 		{
 			ContextKeyCount += 1;
 		}
@@ -140,7 +137,7 @@ pub async fn Fn(
 	// (one per registered command, ~1000+ during extension boot) saturate
 	// Tauri's shared WKWebView IPC channel and starve keystroke delivery.
 	// SkyBridge accepts `{ commands: [...] }` or `{ id, commandID, kind }`.
-	let mut Batch:Vec<serde_json::Value> = Vec::new();
+	let mut Batch: Vec<serde_json::Value> = Vec::new();
 
 	let _ = RunTime
 		.Environment
@@ -181,11 +178,9 @@ pub async fn Fn(
 		if ApplicationHandle
 			.emit(
 				"sky://command/register",
-
 				serde_json::json!({ "commands": Batch }),
 			)
 			.is_ok()
-
 		{
 			CommandCount = Count;
 		}
@@ -201,7 +196,6 @@ pub async fn Fn(
 	// map cannot meet the replay's own guard.
 	TerminalCount = ReplayTerminals(
 		&RunTime.Environment.ApplicationState.Feature.Terminals,
-
 		|Event, Payload| ApplicationHandle.emit(Event, Payload).is_ok(),
 	);
 
@@ -228,9 +222,7 @@ pub async fn Fn(
 
 		let _ = crate::IPC::SkyEmit::LogSkyEmit(
 			&ApplicationHandle,
-
 			"sky://terminal/data",
-
 			serde_json::json!({ "data": String::from_utf8_lossy(&Bytes).to_string(), "id": TerminalID }),
 		);
 	}
@@ -242,9 +234,9 @@ pub async fn Fn(
 	// then pushes the buffered tail through `sky://output/replace` -
 	// atomic in Sky's bridge, so content delivered live after the
 	// listeners came up is not duplicated.
-	let mut OutputChannelCount:usize = 0;
+	let mut OutputChannelCount: usize = 0;
 
-	let mut OutputReplayBytes:usize = 0;
+	let mut OutputReplayBytes: usize = 0;
 
 	let OutputChannels =
 		RunTime.Environment.ApplicationState.Feature.OutputChannels.GetAll();
@@ -259,11 +251,9 @@ pub async fn Fn(
 		if ApplicationHandle
 			.emit(
 				"sky://output/create",
-
-				OutputCreateDTO { id:ChannelID.clone(), name:Name },
+				OutputCreateDTO { id: ChannelID.clone(), name: Name },
 			)
 			.is_ok()
-
 		{
 			OutputChannelCount += 1;
 		}
@@ -273,7 +263,7 @@ pub async fn Fn(
 		}
 
 		let Tail = {
-			let Lines:Vec<&str> = DTO.Buffer.split_inclusive('\n').collect();
+			let Lines: Vec<&str> = DTO.Buffer.split_inclusive('\n').collect();
 
 			if Lines.len() > OutputReplayMaxLines {
 				Lines[Lines.len() - OutputReplayMaxLines..].concat()
@@ -286,22 +276,18 @@ pub async fn Fn(
 
 		let _ = crate::IPC::SkyEmit::LogSkyEmit(
 			&ApplicationHandle,
-
 			"sky://output/replace",
-
-			OutputReplaceDTO { channel:ChannelID.clone(), value:Tail },
+			OutputReplaceDTO { channel: ChannelID.clone(), value: Tail },
 		);
 
 		if DTO.IsVisible {
 			let _ = crate::IPC::SkyEmit::LogSkyEmit(
 				&ApplicationHandle,
-
 				"sky://output/show",
-
 				OutputShowDTO {
-					channel:ChannelID.clone(),
-					preserve_focus:None,
-					visible:None,
+					channel: ChannelID.clone(),
+					preserve_focus: None,
+					visible: None,
 				},
 			);
 		}
@@ -313,9 +299,9 @@ pub async fn Fn(
 	// payload shape `DiagnosticProvider::SetDiagnostics` produces, so
 	// SkyBridge's marker bridge repopulates `IMarkerService` (squiggles +
 	// Problems panel) without waiting for the next language-server push.
-	let mut DiagnosticsOwnerCount:usize = 0;
+	let mut DiagnosticsOwnerCount: usize = 0;
 
-	let mut DiagnosticsURICount:usize = 0;
+	let mut DiagnosticsURICount: usize = 0;
 
 	let Diagnostics =
 		RunTime.Environment.ApplicationState.Feature.Diagnostics.GetAll();
@@ -325,9 +311,9 @@ pub async fn Fn(
 			continue;
 		}
 
-		let URIs:Vec<String> = MarkersByURI.keys().cloned().collect();
+		let URIs: Vec<String> = MarkersByURI.keys().cloned().collect();
 
-		let ChangedEntries:Vec<serde_json::Value> = MarkersByURI
+		let ChangedEntries: Vec<serde_json::Value> = MarkersByURI
 			.iter()
 			.map(
 				|(URI, Markers)| serde_json::json!({ "markers": Markers, "uri": URI }),
@@ -337,7 +323,6 @@ pub async fn Fn(
 		if ApplicationHandle
 			.emit(
 				"sky://diagnostics/changed",
-
 				serde_json::json!({
 					"Owner": Owner,
 					"URIs": URIs,
@@ -346,7 +331,6 @@ pub async fn Fn(
 				}),
 			)
 			.is_ok()
-
 		{
 			DiagnosticsOwnerCount += 1;
 
@@ -359,7 +343,7 @@ pub async fn Fn(
 	// through `SetStatusBarEntry`. Replay mirrors the live payload shape
 	// of `SetStatusBarEntryImpl` so SkyBridge's `SetOrUpdateEntry`
 	// upserts into `IStatusbarService` identically.
-	let mut StatusBarCount:usize = 0;
+	let mut StatusBarCount: usize = 0;
 
 	let StatusBarItems = RunTime
 		.Environment
@@ -371,9 +355,7 @@ pub async fn Fn(
 	for (EntryID, Entry) in StatusBarItems.iter() {
 		if crate::IPC::SkyEmit::LogSkyEmit(
 			&ApplicationHandle,
-
 			"sky://statusbar/set-entry",
-
 			serde_json::json!({
 				"accessibilityInformation": Entry.AccessibilityInformation,
 				"alignment": if Entry.IsAlignedLeft { 0 } else { 1 },
@@ -390,7 +372,6 @@ pub async fn Fn(
 			}),
 		)
 		.is_ok()
-
 		{
 			StatusBarCount += 1;
 		}
@@ -398,38 +379,24 @@ pub async fn Fn(
 
 	dev_log!(
 		"sky-emit",
-
 		"[SkyEmit] replay-events tree-views={} scm={} scm-groups={} \
 		 scm-resource-updates={} scm-commands={} context-keys={} commands={} \
 		 terminals={} terminal-bytes={} \
 		 output-channels={} output-bytes={} diagnostics-owners={} \
 		 diagnostics-uris={} statusbar={}",
 		TreeViewCount,
-
 		SCMCount,
-
 		SCMGroupCount,
-
 		SCMResourceUpdateCount,
-
 		SCMCommandCount,
-
 		ContextKeyCount,
-
 		CommandCount,
-
 		TerminalCount,
-
 		TerminalDataBytes,
-
 		OutputChannelCount,
-
 		OutputReplayBytes,
-
 		DiagnosticsOwnerCount,
-
 		DiagnosticsURICount,
-
 		StatusBarCount
 	);
 
@@ -458,16 +425,13 @@ use Common::Generated::Contract::CrossLanguage::{
 	OutputReplaceDTO,
 	OutputShowDTO,
 };
-
 use serde_json::Value;
-
 use tauri::{AppHandle, Emitter};
 
 use super::{
 	OutputReplayMaxLines::Const as OutputReplayMaxLines,
 	ReplayTerminals::Fn as ReplayTerminals,
 };
-
 use crate::{
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,

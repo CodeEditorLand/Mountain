@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Runtime::TestProvider::Helpers::TestRunKey: leaf
 
 /// Key for a numeric-handle test run (`test-run-<N>`).
-pub(crate) fn Fn(RunID:u32) -> String { format!("test-run-{}", RunID) }
+pub(crate) fn Fn(RunID: u32) -> String { format!("test-run-{}", RunID) }
 
 use std::sync::Arc;
 
@@ -12,11 +12,8 @@ use Common::{
 	Testing,
 	Testing::QualityTesting as _,
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
 
 use crate::{

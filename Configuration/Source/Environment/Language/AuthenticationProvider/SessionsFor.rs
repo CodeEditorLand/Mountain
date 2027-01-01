@@ -10,8 +10,7 @@ pub(crate) fn Fn(
 
 	Error_Common::ErrorCommon,
 
-> {
-
+>{
 	let Prefix = format!("{}/", ProviderID);
 
 	Matching(State, |Key| Key.starts_with(&Prefix))
@@ -25,8 +24,7 @@ pub(crate) fn All(
 
 	Error_Common::ErrorCommon,
 
-> {
-
+>{
 	Matching(State, |_| true)
 }
 
@@ -40,8 +38,7 @@ fn Matching(
 
 	Error_Common::ErrorCommon,
 
-> {
-
+>{
 	let mut Sessions = Vec::new();
 
 	for Key in State.AuthenticationSessions.Keys() {

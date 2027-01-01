@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `SessionController`: typed per-connection session controller owning the connection,
-//!   the bounded outbound sender, the concurrency semaphore, the shared
-//!   `Admission::SessionAdmissionRow` table, the shutdown token and the spawned `JoinSet`.
+//! - `SessionController`: typed per-connection session controller owning the
+//!   connection, the bounded outbound sender, the concurrency semaphore, the
+//!   shared `Admission::SessionAdmissionRow` table, the shutdown token and the
+//!   spawned `JoinSet`.
 //! - `Run(Service, Connection, Inbound)`: reads `Envelope` frames until the
 //!   inbound stream ends or the outbound sink closes. `Request` frames are
 //!   admitted inline (token registered before the task is spawned), then
@@ -31,48 +32,44 @@
 
 /// Per-connection concurrent renderer session controller.
 pub(in super::super) struct SessionController {
-
 	/// Connection whose outbound sender and cancellation table this session
 	/// serves.
-	Connection:Arc<RendererConnection::ContractRendererConnection>,
+	Connection: Arc<RendererConnection::ContractRendererConnection>,
 
 	/// Bounded outbound `Envelope` sender shared with request tasks.
-	Outbound:tokio::sync::mpsc::Sender<Envelope>,
+	Outbound: tokio::sync::mpsc::Sender<Envelope>,
 
 	/// Bounds concurrently executing request and notification tasks.
-	Permits:Arc<tokio::sync::Semaphore>,
+	Permits: Arc<tokio::sync::Semaphore>,
 
 	/// Bounded in-flight request admission and cancellation table.
-	Admission:Arc<parking_lot::Mutex<super::Admission::SessionAdmissionRow>>,
+	Admission: Arc<parking_lot::Mutex<super::Admission::SessionAdmissionRow>>,
 
 	/// Cancelled when the pump exits or the outbound sink closes.
-	Closed:tokio_util::sync::CancellationToken,
+	Closed: tokio_util::sync::CancellationToken,
 
 	/// Pending notification tasks, capped by
 	/// `Limits::MaxPendingNotifications`.
-	PendingNotifications:Arc<std::sync::atomic::AtomicUsize>,
+	PendingNotifications: Arc<std::sync::atomic::AtomicUsize>,
 
 	/// Spawned request and notification tasks reaped by the pump loop.
-	Tasks:tokio::task::JoinSet<()>,
+	Tasks: tokio::task::JoinSet<()>,
 }
 
 /// Removes a request from the admission table and clears any connection token
 /// left behind when its task exits (completion, cancel, abort or panic).
 struct RequestGuard {
+	Connection: Arc<RendererConnection::ContractRendererConnection>,
 
-	Connection:Arc<RendererConnection::ContractRendererConnection>,
+	Admission: Arc<parking_lot::Mutex<super::Admission::SessionAdmissionRow>>,
 
-	Admission:Arc<parking_lot::Mutex<super::Admission::SessionAdmissionRow>>,
-
-	RequestID:u64,
+	RequestID: u64,
 }
 
 impl Drop for RequestGuard {
-
 	fn drop(&mut self) {
 		if let Some(Token) =
 			self.Connection.ActiveOperations.get_cloned(&self.RequestID)
-
 		{
 			Token.cancel();
 
@@ -85,12 +82,10 @@ impl Drop for RequestGuard {
 
 /// Decrements the pending-notification count when a notification task exits.
 struct NotificationGuard {
-
-	Pending:Arc<std::sync::atomic::AtomicUsize>,
+	Pending: Arc<std::sync::atomic::AtomicUsize>,
 }
 
 impl Drop for NotificationGuard {
-
 	fn drop(&mut self) {
 		self.Pending.fetch_sub(1, std::sync::atomic::Ordering::AcqRel);
 	}
@@ -98,11 +93,10 @@ impl Drop for NotificationGuard {
 
 /// Builds the standard `-32800` cancellation response for a request.
 fn Cancelled_Response(
-	RequestIdentifier:u64,
+	RequestIdentifier: u64,
 
-	MethodName:&str,
+	MethodName: &str,
 ) -> GenericResponse {
-
 	let ErrorData = serde_json::to_vec(
 		&serde_json::json!({ "detail": "cancelled via Cancel", "method": MethodName }),
 	)
@@ -110,53 +104,50 @@ fn Cancelled_Response(
 
 	ErrorResponse::Fn(
 		RequestIdentifier,
-
 		-32800,
-
 		format!("Request '{}' cancelled", MethodName),
-
 		ErrorData,
 	)
 }
 
 /// Builds a `Response` envelope for one connection.
-fn Response_Frame(ChannelID:u64, Response:GenericResponse) -> Envelope {
-
+fn Response_Frame(ChannelID: u64, Response: GenericResponse) -> Envelope {
 	Envelope {
-		channel_id:ChannelID,
+		channel_id: ChannelID,
 
-		payload:Some(EnvelopePayload::Response(Response)),
+		payload: Some(EnvelopePayload::Response(Response)),
 	}
 }
 
 impl SessionController {
-
 	/// Builds a session controller for one attached renderer connection.
 	fn New(
-		Connection:Arc<RendererConnection::ContractRendererConnection>,
+		Connection: Arc<RendererConnection::ContractRendererConnection>,
 
-		Outbound:tokio::sync::mpsc::Sender<Envelope>,
+		Outbound: tokio::sync::mpsc::Sender<Envelope>,
 	) -> Self {
 		Self {
 			Connection,
 
 			Outbound,
 
-			Permits:Arc::new(tokio::sync::Semaphore::new(
+			Permits: Arc::new(tokio::sync::Semaphore::new(
 				super::Limits::MaxConcurrent,
 			)),
 
-			Admission:Arc::new(parking_lot::Mutex::new(
-				super::Admission::SessionAdmissionRow::New(super::Limits::MaxAdmitted),
+			Admission: Arc::new(parking_lot::Mutex::new(
+				super::Admission::SessionAdmissionRow::New(
+					super::Limits::MaxAdmitted,
+				),
 			)),
 
-			Closed:tokio_util::sync::CancellationToken::new(),
+			Closed: tokio_util::sync::CancellationToken::new(),
 
-			PendingNotifications:Arc::new(std::sync::atomic::AtomicUsize::new(
-				0,
-			)),
+			PendingNotifications: Arc::new(
+				std::sync::atomic::AtomicUsize::new(0),
+			),
 
-			Tasks:tokio::task::JoinSet::new(),
+			Tasks: tokio::task::JoinSet::new(),
 		}
 	}
 
@@ -177,12 +168,12 @@ impl SessionController {
 	}
 
 	/// Fires the session token for `RequestID`; returns whether it was known.
-	fn Cancel(&mut self, RequestID:u64) -> bool {
+	fn Cancel(&mut self, RequestID: u64) -> bool {
 		self.Admission.lock().Cancel(RequestID)
 	}
 
 	/// Sends one response envelope through the bounded outbound sender.
-	async fn Send_Response(&self, Response:GenericResponse) {
+	async fn Send_Response(&self, Response: GenericResponse) {
 		let Frame = Response_Frame(self.Connection.ChannelID, Response);
 
 		if self.Outbound.send(Frame).await.is_err() {
@@ -194,9 +185,9 @@ impl SessionController {
 	async fn Admit_Request(
 		&mut self,
 
-		Service:&RendererService,
+		Service: &RendererService,
 
-		RequestData:GenericRequest,
+		RequestData: GenericRequest,
 	) {
 		let RequestIdentifier = RequestData.request_identifier;
 
@@ -212,25 +203,19 @@ impl SessionController {
 			super::Admission::Outcome::Duplicate => {
 				dev_log!(
 					"grpc",
-
 					"warn: [RendererService] channel_id={} duplicate \
 					 in-flight request id {}; rejected",
 					ChannelID,
-
 					RequestIdentifier
 				);
 
 				self.Send_Response(ErrorResponse::Fn(
 					RequestIdentifier,
-
 					-32000,
-
 					format!(
 						"Request identifier {} is already in flight",
-
 						RequestIdentifier
 					),
-
 					None,
 				))
 				.await;
@@ -239,24 +224,18 @@ impl SessionController {
 			super::Admission::Outcome::Full => {
 				dev_log!(
 					"grpc",
-
 					"warn: [RendererService] channel_id={} session full ({} \
 					 admitted); rejecting request id {}",
 					ChannelID,
-
 					super::Limits::MaxAdmitted,
-
 					RequestIdentifier
 				);
 
 				self.Send_Response(ErrorResponse::Fn(
 					RequestIdentifier,
-
 					-32000,
-
 					"Renderer session is busy: too many in-flight requests"
 						.to_string(),
-
 					None,
 				))
 				.await;
@@ -270,11 +249,11 @@ impl SessionController {
 	fn Spawn_Request(
 		&mut self,
 
-		Service:RendererService,
+		Service: RendererService,
 
-		RequestData:GenericRequest,
+		RequestData: GenericRequest,
 
-		Token:tokio_util::sync::CancellationToken,
+		Token: tokio_util::sync::CancellationToken,
 	) {
 		let RequestIdentifier = RequestData.request_identifier;
 
@@ -294,11 +273,11 @@ impl SessionController {
 
 		self.Tasks.spawn(async move {
 			let _RequestGuard = RequestGuard {
-				Connection:Connection.clone(),
+				Connection: Connection.clone(),
 
 				Admission,
 
-				RequestID:RequestIdentifier,
+				RequestID: RequestIdentifier,
 			};
 
 			let Permit = tokio::select! {
@@ -356,7 +335,6 @@ impl SessionController {
 			};
 
 			if Outbound.send(Response_Frame(ChannelID, Response)).await.is_err()
-
 			{
 				Closed.cancel();
 			}
@@ -370,9 +348,9 @@ impl SessionController {
 	fn Spawn_Notification(
 		&mut self,
 
-		Service:RendererService,
+		Service: RendererService,
 
-		Notification:GenericNotification,
+		Notification: GenericNotification,
 	) {
 		let Pending = self
 			.PendingNotifications
@@ -384,11 +362,9 @@ impl SessionController {
 
 			dev_log!(
 				"grpc",
-
 				"warn: [RendererService] channel_id={} dropping notification \
 				 '{}': too many pending notifications",
 				self.Connection.ChannelID,
-
 				Notification.method
 			);
 
@@ -422,14 +398,13 @@ impl SessionController {
 
 	/// Cancels every in-flight token, aborts and joins every task, then closes
 	/// the connection.
-	async fn Shutdown(&mut self, Service:&RendererService) {
+	async fn Shutdown(&mut self, Service: &RendererService) {
 		self.Closed.cancel();
 
 		let _ = self.Admission.lock().Close();
 
 		let _ = self.Connection.ActiveOperations.scan::<u64, ()>(
 			..,
-
 			|_Key, Token| {
 				Token.cancel();
 
@@ -445,9 +420,7 @@ impl SessionController {
 
 		dev_log!(
 			"grpc",
-
 			"[RendererService] channel_id={} session closed",
-
 			self.Connection.ChannelID
 		);
 	}
@@ -455,13 +428,12 @@ impl SessionController {
 
 /// Feature-on read pump for one renderer `open_stream` connection.
 pub(in super::super) async fn Run(
-	Service:RendererService,
+	Service: RendererService,
 
-	Connection:Arc<RendererConnection::ContractRendererConnection>,
+	Connection: Arc<RendererConnection::ContractRendererConnection>,
 
-	mut Inbound:tonic::Streaming<Envelope>,
+	mut Inbound: tonic::Streaming<Envelope>,
 ) {
-
 	let ChannelID = Connection.ChannelID;
 
 	let Some(Outbound) = Connection.Outbound.clone() else {
@@ -491,11 +463,8 @@ pub(in super::super) async fn Run(
 			Err(Status) => {
 				dev_log!(
 					"grpc",
-
 					"[RendererService] channel_id={} inbound error: {}",
-
 					ChannelID,
-
 					Status
 				);
 
@@ -519,7 +488,6 @@ pub(in super::super) async fn Run(
 			EnvelopePayload::Response(_) => {
 				dev_log!(
 					"grpc",
-
 					"[RendererService] channel_id={} unexpected Response \
 					 frame; ignored",
 					ChannelID
@@ -532,21 +500,17 @@ pub(in super::super) async fn Run(
 				if Session.Cancel(RequestID) {
 					dev_log!(
 						"grpc",
-
 						"[RendererService] channel_id={} cancelled operation \
 						 {}",
 						ChannelID,
-
 						RequestID
 					);
 				} else {
 					dev_log!(
 						"grpc",
-
 						"warn: [RendererService] channel_id={} cannot cancel \
 						 operation {}: not found",
 						ChannelID,
-
 						RequestID
 					);
 				}
@@ -562,7 +526,6 @@ pub(in super::super) async fn Run(
 use std::sync::Arc;
 
 use futures_util::StreamExt;
-
 use Vine::Generated::{
 	Envelope,
 	GenericNotification,
@@ -576,5 +539,4 @@ use super::super::{
 	Protocol::ErrorResponse,
 	Service::RendererService::ServiceRendererService as RendererService,
 };
-
 use crate::dev_log;

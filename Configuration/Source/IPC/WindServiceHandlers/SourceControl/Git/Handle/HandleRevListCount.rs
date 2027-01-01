@@ -22,8 +22,7 @@
 ///
 /// Returns an error string when any argument is empty, when `git` cannot
 /// run, or when `git rev-list` exits non-zero.
-pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-
+pub async fn Fn(Arguments: Vec<Value>) -> Result<Value, String> {
 	let RepoPath = ArgString(&Arguments, 0);
 
 	let FromRef = ArgString(&Arguments, 1);
@@ -40,9 +39,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	let (ExitCode, Stdout, Stderr) = RunGit(
 		&Hosted::Identity::UUID::Mint(),
-
 		&["rev-list".to_string(), "--count".to_string(), Range],
-
 		Some(&RepoPath),
 	)
 	.await?;

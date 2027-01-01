@@ -2,18 +2,14 @@
 
 #[async_trait]
 impl CocoonService for CocoonCocoonService {
-
 	/// Outbound stream of `Envelope` frames for `open_channel_from_mountain`.
 	type OpenChannelFromMountainStream = std::pin::Pin<
 		Box<
 			dyn tonic::codegen::tokio_stream::Stream<
 					Item = Result<Vine::Generated::Envelope, tonic::Status>,
-
 				> + Send
 				+ 'static,
-
 		>,
-
 	>;
 
 	/// Opens the bidirectional channel and returns the outbound `Envelope`
@@ -21,12 +17,10 @@ impl CocoonService for CocoonCocoonService {
 	async fn open_channel_from_mountain(
 		&self,
 
-		request:tonic::Request<tonic::Streaming<Vine::Generated::Envelope>>,
+		request: tonic::Request<tonic::Streaming<Vine::Generated::Envelope>>,
 	) -> Result<
 		tonic::Response<Self::OpenChannelFromMountainStream>,
-
 		tonic::Status,
-
 	> {
 		let ChannelID = NextChannelID::Const.fetch_add(1, Ordering::Relaxed);
 
@@ -38,7 +32,7 @@ impl CocoonService for CocoonCocoonService {
 		// into a dead stream. Drop the stored senders so registry pushes
 		// only reach the new channel; each stale pump removes its own
 		// (already-gone) entry when its inbound stream ends.
-		let mut StaleChannelIDs:Vec<u64> = Vec::new();
+		let mut StaleChannelIDs: Vec<u64> = Vec::new();
 
 		let _ = CHANNEL_REGISTRY::Const.scan::<u64, ()>(.., |Key, _| {
 			StaleChannelIDs.push(*Key);
@@ -50,11 +44,9 @@ impl CocoonService for CocoonCocoonService {
 			if CHANNEL_REGISTRY::Const.remove(&StaleChannelID).is_some() {
 				dev_log!(
 					"cocoon",
-
 					"[CocoonService] open_channel_from_mountain channel_id={} \
 					 drains stale channel_id={}",
 					ChannelID,
-
 					StaleChannelID
 				);
 			}
@@ -77,9 +69,7 @@ impl CocoonService for CocoonCocoonService {
 
 		dev_log!(
 			"cocoon",
-
 			"[CocoonService] open_channel_from_mountain channel_id={}",
-
 			ChannelID
 		);
 
@@ -87,11 +77,8 @@ impl CocoonService for CocoonCocoonService {
 		// immediately and Cocoon can begin receiving frames.
 		SpawnChannelReadPump::Fn(
 			self.clone(),
-
 			ChannelID,
-
 			request.into_inner(),
-
 			OutTx,
 		);
 
@@ -107,7 +94,7 @@ impl CocoonService for CocoonCocoonService {
 	async fn process_mountain_request(
 		&self,
 
-		request:Request<GenericRequestMsg>,
+		request: Request<GenericRequestMsg>,
 	) -> Result<Response<GenericResponse>, Status> {
 		return GenericRequest::Dispatcher::Fn(self, request).await;
 	}
@@ -117,7 +104,7 @@ impl CocoonService for CocoonCocoonService {
 	async fn send_mountain_notification(
 		&self,
 
-		request:Request<GenericNotificationMsg>,
+		request: Request<GenericNotificationMsg>,
 	) -> Result<Response<Empty>, Status> {
 		return GenericNotification::Dispatcher::Fn(self, request).await;
 	}
@@ -126,7 +113,7 @@ impl CocoonService for CocoonCocoonService {
 	async fn cancel_operation(
 		&self,
 
-		request:Request<CancelOperationRequest>,
+		request: Request<CancelOperationRequest>,
 	) -> Result<Response<Empty>, Status> {
 		Initialization::CancelOperation::Fn(self, request.into_inner()).await
 	}
@@ -135,13 +122,9 @@ impl CocoonService for CocoonCocoonService {
 use std::sync::atomic::Ordering;
 
 use async_trait::async_trait;
-
 use tokio::sync::mpsc;
-
 use tokio_stream::wrappers::ReceiverStream;
-
 use tonic::{Request, Response, Status};
-
 use Vine::Generated::{
 	CancelOperationRequest,
 	Empty,
@@ -152,13 +135,12 @@ use Vine::Generated::{
 };
 
 use crate::dev_log;
-
 use super::super::{
 	CHANNEL_REGISTRY,
+	CocoonCocoonService,
 	GenericNotification,
 	GenericRequest,
 	Initialization,
 	NextChannelID,
 	SpawnChannelReadPump,
-	CocoonCocoonService,
 };

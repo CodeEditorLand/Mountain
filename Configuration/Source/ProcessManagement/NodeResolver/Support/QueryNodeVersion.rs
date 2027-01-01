@@ -19,20 +19,17 @@
 //!   restarts; `NodeResolver` already pins one binary per process anyway.
 
 /// Returns the version reported by `NodePath --version`, or `None` on failure.
-pub fn Fn(NodePath:&Path) -> Option<String> {
-
+pub fn Fn(NodePath: &Path) -> Option<String> {
 	// One cell per path: concurrent first callers block on the same
 	// `OnceLock::get_or_init` and only one of them spawns `node --version`.
-	static Versions:OnceLock<
+	static Versions: OnceLock<
 		Mutex<BBTreeMap<PathBuf, Arc<OnceLock<Option<String>>>>>,
-
 	> = OnceLock::new();
 
 	let Query = || -> Option<String> {
 		let Outcome = Hosted::Process::Run::Block(
 			&Hosted::Process::Specification::New(NodePath)
 				.With_Arguments(["--version"]),
-
 			&Hosted::Process::Cancellation::New(),
 		)
 		.ok()?;
@@ -62,6 +59,9 @@ pub fn Fn(NodePath:&Path) -> Option<String> {
 	.clone()
 }
 
-use std::{path::{Path, PathBuf}, sync::{Arc, Mutex, OnceLock}};
+use std::{
+	path::{Path, PathBuf},
+	sync::{Arc, Mutex, OnceLock},
+};
 
 use bbtree::unsync::BBTreeMap;

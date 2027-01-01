@@ -73,10 +73,8 @@ use Reactor::{
 	Coverage::GapRing,
 	Routing::{Fidelity, ResultKind, Route},
 };
-
 #[cfg(any(feature = "ReactorCoverage", feature = "ReactorParity"))]
 use Reactor::Coverage::Decision;
-
 #[cfg(not(feature = "ReactorParity"))]
 use Reactor::Routing::{Ledger, Observation};
 
@@ -91,38 +89,37 @@ use super::{
 
 /// Maximum distinct surfaces retained by the local routing observation ledger.
 #[cfg(not(feature = "ReactorParity"))]
-pub const LEDGER_CAPACITY:usize = 256;
+pub const LEDGER_CAPACITY: usize = 256;
 
 /// Maximum distinct failed commands retained by the native failure gap ring.
-pub const FAILURE_CAPACITY:usize = 64;
+pub const FAILURE_CAPACITY: usize = 64;
 
 /// Static reason recorded for a failed native invocation.
-pub const FAILURE_REASON:&str = "NativeIPCFailed";
+pub const FAILURE_REASON: &str = "NativeIPCFailed";
 
 /// Implementation id recorded for a native observation.
 #[cfg(feature = "ReactorParity")]
-const NATIVE_IMPLEMENTATION:&str = "coverage:native";
+const NATIVE_IMPLEMENTATION: &str = "coverage:native";
 
 /// Implementation id recorded by the local ledger when `ReactorParity` is off.
 #[cfg(not(feature = "ReactorParity"))]
-const NATIVE_IMPLEMENTATION:&str = "native:ipc";
+const NATIVE_IMPLEMENTATION: &str = "native:ipc";
 
 /// Cumulative native observations classified as notifications.
-static NOTIFICATIONS:AtomicU64 = AtomicU64::new(0);
+static NOTIFICATIONS: AtomicU64 = AtomicU64::new(0);
 
 /// Process-wide bounded native failure gap ring.
-static FAILURE_GAPS:OnceLock<Mutex<GapRing>> = OnceLock::new();
+static FAILURE_GAPS: OnceLock<Mutex<GapRing>> = OnceLock::new();
 
 /// Process-wide bounded recent failure records.
-static FAILURES:OnceLock<Mutex<FailureRing>> = OnceLock::new();
+static FAILURES: OnceLock<Mutex<FailureRing>> = OnceLock::new();
 
 /// Process-wide bounded local ledger used when `ReactorParity` is off.
 #[cfg(not(feature = "ReactorParity"))]
-static LOCAL_LEDGER:OnceLock<Mutex<Ledger>> = OnceLock::new();
+static LOCAL_LEDGER: OnceLock<Mutex<Ledger>> = OnceLock::new();
 
 /// Lock the failure gap ring, initializing it once and recovering poisoning.
 fn FailureGaps() -> MutexGuard<'static, GapRing> {
-
 	FAILURE_GAPS
 		.get_or_init(|| Mutex::new(GapRing::new(FAILURE_CAPACITY)))
 		.lock()
@@ -131,7 +128,6 @@ fn FailureGaps() -> MutexGuard<'static, GapRing> {
 
 /// Lock the failure ring, initializing it once and recovering poisoning.
 fn Failures() -> MutexGuard<'static, FailureRing> {
-
 	FAILURES
 		.get_or_init(|| Mutex::new(FailureRing::new(FAILURE_CAPACITY)))
 		.lock()
@@ -141,7 +137,6 @@ fn Failures() -> MutexGuard<'static, FailureRing> {
 /// Lock the local ledger, initializing it once and recovering poisoning.
 #[cfg(not(feature = "ReactorParity"))]
 fn LocalLedger() -> MutexGuard<'static, Ledger> {
-
 	LOCAL_LEDGER
 		.get_or_init(|| Mutex::new(Ledger::new(LEDGER_CAPACITY)))
 		.lock()
@@ -151,8 +146,7 @@ fn LocalLedger() -> MutexGuard<'static, Ledger> {
 /// Stable implementation id for a coverage decision, mirroring
 /// `ReactorParity::Runtime::Observe`.
 #[cfg(feature = "ReactorCoverage")]
-fn Implementation(Decision:Decision) -> &'static str {
-
+fn Implementation(Decision: Decision) -> &'static str {
 	match Decision {
 		Decision::Native => NATIVE_IMPLEMENTATION,
 
@@ -171,8 +165,7 @@ fn Implementation(Decision:Decision) -> &'static str {
 /// Catalog fidelity for `Route` on `Command`, mirroring
 /// `ReactorParity::Runtime::FidelityFor`. Without `ReactorParity` there is no
 /// catalog, so only route-intrinsic fidelity is known.
-fn FidelityFor(Command:&str, Route:Route) -> Fidelity {
-
+fn FidelityFor(Command: &str, Route: Route) -> Fidelity {
 	if Route.is_unavailable() {
 		return Fidelity::Incompatible;
 	}
@@ -208,13 +201,12 @@ fn FidelityFor(Command:&str, Route:Route) -> Fidelity {
 /// `ReactorParity::Runtime::Observe`.
 #[cfg(feature = "ReactorCoverage")]
 fn FallbackResult(
-	Decision:Decision,
+	Decision: Decision,
 
-	Notification:bool,
+	Notification: bool,
 
-	Succeeded:bool,
+	Succeeded: bool,
 ) -> ResultKind {
-
 	let Route = Route::from(Decision);
 
 	if Decision == Reactor::Coverage::Decision::Unavailable {
@@ -222,9 +214,7 @@ fn FallbackResult(
 	} else if !Succeeded {
 		ResultKind::Failed
 	} else if Route.is_discard()
-
 		|| (matches!(Route, Route::Delegate) && Notification)
-
 	{
 		ResultKind::Degraded
 	} else {
@@ -237,25 +227,24 @@ fn FallbackResult(
 /// and `Record::SpanLabelsForOutcome`, so a span projected before the wrapper's
 /// `Record::Invoke` carries exactly the labels that observation records.
 pub(super) fn NativeAttributes(
-	command:&str,
+	command: &str,
 
-	notification:bool,
+	notification: bool,
 
-	succeeded:bool,
+	succeeded: bool,
 ) -> SpanAttributes {
-
 	SpanAttributes {
-		route:Route::Native,
+		route: Route::Native,
 
-		fidelity:FidelityFor(command, Route::Native),
+		fidelity: FidelityFor(command, Route::Native),
 
-		result:if succeeded {
+		result: if succeeded {
 			ResultKind::Delivered
 		} else {
 			ResultKind::Failed
 		},
 
-		implementation:NATIVE_IMPLEMENTATION,
+		implementation: NATIVE_IMPLEMENTATION,
 
 		notification,
 	}
@@ -264,23 +253,19 @@ pub(super) fn NativeAttributes(
 /// Record one native outcome into the shared or local ledger, attributes and
 /// failure rings.
 pub(super) fn Observe(
-	command:&str,
+	command: &str,
 
-	notification:bool,
+	notification: bool,
 
-	succeeded:bool,
+	succeeded: bool,
 
-	error:Option<&str>,
+	error: Option<&str>,
 ) {
-
 	#[cfg(feature = "ReactorParity")]
 	crate::IPC::ReactorParity::Runtime::Observe(
 		command,
-
 		Decision::Native,
-
 		notification,
-
 		succeeded,
 	);
 
@@ -290,13 +275,9 @@ pub(super) fn Observe(
 	{
 		LocalLedger().record(&Observation::new(
 			command,
-
 			Route::Native,
-
 			NATIVE_IMPLEMENTATION,
-
 			Fidelity::Unverified,
-
 			Native.result,
 		));
 	}
@@ -312,9 +293,7 @@ pub(super) fn Observe(
 
 		Failures().push(Failure::New(
 			command.to_string(),
-
 			FAILURE_REASON,
-
 			error.map(str::len).unwrap_or(0),
 		));
 	}
@@ -323,15 +302,14 @@ pub(super) fn Observe(
 /// Record one outcome for a command the coverage fallback actually handled.
 #[cfg(feature = "ReactorCoverage")]
 pub(super) fn ObserveFallback(
-	command:&str,
+	command: &str,
 
-	decision:Decision,
+	decision: Decision,
 
-	notification:bool,
+	notification: bool,
 
-	succeeded:bool,
+	succeeded: bool,
 ) {
-
 	let Route = Route::from(decision);
 
 	let Fidelity = FidelityFor(command, Route);
@@ -341,35 +319,28 @@ pub(super) fn ObserveFallback(
 	#[cfg(feature = "ReactorParity")]
 	crate::IPC::ReactorParity::Runtime::Observe(
 		command,
-
 		decision,
-
 		notification,
-
 		succeeded,
 	);
 
 	#[cfg(not(feature = "ReactorParity"))]
 	LocalLedger().record(&Observation::new(
 		command,
-
 		Route,
-
 		Implementation(decision),
-
 		Fidelity,
-
 		Result,
 	));
 
 	let Structured = SpanAttributes {
-		route:Route,
+		route: Route,
 
-		fidelity:Fidelity,
+		fidelity: Fidelity,
 
-		result:Result,
+		result: Result,
 
-		implementation:Implementation(decision),
+		implementation: Implementation(decision),
 
 		notification,
 	};
@@ -388,8 +359,7 @@ pub(super) fn ObserveFallback(
 
 /// Record one structured gap for a circuit-open non-native coverage route.
 #[cfg(all(feature = "ReactorCoverage", feature = "ReactorParity"))]
-pub(super) fn ObserveFallbackOpen(command:&str, decision:Decision) {
-
+pub(super) fn ObserveFallbackOpen(command: &str, decision: Decision) {
 	let Route = Route::from(decision);
 
 	let Fidelity = FidelityFor(command, Route);
@@ -397,15 +367,15 @@ pub(super) fn ObserveFallbackOpen(command:&str, decision:Decision) {
 	crate::IPC::ReactorParity::Runtime::ObserveOpen(command, decision);
 
 	let Structured = SpanAttributes {
-		route:Route,
+		route: Route,
 
-		fidelity:Fidelity,
+		fidelity: Fidelity,
 
-		result:ResultKind::Gap,
+		result: ResultKind::Gap,
 
-		implementation:Implementation(decision),
+		implementation: Implementation(decision),
 
-		notification:false,
+		notification: false,
 	};
 
 	Attributes::Record(command, Structured);
@@ -415,13 +385,12 @@ pub(super) fn ObserveFallbackOpen(command:&str, decision:Decision) {
 
 /// Aggregate the routing ledger with native notifications and failures.
 pub(super) fn Snapshot() -> Report {
-
 	#[cfg(feature = "ReactorParity")]
-	let Base:Reactor::Routing::ObservationReport =
+	let Base: Reactor::Routing::ObservationReport =
 		crate::IPC::ReactorParity::Runtime::Snapshot();
 
 	#[cfg(not(feature = "ReactorParity"))]
-	let Base:Reactor::Routing::ObservationReport = LocalLedger().report();
+	let Base: Reactor::Routing::ObservationReport = LocalLedger().report();
 
 	let FailureGaps = FailureGaps();
 
@@ -430,39 +399,38 @@ pub(super) fn Snapshot() -> Report {
 	let Discards = super::Discard::Snapshot();
 
 	Report {
-		total:Base.total,
+		total: Base.total,
 
-		delivered:Base.delivered,
+		delivered: Base.delivered,
 
-		degraded:Base.degraded,
+		degraded: Base.degraded,
 
-		failed:Base.failed,
+		failed: Base.failed,
 
-		gaps:Base.gaps,
+		gaps: Base.gaps,
 
-		evicted:Base.evicted,
+		evicted: Base.evicted,
 
-		notifications:NOTIFICATIONS.load(Ordering::Relaxed),
+		notifications: NOTIFICATIONS.load(Ordering::Relaxed),
 
-		discards:Discards.total,
+		discards: Discards.total,
 
-		discard_evicted:Discards.evicted,
+		discard_evicted: Discards.evicted,
 
-		discard_gaps:Discards.entries,
+		discard_gaps: Discards.entries,
 
-		failure_gaps:FailureGaps.total(),
+		failure_gaps: FailureGaps.total(),
 
-		failure_evicted:FailureGaps.evicted(),
+		failure_evicted: FailureGaps.evicted(),
 
-		endpoints:Base.endpoints,
+		endpoints: Base.endpoints,
 
-		failures:Failures.entries(),
+		failures: Failures.entries(),
 	}
 }
 
 /// Clear module-local observation state and native health.
 pub(super) fn Reset() {
-
 	let _ = NOTIFICATIONS.swap(0, Ordering::Relaxed);
 
 	*FailureGaps() = GapRing::new(FAILURE_CAPACITY);

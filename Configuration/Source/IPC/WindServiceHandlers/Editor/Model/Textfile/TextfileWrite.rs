@@ -26,11 +26,10 @@
 /// Returns an error string when the path argument is missing or not a string,
 /// or when the write fails.
 pub async fn Fn(
-	_runtime:Arc<ApplicationRunTime>,
+	_runtime: Arc<ApplicationRunTime>,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	let Path = M!(
 		Arguments
 			|> First
@@ -57,32 +56,35 @@ pub async fn Fn(
 		std::path::Path::new(&Path),
 	);
 
-	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-		match Vine::Client::Dispatch::SendNotification::Fn(
-			"cocoon-main".to_string(),
-
-			"$acceptModelSaved".to_string(),
-
-			json!({ "uri": FileURI }),
-		)
-		.await
-		{
-			Err(Error) => {
-				dev_log!(
-					"vfs",
-
-					"warn: [TextfileWrite] $acceptModelSaved notify failed: \
+	Hosted::Execution::Spawn::Owned(
+		Hosted::Execution::Lane::ExecutionLane::Background,
+		async move {
+			match Vine::Client::Dispatch::SendNotification::Fn(
+				"cocoon-main".to_string(),
+				"$acceptModelSaved".to_string(),
+				json!({ "uri": FileURI }),
+			)
+			.await
+			{
+				Err(Error) => {
+					dev_log!(
+						"vfs",
+						"warn: [TextfileWrite] $acceptModelSaved notify failed: \
 					 {}",
-					Error
-				);
-			},
+						Error
+					);
+				},
 
-			Ok(_) => {},
-		}
-	}).expect("Hosted::Execution spawn requires a Tokio runtime");
+				Ok(_) => {},
+			}
+		},
+	)
+	.expect("Hosted::Execution spawn requires a Tokio runtime");
 
 	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::DiscardReasonRow::New("IPC:TextfileWrite"),
+		Store::Foundation::Discard::Reason::DiscardReasonRow::New(
+			"IPC:TextfileWrite",
+		),
 	)
 }
 

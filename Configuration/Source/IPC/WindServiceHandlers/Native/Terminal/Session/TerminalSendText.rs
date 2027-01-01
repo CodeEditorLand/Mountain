@@ -22,11 +22,10 @@
 /// Returns `Err` when the id is missing or not a `u64`, or when the provider
 /// fails to send the text.
 pub async fn Fn(
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	let TerminalID =
 		Arguments.first().and_then(|V| V.as_u64()).ok_or_else(|| {
 			"terminal:sendText requires terminal_id as first argument"

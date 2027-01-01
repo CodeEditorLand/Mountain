@@ -38,7 +38,6 @@ use super::{
 	Runtime::Runtime,
 	Work::{Box_Future, Prepare_Handler, Reply, Work},
 };
-
 use crate::ExtensionManagement::Gallery::{
 	API::Download::Download_With_Options,
 	Options::Query_Options,
@@ -50,8 +49,7 @@ pub fn Enabled() -> bool { Runtime::Enabled() }
 
 /// Submit `work` to the process-wide proactor and await its settled outcome
 /// mapped to the legacy `Result<Value, String>` shape.
-pub async fn Execute(work:Work) -> Result<Value, String> {
-
+pub async fn Execute(work: Work) -> Result<Value, String> {
 	let runtime = Runtime::Shared();
 
 	let outcome = match runtime.Submit(work) {
@@ -65,24 +63,19 @@ pub async fn Execute(work:Work) -> Result<Value, String> {
 
 /// Build the single-flight work for one gallery download.
 pub fn Download_Work(
-	identifier:&str,
+	identifier: &str,
 
-	version:&str,
+	version: &str,
 
-	target_platform:&str,
+	target_platform: &str,
 
-	options:&Query_Options::OptionsQuery_Options,
+	options: &Query_Options::OptionsQuery_Options,
 ) -> Work {
-
 	let key = FlightKey::Gallery(
 		Kind::Download,
-
 		identifier,
-
 		version,
-
 		target_platform,
-
 		&Options_Fingerprint(options),
 	);
 
@@ -95,8 +88,8 @@ pub fn Download_Work(
 	let options = options.clone();
 
 	Work::Download(key, {
-		let Eliminated:Prepare_Handler = Arc::new(
-			move |_attempt:u32| -> Box_Future<Result<Reply, Failure>> {
+		let Eliminated: Prepare_Handler = Arc::new(
+			move |_attempt: u32| -> Box_Future<Result<Reply, Failure>> {
 				let identifier = identifier.clone();
 
 				let version = version.clone();
@@ -108,11 +101,8 @@ pub fn Download_Work(
 				Box::pin(async move {
 					match Download_With_Options::Fn(
 						&identifier,
-
 						&version,
-
 						&target_platform,
-
 						&options,
 					)
 					.await
@@ -120,7 +110,7 @@ pub fn Download_Work(
 						Ok(uri) => Ok(Reply::Value(uri)),
 
 						Err(message) => {
-							Err(Failure { stage:Stage::Preparing, message })
+							Err(Failure { stage: Stage::Preparing, message })
 						},
 					}
 				})
@@ -134,14 +124,13 @@ pub fn Download_Work(
 /// Run one gallery download through the proactor with the legacy
 /// `Result<Value, String>` shape.
 pub async fn Download(
-	identifier:&str,
+	identifier: &str,
 
-	version:&str,
+	version: &str,
 
-	target_platform:&str,
+	target_platform: &str,
 
-	options:&Query_Options::OptionsQuery_Options,
+	options: &Query_Options::OptionsQuery_Options,
 ) -> Result<Value, String> {
-
 	Execute(Download_Work(identifier, version, target_platform, options)).await
 }

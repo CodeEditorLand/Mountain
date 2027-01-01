@@ -1,21 +1,20 @@
 impl ServiceInfoServiceEndpoint {
-
 	/// Build an endpoint with no `Path`.
 	pub fn new(
-		Protocol:impl Into<String>,
+		Protocol: impl Into<String>,
 
-		Address:impl Into<String>,
+		Address: impl Into<String>,
 
-		Port:u16,
+		Port: u16,
 	) -> Self {
 		Self {
-			Address:Address.into(),
+			Address: Address.into(),
 
-			Path:None,
+			Path: None,
 
 			Port,
 
-			Protocol:Protocol.into(),
+			Protocol: Protocol.into(),
 		}
 	}
 }

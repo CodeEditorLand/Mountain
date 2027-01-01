@@ -30,13 +30,12 @@
 /// `InstallError` detail and add an actionable hint through
 /// `Signature_Error_Message::Fn`.
 pub async fn Fn(
-	ApplicationHandle:AppHandle,
+	ApplicationHandle: AppHandle,
 
-	Runtime:Arc<ApplicationRunTime>,
+	Runtime: Arc<ApplicationRunTime>,
 
-	Args:Vec<Value>,
+	Args: Vec<Value>,
 ) -> Result<Value, String> {
-
 	let Subject = Args
 		.first()
 		.map(|Each| {
@@ -83,11 +82,8 @@ pub async fn Fn(
 	if let Err(Error) = &Outcome {
 		dev_log!(
 			"extensions",
-
 			"extensions:install failed for '{}': {}",
-
 			Subject,
-
 			Error
 		);
 	}
@@ -98,14 +94,13 @@ pub async fn Fn(
 /// The verified VSIX path and install platform resolved by the prepare stage.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct InstallPlan {
-
 	/// Verified local VSIX path (downloaded gallery cache file or caller
 	/// path).
-	pub(crate) VsixPath:std::path::PathBuf,
+	pub(crate) VsixPath: std::path::PathBuf,
 
 	/// Optional requested target platform; `None` lets
 	/// `InstallVSIX_WithPlatform` derive it from the VSIX file name.
-	pub(crate) RequestedPlatform:Option<String>,
+	pub(crate) RequestedPlatform: Option<String>,
 }
 
 /// Builds the opt-in proactor flight for one install request, or `None` when
@@ -120,7 +115,6 @@ pub(crate) fn Proactor_Work(
 	Args:Vec<Value>,
 ) -> Option<crate::IPC::WindServiceHandlers::ExtensionManagement::InstallProactor::Work::Work>
 {
-
 	use crate::IPC::WindServiceHandlers::ExtensionManagement::InstallProactor::{
 		Key::{FlightKey, Kind, Options_Fingerprint},
 		Outcome::{Failure, Stage},
@@ -145,13 +139,9 @@ pub(crate) fn Proactor_Work(
 
 			FlightKey::Gallery(
 				Kind::Install,
-
 				&Identifier,
-
 				&Version,
-
 				&TargetPlatform,
-
 				&Options_Fingerprint(&Options),
 			)
 		},
@@ -159,8 +149,8 @@ pub(crate) fn Proactor_Work(
 
 	let Prepare_Args = Args.clone();
 
-	let Prepare:Prepare_Handler =
-		Arc::new(move |_attempt:u32| -> Box_Future<Result<Reply, Failure>> {
+	let Prepare: Prepare_Handler =
+		Arc::new(move |_attempt: u32| -> Box_Future<Result<Reply, Failure>> {
 			let Args = Prepare_Args.clone();
 
 			Box::pin(async move {
@@ -169,9 +159,9 @@ pub(crate) fn Proactor_Work(
 
 					Ok(None) => {
 						Err(Failure {
-							stage:Stage::Preparing,
+							stage: Stage::Preparing,
 
-							message:String::from(
+							message: String::from(
 								"extensions:install: no VSIX path or \
 								 gallery identifier in arguments",
 							),
@@ -179,7 +169,10 @@ pub(crate) fn Proactor_Work(
 					},
 
 					Err(Message) => {
-						Err(Failure { stage:Stage::Preparing, message:Message })
+						Err(Failure {
+							stage: Stage::Preparing,
+							message: Message,
+						})
 					},
 				}
 			})
@@ -192,8 +185,8 @@ pub(crate) fn Proactor_Work(
 	let Commit_Args = Args;
 
 	Some(Work::Install(Key, Prepare, {
-		let Eliminated:Commit_Handler = Arc::new(
-			move |Plan:InstallPlan| -> Box_Future<Result<Reply, Failure>> {
+		let Eliminated: Commit_Handler = Arc::new(
+			move |Plan: InstallPlan| -> Box_Future<Result<Reply, Failure>> {
 				let ApplicationHandle = Commit_Handle.clone();
 
 				let Runtime = Commit_Runtime.clone();
@@ -203,13 +196,9 @@ pub(crate) fn Proactor_Work(
 				Box::pin(async move {
 					match Commit_Install(
 						ApplicationHandle,
-
 						Runtime,
-
 						Args,
-
 						Plan,
-
 						crate::IPC::DevLog::NowNano::Fn(),
 					)
 					.await
@@ -218,8 +207,8 @@ pub(crate) fn Proactor_Work(
 
 						Err(Message) => {
 							Err(Failure {
-								stage:Stage::Committing,
-								message:Message,
+								stage: Stage::Committing,
+								message: Message,
 							})
 						},
 					}
@@ -234,13 +223,12 @@ pub(crate) fn Proactor_Work(
 /// Installs a local VSIX or a gallery identifier's VSIX; `Fn` logs every
 /// failure with the extension identifier before returning it to the caller.
 async fn Run(
-	ApplicationHandle:AppHandle,
+	ApplicationHandle: AppHandle,
 
-	Runtime:Arc<ApplicationRunTime>,
+	Runtime: Arc<ApplicationRunTime>,
 
-	Args:Vec<Value>,
+	Args: Vec<Value>,
 ) -> Result<Value, String> {
-
 	let OTelStart = crate::IPC::DevLog::NowNano::Fn();
 
 	let Some(Plan) = Prepare_Install(&Args).await? else {
@@ -263,9 +251,8 @@ async fn Run(
 /// answer, `Ok(Some(Plan))` for a verified VSIX and `Err(String)` for every
 /// download, checksum or signature failure.
 pub(crate) async fn Prepare_Install(
-	Args:&[Value],
+	Args: &[Value],
 ) -> Result<Option<InstallPlan>, String> {
-
 	let OTelStart = crate::IPC::DevLog::NowNano::Fn();
 
 	let Options =
@@ -279,7 +266,7 @@ pub(crate) async fn Prepare_Install(
 			.is_some_and(|Extension| Extension.eq_ignore_ascii_case("vsix"))
 	});
 
-	let (VSIXPath, RequestedPlatform):(std::path::PathBuf, Option<String>) =
+	let (VSIXPath, RequestedPlatform): (std::path::PathBuf, Option<String>) =
 		match LocalVSIX {
 			Some(Path) => (Path, None),
 
@@ -294,7 +281,6 @@ pub(crate) async fn Prepare_Install(
 							None => {
 								dev_log!(
 									"extensions",
-
 									"extensions:install no-op: Arguments[0] missing or \
 								 non-file URI"
 								);
@@ -309,9 +295,7 @@ pub(crate) async fn Prepare_Install(
 							Some(Path) => {
 								dev_log!(
 									"extensions",
-
 									"extensions:install no-op: {} is not a .vsix",
-
 									Path.display()
 								);
 
@@ -329,17 +313,13 @@ pub(crate) async fn Prepare_Install(
 
 				dev_log!(
 					"extensions",
-
 					"extensions:install gallery: {} @ {} (targetPlatform={})",
-
 					Identifier,
-
 					match Version.is_empty() {
 						true => "latest",
 
 						false => Version.as_str(),
 					},
-
 					match TargetPlatform.is_empty() {
 						true => "host",
 
@@ -371,7 +351,6 @@ pub(crate) async fn Prepare_Install(
 							"extensions:install: gallery download returned no VSIX path",
 						)
 					})?,
-
 					None,
 				)
 			},
@@ -398,7 +377,6 @@ pub(crate) async fn Prepare_Install(
 		SignatureVerificationPlan::Archive(SignatureArchivePath) => {
 			let Report = VSIXInstaller::Verify::Verify_Signature_Archive::Fn(
 				&VSIXPath,
-
 				&SignatureArchivePath,
 			)
 			.map_err(|Error| Signature_Error_Message(&Error))?;
@@ -408,21 +386,15 @@ pub(crate) async fn Prepare_Install(
 			// integrity-only result for anchored trust.
 			dev_log!(
 				"extensions",
-
 				"extensions:install signature integrity verified \
 				 (untrusted signer): signer='{}' issuer='{}' \
 				 certificateValid={} entries={} notEvaluated='{}' \
 				 archive={}",
 				Report.SignerSubject,
-
 				Report.SignerIssuer,
-
 				Report.SignerCertificateValid,
-
 				Report.VerifiedEntries,
-
 				Report.Evaluation.Gaps().join(", "),
-
 				SignatureArchivePath.display()
 			);
 		},
@@ -439,31 +411,25 @@ pub(crate) async fn Prepare_Install(
 			// `Require_Trusted` accepted the signer only because its
 			// certificate is valid and its SHA-256 matched a configured pin
 			// (`LAND_EXTENSION_TRUST_ANCHOR_SHA256` or the product document's
-			// `extensionsGallery.trustedSignerSHA256`); the pin anchors the leaf
-			// certificate only, so the report's evaluation still names every
-			// check it could not evaluate.
+			// `extensionsGallery.trustedSignerSHA256`); the pin anchors the
+			// leaf certificate only, so the report's evaluation still names
+			// every check it could not evaluate.
 			dev_log!(
 				"extensions",
-
 				"extensions:install trusted signature verified (leaf pin \
 				 only): signer='{}' issuer='{}' certificateSHA256={} \
 				 entries={} notEvaluated='{}' archive={}",
 				Report.SignerSubject,
-
 				Report.SignerIssuer,
-
 				Report.CertificateSHA256,
-
 				Report.VerifiedEntries,
-
 				Report.Evaluation.Gaps().join(", "),
-
 				SignatureArchivePath.display()
 			);
 		},
 	}
 
-	Ok(Some(InstallPlan { VsixPath:VSIXPath, RequestedPlatform }))
+	Ok(Some(InstallPlan { VsixPath: VSIXPath, RequestedPlatform }))
 }
 
 /// Commit stage: run the blocking `VSIXInstaller` staging/swap and every
@@ -472,17 +438,16 @@ pub(crate) async fn Prepare_Install(
 /// event and `ILocalExtension` envelope). Called only for a flight that is
 /// still current and not cancelled; it is never run under a deadline.
 pub(crate) async fn Commit_Install(
-	ApplicationHandle:AppHandle,
+	ApplicationHandle: AppHandle,
 
-	Runtime:Arc<ApplicationRunTime>,
+	Runtime: Arc<ApplicationRunTime>,
 
-	Args:Vec<Value>,
+	Args: Vec<Value>,
 
-	Plan:InstallPlan,
+	Plan: InstallPlan,
 
-	OTelStart:u64,
+	OTelStart: u64,
 ) -> Result<Value, String> {
-
 	let VSIXPath = Plan.VsixPath;
 
 	let RequestedPlatform = Plan.RequestedPlatform;
@@ -524,7 +489,6 @@ pub(crate) async fn Commit_Install(
 		.Extension
 		.ScannedExtensions
 		.Get(&Outcome.Identifier)
-
 	{
 		Some(Previous) => Some((Outcome.Identifier.clone(), Previous)),
 
@@ -558,11 +522,8 @@ pub(crate) async fn Commit_Install(
 
 	let Fields = Install_Options::Metadata(
 		Options,
-
 		Args.first(),
-
 		Existing.as_ref(),
-
 		IsGallery,
 	);
 
@@ -576,9 +537,7 @@ pub(crate) async fn Commit_Install(
 
 	Install_Options::Persist(
 		&Outcome.Identifier,
-
 		&Fields,
-
 		ProfileLocationKey.as_deref(),
 	)
 	.await;
@@ -685,21 +644,15 @@ pub(crate) async fn Commit_Install(
 
 	NotifyCocoonDeltaExtensions(
 		vec![Descriptor.clone()],
-
 		Vec::new(),
-
 		Runtime.Environment.KnownLanguageIDs(),
 	);
 
 	dev_log!(
 		"extensions",
-
 		"extensions:install succeeded: {} v{} at {}",
-
 		Outcome.Identifier,
-
 		Outcome.Version,
-
 		Outcome.InstalledAt.display()
 	);
 
@@ -831,9 +784,7 @@ pub(crate) async fn Commit_Install(
 		Err(Error) => {
 			dev_log!(
 				"extensions",
-
 				"warn: failed to emit sky://extensions/installed: {}",
-
 				Error
 			);
 		},
@@ -847,7 +798,6 @@ pub(crate) async fn Commit_Install(
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Emitter};
 
 use super::{
@@ -858,7 +808,6 @@ use super::{
 	Signature_Error_Message::Fn as Signature_Error_Message,
 	Signature_Plan::{Fn as Signature_Plan, Plan as SignatureVerificationPlan},
 };
-
 use crate::{
 	ExtensionManagement::VSIXInstaller,
 	IPC::WindServiceHandlers::ExtensionManagement::Extension::{

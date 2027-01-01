@@ -10,7 +10,6 @@
 /// Proves `AllServices` lists every registered service once in key order.
 #[test]
 fn Fn() {
-
 	let registry = ServiceRegistry::new();
 
 	assert!(registry.AllServices().is_empty());
@@ -19,7 +18,7 @@ fn Fn() {
 
 	registry.register("service1.land".to_string(), 8080, None);
 
-	let Names:Vec<String> = registry
+	let Names: Vec<String> = registry
 		.AllServices()
 		.into_iter()
 		.map(|Service| Service.name)

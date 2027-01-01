@@ -25,7 +25,6 @@
 /// Result of trying to admit one request into a renderer session.
 #[derive(Debug)]
 pub enum Outcome {
-
 	/// The request was admitted and owns this cancellation token.
 	Admitted(tokio_util::sync::CancellationToken),
 
@@ -42,29 +41,26 @@ pub enum Outcome {
 /// Bounded per-session admission and cancellation table.
 #[derive(Debug)]
 pub struct SessionAdmissionRow {
-
 	/// Maximum number of admitted in-flight requests.
-	Capacity:usize,
+	Capacity: usize,
 
 	/// Whether `Close` has run; a closed session admits nothing.
-	Closed:bool,
+	Closed: bool,
 
 	/// Admitted requests keyed by wire `RequestIdentifier`.
-	InFlight:
-		BBTreeMap<u64, tokio_util::sync::CancellationToken>,
+	InFlight: BBTreeMap<u64, tokio_util::sync::CancellationToken>,
 }
 
 impl SessionAdmissionRow {
-
 	/// Builds an open session admitting at most `Capacity` requests (minimum
 	/// one).
-	pub fn New(Capacity:usize) -> Self {
+	pub fn New(Capacity: usize) -> Self {
 		Self {
-			Capacity:Capacity.max(1),
+			Capacity: Capacity.max(1),
 
-			Closed:false,
+			Closed: false,
 
-			InFlight:BBTreeMap::new(),
+			InFlight: BBTreeMap::new(),
 		}
 	}
 
@@ -81,7 +77,7 @@ impl SessionAdmissionRow {
 	pub fn Is_Closed(&self) -> bool { self.Closed }
 
 	/// Whether `RequestID` is currently admitted (cancelled or not).
-	pub fn Contains(&self, RequestID:u64) -> bool {
+	pub fn Contains(&self, RequestID: u64) -> bool {
 		self.InFlight.contains_key(&RequestID)
 	}
 
@@ -89,13 +85,13 @@ impl SessionAdmissionRow {
 	pub fn Token(
 		&self,
 
-		RequestID:u64,
+		RequestID: u64,
 	) -> Option<tokio_util::sync::CancellationToken> {
 		self.InFlight.get(&RequestID).cloned()
 	}
 
 	/// Tries to admit one request under a fresh cancellation token.
-	pub fn Try_Admit(&mut self, RequestID:u64) -> Outcome {
+	pub fn Try_Admit(&mut self, RequestID: u64) -> Outcome {
 		if self.Closed {
 			return Outcome::Closed;
 		}
@@ -117,7 +113,7 @@ impl SessionAdmissionRow {
 
 	/// Fires the token of a known in-flight request; returns `false` for an
 	/// unknown id.
-	pub fn Cancel(&mut self, RequestID:u64) -> bool {
+	pub fn Cancel(&mut self, RequestID: u64) -> bool {
 		match self.InFlight.get(&RequestID) {
 			Some(Token) => {
 				Token.cancel();
@@ -130,7 +126,7 @@ impl SessionAdmissionRow {
 	}
 
 	/// Removes one in-flight entry without firing its token.
-	pub fn Complete(&mut self, RequestID:u64) -> bool {
+	pub fn Complete(&mut self, RequestID: u64) -> bool {
 		self.InFlight.remove(&RequestID).is_some()
 	}
 

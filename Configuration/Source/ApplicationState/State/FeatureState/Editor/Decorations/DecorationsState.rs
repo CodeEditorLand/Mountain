@@ -9,26 +9,25 @@
 /// `KnownTypeKeys` reaches the type-key reactor.
 #[derive(Clone)]
 pub struct DecorationsDecorationsState {
-
 	/// Decoration values keyed by document URI.
 	#[cfg(not(feature = "ReactorDecorations"))]
-	Entries:Arc<BBTreeMap<String, Value>>,
+	Entries: Arc<BBTreeMap<String, Value>>,
 
 	/// Decoration values keyed by document URI, owned by the entries reactor
 	/// in `ReactorDecorations` mode.
 	#[cfg(feature = "ReactorDecorations")]
-	Entries:Reactor::EntryHandle::Handle,
+	Entries: Reactor::EntryHandle::Handle,
 
 	/// Tracks which decoration type keys have been registered so
 	/// `setTextEditorDecorations` can auto-register unknown types instead
 	/// of silently dropping their decorations.
 	#[cfg(not(feature = "ReactorDecorations"))]
-	KnownTypeKeys:Arc<Mutex<bbtree::unsync::BBTreeSet<String>>>,
+	KnownTypeKeys: Arc<Mutex<bbtree::unsync::BBTreeSet<String>>>,
 
 	/// Tracks which decoration type keys have been registered, owned by the
 	/// type-key reactor in `ReactorDecorations` mode.
 	#[cfg(feature = "ReactorDecorations")]
-	KnownTypeKeys:Reactor::TypeKeyHandle::Handle,
+	KnownTypeKeys: Reactor::TypeKeyHandle::Handle,
 
 	/// Typed provider-registration broker: one owner per decoration type key.
 	pub Registrations:
@@ -56,9 +55,7 @@ pub mod Reactor;
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use parking_lot::Mutex;
-
 use serde_json::Value;
 
 use crate::dev_log;

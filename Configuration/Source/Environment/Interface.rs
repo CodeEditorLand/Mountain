@@ -30,6 +30,6 @@ pub mod WebviewProvider;
 /// `TreeViewProvider`: implements `TreeView::Provider::Trait`.
 pub mod TreeViewProvider;
 
-/// `WindowProvider`: implements `Window::SurfaceWindow` over the editor, terminal,
-/// quick-input, browser-tab, link-presentation and share registries.
+/// `WindowProvider`: implements `Window::SurfaceWindow` over the editor,
+/// terminal, quick-input, browser-tab, link-presentation and share registries.
 pub mod WindowProvider;

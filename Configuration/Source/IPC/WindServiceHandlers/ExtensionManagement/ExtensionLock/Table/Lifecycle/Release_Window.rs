@@ -3,12 +3,14 @@
 /// Releases every lock and waiter owned by one window. A held lock is handed
 /// to the next waiter in line; empty entries are removed.
 pub fn Fn(
-	Entries:&mut bbtree::unsync::BBTreeMap<String, ExtensionState::ContractExtensionState>,
+	Entries: &mut bbtree::unsync::BBTreeMap<
+		String,
+		ExtensionState::ContractExtensionState,
+	>,
 
-	WindowID:&str,
+	WindowID: &str,
 ) {
-
-	let Keys:Vec<String> = Entries.keys().cloned().collect();
+	let Keys: Vec<String> = Entries.keys().cloned().collect();
 
 	for Key in Keys {
 		let Some(State) = Entries.get_mut(&Key) else {
@@ -28,9 +30,7 @@ pub fn Fn(
 
 	*Entries = std::mem::take(Entries)
 		.into_iter()
-		.filter(|(_, State)| {
-			State.Held.is_some() || !State.Waiters.is_empty()
-		})
+		.filter(|(_, State)| State.Held.is_some() || !State.Waiters.is_empty())
 		.collect();
 }
 

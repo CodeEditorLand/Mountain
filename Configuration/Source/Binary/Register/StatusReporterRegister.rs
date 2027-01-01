@@ -20,16 +20,14 @@
 /// Returns `Err("Failed to initialize status reporter: <Error>")` when
 /// `InitializeStatusReporter` fails; the error is also logged.
 pub fn StatusReporterRegister(
-	ApplicationHandle:&tauri::AppHandle,
+	ApplicationHandle: &tauri::AppHandle,
 
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 ) -> Result<(), String> {
-
 	match InitializeStatusReporter(ApplicationHandle, RunTime) {
 		Ok(()) => {
 			dev_log!(
 				"lifecycle",
-
 				"[IPC] [StatusReporter] Status reporter initialized \
 				 successfully."
 			);
@@ -40,9 +38,7 @@ pub fn StatusReporterRegister(
 		Err(e) => {
 			dev_log!(
 				"lifecycle",
-
 				"error: [IPC] [StatusReporter] Failed to initialize: {}",
-
 				e
 			);
 

@@ -19,8 +19,7 @@
 /// still recognizes a live dev server. A closed port on Windows retries the
 /// SYN for ~2 s, so the shorter bound caps the main-thread stall paid before
 /// window creation on every static debug launch without a dev server.
-pub(super) fn Fn(URL:&str) -> bool {
-
+pub(super) fn Fn(URL: &str) -> bool {
 	let Ok(Parsed) = URL.parse::<tauri::Url>() else {
 		return false;
 	};

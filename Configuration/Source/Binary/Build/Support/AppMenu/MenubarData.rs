@@ -3,10 +3,10 @@
 //! ## Contract
 //!
 //! - Typed projection of upstream `IMenubarData`
-//!   (`vs/platform/menubar/common/menubar.ts`): `Menus` maps a top-level menu id
-//!   (`File`, `Edit`, `Selection`, `View`, `Go`, `Run`, `Terminal`, `Preferences`,
-//!   `Help`) to one `MenubarMenu`; `Keybindings` maps a command id to one
-//!   `MenubarKeybinding`.
+//!   (`vs/platform/menubar/common/menubar.ts`): `Menus` maps a top-level menu
+//!   id (`File`, `Edit`, `Selection`, `View`, `Go`, `Run`, `Terminal`,
+//!   `Preferences`, `Help`) to one `MenubarMenu`; `Keybindings` maps a command
+//!   id to one `MenubarKeybinding`.
 //! - `MenubarItem` is the closed four-variant union upstream discriminates with
 //!   `isMenubarMenuItemSubmenu` / `isMenubarMenuItemSeparator` /
 //!   `isMenubarMenuItemRecentAction` / `isMenubarMenuItemAction`: action,
@@ -24,59 +24,58 @@
 //!
 //! ## Limits
 //!
-//! - Upstream field names appear only at the JSON boundary (`userSettingsLabel`,
-//!   `remoteAuthority`, `isNative`); the typed fields are PascalCase.
+//! - Upstream field names appear only at the JSON boundary
+//!   (`userSettingsLabel`, `remoteAuthority`, `isNative`); the typed fields are
+//!   PascalCase.
 //! - `User_Settings_Label` is kept for lossless rows even though a Tauri menu
 //!   event carries only the item id.
 
 /// The whole menubar template one renderer sends per update.
 #[derive(Clone, Debug, Default)]
 pub struct MenubarData {
-
 	/// Top-level menu id (`File`, `Edit`, ...) to its menu rows.
-	pub Menus:BBTreeMap<String, MenubarMenu>,
+	pub Menus: BBTreeMap<String, MenubarMenu>,
 
 	/// Command id to the keybinding row used for accelerators and labels.
-	pub Keybindings:BBTreeMap<String, MenubarKeybinding>,
+	pub Keybindings: BBTreeMap<String, MenubarKeybinding>,
 }
 
 /// One menu's item rows, in render order.
 #[derive(Clone, Debug, Default)]
 pub struct MenubarMenu {
-
 	/// The menu's items in order.
-	pub Items:Vec<MenubarItem>,
+	pub Items: Vec<MenubarItem>,
 }
 
 /// One item of a menubar menu (upstream `MenubarMenuItem`).
 #[derive(Clone, Debug)]
 pub enum MenubarItem {
-
 	/// A command action (`IMenubarMenuItemAction`).
 	Action {
 		/// The command id (`workbench.action...`).
-		ID:String,
+		ID: String,
 
 		/// The mnemonic label the workbench rendered.
-		Label:String,
+		Label: String,
 
 		/// Checkbox state; upstream treats a missing `checked` as false.
-		Checked:bool,
+		Checked: bool,
 
-		/// Whether the item is enabled; upstream treats a missing `enabled` as true.
-		Enabled:bool,
+		/// Whether the item is enabled; upstream treats a missing `enabled` as
+		/// true.
+		Enabled: bool,
 	},
 
 	/// A submenu (`IMenubarMenuItemSubmenu`).
 	Submenu {
 		/// The submenu id.
-		ID:String,
+		ID: String,
 
 		/// The mnemonic label the workbench rendered.
-		Label:String,
+		Label: String,
 
 		/// The nested menu rows.
-		Submenu:MenubarMenu,
+		Submenu: MenubarMenu,
 	},
 
 	/// A separator (`vscode.menubar.separator`).
@@ -85,38 +84,39 @@ pub enum MenubarItem {
 	/// An open-recent item (`IMenubarMenuRecentItemAction`).
 	Recent {
 		/// The recent action id (`openRecentFile`, `openRecentFolder`, ...).
-		ID:String,
+		ID: String,
 
 		/// The label the workbench rendered.
-		Label:String,
+		Label: String,
 
 		/// The upstream `UriComponents` JSON, carried verbatim.
-		URI:Value,
+		URI: Value,
 
 		/// The optional remote authority of the recent entry.
-		Remote_Authority:Option<String>,
+		Remote_Authority: Option<String>,
 
-		/// Whether the item is enabled; upstream treats a missing `enabled` as true.
-		Enabled:bool,
+		/// Whether the item is enabled; upstream treats a missing `enabled` as
+		/// true.
+		Enabled: bool,
 	},
 }
 
 /// One keybinding row (upstream `IMenubarKeybinding`).
 #[derive(Clone, Debug)]
 pub struct MenubarKeybinding {
-
 	/// Electron menu accelerator or display label.
-	pub Label:String,
+	pub Label: String,
 
 	/// The user-settings label the workbench carries alongside the label.
-	pub User_Settings_Label:Option<String>,
+	pub User_Settings_Label: Option<String>,
 
-	/// Whether the label is a native accelerator; upstream assumes true if missing.
-	pub Is_Native:bool,
+	/// Whether the label is a native accelerator; upstream assumes true if
+	/// missing.
+	pub Is_Native: bool,
 }
 
 /// The separator sentinel id upstream uses for every separator row.
-pub const Separator_ID:&str = "vscode.menubar.separator";
+pub const Separator_ID: &str = "vscode.menubar.separator";
 
 /// Parses the wire JSON menubar template.
 pub mod Parse;
@@ -131,5 +131,4 @@ pub mod Label;
 pub mod Value;
 
 use bbtree::unsync::BBTreeMap;
-
 use serde_json::Value;

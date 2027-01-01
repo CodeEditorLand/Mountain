@@ -1,14 +1,13 @@
 /// Publishes one channel event to every subscribed listener.
 pub async fn Fn(
-	Transport:&dyn RendererTransport,
+	Transport: &dyn RendererTransport,
 
-	Channel:&str,
+	Channel: &str,
 
-	Event:&str,
+	Event: &str,
 
-	Data:&serde_json::Value,
+	Data: &serde_json::Value,
 ) {
-
 	let Some(ApplicationHandle) = Transport.Application_Handle() else {
 		return;
 	};
@@ -29,9 +28,7 @@ pub async fn Fn(
 use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
-
 use tauri::{AppHandle, Manager};
-
 use tokio::sync::Mutex;
 
 use crate::{

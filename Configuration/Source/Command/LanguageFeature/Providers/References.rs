@@ -24,22 +24,18 @@
 /// `position` cannot be deserialised, the provider returns an error, or the
 /// result cannot be serialised.
 pub(in crate::Command::LanguageFeature) async fn ProvideReferencesImpl(
-	application_handle:AppHandle<Wry>,
+	application_handle: AppHandle<Wry>,
 
-	uri:String,
+	uri: String,
 
-	position:Value,
+	position: Value,
 
-	context:Value,
+	context: Value,
 ) -> Result<Value, String> {
-
 	dev_log!(
 		"commands",
-
 		"[Language Feature] Providing references for: {} at {:?}",
-
 		uri,
-
 		position
 	);
 
@@ -47,7 +43,7 @@ pub(in crate::Command::LanguageFeature) async fn ProvideReferencesImpl(
 
 	let document_uri = Url::parse(&uri).map_err(|error| error.to_string())?;
 
-	let position_dto:Position::DTOPosition = M!(serde_json::from_value(position.clone()) |> Context("Failed to parse position"))?;
+	let position_dto: Position::DTOPosition = M!(serde_json::from_value(position.clone()) |> Context("Failed to parse position"))?;
 
 	// Context is passed as raw Value per trait signature
 	InvokeProvider(application_handle, |provider| {
@@ -56,9 +52,7 @@ pub(in crate::Command::LanguageFeature) async fn ProvideReferencesImpl(
 				provider
 					.ProvideReferences(
 						document_uri,
-
 						position_dto,
-
 						context.clone(),
 					)
 					.await?,
@@ -72,11 +66,8 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::{DTO::Position, Registry},
 };
-
 use serde_json::Value;
-
 use tauri::{AppHandle, Wry};
-
 use url::Url;
 
 use crate::{

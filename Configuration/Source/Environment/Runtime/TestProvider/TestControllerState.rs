@@ -2,9 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `TestProviderTestControllerState` records one test controller: `ControllerIdentifier`, `Label`,
-//!   `SideCarIdentifier`, `IsActive` and `SupportedTestTypes`, and is stored in
-//!   `TestProviderState::StateTestProviderState::Controllers` keyed by `ControllerIdentifier`.
+//! - `TestProviderTestControllerState` records one test controller:
+//!   `ControllerIdentifier`, `Label`, `SideCarIdentifier`, `IsActive` and
+//!   `SupportedTestTypes`, and is stored in
+//!   `TestProviderState::StateTestProviderState::Controllers` keyed by
+//!   `ControllerIdentifier`.
 //!
 //! ## Limits
 //!
@@ -17,22 +19,21 @@
 /// sidecar process, active flag, and a list of supported test type tags.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TestProviderTestControllerState {
-
 	/// Unique identifier for this controller (e.g. `"rust-analyzer"`).
-	pub ControllerIdentifier:String,
+	pub ControllerIdentifier: String,
 
 	/// User-facing label shown in the Test Explorer panel.
-	pub Label:String,
+	pub Label: String,
 
 	/// Sidecar process that owns this controller, if any.
-	pub SideCarIdentifier:Option<String>,
+	pub SideCarIdentifier: Option<String>,
 
 	/// Whether this controller is currently active.
-	pub IsActive:bool,
+	pub IsActive: bool,
 
 	/// Test type tags this controller supports (e.g. `"unit"`,
 	/// `"integration"`).
-	pub SupportedTestTypes:Vec<String>,
+	pub SupportedTestTypes: Vec<String>,
 }
 
 use serde::{Deserialize, Serialize};

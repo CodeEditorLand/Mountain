@@ -2,26 +2,22 @@
 
 /// Creates `Resource`, creating missing ancestors when `Recursive`.
 pub async fn Fn(
-	Registration:&Registration,
+	Registration: &Registration,
 
-	Resource:Value,
+	Resource: Value,
 
-	Recursive:bool,
+	Recursive: bool,
 ) -> Result<(), String> {
-
 	RequireWritable::Fn(Registration)?;
 
 	if !Recursive {
 		return Send::Fn(
 			Registration,
-
 			"fs.mkdir",
-
 			json!({
 				"handle": Registration.Handle,
 				"resource": Resource,
 			}),
-
 			WriteTimeoutMilliseconds::Const,
 		)
 		.await
@@ -31,20 +27,17 @@ pub async fn Fn(
 	let Path =
 		Resource.get("path").and_then(Value::as_str).unwrap_or("").to_string();
 
-	let Segments:Vec<&str> =
+	let Segments: Vec<&str> =
 		Path.split('/').filter(|Segment| !Segment.is_empty()).collect();
 
 	if Segments.is_empty() {
 		return Send::Fn(
 			Registration,
-
 			"fs.mkdir",
-
 			json!({
 				"handle": Registration.Handle,
 				"resource": Resource,
 			}),
-
 			WriteTimeoutMilliseconds::Const,
 		)
 		.await
@@ -74,14 +67,11 @@ pub async fn Fn(
 
 		if let Err(Error) = Send::Fn(
 			Registration,
-
 			"fs.mkdir",
-
 			json!({
 				"handle": Registration.Handle,
 				"resource": Ancestor.clone(),
 			}),
-
 			WriteTimeoutMilliseconds::Const,
 		)
 		.await
@@ -93,7 +83,8 @@ pub async fn Fn(
 				Ok(Reply) => {
 					match StatFromIStat::Fn(&Reply) {
 						Ok(Info) => {
-							Type::Bits::BitsRecordRow::New(Info.FileType).IsDirectory()
+							Type::Bits::BitsRecordRow::New(Info.FileType)
+								.IsDirectory()
 						},
 
 						Err(_) => false,
@@ -113,9 +104,7 @@ pub async fn Fn(
 }
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
-
 use serde_json::{Value, json};
-
 use Common::FileSystem::DTO::Type;
 
 use super::super::{

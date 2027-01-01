@@ -4,13 +4,12 @@
 /// shared `Hosted::Persistence::Store` owner, which coalesces the latest
 /// snapshot and schedules the one debounced flush.
 pub(crate) fn Fn(
-	env:&MountainEnvironment,
+	env: &MountainEnvironment,
 
-	IsGlobalScope:bool,
+	IsGlobalScope: bool,
 
-	Map:Arc<BBTreeMap<String, Value>>,
+	Map: Arc<BBTreeMap<String, Value>>,
 ) {
-
 	if let Some(StoragePath) = if IsGlobalScope {
 		Some(env.ApplicationState.GlobalMementoPath.lock().clone())
 	} else {
@@ -23,7 +22,6 @@ pub(crate) fn Fn(
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use serde_json::Value;
 
 use crate::{

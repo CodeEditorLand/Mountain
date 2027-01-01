@@ -2,22 +2,19 @@
 
 #[cfg(not(feature = "ReactorDiagnostics"))]
 impl DiagnosticsDiagnostics {
-
 	/// Sets diagnostics for a specific owner and resource.
 	pub fn SetByOwnerAndResource(
 		&self,
 
-		owner:String,
+		owner: String,
 
-		resource:String,
+		resource: String,
 
-		markers:Vec<MarkerDataDTO>,
+		markers: Vec<MarkerDataDTO>,
 	) {
 		let _ = self.DiagnosticsMap.update_or_insert(
 			owner,
-
 			bbtree::unsync::BBTreeMap::new(),
-
 			|_, Resources, _| {
 				Resources.insert(resource, markers);
 			},
@@ -25,7 +22,6 @@ impl DiagnosticsDiagnostics {
 
 		dev_log!(
 			"extensions",
-
 			"[DiagnosticsState] Diagnostics updated for owner and resource"
 		);
 	}
@@ -33,7 +29,6 @@ impl DiagnosticsDiagnostics {
 
 #[cfg(feature = "ReactorDiagnostics")]
 impl DiagnosticsDiagnostics {
-
 	/// Sets diagnostics for a specific owner and resource.
 	///
 	/// # Reactor mode
@@ -44,11 +39,11 @@ impl DiagnosticsDiagnostics {
 	pub async fn SetByOwnerAndResource(
 		&self,
 
-		owner:String,
+		owner: String,
 
-		resource:String,
+		resource: String,
 
-		markers:Vec<MarkerDataDTO>,
+		markers: Vec<MarkerDataDTO>,
 	) {
 		self.DiagnosticsMap
 			.SetByOwnerAndResource(owner, resource, markers)
@@ -56,7 +51,6 @@ impl DiagnosticsDiagnostics {
 
 		dev_log!(
 			"extensions",
-
 			"[DiagnosticsState] Diagnostics updated for owner and resource"
 		);
 	}

@@ -1,7 +1,7 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures::Routing::Matches::Fn: Matches
 
 /// Returns true when `Command` is owned by this bridge.
-pub fn Fn(Command:&str) -> bool { super::Channels::Const.contains(&Command) }
+pub fn Fn(Command: &str) -> bool { super::Channels::Const.contains(&Command) }
 
 use std::sync::Arc;
 
@@ -12,11 +12,8 @@ use Common::{
 		Registry::ContractRegistryTrait as _,
 	},
 };
-
 use serde::Serialize;
-
 use serde_json::{Value, json};
-
 use url::Url;
 
 use crate::{

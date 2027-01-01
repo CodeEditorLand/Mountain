@@ -1,15 +1,13 @@
 //! # VSCodeAPI::workspace::applyEdit::Effect::Parts_Of: tile function
 
 /// Extracts `(uri, edits)` from JSON call arguments.
-pub(super) fn Fn(Args:&Value) -> (String, Value) {
-
+pub(super) fn Fn(Args: &Value) -> (String, Value) {
 	match Args {
 		Value::Array(Items) => {
 			match Items.first() {
 				Some(Value::Object(Object)) => {
 					(
 						URI_Of(Object.get("uri")).unwrap_or_default(),
-
 						Object
 							.get("edits")
 							.cloned()
@@ -20,7 +18,6 @@ pub(super) fn Fn(Args:&Value) -> (String, Value) {
 				Some(Value::String(URI)) => {
 					(
 						URI.clone(),
-
 						Items.get(1).cloned().unwrap_or_else(|| json!([])),
 					)
 				},
@@ -32,7 +29,6 @@ pub(super) fn Fn(Args:&Value) -> (String, Value) {
 		Value::Object(Object) => {
 			(
 				URI_Of(Object.get("uri")).unwrap_or_default(),
-
 				Object.get("edits").cloned().unwrap_or_else(|| json!([])),
 			)
 		},

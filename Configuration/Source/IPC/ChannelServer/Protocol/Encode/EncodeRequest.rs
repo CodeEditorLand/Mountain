@@ -1,27 +1,22 @@
 /// Client-bound request frame `[Type, ID, Channel, Name]` + JSON body.
 pub fn Fn(
-	Type:i64,
+	Type: i64,
 
-	ID:i64,
+	ID: i64,
 
-	Channel:&str,
+	Channel: &str,
 
-	Name:&str,
+	Name: &str,
 
-	Arg:&serde_json::Value,
+	Arg: &serde_json::Value,
 ) -> Vec<u8> {
-
 	VQL::Codec::WriteFrame::Fn(
 		&VQL::Convert::Header::Fn(vec![
 			VQL::Convert::Int::Fn(Type),
-
 			VQL::Convert::Int::Fn(ID),
-
 			VQL::Convert::Text::Fn(Channel),
-
 			VQL::Convert::Text::Fn(Name),
 		]),
-
 		&VQL::Convert::FromJSON::Fn(Arg),
 	)
 }

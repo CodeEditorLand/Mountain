@@ -14,10 +14,10 @@
 //!   `TestsLifecycle`; `terminal.resize` delegates to the terminal resize
 //!   handler; the remaining arms handle `registerCommand`, `unregisterCommand`,
 //!   `storeSecret`, `deleteSecret` and `writeFile`. The two secret arms build
-//!   `secrets:workbench` set/delete arguments and call
-//!   `SecretsWorkbench::Run` (the generic `Bridge<RequestResponse>` over the
-//!   generated `HostBoundaryIPC:IPC.secrets:workbench` SurfaceDescriptor row),
-//!   keeping the workbench namespace and `Key::Extension` shape.
+//!   `secrets:workbench` set/delete arguments and call `SecretsWorkbench::Run`
+//!   (the generic `Bridge<RequestResponse>` over the generated
+//!   `HostBoundaryIPC:IPC.secrets:workbench` SurfaceDescriptor row), keeping
+//!   the workbench namespace and `Key::Extension` shape.
 //! - `MUST` route the provider notifications matched by
 //!   `IsLanguageProviderNotification` through
 //!   `LanguageProviders::Dispatch::Fn`, returning `Empty` without falling
@@ -73,25 +73,22 @@ mod SkyEmitHandler;
 /// `deleteSecret` or `writeFile` returns `Err(Status)` after recording the
 /// failed outcome; unknown methods still acknowledge `Ok(Empty)`.
 pub async fn Fn(
-	Service:&CocoonCocoonService,
+	Service: &CocoonCocoonService,
 
-	request:Request<GenericNotificationMsg>,
+	request: Request<GenericNotificationMsg>,
 ) -> Result<Response<Empty>, Status> {
-
 	let notification = request.into_inner();
 
 	dev_log!(
 		"cocoon",
-
 		"[CocoonService] Notification router: method='{}'",
-
 		notification.method
 	);
 
 	// Deserialise notification parameters through the shared boundary runtime;
 	// empty, non-UTF-8, malformed or boundary-rejected payloads keep the
 	// explicit typed default `Value::Null`.
-	let Params:Value = if notification.parameter.is_empty() {
+	let Params: Value = if notification.parameter.is_empty() {
 		Value::Null
 	} else {
 		let Limit = Hosted::Boundary::Limit::Default();
@@ -135,9 +132,7 @@ pub async fn Fn(
 		if !Handled {
 			dev_log!(
 				"cocoon",
-
 				"[CocoonService] Unknown notification method: '{}'",
-
 				notification.method
 			);
 
@@ -185,9 +180,7 @@ pub async fn Fn(
 	#[cfg(feature = "ReactorOutput")]
 	if SkyEmitHandlers::DispatchOutputAsync(
 		Method,
-
 		&Params,
-
 		&Service.Environment,
 	)
 	.await
@@ -297,11 +290,8 @@ pub async fn Fn(
 			if let Err(Error) = Outcome {
 				dev_log!(
 					"cocoon",
-
 					"warn: [CocoonService] notification '{}' failed: {}",
-
 					Method,
-
 					Error
 				);
 			}
@@ -339,11 +329,8 @@ pub async fn Fn(
 			if let Err(Error) = Outcome {
 				dev_log!(
 					"cocoon",
-
 					"warn: [CocoonService] notification '{}' failed: {}",
-
 					Method,
-
 					Error
 				);
 			}
@@ -384,15 +371,12 @@ pub async fn Fn(
 				.Environment
 				.WriteFile(
 					&Path,
-
 					{
-						let Eliminated:Vec<u8> = M!(Bytes(Params, "content"));
+						let Eliminated: Vec<u8> = M!(Bytes(Params, "content"));
 
 						Eliminated
 					},
-
 					Create,
-
 					Overwrite,
 				)
 				.await;
@@ -408,11 +392,8 @@ pub async fn Fn(
 			if let Err(Error) = Outcome {
 				dev_log!(
 					"cocoon",
-
 					"warn: [CocoonService] notification '{}' failed: {}",
-
 					Method,
-
 					Error
 				);
 			}
@@ -421,9 +402,7 @@ pub async fn Fn(
 		_ => {
 			dev_log!(
 				"cocoon",
-
 				"[CocoonService] Unknown notification method: '{}'",
-
 				notification.method
 			);
 
@@ -438,13 +417,9 @@ pub async fn Fn(
 }
 
 use serde_json::Value;
-
 use tonic::{Request, Response, Status};
-
 use Common::FileSystem::Writer::ContractWriter as _;
-
 use Vine::Generated::{Empty, GenericNotification as GenericNotificationMsg};
 
 use super::{Commands, LanguageProviders, SkyEmit, TerminalResize};
-
 use crate::{RPC::CocoonService::CocoonCocoonService, dev_log};

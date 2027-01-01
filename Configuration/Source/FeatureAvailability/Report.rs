@@ -35,56 +35,57 @@
 //! - Builds an owned report from `'static` generated rows; no I/O and no
 //!   telemetry emission (callers record the returned `Fallbacks`).
 
-
 use Common::Domain::FeatureAvailability::{
 	Availability::Availability,
 	Resolve,
 };
 
 use super::Fallback;
-
 use crate::Generated_FeatureCore::{ProfileSnapshot, SnapshotFeature};
 
 /// Schema tag of the rendered availability report.
-pub const Schema:&str = "land.feature-availability/1";
+pub const Schema: &str = "land.feature-availability/1";
 
 /// Typed body of one feature runtime status row.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct StatusFields {
-
 	/// Stable feature id.
-	pub ID:&'static str,
+	pub ID: &'static str,
 
 	/// Whether the selected profile snapshot enables the feature.
-	pub Enabled:bool,
+	pub Enabled: bool,
 
 	/// Availability declared by the profile snapshot.
-	pub Declared:Availability,
+	pub Declared: Availability,
 
 	/// Availability the compiled build actually serves.
-	pub State:Availability,
+	pub State: Availability,
 
 	/// Implementation strategy key from the generated manifest.
-	pub Strategy:&'static str,
+	pub Strategy: &'static str,
 
 	/// Implementation description from the snapshot row.
-	pub Implementation:&'static str,
+	pub Implementation: &'static str,
 
 	/// Reason recorded by the snapshot row.
-	pub Reason:&'static str,
+	pub Reason: &'static str,
 
 	/// Whether the reactor Cargo gate is compiled.
-	pub ReactorCompiled:bool,
+	pub ReactorCompiled: bool,
 
 	/// Whether the non-reactor path is present.
-	pub NonReactorCompiled:bool,
+	pub NonReactorCompiled: bool,
 
 	/// Whether the feature degraded from a declared reactor slice.
-	pub Degraded:bool,
+	pub Degraded: bool,
 }
 
 /// Canonical Container subject kind for one feature runtime status row.
-Common::Define_Notice_Kind!(FeatureStatusKind, "FeatureAvailabilityStatus", StatusFields);
+Common::Define_Notice_Kind!(
+	FeatureStatusKind,
+	"FeatureAvailabilityStatus",
+	StatusFields
+);
 
 /// One feature runtime status: canonical `Container<FeatureStatusKind>` row.
 pub type Status = Common::Notice::Row<FeatureStatusKind>;
@@ -92,60 +93,68 @@ pub type Status = Common::Notice::Row<FeatureStatusKind>;
 /// Typed body of one capability runtime value row.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CapabilityStatusFields {
-
 	/// Stable capability id (`Tier.<Name>` for registry rows).
-	pub ID:&'static str,
+	pub ID: &'static str,
 
 	/// Capability name (`Tier<Name>` environment key without the prefix).
-	pub Name:&'static str,
+	pub Name: &'static str,
 
 	/// Value resolved for the selected profile.
-	pub Value:String,
+	pub Value: String,
 
 	/// Default value declared by the registry row.
-	pub Default:&'static str,
+	pub Default: &'static str,
 
 	/// Implementation strategy key from the generated manifest.
-	pub Strategy:&'static str,
+	pub Strategy: &'static str,
 }
 
 /// Canonical Container subject kind for one capability runtime value row.
-Common::Define_Notice_Kind!(CapabilityStatusKind, "FeatureAvailabilityCapability", CapabilityStatusFields);
+Common::Define_Notice_Kind!(
+	CapabilityStatusKind,
+	"FeatureAvailabilityCapability",
+	CapabilityStatusFields
+);
 
-/// One capability runtime value: canonical `Container<CapabilityStatusKind>` row.
+/// One capability runtime value: canonical `Container<CapabilityStatusKind>`
+/// row.
 pub type CapabilityStatus = Common::Notice::Row<CapabilityStatusKind>;
 
-/// Typed body of one report summary count row: every count is a ContainerCount (1 Container = 1 C).
+/// Typed body of one report summary count row: every count is a ContainerCount
+/// (1 Container = 1 C).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct CountsFields {
-
 	/// Every reported feature (enabled snapshot rows plus registry-only rows).
-	pub Features:Common::Notice::ContainerCount,
+	pub Features: Common::Notice::ContainerCount,
 
 	/// Features enabled by the selected profile snapshot.
-	pub Enabled:Common::Notice::ContainerCount,
+	pub Enabled: Common::Notice::ContainerCount,
 
 	/// Features whose runtime state is `Reactor`.
-	pub Reactor:Common::Notice::ContainerCount,
+	pub Reactor: Common::Notice::ContainerCount,
 
 	/// Features whose runtime state is `Degraded`.
-	pub Degraded:Common::Notice::ContainerCount,
+	pub Degraded: Common::Notice::ContainerCount,
 
 	/// Features whose runtime state is `Unavailable`.
-	pub Unavailable:Common::Notice::ContainerCount,
+	pub Unavailable: Common::Notice::ContainerCount,
 
 	/// Recorded fallback/degradation notices.
-	pub Fallbacks:Common::Notice::ContainerCount,
+	pub Fallbacks: Common::Notice::ContainerCount,
 
 	/// Warnings produced while building the report.
-	pub Warnings:Common::Notice::ContainerCount,
+	pub Warnings: Common::Notice::ContainerCount,
 
 	/// Reported capabilities.
-	pub Capabilities:Common::Notice::ContainerCount,
+	pub Capabilities: Common::Notice::ContainerCount,
 }
 
 /// Canonical Container subject kind for one report summary count row.
-Common::Define_Notice_Kind!(FeatureCountsKind, "FeatureAvailabilityCounts", CountsFields);
+Common::Define_Notice_Kind!(
+	FeatureCountsKind,
+	"FeatureAvailabilityCounts",
+	CountsFields
+);
 
 /// Report summary counts: canonical `Container<FeatureCountsKind>` row.
 pub type Counts = Common::Notice::Row<FeatureCountsKind>;
@@ -153,107 +162,109 @@ pub type Counts = Common::Notice::Row<FeatureCountsKind>;
 /// Typed body of one runtime feature availability report row.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ReportFields {
-
 	/// Schema tag (`land.feature-availability/1`).
-	pub Schema:&'static str,
+	pub Schema: &'static str,
 
 	/// Generated profile name.
-	pub Profile:String,
+	pub Profile: String,
 
 	/// Profile base name.
-	pub Base:String,
+	pub Base: String,
 
 	/// Product flavor.
-	pub Flavor:String,
+	pub Flavor: String,
 
 	/// Shell kind.
-	pub Shell:String,
+	pub Shell: String,
 
 	/// Workbench kind.
-	pub Workbench:String,
+	pub Workbench: String,
 
 	/// Extension-host kind.
-	pub ExtensionHost:String,
+	pub ExtensionHost: String,
 
 	/// Transport kind.
-	pub Transport:String,
+	pub Transport: String,
 
 	/// Whether the profile is a reactor profile.
-	pub Reactor:bool,
+	pub Reactor: bool,
 
 	/// Cargo profile name.
-	pub CargoProfile:String,
+	pub CargoProfile: String,
 
 	/// How the profile snapshot was selected.
-	pub SelectedBy:&'static str,
+	pub SelectedBy: &'static str,
 
 	/// Per-feature runtime states.
-	pub Features:Vec<Status>,
+	pub Features: Vec<Status>,
 
 	/// Per-capability runtime values.
-	pub Capabilities:Vec<CapabilityStatus>,
+	pub Capabilities: Vec<CapabilityStatus>,
 
 	/// Fallback/degradation notices.
-	pub Fallbacks:Vec<Fallback::Notice>,
+	pub Fallbacks: Vec<Fallback::Notice>,
 
 	/// Human-readable warnings.
-	pub Warnings:Vec<String>,
+	pub Warnings: Vec<String>,
 
 	/// Summary counts.
-	pub Counts:Counts,
+	pub Counts: Counts,
 }
 
-/// Canonical Container subject kind for one runtime feature availability report row.
-Common::Define_Notice_Kind!(FeatureReportKind, "FeatureAvailabilityReport", ReportFields);
+/// Canonical Container subject kind for one runtime feature availability report
+/// row.
+Common::Define_Notice_Kind!(
+	FeatureReportKind,
+	"FeatureAvailabilityReport",
+	ReportFields
+);
 
-/// The runtime feature availability report for the running build: canonical `Container<FeatureReportKind>` row.
+/// The runtime feature availability report for the running build: canonical
+/// `Container<FeatureReportKind>` row.
 pub type Report = Common::Notice::Row<FeatureReportKind>;
 
 /// The honest report when no generated profile matches this build.
 pub fn Missing() -> Report {
-
 	Report::From_Body(
 		String::from("FeatureAvailabilityReport:unknown"),
-
 		ReportFields {
 			Schema,
 
-			Profile:String::from("unknown"),
+			Profile: String::from("unknown"),
 
-			Base:String::new(),
+			Base: String::new(),
 
-			Flavor:String::new(),
+			Flavor: String::new(),
 
-			Shell:String::new(),
+			Shell: String::new(),
 
-			Workbench:String::new(),
+			Workbench: String::new(),
 
-			ExtensionHost:String::new(),
+			ExtensionHost: String::new(),
 
-			Transport:String::new(),
+			Transport: String::new(),
 
-			Reactor:false,
+			Reactor: false,
 
-			CargoProfile:String::new(),
+			CargoProfile: String::new(),
 
-			SelectedBy:"none",
+			SelectedBy: "none",
 
-			Features:Vec::new(),
+			Features: Vec::new(),
 
-			Capabilities:Vec::new(),
+			Capabilities: Vec::new(),
 
-			Fallbacks:Vec::new(),
+			Fallbacks: Vec::new(),
 
-			Warnings:vec![String::from(
+			Warnings: vec![String::from(
 				"no generated feature snapshot matches this build; run \
 					 `Maintain FeatureCore` to emit the FeatureCore manifest",
 			)],
 
-			Counts:Counts::From_Body(
+			Counts: Counts::From_Body(
 				String::from("FeatureAvailabilityCounts:unknown"),
-
 				CountsFields {
-					Warnings:Common::Notice::ContainerCount::One(),
+					Warnings: Common::Notice::ContainerCount::One(),
 
 					..CountsFields::default()
 				},
@@ -265,14 +276,13 @@ pub fn Missing() -> Report {
 /// Builds the runtime availability report for one generated profile snapshot
 /// using the generated typed runtime feature constants.
 pub fn Build(
-	Profile:&ProfileSnapshot,
+	Profile: &ProfileSnapshot,
 
-	SelectedBy:&'static str,
+	SelectedBy: &'static str,
 
-	Ambiguous:bool,
+	Ambiguous: bool,
 ) -> Report {
-
-	let Compiled = |Name:&str| {
+	let Compiled = |Name: &str| {
 		crate::Generated_FeatureCore::Runtime::Feature::Compiled(Name)
 	};
 
@@ -280,15 +290,10 @@ pub fn Build(
 
 	Build_With(
 		Profile,
-
 		&Features,
-
 		Profile.Capabilities,
-
 		SelectedBy,
-
 		Ambiguous,
-
 		&Compiled,
 	)
 }
@@ -298,26 +303,25 @@ pub fn Build(
 /// compiled-gate function (the generated `Compiled` map in production;
 /// synthetic gates in tests).
 pub fn Build_With(
-	Profile:&ProfileSnapshot,
+	Profile: &ProfileSnapshot,
 
-	Resolved:&[SnapshotFeature],
+	Resolved: &[SnapshotFeature],
 
-	Snapshot_Capabilities:&[(&'static str, &'static str)],
+	Snapshot_Capabilities: &[(&'static str, &'static str)],
 
-	SelectedBy:&'static str,
+	SelectedBy: &'static str,
 
-	Ambiguous:bool,
+	Ambiguous: bool,
 
-	Compiled:&dyn Fn(&str) -> bool,
+	Compiled: &dyn Fn(&str) -> bool,
 ) -> Report {
+	let mut Features: Vec<Status> = Vec::new();
 
-	let mut Features:Vec<Status> = Vec::new();
+	let mut Fallbacks: Vec<Fallback::Notice> = Vec::new();
 
-	let mut Fallbacks:Vec<Fallback::Notice> = Vec::new();
+	let mut Warnings: Vec<String> = Vec::new();
 
-	let mut Warnings:Vec<String> = Vec::new();
-
-	let mut Seen:BBTreeSet<&'static str> = BBTreeSet::new();
+	let mut Seen: BBTreeSet<&'static str> = BBTreeSet::new();
 
 	if Ambiguous {
 		Warnings.push(format!(
@@ -346,24 +350,17 @@ pub fn Build_With(
 
 		let Resolution = Resolve::Fn(
 			Declared,
-
 			Feature.Enabled,
-
 			Feature.ReactorFeature,
-
 			Feature.NonReactorFeature,
-
 			Compiled,
 		);
 
 		if Resolution.Degraded {
 			Fallbacks.push(Fallback::New(
 				Feature.ID,
-
 				Declared,
-
 				Resolution.State,
-
 				"reactor gate not compiled; non-reactor path active",
 			));
 
@@ -371,21 +368,15 @@ pub fn Build_With(
 				"feature `{}`: declared {} but reactor gate `{}` is not compiled; \
 				 degraded to {} on the non-reactor path",
 				Feature.ID,
-
 				Declared.Key(),
-
 				Feature.ReactorFeature,
-
 				Resolution.State.Key()
 			));
 		} else if Resolution.State == Availability::Degraded {
 			Fallbacks.push(Fallback::New(
 				Feature.ID,
-
 				Declared,
-
 				Resolution.State,
-
 				"declared degraded availability",
 			));
 		}
@@ -409,18 +400,17 @@ pub fn Build_With(
 
 		Features.push(Status::From_Body(
 			format!("FeatureAvailabilityStatus:{}", Feature.ID),
-
 			StatusFields {
-				ID:Feature.ID,
-				Enabled:Feature.Enabled,
+				ID: Feature.ID,
+				Enabled: Feature.Enabled,
 				Declared,
-				State:Resolution.State,
-				Strategy:Feature.Strategy,
-				Implementation:Feature.Implementation,
-				Reason:Feature.Reason,
-				ReactorCompiled:Resolution.ReactorCompiled,
-				NonReactorCompiled:Resolution.NonReactorCompiled,
-				Degraded:Resolution.Degraded,
+				State: Resolution.State,
+				Strategy: Feature.Strategy,
+				Implementation: Feature.Implementation,
+				Reason: Feature.Reason,
+				ReactorCompiled: Resolution.ReactorCompiled,
+				NonReactorCompiled: Resolution.NonReactorCompiled,
+				Degraded: Resolution.Degraded,
 			},
 		));
 	}
@@ -431,37 +421,33 @@ pub fn Build_With(
 		}
 
 		let ReactorCompiled = !Definition.ReactorFeature.is_empty()
-
 			&& Compiled(Definition.ReactorFeature);
 
 		let NonReactorCompiled = Definition.NonReactorFeature.is_empty()
-
 			|| Compiled(Definition.NonReactorFeature);
 
 		Features.push(Status::From_Body(
 			format!("FeatureAvailabilityStatus:{}", Definition.ID),
-
 			StatusFields {
-				ID:Definition.ID,
-				Enabled:false,
-				Declared:Availability::Unavailable,
-				State:Availability::Unavailable,
-				Strategy:Definition.Strategy,
-				Implementation:"",
-				Reason:"not enabled in this profile",
+				ID: Definition.ID,
+				Enabled: false,
+				Declared: Availability::Unavailable,
+				State: Availability::Unavailable,
+				Strategy: Definition.Strategy,
+				Implementation: "",
+				Reason: "not enabled in this profile",
 				ReactorCompiled,
 				NonReactorCompiled,
-				Degraded:false,
+				Degraded: false,
 			},
 		));
 	}
 
-	let mut Capabilities:Vec<CapabilityStatus> = Vec::new();
+	let mut Capabilities: Vec<CapabilityStatus> = Vec::new();
 
 	for Definition in crate::Generated_FeatureCore::CAPABILITIES {
 		let Value = crate::Generated_FeatureCore::Runtime::Capability::Value(
 			Profile,
-
 			Definition.Name,
 		)
 		.unwrap_or(Definition.Default)
@@ -469,13 +455,12 @@ pub fn Build_With(
 
 		Capabilities.push(CapabilityStatus::From_Body(
 			format!("FeatureAvailabilityCapability:{}", Definition.ID),
-
 			CapabilityStatusFields {
-				ID:Definition.ID,
-				Name:Definition.Name,
+				ID: Definition.ID,
+				Name: Definition.Name,
 				Value,
-				Default:Definition.Default,
-				Strategy:Definition.Strategy,
+				Default: Definition.Default,
+				Strategy: Definition.Strategy,
 			},
 		));
 	}
@@ -484,65 +469,65 @@ pub fn Build_With(
 		if Capabilities
 			.iter()
 			.any(|Each| Each.Body.Name == *Key || Each.Body.ID == *Key)
-
 		{
 			continue;
 		}
 
 		Capabilities.push(CapabilityStatus::From_Body(
 			format!("FeatureAvailabilityCapability:{}", Key),
-
 			CapabilityStatusFields {
-				ID:*Key,
-				Name:*Key,
-				Value:(*Value).to_string(),
-				Default:"",
-				Strategy:"",
+				ID: *Key,
+				Name: *Key,
+				Value: (*Value).to_string(),
+				Default: "",
+				Strategy: "",
 			},
 		));
 	}
 
-	// GroveWASM now has a runnable launch path via the ExtensionHostGrove feature.
+	// GroveWASM now has a runnable launch path via the ExtensionHostGrove
+	// feature.
 	if Profile.ExtensionHost == "GroveWASM" {
 		// GroveWASM is now available - no fallback needed
 	}
 
 	let Counts = Counts::From_Body(
 		format!("FeatureAvailabilityCounts:{}", Profile.Name),
-
 		CountsFields {
-			Features:Common::Notice::ContainerCount::New(Features.len() as u64),
+			Features: Common::Notice::ContainerCount::New(Features.len() as u64),
 
-			Enabled:Common::Notice::ContainerCount::New(
+			Enabled: Common::Notice::ContainerCount::New(
 				Features.iter().filter(|Each| Each.Body.Enabled).count() as u64,
 			),
 
-			Reactor:Common::Notice::ContainerCount::New(
+			Reactor: Common::Notice::ContainerCount::New(
 				Features
 					.iter()
 					.filter(|Each| Each.Body.State == Availability::Reactor)
 					.count() as u64,
 			),
 
-			Degraded:Common::Notice::ContainerCount::New(
+			Degraded: Common::Notice::ContainerCount::New(
 				Features
 					.iter()
 					.filter(|Each| Each.Body.State == Availability::Degraded)
 					.count() as u64,
 			),
 
-			Unavailable:Common::Notice::ContainerCount::New(
+			Unavailable: Common::Notice::ContainerCount::New(
 				Features
 					.iter()
 					.filter(|Each| Each.Body.State == Availability::Unavailable)
 					.count() as u64,
 			),
 
-			Fallbacks:Common::Notice::ContainerCount::New(Fallbacks.len() as u64),
+			Fallbacks: Common::Notice::ContainerCount::New(
+				Fallbacks.len() as u64
+			),
 
-			Warnings:Common::Notice::ContainerCount::New(Warnings.len() as u64),
+			Warnings: Common::Notice::ContainerCount::New(Warnings.len() as u64),
 
-			Capabilities:Common::Notice::ContainerCount::New(
+			Capabilities: Common::Notice::ContainerCount::New(
 				Capabilities.len() as u64,
 			),
 		},
@@ -550,27 +535,26 @@ pub fn Build_With(
 
 	Report::From_Body(
 		format!("FeatureAvailabilityReport:{}", Profile.Name),
-
 		ReportFields {
 			Schema,
 
-			Profile:Profile.Name.to_string(),
+			Profile: Profile.Name.to_string(),
 
-			Base:Profile.Base.to_string(),
+			Base: Profile.Base.to_string(),
 
-			Flavor:Profile.Flavor.to_string(),
+			Flavor: Profile.Flavor.to_string(),
 
-			Shell:Profile.Shell.to_string(),
+			Shell: Profile.Shell.to_string(),
 
-			Workbench:Profile.Workbench.to_string(),
+			Workbench: Profile.Workbench.to_string(),
 
-			ExtensionHost:Profile.ExtensionHost.to_string(),
+			ExtensionHost: Profile.ExtensionHost.to_string(),
 
-			Transport:Profile.Transport.to_string(),
+			Transport: Profile.Transport.to_string(),
 
-			Reactor:Profile.Reactor,
+			Reactor: Profile.Reactor,
 
-			CargoProfile:Profile.CargoProfile.to_string(),
+			CargoProfile: Profile.CargoProfile.to_string(),
 
 			SelectedBy,
 

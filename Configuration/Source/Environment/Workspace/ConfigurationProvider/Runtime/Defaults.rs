@@ -4,8 +4,8 @@
 /// process and cloning it for each caller.
 ///
 /// The tree is a pure function of the compile-time generated
-/// `Land.ConfigurationModel/1` rows, so the startup configuration merge (through
-/// `Runtime::ExtensionDefaults::Fn`, which overlays scanned extension
+/// `Land.ConfigurationModel/1` rows, so the startup configuration merge
+/// (through `Runtime::ExtensionDefaults::Fn`, which overlays scanned extension
 /// contributions on a clone) and every `inspect` read share one decoded tree
 /// instead of re-decoding all 1,179 property defaults and 34
 /// `configurationDefaults` rows each time.
@@ -15,8 +15,8 @@
 /// Returns `Error_Common::Enum::Unknown` when a generated default value is not
 /// valid JSON (the generated artifact should never contain one).
 pub(crate) fn Fn() -> Result<Value, Error_Common::ErrorCommon> {
-
-	static Tree:OnceLock<Result<Value, Error_Common::ErrorCommon>> = OnceLock::new();
+	static Tree: OnceLock<Result<Value, Error_Common::ErrorCommon>> =
+		OnceLock::new();
 
 	Tree.get_or_init(Build).clone()
 }
@@ -29,7 +29,6 @@ pub(crate) fn Fn() -> Result<Value, Error_Common::ErrorCommon> {
 /// applied: a `[<language>]` row seeds its language block, while any other
 /// key seeds that setting's default value.
 fn Build() -> Result<Value, Error_Common::ErrorCommon> {
-
 	let mut Default_Configuration = Map::new();
 
 	for Property in crate::Generated_ConfigurationModel::PROPERTIES {
@@ -41,9 +40,7 @@ fn Build() -> Result<Value, Error_Common::ErrorCommon> {
 
 		super::super::Loading::SetDottedValue(
 			&mut Default_Configuration,
-
 			Property.Key,
-
 			Default_Value,
 		);
 	}
@@ -54,9 +51,7 @@ fn Build() -> Result<Value, Error_Common::ErrorCommon> {
 		if !super::super::Loading::IsLanguageOverrideKey(Row.Key) {
 			super::super::Loading::SetDottedValue(
 				&mut Default_Configuration,
-
 				Row.Key,
-
 				Row_Value,
 			);
 
@@ -65,7 +60,7 @@ fn Build() -> Result<Value, Error_Common::ErrorCommon> {
 
 		let Some(Row_Object) = Row_Value.as_object() else {
 			return Err(Error_Common::ErrorCommon::Unknown {
-				Description:format!(
+				Description: format!(
 					"generated configurationDefaults row {} from {} is not a \
 					 JSON object",
 					Row.Key, Row.Extension
@@ -85,9 +80,7 @@ fn Build() -> Result<Value, Error_Common::ErrorCommon> {
 			for (Dotted_Key, Entry_Value) in Row_Object {
 				super::super::Loading::SetDottedValue(
 					Block_Map,
-
 					Dotted_Key,
-
 					Entry_Value.clone(),
 				);
 			}
@@ -100,9 +93,8 @@ fn Build() -> Result<Value, Error_Common::ErrorCommon> {
 /// Resolves the generated default value of one property, or `None` when the
 /// property is unknown or declares no default.
 pub(crate) fn ResolveProperty(
-	Key:&str,
+	Key: &str,
 ) -> Result<Option<Value>, Error_Common::ErrorCommon> {
-
 	let Some(Row) = super::Property::Find(Key) else {
 		return Ok(None);
 	};
@@ -115,11 +107,13 @@ pub(crate) fn ResolveProperty(
 }
 
 /// Decodes one canonical JSON text carried by the generated model.
-pub(crate) fn Decode(Key:&str, Text:&str) -> Result<Value, Error_Common::ErrorCommon> {
-
+pub(crate) fn Decode(
+	Key: &str,
+	Text: &str,
+) -> Result<Value, Error_Common::ErrorCommon> {
 	serde_json::from_str(Text).map_err(|Why| {
 		Error_Common::ErrorCommon::Unknown {
-			Description:format!(
+			Description: format!(
 				"generated configuration default for {Key} is not valid JSON: {Why}"
 			),
 		}
@@ -129,5 +123,4 @@ pub(crate) fn Decode(Key:&str, Text:&str) -> Result<Value, Error_Common::ErrorCo
 use std::sync::OnceLock;
 
 use Common::Error::Common as Error_Common;
-
 use serde_json::{Map, Value};

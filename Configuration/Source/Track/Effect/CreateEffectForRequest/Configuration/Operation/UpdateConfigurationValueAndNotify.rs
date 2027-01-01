@@ -10,14 +10,13 @@
 /// Returns `Err(String)` when the provider update fails; emit and
 /// notification failures are logged and do not change the result.
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Configuration) async fn Fn(
-	run_time:Arc<ApplicationRunTime>,
+	run_time: Arc<ApplicationRunTime>,
 
-	Request:ConfigurationRequest,
+	Request: ConfigurationRequest,
 
-	_log_prefix:&str,
+	_log_prefix: &str,
 ) -> Result<Value, String> {
-
-	let provider:Arc<dyn Configuration::Provider::ConfigurationProvider> =
+	let provider: Arc<dyn Configuration::Provider::ConfigurationProvider> =
 		run_time.Environment.Require();
 
 	// Initialized -> ValueUpdated: the provider persists the value (or updates
@@ -26,13 +25,9 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Configu
 	let result = provider
 		.UpdateConfigurationValue(
 			Request.Key,
-
 			Request.Value,
-
 			Request.Target,
-
 			Request.Overrides,
-
 			Request.ScopeToLanguage,
 		)
 		.await;
@@ -47,9 +42,7 @@ use Common::{
 	Configuration::Provider::ConfigurationProvider as _,
 	Environment::Requires::EnvironmentRequires as _,
 };
-
 use serde_json::{Value, json};
 
 use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;
-
 use super::super::Request::ConfigurationRequest::RequestConfigurationRequest as ConfigurationRequest;

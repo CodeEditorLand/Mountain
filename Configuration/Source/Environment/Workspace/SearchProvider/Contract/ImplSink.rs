@@ -1,7 +1,6 @@
 //! # LibraryMountain::Environment::Workspace::SearchProvider::Contract::ImplSink: leaf
 
 impl Sink for PerFileSink {
-
 	type Error = io::Error;
 
 	/// Records one matching line with its preview, line number and column
@@ -9,9 +8,9 @@ impl Sink for PerFileSink {
 	fn matched(
 		&mut self,
 
-		_Searcher:&Searcher,
+		_Searcher: &Searcher,
 
-		Mat:&SinkMatch<'_>,
+		Mat: &SinkMatch<'_>,
 	) -> Result<bool, Self::Error> {
 		let RawLine = Mat.bytes();
 
@@ -30,7 +29,7 @@ impl Sink for PerFileSink {
 		// Cap preview length at 512 bytes - super-long minified lines
 		// would otherwise force the renderer to layout massive rows
 		// AND make the byte→char map below grow proportionally.
-		const PreviewByteCap:usize = 512;
+		const PreviewByteCap: usize = 512;
 
 		let CapBytes = LineBytes.len().min(PreviewByteCap);
 
@@ -59,10 +58,10 @@ impl Sink for PerFileSink {
 		// every column lookup is O(log n) (binary search) instead of O(n)
 		// per call; on match-dense minified lines that collapses the
 		// per-line work from quadratic to linear.
-		let mut ByteBoundaries:Vec<usize> =
+		let mut ByteBoundaries: Vec<usize> =
 			Vec::with_capacity(Preview.len() / 2 + 1);
 
-		let mut CodeUnitOffsets:Vec<u64> =
+		let mut CodeUnitOffsets: Vec<u64> =
 			Vec::with_capacity(Preview.len() / 2 + 1);
 
 		let mut Units = 0u64;
@@ -79,7 +78,7 @@ impl Sink for PerFileSink {
 
 		CodeUnitOffsets.push(Units);
 
-		let ByteToChar = |Byte:usize| -> u64 {
+		let ByteToChar = |Byte: usize| -> u64 {
 			match ByteBoundaries.binary_search(&Byte) {
 				Ok(Index) => CodeUnitOffsets[Index],
 
@@ -96,11 +95,11 @@ impl Sink for PerFileSink {
 		// `MaxColumnsPerLine` to bound work on pathological lines
 		// where a regex matches every character (e.g. `.` or `\w`
 		// against a long minified line).
-		const MaxColumnsPerLine:usize = 100;
+		const MaxColumnsPerLine: usize = 100;
 
-		let mut Columns:Vec<ColumnRange> = Vec::new();
+		let mut Columns: Vec<ColumnRange> = Vec::new();
 
-		let mut CaptureGroups:Vec<CaptureGroup> = Vec::new();
+		let mut CaptureGroups: Vec<CaptureGroup> = Vec::new();
 
 		let CaptureCount = self.matcher.capture_count();
 
@@ -113,7 +112,6 @@ impl Sink for PerFileSink {
 		let SearchBytes = &LineBytes[..SafeCap];
 
 		while StartByte <= SearchBytes.len()
-
 			&& Columns.len() < MaxColumnsPerLine
 		{
 			// Prefer the captures API when the pattern has groups: it yields
@@ -122,9 +120,7 @@ impl Sink for PerFileSink {
 				Some(Caps) if CaptureCount > 1 => {
 					match self.matcher.captures_at(
 						SearchBytes,
-
 						StartByte,
-
 						&mut *Caps,
 					) {
 						Ok(true) => {
@@ -135,9 +131,9 @@ impl Sink for PerFileSink {
 							for Index in 1..Caps.len() {
 								if let Some(Group) = Caps.get(Index) {
 									CaptureGroups.push(CaptureGroup {
-										end:ByteToChar(Group.end()),
-										index:Index,
-										start:ByteToChar(Group.start()),
+										end: ByteToChar(Group.end()),
+										index: Index,
+										start: ByteToChar(Group.start()),
 									});
 								}
 							}
@@ -163,8 +159,8 @@ impl Sink for PerFileSink {
 			}
 
 			Columns.push(ColumnRange {
-				end:ByteToChar(WholeEnd),
-				start:ByteToChar(WholeStart),
+				end: ByteToChar(WholeEnd),
+				start: ByteToChar(WholeStart),
 			});
 
 			// `WholeEnd == WholeStart` happens for zero-width matches
@@ -174,17 +170,17 @@ impl Sink for PerFileSink {
 		}
 
 		let NewMatch = TextMatch {
-			captures:CaptureGroups,
+			captures: CaptureGroups,
 
-			columns:Columns,
+			columns: Columns,
 
-			context_after:Vec::new(),
+			context_after: Vec::new(),
 
-			context_before:std::mem::take(&mut self.before),
+			context_before: std::mem::take(&mut self.before),
 
-			line_number:LineNumber,
+			line_number: LineNumber,
 
-			preview:Preview,
+			preview: Preview,
 		};
 
 		self.after_remaining = self.after_cap;
@@ -201,9 +197,9 @@ impl Sink for PerFileSink {
 	fn context(
 		&mut self,
 
-		_Searcher:&Searcher,
+		_Searcher: &Searcher,
 
-		Context:&SinkContext<'_>,
+		Context: &SinkContext<'_>,
 	) -> Result<bool, Self::Error> {
 		let RawLine = Context.bytes();
 
@@ -248,9 +244,9 @@ impl Sink for PerFileSink {
 	fn finish(
 		&mut self,
 
-		_Searcher:&Searcher,
+		_Searcher: &Searcher,
 
-		_:&SinkFinish,
+		_: &SinkFinish,
 	) -> Result<(), Self::Error> {
 		if self.own.is_empty() {
 			return Ok(());
@@ -260,7 +256,6 @@ impl Sink for PerFileSink {
 			.map_err(|_| {
 				io::Error::new(
 					io::ErrorKind::InvalidInput,
-
 					"Could not convert path to URL",
 				)
 			})?
@@ -285,7 +280,7 @@ impl Sink for PerFileSink {
 
 				ResultsGuard
 					.Files
-					.push(FileMatch { matches:Own, resource:FileURI });
+					.push(FileMatch { matches: Own, resource: FileURI });
 			},
 		}
 
@@ -302,16 +297,15 @@ use std::{
 	sync::{Arc, Mutex},
 };
 
-use Common::{Error::Common as Error_Common, Search, Search::WorkbenchSearch as _};
-
+use Common::{
+	Error::Common as Error_Common,
+	Search,
+	Search::WorkbenchSearch as _,
+};
 use async_trait::async_trait;
-
 use globset::{Glob, GlobMatcher};
-
 use grep_matcher::{Captures as _, Matcher};
-
 use grep_regex::{RegexMatcher, RegexMatcherBuilder};
-
 use grep_searcher::{
 	Searcher,
 	SearcherBuilder,
@@ -320,13 +314,9 @@ use grep_searcher::{
 	SinkFinish,
 	SinkMatch,
 };
-
 use ignore::WalkBuilder;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
 
 use super::super::{
@@ -339,5 +329,4 @@ use super::super::{
 		TextMatch::TypesTextMatchRowType as TextMatch,
 	},
 };
-
 use crate::dev_log;

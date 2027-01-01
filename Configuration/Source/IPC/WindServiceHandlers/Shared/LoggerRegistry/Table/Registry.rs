@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> &'static Mutex<BBTreeMap<String, Value>>`: process-wide registered
-//!   loggers keyed by logger name.
+//! - `Fn() -> &'static Mutex<BBTreeMap<String, Value>>`: process-wide
+//!   registered loggers keyed by logger name.
 //!
 //! ## Limits
 //!
@@ -11,10 +11,8 @@
 
 /// Process-wide registered loggers keyed by logger name.
 pub(in crate::IPC::WindServiceHandlers::Shared::LoggerRegistry) fn Fn()
-
 -> &'static Mutex<BBTreeMap<String, Value>> {
-
-	static Loggers:OnceLock<Mutex<BBTreeMap<String, Value>>> = OnceLock::new();
+	static Loggers: OnceLock<Mutex<BBTreeMap<String, Value>>> = OnceLock::new();
 
 	Loggers.get_or_init(|| Mutex::new(BBTreeMap::new()))
 }
@@ -22,5 +20,4 @@ pub(in crate::IPC::WindServiceHandlers::Shared::LoggerRegistry) fn Fn()
 use std::sync::{Mutex, OnceLock};
 
 use serde_json::Value;
-
 use bbtree::unsync::BBTreeMap;

@@ -8,17 +8,16 @@
 /// memory scope actor's replace reply.
 #[cfg(not(feature = "ReactorConfiguration"))]
 pub(crate) fn Fn(
-	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment: &crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	key:&str,
+	key: &str,
 
-	value:&Value,
+	value: &Value,
 
-	scope_to_language:Option<bool>,
+	scope_to_language: Option<bool>,
 
-	LanguageOverride:&mut Option<String>,
+	LanguageOverride: &mut Option<String>,
 ) {
-
 	let mut Guard =
 		Environment.ApplicationState.Configuration.MemoryConfiguration.lock();
 
@@ -54,17 +53,16 @@ pub(crate) fn Fn(
 /// signature is the synchronous locked version.
 #[cfg(feature = "ReactorConfiguration")]
 pub(crate) async fn Fn(
-	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment: &crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	key:&str,
+	key: &str,
 
-	value:&Value,
+	value: &Value,
 
-	scope_to_language:Option<bool>,
+	scope_to_language: Option<bool>,
 
-	LanguageOverride:&mut Option<String>,
+	LanguageOverride: &mut Option<String>,
 ) {
-
 	Environment
 		.ApplicationState
 		.Configuration
@@ -84,9 +82,7 @@ pub(crate) async fn Fn(
 
 			*LanguageOverride = SelectLanguage(
 				scope_to_language,
-
 				Requested.as_deref(),
-
 				Existing,
 			);
 

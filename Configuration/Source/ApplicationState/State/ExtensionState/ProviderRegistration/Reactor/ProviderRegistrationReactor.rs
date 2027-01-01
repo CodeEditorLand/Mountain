@@ -7,7 +7,10 @@ use ::Reactor::{
 	Latest,
 };
 
-use super::{Command::Command, Snapshot::ReactorSnapshotTypeType as SnapshotMap};
+use super::{
+	Command::Command,
+	Snapshot::ReactorSnapshotTypeType as SnapshotMap,
+};
 
 /// Typed reactor that solely owns the language provider table.
 ///
@@ -16,24 +19,22 @@ use super::{Command::Command, Snapshot::ReactorSnapshotTypeType as SnapshotMap};
 /// a new immutable snapshot through `Reactor::Latest`, then replies so a writer
 /// that awaits the reply can immediately observe it.
 pub struct ProviderRegistrationReactor {
-
 	/// The provider table owned by this actor, keyed by handle.
-	Providers:SnapshotMap,
+	Providers: SnapshotMap,
 
 	/// Latest-value cell shared with the handle's snapshot readers.
-	Snapshot:Latest<Arc<SnapshotMap>>,
+	Snapshot: Latest<Arc<SnapshotMap>>,
 }
 
 impl ProviderRegistrationReactor {
-
 	/// Creates a reactor owning the providers of `Initial` and publishing
 	/// snapshots to `Snapshot`.
 	pub fn new(
-		Initial:Arc<SnapshotMap>,
+		Initial: Arc<SnapshotMap>,
 
-		Snapshot:Latest<Arc<SnapshotMap>>,
+		Snapshot: Latest<Arc<SnapshotMap>>,
 	) -> Self {
-		Self { Providers:(*Initial).clone(), Snapshot }
+		Self { Providers: (*Initial).clone(), Snapshot }
 	}
 
 	/// Publishes a fresh immutable snapshot of the owned table.
@@ -43,12 +44,15 @@ impl ProviderRegistrationReactor {
 }
 
 impl Reactor for ProviderRegistrationReactor {
-
 	type Command = Command;
 
 	type Event = ();
 
-	fn handle(&mut self, command:Self::Command, _out:&mut Outbox<Self::Event>) {
+	fn handle(
+		&mut self,
+		command: Self::Command,
+		_out: &mut Outbox<Self::Event>,
+	) {
 		match command {
 			Command::RegisterProvider { handle, provider, reply } => {
 				let _ = self

@@ -6,32 +6,31 @@ use crate::ApplicationState::DTO::Document::DocumentStateDTO::DocumentDocumentSt
 
 /// Typed commands accepted by the open-document reactor.
 pub enum Command {
-
 	/// Inserts a new document or replaces the document stored at `uri`.
 	AddOrUpdate {
 		/// Document key in the open-document map.
-		uri:String,
+		uri: String,
 
 		/// Complete document value to store.
-		document:DocumentStateDTO,
+		document: DocumentStateDTO,
 
 		/// Completes after the new snapshot has been published.
-		reply:oneshot::Sender<()>,
+		reply: oneshot::Sender<()>,
 	},
 
 	/// Removes the document stored at `uri`, if any.
 	Remove {
 		/// Document key in the open-document map.
-		uri:String,
+		uri: String,
 
 		/// Sends the removed document, or `None` when `uri` was absent, after
 		/// the new snapshot has been published.
-		reply:oneshot::Sender<Option<DocumentStateDTO>>,
+		reply: oneshot::Sender<Option<DocumentStateDTO>>,
 	},
 
 	/// Removes every open document.
 	Clear {
 		/// Completes after the empty snapshot has been published.
-		reply:oneshot::Sender<()>,
+		reply: oneshot::Sender<()>,
 	},
 }

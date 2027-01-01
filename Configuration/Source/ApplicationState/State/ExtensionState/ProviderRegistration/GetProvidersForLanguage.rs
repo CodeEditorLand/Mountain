@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ProviderRegistration::GetProvidersForLanguage: GetProvidersForLanguage
 
 impl ExtensionStateProviderRegistrationRow {
-
 	/// Gets all providers for a specific language.
 	///
 	/// Language-only convenience query: delegates to
@@ -10,14 +9,13 @@ impl ExtensionStateProviderRegistrationRow {
 	pub fn GetProvidersForLanguage(
 		&self,
 
-		language:&str,
+		language: &str,
 	) -> Vec<ProviderRegistrationDTO> {
 		self.GetProvidersForDocument("", language)
 	}
 }
 
 use std::sync::Arc;
-
 
 use crate::{
 	ApplicationState::{

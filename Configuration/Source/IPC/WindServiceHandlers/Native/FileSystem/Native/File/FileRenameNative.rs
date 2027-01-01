@@ -23,11 +23,10 @@
 ///
 /// Returns `Err(String)` when a path argument is missing or the rename fails.
 pub async fn Fn(
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	let Source =
 		extract_path_from_arg(Arguments.get(0).ok_or("Missing source path")?)?;
 
@@ -46,7 +45,6 @@ pub async fn Fn(
 		.Environment
 		.RunWillFileOperation(
 			2,
-
 			vec![json!({ "newUri": NewURI.clone(), "oldUri": OldURI.clone() })],
 		)
 		.await;
@@ -54,9 +52,7 @@ pub async fn Fn(
 	Async::Adapter::New(Local::PortLocal::New())
 		.Rename(
 			std::path::Path::new(&Source),
-
 			std::path::Path::new(&Target),
-
 			true,
 		)
 		.await
@@ -67,29 +63,30 @@ pub async fn Fn(
 	// Notify Cocoon so `onDidRenameFiles` fires for extensions (GitLens, etc.)
 	dev_log!("vfs", "file:rename ok {} -> {}", Source, Target);
 
-	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-		match Vine::Client::Dispatch::SendNotification::Fn(
-			"cocoon-main".to_string(),
-
-			"$acceptDidRenameFiles".to_string(),
-
-			json!({ "files": [{ "newUri": NewURI, "oldUri": OldURI }] }),
-		)
-		.await
-		{
-			Err(Error) => {
-				dev_log!(
-					"vfs",
-
-					"warn: [FileRenameNative] $acceptDidRenameFiles notify \
+	Hosted::Execution::Spawn::Owned(
+		Hosted::Execution::Lane::ExecutionLane::Background,
+		async move {
+			match Vine::Client::Dispatch::SendNotification::Fn(
+				"cocoon-main".to_string(),
+				"$acceptDidRenameFiles".to_string(),
+				json!({ "files": [{ "newUri": NewURI, "oldUri": OldURI }] }),
+			)
+			.await
+			{
+				Err(Error) => {
+					dev_log!(
+						"vfs",
+						"warn: [FileRenameNative] $acceptDidRenameFiles notify \
 					 failed: {:?}",
-					Error
-				);
-			},
+						Error
+					);
+				},
 
-			Ok(_) => {},
-		}
-	}).expect("Hosted::Execution spawn requires a Tokio runtime");
+				Ok(_) => {},
+			}
+		},
+	)
+	.expect("Hosted::Execution spawn requires a Tokio runtime");
 
 	Store::Foundation::Discard::Ack::Fn(
 		Store::Foundation::Discard::Reason::DiscardReasonRow::New(
@@ -101,7 +98,6 @@ pub async fn Fn(
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-
 use Hosted::File::Port::{Async, Async::PortAsync as _, Local};
 
 use crate::{

@@ -2,32 +2,26 @@
 
 #[async_trait]
 impl Registry::ContractRegistryTrait for MountainEnvironment {
-
 	/// Registers a language provider and returns its handle.
 	async fn RegisterProvider(
 		&self,
 
-		SideCarIdentifier:String,
+		SideCarIdentifier: String,
 
-		ProviderType:ProviderType::DTOProviderType,
+		ProviderType: ProviderType::DTOProviderType,
 
-		SelectorDTO:Value,
+		SelectorDTO: Value,
 
-		ExtensionIdentifierDTO:Value,
+		ExtensionIdentifierDTO: Value,
 
-		OptionsDTO:Option<Value>,
+		OptionsDTO: Option<Value>,
 	) -> Result<u32, Error_Common::ErrorCommon> {
 		Registration::RegisterProvider::Fn(
 			self,
-
 			SideCarIdentifier,
-
 			ProviderType,
-
 			SelectorDTO,
-
 			ExtensionIdentifierDTO,
-
 			OptionsDTO,
 		)
 		.await
@@ -37,14 +31,16 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn UnregisterProvider(
 		&self,
 
-		Handle:u32,
+		Handle: u32,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		Registration::UnregisterProvider::Fn(self, Handle).await
 	}
 
 	/// Returns the known language ids as JSON strings: a builtin baseline plus
 	/// every scanned extension's `contributes.languages[].id`.
-	async fn GetLanguages(&self) -> Result<Vec<Value>, Error_Common::ErrorCommon> {
+	async fn GetLanguages(
+		&self,
+	) -> Result<Vec<Value>, Error_Common::ErrorCommon> {
 		Ok(self.KnownLanguageIDs().into_iter().map(Value::String).collect())
 	}
 
@@ -52,19 +48,16 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn ProvideCodeActions(
 		&self,
 
-		DocumentURI:Url,
+		DocumentURI: Url,
 
-		RangeOrSelectionDTO:Value,
+		RangeOrSelectionDTO: Value,
 
-		ContextDTO:Value,
+		ContextDTO: Value,
 	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideCodeActions::Fn(
 			self,
-
 			DocumentURI,
-
 			RangeOrSelectionDTO,
-
 			ContextDTO,
 		)
 		.await
@@ -74,7 +67,7 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn ProvideCodeLenses(
 		&self,
 
-		DocumentURI:Url,
+		DocumentURI: Url,
 	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideCodeLenses::Fn(self, DocumentURI).await
 	}
@@ -83,23 +76,22 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn ProvideCompletions(
 		&self,
 
-		DocumentURI:Url,
+		DocumentURI: Url,
 
-		Position:Position::DTOPosition,
+		Position: Position::DTOPosition,
 
-		ContextDTO:CompletionContext::DTOCompletionContext,
+		ContextDTO: CompletionContext::DTOCompletionContext,
 
-		CancellationTokenValue:Option<Value>,
-	) -> Result<Option<CompletionList::DTOCompletionList>, Error_Common::ErrorCommon> {
+		CancellationTokenValue: Option<Value>,
+	) -> Result<
+		Option<CompletionList::DTOCompletionList>,
+		Error_Common::ErrorCommon,
+	> {
 		FeatureMethods::ProvideCompletions::Fn(
 			self,
-
 			DocumentURI,
-
 			Position,
-
 			ContextDTO,
-
 			CancellationTokenValue,
 		)
 		.await
@@ -109,10 +101,11 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn ProvideDefinition(
 		&self,
 
-		DocumentURI:Url,
+		DocumentURI: Url,
 
-		Position:Position::DTOPosition,
-	) -> Result<Option<Vec<Location::DTOLocation>>, Error_Common::ErrorCommon> {
+		Position: Position::DTOPosition,
+	) -> Result<Option<Vec<Location::DTOLocation>>, Error_Common::ErrorCommon>
+	{
 		FeatureMethods::ProvideDefinition::Fn(self, DocumentURI, Position).await
 	}
 
@@ -120,10 +113,11 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn ProvideTypeDefinition(
 		&self,
 
-		DocumentURI:Url,
+		DocumentURI: Url,
 
-		Position:Position::DTOPosition,
-	) -> Result<Option<Vec<Location::DTOLocation>>, Error_Common::ErrorCommon> {
+		Position: Position::DTOPosition,
+	) -> Result<Option<Vec<Location::DTOLocation>>, Error_Common::ErrorCommon>
+	{
 		FeatureMethods::ProvideTypeDefinition::Fn(self, DocumentURI, Position)
 			.await
 	}
@@ -132,10 +126,11 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn ProvideImplementation(
 		&self,
 
-		DocumentURI:Url,
+		DocumentURI: Url,
 
-		Position:Position::DTOPosition,
-	) -> Result<Option<Vec<Location::DTOLocation>>, Error_Common::ErrorCommon> {
+		Position: Position::DTOPosition,
+	) -> Result<Option<Vec<Location::DTOLocation>>, Error_Common::ErrorCommon>
+	{
 		FeatureMethods::ProvideImplementation::Fn(self, DocumentURI, Position)
 			.await
 	}
@@ -144,10 +139,11 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn ProvideDeclaration(
 		&self,
 
-		DocumentURI:Url,
+		DocumentURI: Url,
 
-		Position:Position::DTOPosition,
-	) -> Result<Option<Vec<Location::DTOLocation>>, Error_Common::ErrorCommon> {
+		Position: Position::DTOPosition,
+	) -> Result<Option<Vec<Location::DTOLocation>>, Error_Common::ErrorCommon>
+	{
 		FeatureMethods::ProvideDeclaration::Fn(self, DocumentURI, Position)
 			.await
 	}
@@ -156,15 +152,14 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn ProvideDocumentFormattingEdits(
 		&self,
 
-		DocumentURI:Url,
+		DocumentURI: Url,
 
-		OptionsDTO:Value,
-	) -> Result<Option<Vec<TextEdit::DTOTextEdit>>, Error_Common::ErrorCommon> {
+		OptionsDTO: Value,
+	) -> Result<Option<Vec<TextEdit::DTOTextEdit>>, Error_Common::ErrorCommon>
+	{
 		FeatureMethods::ProvideDocumentFormattingEdits::Fn(
 			self,
-
 			DocumentURI,
-
 			OptionsDTO,
 		)
 		.await
@@ -174,15 +169,13 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn ProvideDocumentHighlights(
 		&self,
 
-		DocumentURI:Url,
+		DocumentURI: Url,
 
-		Position:Position::DTOPosition,
+		Position: Position::DTOPosition,
 	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideDocumentHighlights::Fn(
 			self,
-
 			DocumentURI,
-
 			Position,
 		)
 		.await
@@ -192,7 +185,7 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn ProvideDocumentLinks(
 		&self,
 
-		DocumentURI:Url,
+		DocumentURI: Url,
 	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideDocumentLinks::Fn(self, DocumentURI).await
 	}
@@ -201,7 +194,7 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn ProvideDocumentColors(
 		&self,
 
-		DocumentURI:Url,
+		DocumentURI: Url,
 	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideDocumentColors::Fn(self, DocumentURI).await
 	}
@@ -210,19 +203,17 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn ProvideDocumentRangeFormattingEdits(
 		&self,
 
-		DocumentURI:Url,
+		DocumentURI: Url,
 
-		Range:Value,
+		Range: Value,
 
-		OptionsDTO:Value,
-	) -> Result<Option<Vec<TextEdit::DTOTextEdit>>, Error_Common::ErrorCommon> {
+		OptionsDTO: Value,
+	) -> Result<Option<Vec<TextEdit::DTOTextEdit>>, Error_Common::ErrorCommon>
+	{
 		FeatureMethods::ProvideDocumentRangeFormattingEdits::Fn(
 			self,
-
 			DocumentURI,
-
 			Range,
-
 			OptionsDTO,
 		)
 		.await
@@ -232,10 +223,11 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn ProvideHover(
 		&self,
 
-		DocumentURI:Url,
+		DocumentURI: Url,
 
-		Position:Position::DTOPosition,
-	) -> Result<Option<HoverResult::DTOHoverResult>, Error_Common::ErrorCommon> {
+		Position: Position::DTOPosition,
+	) -> Result<Option<HoverResult::DTOHoverResult>, Error_Common::ErrorCommon>
+	{
 		FeatureMethods::ProvideHover::Fn(self, DocumentURI, Position).await
 	}
 
@@ -243,19 +235,17 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn ProvideReferences(
 		&self,
 
-		DocumentURI:Url,
+		DocumentURI: Url,
 
-		Position:Position::DTOPosition,
+		Position: Position::DTOPosition,
 
-		ContextDTO:Value,
-	) -> Result<Option<Vec<Location::DTOLocation>>, Error_Common::ErrorCommon> {
+		ContextDTO: Value,
+	) -> Result<Option<Vec<Location::DTOLocation>>, Error_Common::ErrorCommon>
+	{
 		FeatureMethods::ProvideReferences::Fn(
 			self,
-
 			DocumentURI,
-
 			Position,
-
 			ContextDTO,
 		)
 		.await
@@ -265,9 +255,9 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn PrepareRename(
 		&self,
 
-		DocumentURI:Url,
+		DocumentURI: Url,
 
-		Position:Position::DTOPosition,
+		Position: Position::DTOPosition,
 	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::PrepareRename::Fn(self, DocumentURI, Position).await
 	}
@@ -276,19 +266,16 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn ProvideRenameEdits(
 		&self,
 
-		DocumentURI:Url,
+		DocumentURI: Url,
 
-		Position:Position::DTOPosition,
+		Position: Position::DTOPosition,
 
-		NewName:String,
+		NewName: String,
 	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideRenameEdits::Fn(
 			self,
-
 			DocumentURI,
-
 			Position,
-
 			NewName,
 		)
 		.await
@@ -298,7 +285,7 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn ProvideDocumentSymbols(
 		&self,
 
-		DocumentURI:Url,
+		DocumentURI: Url,
 	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideDocumentSymbols::Fn(self, DocumentURI).await
 	}
@@ -307,7 +294,7 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn ProvideWorkSpaceSymbols(
 		&self,
 
-		Query:String,
+		Query: String,
 	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideWorkSpaceSymbols::Fn(self, Query).await
 	}
@@ -316,19 +303,16 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn ProvideSignatureHelp(
 		&self,
 
-		DocumentURI:Url,
+		DocumentURI: Url,
 
-		Position:Position::DTOPosition,
+		Position: Position::DTOPosition,
 
-		ContextDTO:Value,
+		ContextDTO: Value,
 	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideSignatureHelp::Fn(
 			self,
-
 			DocumentURI,
-
 			Position,
-
 			ContextDTO,
 		)
 		.await
@@ -338,7 +322,7 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn ProvideFoldingRanges(
 		&self,
 
-		DocumentURI:Url,
+		DocumentURI: Url,
 	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideFoldingRanges::Fn(self, DocumentURI).await
 	}
@@ -347,9 +331,9 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn ProvideSelectionRanges(
 		&self,
 
-		DocumentURI:Url,
+		DocumentURI: Url,
 
-		Positions:Vec<Position::DTOPosition>,
+		Positions: Vec<Position::DTOPosition>,
 	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideSelectionRanges::Fn(self, DocumentURI, Positions)
 			.await
@@ -359,7 +343,7 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn ProvideSemanticTokensFull(
 		&self,
 
-		DocumentURI:Url,
+		DocumentURI: Url,
 	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideSemanticTokensFull::Fn(self, DocumentURI, None)
 			.await
@@ -369,17 +353,14 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn ProvideDocumentRangeSemanticTokens(
 		&self,
 
-		DocumentURI:Url,
+		DocumentURI: Url,
 
-		RangeDTO:Value,
+		RangeDTO: Value,
 	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideDocumentRangeSemanticTokens::Fn(
 			self,
-
 			DocumentURI,
-
 			RangeDTO,
-
 			None,
 		)
 		.await
@@ -389,15 +370,13 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn ProvideEvaluatableExpression(
 		&self,
 
-		DocumentURI:Url,
+		DocumentURI: Url,
 
-		Position:Position::DTOPosition,
+		Position: Position::DTOPosition,
 	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideEvaluatableExpression::Fn(
 			self,
-
 			DocumentURI,
-
 			Position,
 		)
 		.await
@@ -407,19 +386,16 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn ProvideInlineValues(
 		&self,
 
-		DocumentURI:Url,
+		DocumentURI: Url,
 
-		RangeDTO:Value,
+		RangeDTO: Value,
 
-		ContextDTO:Value,
+		ContextDTO: Value,
 	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideInlineValues::Fn(
 			self,
-
 			DocumentURI,
-
 			RangeDTO,
-
 			ContextDTO,
 		)
 		.await
@@ -429,9 +405,9 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn ProvideInlayHints(
 		&self,
 
-		DocumentURI:Url,
+		DocumentURI: Url,
 
-		Range:Value,
+		Range: Value,
 	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideInlayHints::Fn(self, DocumentURI, Range).await
 	}
@@ -440,9 +416,9 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn PrepareCallHierarchy(
 		&self,
 
-		DocumentURI:Url,
+		DocumentURI: Url,
 
-		Position:Position::DTOPosition,
+		Position: Position::DTOPosition,
 	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::PrepareCallHierarchy::Fn(self, DocumentURI, Position)
 			.await
@@ -452,9 +428,9 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn PrepareTypeHierarchy(
 		&self,
 
-		DocumentURI:Url,
+		DocumentURI: Url,
 
-		Position:Position::DTOPosition,
+		Position: Position::DTOPosition,
 	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::PrepareTypeHierarchy::Fn(self, DocumentURI, Position)
 			.await
@@ -464,7 +440,7 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn ProvideTypeHierarchySupertypes(
 		&self,
 
-		ItemDTO:Value,
+		ItemDTO: Value,
 	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideTypeHierarchySupertypes::Fn(self, ItemDTO).await
 	}
@@ -473,7 +449,7 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn ProvideTypeHierarchySubtypes(
 		&self,
 
-		ItemDTO:Value,
+		ItemDTO: Value,
 	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideTypeHierarchySubtypes::Fn(self, ItemDTO).await
 	}
@@ -482,7 +458,7 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn ProvideCallHierarchyIncomingCalls(
 		&self,
 
-		ItemDTO:Value,
+		ItemDTO: Value,
 	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideCallHierarchyIncomingCalls::Fn(self, ItemDTO)
 			.await
@@ -492,7 +468,7 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn ProvideCallHierarchyOutgoingCalls(
 		&self,
 
-		ItemDTO:Value,
+		ItemDTO: Value,
 	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideCallHierarchyOutgoingCalls::Fn(self, ItemDTO)
 			.await
@@ -502,15 +478,13 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn ProvideLinkedEditingRanges(
 		&self,
 
-		DocumentURI:Url,
+		DocumentURI: Url,
 
-		Position:Position::DTOPosition,
+		Position: Position::DTOPosition,
 	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideLinkedEditingRanges::Fn(
 			self,
-
 			DocumentURI,
-
 			Position,
 		)
 		.await
@@ -520,7 +494,7 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn ProvideFileDecoration(
 		&self,
 
-		ResourceURI:Url,
+		ResourceURI: Url,
 	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideFileDecoration::Fn(self, ResourceURI).await
 	}
@@ -529,19 +503,16 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn ProvideInlineCompletionItems(
 		&self,
 
-		DocumentURI:Url,
+		DocumentURI: Url,
 
-		PositionDTO_:Position::DTOPosition,
+		PositionDTO_: Position::DTOPosition,
 
-		ContextDTO:Value,
+		ContextDTO: Value,
 	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideInlineCompletionItems::Fn(
 			self,
-
 			DocumentURI,
-
 			PositionDTO_,
-
 			ContextDTO,
 		)
 		.await
@@ -551,23 +522,20 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn ProvideOnTypeFormattingEdits(
 		&self,
 
-		DocumentURI:Url,
+		DocumentURI: Url,
 
-		Position:Position::DTOPosition,
+		Position: Position::DTOPosition,
 
-		Character:String,
+		Character: String,
 
-		OptionsDTO:Value,
-	) -> Result<Option<Vec<TextEdit::DTOTextEdit>>, Error_Common::ErrorCommon> {
+		OptionsDTO: Value,
+	) -> Result<Option<Vec<TextEdit::DTOTextEdit>>, Error_Common::ErrorCommon>
+	{
 		FeatureMethods::ProvideOnTypeFormattingEdits::Fn(
 			self,
-
 			DocumentURI,
-
 			Position,
-
 			Character,
-
 			OptionsDTO,
 		)
 		.await
@@ -578,19 +546,16 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn ProvideNewSymbolNames(
 		&self,
 
-		DocumentURI:Url,
+		DocumentURI: Url,
 
-		RangeDTO:Value,
+		RangeDTO: Value,
 
-		TriggerKindDTO:Value,
+		TriggerKindDTO: Value,
 	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideNewSymbolNames::Fn(
 			self,
-
 			DocumentURI,
-
 			RangeDTO,
-
 			TriggerKindDTO,
 		)
 		.await
@@ -601,27 +566,22 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn ProvideStructuralDiff(
 		&self,
 
-		OriginalURI:Url,
+		OriginalURI: Url,
 
-		OriginalVersionDTO:Value,
+		OriginalVersionDTO: Value,
 
-		ModifiedURI:Url,
+		ModifiedURI: Url,
 
-		ModifiedVersionDTO:Value,
+		ModifiedVersionDTO: Value,
 
-		ContextDTO:Value,
+		ContextDTO: Value,
 	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideStructuralDiff::Fn(
 			self,
-
 			OriginalURI,
-
 			OriginalVersionDTO,
-
 			ModifiedURI,
-
 			ModifiedVersionDTO,
-
 			ContextDTO,
 		)
 		.await
@@ -633,19 +593,17 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn ProvideDocumentRangesFormattingEdits(
 		&self,
 
-		DocumentURI:Url,
+		DocumentURI: Url,
 
-		RangesDTO:Value,
+		RangesDTO: Value,
 
-		OptionsDTO:Value,
-	) -> Result<Option<Vec<TextEdit::DTOTextEdit>>, Error_Common::ErrorCommon> {
+		OptionsDTO: Value,
+	) -> Result<Option<Vec<TextEdit::DTOTextEdit>>, Error_Common::ErrorCommon>
+	{
 		FeatureMethods::ProvideDocumentRangesFormattingEdits::Fn(
 			self,
-
 			DocumentURI,
-
 			RangesDTO,
-
 			OptionsDTO,
 		)
 		.await
@@ -656,15 +614,13 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn ProvideColorPresentations(
 		&self,
 
-		DocumentURI:Url,
+		DocumentURI: Url,
 
-		ColorInfoDTO:Value,
+		ColorInfoDTO: Value,
 	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideColorPresentations::Fn(
 			self,
-
 			DocumentURI,
-
 			ColorInfoDTO,
 		)
 		.await
@@ -676,19 +632,16 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn ProvideMultiDocumentHighlights(
 		&self,
 
-		DocumentURI:Url,
+		DocumentURI: Url,
 
-		Position:Position::DTOPosition,
+		Position: Position::DTOPosition,
 
-		OtherDocumentsDTO:Value,
+		OtherDocumentsDTO: Value,
 	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideMultiDocumentHighlights::Fn(
 			self,
-
 			DocumentURI,
-
 			Position,
-
 			OtherDocumentsDTO,
 		)
 		.await
@@ -699,19 +652,16 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn ProvideDocumentOnDropEdits(
 		&self,
 
-		DocumentURI:Url,
+		DocumentURI: Url,
 
-		Position:Position::DTOPosition,
+		Position: Position::DTOPosition,
 
-		DataTransferDTO:Value,
+		DataTransferDTO: Value,
 	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvideDocumentOnDropEdits::Fn(
 			self,
-
 			DocumentURI,
-
 			Position,
-
 			DataTransferDTO,
 		)
 		.await
@@ -722,19 +672,16 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn PrepareDocumentPaste(
 		&self,
 
-		DocumentURI:Url,
+		DocumentURI: Url,
 
-		RangesDTO:Value,
+		RangesDTO: Value,
 
-		DataTransferDTO:Value,
+		DataTransferDTO: Value,
 	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::PrepareDocumentPaste::Fn(
 			self,
-
 			DocumentURI,
-
 			RangesDTO,
-
 			DataTransferDTO,
 		)
 		.await
@@ -745,23 +692,19 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn ProvidePasteEdits(
 		&self,
 
-		DocumentURI:Url,
+		DocumentURI: Url,
 
-		RangesDTO:Value,
+		RangesDTO: Value,
 
-		DataTransferDTO:Value,
+		DataTransferDTO: Value,
 
-		ContextDTO:Value,
+		ContextDTO: Value,
 	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		FeatureMethods::ProvidePasteEdits::Fn(
 			self,
-
 			DocumentURI,
-
 			RangesDTO,
-
 			DataTransferDTO,
-
 			ContextDTO,
 		)
 		.await
@@ -772,7 +715,7 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn GetEncodedLanguageID(
 		&self,
 
-		LanguageID:String,
+		LanguageID: String,
 	) -> Result<u32, Error_Common::ErrorCommon> {
 		self.GetEncodedLanguageIDImpl(LanguageID).await
 	}
@@ -782,9 +725,9 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn SetTextDocumentLanguage(
 		&self,
 
-		DocumentURI:Url,
+		DocumentURI: Url,
 
-		LanguageID:String,
+		LanguageID: String,
 	) -> Result<Value, Error_Common::ErrorCommon> {
 		self.SetTextDocumentLanguageImpl(DocumentURI, LanguageID).await
 	}
@@ -794,9 +737,9 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn SetLanguageConfiguration(
 		&self,
 
-		LanguageID:String,
+		LanguageID: String,
 
-		Configuration:Value,
+		Configuration: Value,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		self.SetLanguageConfigurationImpl(LanguageID, Configuration).await
 	}
@@ -808,11 +751,11 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn ProvideInlineEdits(
 		&self,
 
-		DocumentURI:Url,
+		DocumentURI: Url,
 
-		RangeDTO:Value,
+		RangeDTO: Value,
 
-		ContextDTO:Value,
+		ContextDTO: Value,
 	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		self.ProvideInlineEditsImpl(DocumentURI, RangeDTO, ContextDTO).await
 	}
@@ -825,11 +768,11 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn ProvideMappedEdits(
 		&self,
 
-		DocumentURI:Url,
+		DocumentURI: Url,
 
-		CodeBlocks:Vec<String>,
+		CodeBlocks: Vec<String>,
 
-		ContextDTO:Value,
+		ContextDTO: Value,
 	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		self.ProvideMappedEditsImpl(DocumentURI, CodeBlocks, ContextDTO).await
 	}
@@ -839,11 +782,11 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn Match(
 		&self,
 
-		SelectorDTO:Value,
+		SelectorDTO: Value,
 
-		URI:Url,
+		URI: Url,
 
-		LanguageID:String,
+		LanguageID: String,
 	) -> Result<u32, Error_Common::ErrorCommon> {
 		self.MatchImpl(SelectorDTO, URI, LanguageID).await
 	}
@@ -853,9 +796,9 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn CreateLanguageStatusItem(
 		&self,
 
-		ID:String,
+		ID: String,
 
-		SelectorDTO:Value,
+		SelectorDTO: Value,
 	) -> Result<u32, Error_Common::ErrorCommon> {
 		self.CreateLanguageStatusItemImpl(ID, SelectorDTO).await
 	}
@@ -865,9 +808,9 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn UpdateLanguageStatusItem(
 		&self,
 
-		Handle:u32,
+		Handle: u32,
 
-		Item:LanguageStatusItem::DTOLanguageStatusItem,
+		Item: LanguageStatusItem::DTOLanguageStatusItem,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		self.UpdateLanguageStatusItemImpl(Handle, Item).await
 	}
@@ -877,7 +820,7 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn DisposeLanguageStatusItem(
 		&self,
 
-		Handle:u32,
+		Handle: u32,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		self.DisposeLanguageStatusItemImpl(Handle).await
 	}
@@ -886,7 +829,10 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	/// default).
 	async fn GetLanguageStatusItems(
 		&self,
-	) -> Result<Vec<LanguageStatusItem::DTOLanguageStatusItem>, Error_Common::ErrorCommon> {
+	) -> Result<
+		Vec<LanguageStatusItem::DTOLanguageStatusItem>,
+		Error_Common::ErrorCommon,
+	> {
 		self.GetLanguageStatusItemsImpl().await
 	}
 
@@ -895,7 +841,7 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn OnDidChangeLanguageStatus(
 		&self,
 
-		ListenerHandle:u32,
+		ListenerHandle: u32,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		self.OnDidChangeLanguageStatusImpl(ListenerHandle).await
 	}
@@ -905,7 +851,7 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn OnDidChangeSyntaxHighlighting(
 		&self,
 
-		ListenerHandle:u32,
+		ListenerHandle: u32,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		self.OnDidChangeSyntaxHighlightingImpl(ListenerHandle).await
 	}
@@ -915,7 +861,7 @@ impl Registry::ContractRegistryTrait for MountainEnvironment {
 	async fn OnDidChangeLanguages(
 		&self,
 
-		ListenerHandle:u32,
+		ListenerHandle: u32,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		self.OnDidChangeLanguagesImpl(ListenerHandle).await
 	}
@@ -939,15 +885,10 @@ use Common::{
 		Registry::ContractRegistryTrait as _,
 	},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
-
 use super::super::Support::{FeatureMethods, Registration};

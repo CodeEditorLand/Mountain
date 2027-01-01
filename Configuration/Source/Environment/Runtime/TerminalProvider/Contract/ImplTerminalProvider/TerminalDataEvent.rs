@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `ImplTerminalProviderTerminalDataEvent`: borrowed `sky://terminal/data` payload for the Reactor fan-out
-//!   path; serializes to the exact `{ "data": <string>, "id": <u64> }` object
-//!   shape the UI xterm renderer already consumes, without allocating a
-//!   `serde_json::Value` or copying the chunk.
+//! - `ImplTerminalProviderTerminalDataEvent`: borrowed `sky://terminal/data`
+//!   payload for the Reactor fan-out path; serializes to the exact `{ "data":
+//!   <string>, "id": <u64> }` object shape the UI xterm renderer already
+//!   consumes, without allocating a `serde_json::Value` or copying the chunk.
 //!
 //! ## Limits
 //!
@@ -15,8 +15,7 @@
 /// Borrowed `sky://terminal/data` payload for the Reactor fan-out path.
 #[derive(Clone, serde::Serialize)]
 pub(super) struct ImplTerminalProviderTerminalDataEvent<'a> {
+	pub(super) data: &'a str,
 
-	pub(super) data:&'a str,
-
-	pub(super) id:u64,
+	pub(super) id: u64,
 }

@@ -8,19 +8,18 @@
 /// Returns `Err` when `Scheme` is empty/invalid or is the reserved `file`
 /// scheme.
 pub fn Fn(
-	Scheme:&str,
+	Scheme: &str,
 
-	Handle:u64,
+	Handle: u64,
 
-	Capabilities:u64,
+	Capabilities: u64,
 
-	ReadOnlyMessage:Option<Value>,
+	ReadOnlyMessage: Option<Value>,
 
-	SideCarIdentifier:&str,
+	SideCarIdentifier: &str,
 
-	ExtensionIdentifier:Option<Value>,
+	ExtensionIdentifier: Option<Value>,
 ) -> Result<Registration, String> {
-
 	let Normalized = Scheme.trim().to_ascii_lowercase();
 
 	if Normalized.is_empty() {
@@ -32,7 +31,6 @@ pub fn Fn(
 	if !ValidScheme(&Normalized) {
 		return Err(format!(
 			"registerFileSystemProvider: invalid scheme '{}'",
-
 			Scheme
 		));
 	}
@@ -48,20 +46,20 @@ pub fn Fn(
 	let Entry = Registration {
 		Capabilities,
 
-		CaseSensitive:Capabilities & CapabilityPathCaseSensitive
+		CaseSensitive: Capabilities & CapabilityPathCaseSensitive
 			== CapabilityPathCaseSensitive,
 
 		ExtensionIdentifier,
 
 		Handle,
 
-		ReadOnly:Capabilities & CapabilityReadonly == CapabilityReadonly,
+		ReadOnly: Capabilities & CapabilityReadonly == CapabilityReadonly,
 
 		ReadOnlyMessage,
 
-		Scheme:Normalized.clone(),
+		Scheme: Normalized.clone(),
 
-		SideCarIdentifier:match SideCarIdentifier.trim().is_empty() {
+		SideCarIdentifier: match SideCarIdentifier.trim().is_empty() {
 			true => DefaultSideCarIdentifier.to_string(),
 
 			false => SideCarIdentifier.trim().to_string(),
@@ -96,24 +94,17 @@ pub fn Fn(
 
 	dev_log!(
 		"provider-register",
-
 		"[FileSystemProvider] registered scheme='{}' handle={} capabilities={}",
-
 		Entry.Scheme,
-
 		Entry.Handle,
-
 		Entry.Capabilities
 	);
 
 	Ok(Entry)
 }
 
-
 use once_cell::sync::Lazy;
-
 use parking_lot::RwLock;
-
 use serde_json::{Value, json};
 
 use crate::{
@@ -128,5 +119,4 @@ use crate::{
 	},
 	dev_log,
 };
-
 use super::ValidScheme::Fn as ValidScheme;

@@ -70,19 +70,21 @@
 //!
 //! - High-frequency commands skip invoke logging and OTLP spans.
 //! - Tier routing is descriptor-driven: the generated FeatureCore service-plan
-//!   row's `TierGate` plus `Runtime::Capability::Resolve` (runtime env, selected
-//!   profile snapshot, registry default) decide whether a family routes to Node;
-//!   `Common::IPC::Channel::Route::Tier` owns the prefix-to-capability mapping.
+//!   row's `TierGate` plus `Runtime::Capability::Resolve` (runtime env,
+//!   selected profile snapshot, registry default) decide whether a family
+//!   routes to Node; `Common::IPC::Channel::Route::Tier` owns the
+//!   prefix-to-capability mapping.
 //! - Cocoon failures during deferred forwarding answer `null` rather than an
 //!   error.
 //!
 //! Cohesive mechanism: `Invoke::MountainIPCInvoke::Fn` is one dispatch
 //! mechanism sharing the routing table and scheduler with
 //! `Invoke::ForwardToCocoon`'s `forward_to_cocoon!` macro (imported with
-//! `#[macro_use]`), the tier consts, `Tier::Routing::RouteTier::RoutingRouteTier`,
+//! `#[macro_use]`), the tier consts,
+//! `Tier::Routing::RouteTier::RoutingRouteTier`,
 //! `Tier::Routing::RouteTiers::Const`, `Tier::Routing::ResolveRouteTier::Fn`,
-//! `Tier::Routing::FamilyRoutesToNode::Fn`, the Sky model-change parsers, the Sky
-//! tab mirror helpers, `Invoke::LoggerMessage::Fn` and
+//! `Tier::Routing::FamilyRoutesToNode::Fn`, the Sky model-change parsers, the
+//! Sky tab mirror helpers, `Invoke::LoggerMessage::Fn` and
 //! `Invoke::RegisterWindIPCHandlers::Fn`. The `call!` macro is defined inside
 //! `Invoke::MountainIPCInvoke::Fn` and expands against the function's local
 //! imports.

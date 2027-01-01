@@ -6,36 +6,28 @@
 ///
 /// Same as `Search`.
 pub async fn Fn(
-	Query:&str,
+	Query: &str,
 
-	Offset:u64,
+	Offset: u64,
 
-	Size:u64,
+	Size: u64,
 
-	SortBy:&str,
+	SortBy: &str,
 
-	SortOrder:&str,
+	SortOrder: &str,
 
-	Category:&str,
+	Category: &str,
 
-	TargetPlatform:&str,
+	TargetPlatform: &str,
 ) -> Result<Value, String> {
-
 	Search_With_Options::Fn(
 		Query,
-
 		Offset,
-
 		Size,
-
 		SortBy,
-
 		SortOrder,
-
 		Category,
-
 		TargetPlatform,
-
 		&Query_Options::OptionsQuery_Options::default(),
 	)
 	.await

@@ -1,8 +1,9 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::Operations::UpdateAccount: fn
 
 /// `userDataSyncAccount:updateAccount`.
-pub fn Fn(Arguments:&[serde_json::Value]) -> Result<serde_json::Value, String> {
-
+pub fn Fn(
+	Arguments: &[serde_json::Value],
+) -> Result<serde_json::Value, String> {
 	let _Store = super::super::State::RequireStore::Fn("updateAccount")?;
 
 	let Account = Arguments.first().unwrap_or(&serde_json::Value::Null);
@@ -20,7 +21,9 @@ pub fn Fn(Arguments:&[serde_json::Value]) -> Result<serde_json::Value, String> {
 	let Provider = Account
 		.get("authenticationProviderId")
 		.and_then(serde_json::Value::as_str)
-		.ok_or_else(|| String::from("updateAccount expects authenticationProviderId"))?;
+		.ok_or_else(|| {
+			String::from("updateAccount expects authenticationProviderId")
+		})?;
 
 	let Token = Account
 		.get("token")

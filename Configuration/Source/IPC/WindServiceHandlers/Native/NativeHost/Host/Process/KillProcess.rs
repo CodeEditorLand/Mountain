@@ -18,11 +18,9 @@
 //! - Always `Ok`, never `Err`.
 
 /// Force-kills the argument-0 PID and returns `null`.
-pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-
+pub async fn Fn(Arguments: Vec<Value>) -> Result<Value, String> {
 	let PID =
 		(Arguments).get(0).and_then(::serde_json::Value::as_u64).unwrap_or(0)
-
 			as u32;
 
 	if PID == 0 {
@@ -42,7 +40,6 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		let _ = Hosted::Process::Run::Await(
 			&Hosted::Process::Specification::New("kill")
 				.With_Arguments([String::from("-9"), PID.to_string()]),
-
 			&Hosted::Process::Cancellation::New(),
 		)
 		.await;
@@ -55,12 +52,9 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		let _ = Hosted::Process::Run::Await(
 			&Hosted::Process::Specification::New("taskkill").With_Arguments([
 				String::from("/F"),
-
 				String::from("/PID"),
-
 				PID.to_string(),
 			]),
-
 			&Hosted::Process::Cancellation::New(),
 		)
 		.await;

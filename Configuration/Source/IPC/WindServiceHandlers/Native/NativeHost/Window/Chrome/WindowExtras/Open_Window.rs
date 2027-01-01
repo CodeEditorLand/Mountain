@@ -8,9 +8,8 @@
 /// Propagates `OpenAuxiliaryWindow::Fn::Fn`'s error when the main window is
 /// missing, its URL is unreadable, or the window build fails.
 pub async fn Fn(
-	ApplicationHandle:tauri::AppHandle<Wry>,
+	ApplicationHandle: tauri::AppHandle<Wry>,
 ) -> Result<Value, String> {
-
 	super::super::super::OpenAuxiliaryWindow::Fn::Fn(ApplicationHandle).await
 }
 

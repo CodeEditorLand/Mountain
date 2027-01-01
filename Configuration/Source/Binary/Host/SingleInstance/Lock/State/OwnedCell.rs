@@ -8,7 +8,7 @@
 //!
 //! - Initialized lazily on first use.
 
-pub(super) static Static:OnceLock<Mutex<Option<Owned>>> = OnceLock::new();
+pub(super) static Static: OnceLock<Mutex<Option<Owned>>> = OnceLock::new();
 
 use std::sync::OnceLock;
 

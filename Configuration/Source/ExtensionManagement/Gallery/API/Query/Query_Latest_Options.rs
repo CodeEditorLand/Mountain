@@ -7,13 +7,12 @@
 ///
 /// Same as `Query_With`.
 pub async fn Fn(
-	IDs:&[String],
+	IDs: &[String],
 
-	TargetPlatform:&str,
+	TargetPlatform: &str,
 
-	Options:&Query_Options::OptionsQuery_Options,
+	Options: &Query_Options::OptionsQuery_Options,
 ) -> Result<Vec<Value>, String> {
-
 	Query_Internal::Fn(IDs, "", TargetPlatform, false, Options).await
 }
 

@@ -8,7 +8,6 @@
 pub(crate) fn Fn(
 	State:&crate::ApplicationState::State::WorkspaceState::WorkspaceState::WorkspaceStateWorkspaceStateRow,
 ) -> Value {
-
 	let Folders = State.GetWorkSpaceFolders();
 
 	if Folders.is_empty() {
@@ -45,7 +44,7 @@ pub(crate) fn Fn(
 		format!("{:016x}", Hasher.finish())
 	};
 
-	let FoldersWire:Vec<Value> = Folders.iter().map(FolderToWire).collect();
+	let FoldersWire: Vec<Value> = Folders.iter().map(FolderToWire).collect();
 
 	json!({
 		"configuration": ConfigurationPath.map(|Path| Path.to_string_lossy().into_owned()),
@@ -58,9 +57,7 @@ pub(crate) fn Fn(
 }
 
 use Common::IPC::SkyEvent;
-
 use serde_json::{Value, json};
-
 use Vine::Client;
 
 use crate::{

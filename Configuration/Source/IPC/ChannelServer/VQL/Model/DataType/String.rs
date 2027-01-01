@@ -1,2 +1,2 @@
 /// `string`.
-pub const Const:u8 = 1;
+pub const Const: u8 = 1;

@@ -5,14 +5,12 @@
 /// payload or a provider write fails.
 #[tauri::command]
 pub async fn save_configuration_data(
-	app_handle:tauri::AppHandle,
+	app_handle: tauri::AppHandle,
 
-	config_data:serde_json::Value,
+	config_data: serde_json::Value,
 ) -> Result<(), String> {
-
 	dev_log!(
 		"config",
-
 		"[ConfigurationBridge] Tauri command: save_configuration_data"
 	);
 
@@ -25,7 +23,6 @@ pub async fn save_configuration_data(
 
 			dev_log!(
 				"config",
-
 				"[ConfigurationBridge] Configuration data saved successfully"
 			);
 
@@ -46,9 +43,7 @@ use Common::{
 	},
 	Environment::Requires::EnvironmentRequires as _,
 };
-
 use serde::{Deserialize, Serialize};
-
 use tauri::Manager;
 
 use crate::{

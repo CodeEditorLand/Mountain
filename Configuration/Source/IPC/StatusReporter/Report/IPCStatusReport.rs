@@ -15,27 +15,26 @@
 /// Single-tick basic IPC status report.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ReportIPCStatusReport {
-
 	/// Unix epoch timestamp in milliseconds when the report was generated.
-	pub timestamp:u64,
+	pub timestamp: u64,
 
 	/// Connectivity slice.
-	pub connection_status:ConnectionStatus::ReportConnectionStatusRow,
+	pub connection_status: ConnectionStatus::ReportConnectionStatusRow,
 
 	/// Current IPC message queue depth.
-	pub message_queue_size:usize,
+	pub message_queue_size: usize,
 
 	/// Names of active IPC listener channels.
-	pub active_listeners:Vec<String>,
+	pub active_listeners: Vec<String>,
 
 	/// Per-channel message counters.
-	pub recent_messages:Vec<MessageStats::ReportMessageStats>,
+	pub recent_messages: Vec<MessageStats::ReportMessageStats>,
 
 	/// Cumulative failed-operation count at generation time.
-	pub error_count:u32,
+	pub error_count: u32,
 
 	/// Seconds since the reporter started.
-	pub uptime_seconds:u64,
+	pub uptime_seconds: u64,
 }
 
 use serde::{Deserialize, Serialize};

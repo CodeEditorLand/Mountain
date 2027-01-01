@@ -7,8 +7,8 @@
 //! - With `AirIntegration` compiled and a healthy Air updates daemon attached
 //!   to the runtime environment, selects the cached installer through
 //!   `Select_Installer` (verification and newer-than-running check) and hands
-//!   it to the Air `ApplyUpdate` RPC, returning `{ applied: true, packagePath }`
-//!   when the daemon accepts it.
+//!   it to the Air `ApplyUpdate` RPC, returning `{ applied: true, packagePath
+//!   }` when the daemon accepts it.
 //! - Native path: selects the highest-version installer in
 //!   `~/.fiddee/cache/updates/` (newest modification time breaks ties), refuses
 //!   one whose parsed version is not newer than the running build, verifies it
@@ -47,10 +47,7 @@
 /// Returns `Err(String)` when the cache holds no installer, the selected
 /// installer is not newer, verification fails, the Air daemon refuses the
 /// apply, or the platform opener rejects it.
-pub async fn Fn(
-	RunTime:Arc<ApplicationRunTime>,
-) -> Result<Value, String> {
-
+pub async fn Fn(RunTime: Arc<ApplicationRunTime>) -> Result<Value, String> {
 	#[cfg(feature = "Telemetry")]
 	let Started = crate::Diagnostics::NowNano::Fn();
 
@@ -58,12 +55,9 @@ pub async fn Fn(
 
 	crate::otel_span!(
 		Common::Generated::TelemetrySchema::Event::UpdateApply.ID(),
-
 		Started,
-
 		&[(
 			Common::Generated::TelemetrySchema::OTelAttributes::UpdateStage,
-
 			"apply"
 		)]
 	);
@@ -71,21 +65,21 @@ pub async fn Fn(
 	Result
 }
 
-async fn Run(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
-
+async fn Run(RunTime: Arc<ApplicationRunTime>) -> Result<Value, String> {
 	#[cfg(feature = "AirIntegration")]
 	{
 		if let Some(mut Client) = super::Shared::Air::Client(&RunTime).await {
-		let (Path, Version) = super::Shared::Installer::Select_Installer::Fn()?;
+			let (Path, Version) =
+				super::Shared::Installer::Select_Installer::Fn()?;
 
-		let Version = Version.unwrap_or_else(Current_Version);
+			let Version = Version.unwrap_or_else(Current_Version);
 
-		super::Shared::Air::Apply(&mut Client, &Version, &Path).await?;
+			super::Shared::Air::Apply(&mut Client, &Version, &Path).await?;
 
-		return Ok(json!({
-			"applied": true,
-			"packagePath": Path.to_string_lossy(),
-		}));
+			return Ok(json!({
+				"applied": true,
+				"packagePath": Path.to_string_lossy(),
+			}));
 		}
 	}
 
@@ -103,7 +97,6 @@ use std::sync::Arc;
 use serde_json::{Value, json};
 
 use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;
-
 use super::Shared::{
 	Contract::Current_Version::Fn as Current_Version,
 	Installer::Open_Installer::Fn as Open_Installer,

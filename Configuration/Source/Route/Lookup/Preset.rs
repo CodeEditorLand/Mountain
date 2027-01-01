@@ -1,8 +1,7 @@
 //! # LibraryMountain::Route::Lookup::Preset: named preset lookup
 
 /// Looks up a named preset.
-pub fn Fn(Name:&str) -> Option<RouteRecordRow> {
-
+pub fn Fn(Name: &str) -> Option<RouteRecordRow> {
 	Presets::Const
 		.iter()
 		.find(|Row| Row.0 == Name)

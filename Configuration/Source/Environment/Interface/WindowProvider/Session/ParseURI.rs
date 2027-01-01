@@ -1,8 +1,7 @@
 //! # LibraryMountain::Environment::Interface::WindowProvider::Session::ParseURI: fn
 
 /// Parses `Text` as a URI, falling back to a filesystem path.
-pub(crate) fn Fn(Text:&str) -> Result<Url, Error_Common::ErrorCommon> {
-
+pub(crate) fn Fn(Text: &str) -> Result<Url, Error_Common::ErrorCommon> {
 	if let Ok(Parsed) = Url::parse(Text) {
 		return Ok(Parsed);
 	}
@@ -12,11 +11,10 @@ pub(crate) fn Fn(Text:&str) -> Result<Url, Error_Common::ErrorCommon> {
 	}
 
 	Err(Error_Common::ErrorCommon::InvalidArgument {
-		ArgumentName:"URI".to_string(),
-		Reason:format!("Cannot parse URI '{}'", Text),
+		ArgumentName: "URI".to_string(),
+		Reason: format!("Cannot parse URI '{}'", Text),
 	})
 }
-
 
 use Common::{
 	Configuration::{DTO::Overrides, Provider::ConfigurationProvider as _},
@@ -24,13 +22,9 @@ use Common::{
 	IPC::SkyEvent,
 	Window,
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
 
 use super::super::super::super::MountainEnvironment::{

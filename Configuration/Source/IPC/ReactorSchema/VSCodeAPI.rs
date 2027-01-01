@@ -7,8 +7,8 @@
 //!   id = `Key`, plane and mechanism from the row `Plane`/`Mechanism` labels,
 //!   namespace = text before the first `.`, name = text after the last `.`,
 //!   signature = `Signature::Parse(Signature)`.
-//! - The contract is `Contract::Event()` when the parsed return kind is
-//!   `Event` or the name starts with `onDid`, otherwise
+//! - The contract is `Contract::Event()` when the parsed return kind is `Event`
+//!   or the name starts with `onDid`, otherwise
 //!   `Contract::Request().cancellable(true)`.
 //! - Provider and source are the row `Provider` and `Source` strings verbatim;
 //!   capability and fallback stay `None`.
@@ -21,10 +21,10 @@
 //! ## Limits
 //!
 //! - Routing signature enrichment only: surface identity, kind and dts
-//!   membership stay owned by the canonical `SurfaceDescriptor` projection.
-//!   The canonical `VSCodeDTSSurface` inventory covers every top-level
-//!   namespace (including ambient declarations without `export`), so every
-//!   typed API key already has a canonical row before enrichment.
+//!   membership stay owned by the canonical `SurfaceDescriptor` projection. The
+//!   canonical `VSCodeDTSSurface` inventory covers every top-level namespace
+//!   (including ambient declarations without `export`), so every typed API key
+//!   already has a canonical row before enrichment.
 //! - Mutability is not inferred from the method name, so non-event rows keep
 //!   the conservative request contract.
 
@@ -36,9 +36,8 @@ use Reactor::{
 /// Enrich the canonical descriptors with typed API signatures. Returns an error
 /// naming every typed key that has no canonical descriptor; no API-only
 /// descriptor is inserted.
-pub fn Enrich(Into:&mut BBTreeMap<String, Descriptor>) -> Result<(), String> {
-
-	let mut Missing:Vec<String> = Vec::new();
+pub fn Enrich(Into: &mut BBTreeMap<String, Descriptor>) -> Result<(), String> {
+	let mut Missing: Vec<String> = Vec::new();
 
 	for Row in crate::Generated_Fact_VSCodeAPI::Rows {
 		let Key = Row.Key;
@@ -53,7 +52,6 @@ pub fn Enrich(Into:&mut BBTreeMap<String, Descriptor>) -> Result<(), String> {
 
 		let Contract = if Signature.return_kind == ReturnKind::Event
 			|| Name.starts_with("onDid")
-
 		{
 			Contract::Event()
 		} else {
@@ -61,27 +59,27 @@ pub fn Enrich(Into:&mut BBTreeMap<String, Descriptor>) -> Result<(), String> {
 		};
 
 		let Descriptor = Descriptor {
-			id:Key.to_string(),
+			id: Key.to_string(),
 
-			plane:Plane::From_Label(Row.Plane),
+			plane: Plane::From_Label(Row.Plane),
 
-			mechanism:Mechanism::From_Label(Row.Mechanism),
+			mechanism: Mechanism::From_Label(Row.Mechanism),
 
-			namespace:Namespace,
+			namespace: Namespace,
 
-			name:Name,
+			name: Name,
 
-			signature:Some(Signature),
+			signature: Some(Signature),
 
-			contract:Contract,
+			contract: Contract,
 
-			capability:None,
+			capability: None,
 
-			fallback:None,
+			fallback: None,
 
-			provider:Row.Provider.to_string(),
+			provider: Row.Provider.to_string(),
 
-			source:Row.Source.to_string(),
+			source: Row.Source.to_string(),
 		};
 
 		match Into.get_mut(Key) {
@@ -99,17 +97,14 @@ pub fn Enrich(Into:&mut BBTreeMap<String, Descriptor>) -> Result<(), String> {
 
 	Err(format!(
 		"VSCodeAPI enrichment: {} typed API key(s) have no canonical SurfaceDescriptor row: {}",
-
 		Missing.len(),
-
 		Missing.join(", ")
 	))
 }
 
 /// Split a dotted key at the first `.` for the namespace and the last `.` for
 /// the name.
-pub fn Split_Key(Key:&str) -> (String, String) {
-
+pub fn Split_Key(Key: &str) -> (String, String) {
 	let Namespace = match Key.find('.') {
 		Some(Dot) => Key[..Dot].to_string(),
 
@@ -118,7 +113,6 @@ pub fn Split_Key(Key:&str) -> (String, String) {
 
 	(
 		Namespace,
-
 		match Key.rfind('.') {
 			Some(Dot) => Key[Dot + 1..].to_string(),
 

@@ -4,16 +4,15 @@
 /// are collected from Mountain's `handleFileMatch`/`handleTextMatch` relay
 /// effects.
 pub(crate) struct SessionSearchInvocation {
-
 	/// Provider handle the extension host registered for the scheme.
-	pub(crate) Handle:u64,
+	pub(crate) Handle: u64,
 
 	/// Raw batches delivered by `$handleFileMatch` or `$handleTextMatch`.
-	pub(crate) Batches:Vec<Value>,
+	pub(crate) Batches: Vec<Value>,
 
 	/// Wall-clock epoch milliseconds when the most recent batch was recorded
 	/// (for the settle grace).
-	pub(crate) LastBatchAt:u64,
+	pub(crate) LastBatchAt: u64,
 }
 
 use std::{path::PathBuf, sync::{
@@ -55,4 +54,3 @@ use crate::{
 	VSCode::workbench::api::common::extHostTypeConverters::GlobPattern::to::ExtractRelativeBase,
 	dev_log,
 };
-

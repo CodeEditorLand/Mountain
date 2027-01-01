@@ -4,7 +4,6 @@
 /// paths are not schemes.
 #[test]
 fn scheme_of_extracts_only_non_file_uri_schemes() {
-
 	assert_eq!(SchemeOf("memfs:/a/b"), Some("memfs".to_string()));
 
 	assert_eq!(SchemeOf("  MEMFS:/a  "), Some("memfs".to_string()));
@@ -28,16 +27,11 @@ fn scheme_of_extracts_only_non_file_uri_schemes() {
 /// default sidecar, and rejects empty/invalid/reserved schemes.
 #[test]
 fn register_normalizes_and_validates_schemes() {
-
 	let Entry = Register(
 		"LandTest-Reg",
-
 		101,
-
 		CapabilityReadonly | CapabilityPathCaseSensitive,
-
 		Some(json!({ "value": "read only" })),
-
 		"",
 	)
 	.expect("valid scheme");
@@ -71,7 +65,6 @@ fn register_normalizes_and_validates_schemes() {
 /// the scheme and handle maps consistent.
 #[test]
 fn lookup_unregister_and_snapshot_stay_consistent() {
-
 	let First =
 		Register("landtest-lookup-a", 201, 2, None, "cocoon-a").expect("first");
 
@@ -80,13 +73,11 @@ fn lookup_unregister_and_snapshot_stay_consistent() {
 
 	assert_eq!(
 		Lookup("LANDTEST-LOOKUP-A").map(|Entry| Entry.Handle),
-
 		Some(201)
 	);
 
 	assert_eq!(
 		UnregisterByHandle(201).map(|Entry| Entry.Scheme),
-
 		Some("landtest-lookup-a".to_string())
 	);
 
@@ -94,7 +85,6 @@ fn lookup_unregister_and_snapshot_stay_consistent() {
 
 	assert_eq!(
 		UnregisterByScheme("LANDTEST-LOOKUP-B").map(|Entry| Entry.Handle),
-
 		Some(202)
 	);
 
@@ -111,7 +101,6 @@ fn lookup_unregister_and_snapshot_stay_consistent() {
 /// of leaving a stale alias behind.
 #[test]
 fn replacing_a_scheme_or_handle_drops_stale_mappings() {
-
 	let _ = Register("landtest-replace-a", 301, 2, None, "s").expect("a");
 
 	let _ = Register("landtest-replace-b", 302, 2, None, "s").expect("b");
@@ -123,7 +112,6 @@ fn replacing_a_scheme_or_handle_drops_stale_mappings() {
 
 	assert_eq!(
 		Lookup("landtest-replace-c").map(|Entry| Entry.Handle),
-
 		Some(301)
 	);
 
@@ -132,7 +120,6 @@ fn replacing_a_scheme_or_handle_drops_stale_mappings() {
 
 	assert_eq!(
 		Lookup("landtest-replace-b").map(|Entry| Entry.Handle),
-
 		Some(303)
 	);
 
@@ -140,13 +127,11 @@ fn replacing_a_scheme_or_handle_drops_stale_mappings() {
 
 	assert_eq!(
 		UnregisterByHandle(303).map(|Entry| Entry.Scheme),
-
 		Some("landtest-replace-b".to_string())
 	);
 
 	assert_eq!(
 		UnregisterByHandle(301).map(|Entry| Entry.Scheme),
-
 		Some("landtest-replace-c".to_string())
 	);
 }
@@ -156,7 +141,6 @@ fn replacing_a_scheme_or_handle_drops_stale_mappings() {
 /// unusual schemes.
 #[test]
 fn components_parse_strings_objects_and_fallback_schemes() {
-
 	let Parsed = Components("memfs://user:pass@host:1234/a%20b?x=1#frag");
 
 	assert_eq!(Parsed["scheme"], json!("memfs"));
@@ -173,7 +157,6 @@ fn components_parse_strings_objects_and_fallback_schemes() {
 		Some(
 			&json!({ "uri": { "fragment": "f", "path": "/raw", "query": "q", "scheme": "MEMFS" } }),
 		),
-
 		"file:///fallback",
 	);
 
@@ -198,8 +181,9 @@ fn components_parse_strings_objects_and_fallback_schemes() {
 
 	assert_eq!(Bare["path"], json!("/tmp/a"));
 
-	// Git URIs use non-standard format git:/path?query (single slash after scheme)
-	// The url crate may not parse this, so fallback must preserve query and fragment.
+	// Git URIs use non-standard format git:/path?query (single slash after
+	// scheme) The url crate may not parse this, so fallback must preserve query
+	// and fragment.
 	let GitURI = Components("git:/path/file.ts?ref=HEAD#L1");
 
 	assert_eq!(GitURI["scheme"], json!("git"));
@@ -215,7 +199,6 @@ fn components_parse_strings_objects_and_fallback_schemes() {
 /// and a `{ "value": ... }` wrapper.
 #[test]
 fn number_at_reads_object_positional_string_and_wrapper() {
-
 	assert_eq!(NumberAt(&json!({ "handle": 5 }), "handle", 0), Some(5));
 
 	assert_eq!(NumberAt(&json!([7, 8]), "handle", 1), Some(8));
@@ -224,7 +207,6 @@ fn number_at_reads_object_positional_string_and_wrapper() {
 
 	assert_eq!(
 		NumberAt(&json!({ "handle": { "value": 10 } }), "handle", 0),
-
 		Some(10)
 	);
 
@@ -234,7 +216,6 @@ fn number_at_reads_object_positional_string_and_wrapper() {
 /// Legacy notification payloads populate and remove registrations.
 #[test]
 fn register_and_unregister_from_params() {
-
 	let Entry = RegisterFromParams(&json!({
 		"capabilities": 2,
 		"extensionId": "publisher.ext",
@@ -261,7 +242,6 @@ fn register_and_unregister_from_params() {
 	assert_eq!(
 		UnregisterFromParams(&json!({ "handle": 401 }))
 			.map(|Entry| Entry.Scheme),
-
 		Some("landtest-params".to_string())
 	);
 
@@ -291,15 +271,11 @@ fn register_and_unregister_from_params() {
 	);
 }
 
-
 use once_cell::sync::Lazy;
-
 use parking_lot::RwLock;
-
 use serde_json::{Value, json};
 
 use crate::dev_log;
-
 use super::{
 	Components::{
 		Components::Fn as Components,

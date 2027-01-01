@@ -1,10 +1,9 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::Remove: Remove
 
 impl WebviewsWebviewState {
-
 	/// Removes a webview by its ID.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
-	pub fn Remove(&self, id:&str) {
+	pub fn Remove(&self, id: &str) {
 		self.ActiveWebviews.remove(id);
 
 		dev_log!("extensions", "[WebviewState] Webview removed: {}", id);
@@ -18,7 +17,7 @@ impl WebviewsWebviewState {
 	/// `Remove` command's reply after the new snapshot is published. The
 	/// default mode signature is the synchronous map removal.
 	#[cfg(feature = "ReactorSurfaceState")]
-	pub async fn Remove(&self, id:&str) {
+	pub async fn Remove(&self, id: &str) {
 		self.Webviews.Remove(id).await;
 
 		dev_log!("extensions", "[WebviewState] Webview removed: {}", id);

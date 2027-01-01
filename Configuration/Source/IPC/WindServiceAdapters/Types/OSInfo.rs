@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `TypesOSInfo`: serializable OS slice carrying the `release` identifier string
-//!   surfaced to Wind.
+//! - `TypesOSInfo`: serializable OS slice carrying the `release` identifier
+//!   string surfaced to Wind.
 //! - `MUST` keep `release` as the serde wire key (mechanism: derived
 //!   `Serialize` / `Deserialize` with no rename).
 //!
@@ -14,10 +14,9 @@
 /// Minimal OS slice surfaced to Wind.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TypesOSInfo {
-
 	/// OS identifier string, for example `macos`; the adapter sets it from
 	/// `std::env::consts::OS`.
-	pub release:String,
+	pub release: String,
 }
 
 use serde::{Deserialize, Serialize};

@@ -14,8 +14,7 @@
 /// (string or numeric handle), a `handle`/`providerHandle` field, or
 /// positional index `0`. One helper serves both the registration arms and the
 /// provider-callback arms so the named/positional shapes stay in lockstep.
-pub(crate) fn Fn(Parameters:&Value) -> String {
-
+pub(crate) fn Fn(Parameters: &Value) -> String {
 	for Key in ["providerId", "id", "provider_id"] {
 		if let Some(Raw) = Parameters.get(Key) {
 			if let Some(Text) = Raw.as_str() {
@@ -32,7 +31,6 @@ pub(crate) fn Fn(Parameters:&Value) -> String {
 		.get("handle")
 		.or_else(|| Parameters.get("providerHandle"))
 		.and_then(Value::as_u64)
-
 	{
 		return Handle.to_string();
 	}

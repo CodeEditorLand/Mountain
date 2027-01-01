@@ -18,8 +18,7 @@
 
 /// Kills processes holding the TCP port in `Arguments[0]` on Unix; returns
 /// `null`.
-pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-
+pub async fn Fn(Arguments: Vec<Value>) -> Result<Value, String> {
 	let Port = ArgU64(&Arguments, 0) as u16;
 
 	if Port > 0 {
@@ -28,12 +27,9 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			match Hosted::Process::Run::Await(
 				&Hosted::Process::Specification::New("lsof").With_Arguments([
 					String::from("-t"),
-
 					String::from("-i"),
-
 					format!(":{}", Port),
 				]),
-
 				&Hosted::Process::Cancellation::New(),
 			)
 			.await
@@ -53,10 +49,8 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 									)
 									.With_Arguments([
 										String::from("-9"),
-
 										P.to_string(),
 									]),
-
 									&Hosted::Process::Cancellation::New(),
 								)
 								.await;

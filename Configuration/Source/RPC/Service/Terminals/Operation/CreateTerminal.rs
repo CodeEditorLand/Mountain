@@ -1,7 +1,6 @@
 //! # LibraryMountain::RPC::Service::Terminals::CreateTerminal: create a terminal
 
 impl ServiceTerminalsRow {
-
 	/// Creates a terminal through the attached provider.
 	///
 	/// # Errors
@@ -10,7 +9,7 @@ impl ServiceTerminalsRow {
 	pub async fn CreateTerminal(
 		&self,
 
-		OptionsValue:Value,
+		OptionsValue: Value,
 	) -> Result<Value, Error_Common::ErrorCommon> {
 		match &self.Provider {
 			Some(Provider) => Provider.CreateTerminal(OptionsValue).await,
@@ -21,7 +20,6 @@ impl ServiceTerminalsRow {
 }
 
 use serde_json::Value;
-
 use Common::{
 	Error::Common as Error_Common,
 	Services::Surface::Terminal::Provider::TerminalProviderTrait as _,

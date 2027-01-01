@@ -26,22 +26,18 @@
 /// Returns an error string when validation fails, `uri` is not a valid URL,
 /// the provider returns an error, or the result cannot be serialised.
 pub(in crate::Command::LanguageFeature) async fn ProvideCodeActionsImpl(
-	application_handle:AppHandle<Wry>,
+	application_handle: AppHandle<Wry>,
 
-	uri:String,
+	uri: String,
 
-	position:Value,
+	position: Value,
 
-	context:Value,
+	context: Value,
 ) -> Result<Value, String> {
-
 	dev_log!(
 		"commands",
-
 		"[Language Feature] Providing code actions for: {} at {:?}",
-
 		uri,
-
 		position
 	);
 
@@ -56,9 +52,7 @@ pub(in crate::Command::LanguageFeature) async fn ProvideCodeActionsImpl(
 				provider
 					.ProvideCodeActions(
 						document_uri,
-
 						position.clone(),
-
 						context.clone(),
 					)
 					.await?,
@@ -72,11 +66,8 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::Registry::ContractRegistryTrait as _,
 };
-
 use serde_json::Value;
-
 use tauri::{AppHandle, Wry};
-
 use url::Url;
 
 use crate::{

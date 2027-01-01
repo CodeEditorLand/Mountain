@@ -21,14 +21,13 @@
 
 /// Serializes active native terminals into the cross-version persisted state.
 pub async fn Fn(
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	let NowMs = Hosted::Time::Now_Millis::Fn();
 
-	let RequestedIDs:Option<Vec<u64>> = match Arguments.first() {
+	let RequestedIDs: Option<Vec<u64>> = match Arguments.first() {
 		Some(Value::Array(Items)) => {
 			Some(Items.iter().filter_map(Value::as_u64).collect())
 		},
@@ -36,11 +35,11 @@ pub async fn Fn(
 		_ => None,
 	};
 
-	let mut Serialized:Vec<Value> = Vec::new();
+	let mut Serialized: Vec<Value> = Vec::new();
 
 	let All = RunTime.Environment.ApplicationState.Feature.Terminals.GetAll();
 
-	let mut Entries:Vec<(u64, _)> = All.into_iter().collect();
+	let mut Entries: Vec<(u64, _)> = All.into_iter().collect();
 
 	// `GetAll` collects into a `BBTreeMap`; sort by id to keep the default
 	// `BBTreeMap` ascending scan order in the serialized array.
@@ -130,7 +129,6 @@ use super::{
 	TerminalProcessDetails::Fn as TerminalProcessDetails,
 	TerminalReplayEvent::Fn as TerminalReplayEvent,
 };
-
 use crate::{
 	Environment::Runtime::TerminalProvider::Extensions::IsExtensionTerminal::Fn as IsExtensionTerminal,
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,

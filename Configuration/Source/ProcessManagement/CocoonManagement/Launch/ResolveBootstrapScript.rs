@@ -22,18 +22,16 @@
 ///
 /// Returns `FileSystemNotFound` when none of the candidate paths exist.
 pub(crate) fn Fn(
-	ApplicationHandle:&AppHandle,
+	ApplicationHandle: &AppHandle,
 ) -> Result<PathBuf, Error_Common::ErrorCommon> {
+	let path_resolver: PathResolver<Wry> = ApplicationHandle.path().clone();
 
-	let path_resolver:PathResolver<Wry> = ApplicationHandle.path().clone();
-
-	let mut Candidates:Vec<PathBuf> = Vec::new();
+	let mut Candidates: Vec<PathBuf> = Vec::new();
 
 	// 1) Tauri bundled resource:
 	//    Resources/Cocoon/Target/Bootstrap/Implementation/Cocoon/Main.js
 	if let Ok(P) = path_resolver.resolve(
 		super::super::Contract::CocoonBundleProbe::Const,
-
 		BaseDirectory::Resource,
 	) {
 		Candidates.push(P);
@@ -98,9 +96,7 @@ pub(crate) fn Fn(
 
 	dev_log!(
 		"cocoon",
-
 		"[CocoonManagement] Found sidecar entry at: {}",
-
 		ScriptPath.display()
 	);
 
@@ -110,7 +106,6 @@ pub(crate) fn Fn(
 use std::path::PathBuf;
 
 use Common::Error::Common as Error_Common;
-
 use tauri::{
 	AppHandle,
 	Manager,

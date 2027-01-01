@@ -2,7 +2,6 @@
 
 /// Returns the ext-host-id -> host-id ownership session scope.
 pub(crate) fn Fn() -> &'static Hosted::SessionScope<String, u64> {
-
 	&ExtHostTerminalOwners
 }
 
@@ -19,11 +18,8 @@ use Common::{
 	LanguageFeature::DTO::ProviderType,
 	Services::Surface::Terminal::Provider::TerminalProviderTrait as _,
 };
-
 use async_trait::async_trait;
-
 use parking_lot::Mutex;
-
 use portable_pty::{
 	CommandBuilder,
 	MasterPty,
@@ -31,11 +27,8 @@ use portable_pty::{
 	PtySize,
 	PtySystem,
 };
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use tokio::sync::mpsc as TokioMPSC;
 
 use super::{
@@ -45,7 +38,6 @@ use super::{
 	},
 	ExtHostTerminalOwners::Const as ExtHostTerminalOwners,
 };
-
 use crate::{
 	ApplicationState::DTO::{
 		Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,

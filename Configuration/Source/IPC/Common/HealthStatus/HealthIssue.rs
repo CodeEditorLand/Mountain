@@ -2,13 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `HealthStatusHealthIssue`: tagged health issue (`HighLatency`, `MemoryPressure`,
-//!   `ConnectionLoss`, `QueueOverflow`, `SecurityViolation`,
+//! - `HealthStatusHealthIssue`: tagged health issue (`HighLatency`,
+//!   `MemoryPressure`, `ConnectionLoss`, `QueueOverflow`, `SecurityViolation`,
 //!   `PerformanceDegradation`, `Custom`), each variant carrying a description.
-//! - `Severity(&self) -> SeverityLevel::HealthStatusSeverityLevelEnumType`: maps each tag to a fixed level
-//!   in one place (`HighLatency`, `MemoryPressure` and `PerformanceDegradation`
-//!   are `Medium`; `ConnectionLoss` and `QueueOverflow` are `High`;
-//!   `SecurityViolation` is `Critical`; `Custom` is `Low`).
+//! - `Severity(&self) -> SeverityLevel::HealthStatusSeverityLevelEnumType`:
+//!   maps each tag to a fixed level in one place (`HighLatency`,
+//!   `MemoryPressure` and `PerformanceDegradation` are `Medium`;
+//!   `ConnectionLoss` and `QueueOverflow` are `High`; `SecurityViolation` is
+//!   `Critical`; `Custom` is `Low`).
 //! - `Description(&self) -> &str`: returns the variant's description.
 //!
 //! ## Limits
@@ -23,7 +24,6 @@ pub mod Description;
 /// A tagged health issue with a human-readable description.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum HealthStatusHealthIssue {
-
 	/// High latency, carrying its description.
 	HighLatency(String),
 

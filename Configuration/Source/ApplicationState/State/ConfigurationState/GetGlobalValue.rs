@@ -1,9 +1,8 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::GetGlobalValue: GetGlobalValue
 
 impl StateConfigurationState {
-
 	/// Gets a top-level value from the global configuration by key.
-	pub fn GetGlobalValue(&self, path:&str) -> Option<serde_json::Value> {
+	pub fn GetGlobalValue(&self, path: &str) -> Option<serde_json::Value> {
 		self.with_global(|Value| Value.get(path).cloned())
 	}
 }

@@ -2,12 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - `MountainVinegRPCService::MountainVinegRPCServiceMountainVinegRPCService` implements the `MountainService` gRPC
-//!   trait: `process_cocoon_request` (request-response, JSON parameters
-//!   dispatched through `Track::SideCarRequest::Fn`),
-//!   `send_cocoon_notification` (fire-and-forget, dispatches by method name)
-//!   and `cancel_operation`; `open_channel_from_cocoon` carries bidirectional
-//!   `Envelope` frames over the same paths.
+//! - `MountainVinegRPCService::MountainVinegRPCServiceMountainVinegRPCService`
+//!   implements the `MountainService` gRPC trait: `process_cocoon_request`
+//!   (request-response, JSON parameters dispatched through
+//!   `Track::SideCarRequest::Fn`), `send_cocoon_notification` (fire-and-forget,
+//!   dispatches by method name) and `cancel_operation`;
+//!   `open_channel_from_cocoon` carries bidirectional `Envelope` frames over
+//!   the same paths.
 //! - `send_cocoon_notification` dispatches the explicit notification atoms
 //!   first; an unhandled method claimed by a Track domain
 //!   (`EffectClaims::Domain`, exact spelling first, then the `$`-stripped Relay

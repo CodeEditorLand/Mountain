@@ -8,16 +8,14 @@
 /// for every extension that selected chat models so revocations reach the
 /// ext host even without a new `selectChatModels` call.
 pub async fn Fn(
-	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment: &crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	AuthProviderID:&str,
+	AuthProviderID: &str,
 ) {
-
 	let Some(ProviderExtension) = AuthProviderID
 		.strip_prefix("__")
 		.and_then(|Rest| Rest.split('/').next())
 		.filter(|Text| !Text.is_empty())
-
 	else {
 		return;
 	};
@@ -36,7 +34,7 @@ pub async fn Fn(
 		.into_iter()
 		.any(|Key| Key.starts_with(&Prefix));
 
-	let mut Requesters:Vec<String> = State
+	let mut Requesters: Vec<String> = State
 		.SelectedModels
 		.Get("accessRequesters")
 		.and_then(|Value_| Value_.as_array().cloned())
@@ -58,13 +56,12 @@ pub async fn Fn(
 					.map(KeyText)
 			})
 			.filter(|Text| !Text.is_empty())
-
 		{
 			Requesters.push(Requester);
 		}
 	}
 
-	let mut Entries:Vec<Value> = Vec::new();
+	let mut Entries: Vec<Value> = Vec::new();
 
 	for Requester in Requesters {
 		if Requester == ProviderExtension {

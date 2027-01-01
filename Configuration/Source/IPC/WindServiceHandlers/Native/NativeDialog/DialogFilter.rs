@@ -14,10 +14,9 @@
 /// One native-dialog filter category.
 #[derive(Debug, Clone)]
 pub struct DialogFilter {
-
 	/// Human-readable category name shown in the dialog.
-	pub Name:String,
+	pub Name: String,
 
 	/// File-extension tokens accepted by the filter.
-	pub Extensions:Vec<String>,
+	pub Extensions: Vec<String>,
 }

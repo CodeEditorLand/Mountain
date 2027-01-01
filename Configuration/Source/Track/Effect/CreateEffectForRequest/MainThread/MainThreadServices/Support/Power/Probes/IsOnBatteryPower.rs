@@ -3,39 +3,38 @@
 /// Whether the host is running on battery power.
 #[cfg(target_os = "windows")]
 pub(crate) fn Fn() -> bool {
-
 	#[repr(C)]
 	struct SystemPowerStatus {
-		ACLineStatus:u8,
+		ACLineStatus: u8,
 
-		BatteryFlag:u8,
+		BatteryFlag: u8,
 
-		BatteryLifePercent:u8,
+		BatteryLifePercent: u8,
 
-		SystemStatusFlag:u8,
+		SystemStatusFlag: u8,
 
-		BatteryLifeTime:u32,
+		BatteryLifeTime: u32,
 
-		BatteryFullLifeTime:u32,
+		BatteryFullLifeTime: u32,
 	}
 
 	#[link(name = "kernel32")]
 	unsafe extern "system" {
-		fn GetSystemPowerStatus(Status:*mut SystemPowerStatus) -> i32;
+		fn GetSystemPowerStatus(Status: *mut SystemPowerStatus) -> i32;
 	}
 
 	let mut Status = SystemPowerStatus {
-		ACLineStatus:255,
+		ACLineStatus: 255,
 
-		BatteryFlag:0,
+		BatteryFlag: 0,
 
-		BatteryLifePercent:255,
+		BatteryLifePercent: 255,
 
-		SystemStatusFlag:0,
+		SystemStatusFlag: 0,
 
-		BatteryLifeTime:0xFFFF_FFFF,
+		BatteryLifeTime: 0xFFFF_FFFF,
 
-		BatteryFullLifeTime:0xFFFF_FFFF,
+		BatteryFullLifeTime: 0xFFFF_FFFF,
 	};
 
 	// SAFETY: `Status` is a valid, correctly sized `SYSTEM_POWER_STATUS`.

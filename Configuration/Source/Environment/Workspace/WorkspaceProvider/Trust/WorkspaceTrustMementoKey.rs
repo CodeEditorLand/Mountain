@@ -4,7 +4,7 @@
 /// in `vs/workbench/services/workspaces/common/workspaceTrust.ts`): the
 /// renderer stores `{ uriTrustInfo: [{ uri, trusted }] }` JSON text under it
 /// at `StorageScope.APPLICATION_SHARED`.
-pub(crate) const Const:&str = "content.trust.model.key";
+pub(crate) const Const: &str = "content.trust.model.key";
 
 use std::{path::PathBuf, sync::{
 		Arc,

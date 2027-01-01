@@ -28,13 +28,12 @@ pub mod Name {
 
 	/// The leaf directory name projected from the generated product identity
 	/// through the one path-layout owner.
-	pub const Const:&str = Common::Profile::Layout::Home::DataDirectory::Const;
+	pub const Const: &str = Common::Profile::Layout::Home::DataDirectory::Const;
 }
 
 /// Returns `$HOME/.fiddee` (or `$USERPROFILE/.fiddee`), falling back to a
 /// relative `.fiddee` when no home variable resolves.
 pub fn Fn() -> PathBuf {
-
 	match dirs::home_dir() {
 		Some(Home) => {
 			return Home.join(Name::Const);
@@ -45,7 +44,6 @@ pub fn Fn() -> PathBuf {
 
 	match Hosted::Environment::Read::String("HOME")
 		.or_else(|| Hosted::Environment::Read::String("USERPROFILE"))
-
 	{
 		Some(Home) => {
 			return PathBuf::from(Home).join(Name::Const);

@@ -1,5 +1,4 @@
 impl ServerTauriIPCServer {
-
 	/// Returns the number of queued messages: at most
 	/// `MaxQueuedMessages::Const` (1024), because the bounded `Reactor::Ring`
 	/// drops the oldest message on overflow.

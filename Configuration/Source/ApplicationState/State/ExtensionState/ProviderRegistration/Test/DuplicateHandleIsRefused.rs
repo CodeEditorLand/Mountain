@@ -2,7 +2,6 @@
 
 #[test]
 fn DuplicateHandleFromAnotherOwnerIsRefused() {
-
 	let State = ProviderRegistration::default();
 
 	assert!(State.RegisterProvider(7, Provider(7, "cocoon-main")));
@@ -11,7 +10,6 @@ fn DuplicateHandleFromAnotherOwnerIsRefused() {
 
 	assert_eq!(
 		State.GetProvider(7).map(|Provider| Provider.SideCarIdentifier),
-
 		Some("cocoon-main".to_string())
 	);
 
@@ -22,7 +20,6 @@ fn DuplicateHandleFromAnotherOwnerIsRefused() {
 
 #[test]
 fn SameOwnerReplacesTheRegistration() {
-
 	let State = ProviderRegistration::default();
 
 	assert!(State.RegisterProvider(3, Provider(3, "cocoon-main")));
@@ -31,30 +28,27 @@ fn SameOwnerReplacesTheRegistration() {
 
 	assert_eq!(
 		State.GetProvider(3).map(|Provider| Provider.SideCarIdentifier),
-
 		Some("cocoon-main".to_string())
 	);
 }
 
-fn Provider(Handle:u32, Owner:&str) -> ProviderRegistrationDTO {
-
+fn Provider(Handle: u32, Owner: &str) -> ProviderRegistrationDTO {
 	ProviderRegistrationDTO {
-		ExtensionIdentifier:json!("ext.one"),
+		ExtensionIdentifier: json!("ext.one"),
 
 		Handle,
 
-		Options:None,
+		Options: None,
 
-		ProviderType:ProviderType::DTOProviderType::Hover,
+		ProviderType: ProviderType::DTOProviderType::Hover,
 
-		Selector:json!([{ "language": "rust" }]),
+		Selector: json!([{ "language": "rust" }]),
 
-		SideCarIdentifier:Owner.to_string(),
+		SideCarIdentifier: Owner.to_string(),
 	}
 }
 
 use Common::LanguageFeature::DTO::ProviderType;
-
 use serde_json::json;
 
 use crate::ApplicationState::{

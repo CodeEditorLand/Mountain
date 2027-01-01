@@ -2,36 +2,29 @@
 
 #[async_trait]
 impl Webview::Provider::WebviewProviderTrait for MountainEnvironment {
-
 	/// Creates a new Webview panel with proper security isolation.
 	async fn CreateWebviewPanel(
 		&self,
 
-		extension_data_value:Value,
+		extension_data_value: Value,
 
-		view_type:String,
+		view_type: String,
 
-		title:String,
+		title: String,
 
-		_show_options_value:Value,
+		_show_options_value: Value,
 
-		panel_options_value:Value,
+		panel_options_value: Value,
 
-		content_options_value:Value,
+		content_options_value: Value,
 	) -> Result<String, Error_Common::ErrorCommon> {
 		Lifecycle::CreateWebviewPanelImpl::Fn(
 			self,
-
 			extension_data_value,
-
 			view_type,
-
 			title,
-
 			_show_options_value,
-
 			panel_options_value,
-
 			content_options_value,
 		)
 		.await
@@ -41,7 +34,7 @@ impl Webview::Provider::WebviewProviderTrait for MountainEnvironment {
 	async fn DisposeWebviewPanel(
 		&self,
 
-		handle:String,
+		handle: String,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		Lifecycle::DisposeWebviewPanelImpl::Fn(self, handle).await
 	}
@@ -50,9 +43,9 @@ impl Webview::Provider::WebviewProviderTrait for MountainEnvironment {
 	async fn RevealWebviewPanel(
 		&self,
 
-		handle:String,
+		handle: String,
 
-		_show_options_value:Value,
+		_show_options_value: Value,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		Lifecycle::RevealWebviewPanelImpl::Fn(self, handle, _show_options_value)
 			.await
@@ -62,9 +55,9 @@ impl Webview::Provider::WebviewProviderTrait for MountainEnvironment {
 	async fn SetWebviewOptions(
 		&self,
 
-		handle:String,
+		handle: String,
 
-		options_value:Value,
+		options_value: Value,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		Configuration::SetWebviewOptionsImpl::Fn(self, handle, options_value)
 			.await
@@ -74,9 +67,9 @@ impl Webview::Provider::WebviewProviderTrait for MountainEnvironment {
 	async fn SetWebviewHTML(
 		&self,
 
-		handle:String,
+		handle: String,
 
-		html:String,
+		html: String,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		Configuration::SetWebviewHTMLImpl::Fn(self, handle, html).await
 	}
@@ -85,9 +78,9 @@ impl Webview::Provider::WebviewProviderTrait for MountainEnvironment {
 	async fn PostMessageToWebview(
 		&self,
 
-		handle:String,
+		handle: String,
 
-		message:Value,
+		message: Value,
 	) -> Result<bool, Error_Common::ErrorCommon> {
 		Messaging::Post::PostMessageToWebviewImpl::Fn(self, handle, message)
 			.await
@@ -99,18 +92,18 @@ impl Webview::Provider::WebviewProviderTrait for MountainEnvironment {
 	async fn RegisterWebviewPanelSerializer(
 		&self,
 
-		ViewType:String,
+		ViewType: String,
 
-		ProviderHandle:u32,
+		ProviderHandle: u32,
 
-		SideCarIdentifier:String,
+		SideCarIdentifier: String,
 
-		Options:Option<Value>,
+		Options: Option<Value>,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		if ViewType.is_empty() {
 			return Err(Error_Common::ErrorCommon::InvalidArgument {
-				ArgumentName:"ViewType".into(),
-				Reason:"A webview panel serializer requires a non-empty view \
+				ArgumentName: "ViewType".into(),
+				Reason: "A webview panel serializer requires a non-empty view \
 				        type"
 					.into(),
 			});
@@ -136,11 +129,10 @@ impl Webview::Provider::WebviewProviderTrait for MountainEnvironment {
 		#[cfg(not(feature = "ReactorSurfaceState"))]
 		self.ApplicationState.Feature.Webviews.RegisterSerializer(
 			ViewType.clone(),
-
 			WebviewProviderRegistration {
-				Handle:EffectiveHandle,
-				Options:Options.clone(),
-				Sidecar:SideCarIdentifier.clone(),
+				Handle: EffectiveHandle,
+				Options: Options.clone(),
+				Sidecar: SideCarIdentifier.clone(),
 			},
 		);
 
@@ -150,11 +142,10 @@ impl Webview::Provider::WebviewProviderTrait for MountainEnvironment {
 			.Webviews
 			.RegisterSerializer(
 				ViewType.clone(),
-
 				WebviewProviderRegistration {
-					Handle:EffectiveHandle,
-					Options:Options.clone(),
-					Sidecar:SideCarIdentifier.clone(),
+					Handle: EffectiveHandle,
+					Options: Options.clone(),
+					Sidecar: SideCarIdentifier.clone(),
 				},
 			)
 			.await;
@@ -162,7 +153,6 @@ impl Webview::Provider::WebviewProviderTrait for MountainEnvironment {
 		self.ApplicationHandle
 			.emit::<Value>(
 				SkyEvent::Enum::WebviewRegisterSerializer.AsStr(),
-
 				serde_json::json!({
 					"known": PreviousHandle.is_some(),
 					"options": Options,
@@ -174,9 +164,8 @@ impl Webview::Provider::WebviewProviderTrait for MountainEnvironment {
 			)
 			.map_err(|Error| {
 				Error_Common::ErrorCommon::IPCError {
-					Description:format!(
+					Description: format!(
 						"Failed to emit webview serializer registration: {}",
-
 						Error
 					),
 				}
@@ -188,18 +177,18 @@ impl Webview::Provider::WebviewProviderTrait for MountainEnvironment {
 	async fn RegisterWebviewViewProvider(
 		&self,
 
-		ViewID:String,
+		ViewID: String,
 
-		ProviderHandle:u32,
+		ProviderHandle: u32,
 
-		SideCarIdentifier:String,
+		SideCarIdentifier: String,
 
-		Options:Option<Value>,
+		Options: Option<Value>,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		if ViewID.is_empty() {
 			return Err(Error_Common::ErrorCommon::InvalidArgument {
-				ArgumentName:"ViewID".into(),
-				Reason:"A webview view provider requires a non-empty view id"
+				ArgumentName: "ViewID".into(),
+				Reason: "A webview view provider requires a non-empty view id"
 					.into(),
 			});
 		}
@@ -224,11 +213,10 @@ impl Webview::Provider::WebviewProviderTrait for MountainEnvironment {
 		#[cfg(not(feature = "ReactorSurfaceState"))]
 		self.ApplicationState.Feature.Webviews.RegisterViewProvider(
 			ViewID.clone(),
-
 			WebviewProviderRegistration {
-				Handle:EffectiveHandle,
-				Options:Options.clone(),
-				Sidecar:SideCarIdentifier.clone(),
+				Handle: EffectiveHandle,
+				Options: Options.clone(),
+				Sidecar: SideCarIdentifier.clone(),
 			},
 		);
 
@@ -238,11 +226,10 @@ impl Webview::Provider::WebviewProviderTrait for MountainEnvironment {
 			.Webviews
 			.RegisterViewProvider(
 				ViewID.clone(),
-
 				WebviewProviderRegistration {
-					Handle:EffectiveHandle,
-					Options:Options.clone(),
-					Sidecar:SideCarIdentifier.clone(),
+					Handle: EffectiveHandle,
+					Options: Options.clone(),
+					Sidecar: SideCarIdentifier.clone(),
 				},
 			)
 			.await;
@@ -250,7 +237,6 @@ impl Webview::Provider::WebviewProviderTrait for MountainEnvironment {
 		self.ApplicationHandle
 			.emit::<Value>(
 				SkyEvent::Enum::WebviewRegisterView.AsStr(),
-
 				serde_json::json!({
 					"handle": EffectiveHandle,
 					"known": PreviousHandle.is_some(),
@@ -264,9 +250,8 @@ impl Webview::Provider::WebviewProviderTrait for MountainEnvironment {
 			)
 			.map_err(|Error| {
 				Error_Common::ErrorCommon::IPCError {
-					Description:format!(
+					Description: format!(
 						"Failed to emit webview view registration: {}",
-
 						Error
 					),
 				}
@@ -278,12 +263,12 @@ impl Webview::Provider::WebviewProviderTrait for MountainEnvironment {
 	async fn UnregisterWebviewViewProvider(
 		&self,
 
-		ViewID:String,
+		ViewID: String,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		if ViewID.is_empty() {
 			return Err(Error_Common::ErrorCommon::InvalidArgument {
-				ArgumentName:"ViewID".into(),
-				Reason:"A webview view unregistration requires a non-empty \
+				ArgumentName: "ViewID".into(),
+				Reason: "A webview view unregistration requires a non-empty \
 				        view id"
 					.into(),
 			});
@@ -311,7 +296,6 @@ impl Webview::Provider::WebviewProviderTrait for MountainEnvironment {
 		self.ApplicationHandle
 			.emit::<Value>(
 				SkyEvent::Enum::WebviewUnregisterView.AsStr(),
-
 				serde_json::json!({
 					"handle": ProviderHandle,
 					"known": Known,
@@ -321,9 +305,8 @@ impl Webview::Provider::WebviewProviderTrait for MountainEnvironment {
 			)
 			.map_err(|Error| {
 				Error_Common::ErrorCommon::IPCError {
-					Description:format!(
+					Description: format!(
 						"Failed to emit webview view unregistration: {}",
-
 						Error
 					),
 				}
@@ -336,12 +319,12 @@ impl Webview::Provider::WebviewProviderTrait for MountainEnvironment {
 	async fn UnregisterWebviewPanelSerializer(
 		&self,
 
-		ViewType:String,
+		ViewType: String,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		if ViewType.is_empty() {
 			return Err(Error_Common::ErrorCommon::InvalidArgument {
-				ArgumentName:"ViewType".into(),
-				Reason:"A webview panel serializer requires a non-empty view \
+				ArgumentName: "ViewType".into(),
+				Reason: "A webview panel serializer requires a non-empty view \
 				        type"
 					.into(),
 			});
@@ -369,7 +352,6 @@ impl Webview::Provider::WebviewProviderTrait for MountainEnvironment {
 		self.ApplicationHandle
 			.emit::<Value>(
 				SkyEvent::Enum::WebviewUnregisterSerializer.AsStr(),
-
 				serde_json::json!({
 					"known": Known,
 					"providerHandle": ProviderHandle,
@@ -378,9 +360,8 @@ impl Webview::Provider::WebviewProviderTrait for MountainEnvironment {
 			)
 			.map_err(|Error| {
 				Error_Common::ErrorCommon::IPCError {
-					Description:format!(
+					Description: format!(
 						"Failed to emit webview serializer unregistration: {}",
-
 						Error
 					),
 				}
@@ -391,9 +372,9 @@ impl Webview::Provider::WebviewProviderTrait for MountainEnvironment {
 	async fn SetWebviewPaused(
 		&self,
 
-		Handle:String,
+		Handle: String,
 
-		Paused:bool,
+		Paused: bool,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		if !self.ApplicationState.Feature.Webviews.Contains(&Handle) {
 			return Err(Error_Common::ErrorCommon::WebviewNotFound { Handle });
@@ -406,7 +387,6 @@ impl Webview::Provider::WebviewProviderTrait for MountainEnvironment {
 		// runtime entry existed; not a failure
 		let _ = self.ApplicationState.Feature.Webviews.UpdateRuntime(
 			&Handle,
-
 			|State| {
 				State.Paused = Paused;
 
@@ -455,7 +435,6 @@ impl Webview::Provider::WebviewProviderTrait for MountainEnvironment {
 			.await;
 
 		if let Some(Window) = self.ApplicationHandle.get_webview_window(&Handle)
-
 		{
 			Window
 				.eval(if Paused {
@@ -465,9 +444,8 @@ impl Webview::Provider::WebviewProviderTrait for MountainEnvironment {
 				})
 				.map_err(|Error| {
 					Error_Common::ErrorCommon::UserInterfaceInteraction {
-						Reason:format!(
+						Reason: format!(
 							"Failed to evaluate pause/resume script: {}",
-
 							Error
 						),
 					}
@@ -481,9 +459,9 @@ impl Webview::Provider::WebviewProviderTrait for MountainEnvironment {
 	async fn SetWebviewOffline(
 		&self,
 
-		Handle:String,
+		Handle: String,
 
-		Offline:bool,
+		Offline: bool,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		if !self.ApplicationState.Feature.Webviews.Contains(&Handle) {
 			return Err(Error_Common::ErrorCommon::WebviewNotFound { Handle });
@@ -496,7 +474,6 @@ impl Webview::Provider::WebviewProviderTrait for MountainEnvironment {
 		// runtime entry existed; not a failure
 		let _ = self.ApplicationState.Feature.Webviews.UpdateRuntime(
 			&Handle,
-
 			|State| {
 				State.Offline = Offline;
 
@@ -519,14 +496,12 @@ impl Webview::Provider::WebviewProviderTrait for MountainEnvironment {
 			.await;
 
 		if let Some(Window) = self.ApplicationHandle.get_webview_window(&Handle)
-
 		{
 			Window.eval(Runtime::OfflineScript::Fn(Offline)).map_err(
 				|Error| {
 					Error_Common::ErrorCommon::UserInterfaceInteraction {
-						Reason:format!(
+						Reason: format!(
 							"Failed to evaluate offline script: {}",
-
 							Error
 						),
 					}
@@ -541,9 +516,9 @@ impl Webview::Provider::WebviewProviderTrait for MountainEnvironment {
 	async fn SetWebviewCluster(
 		&self,
 
-		Handle:String,
+		Handle: String,
 
-		Cluster:Option<String>,
+		Cluster: Option<String>,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		if !self.ApplicationState.Feature.Webviews.Contains(&Handle) {
 			return Err(Error_Common::ErrorCommon::WebviewNotFound { Handle });
@@ -552,8 +527,8 @@ impl Webview::Provider::WebviewProviderTrait for MountainEnvironment {
 		if let Some(Name) = &Cluster {
 			if Name.is_empty() || Name.len() > 128 {
 				return Err(Error_Common::ErrorCommon::InvalidArgument {
-					ArgumentName:"Cluster".into(),
-					Reason:"Cluster name must be between 1 and 128 bytes"
+					ArgumentName: "Cluster".into(),
+					Reason: "Cluster name must be between 1 and 128 bytes"
 						.into(),
 				});
 			}
@@ -564,7 +539,6 @@ impl Webview::Provider::WebviewProviderTrait for MountainEnvironment {
 		// runtime entry existed; not a failure
 		let _ = self.ApplicationState.Feature.Webviews.UpdateRuntime(
 			&Handle,
-
 			|State| {
 				State.Cluster = Cluster;
 			},
@@ -589,11 +563,11 @@ impl Webview::Provider::WebviewProviderTrait for MountainEnvironment {
 	async fn RegisterWebviewCustomProtocol(
 		&self,
 
-		Handle:String,
+		Handle: String,
 
-		Scheme:String,
+		Scheme: String,
 
-		Options:Value,
+		Options: Value,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		if !self.ApplicationState.Feature.Webviews.Contains(&Handle) {
 			return Err(Error_Common::ErrorCommon::WebviewNotFound { Handle });
@@ -601,8 +575,8 @@ impl Webview::Provider::WebviewProviderTrait for MountainEnvironment {
 
 		if !Runtime::IsValidProtocolScheme::Fn(&Scheme) {
 			return Err(Error_Common::ErrorCommon::InvalidArgument {
-				ArgumentName:"Scheme".into(),
-				Reason:format!(
+				ArgumentName: "Scheme".into(),
+				Reason: format!(
 					"'{Scheme}' is not a valid custom protocol scheme \
 					 (lowercase [a-z][a-z0-9+.-]*, at most 32 bytes, not a \
 					 reserved scheme)"
@@ -617,7 +591,6 @@ impl Webview::Provider::WebviewProviderTrait for MountainEnvironment {
 		// runtime entry existed; not a failure
 		let _ = self.ApplicationState.Feature.Webviews.UpdateRuntime(
 			&Handle,
-
 			|State| {
 				if !State.CustomProtocols.iter().any(|Each| Each == &Scheme) {
 					State.CustomProtocols.push(Scheme);
@@ -646,9 +619,9 @@ impl Webview::Provider::WebviewProviderTrait for MountainEnvironment {
 	async fn UnregisterWebviewCustomProtocol(
 		&self,
 
-		Handle:String,
+		Handle: String,
 
-		Scheme:String,
+		Scheme: String,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		if !self.ApplicationState.Feature.Webviews.Contains(&Handle) {
 			return Err(Error_Common::ErrorCommon::WebviewNotFound { Handle });
@@ -659,7 +632,6 @@ impl Webview::Provider::WebviewProviderTrait for MountainEnvironment {
 		// runtime entry existed; not a failure
 		let _ = self.ApplicationState.Feature.Webviews.UpdateRuntime(
 			&Handle,
-
 			|State| {
 				State.CustomProtocols.retain(|Each| Each != &Scheme);
 			},
@@ -684,7 +656,7 @@ impl Webview::Provider::WebviewProviderTrait for MountainEnvironment {
 	async fn GetWebviewRuntime(
 		&self,
 
-		Handle:String,
+		Handle: String,
 	) -> Result<Value, Error_Common::ErrorCommon> {
 		match self.ApplicationState.Feature.Webviews.GetRuntime(&Handle) {
 			Some(State) => Ok(Runtime::RuntimeSnapshot::Fn(&State)),
@@ -694,7 +666,9 @@ impl Webview::Provider::WebviewProviderTrait for MountainEnvironment {
 	}
 
 	/// Returns active panels grouped by cluster.
-	async fn GetWebviewClusters(&self) -> Result<Value, Error_Common::ErrorCommon> {
+	async fn GetWebviewClusters(
+		&self,
+	) -> Result<Value, Error_Common::ErrorCommon> {
 		let Clusters = self.ApplicationState.Feature.Webviews.GetClusters();
 
 		let mut Object = serde_json::Map::new();
@@ -702,7 +676,6 @@ impl Webview::Provider::WebviewProviderTrait for MountainEnvironment {
 		for (Cluster, Handles) in Clusters {
 			Object.insert(
 				Cluster,
-
 				Value::Array(Handles.into_iter().map(Value::String).collect()),
 			);
 		}
@@ -714,25 +687,24 @@ impl Webview::Provider::WebviewProviderTrait for MountainEnvironment {
 	async fn MigrateWebviewSession(
 		&self,
 
-		FromHandle:String,
+		FromHandle: String,
 
-		ToHandle:String,
+		ToHandle: String,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		if !self.ApplicationState.Feature.Webviews.Contains(&FromHandle) {
 			return Err(Error_Common::ErrorCommon::WebviewNotFound {
-				Handle:FromHandle,
+				Handle: FromHandle,
 			});
 		}
 
 		if !self.ApplicationState.Feature.Webviews.Contains(&ToHandle) {
 			return Err(Error_Common::ErrorCommon::WebviewNotFound {
-				Handle:ToHandle,
+				Handle: ToHandle,
 			});
 		}
 
 		if let Some(HTML) =
 			self.ApplicationState.Feature.Webviews.GetHTML(&FromHandle)
-
 		{
 			#[cfg(not(feature = "ReactorSurfaceState"))]
 			// swallow-policy: justified: SetHTML answers whether the webview
@@ -769,7 +741,6 @@ impl Webview::Provider::WebviewProviderTrait for MountainEnvironment {
 		if Migrated {
 			if let Some(Window) =
 				self.ApplicationHandle.get_webview_window(&ToHandle)
-
 			{
 				// swallow-policy: justified: renderer window may already be
 				// gone during resume; eval failure is an expected failure
@@ -780,7 +751,6 @@ impl Webview::Provider::WebviewProviderTrait for MountainEnvironment {
 		Ok(())
 	}
 }
-
 
 use Common::{
 	Error::Common as Error_Common,

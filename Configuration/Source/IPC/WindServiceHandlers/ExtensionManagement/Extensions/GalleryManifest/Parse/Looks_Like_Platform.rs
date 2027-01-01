@@ -4,13 +4,11 @@
 /// category name; lets a positional `[..., category, targetPlatform]` list
 /// also accept `[..., targetPlatform]` without the category slot.
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest) fn Fn(
-	Text:&str,
+	Text: &str,
 ) -> bool {
-
 	let Lower = Text.trim().to_lowercase();
 
 	matches!(Lower.as_str(), "universal" | "undefined" | "web")
-
 		|| ["win32-", "darwin-", "linux-", "alpine-", "freebsd-"]
 			.iter()
 			.any(|Prefix| Lower.starts_with(*Prefix))

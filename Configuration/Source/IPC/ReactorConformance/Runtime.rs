@@ -7,8 +7,8 @@
 //!   and shared by every conformance suite, so the lazy process-wide
 //!   `ReactorCommands` proactor stays alive for the whole test binary instead
 //!   of dying with a per-test runtime.
-//! - `TempDirectory::Fn(tag)` creates a fresh unique temporary directory tagged with
-//!   `tag` under the platform temp directory, independent of the current
+//! - `TempDirectory::Fn(tag)` creates a fresh unique temporary directory tagged
+//!   with `tag` under the platform temp directory, independent of the current
 //!   working directory. Dropping the guard removes the directory tree.
 //!
 //! ## Limits
@@ -24,59 +24,52 @@ use std::{
 };
 
 /// Runs `Future` on the shared long-lived Tokio runtime.
-pub fn Run<F:std::future::Future>(Future:F) -> F::Output {
-
+pub fn Run<F: std::future::Future>(Future: F) -> F::Output {
 	Hosted::Execution::Runtime::Block_On(Future)
 }
 
 /// A unique temporary directory removed when the guard drops.
 #[derive(Debug)]
 pub struct TempDirectoryectory {
-
 	/// Absolute path of the created directory.
-	path:PathBuf,
+	path: PathBuf,
 }
 
 impl TempDirectoryectory {
-
 	/// Creates a fresh unique temporary directory tagged with `Tag`.
-	pub fn Fn(Tag:&str) -> Self {
-		static NEXT:AtomicU64 = AtomicU64::new(0);
+	pub fn Fn(Tag: &str) -> Self {
+		static NEXT: AtomicU64 = AtomicU64::new(0);
 
 		let Unique = NEXT.fetch_add(1, Ordering::Relaxed);
 
 		let Dir = std::env::temp_dir().join(format!(
 			"land-reactor-conformance-{}-{}-{}",
-
 			std::process::id(),
-
 			Tag,
-
 			Unique
 		));
 
 		std::fs::create_dir_all(&Dir)
 			.expect("create conformance temp directory");
 
-		Self { path:Dir }
+		Self { path: Dir }
 	}
 
 	/// Absolute path of the temporary directory.
 	pub fn path(&self) -> &Path { &self.path }
 
 	/// Path of `Name` inside the temporary directory.
-	pub fn join(&self, Name:&str) -> PathBuf { self.path.join(Name) }
+	pub fn join(&self, Name: &str) -> PathBuf { self.path.join(Name) }
 
 	/// Lossy string form of the temporary directory's path.
 	pub fn text(&self) -> String { self.path.to_string_lossy().into_owned() }
 
 	/// Lossy string form of `Name` inside the temporary directory.
-	pub fn join_text(&self, Name:&str) -> String {
+	pub fn join_text(&self, Name: &str) -> String {
 		self.join(Name).to_string_lossy().into_owned()
 	}
 }
 
 impl Drop for TempDirectoryectory {
-
 	fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.path); }
 }

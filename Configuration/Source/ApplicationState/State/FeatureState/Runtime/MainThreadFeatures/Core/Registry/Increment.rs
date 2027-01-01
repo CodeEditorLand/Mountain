@@ -1,10 +1,9 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Increment: Increment
 
 impl Legacy {
-
 	/// Increments the numeric value stored under `Key` by one (starting at
 	/// zero when missing or non-numeric) and returns the new value.
-	pub fn Increment(&self, Key:impl Into<String>) -> u64 {
+	pub fn Increment(&self, Key: impl Into<String>) -> u64 {
 		let mut Guard = self.Entries.lock();
 
 		let Entry = Guard.entry(Key.into()).or_insert_with(|| json!(0));
@@ -16,7 +15,6 @@ impl Legacy {
 		Current
 	}
 }
-
 
 use std::sync::atomic::AtomicU64;
 

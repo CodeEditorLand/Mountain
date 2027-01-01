@@ -19,7 +19,6 @@
 
 /// Answers the `window` form.
 pub fn Fn() -> String {
-
 	let State = match super::StateOf() {
 		Ok(Each) => Each,
 
@@ -37,7 +36,7 @@ pub fn Fn() -> String {
 	let StateWindow = serde_json::to_value(State.Workspace.GetWindowState())
 		.unwrap_or(Value::Null);
 
-	let mut Windows:Vec<Value> = Vec::new();
+	let mut Windows: Vec<Value> = Vec::new();
 
 	for (Label, Window) in Handle.webview_windows() {
 		Windows.push(json!({

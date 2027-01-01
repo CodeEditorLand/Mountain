@@ -1,23 +1,22 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Lifecycle::SaveCustomEditorDocumentAs: leaf
 
 impl MountainEnvironment {
-
 	/// Saves a custom document to a new resource through `$onSaveAs`.
 	pub async fn SaveCustomEditorDocumentAs(
 		&self,
 
-		ViewType:String,
+		ViewType: String,
 
-		ResourceURI:Url,
+		ResourceURI: Url,
 
-		TargetURI:Url,
+		TargetURI: Url,
 	) -> Result<Value, Error_Common::ErrorCommon> {
 		ValidateCustomEditorCall(&ViewType, &ResourceURI, None)?;
 
 		if TargetURI.as_str().is_empty() {
 			return Err(Error_Common::ErrorCommon::InvalidArgument {
-				ArgumentName:"TargetURI".to_string(),
-				Reason:"TargetURI cannot be empty".to_string(),
+				ArgumentName: "TargetURI".to_string(),
+				Reason: "TargetURI cannot be empty".to_string(),
 			});
 		}
 
@@ -31,33 +30,25 @@ impl MountainEnvironment {
 
 		let Result = ProxyCustomEditor(
 			&run_time,
-
 			&Sidecar,
-
 			"onSaveAs",
-
 			json!([
 				json!({ "external": Resource }),
-
 				ViewType.clone(),
-
 				json!({ "external": Target }),
-
 				0
 			]),
-
 			30_000,
 		)
 		.await
-		.map_err(|Error| Error_Common::ErrorCommon::IPCError { Description:Error })?;
+		.map_err(|Error| {
+			Error_Common::ErrorCommon::IPCError { Description: Error }
+		})?;
 
 		if let Some(State) = NoteCustomEditorSaved(
 			&self.ApplicationHandle,
-
 			&ViewType,
-
 			&Resource,
-
 			Some(&Target),
 		) {
 			#[cfg(not(feature = "ReactorDiagnostics"))]
@@ -87,13 +78,9 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
-
 use url::Url;
 
 use super::super::super::super::{
@@ -105,7 +92,6 @@ use super::super::super::super::{
 	},
 	State::LookupSidecarForViewType::Fn as LookupSidecarForViewType,
 };
-
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::DocumentCustomDocumentStateDTO as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,

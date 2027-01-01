@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::GetWorkSpaceMementoValue: GetWorkSpaceMementoValue
 
 impl StateConfigurationState {
-
 	/// Gets a value from workspace memento storage.
 	///
 	/// Default mode reads the shared concurrent map; `ReactorMementos` reads
@@ -9,7 +8,7 @@ impl StateConfigurationState {
 	pub fn GetWorkSpaceMementoValue(
 		&self,
 
-		key:&str,
+		key: &str,
 	) -> Option<serde_json::Value> {
 		#[cfg(not(feature = "ReactorMementos"))]
 		{

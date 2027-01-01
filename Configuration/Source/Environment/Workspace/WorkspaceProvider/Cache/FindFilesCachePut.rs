@@ -5,8 +5,7 @@
 /// capacity drops half the remaining entries in scan order; this avoids
 /// tracking access order per entry while keeping memory bounded under
 /// sustained workbench traffic.
-pub(crate) fn Fn(Key:FindFilesCacheKey, Result:Vec<Url>) {
-
+pub(crate) fn Fn(Key: FindFilesCacheKey, Result: Vec<Url>) {
 	let Ok(mut Cache) = FindFilesCache().lock() else {
 		return;
 	};
@@ -24,7 +23,7 @@ pub(crate) fn Fn(Key:FindFilesCacheKey, Result:Vec<Url>) {
 		if Cache.len() >= FindFilesCacheCapacity {
 			let DropCount = Cache.len() / 2;
 
-			let DropKeys:Vec<FindFilesCacheKey> =
+			let DropKeys: Vec<FindFilesCacheKey> =
 				Cache.keys().take(DropCount).cloned().collect();
 
 			for K in DropKeys {
@@ -33,7 +32,7 @@ pub(crate) fn Fn(Key:FindFilesCacheKey, Result:Vec<Url>) {
 		}
 	}
 
-	let _ = Cache.insert(Key, FindFilesCacheEntry { Result, StoredAt:Now });
+	let _ = Cache.insert(Key, FindFilesCacheEntry { Result, StoredAt: Now });
 }
 
 use std::{path::PathBuf, sync::{
@@ -86,4 +85,3 @@ use super::super::State::FindFilesCacheKey::CacheFindFilesCacheKey as FindFilesC
 use super::super::State::FindFilesCacheEntry::CacheFindFilesCacheEntry as FindFilesCacheEntry;
 
 use super::super::State::FindFilesCache::Fn as FindFilesCache;
-

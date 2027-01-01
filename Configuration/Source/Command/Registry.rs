@@ -11,9 +11,9 @@
 //!   execution owner, dispatch class, reply shape, handler key, argument
 //!   contract key, routed flag, capability, state and disable reason) derived
 //!   from the typed command, contribution and route facts. The full command,
-//!   menu, keybinding, when-clause, configuration, view and activation rows live
-//!   in `Target/Knowledge.redb` as `Derived::ContributionRegistry` rows. The
-//!   lookups (`Contribution_Command_Of`, `Contribution_Gateway_Routed`,
+//!   menu, keybinding, when-clause, configuration, view and activation rows
+//!   live in `Target/Knowledge.redb` as `Derived::ContributionRegistry` rows.
+//!   The lookups (`Contribution_Command_Of`, `Contribution_Gateway_Routed`,
 //!   `Contribution_Gateway_Relay_IDs`, `Contribution_Gateway_Arguments`,
 //!   `Contribution_Gateway_Index`) are the single command registration,
 //!   dispatch-fallback and argument-contract surface; Mountain no longer
@@ -39,5 +39,6 @@ include!("../../Generated/Rest/Commands.rs");
 
 include!("../../Generated/ContributionRegistry.rs");
 
-/// Container/Carrier projection of the generated command catalogue and contribution gateway rows.
+/// Container/Carrier projection of the generated command catalogue and
+/// contribution gateway rows.
 pub mod Projection;

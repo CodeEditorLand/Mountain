@@ -4,10 +4,8 @@
 //   it true so later writes retry after Tauri has created the directory,
 //   rather than caching None forever and routing all logs to /tmp.
 /// Cached resolved app-data prefix; set once a matching directory is found.
-pub(in crate::IPC::DevLog::Output::Path::AppDataPrefix) static Static:OnceLock<
-	String,
-
-> = OnceLock::new();
+pub(in crate::IPC::DevLog::Output::Path::AppDataPrefix) static Static:
+	OnceLock<String> = OnceLock::new();
 
 use std::sync::{Mutex, OnceLock};
 

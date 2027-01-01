@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Rest`: `AgentDirectories`, `Constants`, `TauriConfig` and
-//!   `Lifecycle` markers for the four direct Rest-fact tables.
+//! - `Rest`: `AgentDirectories`, `Constants`, `TauriConfig` and `Lifecycle`
+//!   markers for the four direct Rest-fact tables.
 //! - `Generated`: `Freezes`, `Commands`, `Environment` and `Terminals` markers
 //!   for the other compiled `Generated/Rest` tables that expose a row slice.
 //! - `MUST` borrow every row from its generated store.

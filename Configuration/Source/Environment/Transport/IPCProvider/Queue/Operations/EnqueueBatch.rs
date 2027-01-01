@@ -3,8 +3,10 @@
 /// Parks an ordered batch of notifications for `SideCarIdentifier` under one
 /// admission and makes sure a flusher is waiting for the connection. Returns
 /// the queue depth after the push.
-pub fn Fn(SideCarIdentifier:&str, Notifications:Vec<(String, Value)>) -> usize {
-
+pub fn Fn(
+	SideCarIdentifier: &str,
+	Notifications: Vec<(String, Value)>,
+) -> usize {
 	let (Depth, ShouldFlush) = match State().lock() {
 		Ok(mut Guard) => {
 			let Entry = Guard.entry(SideCarIdentifier.to_string()).or_default();
@@ -15,11 +17,9 @@ pub fn Fn(SideCarIdentifier:&str, Notifications:Vec<(String, Value)>) -> usize {
 
 					dev_log!(
 						"ipc",
-
 						"warn: offline queue for '{}' is full ({}); dropped \
 						 oldest notification",
 						SideCarIdentifier,
-
 						Capacity
 					);
 				}
@@ -42,22 +42,27 @@ pub fn Fn(SideCarIdentifier:&str, Notifications:Vec<(String, Value)>) -> usize {
 	if ShouldFlush {
 		let SideCarForTask = SideCarIdentifier.to_string();
 
-		Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-			Flush(SideCarForTask).await;
-		}).expect("Hosted::Execution spawn requires a Tokio runtime");
+		Hosted::Execution::Spawn::Owned(
+			Hosted::Execution::Lane::ExecutionLane::Background,
+			async move {
+				Flush(SideCarForTask).await;
+			},
+		)
+		.expect("Hosted::Execution spawn requires a Tokio runtime");
 	}
 
 	Depth
 }
 
-use std::{collections::VecDeque, sync::{Mutex, OnceLock}};
+use std::{
+	collections::VecDeque,
+	sync::{Mutex, OnceLock},
+};
 
 use serde_json::Value;
-
 use Vine::Client;
 
 use crate::dev_log;
-
 use super::super::{
 	Drain::Flush::Fn as Flush,
 	State::{
@@ -66,4 +71,3 @@ use super::super::{
 		State::Fn as State,
 	},
 };
-

@@ -6,8 +6,7 @@
 /// `file:///work/app`; requiring a `/` boundary (or an exact match) fixes
 /// that. Windows file URIs are compared case-insensitively because drive
 /// letters and path casing vary between producers.
-pub(crate) fn Fn(Candidate:&Url, Folder:&Url) -> bool {
-
+pub(crate) fn Fn(Candidate: &Url, Folder: &Url) -> bool {
 	if Candidate == Folder {
 		return true;
 	}
@@ -65,4 +64,3 @@ use crate::{
 	VSCode::workbench::api::common::extHostTypeConverters::GlobPattern::to::ExtractRelativeBase,
 	dev_log,
 };
-

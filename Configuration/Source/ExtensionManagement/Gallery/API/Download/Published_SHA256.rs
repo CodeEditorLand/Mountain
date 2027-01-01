@@ -13,11 +13,10 @@
 /// published or the digest endpoint cannot be read; a missing digest does not
 /// block the install.
 pub(in crate::ExtensionManagement::Gallery) async fn Fn(
-	Meta:&Value,
+	Meta: &Value,
 
-	Selected_URL:&str,
+	Selected_URL: &str,
 ) -> Option<String> {
-
 	let Files = Meta.get("files");
 
 	let Files_Download = Files
@@ -62,11 +61,8 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"extensions",
-
 				"warn: gallery: published SHA-256 unavailable at {}: {}",
-
 				Digest_URL,
-
 				Error
 			);
 
@@ -77,11 +73,8 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 	if !Response.status().is_success() {
 		dev_log!(
 			"extensions",
-
 			"warn: gallery: published SHA-256 at {} answered {}",
-
 			Digest_URL,
-
 			Response.status()
 		);
 
@@ -91,8 +84,8 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 	let Text = Response.text().await.ok()?;
 
 	for Token in Text.split_whitespace() {
-		let Token =
-			Token.trim_matches(|Character:char| !Character.is_ascii_hexdigit());
+		let Token = Token
+			.trim_matches(|Character: char| !Character.is_ascii_hexdigit());
 
 		if Is_SHA256_Hex::Fn(Token) {
 			return Some(Token.to_string());

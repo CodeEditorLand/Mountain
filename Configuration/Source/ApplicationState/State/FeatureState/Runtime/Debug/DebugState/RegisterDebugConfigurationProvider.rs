@@ -2,20 +2,18 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl DebugDebugStateRow {
-
 	/// Registers a debug configuration provider.
 	pub fn RegisterDebugConfigurationProvider(
 		&self,
 
-		debug_type:String,
+		debug_type: String,
 
-		provider_handle:u32,
+		provider_handle: u32,
 
-		sidecar_identifier:String,
+		sidecar_identifier: String,
 	) -> Result<(), String> {
 		if let Err(Refusal) = self.Registrations.Replace_Debug(
 			&format!("configuration:{provider_handle}"),
-
 			&sidecar_identifier,
 		) {
 			return Err(Refusal.Message);
@@ -23,7 +21,6 @@ impl DebugDebugStateRow {
 
 		let Registration = DebugConfigurationProviderRegistration::New(
 			provider_handle,
-
 			sidecar_identifier,
 		);
 
@@ -36,7 +33,8 @@ impl DebugDebugStateRow {
 			.read(&debug_type, |_, Providers| Providers.clone())
 			.unwrap_or_default();
 
-		Providers.retain(|Provider| Provider.Body.ProviderHandle != provider_handle);
+		Providers
+			.retain(|Provider| Provider.Body.ProviderHandle != provider_handle);
 
 		Providers.push(Registration);
 
@@ -49,20 +47,18 @@ impl DebugDebugStateRow {
 
 #[cfg(feature = "ReactorDebug")]
 impl DebugDebugStateRow {
-
 	/// Registers a debug configuration provider.
 	pub async fn RegisterDebugConfigurationProvider(
 		&self,
 
-		debug_type:String,
+		debug_type: String,
 
-		provider_handle:u32,
+		provider_handle: u32,
 
-		sidecar_identifier:String,
+		sidecar_identifier: String,
 	) -> Result<(), String> {
 		if let Err(Refusal) = self.Registrations.Replace_Debug(
 			&format!("configuration:{provider_handle}"),
-
 			&sidecar_identifier,
 		) {
 			return Err(Refusal.Message);
@@ -71,9 +67,7 @@ impl DebugDebugStateRow {
 		self.Registry
 			.RegisterConfigurationProvider(
 				debug_type,
-
 				provider_handle,
-
 				sidecar_identifier,
 			)
 			.await;
@@ -83,9 +77,9 @@ impl DebugDebugStateRow {
 }
 
 use std::sync::{
-		Arc,
-		atomic::{AtomicU64, Ordering},
-	};
+	Arc,
+	atomic::{AtomicU64, Ordering},
+};
 
 use parking_lot::Mutex;
 

@@ -46,11 +46,10 @@
 /// Returns an error string when the URI argument is missing or not a string,
 /// or when the file cannot be read.
 pub async fn Fn(
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	let URI = M!(
 		Arguments
 			|> First
@@ -101,21 +100,21 @@ pub async fn Fn(
 			let Document = DocumentStateDTO {
 				EOL,
 
-				Encoding:"utf-8".to_owned(),
+				Encoding: "utf-8".to_owned(),
 
-				IsDirty:false,
+				IsDirty: false,
 
 				IsReadonly,
 
-				LanguageIdentifier:LanguageID.clone(),
+				LanguageIdentifier: LanguageID.clone(),
 
 				Lines,
 
-				URI:ParsedURI,
+				URI: ParsedURI,
 
 				Version,
 
-				VersionIdentifier:Version,
+				VersionIdentifier: Version,
 			};
 
 			#[cfg(not(feature = "ReactorDocuments"))]
@@ -171,9 +170,7 @@ pub async fn Fn(
 	#[cfg(feature = "ReactorBestEffort")]
 	crate::IPC::WindServiceHandlers::Shared::Utilities::ReactorNotify::Notify(
 		"cocoon-main",
-
 		"window.didChangeActiveTextEditor",
-
 		serde_json::json!({ "languageId": NotifyLang, "uri": NotifyURI, "version": Version }),
 	);
 

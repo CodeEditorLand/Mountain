@@ -17,11 +17,10 @@
 /// (or the editor's stored selections when `ranges` is empty). Returns
 /// whether Sky accepted the edit.
 pub fn Fn(
-	RunTime:&std::sync::Arc<ApplicationRunTime>,
+	RunTime: &std::sync::Arc<ApplicationRunTime>,
 
-	Parameters:&Value,
+	Parameters: &Value,
 ) -> Result<Value, String> {
-
 	let State =
 		&RunTime.Environment.ApplicationState.Feature.MainThread.Editors;
 
@@ -37,7 +36,7 @@ pub fn Fn(
 
 	let RawRanges = super::Arguments::ArgAt::Fn(Parameters, 3, "ranges");
 
-	let mut Ranges:Vec<Value> = RawRanges
+	let mut Ranges: Vec<Value> = RawRanges
 		.as_array()
 		.map(|Items| {
 			Items
@@ -52,7 +51,6 @@ pub fn Fn(
 			.TextEditors
 			.Get(&ID)
 			.and_then(|Editor| Editor.get("selections").cloned())
-
 		{
 			Ranges = Selections
 				.as_array()
@@ -72,11 +70,12 @@ pub fn Fn(
 		return Ok(json!(false));
 	}
 
-	let Context = super::SnippetContext::MainThreadEditorsSnippetContext::FromURI(&URI);
+	let Context =
+		super::SnippetContext::MainThreadEditorsSnippetContext::FromURI(&URI);
 
 	let Expanded = super::Snippet::ExpandSnippet::Fn(&Snippet, &Context);
 
-	let Edits:Vec<Value> = Ranges
+	let Edits: Vec<Value> = Ranges
 		.iter()
 		.map(|Range| {
 			json!({
@@ -87,10 +86,9 @@ pub fn Fn(
 		})
 		.collect();
 
-	let Change = move |Record:&mut serde_json::Map<String, Value>| {
+	let Change = move |Record: &mut serde_json::Map<String, Value>| {
 		Record.insert(
 			"lastSnippet".to_string(),
-
 			json!({
 				"expanded": Expanded,
 				"options": Options,
@@ -104,9 +102,7 @@ pub fn Fn(
 
 	match RunTime.Environment.ApplicationHandle.emit_to(
 		"main",
-
 		"sky://editor/apply-text-edits",
-
 		json!({ "edits": Edits, "uri": URI }),
 	) {
 		Ok(()) => Ok(json!(true)),
@@ -120,7 +116,6 @@ pub fn Fn(
 }
 
 use serde_json::{Value, json};
-
 use tauri::Emitter;
 
 use crate::{

@@ -8,7 +8,6 @@ use ::Reactor::{
 };
 
 use super::{Command::Command, Snapshot::ReactorSnapshotRowType as Snapshot};
-
 use crate::ApplicationState::{
 	DTO::{
 		Surface::WindowStateDTO::SurfaceWindowStateDTORowType as WindowStateDTO,
@@ -24,25 +23,26 @@ use crate::ApplicationState::{
 /// actor-owned aggregate, swaps in a new immutable `Arc<Snapshot>` and
 /// publishes it to the shared `Latest` before replying.
 pub struct WorkspaceStateReactor {
-
 	/// The workspace aggregate owned by this actor.
-	State:Arc<Snapshot>,
+	State: Arc<Snapshot>,
 
 	/// Latest-value cell shared with the handle's snapshot readers.
-	Snapshot:Latest<Arc<Snapshot>>,
+	Snapshot: Latest<Arc<Snapshot>>,
 }
 
 impl WorkspaceStateReactor {
-
 	/// Creates a reactor owning `Initial` and publishing snapshots to
 	/// `Snapshot`.
-	pub fn new(Initial:Arc<Snapshot>, Snapshot:Latest<Arc<Snapshot>>) -> Self {
-		Self { State:Initial, Snapshot }
+	pub fn new(
+		Initial: Arc<Snapshot>,
+		Snapshot: Latest<Arc<Snapshot>>,
+	) -> Self {
+		Self { State: Initial, Snapshot }
 	}
 
 	/// Replaces the actor-owned aggregate with `Next` and publishes it to the
 	/// shared latest-value cell.
-	fn Publish(&mut self, Next:Snapshot) {
+	fn Publish(&mut self, Next: Snapshot) {
 		let Published = Arc::new(Next);
 
 		self.State = Arc::clone(&Published);
@@ -52,25 +52,28 @@ impl WorkspaceStateReactor {
 }
 
 impl Reactor for WorkspaceStateReactor {
-
 	type Command = Command;
 
 	type Event = ();
 
-	fn handle(&mut self, command:Self::Command, _out:&mut Outbox<Self::Event>) {
+	fn handle(
+		&mut self,
+		command: Self::Command,
+		_out: &mut Outbox<Self::Event>,
+	) {
 		match command {
 			Command::ReplaceFolders { folders, reply } => {
 				let Old = self.State.WorkSpaceFolders.clone();
 
-				let OldURIs:BBTreeSet<String> =
+				let OldURIs: BBTreeSet<String> =
 					Old.iter().map(|Folder| Folder.URI.to_string()).collect();
 
-				let NewURIs:BBTreeSet<String> = folders
+				let NewURIs: BBTreeSet<String> = folders
 					.iter()
 					.map(|Folder| Folder.URI.to_string())
 					.collect();
 
-				let Added:Vec<WorkSpaceFolderStateDTO> = folders
+				let Added: Vec<WorkSpaceFolderStateDTO> = folders
 					.iter()
 					.filter(|Folder| !OldURIs.contains(&Folder.URI.to_string()))
 					.cloned()
@@ -83,7 +86,7 @@ impl Reactor for WorkspaceStateReactor {
 				self.Publish(Next);
 
 				let _ = reply.send((Added, {
-					let Eliminated:Vec<WorkSpaceFolderStateDTO> = Old
+					let Eliminated: Vec<WorkSpaceFolderStateDTO> = Old
 						.iter()
 						.filter(|Folder| {
 							!NewURIs.contains(&Folder.URI.to_string())
@@ -136,7 +139,7 @@ impl Reactor for WorkspaceStateReactor {
 			},
 
 			Command::SetWindowFocused { focused, reply } => {
-				let Previous:WindowStateDTO = self.State.WindowState.clone();
+				let Previous: WindowStateDTO = self.State.WindowState.clone();
 
 				let mut WindowState = Previous.clone();
 
@@ -145,11 +148,11 @@ impl Reactor for WorkspaceStateReactor {
 				WindowState.IsActive = focused;
 
 				let Transition = WindowFocusTransition {
-					ActiveChanged:Previous.IsActive != WindowState.IsActive,
+					ActiveChanged: Previous.IsActive != WindowState.IsActive,
 
-					FocusedChanged:Previous.IsFocused != WindowState.IsFocused,
+					FocusedChanged: Previous.IsFocused != WindowState.IsFocused,
 
-					State:WindowState.clone(),
+					State: WindowState.clone(),
 				};
 
 				let mut Next = (*self.State).clone();

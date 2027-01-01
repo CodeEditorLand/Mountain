@@ -25,13 +25,15 @@
 #[cfg(feature = "RouteIPC")]
 #[tauri::command(rename = "MountainChannelFrame")]
 pub(super) async fn MountainChannelFrameCommand(
-	App:tauri::AppHandle,
+	App: tauri::AppHandle,
 
-	frame:Option<Vec<u8>>,
+	frame: Option<Vec<u8>>,
 
-	batch:Option<String>,
-) -> Result<crate::IPC::ChannelServer::Contract::ChannelReply::ContractChannelReply, String> {
-
+	batch: Option<String>,
+) -> Result<
+	crate::IPC::ChannelServer::Contract::ChannelReply::ContractChannelReply,
+	String,
+> {
 	crate::IPC::ChannelServer::Dispatch::Command::MountainChannelFrame(
 		App, frame, batch,
 	)
@@ -43,13 +45,12 @@ pub(super) async fn MountainChannelFrameCommand(
 #[cfg(not(feature = "RouteIPC"))]
 #[tauri::command(rename = "MountainChannelFrame")]
 pub(super) async fn MountainChannelFrameCommand(
-	_App:tauri::AppHandle,
+	_App: tauri::AppHandle,
 
-	frame:Option<Vec<u8>>,
+	frame: Option<Vec<u8>>,
 
-	batch:Option<String>,
+	batch: Option<String>,
 ) -> Result<serde_json::Value, String> {
-
 	let _ = (frame, batch);
 
 	Err("ChannelServer is not compiled in this build (RouteIPC feature off)"

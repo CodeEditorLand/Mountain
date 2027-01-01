@@ -27,11 +27,10 @@
 /// not a string, and `keybinding:add requires keybinding` when argument 1 is
 /// missing or not a string.
 pub async fn Fn(
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	let CommandID = M!(
 		Arguments
 			|> First
@@ -71,7 +70,9 @@ pub async fn Fn(
 		.await;
 
 	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::DiscardReasonRow::New("UI:KeybindingAdd"),
+		Store::Foundation::Discard::Reason::DiscardReasonRow::New(
+			"UI:KeybindingAdd",
+		),
 	)
 }
 

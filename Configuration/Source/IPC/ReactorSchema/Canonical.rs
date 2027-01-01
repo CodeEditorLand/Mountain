@@ -11,10 +11,10 @@
 //!   descriptor per id.
 //! - The `VSCodeDts`, `EffectClaim` and `Reverse` sources are projections of
 //!   the canonical generated `SurfaceDescriptor` rows through the single
-//!   `super::Projection::From_SurfaceDescriptor` owner; `VSCodeAPI` enriches the
-//!   canonical endpoints with typed signatures and fails closed when a typed
-//!   API key has no canonical row (no API-only descriptor is inserted). There
-//!   is no hand-maintained descriptor table in this plane.
+//!   `super::Projection::From_SurfaceDescriptor` owner; `VSCodeAPI` enriches
+//!   the canonical endpoints with typed signatures and fails closed when a
+//!   typed API key has no canonical row (no API-only descriptor is inserted).
+//!   There is no hand-maintained descriptor table in this plane.
 //! - The same compilation pass records routing fact provenance for every
 //!   `EffectClaim`, `RPC` and `Descriptors` row, including rows whose id is
 //!   already owned by an earlier schema source. `Reverse` rows record no
@@ -43,12 +43,11 @@ use super::Provenance::Provenance as ProvenanceMap;
 
 /// Schema and routing provenance compiled together once per process.
 struct Compiled {
-
 	/// Canonical descriptors sorted by id.
-	schema:Schema,
+	schema: Schema,
 
 	/// Routing fact provenance of the same rows.
-	provenance:ProvenanceMap,
+	provenance: ProvenanceMap,
 }
 
 /// Process-wide canonical schema compiled from embedded facts and generated
@@ -56,11 +55,10 @@ struct Compiled {
 pub struct Canonical;
 
 impl Canonical {
-
 	/// Compile the canonical schema and routing provenance in one pass over
 	/// every compiled fact source.
 	fn Compile() -> (Schema, ProvenanceMap) {
-		let mut Entries:BBTreeMap<String, Descriptor> = BBTreeMap::new();
+		let mut Entries: BBTreeMap<String, Descriptor> = BBTreeMap::new();
 
 		let mut Provenance = ProvenanceMap::new();
 
@@ -88,7 +86,7 @@ impl Canonical {
 
 	/// The shared compilation behind `Current()` and `Provenance()`.
 	fn Compiled() -> &'static Compiled {
-		static COMPILED:OnceLock<Compiled> = OnceLock::new();
+		static COMPILED: OnceLock<Compiled> = OnceLock::new();
 
 		COMPILED.get_or_init(|| {
 			let (schema, provenance) = Self::Compile();
@@ -112,7 +110,7 @@ impl Canonical {
 	pub fn summary() -> SchemaSummary { Self::Current().summary() }
 
 	/// Look up one descriptor of `Current()` by exact id.
-	pub fn find(ID:&str) -> Option<&'static Descriptor> {
+	pub fn find(ID: &str) -> Option<&'static Descriptor> {
 		Self::Current().find(ID)
 	}
 }

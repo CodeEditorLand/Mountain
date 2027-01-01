@@ -16,16 +16,13 @@
 /// Returns an empty resource list (the stock renderer owns SCM resources);
 /// never returns `Err`.
 pub async fn GetSCMResourceChanges(
-	State:State<'_, Arc<ApplicationState>>,
+	State: State<'_, Arc<ApplicationState>>,
 
-	ProviderIdentifier:String,
+	ProviderIdentifier: String,
 ) -> Result<Value, String> {
-
 	dev_log!(
 		"commands",
-
 		"getting resource changes for provider: {}",
-
 		ProviderIdentifier
 	);
 
@@ -37,7 +34,6 @@ pub async fn GetSCMResourceChanges(
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-
 use tauri::{State, command};
 
 use crate::{

@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `new(reader:Arc<dyn Reader::ContractReader>, writer:Arc<dyn Writer::ContractWriter>) ->
-//!   Self`: stores the injected `Common::FileSystem::Reader` and
-//!   `Common::FileSystem::Writer` providers.
+//! - `new(reader:Arc<dyn Reader::ContractReader>, writer:Arc<dyn
+//!   Writer::ContractWriter>) -> Self`: stores the injected
+//!   `Common::FileSystem::Reader` and `Common::FileSystem::Writer` providers.
 //! - `ReadFile(path:String) -> Result<Vec<u8>, String>`: reads the file bytes.
 //! - `WriteFile(path:String, content:Vec<u8>) -> Result<(), String>`: writes
 //!   with `Create = true` and `Overwrite = true`.
@@ -29,12 +29,13 @@ pub mod StatFile;
 
 /// Wind-shaped file service backed by reader and writer providers.
 pub struct WindServiceAdaptersWindFileService {
-
 	/// Reader provider used by `ReadFile` and `StatFile`.
-	pub(in crate::IPC::WindServiceAdapters) reader:Arc<dyn Reader::ContractReader>,
+	pub(in crate::IPC::WindServiceAdapters) reader:
+		Arc<dyn Reader::ContractReader>,
 
 	/// Writer provider used by `WriteFile`.
-	pub(in crate::IPC::WindServiceAdapters) writer:Arc<dyn Writer::ContractWriter>,
+	pub(in crate::IPC::WindServiceAdapters) writer:
+		Arc<dyn Writer::ContractWriter>,
 }
 
 use std::{path::PathBuf, sync::Arc};
@@ -43,5 +44,4 @@ use Common::{
 	Error::Common as Error_Common,
 	FileSystem::{Reader, Writer},
 };
-
 use serde_json::json;

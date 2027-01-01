@@ -2,7 +2,6 @@
 
 #[test]
 fn path_is_deterministic_per_workspace_and_absent_without_workspace() {
-
 	let Directory = TempDirectory("memento-workspace-path");
 
 	let First = WorkSpaceMementoPath(&Directory, "0123456789abcdef")
@@ -10,7 +9,6 @@ fn path_is_deterministic_per_workspace_and_absent_without_workspace() {
 
 	assert_eq!(
 		First,
-
 		Directory
 			.join("User")
 			.join("workspaceStorage")
@@ -22,7 +20,6 @@ fn path_is_deterministic_per_workspace_and_absent_without_workspace() {
 	// directory under the shared workspaceStorage root.
 	assert_eq!(
 		WorkSpaceMementoPath(&Directory, "0123456789abcdef"),
-
 		Some(First.clone())
 	);
 
@@ -33,7 +30,6 @@ fn path_is_deterministic_per_workspace_and_absent_without_workspace() {
 
 	assert_eq!(
 		Second,
-
 		Directory
 			.join("User")
 			.join("workspaceStorage")
@@ -46,7 +42,6 @@ fn path_is_deterministic_per_workspace_and_absent_without_workspace() {
 
 	assert_eq!(
 		First.parent().and_then(|Parent| Parent.parent()),
-
 		Some(StorageRoot.as_path())
 	);
 
@@ -60,7 +55,6 @@ fn path_is_deterministic_per_workspace_and_absent_without_workspace() {
 
 #[test]
 fn boot_hydrates_seeded_workspace_and_leaves_empty_window_unset() {
-
 	let Directory = TempDirectory("memento-workspace-boot");
 
 	let State = ApplicationState::default();
@@ -104,7 +98,6 @@ fn boot_hydrates_seeded_workspace_and_leaves_empty_window_unset() {
 
 	WriteMap(
 		&ExpectedPath,
-
 		&BBTreeMap::from([("boot.key".to_string(), json!("booted"))]),
 	);
 
@@ -114,7 +107,6 @@ fn boot_hydrates_seeded_workspace_and_leaves_empty_window_unset() {
 
 	assert_eq!(
 		State.Configuration.GetWorkSpaceMementoValue("boot.key"),
-
 		Some(json!("booted"))
 	);
 
@@ -123,7 +115,6 @@ fn boot_hydrates_seeded_workspace_and_leaves_empty_window_unset() {
 
 #[test]
 fn enter_hydrates_persisted_snapshot_and_switches_workspaces() {
-
 	tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -144,10 +135,8 @@ fn enter_hydrates_persisted_snapshot_and_switches_workspaces() {
 
 			WriteMap(
 				&FirstPath,
-
 				&BBTreeMap::from([
 					("workbench.panel".to_string(), json!({ "hidden":false })),
-
 					("editor.tabs".to_string(), json!(["a.rs", "b.rs"])),
 				]),
 			);
@@ -156,7 +145,6 @@ fn enter_hydrates_persisted_snapshot_and_switches_workspaces() {
 				Enter(&State, &Directory, "workspace-one")
 					.await
 					.expect("first workspace published"),
-
 				FirstPath
 			);
 
@@ -167,13 +155,11 @@ fn enter_hydrates_persisted_snapshot_and_switches_workspaces() {
 
 			assert_eq!(
 				State.Configuration.GetWorkSpaceMementoValue("workbench.panel"),
-
 				Some(json!({ "hidden":false }))
 			);
 
 			assert_eq!(
 				State.Configuration.GetWorkSpaceMementoValue("editor.tabs"),
-
 				Some(json!(["a.rs", "b.rs"]))
 			);
 
@@ -184,10 +170,8 @@ fn enter_hydrates_persisted_snapshot_and_switches_workspaces() {
 
 			WriteMap(
 				&SecondPath,
-
 				&BBTreeMap::from([(
 					"workbench.panel".to_string(),
-
 					json!({ "hidden":true }),
 				)]),
 			);
@@ -196,7 +180,6 @@ fn enter_hydrates_persisted_snapshot_and_switches_workspaces() {
 				Enter(&State, &Directory, "workspace-two")
 					.await
 					.expect("second workspace published"),
-
 				SecondPath
 			);
 
@@ -207,13 +190,11 @@ fn enter_hydrates_persisted_snapshot_and_switches_workspaces() {
 
 			assert_eq!(
 				State.Configuration.GetWorkSpaceMementoValue("workbench.panel"),
-
 				Some(json!({ "hidden":true }))
 			);
 
 			assert_eq!(
 				State.Configuration.GetWorkSpaceMementoValue("editor.tabs"),
-
 				None
 			);
 
@@ -227,7 +208,6 @@ fn enter_hydrates_persisted_snapshot_and_switches_workspaces() {
 				Enter(&State, &Directory, "workspace-three")
 					.await
 					.expect("third workspace published"),
-
 				ThirdPath
 			);
 
@@ -248,7 +228,6 @@ fn enter_hydrates_persisted_snapshot_and_switches_workspaces() {
 #[cfg(feature = "ReactorMementos")]
 #[test]
 fn enter_replaces_snapshot_when_workspace_actor_already_started() {
-
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -267,7 +246,6 @@ fn enter_replaces_snapshot_when_workspace_actor_already_started() {
 
 		assert_eq!(
 			State.Configuration.GetWorkSpaceMementoValue("live.key"),
-
 			Some(json!(1))
 		);
 
@@ -276,13 +254,14 @@ fn enter_replaces_snapshot_when_workspace_actor_already_started() {
 
 		WriteMap(
 			&Path,
-
-			&BBTreeMap::from([("persisted.key".to_string(), json!("from-disk"))]),
+			&BBTreeMap::from([(
+				"persisted.key".to_string(),
+				json!("from-disk"),
+			)]),
 		);
 
 		assert_eq!(
 			Enter(&State, &Directory, "workspace-reactor").await,
-
 			Some(Path)
 		);
 
@@ -290,13 +269,11 @@ fn enter_replaces_snapshot_when_workspace_actor_already_started() {
 		// keys from the previous workspace are gone.
 		assert_eq!(
 			State.Configuration.GetWorkSpaceMementoValue("persisted.key"),
-
 			Some(json!("from-disk"))
 		);
 
 		assert_eq!(
 			State.Configuration.GetWorkSpaceMementoValue("live.key"),
-
 			None
 		);
 
@@ -306,7 +283,6 @@ fn enter_replaces_snapshot_when_workspace_actor_already_started() {
 
 #[test]
 fn reconcile_hydrates_folder_only_open_switches_and_clears_to_empty() {
-
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -343,13 +319,11 @@ fn reconcile_hydrates_folder_only_open_switches_and_clears_to_empty() {
 
 		WriteMap(
 			&PathA,
-
 			&BBTreeMap::from([("folder.a".to_string(), json!("from-a"))]),
 		);
 
 		assert_eq!(
 			super::Reconcile(&State, &Directory, &Previous).await,
-
 			Some(PathA.clone())
 		);
 
@@ -357,7 +331,6 @@ fn reconcile_hydrates_folder_only_open_switches_and_clears_to_empty() {
 
 		assert_eq!(
 			State.Configuration.GetWorkSpaceMementoValue("folder.a"),
-
 			Some(json!("from-a"))
 		);
 
@@ -376,7 +349,6 @@ fn reconcile_hydrates_folder_only_open_switches_and_clears_to_empty() {
 
 		WriteMap(
 			&PathA,
-
 			&BBTreeMap::from([("disk.stale".to_string(), json!(true))]),
 		);
 
@@ -384,32 +356,27 @@ fn reconcile_hydrates_folder_only_open_switches_and_clears_to_empty() {
 
 		SetFolders(
 			&State,
-
 			vec![FolderA, Folder("file:///tmp/land-folder-b", 1)],
 		)
 		.await;
 
 		assert_eq!(
 			super::Reconcile(&State, &Directory, &Previous).await,
-
 			Some(PathA)
 		);
 
 		assert_eq!(
 			State.Configuration.GetWorkSpaceMementoValue("live.key"),
-
 			Some(json!("live"))
 		);
 
 		assert_eq!(
 			State.Configuration.GetWorkSpaceMementoValue("folder.a"),
-
 			Some(json!("from-a"))
 		);
 
 		assert_eq!(
 			State.Configuration.GetWorkSpaceMementoValue("disk.stale"),
-
 			None
 		);
 
@@ -429,13 +396,11 @@ fn reconcile_hydrates_folder_only_open_switches_and_clears_to_empty() {
 
 		WriteMap(
 			&PathB,
-
 			&BBTreeMap::from([("folder.b".to_string(), json!("from-b"))]),
 		);
 
 		assert_eq!(
 			super::Reconcile(&State, &Directory, &Previous).await,
-
 			Some(PathB.clone())
 		);
 
@@ -443,19 +408,16 @@ fn reconcile_hydrates_folder_only_open_switches_and_clears_to_empty() {
 
 		assert_eq!(
 			State.Configuration.GetWorkSpaceMementoValue("folder.b"),
-
 			Some(json!("from-b"))
 		);
 
 		assert_eq!(
 			State.Configuration.GetWorkSpaceMementoValue("folder.a"),
-
 			None
 		);
 
 		assert_eq!(
 			State.Configuration.GetWorkSpaceMementoValue("live.key"),
-
 			None
 		);
 
@@ -467,7 +429,6 @@ fn reconcile_hydrates_folder_only_open_switches_and_clears_to_empty() {
 
 		assert_eq!(
 			State.GetWorkSpaceIdentifier().expect("identifier"),
-
 			"NO_WORKSPACE"
 		);
 
@@ -486,7 +447,6 @@ fn reconcile_hydrates_folder_only_open_switches_and_clears_to_empty() {
 #[cfg(not(feature = "ReactorWorkspaceState"))]
 #[test]
 fn sync_reconcile_hydrates_folder_only_open_and_clears_to_empty() {
-
 	let Directory = TempDirectory("memento-workspace-sync-reconcile");
 
 	let State = ApplicationState::default();
@@ -506,13 +466,11 @@ fn sync_reconcile_hydrates_folder_only_open_and_clears_to_empty() {
 
 	WriteMap(
 		&Path,
-
 		&BBTreeMap::from([("sync.key".to_string(), json!("from-disk"))]),
 	);
 
 	assert_eq!(
 		super::SyncReconcile(&State, &Directory, &Previous),
-
 		Some(Path.clone())
 	);
 
@@ -520,7 +478,6 @@ fn sync_reconcile_hydrates_folder_only_open_and_clears_to_empty() {
 
 	assert_eq!(
 		State.Configuration.GetWorkSpaceMementoValue("sync.key"),
-
 		Some(json!("from-disk"))
 	);
 
@@ -530,7 +487,6 @@ fn sync_reconcile_hydrates_folder_only_open_and_clears_to_empty() {
 
 	assert_eq!(
 		State.GetWorkSpaceIdentifier().expect("identifier"),
-
 		"NO_WORKSPACE"
 	);
 
@@ -545,7 +501,6 @@ fn sync_reconcile_hydrates_folder_only_open_and_clears_to_empty() {
 
 #[test]
 fn reconcile_switches_from_configuration_workspace_to_folder_only() {
-
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -575,20 +530,17 @@ fn reconcile_switches_from_configuration_workspace_to_folder_only() {
 
 		WriteMap(
 			&ConfigStorage,
-
 			&BBTreeMap::from([("config.key".to_string(), json!("config"))]),
 		);
 
 		// Hydrate the configuration-backed workspace first.
 		assert_eq!(
 			super::Reconcile(&State, &Directory, "NO_WORKSPACE").await,
-
 			Some(ConfigStorage)
 		);
 
 		assert_eq!(
 			State.Configuration.GetWorkSpaceMementoValue("config.key"),
-
 			Some(json!("config"))
 		);
 
@@ -616,13 +568,11 @@ fn reconcile_switches_from_configuration_workspace_to_folder_only() {
 
 		WriteMap(
 			&FolderStorage,
-
 			&BBTreeMap::from([("folder.key".to_string(), json!("folder"))]),
 		);
 
 		assert_eq!(
 			super::Reconcile(&State, &Directory, &Previous).await,
-
 			Some(FolderStorage.clone())
 		);
 
@@ -630,13 +580,11 @@ fn reconcile_switches_from_configuration_workspace_to_folder_only() {
 
 		assert_eq!(
 			State.Configuration.GetWorkSpaceMementoValue("folder.key"),
-
 			Some(json!("folder"))
 		);
 
 		assert_eq!(
 			State.Configuration.GetWorkSpaceMementoValue("config.key"),
-
 			None
 		);
 
@@ -645,13 +593,10 @@ fn reconcile_switches_from_configuration_workspace_to_folder_only() {
 }
 
 /// Builds a workspace folder DTO for `URI` at `Index`.
-fn Folder(URI:&str, Index:usize) -> WorkSpaceFolderStateDTO {
-
+fn Folder(URI: &str, Index: usize) -> WorkSpaceFolderStateDTO {
 	WorkSpaceFolderStateDTO::New(
 		url::Url::parse(URI).expect("valid folder URI"),
-
 		"land".to_string(),
-
 		Index,
 	)
 	.expect("valid workspace folder")
@@ -659,11 +604,10 @@ fn Folder(URI:&str, Index:usize) -> WorkSpaceFolderStateDTO {
 
 /// Replaces the workspace folders through the active storage mode.
 async fn SetFolders(
-	State:&ApplicationState,
+	State: &ApplicationState,
 
-	Folders:Vec<WorkSpaceFolderStateDTO>,
+	Folders: Vec<WorkSpaceFolderStateDTO>,
 ) {
-
 	#[cfg(not(feature = "ReactorWorkspaceState"))]
 	{
 		State.Workspace.SetWorkSpaceFolders(Folders);
@@ -676,9 +620,8 @@ async fn SetFolders(
 }
 
 /// Creates a unique temporary directory for one test.
-fn TempDirectory(Prefix:&str) -> std::path::PathBuf {
-
-	static Next:AtomicU64 = AtomicU64::new(0);
+fn TempDirectory(Prefix: &str) -> std::path::PathBuf {
+	static Next: AtomicU64 = AtomicU64::new(0);
 
 	let ID = Next.fetch_add(1, Ordering::Relaxed);
 
@@ -691,15 +634,13 @@ fn TempDirectory(Prefix:&str) -> std::path::PathBuf {
 }
 
 /// Writes a memento map to `Path`, creating its parent directory.
-fn WriteMap(Path:&std::path::Path, Map:&BBTreeMap<String, Value>) {
-
+fn WriteMap(Path: &std::path::Path, Map: &BBTreeMap<String, Value>) {
 	if let Some(Parent) = Path.parent() {
 		std::fs::create_dir_all(Parent).expect("create memento dir");
 	}
 
 	std::fs::write(
 		Path,
-
 		serde_json::to_string_pretty(Map).expect("serialize memento"),
 	)
 	.expect("write memento");
@@ -708,12 +649,10 @@ fn WriteMap(Path:&std::path::Path, Map:&BBTreeMap<String, Value>) {
 use std::sync::atomic::{AtomicU64, Ordering};
 
 use serde_json::{Value, json};
+use bbtree::unsync::BBTreeMap;
 
 use super::{Boot, Fn as Enter, Path as WorkSpaceMementoPath};
-
 use crate::ApplicationState::{
 	DTO::Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO,
 	State::ApplicationState::StateApplicationState as ApplicationState,
 };
-
-use bbtree::unsync::BBTreeMap;

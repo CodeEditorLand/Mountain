@@ -6,16 +6,15 @@
 /// `ExtensionLocation`, `IsBuiltin = false`, and the install metadata from
 /// `__metadata` (`targetPlatform`, `installedTimestamp`).
 pub(crate) fn Fn(
-	InstalledAt:&Path,
+	InstalledAt: &Path,
 ) -> Result<ExtensionDescriptionStateDTO, InstallError::ContractInstallError> {
-
 	let ManifestPath = InstalledAt.join("package.json");
 
 	let Raw = fs::read_to_string(&ManifestPath).map_err(|Error| {
 		InstallError::ContractInstallError::ManifestMissing(Error.to_string())
 	})?;
 
-	let ManifestValue:Value = serde_json::from_str(&Raw).map_err(|Error| {
+	let ManifestValue: Value = serde_json::from_str(&Raw).map_err(|Error| {
 		InstallError::ContractInstallError::ManifestMissing(Error.to_string())
 	})?;
 
@@ -58,9 +57,7 @@ use std::{
 };
 
 use serde_json::Value;
-
 use zip::ZipArchive;
-
 use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
 
 use crate::{

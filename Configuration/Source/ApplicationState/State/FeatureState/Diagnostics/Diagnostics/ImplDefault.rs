@@ -2,11 +2,9 @@
 
 #[cfg(not(feature = "ReactorDiagnostics"))]
 impl Default for DiagnosticsDiagnostics {
-
 	fn default() -> Self {
 		dev_log!(
 			"extensions",
-
 			"[DiagnosticsState] Initializing default diagnostics state..."
 		);
 
@@ -23,11 +21,9 @@ impl Default for DiagnosticsDiagnostics {
 /// actor starts lazily on the first async write.
 #[cfg(feature = "ReactorDiagnostics")]
 impl Default for DiagnosticsDiagnostics {
-
 	fn default() -> Self {
 		dev_log!(
 			"extensions",
-
 			"[DiagnosticsState] Initializing default diagnostics state..."
 		);
 
@@ -42,7 +38,6 @@ impl Default for DiagnosticsDiagnostics {
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use Common::Contract::Diagnostic::DTO::MarkerData::DTOMarkerData as MarkerDataDTO;
 
 use crate::{

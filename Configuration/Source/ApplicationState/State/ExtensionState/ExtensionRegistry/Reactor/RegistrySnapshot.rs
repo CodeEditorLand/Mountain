@@ -9,12 +9,11 @@ use std::path::PathBuf;
 /// from `Reactor::Latest` without taking a mutex.
 #[derive(Clone, Debug, Default)]
 pub struct RegistrySnapshot {
-
 	/// Paths to scan for extensions.
-	pub ExtensionScanPaths:Vec<PathBuf>,
+	pub ExtensionScanPaths: Vec<PathBuf>,
 
 	/// Enabled proposed APIs keyed by extension id.
-	pub EnabledProposedAPIs:BBTreeMap<String, Vec<String>>,
+	pub EnabledProposedAPIs: BBTreeMap<String, Vec<String>>,
 }
 
 use bbtree::unsync::BBTreeMap;

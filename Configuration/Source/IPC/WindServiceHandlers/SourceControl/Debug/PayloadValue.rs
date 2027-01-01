@@ -3,13 +3,12 @@
 /// Reads a named field from the first object payload, falling back to the
 /// positional argument at `Position`.
 pub(super) fn Fn(
-	Arguments:&[Value],
+	Arguments: &[Value],
 
-	Name:&str,
+	Name: &str,
 
-	Position:usize,
+	Position: usize,
 ) -> Option<Value> {
-
 	Arguments
 		.first()
 		.and_then(|First| First.get(Name).cloned())

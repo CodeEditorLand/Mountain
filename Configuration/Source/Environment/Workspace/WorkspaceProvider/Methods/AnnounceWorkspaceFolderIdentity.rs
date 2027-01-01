@@ -1,23 +1,20 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Methods::AnnounceWorkspaceFolderIdentity: leaf
 
 impl MountainEnvironment {
-
 	/// Runs the edit-session identity creation path for one added workspace
 	/// folder: `$onWillCreateEditSessionIdentity` participants, then
 	/// `$getEditSessionIdentifier`, then `$provideEditSessionIdentityMatch`
 	/// against every different identity already recorded for another folder of
 	/// the same scheme. Best-effort; no-op when no identity provider is
 	/// registered for the folder scheme.
-	pub(crate) async fn AnnounceWorkspaceFolderIdentity(&self, Folder:&Url) {
+	pub(crate) async fn AnnounceWorkspaceFolderIdentity(&self, Folder: &Url) {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
 		if ProviderRegistration(
 			&State.EditSessionIdentityProviders,
-
 			Folder.scheme(),
 		)
 		.is_none()
-
 		{
 			return;
 		}
@@ -25,7 +22,6 @@ impl MountainEnvironment {
 		let _ = self
 			.WillCreateEditSessionIdentity(
 				Folder,
-
 				DefaultEditSessionIdentityTimeoutMilliseconds,
 			)
 			.await;
@@ -52,16 +48,14 @@ impl MountainEnvironment {
 				let _ = self
 					.MatchEditSessionIdentity(
 						Folder,
-
 						&Identity,
-
 						&PreviousIdentity,
 					)
 					.await;
 			}
 		}
 
-		let Known:Vec<(String, String)> = State
+		let Known: Vec<(String, String)> = State
 			.EditSessionIdentityProviders
 			.Get(Folder.scheme())
 			.and_then(|Entry| Entry.get("identities").cloned())
@@ -135,4 +129,3 @@ use crate::{
 use super::super::super::Registration::ProviderRegistration::Fn as ProviderRegistration;
 
 use super::super::super::Operations::DefaultEditSessionIdentityTimeoutMilliseconds::Const as DefaultEditSessionIdentityTimeoutMilliseconds;
-

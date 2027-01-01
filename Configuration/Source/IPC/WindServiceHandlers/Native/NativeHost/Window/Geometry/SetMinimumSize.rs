@@ -17,11 +17,10 @@
 ///
 /// Always returns `Ok(Value::Null)`.
 pub fn Fn(
-	ApplicationHandle:&AppHandle,
+	ApplicationHandle: &AppHandle,
 
-	Arguments:&[Value],
+	Arguments: &[Value],
 ) -> Result<Value, String> {
-
 	let Width = ArgU64Or(Arguments, 0, 400) as u32;
 
 	let Height = ArgU64Or(Arguments, 1, 300) as u32;
@@ -29,7 +28,7 @@ pub fn Fn(
 	match ApplicationHandle.get_webview_window("main") {
 		Some(Window) => {
 			let _ = Window.set_min_size(Some(tauri::Size::Physical(
-				tauri::PhysicalSize { height:Height, width:Width },
+				tauri::PhysicalSize { height: Height, width: Width },
 			)));
 		},
 

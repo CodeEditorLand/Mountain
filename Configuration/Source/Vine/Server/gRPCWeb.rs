@@ -2,13 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Service::gRPCWebLayer::ServicegRPCWebLayer` is the `tower::Layer` installed on the
-//!   Vine `tonic` router. It accepts binary gRPC-Web (`application/grpc-web` /
-//!   `application/grpc-web+proto`) over HTTP/1.1, rewrites the request to the
-//!   inner gRPC router, and converts the response back to a gRPC-Web response:
-//!   `content-type: application/grpc-web+proto` and a trailing flag-`0x80`
-//!   `grpc-status` / `grpc-message` frame. `application/grpc-web-text` is
-//!   refused with `415` (Wind's `ConnectWeb` transport sends binary frames).
+//! - `Service::gRPCWebLayer::ServicegRPCWebLayer` is the `tower::Layer`
+//!   installed on the Vine `tonic` router. It accepts binary gRPC-Web
+//!   (`application/grpc-web` / `application/grpc-web+proto`) over HTTP/1.1,
+//!   rewrites the request to the inner gRPC router, and converts the response
+//!   back to a gRPC-Web response: `content-type: application/grpc-web+proto`
+//!   and a trailing flag-`0x80` `grpc-status` / `grpc-message` frame.
+//!   `application/grpc-web-text` is refused with `415` (Wind's `ConnectWeb`
+//!   transport sends binary frames).
 //! - `OPTIONS` preflight requests answer `204` with `Access-Control-Allow-*`
 //!   headers; every adapted response carries `Access-Control-Allow-Origin`,
 //!   `Access-Control-Expose-Headers: grpc-status, grpc-message,

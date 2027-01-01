@@ -13,23 +13,22 @@
 /// nullability.
 #[test]
 fn SerializesTypedWireKeys() {
-
 	let Descriptor = Schema::EnvironmentDescriptorSchema {
-		schema:Schema::Const.to_string(),
+		schema: Schema::Const.to_string(),
 
-		user_data_dir:"/ud".to_string(),
+		user_data_dir: "/ud".to_string(),
 
-		logs_path:"/ud/logs/session".to_string(),
+		logs_path: "/ud/logs/session".to_string(),
 
-		home_dir:"/home/tester".to_string(),
+		home_dir: "/home/tester".to_string(),
 
-		tmp_dir:"/tmp".to_string(),
+		tmp_dir: "/tmp".to_string(),
 
-		builtin_extensions_path:"/app/extensions".to_string(),
+		builtin_extensions_path: "/app/extensions".to_string(),
 
-		extensions_path:"/lodge/extensions".to_string(),
+		extensions_path: "/lodge/extensions".to_string(),
 
-		dev_log:None,
+		dev_log: None,
 	};
 
 	let Serialized =
@@ -38,11 +37,11 @@ fn SerializesTypedWireKeys() {
 	let Object =
 		Serialized.as_object().expect("descriptor serializes as an object");
 
-	let mut WireKeys:Vec<&str> = Object.keys().map(String::as_str).collect();
+	let mut WireKeys: Vec<&str> = Object.keys().map(String::as_str).collect();
 
 	WireKeys.sort_unstable();
 
-	let mut Expected:Vec<&str> =
+	let mut Expected: Vec<&str> =
 		Schema::Fields.iter().map(|(Name, _)| *Name).collect();
 
 	Expected.sort_unstable();
@@ -51,7 +50,6 @@ fn SerializesTypedWireKeys() {
 
 	assert_eq!(
 		Object.get("schema"),
-
 		Some(&serde_json::json!("Land.EnvironmentDescriptor/1"))
 	);
 
@@ -59,7 +57,6 @@ fn SerializesTypedWireKeys() {
 
 	assert_eq!(
 		Object.get("logsPath"),
-
 		Some(&serde_json::json!("/ud/logs/session"))
 	);
 
@@ -69,26 +66,25 @@ fn SerializesTypedWireKeys() {
 
 	assert_eq!(
 		Object.get("builtinExtensionsPath"),
-
 		Some(&serde_json::json!("/app/extensions"))
 	);
 
 	assert_eq!(
 		Object.get("extensionsPath"),
-
 		Some(&serde_json::json!("/lodge/extensions"))
 	);
 
 	assert_eq!(Object.get("devLog"), Some(&serde_json::Value::Null));
 
-	let WithTrace =
-		Schema::EnvironmentDescriptorSchema { dev_log:Some("ipc".to_string()), ..Descriptor };
+	let WithTrace = Schema::EnvironmentDescriptorSchema {
+		dev_log: Some("ipc".to_string()),
+		..Descriptor
+	};
 
 	assert_eq!(
 		serde_json::to_value(&WithTrace)
 			.expect("descriptor serializes")
 			.get("devLog"),
-
 		Some(&serde_json::json!("ipc"))
 	);
 }

@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -38,7 +37,6 @@ fn Fn() {
 				.into_iter()
 				.map(|P| P.Handle)
 				.collect::<Vec<_>>(),
-
 			vec![7, 9]
 		);
 
@@ -48,14 +46,13 @@ fn Fn() {
 				.into_iter()
 				.map(|P| P.Handle)
 				.collect::<Vec<_>>(),
-
 			vec![3]
 		);
 
 		assert!(State.GetProvidersForLanguage("go").is_empty());
 
 		// `range_cloned` yields handles in ascending order.
-		let Keys:Vec<u64> = State
+		let Keys: Vec<u64> = State
 			.LanguageProviders
 			.range_cloned::<u64, _>(..)
 			.map(|(Handle, _)| Handle)
@@ -80,7 +77,6 @@ fn Fn() {
 				.into_iter()
 				.map(|P| P.Handle)
 				.collect::<Vec<_>>(),
-
 			vec![9]
 		);
 
@@ -90,7 +86,6 @@ fn Fn() {
 				.into_iter()
 				.map(|P| P.Handle)
 				.collect::<Vec<_>>(),
-
 			vec![7]
 		);
 
@@ -122,7 +117,6 @@ fn Fn() {
 			State
 				.LanguageProviders
 				.read(&3u64, |Key, Provider| { (*Key, Provider.Handle) }),
-
 			Some((3, 3))
 		);
 
@@ -130,7 +124,6 @@ fn Fn() {
 			State
 				.LanguageProviders
 				.read(&404u64, |_, Provider| Provider.Handle),
-
 			None
 		);
 
@@ -146,7 +139,6 @@ fn Fn() {
 
 				std::ops::ControlFlow::Continue(())
 			}),
-
 			Some(7)
 		);
 
@@ -160,7 +152,6 @@ fn Fn() {
 
 				std::ops::ControlFlow::Continue(())
 			}),
-
 			None
 		);
 
@@ -178,7 +169,6 @@ fn Fn() {
 }
 
 use Common::LanguageFeature::DTO::ProviderType;
-
 use serde_json::json;
 
 use crate::ApplicationState::{
@@ -186,19 +176,18 @@ use crate::ApplicationState::{
 	State::ExtensionState::ProviderRegistration::ExtensionStateProviderRegistrationRow as ProviderRegistration,
 };
 
-fn Provider(Handle:u32, Language:&str) -> ProviderRegistrationDTO {
-
+fn Provider(Handle: u32, Language: &str) -> ProviderRegistrationDTO {
 	ProviderRegistrationDTO {
-		ExtensionIdentifier:json!("ext.one"),
+		ExtensionIdentifier: json!("ext.one"),
 
 		Handle,
 
-		Options:None,
+		Options: None,
 
-		ProviderType:ProviderType::DTOProviderType::Hover,
+		ProviderType: ProviderType::DTOProviderType::Hover,
 
-		Selector:json!([{ "language": Language }]),
+		Selector: json!([{ "language": Language }]),
 
-		SideCarIdentifier:"cocoon-main".to_string(),
+		SideCarIdentifier: "cocoon-main".to_string(),
 	}
 }

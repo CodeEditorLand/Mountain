@@ -25,11 +25,10 @@
 /// Returns an error string when the URI or boolean argument is missing or
 /// malformed, or when the provider refuses the update.
 pub async fn Fn(
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	let URI = Arguments
 		.first()
 		.and_then(Value::as_str)

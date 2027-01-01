@@ -15,4 +15,4 @@
 
 /// Bundled resource path to the server tree's vanilla server entry, read from
 /// the generated resource table (`ResourcePath::Tauri_Server::Serve_Script`).
-pub(crate) const Const:&str = crate::ResourcePath::Tauri_Server::Serve_Script;
+pub(crate) const Const: &str = crate::ResourcePath::Tauri_Server::Serve_Script;

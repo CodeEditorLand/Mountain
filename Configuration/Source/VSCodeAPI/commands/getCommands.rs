@@ -10,9 +10,9 @@
 //!   JSON and returns the list instruction
 //!   `{"provider":"Command:GetCommands"}`; argument payloads are ignored
 //!   because `getCommands` takes no parameters.
-//! - `commandsgetCommands` (`ImplSurface`) implements `Surface::Projection::Contract::Surface`
-//!   under `Surface_Generated`: `Handle(Args)` delegates to
-//!   `Effect::Resolve::Fn`.
+//! - `commandsgetCommands` (`ImplSurface`) implements
+//!   `Surface::Projection::Contract::Surface` under `Surface_Generated`:
+//!   `Handle(Args)` delegates to `Effect::Resolve::Fn`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
 //!
 //! ## Limits

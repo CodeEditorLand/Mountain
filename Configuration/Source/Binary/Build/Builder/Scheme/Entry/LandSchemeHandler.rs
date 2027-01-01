@@ -14,8 +14,7 @@
 ///
 /// Returns the forwarded response with CORS headers, a cached response, a CORS
 /// preflight response, or an error response (400, 404, 500 or 503).
-pub fn Fn(request:&Request<Vec<u8>>) -> Response<Vec<u8>> {
-
+pub fn Fn(request: &Request<Vec<u8>>) -> Response<Vec<u8>> {
 	super::super::LandSchemeHandler::Fn(request)
 }
 

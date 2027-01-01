@@ -11,4 +11,4 @@
 
 /// Quiet window after which the supervisor's restart policy resets its restart
 /// budget.
-pub(crate) const Const:u64 = 300;
+pub(crate) const Const: u64 = 300;

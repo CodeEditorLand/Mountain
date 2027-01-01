@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Version_Candidate::CandidateVersion_Candidate`: one candidate version extracted from a
-//!   registry entry.
+//! - `Version_Candidate::CandidateVersion_Candidate`: one candidate version
+//!   extracted from a registry entry.
 //! - `Version_Assets::Fn`: signature and translation assets of one raw row.
 //! - `Push_Candidate::Fn`: adds one safe version row.
 //! - `Version_Candidates::Fn`: every version candidate named by `allVersions`.

@@ -1,18 +1,16 @@
 /// Natural-language support configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub(in crate::IPC::WindServiceAdapters) struct MountainSandboxConfigurationNLSConfiguration {
-
+pub(in crate::IPC::WindServiceAdapters) struct MountainSandboxConfigurationNLSConfiguration
+{
 	/// Localized message table.
-	pub messages:BBTreeMap<String, String>,
+	pub messages: BBTreeMap<String, String>,
 
 	/// Selected language code.
-	pub language:String,
+	pub language: String,
 
 	/// Available language code to display name map.
-	pub available_languages:BBTreeMap<String, String>,
+	pub available_languages: BBTreeMap<String, String>,
 }
-
-
 
 use serde::{Deserialize, Serialize};
 

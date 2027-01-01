@@ -4,14 +4,12 @@
 
 /// Reads one named entry from `terminal.integrated.profiles.<platform>`.
 pub(crate) fn Fn(
-	Profiles:Option<&Value>,
+	Profiles: Option<&Value>,
 
-	Name:&str,
+	Name: &str,
 ) -> Option<ResolvedProfile> {
-
 	Common::Terminal::Resolve::ProfileEntry(Profiles, Name)
 }
 
 use serde_json::Value;
-
 use Common::Terminal::Resolve::Resolved as ResolvedProfile;

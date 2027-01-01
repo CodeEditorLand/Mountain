@@ -16,8 +16,8 @@
 //!   supported: `Reason`; `Owner`). `CLI::Run::Fn` returns this string, so the
 //!   reason is data, not a hand-typed message.
 //! - `Unsupported`: `Result` failure kind for the one forwarded limitation
-//!   (`--Wait` per-file close tracking for forwarded launches), so a caller
-//!   can name the limitation instead of matching text.
+//!   (`--Wait` per-file close tracking for forwarded launches), so a caller can
+//!   name the limitation instead of matching text.
 //! - `MUST` keep every disabled row describing a capability the CLI has no
 //!   shared owner for; when an owner exists, the capability moves into
 //!   `CLI::Run::Fn` and its row is deleted (mechanism: one closed list).
@@ -39,7 +39,6 @@
 /// One declared CLI capability this build does not own.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Capability {
-
 	/// `--NewWindow` / `--ReuseWindow`: one main window per instance; start
 	/// another instance with its own `--user-data-dir` instead.
 	NewWindow,
@@ -65,81 +64,70 @@ pub enum Capability {
 /// The stable facts of one disabled capability.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Definition {
-
 	/// The capability this row describes.
-	pub Capability:Capability,
+	pub Capability: Capability,
 
 	/// Upstream VS Code flag spelling the capability corresponds to.
-	pub Flag:&'static str,
+	pub Flag: &'static str,
 
 	/// Portable reason the capability is refused in this build.
-	pub Reason:&'static str,
+	pub Reason: &'static str,
 
 	/// The existing owner or alternative the caller should use instead.
-	pub Owner:&'static str,
+	pub Owner: &'static str,
 }
 
 /// Every disabled capability row, in declaration order.
-pub const Definitions:&[Definition] = &[
+pub const Definitions: &[Definition] = &[
 	Definition {
+		Capability: Capability::NewWindow,
 
-		Capability:Capability::NewWindow,
+		Flag: "--NewWindow",
 
-		Flag:"--NewWindow",
+		Reason: "this host opens one main window per instance",
 
-		Reason:"this host opens one main window per instance",
-
-		Owner:"start another instance with its own --user-data-dir",
+		Owner: "start another instance with its own --user-data-dir",
 	},
-
 	Definition {
+		Capability: Capability::Remote,
 
-		Capability:Capability::Remote,
+		Flag: "--Remote",
 
-		Flag:"--Remote",
+		Reason: "the desktop CLI does not open a remote window",
 
-		Reason:"the desktop CLI does not open a remote window",
-
-		Owner:"remote workbenches run through the Remote route (LandRemoteURL) with the remote authority from VSCODE_REMOTE_NAME, and tunnel forwarding is withheld",
+		Owner: "remote workbenches run through the Remote route (LandRemoteURL) with the remote authority from VSCODE_REMOTE_NAME, and tunnel forwarding is withheld",
 	},
-
 	Definition {
+		Capability: Capability::Status,
 
-		Capability:Capability::Status,
+		Flag: "--Status",
 
-		Flag:"--Status",
+		Reason: "process usage and diagnostics are served by the running app's IPC status commands",
 
-		Reason:"process usage and diagnostics are served by the running app's IPC status commands",
-
-		Owner:"no standalone status owner exists yet",
+		Owner: "no standalone status owner exists yet",
 	},
-
 	Definition {
+		Capability: Capability::Profile,
 
-		Capability:Capability::Profile,
+		Flag: "--Profile",
 
-		Flag:"--Profile",
+		Reason: "user-data profiles are not modelled",
 
-		Reason:"user-data profiles are not modelled",
-
-		Owner:"use --user-data-dir for an isolated profile root",
+		Owner: "use --user-data-dir for an isolated profile root",
 	},
-
 	Definition {
+		Capability: Capability::Tunnel,
 
-		Capability:Capability::Tunnel,
+		Flag: "Tunnel",
 
-		Flag:"Tunnel",
+		Reason: "tunnel forwarding is withheld in this build",
 
-		Reason:"tunnel forwarding is withheld in this build",
-
-		Owner:"no code-tunnel CLI or GitHub session backend exists",
+		Owner: "no code-tunnel CLI or GitHub session backend exists",
 	},
 ];
 
 /// Returns the row for one disabled capability.
-pub fn Definition_Of(Capability:Capability) -> &'static Definition {
-
+pub fn Definition_Of(Capability: Capability) -> &'static Definition {
 	&Definitions
 		.iter()
 		.find(|Row| Row.Capability == Capability)
@@ -147,8 +135,7 @@ pub fn Definition_Of(Capability:Capability) -> &'static Definition {
 }
 
 /// Builds the refusal message one disabled capability produces.
-pub fn Refusal(Capability:Capability) -> String {
-
+pub fn Refusal(Capability: Capability) -> String {
 	let Row = Definition_Of(Capability);
 
 	format!("{} is not supported: {}; {}", Row.Flag, Row.Reason, Row.Owner)
@@ -157,15 +144,14 @@ pub fn Refusal(Capability:Capability) -> String {
 /// The dispatched outcome of one `Open` verb when it matched a disabled
 /// capability, or `None` when the verb is supported.
 pub fn Open(
-	NewWindow:bool,
+	NewWindow: bool,
 
-	Remote:Option<&str>,
+	Remote: Option<&str>,
 
-	Status:bool,
+	Status: bool,
 
-	Profile:Option<&str>,
+	Profile: Option<&str>,
 ) -> Option<String> {
-
 	if NewWindow {
 		return Some(Refusal(Capability::NewWindow));
 	}
@@ -189,23 +175,21 @@ pub fn Open(
 /// primary cannot wait for the files it opened to close.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Unsupported {
-
 	/// The flag whose forwarded form is not implemented.
-	pub Flag:&'static str,
+	pub Flag: &'static str,
 
 	/// The exact limitation the caller should read.
-	pub Reason:&'static str,
+	pub Reason: &'static str,
 }
 
 /// The forwarded `--Wait` close-tracking variation, or `None` for any other
 /// combination.
-pub fn Wait_Forwarded(Wait:bool, Forwarded:bool) -> Option<Unsupported> {
-
+pub fn Wait_Forwarded(Wait: bool, Forwarded: bool) -> Option<Unsupported> {
 	if Wait && Forwarded {
 		return Some(Unsupported {
-			Flag:"--Wait",
+			Flag: "--Wait",
 
-			Reason:"per-file close waiting for a launch forwarded to the running instance is not tracked; the waiting process exits with the primary window",
+			Reason: "per-file close waiting for a launch forwarded to the running instance is not tracked; the waiting process exits with the primary window",
 		});
 	}
 
@@ -220,19 +204,13 @@ mod tests {
 	fn every_capability_has_one_definition_row() {
 		for Each in [
 			Capability::NewWindow,
-
 			Capability::Remote,
-
 			Capability::Status,
-
 			Capability::Profile,
-
 			Capability::Tunnel,
 		] {
-			let Count = Definitions
-				.iter()
-				.filter(|Row| Row.Capability == Each)
-				.count();
+			let Count =
+				Definitions.iter().filter(|Row| Row.Capability == Each).count();
 
 			assert_eq!(Count, 1, "{Each:?} needs exactly one definition row");
 		}

@@ -17,30 +17,23 @@
 /// contains every previously-open folder. Never returns `Err`.
 #[tauri::command]
 pub async fn MountainWorkSpaceCloseAllFolders(
-	app_handle:AppHandle,
+	app_handle: AppHandle,
 
-	state:State<'_, Arc<ApplicationState>>,
+	state: State<'_, Arc<ApplicationState>>,
 ) -> Result<Value, String> {
-
 	#[cfg(not(feature = "ReactorWorkspaceState"))]
 	UpdateWorkSpaceFoldersAndBroadcast::Fn(
 		&app_handle,
-
 		state.inner(),
-
 		Vec::new(),
-
 		true,
 	);
 
 	#[cfg(feature = "ReactorWorkspaceState")]
 	UpdateWorkSpaceFoldersAndBroadcast::Fn(
 		&app_handle,
-
 		state.inner(),
-
 		Vec::new(),
-
 		true,
 	)
 	.await;
@@ -57,7 +50,6 @@ pub async fn MountainWorkSpaceCloseAllFolders(
 use std::sync::Arc;
 
 use serde_json::Value;
-
 use tauri::{AppHandle, State};
 
 use crate::{

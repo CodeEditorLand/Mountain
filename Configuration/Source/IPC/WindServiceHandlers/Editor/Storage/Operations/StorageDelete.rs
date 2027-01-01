@@ -21,11 +21,10 @@
 /// Returns `Err` when the first argument is missing or not a string, or when
 /// the storage provider update fails.
 pub async fn Fn(
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	let Key = M!(
 		Arguments
 			|> First
@@ -50,7 +49,6 @@ pub async fn Fn(
 use std::sync::Arc;
 
 use Common::{Storage, Storage::Provider::StorageProviderTrait as _};
-
 use serde_json::Value;
 
 use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;

@@ -3,7 +3,6 @@
 /// Clones share the same handle, snapshot and actor.
 #[test]
 fn test_clone_shares_history_reactor() {
-
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()

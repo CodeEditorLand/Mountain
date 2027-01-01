@@ -9,4 +9,4 @@
 //! - Advisory constant; not enforced by the service itself.
 
 /// Maximum number of concurrent operations
-pub const Const:usize = 50;
+pub const Const: usize = 50;

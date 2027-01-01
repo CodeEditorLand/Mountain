@@ -19,13 +19,12 @@
 /// Returns `Err` for an unknown terminal method, a missing id, or a failed
 /// write; resize failures are logged and swallowed.
 pub(super) async fn Fn(
-	app_handle:&AppHandle,
+	app_handle: &AppHandle,
 
-	method:&str,
+	method: &str,
 
-	params:&Value,
+	params: &Value,
 ) -> Result<Value, String> {
-
 	match method {
 		"terminal:write" => {
 			let pty_id = M!(params |> Key("id") |> Numbered)
@@ -35,15 +34,12 @@ pub(super) async fn Fn(
 
 			dev_log!(
 				"nativebus",
-
 				"terminal:write id={} len={}",
-
 				pty_id,
-
 				data.len()
 			);
 
-			let runtime:Arc<ApplicationRunTime> =
+			let runtime: Arc<ApplicationRunTime> =
 				app_handle.state::<Arc<ApplicationRunTime>>().inner().clone();
 
 			M!(runtime
@@ -74,19 +70,15 @@ pub(super) async fn Fn(
 
 			dev_log!(
 				"nativebus",
-
 				"terminal:resize id={} {}x{}",
-
 				pty_id,
-
 				cols,
-
 				rows
 			);
 
 			// Resize on a disposed terminal is a common race; log and swallow
 			match {
-				let Eliminated:Arc<ApplicationRunTime> = app_handle
+				let Eliminated: Arc<ApplicationRunTime> = app_handle
 					.state::<Arc<ApplicationRunTime>>()
 					.inner()
 					.clone();
@@ -100,11 +92,8 @@ pub(super) async fn Fn(
 				Err(e) => {
 					dev_log!(
 						"nativebus",
-
 						"terminal:resize failed for id={}: {}",
-
 						pty_id,
-
 						e
 					);
 				},
@@ -126,9 +115,7 @@ pub(super) async fn Fn(
 use std::sync::Arc;
 
 use Common::Services::Surface::Terminal::Provider::TerminalProviderTrait as _;
-
 use serde_json::Value;
-
 use tauri::{AppHandle, Manager};
 
 use crate::{

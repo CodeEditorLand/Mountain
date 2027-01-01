@@ -31,11 +31,10 @@ use super::{
 /// Register every canonical effect claim row into `Into` (first id wins) and
 /// record its routing provenance.
 pub fn Collect(
-	Into:&mut BBTreeMap<String, Descriptor>,
+	Into: &mut BBTreeMap<String, Descriptor>,
 
-	Provenance:&mut ProvenanceMap,
+	Provenance: &mut ProvenanceMap,
 ) {
-
 	for &Row in crate::EffectClaims::All() {
 		let Domain = crate::EffectClaims::Domain_Of(Row);
 
@@ -43,15 +42,10 @@ pub fn Collect(
 
 		Provenance.record(
 			Method,
-
 			Sources::EffectClaim,
-
 			Domain,
-
 			None,
-
 			None,
-
 			None,
 		);
 

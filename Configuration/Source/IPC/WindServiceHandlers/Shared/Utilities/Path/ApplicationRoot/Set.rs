@@ -11,4 +11,4 @@
 //! - Returns nothing; the caller cannot tell whether the write won.
 
 /// Stores the static application root once; a later call is ignored.
-pub fn Fn(Path:String) { let _ = super::Root.set(Path); }
+pub fn Fn(Path: String) { let _ = super::Root.set(Path); }

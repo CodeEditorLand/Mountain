@@ -23,8 +23,7 @@
 ///
 /// Returns an error string when `repoPath` is empty, when `git` cannot run,
 /// or when `git rev-parse` exits non-zero.
-pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-
+pub async fn Fn(Arguments: Vec<Value>) -> Result<Value, String> {
 	let RepoPath = ArgString(&Arguments, 0);
 
 	let Reference = ArgStringOr(&Arguments, 1, "HEAD");
@@ -35,9 +34,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	let (ExitCode, Stdout, Stderr) = RunGit(
 		&Hosted::Identity::UUID::Mint(),
-
 		&["rev-parse".to_string(), Reference],
-
 		Some(&RepoPath),
 	)
 	.await?;

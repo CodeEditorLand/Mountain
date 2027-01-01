@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ReactorSnapshotRowType`: immutable view of the four webview tables published by
-//!   `WebviewsReactor` through `Reactor::Latest`.
+//! - `ReactorSnapshotRowType`: immutable view of the four webview tables
+//!   published by `WebviewsReactor` through `Reactor::Latest`.
 //! - `ActiveWebviews`: ordered map from panel id to an `Arc`-shared
 //!   `WebviewStateDTO`.
 //! - `ViewProviders`: ordered map from view id to an `Arc`-shared
@@ -32,22 +32,20 @@ use crate::ApplicationState::{
 /// Immutable webviews snapshot holding all four tables.
 #[derive(Clone, Default)]
 pub struct ReactorSnapshotRowType {
-
 	/// Active webviews organized by id.
-	pub ActiveWebviews:BBTreeMap<String, Arc<WebviewStateDTO>>,
+	pub ActiveWebviews: BBTreeMap<String, Arc<WebviewStateDTO>>,
 
 	/// Webview view providers keyed by view id.
-	pub ViewProviders:BBTreeMap<String, Arc<WebviewProviderRegistration>>,
+	pub ViewProviders: BBTreeMap<String, Arc<WebviewProviderRegistration>>,
 
 	/// Webview panel serializers keyed by view type.
-	pub Serializers:BBTreeMap<String, Arc<WebviewProviderRegistration>>,
+	pub Serializers: BBTreeMap<String, Arc<WebviewProviderRegistration>>,
 
 	/// Per-panel runtime state keyed by handle.
-	pub Runtime:BBTreeMap<String, Arc<WebviewRuntime>>,
+	pub Runtime: BBTreeMap<String, Arc<WebviewRuntime>>,
 }
 
 impl ReactorSnapshotRowType {
-
 	/// Creates an empty snapshot with all four tables empty.
 	pub fn new() -> Self { Self::default() }
 }

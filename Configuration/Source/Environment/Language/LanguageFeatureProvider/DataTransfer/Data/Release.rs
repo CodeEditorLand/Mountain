@@ -1,8 +1,7 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::DataTransfer::Data::Release: leaf
 
 /// Removes every entry recorded for `RequestID`.
-pub(crate) fn Fn(RequestID:u64) {
-
+pub(crate) fn Fn(RequestID: u64) {
 	let mut Registry =
 		FileDataRegistry.lock().unwrap_or_else(Hosted::Poison::Recover::Fn);
 
@@ -15,8 +14,6 @@ pub(crate) fn Fn(RequestID:u64) {
 use std::sync::{LazyLock, Mutex};
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
-
 use serde_json::Value;
 
 use super::super::State::FileDataRegistry::Const as FileDataRegistry;
-

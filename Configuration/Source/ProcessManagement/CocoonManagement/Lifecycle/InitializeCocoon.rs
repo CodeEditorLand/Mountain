@@ -24,14 +24,12 @@
 /// Propagates `FileSystemNotFound` when the Cocoon bundle is missing and
 /// `IPCError` when spawning or handshaking fails.
 pub async fn Fn(
-	ApplicationHandle:&AppHandle,
+	ApplicationHandle: &AppHandle,
 
-	Environment:&Arc<MountainEnvironment>,
+	Environment: &Arc<MountainEnvironment>,
 ) -> Result<(), Error_Common::ErrorCommon> {
-
 	dev_log!(
 		"cocoon",
-
 		"[CocoonManagement] Initializing Cocoon sidecar manager..."
 	);
 
@@ -40,7 +38,6 @@ pub async fn Fn(
 	// extension activation.
 	if matches!(
 		Hosted::Environment::Read::String("Spawn").as_deref(),
-
 		Some("0") | Some("false")
 	) {
 		dev_log!("cocoon", "[CocoonManagement] Skipping spawn (Spawn=false)");
@@ -57,7 +54,6 @@ pub async fn Fn(
 
 		super::super::super::Launch::LaunchAndManageCocoonSideCar::Fn(
 			ApplicationHandle.clone(),
-
 			Environment.clone(),
 		)
 		.await
@@ -67,7 +63,6 @@ pub async fn Fn(
 	{
 		dev_log!(
 			"cocoon",
-
 			"[CocoonManagement] Cocoon spawn gated off \
 			 (feature=ExtensionHostCocoon disabled)."
 		);
@@ -79,7 +74,6 @@ pub async fn Fn(
 use std::sync::Arc;
 
 use Common::Error::Common as Error_Common;
-
 use tauri::AppHandle;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

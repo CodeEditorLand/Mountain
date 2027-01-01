@@ -4,8 +4,7 @@
 ///
 /// Returns `Err` for a truncated buffer, an unknown DataType tag, invalid
 /// UTF-8 or invalid JSON text.
-pub fn Fn(Bytes:&[u8], Pos:&mut usize) -> Result<Value, String> {
-
+pub fn Fn(Bytes: &[u8], Pos: &mut usize) -> Result<Value, String> {
 	let Tag = *Bytes
 		.get(*Pos)
 		.ok_or_else(|| "vql: truncated value tag".to_string())?;
@@ -75,7 +74,7 @@ pub fn Fn(Bytes:&[u8], Pos:&mut usize) -> Result<Value, String> {
 
 				let Limit = Hosted::Boundary::Limit::Default();
 
-				let Eliminated:serde_json::Value =
+				let Eliminated: serde_json::Value =
 					Hosted::Boundary::Decode::Fn(Text, &Limit).map_err(
 						|Error| format!("vql: invalid object json: {Error}"),
 					)?;

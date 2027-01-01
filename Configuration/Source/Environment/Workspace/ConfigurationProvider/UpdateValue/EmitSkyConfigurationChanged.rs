@@ -3,24 +3,20 @@
 /// Emits one `sky://configuration/changed` event for `Key`; failures are
 /// logged and swallowed.
 pub(crate) fn Fn(
-	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment: &crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	Key:&str,
+	Key: &str,
 ) {
-
 	let EmitPayload = json!({ "keys": [Key] });
 
 	match LogSkyEmit(
 		&Environment.ApplicationHandle,
-
 		SkyEvent::Enum::ConfigurationChanged.AsStr(),
-
 		EmitPayload,
 	) {
 		Err(Error) => {
 			dev_log!(
 				"config",
-
 				"warn: [ConfigurationProvider] sky://configuration/changed \
 				 emit failed: {}",
 				Error
@@ -43,9 +39,7 @@ use Common::{
 	},
 	IPC::SkyEvent,
 };
-
 use serde_json::{Map, Value, json};
-
 use tauri::Manager;
 
 use crate::{

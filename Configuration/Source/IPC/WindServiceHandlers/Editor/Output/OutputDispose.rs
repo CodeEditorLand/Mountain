@@ -18,23 +18,22 @@
 ///
 /// Always returns `Ok`; emit failures are ignored.
 pub async fn Fn(
-	ApplicationHandle:AppHandle,
+	ApplicationHandle: AppHandle,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	let ChannelName = M!(Arguments |> Key(0) |> Texted |> Or("") |> Genic);
 
 	let _ = crate::IPC::SkyEmit::LogSkyEmit(
 		&ApplicationHandle,
-
 		SkyEvent::Enum::OutputDispose.AsStr(),
-
-		OutputDisposeDTO { channel:ChannelName },
+		OutputDisposeDTO { channel: ChannelName },
 	);
 
 	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::DiscardReasonRow::New("Output:OutputDispose"),
+		Store::Foundation::Discard::Reason::DiscardReasonRow::New(
+			"Output:OutputDispose",
+		),
 	)
 }
 
@@ -42,7 +41,5 @@ use Common::{
 	Generated::Contract::CrossLanguage::OutputDisposeDTO,
 	IPC::SkyEvent,
 };
-
 use serde_json::Value;
-
 use tauri::AppHandle;

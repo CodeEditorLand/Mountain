@@ -9,4 +9,4 @@
 //! - Fixed at compile time.
 
 /// Maximum number of static-asset responses kept in the cache.
-pub(super) const Const:usize = 256;
+pub(super) const Const: usize = 256;

@@ -1,8 +1,7 @@
 /// Slowest processing time in the whole ring.
 pub(in crate::IPC::StatusReporter::Reporter::Update::Performance) fn Fn(
-	Reporter:&StatusReporterReporter,
+	Reporter: &StatusReporterReporter,
 ) -> f64 {
-
 	let History =
 		M!(Take_Ok_Or(Read::History::Fn(Reporter), History, _, return 0.0));
 

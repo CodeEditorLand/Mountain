@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -253,22 +252,23 @@ fn Fn() {
 	});
 }
 
-fn DeriveRunStatus(Run:&TestRun::TestProviderTestRun) -> TestRunStatus::TestProviderTestRunStatusEnumType {
-
+fn DeriveRunStatus(
+	Run: &TestRun::TestProviderTestRun,
+) -> TestRunStatus::TestProviderTestRunStatusEnumType {
 	if Run.Results.is_empty() {
 		TestRunStatus::TestProviderTestRunStatusEnumType::Passed
 	} else {
-		let HasFailed = Run
-			.Results
-			.values()
-			.any(|R| R.Status == TestRunStatus::TestProviderTestRunStatusEnumType::Failed);
+		let HasFailed =
+			Run.Results
+				.values()
+				.any(|R| {
+					R.Status == TestRunStatus::TestProviderTestRunStatusEnumType::Failed
+				});
 
-		if Run
-			.Results
-			.values()
-			.any(|R| R.Status == TestRunStatus::TestProviderTestRunStatusEnumType::Errored)
-
-		{
+		if Run.Results.values().any(|R| {
+			R.Status
+				== TestRunStatus::TestProviderTestRunStatusEnumType::Errored
+		}) {
 			TestRunStatus::TestProviderTestRunStatusEnumType::Errored
 		} else if HasFailed {
 			TestRunStatus::TestProviderTestRunStatusEnumType::Failed

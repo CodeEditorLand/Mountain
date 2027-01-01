@@ -2,16 +2,13 @@
 
 #[test]
 fn Fn() {
-
 	use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
-
 	use serde_json::json;
 
 	use crate::IPC::WindServiceHandlers::Shared::Utilities::{
 		Path::PathExtraction::Fn::Fn as ExtractPath,
 		Wire::BufferBytes::Fn as BufferBytes,
 	};
-
 	use super::super::{Command, Decode};
 
 	let Wire = Store::Foundation::Vocabulary::IPC::File_Write_File;
@@ -20,28 +17,24 @@ fn Fn() {
 
 	let Shapes = [
 		json!("hello UTF-8 \u{00e9}"),
-
 		json!([0, 1, 255]),
-
 		json!([0, 1, 255, 256, -1, "dropped"]),
-
 		json!({ "buffer":[9, 8, 7] }),
-
 		json!({ "buffer": B64.encode([1u8, 2, 3, 250, 251]) }),
-
 		json!({ "buffer":"%%% not base64 %%%" }),
-
 		json!({ "key":"value" }),
-
 		json!(""),
 	];
 
 	for Content in Shapes {
 		let Expected = BufferBytes(&Content).expect("content shape decodes");
 
-		let Decoded = Decode::Fn::Fn::<Slice::File>(Wire, &[json!(Plain), Content.clone()])
-			.unwrap()
-			.expect("writeFile decodes");
+		let Decoded = Decode::Fn::Fn::<Slice::File>(
+			Wire,
+			&[json!(Plain), Content.clone()],
+		)
+		.unwrap()
+		.expect("writeFile decodes");
 
 		assert_eq!(Decoded.wire(), Wire);
 
@@ -61,8 +54,8 @@ fn Fn() {
 	// The content decoder owns the error strings; decode must not rewrite them.
 	for Bad in [json!(42), json!(true), json!({ "buffer":42 })] {
 		assert_eq!(
-			Decode::Fn::Fn::<Slice::File>(Wire, &[json!(Plain), Bad.clone()]).unwrap_err(),
-
+			Decode::Fn::Fn::<Slice::File>(Wire, &[json!(Plain), Bad.clone()])
+				.unwrap_err(),
 			BufferBytes(&Bad).unwrap_err()
 		);
 	}
@@ -84,10 +77,12 @@ fn Fn() {
 		"scheme":"file",
 	});
 
-	match Decode::Fn::Fn::<Slice::File>(Wire, &[WithExternal.clone(), json!("body")])
-		.unwrap()
-		.unwrap()
-
+	match Decode::Fn::Fn::<Slice::File>(
+		Wire,
+		&[WithExternal.clone(), json!("body")],
+	)
+	.unwrap()
+	.unwrap()
 	{
 		Command::File::WriteFile { path, content, external } => {
 			assert_eq!(path, ExtractPath(&WithExternal).unwrap());
@@ -108,10 +103,12 @@ fn Fn() {
 		"scheme":"file",
 	});
 
-	match Decode::Fn::Fn::<Slice::File>(Wire, &[NonStringExternal.clone(), json!("body")])
-		.unwrap()
-		.unwrap()
-
+	match Decode::Fn::Fn::<Slice::File>(
+		Wire,
+		&[NonStringExternal.clone(), json!("body")],
+	)
+	.unwrap()
+	.unwrap()
 	{
 		Command::File::WriteFile { path, external, .. } => {
 			assert_eq!(path, ExtractPath(&NonStringExternal).unwrap());
@@ -124,7 +121,9 @@ fn Fn() {
 
 	// A plain string resource carries no external URI hint.
 	let Decoded =
-		Decode::Fn::Fn::<Slice::File>(Wire, &[json!(Plain), json!("body")]).unwrap().unwrap();
+		Decode::Fn::Fn::<Slice::File>(Wire, &[json!(Plain), json!("body")])
+			.unwrap()
+			.unwrap();
 
 	match Decoded {
 		Command::File::WriteFile { path, external, .. } => {

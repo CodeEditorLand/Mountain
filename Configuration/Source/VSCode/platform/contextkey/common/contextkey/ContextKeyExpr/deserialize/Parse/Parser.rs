@@ -8,12 +8,11 @@
 
 /// Recursive-descent parser over a tokenized when clause.
 pub(super) struct ParseParser {
-
 	/// Token stream.
-	pub(super) Tokens:Vec<Token>,
+	pub(super) Tokens: Vec<Token>,
 
 	/// Index of the next token to consume.
-	pub(super) Position:usize,
+	pub(super) Position: usize,
 }
 
 #[path = "Parser/Advance.rs"]

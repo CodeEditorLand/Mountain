@@ -17,15 +17,13 @@
 //! - Does not inspect any other request field.
 
 /// Whether the storage request in `Arguments` addresses global storage.
-pub(crate) fn Fn(Arguments:&[Value]) -> bool {
-
+pub(crate) fn Fn(Arguments: &[Value]) -> bool {
 	match Arguments.first().and_then(Value::as_object) {
 		Some(Request) => {
 			Request
 				.get("applicationShared")
 				.and_then(Value::as_bool)
 				.unwrap_or(false)
-
 				|| Request
 					.get("workspace")
 					.map_or(true, |Workspace| Workspace.is_null())

@@ -1,13 +1,12 @@
 //! # LibraryMountain::Environment::Runtime::TestProvider::Methods::Runs::DefaultRunProfiles: leaf
 
 impl MountainEnvironment {
-
 	/// Builds the vanilla default-profile map (`controllerID -> profileId[]`)
 	/// from the published profiles marked `isDefault`.
 	pub(crate) fn DefaultRunProfiles(&self) -> Value {
 		let State = &self.ApplicationState.Feature.MainThread.Testing;
 
-		let mut Profiles:serde_json::Map<String, Value> =
+		let mut Profiles: serde_json::Map<String, Value> =
 			serde_json::Map::new();
 
 		for Key in State.Profiles.Keys() {
@@ -19,7 +18,6 @@ impl MountainEnvironment {
 				.get("isDefault")
 				.and_then(Value::as_bool)
 				.unwrap_or(false)
-
 			{
 				continue;
 			}
@@ -63,7 +61,6 @@ impl MountainEnvironment {
 			if let Value::Array(List) = Profiles
 				.entry(ControllerID)
 				.or_insert_with(|| Value::Array(Vec::new()))
-
 			{
 				if !List.iter().any(|Each| Each == &ProfileIDValue) {
 					List.push(ProfileIDValue);
@@ -84,11 +81,8 @@ use Common::{
 	Testing,
 	Testing::QualityTesting as _,
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
 
 use super::super::super::super::{
@@ -98,7 +92,6 @@ use super::super::super::super::{
 	},
 	Helpers::TaskIDOf::Fn as TaskIDOf,
 };
-
 use crate::{
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,

@@ -47,42 +47,39 @@ use super::{InflightLimit, Registry};
 /// One entry removed from the in-flight table by [`Evict`].
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub(in crate::IPC::Cancellation) struct Evicted {
-
 	/// Correlation id of the evicted entry.
-	pub CorrelationID:String,
+	pub CorrelationID: String,
 
 	/// Command the evicted request was dispatching.
-	pub Command:String,
+	pub Command: String,
 
 	/// Session channel the evicted id belonged to.
-	pub Channel:String,
+	pub Channel: String,
 
 	/// Monotonic admission order assigned when it was registered.
-	pub Sequence:u64,
+	pub Sequence: u64,
 
 	/// Age of the entry at eviction, in milliseconds.
-	pub AgeMillis:u64,
+	pub AgeMillis: u64,
 }
 
 /// What one [`Evict`] call scanned and removed.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub(in crate::IPC::Cancellation) struct Report {
-
 	/// Entries present in the registry when the scan ran.
-	pub Scanned:usize,
+	pub Scanned: usize,
 
 	/// Entries that had to be removed to leave a slot for the new request.
-	pub Need:usize,
+	pub Need: usize,
 
 	/// Stale entries removed (cancelled token or older than `StaleAfter`).
-	pub StaleEvicted:Vec<Evicted>,
+	pub StaleEvicted: Vec<Evicted>,
 
 	/// Oldest live entries removed after the stale entries.
-	pub LiveEvicted:Vec<Evicted>,
+	pub LiveEvicted: Vec<Evicted>,
 }
 
 impl Report {
-
 	/// Total entries actually removed from the registry.
 	pub(in crate::IPC::Cancellation) fn Removed(&self) -> usize {
 		self.StaleEvicted.len() + self.LiveEvicted.len()
@@ -92,33 +89,31 @@ impl Report {
 /// One scanned in-flight entry, classified for eviction.
 #[derive(Debug, Clone)]
 struct Candidate {
+	Key: String,
 
-	Key:String,
+	Command: String,
 
-	Command:String,
+	Channel: String,
 
-	Channel:String,
+	Sequence: u64,
 
-	Sequence:u64,
+	AdmittedAt: u64,
 
-	AdmittedAt:u64,
-
-	Stale:bool,
+	Stale: bool,
 }
 
 /// Remove stale entries first, then the oldest live entries, only as many as
 /// needed to leave room for one new admission at `Limit`.
 pub(in crate::IPC::Cancellation) fn Evict(
-	Registry:&Registry::StateRegistryType,
+	Registry: &Registry::StateRegistryType,
 
-	Count:&AtomicUsize,
+	Count: &AtomicUsize,
 
-	Limit:usize,
+	Limit: usize,
 
-	Now:u64,
+	Now: u64,
 ) -> Report {
-
-	let mut Candidates:Vec<Candidate> = Vec::new();
+	let mut Candidates: Vec<Candidate> = Vec::new();
 
 	let _ = Registry.scan::<String, ()>(.., |Key, Entry| {
 		let Cancelled = Entry.Cancelled.Is_Cancelled();
@@ -126,17 +121,17 @@ pub(in crate::IPC::Cancellation) fn Evict(
 		let Age = Now.saturating_sub(Entry.AdmittedAt);
 
 		Candidates.push(Candidate {
-			Key:Key.clone(),
+			Key: Key.clone(),
 
-			Command:Entry.Command.clone(),
+			Command: Entry.Command.clone(),
 
-			Channel:Entry.Channel.clone(),
+			Channel: Entry.Channel.clone(),
 
-			Sequence:Entry.Sequence,
+			Sequence: Entry.Sequence,
 
-			AdmittedAt:Entry.AdmittedAt,
+			AdmittedAt: Entry.AdmittedAt,
 
-			Stale:Cancelled
+			Stale: Cancelled
 				|| Age >= InflightLimit::StaleAfter.as_millis() as u64,
 		});
 
@@ -152,21 +147,21 @@ pub(in crate::IPC::Cancellation) fn Evict(
 
 		Need,
 
-		StaleEvicted:Vec::new(),
+		StaleEvicted: Vec::new(),
 
-		LiveEvicted:Vec::new(),
+		LiveEvicted: Vec::new(),
 	};
 
 	if Need == 0 {
 		return Report;
 	}
 
-	let mut Stale:Vec<Candidate> =
+	let mut Stale: Vec<Candidate> =
 		Candidates.iter().filter(|Each| Each.Stale).cloned().collect();
 
 	Stale.sort_by_key(|Each| (Each.Sequence, Each.AdmittedAt));
 
-	let mut Live:Vec<Candidate> =
+	let mut Live: Vec<Candidate> =
 		Candidates.into_iter().filter(|Each| !Each.Stale).collect();
 
 	Live.sort_by_key(|Each| (Each.Sequence, Each.AdmittedAt));
@@ -195,15 +190,14 @@ pub(in crate::IPC::Cancellation) fn Evict(
 /// Remove one candidate if it is still present; decrement the shared count by
 /// one only when this call actually removed it.
 fn RemoveOne(
-	Registry:&Registry::StateRegistryType,
+	Registry: &Registry::StateRegistryType,
 
-	Count:&AtomicUsize,
+	Count: &AtomicUsize,
 
-	Candidate:Candidate,
+	Candidate: Candidate,
 
-	Now:u64,
+	Now: u64,
 ) -> Option<Evicted> {
-
 	Registry.remove(&Candidate.Key)?;
 
 	let _ = Count.try_update(Ordering::AcqRel, Ordering::Acquire, |N| {
@@ -213,13 +207,13 @@ fn RemoveOne(
 	let AgeMillis = Now.saturating_sub(Candidate.AdmittedAt);
 
 	Some(Evicted {
-		CorrelationID:Candidate.Key,
+		CorrelationID: Candidate.Key,
 
-		Command:Candidate.Command,
+		Command: Candidate.Command,
 
-		Channel:Candidate.Channel,
+		Channel: Candidate.Channel,
 
-		Sequence:Candidate.Sequence,
+		Sequence: Candidate.Sequence,
 
 		AgeMillis,
 	})
@@ -231,16 +225,15 @@ pub mod Diagnostics {
 	use std::sync::{Mutex, MutexGuard, OnceLock};
 
 	use ::Hosted::Execution::BestEffort::{Metrics, Outcome};
-
 	use ::Reactor::Ring;
 
 	use super::{Evicted, Report};
 
 	/// Maximum gap entries retained by the bounded ring.
-	pub const GAP_CAPACITY:usize = super::super::InflightLimit::GapCapacity;
+	pub const GAP_CAPACITY: usize = super::super::InflightLimit::GapCapacity;
 
 	/// Maximum bytes retained for one clipped text field.
-	pub const TEXT_LIMIT:usize = 160;
+	pub const TEXT_LIMIT: usize = 160;
 
 	/// Why a cancellation-table gap was recorded.
 	#[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -277,7 +270,7 @@ pub mod Diagnostics {
 		fn fmt(
 			&self,
 
-			Formatter:&mut std::fmt::Formatter<'_>,
+			Formatter: &mut std::fmt::Formatter<'_>,
 		) -> std::fmt::Result {
 			Formatter.write_str(self.as_str())
 		}
@@ -287,22 +280,22 @@ pub mod Diagnostics {
 	#[derive(Debug, Clone, PartialEq, Eq)]
 	pub struct Gap {
 		/// Why the gap was recorded.
-		pub kind:GapKind,
+		pub kind: GapKind,
 
 		/// Correlation id involved.
-		pub correlation_id:String,
+		pub correlation_id: String,
 
 		/// Command the request was dispatching.
-		pub command:String,
+		pub command: String,
 
 		/// Session channel derived from the correlation id.
-		pub channel:String,
+		pub channel: String,
 
 		/// Human-readable detail.
-		pub detail:String,
+		pub detail: String,
 
 		/// Monotonic per-process gap sequence.
-		pub sequence:u64,
+		pub sequence: u64,
 	}
 
 	/// Owned diagnostic snapshot of the cancellation table.
@@ -310,60 +303,60 @@ pub mod Diagnostics {
 	pub struct Snapshot {
 		/// Typed outcome counters (`delivered` admissions, `dropped`
 		/// evictions, `degraded` unregistered admissions).
-		pub metrics:Metrics,
+		pub metrics: Metrics,
 
 		/// Stale entries evicted at the ceiling.
-		pub evicted_stale:u64,
+		pub evicted_stale: u64,
 
 		/// Oldest live entries evicted at the ceiling.
-		pub evicted_live:u64,
+		pub evicted_live: u64,
 
 		/// Gap entries evicted from the bounded ring.
-		pub gaps_evicted:u64,
+		pub gaps_evicted: u64,
 
 		/// Retained gap entries, oldest-first.
-		pub last_gaps:Vec<Gap>,
+		pub last_gaps: Vec<Gap>,
 	}
 
 	/// Locked counters, per-kind eviction totals and the bounded gap ring.
 	struct State {
-		metrics:Metrics,
+		metrics: Metrics,
 
-		evicted_stale:u64,
+		evicted_stale: u64,
 
-		evicted_live:u64,
+		evicted_live: u64,
 
-		gaps:Ring<Gap>,
+		gaps: Ring<Gap>,
 
-		gap_sequence:u64,
+		gap_sequence: u64,
 	}
 
 	/// Process-wide or locally owned cancellation diagnostics.
 	pub struct Recorder {
-		state:Mutex<State>,
+		state: Mutex<State>,
 	}
 
 	impl Recorder {
 		/// Build empty diagnostics with the default bounded gap ring.
 		pub fn New() -> Self {
 			Self {
-				state:Mutex::new(State {
-					metrics:Metrics::new(),
+				state: Mutex::new(State {
+					metrics: Metrics::new(),
 
-					evicted_stale:0,
+					evicted_stale: 0,
 
-					evicted_live:0,
+					evicted_live: 0,
 
-					gaps:Ring::new(GAP_CAPACITY),
+					gaps: Ring::new(GAP_CAPACITY),
 
-					gap_sequence:0,
+					gap_sequence: 0,
 				}),
 			}
 		}
 
 		/// The process-wide diagnostics shared by every `Admit` call.
 		pub fn Shared() -> &'static Self {
-			static SHARED:OnceLock<Recorder> = OnceLock::new();
+			static SHARED: OnceLock<Recorder> = OnceLock::new();
 
 			SHARED.get_or_init(Self::New)
 		}
@@ -379,34 +372,34 @@ pub mod Diagnostics {
 
 		/// Append one bounded gap, clipping its text fields.
 		fn PushGap(
-			State:&mut State,
+			State: &mut State,
 
-			Kind:GapKind,
+			Kind: GapKind,
 
-			CorrelationID:&str,
+			CorrelationID: &str,
 
-			Command:&str,
+			Command: &str,
 
-			Channel:&str,
+			Channel: &str,
 
-			Detail:&str,
+			Detail: &str,
 		) {
 			State.gap_sequence = State.gap_sequence.saturating_add(1);
 
 			let Sequence = State.gap_sequence;
 
 			let _ = State.gaps.push(Gap {
-				kind:Kind,
+				kind: Kind,
 
-				correlation_id:Clip(CorrelationID, TEXT_LIMIT),
+				correlation_id: Clip(CorrelationID, TEXT_LIMIT),
 
-				command:Clip(Command, TEXT_LIMIT),
+				command: Clip(Command, TEXT_LIMIT),
 
-				channel:Clip(Channel, TEXT_LIMIT),
+				channel: Clip(Channel, TEXT_LIMIT),
 
-				detail:Clip(Detail, TEXT_LIMIT),
+				detail: Clip(Detail, TEXT_LIMIT),
 
-				sequence:Sequence,
+				sequence: Sequence,
 			});
 		}
 
@@ -415,33 +408,28 @@ pub mod Diagnostics {
 		pub fn RecordAdmitted(&self) {
 			let mut State = self.Lock();
 
-			State.metrics.record(&Outcome::Delivered { value:() });
+			State.metrics.record(&Outcome::Delivered { value: () });
 		}
 
 		/// Count every entry an [`super::Evict`] call actually removed and
 		/// record one gap per entry.
-		pub fn RecordEviction(&self, Report:&Report) {
+		pub fn RecordEviction(&self, Report: &Report) {
 			let mut State = self.Lock();
 
 			for Each in &Report.StaleEvicted {
 				State.evicted_stale = State.evicted_stale.saturating_add(1);
 
 				State.metrics.record(&Outcome::<()>::Dropped {
-					reason:"stale in-flight entry evicted at capacity"
+					reason: "stale in-flight entry evicted at capacity"
 						.to_string(),
 				});
 
 				Self::PushGap(
 					&mut State,
-
 					GapKind::StaleEvicted,
-
 					&Each.CorrelationID,
-
 					&Each.Command,
-
 					&Each.Channel,
-
 					&StaleDetail(Each),
 				);
 			}
@@ -450,21 +438,16 @@ pub mod Diagnostics {
 				State.evicted_live = State.evicted_live.saturating_add(1);
 
 				State.metrics.record(&Outcome::<()>::Dropped {
-					reason:"oldest live in-flight entry evicted at capacity"
+					reason: "oldest live in-flight entry evicted at capacity"
 						.to_string(),
 				});
 
 				Self::PushGap(
 					&mut State,
-
 					GapKind::LiveEvicted,
-
 					&Each.CorrelationID,
-
 					&Each.Command,
-
 					&Each.Channel,
-
 					&LiveDetail(Each),
 				);
 			}
@@ -475,33 +458,28 @@ pub mod Diagnostics {
 		pub fn RecordDegraded(
 			&self,
 
-			CorrelationID:&str,
+			CorrelationID: &str,
 
-			Command:&str,
+			Command: &str,
 
-			Channel:&str,
+			Channel: &str,
 
-			Detail:&str,
+			Detail: &str,
 		) {
 			let mut State = self.Lock();
 
 			State.metrics.record(&Outcome::Degraded {
-				value:(),
+				value: (),
 
-				fallback:"admitted without cancel binding".to_string(),
+				fallback: "admitted without cancel binding".to_string(),
 			});
 
 			Self::PushGap(
 				&mut State,
-
 				GapKind::AdmissionDegraded,
-
 				CorrelationID,
-
 				Command,
-
 				Channel,
-
 				Detail,
 			);
 		}
@@ -511,32 +489,27 @@ pub mod Diagnostics {
 		pub fn RecordReplaced(
 			&self,
 
-			CorrelationID:&str,
+			CorrelationID: &str,
 
-			Command:&str,
+			Command: &str,
 
-			Channel:&str,
+			Channel: &str,
 
-			ReplacedCommand:&str,
+			ReplacedCommand: &str,
 		) {
 			let mut State = self.Lock();
 
 			State.metrics.record(&Outcome::<()>::Dropped {
-				reason:"duplicate correlation id replaced in-flight entry"
+				reason: "duplicate correlation id replaced in-flight entry"
 					.to_string(),
 			});
 
 			Self::PushGap(
 				&mut State,
-
 				GapKind::EntryReplaced,
-
 				CorrelationID,
-
 				Command,
-
 				Channel,
-
 				&format!(
 					"duplicate correlation id replaced in-flight command '{}'; \
 					 the prior request lost its cancel binding",
@@ -550,15 +523,15 @@ pub mod Diagnostics {
 			let State = self.Lock();
 
 			Snapshot {
-				metrics:State.metrics,
+				metrics: State.metrics,
 
-				evicted_stale:State.evicted_stale,
+				evicted_stale: State.evicted_stale,
 
-				evicted_live:State.evicted_live,
+				evicted_live: State.evicted_live,
 
-				gaps_evicted:State.gaps.dropped(),
+				gaps_evicted: State.gaps.dropped(),
 
-				last_gaps:State.gaps.iter().cloned().collect(),
+				last_gaps: State.gaps.iter().cloned().collect(),
 			}
 		}
 	}
@@ -577,16 +550,15 @@ pub mod Diagnostics {
 	pub fn Snapshot() -> Snapshot { Shared().Snapshot() }
 
 	/// Detail text for a stale eviction.
-	fn StaleDetail(Each:&Evicted) -> String {
+	fn StaleDetail(Each: &Evicted) -> String {
 		format!(
 			"stale in-flight entry evicted at capacity (sequence={}, age_ms={})",
-
 			Each.Sequence, Each.AgeMillis
 		)
 	}
 
 	/// Detail text for a live eviction.
-	fn LiveDetail(Each:&Evicted) -> String {
+	fn LiveDetail(Each: &Evicted) -> String {
 		format!(
 			"oldest live in-flight entry evicted at capacity (sequence={}, \
 			 age_ms={}); request continues without cancel binding",
@@ -596,7 +568,7 @@ pub mod Diagnostics {
 
 	/// Clip `Value` to at most `Limit` bytes on a character boundary, appending
 	/// an ellipsis when truncated.
-	fn Clip(Value:&str, Limit:usize) -> String {
+	fn Clip(Value: &str, Limit: usize) -> String {
 		if Value.len() <= Limit {
 			return Value.to_string();
 		}
@@ -623,7 +595,6 @@ mod Test {
 	};
 
 	use bbtree::BBTreeMap;
-
 	use Hosted::Time::Cancellation;
 
 	use super::{
@@ -633,22 +604,22 @@ mod Test {
 	};
 
 	fn Entry(
-		Command:&str,
+		Command: &str,
 
-		Cancelled:bool,
+		Cancelled: bool,
 
-		AdmittedAt:u64,
+		AdmittedAt: u64,
 
-		Sequence:u64,
+		Sequence: u64,
 	) -> InFlight::StateInFlight {
 		InFlight::StateInFlight {
-			Command:Command.to_string(),
+			Command: Command.to_string(),
 
-			Channel:"wind".to_string(),
+			Channel: "wind".to_string(),
 
-			Cancelled:Token(Cancelled),
+			Cancelled: Token(Cancelled),
 
-			Bound:Arc::new(Mutex::new(Target::Enum::Unbound)),
+			Bound: Arc::new(Mutex::new(Target::Enum::Unbound)),
 
 			Sequence,
 
@@ -657,7 +628,7 @@ mod Test {
 	}
 
 	/// One cooperative token, cancelled when `Cancelled` is true.
-	fn Token(Cancelled:bool) -> Cancellation {
+	fn Token(Cancelled: bool) -> Cancellation {
 		let Token = Cancellation::New();
 
 		if Cancelled {
@@ -679,19 +650,15 @@ mod Test {
 				as u64,
 		);
 
-		let Registry:Registry::StateRegistryType = Arc::new(BBTreeMap::new());
+		let Registry: Registry::StateRegistryType = Arc::new(BBTreeMap::new());
 
 		let Count = Arc::new(AtomicUsize::new(0));
 
 		let Entries = [
 			("wind-stale-cancelled", Entry("search", true, Now, 1)),
-
 			("wind-stale-aged", Entry("git", false, Old, 2)),
-
 			("wind-live-1", Entry("file", false, Now, 3)),
-
 			("wind-live-2", Entry("file", false, Now, 4)),
-
 			("wind-live-3", Entry("file", false, Now, 5)),
 		];
 
@@ -714,7 +681,6 @@ mod Test {
 		for Key in ["wind-stale-cancelled", "wind-stale-aged"] {
 			assert!(
 				!Registry.contains_key(Key),
-
 				"stale entry {Key} must be reclaimed"
 			);
 		}
@@ -725,16 +691,13 @@ mod Test {
 					.read(Key, |_, Each| Each.Cancelled.clone())
 					.expect("live entry must stay registered")
 					.Is_Cancelled(),
-
 				"eviction must not cancel live token for {Key}"
 			);
 		}
 
 		assert_eq!(
 			Count.load(Ordering::SeqCst),
-
 			3,
-
 			"count must drop by exactly the two removed entries"
 		);
 
@@ -764,7 +727,7 @@ mod Test {
 	fn oldest_live_entry_is_evicted_only_when_no_stale_and_counted() {
 		let Now = Hosted::Time::Now_Millis::Fn();
 
-		let Registry:Registry::StateRegistryType = Arc::new(BBTreeMap::new());
+		let Registry: Registry::StateRegistryType = Arc::new(BBTreeMap::new());
 
 		let Count = Arc::new(AtomicUsize::new(0));
 
@@ -774,20 +737,19 @@ mod Test {
 			Registry
 				.insert(
 					"wind-oldest".to_string(),
-
-					(|Command:&str, Token:Cancellation, Sequence:u64| {
+					(|Command: &str, Token: Cancellation, Sequence: u64| {
 						InFlight::StateInFlight {
-							Command:Command.to_string(),
+							Command: Command.to_string(),
 
-							Channel:"wind".to_string(),
+							Channel: "wind".to_string(),
 
-							Cancelled:Token,
+							Cancelled: Token,
 
-							Bound:Arc::new(Mutex::new(Target::Enum::Unbound)),
+							Bound: Arc::new(Mutex::new(Target::Enum::Unbound)),
 
 							Sequence,
 
-							AdmittedAt:Now,
+							AdmittedAt: Now,
 						}
 					})("workbench", OldestToken.clone(), 1),
 				)
@@ -799,7 +761,6 @@ mod Test {
 				Registry
 					.insert(
 						format!("wind-live-{Sequence}"),
-
 						Entry("file", false, Now, Sequence),
 					)
 					.is_ok()
@@ -865,7 +826,6 @@ mod Test {
 
 		assert_eq!(
 			Snapshot.last_gaps[0].kind,
-
 			DiagnosticsModule::GapKind::LiveEvicted
 		);
 
@@ -884,11 +844,8 @@ mod Test {
 
 		Recorder.RecordDegraded(
 			"wind-degraded",
-
 			"file",
-
 			"wind",
-
 			"in-flight table insert failed",
 		);
 
@@ -897,11 +854,8 @@ mod Test {
 		for Index in 0..(InflightLimit::GapCapacity as u64 + Extra) {
 			Recorder.RecordReplaced(
 				&format!("wind-dup-{Index}"),
-
 				"file",
-
 				"wind",
-
 				"file",
 			);
 		}
@@ -912,7 +866,6 @@ mod Test {
 
 		assert_eq!(
 			Snapshot.metrics.dropped,
-
 			InflightLimit::GapCapacity as u64 + Extra
 		);
 
@@ -922,7 +875,6 @@ mod Test {
 
 		assert_eq!(
 			Recorder.Snapshot().last_gaps.len(),
-
 			Snapshot.last_gaps.len()
 		);
 	}
@@ -949,7 +901,6 @@ mod Test {
 
 		assert_eq!(
 			DiagnosticsModule::Snapshot(),
-
 			DiagnosticsModule::Shared().Snapshot()
 		);
 	}

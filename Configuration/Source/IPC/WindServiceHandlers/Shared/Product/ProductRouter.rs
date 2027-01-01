@@ -7,9 +7,9 @@
 //!   - `product:getProductConfiguration()`: the full `product.json` document
 //!     from the application root, overlaid with the identity fields resolved
 //!     from the frozen product descriptor (`Surface::Freezes`, preferring the
-//!     row matching `ProductFlavor`) and the runtime `Product*` override by
-//!     the one `Identity` owner (`Identity::Overlay`), whose field set comes
-//!     from the generated `Common::Generated::ProductIdentity::Identity_Fields`
+//!     row matching `ProductFlavor`) and the runtime `Product*` override by the
+//!     one `Identity` owner (`Identity::Overlay`), whose field set comes from
+//!     the generated `Common::Generated::ProductIdentity::Identity_Fields`
 //!     projection; the overlay object alone when `product.json` is absent,
 //!     unreadable or not a JSON object;
 //!   - `product:getSystemVersion()`: the host OS version string from
@@ -62,7 +62,6 @@ mod Test {
 
 		assert!(
 			Version.as_str().is_some_and(|Text| !Text.is_empty()),
-
 			"{Version}"
 		);
 

@@ -1,8 +1,7 @@
 //! # WindowDialogs::Dialog::ShowOpenDialog::DefaultPath_Of: default path reader
 
 /// Converts the ext-host `defaultUri`/DTO `defaultPath` into a path string.
-pub(crate) fn Fn(Options:&Value) -> Option<String> {
-
+pub(crate) fn Fn(Options: &Value) -> Option<String> {
 	if let Some(Path) = M!(Options |> Key("defaultPath") |> Texted) {
 		if !Path.is_empty() {
 			return Some(Path.to_string());

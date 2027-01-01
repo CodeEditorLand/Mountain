@@ -4,8 +4,7 @@
 ///
 /// No platform signal for CPU speed limits is available to this module, so the
 /// sender is exposed for a future native probe; see the module limits.
-pub async fn Fn(Limit:f64) {
-
+pub async fn Fn(Limit: f64) {
 	#[cfg(feature = "ReactorBestEffort")]
 	{
 		crate::IPC::WindServiceHandlers::Shared::Utilities::ReactorNotify::Notify(
@@ -21,9 +20,7 @@ pub async fn Fn(Limit:f64) {
 	{
 		match Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
-
 			"ExtHostPower$onDidChangeSpeedLimit".to_string(),
-
 			json!([Limit]),
 		)
 		.await
@@ -33,9 +30,7 @@ pub async fn Fn(Limit:f64) {
 			Err(Error) => {
 				crate::dev_log!(
 					"ipc",
-
 					"warn: [SkyEmit] Cocoon notification failed: {:?}",
-
 					Error
 				);
 			},

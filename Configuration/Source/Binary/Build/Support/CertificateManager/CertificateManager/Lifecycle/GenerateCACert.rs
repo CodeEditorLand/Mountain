@@ -11,7 +11,6 @@
 //! - Key generation or signing failures propagate as `anyhow::Error`.
 
 impl CertificateManagerCertificateManager {
-
 	/// Generate a new self-signed CA certificate
 	///
 	/// Returns (certificate PEM, private key PEM) tuple.
@@ -39,9 +38,7 @@ impl CertificateManagerCertificateManager {
 
 		params.not_before = rcgen::date_time_ymd(
 			now.format("%Y").to_string().parse::<i32>().unwrap_or(2024),
-
 			now.format("%m").to_string().parse::<u8>().unwrap_or(1),
-
 			now.format("%d").to_string().parse::<u8>().unwrap_or(1),
 		);
 
@@ -49,17 +46,13 @@ impl CertificateManagerCertificateManager {
 
 		params.not_after = rcgen::date_time_ymd(
 			expiry.format("%Y").to_string().parse::<i32>().unwrap_or(2025),
-
 			expiry.format("%m").to_string().parse::<u8>().unwrap_or(1),
-
 			expiry.format("%d").to_string().parse::<u8>().unwrap_or(1),
 		);
 
 		params.key_usages = vec![
 			rcgen::KeyUsagePurpose::DigitalSignature,
-
 			rcgen::KeyUsagePurpose::KeyCertSign,
-
 			rcgen::KeyUsagePurpose::CrlSign,
 		];
 
@@ -81,5 +74,4 @@ impl CertificateManagerCertificateManager {
 use anyhow::Result;
 
 use super::super::CertificateManagerCertificateManager;
-
 use crate::dev_log;

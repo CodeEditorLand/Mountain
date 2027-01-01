@@ -14,10 +14,7 @@
 //! - A value name containing the literal text `REG_` is not parsed.
 
 /// Parses `reg query` output into `name -> (type, data)` rows.
-pub(crate) fn Fn(
-	Text:&str,
-) -> BBTreeMap<String, (String, String)> {
-
+pub(crate) fn Fn(Text: &str) -> BBTreeMap<String, (String, String)> {
 	let mut Rows = BBTreeMap::new();
 
 	for Line in Text.lines() {
@@ -43,7 +40,6 @@ pub(crate) fn Fn(
 
 		Rows.insert(
 			Name.to_string(),
-
 			(Type.to_string(), Right[Type_End..].trim_start().to_string()),
 		);
 	}
@@ -67,19 +63,16 @@ HKEY_CURRENT_USER\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settin
 
 		assert_eq!(
 			Parsed.get("ProxyEnable"),
-
 			Some(&(String::from("DWORD"), String::from("0x1")))
 		);
 
 		assert_eq!(
 			Parsed.get("ProxyServer").map(|(_, Data)| Data.as_str()),
-
 			Some("http=10.0.0.1:3128;https=10.0.0.2:8443")
 		);
 
 		assert_eq!(
 			Parsed.get("ProxyOverride").map(|(_, Data)| Data.as_str()),
-
 			Some("<local>;*.internal")
 		);
 
@@ -102,7 +95,6 @@ HKEY_CURRENT_USER\\Environment
 			Parsed
 				.get("Path")
 				.map(|(Type, Data)| (Type.as_str(), Data.as_str())),
-
 			Some(("EXPAND_SZ", "%USERPROFILE%\\bin"))
 		);
 	}

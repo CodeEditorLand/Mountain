@@ -4,7 +4,6 @@
 /// navigation-history reactor.
 #[test]
 fn test_round_trip_reactor() {
-
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -31,7 +30,6 @@ fn test_round_trip_reactor() {
 
 		assert_eq!(
 			State.GetStack(),
-
 			vec!["a".to_string(), "b".to_string(), "c".to_string()]
 		);
 

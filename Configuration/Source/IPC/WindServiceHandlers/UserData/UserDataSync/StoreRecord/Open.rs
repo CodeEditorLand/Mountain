@@ -2,7 +2,6 @@
 
 /// Opens the shared Land sync store record.
 pub fn Fn() -> Result<Hosted::Persistence::Store::Store, String> {
-
 	let Root = super::super::StoreRoot::Fn::Fn();
 
 	let Text = Root.to_string_lossy();
@@ -13,8 +12,9 @@ pub fn Fn() -> Result<Hosted::Persistence::Store::Store, String> {
 
 	Hosted::Persistence::Store::Store::Open(
 		&Root,
-
-		Hosted::Persistence::Options::Options::New(super::super::StoreRoot::Schema::Const),
+		Hosted::Persistence::Options::Options::New(
+			super::super::StoreRoot::Schema::Const,
+		),
 	)
 	.map_err(|Error| Error.to_string())
 }

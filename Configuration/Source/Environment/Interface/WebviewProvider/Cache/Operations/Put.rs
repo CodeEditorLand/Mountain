@@ -1,8 +1,7 @@
 //! # LibraryMountain::Environment::Interface::WebviewProvider::Cache::Operations::Put: leaf
 
 /// Stores `HTML` for the pair, evicting the oldest entry at capacity.
-pub(crate) fn Fn(ExtensionIdentifier:&str, ViewType:&str, HTML:&str) {
-
+pub(crate) fn Fn(ExtensionIdentifier: &str, ViewType: &str, HTML: &str) {
 	let Ok(mut Guard) = Cache().lock() else {
 		return;
 	};
@@ -14,7 +13,6 @@ pub(crate) fn Fn(ExtensionIdentifier:&str, ViewType:&str, HTML:&str) {
 			.iter()
 			.min_by_key(|(_, Entry)| Entry.StoredAt)
 			.map(|(Key, _)| Key.clone())
-
 		{
 			let _ = Guard.remove(&OldestKey);
 		}
@@ -24,10 +22,9 @@ pub(crate) fn Fn(ExtensionIdentifier:&str, ViewType:&str, HTML:&str) {
 	// older entry; the cache is best-effort
 	let _ = Guard.insert(
 		Key,
-
 		Entry {
-			HTML:HTML.to_string(),
-			StoredAt:Hosted::Time::Now_Millis::Fn(),
+			HTML: HTML.to_string(),
+			StoredAt: Hosted::Time::Now_Millis::Fn(),
 		},
 	);
 }
@@ -44,6 +41,4 @@ use super::{
 	Get::Fn as Get,
 	KeyOf::Fn as KeyOf,
 };
-
 use self::Fn as Put;
-

@@ -1,8 +1,7 @@
 //! # LibraryMountain::Environment::Runtime::TerminalProvider::Providers::Requests::HasTerminalProfileProvider: leaf
 
 /// Returns whether a terminal-profile provider is registered for `ProviderID`.
-pub(crate) fn Fn(Environment:&MountainEnvironment, ProviderID:&str) -> bool {
-
+pub(crate) fn Fn(Environment: &MountainEnvironment, ProviderID: &str) -> bool {
 	Environment
 		.ApplicationState
 		.Extension
@@ -10,15 +9,15 @@ pub(crate) fn Fn(Environment:&MountainEnvironment, ProviderID:&str) -> bool {
 		.GetProviders()
 		.values()
 		.any(|DTO| {
-			matches!(DTO.ProviderType, ProviderType::DTOProviderType::TerminalProfile)
-
-				&& DTO
-					.Options
-					.as_ref()
-					.and_then(|Options| Options.get("providerId"))
-					.and_then(Value::as_str)
-
-					== Some(ProviderID)
+			matches!(
+				DTO.ProviderType,
+				ProviderType::DTOProviderType::TerminalProfile
+			) && DTO
+				.Options
+				.as_ref()
+				.and_then(|Options| Options.get("providerId"))
+				.and_then(Value::as_str)
+				== Some(ProviderID)
 		})
 }
 
@@ -35,11 +34,8 @@ use Common::{
 	LanguageFeature::DTO::ProviderType,
 	Services::Surface::Terminal::Provider::TerminalProviderTrait as _,
 };
-
 use async_trait::async_trait;
-
 use parking_lot::Mutex;
-
 use portable_pty::{
 	CommandBuilder,
 	MasterPty,
@@ -47,18 +43,14 @@ use portable_pty::{
 	PtySize,
 	PtySystem,
 };
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use tokio::sync::mpsc as TokioMPSC;
 
 use super::super::super::super::super::super::{
 	MountainEnvironment::MountainEnvironment,
 	Utility,
 };
-
 use crate::{
 	ApplicationState::DTO::{
 		Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,

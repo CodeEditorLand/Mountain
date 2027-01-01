@@ -2,14 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - Every row of `CommandDescriptor::All::Domain::Fn()` is registered
-//!   under id = `wire`, plane `Wind`, mechanism `Descriptor`, namespace/name
-//!   split at the first `:` (falling back to the last `.`), a signature
-//!   synthesized from the descriptor's declared `ArgSpec` rows (parameter name
-//!   verbatim, type = declared `ArgKind` label, optional = not required, never
-//!   rest) and its `result_layout` as the verbatim return text, contract,
-//!   capability and fallback copied verbatim from the descriptor, empty
-//!   provider and source `CommandDescriptor::Domain`.
+//! - Every row of `CommandDescriptor::All::Domain::Fn()` is registered under id
+//!   = `wire`, plane `Wind`, mechanism `Descriptor`, namespace/name split at
+//!   the first `:` (falling back to the last `.`), a signature synthesized from
+//!   the descriptor's declared `ArgSpec` rows (parameter name verbatim, type =
+//!   declared `ArgKind` label, optional = not required, never rest) and its
+//!   `result_layout` as the verbatim return text, contract, capability and
+//!   fallback copied verbatim from the descriptor, empty provider and source
+//!   `CommandDescriptor::Domain`.
 //! - The signature's return kind is `ReturnKind::Classify(result_layout)` and
 //!   `raw` is the synthesized text `wire(params): result_layout`.
 //! - Rows are inserted through `Merge`, so the first descriptor registered for
@@ -38,7 +38,6 @@
 //!   rule as `Reverse` transport rows).
 //! - Declared metadata is not behavioural proof.
 
-
 use Reactor::Schema::{
 	Descriptor,
 	Mechanism,
@@ -52,26 +51,24 @@ use super::Merge::Merge;
 
 /// Register every compiled domain command descriptor into `Into` (first id
 /// wins). Records no routing provenance.
-pub fn Collect(Into:&mut BBTreeMap<String, Descriptor>) {
-
+pub fn Collect(Into: &mut BBTreeMap<String, Descriptor>) {
 	for Command in crate::IPC::CommandDescriptor::All::Domain::Fn() {
 		let (Namespace, Name) = Split_Wire(Command.wire);
 
 		Merge(
 			Into,
-
 			Descriptor {
-				id:Command.wire.to_string(),
-				plane:Plane::Wind,
-				mechanism:Mechanism::Descriptor,
-				namespace:Namespace,
-				name:Name,
-				signature:Some(Signature_Of(Command)),
-				contract:Command.contract,
-				capability:Some(Command.capability),
-				fallback:Some(Command.fallback),
-				provider:String::new(),
-				source:"CommandDescriptor::Domain".to_string(),
+				id: Command.wire.to_string(),
+				plane: Plane::Wind,
+				mechanism: Mechanism::Descriptor,
+				namespace: Namespace,
+				name: Name,
+				signature: Some(Signature_Of(Command)),
+				contract: Command.contract,
+				capability: Some(Command.capability),
+				fallback: Some(Command.fallback),
+				provider: String::new(),
+				source: "CommandDescriptor::Domain".to_string(),
 			},
 		);
 	}
@@ -79,8 +76,7 @@ pub fn Collect(Into:&mut BBTreeMap<String, Descriptor>) {
 
 /// Split a domain wire string into namespace and name at the first `:`, else
 /// the last `.`.
-pub fn Split_Wire(Wire:&str) -> (String, String) {
-
+pub fn Split_Wire(Wire: &str) -> (String, String) {
 	if let Some(Colon) = Wire.find(':') {
 		return (Wire[..Colon].to_string(), Wire[Colon + 1..].to_string());
 	}
@@ -94,9 +90,8 @@ pub fn Split_Wire(Wire:&str) -> (String, String) {
 
 /// The declared type label of one domain argument kind.
 pub fn Arg_Type(
-	Kind:crate::IPC::CommandDescriptor::ArgKind::ArgumentKind,
+	Kind: crate::IPC::CommandDescriptor::ArgKind::ArgumentKind,
 ) -> &'static str {
-
 	use crate::IPC::CommandDescriptor::ArgKind::ArgumentKind;
 
 	match Kind {
@@ -118,23 +113,22 @@ pub fn Arg_Type(
 pub fn Signature_Of(
 	Command:&crate::IPC::CommandDescriptor::CommandDescriptor::CommandDescriptor,
 ) -> Signature {
-
-	let Params:Vec<Param> = Command
+	let Params: Vec<Param> = Command
 		.args
 		.iter()
 		.map(|Argument| {
 			Param {
-				name:Argument.name.to_string(),
-				ty:Arg_Type(Argument.kind).to_string(),
-				optional:!Argument.required,
-				rest:false,
+				name: Argument.name.to_string(),
+				ty: Arg_Type(Argument.kind).to_string(),
+				optional: !Argument.required,
+				rest: false,
 			}
 		})
 		.collect();
 
 	let Returns = Command.result_layout.to_string();
 
-	let Rendered:Vec<String> = Params
+	let Rendered: Vec<String> = Params
 		.iter()
 		.map(|Param| {
 			let Optional = if Param.optional { "?" } else { "" };
@@ -150,13 +144,13 @@ pub fn Signature_Of(
 	let Raw = format!("{}({}): {}", Command.wire, Rendered.join(", "), Returns);
 
 	Signature {
-		params:Params,
+		params: Params,
 
-		return_kind:ReturnKind::Classify(&Returns),
+		return_kind: ReturnKind::Classify(&Returns),
 
-		returns:Returns,
+		returns: Returns,
 
-		raw:Raw,
+		raw: Raw,
 	}
 }
 

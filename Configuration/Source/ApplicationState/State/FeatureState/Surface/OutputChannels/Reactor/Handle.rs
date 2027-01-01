@@ -6,7 +6,6 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
-
 use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
 
 use super::{
@@ -16,7 +15,7 @@ use super::{
 };
 
 /// Bounded capacity of the output channels actor's command mailbox.
-pub(super) const CommandCapacity:usize = 64;
+pub(super) const CommandCapacity: usize = 64;
 
 /// Cheaply cloneable handle to the output channels reactor.
 ///
@@ -26,21 +25,19 @@ pub(super) const CommandCapacity:usize = 64;
 /// immutable snapshot.
 #[derive(Clone)]
 pub struct Handle {
-
 	/// Latest immutable snapshot of the channel table.
-	Snapshot:Latest<Arc<SnapshotMap>>,
+	Snapshot: Latest<Arc<SnapshotMap>>,
 
 	/// Handle to the lazily started actor. Shared across clones through `Arc`
 	/// so concurrent first writes initialize it exactly once.
-	Actor:Arc<OnceCell<ReactorHandle<Command>>>,
+	Actor: Arc<OnceCell<ReactorHandle<Command>>>,
 
 	/// Async gate that orders write commands issued through this handle (and
 	/// its clones). Never taken by readers.
-	WriteGate:Arc<AsyncMutex<()>>,
+	WriteGate: Arc<AsyncMutex<()>>,
 }
 
 impl Handle {
-
 	/// Creates a handle whose snapshot is an empty channel table.
 	///
 	/// Does not spawn a task, so it is safe to call outside a Tokio runtime
@@ -48,11 +45,11 @@ impl Handle {
 	/// The actor starts lazily on the first async write.
 	pub fn new() -> Self {
 		Self {
-			Snapshot:Latest::new(Arc::new(SnapshotMap::new())),
+			Snapshot: Latest::new(Arc::new(SnapshotMap::new())),
 
-			Actor:Arc::new(OnceCell::new()),
+			Actor: Arc::new(OnceCell::new()),
 
-			WriteGate:Arc::new(AsyncMutex::new(())),
+			WriteGate: Arc::new(AsyncMutex::new(())),
 		}
 	}
 
@@ -60,11 +57,11 @@ impl Handle {
 	///
 	/// No mutex is taken and the map is not cloned; the closure borrows the
 	/// snapshot directly for its duration.
-	pub fn Read<R>(&self, Access:impl FnOnce(&SnapshotMap) -> R) -> R {
+	pub fn Read<R>(&self, Access: impl FnOnce(&SnapshotMap) -> R) -> R {
 		let Snapshot = self.Snapshot.borrow();
 
 		Access({
-			let Eliminated:&SnapshotMap = &**Snapshot;
+			let Eliminated: &SnapshotMap = &**Snapshot;
 
 			Eliminated
 		})
@@ -78,7 +75,11 @@ impl Handle {
 	}
 
 	/// Inserts or replaces a channel row through the owning actor.
-	pub async fn AddOrUpdate(&self, id:String, channel:OutputChannelStateDTO) {
+	pub async fn AddOrUpdate(
+		&self,
+		id: String,
+		channel: OutputChannelStateDTO,
+	) {
 		let _ = self
 			.Dispatch(|reply| Command::AddOrUpdate { id, channel, reply })
 			.await;
@@ -89,9 +90,9 @@ impl Handle {
 	pub async fn AddIfAbsent(
 		&self,
 
-		id:String,
+		id: String,
 
-		channel:OutputChannelStateDTO,
+		channel: OutputChannelStateDTO,
 	) -> bool {
 		self.Dispatch(|reply| Command::AddIfAbsent { id, channel, reply })
 			.await
@@ -99,9 +100,9 @@ impl Handle {
 	}
 
 	/// Removes a channel row through the owning actor.
-	pub async fn Remove(&self, id:&str) {
+	pub async fn Remove(&self, id: &str) {
 		let _ = self
-			.Dispatch(|reply| Command::Remove { id:id.to_string(), reply })
+			.Dispatch(|reply| Command::Remove { id: id.to_string(), reply })
 			.await;
 	}
 
@@ -111,7 +112,7 @@ impl Handle {
 	}
 
 	/// Inserts a default row when absent and sets its name only when empty.
-	pub async fn Register(&self, id:String, name:String) {
+	pub async fn Register(&self, id: String, name: String) {
 		let _ =
 			self.Dispatch(|reply| Command::Register { id, name, reply }).await;
 	}
@@ -119,7 +120,7 @@ impl Handle {
 	/// Inserts a default row when absent and retains appended text in it.
 	///
 	/// Empty ids and empty text are ignored, matching the RPC retention helper.
-	pub async fn RecordAppend(&self, id:&str, text:&str) {
+	pub async fn RecordAppend(&self, id: &str, text: &str) {
 		if id.is_empty() || text.is_empty() {
 			return;
 		}
@@ -127,8 +128,8 @@ impl Handle {
 		let _ = self
 			.Dispatch(|reply| {
 				Command::RecordAppend {
-					id:id.to_string(),
-					text:text.to_string(),
+					id: id.to_string(),
+					text: text.to_string(),
 					reply,
 				}
 			})
@@ -137,11 +138,11 @@ impl Handle {
 
 	/// Appends to an existing channel buffer with the provider's 10 MB trim.
 	/// Returns `Some(())` when the channel existed, `None` otherwise.
-	pub async fn AppendContent(&self, id:&str, value:&str) -> Option<()> {
+	pub async fn AppendContent(&self, id: &str, value: &str) -> Option<()> {
 		self.Dispatch(|reply| {
 			Command::AppendContent {
-				id:id.to_string(),
-				value:value.to_string(),
+				id: id.to_string(),
+				value: value.to_string(),
 				reply,
 			}
 		})
@@ -151,11 +152,11 @@ impl Handle {
 
 	/// Replaces an existing channel buffer. Returns `Some(())` when the
 	/// channel existed, `None` otherwise.
-	pub async fn ReplaceContent(&self, id:&str, value:&str) -> Option<()> {
+	pub async fn ReplaceContent(&self, id: &str, value: &str) -> Option<()> {
 		self.Dispatch(|reply| {
 			Command::ReplaceContent {
-				id:id.to_string(),
-				value:value.to_string(),
+				id: id.to_string(),
+				value: value.to_string(),
 				reply,
 			}
 		})
@@ -165,9 +166,9 @@ impl Handle {
 
 	/// Clears an existing channel buffer. Returns `Some(())` when the channel
 	/// existed, `None` otherwise.
-	pub async fn ClearContent(&self, id:&str) -> Option<()> {
+	pub async fn ClearContent(&self, id: &str) -> Option<()> {
 		self.Dispatch(|reply| {
-			Command::ClearContent { id:id.to_string(), reply }
+			Command::ClearContent { id: id.to_string(), reply }
 		})
 		.await
 		.flatten()
@@ -175,9 +176,9 @@ impl Handle {
 
 	/// Sets an existing channel's visibility flag. Returns `Some(())` when the
 	/// channel existed, `None` otherwise.
-	pub async fn SetVisibility(&self, id:&str, visible:bool) -> Option<()> {
+	pub async fn SetVisibility(&self, id: &str, visible: bool) -> Option<()> {
 		self.Dispatch(|reply| {
-			Command::SetVisibility { id:id.to_string(), visible, reply }
+			Command::SetVisibility { id: id.to_string(), visible, reply }
 		})
 		.await
 		.flatten()
@@ -185,8 +186,8 @@ impl Handle {
 
 	/// Hides every other channel and marks the named channel visible. Returns
 	/// `Some(())` when the named channel existed, `None` otherwise.
-	pub async fn Reveal(&self, id:&str) -> Option<()> {
-		self.Dispatch(|reply| Command::Reveal { id:id.to_string(), reply })
+	pub async fn Reveal(&self, id: &str) -> Option<()> {
+		self.Dispatch(|reply| Command::Reveal { id: id.to_string(), reply })
 			.await
 			.flatten()
 	}
@@ -199,7 +200,7 @@ impl Handle {
 	async fn Dispatch<R>(
 		&self,
 
-		Build:impl FnOnce(oneshot::Sender<R>) -> Command,
+		Build: impl FnOnce(oneshot::Sender<R>) -> Command,
 	) -> Option<R>
 	where
 		R: Send + 'static, {
@@ -212,7 +213,6 @@ impl Handle {
 		if Actor.send(Build(Reply)).await.is_err() {
 			dev_log!(
 				"output",
-
 				"warn: [OutputChannels] Output channels reactor is not \
 				 accepting commands; write skipped"
 			);
@@ -236,13 +236,10 @@ impl Handle {
 					let (Actor, _Task) = spawn(
 						OutputChannelsReactor::new(
 							Initial,
-
 							self.Snapshot.clone(),
 						),
-
 						CommandCapacity,
-
-						|_Event:()| {},
+						|_Event: ()| {},
 					);
 
 					Actor

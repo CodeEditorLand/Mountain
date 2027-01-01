@@ -13,7 +13,6 @@
 ///
 /// `D::Binary::Main::Entry` → `Entry`
 /// `D::Environment::StorageProvider` → `StorageProvider`
-pub(super) fn Fn(Target:&str) -> &str {
-
+pub(super) fn Fn(Target: &str) -> &str {
 	Target.rsplit("::").next().unwrap_or(Target)
 }

@@ -17,8 +17,7 @@
 /// # Errors
 ///
 /// Never returns `Err`.
-pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
-
+pub async fn Fn(RunTime: Arc<ApplicationRunTime>) -> Result<Value, String> {
 	Ok(Value::Array(
 		RunTime
 			.Environment

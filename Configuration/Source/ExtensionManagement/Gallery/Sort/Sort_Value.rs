@@ -2,11 +2,10 @@
 
 /// Lowercased text of one field, for client-side ordering.
 pub(in crate::ExtensionManagement::Gallery) fn Fn(
-	Extension:&Value,
+	Extension: &Value,
 
-	Key:&str,
+	Key: &str,
 ) -> String {
-
 	Extension.get(Key).and_then(Value::as_str).unwrap_or("").to_lowercase()
 }
 

@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Runtime = tokio::runtime::Builder::new_multi_thread()
 		.worker_threads(4)
 		.enable_all()
@@ -29,12 +28,9 @@ fn Fn() {
 				Handle
 					.InsertController(
 						ControllerID.clone(),
-
 						Controller(
 							&ControllerID,
-
 							&format!("Controller {Index}"),
-
 							Some("cocoon-main"),
 						),
 					)
@@ -43,7 +39,6 @@ fn Fn() {
 				Handle
 					.InsertRun(
 						RunIdentifier.clone(),
-
 						Run(&RunIdentifier, &ControllerID),
 					)
 					.await;
@@ -58,11 +53,9 @@ fn Fn() {
 
 				(
 					StatusUpdated,
-
 					Handle
 						.StoreTestResults(
 							&RunIdentifier,
-
 							vec![ResultRecord(
 								&format!("test{Index}"),
 
@@ -85,17 +78,13 @@ fn Fn() {
 
 		assert_eq!(
 			Handle.Controllers().len(),
-
 			32,
-
 			"every concurrent controller must survive"
 		);
 
 		assert_eq!(
 			Handle.ActiveRuns().len(),
-
 			32,
-
 			"every concurrent run must survive"
 		);
 
@@ -104,7 +93,10 @@ fn Fn() {
 				.Run(&format!("test-run-{Index}"))
 				.expect("run must exist");
 
-			assert_eq!(Run.Status, TestRunStatus::TestProviderTestRunStatusEnumType::Running);
+			assert_eq!(
+				Run.Status,
+				TestRunStatus::TestProviderTestRunStatusEnumType::Running
+			);
 
 			assert_eq!(Run.ControllerIdentifier, format!("ctrl{Index}"));
 
@@ -114,7 +106,6 @@ fn Fn() {
 				Run.Results
 					.get(&format!("test{Index}"))
 					.map(|Result| Result.Status),
-
 				Some(TestRunStatus::TestProviderTestRunStatusEnumType::Passed)
 			);
 		}
@@ -132,7 +123,6 @@ fn Fn() {
 				Handle
 					.StoreTestResults(
 						"shared",
-
 						vec![ResultRecord(
 							&format!("shared{Index}"),
 
@@ -151,9 +141,7 @@ fn Fn() {
 
 		assert_eq!(
 			SharedRun.Results.len(),
-
 			32,
-
 			"every concurrent result must survive"
 		);
 
@@ -189,7 +177,10 @@ fn Fn() {
 				.contains(&Handle.Run("shared").expect("shared run").Status)
 		);
 
-		assert_eq!(SharedRun.Status, TestRunStatus::TestProviderTestRunStatusEnumType::Queued);
+		assert_eq!(
+			SharedRun.Status,
+			TestRunStatus::TestProviderTestRunStatusEnumType::Queued
+		);
 	});
 }
 

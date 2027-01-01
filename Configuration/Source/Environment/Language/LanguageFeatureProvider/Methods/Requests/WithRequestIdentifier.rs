@@ -1,7 +1,6 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Requests::WithRequestIdentifier: leaf
 
 impl MountainEnvironment {
-
 	/// Runs `Future` with `RequestIdentifier` bound as the current provider
 	/// forward's cancellation key.
 	///
@@ -10,12 +9,12 @@ impl MountainEnvironment {
 	/// `LanguageProviderCancellations` under that key, so
 	/// `language:cancelRequest` can flip it while the sidecar request is in
 	/// flight.
-	pub(crate) async fn WithRequestIdentifier<F:std::future::Future>(
+	pub(crate) async fn WithRequestIdentifier<F: std::future::Future>(
 		&self,
 
-		RequestIdentifier:Option<String>,
+		RequestIdentifier: Option<String>,
 
-		Future:F,
+		Future: F,
 	) -> F::Output {
 		ForwardRequestIdentifier.scope(RequestIdentifier, Future).await
 	}
@@ -40,15 +39,10 @@ use Common::{
 		Registry::ContractRegistryTrait as _,
 	},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
-
 use super::super::super::State::TaskLocal::ForwardRequestIdentifier;

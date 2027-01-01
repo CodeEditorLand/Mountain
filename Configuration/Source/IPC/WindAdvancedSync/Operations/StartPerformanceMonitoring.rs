@@ -31,36 +31,40 @@ pub mod RefreshPerformance;
 
 /// Spawns the 10 s performance-monitor task for `Sync`.
 #[cfg(not(feature = "ReactorWindSync"))]
-pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
-
+pub(crate) async fn Fn(Sync: &WindAdvancedSync) {
 	let performance_stats = Sync.performance_stats.clone();
 
 	let runtime = Sync.runtime.clone();
 
-	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-		let mut interval = interval(Duration::from_secs(10));
+	Hosted::Execution::Spawn::Owned(
+		Hosted::Execution::Lane::ExecutionLane::Background,
+		async move {
+			let mut interval = interval(Duration::from_secs(10));
 
-		loop {
-			interval.tick().await;
+			loop {
+				interval.tick().await;
 
-			// Emit performance update - off by default. Same reasoning as
-			// `mountain_sync_status_update`: no Sky subscriber, every emit cost
-			// shared channel bandwidth. Set `LAND_PERF_EMIT=1` to opt in.
-			RefreshPerformance::Fn(&performance_stats, |Event, Payload| {
-				if Hosted::Environment::Read::String("LAND_PERF_EMIT").is_some()
-
-				{
-					runtime
-						.Environment
-						.ApplicationHandle
-						.emit(Event, Payload)
-						.is_ok()
-				} else {
-					false
-				}
-			});
-		}
-	}).expect("Hosted::Execution spawn requires a Tokio runtime");
+				// Emit performance update - off by default. Same reasoning as
+				// `mountain_sync_status_update`: no Sky subscriber, every emit
+				// cost shared channel bandwidth. Set `LAND_PERF_EMIT=1` to opt
+				// in.
+				RefreshPerformance::Fn(&performance_stats, |Event, Payload| {
+					if Hosted::Environment::Read::String("LAND_PERF_EMIT")
+						.is_some()
+					{
+						runtime
+							.Environment
+							.ApplicationHandle
+							.emit(Event, Payload)
+							.is_ok()
+					} else {
+						false
+					}
+				});
+			}
+		},
+	)
+	.expect("Hosted::Execution spawn requires a Tokio runtime");
 }
 
 /// Reactor mode: spawns the same 10 s timer task, but each tick sends the typed
@@ -68,8 +72,7 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 /// state. The `LAND_PERF_EMIT` gate is read once per task, before the loop,
 /// and the Tauri emit runs after the actor reply.
 #[cfg(feature = "ReactorWindSync")]
-pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
-
+pub(crate) async fn Fn(Sync: &WindAdvancedSync) {
 	let performance_stats = Sync.performance_stats.clone();
 
 	let runtime = Sync.runtime.clone();
@@ -77,26 +80,30 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 	let EmitEnabled =
 		Hosted::Environment::Read::String("LAND_PERF_EMIT").is_some();
 
-	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-		let mut interval = interval(Duration::from_secs(10));
+	Hosted::Execution::Spawn::Owned(
+		Hosted::Execution::Lane::ExecutionLane::Background,
+		async move {
+			let mut interval = interval(Duration::from_secs(10));
 
-		loop {
-			interval.tick().await;
+			loop {
+				interval.tick().await;
 
-			RefreshPerformance::Fn(&performance_stats, |Event, Payload| {
-				if EmitEnabled {
-					runtime
-						.Environment
-						.ApplicationHandle
-						.emit(Event, Payload)
-						.is_ok()
-				} else {
-					false
-				}
-			})
-			.await;
-		}
-	}).expect("Hosted::Execution spawn requires a Tokio runtime");
+				RefreshPerformance::Fn(&performance_stats, |Event, Payload| {
+					if EmitEnabled {
+						runtime
+							.Environment
+							.ApplicationHandle
+							.emit(Event, Payload)
+							.is_ok()
+					} else {
+						false
+					}
+				})
+				.await;
+			}
+		},
+	)
+	.expect("Hosted::Execution spawn requires a Tokio runtime");
 }
 
 /// Proves a performance tick completes while its `Emit` listener re-locks the
@@ -105,18 +112,18 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 mod Test {
 	/// A tick that holds the guard across `emit` blocks forever, so the bound
 	/// is what turns the hang into a failure instead of a stuck suite.
-	const Bound:Duration = Duration::from_secs(2);
+	const Bound: Duration = Duration::from_secs(2);
 
 	/// Builds a zeroed `PerformanceStats` holder for the test.
 	fn Stats() -> Arc<Mutex<PerformanceStats>> {
 		Arc::new(Mutex::new(PerformanceStats {
-			average_processing_time_ms:0.0,
-			connection_uptime:0,
-			error_count:0,
-			last_update:0,
-			peak_message_rate:0,
-			total_messages_received:0,
-			total_messages_sent:0,
+			average_processing_time_ms: 0.0,
+			connection_uptime: 0,
+			error_count: 0,
+			last_update: 0,
+			peak_message_rate: 0,
+			total_messages_received: 0,
+			total_messages_sent: 0,
 		}))
 	}
 
@@ -135,7 +142,7 @@ mod Test {
 		Hosted::Execution::Spawn::Thread("land-thread", 0, move || {
 			let ListenerStats = Arc::clone(&Stats);
 
-			RefreshPerformance(&Stats, |_Event, Payload:Value| {
+			RefreshPerformance(&Stats, |_Event, Payload: Value| {
 				let Reentered =
 					ListenerStats.lock().expect("performance stats");
 
@@ -147,7 +154,8 @@ mod Test {
 			});
 
 			let _ = Sender.send(());
-		}).expect("Hosted thread spawn");
+		})
+		.expect("Hosted thread spawn");
 
 		tokio::time::timeout(Bound, Receiver)
 			.await
@@ -156,7 +164,6 @@ mod Test {
 
 		assert_eq!(
 			Observer.lock().expect("performance stats").connection_uptime,
-
 			10
 		);
 	}
@@ -169,7 +176,6 @@ mod Test {
 	use serde_json::Value;
 
 	use super::RefreshPerformance::Fn as RefreshPerformance;
-
 	use crate::IPC::AdvancedFeatures::PerformanceStats::AdvancedFeaturesPerformanceStats as PerformanceStats;
 }
 
@@ -179,9 +185,7 @@ use std::{
 };
 
 use serde_json::Value;
-
 use tauri::Emitter;
-
 use tokio::time::interval;
 
 use crate::IPC::{

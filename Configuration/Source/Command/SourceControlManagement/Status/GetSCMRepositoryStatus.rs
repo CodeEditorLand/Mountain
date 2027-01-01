@@ -37,22 +37,19 @@
 /// Returns an error string when no workspace folder resolves, `RunGit`
 /// fails, or `git rev-parse` exits non-zero.
 pub async fn GetSCMRepositoryStatus(
-	State:State<'_, Arc<ApplicationState>>,
+	State: State<'_, Arc<ApplicationState>>,
 
-	ProviderIdentifier:String,
+	ProviderIdentifier: String,
 ) -> Result<Value, String> {
-
 	dev_log!(
 		"commands",
-
 		"reading repository status for provider: {}",
-
 		ProviderIdentifier
 	);
 
 	let CWD = RepositoryCWD::Fn(State.inner())?;
 
-	let BranchArgs:Vec<String> =
+	let BranchArgs: Vec<String> =
 		vec!["rev-parse".into(), "--abbrev-ref".into(), "HEAD".into()];
 
 	let (BranchExit, BranchOut, BranchErr) =
@@ -70,21 +67,16 @@ pub async fn GetSCMRepositoryStatus(
 
 	let Detached = Branch == "HEAD";
 
-	let CountArgs:Vec<String> = vec![
+	let CountArgs: Vec<String> = vec![
 		"rev-list".into(),
-
 		"--left-right".into(),
-
 		"--count".into(),
-
 		"@{upstream}...HEAD".into(),
 	];
 
 	let (Behind, Ahead) = match RunGit::Fn::Fn(
 		"scm:status:count",
-
 		&CountArgs,
-
 		Some(&CWD),
 	)
 	.await
@@ -97,7 +89,6 @@ pub async fn GetSCMRepositoryStatus(
 					.next()
 					.and_then(|Each| Each.parse::<u64>().ok())
 					.unwrap_or(0),
-
 				Field
 					.next()
 					.and_then(|Each| Each.parse::<u64>().ok())
@@ -108,9 +99,10 @@ pub async fn GetSCMRepositoryStatus(
 		_ => (0, 0),
 	};
 
-	let StatusArgs:Vec<String> = vec!["status".into(), "--porcelain=v1".into()];
+	let StatusArgs: Vec<String> =
+		vec!["status".into(), "--porcelain=v1".into()];
 
-	let RemoteArgs:Vec<String> =
+	let RemoteArgs: Vec<String> =
 		vec!["remote".into(), "get-url".into(), "origin".into()];
 
 	Ok(json!({
@@ -146,7 +138,6 @@ pub async fn GetSCMRepositoryStatus(
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-
 use tauri::{State, command};
 
 use crate::{

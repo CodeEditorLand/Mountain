@@ -2,12 +2,11 @@
 /// for `onDidChangeStorage` publication.
 #[derive(Clone, Debug, Default)]
 pub struct StorageChannelOutcomeRow {
-
 	/// Reply value returned to the caller.
-	pub Value:Value,
+	pub Value: Value,
 
 	/// Storage changes: `(key, Some(value))` written, `(key, None)` deleted.
-	pub Changes:Vec<(String, Option<Value>)>,
+	pub Changes: Vec<(String, Option<Value>)>,
 }
 
 use Common::{
@@ -15,9 +14,7 @@ use Common::{
 	Storage,
 	Storage::Provider::StorageProviderTrait as _,
 };
-
 use serde_json::{Value, json};
-
 use tauri::Manager;
 
 use crate::{

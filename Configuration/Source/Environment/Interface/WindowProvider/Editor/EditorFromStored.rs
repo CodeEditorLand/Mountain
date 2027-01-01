@@ -3,9 +3,8 @@
 /// Builds a `TextEditor` DTO from a stored editor record, or `None` when the
 /// record carries no usable URI.
 pub(crate) fn Fn(
-	Stored:&Value,
+	Stored: &Value,
 ) -> Option<Window::DTO::Editor::TextEditor::EditorTextEditor> {
-
 	let Text = Stored
 		.get("uri")
 		.or_else(|| Stored.get("documentURI"))
@@ -35,7 +34,7 @@ pub(crate) fn Fn(
 		.unwrap_or_default();
 
 	Some(Window::DTO::Editor::TextEditor::EditorTextEditor {
-		DocumentURI:ParseURI::Fn(&Text).ok()?,
+		DocumentURI: ParseURI::Fn(&Text).ok()?,
 		ViewColumn,
 		IsActive,
 		IsVisible,
@@ -45,20 +44,15 @@ pub(crate) fn Fn(
 	})
 }
 
-
 use Common::{
 	Configuration::{DTO::Overrides, Provider::ConfigurationProvider as _},
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Window,
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
 
 use super::super::{

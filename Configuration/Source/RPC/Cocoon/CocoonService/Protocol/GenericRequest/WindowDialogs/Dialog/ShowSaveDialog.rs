@@ -32,26 +32,25 @@
 
 /// Show the save dialog and return the chosen URI.
 pub async fn Fn(
-	RequestID:u64,
+	RequestID: u64,
 
-	Params:Value,
+	Params: Value,
 
-	Environment:&MountainEnvironment,
+	Environment: &MountainEnvironment,
 ) -> Response<GenericResponse> {
-
 	let Options = Options_Of(&Params);
 
 	match Environment
 		.ShowSaveDialog(Some(SaveDialog::DTOSaveDialog {
-			Base:Dialog::DTODialog {
-				Title:Text_Of(Options, "title"),
+			Base: Dialog::DTODialog {
+				Title: Text_Of(Options, "title"),
 
-				DefaultPath:DefaultPath_Of(Options),
+				DefaultPath: DefaultPath_Of(Options),
 
-				FilterList:Filters_Of(Options),
+				FilterList: Filters_Of(Options),
 			},
 
-			SaveLabel:Text_Of(Options, "saveLabel"),
+			SaveLabel: Text_Of(Options, "saveLabel"),
 		}))
 		.await
 	{
@@ -70,9 +69,7 @@ pub async fn Fn(
 		Err(Error) => {
 			super::super::super::FileSystem::Err::Fn(
 				RequestID,
-
 				-32000,
-
 				Error.to_string(),
 			)
 		},
@@ -80,19 +77,15 @@ pub async fn Fn(
 }
 
 use serde_json::Value;
-
 use tonic::Response;
-
 use Common::UserInterface::{
 	DTO::{Dialog, SaveDialog},
 	Provider,
 	Provider::UserInterfaceProviderTrait as _,
 };
-
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
-
 use super::ShowOpenDialog::{
 	DefaultPath_Of::Fn as DefaultPath_Of,
 	Filters_Of::Fn as Filters_Of,

@@ -6,8 +6,9 @@
 //!   `contextBefore`/`contextAfter`) into the vanilla `IFileMatch` rows the
 //!   extension host expects: `{ resource: URIComponents, results: [...] }`.
 //!   Each matched line becomes an `ITextSearchMatch` whose `rangeLocations`
-//!   carry 1-based `source` and preview positions; `contextBefore`/`contextAfter`
-//!   lines become `ITextSearchContext` rows with 1-based `lineNumber`.
+//!   carry 1-based `source` and preview positions;
+//!   `contextBefore`/`contextAfter` lines become `ITextSearchContext` rows with
+//!   1-based `lineNumber`.
 //! - Skips a file whose resource is not a parseable URL or that produced no
 //!   results (mechanism: `continue`).
 //!
@@ -20,9 +21,8 @@
 //!   `webviewIndex` and `cellFragment` have no Mountain counterpart.
 
 /// Converts Mountain `FileMatch[]` JSON into raw `IFileMatch` rows.
-pub(super) fn Fn(Matches:&Value) -> Vec<Value> {
-
-	let mut Files:Vec<Value> = Vec::new();
+pub(super) fn Fn(Matches: &Value) -> Vec<Value> {
+	let mut Files: Vec<Value> = Vec::new();
 
 	// Accept the engine-emitted page `{ files, limitHit, messages }` and the
 	// legacy bare `FileMatch[]` array.
@@ -33,7 +33,8 @@ pub(super) fn Fn(Matches:&Value) -> Vec<Value> {
 	};
 
 	for File in LineFiles {
-		let Some(Resource) = File.get("resource").and_then(Value::as_str) else {
+		let Some(Resource) = File.get("resource").and_then(Value::as_str)
+		else {
 			continue;
 		};
 
@@ -41,9 +42,10 @@ pub(super) fn Fn(Matches:&Value) -> Vec<Value> {
 			continue;
 		};
 
-		let mut Results:Vec<Value> = Vec::new();
+		let mut Results: Vec<Value> = Vec::new();
 
-		if let Some(LineMatches) = File.get("matches").and_then(Value::as_array) {
+		if let Some(LineMatches) = File.get("matches").and_then(Value::as_array)
+		{
 			for LineMatch in LineMatches {
 				let Preview = LineMatch
 					.get("preview")
@@ -58,7 +60,6 @@ pub(super) fn Fn(Matches:&Value) -> Vec<Value> {
 
 				if let Some(Before) =
 					LineMatch.get("contextBefore").and_then(Value::as_array)
-
 				{
 					let Count = Before.len() as u64;
 
@@ -78,14 +79,18 @@ pub(super) fn Fn(Matches:&Value) -> Vec<Value> {
 					.cloned()
 					.unwrap_or_default();
 
-				let mut Ranges:Vec<Value> = Vec::with_capacity(Columns.len());
+				let mut Ranges: Vec<Value> = Vec::with_capacity(Columns.len());
 
 				for Column in &Columns {
-					let Start =
-						Column.get("start").and_then(Value::as_u64).unwrap_or(0) + 1;
+					let Start = Column
+						.get("start")
+						.and_then(Value::as_u64)
+						.unwrap_or(0)
+						+ 1;
 
 					let End =
-						Column.get("end").and_then(Value::as_u64).unwrap_or(0) + 1;
+						Column.get("end").and_then(Value::as_u64).unwrap_or(0)
+							+ 1;
 
 					let Source = json!({
 						"endColumn": End,
@@ -114,7 +119,6 @@ pub(super) fn Fn(Matches:&Value) -> Vec<Value> {
 
 				if let Some(After) =
 					LineMatch.get("contextAfter").and_then(Value::as_array)
-
 				{
 					for (Index, Text) in After.iter().enumerate() {
 						Results.push(json!({

@@ -2,8 +2,7 @@
 
 /// Builds the `sky://webview/reveal` payload shared by `$reveal`, `reveal` and
 /// `$show`.
-pub fn Fn(Handle:Value, PreserveFocus:bool, ViewColumn:Value) -> Value {
-
+pub fn Fn(Handle: Value, PreserveFocus: bool, ViewColumn: Value) -> Value {
 	json!({
 		"handle": Handle,
 		"preserveFocus": PreserveFocus,

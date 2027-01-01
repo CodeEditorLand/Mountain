@@ -2,18 +2,14 @@
 
 /// Appends `value` to the inherited value of `variable` for the given
 /// extension.
-pub fn Fn(ExtensionID:&str, Variable:String, Value:String) {
-
+pub fn Fn(ExtensionID: &str, Variable: String, Value: String) {
 	let _ = Get().update_or_insert(
 		ExtensionID.to_string(),
-
 		ExtensionCollection::default(),
-
 		|_, Entry, _| {
 			Entry.Mutators.insert(
 				Variable.clone(),
-
-				Mutator { Kind:MutatorType::Append, Value, Variable },
+				Mutator { Kind: MutatorType::Append, Value, Variable },
 			);
 		},
 	);
@@ -31,5 +27,4 @@ use super::super::{
 		MutatorType::TypesMutatorType as MutatorType,
 	},
 };
-
 use self::Fn as Append;

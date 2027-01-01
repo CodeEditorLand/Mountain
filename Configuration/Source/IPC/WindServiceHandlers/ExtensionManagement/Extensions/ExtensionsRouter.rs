@@ -106,7 +106,8 @@
 //!   manifest, adds each matching entry's membership to the target profile's
 //!   manifest (the extension files stay in the shared user extension root) and
 //!   answers one `ILocalExtension`-shaped envelope per installed extension; a
-//!   missing/invalid location answers `[]` and a manifest write gap is an error.
+//!   missing/invalid location answers `[]` and a manifest write gap is an
+//!   error.
 //! - `extensions:getRecommendations` answers the product-configured
 //!   recommendation identifiers as a JSON array of strings
 //!   (`ProductRecommendations::Fn`); `[]` when the product names none.
@@ -117,9 +118,9 @@
 //!   workbench tip rows (empty lists when the product configures none).
 //! - `extensions:getCoreTranslation(<extension>, <languageId>)` looks up the
 //!   locale's `Microsoft.VisualStudio.Code.Translation.<LOCALE>` asset on the
-//!   extension's gallery row and answers the parsed translation JSON, or
-//!   `null` when the extension, asset, fetch or parse is unavailable; a
-//!   missing identifier or language id is a parameter error.
+//!   extension's gallery row and answers the parsed translation JSON, or `null`
+//!   when the extension, asset, fetch or parse is unavailable; a missing
+//!   identifier or language id is a parameter error.
 //!
 //! ## Limits
 //!
@@ -138,13 +139,12 @@
 //! - The `getInstalled` overlay merges top-level fields only; nested metadata
 //!   objects replace the envelope field whole.
 //! - `extensions:activate` records `Failed` with `error` in
-//!   `Feature.MainThread.Services.Extensions` for an exact `$activate`
-//!   failure. The declared-event fallback can activate another extension that
-//!   shares an activation event; its asynchronous activation result is not
-//!   awaited, so a delivered declared-event fallback records `Activating` and
-//!   answers the ack. A synthesized `*` fallback never overwrites the recorded
-//!   `Failed` state and its delivery is reported as an unconfirmed activation
-//!   error.
+//!   `Feature.MainThread.Services.Extensions` for an exact `$activate` failure.
+//!   The declared-event fallback can activate another extension that shares an
+//!   activation event; its asynchronous activation result is not awaited, so a
+//!   delivered declared-event fallback records `Activating` and answers the
+//!   ack. A synthesized `*` fallback never overwrites the recorded `Failed`
+//!   state and its delivery is reported as an unconfirmed activation error.
 //! - `getUninstalled` still refuses with an explicit `Err`: the legacy channel
 //!   reads a cross-profile uninstalled registry, and no profile or
 //!   uninstalled-extension record is modelled (uninstall drops the scanner
@@ -188,15 +188,10 @@ mod Test {
 		let (Query, Size, Offset, SortBy, SortOrder, Category, TargetPlatform) =
 			Search_Arguments(&[
 				json!("git"),
-
 				json!(25),
-
 				json!(10),
-
 				json!("InstallCount"),
-
 				json!(2),
-
 				json!("win32-x64"),
 			]);
 
@@ -222,21 +217,14 @@ mod Test {
 		assert_eq!(
 			IDs_From_Args(&[
 				json!("pub.one"),
-
 				json!({ "id": "pub.two" }),
-
 				json!({ "identifier": { "id": "pub.three" } }),
-
 				json!([{ "id": "pub.four" }]),
 			]),
-
 			vec![
 				"pub.one".to_string(),
-
 				"pub.two".to_string(),
-
 				"pub.three".to_string(),
-
 				"pub.four".to_string(),
 			]
 		);
@@ -265,6 +253,5 @@ mod Test {
 		},
 		Routing::route::Fn as route,
 	};
-
 	use crate::ExtensionManagement::Gallery::Options::Search_Filters;
 }

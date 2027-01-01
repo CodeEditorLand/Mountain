@@ -3,9 +3,10 @@
 //! ## Contract
 //!
 //! - `Fn(&Struct) -> Result<IPCStatusReport, String>`: reads the attached IPC
-//!   server and shared counters, builds one `IPCStatusReport::ReportIPCStatusReport`, appends
-//!   it to the `status_history` ring (oldest entry dropped past 100) and
-//!   returns the report.
+//!   server and shared counters, builds one
+//!   `IPCStatusReport::ReportIPCStatusReport`, appends it to the
+//!   `status_history` ring (oldest entry dropped past 100) and returns the
+//!   report.
 //! - Refuses a report without an attached IPC server (mechanism: `ok_or`
 //!   returns `Err("IPC Server not set")`).
 //! - Refuses a poisoned `status_history` lock (mechanism: `match` returns
@@ -27,53 +28,51 @@
 /// # Errors
 /// Returns a string error when the IPC server is not attached, a server status
 /// call fails or a shared lock is poisoned.
-pub(crate) async fn Fn(Reporter:&StatusReporterReporter) -> Result<IPCStatusReport, String> {
-
+pub(crate) async fn Fn(
+	Reporter: &StatusReporterReporter,
+) -> Result<IPCStatusReport, String> {
 	dev_log!("lifecycle", "Generating IPC status report");
 
 	let Server =
 		Reporter.ipc_server.as_ref().ok_or("IPC Server not set".to_string())?;
 
 	let Connection = ConnectionStatus {
-		connection_duration:Hosted::Time::Now_Millis::Fn()
+		connection_duration: Hosted::Time::Now_Millis::Fn()
 			.checked_sub(Reporter.start_time)
 			.map(|Each| Each / 1000)
 			.unwrap_or(0),
 
-		is_connected:Server.GetConnectionStatus()?,
+		is_connected: Server.GetConnectionStatus()?,
 
-		last_heartbeat:Hosted::Time::Now_Seconds::Fn(),
+		last_heartbeat: Hosted::Time::Now_Seconds::Fn(),
 	};
 
 	let Queue = Server.GetQueueSize()?;
 
 	let Listeners = vec![
 		"configuration".to_string(),
-
 		"file".to_string(),
-
 		"storage".to_string(),
 	];
 
 	let Messages = vec![
 		MessageStats {
-			channel:"configuration".to_string(),
+			channel: "configuration".to_string(),
 
-			message_count:10,
+			message_count: 10,
 
-			last_message_time:Hosted::Time::Now_Seconds::Fn(),
+			last_message_time: Hosted::Time::Now_Seconds::Fn(),
 
-			average_processing_time_ms:5.0,
+			average_processing_time_ms: 5.0,
 		},
-
 		MessageStats {
-			channel:"file".to_string(),
+			channel: "file".to_string(),
 
-			message_count:5,
+			message_count: 5,
 
-			last_message_time:Hosted::Time::Now_Seconds::Fn() - 10,
+			last_message_time: Hosted::Time::Now_Seconds::Fn() - 10,
 
-			average_processing_time_ms:15.0,
+			average_processing_time_ms: 15.0,
 		},
 	];
 
@@ -85,19 +84,19 @@ pub(crate) async fn Fn(Reporter:&StatusReporterReporter) -> Result<IPCStatusRepo
 		.unwrap_or(0);
 
 	let Report = IPCStatusReport {
-		active_listeners:Listeners,
+		active_listeners: Listeners,
 
-		connection_status:Connection,
+		connection_status: Connection,
 
-		error_count:Errors,
+		error_count: Errors,
 
-		message_queue_size:Queue,
+		message_queue_size: Queue,
 
-		recent_messages:Messages,
+		recent_messages: Messages,
 
-		timestamp:Hosted::Time::Now_Millis::Fn(),
+		timestamp: Hosted::Time::Now_Millis::Fn(),
 
-		uptime_seconds:Uptime,
+		uptime_seconds: Uptime,
 	};
 
 	match Reporter.status_history.lock() {

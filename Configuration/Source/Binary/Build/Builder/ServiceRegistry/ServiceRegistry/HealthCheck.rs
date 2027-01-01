@@ -13,7 +13,6 @@
 //! - Plain HTTP only; no TLS or timeout beyond the Tokio defaults.
 
 impl ServiceRegistryServiceRegistry {
-
 	/// Performs an HTTP health check against a registered service.
 	///
 	/// Sends a plain HTTP `GET` to `127.0.0.1:<port>` at the service's
@@ -27,7 +26,7 @@ impl ServiceRegistryServiceRegistry {
 	pub async fn HealthCheck(
 		&self,
 
-		name:&str,
+		name: &str,
 	) -> Result<bool, Box<dyn std::error::Error + Send + Sync>> {
 		let service = self
 			.lookup(name)
@@ -40,13 +39,9 @@ impl ServiceRegistryServiceRegistry {
 
 		dev_log!(
 			"lifecycle",
-
 			"[ServiceRegistry] Performing health check for {} at {}:{}",
-
 			name,
-
 			addr,
-
 			health_path
 		);
 
@@ -56,7 +51,6 @@ impl ServiceRegistryServiceRegistry {
 				// Send simple HTTP GET request
 				let request = format!(
 					"GET {} HTTP/1.1\r\nHost: 127.0.0.1:{}\r\n\r\n",
-
 					health_path, service.port
 				);
 
@@ -72,13 +66,11 @@ impl ServiceRegistryServiceRegistry {
 
 								let is_healthy = response
 									.contains("HTTP/1.1 200")
-
 									|| response.contains("HTTP/1.0 200");
 
 								if is_healthy {
 									dev_log!(
 										"lifecycle",
-
 										"[ServiceRegistry] Service {} is \
 										 healthy",
 										name
@@ -86,7 +78,6 @@ impl ServiceRegistryServiceRegistry {
 								} else {
 									dev_log!(
 										"lifecycle",
-
 										"warn: [ServiceRegistry] Service {} \
 										 health check failed: not 200",
 										name
@@ -99,11 +90,9 @@ impl ServiceRegistryServiceRegistry {
 							Err(e) => {
 								dev_log!(
 									"lifecycle",
-
 									"warn: [ServiceRegistry] Service {} \
 									 health check failed to read: {}",
 									name,
-
 									e
 								);
 
@@ -115,11 +104,9 @@ impl ServiceRegistryServiceRegistry {
 					Err(e) => {
 						dev_log!(
 							"lifecycle",
-
 							"warn: [ServiceRegistry] Service {} health check \
 							 failed to write: {}",
 							name,
-
 							e
 						);
 
@@ -131,11 +118,9 @@ impl ServiceRegistryServiceRegistry {
 			Err(e) => {
 				dev_log!(
 					"lifecycle",
-
 					"warn: [ServiceRegistry] Service {} health check failed \
 					 to connect: {}",
 					name,
-
 					e
 				);
 
@@ -151,5 +136,4 @@ use tokio::{
 };
 
 use super::ServiceRegistryServiceRegistry;
-
 use crate::dev_log;

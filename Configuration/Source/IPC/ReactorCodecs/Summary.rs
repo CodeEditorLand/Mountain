@@ -24,30 +24,28 @@ use super::Codecs;
 /// Deterministic counts over one codec collection.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Summary {
-
 	/// Number of method codecs.
-	pub codecs:usize,
+	pub codecs: usize,
 
 	/// Total number of declared parameters.
-	pub params:usize,
+	pub params: usize,
 
 	/// Number of return shapes (one per method codec).
-	pub returns:usize,
+	pub returns: usize,
 
 	/// Total `Shape::Unknown` nodes across parameters and returns.
-	pub unknown_shapes:usize,
+	pub unknown_shapes: usize,
 
 	/// Total `Shape::UnknownNamed` nodes across parameters and returns.
-	pub named_refs:usize,
+	pub named_refs: usize,
 
 	/// Number of descriptor codecs derived from command descriptors.
-	pub descriptor_codecs:usize,
+	pub descriptor_codecs: usize,
 }
 
 impl Summary {
-
 	/// Count a codec collection.
-	pub fn Build(Codecs:&Codecs) -> Self {
+	pub fn Build(Codecs: &Codecs) -> Self {
 		let mut Params = 0usize;
 
 		let mut Returns = 0usize;
@@ -73,17 +71,17 @@ impl Summary {
 		}
 
 		Self {
-			codecs:Codecs.len(),
+			codecs: Codecs.len(),
 
-			params:Params,
+			params: Params,
 
-			returns:Returns,
+			returns: Returns,
 
-			unknown_shapes:Unknown,
+			unknown_shapes: Unknown,
 
-			named_refs:Named,
+			named_refs: Named,
 
-			descriptor_codecs:super::DescriptorCodec::All().len(),
+			descriptor_codecs: super::DescriptorCodec::All().len(),
 		}
 	}
 
@@ -91,15 +89,10 @@ impl Summary {
 	pub fn lines(&self) -> Vec<String> {
 		vec![
 			format!("codecs={}", self.codecs),
-
 			format!("descriptor_codecs={}", self.descriptor_codecs),
-
 			format!("named_refs={}", self.named_refs),
-
 			format!("params={}", self.params),
-
 			format!("returns={}", self.returns),
-
 			format!("unknown_shapes={}", self.unknown_shapes),
 		]
 	}

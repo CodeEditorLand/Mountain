@@ -21,15 +21,14 @@
 /// # Errors
 ///
 /// Returns `Err` when the provider fails to read global storage.
-pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
-
+pub async fn Fn(RunTime: Arc<ApplicationRunTime>) -> Result<Value, String> {
 	let Storage = M!(RunTime
 		.Environment
 		.GetAllStorage(true)
 		.await
 		|> Context("storage:keys failed"))?;
 
-	let Keys:Vec<String> = M!(Storage
+	let Keys: Vec<String> = M!(Storage
 		.as_object()
 		.map(|O| O.keys().cloned().collect())
 		|> Default);
@@ -40,7 +39,6 @@ pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
 use std::sync::Arc;
 
 use Common::{Storage, Storage::Provider::StorageProviderTrait as _};
-
 use serde_json::{Value, json};
 
 use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;

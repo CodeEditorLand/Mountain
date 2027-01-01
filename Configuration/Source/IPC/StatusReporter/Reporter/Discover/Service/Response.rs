@@ -1,9 +1,8 @@
 /// Estimated response time in milliseconds (fixed per-service estimate; the
 /// reporter carries no per-service timing yet).
 pub(in crate::IPC::StatusReporter::Reporter::Discover::Service) fn Fn(
-	Service:&str,
+	Service: &str,
 ) -> f64 {
-
 	match Service {
 		"EditorService" => 5.0,
 

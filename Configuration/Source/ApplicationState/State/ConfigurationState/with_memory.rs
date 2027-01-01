@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::with_memory: with_memory
 
 impl StateConfigurationState {
-
 	/// Runs `Access` with the current in-memory configuration layer (no
 	/// clone).
 	///
@@ -11,7 +10,7 @@ impl StateConfigurationState {
 	pub fn with_memory<R>(
 		&self,
 
-		Access:impl FnOnce(&serde_json::Value) -> R,
+		Access: impl FnOnce(&serde_json::Value) -> R,
 	) -> R {
 		#[cfg(feature = "ReactorConfiguration")]
 		{

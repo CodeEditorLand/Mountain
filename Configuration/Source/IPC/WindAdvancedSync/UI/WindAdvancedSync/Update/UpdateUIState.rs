@@ -1,10 +1,9 @@
 impl UIWindAdvancedSync {
-
 	/// Update UI state
 	pub(in crate::IPC::WindAdvancedSync) async fn UpdateUIState(
 		&self,
 
-		ui_state:UIStateSynchronization,
+		ui_state: UIStateSynchronization,
 	) -> Result<(), String> {
 		#[cfg(not(feature = "ReactorWindSync"))]
 		{

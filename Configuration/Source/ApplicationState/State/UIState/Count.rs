@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorUIState"))]
 impl StateUIState {
-
 	/// Gets the count of pending user interface requests.
 	pub fn Count(&self) -> usize {
 		self.PendingUserInterfaceRequest.lock().len()
@@ -11,7 +10,6 @@ impl StateUIState {
 
 #[cfg(feature = "ReactorUIState")]
 impl StateUIState {
-
 	/// Gets the count of pending user interface requests.
 	///
 	/// Reactor mode: synchronous read of the latest immutable id snapshot,
@@ -26,12 +24,9 @@ use std::sync::Arc;
 
 #[cfg(not(feature = "ReactorUIState"))]
 use parking_lot::Mutex;
-
 #[cfg(not(feature = "ReactorUIState"))]
 use Common::Error::Common as Error_Common;
 
 use crate::ApplicationState::State::UIState::StateUIState;
-
 #[cfg(not(feature = "ReactorUIState"))]
 use crate::dev_log;
-

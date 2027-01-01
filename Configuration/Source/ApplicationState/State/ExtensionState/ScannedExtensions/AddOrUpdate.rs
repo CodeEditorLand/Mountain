@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ScannedExtensions::AddOrUpdate: AddOrUpdate
 
 impl ExtensionStateScannedExtensionsRow {
-
 	/// Adds or updates an extension.
 	///
 	/// Default mode only: synchronous in-place insert under the identifier.
@@ -9,9 +8,9 @@ impl ExtensionStateScannedExtensionsRow {
 	pub fn AddOrUpdate(
 		&self,
 
-		identifier:String,
+		identifier: String,
 
-		Extension:ExtensionDescriptionStateDTO,
+		Extension: ExtensionDescriptionStateDTO,
 	) {
 		let _ = self.ScannedExtensions.insert(identifier, Extension);
 
@@ -30,9 +29,9 @@ impl ExtensionStateScannedExtensionsRow {
 	pub async fn AddOrUpdate(
 		&self,
 
-		identifier:String,
+		identifier: String,
 
-		Extension:ExtensionDescriptionStateDTO,
+		Extension: ExtensionDescriptionStateDTO,
 	) {
 		self.ScannedExtensions.AddOrUpdate(identifier, Extension).await;
 
@@ -41,7 +40,6 @@ impl ExtensionStateScannedExtensionsRow {
 }
 
 use std::sync::Arc;
-
 
 use crate::{
 	ApplicationState::{

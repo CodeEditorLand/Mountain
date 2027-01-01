@@ -9,4 +9,4 @@
 //! - Static interval only.
 
 /// Interval between exit-observation polls.
-pub(super) const Const:u64 = 100;
+pub(super) const Const: u64 = 100;

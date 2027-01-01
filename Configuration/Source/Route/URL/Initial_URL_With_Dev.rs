@@ -13,20 +13,19 @@
 ///   non-empty, else `<LocalhostURL>/index.html` (or
 ///   `<LocalhostURL>/?<Query>`).
 pub fn Fn(
-	Route:&RouteRecordRow,
+	Route: &RouteRecordRow,
 
-	LocalhostURL:&str,
+	LocalhostURL: &str,
 
-	ServerURL:&str,
+	ServerURL: &str,
 
-	RemoteURL:&str,
+	RemoteURL: &str,
 
-	DevURL:&str,
+	DevURL: &str,
 
-	Query:&str,
+	Query: &str,
 ) -> String {
-
-	let With_Query = |Base:&str| {
+	let With_Query = |Base: &str| {
 		if Query.is_empty() {
 			format!("{}/", Base.trim_end_matches('/'))
 		} else {
@@ -71,8 +70,7 @@ pub fn Fn(
 /// `tauri://localhost/` elsewhere, the dev URL in dev builds) and the asset
 /// protocol boots directly into the restored workspace. An empty query keeps
 /// the plain `index.html` root.
-pub fn Embedded_App_Path(Query:&str) -> String {
-
+pub fn Embedded_App_Path(Query: &str) -> String {
 	if Query.is_empty() {
 		"index.html".to_string()
 	} else {
@@ -90,7 +88,6 @@ mod Tests {
 
 		assert_eq!(
 			super::Embedded_App_Path("folder=D%3A%5Cwork"),
-
 			"?folder=D%3A%5Cwork"
 		);
 	}

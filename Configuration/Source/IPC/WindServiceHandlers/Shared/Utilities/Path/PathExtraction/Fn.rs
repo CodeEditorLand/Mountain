@@ -12,8 +12,7 @@
 /// Returns `"File path must be a string or URI object with path/fsPath field"`
 /// when no accepted string, `fsPath`, `path` or `file://` `external` is
 /// present.
-pub fn Fn(Argument:&Value) -> Result<String, String> {
-
+pub fn Fn(Argument: &Value) -> Result<String, String> {
 	match M!(Argument |> Str) {
 		Some(Path) => {
 			return Ok(NormalizeURIPath(Path));

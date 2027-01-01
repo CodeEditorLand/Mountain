@@ -8,18 +8,17 @@
 /// Returns an error string prefixed `extensions:getInstalled failed` when the
 /// extension registry cannot be read.
 pub async fn Fn(
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
-	let TypeFilter:Option<u8> =
+	let TypeFilter: Option<u8> =
 		M!(Arguments |> First |> Numbered |> Map(|N| N as u8));
 
 	// `profileLocation` (argument 1) selects the profile-scoped metadata
 	// entry; a call with a profile cannot use the profile-agnostic per-type
 	// cache, so it builds fresh and does not overwrite the cached response.
-	let ProfileLocation:Option<String> =
+	let ProfileLocation: Option<String> =
 		Arguments.get(1).filter(|Each| !Each.is_null()).map(|Each| {
 			match Each {
 				Value::String(Text) => Text.clone(),
@@ -43,13 +42,10 @@ pub async fn Fn(
 				if *Generation == GenerationAtRead {
 					dev_log!(
 						"extensions",
-
 						"extensions:getInstalled type={:?} returning {} \
 						 entries (cache hit, generation {})",
 						TypeFilter,
-
 						M!(Cached |> Arrayed |> Map(|A| A.len()) |> Default),
-
 						GenerationAtRead
 					);
 
@@ -78,7 +74,6 @@ pub async fn Fn(
 	if Extensions.is_empty() {
 		let Notified = tokio::time::timeout(
 			Duration::from_millis(ScanWaitCapMilliseconds::Const),
-
 			NotifyFuture,
 		)
 		.await;
@@ -92,7 +87,6 @@ pub async fn Fn(
 			Ok(()) => {
 				dev_log!(
 					"extensions",
-
 					"extensions:getInstalled: scan-ready signal received, {} \
 					 entries available",
 					Extensions.len()
@@ -102,11 +96,9 @@ pub async fn Fn(
 			Err(_) => {
 				dev_log!(
 					"extensions",
-
 					"warn: extensions:getInstalled: scan-ready timed out \
 					 after {}ms; {} entries available",
 					ScanWaitCapMilliseconds::Const,
-
 					Extensions.len()
 				);
 			},
@@ -120,12 +112,10 @@ pub async fn Fn(
 	// manifest exists, user extensions come only from that profile's
 	// membership; built-ins belong to every profile. An absent manifest keeps
 	// the shared scan (the pre-membership default profile view).
-	let ProfileManifest:Option<Vec<String>> = Arguments
+	let ProfileManifest: Option<Vec<String>> = Arguments
 		.get(1)
 		.filter(|Each| !Each.is_null())
-		.and_then(
-			crate::ExtensionManagement::Profile::Location::Fn,
-		)
+		.and_then(crate::ExtensionManagement::Profile::Location::Fn)
 		.and_then(|Path| {
 			let Identifiers =
 				crate::ExtensionManagement::Profile::Members::Identifiers(
@@ -394,11 +384,9 @@ pub async fn Fn(
 
 	dev_log!(
 		"extensions",
-
 		"extensions:getInstalled type={:?} returning {} \
 		 ILocalExtension-shaped entries",
 		TypeFilter,
-
 		Wrapped.len()
 	);
 
@@ -424,8 +412,10 @@ use std::{
 	time::Duration,
 };
 
-use Common::{ExtensionManagement, ExtensionManagement::ContractExtensionManagement as _};
-
+use Common::{
+	ExtensionManagement,
+	ExtensionManagement::ContractExtensionManagement as _,
+};
 use serde_json::{Value, json};
 
 use crate::{
@@ -433,7 +423,6 @@ use crate::{
 	VSCode::base::common::uri::URI::revive::Fn as NormalizeURI,
 	dev_log,
 };
-
 use super::super::{
 	Cache::CacheIndex,
 	Contract::{

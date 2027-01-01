@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::CreateMinimal: CreateMinimal
 
 impl ExtensionExtensionDescriptionStateDTO {
-
 	/// Creates a minimal extension description for testing or placeholder use.
 	///
 	/// # Errors
@@ -9,100 +8,100 @@ impl ExtensionExtensionDescriptionStateDTO {
 	/// Returns the validation error from `Validate` when the supplied fields
 	/// exceed their caps.
 	pub fn CreateMinimal(
-		Identifier:Value,
+		Identifier: Value,
 
-		Name:String,
+		Name: String,
 
-		Version:String,
+		Version: String,
 
-		Publisher:String,
+		Publisher: String,
 	) -> Result<Self, String> {
 		let Description = Self {
-			ActivationEvents:None,
+			ActivationEvents: None,
 
-			AIKey:None,
+			AIKey: None,
 
-			API:None,
+			API: None,
 
-			Browser:None,
+			Browser: None,
 
-			Bugs:None,
+			Bugs: None,
 
-			Capabilities:None,
+			Capabilities: None,
 
-			Categories:None,
+			Categories: None,
 
-			Contributes:None,
+			Contributes: None,
 
-			ContributionRows:None,
+			ContributionRows: None,
 
-			Description:None,
+			Description: None,
 
-			DisplayName:None,
+			DisplayName: None,
 
-			EnabledAPIProposals:Vec::new(),
+			EnabledAPIProposals: Vec::new(),
 
-			Engines:serde_json::json!({ "vscode": "*" }),
+			Engines: serde_json::json!({ "vscode": "*" }),
 
-			ExtensionDependencies:None,
+			ExtensionDependencies: None,
 
-			ExtensionKind:None,
+			ExtensionKind: None,
 
-			ExtensionLocation:serde_json::json!(null),
+			ExtensionLocation: serde_json::json!(null),
 
-			ExtensionPack:None,
+			ExtensionPack: None,
 
-			HasPreReleaseVersion:false,
+			HasPreReleaseVersion: false,
 
-			Homepage:None,
+			Homepage: None,
 
-			Icon:None,
+			Icon: None,
 
 			Identifier,
 
-			InstalledTimestamp:None,
+			InstalledTimestamp: None,
 
-			IsApplicationScoped:false,
+			IsApplicationScoped: false,
 
-			IsBuiltin:false,
+			IsBuiltin: false,
 
-			IsMachineScoped:false,
+			IsMachineScoped: false,
 
-			IsUnderDevelopment:false,
+			IsUnderDevelopment: false,
 
-			IsWorkspaceScoped:false,
+			IsWorkspaceScoped: false,
 
-			Keywords:None,
+			Keywords: None,
 
-			License:None,
+			License: None,
 
-			Main:None,
+			Main: None,
 
-			ModuleType:None,
+			ModuleType: None,
 
-			Name:Name.clone(),
+			Name: Name.clone(),
 
-			Pinned:false,
+			Pinned: false,
 
-			PreRelease:false,
+			PreRelease: false,
 
-			Preview:None,
+			Preview: None,
 
-			PublisherID:None,
+			PublisherID: None,
 
-			Publisher:Publisher.clone(),
+			Publisher: Publisher.clone(),
 
-			Repository:None,
+			Repository: None,
 
-			Source:None,
+			Source: None,
 
-			TargetPlatform:None,
+			TargetPlatform: None,
 
-			UUID:None,
+			UUID: None,
 
-			Validations:None,
+			Validations: None,
 
-			Version:Version.clone(),
+			Version: Version.clone(),
 		};
 
 		Description.Validate()?;
@@ -112,7 +111,6 @@ impl ExtensionExtensionDescriptionStateDTO {
 }
 
 use serde::{Deserialize, Serialize};
-
 use serde_json::Value;
 
 use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::ExtensionExtensionDescriptionStateDTO;

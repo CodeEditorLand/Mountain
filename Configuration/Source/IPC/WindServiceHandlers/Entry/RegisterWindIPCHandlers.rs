@@ -18,8 +18,7 @@
 ///
 /// Propagates the error returned by
 /// `DispatchMatch::Invoke::RegisterWindIPCHandlers::Fn`.
-pub fn Fn(ApplicationHandle:&tauri::AppHandle) -> Result<(), String> {
-
+pub fn Fn(ApplicationHandle: &tauri::AppHandle) -> Result<(), String> {
 	crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::RegisterWindIPCHandlers::Fn(
 		ApplicationHandle,
 	)

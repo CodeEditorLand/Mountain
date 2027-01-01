@@ -4,22 +4,18 @@
 /// not.
 #[test]
 fn contains_checks_directory_boundary() {
-
 	assert!(Contains(
 		"c:/app/User/globalStorage/global.json",
-
 		"c:/app/User/globalStorage"
 	));
 
 	assert!(Contains(
 		"c:/app/User/globalStorage",
-
 		"c:/app/User/globalStorage/"
 	));
 
 	assert!(!Contains(
 		"c:/app/User/globalStorage-old/global.json",
-
 		"c:/app/User/globalStorage"
 	));
 

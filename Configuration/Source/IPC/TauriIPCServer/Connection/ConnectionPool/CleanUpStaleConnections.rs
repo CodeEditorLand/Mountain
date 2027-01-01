@@ -1,5 +1,4 @@
 impl ConnectionConnectionPool {
-
 	/// Removes handles unused for more than 300 seconds or not healthy and
 	/// returns the number removed.
 	pub async fn CleanUpStaleConnections(&self) -> usize {
@@ -8,12 +7,11 @@ impl ConnectionConnectionPool {
 		// Stale connections are those unused for 5 minutes (300 seconds)
 		let stale_threshold = Duration::from_secs(300).as_millis() as u64;
 
-		let mut stale_ids:Vec<String> = Vec::new();
+		let mut stale_ids: Vec<String> = Vec::new();
 
 		let _ = self.ActiveConnection.scan::<String, ()>(.., |ID, Handle| {
 			if now.saturating_sub(Handle.last_used) > stale_threshold
 				|| !Handle.IsHealthy()
-
 			{
 				stale_ids.push(ID.clone());
 			}

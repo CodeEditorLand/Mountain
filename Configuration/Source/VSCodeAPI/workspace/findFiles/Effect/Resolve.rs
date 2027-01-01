@@ -5,16 +5,14 @@
 /// # Errors
 ///
 /// Returns `Invalid_Args:` for non-JSON `Args`.
-pub fn Fn(Args:&str) -> Result<String, String> {
-
-	let Parsed:Value = serde_json::from_str(Args)
+pub fn Fn(Args: &str) -> Result<String, String> {
+	let Parsed: Value = serde_json::from_str(Args)
 		.map_err(|Error| format!("Invalid_Args:{}", Error))?;
 
 	let (Pattern, Options) = match &Parsed {
 		Value::Object(Map) => {
 			(
 				Map.get("pattern").cloned().unwrap_or(Value::Null),
-
 				Map.get("options").cloned().unwrap_or(Value::Null),
 			)
 		},
@@ -22,7 +20,6 @@ pub fn Fn(Args:&str) -> Result<String, String> {
 		Value::Array(Items) => {
 			(
 				Items.first().cloned().unwrap_or(Value::Null),
-
 				Items.get(1).cloned().unwrap_or(Value::Null),
 			)
 		},

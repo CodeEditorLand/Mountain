@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(&Struct) -> Result<PerformanceMetrics, String>`: returns a copy of the
-//!   `PerformanceMetrics::ReportPerformanceMetricsRow` that `Reporter::Update::Performance` last
-//!   wrote.
+//!   `PerformanceMetrics::ReportPerformanceMetricsRow` that
+//!   `Reporter::Update::Performance` last wrote.
 //! - Refuses a poisoned `performance_metrics` lock (mechanism: `map_err`
 //!   returns `Err`).
 //!
@@ -17,8 +17,9 @@
 ///
 /// # Errors
 /// Returns a string error when the performance-metrics lock is poisoned.
-pub(crate) fn Fn(Reporter:&StatusReporterReporter) -> Result<PerformanceMetrics, String> {
-
+pub(crate) fn Fn(
+	Reporter: &StatusReporterReporter,
+) -> Result<PerformanceMetrics, String> {
 	let Metrics = Reporter.performance_metrics.lock().map_err(|Error| {
 		format!("Failed to access performance metrics: {}", Error)
 	})?;

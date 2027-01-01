@@ -3,9 +3,8 @@
 /// The sort order of an argument: an enum name, `asc`/`desc`, or the numeric
 /// `SortOrder` value (`1` ascending, `2` descending).
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest) fn Fn(
-	Value:&Value,
+	Value: &Value,
 ) -> String {
-
 	match Value {
 		Value::String(Text) => Text.clone(),
 

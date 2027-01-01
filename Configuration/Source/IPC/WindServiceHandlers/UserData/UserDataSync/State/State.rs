@@ -3,7 +3,6 @@
 /// The one shared-process sync state.
 #[derive(Clone, Debug, Default)]
 pub struct State {
-
 	/// The store in use (the active product store, or the switched one).
 	pub Store: StoreConfiguration,
 
@@ -26,10 +25,4 @@ pub struct State {
 	pub Fired: Vec<String>,
 }
 
-use super::Account;
-
-use super::Machine;
-
-use super::Operation;
-
-use super::StoreConfiguration;
+use super::{Account, Machine, Operation, StoreConfiguration};

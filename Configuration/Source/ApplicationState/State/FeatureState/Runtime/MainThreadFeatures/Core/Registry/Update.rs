@@ -1,9 +1,8 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Update: Update
 
 impl Legacy {
-
 	/// Applies `Change` to the value stored under `Key`; `false` when absent.
-	pub fn Update<F>(&self, Key:&str, Change:F) -> bool
+	pub fn Update<F>(&self, Key: &str, Change: F) -> bool
 	where
 		F: FnOnce(&mut Value), {
 		let mut Guard = self.Entries.lock();
@@ -19,7 +18,6 @@ impl Legacy {
 		}
 	}
 }
-
 
 use std::sync::atomic::AtomicU64;
 

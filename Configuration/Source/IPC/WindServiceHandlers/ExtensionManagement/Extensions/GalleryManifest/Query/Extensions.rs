@@ -2,9 +2,8 @@
 
 /// `getExtensions`/`query`: registry rows for the named identifiers.
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest) async fn Fn(
-	Arguments:&[Value],
+	Arguments: &[Value],
 ) -> Result<Value, String> {
-
 	let Identifiers = super::super::Parse::Identifiers_From_Args::Fn(Arguments);
 
 	if Identifiers.is_empty() {
@@ -14,15 +13,16 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 	let TargetPlatform =
 		super::super::Parse::Target_Platform_From_Args::Fn(Arguments);
 
-	let Options = Gallery::Options::Query_Options::OptionsQuery_Options::From_Args(Arguments);
+	let Options =
+		Gallery::Options::Query_Options::OptionsQuery_Options::From_Args(
+			Arguments,
+		);
 
 	(match Identifiers.len() > 1 {
 		true => {
 			Gallery::API::Query::Query_Latest_Options::Fn(
 				&Identifiers,
-
 				&TargetPlatform,
-
 				&Options,
 			)
 			.await
@@ -31,11 +31,8 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 		false => {
 			Gallery::API::Query::Query_With_Options::Fn(
 				&Identifiers,
-
 				"",
-
 				&TargetPlatform,
-
 				&Options,
 			)
 			.await

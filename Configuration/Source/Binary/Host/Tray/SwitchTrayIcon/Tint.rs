@@ -17,8 +17,7 @@
 //! - Does not alter the icon's dimensions.
 
 /// Returns the theme-tinted RGBA bytes for one icon.
-pub(super) fn Fn(RGBA:&[u8], Is_Dark_Mode:bool) -> Vec<u8> {
-
+pub(super) fn Fn(RGBA: &[u8], Is_Dark_Mode: bool) -> Vec<u8> {
 	let (Red, Green, Blue) =
 		if Is_Dark_Mode { (255u8, 255u8, 255u8) } else { (20u8, 20u8, 20u8) };
 
@@ -40,13 +39,12 @@ pub(super) fn Fn(RGBA:&[u8], Is_Dark_Mode:bool) -> Vec<u8> {
 /// Returns `RGBA` unchanged when `Preserve_Colors` is true, otherwise the
 /// theme-tinted silhouette from `Fn`.
 pub(super) fn Optional(
-	RGBA:&[u8],
+	RGBA: &[u8],
 
-	Is_Dark_Mode:bool,
+	Is_Dark_Mode: bool,
 
-	Preserve_Colors:bool,
+	Preserve_Colors: bool,
 ) -> Vec<u8> {
-
 	if Preserve_Colors { RGBA.to_vec() } else { Fn(RGBA, Is_Dark_Mode) }
 }
 
@@ -54,7 +52,7 @@ pub(super) fn Optional(
 mod Test {
 	use super::{Fn as Tint, Optional};
 
-	const Source:[u8; 12] = [10, 20, 30, 255, 40, 50, 60, 0, 70, 80, 90, 128];
+	const Source: [u8; 12] = [10, 20, 30, 255, 40, 50, 60, 0, 70, 80, 90, 128];
 
 	/// Tinting preserves the pixel count and every alpha channel; dark mode
 	/// renders every opaque colour as white and light mode as a uniform
@@ -65,7 +63,9 @@ mod Test {
 
 		assert_eq!(Tinted.len(), Source.len());
 
-		for (Input, Output) in Source.chunks_exact(4).zip(Tinted.chunks_exact(4)) {
+		for (Input, Output) in
+			Source.chunks_exact(4).zip(Tinted.chunks_exact(4))
+		{
 			assert_eq!(Output[3], Input[3], "alpha must be preserved");
 
 			assert_eq!(&Output[0..3], &[255u8, 255, 255]);
@@ -78,7 +78,9 @@ mod Test {
 
 		assert_eq!(Tinted.len(), Source.len());
 
-		for (Input, Output) in Source.chunks_exact(4).zip(Tinted.chunks_exact(4)) {
+		for (Input, Output) in
+			Source.chunks_exact(4).zip(Tinted.chunks_exact(4))
+		{
 			assert_eq!(Output[3], Input[3]);
 
 			assert_eq!(Output[0], Output[1]);
@@ -101,6 +103,9 @@ mod Test {
 
 		assert_eq!(Optional(&Source, false, false), Tint(&Source, false));
 
-		assert_ne!(Optional(&Source, true, false), Optional(&Source, false, false));
+		assert_ne!(
+			Optional(&Source, true, false),
+			Optional(&Source, false, false)
+		);
 	}
 }

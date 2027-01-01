@@ -2,19 +2,17 @@
 
 #[cfg(not(feature = "ReactorLifecycle"))]
 impl Default for RuntimeLifecyclePhaseRow {
-
 	fn default() -> Self {
 		dev_log!(
 			"lifecycle",
-
 			"[LifecyclePhaseState] Initializing default lifecycle state \
 			 (phase Starting)..."
 		);
 
 		Self {
-			CurrentPhase:Arc::new(Mutex::new(Starting)),
+			CurrentPhase: Arc::new(Mutex::new(Starting)),
 
-			PhaseNotify:Arc::new(Notify::new()),
+			PhaseNotify: Arc::new(Notify::new()),
 		}
 	}
 }
@@ -25,11 +23,9 @@ impl Default for RuntimeLifecyclePhaseRow {
 /// write.
 #[cfg(feature = "ReactorLifecycle")]
 impl Default for RuntimeLifecyclePhaseRow {
-
 	fn default() -> Self {
 		dev_log!(
 			"lifecycle",
-
 			"[LifecyclePhaseState] Initializing default lifecycle state \
 			 (phase Starting)..."
 		);
@@ -45,9 +41,7 @@ impl Default for RuntimeLifecyclePhaseRow {
 use std::sync::Arc;
 
 use parking_lot::Mutex;
-
 use tokio::sync::Notify;
-
 use Common::IPC::SkyEvent;
 
 use crate::{

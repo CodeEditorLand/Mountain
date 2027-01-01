@@ -10,8 +10,7 @@
 //! - Keyed only by path; a poisoned lock or unset cache is a no-op.
 
 /// Store a response in the cache
-pub(crate) fn Fn(path:&str, entry:CacheEntry) {
-
+pub(crate) fn Fn(path: &str, entry: CacheEntry) {
 	let Ok(mut cache) = Cache.write() else {
 		return;
 	};
@@ -25,7 +24,6 @@ pub(crate) fn Fn(path:&str, entry:CacheEntry) {
 					.into_iter()
 					.filter(|(_, entry)| {
 						Now.saturating_sub(entry.cached_at)
-
 							<= CacheTTL.as_millis() as u64
 					})
 					.collect();
@@ -35,7 +33,6 @@ pub(crate) fn Fn(path:&str, entry:CacheEntry) {
 						.iter()
 						.min_by_key(|(_, entry)| entry.cached_at)
 						.map(|(key, _)| key.clone())
-
 					{
 						cache.remove(&oldest);
 					}

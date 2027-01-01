@@ -8,18 +8,17 @@
 /// Proves `DNSServerInfo` JSON round-trip is lossless.
 #[test]
 fn Fn() {
-
 	let info = DNSServerInfo {
-		is_running:true,
+		is_running: true,
 
-		port:5380,
+		port: 5380,
 
-		startup_time:"2024-01-01T00:00:00Z".to_string(),
+		startup_time: "2024-01-01T00:00:00Z".to_string(),
 	};
 
 	let json = serde_json::to_string(&info).unwrap();
 
-	let deserialized:DNSServerInfo = serde_json::from_str(&json).unwrap();
+	let deserialized: DNSServerInfo = serde_json::from_str(&json).unwrap();
 
 	assert_eq!(deserialized.port, info.port);
 

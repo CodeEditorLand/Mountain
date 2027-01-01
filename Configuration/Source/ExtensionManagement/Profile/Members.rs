@@ -10,18 +10,18 @@
 //!   the profile's manifest, sorted and deduplicated.
 //! - `Contains(<Path>, <ID>) -> bool`: whether the manifest lists `ID`
 //!   (case-insensitive).
-//! - `Add(<Path>, <ID>, <Version>, <Location>, <Metadata>) -> Vec<Value>`:
-//!   adds or replaces one entry in the upstream stored shape
-//!   (`identifier { id, uuid? }`, `version`, `location`, `relativeLocation`,
-//!   `metadata?`): a same-id+version entry is replaced, a same-id entry with a
-//!   different version is dropped (upstream `addExtensionsToProfile`) and the
-//!   new entry is appended; the manifest is written atomically.
-//! - `Remove(<Path>, <IDs>)`: drops every entry whose identifier matches one
-//!   of `IDs` (case-insensitive) and writes the manifest atomically; a
-//!   manifest with nothing to drop is not rewritten.
+//! - `Add(<Path>, <ID>, <Version>, <Location>, <Metadata>) -> Vec<Value>`: adds
+//!   or replaces one entry in the upstream stored shape (`identifier { id,
+//!   uuid? }`, `version`, `location`, `relativeLocation`, `metadata?`): a
+//!   same-id+version entry is replaced, a same-id entry with a different
+//!   version is dropped (upstream `addExtensionsToProfile`) and the new entry
+//!   is appended; the manifest is written atomically.
+//! - `Remove(<Path>, <IDs>)`: drops every entry whose identifier matches one of
+//!   `IDs` (case-insensitive) and writes the manifest atomically; a manifest
+//!   with nothing to drop is not rewritten.
 //! - `Update_Metadata(<Path>, <ID>, <Fields>)`: merges `Fields` into the
-//!   matching `id`+version entry's `metadata` object (creating it when
-//!   absent) and writes the manifest atomically; a missing entry is a no-op.
+//!   matching `id`+version entry's `metadata` object (creating it when absent)
+//!   and writes the manifest atomically; a missing entry is a no-op.
 //! - `Location` entries: a manifest `location` may be a `file://` string or a
 //!   `{ scheme, path }` URI object; both are preserved verbatim.
 //! - `MUST` write the manifest through the shared `Hosted::File::WriteAtomic`
@@ -42,36 +42,35 @@
 //!   `relativeLocation` is kept so older writers are not dropped.
 
 /// Reads the profile's extensions manifest entries.
-pub fn Scan(
-	Path:&std::path::Path,
-) -> Vec<Value> {
-
+pub fn Scan(Path: &std::path::Path) -> Vec<Value> {
 	let Ok(Text) = std::fs::read_to_string(Path) else {
 		return Vec::new();
 	};
 
 	match serde_json::from_str::<Value>(Text.trim()) {
-		Ok(Value::Array(Entries)) => Entries
-			.into_iter()
-			.filter(|Each| {
-				Each.get("identifier")
-					.and_then(|Identifier| Identifier.get("id"))
-					.and_then(Value::as_str)
-					.is_some_and(|ID| !ID.is_empty())
-			})
-			.collect(),
+		Ok(Value::Array(Entries)) => {
+			Entries
+				.into_iter()
+				.filter(|Each| {
+					Each.get("identifier")
+						.and_then(|Identifier| Identifier.get("id"))
+						.and_then(Value::as_str)
+						.is_some_and(|ID| !ID.is_empty())
+				})
+				.collect()
+		},
 
 		_ => Vec::new(),
 	}
 }
 
 /// Lowercased extension ids listed in the profile's manifest.
-pub fn Identifiers(Path:&std::path::Path) -> Vec<String> {
-
-	let mut Identifiers:Vec<String> = Scan(Path)
+pub fn Identifiers(Path: &std::path::Path) -> Vec<String> {
+	let mut Identifiers: Vec<String> = Scan(Path)
 		.into_iter()
 		.filter_map(|Entry| {
-			Entry.get("identifier")
+			Entry
+				.get("identifier")
 				.and_then(|Identifier| Identifier.get("id"))
 				.and_then(Value::as_str)
 				.map(|ID| ID.to_lowercase())
@@ -86,30 +85,26 @@ pub fn Identifiers(Path:&std::path::Path) -> Vec<String> {
 }
 
 /// Whether the manifest lists an identifier (case-insensitive).
-pub fn Contains(Path:&std::path::Path, ID:&str) -> bool {
-
-	Identifiers(Path)
-		.iter()
-		.any(|Each| Each.eq_ignore_ascii_case(ID))
+pub fn Contains(Path: &std::path::Path, ID: &str) -> bool {
+	Identifiers(Path).iter().any(|Each| Each.eq_ignore_ascii_case(ID))
 }
 
 /// Adds or replaces one entry in the profile's manifest and returns the new
 /// entries.
 pub fn Add(
-	Path:&std::path::Path,
+	Path: &std::path::Path,
 
-	ID:&str,
+	ID: &str,
 
-	Version:&str,
+	Version: &str,
 
-	Location:&Value,
+	Location: &Value,
 
-	Metadata:Option<&Map<String, Value>>,
+	Metadata: Option<&Map<String, Value>>,
 ) -> Vec<Value> {
-
 	let Key = ID.to_lowercase();
 
-	let mut Entries:Vec<Value> = Scan(Path)
+	let mut Entries: Vec<Value> = Scan(Path)
 		.into_iter()
 		.filter(|Entry| {
 			let EntryID = entry_id(Entry).unwrap_or_default().to_lowercase();
@@ -149,14 +144,13 @@ pub fn Add(
 }
 
 /// Drops every entry for the given identifiers and writes the manifest.
-pub fn Remove(Path:&std::path::Path, IDs:&[String]) {
-
+pub fn Remove(Path: &std::path::Path, IDs: &[String]) {
 	let Existing = Scan(Path);
 
-	let Resolved:Vec<String> =
+	let Resolved: Vec<String> =
 		IDs.iter().map(|ID| ID.to_lowercase()).collect();
 
-	let Remaining:Vec<Value> = Existing
+	let Remaining: Vec<Value> = Existing
 		.into_iter()
 		.filter(|Entry| {
 			let EntryID = entry_id(Entry).unwrap_or_default().to_lowercase();
@@ -172,13 +166,12 @@ pub fn Remove(Path:&std::path::Path, IDs:&[String]) {
 
 /// Merges metadata fields into the matching entry's `metadata` object.
 pub fn Update_Metadata(
-	Path:&std::path::Path,
+	Path: &std::path::Path,
 
-	ID:&str,
+	ID: &str,
 
-	Fields:&Map<String, Value>,
+	Fields: &Map<String, Value>,
 ) {
-
 	let Key = ID.to_lowercase();
 
 	let mut Entries = Scan(Path);
@@ -216,9 +209,9 @@ pub fn Update_Metadata(
 
 /// Writes the manifest entries atomically, logging a failure instead of
 /// returning it.
-fn Write(Path:&std::path::Path, Entries:&[Value]) {
-
-	let Text = serde_json::to_string(Entries).unwrap_or_else(|_| "[]".to_string());
+fn Write(Path: &std::path::Path, Entries: &[Value]) {
+	let Text =
+		serde_json::to_string(Entries).unwrap_or_else(|_| "[]".to_string());
 
 	if let Some(Parent) = Path.parent() {
 		let _ = std::fs::create_dir_all(Parent);
@@ -227,11 +220,8 @@ fn Write(Path:&std::path::Path, Entries:&[Value]) {
 	if let Err(Error) = Hosted::File::WriteAtomic::Fn(Path, &Text) {
 		dev_log!(
 			"extensions",
-
 			"warn: [ProfileMembers] failed to write {}: {}",
-
 			Path.display(),
-
 			Error
 		);
 	}
@@ -239,8 +229,7 @@ fn Write(Path:&std::path::Path, Entries:&[Value]) {
 
 /// The upstream `relativeLocation` for an entry whose location is directly
 /// under the shared user extension root.
-fn Relative_Location(Location:&Value) -> Option<String> {
-
+fn Relative_Location(Location: &Value) -> Option<String> {
 	let Path = crate::IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn(
 		Location,
 	)
@@ -257,9 +246,9 @@ fn Relative_Location(Location:&Value) -> Option<String> {
 	}
 }
 
-fn entry_id(Entry:&Value) -> Option<&str> {
-
-	Entry.get("identifier")
+fn entry_id(Entry: &Value) -> Option<&str> {
+	Entry
+		.get("identifier")
 		.and_then(|Identifier| Identifier.get("id"))
 		.and_then(Value::as_str)
 }

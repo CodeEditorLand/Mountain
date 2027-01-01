@@ -9,4 +9,4 @@
 //! - Formats only; does not reserve or probe the port.
 
 /// Build the localhost URL for `Port`.
-pub fn Fn(Port:u16) -> String { format!("http://localhost:{}", Port) }
+pub fn Fn(Port: u16) -> String { format!("http://localhost:{}", Port) }

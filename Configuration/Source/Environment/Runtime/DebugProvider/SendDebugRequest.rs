@@ -12,17 +12,16 @@
 /// `IPCError` text. With the feature off the original
 /// `SendRequestToSideCar` call is unchanged.
 pub(crate) async fn Fn(
-	IPCProvider:&Arc<dyn IPC::Provider::IPCProviderTrait>,
+	IPCProvider: &Arc<dyn IPC::Provider::IPCProviderTrait>,
 
-	Sidecar:&str,
+	Sidecar: &str,
 
-	Wire:&str,
+	Wire: &str,
 
-	Parameters:Value,
+	Parameters: Value,
 
-	Timeout:u64,
+	Timeout: u64,
 ) -> Result<Value, Error_Common::ErrorCommon> {
-
 	#[cfg(feature = "ReactorProviders")]
 	{
 		let _ = IPCProvider;
@@ -38,11 +37,8 @@ pub(crate) async fn Fn(
 		IPCProvider
 			.SendRequestToSideCar(
 				Sidecar.to_string(),
-
 				Wire.to_string(),
-
 				Parameters,
-
 				Timeout,
 			)
 			.await
@@ -57,5 +53,4 @@ use Common::{
 	IPC,
 	IPC::Provider::IPCProviderTrait as _,
 };
-
 use serde_json::Value;

@@ -6,13 +6,12 @@
 /// sees the same empty answer it would get from an ext host with zero link
 /// providers); a transport failure is returned as `IPCError`.
 pub(crate) async fn Fn(
-	Environment:&MountainEnvironment,
+	Environment: &MountainEnvironment,
 
-	TerminalID:u64,
+	TerminalID: u64,
 
-	Line:String,
+	Line: String,
 ) -> Result<Value, Error_Common::ErrorCommon> {
-
 	if !HasTerminalLinkProvider(Environment) {
 		return Ok(json!([]));
 	}
@@ -23,9 +22,7 @@ pub(crate) async fn Fn(
 
 	let Reply = SendTerminalProviderRequest(
 		Environment,
-
 		"$provideLinks",
-
 		json!([TerminalID, Line]),
 	)
 	.await?;
@@ -48,11 +45,8 @@ use Common::{
 	LanguageFeature::DTO::ProviderType,
 	Services::Surface::Terminal::Provider::TerminalProviderTrait as _,
 };
-
 use async_trait::async_trait;
-
 use parking_lot::Mutex;
-
 use portable_pty::{
 	CommandBuilder,
 	MasterPty,
@@ -60,11 +54,8 @@ use portable_pty::{
 	PtySize,
 	PtySystem,
 };
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use tokio::sync::mpsc as TokioMPSC;
 
 use super::super::{
@@ -83,7 +74,6 @@ use super::super::{
 		SendTerminalProviderRequest::Fn as SendTerminalProviderRequest,
 	},
 };
-
 use crate::{
 	ApplicationState::DTO::{
 		Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,

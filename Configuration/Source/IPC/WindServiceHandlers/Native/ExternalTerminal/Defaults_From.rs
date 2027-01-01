@@ -2,13 +2,12 @@
 
 /// Builds the `{ windows, linux, osx }` defaults from environment probes.
 pub fn Fn(
-	ComSpec:Option<&str>,
+	ComSpec: Option<&str>,
 
-	Terminal:Option<&str>,
+	Terminal: Option<&str>,
 
-	Has_ITerm:bool,
+	Has_ITerm: bool,
 ) -> Value {
-
 	let Windows = ComSpec
 		.map(str::trim)
 		.filter(|Value| !Value.is_empty())
@@ -21,5 +20,4 @@ pub fn Fn(
 }
 
 use serde_json::{Value, json};
-
 use Common::Probe::Terminal;

@@ -46,7 +46,6 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
-
 use tokio::sync::{OnceCell, oneshot};
 
 use super::{
@@ -65,7 +64,6 @@ use super::{
 	Snapshot::Snapshot as ProcessSnapshot,
 	Status::Status,
 };
-
 use crate::{
 	IPC::WindServiceHandlers::SourceControl::Git::Shared::ResolveCWD::Fn as ResolveCWD,
 	dev_log,
@@ -74,40 +72,38 @@ use crate::{
 /// Cheaply cloneable handle to the lazily started git process actor.
 #[derive(Clone)]
 pub struct Handle {
-
 	/// Latest immutable status snapshot.
-	Status:Latest<Arc<Status>>,
+	Status: Latest<Arc<Status>>,
 
 	/// Handle to the lazily started actor, shared across clones.
-	Actor:Arc<OnceCell<ReactorHandle<Command>>>,
+	Actor: Arc<OnceCell<ReactorHandle<Command>>>,
 
 	/// Bounds applied when the actor starts and by `Execute`.
-	Limits:Limits,
+	Limits: Limits,
 
 	/// Monotonic token source shared across clones; tokens are never reused.
-	NextToken:Arc<AtomicU64>,
+	NextToken: Arc<AtomicU64>,
 }
 
 impl Handle {
-
 	/// Creates a handle with the default bounds.
 	pub fn new() -> Self { Self::With_Limits(Limits::default()) }
 
 	/// Creates a handle whose actor applies `Limits` when it starts.
-	pub fn With_Limits(Limits:Limits) -> Self {
+	pub fn With_Limits(Limits: Limits) -> Self {
 		Self {
-			Status:Latest::new(Arc::new(Status::default())),
+			Status: Latest::new(Arc::new(Status::default())),
 
-			Actor:Arc::new(OnceCell::new()),
+			Actor: Arc::new(OnceCell::new()),
 
 			Limits,
 
-			NextToken:Arc::new(AtomicU64::new(1)),
+			NextToken: Arc::new(AtomicU64::new(1)),
 		}
 	}
 
 	/// Runs `Access` with the latest immutable status snapshot.
-	pub fn Read<R>(&self, Access:impl FnOnce(&Status) -> R) -> R {
+	pub fn Read<R>(&self, Access: impl FnOnce(&Status) -> R) -> R {
 		let Current = self.Status.borrow();
 
 		Access(&**Current)
@@ -123,11 +119,11 @@ impl Handle {
 	pub async fn Begin_With_Reply(
 		&self,
 
-		Token:u64,
+		Token: u64,
 
-		OperationID:&str,
+		OperationID: &str,
 
-		Repo:Option<&str>,
+		Repo: Option<&str>,
 	) -> Option<oneshot::Receiver<BeginOutcome>> {
 		let Actor = self.Actor().await.clone();
 
@@ -137,15 +133,14 @@ impl Handle {
 			.send(Command::Begin {
 				Token,
 
-				OperationID:OperationID.to_string(),
+				OperationID: OperationID.to_string(),
 
-				Repo:Repo.map(str::to_string),
+				Repo: Repo.map(str::to_string),
 
 				Reply,
 			})
 			.await
 			.is_err()
-
 		{
 			return None;
 		}
@@ -158,11 +153,11 @@ impl Handle {
 	pub async fn Begin(
 		&self,
 
-		Token:u64,
+		Token: u64,
 
-		OperationID:&str,
+		OperationID: &str,
 
-		Repo:Option<&str>,
+		Repo: Option<&str>,
 	) -> Option<BeginOutcome> {
 		self.Begin_With_Reply(Token, OperationID, Repo).await?.await.ok()
 	}
@@ -171,11 +166,11 @@ impl Handle {
 	pub async fn Started(
 		&self,
 
-		Token:u64,
+		Token: u64,
 
-		Generation:u64,
+		Generation: u64,
 
-		PID:u32,
+		PID: u32,
 	) -> Option<StartedOutcome> {
 		let Actor = self.Actor().await.clone();
 
@@ -185,7 +180,6 @@ impl Handle {
 			.send(Command::Started { Token, Generation, PID, Reply })
 			.await
 			.is_err()
-
 		{
 			return None;
 		}
@@ -197,11 +191,11 @@ impl Handle {
 	pub async fn Complete(
 		&self,
 
-		Token:u64,
+		Token: u64,
 
-		Generation:u64,
+		Generation: u64,
 
-		Outcome:WorkerOutcome,
+		Outcome: WorkerOutcome,
 	) -> Option<CompleteOutcome> {
 		let Actor = self.Actor().await.clone();
 
@@ -211,7 +205,6 @@ impl Handle {
 			.send(Command::Complete { Token, Generation, Outcome, Reply })
 			.await
 			.is_err()
-
 		{
 			return None;
 		}
@@ -220,20 +213,19 @@ impl Handle {
 	}
 
 	/// Cancels every tracked invocation sharing `OperationID`.
-	pub async fn Cancel(&self, OperationID:&str) -> Option<CancelOutcome> {
+	pub async fn Cancel(&self, OperationID: &str) -> Option<CancelOutcome> {
 		let Actor = self.Actor().await.clone();
 
 		let (Reply, Outcome) = oneshot::channel();
 
 		if Actor
 			.send(Command::Cancel {
-				OperationID:OperationID.to_string(),
+				OperationID: OperationID.to_string(),
 
 				Reply,
 			})
 			.await
 			.is_err()
-
 		{
 			return None;
 		}
@@ -242,7 +234,7 @@ impl Handle {
 	}
 
 	/// Cancels one actor token.
-	pub async fn Cancel_Token(&self, Token:u64) -> Option<CancelTokenOutcome> {
+	pub async fn Cancel_Token(&self, Token: u64) -> Option<CancelTokenOutcome> {
 		let Actor = self.Actor().await.clone();
 
 		let (Reply, Outcome) = oneshot::channel();
@@ -290,21 +282,17 @@ impl Handle {
 	pub async fn Execute(
 		&self,
 
-		OperationID:&str,
+		OperationID: &str,
 
-		Args:&[String],
+		Args: &[String],
 
-		CWD:Option<&str>,
+		CWD: Option<&str>,
 	) -> Result<(i32, String, String), String> {
 		dev_log!(
 			"git",
-
 			"[Git] exec-begin op={} cwd={} Arguments=[{}]",
-
 			OperationID,
-
 			CWD.unwrap_or("<inherit>"),
-
 			Args.join(" ")
 		);
 
@@ -322,15 +310,14 @@ impl Handle {
 			.send(Command::Begin {
 				Token,
 
-				OperationID:OperationID.to_string(),
+				OperationID: OperationID.to_string(),
 
-				Repo:CWD.map(str::to_string),
+				Repo: CWD.map(str::to_string),
 
 				Reply,
 			})
 			.await
 			.is_err()
-
 		{
 			dev_log!("git", "[Git] exec-actor-closed op={}", OperationID);
 
@@ -341,7 +328,6 @@ impl Handle {
 
 		let Admission = match tokio::time::timeout(
 			Deadline.saturating_sub(Clock.Uptime()),
-
 			Admission,
 		)
 		.await
@@ -363,21 +349,15 @@ impl Handle {
 
 				dev_log!(
 					"git",
-
 					"warn: [Git] exec-timeout op={} Arguments=[{}] after {}s - subprocess killed",
-
 					OperationID,
-
 					Args.join(" "),
-
 					Seconds
 				);
 
 				return Err(format!(
 					"git exec timed out after {}s: git {}",
-
 					Seconds,
-
 					Args.join(" ")
 				));
 			},
@@ -391,9 +371,7 @@ impl Handle {
 			BeginOutcome::Cancelled { .. } => {
 				dev_log!(
 					"git",
-
 					"[Git] exec-cancelled-queued op={}",
-
 					OperationID
 				);
 
@@ -414,7 +392,6 @@ impl Handle {
 			BeginOutcome::Overloaded { MaxInFlight, MaxQueue } => {
 				return Err(format!(
 					"git process overloaded: {} in flight, {} queued",
-
 					MaxInFlight, MaxQueue
 				));
 			},
@@ -436,7 +413,6 @@ impl Handle {
 		// spawn is safe to ignore during cleanup
 		let _ = Hosted::Execution::Spawn::Owned(
 			Hosted::Execution::Lane::ExecutionLane::Background,
-
 			Worker {
 				Actor,
 
@@ -444,21 +420,21 @@ impl Handle {
 
 				Generation,
 
-				OperationID:OperationID.to_string(),
+				OperationID: OperationID.to_string(),
 
-				Args:Args.to_vec(),
+				Args: Args.to_vec(),
 
-				CWD:CWD.map(str::to_string),
+				CWD: CWD.map(str::to_string),
 
 				Deadline,
 
 				Clock,
 
-				Timeout:self.Limits.ExecTimeout,
+				Timeout: self.Limits.ExecTimeout,
 
 				CancelRx,
 
-				Done:DoneTx,
+				Done: DoneTx,
 			}
 			.Run(),
 		);
@@ -481,10 +457,8 @@ impl Handle {
 
 					let (Actor, _Task) = spawn(
 						GitProcessActor::new(Limits, self.Status.clone()),
-
 						Limits.CommandCapacity,
-
-						|_Event:super::Event::Event| {},
+						|_Event: super::Event::Event| {},
 					);
 
 					Actor
@@ -495,49 +469,46 @@ impl Handle {
 }
 
 impl Default for Handle {
-
 	fn default() -> Self { Self::new() }
 }
 
 /// One spawned worker task that owns the `git` child process for one token.
 struct Worker {
-
 	/// Clone of the actor handle used to report `Started`/`Complete`.
-	Actor:ReactorHandle<Command>,
+	Actor: ReactorHandle<Command>,
 
 	/// Actor token of this invocation.
-	Token:u64,
+	Token: u64,
 
 	/// Actor generation of this invocation.
-	Generation:u64,
+	Generation: u64,
 
 	/// Wire operation id used only for logs.
-	OperationID:String,
+	OperationID: String,
 
 	/// Arguments passed to `git`.
-	Args:Vec<String>,
+	Args: Vec<String>,
 
 	/// Working directory text, resolved inside the worker.
-	CWD:Option<String>,
+	CWD: Option<String>,
 
 	/// Absolute monotonic deadline shared with admission.
-	Deadline:Duration,
+	Deadline: Duration,
 
 	/// Clock the deadline is read on.
-	Clock:Hosted::Time::System_Clock,
+	Clock: Hosted::Time::System_Clock,
 
 	/// Original total timeout used in timeout messages.
-	Timeout:Duration,
+	Timeout: Duration,
 
 	/// Cancellation receiver fired by the actor on cancel/shutdown.
-	CancelRx:oneshot::Receiver<()>,
+	CancelRx: oneshot::Receiver<()>,
 
 	/// Caller result channel.
-	Done:oneshot::Sender<Result<(i32, String, String), String>>,
+	Done: oneshot::Sender<Result<(i32, String, String), String>>,
 }
 
 impl Worker {
-
 	/// Runs the subprocess to completion, cancellation or deadline and reports
 	/// the terminal outcome to the actor exactly once.
 	async fn Run(self) {
@@ -577,9 +548,7 @@ impl Worker {
 				.With_Stdout(Hosted::Process::Output::Capture)
 				.With_Stderr(Hosted::Process::Output::Capture)
 				.With_OutputLimit(usize::MAX),
-
 			Hosted::Platform::Process::Policy::Owned,
-
 			None,
 		) {
 			Ok(Child) => Child,
@@ -587,13 +556,9 @@ impl Worker {
 			Err(Error) => {
 				dev_log!(
 					"git",
-
 					"[Git] exec-spawn-fail op={} Arguments=[{}] error={}",
-
 					OperationID,
-
 					Args.join(" "),
-
 					Error
 				);
 
@@ -605,7 +570,7 @@ impl Worker {
 
 						Generation,
 
-						Outcome:WorkerOutcome::SpawnFailed,
+						Outcome: WorkerOutcome::SpawnFailed,
 
 						Reply,
 					})
@@ -625,7 +590,6 @@ impl Worker {
 			.send(Command::Started { Token, Generation, PID, Reply })
 			.await
 			.is_err()
-
 		{
 			drop(Child);
 
@@ -638,9 +602,7 @@ impl Worker {
 			Ok(StartedOutcome::Recorded) => {},
 
 			Ok(StartedOutcome::CancelNow)
-
 			| Ok(StartedOutcome::Stale)
-
 			| Err(_) => {
 				// Cancellation was requested before the PID arrived, or the
 				// actor no longer tracks this token: dropping the owned child
@@ -655,7 +617,7 @@ impl Worker {
 
 						Generation,
 
-						Outcome:WorkerOutcome::Cancelled,
+						Outcome: WorkerOutcome::Cancelled,
 
 						Reply,
 					})
@@ -709,17 +671,11 @@ impl Worker {
 
 					dev_log!(
 						"git",
-
 						"[Git] exec-done op={} Arguments=[{}] exit={} stdout={}B stderr={}B",
-
 						OperationID,
-
 						Args.join(" "),
-
 						ExitCode,
-
 						Stdout.len(),
-
 						Stderr.len()
 					);
 
@@ -744,21 +700,15 @@ impl Worker {
 
 					dev_log!(
 						"git",
-
 						"warn: [Git] exec-timeout op={} Arguments=[{}] after {}s - subprocess killed",
-
 						OperationID,
-
 						Args.join(" "),
-
 						Timeout.as_secs()
 					);
 
 					let _ = Done.send(Err(format!(
 						"git exec timed out after {}s: git {}",
-
 						Timeout.as_secs(),
-
 						Args.join(" ")
 					)));
 

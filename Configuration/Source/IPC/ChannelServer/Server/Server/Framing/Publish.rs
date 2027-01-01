@@ -1,14 +1,13 @@
 impl ServerServer {
-
 	/// Builds one `EventFire` frame per listener subscribed to `Channel.Event`.
 	pub fn Publish(
 		&mut self,
 
-		Channel:&str,
+		Channel: &str,
 
-		Event:&str,
+		Event: &str,
 
-		Data:&Value,
+		Data: &Value,
 	) -> Vec<Vec<u8>> {
 		self.Listeners
 			.iter()

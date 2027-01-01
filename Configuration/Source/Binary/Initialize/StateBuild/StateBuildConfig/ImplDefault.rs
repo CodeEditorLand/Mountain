@@ -10,22 +10,21 @@
 //! - Compile-time feature selection only; no runtime override.
 
 impl Default for StateBuildConfiguration {
-
 	fn default() -> Self {
 		Self {
-			enable_snapshots:false,
+			enable_snapshots: false,
 
 			#[cfg(feature = "Debug")]
-			strict_validation:true,
+			strict_validation: true,
 
 			#[cfg(not(feature = "Debug"))]
-			strict_validation:false,
+			strict_validation: false,
 
 			#[cfg(feature = "Debug")]
-			verbose_logging:true,
+			verbose_logging: true,
 
 			#[cfg(not(feature = "Debug"))]
-			verbose_logging:false,
+			verbose_logging: false,
 		}
 	}
 }

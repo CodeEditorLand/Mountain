@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::SetGlobalMemento: SetGlobalMemento
 
 impl StateConfigurationState {
-
 	/// Sets all global memento storage.
 	///
 	/// Default mode replaces the entries of the shared concurrent map in
@@ -10,16 +9,17 @@ impl StateConfigurationState {
 	/// is `async fn` under that feature. Both modes publish per-key change
 	/// events through `ReplaceMementoValues`.
 	#[cfg(not(feature = "ReactorMementos"))]
-	pub fn SetGlobalMemento(&self, storage:BBTreeMap<String, serde_json::Value>) {
+	pub fn SetGlobalMemento(
+		&self,
+		storage: BBTreeMap<String, serde_json::Value>,
+	) {
 		let Count = storage.len();
 
 		self.ApplyReplaceMementoValues(MementoScope::Global, storage, false);
 
 		dev_log!(
 			"config",
-
 			"[ConfigurationState] Global memento storage updated ({} keys)",
-
 			Count
 		);
 	}
@@ -29,7 +29,7 @@ impl StateConfigurationState {
 	pub async fn SetGlobalMemento(
 		&self,
 
-		storage:BBTreeMap<String, serde_json::Value>,
+		storage: BBTreeMap<String, serde_json::Value>,
 	) {
 		let Count = storage.len();
 
@@ -37,14 +37,13 @@ impl StateConfigurationState {
 
 		dev_log!(
 			"config",
-
 			"[ConfigurationState] Global memento storage updated ({} keys)",
-
 			Count
 		);
 	}
 }
 
+use bbtree::unsync::BBTreeMap;
 
 use crate::{
 	ApplicationState::State::ConfigurationState::{
@@ -53,5 +52,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-use bbtree::unsync::BBTreeMap;

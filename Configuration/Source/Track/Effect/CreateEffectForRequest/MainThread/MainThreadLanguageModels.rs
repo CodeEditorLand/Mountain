@@ -24,8 +24,8 @@
 //!   `sky://aiSettingsSearch/started` (no Sky search bridge consumes it; the
 //!   stock renderer's `MainThreadAiSettingsSearch` owns AI settings search). A
 //!   `{ cancel: true, searchID }` dispatch records the id in the process-wide
-//!   cancellation set and wakes the per-search signal so the in-flight
-//!   provider request is cancelled instead of continuing to completion.
+//!   cancellation set and wakes the per-search signal so the in-flight provider
+//!   request is cancelled instead of continuing to completion.
 //! - Every other language-model family arm was refused by the generated
 //!   MainThread ownership gate (`MountainForward=false`, stock renderer owns
 //!   the wire method) and was deleted together with its `Matches` entries and

@@ -28,7 +28,6 @@
 
 /// Force-terminates the supervised Cocoon child and clears host registries.
 pub(crate) async fn Fn() {
-
 	super::StopProcessSupervisor::Fn().await;
 
 	super::ReleaseSessionScope::Fn();

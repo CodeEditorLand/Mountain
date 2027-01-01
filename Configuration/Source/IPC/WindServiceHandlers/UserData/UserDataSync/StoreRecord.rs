@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Open::Fn() -> Result<Hosted::Persistence::Store::Store, String>`: opens the
-//!   one Land sync store record at `StoreRoot::Fn::Fn()` with schema
+//! - `Open::Fn() -> Result<Hosted::Persistence::Store::Store, String>`: opens
+//!   the one Land sync store record at `StoreRoot::Fn::Fn()` with schema
 //!   `StoreRoot::Schema::Const` (`land-sync-store`). The shared
 //!   `Hosted::Persistence::Store` owns the versioned envelope, schema
 //!   validation, the per-path gate and the atomic write; this module adds no

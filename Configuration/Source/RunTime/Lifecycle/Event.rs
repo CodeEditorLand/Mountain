@@ -15,34 +15,32 @@
 /// One typed lifecycle event.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Event {
-
 	/// Begin a new generation at the first planned phase.
 	Begin,
 
 	/// Complete the current planned phase of `Generation`.
 	Complete {
 		/// Generation that the caller observed at `Begin`.
-		Generation:u64,
+		Generation: u64,
 
 		/// Phase the caller believes it is completing.
-		Phase:Phase,
+		Phase: Phase,
 	},
 
 	/// Fail the current planned phase of `Generation`.
 	Fail {
 		/// Generation that the caller observed at `Begin`.
-		Generation:u64,
+		Generation: u64,
 
 		/// Phase the caller believes is failing.
-		Phase:Phase,
+		Phase: Phase,
 
 		/// Human-readable failure reason recorded on the run.
-		Reason:String,
+		Reason: String,
 	},
 }
 
 impl Event {
-
 	/// Stable event label used in logs and records.
 	pub fn Label(&self) -> &'static str {
 		match self {

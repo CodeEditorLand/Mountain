@@ -13,7 +13,6 @@
 
 /// Returns `true` when `MethodName` is a `FileSystem.*` method or one of the
 /// folded aliases `openDocument`, `readFile` and `stat`.
-pub fn Fn(MethodName:&str) -> bool {
-
+pub fn Fn(MethodName: &str) -> bool {
 	crate::EffectClaims::Claimed_Exact("FileSystem", MethodName)
 }

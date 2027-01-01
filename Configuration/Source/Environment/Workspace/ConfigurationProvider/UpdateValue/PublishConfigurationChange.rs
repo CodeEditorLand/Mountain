@@ -26,11 +26,10 @@
 
 /// Emits the Sky event and sends the Cocoon full-snapshot notification.
 pub(crate) async fn Publish(
-	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment: &crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	Change:Change,
+	Change: Change,
 ) {
-
 	let Some(First) = Change.FirstKey() else {
 		return;
 	};
@@ -45,11 +44,10 @@ pub(crate) async fn Publish(
 
 /// Clears the settings cache, re-merges, and publishes the changed keys.
 pub(crate) async fn ReloadAndPublish(
-	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment: &crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	Change:Change,
+	Change: Change,
 ) -> bool {
-
 	if Change.IsEmpty() {
 		return false;
 	}
@@ -62,7 +60,6 @@ pub(crate) async fn ReloadAndPublish(
 	)
 	.await
 	.is_err()
-
 	{
 		return false;
 	}

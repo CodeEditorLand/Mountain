@@ -5,15 +5,15 @@
 /// `Feature.ExternalURIOpeners` row for the scheme not already listed.
 /// Candidates are ordered by registration time, then opener id.
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal) fn Fn(
-	RunTime:&Arc<ApplicationRunTime>,
+	RunTime: &Arc<ApplicationRunTime>,
 
-	Scheme:&str,
+	Scheme: &str,
 ) -> Vec<OpenerCandidate::ContractOpenerCandidate> {
-
 	let Services =
 		&RunTime.Environment.ApplicationState.Feature.MainThread.Services;
 
-	let mut Candidates:Vec<OpenerCandidate::ContractOpenerCandidate> = Vec::new();
+	let mut Candidates: Vec<OpenerCandidate::ContractOpenerCandidate> =
+		Vec::new();
 
 	for Key in Services.URIOpeners.Keys() {
 		if Key.starts_with("uriHandler:") {
@@ -41,7 +41,6 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExt
 		})
 		.iter()
 		.any(|Each| Each == Scheme)
-
 		{
 			continue;
 		}
@@ -62,7 +61,7 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExt
 		Candidates.push(OpenerCandidate::ContractOpenerCandidate {
 			OpenerID,
 
-			ExtensionID:M!(Entry
+			ExtensionID: M!(Entry
 				|> Key("extensionId")
 				|> Map(ExtensionIDOf::Fn))
 			.unwrap_or_default(),
@@ -77,7 +76,6 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExt
 		.Feature
 		.ExternalURIOpeners
 		.read(&Scheme.to_string(), |_, Registration| Registration.clone())
-
 	{
 		let AlreadyListed = Candidates
 			.iter()
@@ -85,11 +83,11 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExt
 
 		if !AlreadyListed && !Registration.OpenerID.is_empty() {
 			Candidates.push(OpenerCandidate::ContractOpenerCandidate {
-				OpenerID:Registration.OpenerID,
+				OpenerID: Registration.OpenerID,
 
-				ExtensionID:Registration.ExtensionID,
+				ExtensionID: Registration.ExtensionID,
 
-				RegisteredAt:0,
+				RegisteredAt: 0,
 			});
 		}
 	}
@@ -111,5 +109,4 @@ use super::super::{
 	Contract::OpenerCandidate,
 	URI::{ExtensionIDOf, SchemesOf},
 };
-
 use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;

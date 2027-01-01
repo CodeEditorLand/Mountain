@@ -11,8 +11,7 @@
 
 /// Reads the numeric language-status handle from the first positional argument
 /// or the named `handle` field.
-pub(crate) fn Fn(Parameters:&Value) -> u32 {
-
+pub(crate) fn Fn(Parameters: &Value) -> u32 {
 	match Parameters {
 		Value::Array(Items) => {
 			Items.first().and_then(Value::as_u64).unwrap_or(0) as u32

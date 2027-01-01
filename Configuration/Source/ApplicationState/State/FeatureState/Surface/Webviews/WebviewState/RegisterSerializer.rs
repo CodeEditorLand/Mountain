@@ -1,26 +1,22 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::RegisterSerializer: RegisterSerializer
 
 impl WebviewsWebviewState {
-
 	/// Stores the panel serializer registered for `ViewType`.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
 	pub fn RegisterSerializer(
 		&self,
 
-		ViewType:String,
+		ViewType: String,
 
-		Registration:WebviewProviderRegistration,
+		Registration: WebviewProviderRegistration,
 	) {
 		if let Err(Refusal) = self.Registrations.Replace_Webview(
 			&format!("serializer:{ViewType}"),
-
 			&Registration.Sidecar,
 		) {
 			dev_log!(
 				"extensions",
-
 				"[WebviewState] Panel serializer registration refused: {}",
-
 				Refusal.Message
 			);
 
@@ -41,20 +37,17 @@ impl WebviewsWebviewState {
 	pub async fn RegisterSerializer(
 		&self,
 
-		ViewType:String,
+		ViewType: String,
 
-		Registration:WebviewProviderRegistration,
+		Registration: WebviewProviderRegistration,
 	) {
 		if let Err(Refusal) = self.Registrations.Replace_Webview(
 			&format!("serializer:{ViewType}"),
-
 			&Registration.Sidecar,
 		) {
 			dev_log!(
 				"extensions",
-
 				"[WebviewState] Panel serializer registration refused: {}",
-
 				Refusal.Message
 			);
 

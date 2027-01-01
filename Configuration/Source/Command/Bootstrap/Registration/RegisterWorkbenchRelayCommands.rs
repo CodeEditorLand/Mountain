@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Arc<ApplicationState>, Option<&Arc<dyn CommandRelay::RelayCommandRelay>>)`:
-//!   inserts every workbench-internal `_workbench.*` command id whose generated
-//!   dispatch row is `Relay` (handler key `Relay`) into the command registry as
+//! - `Fn(&Arc<ApplicationState>, Option<&Arc<dyn
+//!   CommandRelay::RelayCommandRelay>>)`: inserts every workbench-internal
+//!   `_workbench.*` command id whose generated dispatch row is `Relay` (handler
+//!   key `Relay`) into the command registry as
 //!   `CommandHandler::TypesCommandHandler::Relay`.
 //! - `MUST` register nothing when `Relay` is `None`: absence stays absence.
 //!
@@ -29,11 +30,12 @@
 #[cfg(not(feature = "ReactorRegistry"))]
 #[Rail::when("Capability/CommandRelay")]
 pub(in crate::Command::Bootstrap) fn Fn(
-	ApplicationState:&Arc<ApplicationState>,
+	ApplicationState: &Arc<ApplicationState>,
 
-	Relay:Option<&Arc<dyn crate::Command::Relay::CommandRelay::RelayCommandRelay>>,
+	Relay: Option<
+		&Arc<dyn crate::Command::Relay::CommandRelay::RelayCommandRelay>,
+	>,
 ) {
-
 	let Some(Relay) = Relay else {
 		return;
 	};
@@ -41,26 +43,19 @@ pub(in crate::Command::Bootstrap) fn Fn(
 	for Command in RelayCommandIDs() {
 		ApplicationState.Extension.Registry.RegisterCommand(
 			Command.to_string(),
-
 			CommandHandler::TypesCommandHandler::Relay(Arc::clone(Relay)),
 		);
 
 		if let Err(Cause) = crate::Environment::Core::ObjectOwnership::Register(
 			Common::Generated::ObjectOwnership::Command,
-
 			Command,
-
 			"sky:command-relay",
 		) {
 			crate::dev_log!(
 				"object-ownership",
-
 				"[ObjectOwnership] relay command `{}` registration refused: {} ({})",
-
 				Command,
-
 				Cause,
-
 				Cause.Code()
 			);
 		}
@@ -79,11 +74,12 @@ pub(in crate::Command::Bootstrap) fn Fn(
 #[cfg(feature = "ReactorRegistry")]
 #[Rail::when("Capability/CommandRelay")]
 pub(in crate::Command::Bootstrap) async fn Fn(
-	ApplicationState:&Arc<ApplicationState>,
+	ApplicationState: &Arc<ApplicationState>,
 
-	Relay:Option<&Arc<dyn crate::Command::Relay::CommandRelay::RelayCommandRelay>>,
+	Relay: Option<
+		&Arc<dyn crate::Command::Relay::CommandRelay::RelayCommandRelay>,
+	>,
 ) {
-
 	let Some(Relay) = Relay else {
 		return;
 	};
@@ -94,27 +90,20 @@ pub(in crate::Command::Bootstrap) async fn Fn(
 			.Registry
 			.RegisterCommand(
 				Command.to_string(),
-
 				CommandHandler::TypesCommandHandler::Relay(Arc::clone(Relay)),
 			)
 			.await;
 
 		if let Err(Cause) = crate::Environment::Core::ObjectOwnership::Register(
 			Common::Generated::ObjectOwnership::Command,
-
 			Command,
-
 			"sky:command-relay",
 		) {
 			crate::dev_log!(
 				"object-ownership",
-
 				"[ObjectOwnership] relay command `{}` registration refused: {} ({})",
-
 				Command,
-
 				Cause,
-
 				Cause.Code()
 			);
 		}
@@ -127,7 +116,6 @@ pub(in crate::Command::Bootstrap) async fn Fn(
 /// only `_workbench.pickWorkspaceFolder` stays native in Mountain and is
 /// therefore excluded from the relay set.
 fn RelayCommandIDs() -> Vec<&'static str> {
-
 	crate::Command::Registry::Contribution_Gateway_Relay_IDs()
 		.into_iter()
 		.filter(|Command| {

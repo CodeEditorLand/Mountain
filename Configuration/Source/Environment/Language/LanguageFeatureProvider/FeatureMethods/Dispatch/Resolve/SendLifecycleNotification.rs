@@ -14,16 +14,13 @@
 /// `SendNotification` arms in `Direct` stay in place (each keeps its literal
 /// wire so the static reverse audit still maps every sender) and a transport
 /// failure is logged.
-pub(crate) async fn Fn(Method:&str, Args:Value) {
-
+pub(crate) async fn Fn(Method: &str, Args: Value) {
 	#[cfg(all(feature = "ReactorProviders", feature = "ReactorBestEffort"))]
 	{
 		let Some(Wire) = Lifecycle_Wire(Method) else {
 			dev_log!(
 				"language",
-
 				"warn: [Resolve] unknown lifecycle notification '{}'",
-
 				Method
 			);
 
@@ -63,7 +60,7 @@ pub(crate) async fn Fn(Method:&str, Args:Value) {
 /// (including its literal wire names) for feature-off builds and builds that
 /// compile `ReactorProviders` without `ReactorBestEffort`.
 #[cfg(not(all(feature = "ReactorProviders", feature = "ReactorBestEffort")))]
-async fn Direct(Method:&str, Args:Value) {
+async fn Direct(Method: &str, Args: Value) {
 	if let Err(Error) = match Method {
 		"$releaseCompletionItems" => {
 			Vine::Client::Dispatch::SendNotification::Fn(
@@ -272,7 +269,7 @@ async fn Direct(Method:&str, Args:Value) {
 	all(feature = "ReactorProviders", feature = "ReactorBestEffort"),
 	test
 ))]
-const LIFECYCLE_WIRES:&[&str] = &[
+const LIFECYCLE_WIRES: &[&str] = &[
 	"$releaseCompletionItems",
 	"$releaseCodeActions",
 	"$releaseInlayHints",
@@ -301,7 +298,7 @@ const LIFECYCLE_WIRES:&[&str] = &[
 	all(feature = "ReactorProviders", feature = "ReactorBestEffort"),
 	test
 ))]
-fn Lifecycle_Wire(Method:&str) -> Option<&'static str> {
+fn Lifecycle_Wire(Method: &str) -> Option<&'static str> {
 	LIFECYCLE_WIRES.iter().copied().find(|Wire| *Wire == Method)
 }
 

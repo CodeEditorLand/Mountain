@@ -1,13 +1,12 @@
 impl AdvancedFeaturesFeatures {
-
 	/// Count one sent or received message and update the running mean
 	/// processing time.
 	pub async fn RecordMessageStatistics(
 		&self,
 
-		sent:bool,
+		sent: bool,
 
-		processing_time_ms:u64,
+		processing_time_ms: u64,
 	) {
 		let mut stats = M!(Locked(self.performance_stats));
 
@@ -23,7 +22,6 @@ impl AdvancedFeaturesFeatures {
 		stats.average_processing_time_ms = (stats.average_processing_time_ms
 			* (total_messages - 1) as f64
 			+ processing_time_ms as f64)
-
 			/ total_messages as f64;
 	}
 }

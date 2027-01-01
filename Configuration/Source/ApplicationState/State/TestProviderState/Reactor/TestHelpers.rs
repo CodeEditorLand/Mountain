@@ -14,60 +14,57 @@ use crate::Environment::TestProvider::{
 
 /// Builds a controller registration record with the provider defaults.
 pub fn Controller(
-	ControllerID:&str,
+	ControllerID: &str,
 
-	Label:&str,
+	Label: &str,
 
-	SideCar:Option<&str>,
+	SideCar: Option<&str>,
 ) -> TestControllerState::TestProviderTestControllerState {
-
 	TestControllerState::TestProviderTestControllerState {
-		ControllerIdentifier:ControllerID.to_string(),
+		ControllerIdentifier: ControllerID.to_string(),
 
-		Label:Label.to_string(),
+		Label: Label.to_string(),
 
-		SideCarIdentifier:SideCar.map(str::to_string),
+		SideCarIdentifier: SideCar.map(str::to_string),
 
-		IsActive:true,
+		IsActive: true,
 
-		SupportedTestTypes:vec!["unit".to_string(), "integration".to_string()],
+		SupportedTestTypes: vec!["unit".to_string(), "integration".to_string()],
 	}
 }
 
 /// Builds a queued active-run record with no results.
-pub fn Run(RunID:&str, ControllerID:&str) -> TestRun::TestProviderTestRun {
-
+pub fn Run(RunID: &str, ControllerID: &str) -> TestRun::TestProviderTestRun {
 	TestRun::TestProviderTestRun {
-		RunIdentifier:RunID.to_string(),
+		RunIdentifier: RunID.to_string(),
 
-		ControllerIdentifier:ControllerID.to_string(),
+		ControllerIdentifier: ControllerID.to_string(),
 
-		Status:TestRunStatus::TestProviderTestRunStatusEnumType::Queued,
+		Status: TestRunStatus::TestProviderTestRunStatusEnumType::Queued,
 
-		StartedAt:Hosted::Time::Now_Millis::Fn(),
+		StartedAt: Hosted::Time::Now_Millis::Fn(),
 
-		Results:BBTreeMap::new(),
+		Results: BBTreeMap::new(),
 	}
 }
 
 /// Builds a per-test result record.
 pub fn ResultRecord(
-	TestID:&str,
+	TestID: &str,
 
-	Status:TestRunStatus::TestProviderTestRunStatusEnumType,
+	Status: TestRunStatus::TestProviderTestRunStatusEnumType,
 ) -> TestResult::TestProviderTestResultRowType {
-
 	TestResult::TestProviderTestResultRowType {
-		TestIdentifier:TestID.to_string(),
+		TestIdentifier: TestID.to_string(),
 
-		FullName:format!("suite::{TestID}"),
+		FullName: format!("suite::{TestID}"),
 
 		Status,
 
-		DurationMs:Some(1),
+		DurationMs: Some(1),
 
-		ErrorMessage:None,
+		ErrorMessage: None,
 
-		StackTrace:None,
+		StackTrace: None,
 	}
 }

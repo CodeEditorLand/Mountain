@@ -1,12 +1,11 @@
 impl ServerServer {
-
 	/// Consumes one raw frame and returns the next action.
 	///
 	/// # Errors
 	///
 	/// Returns a protocol error for a malformed frame, an unknown frame type or
 	/// an unexpected context frame.
-	pub fn Begin(&mut self, Frame:&[u8]) -> Result<BeginAction, String> {
+	pub fn Begin(&mut self, Frame: &[u8]) -> Result<BeginAction, String> {
 		let Decoded =
 			Protocol::Codec::Decode::Fn(Frame, self.Context.is_none())?;
 
@@ -37,9 +36,9 @@ impl ServerServer {
 
 					Channel,
 
-					Command:Name,
+					Command: Name,
 
-					Arg:VQL::Convert::ToJSON::Fn(&Arg),
+					Arg: VQL::Convert::ToJSON::Fn(&Arg),
 				})
 			},
 
@@ -69,7 +68,6 @@ impl ServerServer {
 
 						self.Client_Responses.insert(
 							ID,
-
 							Err(Error
 								.get("message")
 								.and_then(Value::as_str)
@@ -81,7 +79,6 @@ impl ServerServer {
 					ResponseType::PromiseErrorObj::Const => {
 						self.Client_Responses.insert(
 							ID,
-
 							Err(VQL::Convert::ToJSON::Fn(&Data).to_string()),
 						);
 					},
@@ -100,5 +97,4 @@ impl ServerServer {
 }
 
 use super::*;
-
 use crate::IPC::ChannelServer::Server::Begin::ServerBegin as BeginAction;

@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -21,10 +20,9 @@ fn Fn() {
 			State
 				.AddOrUpdate(
 					Identifier.to_string(),
-
 					OutputChannelStateDTO {
-						Name:Name.to_string(),
-						Buffer:Buffer.to_string(),
+						Name: Name.to_string(),
+						Buffer: Buffer.to_string(),
 						..Default::default()
 					},
 				)
@@ -43,7 +41,6 @@ fn Fn() {
 
 		assert_eq!(
 			State.Get("beta").map(|Channel| Channel.Buffer),
-
 			Some("b".to_string())
 		);
 
@@ -62,7 +59,6 @@ fn Fn() {
 
 			assert_eq!(
 				State.Get(Identifier).map(|Stored| Stored.Name),
-
 				Some(Name.to_string())
 			);
 		}
@@ -77,7 +73,6 @@ fn Fn() {
 
 		assert_eq!(
 			State.Get("alpha").map(|Channel| Channel.Buffer),
-
 			Some("a".to_string())
 		);
 

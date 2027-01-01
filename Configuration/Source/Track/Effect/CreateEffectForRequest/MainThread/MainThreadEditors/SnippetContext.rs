@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `MainThreadEditorsSnippetContext`: document context available to snippet variables, carrying the
-//!   editor URI used to derive the file name, base name and directory.
+//! - `MainThreadEditorsSnippetContext`: document context available to snippet
+//!   variables, carrying the editor URI used to derive the file name, base name
+//!   and directory.
 //! - `Struct::FromURI(&str) -> Struct`: derives the file parts from an editor
 //!   URI string.
 //! - `Struct::Path(&self) -> String`: the path portion of the URI, without a
@@ -21,14 +22,13 @@
 //!   state and never emit.
 //! - The context carries no selection, clipboard or language information.
 //!
-//! Schema index: this file declares the `MainThreadEditorsSnippetContext` and its method modules; the
-//! method modules own the `impl` blocks.
+//! Schema index: this file declares the `MainThreadEditorsSnippetContext` and
+//! its method modules; the method modules own the `impl` blocks.
 
 /// Document context available to snippet variables.
 pub(crate) struct MainThreadEditorsSnippetContext {
-
 	/// Editor URI used to derive the file name, base name and directory.
-	URI:String,
+	URI: String,
 }
 
 /// Constructor from an editor URI.

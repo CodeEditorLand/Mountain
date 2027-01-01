@@ -104,9 +104,9 @@
 //!   in-flight runs in `TestProviderState.ActiveRuns` (completed runs are
 //!   removed from that registry).
 //! - `GetTestItems(<ControllerID>) ->
-//!   Result<Vec<Testing::DTO::Item::TestItem::ItemTestItem>, ...>`: maps the stored
-//!   item JSON to `TestItem`; an unknown controller with no items returns
-//!   `TestControllerNotFound`.
+//!   Result<Vec<Testing::DTO::Item::TestItem::ItemTestItem>, ...>`: maps the
+//!   stored item JSON to `TestItem`; an unknown controller with no items
+//!   returns `TestControllerNotFound`.
 //! - `RefreshTestController(<ControllerID>) -> Result<(), Error_Common::Enum>`:
 //!   validates the controller, reverse-calls Cocoon `test.refreshTests` with `{
 //!   controllerID }` (30 s timeout; the existing Cocoon reverse route maps it
@@ -119,7 +119,8 @@
 //!   controller entry is marked `refreshStatus: "unsupported"` and the payload
 //!   carries `status: "unsupported"` plus a reason; a failed reverse call emits
 //!   `status: "failed"` and returns `IPCError`.
-//! - `GetTestRuns() -> Result<Vec<Testing::DTO::Run::TestRun::TestProviderTestRun>,
+//! - `GetTestRuns() ->
+//!   Result<Vec<Testing::DTO::Run::TestRun::TestProviderTestRun>,
 //!   Error_Common::Enum>`: maps the numeric `test-run-<N>` runs from
 //!   `Feature.MainThread.Testing.Runs` to `TestRun` DTOs.
 //! - `OnDidChangeTestItems` / `OnDidCreateTestRun` / `OnDidEndTestRun` /

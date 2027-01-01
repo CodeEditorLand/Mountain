@@ -7,14 +7,13 @@
 /// thousands of platform rows. The pre-release and `engines.vscode` filters
 /// are applied before picking the newest version.
 pub(in crate::ExtensionManagement::Gallery) fn Fn(
-	Entry:&Value,
+	Entry: &Value,
 
-	Preferred:&str,
+	Preferred: &str,
 
-	Options:&Query_Options::OptionsQuery_Options,
+	Options: &Query_Options::OptionsQuery_Options,
 ) -> Vec<Value> {
-
-	let Candidates:Vec<Version_Candidate::CandidateVersion_Candidate> =
+	let Candidates: Vec<Version_Candidate::CandidateVersion_Candidate> =
 		Version_Candidates::Fn(Entry)
 			.into_iter()
 			.filter(|Each| Candidate_Accepted::Fn(Each, Options))
@@ -24,10 +23,8 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 
 	for Each in &Candidates {
 		if Latest.is_empty()
-
 			|| Hosted::ExtensionCompatibility::Compare_Version(
 				&Each.Version,
-
 				&Latest,
 			) == Ordering::Greater
 		{
@@ -35,24 +32,18 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 		}
 	}
 
-	let mut Rows:Vec<Value> = Vec::new();
+	let mut Rows: Vec<Value> = Vec::new();
 
 	if !Latest.is_empty() {
 		for Each in &Candidates {
 			if Each.Version == Latest {
 				Rows.push(Version_Row::Fn(
 					&Each.Version,
-
 					&Each.TargetPlatform,
-
 					Each.PreRelease,
-
 					&Each.Download,
-
 					&Engine_String::Fn(&Each.Engines),
-
 					&Each.Signature,
-
 					&Each.Translations,
 				));
 			}

@@ -1,13 +1,11 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Contains: Contains
 
 impl Legacy {
-
 	/// Returns `true` when `Key` is present.
-	pub fn Contains(&self, Key:&str) -> bool {
+	pub fn Contains(&self, Key: &str) -> bool {
 		self.Entries.lock().contains_key(Key)
 	}
 }
-
 
 use std::sync::atomic::AtomicU64;
 

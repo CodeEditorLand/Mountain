@@ -27,11 +27,10 @@
 ///
 /// Propagates forward failures as `Error_Common::Enum`.
 pub(crate) async fn Fn(
-	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment: &crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	query:String,
+	query: String,
 ) -> Result<Option<Value>, Error_Common::ErrorCommon> {
-
 	// Workspace symbols have no document URI; pick the first registered
 	// WorkspaceSymbol provider from the global registry.
 	let MatchingRegistration = {
@@ -43,7 +42,8 @@ pub(crate) async fn Fn(
 			.ProviderRegistration
 			.LanguageProviders
 			.scan::<u64, ()>(.., |_, Provider| {
-				if Provider.ProviderType == ProviderType::DTOProviderType::WorkspaceSymbol
+				if Provider.ProviderType
+					== ProviderType::DTOProviderType::WorkspaceSymbol
 				{
 					Found = Some(Provider.clone());
 
@@ -61,9 +61,7 @@ pub(crate) async fn Fn(
 			let response =
 				super::super::super::InvokeProvider::Dispatch::Fn::Fn(
 					Environment,
-
 					&registration,
-
 					vec![json!(registration.Handle), json!(query)],
 				)
 				.await?;
@@ -73,9 +71,7 @@ pub(crate) async fn Fn(
 			} else {
 				Ok(Some(super::super::super::Resolve::RecordAndAnnotate::Fn(
 					ProviderType::DTOProviderType::WorkspaceSymbol,
-
 					Some(registration.Handle),
-
 					response,
 				)))
 			}
@@ -89,5 +85,4 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::ProviderType,
 };
-
 use serde_json::{Value, json};

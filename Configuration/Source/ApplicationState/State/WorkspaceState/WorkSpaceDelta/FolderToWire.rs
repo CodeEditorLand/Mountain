@@ -4,8 +4,7 @@
 /// camelCase DTO Sky already serialises for `workspaces:getFolders`, so the
 /// Cocoon handler can pass the payload through to extension listeners without
 /// renaming fields.
-pub(crate) fn Fn(Folder:&WorkSpaceFolderStateDTO) -> serde_json::Value {
-
+pub(crate) fn Fn(Folder: &WorkSpaceFolderStateDTO) -> serde_json::Value {
 	json!({
 		"index": Folder.Index,
 		"name": Folder.GetDisplayName(),
@@ -14,9 +13,7 @@ pub(crate) fn Fn(Folder:&WorkSpaceFolderStateDTO) -> serde_json::Value {
 }
 
 use Common::IPC::SkyEvent;
-
 use serde_json::{Value, json};
-
 use Vine::Client;
 
 use crate::{

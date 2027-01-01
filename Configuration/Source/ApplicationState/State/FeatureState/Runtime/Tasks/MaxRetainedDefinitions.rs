@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Tasks::MaxRetainedDefinitions: MaxRetainedDefinitions
 
 /// Maximum number of fetched/resolved task definitions retained.
-pub(crate) const Const:usize = 256;
+pub(crate) const Const: usize = 256;
 
 use std::sync::{
 	Arc,

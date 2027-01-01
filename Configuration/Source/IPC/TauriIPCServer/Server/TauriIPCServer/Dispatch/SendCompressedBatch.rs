@@ -1,5 +1,4 @@
 impl ServerTauriIPCServer {
-
 	/// Gzips `messages` at level 6 and sends them as a base64
 	/// `compressed_batch` message on `channel`.
 	///
@@ -9,9 +8,9 @@ impl ServerTauriIPCServer {
 	pub async fn SendCompressedBatch(
 		&self,
 
-		channel:&str,
+		channel: &str,
 
-		messages:Vec<TauriIPCMessage>,
+		messages: Vec<TauriIPCMessage>,
 	) -> Result<(), String> {
 		// Configure compressor with balanced settings: level 6 (good
 		// compression/speed tradeoff) and batch size 10 (aggregate
@@ -22,20 +21,19 @@ impl ServerTauriIPCServer {
 			|> Context("Failed to compress batch"))?;
 
 		let batch_message = TauriIPCMessage {
-			channel:"compressed_batch".to_string(),
+			channel: "compressed_batch".to_string(),
 
-			data:serde_json::Value::String(
+			data: serde_json::Value::String(
 				general_purpose::STANDARD.encode(&compressed_data),
 			),
 
-			sender:Some("mountain".to_string()),
+			sender: Some("mountain".to_string()),
 
-			timestamp:Hosted::Time::Now_Millis::Fn(),
+			timestamp: Hosted::Time::Now_Millis::Fn(),
 		};
 
 		self.send(
 			channel,
-
 			M!(serde_json::to_value(batch_message)
 			|> Context("Failed to serialize batch"))?,
 		)

@@ -2,11 +2,10 @@
 
 /// Reads the provider handle from `handle` or the item's `_providerHandle`.
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures) fn Fn(
-	Payload:&Value,
+	Payload: &Value,
 
-	ItemField:&str,
+	ItemField: &str,
 ) -> Option<u32> {
-
 	Some(
 		Payload
 			.get("handle")
@@ -29,11 +28,8 @@ use Common::{
 		Registry::ContractRegistryTrait as _,
 	},
 };
-
 use serde::Serialize;
-
 use serde_json::{Value, json};
-
 use url::Url;
 
 use crate::{

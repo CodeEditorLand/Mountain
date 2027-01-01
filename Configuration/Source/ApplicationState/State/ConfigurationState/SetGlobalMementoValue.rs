@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::SetGlobalMementoValue: SetGlobalMementoValue
 
 impl StateConfigurationState {
-
 	/// Sets a value in global memento storage.
 	///
 	/// Default mode inserts into the shared concurrent map. `ReactorMementos`
@@ -9,24 +8,18 @@ impl StateConfigurationState {
 	/// the published snapshot; the signature is `async fn` under that feature.
 	/// Both modes publish the scoped change event through `SetMementoValue`.
 	#[cfg(not(feature = "ReactorMementos"))]
-	pub fn SetGlobalMementoValue(&self, key:String, value:serde_json::Value) {
+	pub fn SetGlobalMementoValue(&self, key: String, value: serde_json::Value) {
 		self.ApplySetMementoValue(
 			MementoScope::Global,
-
 			key.clone(),
-
 			value,
-
 			None,
-
 			false,
 		);
 
 		dev_log!(
 			"config",
-
 			"[ConfigurationState] Global memento value updated for key: {}",
-
 			key
 		);
 	}
@@ -37,28 +30,22 @@ impl StateConfigurationState {
 	pub async fn SetGlobalMementoValue(
 		&self,
 
-		key:String,
+		key: String,
 
-		value:serde_json::Value,
+		value: serde_json::Value,
 	) {
 		self.SetMementoValue(
 			MementoScope::Global,
-
 			key.clone(),
-
 			value,
-
 			None,
-
 			false,
 		)
 		.await;
 
 		dev_log!(
 			"config",
-
 			"[ConfigurationState] Global memento value updated for key: {}",
-
 			key
 		);
 	}

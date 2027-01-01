@@ -2,12 +2,11 @@
 
 /// One cached webview payload and its insertion time.
 pub(crate) struct StateEntryRowType {
-
 	/// Last HTML set for the pair.
-	pub(crate) HTML:String,
+	pub(crate) HTML: String,
 
 	/// Wall-clock epoch milliseconds when the entry was inserted or replaced.
-	pub(crate) StoredAt:u64,
+	pub(crate) StoredAt: u64,
 }
 
 use std::sync::{Mutex, OnceLock};
@@ -22,6 +21,4 @@ use super::{
 	Cache::Fn as Cache,
 	CacheCapacity::Const as CacheCapacity,
 };
-
 use self::StateEntryRowType as Entry;
-

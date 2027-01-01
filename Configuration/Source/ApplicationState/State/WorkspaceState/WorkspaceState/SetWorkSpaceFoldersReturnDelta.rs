@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorWorkspaceState"))]
 impl WorkspaceStateWorkspaceStateRow {
-
 	/// Atomically replace the workspace folders and return the (added, removed)
 	/// delta. `added` contains every folder present in the new list but not the
 	/// old one; `removed` contains every folder present in the old list but not
@@ -14,25 +13,25 @@ impl WorkspaceStateWorkspaceStateRow {
 	pub fn SetWorkSpaceFoldersReturnDelta(
 		&self,
 
-		folders:Vec<WorkSpaceFolderStateDTO>,
+		folders: Vec<WorkSpaceFolderStateDTO>,
 	) -> (Vec<WorkSpaceFolderStateDTO>, Vec<WorkSpaceFolderStateDTO>) {
 		let mut guard = self.Inner.lock();
 
 		let Old = guard.WorkSpaceFolders.clone();
 
-		let OldURIs:BBTreeSet<String> =
+		let OldURIs: BBTreeSet<String> =
 			Old.iter().map(|F| F.URI.to_string()).collect();
 
-		let NewURIs:BBTreeSet<String> =
+		let NewURIs: BBTreeSet<String> =
 			folders.iter().map(|F| F.URI.to_string()).collect();
 
-		let Added:Vec<WorkSpaceFolderStateDTO> = folders
+		let Added: Vec<WorkSpaceFolderStateDTO> = folders
 			.iter()
 			.filter(|F| !OldURIs.contains(&F.URI.to_string()))
 			.cloned()
 			.collect();
 
-		let Removed:Vec<WorkSpaceFolderStateDTO> = Old
+		let Removed: Vec<WorkSpaceFolderStateDTO> = Old
 			.iter()
 			.filter(|F| !NewURIs.contains(&F.URI.to_string()))
 			.cloned()
@@ -42,13 +41,9 @@ impl WorkspaceStateWorkspaceStateRow {
 
 		dev_log!(
 			"workspaces",
-
 			"[WorkspaceState] Workspace folders updated ({} folders, +{} -{})",
-
 			guard.WorkSpaceFolders.len(),
-
 			Added.len(),
-
 			Removed.len()
 		);
 
@@ -58,7 +53,6 @@ impl WorkspaceStateWorkspaceStateRow {
 
 #[cfg(feature = "ReactorWorkspaceState")]
 impl WorkspaceStateWorkspaceStateRow {
-
 	/// Atomically replace the workspace folders and return the (added, removed)
 	/// delta. `added` contains every folder present in the new list but not the
 	/// old one; `removed` contains every folder present in the old list but not
@@ -75,7 +69,7 @@ impl WorkspaceStateWorkspaceStateRow {
 	pub async fn SetWorkSpaceFoldersReturnDelta(
 		&self,
 
-		folders:Vec<WorkSpaceFolderStateDTO>,
+		folders: Vec<WorkSpaceFolderStateDTO>,
 	) -> (Vec<WorkSpaceFolderStateDTO>, Vec<WorkSpaceFolderStateDTO>) {
 		let Count = folders.len();
 
@@ -83,13 +77,9 @@ impl WorkspaceStateWorkspaceStateRow {
 
 		dev_log!(
 			"workspaces",
-
 			"[WorkspaceState] Workspace folders updated ({} folders, +{} -{})",
-
 			Count,
-
 			Added.len(),
-
 			Removed.len()
 		);
 
@@ -103,6 +93,7 @@ use std::sync::{
 };
 
 use parking_lot::Mutex;
+use bbtree::unsync::BBTreeSet;
 
 use crate::{
 	ApplicationState::{
@@ -114,5 +105,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-use bbtree::unsync::BBTreeSet;

@@ -1,11 +1,10 @@
 impl AdvancedFeaturesFeatures {
-
 	/// Return a clone of the payload cached under `message_id` and count a hit
 	/// or a miss; `ttl` is not checked here.
 	pub async fn GetCachedMessage(
 		&self,
 
-		message_id:&str,
+		message_id: &str,
 	) -> Option<serde_json::Value> {
 		let mut cache = M!(Locked(self.message_cache));
 

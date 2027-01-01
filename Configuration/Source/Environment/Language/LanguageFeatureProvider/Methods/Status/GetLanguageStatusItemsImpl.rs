@@ -1,11 +1,13 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Status::GetLanguageStatusItemsImpl: leaf
 
 impl MountainEnvironment {
-
 	/// Returns every language status item.
 	pub(crate) async fn GetLanguageStatusItemsImpl(
 		&self,
-	) -> Result<Vec<LanguageStatusItem::DTOLanguageStatusItem>, Error_Common::ErrorCommon> {
+	) -> Result<
+		Vec<LanguageStatusItem::DTOLanguageStatusItem>,
+		Error_Common::ErrorCommon,
+	> {
 		let Items = self
 			.ApplicationState
 			.Feature
@@ -17,9 +19,9 @@ impl MountainEnvironment {
 		let mut Result = Vec::new();
 
 		for Item in Items {
-			if let Ok(Parsed) =
-				serde_json::from_value::<LanguageStatusItem::DTOLanguageStatusItem>(Item)
-
+			if let Ok(Parsed) = serde_json::from_value::<
+				LanguageStatusItem::DTOLanguageStatusItem,
+			>(Item)
 			{
 				Result.push(Parsed);
 			}
@@ -48,13 +50,9 @@ use Common::{
 		Registry::ContractRegistryTrait as _,
 	},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

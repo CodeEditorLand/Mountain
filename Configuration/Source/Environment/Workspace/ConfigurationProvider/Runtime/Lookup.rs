@@ -1,14 +1,12 @@
 //! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Runtime::Lookup: dotted-path lookups
 
 /// Looks `Path` up as a dot-separated path in `Node`.
-pub(crate) fn Dotted<'a>(Node:&'a Value, Path:&str) -> Option<&'a Value> {
-
+pub(crate) fn Dotted<'a>(Node: &'a Value, Path: &str) -> Option<&'a Value> {
 	Path.split('.').try_fold(Node, |Current, Key| Current.get(Key))
 }
 
 /// Looks `Path` up as a dot-separated path in `Node`; `Null` counts as absent.
-pub(crate) fn DottedValue(Node:&Value, Path:&str) -> Option<Value> {
-
+pub(crate) fn DottedValue(Node: &Value, Path: &str) -> Option<Value> {
 	let mut Current = Node;
 
 	for Segment in Path.split('.') {
@@ -20,11 +18,10 @@ pub(crate) fn DottedValue(Node:&Value, Path:&str) -> Option<Value> {
 
 /// Looks `Path` up as a dot-separated path starting at the map `Node`.
 pub(crate) fn DottedMap<'a>(
-	Node:&'a Map<String, Value>,
+	Node: &'a Map<String, Value>,
 
-	Path:&str,
+	Path: &str,
 ) -> Option<&'a Value> {
-
 	let mut Parts = Path.split('.');
 
 	let mut Current = Node.get(Parts.next()?)?;

@@ -13,6 +13,6 @@
 /// Wall-clock milliseconds at the moment `Fn()` is entered. Set once at
 /// startup; read when the first `RunEvent::Ready` fires to derive elapsed
 /// boot time. `0` means "not yet set".
-pub static Const:AtomicU64 = AtomicU64::new(0);
+pub static Const: AtomicU64 = AtomicU64::new(0);
 
 use std::sync::atomic::AtomicU64;

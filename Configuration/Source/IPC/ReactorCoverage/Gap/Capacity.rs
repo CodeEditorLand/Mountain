@@ -10,4 +10,4 @@
 //! - Fixed at compile time; the ring never grows beyond this bound.
 
 /// Maximum distinct gap methods retained by the process-wide gap ring.
-pub const Const:usize = 128;
+pub const Const: usize = 128;

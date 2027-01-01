@@ -2,18 +2,16 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl DebugDebugStateRow {
-
 	/// Removes the adapter descriptor factory whose handle matches.
 	pub fn UnregisterDebugAdapterDescriptorFactoryByHandle(
 		&self,
 
-		handle:u32,
+		handle: u32,
 	) -> Option<DebugAdapterDescriptorFactoryRegistration> {
 		let mut Keys = Vec::new();
 
 		let _ = self.DebugAdapterDescriptorFactories.scan::<String, ()>(
 			..,
-
 			|DebugType, Factory| {
 				if Factory.Body.FactoryHandle == handle {
 					Keys.push(DebugType.clone());
@@ -37,12 +35,11 @@ impl DebugDebugStateRow {
 
 #[cfg(feature = "ReactorDebug")]
 impl DebugDebugStateRow {
-
 	/// Removes the adapter descriptor factory whose handle matches.
 	pub async fn UnregisterDebugAdapterDescriptorFactoryByHandle(
 		&self,
 
-		handle:u32,
+		handle: u32,
 	) -> Option<DebugAdapterDescriptorFactoryRegistration> {
 		let _ = self.Registrations.Release_Debug(&format!("factory:{handle}"));
 
@@ -51,9 +48,9 @@ impl DebugDebugStateRow {
 }
 
 use std::sync::{
-		Arc,
-		atomic::{AtomicU64, Ordering},
-	};
+	Arc,
+	atomic::{AtomicU64, Ordering},
+};
 
 use parking_lot::Mutex;
 

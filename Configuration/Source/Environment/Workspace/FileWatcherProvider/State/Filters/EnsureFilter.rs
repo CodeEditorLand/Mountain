@@ -1,8 +1,7 @@
 //! # LibraryMountain::Environment::Workspace::FileWatcherProvider::State::Filters::EnsureFilter: leaf
 
 /// Ensures a handle has an entry in the filter map (default: honor every kind).
-pub(crate) fn Fn(State:&Arc<WatcherState>, Handle:&str) {
-
+pub(crate) fn Fn(State: &Arc<WatcherState>, Handle: &str) {
 	if let Ok(mut Guard) = State.Filters.lock() {
 		if !Guard.contains_key(Handle) {
 			let _ = Guard.insert(Handle.to_string(), WatchFilter::default());
@@ -10,7 +9,11 @@ pub(crate) fn Fn(State:&Arc<WatcherState>, Handle:&str) {
 	}
 }
 
-use std::{path::PathBuf, sync::{Arc, Mutex}, time::{Duration, Instant}};
+use std::{
+	path::PathBuf,
+	sync::{Arc, Mutex},
+	time::{Duration, Instant},
+};
 
 use Common::{
 	Environment::Requires::EnvironmentRequires as _,
@@ -19,13 +22,9 @@ use Common::{
 	IPC,
 	IPC::{Provider::IPCProviderTrait as _, SkyEvent},
 };
-
 use async_trait::async_trait;
-
 use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};
-
 use serde_json::json;
-
 use tokio::sync::mpsc as TokioMPSC;
 
 use super::{
@@ -35,5 +34,4 @@ use super::{
 	},
 	WatchFilter::FiltersWatchFilter as WatchFilter,
 };
-
 use crate::dev_log;

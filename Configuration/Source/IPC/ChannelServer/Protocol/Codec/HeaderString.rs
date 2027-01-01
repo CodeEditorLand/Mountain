@@ -1,10 +1,9 @@
 /// Extracts a string from a header element.
 pub(in crate::IPC::ChannelServer::Protocol) fn Fn(
-	Header:&Value,
+	Header: &Value,
 
-	Index:usize,
+	Index: usize,
 ) -> Result<String, String> {
-
 	match Header {
 		Value::Array(Items) => {
 			match Items.get(Index) {

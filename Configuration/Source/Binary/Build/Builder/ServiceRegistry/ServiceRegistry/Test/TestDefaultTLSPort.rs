@@ -3,24 +3,19 @@
 //! ## Contract
 //!
 //! - A TLS registration without an explicit TLS port keeps `tls_port = None`
-//!   and derives the effective port as `port + 1000`; a plain-HTTP
-//!   registration derives the HTTP port unchanged.
+//!   and derives the effective port as `port + 1000`; a plain-HTTP registration
+//!   derives the HTTP port unchanged.
 
 /// Proves the TLS port fallback is `port + 1000` while HTTP keeps its port.
 #[test]
 fn Fn() {
-
 	let registry = ServiceRegistry::new();
 
 	registry.RegisterWithOptions(
 		"secure.service.land".to_string(),
-
 		8080,
-
 		None,
-
 		true,
-
 		None,
 	);
 

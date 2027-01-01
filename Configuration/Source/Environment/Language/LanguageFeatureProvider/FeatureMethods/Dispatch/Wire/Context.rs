@@ -1,13 +1,12 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Wire::Context: fn
 
 /// Normalises the range fields carried by a provider context object.
-pub(crate) fn Fn(Value:&Value) -> Value {
-
+pub(crate) fn Fn(Value: &Value) -> Value {
 	let Some(Object) = Value.as_object() else {
 		return Value.clone();
 	};
 
-	let mut Output:Map<String, Value> = Object.clone();
+	let mut Output: Map<String, Value> = Object.clone();
 
 	if let Some(Stopped) = Output.get("stoppedLocation").cloned() {
 		Output.insert("stoppedLocation".to_string(), Range::Fn(&Stopped));
@@ -24,7 +23,6 @@ pub(crate) fn Fn(Value:&Value) -> Value {
 
 			Output.insert(
 				"selectedSuggestionInfo".to_string(),
-
 				Value::Object(SelectedClone),
 			);
 		}
@@ -39,9 +37,7 @@ use Common::LanguageFeature::DTO::{
 	Range as RangeDTO,
 	TextEdit as TextEditDTO,
 };
-
 use serde_json::{Map, Value, json};
-
 use url::Url;
 
 use super::Range;

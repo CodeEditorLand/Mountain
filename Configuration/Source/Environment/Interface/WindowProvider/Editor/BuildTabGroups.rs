@@ -3,9 +3,8 @@
 /// Builds the complete tab/group state from the editor registry, deriving tabs
 /// from the tracked editors when the tab registry is empty.
 pub(crate) fn Fn(
-	Environment:&MountainEnvironment,
+	Environment: &MountainEnvironment,
 ) -> Window::DTO::Tab::TabGroups::TabTabGroups {
-
 	let Editors = &Environment.ApplicationState.Feature.MainThread.Editors;
 
 	let ActiveURI =
@@ -13,7 +12,7 @@ pub(crate) fn Fn(
 
 	let EditorList = StoredEditors::Fn(Environment, ActiveURI.as_deref());
 
-	let mut TabsByID:BBTreeMap<String, Window::DTO::Tab::Tab::TabTab> =
+	let mut TabsByID: BBTreeMap<String, Window::DTO::Tab::Tab::TabTab> =
 		BBTreeMap::new();
 
 	for Key in Editors.Tabs.Keys() {
@@ -26,13 +25,12 @@ pub(crate) fn Fn(
 		for Editor in EditorList.iter() {
 			TabsByID.insert(
 				Editor.DocumentURI.to_string(),
-
 				TabFromEditor::Fn(Editor),
 			);
 		}
 	}
 
-	let mut Groups:Vec<Window::DTO::Tab::TabGroup::TabTabGroup> = Vec::new();
+	let mut Groups: Vec<Window::DTO::Tab::TabGroup::TabTabGroup> = Vec::new();
 
 	let mut AnyGroupActive = false;
 
@@ -50,7 +48,6 @@ pub(crate) fn Fn(
 
 		let ViewColumn =
 			Stored.get("viewColumn").and_then(Value::as_u64).unwrap_or(1)
-
 				as u32;
 
 		let mut GroupTabs = Vec::new();
@@ -82,18 +79,18 @@ pub(crate) fn Fn(
 		Groups.push(Window::DTO::Tab::TabGroup::TabTabGroup {
 			IsActive,
 			ViewColumn,
-			Tabs:GroupTabs,
+			Tabs: GroupTabs,
 		});
 	}
 
 	if Groups.is_empty() {
 		Groups.push(Window::DTO::Tab::TabGroup::TabTabGroup {
-			IsActive:true,
+			IsActive: true,
 
-			ViewColumn:1,
+			ViewColumn: 1,
 
-			Tabs:{
-				let Eliminated:Vec<Window::DTO::Tab::Tab::TabTab> =
+			Tabs: {
+				let Eliminated: Vec<Window::DTO::Tab::Tab::TabTab> =
 					TabsByID.values().cloned().collect();
 
 				Eliminated
@@ -108,9 +105,8 @@ pub(crate) fn Fn(
 	}
 
 	if Groups.iter().all(|Group| Group.Tabs.is_empty()) && !TabsByID.is_empty()
-
 	{
-		let AllTabs:Vec<Window::DTO::Tab::Tab::TabTab> =
+		let AllTabs: Vec<Window::DTO::Tab::Tab::TabTab> =
 			TabsByID.values().cloned().collect();
 
 		let TargetIndex =
@@ -123,18 +119,17 @@ pub(crate) fn Fn(
 		Groups.iter().find(|Group| Group.IsActive).cloned().unwrap_or_else(
 			|| {
 				Window::DTO::Tab::TabGroup::TabTabGroup {
-					IsActive:true,
+					IsActive: true,
 
-					ViewColumn:1,
+					ViewColumn: 1,
 
-					Tabs:Vec::new(),
+					Tabs: Vec::new(),
 				}
 			},
 		);
 
-	Window::DTO::Tab::TabGroups::TabTabGroups { All:Groups, ActiveTabGroup }
+	Window::DTO::Tab::TabGroups::TabTabGroups { All: Groups, ActiveTabGroup }
 }
-
 
 use Common::{
 	Configuration::{DTO::Overrides, Provider::ConfigurationProvider as _},
@@ -142,14 +137,11 @@ use Common::{
 	IPC::SkyEvent,
 	Window,
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
+use bbtree::unsync::BBTreeMap;
 
 use super::super::{
 	super::super::MountainEnvironment::{
@@ -160,5 +152,3 @@ use super::super::{
 	TabFromEditor,
 	TabFromStored,
 };
-
-use bbtree::unsync::BBTreeMap;

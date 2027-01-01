@@ -12,11 +12,10 @@ use super::Admission::{Outcome, SessionAdmissionRow as Table};
 
 /// Admits `RequestID` or panics with the unexpected outcome.
 fn Admit(
-	Session:&mut Table,
+	Session: &mut Table,
 
-	RequestID:u64,
+	RequestID: u64,
 ) -> tokio_util::sync::CancellationToken {
-
 	match Session.Try_Admit(RequestID) {
 		Outcome::Admitted(Token) => Token,
 

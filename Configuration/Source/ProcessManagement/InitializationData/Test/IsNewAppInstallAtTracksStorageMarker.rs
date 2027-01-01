@@ -13,7 +13,6 @@
 /// exists, then turns false; the extension API tile is separate.
 #[test]
 fn IsNewAppInstallAtTracksStorageMarker() {
-
 	let Root = std::env::temp_dir()
 		.join(format!("mountain-new-install-{}", std::process::id()));
 

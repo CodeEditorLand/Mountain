@@ -2,9 +2,13 @@
 
 /// Interval at which a deferred registration re-checks whether its root path
 /// exists.
-pub(crate) const Const:Duration = Duration::from_millis(500);
+pub(crate) const Const: Duration = Duration::from_millis(500);
 
-use std::{path::PathBuf, sync::{Arc, Mutex}, time::{Duration, Instant}};
+use std::{
+	path::PathBuf,
+	sync::{Arc, Mutex},
+	time::{Duration, Instant},
+};
 
 use Common::{
 	Environment::Requires::EnvironmentRequires as _,
@@ -13,15 +17,10 @@ use Common::{
 	IPC,
 	IPC::{Provider::IPCProviderTrait as _, SkyEvent},
 };
-
 use async_trait::async_trait;
-
 use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};
-
 use serde_json::json;
-
 use tokio::sync::mpsc as TokioMPSC;
 
 use super::super::super::super::super::MountainEnvironment::MountainEnvironment;
-
 use crate::dev_log;

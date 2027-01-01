@@ -11,8 +11,7 @@
 /// `[uri, options]` or object `{uri, viewColumn, preserveFocus, selection,
 /// pinned, position, options}`) into the `sky://window/showTextDocument`
 /// payload.
-pub fn Fn(Parameters:&Value) -> Value {
-
+pub fn Fn(Parameters: &Value) -> Value {
 	let Positional = Parameters.is_array();
 
 	let URI = match Positional {
@@ -50,7 +49,6 @@ pub fn Fn(Parameters:&Value) -> Value {
 		.cloned()
 		.or_else(|| Nested.get("selection").cloned())
 		.filter(|Each| !Each.is_null())
-
 	{
 		Payload["selection"] = Selection;
 	}
@@ -59,7 +57,6 @@ pub fn Fn(Parameters:&Value) -> Value {
 		.get("pinned")
 		.and_then(Value::as_bool)
 		.or_else(|| Nested.get("pinned").and_then(Value::as_bool))
-
 	{
 		Payload["pinned"] = serde_json::Value::Bool(Pinned);
 	}

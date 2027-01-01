@@ -1,5 +1,4 @@
 impl IPCConfigurationBridge {
-
 	/// Get Wind-compatible desktop configuration
 	///
 	/// # Errors
@@ -10,7 +9,6 @@ impl IPCConfigurationBridge {
 	) -> Result<WindDesktopConfiguration, String> {
 		dev_log!(
 			"config",
-
 			"[ConfigurationBridge] Getting Wind desktop configuration"
 		);
 

@@ -35,22 +35,21 @@
 #[derive(Serialize, Deserialize, Debug, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct SurfaceWindowStateDTORowType {
-
 	/// Whether the window currently has input focus
 	#[serde(default = "Support::DefaultFocused::Fn")]
-	pub IsFocused:bool,
+	pub IsFocused: bool,
 
 	/// Whether the application window is active (not in the background)
 	#[serde(default = "Support::DefaultActive::Fn")]
-	pub IsActive:bool,
+	pub IsActive: bool,
 
 	/// Whether the window is in fullscreen mode
 	#[serde(default)]
-	pub IsFullScreen:bool,
+	pub IsFullScreen: bool,
 
 	/// Zoom level for content scaling (validated range -20.0 to 20.0)
 	#[serde(default = "Support::DefaultZoomLevel::Fn")]
-	pub ZoomLevel:f64,
+	pub ZoomLevel: f64,
 }
 
 mod Support;

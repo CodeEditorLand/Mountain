@@ -2,11 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<ApplicationHandle>) -> ResolvedNode::ContractResolvedNode`: returns the cached
-//!   resolution while `CachedIsUsable::Fn` holds (its binary still exists, or
-//!   it is the bare `node` PATH fallback), otherwise runs `ResolveUncached::Fn`
-//!   again, queries the version, logs path/source/version, runs
-//!   `CheckMinMajor`, and stores the first result in `Resolved::Const`.
+//! - `Fn(<ApplicationHandle>) -> ResolvedNode::ContractResolvedNode`: returns
+//!   the cached resolution while `CachedIsUsable::Fn` holds (its binary still
+//!   exists, or it is the bare `node` PATH fallback), otherwise runs
+//!   `ResolveUncached::Fn` again, queries the version, logs
+//!   path/source/version, runs `CheckMinMajor`, and stores the first result in
+//!   `Resolved::Const`.
 //!
 //! ## Limits
 //!
@@ -17,8 +18,9 @@
 //!   logs `version=unknown`.
 
 /// Returns the cached Node resolution, resolving and caching it on first call.
-pub fn Fn<R:Runtime>(ApplicationHandle:&AppHandle<R>) -> ResolvedNode::ContractResolvedNode {
-
+pub fn Fn<R: Runtime>(
+	ApplicationHandle: &AppHandle<R>,
+) -> ResolvedNode::ContractResolvedNode {
 	if let Some(Cached) = Resolved::Const.get() {
 		if CachedIsUsable::Fn(Cached) {
 			return Cached.clone();
@@ -26,7 +28,6 @@ pub fn Fn<R:Runtime>(ApplicationHandle:&AppHandle<R>) -> ResolvedNode::ContractR
 
 		dev_log!(
 			"cocoon",
-
 			"warn: [NodeResolver] Cached Node binary {} no longer exists; \
 			 re-resolving",
 			Cached.Path.display()
@@ -39,13 +40,9 @@ pub fn Fn<R:Runtime>(ApplicationHandle:&AppHandle<R>) -> ResolvedNode::ContractR
 		Some(Reported) => {
 			dev_log!(
 				"cocoon",
-
 				"[NodeResolver] Using: {} (source={}, version={})",
-
 				Found.Path.display(),
-
 				Found.Source.AsLabel(),
-
 				Reported
 			);
 
@@ -55,11 +52,8 @@ pub fn Fn<R:Runtime>(ApplicationHandle:&AppHandle<R>) -> ResolvedNode::ContractR
 		None => {
 			dev_log!(
 				"cocoon",
-
 				"[NodeResolver] Using: {} (source={}, version=unknown)",
-
 				Found.Path.display(),
-
 				Found.Source.AsLabel()
 			);
 		},
@@ -75,7 +69,6 @@ pub fn Fn<R:Runtime>(ApplicationHandle:&AppHandle<R>) -> ResolvedNode::ContractR
 use tauri::{AppHandle, Runtime};
 
 use super::{CachedIsUsable, Resolved};
-
 use crate::{
 	ProcessManagement::NodeResolver::{
 		Contract::ResolvedNode,

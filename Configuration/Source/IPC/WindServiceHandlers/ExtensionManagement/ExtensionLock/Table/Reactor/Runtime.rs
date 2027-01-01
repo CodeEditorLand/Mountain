@@ -27,7 +27,6 @@
 use std::sync::OnceLock;
 
 use ::Reactor::Actor::{ReactorHandle, spawn};
-
 use tokio::sync::oneshot;
 
 use super::{
@@ -36,21 +35,17 @@ use super::{
 };
 
 /// Process-wide lazy router handle.
-static Router:OnceLock<ReactorHandle<RouterCommand>> = OnceLock::new();
+static Router: OnceLock<ReactorHandle<RouterCommand>> = OnceLock::new();
 
 /// Returns the initialized router handle without spawning anything.
 fn InitializedRouter() -> Option<&'static ReactorHandle<RouterCommand>> {
-
 	Router.get()
 }
 
 /// Returns the process-wide router handle, spawning it on the current Tokio
 /// runtime on first use.
 fn CurrentRouter() -> Result<&'static ReactorHandle<RouterCommand>, String> {
-
-	if Router.get().is_none() && !Hosted::Execution::Runtime::Available()
-
-	{
+	if Router.get().is_none() && !Hosted::Execution::Runtime::Available() {
 		return Err(
 			"extension lock reactor requires a Tokio runtime".to_string()
 		);
@@ -58,7 +53,7 @@ fn CurrentRouter() -> Result<&'static ReactorHandle<RouterCommand>, String> {
 
 	Ok(Router.get_or_init(|| {
 		let (Handle, _Task) =
-			spawn(RouterReactor::default(), RouterCapacity, |_Event:()| {});
+			spawn(RouterReactor::default(), RouterCapacity, |_Event: ()| {});
 
 		Handle
 	}))
@@ -67,17 +62,16 @@ fn CurrentRouter() -> Result<&'static ReactorHandle<RouterCommand>, String> {
 /// Returns the reactor that solely owns `Extension`'s lock state, creating it
 /// on first use through the router actor.
 pub(crate) async fn ActorFor(
-	Extension:&str,
+	Extension: &str,
 ) -> Result<ReactorHandle<LockCommand>, String> {
-
 	let RouterHandle = CurrentRouter()?;
 
 	let (Reply, Response) = oneshot::channel();
 
 	RouterHandle
 		.send(RouterCommand::Lookup {
-			extension:Extension.to_string(),
-			reply:Reply,
+			extension: Extension.to_string(),
+			reply: Reply,
 		})
 		.await
 		.map_err(|_| {
@@ -92,15 +86,13 @@ pub(crate) async fn ActorFor(
 /// Returns every extension actor handle; an uninitialized or closed router has
 /// no actors, so release remains a no-op success.
 pub(crate) async fn AllActors() -> Vec<ReactorHandle<LockCommand>> {
-
 	let Some(RouterHandle) = InitializedRouter() else {
 		return Vec::new();
 	};
 
 	let (Reply, Response) = oneshot::channel();
 
-	if RouterHandle.send(RouterCommand::Handles { reply:Reply }).await.is_err()
-
+	if RouterHandle.send(RouterCommand::Handles { reply: Reply }).await.is_err()
 	{
 		return Vec::new();
 	}
@@ -111,8 +103,10 @@ pub(crate) async fn AllActors() -> Vec<ReactorHandle<LockCommand>> {
 /// Enqueues `Command` without awaiting capacity. When the bounded mailbox is
 /// full, a Tokio task (or a blocking fallback outside Tokio) awaits capacity
 /// so a dropped guard never loses its cleanup command.
-pub(crate) fn SendSync<C:Send + 'static>(Handle:&ReactorHandle<C>, Command:C) {
-
+pub(crate) fn SendSync<C: Send + 'static>(
+	Handle: &ReactorHandle<C>,
+	Command: C,
+) {
 	match Handle.try_send(Command) {
 		Ok(()) => {},
 
@@ -122,7 +116,6 @@ pub(crate) fn SendSync<C:Send + 'static>(Handle:&ReactorHandle<C>, Command:C) {
 			if Hosted::Execution::Runtime::Available() {
 				let _ = Hosted::Execution::Spawn::Owned(
 					Hosted::Execution::Lane::ExecutionLane::Background,
-
 					async move {
 						let _ = Handle.send(Command).await;
 					},
@@ -139,13 +132,11 @@ pub(crate) fn SendSync<C:Send + 'static>(Handle:&ReactorHandle<C>, Command:C) {
 /// Releases every lock and waiter owned by `Window` from the synchronous
 /// window-close hook. An uninitialized router means no extension actor exists
 /// yet, so there is nothing to release.
-pub(crate) fn ReleaseWindowSync(Window:&str) {
-
+pub(crate) fn ReleaseWindowSync(Window: &str) {
 	if let Some(RouterHandle) = InitializedRouter() {
 		SendSync(
 			RouterHandle,
-
-			RouterCommand::ReleaseWindow { window:Window.to_string() },
+			RouterCommand::ReleaseWindow { window: Window.to_string() },
 		);
 	}
 }

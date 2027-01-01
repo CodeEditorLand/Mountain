@@ -1,19 +1,18 @@
 impl ConnectionConnectionHandle {
-
 	/// Creates a handle with score 100.0, zero errors and a new UUID.
 	pub fn new() -> Self {
 		let Now = Hosted::Time::Now_Millis::Fn();
 
 		Self {
-			created_at:Now,
+			created_at: Now,
 
-			error_count:0,
+			error_count: 0,
 
-			health_score:100.0,
+			health_score: 100.0,
 
-			id:Hosted::Identity::UUID::Mint(),
+			id: Hosted::Identity::UUID::Mint(),
 
-			last_used:Now,
+			last_used: Now,
 		}
 	}
 }

@@ -7,7 +7,6 @@
 /// `Prepend` prefixes the inherited value.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum TypesMutatorType {
-
 	/// Replaces the variable value entirely, discarding the inherited value.
 	Replace = 1,
 

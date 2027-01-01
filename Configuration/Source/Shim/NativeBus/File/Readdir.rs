@@ -17,8 +17,7 @@
 ///
 /// Returns `Err` when the path is missing or invalid, or the directory cannot
 /// be read.
-pub(in super::super) async fn Fn(args:&[Value]) -> Result<Value, String> {
-
+pub(in super::super) async fn Fn(args: &[Value]) -> Result<Value, String> {
 	let path = extract_path(args.first().ok_or("file:readdir missing path")?)?;
 
 	dev_log!("nativebus", "file:readdir {}", path);
@@ -27,7 +26,7 @@ pub(in super::super) async fn Fn(args:&[Value]) -> Result<Value, String> {
 		.await
 		.map_err(|e| format!("file:readdir failed for {}: {}", path, e))?;
 
-	let mut result:Vec<(String, u64)> = Vec::new();
+	let mut result: Vec<(String, u64)> = Vec::new();
 
 	while let Ok(Some(entry)) = entries.next_entry().await {
 		let file_name = entry.file_name();
@@ -50,7 +49,6 @@ pub(in super::super) async fn Fn(args:&[Value]) -> Result<Value, String> {
 
 		result.push((
 			name,
-
 			(if is_symlink {
 				64
 			} else if is_dir {

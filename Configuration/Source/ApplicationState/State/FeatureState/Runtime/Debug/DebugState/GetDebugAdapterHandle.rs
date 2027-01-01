@@ -2,18 +2,16 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl DebugDebugStateRow {
-
 	/// Returns the ext-host debug adapter handle for `SessionID`.
-	pub fn GetDebugAdapterHandle(&self, SessionID:&str) -> Option<u32> {
+	pub fn GetDebugAdapterHandle(&self, SessionID: &str) -> Option<u32> {
 		self.DebugAdapterHandles.read(SessionID, |_, Handle| *Handle)
 	}
 }
 
 #[cfg(feature = "ReactorDebug")]
 impl DebugDebugStateRow {
-
 	/// Returns the ext-host debug adapter handle for `SessionID`.
-	pub fn GetDebugAdapterHandle(&self, SessionID:&str) -> Option<u32> {
+	pub fn GetDebugAdapterHandle(&self, SessionID: &str) -> Option<u32> {
 		self.Sessions.Read(|Snapshot| {
 			Snapshot.DebugAdapterHandles.get(SessionID).copied()
 		})
@@ -21,9 +19,9 @@ impl DebugDebugStateRow {
 }
 
 use std::sync::{
-		Arc,
-		atomic::{AtomicU64, Ordering},
-	};
+	Arc,
+	atomic::{AtomicU64, Ordering},
+};
 
 use parking_lot::Mutex;
 

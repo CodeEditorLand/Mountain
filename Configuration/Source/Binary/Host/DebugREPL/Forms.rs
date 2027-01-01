@@ -66,8 +66,7 @@ pub mod FeatureAvailability;
 pub mod Snapshot;
 
 /// Dispatches one structured form.
-pub fn Fn(Request:&Request::DebugREPLRequestRow) -> String {
-
+pub fn Fn(Request: &Request::DebugREPLRequestRow) -> String {
 	match Request.Form.as_str() {
 		"help" => Help::Fn(Request),
 

@@ -13,8 +13,8 @@
 //!     `Unverified`.
 //!   - `RPCMethod` provenance: owner = shape, conservative contract; candidate
 //!     `Native` / `"generated:dispatch"` / `Unverified` when
-//!     `Generated::RPC::Find_Dispatch(endpoint)` exists, then the side candidate
-//!     from the canonical RPC descriptor (`ExtHost` -> `Delegate` /
+//!     `Generated::RPC::Find_Dispatch(endpoint)` exists, then the side
+//!     candidate from the canonical RPC descriptor (`ExtHost` -> `Delegate` /
 //!     `"generated:ext-host"`, `MainThread` -> `Native` /
 //!     `"generated:main-thread"`, anything else -> `Generic` /
 //!     `"generated:other"`, all `Unverified`).
@@ -40,12 +40,12 @@
 //!   `Unverified` evidence, so `Policy::Compatible()` can select them while
 //!   `Policy::Parity()` (minimum `Equivalent`) rejects them as gaps.
 //! - `Current()` builds the catalog once per process; `available()` returns
-//!   `CommandRuntime::Plan::Available::Fn::<Slice::File>()` with `ReactorCommands`, else an
-//!   empty set.
+//!   `CommandRuntime::Plan::Available::Fn::<Slice::File>()` with
+//!   `ReactorCommands`, else an empty set.
 //! - `summary()` computes and caches the runtime parity `Summary`;
 //!   `resolve(name, policy)` resolves against the catalog's availability.
-//! - `ReactorParity` requires `ReactorSchema`: there is one catalog owner, built
-//!   only from the canonical schema plane and its routing provenance.
+//! - `ReactorParity` requires `ReactorSchema`: there is one catalog owner,
+//!   built only from the canonical schema plane and its routing provenance.
 //!
 //! ## Limits
 //!
@@ -76,25 +76,23 @@ use super::{Entry::Entry, Source::Source, Summary::Summary};
 
 /// Runtime parity catalog projected from the canonical schema plane.
 pub struct Catalog {
-
 	/// Merged entries sorted by endpoint name.
-	entries:Vec<Entry>,
+	entries: Vec<Entry>,
 
 	/// Routing plan mirroring `entries`.
-	plan:Plan,
+	plan: Plan,
 
 	/// Capability set `Catalog::available()` reported at build time.
-	available:CapabilitySet,
+	available: CapabilitySet,
 
 	/// Lazily computed runtime parity summary.
-	summary:OnceLock<Summary>,
+	summary: OnceLock<Summary>,
 }
 
 impl Catalog {
-
 	/// Build the catalog once per process and return the shared reference.
 	pub fn Current() -> &'static Self {
-		static CURRENT:OnceLock<Catalog> = OnceLock::new();
+		static CURRENT: OnceLock<Catalog> = OnceLock::new();
 
 		CURRENT.get_or_init(Self::Build)
 	}
@@ -102,7 +100,9 @@ impl Catalog {
 	/// Capability ids whose native descriptor implementations are available.
 	pub fn available() -> CapabilitySet {
 		#[cfg(feature = "ReactorCommands")]
-		let Available = crate::IPC::CommandRuntime::Plan::Available::Fn::<crate::IPC::CommandRuntime::Slice::File>();
+		let Available = crate::IPC::CommandRuntime::Plan::Available::Fn::<
+			crate::IPC::CommandRuntime::Slice::File,
+		>();
 
 		#[cfg(not(feature = "ReactorCommands"))]
 		let Available = CapabilitySet::new();
@@ -121,11 +121,8 @@ impl Catalog {
 				.map(|Entry| {
 					Endpoint::new(
 						Entry.endpoint,
-
 						Entry.owner,
-
 						Entry.contract,
-
 						Entry.candidates.clone(),
 					)
 					.requiring(Fidelity::Unverified)
@@ -134,13 +131,13 @@ impl Catalog {
 		);
 
 		Self {
-			entries:Entries,
+			entries: Entries,
 
-			plan:Plan,
+			plan: Plan,
 
-			available:Self::available(),
+			available: Self::available(),
 
-			summary:OnceLock::new(),
+			summary: OnceLock::new(),
 		}
 	}
 
@@ -151,7 +148,7 @@ impl Catalog {
 	pub fn entries(&self) -> &[Entry] { &self.entries }
 
 	/// Look up one merged entry by exact endpoint name.
-	pub fn find(&self, Endpoint:&str) -> Option<&Entry> {
+	pub fn find(&self, Endpoint: &str) -> Option<&Entry> {
 		self.entries
 			.binary_search_by(|Entry| Entry.endpoint.cmp(Endpoint))
 			.ok()
@@ -159,7 +156,7 @@ impl Catalog {
 	}
 
 	/// Provenance flags of one endpoint, or `None` when unlisted.
-	pub fn sources_of(&self, Endpoint:&str) -> Option<Source> {
+	pub fn sources_of(&self, Endpoint: &str) -> Option<Source> {
 		self.find(Endpoint).map(|Entry| Entry.sources)
 	}
 
@@ -169,7 +166,7 @@ impl Catalog {
 	}
 
 	/// Resolve `Endpoint` against `Catalog::available()` under `Policy`.
-	pub fn resolve(&self, Endpoint:&str, Policy:&Policy) -> Decision {
+	pub fn resolve(&self, Endpoint: &str, Policy: &Policy) -> Decision {
 		self.plan.resolve(Endpoint, &self.available, Policy)
 	}
 }
@@ -177,14 +174,13 @@ impl Catalog {
 /// Project every routed entry from the canonical schema and its provenance.
 #[cfg(feature = "ReactorSchema")]
 fn From_Canonical() -> Vec<Entry> {
-
 	use crate::IPC::ReactorSchema::Canonical::Canonical;
 
 	let Schema = Canonical::Current();
 
 	let Provenance = Canonical::Provenance();
 
-	let mut Entries:Vec<Entry> = Vec::with_capacity(Provenance.len());
+	let mut Entries: Vec<Entry> = Vec::with_capacity(Provenance.len());
 
 	for Descriptor in Schema.iter() {
 		let Some(Record) = Provenance.get(&Descriptor.id) else {
@@ -209,15 +205,15 @@ fn From_Canonical() -> Vec<Entry> {
 		}
 
 		Entries.push(Entry {
-			endpoint:Descriptor.id.as_str(),
+			endpoint: Descriptor.id.as_str(),
 
-			owner:Record.owner.as_str(),
+			owner: Record.owner.as_str(),
 
-			sources:Sources,
+			sources: Sources,
 
-			contract:Contract,
+			contract: Contract,
 
-			candidates:Candidates,
+			candidates: Candidates,
 		});
 	}
 
@@ -229,24 +225,18 @@ fn From_Canonical() -> Vec<Entry> {
 /// Translate schema provenance flags into parity provenance flags.
 #[cfg(feature = "ReactorSchema")]
 fn Map_Sources(
-	Sources:crate::IPC::ReactorSchema::Provenance::Sources,
+	Sources: crate::IPC::ReactorSchema::Provenance::Sources,
 ) -> Source {
-
 	use crate::IPC::ReactorSchema::Provenance::Sources as SchemaSources;
 
 	let mut Out = Source::None();
 
 	for (Schema, Parity) in [
 		(SchemaSources::EffectClaim, Source::EffectClaim),
-
 		(SchemaSources::RPCMethod, Source::RPCMethod),
-
 		(SchemaSources::RPCDispatch, Source::RPCDispatch),
-
 		(SchemaSources::RPCHandler, Source::RPCHandler),
-
 		(SchemaSources::RPCGap, Source::RPCGap),
-
 		(SchemaSources::Descriptor, Source::Descriptor),
 	] {
 		if Sources.contains(Schema) {
@@ -260,25 +250,21 @@ fn Map_Sources(
 /// Candidate list in priority order for one canonical descriptor.
 #[cfg(feature = "ReactorSchema")]
 fn Candidates_Of(
-	Endpoint:&'static str,
+	Endpoint: &'static str,
 
-	Sources:Source,
+	Sources: Source,
 
-	Record:&crate::IPC::ReactorSchema::Provenance::Record,
+	Record: &crate::IPC::ReactorSchema::Provenance::Record,
 ) -> Vec<Candidate> {
-
 	let mut Candidates = Vec::new();
 
 	if Sources.contains(Source::Descriptor) {
 		if let Some(Capability) = Record.capability {
 			Push_Candidate(
 				&mut Candidates,
-
 				Candidate::new(
 					Route::Native,
-
 					"reactor-commands:native",
-
 					Fidelity::Exact,
 				)
 				.requiring(Capability),
@@ -287,7 +273,6 @@ fn Candidates_Of(
 
 		Push_Candidate(
 			&mut Candidates,
-
 			Candidate::new(Route::Legacy, "legacy:ipc", Fidelity::Unverified),
 		);
 	}
@@ -295,12 +280,9 @@ fn Candidates_Of(
 	if Sources.contains(Source::EffectClaim) {
 		Push_Candidate(
 			&mut Candidates,
-
 			Candidate::new(
 				Route::Legacy,
-
 				"effect-claims:track",
-
 				Fidelity::Unverified,
 			),
 		);
@@ -310,12 +292,9 @@ fn Candidates_Of(
 		if Has_Dispatch(Endpoint) {
 			Push_Candidate(
 				&mut Candidates,
-
 				Candidate::new(
 					Route::Native,
-
 					"generated:dispatch",
-
 					Fidelity::Unverified,
 				),
 			);
@@ -323,7 +302,6 @@ fn Candidates_Of(
 
 		Push_Candidate(
 			&mut Candidates,
-
 			Side_Candidate(Record.side.unwrap_or("")),
 		);
 	}
@@ -331,12 +309,9 @@ fn Candidates_Of(
 	if Sources.contains(Source::RPCDispatch) {
 		Push_Candidate(
 			&mut Candidates,
-
 			Candidate::new(
 				Route::Native,
-
 				"generated:dispatch",
-
 				Fidelity::Unverified,
 			),
 		);
@@ -345,7 +320,6 @@ fn Candidates_Of(
 	if Sources.contains(Source::RPCHandler) {
 		Push_Candidate(
 			&mut Candidates,
-
 			Side_Candidate(Record.side.unwrap_or("")),
 		);
 	}
@@ -355,42 +329,38 @@ fn Candidates_Of(
 
 /// Whether a generated dispatch row names `Endpoint`.
 #[cfg(all(feature = "ReactorSchema", feature = "Surface_Generated"))]
-fn Has_Dispatch(Endpoint:&str) -> bool {
-
+fn Has_Dispatch(Endpoint: &str) -> bool {
 	crate::Generated::RPC::Find_Dispatch(Endpoint).is_some()
 }
 
 /// Without compiled RPC tables no dispatch row can exist.
 #[cfg(all(feature = "ReactorSchema", not(feature = "Surface_Generated")))]
-fn Has_Dispatch(_Endpoint:&str) -> bool { false }
+fn Has_Dispatch(_Endpoint: &str) -> bool { false }
 
 /// Conservative contract for generated endpoints whose shape is unclassified.
 const fn Unknown_Contract() -> Contract {
-
 	Contract {
-		kind:Kind::Unknown,
+		kind: Kind::Unknown,
 
-		ordered:true,
+		ordered: true,
 
-		cancellable:true,
+		cancellable: true,
 
-		mutating:true,
+		mutating: true,
 
-		idempotent:false,
+		idempotent: false,
 	}
 }
 
 /// Descriptor contract inferred from the wire verb; unknown verbs stay
 /// conservative (`Request`, mutating).
 #[cfg(any(feature = "ReactorSchema", feature = "ReactorCommands"))]
-fn Descriptor_Contract(Wire:&str) -> Contract {
-
+fn Descriptor_Contract(Wire: &str) -> Contract {
 	let Verb = Wire.rsplit(':').next().unwrap_or(Wire);
 
 	if ["read", "stat", "exists", "realpath"]
 		.iter()
 		.any(|Prefix| Verb.starts_with(*Prefix))
-
 	{
 		Contract::ReadOnlyRequest()
 	} else {
@@ -400,15 +370,12 @@ fn Descriptor_Contract(Wire:&str) -> Contract {
 
 /// Side-derived default candidate for generated RPC method and handler rows.
 #[cfg(any(feature = "ReactorSchema", feature = "Surface_Generated"))]
-fn Side_Candidate(Side:&str) -> Candidate {
-
+fn Side_Candidate(Side: &str) -> Candidate {
 	match Side {
 		"ExtHost" => {
 			Candidate::new(
 				Route::Delegate,
-
 				"generated:ext-host",
-
 				Fidelity::Unverified,
 			)
 		},
@@ -416,9 +383,7 @@ fn Side_Candidate(Side:&str) -> Candidate {
 		"MainThread" => {
 			Candidate::new(
 				Route::Native,
-
 				"generated:main-thread",
-
 				Fidelity::Unverified,
 			)
 		},
@@ -426,9 +391,7 @@ fn Side_Candidate(Side:&str) -> Candidate {
 		_ => {
 			Candidate::new(
 				Route::Generic,
-
 				"generated:other",
-
 				Fidelity::Unverified,
 			)
 		},
@@ -436,8 +399,7 @@ fn Side_Candidate(Side:&str) -> Candidate {
 }
 
 /// Append `Candidate` unless `(route, implementation, capability)` is present.
-fn Push_Candidate(Candidates:&mut Vec<Candidate>, Candidate:Candidate) {
-
+fn Push_Candidate(Candidates: &mut Vec<Candidate>, Candidate: Candidate) {
 	let Duplicate = Candidates.iter().any(|Existing| {
 		Existing.route == Candidate.route
 			&& Existing.implementation == Candidate.implementation

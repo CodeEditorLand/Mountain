@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Authority::Fn() -> Option<String>`: the full upstream remote authority the
-//!   host run connects to, read from the `VSCODE_REMOTE_NAME` process
-//!   environment (trimmed; empty or whitespace-only is `None`). The value is the
-//!   authority spelling upstream uses: `<name>+<suffix>` (`ssh-remote+host`,
-//!   `tunnel+name`) or a direct `<host>:<port>`.
+//! - `Authority::Fn() -> Option<String>`: the full upstream remote authority
+//!   the host run connects to, read from the `VSCODE_REMOTE_NAME` process
+//!   environment (trimmed; empty or whitespace-only is `None`). The value is
+//!   the authority spelling upstream uses: `<name>+<suffix>`
+//!   (`ssh-remote+host`, `tunnel+name`) or a direct `<host>:<port>`.
 //! - `Name::Fn() -> Option<String>`: the upstream `getRemoteName(authority)`
 //!   prefix (the text before the first `+`, or the whole authority when it has
 //!   no `+`); `None` when no authority is set. This is the value upstream
@@ -26,8 +26,9 @@
 //!   resolver (`$resolveAuthority` plus a remote authority resolver extension)
 //!   owns the connection and the `RemoteWeb` route loads its server URL.
 //! - Does not choose the variant: remote authority is host metadata, so a route
-//!   without a remote extension host still reports it when the operator sets the
-//!   variable, matching upstream's local UI extension host (`isRemote: false`).
+//!   without a remote extension host still reports it when the operator sets
+//!   the variable, matching upstream's local UI extension host (`isRemote:
+//!   false`).
 
 /// Reads the remote authority the host run connects to from the environment.
 pub mod Authority;

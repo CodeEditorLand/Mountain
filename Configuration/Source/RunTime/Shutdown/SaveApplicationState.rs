@@ -36,7 +36,6 @@
 //!   `None` or empty (no workspace entered).
 
 impl ApplicationRunTime {
-
 	/// Saves application state atomically through `MementoStore`.
 	///
 	/// # Errors
@@ -44,10 +43,11 @@ impl ApplicationRunTime {
 	/// Returns `Error_Common::Enum::FileSystemIO` or `SerializationError` from
 	/// `MementoStore::Save` when the directory, write, rename or serialisation
 	/// fails for the global or workspace memento.
-	pub async fn SaveApplicationState(&self) -> Result<(), Error_Common::ErrorCommon> {
+	pub async fn SaveApplicationState(
+		&self,
+	) -> Result<(), Error_Common::ErrorCommon> {
 		dev_log!(
 			"lifecycle",
-
 			"[ApplicationRunTime] Saving application state..."
 		);
 
@@ -59,7 +59,6 @@ impl ApplicationRunTime {
 
 		MementoStore::Save(
 			&AppState.GlobalMementoPath.lock().clone(),
-
 			&GlobalMemento,
 		)?;
 
@@ -69,11 +68,9 @@ impl ApplicationRunTime {
 
 		if let Some(WorkSpaceMementoPath) =
 			WorkSpaceMementoPath.filter(|Path| !Path.as_os_str().is_empty())
-
 		{
 			MementoStore::Save(
 				&WorkSpaceMementoPath,
-
 				&AppState.Configuration.GetWorkSpaceMemento(),
 			)?;
 		}

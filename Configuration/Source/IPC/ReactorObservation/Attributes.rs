@@ -31,46 +31,43 @@ use Reactor::Ring;
 use super::SpanAttributes::SpanAttributes;
 
 /// Maximum distinct commands retained by the attributes snapshot.
-pub const CAPACITY:usize = 256;
+pub const CAPACITY: usize = 256;
 
 /// Mutable state protected by the attributes mutex.
 struct State {
-
 	/// Retained command names oldest first.
-	order:Ring<String>,
+	order: Ring<String>,
 
 	/// Latest attributes per retained command.
-	entries:BBTreeMap<String, SpanAttributes>,
+	entries: BBTreeMap<String, SpanAttributes>,
 
 	/// Cumulative observations recorded.
-	total:u64,
+	total: u64,
 
 	/// Retained commands displaced at capacity.
-	evicted:u64,
+	evicted: u64,
 }
 
 impl State {
-
 	/// Empty bounded state with the fixed capacity.
 	fn New() -> Self {
 		Self {
-			order:Ring::new(CAPACITY),
+			order: Ring::new(CAPACITY),
 
-			entries:BBTreeMap::new(),
+			entries: BBTreeMap::new(),
 
-			total:0,
+			total: 0,
 
-			evicted:0,
+			evicted: 0,
 		}
 	}
 }
 
 /// Process-wide bounded attributes table.
-static ATTRIBUTES:OnceLock<Mutex<State>> = OnceLock::new();
+static ATTRIBUTES: OnceLock<Mutex<State>> = OnceLock::new();
 
 /// Lock the attributes table, initializing it once and recovering poisoning.
 fn Lock() -> MutexGuard<'static, State> {
-
 	ATTRIBUTES
 		.get_or_init(|| Mutex::new(State::New()))
 		.lock()
@@ -78,8 +75,7 @@ fn Lock() -> MutexGuard<'static, State> {
 }
 
 /// Record the latest structured attributes for one command.
-pub(super) fn Record(Command:&str, Attributes:SpanAttributes) {
-
+pub(super) fn Record(Command: &str, Attributes: SpanAttributes) {
 	let mut State = Lock();
 
 	State.total += 1;
@@ -106,34 +102,31 @@ pub(super) fn Record(Command:&str, Attributes:SpanAttributes) {
 }
 
 /// Latest attributes retained for `Command`, if any.
-pub(super) fn Lookup(Command:&str) -> Option<SpanAttributes> {
-
+pub(super) fn Lookup(Command: &str) -> Option<SpanAttributes> {
 	Lock().entries.get(Command).copied()
 }
 
 /// Owned snapshot of the bounded structured observation attributes.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct AttributesReport {
-
 	/// Cumulative observations recorded with structured attributes.
-	pub total:u64,
+	pub total: u64,
 
 	/// Retained commands displaced at capacity.
-	pub evicted:u64,
+	pub evicted: u64,
 
 	/// Fixed maximum number of retained commands.
-	pub capacity:usize,
+	pub capacity: usize,
 
 	/// Latest attributes per retained command, sorted by command name.
-	pub entries:Vec<(String, SpanAttributes)>,
+	pub entries: Vec<(String, SpanAttributes)>,
 }
 
 /// Snapshot cumulative counters and retained per-command attributes.
 pub fn Snapshot() -> AttributesReport {
-
 	let State = Lock();
 
-	let mut Entries:Vec<(String, SpanAttributes)> = State
+	let mut Entries: Vec<(String, SpanAttributes)> = State
 		.entries
 		.iter()
 		.map(|(Command, Attributes)| (Command.clone(), *Attributes))
@@ -142,13 +135,13 @@ pub fn Snapshot() -> AttributesReport {
 	Entries.sort_by(|Left, Right| Left.0.cmp(&Right.0));
 
 	AttributesReport {
-		total:State.total,
+		total: State.total,
 
-		evicted:State.evicted,
+		evicted: State.evicted,
 
-		capacity:State.order.capacity(),
+		capacity: State.order.capacity(),
 
-		entries:Entries,
+		entries: Entries,
 	}
 }
 

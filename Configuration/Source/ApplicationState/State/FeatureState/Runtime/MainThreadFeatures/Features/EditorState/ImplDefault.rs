@@ -1,30 +1,28 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::EditorState::ImplDefault: ImplDefault
 
 impl Default for FeaturesEditorState {
-
 	fn default() -> Self {
 		Self {
-			DecorationTypes:Registry::new(),
+			DecorationTypes: Registry::new(),
 
-			DiffInformation:Registry::new(),
+			DiffInformation: Registry::new(),
 
-			Groups:Registry::new(),
+			Groups: Registry::new(),
 
-			Insets:Registry::new(),
+			Insets: Registry::new(),
 
-			NextGroupID:IDCounter::new(1),
+			NextGroupID: IDCounter::new(1),
 
-			NextInsetID:IDCounter::new(1),
+			NextInsetID: IDCounter::new(1),
 
-			NextTabID:IDCounter::new(1),
+			NextTabID: IDCounter::new(1),
 
-			Tabs:Registry::new(),
+			Tabs: Registry::new(),
 
-			TextEditors:Registry::new(),
+			TextEditors: Registry::new(),
 		}
 	}
 }
-
 
 use std::sync::atomic::AtomicU64;
 

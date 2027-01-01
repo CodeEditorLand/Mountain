@@ -1,8 +1,7 @@
 //! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Paths::FolderSettingsPath: leaf
 
 /// Returns `<folder>/.vscode/settings.json` for a local folder URI.
-pub(crate) fn Fn(Folder:&WorkSpaceFolderStateDTO) -> Option<PathBuf> {
-
+pub(crate) fn Fn(Folder: &WorkSpaceFolderStateDTO) -> Option<PathBuf> {
 	Folder
 		.URI
 		.to_file_path()
@@ -10,16 +9,18 @@ pub(crate) fn Fn(Folder:&WorkSpaceFolderStateDTO) -> Option<PathBuf> {
 		.map(|Root| Root.join(".vscode").join("settings.json"))
 }
 
-use std::{path::PathBuf, sync::{Arc, Mutex, OnceLock}, time::{Duration, Instant}};
+use std::{
+	path::PathBuf,
+	sync::{Arc, Mutex, OnceLock},
+	time::{Duration, Instant},
+};
 
 use Common::{
 	Effect::RunTime::EffectRunTime as _,
 	Error::Common as Error_Common,
 	FileSystem::ReadFile::Fn as ReadFile,
 };
-
 use serde_json::{Map, Value};
-
 use tauri::Manager;
 
 use crate::{

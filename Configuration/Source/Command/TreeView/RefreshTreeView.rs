@@ -29,15 +29,14 @@
 /// Returns `"Failed to refresh tree view '<ViewID>': <Error>"` when the
 /// tree-view provider refuses the call.
 pub async fn RefreshTreeView(
-	ApplicationHandle:AppHandle<Wry>,
+	ApplicationHandle: AppHandle<Wry>,
 
-	_State:State<'_, Arc<ApplicationState>>,
+	_State: State<'_, Arc<ApplicationState>>,
 
-	ViewID:String,
+	ViewID: String,
 
-	ItemsToRefresh:Option<Vec<String>>,
+	ItemsToRefresh: Option<Vec<String>>,
 ) -> Result<Value, String> {
-
 	Hosted::Diagnostic_Verbose!(
 		Hosted::Diagnostic::Code::MountainCommandProgress,
 
@@ -54,11 +53,11 @@ pub async fn RefreshTreeView(
 	let RunTime =
 		ApplicationHandle.state::<Arc<ApplicationRunTime>>().inner().clone();
 
-	let Environment:Arc<MountainEnvironment> = RunTime.Environment.clone();
+	let Environment: Arc<MountainEnvironment> = RunTime.Environment.clone();
 
 	match Environment
 		.RefreshTreeView(ViewID.clone(), {
-			let Eliminated:Option<Value> = ItemsToRefresh
+			let Eliminated: Option<Value> = ItemsToRefresh
 				.and_then(|items| serde_json::to_value(items).ok());
 
 			Eliminated
@@ -92,9 +91,7 @@ pub async fn RefreshTreeView(
 use std::sync::Arc;
 
 use Common::{TreeView, TreeView::Provider::TreeViewProviderTrait as _};
-
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Manager, State, Wry, command};
 
 use crate::{

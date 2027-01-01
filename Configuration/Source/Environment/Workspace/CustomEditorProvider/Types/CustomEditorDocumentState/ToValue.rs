@@ -1,7 +1,6 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Types::CustomEditorDocumentState::ToValue: leaf
 
 impl CustomEditorDocumentState {
-
 	/// Serializes the state for diagnostics and Sky payloads.
 	pub fn ToValue(&self) -> Value {
 		json!({
@@ -40,20 +39,15 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
-
 use url::Url;
 
 use super::{
 	super::super::super::super::MountainEnvironment::MountainEnvironment,
 	TypesCustomEditorDocumentState as CustomEditorDocumentState,
 };
-
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::DocumentCustomDocumentStateDTO as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,

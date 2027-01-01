@@ -17,8 +17,7 @@
 //! - Snapshot cost is paid only while an existing lockfile is being contended.
 
 /// Whether `PID` names a live process.
-pub fn Fn(PID:u32) -> bool {
-
+pub fn Fn(PID: u32) -> bool {
 	if PID == 0 {
 		return false;
 	}

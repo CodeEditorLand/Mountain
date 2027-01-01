@@ -4,9 +4,8 @@
 /// `publisherId`, `uuid`, ...) onto each `ILocalExtension` of a
 /// `getInstalled` response, keyed by the envelope's `identifier.id`.
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsRouter) fn Fn(
-	Response:Value,
+	Response: Value,
 ) -> Value {
-
 	match Response {
 		Value::Array(Entries) => {
 			Value::Array(
@@ -15,11 +14,9 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Extensi
 					.map(|mut Entry| {
 						if let Some(ID) =
 							super::super::Identity::ID_From_Value::Fn(&Entry)
-
 						{
 							if let Some(Value::Object(Stored)) =
 								ExtensionMetadata::Get::Fn(&ID.to_lowercase())
-
 							{
 								if let Value::Object(ref mut Fields) = Entry {
 									for (Key, Override) in Stored {
@@ -42,7 +39,6 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Extensi
 use std::sync::Arc;
 
 use Common::ExtensionManagement::ContractExtensionManagement as _;
-
 use serde_json::{Value, json};
 
 use crate::{

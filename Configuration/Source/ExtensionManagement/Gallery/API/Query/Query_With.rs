@@ -9,22 +9,17 @@
 /// Returns an error string for an unsafe requested version or when the client
 /// cannot be built; per-id failures are skipped.
 pub async fn Fn(
-	IDs:&[String],
+	IDs: &[String],
 
-	Version:&str,
+	Version: &str,
 
-	TargetPlatform:&str,
+	TargetPlatform: &str,
 ) -> Result<Vec<Value>, String> {
-
 	Query_Internal::Fn(
 		IDs,
-
 		Version,
-
 		TargetPlatform,
-
 		true,
-
 		&Query_Options::OptionsQuery_Options::default(),
 	)
 	.await

@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Runtime = tokio::runtime::Builder::new_multi_thread()
 		.worker_threads(4)
 		.enable_all()
@@ -14,7 +13,7 @@ fn Fn() {
 	let State = NotebookState::default();
 
 	Runtime.block_on(async {
-		let Registries:Vec<(&str, &Registry)> = vec![
+		let Registries: Vec<(&str, &Registry)> = vec![
 			("Documents", &State.Documents),
 			("Editors", &State.Editors),
 			("Kernels", &State.Kernels),
@@ -52,18 +51,14 @@ fn Fn() {
 
 			assert_eq!(
 				Registry.Len(),
-
 				8,
-
 				"{Name}: every concurrent insert must survive"
 			);
 
 			for Index in 0..8 {
 				assert_eq!(
 					Registry.Get(&format!("key{Index}")),
-
 					Some(json!(Index)),
-
 					"{Name}: inserted key must be readable"
 				);
 			}
@@ -142,7 +137,6 @@ fn Fn() {
 
 		assert_eq!(
 			First.Get("log").expect("log array").as_array().map(Vec::len),
-
 			Some(32)
 		);
 

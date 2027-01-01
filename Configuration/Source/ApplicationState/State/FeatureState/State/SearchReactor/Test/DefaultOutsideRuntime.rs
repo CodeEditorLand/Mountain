@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	// `default()` must be valid outside a Tokio runtime: the handle starts
 	// with empty maps, the next search id at 1 and spawns nothing.
 	let State = FeatureState::default();
@@ -25,6 +24,6 @@ fn Fn() {
 }
 
 use crate::ApplicationState::State::FeatureState::State::{
-	SearchReactor::Handle::Handle,
 	FeatureStateStateRow as FeatureState,
+	SearchReactor::Handle::Handle,
 };

@@ -9,9 +9,8 @@
 //! - One transport at a time; private to `RendererAdapter`.
 
 /// Process-wide active renderer transport.
-pub(in super::super) static Const:OnceLock<
+pub(in super::super) static Const: OnceLock<
 	RwLock<Option<Arc<dyn RendererTransport::ContractRendererTransport>>>,
-
 > = OnceLock::new();
 
 use std::sync::{Arc, OnceLock};

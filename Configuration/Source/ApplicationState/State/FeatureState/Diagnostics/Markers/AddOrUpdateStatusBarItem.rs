@@ -2,9 +2,8 @@
 
 #[cfg(not(feature = "ReactorDiagnostics"))]
 impl MarkerState {
-
 	/// Adds or updates a status bar item.
-	pub fn AddOrUpdateStatusBarItem(&self, id:String, item:StatusBarDTORow) {
+	pub fn AddOrUpdateStatusBarItem(&self, id: String, item: StatusBarDTORow) {
 		let _ = self.ActiveStatusBarItems.insert(id, item);
 
 		dev_log!("extensions", "[MarkerState] Status bar item added/updated");
@@ -13,7 +12,6 @@ impl MarkerState {
 
 #[cfg(feature = "ReactorDiagnostics")]
 impl MarkerState {
-
 	/// Adds or updates a status bar item.
 	///
 	/// # Reactor mode
@@ -21,7 +19,11 @@ impl MarkerState {
 	/// Under `ReactorDiagnostics` this is an `async fn`: it awaits the typed
 	/// `AddOrUpdateStatusBarItem` command's reply after the new snapshot is
 	/// published.
-	pub async fn AddOrUpdateStatusBarItem(&self, id:String, item:StatusBarDTORow) {
+	pub async fn AddOrUpdateStatusBarItem(
+		&self,
+		id: String,
+		item: StatusBarDTORow,
+	) {
 		self.Handle.AddOrUpdateStatusBarItem(id, item).await;
 
 		dev_log!("extensions", "[MarkerState] Status bar item added/updated");
@@ -29,9 +31,9 @@ impl MarkerState {
 }
 
 use std::sync::{
-		Arc,
-		atomic::{AtomicU32, Ordering as AtomicOrdering},
-	};
+	Arc,
+	atomic::{AtomicU32, Ordering as AtomicOrdering},
+};
 
 use Common::StatusBar::DTO::StatusBarDTORow;
 

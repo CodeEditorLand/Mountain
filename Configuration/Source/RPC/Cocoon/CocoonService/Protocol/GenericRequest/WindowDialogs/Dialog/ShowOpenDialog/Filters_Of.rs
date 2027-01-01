@@ -2,16 +2,15 @@
 
 /// Normalizes the ext-host `filters` map/array and the DTO `filterList` into
 /// `FileFilter` entries.
-pub(crate) fn Fn(Options:&Value) -> Option<Vec<FileFilter::DTOFileFilter>> {
-
+pub(crate) fn Fn(Options: &Value) -> Option<Vec<FileFilter::DTOFileFilter>> {
 	let Raw = Options.get("filters").or_else(|| Options.get("filterList"))?;
 
-	let mut Filters:Vec<FileFilter::DTOFileFilter> = Vec::new();
+	let mut Filters: Vec<FileFilter::DTOFileFilter> = Vec::new();
 
 	match Raw {
 		Value::Object(Map) => {
 			for (Name, Extensions) in Map {
-				let ExtensionList:Vec<String> = Extensions
+				let ExtensionList: Vec<String> = Extensions
 					.as_array()
 					.map(|Entries| {
 						Entries
@@ -25,7 +24,7 @@ pub(crate) fn Fn(Options:&Value) -> Option<Vec<FileFilter::DTOFileFilter>> {
 
 				if !ExtensionList.is_empty() {
 					Filters.push(FileFilter::DTOFileFilter {
-						Name:Name.clone(),
+						Name: Name.clone(),
 
 						ExtensionList,
 					});
@@ -42,7 +41,7 @@ pub(crate) fn Fn(Options:&Value) -> Option<Vec<FileFilter::DTOFileFilter>> {
 					.unwrap_or("Files")
 					.to_string();
 
-				let ExtensionList:Vec<String> = Item
+				let ExtensionList: Vec<String> = Item
 					.get("extensions")
 					.or_else(|| Item.get("extensionList"))
 					.or_else(|| Item.get("Extensions"))
@@ -59,7 +58,10 @@ pub(crate) fn Fn(Options:&Value) -> Option<Vec<FileFilter::DTOFileFilter>> {
 					.unwrap_or_default();
 
 				if !ExtensionList.is_empty() {
-					Filters.push(FileFilter::DTOFileFilter { Name, ExtensionList });
+					Filters.push(FileFilter::DTOFileFilter {
+						Name,
+						ExtensionList,
+					});
 				}
 			}
 		},
@@ -75,5 +77,4 @@ pub(crate) fn Fn(Options:&Value) -> Option<Vec<FileFilter::DTOFileFilter>> {
 }
 
 use serde_json::Value;
-
 use Common::UserInterface::DTO::FileFilter;

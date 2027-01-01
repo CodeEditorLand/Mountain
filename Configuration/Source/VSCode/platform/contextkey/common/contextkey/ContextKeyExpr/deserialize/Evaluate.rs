@@ -40,8 +40,7 @@
 
 /// Evaluate a parsed expression against a context-key snapshot
 /// (a JSON object mapping key → value). Missing keys are `undefined`.
-pub(crate) fn Fn(Expression:&WhenExpression, Context:&Value) -> bool {
-
+pub(crate) fn Fn(Expression: &WhenExpression, Context: &Value) -> bool {
 	match Expression {
 		WhenExpression::True => true,
 
@@ -114,8 +113,7 @@ pub(crate) fn Fn(Expression:&WhenExpression, Context:&Value) -> bool {
 }
 
 /// JavaScript loose equality between a context value and a string literal.
-fn LooseEquals(Value_:Option<&Value>, Literal:&str) -> bool {
-
+fn LooseEquals(Value_: Option<&Value>, Literal: &str) -> bool {
 	match Value_ {
 		// `undefined == 'x'` and `null == 'x'` are both false.
 		None | Some(Value::Null) => false,
@@ -143,8 +141,7 @@ fn LooseEquals(Value_:Option<&Value>, Literal:&str) -> bool {
 }
 
 /// JavaScript `parseFloat(value)` for a context value.
-fn ParseFloatValue(Value_:Option<&Value>) -> Option<f64> {
-
+fn ParseFloatValue(Value_: Option<&Value>) -> Option<f64> {
 	match Value_ {
 		Some(Value::Number(Number)) => Number.as_f64(),
 
@@ -165,8 +162,7 @@ fn ParseFloatValue(Value_:Option<&Value>) -> Option<f64> {
 }
 
 /// `ContextKeyInExpr.evaluate`: strict membership over arrays/objects.
-fn InList(Item:Option<&Value>, Source:Option<&Value>) -> bool {
-
+fn InList(Item: Option<&Value>, Source: Option<&Value>) -> bool {
 	match Source {
 		Some(Value::Array(Items)) => {
 			if let Some(Item) = Item {
@@ -182,7 +178,6 @@ fn InList(Item:Option<&Value>, Source:Option<&Value>) -> bool {
 								match Each {
 									Value::String(Candidate) => {
 										Candidate.to_lowercase()
-
 											== Text.to_lowercase()
 									},
 
@@ -224,8 +219,7 @@ fn InList(Item:Option<&Value>, Source:Option<&Value>) -> bool {
 
 /// JavaScript strict equality for JSON values (arrays/objects are never
 /// reference-equal across distinct JSON nodes).
-fn StrictEquals(Left:&Value, Right:&Value) -> bool {
-
+fn StrictEquals(Left: &Value, Right: &Value) -> bool {
 	match (Left, Right) {
 		(Value::Null, Value::Null) => true,
 

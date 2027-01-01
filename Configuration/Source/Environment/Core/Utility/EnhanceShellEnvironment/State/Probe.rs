@@ -6,15 +6,14 @@
 /// deadline and merges the result into `std::env`. The child is an owned
 /// `Hosted::Process::Child`; dropping an unsettled probe terminates its tree.
 pub struct StateProbe {
-
 	/// Spawned interactive shell process.
-	pub(crate) Child:Hosted::Process::Child,
+	pub(crate) Child: Hosted::Process::Child,
 
 	/// Monotonic uptime after which the probe stops waiting for the shell.
-	pub(crate) Deadline:Duration,
+	pub(crate) Deadline: Duration,
 
 	/// Injected monotonic clock for the probe deadline.
-	pub(crate) Clock:std::sync::Arc<dyn Hosted::Time::Clock>,
+	pub(crate) Clock: std::sync::Arc<dyn Hosted::Time::Clock>,
 }
 
 pub mod Finish;

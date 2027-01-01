@@ -3,11 +3,10 @@
 /// Returns whether Mountain stores an authentication session for the internal
 /// language-model auth provider (`__<provider-extension>/...`).
 pub(crate) fn Fn(
-	run_time:&Arc<ApplicationRunTime>,
+	run_time: &Arc<ApplicationRunTime>,
 
-	ProviderExtension:&str,
+	ProviderExtension: &str,
 ) -> bool {
-
 	let Prefix = format!("__{}/", ProviderExtension);
 
 	run_time

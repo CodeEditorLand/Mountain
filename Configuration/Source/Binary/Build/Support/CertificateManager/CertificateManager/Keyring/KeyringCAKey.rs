@@ -10,9 +10,8 @@
 //! - Constant only.
 
 impl CertificateManagerCertificateManager {
-
 	/// Keyring entry name for CA private key
-	pub(crate) const KeyringCAKey:&'static str = "ca_private_key";
+	pub(crate) const KeyringCAKey: &'static str = "ca_private_key";
 }
 
 use super::super::CertificateManagerCertificateManager;

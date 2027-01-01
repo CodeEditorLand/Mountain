@@ -12,34 +12,20 @@
 /// The POSIX absolute-path roots a `vscode-file://vscode-app/` request can
 /// carry after the authority split (the leading `/` is part of the URI
 /// authority separator, not the path).
-pub(super) const Const:&[&str] = &[
+pub(super) const Const: &[&str] = &[
 	"Volumes/",
-
 	"Users/",
-
 	"Library/",
-
 	"System/",
-
 	"Applications/",
-
 	"private/",
-
 	"tmp/",
-
 	"var/",
-
 	"etc/",
-
 	"opt/",
-
 	"home/",
-
 	"usr/",
-
 	"srv/",
-
 	"mnt/",
-
 	"root/",
 ];

@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `Relay` (with `Capability/CommandRelay`): `Option<Arc<dyn
-//!   super::Relay::CommandRelay::RelayCommandRelay>>`; without the capability: `()`.
+//!   super::Relay::CommandRelay::RelayCommandRelay>>`; without the capability:
+//!   `()`.
 //! - `MUST` be selected at compile time by `#[Rail::when]`/`#[Rail::unless]` so
 //!   a signature can name the seam in every composition.
 //! - No default value exists: a composition either composes the capability or
@@ -22,7 +23,8 @@
 /// The composition's UI-side command bridge, or `None` where no relay is
 /// provided.
 #[Rail::when("Capability/CommandRelay")]
-pub type Relay = Option<std::sync::Arc<dyn super::Relay::CommandRelay::RelayCommandRelay>>;
+pub type Relay =
+	Option<std::sync::Arc<dyn super::Relay::CommandRelay::RelayCommandRelay>>;
 
 /// Placeholder seam type in compositions without the `CommandRelay`
 /// capability.

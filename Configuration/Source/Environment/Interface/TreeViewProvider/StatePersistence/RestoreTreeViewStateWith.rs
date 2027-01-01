@@ -17,10 +17,10 @@
 //!
 //! ## Reactor mode
 //!
-//! - Under `ReactorSurfaceState` `Fn` takes `&TreeViews::SurfaceTreeViews`, is `async`,
-//!   and applies the same persisted fields through the tree views reactor's
-//!   typed `Update` command. The emit still runs only after the actor has
-//!   replied and published the new snapshot, so no guard is held across it.
+//! - Under `ReactorSurfaceState` `Fn` takes `&TreeViews::SurfaceTreeViews`, is
+//!   `async`, and applies the same persisted fields through the tree views
+//!   reactor's typed `Update` command. The emit still runs only after the actor
+//!   has replied and published the new snapshot, so no guard is held across it.
 //! - The default-mode signature and body are unchanged.
 //!
 //! ## Limits
@@ -35,18 +35,17 @@
 /// `TreeViewRestoreState`.
 #[cfg(not(feature = "ReactorSurfaceState"))]
 pub(crate) fn Fn<F>(
-	TreeViews:&TreeViewsState,
+	TreeViews: &TreeViewsState,
 
-	ViewIdentifier:&str,
+	ViewIdentifier: &str,
 
-	StateValue:&Value,
+	StateValue: &Value,
 
-	Emit:F,
+	Emit: F,
 ) -> Result<(), Error_Common::ErrorCommon>
 where
 	F: Fn(&str, Value) -> Result<(), String>, {
-
-	let Payload:Option<Value> =
+	let Payload: Option<Value> =
 		TreeViews.update(ViewIdentifier, |_, ViewState| {
 			match M!(StateValue |> Key("Title") |> Texted) {
 				Some(Title) => {
@@ -72,11 +71,9 @@ where
 						Err(Error) => {
 							dev_log!(
 								"extensions",
-
 								"warn: [TreeViewProvider] persisted message for '{}' \
 								skipped: {}",
 								ViewIdentifier,
-
 								Error
 							);
 						},
@@ -94,11 +91,9 @@ where
 						Err(Error) => {
 							dev_log!(
 								"extensions",
-
 								"warn: [TreeViewProvider] persisted badge for '{}' \
 								skipped: {}",
 								ViewIdentifier,
-
 								Error
 							);
 						},
@@ -110,35 +105,30 @@ where
 
 			if let Some(CanSelectMany) =
 				StateValue.get("CanSelectMany").and_then(Value::as_bool)
-
 			{
 				ViewState.CanSelectMany = CanSelectMany;
 			}
 
 			if let Some(HasHandleDrag) =
 				StateValue.get("HasHandleDrag").and_then(Value::as_bool)
-
 			{
 				ViewState.HasHandleDrag = HasHandleDrag;
 			}
 
 			if let Some(HasHandleDrop) =
 				StateValue.get("HasHandleDrop").and_then(Value::as_bool)
-
 			{
 				ViewState.HasHandleDrop = HasHandleDrop;
 			}
 
 			if let Some(IsVisible) =
 				StateValue.get("IsVisible").and_then(Value::as_bool)
-
 			{
 				ViewState.IsVisible = IsVisible;
 			}
 
 			if let Some(Expanded) =
 				StateValue.get("ExpandedNodes").and_then(Value::as_object)
-
 			{
 				for (Handle, Flag) in Expanded {
 					if let Some(FlagValue) = Flag.as_bool() {
@@ -149,7 +139,6 @@ where
 
 			if let Some(Selected) =
 				StateValue.get("SelectedHandles").and_then(Value::as_array)
-
 			{
 				ViewState.SetSelection(
 					Selected
@@ -173,7 +162,7 @@ where
 			Emit(SkyEvent::Enum::TreeViewRestoreState.AsStr(), Payload).map_err(
 				|Error| {
 					Error_Common::ErrorCommon::UserInterfaceInteraction {
-						Reason:Error,
+						Reason: Error,
 					}
 				},
 			)
@@ -181,7 +170,7 @@ where
 
 		None => {
 			Err(Error_Common::ErrorCommon::TreeViewProviderNotFound {
-				ViewIdentifier:ViewIdentifier.to_string(),
+				ViewIdentifier: ViewIdentifier.to_string(),
 			})
 		},
 	}
@@ -192,17 +181,16 @@ where
 /// snapshot.
 #[cfg(feature = "ReactorSurfaceState")]
 pub(crate) async fn Fn<F>(
-	TreeViews:&TreeViews,
+	TreeViews: &TreeViews,
 
-	ViewIdentifier:&str,
+	ViewIdentifier: &str,
 
-	StateValue:&Value,
+	StateValue: &Value,
 
-	Emit:F,
+	Emit: F,
 ) -> Result<(), Error_Common::ErrorCommon>
 where
 	F: Fn(&str, Value) -> Result<(), String>, {
-
 	let StateValueForUpdate = StateValue.clone();
 
 	let ViewIdentifierForUpdate = ViewIdentifier.to_string();
@@ -233,11 +221,9 @@ where
 						Err(Error) => {
 							dev_log!(
 								"extensions",
-
 								"warn: [TreeViewProvider] persisted message for '{}' \
 								skipped: {}",
 								ViewIdentifierForUpdate,
-
 								Error
 							);
 						},
@@ -255,11 +241,9 @@ where
 						Err(Error) => {
 							dev_log!(
 								"extensions",
-
 								"warn: [TreeViewProvider] persisted badge for '{}' \
 								skipped: {}",
 								ViewIdentifierForUpdate,
-
 								Error
 							);
 						},
@@ -272,7 +256,6 @@ where
 			if let Some(CanSelectMany) = StateValueForUpdate
 				.get("CanSelectMany")
 				.and_then(Value::as_bool)
-
 			{
 				ViewState.CanSelectMany = CanSelectMany;
 			}
@@ -280,7 +263,6 @@ where
 			if let Some(HasHandleDrag) = StateValueForUpdate
 				.get("HasHandleDrag")
 				.and_then(Value::as_bool)
-
 			{
 				ViewState.HasHandleDrag = HasHandleDrag;
 			}
@@ -288,14 +270,12 @@ where
 			if let Some(HasHandleDrop) = StateValueForUpdate
 				.get("HasHandleDrop")
 				.and_then(Value::as_bool)
-
 			{
 				ViewState.HasHandleDrop = HasHandleDrop;
 			}
 
 			if let Some(IsVisible) =
 				StateValueForUpdate.get("IsVisible").and_then(Value::as_bool)
-
 			{
 				ViewState.IsVisible = IsVisible;
 			}
@@ -303,7 +283,6 @@ where
 			if let Some(Expanded) = StateValueForUpdate
 				.get("ExpandedNodes")
 				.and_then(Value::as_object)
-
 			{
 				for (Handle, Flag) in Expanded {
 					if let Some(FlagValue) = Flag.as_bool() {
@@ -315,7 +294,6 @@ where
 			if let Some(Selected) = StateValueForUpdate
 				.get("SelectedHandles")
 				.and_then(Value::as_array)
-
 			{
 				ViewState.SetSelection(
 					Selected
@@ -332,7 +310,7 @@ where
 		.await;
 
 	match {
-		let Eliminated:Option<Value> = Found.then(|| {
+		let Eliminated: Option<Value> = Found.then(|| {
 			json!({
 				"state": StateValue,
 				"viewId": ViewIdentifier,
@@ -345,7 +323,7 @@ where
 			Emit(SkyEvent::Enum::TreeViewRestoreState.AsStr(), Payload).map_err(
 				|Error| {
 					Error_Common::ErrorCommon::UserInterfaceInteraction {
-						Reason:Error,
+						Reason: Error,
 					}
 				},
 			)
@@ -353,20 +331,17 @@ where
 
 		None => {
 			Err(Error_Common::ErrorCommon::TreeViewProviderNotFound {
-				ViewIdentifier:ViewIdentifier.to_string(),
+				ViewIdentifier: ViewIdentifier.to_string(),
 			})
 		},
 	}
 }
 
 use Common::{Error::Common as Error_Common, IPC::SkyEvent};
-
 use serde_json::{Value, json};
 
 #[cfg(not(feature = "ReactorSurfaceState"))]
 use super::TreeViewsState::StatePersistenceTreeViewsState as TreeViewsState;
-
 #[cfg(feature = "ReactorSurfaceState")]
 use crate::ApplicationState::State::FeatureState::Surface::TreeViews::SurfaceTreeViews as TreeViews;
-
 use crate::dev_log;

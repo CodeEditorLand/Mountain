@@ -60,13 +60,12 @@
 
 /// Removes the provider registration and acknowledges it.
 pub fn Fn(
-	RequestID:u64,
+	RequestID: u64,
 
-	Params:Value,
+	Params: Value,
 
-	Environment:&MountainEnvironment,
+	Environment: &MountainEnvironment,
 ) -> Response<GenericResponse> {
-
 	let Handle = Registry::Parameters::NumberAt::Fn(&Params, "handle", 0);
 
 	let Scheme = {
@@ -94,19 +93,16 @@ pub fn Fn(
 
 		crate::MainThreadWriteSync!(
 			Services.SpeechProviders,
-
 			Remove(&HandleText)
 		);
 
 		crate::MainThreadWriteSync!(
 			Services.VoiceLiveProviders,
-
 			Remove(&HandleText)
 		);
 
 		crate::MainThreadWriteSync!(
 			Services.AutomationProviders,
-
 			Remove(&HandleText)
 		);
 
@@ -117,13 +113,11 @@ pub fn Fn(
 
 		crate::MainThreadWriteSync!(
 			Models.FileIgnoreProviders,
-
 			Remove(&HandleText)
 		);
 
 		crate::MainThreadWriteSync!(
 			Models.EmbeddingProviders,
-
 			Remove(&HandleText)
 		);
 
@@ -133,25 +127,21 @@ pub fn Fn(
 		// through `$acceptEmbeddingModels`.
 		crate::Environment::Language::EmbeddingProviderRefresh::Schedule::Fn(
 			Environment,
-
 			&HandleText,
 		);
 
 		crate::MainThreadWriteSync!(
 			Models.RelatedInformationProviders,
-
 			Remove(&HandleText)
 		);
 
 		crate::MainThreadWriteSync!(
 			Models.SettingsSearchProviders,
-
 			Remove(&HandleText)
 		);
 
 		crate::MainThreadWriteSync!(
 			Models.AIEmbeddingVectorProviders,
-
 			Remove(&HandleText)
 		);
 
@@ -159,37 +149,31 @@ pub fn Fn(
 
 		crate::MainThreadWriteSync!(
 			Chat.PromptFileProviders,
-
 			Remove(&HandleText)
 		);
 
 		crate::MainThreadWriteSync!(
 			Chat.ParticipantDetectionProviders,
-
 			Remove(&HandleText)
 		);
 
 		crate::MainThreadWriteSync!(
 			Chat.SessionCustomizationProviders,
-
 			Remove(&HandleText)
 		);
 
 		crate::MainThreadWriteSync!(
 			Chat.SessionItemControllers,
-
 			Remove(&HandleText)
 		);
 
 		crate::MainThreadWriteSync!(
 			Chat.SessionContentProviders,
-
 			Remove(&HandleText)
 		);
 
 		crate::MainThreadWriteSync!(
 			Chat.AgentCompletionsProviders,
-
 			Remove(&HandleText)
 		);
 
@@ -199,24 +183,17 @@ pub fn Fn(
 
 		crate::MainThreadWriteSync!(
 			Chat.DebugLogProviders,
-
 			Remove(&HandleText)
 		);
 
 		// Release the typed broker keys this handle may own in the chat family.
 		for Scope in [
 			"promptFile",
-
 			"participantDetection",
-
 			"sessionCustomization",
-
 			"sessionItemController",
-
 			"sessionContent",
-
 			"context",
-
 			"debugLog",
 		] {
 			let _ = Chat
@@ -229,9 +206,7 @@ pub fn Fn(
 		// disposed extension search provider stops being invoked.
 		crate::Environment::SearchProvider::Helpers::PruneSearchProviders::Fn(
 			Environment,
-
 			Handle,
-
 			&Scheme,
 		);
 	}
@@ -258,7 +233,6 @@ pub fn Fn(
 		Some(Registration) => {
 			super::super::Ok::Fn(
 				RequestID,
-
 				&json!({
 					"handle": Registration.Handle,
 					"removed": true,
@@ -271,7 +245,6 @@ pub fn Fn(
 		None => {
 			super::super::Ok::Fn(
 				RequestID,
-
 				&json!({
 					"removed": false,
 					"success": true,
@@ -282,9 +255,7 @@ pub fn Fn(
 }
 
 use serde_json::{Value, json};
-
 use tonic::Response;
-
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::{

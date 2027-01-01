@@ -9,7 +9,7 @@
 //!
 //! - In-memory only; drained by `Start::Fn`.
 
-pub(super) static Static:OnceLock<Mutex<Vec<Target>>> = OnceLock::new();
+pub(super) static Static: OnceLock<Mutex<Vec<Target>>> = OnceLock::new();
 
 use std::sync::OnceLock;
 

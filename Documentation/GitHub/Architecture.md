@@ -1,4 +1,4 @@
-# [Mountain][Mountain] ⛰️: Native Backend Application
+# [`Mountain`][Mountain] ⛰️: Native Backend Application
 
 [`Mountain`][Mountain] ⛰️ is the primary `Tauri` application and native `Rust`
 backend for the [`Land`][Land] 🏞️ code editor. [`Mountain`][Mountain] ⛰️:
@@ -278,7 +278,7 @@ pub struct Struct {
 provider trait from [`Common`][Common] 🧑🏻‍🏭. Each capability has a dedicated
 provider under one of the six `Environment` groups:
 
-| Provider                     | [Common][Common] 🧑🏻‍🏭 Trait | Implementation                    |
+| Provider                     | [`Common`][Common] 🧑🏻‍🏭 Trait | Implementation                    |
 | ---------------------------- | ------------------------- | --------------------------------- |
 | `FileSystemProvider`         | `FileSystem`              | tokio native file operations      |
 | `ConfigurationProvider`      | `Configuration`           | JSON read/write with merge        |
@@ -395,9 +395,9 @@ let Router = Builder
 Vine::Server::SpawnBindTask::Fn("MountainService".to_string(), MountainAddress, Router)?;
 ```
 
-- Both the [Mountain][Mountain] ⛰️ address and the [`Cocoon`][Cocoon] 🦋 address
+- Both the [`Mountain`][Mountain] ⛰️ address and the [`Cocoon`][Cocoon] 🦋 address
   are validated as loopback socket addresses; the [`Cocoon`][Cocoon] 🦋 address is
-  logged only and never bound by [Mountain][Mountain] ⛰️
+  logged only and never bound by [`Mountain`][Mountain] ⛰️
 - The per-session shared secret is read from `VINE_AUTH_TOKEN` when set and
   generated otherwise; clients send it in the `x-vine-auth-token` metadata key
 - Optional TLS is enabled with `MOUNTAIN_ENABLE_TLS` and certificate paths from
@@ -438,8 +438,8 @@ Mountain/Sky/Wind.
 | Endpoint                 | Default address   | Owner                                                          |
 | ------------------------ | ----------------- | -------------------------------------------------------------- |
 | MountainService          | `127.0.0.1:50051` | `Configuration/Source/Vine/Server/Initialize.rs`               |
-| [`Cocoon`][Cocoon] 🦋 gRPC | `127.0.0.1:50052` | [`Cocoon`][Cocoon] process, connected by [Mountain][Mountain] ⛰️ |
-| [`Air`][Air] 🪁 gRPC       | `[::1]:50053`     | [`Air`][Air] process, connected by [Mountain][Mountain] ⛰️       |
+| [`Cocoon`][Cocoon] 🦋 gRPC | `127.0.0.1:50052` | [`Cocoon`][Cocoon] process, connected by [`Mountain`][Mountain] ⛰️ |
+| [`Air`][Air] 🪁 gRPC       | `[::1]:50053`     | [`Air`][Air] process, connected by [`Mountain`][Mountain] ⛰️       |
 
 ---
 
@@ -473,9 +473,9 @@ lifecycle:
    output to the dev log
 5. **Handshake**: the sidecar hosts the vanilla VS Code extension host and
    self-handshakes over `RPCProtocol` (`Ready` -> `IExtensionHostInitData` ->
-   `Initialized`); [Mountain][Mountain] ⛰️'s [Vine][Vine] 🌿 client connects as
+   `Initialized`); [`Mountain`][Mountain] ⛰️'s [Vine][Vine] 🌿 client connects as
    `cocoon-main` to `http://127.0.0.1:50052` with a 30-second connect budget
-6. **Post-connect pushes**: once connected, [Mountain][Mountain] ⛰️ sends the
+6. **Post-connect pushes**: once connected, [`Mountain`][Mountain] ⛰️ sends the
    telemetry level, language ids, default terminal profile and status-bar
    entries across the handshake window
 7. **Health monitoring**: `Health::MonitorCocoonHealthTask` watches the child;
@@ -501,7 +501,7 @@ The `AirStart` module handles the [`Air`][Air] 🪁 sidecar lifecycle:
 3. **gRPC connection**: connects via [Vine][Vine] 🌿 as `air-main` to
    `http://[::1]:50053`
 4. **Log drain and reaping**: [`Air`][Air] 🪁 stdout/stderr are forwarded to
-   [Mountain][Mountain] ⛰️'s dev log and the child is reaped in a detached task
+   [`Mountain`][Mountain] ⛰️'s dev log and the child is reaped in a detached task
 5. **Degradation**: `AirStart` returns `Ok(())` on every failure path; the
    workbench runs without [`Air`][Air] 🪁 and its background capabilities
 
@@ -657,7 +657,7 @@ decides whether an IPC method is swallowed, passed through or redirected.
 
 ## Related Documentation 📚
 
-- [README][README] - [Mountain][Mountain] ⛰️ documentation index and source map
+- [README][README] - [`Mountain`][Mountain] ⛰️ documentation index and source map
 - [Deep Dive][DeepDive] - Module-level implementation details
 - [Naming Conventions][NamingConventions] - PascalCase, provider and DTO rules
 - [Common][CommonArchitecture] 🧑🏻‍🏭 - Abstract trait definitions

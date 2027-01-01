@@ -22,11 +22,10 @@
 /// Returns an error when slot 0 is missing or not a string, or when the
 /// variable is unset or not valid Unicode.
 pub async fn Fn(
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	let key = Arguments
 		.get(0)
 		.ok_or("Missing environment key".to_string())?
@@ -38,7 +37,6 @@ pub async fn Fn(
 	Ok(json!(Hosted::Environment::Read::String(key).ok_or_else(|| {
 		format!(
 			"Failed to get environment variable: {}",
-
 			std::env::VarError::NotPresent
 		)
 	})?))

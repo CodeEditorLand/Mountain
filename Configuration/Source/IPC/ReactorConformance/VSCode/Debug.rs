@@ -40,7 +40,6 @@ use Reactor::Conformance::{Check, Suite};
 
 /// Builds the `VSCode::Debug` behavioural suite.
 pub fn Fn() -> Suite {
-
 	let Family = "VSCode::Debug";
 
 	#[cfg(feature = "ReactorDebug")]
@@ -55,35 +54,34 @@ pub fn Fn() -> Suite {
 			},
 			IPC::ReactorConformance::Runtime::Run,
 		};
-
 		use super::Check::Fn as Verify;
 
 		let Breakpoints = "VSCode::Debug::Breakpoints";
 
-		let mut Checks:Vec<Check> = Vec::new();
+		let mut Checks: Vec<Check> = Vec::new();
 
-		let SourceBreakpoint = |Identifier:&str,
+		let SourceBreakpoint = |Identifier: &str,
 
-		                        Line:u64,
+		                        Line: u64,
 
-		                        Enabled:bool,
+		                        Enabled: bool,
 
-		                        Raw:serde_json::Value|
+		                        Raw: serde_json::Value|
 		 -> BreakpointEntry {
 			BreakpointEntry {
-				id:Identifier.to_string(),
+				id: Identifier.to_string(),
 
-				kind:"source".to_string(),
+				kind: "source".to_string(),
 
-				uri:"file:///myfolder/myfile.js".to_string(),
+				uri: "file:///myfolder/myfile.js".to_string(),
 
-				line:Line,
+				line: Line,
 
-				column:None,
+				column: None,
 
-				enabled:Enabled,
+				enabled: Enabled,
 
-				raw:Raw,
+				raw: Raw,
 			}
 		};
 
@@ -93,11 +91,8 @@ pub fn Fn() -> Suite {
 		// breakpoints and keep their updated name).
 		Checks.push(Verify(
 			"add-and-list-breakpoints",
-
 			Breakpoints,
-
 			Family,
-
 			|| {
 				let State = DebugState::default();
 
@@ -120,15 +115,14 @@ pub fn Fn() -> Suite {
 					State
 						.AddBreakpoints(vec![
 							SourceBreakpoint("bp-1", 5, true, Source.clone()),
-
 							BreakpointEntry {
-								id:"bp-2".to_string(),
-								kind:"function".to_string(),
-								uri:String::new(),
-								line:0,
-								column:None,
-								enabled:true,
-								raw:Function.clone(),
+								id: "bp-2".to_string(),
+								kind: "function".to_string(),
+								uri: String::new(),
+								line: 0,
+								column: None,
+								enabled: true,
+								raw: Function.clone(),
 							},
 						])
 						.await;
@@ -151,11 +145,8 @@ pub fn Fn() -> Suite {
 		// leaves none).
 		Checks.push(Verify(
 			"remove-one-breakpoint-by-id",
-
 			Breakpoints,
-
 			Family,
-
 			|| {
 				let State = DebugState::default();
 
@@ -183,16 +174,11 @@ pub fn Fn() -> Suite {
 					State
 						.AddBreakpoints(vec![
 							SourceBreakpoint("bp-1", 5, true, First.clone()),
-
 							SourceBreakpoint("bp-2", 10, false, Second.clone()),
-
 							SourceBreakpoint(
 								"bp-3",
-
 								12,
-
 								true,
-
 								Conditional.clone(),
 							),
 						])
@@ -227,11 +213,8 @@ pub fn Fn() -> Suite {
 		// the model still reports one changed breakpoint, not an added one).
 		Checks.push(Verify(
 			"replacing-breakpoint-id-updates-payload",
-
 			Breakpoints,
-
 			Family,
-
 			|| {
 				let State = DebugState::default();
 
@@ -257,11 +240,8 @@ pub fn Fn() -> Suite {
 					State
 						.AddBreakpoints(vec![SourceBreakpoint(
 							"bp-1",
-
 							100,
-
 							true,
-
 							After.clone(),
 						)])
 						.await;
@@ -280,11 +260,8 @@ pub fn Fn() -> Suite {
 		// `getBreakpoints().length` is 0).
 		Checks.push(Verify(
 			"remove-all-breakpoints",
-
 			Breakpoints,
-
 			Family,
-
 			|| {
 				let State = DebugState::default();
 
@@ -293,21 +270,14 @@ pub fn Fn() -> Suite {
 						.AddBreakpoints(vec![
 							SourceBreakpoint(
 								"bp-1",
-
 								5,
-
 								true,
-
 								json!({ "id":"bp-1" }),
 							),
-
 							SourceBreakpoint(
 								"bp-2",
-
 								10,
-
 								true,
-
 								json!({ "id":"bp-2" }),
 							),
 						])
@@ -318,7 +288,6 @@ pub fn Fn() -> Suite {
 					State
 						.RemoveBreakpoints(&[
 							"bp-1".to_string(),
-
 							"bp-2".to_string(),
 						])
 						.await;
@@ -336,11 +305,8 @@ pub fn Fn() -> Suite {
 		// exactly the replacement in `getSessions(true)`).
 		Checks.push(Verify(
 			"sessions-register-lookup-and-dedupe",
-
 			"VSCode::Debug::Sessions",
-
 			Family,
-
 			|| {
 				let State = DebugState::default();
 
@@ -350,12 +316,24 @@ pub fn Fn() -> Suite {
 
 				Run(async {
 					State
-						.RegisterDebugSession(DebugSessionEntry::New("session-a".to_string(), "node".to_string(), "cocoon-a".to_string(), None, Some(1234)))
+						.RegisterDebugSession(DebugSessionEntry::New(
+							"session-a".to_string(),
+							"node".to_string(),
+							"cocoon-a".to_string(),
+							None,
+							Some(1234),
+						))
 						.await
 						.expect("register session a");
 
 					State
-						.RegisterDebugSession(DebugSessionEntry::New("session-b".to_string(), "chrome".to_string(), "cocoon-b".to_string(), None, Some(4321)))
+						.RegisterDebugSession(DebugSessionEntry::New(
+							"session-b".to_string(),
+							"chrome".to_string(),
+							"cocoon-b".to_string(),
+							None,
+							Some(4321),
+						))
 						.await
 						.expect("register session b");
 
@@ -376,14 +354,19 @@ pub fn Fn() -> Suite {
 							.expect("session b")
 							.Body
 							.DebugType,
-
 						"chrome"
 					);
 
 					// Re-registering the same id replaces the entry rather
 					// than duplicating the session.
 					State
-						.RegisterDebugSession(DebugSessionEntry::New("session-a".to_string(), "pwa-node".to_string(), "cocoon-a".to_string(), None, Some(5678)))
+						.RegisterDebugSession(DebugSessionEntry::New(
+							"session-a".to_string(),
+							"pwa-node".to_string(),
+							"cocoon-a".to_string(),
+							None,
+							Some(5678),
+						))
 						.await
 						.expect("replace session a");
 
@@ -403,7 +386,6 @@ pub fn Fn() -> Suite {
 							.expect("session b")
 							.Body
 							.DebugType,
-
 						"chrome"
 					);
 				});
@@ -417,16 +399,11 @@ pub fn Fn() -> Suite {
 	{
 		Suite::new(
 			"VSCode::Debug",
-
 			Family,
-
 			vec![Check::Unsupported(
 				"VSCode::Debug::Breakpoints/feature-off",
-
 				"VSCode::Debug::Breakpoints",
-
 				Family,
-
 				"ReactorDebug not compiled: no debug state reactor is available to exercise",
 			)],
 		)

@@ -23,15 +23,13 @@
 
 /// Selects the platform keyring default store on first secret use.
 pub(crate) fn Fn() {
-
-	static Announced:Once = Once::new();
+	static Announced: Once = Once::new();
 
 	Announced.call_once(|| {
 		match keyring::Entry::store_status() {
 			Ok(()) => {
 				dev_log!(
 					"lifecycle",
-
 					"[SecretProvider] [Keyring] Native store initialized for \
 				 secret management"
 				)
@@ -40,7 +38,6 @@ pub(crate) fn Fn() {
 			Err(Error) => {
 				dev_log!(
 					"lifecycle",
-
 					"warn: [SecretProvider] [Keyring] Failed to initialize native \
 				 store ({}); secret operations will fall back to no-op",
 					Error

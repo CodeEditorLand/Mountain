@@ -1,15 +1,14 @@
 /// Configuration status structure
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ConfigurationBridgeConfigurationStatus {
-
 	/// Whether the configuration value is non-null.
-	pub is_valid:bool,
+	pub is_valid: bool,
 
 	/// Current UNIX timestamp in milliseconds.
-	pub last_sync:u64,
+	pub last_sync: u64,
 
 	/// Top-level configuration key names.
-	pub configuration_keys:Vec<String>,
+	pub configuration_keys: Vec<String>,
 }
 
 use std::sync::Arc;
@@ -22,9 +21,7 @@ use Common::{
 	},
 	Environment::Requires::EnvironmentRequires as _,
 };
-
 use serde::{Deserialize, Serialize};
-
 use tauri::Manager;
 
 use crate::{

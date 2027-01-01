@@ -7,9 +7,9 @@
 //!   methods, `$resolveCustomEditor` and the `webview.customEditor.*`
 //!   working-copy family (`create`, `resolve`, `dispose`, `save`, `saveAs`,
 //!   `undo`, `redo`, `revert`, `disposeEdits`, `resolveOutline`,
-//!   `resolveNavigation`, `backup`, `revealSymbol`, `revealRange`, `captureViewState`,
-//!   `restoreViewState`, `releaseViewState`, `disposeNavigation`); returns
-//!   `None` otherwise.
+//!   `resolveNavigation`, `backup`, `revealSymbol`, `revealRange`,
+//!   `captureViewState`, `restoreViewState`, `releaseViewState`,
+//!   `disposeNavigation`); returns `None` otherwise.
 //! - The full arm contract (channels, payload projection, provider registration
 //!   and error behaviour) is stated on the parent `Webview` module; this leaf
 //!   owns the `match`, and the shared readers/builders live in `super::Params`,
@@ -26,12 +26,11 @@
 /// is not matched.
 ///
 /// The returned effect resolves to `null` or an error string.
-pub fn Fn<R:Runtime>(
-	MethodName:&str,
+pub fn Fn<R: Runtime>(
+	MethodName: &str,
 
-	Parameters:Value,
+	Parameters: Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		// Cocoon's `webview.registerView` / `webview.unregisterView` relay
 		// spellings (and the stock `$registerWebviewViewProvider` positional
@@ -39,7 +38,7 @@ pub fn Fn<R:Runtime>(
 		// `Feature.Webviews.ViewProviders` and emitted with the real handle.
 		"webview.registerView" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Webview::Provider::WebviewProviderTrait> =
+				let provider: Arc<dyn Webview::Provider::WebviewProviderTrait> =
 					run_time.Environment.Require();
 
 				let ViewID =
@@ -68,7 +67,7 @@ pub fn Fn<R:Runtime>(
 
 		"webview.unregisterView" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Webview::Provider::WebviewProviderTrait> =
+				let provider: Arc<dyn Webview::Provider::WebviewProviderTrait> =
 					run_time.Environment.Require();
 
 				let ViewID =
@@ -116,7 +115,6 @@ pub fn Fn<R:Runtime>(
 					Err(Error) => {
 						return Err(format!(
 							"{}: invalid resource URI '{}': {}",
-
 							Method, ResourceText, Error
 						));
 					},
@@ -536,9 +534,7 @@ pub fn Fn<R:Runtime>(
 		| "webview.show" => {
 			dev_log!(
 				"ipc",
-
 				"[WebviewEffect] dispatch-enter method={}",
-
 				MethodName
 			);
 
@@ -570,16 +566,15 @@ pub fn Fn<R:Runtime>(
 						super::Params::TextAt::Fn(&Parameters, "viewType", 1);
 
 					if !ViewType.is_empty() {
-						let provider:Arc<dyn CustomEditor::ContractCustomEditor> =
-							run_time.Environment.Require();
+						let provider: Arc<
+							dyn CustomEditor::ContractCustomEditor,
+						> = run_time.Environment.Require();
 
 						let Outcome = match RawSuffix {
 							"registerCustomEditor" => {
 								let Capabilities = super::Params::Field::Fn(
 									&Parameters,
-
 									"capabilities",
-
 									3,
 								);
 
@@ -590,11 +585,9 @@ pub fn Fn<R:Runtime>(
 
 								if let Some(Object) =
 									StoredOptions.as_object_mut()
-
 								{
 									Object.insert(
 										"capabilities".to_string(),
-
 										Capabilities,
 									);
 								}
@@ -602,7 +595,6 @@ pub fn Fn<R:Runtime>(
 								provider
 									.RegisterCustomEditorProvider(
 										ViewType.clone(),
-
 										StoredOptions,
 									)
 									.await
@@ -620,7 +612,6 @@ pub fn Fn<R:Runtime>(
 						if let Err(Error) = Outcome {
 							return Err(format!(
 								"{} failed: {:?}",
-
 								Method, Error
 							));
 						}
@@ -630,7 +621,7 @@ pub fn Fn<R:Runtime>(
 				// Cocoon's `Protocol/Relay` sends the MainThread positional
 				// argument arrays; the old proxy sent a named object. Project
 				// both into the named payload Sky reads.
-				let (EventName, Payload):(String, Value) = match RawSuffix {
+				let (EventName, Payload): (String, Value) = match RawSuffix {
 					// Legacy named shape from Cocoon's old proxy. Flatten a
 					// stock `initData` when present so the named shape also
 					// carries the panel title and options.
@@ -643,13 +634,11 @@ pub fn Fn<R:Runtime>(
 
 						if let Some(Value::Object(InitData)) =
 							Parameters.get("initData")
-
 						{
 							if !Object.contains_key("title") {
 								if let Some(Title) = InitData.get("title") {
 									Object.insert(
 										"title".to_string(),
-
 										Title.clone(),
 									);
 								}
@@ -657,14 +646,12 @@ pub fn Fn<R:Runtime>(
 
 							let Options = super::Payload::PanelOptionsOf::Fn(
 								&Value::Object(InitData.clone()),
-
 								None,
 							);
 
 							if !Options.is_empty() {
 								Object.insert(
 									"options".to_string(),
-
 									Value::Object(Options),
 								);
 							}
@@ -672,7 +659,6 @@ pub fn Fn<R:Runtime>(
 
 						(
 							"sky://webview/create".to_string(),
-
 							Value::Object(Object),
 						)
 					},
@@ -711,18 +697,12 @@ pub fn Fn<R:Runtime>(
 
 						(
 							"sky://webview/create".to_string(),
-
 							super::Payload::PanelCreatePayload::Fn(
 								First,
-
 								Second,
-
 								ViewType,
-
 								&InitData,
-
 								&ShowOptions,
-
 								None,
 							),
 						)
@@ -731,7 +711,6 @@ pub fn Fn<R:Runtime>(
 					"create" => {
 						(
 							"sky://webview/create".to_string(),
-
 							json!({
 								"method": Method,
 								"handle": First,
@@ -747,7 +726,6 @@ pub fn Fn<R:Runtime>(
 					"registerView" if First.is_object() => {
 						(
 							"sky://webview/registerView".to_string(),
-
 							json!({
 								"handle": Value::Null,
 								"viewId": Second,
@@ -761,7 +739,6 @@ pub fn Fn<R:Runtime>(
 					"registerView" => {
 						(
 							"sky://webview/registerView".to_string(),
-
 							json!({
 								"handle": First,
 								"viewId": Second,
@@ -788,7 +765,6 @@ pub fn Fn<R:Runtime>(
 
 						(
 							"sky://webview/unregisterView".to_string(),
-
 							json!({ "handle": First, "viewId": ViewID }),
 						)
 					},
@@ -796,7 +772,6 @@ pub fn Fn<R:Runtime>(
 					"setViewTitle" => {
 						(
 							"sky://webview/updateView".to_string(),
-
 							json!({ "handle": First, "title": Second }),
 						)
 					},
@@ -804,7 +779,6 @@ pub fn Fn<R:Runtime>(
 					"setViewDescription" => {
 						(
 							"sky://webview/updateView".to_string(),
-
 							json!({ "handle": First, "description": Second }),
 						)
 					},
@@ -812,7 +786,6 @@ pub fn Fn<R:Runtime>(
 					"setViewBadge" => {
 						(
 							"sky://webview/updateView".to_string(),
-
 							json!({ "handle": First, "badge": Second }),
 						)
 					},
@@ -820,7 +793,6 @@ pub fn Fn<R:Runtime>(
 					"show" => {
 						(
 							"sky://webview/reveal".to_string(),
-
 							json!({
 								"handle": First,
 								"preserveFocus": Second
@@ -833,7 +805,6 @@ pub fn Fn<R:Runtime>(
 					"reveal" => {
 						(
 							"sky://webview/reveal".to_string(),
-
 							json!({
 								"handle": First,
 								"preserveFocus": Second
@@ -851,7 +822,6 @@ pub fn Fn<R:Runtime>(
 					"dispose" => {
 						(
 							"sky://webview/dispose".to_string(),
-
 							json!({ "panelID": First, "handle": First }),
 						)
 					},
@@ -859,7 +829,6 @@ pub fn Fn<R:Runtime>(
 					"setTitle" => {
 						(
 							"sky://webview/setTitle".to_string(),
-
 							json!({ "handle": First, "title": Second }),
 						)
 					},
@@ -867,7 +836,6 @@ pub fn Fn<R:Runtime>(
 					"setIconPath" => {
 						(
 							"sky://webview/setIconPath".to_string(),
-
 							json!({ "handle": First, "iconPath": Second }),
 						)
 					},
@@ -875,7 +843,6 @@ pub fn Fn<R:Runtime>(
 					"setHtml" => {
 						(
 							"sky://webview/set-html".to_string(),
-
 							json!({ "handle": First, "html": Second }),
 						)
 					},
@@ -883,7 +850,6 @@ pub fn Fn<R:Runtime>(
 					"setOptions" => {
 						(
 							"sky://webview/setOptions".to_string(),
-
 							json!({ "handle": First, "options": Second }),
 						)
 					},
@@ -891,7 +857,6 @@ pub fn Fn<R:Runtime>(
 					"postMessage" => {
 						(
 							"sky://webview/post-message".to_string(),
-
 							json!({
 								"handle": First,
 								"message": Second,
@@ -903,7 +868,6 @@ pub fn Fn<R:Runtime>(
 					_ => {
 						(
 							format!("sky://webview/{}", RawSuffix),
-
 							if Parameters.is_object() {
 								Parameters
 							} else {
@@ -935,9 +899,7 @@ pub fn Fn<R:Runtime>(
 		"$createWebviewPanel" | "createWebviewPanel" => {
 			dev_log!(
 				"ipc",
-
 				"[WebviewEffect] dispatch-enter method={}",
-
 				MethodName
 			);
 
@@ -969,23 +931,16 @@ pub fn Fn<R:Runtime>(
 
 				let Payload = super::Payload::PanelCreatePayload::Fn(
 					super::Params::At::Fn(&Parameters, 0),
-
 					Handle,
-
 					ViewType,
-
 					&InitData,
-
 					&ShowOptions,
-
 					Parameters.get("options"),
 				);
 
 				super::Event::EmitWebviewEvent::Fn(
 					&run_time,
-
 					"sky://webview/create",
-
 					Payload,
 				);
 
@@ -1001,9 +956,7 @@ pub fn Fn<R:Runtime>(
 		"$disposeWebview" | "disposeWebview" => {
 			dev_log!(
 				"ipc",
-
 				"[WebviewEffect] dispatch-enter method={}",
-
 				MethodName
 			);
 
@@ -1019,9 +972,7 @@ pub fn Fn<R:Runtime>(
 
 				super::Event::EmitWebviewEvent::Fn(
 					&run_time,
-
 					"sky://webview/dispose",
-
 					Payload,
 				);
 
@@ -1037,9 +988,7 @@ pub fn Fn<R:Runtime>(
 		"$reveal" | "reveal" => {
 			dev_log!(
 				"ipc",
-
 				"[WebviewEffect] dispatch-enter method={}",
-
 				MethodName
 			);
 
@@ -1061,9 +1010,7 @@ pub fn Fn<R:Runtime>(
 
 				let Payload = super::Payload::RevealPayload::Fn(
 					Handle,
-
 					PreserveFocus,
-
 					ShowOptions
 						.get("viewColumn")
 						.cloned()
@@ -1072,9 +1019,7 @@ pub fn Fn<R:Runtime>(
 
 				super::Event::EmitWebviewEvent::Fn(
 					&run_time,
-
 					"sky://webview/reveal",
-
 					Payload,
 				);
 
@@ -1090,9 +1035,7 @@ pub fn Fn<R:Runtime>(
 		"$setTitle" | "setTitle" => {
 			dev_log!(
 				"ipc",
-
 				"[WebviewEffect] dispatch-enter method={}",
-
 				MethodName
 			);
 
@@ -1107,9 +1050,7 @@ pub fn Fn<R:Runtime>(
 
 				super::Event::EmitWebviewEvent::Fn(
 					&run_time,
-
 					"sky://webview/setTitle",
-
 					Payload,
 				);
 
@@ -1125,9 +1066,7 @@ pub fn Fn<R:Runtime>(
 		"$setIconPath" | "setIconPath" => {
 			dev_log!(
 				"ipc",
-
 				"[WebviewEffect] dispatch-enter method={}",
-
 				MethodName
 			);
 
@@ -1143,9 +1082,7 @@ pub fn Fn<R:Runtime>(
 
 				super::Event::EmitWebviewEvent::Fn(
 					&run_time,
-
 					"sky://webview/setIconPath",
-
 					Payload,
 				);
 
@@ -1161,9 +1098,7 @@ pub fn Fn<R:Runtime>(
 		"$setHtml" | "setHtml" => {
 			dev_log!(
 				"ipc",
-
 				"[WebviewEffect] dispatch-enter method={}",
-
 				MethodName
 			);
 
@@ -1185,9 +1120,7 @@ pub fn Fn<R:Runtime>(
 
 				super::Event::EmitWebviewEvent::Fn(
 					&run_time,
-
 					"sky://webview/set-html",
-
 					Payload,
 				);
 
@@ -1203,9 +1136,7 @@ pub fn Fn<R:Runtime>(
 		"$setOptions" | "setOptions" => {
 			dev_log!(
 				"ipc",
-
 				"[WebviewEffect] dispatch-enter method={}",
-
 				MethodName
 			);
 
@@ -1221,9 +1152,7 @@ pub fn Fn<R:Runtime>(
 
 				super::Event::EmitWebviewEvent::Fn(
 					&run_time,
-
 					"sky://webview/setOptions",
-
 					Payload,
 				);
 
@@ -1241,9 +1170,7 @@ pub fn Fn<R:Runtime>(
 		"$postMessage" | "postMessage" => {
 			dev_log!(
 				"ipc",
-
 				"[WebviewEffect] dispatch-enter method={}",
-
 				MethodName
 			);
 
@@ -1263,9 +1190,7 @@ pub fn Fn<R:Runtime>(
 
 				super::Event::EmitWebviewEvent::Fn(
 					&run_time,
-
 					"sky://webview/post-message",
-
 					Payload,
 				);
 
@@ -1282,9 +1207,7 @@ pub fn Fn<R:Runtime>(
 		"$registerWebviewViewProvider" | "registerWebviewViewProvider" => {
 			dev_log!(
 				"ipc",
-
 				"[WebviewEffect] dispatch-enter method={}",
-
 				MethodName
 			);
 
@@ -1296,7 +1219,7 @@ pub fn Fn<R:Runtime>(
 
 				let Options = super::Params::OptionsOf::Fn(&Parameters, 2);
 
-				let provider:Arc<dyn Webview::Provider::WebviewProviderTrait> =
+				let provider: Arc<dyn Webview::Provider::WebviewProviderTrait> =
 					run_time.Environment.Require();
 
 				M!(provider
@@ -1319,9 +1242,7 @@ pub fn Fn<R:Runtime>(
 		"$unregisterWebviewViewProvider" | "unregisterWebviewViewProvider" => {
 			dev_log!(
 				"ipc",
-
 				"[WebviewEffect] dispatch-enter method={}",
-
 				MethodName
 			);
 
@@ -1331,7 +1252,7 @@ pub fn Fn<R:Runtime>(
 				let ViewID =
 					super::Params::WebviewViewIDOf::Fn(&Parameters, true);
 
-				let provider:Arc<dyn Webview::Provider::WebviewProviderTrait> =
+				let provider: Arc<dyn Webview::Provider::WebviewProviderTrait> =
 					run_time.Environment.Require();
 
 				M!(provider
@@ -1364,9 +1285,7 @@ pub fn Fn<R:Runtime>(
 
 			dev_log!(
 				"ipc",
-
 				"[WebviewEffect] dispatch-enter method={}",
-
 				MethodName
 			);
 
@@ -1388,9 +1307,7 @@ pub fn Fn<R:Runtime>(
 
 				super::Event::EmitWebviewEvent::Fn(
 					&run_time,
-
 					"sky://webview/updateView",
-
 					Payload,
 				);
 
@@ -1406,9 +1323,7 @@ pub fn Fn<R:Runtime>(
 		"$show" | "show" => {
 			dev_log!(
 				"ipc",
-
 				"[WebviewEffect] dispatch-enter method={}",
-
 				MethodName
 			);
 
@@ -1425,17 +1340,13 @@ pub fn Fn<R:Runtime>(
 
 				let Payload = super::Payload::RevealPayload::Fn(
 					Handle,
-
 					PreserveFocus,
-
 					Value::Null,
 				);
 
 				super::Event::EmitWebviewEvent::Fn(
 					&run_time,
-
 					"sky://webview/reveal",
-
 					Payload,
 				);
 
@@ -1460,7 +1371,7 @@ pub fn Fn<R:Runtime>(
 
 				let Options = super::Params::OptionsOf::Fn(&Parameters, 1);
 
-				let provider:Arc<dyn Webview::Provider::WebviewProviderTrait> =
+				let provider: Arc<dyn Webview::Provider::WebviewProviderTrait> =
 					run_time.Environment.Require();
 
 				M!(provider
@@ -1484,7 +1395,7 @@ pub fn Fn<R:Runtime>(
 				let ViewType =
 					super::Params::TextAt::Fn(&Parameters, "viewType", 0);
 
-				let provider:Arc<dyn Webview::Provider::WebviewProviderTrait> =
+				let provider: Arc<dyn Webview::Provider::WebviewProviderTrait> =
 					run_time.Environment.Require();
 
 				M!(provider
@@ -1502,9 +1413,7 @@ pub fn Fn<R:Runtime>(
 		"$registerCustomEditorProvider" | "registerCustomEditorProvider" => {
 			dev_log!(
 				"ipc",
-
 				"[WebviewEffect] dispatch-enter method={}",
-
 				MethodName
 			);
 
@@ -1529,7 +1438,6 @@ pub fn Fn<R:Runtime>(
 
 				Options.insert(
 					"supportsMultipleEditorsPerDocument".to_string(),
-
 					Value::Bool(SupportsMultiple),
 				);
 
@@ -1548,28 +1456,25 @@ pub fn Fn<R:Runtime>(
 				// providers that advertise them; the emitted Sky payload keeps
 				// the original options shape.
 				{
-					let provider:Arc<dyn CustomEditor::ContractCustomEditor> =
+					let provider: Arc<dyn CustomEditor::ContractCustomEditor> =
 						run_time.Environment.Require();
 
 					let mut StoredOptions = Options.clone();
 
 					StoredOptions.insert(
 						"capabilities".to_string(),
-
 						Capabilities.clone(),
 					);
 
 					if let Err(Error) = provider
 						.RegisterCustomEditorProvider(
 							ViewType.clone(),
-
 							Value::Object(StoredOptions),
 						)
 						.await
 					{
 						return Err(format!(
 							"$registerCustomEditorProvider failed: {:?}",
-
 							Error
 						));
 					}
@@ -1586,9 +1491,7 @@ pub fn Fn<R:Runtime>(
 
 				super::Event::EmitWebviewEvent::Fn(
 					&run_time,
-
 					"sky://webview/registerCustomEditor",
-
 					Payload,
 				);
 
@@ -1604,9 +1507,7 @@ pub fn Fn<R:Runtime>(
 		"$unregisterEditorProvider" | "unregisterEditorProvider" => {
 			dev_log!(
 				"ipc",
-
 				"[WebviewEffect] dispatch-enter method={}",
-
 				MethodName
 			);
 
@@ -1617,7 +1518,7 @@ pub fn Fn<R:Runtime>(
 					super::Params::TextAt::Fn(&Parameters, "viewType", 0);
 
 				if !ViewType.is_empty() {
-					let provider:Arc<dyn CustomEditor::ContractCustomEditor> =
+					let provider: Arc<dyn CustomEditor::ContractCustomEditor> =
 						run_time.Environment.Require();
 
 					if let Err(Error) = provider
@@ -1626,7 +1527,6 @@ pub fn Fn<R:Runtime>(
 					{
 						return Err(format!(
 							"$unregisterEditorProvider failed: {:?}",
-
 							Error
 						));
 					}
@@ -1637,9 +1537,7 @@ pub fn Fn<R:Runtime>(
 
 				super::Event::EmitWebviewEvent::Fn(
 					&run_time,
-
 					"sky://webview/unregisterCustomEditor",
-
 					Payload,
 				);
 
@@ -1658,28 +1556,20 @@ pub fn Fn<R:Runtime>(
 						(
 							super::Params::TextAt::Fn(
 								&Parameters,
-
 								"viewType",
-
 								0,
 							),
-
 							super::Params::TextAt::Fn(
 								&Parameters,
-
 								"resource",
-
 								1,
 							),
-
 							super::Params::TextAt::Fn(&Parameters, "handle", 2),
 						)
 					} else {
 						(
 							StringAt(&Parameters, 0),
-
 							StrAt(&Parameters, 1).to_string(),
-
 							StringAt(&Parameters, 2),
 						)
 					};
@@ -1693,7 +1583,6 @@ pub fn Fn<R:Runtime>(
 				if resource_uri_str.is_empty() {
 					dev_log!(
 						"grpc",
-
 						"warn: [$resolveCustomEditor] empty resource URI \
 						 view_type={}",
 						view_type
@@ -1710,13 +1599,10 @@ pub fn Fn<R:Runtime>(
 					M!(Take_Ok(Url::parse(&resource_uri_str), u, parse_err, {
 						dev_log!(
 							"grpc",
-
 							"warn: [$resolveCustomEditor] invalid URI uri={} \
 							 err={} view_type={}",
 							resource_uri_str,
-
 							parse_err,
-
 							view_type
 						);
 
@@ -1730,11 +1616,9 @@ pub fn Fn<R:Runtime>(
 				if webview_handle.is_empty() {
 					dev_log!(
 						"grpc",
-
 						"warn: [$resolveCustomEditor] empty webview handle \
 						 uri={} view_type={}",
 						resource_uri_str,
-
 						view_type
 					);
 
@@ -1757,20 +1641,15 @@ pub fn Fn<R:Runtime>(
 					.or_else(|| Parameters.get(4).and_then(Value::as_u64))
 					.unwrap_or(0)
 					.min(u64::from(u32::MAX))
-
 					as u32;
 
 				run_time
 					.Environment
 					.ResolveCustomEditorDetailed(
 						view_type,
-
 						resource_uri,
-
 						webview_handle,
-
 						InitData,
-
 						Position,
 					)
 					.await
@@ -1786,20 +1665,17 @@ pub fn Fn<R:Runtime>(
 }
 
 /// Converts a JSON number to a saturating `u32`, or `0` when not a number.
-fn NumberValue(Value:&Value) -> u32 {
-
+fn NumberValue(Value: &Value) -> u32 {
 	Value.as_u64().unwrap_or(0).min(u64::from(u32::MAX)) as u32
 }
 
 /// Reads a named or positional non-negative integer, or `0`.
-fn NumberAt(Parameters:&Value, Name:&str, Index:usize) -> u32 {
-
+fn NumberAt(Parameters: &Value, Name: &str, Index: usize) -> u32 {
 	NumberValue(&super::Params::Field::Fn(Parameters, Name, Index))
 }
 
 /// Reads a named or positional boolean flag, or `false`.
-fn FlagAt(Parameters:&Value, Name:&str, Index:usize) -> bool {
-
+fn FlagAt(Parameters: &Value, Name: &str, Index: usize) -> bool {
 	Parameters
 		.get(Name)
 		.and_then(Value::as_bool)
@@ -1819,7 +1695,6 @@ mod Test {
 
 		let Options = PanelOptionsOf(
 			&InitData,
-
 			Some(&json!({ "enableScripts": false, "localResourceRoots": [] })),
 		);
 
@@ -1836,7 +1711,6 @@ mod Test {
 	fn WebviewViewIDOf_Reads_Named_Positional_And_Empty_Second() {
 		assert_eq!(
 			WebviewViewIDOf(&json!({ "viewId": "named" }), true),
-
 			"named"
 		);
 
@@ -1850,7 +1724,6 @@ mod Test {
 
 		assert_eq!(
 			WebviewViewIDOf(&json!({ "args": ["handle", "view"] }), true),
-
 			"view"
 		);
 	}
@@ -1859,15 +1732,10 @@ mod Test {
 	fn PanelCreatePayload_Defaults_Title_To_View_Type() {
 		let Payload = PanelCreatePayload(
 			json!({ "identifier": "ext" }),
-
 			json!("panel-1"),
-
 			"custom.view".to_string(),
-
 			&json!({ "panelOptions": { "enableFindWidget": true } }),
-
 			&json!({ "preserveFocus": true, "viewColumn": 2 }),
-
 			None,
 		);
 
@@ -1911,15 +1779,12 @@ mod Test {
 
 		assert_eq!(
 			NumberAt(&json!({ "stateID": 4294967296u64 }), "stateID", 1),
-
 			u32::MAX
 		);
 
 		assert!(!FlagAt(
 			&json!({ "preserveFocus": "yes" }),
-
 			"preserveFocus",
-
 			3
 		));
 	}
@@ -1947,11 +1812,8 @@ use Common::{
 	Webview,
 	Webview::Provider::WebviewProviderTrait as _,
 };
-
 use serde_json::{Value, json};
-
 use tauri::Runtime;
-
 use url::Url;
 
 use crate::{

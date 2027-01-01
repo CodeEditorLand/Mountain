@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<ApplicationHandle>, <RunTime>, <Arguments>) -> Result<Value, String>`:
-//!   ensures the Cocoon extension host process runs and answers `{ "pid":
-//!   <pid> }`. When no Cocoon PID exists it launches the sidecar through the
-//!   canonical `ProcessManagement::CocoonManagement::Lifecycle::Control::
+//! - `Fn(<ApplicationHandle>, <RunTime>, <Arguments>) -> Result<Value,
+//!   String>`: ensures the Cocoon extension host process runs and answers `{
+//!   "pid": <pid> }`. When no Cocoon PID exists it launches the sidecar through
+//!   the canonical `ProcessManagement::CocoonManagement::Lifecycle::Control::
 //!   InitializeCocoon::Fn` owner (which spawns the Node sidecar through the
 //!   shared `Hosted::Platform::Process::Supervisor`); an existing PID is
 //!   reported unchanged and nothing is spawned twice.
@@ -22,8 +22,8 @@
 //!
 //! ## Limits
 //!
-//! - `InitializeCocoon` is not single-flight: a launch already in progress
-//!   when a start arrives can spawn a second sidecar; each launch sweeps stale
+//! - `InitializeCocoon` is not single-flight: a launch already in progress when
+//!   a start arrives can spawn a second sidecar; each launch sweeps stale
 //!   Cocoon processes first and the Cocoon health monitor/supervisor own
 //!   recovery.
 //! - Does not await Cocoon readiness; the renderer's handshake is served by
@@ -37,13 +37,12 @@
 ///
 /// Returns an error string when `InitializeCocoon` fails to launch the host.
 pub async fn Fn(
-	ApplicationHandle:tauri::AppHandle,
+	ApplicationHandle: tauri::AppHandle,
 
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	let HostID = ArgString(&Arguments, 0);
 
 	let mut Launched = false;
@@ -66,17 +65,13 @@ pub async fn Fn(
 
 	dev_log!(
 		"exthost",
-
 		"extensionHostStarter:start host={} launched={} pid={:?}",
-
 		match HostID.is_empty() {
 			true => "-",
 
 			false => HostID.as_str(),
 		},
-
 		Launched,
-
 		PID
 	);
 

@@ -1,4 +1,4 @@
 //! # VSCodeAPI::window::showOpenDialog::Contract::TILE: tile constant
 
 /// Tile id.
-pub const Const:&str = "Mountain/VSCodeAPI/window/showOpenDialog";
+pub const Const: &str = "Mountain/VSCodeAPI/window/showOpenDialog";

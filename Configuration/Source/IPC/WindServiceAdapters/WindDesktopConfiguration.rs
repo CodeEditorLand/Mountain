@@ -2,10 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `WindServiceAdaptersWindDesktopConfiguration`: serializable mirror of Wind's `IDesktopConfiguration` interface
-//!   built by `WindServiceAdapter::ConvertToWindConfiguration` from Mountain's
-//!   sandbox config, carrying window, path, level and platform fields plus
-//!   files, profiles, loggers, policies and OS info.
+//! - `WindServiceAdaptersWindDesktopConfiguration`: serializable mirror of
+//!   Wind's `IDesktopConfiguration` interface built by
+//!   `WindServiceAdapter::ConvertToWindConfiguration` from Mountain's sandbox
+//!   config, carrying window, path, level and platform fields plus files,
+//!   profiles, loggers, policies and OS info.
 //! - `MUST` keep the serde field names as the wire keys (mechanism: derived
 //!   `Serialize` / `Deserialize` with no rename).
 //!
@@ -18,72 +19,72 @@
 /// Wind desktop configuration payload.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct WindServiceAdaptersWindDesktopConfiguration {
-
 	/// Window identifier.
-	pub window_id:u32,
+	pub window_id: u32,
 
 	/// Application root directory.
-	pub app_root:String,
+	pub app_root: String,
 
 	/// User data directory path.
-	pub user_data_path:String,
+	pub user_data_path: String,
 
 	/// Temporary directory path.
-	pub temp_path:String,
+	pub temp_path: String,
 
 	/// Log level string.
-	pub log_level:String,
+	pub log_level: String,
 
 	/// Whether the application is packaged.
-	pub is_packaged:bool,
+	pub is_packaged: bool,
 
 	/// Tauri version string; the adapter copies `versions.mountain` into it.
-	pub tauri_version:String,
+	pub tauri_version: String,
 
 	/// Target platform identifier.
-	pub platform:String,
+	pub platform: String,
 
 	/// Target CPU architecture.
-	pub arch:String,
+	pub arch: String,
 
 	/// Optional workspace payload.
-	pub workspace:Option<serde_json::Value>,
+	pub workspace: Option<serde_json::Value>,
 
 	/// Optional files to open or create.
-	pub files_to_open_or_create:Option<Vec<FileToOpenOrCreate::TypesFileToOpenOrCreate>>,
+	pub files_to_open_or_create:
+		Option<Vec<FileToOpenOrCreate::TypesFileToOpenOrCreate>>,
 
 	/// Optional diff targets.
-	pub files_to_diff:Option<Vec<FileToDiff::TypesFileToDiff>>,
+	pub files_to_diff: Option<Vec<FileToDiff::TypesFileToDiff>>,
 
 	/// Optional `--wait` payload.
-	pub files_to_wait:Option<FilesToWait::TypesFilesToWait>,
+	pub files_to_wait: Option<FilesToWait::TypesFilesToWait>,
 
 	/// Optional fullscreen flag.
-	pub fullscreen:Option<bool>,
+	pub fullscreen: Option<bool>,
 
 	/// Optional zoom level.
-	pub zoom_level:Option<f64>,
+	pub zoom_level: Option<f64>,
 
 	/// Optional custom-zoom flag.
-	pub is_custom_zoom_level:Option<bool>,
+	pub is_custom_zoom_level: Option<bool>,
 
 	/// Profile-state slice.
-	pub profiles:Profiles::TypesProfiles,
+	pub profiles: Profiles::TypesProfiles,
 
 	/// Optional policies payload.
-	pub policies_data:Option<serde_json::Value>,
+	pub policies_data: Option<serde_json::Value>,
 
 	/// Registered logger entries.
-	pub loggers:Vec<Logger::TypesLogger>,
+	pub loggers: Vec<Logger::TypesLogger>,
 
 	/// Optional backup directory path.
-	pub backup_path:Option<String>,
+	pub backup_path: Option<String>,
 
 	/// Optional flag disabling layout restore.
-	pub disable_layout_restore:Option<bool>,
+	pub disable_layout_restore: Option<bool>,
 
 	/// OS identifier slice.
-	pub os:OSInfo::TypesOSInfo,
+	pub os: OSInfo::TypesOSInfo,
 }
 
 use serde::{Deserialize, Serialize};

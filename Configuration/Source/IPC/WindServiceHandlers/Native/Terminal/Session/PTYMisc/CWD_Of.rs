@@ -2,25 +2,18 @@
 
 /// The live working directory of `PID` via `lsof`, falling back to `Fallback`
 /// when `lsof` cannot answer.
-pub(super) fn Fn(PID:u32, Fallback:&str) -> String {
-
+pub(super) fn Fn(PID: u32, Fallback: &str) -> String {
 	#[cfg(unix)]
 	{
 		if let Ok(Output) = Hosted::Process::Run::Block(
 			&Hosted::Process::Specification::New("lsof").With_Arguments([
 				String::from("-a"),
-
 				String::from("-p"),
-
 				PID.to_string(),
-
 				String::from("-d"),
-
 				String::from("cwd"),
-
 				String::from("-Fn"),
 			]),
-
 			&Hosted::Process::Cancellation::New(),
 		) {
 			let Text = Output.Stdout.Text();

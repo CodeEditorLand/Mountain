@@ -1,8 +1,7 @@
 /// Services this service needs before it can start.
 pub(in crate::IPC::StatusReporter::Reporter::Discover::Service) fn Fn(
-	Service:&str,
+	Service: &str,
 ) -> Vec<String> {
-
 	match Service {
 		"ExtensionHostService" => vec!["ConfigurationService".to_string()],
 

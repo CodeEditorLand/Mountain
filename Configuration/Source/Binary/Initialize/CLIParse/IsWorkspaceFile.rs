@@ -11,10 +11,8 @@
 //!   or a missing path is not a workspace file.
 
 /// Whether `Path` is an existing `.code-workspace` file.
-pub fn Fn(Path:&Path) -> bool {
-
+pub fn Fn(Path: &Path) -> bool {
 	Path.is_file()
-
 		&& Path
 			.extension()
 			.and_then(|Extension| Extension.to_str())

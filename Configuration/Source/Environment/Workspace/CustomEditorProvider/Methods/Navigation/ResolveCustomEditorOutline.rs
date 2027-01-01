@@ -1,16 +1,15 @@
 //! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Navigation::ResolveCustomEditorOutline: leaf
 
 impl MountainEnvironment {
-
 	/// Resolves a custom-editor outline through `$resolveCustomEditorOutline`.
 	pub async fn ResolveCustomEditorOutline(
 		&self,
 
-		ViewType:String,
+		ViewType: String,
 
-		ResourceURI:Url,
+		ResourceURI: Url,
 
-		Handle:String,
+		Handle: String,
 	) -> Result<Value, Error_Common::ErrorCommon> {
 		ValidateCustomEditorCall(&ViewType, &ResourceURI, Some(&Handle))?;
 
@@ -18,32 +17,25 @@ impl MountainEnvironment {
 
 		let Reply = ProxyCustomEditor(
 			&self.CustomEditorRunTime(),
-
 			&Sidecar,
-
 			"resolveCustomEditorOutline",
-
 			json!([
 				Handle,
-
 				ViewType,
-
 				json!({ "external": ResourceURI.to_string() }),
-
 				0
 			]),
-
 			30_000,
 		)
 		.await
-		.map_err(|Error| Error_Common::ErrorCommon::IPCError { Description:Error })?;
+		.map_err(|Error| {
+			Error_Common::ErrorCommon::IPCError { Description: Error }
+		})?;
 
 		let _ = NoteCustomEditorNavigation(
 			&Handle,
-
 			CustomEditorNavigationChange::OutlineResolved(!matches!(
 				&Reply,
-
 				Value::Null | Value::Bool(false)
 			)),
 		);
@@ -62,13 +54,9 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
-
 use url::Url;
 
 use super::super::super::super::{
@@ -81,7 +69,6 @@ use super::super::super::super::{
 	State::LookupSidecarForViewType::Fn as LookupSidecarForViewType,
 	Types::CustomEditorNavigationState::Change as CustomEditorNavigationChange,
 };
-
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::DocumentCustomDocumentStateDTO as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,

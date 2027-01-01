@@ -1,9 +1,10 @@
 //! # LibraryMountain::IPC::ReactorSchema::Test: canonical schema plane tests
 //!
-//! Leaves: `CanonicalShape`, `ProjectionConsistency`, `VSCodeAPICoverage`, `VSCodeDtsCoverage`,
-//! `EffectClaimsCoverage`, `RPCCoverage` (`Surface_Generated`),
-//! `DescriptorCoverage` (`ReactorCommands`), `DomainCoverage`
-//! (`ReactorDomainCommands`), `ReverseCoverage` and the `Support` helpers.
+//! Leaves: `CanonicalShape`, `ProjectionConsistency`, `VSCodeAPICoverage`,
+//! `VSCodeDtsCoverage`, `EffectClaimsCoverage`, `RPCCoverage`
+//! (`Surface_Generated`), `DescriptorCoverage` (`ReactorCommands`),
+//! `DomainCoverage` (`ReactorDomainCommands`), `ReverseCoverage` and the
+//! `Support` helpers.
 //!
 //! ## Contract
 //!

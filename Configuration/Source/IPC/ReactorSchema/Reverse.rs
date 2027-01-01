@@ -2,15 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - Every `Reverse` family row of the canonical generated
-//!   `SurfaceDescriptor` projection is projected through the single
+//! - Every `Reverse` family row of the canonical generated `SurfaceDescriptor`
+//!   projection is projected through the single
 //!   `super::Projection::From_SurfaceDescriptor` owner: id = `<Shape>/<Member>`
 //!   (`Reverse/<Key>/<Request|Notification>`), plane `ExtHostRPC`, mechanism
-//!   `ExtHostRPC`, namespace = row `Request` (`Shape.Name`), name = the
-//!   handler wire extracted from the row `TypeSignature`, no signature, no
-//!   capability or fallback, provider = row `Handle` (the proxy ID) when
-//!   present (otherwise empty) and source
-//!   `Generated_Transport_SurfaceDescriptor`.
+//!   `ExtHostRPC`, namespace = row `Request` (`Shape.Name`), name = the handler
+//!   wire extracted from the row `TypeSignature`, no signature, no capability
+//!   or fallback, provider = row `Handle` (the proxy ID) when present
+//!   (otherwise empty) and source `Generated_Transport_SurfaceDescriptor`.
 //! - The contract is `Contract::Request()` for rows whose id ends with
 //!   `/Request`, `Contract::Notification()` for rows whose id ends with
 //!   `/Notification`, and the conservative unknown contract otherwise.
@@ -34,22 +33,15 @@
 //! - The descriptor projection is always compiled, so this source needs no
 //!   feature gate beyond `ReactorSchema` itself.
 
-use Reactor::{
-	Routing::Contract,
-	Schema::Descriptor,
-};
+use Reactor::{Routing::Contract, Schema::Descriptor};
 
-use super::{
-	Merge::Merge,
-	Projection::From_SurfaceDescriptor,
-};
+use super::{Merge::Merge, Projection::From_SurfaceDescriptor};
 
-/// Register every canonical reverse SurfaceDescriptor row into `Into` (first id wins).
-pub fn Collect(Into:&mut BBTreeMap<String, Descriptor>) {
-
+/// Register every canonical reverse SurfaceDescriptor row into `Into` (first id
+/// wins).
+pub fn Collect(Into: &mut BBTreeMap<String, Descriptor>) {
 	for Row in
 		crate::Generated_Transport_SurfaceDescriptor::By_Family("Reverse")
-
 	{
 		if let Some(Descriptor) = From_SurfaceDescriptor(&Row) {
 			Merge(Into, Descriptor);
@@ -58,8 +50,7 @@ pub fn Collect(Into:&mut BBTreeMap<String, Descriptor>) {
 }
 
 /// The handler wire encoded in a descriptor row's type signature.
-pub(crate) fn Wire_Of(Row:&Common::Notice::SurfaceDescriptor) -> String {
-
+pub(crate) fn Wire_Of(Row: &Common::Notice::SurfaceDescriptor) -> String {
 	let Prefix = format!("{}.{}(", Row.Body.Shape, Row.Body.Member);
 
 	if let Some(Rest) = Row.Body.TypeSignature.strip_prefix(&Prefix) {
@@ -72,8 +63,7 @@ pub(crate) fn Wire_Of(Row:&Common::Notice::SurfaceDescriptor) -> String {
 }
 
 /// Contract of one reverse transport row, derived from its manifest id suffix.
-pub fn Contract_Of(ID:&str) -> Contract {
-
+pub fn Contract_Of(ID: &str) -> Contract {
 	if ID.ends_with("/Request") {
 		Contract::Request()
 	} else if ID.ends_with("/Notification") {

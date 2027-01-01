@@ -2,7 +2,6 @@
 
 #[cfg(feature = "ReactorTerminalState")]
 impl TerminalsTerminalState {
-
 	/// Clears every session-wide auto-reply rule through the registry reactor.
 	pub async fn ClearAutoReplies(&self) {
 		self.Reactor.ClearAutoReplies().await;

@@ -19,8 +19,8 @@
 //!   `Certificate/<Endpoint>\u{1f}<Family>` with `Endpoint`, `Family`, `Suite`,
 //!   `Oracle`, `Fidelity`, `Exact`, `Checks`, `Passed`, `Failed`, `Unsupported`
 //!   and `Gaps`.
-//! - `Exact_Endpoints(Report)` returns the sorted unique endpoints whose fidelity
-//!   in `Report` is `Exact`.
+//! - `Exact_Endpoints(Report)` returns the sorted unique endpoints whose
+//!   fidelity in `Report` is `Exact`.
 //! - `Write(Target)` publishes `Rows(Report::Current())` into the redb store at
 //!   `Target`, creating parent directories, and returns the published row
 //!   count.
@@ -84,24 +84,23 @@
 //!   no rows until the gated export test runs.
 
 /// Environment variable that enables publishing the build-local rows.
-pub const Write_Environment:&str = "LAND_CONFORMANCE_WRITE";
+pub const Write_Environment: &str = "LAND_CONFORMANCE_WRITE";
 
 /// Manifest schema version recorded in the summary row.
-pub const Schema_Version:u32 = 2;
+pub const Schema_Version: u32 = 2;
 
 /// Stable producer name recorded in the summary row and row provenance.
-pub const Generator:&str = "Mountain::IPC::ReactorConformance::Report::Export";
+pub const Generator: &str = "Mountain::IPC::ReactorConformance::Report::Export";
 
 /// Key of the report-level summary row; must match
 /// `Maintain::Derivation::Conformance::Summary_Key`.
-pub const Summary_Key:&str = "Report";
+pub const Summary_Key: &str = "Report";
 
 /// Key prefix of one certificate row.
-pub const Certificate_Prefix:&str = "Certificate/";
+pub const Certificate_Prefix: &str = "Certificate/";
 
 /// Sorted unique endpoints whose fidelity in `Report` is `Exact`.
-pub fn Exact_Endpoints(Report:&Conformance_Report) -> Vec<String> {
-
+pub fn Exact_Endpoints(Report: &Conformance_Report) -> Vec<String> {
 	Report
 		.certificates()
 		.into_iter()
@@ -115,8 +114,9 @@ pub fn Exact_Endpoints(Report:&Conformance_Report) -> Vec<String> {
 }
 
 /// Builds deterministic typed certificate rows for `Report`.
-pub fn Rows(Report:&Conformance_Report) -> Vec<Store::Derived::Row::DerivedRowType> {
-
+pub fn Rows(
+	Report: &Conformance_Report,
+) -> Vec<Store::Derived::Row::DerivedRowType> {
 	let mut Certificates = Report.certificates();
 
 	Certificates.sort_by(|Left, Right| {
@@ -127,7 +127,7 @@ pub fn Rows(Report:&Conformance_Report) -> Vec<Store::Derived::Row::DerivedRowTy
 
 	let Exact = Exact_Endpoints(Report);
 
-	let Families:Vec<String> = Certificates
+	let Families: Vec<String> = Certificates
 		.iter()
 		.map(|Certificate| Certificate.family.clone())
 		.collect::<BBTreeSet<_>>()
@@ -139,8 +139,9 @@ pub fn Rows(Report:&Conformance_Report) -> Vec<Store::Derived::Row::DerivedRowTy
 		.filter(|Certificate| Certificate.is_exact())
 		.count();
 
-	let Row = |Key:String, Values:Vec<Store::Derived::Column::DerivedColumn>| {
-		Store::Derived::Row::DerivedRowType {
+	let Row =
+		|Key: String, Values: Vec<Store::Derived::Column::DerivedColumn>| {
+			Store::Derived::Row::DerivedRowType {
 			Kind:Store::Derived::Kind::DerivedKindEnum::ReactorConformanceCertificate,
 
 			Key,
@@ -151,40 +152,28 @@ pub fn Rows(Report:&Conformance_Report) -> Vec<Store::Derived::Row::DerivedRowTy
 
 			Source_Digest:String::new(),
 		}
-	};
+		};
 
-	let mut Rows:Vec<Store::Derived::Row::DerivedRowType> =
+	let mut Rows: Vec<Store::Derived::Row::DerivedRowType> =
 		Vec::with_capacity(Certificates.len() + 1);
 
 	for Certificate in &Certificates {
 		Rows.push(Row(
 			format!(
 				"{Certificate_Prefix}{}\u{1f}{}",
-
 				Certificate.endpoint, Certificate.family
 			),
-
 			vec![
 				Text("Family", &Certificate.family),
-
 				Text("Fidelity", Certificate.fidelity().as_str()),
-
 				Text("Oracle", Certificate.oracle.as_str()),
-
 				Text("Suite", &Certificate.suite),
-
 				Text("Endpoint", &Certificate.endpoint),
-
 				Flag("Exact", Certificate.is_exact()),
-
 				Unsigned("Checks", Certificate.checks),
-
 				Unsigned("Passed", Certificate.passed),
-
 				Unsigned("Failed", Certificate.failed),
-
 				Unsigned("Unsupported", Certificate.unsupported),
-
 				Unsigned("Gaps", Certificate.gaps),
 			],
 		));
@@ -192,38 +181,22 @@ pub fn Rows(Report:&Conformance_Report) -> Vec<Store::Derived::Row::DerivedRowTy
 
 	Rows.push(Row(
 		String::from(Summary_Key),
-
 		vec![
 			Unsigned("CertificateCount", Certificates.len()),
-
 			Unsigned("Checks", Report.total_checks()),
-
 			Flag("Exact", Report.is_exact()),
-
 			Unsigned("ExactCertificateCount", Exact_Certificates),
-
 			Unsigned("ExactEndpointCount", Exact.len()),
-
 			List("ExactEndpoints", Exact),
-
 			Unsigned("Failed", Report.failed()),
-
 			List("Families", Families.clone()),
-
 			Unsigned("FamilyCount", Families.len()),
-
 			Text("Fidelity", Report.fidelity().as_str()),
-
 			Unsigned("Gaps", Report.gaps()),
-
 			Text("Generator", Generator),
-
 			Unsigned("Passed", Report.passed()),
-
 			Unsigned("SchemaVersion", Schema_Version as usize),
-
 			Unsigned("Suites", Report.suites().len()),
-
 			Unsigned("Unsupported", Report.unsupported()),
 		],
 	));
@@ -233,13 +206,11 @@ pub fn Rows(Report:&Conformance_Report) -> Vec<Store::Derived::Row::DerivedRowTy
 
 /// Publishes the current rows into the store at `Target`, creating parent
 /// directories.
-pub fn Write(Target:&FSPath) -> Result<usize, String> {
-
+pub fn Write(Target: &FSPath) -> Result<usize, String> {
 	if let Some(Parent) = Target.parent() {
 		std::fs::create_dir_all(Parent).map_err(|Why| {
 			format!(
 				"create conformance store directory {}: {Why}",
-
 				Parent.display()
 			)
 		})?;
@@ -250,7 +221,6 @@ pub fn Write(Target:&FSPath) -> Result<usize, String> {
 
 /// Build-local `Target/Knowledge.redb` under the Land root.
 pub fn Store_Path() -> PathBuf {
-
 	PathBuf::from(env!("CARGO_MANIFEST_DIR"))
 		.join("../..")
 		.join(Common::Profile::Layout::Build::StoreFile::Const)
@@ -259,8 +229,9 @@ pub fn Store_Path() -> PathBuf {
 /// Publishes the current rows to the build-local store only when
 /// `LAND_CONFORMANCE_WRITE=1`.
 pub fn Write_Requested() -> Option<PathBuf> {
-
-	if Hosted::Environment::Read::String(Write_Environment).as_deref() != Some("1") {
+	if Hosted::Environment::Read::String(Write_Environment).as_deref()
+		!= Some("1")
+	{
 		return None;
 	}
 
@@ -272,36 +243,39 @@ pub fn Write_Requested() -> Option<PathBuf> {
 }
 
 fn Column(
-	Name:&str,
+	Name: &str,
 
-	Value:Store::Derived::Value::DerivedValueEnum,
+	Value: Store::Derived::Value::DerivedValueEnum,
 ) -> Store::Derived::Column::DerivedColumn {
-
-	Store::Derived::Column::DerivedColumn { Name:Name.to_string(), Value }
+	Store::Derived::Column::DerivedColumn { Name: Name.to_string(), Value }
 }
 
-fn Text(Name:&str, Value:&str) -> Store::Derived::Column::DerivedColumn {
-
-	Column(Name, Store::Derived::Value::DerivedValueEnum::Text(Value.to_string()))
+fn Text(Name: &str, Value: &str) -> Store::Derived::Column::DerivedColumn {
+	Column(
+		Name,
+		Store::Derived::Value::DerivedValueEnum::Text(Value.to_string()),
+	)
 }
 
-fn Unsigned(Name:&str, Value:usize) -> Store::Derived::Column::DerivedColumn {
-
-	Column(Name, Store::Derived::Value::DerivedValueEnum::Unsigned(Value as u64))
+fn Unsigned(Name: &str, Value: usize) -> Store::Derived::Column::DerivedColumn {
+	Column(
+		Name,
+		Store::Derived::Value::DerivedValueEnum::Unsigned(Value as u64),
+	)
 }
 
-fn Flag(Name:&str, Value:bool) -> Store::Derived::Column::DerivedColumn {
-
+fn Flag(Name: &str, Value: bool) -> Store::Derived::Column::DerivedColumn {
 	Column(Name, Store::Derived::Value::DerivedValueEnum::Flag(Value))
 }
 
-fn List(Name:&str, Values:Vec<String>) -> Store::Derived::Column::DerivedColumn {
-
+fn List(
+	Name: &str,
+	Values: Vec<String>,
+) -> Store::Derived::Column::DerivedColumn {
 	Column(Name, Store::Derived::Value::DerivedValueEnum::TextList(Values))
 }
 
 use std::path::{Path as FSPath, PathBuf};
 
 use Reactor::{Conformance::Report as Conformance_Report, Routing::Fidelity};
-
 use bbtree::unsync::BBTreeSet;

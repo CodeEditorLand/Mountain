@@ -6,8 +6,7 @@
 ///
 /// Returns the `From_Pairs` refusal naming the offending field.
 pub fn Fn() -> Result<RouteRecordRow, String> {
-
-	let mut Owned:BBTreeMap<&str, String> = BBTreeMap::new();
+	let mut Owned: BBTreeMap<&str, String> = BBTreeMap::new();
 
 	for Key in Common::Domain::Route::Environment::ALL.iter().copied() {
 		if let Some(Value) = Hosted::Environment::Read::String(Key) {
@@ -17,7 +16,7 @@ pub fn Fn() -> Result<RouteRecordRow, String> {
 		}
 	}
 
-	let Pairs:Vec<(&str, &str)> =
+	let Pairs: Vec<(&str, &str)> =
 		Owned.iter().map(|(Key, Value)| (*Key, Value.as_str())).collect();
 
 	super::From_Pairs::Fn(&Pairs)

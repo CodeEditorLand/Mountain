@@ -29,25 +29,23 @@
 //! form is static knowledge the process can reuse across requests.
 
 /// Maximum total decompressed bytes kept in the cache.
-const BUDGET:usize = 96 * 1024 * 1024;
+const BUDGET: usize = 96 * 1024 * 1024;
 
 /// Maximum size of one cached asset.
-const MAX_ENTRY:usize = 16 * 1024 * 1024;
+const MAX_ENTRY: usize = 16 * 1024 * 1024;
 
 /// Maximum number of cached assets.
-const MAX_ENTRIES:usize = 4096;
+const MAX_ENTRIES: usize = 4096;
 
 /// Return the cached decompressed bytes for `Path`, if present.
-pub(crate) fn Get(Path:&str) -> Option<std::sync::Arc<[u8]>> {
-
+pub(crate) fn Get(Path: &str) -> Option<std::sync::Arc<[u8]>> {
 	let Guard = Store().lock().ok()?;
 
 	Guard.get(Path).cloned()
 }
 
 /// Store the decompressed bytes of `Path`, keeping the cache within budget.
-pub(crate) fn Insert(Path:&str, Bytes:std::sync::Arc<[u8]>) {
-
+pub(crate) fn Insert(Path: &str, Bytes: std::sync::Arc<[u8]>) {
 	if Bytes.len() > MAX_ENTRY {
 		return;
 	}
@@ -56,7 +54,7 @@ pub(crate) fn Insert(Path:&str, Bytes:std::sync::Arc<[u8]>) {
 		return;
 	};
 
-	let Current:usize = Guard.values().map(|Value| Value.len()).sum();
+	let Current: usize = Guard.values().map(|Value| Value.len()).sum();
 
 	if Current.saturating_add(Bytes.len()) > BUDGET
 		|| Guard.len() >= MAX_ENTRIES
@@ -68,21 +66,13 @@ pub(crate) fn Insert(Path:&str, Bytes:std::sync::Arc<[u8]>) {
 }
 
 /// The process-wide decompressed-asset map.
-fn Store() -> &'static std::sync::Mutex<
-	BBTreeMap<String, std::sync::Arc<[u8]>>,
-
-> {
-
-	static STORE:std::sync::OnceLock<
-		std::sync::Mutex<
-			BBTreeMap<String, std::sync::Arc<[u8]>>,
-
-		>,
-
+fn Store() -> &'static std::sync::Mutex<BBTreeMap<String, std::sync::Arc<[u8]>>>
+{
+	static STORE: std::sync::OnceLock<
+		std::sync::Mutex<BBTreeMap<String, std::sync::Arc<[u8]>>>,
 	> = std::sync::OnceLock::new();
 
-	STORE
-		.get_or_init(|| std::sync::Mutex::new(BBTreeMap::new()))
+	STORE.get_or_init(|| std::sync::Mutex::new(BBTreeMap::new()))
 }
 
 use bbtree::unsync::BBTreeMap;

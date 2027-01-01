@@ -2,19 +2,18 @@
 
 /// Records `Resolved(handle, initData, position)` and marks the panel live.
 pub fn Fn(
-	ApplicationHandle:&tauri::AppHandle<tauri::Wry>,
+	ApplicationHandle: &tauri::AppHandle<tauri::Wry>,
 
-	ViewType:&str,
+	ViewType: &str,
 
-	Resource:&str,
+	Resource: &str,
 
-	Handle:&str,
+	Handle: &str,
 
-	InitData:Value,
+	InitData: Value,
 
-	Position:u32,
+	Position: u32,
 ) -> Option<CustomEditorDocumentState> {
-
 	let Key = CustomEditorDocumentKey(ViewType, Resource);
 
 	let State =
@@ -22,11 +21,8 @@ pub fn Fn(
 			let mut State = Documents.get_cloned(&Key).unwrap_or_else(|| {
 				NewDocumentState(
 					ViewType,
-
 					Resource,
-
 					&LookupSidecarForViewType(ViewType),
-
 					true,
 				)
 			});
@@ -50,9 +46,7 @@ pub fn Fn(
 
 	EmitSky(
 		ApplicationHandle,
-
 		"sky://editor/apply-text-edits",
-
 		json!({
 			"dirty": State.Dirty,
 			"edits": [],
@@ -76,13 +70,9 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
-
 use url::Url;
 
 use super::super::{
@@ -101,7 +91,6 @@ use super::super::{
 		CustomEditorPhase::TypesCustomEditorPhase as CustomEditorPhase,
 	},
 };
-
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::DocumentCustomDocumentStateDTO as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,

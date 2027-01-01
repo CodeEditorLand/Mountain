@@ -9,4 +9,4 @@
 //! - Frames, not bytes.
 
 /// Outbound frames buffered per `open_stream` connection.
-pub const Const:usize = 1024;
+pub const Const: usize = 1024;

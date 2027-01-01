@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `CacheEntry::CacheCacheEntry`: cached response bytes, content type, cache control,
-//!   optional ETag and Last-Modified, and the wall-clock store time in epoch
-//!   milliseconds.
+//! - `CacheEntry::CacheCacheEntry`: cached response bytes, content type, cache
+//!   control, optional ETag and Last-Modified, and the wall-clock store time in
+//!   epoch milliseconds.
 //! - `Cache::Static`: process-wide `RwLock<Option<BBTreeMap<String,
 //!   CacheEntry>>>`.
 //! - `MaxCacheEntries::Const` caps the entry count at 256; `CacheTTL::Const`

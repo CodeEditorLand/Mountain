@@ -19,38 +19,34 @@
 /// Returns `Ok(())` on both success and failure; a failure is logged as a
 /// warning and the workbench continues in degraded mode.
 pub async fn Fn(
-    ApplicationHandle:&tauri::AppHandle,
+	ApplicationHandle: &tauri::AppHandle,
 
-    Environment:&std::sync::Arc<MountainEnvironment>,
+	Environment: &std::sync::Arc<MountainEnvironment>,
 ) -> Result<(), String> {
+	match InitializeGrove(ApplicationHandle, Environment).await {
+		Ok(()) => {
+			crate::dev_log!(
+				"grove",
+				"[Grove] [Start] Grove sidecar started successfully."
+			);
 
-    match InitializeGrove(ApplicationHandle, Environment).await {
-        Ok(()) => {
-            crate::dev_log!(
-                "grove",
+			Ok(())
+		},
 
-                "[Grove] [Start] Grove sidecar started successfully."
-            );
+		Err(e) => {
+			crate::dev_log!(
+				"grove",
+				"warn: [Grove] [Start] Grove unavailable (degraded mode): {}",
+				e
+			);
 
-            Ok(())
-        },
-
-        Err(e) => {
-            crate::dev_log!(
-                "grove",
-
-                "warn: [Grove] [Start] Grove unavailable (degraded mode): {}",
-
-                e
-            );
-
-            Ok(()) // Graceful degradation - workbench works without Grove
-        },
-    }
+			Ok(()) // Graceful degradation - workbench works without Grove
+		},
+	}
 }
 
 use crate::{
-    Environment::MountainEnvironment::MountainEnvironment,
-    ProcessManagement::GroveManagement::Lifecycle::InitializeGrove::Fn as InitializeGrove,
-    dev_log,
+	Environment::MountainEnvironment::MountainEnvironment,
+	ProcessManagement::GroveManagement::Lifecycle::InitializeGrove::Fn as InitializeGrove,
+	dev_log,
 };

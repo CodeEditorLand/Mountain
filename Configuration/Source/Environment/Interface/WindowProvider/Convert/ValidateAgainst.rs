@@ -5,8 +5,7 @@
 /// The failure message is borrowed until a rule actually fails, and compiled
 /// `pattern` regexes come from the shared bounded `Hosted::Regex::Cache`, so
 /// the common valid-input keystroke compiles nothing.
-pub(crate) fn Fn(Validator:&Value, Input:&str) -> Option<(String, u8)> {
-
+pub(crate) fn Fn(Validator: &Value, Input: &str) -> Option<(String, u8)> {
 	let Object = Validator.as_object()?;
 
 	let Message = Object
@@ -32,9 +31,7 @@ pub(crate) fn Fn(Validator:&Value, Input:&str) -> Option<(String, u8)> {
 	}
 
 	if Object.get("required").and_then(Value::as_bool).unwrap_or(false)
-
 		&& Input.trim().is_empty()
-
 	{
 		return Some((Message.to_string(), Severity));
 	}
@@ -43,7 +40,6 @@ pub(crate) fn Fn(Validator:&Value, Input:&str) -> Option<(String, u8)> {
 		if !Hosted::Regex::Cache::Fn(Pattern)
 			.map(|Compiled| Compiled.is_match(Input))
 			.unwrap_or(false)
-
 		{
 			return Some((Message.to_string(), Severity));
 		}
@@ -52,20 +48,15 @@ pub(crate) fn Fn(Validator:&Value, Input:&str) -> Option<(String, u8)> {
 	None
 }
 
-
 use Common::{
 	Configuration::{DTO::Overrides, Provider::ConfigurationProvider as _},
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Window,
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
 
 use super::super::super::super::MountainEnvironment::{

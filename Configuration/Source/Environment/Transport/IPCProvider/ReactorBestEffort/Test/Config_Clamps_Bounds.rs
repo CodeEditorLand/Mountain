@@ -4,8 +4,9 @@
 //!
 //! - `Configuration::default()` MUST be 256 per-sidecar jobs, 64 gap entries, a
 //!   2-attempt policy and a fixed 25 ms backoff.
-//! - `Configuration::new` MUST clamp zero capacities to one, oversize capacities to
-//!   their maxima, and delegate attempt clamping to `RetryPolicy`.
+//! - `Configuration::new` MUST clamp zero capacities to one, oversize
+//!   capacities to their maxima, and delegate attempt clamping to
+//!   `RetryPolicy`.
 //!
 //! ## Limits
 //!
@@ -20,7 +21,6 @@ use super::super::Configuration;
 
 #[test]
 fn Config_Defaults_And_Clamps_Capacities() {
-
 	let default = Configuration::default();
 
 	assert_eq!(default.per_sidecar_capacity, 256);
@@ -39,7 +39,8 @@ fn Config_Defaults_And_Clamps_Capacities() {
 
 	assert_eq!(zero.policy.max_attempts(), 1);
 
-	let huge = Configuration::new(usize::MAX, usize::MAX, RetryPolicy::new(999));
+	let huge =
+		Configuration::new(usize::MAX, usize::MAX, RetryPolicy::new(999));
 
 	assert_eq!(huge.per_sidecar_capacity, 4096);
 

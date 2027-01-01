@@ -14,21 +14,20 @@
 /// request. Returns the first accepted row as a detail-shaped body, or `None`
 /// when no row is accepted or the registry cannot be read.
 pub(in crate::ExtensionManagement::Gallery) async fn Fn(
-	Publisher:&str,
+	Publisher: &str,
 
-	Name:&str,
+	Name: &str,
 
-	Preferred:&str,
+	Preferred: &str,
 
-	Options:&Query_Options::OptionsQuery_Options,
+	Options: &Query_Options::OptionsQuery_Options,
 ) -> Option<Value> {
-
-	const Page_Size:usize = 100;
+	const Page_Size: usize = 100;
 
 	// 40 pages cover 4000 versions, well above any registry extension today.
-	const Max_Pages:usize = 40;
+	const Max_Pages: usize = 40;
 
-	let Platforms:Vec<&str> = match Preferred {
+	let Platforms: Vec<&str> = match Preferred {
 		"universal" | "" => vec!["universal"],
 
 		Other => vec![Other, "universal"],
@@ -46,7 +45,6 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 				Err(Error) => {
 					dev_log!(
 						"extensions",
-
 						"gallery: version history request failed for \
 						 {Publisher}.{Name}: {Error}"
 					);
@@ -58,7 +56,6 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 			if !Response.status().is_success() {
 				dev_log!(
 					"extensions",
-
 					"gallery: version history for {Publisher}.{Name} \
 					 answered {}",
 					Response.status()
@@ -67,7 +64,7 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 				break;
 			}
 
-			let Body:Value = match Response.json().await {
+			let Body: Value = match Response.json().await {
 				Ok(Body) => Body,
 
 				Err(_) => break,
@@ -90,14 +87,12 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 					.get("targetPlatform")
 					.and_then(Value::as_str)
 					.unwrap_or("universal")
-
 					!= Platform
 				{
 					continue;
 				}
 
 				let Some(Version) = Row.get("version").and_then(Value::as_str)
-
 				else {
 					continue;
 				};
@@ -110,23 +105,22 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 					.and_then(Value::as_str)
 					.unwrap_or("")
 					.is_empty()
-
 				{
 					continue;
 				}
 
-				let mut Candidates:Vec<Version_Candidate::CandidateVersion_Candidate> = Vec::new();
+				let mut Candidates: Vec<
+					Version_Candidate::CandidateVersion_Candidate,
+				> = Vec::new();
 
 				Push_Candidate::Fn(&mut Candidates, Version, Row);
 
 				if Candidates
 					.iter()
 					.any(|Candidate| Candidate_Accepted::Fn(Candidate, Options))
-
 				{
 					dev_log!(
 						"extensions",
-
 						"gallery: version history picked {Publisher}.{Name} \
 						 v{Version} for platform {Platform}"
 					);
@@ -137,7 +131,6 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 
 			let Total =
 				Body.get("totalSize").and_then(Value::as_u64).unwrap_or(0)
-
 					as usize;
 
 			Offset += Rows.len();
@@ -154,20 +147,18 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 /// Builds one `/-/query` page URL for an extension's full version history on
 /// one target platform.
 fn Page_URL(
-	Publisher:&str,
+	Publisher: &str,
 
-	Name:&str,
+	Name: &str,
 
-	Platform:&str,
+	Platform: &str,
 
-	Offset:usize,
+	Offset: usize,
 
-	Page_Size:usize,
+	Page_Size: usize,
 ) -> Option<String> {
-
 	let mut Url = url::Url::parse(&format!(
 		"{}/-/query",
-
 		Common::Probe::Gallery::Service()
 	))
 	.ok()?;

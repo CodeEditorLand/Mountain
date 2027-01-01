@@ -1,8 +1,7 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Dispatch::Arguments::ID_Of::Fn: ID_Of
 
 /// Extracts an identifier from a string or `{ id | name }` object.
-pub fn Fn(Value:&Value) -> Option<String> {
-
+pub fn Fn(Value: &Value) -> Option<String> {
 	match Value {
 		Value::String(ID) if !ID.is_empty() => Some(ID.clone()),
 

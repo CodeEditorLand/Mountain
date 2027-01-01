@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `WebviewProviderWebviewLifecycleState`: serializable webview lifecycle state with variants `Unloaded`,
-//!   `Loading`, `Loaded`, `Visible`, `Hidden` and `Disposed`.
+//! - `WebviewProviderWebviewLifecycleState`: serializable webview lifecycle
+//!   state with variants `Unloaded`, `Loading`, `Loaded`, `Visible`, `Hidden`
+//!   and `Disposed`.
 //! - `MUST` serialize variant names as written (derive, no rename).
 //!
 //! ## Limits
@@ -16,7 +17,6 @@
 /// Loaded → Visible / Hidden → Disposed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum WebviewProviderWebviewLifecycleState {
-
 	/// Webview has been created but no content is loaded yet.
 	Unloaded,
 

@@ -10,9 +10,9 @@
 //!   JSON and returns the remote name from `RemoteAuthority::Name` (the
 //!   authority prefix before the first `+`, upstream `getRemoteName`), or JSON
 //!   null when no remote authority is configured.
-//! - `envremoteName` (`ImplSurface`) implements `Surface::Projection::Contract::Surface`
-//!   under `Surface_Generated`: `Handle(Args)` delegates to
-//!   `Effect::Resolve::Fn`.
+//! - `envremoteName` (`ImplSurface`) implements
+//!   `Surface::Projection::Contract::Surface` under `Surface_Generated`:
+//!   `Handle(Args)` delegates to `Effect::Resolve::Fn`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
 //!
 //! ## Limits

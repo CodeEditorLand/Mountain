@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Document::RPCRangeDTO::New: New
 
 impl DocumentRPCRangeDTORowType {
-
 	/// Creates a new `Struct` with validation.
 	///
 	/// # Errors
@@ -10,19 +9,18 @@ impl DocumentRPCRangeDTORowType {
 	/// line is after the end line, or the start column is after the end column
 	/// on one line.
 	pub fn New(
-		StartLineNumber:usize,
+		StartLineNumber: usize,
 
-		StartColumn:usize,
+		StartColumn: usize,
 
-		EndLineNumber:usize,
+		EndLineNumber: usize,
 
-		EndColumn:usize,
+		EndColumn: usize,
 	) -> Result<Self, String> {
 		// Validate line numbers
 		if StartLineNumber > MaxLineNumber || EndLineNumber > MaxLineNumber {
 			return Err(format!(
 				"Line numbers exceed maximum of {}",
-
 				MaxLineNumber
 			));
 		}
@@ -31,7 +29,6 @@ impl DocumentRPCRangeDTORowType {
 		if StartColumn > MaxColumnNumber || EndColumn > MaxColumnNumber {
 			return Err(format!(
 				"Column numbers exceed maximum of {}",
-
 				MaxColumnNumber
 			));
 		}
@@ -57,7 +54,7 @@ impl DocumentRPCRangeDTORowType {
 use serde::Deserialize;
 
 use crate::ApplicationState::DTO::Document::RPCRangeDTO::{
+	DocumentRPCRangeDTORowType,
 	MaxColumnNumber::Const as MaxColumnNumber,
 	MaxLineNumber::Const as MaxLineNumber,
-	DocumentRPCRangeDTORowType,
 };

@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::GetMementoKeysForTarget: GetMementoKeysForTarget
 
 impl StateConfigurationState {
-
 	/// Returns the keys present in `Scope` whose recorded storage target is
 	/// `Target`, ascending. Mirrors VS Code `keys(scope, target)`: records
 	/// whose target metadata has not propagated (untargeted legacy writes or
@@ -9,13 +8,13 @@ impl StateConfigurationState {
 	pub fn GetMementoKeysForTarget(
 		&self,
 
-		Scope:MementoScope,
+		Scope: MementoScope,
 
-		Target:MementoTarget,
+		Target: MementoTarget,
 	) -> Vec<String> {
 		let Present = self.MementoEntries(Scope);
 
-		let mut Keys:Vec<String> = self
+		let mut Keys: Vec<String> = self
 			.MementoChangeRegistry
 			.KeysForTarget(Scope, Target)
 			.into_iter()

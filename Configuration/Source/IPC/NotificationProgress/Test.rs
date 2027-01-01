@@ -22,9 +22,7 @@ use ::Reactor::{
 	Actor::{Outbox, Reactor},
 	Latest,
 };
-
 use serde_json::{Value, json};
-
 use tokio::sync::oneshot;
 
 use super::{
@@ -44,24 +42,22 @@ use super::{
 };
 
 fn Small_Config() -> Configuration {
-
 	Configuration {
-		Window:Duration::from_millis(16),
+		Window: Duration::from_millis(16),
 
-		TtlMs:1000,
+		TtlMs: 1000,
 
-		MaxActive:4,
+		MaxActive: 4,
 
-		MaxHistory:8,
+		MaxHistory: 8,
 
-		CommandCapacity:16,
+		CommandCapacity: 16,
 	}
 }
 
 fn New_Actor(
-	Settings:Configuration,
+	Settings: Configuration,
 ) -> (NotificationProgressActor, Latest<Arc<Status>>) {
-
 	let LatestStatus = Latest::new(Arc::new(Status::default()));
 
 	let Actor = NotificationProgressActor::new(Settings, LatestStatus.clone());
@@ -70,11 +66,10 @@ fn New_Actor(
 }
 
 async fn Wait_For(
-	Collected:&Arc<Mutex<Vec<(String, Value)>>>,
+	Collected: &Arc<Mutex<Vec<(String, Value)>>>,
 
-	Predicate:impl Fn(&[(String, Value)]) -> bool,
+	Predicate: impl Fn(&[(String, Value)]) -> bool,
 ) {
-
 	tokio::time::timeout(Duration::from_secs(2), async {
 		loop {
 			if {
@@ -93,30 +88,28 @@ async fn Wait_For(
 }
 
 async fn Begin(
-	Actor:&mut NotificationProgressActor,
+	Actor: &mut NotificationProgressActor,
 
-	ID:&str,
+	ID: &str,
 
-	Title:&str,
+	Title: &str,
 
-	Cancellable:bool,
+	Cancellable: bool,
 
-	Now:u64,
+	Now: u64,
 ) -> (BeginOutcome, Vec<Event>) {
-
 	let (Reply, Applied) = oneshot::channel();
 
 	let mut Out = Outbox::<Event>::new();
 
 	Actor.handle(
 		Command::Begin {
-			ID:ID.to_string(),
-			Title:Title.to_string(),
+			ID: ID.to_string(),
+			Title: Title.to_string(),
 			Cancellable,
 			Now,
 			Reply,
 		},
-
 		&mut Out,
 	);
 
@@ -124,30 +117,28 @@ async fn Begin(
 }
 
 async fn Update(
-	Actor:&mut NotificationProgressActor,
+	Actor: &mut NotificationProgressActor,
 
-	ID:&str,
+	ID: &str,
 
-	Message:&str,
+	Message: &str,
 
-	Increment:f64,
+	Increment: f64,
 
-	Now:u64,
+	Now: u64,
 ) -> (UpdateOutcome, Vec<Event>) {
-
 	let (Reply, Applied) = oneshot::channel();
 
 	let mut Out = Outbox::<Event>::new();
 
 	Actor.handle(
 		Command::Update {
-			ID:ID.to_string(),
-			Message:Message.to_string(),
+			ID: ID.to_string(),
+			Message: Message.to_string(),
 			Increment,
 			Now,
 			Reply,
 		},
-
 		&mut Out,
 	);
 
@@ -155,62 +146,57 @@ async fn Update(
 }
 
 async fn End(
-	Actor:&mut NotificationProgressActor,
+	Actor: &mut NotificationProgressActor,
 
-	ID:&str,
+	ID: &str,
 
-	Now:u64,
+	Now: u64,
 ) -> (EndOutcome, Vec<Event>) {
-
 	let (Reply, Applied) = oneshot::channel();
 
 	let mut Out = Outbox::<Event>::new();
 
-	Actor.handle(Command::End { ID:ID.to_string(), Now, Reply }, &mut Out);
+	Actor.handle(Command::End { ID: ID.to_string(), Now, Reply }, &mut Out);
 
 	(Applied.await.expect("end reply"), Out.into_iter().collect())
 }
 
 async fn Cancel(
-	Actor:&mut NotificationProgressActor,
+	Actor: &mut NotificationProgressActor,
 
-	ID:&str,
+	ID: &str,
 
-	Now:u64,
+	Now: u64,
 ) -> (CancelOutcome, Vec<Event>) {
-
 	let (Reply, Applied) = oneshot::channel();
 
 	let mut Out = Outbox::<Event>::new();
 
-	Actor.handle(Command::Cancel { ID:ID.to_string(), Now, Reply }, &mut Out);
+	Actor.handle(Command::Cancel { ID: ID.to_string(), Now, Reply }, &mut Out);
 
 	(Applied.await.expect("cancel reply"), Out.into_iter().collect())
 }
 
 fn Flush_Due(
-	Actor:&mut NotificationProgressActor,
+	Actor: &mut NotificationProgressActor,
 
-	ID:&str,
+	ID: &str,
 
-	Generation:u64,
+	Generation: u64,
 
-	Now:u64,
+	Now: u64,
 ) -> Vec<Event> {
-
 	let mut Out = Outbox::<Event>::new();
 
 	Actor.handle(
-		Command::FlushDue { ID:ID.to_string(), Generation, Now },
-
+		Command::FlushDue { ID: ID.to_string(), Generation, Now },
 		&mut Out,
 	);
 
 	Out.into_iter().collect()
 }
 
-async fn Shutdown(Actor:&mut NotificationProgressActor) -> ShutdownOutcome {
-
+async fn Shutdown(Actor: &mut NotificationProgressActor) -> ShutdownOutcome {
 	let (Reply, Applied) = oneshot::channel();
 
 	let mut Out = Outbox::<Event>::new();
@@ -222,13 +208,15 @@ async fn Shutdown(Actor:&mut NotificationProgressActor) -> ShutdownOutcome {
 
 #[tokio::test]
 async fn BeginEmitsExactLegacyPayload() {
-
 	let (mut Actor, LatestStatus) = New_Actor(Small_Config());
 
 	let (Outcome, Events) =
 		Begin(&mut Actor, "progress-1", "Indexing", true, 1000).await;
 
-	assert_eq!(Outcome, BeginOutcome::Started { Generation:1, Evicted:false });
+	assert_eq!(
+		Outcome,
+		BeginOutcome::Started { Generation: 1, Evicted: false }
+	);
 
 	assert_eq!(Events.len(), 1);
 
@@ -266,7 +254,6 @@ async fn BeginEmitsExactLegacyPayload() {
 
 #[tokio::test]
 async fn UpdatesCoalesceWithinWindowAndFlushOnTimer() {
-
 	let (mut Actor, LatestStatus) = New_Actor(Small_Config());
 
 	Begin(&mut Actor, "progress-2", "Indexing", false, 1000).await;
@@ -274,7 +261,7 @@ async fn UpdatesCoalesceWithinWindowAndFlushOnTimer() {
 	let (First, Events) =
 		Update(&mut Actor, "progress-2", "Indexing", 0.25, 1010).await;
 
-	assert_eq!(First, UpdateOutcome::Queued { Generation:1 });
+	assert_eq!(First, UpdateOutcome::Queued { Generation: 1 });
 
 	assert_eq!(Events.len(), 1);
 
@@ -288,7 +275,7 @@ async fn UpdatesCoalesceWithinWindowAndFlushOnTimer() {
 	let (Second, Events) =
 		Update(&mut Actor, "progress-2", "Scanning", 0.5, 1012).await;
 
-	assert_eq!(Second, UpdateOutcome::Merged { Generation:1 });
+	assert_eq!(Second, UpdateOutcome::Merged { Generation: 1 });
 
 	assert!(Events.is_empty());
 
@@ -335,7 +322,7 @@ async fn UpdatesCoalesceWithinWindowAndFlushOnTimer() {
 	let (Deduped, Events) =
 		Update(&mut Actor, "progress-2", "Scanning", 0.0, 1030).await;
 
-	assert_eq!(Deduped, UpdateOutcome::Deduped { Generation:1 });
+	assert_eq!(Deduped, UpdateOutcome::Deduped { Generation: 1 });
 
 	assert!(Events.is_empty());
 
@@ -345,14 +332,13 @@ async fn UpdatesCoalesceWithinWindowAndFlushOnTimer() {
 	let (Queued, Events) =
 		Update(&mut Actor, "progress-2", "Done", 0.0, 1031).await;
 
-	assert_eq!(Queued, UpdateOutcome::Queued { Generation:1 });
+	assert_eq!(Queued, UpdateOutcome::Queued { Generation: 1 });
 
 	assert!(matches!(&Events[0], Event::ArmFlush { .. }));
 }
 
 #[tokio::test]
 async fn EndFlushesPendingUpdateBeforeEnd() {
-
 	let (mut Actor, LatestStatus) = New_Actor(Small_Config());
 
 	Begin(&mut Actor, "progress-3", "Indexing", false, 1000).await;
@@ -360,11 +346,11 @@ async fn EndFlushesPendingUpdateBeforeEnd() {
 	let (Queued, _) =
 		Update(&mut Actor, "progress-3", "Almost", 0.5, 1010).await;
 
-	assert_eq!(Queued, UpdateOutcome::Queued { Generation:1 });
+	assert_eq!(Queued, UpdateOutcome::Queued { Generation: 1 });
 
 	let (Ended, Events) = End(&mut Actor, "progress-3", 1020).await;
 
-	assert_eq!(Ended, EndOutcome::Ended { Generation:1, Flushed:true });
+	assert_eq!(Ended, EndOutcome::Ended { Generation: 1, Flushed: true });
 
 	assert_eq!(Events.len(), 2);
 
@@ -419,7 +405,6 @@ async fn EndFlushesPendingUpdateBeforeEnd() {
 
 #[tokio::test]
 async fn UnknownIDsReturnPassthroughWithoutEvents() {
-
 	let (mut Actor, LatestStatus) = New_Actor(Small_Config());
 
 	let (Updated, Events) = Update(&mut Actor, "missing", "x", 1.0, 1000).await;
@@ -451,9 +436,8 @@ async fn UnknownIDsReturnPassthroughWithoutEvents() {
 
 #[tokio::test]
 async fn ExpiredItemsFlushPendingAndEmitEnd() {
-
 	let (mut Actor, LatestStatus) =
-		New_Actor(Configuration { TtlMs:1000, ..Small_Config() });
+		New_Actor(Configuration { TtlMs: 1000, ..Small_Config() });
 
 	Begin(&mut Actor, "progress-4", "Indexing", false, 0).await;
 
@@ -462,7 +446,10 @@ async fn ExpiredItemsFlushPendingAndEmitEnd() {
 	let (Started, Events) =
 		Begin(&mut Actor, "progress-5", "Next", false, 2000).await;
 
-	assert_eq!(Started, BeginOutcome::Started { Generation:2, Evicted:false });
+	assert_eq!(
+		Started,
+		BeginOutcome::Started { Generation: 2, Evicted: false }
+	);
 
 	// Expiry of progress-4 emits its pending update, then an Expired end,
 	// before the new begin event.
@@ -512,9 +499,8 @@ async fn ExpiredItemsFlushPendingAndEmitEnd() {
 
 #[tokio::test]
 async fn MaxActiveEvictsOldestWithEndEvent() {
-
 	let (mut Actor, LatestStatus) =
-		New_Actor(Configuration { MaxActive:2, ..Small_Config() });
+		New_Actor(Configuration { MaxActive: 2, ..Small_Config() });
 
 	Begin(&mut Actor, "a", "A", false, 1).await;
 
@@ -522,7 +508,7 @@ async fn MaxActiveEvictsOldestWithEndEvent() {
 
 	let (Started, Events) = Begin(&mut Actor, "c", "C", false, 3).await;
 
-	assert_eq!(Started, BeginOutcome::Started { Generation:3, Evicted:true });
+	assert_eq!(Started, BeginOutcome::Started { Generation: 3, Evicted: true });
 
 	assert_eq!(Events.len(), 2);
 
@@ -533,7 +519,7 @@ async fn MaxActiveEvictsOldestWithEndEvent() {
 			if Payload["id"] == json!("a")
 	));
 
-	assert!(matches!(&Events[1], Event::Emit { Kind:EmitKind::Begin, .. }));
+	assert!(matches!(&Events[1], Event::Emit { Kind: EmitKind::Begin, .. }));
 
 	let Status = LatestStatus.borrow().clone();
 
@@ -552,7 +538,6 @@ async fn MaxActiveEvictsOldestWithEndEvent() {
 
 #[tokio::test]
 async fn CancelFlushesPendingAndRecordsHistory() {
-
 	let (mut Actor, LatestStatus) = New_Actor(Small_Config());
 
 	Begin(&mut Actor, "progress-6", "Indexing", true, 1000).await;
@@ -561,11 +546,11 @@ async fn CancelFlushesPendingAndRecordsHistory() {
 
 	let (Cancelled, Events) = Cancel(&mut Actor, "progress-6", 1011).await;
 
-	assert_eq!(Cancelled, CancelOutcome::Cancelled { Generation:1 });
+	assert_eq!(Cancelled, CancelOutcome::Cancelled { Generation: 1 });
 
 	assert_eq!(Events.len(), 2);
 
-	assert!(matches!(&Events[0], Event::Emit { Kind:EmitKind::Update, .. }));
+	assert!(matches!(&Events[0], Event::Emit { Kind: EmitKind::Update, .. }));
 
 	assert!(matches!(
 		&Events[1],
@@ -585,7 +570,6 @@ async fn CancelFlushesPendingAndRecordsHistory() {
 
 #[tokio::test]
 async fn ShutdownClearsStateAndRefusesFurtherWrites() {
-
 	let (mut Actor, LatestStatus) = New_Actor(Small_Config());
 
 	Begin(&mut Actor, "progress-7", "Indexing", false, 1000).await;
@@ -598,16 +582,15 @@ async fn ShutdownClearsStateAndRefusesFurtherWrites() {
 
 	Actor.handle(Command::Shutdown { Reply }, &mut Out);
 
-	let Events:Vec<Event> = Out.into_iter().collect();
+	let Events: Vec<Event> = Out.into_iter().collect();
 
 	assert_eq!(
 		Applied.await.expect("shutdown reply"),
-
-		ShutdownOutcome::Closed { Active:1, Pending:1 }
+		ShutdownOutcome::Closed { Active: 1, Pending: 1 }
 	);
 
 	assert!(Events.iter().any(|Event| {
-		matches!(Event, Event::Shutdown { Active:1, Pending:1 })
+		matches!(Event, Event::Shutdown { Active: 1, Pending: 1 })
 	}));
 
 	assert_eq!(Shutdown(&mut Actor).await, ShutdownOutcome::AlreadyClosed);
@@ -655,9 +638,8 @@ async fn ShutdownClearsStateAndRefusesFurtherWrites() {
 
 #[tokio::test]
 async fn HistoryIsBounded() {
-
 	let (mut Actor, LatestStatus) =
-		New_Actor(Configuration { MaxHistory:2, ..Small_Config() });
+		New_Actor(Configuration { MaxHistory: 2, ..Small_Config() });
 
 	for (Index, ID) in ["h1", "h2", "h3"].into_iter().enumerate() {
 		let Now = 1000 + Index as u64;
@@ -671,7 +653,7 @@ async fn HistoryIsBounded() {
 
 	assert_eq!(Status.History.len(), 2);
 
-	let IDs:Vec<&str> =
+	let IDs: Vec<&str> =
 		Status.History.iter().map(|Entry| Entry.ID.as_str()).collect();
 
 	assert_eq!(IDs, vec!["h2", "h3"]);
@@ -679,19 +661,18 @@ async fn HistoryIsBounded() {
 
 #[tokio::test]
 async fn RestartedIDFlushesAndEndsOldGeneration() {
-
 	let (mut Actor, LatestStatus) = New_Actor(Small_Config());
 
 	let (First, _) = Begin(&mut Actor, "progress-9", "One", false, 1000).await;
 
-	assert_eq!(First, BeginOutcome::Started { Generation:1, Evicted:false });
+	assert_eq!(First, BeginOutcome::Started { Generation: 1, Evicted: false });
 
 	Update(&mut Actor, "progress-9", "Pending", 0.3, 1001).await;
 
 	let (Restarted, Events) =
 		Begin(&mut Actor, "progress-9", "Two", false, 1002).await;
 
-	assert_eq!(Restarted, BeginOutcome::Restarted { Generation:2 });
+	assert_eq!(Restarted, BeginOutcome::Restarted { Generation: 2 });
 
 	assert_eq!(Events.len(), 3);
 
@@ -702,7 +683,7 @@ async fn RestartedIDFlushesAndEndsOldGeneration() {
 			if Payload["increment"] == json!(0.3)
 	));
 
-	assert!(matches!(&Events[1], Event::Emit { Kind:EmitKind::End, .. }));
+	assert!(matches!(&Events[1], Event::Emit { Kind: EmitKind::End, .. }));
 
 	assert!(matches!(
 		&Events[2],
@@ -733,29 +714,27 @@ async fn RestartedIDFlushesAndEndsOldGeneration() {
 
 #[tokio::test]
 async fn HandleFacadeCoalescesAndFlushesThroughTimer() {
-
-	let Collected:Arc<Mutex<Vec<(String, Value)>>> =
+	let Collected: Arc<Mutex<Vec<(String, Value)>>> =
 		Arc::new(Mutex::new(Vec::new()));
 
 	let Sink = Arc::clone(&Collected);
 
-	let Emitter:Emitter = Arc::new(move |Channel:&str, Payload:Value| {
+	let Emitter: Emitter = Arc::new(move |Channel: &str, Payload: Value| {
 		Sink.lock().expect("emitter lock").push((Channel.to_string(), Payload));
 	});
 
 	let State = Handle::With_Emitter(
 		Configuration {
-			Window:Duration::from_millis(10),
+			Window: Duration::from_millis(10),
 
-			TtlMs:60_000,
+			TtlMs: 60_000,
 
-			MaxActive:8,
+			MaxActive: 8,
 
-			MaxHistory:8,
+			MaxHistory: 8,
 
-			CommandCapacity:16,
+			CommandCapacity: 16,
 		},
-
 		Emitter,
 	);
 
@@ -763,19 +742,16 @@ async fn HandleFacadeCoalescesAndFlushesThroughTimer() {
 		State
 			.Begin("progress-10".to_string(), "Indexing".to_string(), false)
 			.await,
-
 		Some(BeginOutcome::Started { .. })
 	));
 
 	assert!(matches!(
 		State.Update("progress-10".to_string(), "One".to_string(), 0.25).await,
-
 		Some(UpdateOutcome::Queued { .. })
 	));
 
 	assert!(matches!(
 		State.Update("progress-10".to_string(), "Two".to_string(), 0.25).await,
-
 		Some(UpdateOutcome::Merged { .. })
 	));
 
@@ -783,9 +759,7 @@ async fn HandleFacadeCoalescesAndFlushesThroughTimer() {
 		Events.iter().any(|(Channel, Payload)| {
 			Channel == "sky://notification/progress-update"
 				&& Payload["id"] == json!("progress-10")
-
 				&& Payload["increment"] == json!(0.5)
-
 				&& Payload["message"] == json!("Two")
 		})
 	})
@@ -793,8 +767,7 @@ async fn HandleFacadeCoalescesAndFlushesThroughTimer() {
 
 	assert!(matches!(
 		State.End("progress-10".to_string()).await,
-
-		Some(EndOutcome::Ended { Flushed:false, .. })
+		Some(EndOutcome::Ended { Flushed: false, .. })
 	));
 
 	Wait_For(&Collected, |Events| {
@@ -837,7 +810,6 @@ async fn HandleFacadeCoalescesAndFlushesThroughTimer() {
 
 	assert!(matches!(
 		State.Shutdown().await,
-
 		Some(ShutdownOutcome::Closed { .. })
 	));
 }

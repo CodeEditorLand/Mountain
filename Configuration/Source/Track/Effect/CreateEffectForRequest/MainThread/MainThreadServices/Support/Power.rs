@@ -4,7 +4,8 @@
 //!
 //! - `Probes`: OS idle/battery/thermal/lock probes (`SystemIdleSeconds::Fn`,
 //!   `IsOnBatteryPower::Fn`, `CurrentThermalState::Fn`, `IsScreenLocked::Fn`).
-//! - `PowerSnapshot::PowerPowerSnapshot`: last observed battery/lock/thermal state.
+//! - `PowerSnapshot::PowerPowerSnapshot`: last observed battery/lock/thermal
+//!   state.
 //! - `PowerNotify`: process-wide suspend/resume notification (`Register::Fn`,
 //!   `Take::Fn`).
 //! - `PublishPowerSnapshot::Fn`: emits changed power events to the extension

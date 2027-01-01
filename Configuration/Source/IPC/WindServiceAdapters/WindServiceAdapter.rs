@@ -37,9 +37,8 @@ pub mod GetConfigurationService;
 
 /// Factory for Wind's service interfaces over Mountain's runtime.
 pub struct WindServiceAdaptersWindServiceAdapter {
-
 	/// Runtime whose environment resolves the required providers.
-	pub(in crate::IPC::WindServiceAdapters) runtime:Arc<ApplicationRunTime>,
+	pub(in crate::IPC::WindServiceAdapters) runtime: Arc<ApplicationRunTime>,
 }
 
 use std::sync::Arc;
@@ -56,7 +55,10 @@ use Common::{
 use crate::{
 	IPC::WindServiceAdapters::{
 		MountainSandboxConfiguration::WindServiceAdaptersMountainSandboxConfiguration as MountainSandboxConfiguration,
-		Types::{OSInfo::TypesOSInfo as OSInfo, Profiles::TypesProfiles as Profiles},
+		Types::{
+			OSInfo::TypesOSInfo as OSInfo,
+			Profiles::TypesProfiles as Profiles,
+		},
 		WindConfigurationService::WindServiceAdaptersWindConfigurationService as WindConfigurationService,
 		WindDesktopConfiguration::WindServiceAdaptersWindDesktopConfiguration as WindDesktopConfiguration,
 		WindEnvironmentService::WindServiceAdaptersWindEnvironmentService as WindEnvironmentService,

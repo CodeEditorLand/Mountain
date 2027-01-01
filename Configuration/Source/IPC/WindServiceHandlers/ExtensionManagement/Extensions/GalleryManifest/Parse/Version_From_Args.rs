@@ -3,9 +3,8 @@
 /// The version one download/manifest argument names: a bare string in the
 /// second slot or the `version` field of an extension envelope.
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest) fn Fn(
-	Arguments:&[Value],
+	Arguments: &[Value],
 ) -> String {
-
 	match Arguments.get(1) {
 		Some(Value::String(Version)) => Version.clone(),
 

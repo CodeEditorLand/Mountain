@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl DebugDebugStateRow {
-
 	/// Returns the focused debug session id, if one is recorded.
 	pub fn GetActiveDebugSessionID(&self) -> Option<String> {
 		self.ActiveDebugSessionID.lock().clone()
@@ -11,7 +10,6 @@ impl DebugDebugStateRow {
 
 #[cfg(feature = "ReactorDebug")]
 impl DebugDebugStateRow {
-
 	/// Returns the focused debug session id, if one is recorded.
 	pub fn GetActiveDebugSessionID(&self) -> Option<String> {
 		self.Sessions.Read(|Snapshot| Snapshot.ActiveDebugSessionID.clone())
@@ -19,9 +17,9 @@ impl DebugDebugStateRow {
 }
 
 use std::sync::{
-		Arc,
-		atomic::{AtomicU64, Ordering},
-	};
+	Arc,
+	atomic::{AtomicU64, Ordering},
+};
 
 use parking_lot::Mutex;
 

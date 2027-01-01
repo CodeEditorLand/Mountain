@@ -2,7 +2,6 @@
 
 /// Clears the local resource entries.
 pub fn Fn() -> Result<(), String> {
-
 	let Store = super::Open::Fn()?;
 
 	Store

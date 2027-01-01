@@ -9,4 +9,4 @@
 //! - Static segment only.
 
 /// Method segment.
-pub const Const:&str = "$executeCommand";
+pub const Const: &str = "$executeCommand";

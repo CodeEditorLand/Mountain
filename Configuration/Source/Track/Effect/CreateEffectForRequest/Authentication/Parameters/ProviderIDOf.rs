@@ -2,8 +2,7 @@
 
 /// Reads the provider id from a named `id`/`providerId` field or positional
 /// index `0`.
-pub(in super::super) fn Fn(Parameters:&Value) -> String {
-
+pub(in super::super) fn Fn(Parameters: &Value) -> String {
 	Parameters
 		.get("providerId")
 		.or_else(|| Parameters.get("id"))

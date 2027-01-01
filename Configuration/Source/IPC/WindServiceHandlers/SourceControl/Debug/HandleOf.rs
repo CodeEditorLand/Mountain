@@ -11,8 +11,7 @@
 
 /// Reads a numeric handle from a number, numeric string or `{ handle }`
 /// wrapper.
-pub(super) fn Fn(Value:&Value) -> Option<u32> {
-
+pub(super) fn Fn(Value: &Value) -> Option<u32> {
 	match Value {
 		Value::Number(Number) => {
 			Number.as_u64().and_then(|Raw| {

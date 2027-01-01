@@ -1,7 +1,6 @@
 //! # LibraryMountain::Environment::Runtime::TestProvider::Methods::Runs::StoreTestResults: leaf
 
 impl MountainEnvironment {
-
 	/// Inserts per-test results into an active run, keyed by test identifier.
 	///
 	/// # Errors
@@ -10,9 +9,9 @@ impl MountainEnvironment {
 	pub(crate) async fn StoreTestResults(
 		&self,
 
-		RunIdentifier:&str,
+		RunIdentifier: &str,
 
-		Results:Vec<TestResult::TestProviderTestResultRowType>,
+		Results: Vec<TestResult::TestProviderTestResultRowType>,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		#[cfg(not(feature = "ReactorTestProvider"))]
 		let Outcome = {
@@ -32,7 +31,7 @@ impl MountainEnvironment {
 
 				None => {
 					Err(Error_Common::ErrorCommon::TestRunNotFound {
-						RunIdentifier:RunIdentifier.to_string(),
+						RunIdentifier: RunIdentifier.to_string(),
 					})
 				},
 			}
@@ -47,7 +46,7 @@ impl MountainEnvironment {
 				Ok(())
 			} else {
 				Err(Error_Common::ErrorCommon::TestRunNotFound {
-					RunIdentifier:RunIdentifier.to_string(),
+					RunIdentifier: RunIdentifier.to_string(),
 				})
 			}
 		};
@@ -65,11 +64,8 @@ use Common::{
 	Testing,
 	Testing::QualityTesting as _,
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
 
 use super::super::super::super::{
@@ -79,7 +75,6 @@ use super::super::super::super::{
 	},
 	TestResult,
 };
-
 use crate::{
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,

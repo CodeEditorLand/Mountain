@@ -12,8 +12,8 @@
 //!   completion to keep renderer RPC frames ordered.
 //! - `MUST` log notification failures and still return `Ok(Value::Null)`
 //!   (mechanism: `match` on the send's `Result`).
-//! - Marks `NativeExtensionHostRPC::MarkActive()` before forwarding: a frame
-//!   on this wire proves Wind installed the Cocoon-backed native extension-host
+//! - Marks `NativeExtensionHostRPC::MarkActive()` before forwarding: a frame on
+//!   this wire proves Wind installed the Cocoon-backed native extension-host
 //!   RPC relay, so the stock renderer's `MainThread*` implementations own the
 //!   ext-host flows (terminal lifecycle/shell notifications included).
 //!
@@ -30,18 +30,15 @@
 /// Relays one binary extension-host message to Cocoon as a fire-and-forget
 /// notification and returns `Value::Null` unconditionally.
 pub async fn Fn(
-	_ApplicationHandle:AppHandle,
+	_ApplicationHandle: AppHandle,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	super::NativeExtensionHostRPC::MarkActive();
 
 	dev_log!(
 		"exthost",
-
 		"cocoon:extensionHostMessage bytes={}",
-
 		M!(Arguments
 		|> First
 		|> Child("data")
@@ -56,9 +53,7 @@ pub async fn Fn(
 
 	match Vine::Client::Dispatch::SendNotification::Fn(
 		"cocoon-main".to_string(),
-
 		"extensionHostMessage".to_string(),
-
 		Payload,
 	)
 	.await
@@ -66,9 +61,7 @@ pub async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"exthost",
-
 				"cocoon:extensionHostMessage forward failed: {}",
-
 				Error
 			);
 		},
@@ -84,5 +77,4 @@ pub async fn Fn(
 }
 
 use serde_json::Value;
-
 use tauri::AppHandle;

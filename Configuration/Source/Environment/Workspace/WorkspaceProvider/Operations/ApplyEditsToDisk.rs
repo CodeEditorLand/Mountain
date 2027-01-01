@@ -3,32 +3,29 @@
 /// Splice a list of `TextEditDTO`-shaped edits into the file at
 /// `URIString`. Edits are applied in **descending** start offset so
 /// each subsequent edit's offsets stay valid. Errors propagate as
-/// `Error::Common::ErrorCommon::FromStandardIOError` for read/write failures and
-/// `Error::Common::ErrorCommon::InvalidArgument` for an unsupported URI scheme.
+/// `Error::Common::ErrorCommon::FromStandardIOError` for read/write failures
+/// and `Error::Common::ErrorCommon::InvalidArgument` for an unsupported URI
+/// scheme.
 pub(crate) async fn Fn(
-	URIString:&str,
+	URIString: &str,
 
-	TextEdits:&[Value],
+	TextEdits: &[Value],
 ) -> Result<(), Error_Common::ErrorCommon> {
-
 	// A `file://` URI must be decoded through `URL::to_file_path` so percent
 	// escapes and the Windows `/C:/...` drive form become a native path; a
 	// bare absolute path is accepted as-is.
-	let RawPath:PathBuf = if URIString.starts_with("file://") {
+	let RawPath: PathBuf = if URIString.starts_with("file://") {
 		crate::VSCode::base::common::uri::URI::file::ToPath::Fn(URIString)
 	} else if URIString.starts_with('/')
-
 		|| (Hosted::Platform::Is_Windows::Const
 			&& Path::new(URIString).is_absolute())
-
 	{
 		PathBuf::from(URIString)
 	} else {
 		return Err(Error_Common::ErrorCommon::InvalidArgument {
-			ArgumentName:"uri".into(),
-			Reason:format!(
+			ArgumentName: "uri".into(),
+			Reason: format!(
 				"ApplyWorkSpaceEdit: unsupported scheme in {}",
-
 				URIString
 			),
 		});
@@ -39,9 +36,7 @@ pub(crate) async fn Fn(
 	let Original = tokio::fs::read_to_string(Path).await.map_err(|Error| {
 		Error_Common::ErrorCommon::FromStandardIOError(
 			Error,
-
 			Path.to_path_buf(),
-
 			"ApplyWorkSpaceEdit.Read",
 		)
 	})?;
@@ -52,7 +47,7 @@ pub(crate) async fn Fn(
 	// semantics on truncated files).
 	let LineOffsets = ComputeLineOffsets::Fn(&Original);
 
-	let mut WithOffsets:Vec<(usize, usize, String)> =
+	let mut WithOffsets: Vec<(usize, usize, String)> =
 		Vec::with_capacity(TextEdits.len());
 
 	for Edit in TextEdits {
@@ -80,9 +75,7 @@ pub(crate) async fn Fn(
 
 		WithOffsets.push((
 			LinePosToOffset::Fn(&LineOffsets, &Original, StartLine, StartChar),
-
 			LinePosToOffset::Fn(&LineOffsets, &Original, EndLine, EndChar),
-
 			NewText,
 		));
 	}
@@ -103,18 +96,14 @@ pub(crate) async fn Fn(
 	// if the process is killed mid-mutation.
 	let TempPath = Path.with_extension(format!(
 		"{}.land-tmp-{}",
-
 		Path.extension().and_then(|E| E.to_str()).unwrap_or("tmp"),
-
 		std::process::id()
 	));
 
 	tokio::fs::write(&TempPath, Mutated.as_bytes()).await.map_err(|Error| {
 		Error_Common::ErrorCommon::FromStandardIOError(
 			Error,
-
 			TempPath.clone(),
-
 			"ApplyWorkSpaceEdit.Write",
 		)
 	})?;
@@ -122,9 +111,7 @@ pub(crate) async fn Fn(
 	tokio::fs::rename(&TempPath, Path).await.map_err(|Error| {
 		Error_Common::ErrorCommon::FromStandardIOError(
 			Error,
-
 			Path.to_path_buf(),
-
 			"ApplyWorkSpaceEdit.Rename",
 		)
 	})?;

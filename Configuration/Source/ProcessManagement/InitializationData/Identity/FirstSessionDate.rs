@@ -21,4 +21,4 @@
 /// unparsable date is `false`), so the fixed 2024-01-01 seed makes that API
 /// value `false`. It is distinct from `environment.isNewAppInstall`, which
 /// tracks the storage marker below.
-pub const Const:&str = "2024-01-01T00:00:00.000Z";
+pub const Const: &str = "2024-01-01T00:00:00.000Z";

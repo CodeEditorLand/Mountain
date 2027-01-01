@@ -2,8 +2,7 @@
 
 /// The cursor always names an entry when the stack is non-empty, and is 0
 /// when the stack is empty.
-pub(crate) fn Fn(State:&NavigationHistoryState) {
-
+pub(crate) fn Fn(State: &NavigationHistoryState) {
 	let History = State.Test_Inner().lock();
 
 	if History.Stack.is_empty() {

@@ -20,9 +20,8 @@
 /// Returns an error if the status cannot be retrieved or serialised.
 #[tauri::command]
 pub async fn MountainIPCGetStatus(
-	app_handle:AppHandle,
+	app_handle: AppHandle,
 ) -> Result<Value, String> {
-
 	let Status =
 		crate::IPC::TauriIPCServer::Server::MountainIPCGetStatus::mountain_ipc_get_status(app_handle)
 			.await
@@ -42,7 +41,6 @@ pub async fn MountainIPCGetStatus(
 }
 
 use serde_json::Value;
-
 use tauri::AppHandle;
 
 use crate::dev_log;

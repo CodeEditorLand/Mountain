@@ -2,8 +2,7 @@
 
 /// Reads the options for a webview registration from a named `options` field
 /// or positional index `Index` (unwrapping a named `args` array when present).
-pub fn Fn(Parameters:&Value, Index:usize) -> Value {
-
+pub fn Fn(Parameters: &Value, Index: usize) -> Value {
 	if let Some(Options) = Parameters.get("options") {
 		return Options.clone();
 	}

@@ -35,16 +35,15 @@
 /// `MethodName` is not matched.
 ///
 /// The returned effect resolves to the storage result or an error string.
-pub fn Fn<R:Runtime>(
-	MethodName:&str,
+pub fn Fn<R: Runtime>(
+	MethodName: &str,
 
-	Parameters:Value,
+	Parameters: Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		"Storage.Get" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Storage::Provider::StorageProviderTrait> =
+				let provider: Arc<dyn Storage::Provider::StorageProviderTrait> =
 					run_time.Environment.Require();
 
 				let key = StringAt(&Parameters, 0);
@@ -59,7 +58,7 @@ pub fn Fn<R:Runtime>(
 
 		"Storage.Set" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Storage::Provider::StorageProviderTrait> =
+				let provider: Arc<dyn Storage::Provider::StorageProviderTrait> =
 					run_time.Environment.Require();
 
 				let key = StringAt(&Parameters, 0);
@@ -78,14 +77,14 @@ pub fn Fn<R:Runtime>(
 		// Cocoon's Memento calls this once at boot to hydrate its cache.
 		"Storage.GetItems" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Storage::Provider::StorageProviderTrait> =
+				let provider: Arc<dyn Storage::Provider::StorageProviderTrait> =
 					run_time.Environment.Require();
 
 				match provider.GetAllStorage(true).await {
 					Ok(State) => {
 						match State.as_object() {
 							Some(Obj) => {
-								let Tuples:Vec<Value> = Obj
+								let Tuples: Vec<Value> = Obj
 									.iter()
 									.map(|(K, V)| {
 										let ValStr = match V {
@@ -106,9 +105,7 @@ pub fn Fn<R:Runtime>(
 					Err(Error) => {
 						dev_log!(
 							"storage",
-
 							"warn: [Storage] Storage.GetItems failed: {:?}",
-
 							Error
 						);
 
@@ -123,7 +120,7 @@ pub fn Fn<R:Runtime>(
 		// or null, and records the extension id as a shared-storage watcher.
 		"initializeExtensionStorage" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Storage::Provider::StorageProviderTrait> =
+				let provider: Arc<dyn Storage::Provider::StorageProviderTrait> =
 					run_time.Environment.Require();
 
 				let shared = BoolAt(&Parameters, 0);
@@ -137,7 +134,6 @@ pub fn Fn<R:Runtime>(
 				if shared && !extension_id.is_empty() {
 					WatchExtensionStorage::Watch(
 						WatchExtensionStorage::DefaultSideCarIdentifier,
-
 						&extension_id,
 					);
 				}
@@ -167,7 +163,7 @@ pub fn Fn<R:Runtime>(
 		// watched keys.
 		"setValue" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Storage::Provider::StorageProviderTrait> =
+				let provider: Arc<dyn Storage::Provider::StorageProviderTrait> =
 					run_time.Environment.Require();
 
 				let shared = BoolAt(&Parameters, 0);
@@ -189,7 +185,6 @@ pub fn Fn<R:Runtime>(
 				if shared && !extension_id.is_empty() {
 					WatchExtensionStorage::Watch(
 						WatchExtensionStorage::DefaultSideCarIdentifier,
-
 						&extension_id,
 					);
 				}
@@ -214,7 +209,7 @@ pub fn Fn<R:Runtime>(
 		// state that `GetStorageSyncPayload` can export.
 		"registerExtensionStorageKeysToSync" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Storage::Provider::StorageProviderTrait> =
+				let provider: Arc<dyn Storage::Provider::StorageProviderTrait> =
 					run_time.Environment.Require();
 
 				let shared = BoolAt(&Parameters, 0);
@@ -257,9 +252,7 @@ use Common::{
 	Storage,
 	Storage::Provider::StorageProviderTrait as _,
 };
-
 use serde_json::{Value, json};
-
 use tauri::Runtime;
 
 use crate::{

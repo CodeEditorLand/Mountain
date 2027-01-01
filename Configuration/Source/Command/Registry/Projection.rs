@@ -2,35 +2,37 @@
 //!
 //! ## Contract
 //!
-//! - `Rows()` projects every generated `Store::Command` catalogue row (`ALL` = ID,Side pairs)
-//!   into one canonical `Notice<CommandKind>` Container row (`Common::Notice::Command`) with a
-//!   typed descriptor body: ID `Command:<ID>`, Kind `Contribution`, Pattern `Command`, Shape
-//!   `Command`, Member `<ID>`, TypeSignature `Command<ID>`, Source `Store::Command`.
+//! - `Rows()` projects every generated `Store::Command` catalogue row (`ALL` =
+//!   ID,Side pairs) into one canonical `Notice<CommandKind>` Container row
+//!   (`Common::Notice::Command`) with a typed descriptor body: ID
+//!   `Command:<ID>`, Kind `Contribution`, Pattern `Command`, Shape `Command`,
+//!   Member `<ID>`, TypeSignature `Command<ID>`, Source `Store::Command`.
 //! - `Contribution_Rows()` projects every typed command dispatch row
-//!   (`CONTRIBUTION_COMMANDS`) into the same Container rows, filling the Handle (handler key),
-//!   Key (argument contract), Capability, Provider (the typed dispatch class) and RowState
-//!   slots from the dispatch row; the Side, Source and Reason facts remain on the generated
-//!   row.
-//! - `Graph()` returns one `ContainerGraph` over both row sets plus one `Provides` Link per
-//!   contribution command from the command row to its handler key.
-//! - The projection derives only from the generated tables; no hand table is authored here.
+//!   (`CONTRIBUTION_COMMANDS`) into the same Container rows, filling the Handle
+//!   (handler key), Key (argument contract), Capability, Provider (the typed
+//!   dispatch class) and RowState slots from the dispatch row; the Side, Source
+//!   and Reason facts remain on the generated row.
+//! - `Graph()` returns one `ContainerGraph` over both row sets plus one
+//!   `Provides` Link per contribution command from the command row to its
+//!   handler key.
+//! - The projection derives only from the generated tables; no hand table is
+//!   authored here.
 //!
 //! ## Limits
 //!
-//! - Pure projection: the generated tables remain the single source of truth; an absent store
-//!   yields empty rows.
+//! - Pure projection: the generated tables remain the single source of truth;
+//!   an absent store yields empty rows.
 
-/// One canonical `Notice<CommandKind>` Container row per generated command catalogue row.
-/// The second `ALL` column is the merged runtime side, not a title; the side lives on the
-/// typed dispatch row and is not a `Descriptor` slot.
+/// One canonical `Notice<CommandKind>` Container row per generated command
+/// catalogue row. The second `ALL` column is the merged runtime side, not a
+/// title; the side lives on the typed dispatch row and is not a `Descriptor`
+/// slot.
 pub fn Rows() -> Vec<Common::Notice::Command> {
-
 	super::ALL.iter().map(|(ID, _Side)| Row(ID)).collect()
 }
 
 /// Builds the canonical `Notice<CommandKind>` row for one catalogue command.
-pub fn Row(ID:&str) -> Common::Notice::Command {
-
+pub fn Row(ID: &str) -> Common::Notice::Command {
 	let Address = format!("Command:{ID}");
 
 	let Body = Common::Surface::Descriptor::Struct {
@@ -106,9 +108,9 @@ pub fn Row(ID:&str) -> Common::Notice::Command {
 	Common::Notice::Command::From_Body(Address, Body)
 }
 
-/// One canonical `Notice<CommandKind>` Container row per typed command dispatch row.
+/// One canonical `Notice<CommandKind>` Container row per typed command dispatch
+/// row.
 pub fn Contribution_Rows() -> Vec<Common::Notice::Command> {
-
 	super::CONTRIBUTION_COMMANDS
 		.iter()
 		.map(|Each| {
@@ -133,29 +135,24 @@ pub fn Contribution_Rows() -> Vec<Common::Notice::Command> {
 		.collect()
 }
 
-/// One ContainerGraph over the command catalogue, contribution rows and their routing links.
+/// One ContainerGraph over the command catalogue, contribution rows and their
+/// routing links.
 pub fn Graph() -> Common::Notice::ContainerGraph {
-
 	let mut Graph = Common::Notice::ContainerGraph::New();
 
 	for Each in Rows() {
 		Graph.Containers.push(Common::Notice::ContainerRef::Resolved(
 			Each.NoticeID.clone(),
-
 			String::from("Command"),
 		));
 	}
 
 	for Each in Contribution_Rows() {
-		if !Graph
-			.Containers
-			.iter()
-			.any(|Container| Container.EntityID() == Some(Each.NoticeID.as_str()))
-
-		{
+		if !Graph.Containers.iter().any(|Container| {
+			Container.EntityID() == Some(Each.NoticeID.as_str())
+		}) {
 			Graph.Containers.push(Common::Notice::ContainerRef::Resolved(
 				Each.NoticeID.clone(),
-
 				String::from("Command"),
 			));
 		}
@@ -164,9 +161,7 @@ pub fn Graph() -> Common::Notice::ContainerGraph {
 			Graph.Links.push(
 				Common::Notice::Link::<Common::Notice::Provides>::New(
 					Each.NoticeID.clone(),
-
 					Each.Body.Handle.clone(),
-
 					String::from("Contribution"),
 				)
 				.Body,

@@ -20,7 +20,6 @@
 
 /// Returns the Cocoon and Mountain WebSocket port/secret pairs.
 pub async fn Fn() -> Result<Value, String> {
-
 	use crate::ProcessManagement::CocoonManagement::WebSocket::{
 		WSPort::Fn as WSPort,
 		WSSecretHex::Fn as WSSecretHex,

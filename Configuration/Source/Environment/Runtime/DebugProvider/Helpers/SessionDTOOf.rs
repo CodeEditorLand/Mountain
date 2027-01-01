@@ -3,11 +3,10 @@
 /// Builds the ext-host `IDebugSessionDTO` for `SessionID`, or `None` when the
 /// session is not tracked.
 pub(crate) fn Fn(
-	Environment:&MountainEnvironment,
+	Environment: &MountainEnvironment,
 
-	SessionID:&str,
+	SessionID: &str,
 ) -> Option<Value> {
-
 	let Session = Environment
 		.ApplicationState
 		.Feature
@@ -56,13 +55,9 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
 
 use crate::{

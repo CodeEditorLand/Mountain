@@ -4,16 +4,13 @@ use crate::IPC::ReactorConformance::Runtime::{Run, TempDirectory};
 
 #[test]
 fn Fn() {
-
 	let Dir = TempDirectory::Fn("cleanup");
 
 	let Path = Dir.path().to_path_buf();
 
 	assert!(
 		Path.is_absolute(),
-
 		"temp directory must be absolute: {}",
-
 		Path.display()
 	);
 
@@ -33,9 +30,7 @@ fn Fn() {
 
 	assert!(
 		!Path.exists(),
-
 		"TempDirectory must remove its tree on drop: {}",
-
 		Path.display()
 	);
 

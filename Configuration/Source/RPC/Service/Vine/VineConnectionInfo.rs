@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `VineVineConnectionInfo`: serializable Vine gRPC connection info carrying `service_name`
-//!   and `endpoint`.
+//! - `VineVineConnectionInfo`: serializable Vine gRPC connection info carrying
+//!   `service_name` and `endpoint`.
 //! - `MUST` round-trip through `serde` unchanged: every field is serialized.
 //!
 //! ## Limits
@@ -15,12 +15,11 @@
 /// endpoint.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct VineVineConnectionInfo {
-
 	/// Name of the remote gRPC service.
-	pub service_name:String,
+	pub service_name: String,
 
 	/// Endpoint address of the remote gRPC service.
-	pub endpoint:String,
+	pub endpoint: String,
 }
 
 use serde::{Deserialize, Serialize};

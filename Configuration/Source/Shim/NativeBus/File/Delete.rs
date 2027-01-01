@@ -15,8 +15,7 @@
 /// # Errors
 ///
 /// Returns `Err` when the path is missing or invalid, or removal fails.
-pub(in super::super) async fn Fn(args:&[Value]) -> Result<Value, String> {
-
+pub(in super::super) async fn Fn(args: &[Value]) -> Result<Value, String> {
 	let path = extract_path(args.first().ok_or("file:delete missing path")?)?;
 
 	dev_log!("nativebus", "file:delete {}", path);
@@ -40,7 +39,9 @@ pub(in super::super) async fn Fn(args:&[Value]) -> Result<Value, String> {
 	// If the file doesn't exist, silently succeed (idempotent delete)
 
 	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::DiscardReasonRow::New("Shim:NativeBus"),
+		Store::Foundation::Discard::Reason::DiscardReasonRow::New(
+			"Shim:NativeBus",
+		),
 	)
 }
 

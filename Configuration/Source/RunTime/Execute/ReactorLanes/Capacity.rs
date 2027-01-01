@@ -21,12 +21,11 @@
 pub use Hosted::Execution::Capacity::{Background, Interactive, Normal};
 
 /// Returns the compiled default permit count for `Lane`.
-pub fn Base(Lane:Lane) -> usize {
-
+pub fn Base(Lane: Lane) -> usize {
 	Hosted::Execution::Capacity::Base(Lane.Class())
 }
 
 /// Returns the configured permit count for `Lane`.
-pub fn Fn(Lane:Lane) -> usize { Hosted::Execution::Capacity::Fn(Lane.Class()) }
+pub fn Fn(Lane: Lane) -> usize { Hosted::Execution::Capacity::Fn(Lane.Class()) }
 
 use super::Lane::ReactorLanesLaneEnum as Lane;

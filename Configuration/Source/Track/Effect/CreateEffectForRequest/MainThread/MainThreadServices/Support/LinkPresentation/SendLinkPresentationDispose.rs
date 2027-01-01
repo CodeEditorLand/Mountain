@@ -2,18 +2,15 @@
 
 /// Sends `ExtHostDataChannels$disposeLinkPresentationWatcher`.
 pub(crate) async fn Fn(
-	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment: &crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	Handle:u32,
+	Handle: u32,
 ) -> Result<(), String> {
-
 	let _ = Environment;
 
 	Vine::Client::Dispatch::SendNotification::Fn(
 		"cocoon-main".to_string(),
-
 		"ExtHostDataChannels$disposeLinkPresentationWatcher".to_string(),
-
 		json!([Handle]),
 	)
 	.await

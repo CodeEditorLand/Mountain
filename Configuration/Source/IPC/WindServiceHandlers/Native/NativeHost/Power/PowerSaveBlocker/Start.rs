@@ -10,7 +10,6 @@
 /// Returns `Err` when `caffeinate`/`systemd-inhibit` cannot be spawned or the
 /// execution-state thread cannot be started.
 pub fn Fn() -> Result<Value, String> {
-
 	#[cfg(target_os = "macos")]
 	{
 		let Child = Hosted::Process::Spawn::Live(
@@ -19,9 +18,7 @@ pub fn Fn() -> Result<Value, String> {
 				.With_Stdin(Hosted::Process::Stdin::Inherit)
 				.With_Stdout(Hosted::Process::Output::Inherit)
 				.With_Stderr(Hosted::Process::Output::Inherit),
-
 			Hosted::Platform::Process::Policy::Owned,
-
 			None,
 		)
 		.map_err(|Error| {
@@ -53,23 +50,16 @@ pub fn Fn() -> Result<Value, String> {
 			&Hosted::Process::Specification::New("systemd-inhibit")
 				.With_Arguments([
 					"--what=idle:sleep",
-
 					"--who=Land",
-
 					"--why=PowerSaveBlocker",
-
 					"--mode=block",
-
 					"sleep",
-
 					"infinity",
 				])
 				.With_Stdin(Hosted::Process::Stdin::Inherit)
 				.With_Stdout(Hosted::Process::Output::Inherit)
 				.With_Stderr(Hosted::Process::Output::Inherit),
-
 			Hosted::Platform::Process::Policy::Owned,
-
 			None,
 		)
 		.map_err(|Error| {
@@ -99,29 +89,27 @@ pub fn Fn() -> Result<Value, String> {
 	{
 		#[link(name = "kernel32")]
 		unsafe extern "system" {
-			fn SetThreadExecutionState(esFlags:u32) -> u32;
+			fn SetThreadExecutionState(esFlags: u32) -> u32;
 		}
 
-		const ES_CONTINUOUS:u32 = 0x8000_0000;
+		const ES_CONTINUOUS: u32 = 0x8000_0000;
 
 		let (StopSender, StopReceiver) = std::sync::mpsc::channel::<()>();
 
 		let Thread = Hosted::Execution::Spawn::Thread(
 			"land-power-save-blocker",
-
 			0,
-
 			move || {
 				unsafe {
 					SetThreadExecutionState(
 						ES_CONTINUOUS
 							| {
-								let Eliminated:u32 = 0x0000_0001;
+								let Eliminated: u32 = 0x0000_0001;
 
 								Eliminated
 							}
 							| {
-								let Eliminated:u32 = 0x0000_0002;
+								let Eliminated: u32 = 0x0000_0002;
 
 								Eliminated
 							},
@@ -131,7 +119,6 @@ pub fn Fn() -> Result<Value, String> {
 				loop {
 					match StopReceiver
 						.recv_timeout(std::time::Duration::from_millis(250))
-
 					{
 						Ok(()) => break,
 
@@ -149,13 +136,14 @@ pub fn Fn() -> Result<Value, String> {
 				unsafe {
 					SetThreadExecutionState(ES_CONTINUOUS);
 				}
-			})
-			.map_err(|Error| {
-				format!(
-					"startPowerSaveBlocker: execution-state thread failed to \
+			},
+		)
+		.map_err(|Error| {
+			format!(
+				"startPowerSaveBlocker: execution-state thread failed to \
 					 start: {Error}"
-				)
-			})?;
+			)
+		})?;
 
 		let ID = super::NextBlocker::Const
 			.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
@@ -168,7 +156,7 @@ pub fn Fn() -> Result<Value, String> {
 
 		super::Prune::Fn(&mut Guard);
 
-		Guard.push((ID, super::Blocker::Thread { Stop:StopSender, Thread }));
+		Guard.push((ID, super::Blocker::Thread { Stop: StopSender, Thread }));
 
 		Ok(json!(ID))
 	}

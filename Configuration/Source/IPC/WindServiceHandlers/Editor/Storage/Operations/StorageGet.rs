@@ -24,11 +24,10 @@
 /// Returns `Err` when the key is missing or not a string, or when the
 /// provider fails.
 pub async fn Fn(
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	let key = Arguments
 		.first()
 		.ok_or("Missing storage key".to_string())?
@@ -67,7 +66,7 @@ pub async fn Fn(
 		);
 	}
 
-	let provider:Arc<dyn Storage::Provider::StorageProviderTrait> =
+	let provider: Arc<dyn Storage::Provider::StorageProviderTrait> =
 		RunTime.Environment.Require();
 
 	let value = M!(provider
@@ -90,7 +89,6 @@ use Common::{
 	Storage,
 	Storage::Provider::StorageProviderTrait as _,
 };
-
 use serde_json::Value;
 
 use crate::{

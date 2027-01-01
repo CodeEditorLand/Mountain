@@ -1,13 +1,12 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::UnregisterViewProvider: UnregisterViewProvider
 
 impl WebviewsWebviewState {
-
 	/// Removes and returns the view provider registered for `ViewID`.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
 	pub fn UnregisterViewProvider(
 		&self,
 
-		ViewID:&str,
+		ViewID: &str,
 	) -> Option<WebviewProviderRegistration> {
 		let Removed = self.ViewProviders.remove(ViewID);
 
@@ -16,9 +15,7 @@ impl WebviewsWebviewState {
 		if Removed.is_some() {
 			dev_log!(
 				"extensions",
-
 				"[WebviewState] View provider removed: {}",
-
 				ViewID
 			);
 		}
@@ -35,7 +32,7 @@ impl WebviewsWebviewState {
 	pub async fn UnregisterViewProvider(
 		&self,
 
-		ViewID:&str,
+		ViewID: &str,
 	) -> Option<WebviewProviderRegistration> {
 		let Removed = self.Webviews.UnregisterViewProvider(ViewID).await;
 
@@ -44,9 +41,7 @@ impl WebviewsWebviewState {
 		if Removed.is_some() {
 			dev_log!(
 				"extensions",
-
 				"[WebviewState] View provider removed: {}",
-
 				ViewID
 			);
 		}

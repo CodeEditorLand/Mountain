@@ -7,22 +7,21 @@
 /// other platform has no probe here and reports unlocked.
 #[cfg(target_os = "windows")]
 pub(crate) fn Fn() -> bool {
-
 	#[link(name = "user32")]
 	unsafe extern "system" {
 		fn OpenInputDesktop(
-			Flags:u32,
+			Flags: u32,
 
-			Inherit:i32,
+			Inherit: i32,
 
-			DesiredAccess:u32,
+			DesiredAccess: u32,
 		) -> *mut std::ffi::c_void;
 
-		fn CloseDesktop(Desktop:*mut std::ffi::c_void) -> i32;
+		fn CloseDesktop(Desktop: *mut std::ffi::c_void) -> i32;
 	}
 
 	/// `DESKTOP_SWITCHDESKTOP`: access right needed to switch the desktop.
-	const DESKTOP_SWITCHDESKTOP:u32 = 0x0100;
+	const DESKTOP_SWITCHDESKTOP: u32 = 0x0100;
 
 	// SAFETY: `OpenInputDesktop` takes plain flags and returns an owned
 	// desktop handle (or null); the handle is closed exactly once below.

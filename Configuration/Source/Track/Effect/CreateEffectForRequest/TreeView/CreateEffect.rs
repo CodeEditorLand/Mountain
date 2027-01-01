@@ -47,12 +47,11 @@
 /// `MethodName` is not matched.
 ///
 /// The returned effect resolves to `null` or an error string.
-pub fn Fn<R:Runtime>(
-	MethodName:&str,
+pub fn Fn<R: Runtime>(
+	MethodName: &str,
 
-	Parameters:Value,
+	Parameters: Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		"$tree:register"
 		| "tree.register"
@@ -61,8 +60,9 @@ pub fn Fn<R:Runtime>(
 			effect!(run_time, {
 				let Parameters = Parameters.clone();
 
-				let provider:Arc<dyn TreeView::Provider::TreeViewProviderTrait> =
-					run_time.Environment.Require();
+				let provider: Arc<
+					dyn TreeView::Provider::TreeViewProviderTrait,
+				> = run_time.Environment.Require();
 
 				let first = StrAt(&Parameters, 0);
 
@@ -92,11 +92,8 @@ pub fn Fn<R:Runtime>(
 
 				dev_log!(
 					"tree-view",
-
 					"[TreeView] register view={} result={}",
-
 					ViewID,
-
 					if Result.is_ok() { "ok" } else { "err" }
 				);
 
@@ -119,8 +116,9 @@ pub fn Fn<R:Runtime>(
 
 				dev_log!("tree-view", "[TreeView] unregister view={}", ViewID);
 
-				let provider:Arc<dyn TreeView::Provider::TreeViewProviderTrait> =
-					run_time.Environment.Require();
+				let provider: Arc<
+					dyn TreeView::Provider::TreeViewProviderTrait,
+				> = run_time.Environment.Require();
 
 				let Result =
 					provider.UnregisterTreeDataProvider(ViewID.clone()).await;
@@ -163,9 +161,7 @@ pub fn Fn<R:Runtime>(
 							.and_then(Value::as_str)
 							.unwrap_or("")
 							.to_string(),
-
 						Handle,
-
 						Parameters
 							.get("options")
 							.cloned()
@@ -174,24 +170,21 @@ pub fn Fn<R:Runtime>(
 				} else {
 					(
 						StringAt(&Parameters, 0),
-
 						StringAt(&Parameters, 1),
-
 						ValAt(&Parameters, 2),
 					)
 				};
 
-				let provider:Arc<dyn TreeView::Provider::TreeViewProviderTrait> =
-					run_time.Environment.Require();
+				let provider: Arc<
+					dyn TreeView::Provider::TreeViewProviderTrait,
+				> = run_time.Environment.Require();
 
 				match provider.RevealTreeItem(ViewID, ItemHandle, Options).await
 				{
 					Err(Error) => {
 						dev_log!(
 							"tree-view",
-
 							"warn: [TreeView] reveal emit failed: {}",
-
 							Error
 						);
 					},
@@ -217,8 +210,9 @@ pub fn Fn<R:Runtime>(
 					.cloned()
 					.filter(|Value_| !Value_.is_null());
 
-				let provider:Arc<dyn TreeView::Provider::TreeViewProviderTrait> =
-					run_time.Environment.Require();
+				let provider: Arc<
+					dyn TreeView::Provider::TreeViewProviderTrait,
+				> = run_time.Environment.Require();
 
 				provider
 					.RefreshTreeView(ViewID, Items)
@@ -238,8 +232,9 @@ pub fn Fn<R:Runtime>(
 					.and_then(Value::as_str)
 					.map(str::to_string);
 
-				let provider:Arc<dyn TreeView::Provider::TreeViewProviderTrait> =
-					run_time.Environment.Require();
+				let provider: Arc<
+					dyn TreeView::Provider::TreeViewProviderTrait,
+				> = run_time.Environment.Require();
 
 				provider
 					.SetTreeViewMessage(ViewID, Message)
@@ -264,8 +259,9 @@ pub fn Fn<R:Runtime>(
 					.and_then(Value::as_str)
 					.map(str::to_string);
 
-				let provider:Arc<dyn TreeView::Provider::TreeViewProviderTrait> =
-					run_time.Environment.Require();
+				let provider: Arc<
+					dyn TreeView::Provider::TreeViewProviderTrait,
+				> = run_time.Environment.Require();
 
 				provider
 					.SetTreeViewTitle(ViewID, Title, Description)
@@ -285,8 +281,9 @@ pub fn Fn<R:Runtime>(
 					.cloned()
 					.filter(|Value_| !Value_.is_null());
 
-				let provider:Arc<dyn TreeView::Provider::TreeViewProviderTrait> =
-					run_time.Environment.Require();
+				let provider: Arc<
+					dyn TreeView::Provider::TreeViewProviderTrait,
+				> = run_time.Environment.Require();
 
 				provider
 					.SetTreeViewBadge(ViewID, Badge)
@@ -314,12 +311,10 @@ pub fn Fn<R:Runtime>(
 								.and_then(Value::as_str)
 								.unwrap_or("")
 								.to_string(),
-
 							Parameters
 								.get("requestID")
 								.cloned()
 								.unwrap_or(Value::Null),
-
 							Parameters
 								.get("dataItemId")
 								.cloned()
@@ -328,9 +323,7 @@ pub fn Fn<R:Runtime>(
 					} else {
 						(
 							StringAt(&Parameters, 0),
-
 							Parameters.get(1).cloned().unwrap_or(Value::Null),
-
 							Parameters.get(2).cloned().unwrap_or(Value::Null),
 						)
 					};
@@ -392,9 +385,7 @@ use Common::{
 	TreeView,
 	TreeView::Provider::TreeViewProviderTrait as _,
 };
-
 use serde_json::{Value, json};
-
 use tauri::Runtime;
 
 use crate::{

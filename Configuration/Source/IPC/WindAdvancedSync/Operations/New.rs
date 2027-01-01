@@ -19,83 +19,84 @@
 /// Under `ReactorWindSync` the same initial aggregates are wrapped in the four
 /// per-aggregate reactor handles. `Handle::new` only builds the initial
 /// snapshots and spawns nothing, so this remains safe outside a Tokio runtime.
-pub(crate) fn Fn(runtime:Arc<ApplicationRunTime>) -> WindAdvancedSync {
-
+pub(crate) fn Fn(runtime: Arc<ApplicationRunTime>) -> WindAdvancedSync {
 	#[cfg(feature = "ReactorWindSync")]
 	{
 		WindAdvancedSync {
-			document_sync:Reactor::DocumentSync::Handle::Handle::new(),
+			document_sync: Reactor::DocumentSync::Handle::Handle::new(),
 
-			performance_stats:Reactor::PerformanceStats::Handle::Handle::new(),
+			performance_stats: Reactor::PerformanceStats::Handle::Handle::new(),
 
-			real_time_updates:Reactor::RealtimeUpdates::Handle::Handle::new(),
+			real_time_updates: Reactor::RealtimeUpdates::Handle::Handle::new(),
 
-			runtime:runtime.clone(),
+			runtime: runtime.clone(),
 
-			ui_state_sync:Reactor::UIState::Handle::Handle::new(),
+			ui_state_sync: Reactor::UIState::Handle::Handle::new(),
 		}
 	}
 
 	#[cfg(not(feature = "ReactorWindSync"))]
 	WindAdvancedSync {
-		document_sync:Arc::new(Mutex::new(DocumentSynchronization {
-			last_sync_time:0,
-			pending_changes:BBTreeMap::new(),
-			sync_status:SyncStatus {
-				conflicted_documents:0,
-				last_sync_duration_ms:0,
-				offline_documents:0,
-				synced_documents:0,
-				total_documents:0,
+		document_sync: Arc::new(Mutex::new(DocumentSynchronization {
+			last_sync_time: 0,
+			pending_changes: BBTreeMap::new(),
+			sync_status: SyncStatus {
+				conflicted_documents: 0,
+				last_sync_duration_ms: 0,
+				offline_documents: 0,
+				synced_documents: 0,
+				total_documents: 0,
 			},
-			synchronized_documents:BBTreeMap::new(),
+			synchronized_documents: BBTreeMap::new(),
 		})),
 
-		performance_stats:Arc::new(Mutex::new(PerformanceStats {
-			average_processing_time_ms:0.0,
-			connection_uptime:0,
-			error_count:0,
-			last_update:0,
-			peak_message_rate:0,
-			total_messages_received:0,
-			total_messages_sent:0,
+		performance_stats: Arc::new(Mutex::new(PerformanceStats {
+			average_processing_time_ms: 0.0,
+			connection_uptime: 0,
+			error_count: 0,
+			last_update: 0,
+			peak_message_rate: 0,
+			total_messages_received: 0,
+			total_messages_sent: 0,
 		})),
 
-		real_time_updates:Arc::new(Mutex::new(RealTimeUpdateManager {
-			LastBroadcast:0,
-			Subscribers:BBTreeMap::new(),
-			UpdateQueue:Vec::new(),
-			Updates:Vec::new(),
+		real_time_updates: Arc::new(Mutex::new(RealTimeUpdateManager {
+			LastBroadcast: 0,
+			Subscribers: BBTreeMap::new(),
+			UpdateQueue: Vec::new(),
+			Updates: Vec::new(),
 		})),
 
-		runtime:runtime.clone(),
+		runtime: runtime.clone(),
 
-		ui_state_sync:Arc::new(Mutex::new(UIStateSynchronization {
-			active_editor:None,
-			cursor_positions:BBTreeMap::new(),
-			layout:LayoutState {
-				active_group:0,
-				editor_groups:Vec::new(),
-				grid_layout:GridLayout {
-					cell_height:100,
-					cell_width:100,
-					columns:1,
-					rows:1,
+		ui_state_sync: Arc::new(Mutex::new(UIStateSynchronization {
+			active_editor: None,
+			cursor_positions: BBTreeMap::new(),
+			layout: LayoutState {
+				active_group: 0,
+				editor_groups: Vec::new(),
+				grid_layout: GridLayout {
+					cell_height: 100,
+					cell_width: 100,
+					columns: 1,
+					rows: 1,
 				},
 			},
-			selection_ranges:BBTreeMap::new(),
-			theme:"default".to_string(),
-			view_state:ViewState {
-				panel_visible:true,
-				sidebar_visible:true,
-				status_bar_visible:true,
-				zoom_level:1.0,
+			selection_ranges: BBTreeMap::new(),
+			theme: "default".to_string(),
+			view_state: ViewState {
+				panel_visible: true,
+				sidebar_visible: true,
+				status_bar_visible: true,
+				zoom_level: 1.0,
 			},
 		})),
 	}
 }
 
 use std::sync::{Arc, Mutex};
+
+use bbtree::unsync::BBTreeMap;
 
 use crate::{
 	IPC::{
@@ -117,8 +118,5 @@ use crate::{
 	},
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 };
-
 #[cfg(feature = "ReactorWindSync")]
 use crate::IPC::WindAdvancedSync::UI::WindAdvancedSync::Reactor;
-
-use bbtree::unsync::BBTreeMap;

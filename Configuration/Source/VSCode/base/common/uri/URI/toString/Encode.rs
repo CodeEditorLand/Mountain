@@ -7,14 +7,13 @@
 /// and `#` are escaped (`encodeURIComponentMinimal`); otherwise `IsPath` keeps
 /// `/` literal and `IsAuthority` keeps `[`, `]` and `:` literal.
 pub(super) fn Fn(
-	Text:&str,
+	Text: &str,
 
-	IsPath:bool,
+	IsPath: bool,
 
-	IsAuthority:bool,
+	IsAuthority: bool,
 
-	SkipEncoding:bool,
+	SkipEncoding: bool,
 ) -> String {
-
 	Hosted::URL::PercentEncode::Fn_With(Text, IsPath, IsAuthority, SkipEncoding)
 }

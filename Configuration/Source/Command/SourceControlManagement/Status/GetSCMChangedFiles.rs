@@ -34,22 +34,19 @@
 /// Returns an error string when no workspace folder resolves, `RunGit`
 /// fails, or git exits non-zero.
 pub async fn GetSCMChangedFiles(
-	State:State<'_, Arc<ApplicationState>>,
+	State: State<'_, Arc<ApplicationState>>,
 
-	ProviderIdentifier:String,
+	ProviderIdentifier: String,
 ) -> Result<Value, String> {
-
 	dev_log!(
 		"commands",
-
 		"reading changed files for provider: {}",
-
 		ProviderIdentifier
 	);
 
 	let CWD = RepositoryCWD::Fn(State.inner())?;
 
-	let Args:Vec<String> = vec!["status".into(), "--porcelain=v1".into()];
+	let Args: Vec<String> = vec!["status".into(), "--porcelain=v1".into()];
 
 	let (ExitCode, Stdout, Stderr) =
 		RunGit::Fn::Fn("scm:changed", &Args, Some(&CWD)).await?;
@@ -62,7 +59,7 @@ pub async fn GetSCMChangedFiles(
 		});
 	}
 
-	let Files:Vec<Value> = Stdout
+	let Files: Vec<Value> = Stdout
 		.lines()
 		.filter(|Line| Line.len() >= 3)
 		.filter_map(|Line| {
@@ -102,7 +99,6 @@ pub async fn GetSCMChangedFiles(
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-
 use tauri::{State, command};
 
 use crate::{

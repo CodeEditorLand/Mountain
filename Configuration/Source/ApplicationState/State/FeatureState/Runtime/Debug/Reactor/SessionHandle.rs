@@ -6,11 +6,8 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
-
 use serde_json::{Value, json};
-
 use bbtree::unsync::BBTreeMap;
-
 use tokio::sync::{OnceCell, oneshot};
 
 use super::{
@@ -18,7 +15,6 @@ use super::{
 	SessionReactor::SessionReactor,
 	SessionSnapshot::SessionSnapshot,
 };
-
 use crate::{
 	ApplicationState::State::FeatureState::Runtime::Debug::{
 		BreakpointEntry::DebugBreakpointEntryRowType as BreakpointEntry,
@@ -28,7 +24,7 @@ use crate::{
 };
 
 /// Bounded capacity of the session actor's command mailbox.
-pub(super) const CommandCapacity:usize = 64;
+pub(super) const CommandCapacity: usize = 64;
 
 /// Cheaply cloneable handle to the debug session/breakpoint reactor.
 ///
@@ -38,17 +34,15 @@ pub(super) const CommandCapacity:usize = 64;
 /// `Arc<SessionSnapshot>` snapshot.
 #[derive(Clone)]
 pub struct Handle {
-
 	/// Latest immutable snapshot of the session/breakpoint state.
-	Snapshot:Latest<Arc<SessionSnapshot>>,
+	Snapshot: Latest<Arc<SessionSnapshot>>,
 
 	/// Handle to the lazily started actor. Shared across clones through `Arc`
 	/// so concurrent first writes initialize it exactly once.
-	Actor:Arc<OnceCell<ReactorHandle<SessionCommand>>>,
+	Actor: Arc<OnceCell<ReactorHandle<SessionCommand>>>,
 }
 
 impl Handle {
-
 	/// Creates a handle whose snapshot is empty.
 	///
 	/// Does not spawn a task, so it is safe to call outside a Tokio runtime
@@ -56,21 +50,21 @@ impl Handle {
 	/// actor starts lazily on the first async write.
 	pub fn new() -> Self {
 		Self {
-			Snapshot:Latest::new(Arc::new(SessionSnapshot {
-				DebugSessions:BBTreeMap::new(),
+			Snapshot: Latest::new(Arc::new(SessionSnapshot {
+				DebugSessions: BBTreeMap::new(),
 
-				DebugAdapterHandles:BBTreeMap::new(),
+				DebugAdapterHandles: BBTreeMap::new(),
 
-				Breakpoints:BBTreeMap::new(),
+				Breakpoints: BBTreeMap::new(),
 
-				ActiveDebugSessionID:None,
+				ActiveDebugSessionID: None,
 
-				ActiveStackItem:None,
+				ActiveStackItem: None,
 
-				DebugConsoles:BBTreeMap::new(),
+				DebugConsoles: BBTreeMap::new(),
 			})),
 
-			Actor:Arc::new(OnceCell::new()),
+			Actor: Arc::new(OnceCell::new()),
 		}
 	}
 
@@ -78,11 +72,11 @@ impl Handle {
 	///
 	/// No mutex is taken and the snapshot is not cloned; the closure borrows
 	/// it directly for its duration.
-	pub fn Read<R>(&self, Access:impl FnOnce(&SessionSnapshot) -> R) -> R {
+	pub fn Read<R>(&self, Access: impl FnOnce(&SessionSnapshot) -> R) -> R {
 		let Snapshot = self.Snapshot.borrow();
 
 		Access({
-			let Eliminated:&SessionSnapshot = &*Snapshot;
+			let Eliminated: &SessionSnapshot = &*Snapshot;
 
 			Eliminated
 		})
@@ -97,20 +91,18 @@ impl Handle {
 
 	/// Registers `entry`, focuses its session id and clears the focused stack
 	/// item, then awaits the reply sent after the snapshot is published.
-	pub async fn RegisterSession(&self, entry:DebugSessionEntry) {
+	pub async fn RegisterSession(&self, entry: DebugSessionEntry) {
 		let Actor = self.Actor().await;
 
 		let (Reply, Applied) = oneshot::channel();
 
 		if Actor
-			.send(SessionCommand::RegisterSession { entry, reply:Reply })
+			.send(SessionCommand::RegisterSession { entry, reply: Reply })
 			.await
 			.is_err()
-
 		{
 			dev_log!(
 				"debug",
-
 				"warn: [DebugState] Session reactor is not accepting commands; \
 				 register session skipped"
 			);
@@ -126,7 +118,7 @@ impl Handle {
 	pub async fn UnregisterSession(
 		&self,
 
-		session_id:&str,
+		session_id: &str,
 	) -> Option<DebugSessionEntry> {
 		let Actor = self.Actor().await;
 
@@ -134,17 +126,15 @@ impl Handle {
 
 		if Actor
 			.send(SessionCommand::UnregisterSession {
-				session_id:session_id.to_string(),
+				session_id: session_id.to_string(),
 
-				reply:Reply,
+				reply: Reply,
 			})
 			.await
 			.is_err()
-
 		{
 			dev_log!(
 				"debug",
-
 				"warn: [DebugState] Session reactor is not accepting commands; \
 				 unregister session skipped"
 			);
@@ -157,26 +147,24 @@ impl Handle {
 
 	/// Records the ext-host adapter handle for `session_id` and awaits the
 	/// reply sent after the snapshot is published.
-	pub async fn RegisterAdapterHandle(&self, session_id:&str, handle:u32) {
+	pub async fn RegisterAdapterHandle(&self, session_id: &str, handle: u32) {
 		let Actor = self.Actor().await;
 
 		let (Reply, Applied) = oneshot::channel();
 
 		if Actor
 			.send(SessionCommand::RegisterAdapterHandle {
-				session_id:session_id.to_string(),
+				session_id: session_id.to_string(),
 
 				handle,
 
-				reply:Reply,
+				reply: Reply,
 			})
 			.await
 			.is_err()
-
 		{
 			dev_log!(
 				"debug",
-
 				"warn: [DebugState] Session reactor is not accepting commands; \
 				 register adapter handle skipped"
 			);
@@ -191,7 +179,7 @@ impl Handle {
 	pub async fn UnregisterAdapterHandle(
 		&self,
 
-		session_id:&str,
+		session_id: &str,
 	) -> Option<u32> {
 		let Actor = self.Actor().await;
 
@@ -199,17 +187,15 @@ impl Handle {
 
 		if Actor
 			.send(SessionCommand::UnregisterAdapterHandle {
-				session_id:session_id.to_string(),
+				session_id: session_id.to_string(),
 
-				reply:Reply,
+				reply: Reply,
 			})
 			.await
 			.is_err()
-
 		{
 			dev_log!(
 				"debug",
-
 				"warn: [DebugState] Session reactor is not accepting commands; \
 				 unregister adapter handle skipped"
 			);
@@ -222,20 +208,18 @@ impl Handle {
 
 	/// Inserts or replaces breakpoints and awaits the reply sent after the
 	/// snapshot is published.
-	pub async fn AddBreakpoints(&self, entries:Vec<BreakpointEntry>) {
+	pub async fn AddBreakpoints(&self, entries: Vec<BreakpointEntry>) {
 		let Actor = self.Actor().await;
 
 		let (Reply, Applied) = oneshot::channel();
 
 		if Actor
-			.send(SessionCommand::AddBreakpoints { entries, reply:Reply })
+			.send(SessionCommand::AddBreakpoints { entries, reply: Reply })
 			.await
 			.is_err()
-
 		{
 			dev_log!(
 				"debug",
-
 				"warn: [DebugState] Session reactor is not accepting commands; \
 				 add breakpoints skipped"
 			);
@@ -248,20 +232,18 @@ impl Handle {
 
 	/// Removes breakpoints by id and awaits the reply sent after the snapshot
 	/// is published.
-	pub async fn RemoveBreakpoints(&self, ids:Vec<String>) {
+	pub async fn RemoveBreakpoints(&self, ids: Vec<String>) {
 		let Actor = self.Actor().await;
 
 		let (Reply, Applied) = oneshot::channel();
 
 		if Actor
-			.send(SessionCommand::RemoveBreakpoints { ids, reply:Reply })
+			.send(SessionCommand::RemoveBreakpoints { ids, reply: Reply })
 			.await
 			.is_err()
-
 		{
 			dev_log!(
 				"debug",
-
 				"warn: [DebugState] Session reactor is not accepting commands; \
 				 remove breakpoints skipped"
 			);
@@ -274,20 +256,18 @@ impl Handle {
 
 	/// Replaces the focused session id and awaits the reply sent after the
 	/// snapshot is published.
-	pub async fn SetActiveSession(&self, session_id:Option<String>) {
+	pub async fn SetActiveSession(&self, session_id: Option<String>) {
 		let Actor = self.Actor().await;
 
 		let (Reply, Applied) = oneshot::channel();
 
 		if Actor
-			.send(SessionCommand::SetActiveSession { session_id, reply:Reply })
+			.send(SessionCommand::SetActiveSession { session_id, reply: Reply })
 			.await
 			.is_err()
-
 		{
 			dev_log!(
 				"debug",
-
 				"warn: [DebugState] Session reactor is not accepting commands; \
 				 set active session skipped"
 			);
@@ -300,24 +280,22 @@ impl Handle {
 
 	/// Clears the focused session when it matches `session_id` and awaits the
 	/// remaining focused session id.
-	pub async fn ClearActiveSession(&self, session_id:&str) -> Option<String> {
+	pub async fn ClearActiveSession(&self, session_id: &str) -> Option<String> {
 		let Actor = self.Actor().await;
 
 		let (Reply, Answer) = oneshot::channel();
 
 		if Actor
 			.send(SessionCommand::ClearActiveSession {
-				session_id:session_id.to_string(),
+				session_id: session_id.to_string(),
 
-				reply:Reply,
+				reply: Reply,
 			})
 			.await
 			.is_err()
-
 		{
 			dev_log!(
 				"debug",
-
 				"warn: [DebugState] Session reactor is not accepting commands; \
 				 clear active session skipped"
 			);
@@ -330,20 +308,18 @@ impl Handle {
 
 	/// Replaces the focused stack item and awaits the reply sent after the
 	/// snapshot is published.
-	pub async fn SetActiveStackItem(&self, item:Option<Value>) {
+	pub async fn SetActiveStackItem(&self, item: Option<Value>) {
 		let Actor = self.Actor().await;
 
 		let (Reply, Applied) = oneshot::channel();
 
 		if Actor
-			.send(SessionCommand::SetActiveStackItem { item, reply:Reply })
+			.send(SessionCommand::SetActiveStackItem { item, reply: Reply })
 			.await
 			.is_err()
-
 		{
 			dev_log!(
 				"debug",
-
 				"warn: [DebugState] Session reactor is not accepting commands; \
 				 set active stack item skipped"
 			);
@@ -359,11 +335,11 @@ impl Handle {
 	pub async fn AppendConsole(
 		&self,
 
-		session_id:&str,
+		session_id: &str,
 
-		category:&str,
+		category: &str,
 
-		output:&str,
+		output: &str,
 	) -> Value {
 		let Actor = self.Actor().await;
 
@@ -371,21 +347,19 @@ impl Handle {
 
 		if Actor
 			.send(SessionCommand::AppendConsole {
-				session_id:session_id.to_string(),
+				session_id: session_id.to_string(),
 
-				category:category.to_string(),
+				category: category.to_string(),
 
-				output:output.to_string(),
+				output: output.to_string(),
 
-				reply:Reply,
+				reply: Reply,
 			})
 			.await
 			.is_err()
-
 		{
 			dev_log!(
 				"debug",
-
 				"warn: [DebugState] Session reactor is not accepting commands; \
 				 append console skipped"
 			);
@@ -429,10 +403,8 @@ impl Handle {
 
 					let (Actor, _Task) = spawn(
 						SessionReactor::new(Initial, self.Snapshot.clone()),
-
 						CommandCapacity,
-
-						|_Event:()| {},
+						|_Event: ()| {},
 					);
 
 					Actor

@@ -1,13 +1,12 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::GetViewProvider: GetViewProvider
 
 impl WebviewsWebviewState {
-
 	/// Returns the view provider registered for `ViewID`.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
 	pub fn GetViewProvider(
 		&self,
 
-		ViewID:&str,
+		ViewID: &str,
 	) -> Option<WebviewProviderRegistration> {
 		self.ViewProviders.read(ViewID, |_, Registration| Registration.clone())
 	}
@@ -18,7 +17,7 @@ impl WebviewsWebviewState {
 	pub fn GetViewProvider(
 		&self,
 
-		ViewID:&str,
+		ViewID: &str,
 	) -> Option<WebviewProviderRegistration> {
 		self.Webviews.Read(|Tables| {
 			Tables

@@ -2,22 +2,18 @@
 
 /// Sends one plain request to `SideCarIdentifier`, mapping the transport error.
 pub(crate) async fn Fn(
-	SideCarIdentifier:&str,
+	SideCarIdentifier: &str,
 
-	Method:String,
+	Method: String,
 
-	Parameters:Value,
+	Parameters: Value,
 
-	TimeoutMilliseconds:u64,
+	TimeoutMilliseconds: u64,
 ) -> Result<Value, Error_Common::ErrorCommon> {
-
 	Client::Dispatch::SendRequest::Fn(
 		SideCarIdentifier,
-
 		Method,
-
 		Parameters,
-
 		TimeoutMilliseconds,
 	)
 	.await
@@ -25,26 +21,24 @@ pub(crate) async fn Fn(
 }
 
 use std::sync::{
-		Arc,
-		Mutex,
-		OnceLock,
-		atomic::{AtomicU64, Ordering},
-	};
+	Arc,
+	Mutex,
+	OnceLock,
+	atomic::{AtomicU64, Ordering},
+};
 
-use Common::{Error::Common as Error_Common, IPC, IPC::Provider::IPCProviderTrait as _};
-
+use Common::{
+	Error::Common as Error_Common,
+	IPC,
+	IPC::Provider::IPCProviderTrait as _,
+};
 use async_trait::async_trait;
-
 use serde_json::Value;
-
 use tokio::sync::{OwnedSemaphorePermit, Semaphore, oneshot, watch};
-
 use Vine::Client;
 
 use super::super::{
 	super::super::super::MountainEnvironment::MountainEnvironment,
 	Diagnostics::MapVineError::Fn as MapVineError,
 };
-
 use crate::dev_log;
-

@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<SessionID>, <Stored>) -> QuickPickSession::SessionQuickPickSession`: rebuilds the DTO
-//!   from the stored snapshot, copying `id` (falling back to `<SessionID>`),
-//!   `items`, `activeItems`, `selectedItems`, `value`, `title`, `placeHolder`
-//!   (or `placeholder`), `canSelectMany` (or `canPickMany`),
+//! - `Fn(<SessionID>, <Stored>) -> QuickPickSession::SessionQuickPickSession`:
+//!   rebuilds the DTO from the stored snapshot, copying `id` (falling back to
+//!   `<SessionID>`), `items`, `activeItems`, `selectedItems`, `value`, `title`,
+//!   `placeHolder` (or `placeholder`), `canSelectMany` (or `canPickMany`),
 //!   `validationMessage`, `severity`, plus the optional live-controller fields
 //!   `valueSelection` and `busy`.
 //! - `valueSelection` is copied only when it is a two-element array of
@@ -24,57 +24,55 @@
 
 /// Rebuilds a quick-pick session DTO from its stored snapshot.
 pub(crate) fn Fn(
-	SessionID:u32,
+	SessionID: u32,
 
-	Stored:&Value,
+	Stored: &Value,
 ) -> Window::DTO::Session::QuickPickSession::SessionQuickPickSession {
-
 	Window::DTO::Session::QuickPickSession::SessionQuickPickSession {
-		ID:Stored.get("id").and_then(Value::as_u64).unwrap_or(SessionID as u64)
-
+		ID: Stored.get("id").and_then(Value::as_u64).unwrap_or(SessionID as u64)
 			as u32,
 
-		Items:Stored
+		Items: Stored
 			.get("items")
 			.and_then(Value::as_array)
 			.cloned()
 			.unwrap_or_default(),
 
-		ActiveItems:IdentifierList(Stored.get("activeItems")),
+		ActiveItems: IdentifierList(Stored.get("activeItems")),
 
-		SelectedItems:IdentifierList(Stored.get("selectedItems")),
+		SelectedItems: IdentifierList(Stored.get("selectedItems")),
 
-		Value:Stored
+		Value: Stored
 			.get("value")
 			.and_then(Value::as_str)
 			.unwrap_or("")
 			.to_string(),
 
-		Title:Stored.get("title").and_then(Value::as_str).map(str::to_string),
+		Title: Stored.get("title").and_then(Value::as_str).map(str::to_string),
 
-		PlaceHolder:Stored
+		PlaceHolder: Stored
 			.get("placeHolder")
 			.or_else(|| Stored.get("placeholder"))
 			.and_then(Value::as_str)
 			.map(str::to_string),
 
-		CanSelectMany:Stored
+		CanSelectMany: Stored
 			.get("canSelectMany")
 			.or_else(|| Stored.get("canPickMany"))
 			.and_then(Value::as_bool)
 			.unwrap_or(false),
 
-		ValidationMessage:Stored
+		ValidationMessage: Stored
 			.get("validationMessage")
 			.and_then(Value::as_str)
 			.map(str::to_string),
 
-		Severity:Stored
+		Severity: Stored
 			.get("severity")
 			.and_then(Value::as_u64)
 			.map(|Number| Number as u8),
 
-		ValueSelection:Stored.get("valueSelection").and_then(|Pair| {
+		ValueSelection: Stored.get("valueSelection").and_then(|Pair| {
 			let Pair = Pair.as_array()?;
 
 			if Pair.len() != 2 {
@@ -86,7 +84,7 @@ pub(crate) fn Fn(
 			Some((Start, u32::try_from(Pair[1].as_u64()?).ok()?))
 		}),
 
-		Busy:Stored.get("busy").and_then(Value::as_bool),
+		Busy: Stored.get("busy").and_then(Value::as_bool),
 	}
 }
 
@@ -189,17 +187,11 @@ mod Tests {
 	fn MalformedLiveControllerFieldsYieldNone() {
 		for Bad in [
 			serde_json::json!("2,5"),
-
 			serde_json::json!([2]),
-
 			serde_json::json!([2, 5, 7]),
-
 			serde_json::json!([-1, 5]),
-
 			serde_json::json!([2, 5.5]),
-
 			serde_json::json!([2, 4294967296u64]),
-
 			serde_json::json!(null),
 		] {
 			let Description = Bad.to_string();
@@ -207,37 +199,29 @@ mod Tests {
 			assert_eq!(
 				QuickPickFromStored(
 					1,
-
 					&serde_json::json!({"valueSelection": Bad})
 				)
 				.ValueSelection,
-
 				None,
-
 				"expected None for valueSelection {Description}"
 			);
 		}
 
 		for Bad in [
 			serde_json::json!("yes"),
-
 			serde_json::json!(1),
-
 			serde_json::json!(null),
 		] {
 			let Description = Bad.to_string();
 
 			assert_eq!(
 				QuickPickFromStored(1, &serde_json::json!({"busy": Bad})).Busy,
-
 				None,
-
 				"expected None for busy {Description}"
 			);
 		}
 	}
 }
-
 
 use Common::{
 	Configuration::{DTO::Overrides, Provider::ConfigurationProvider as _},
@@ -245,13 +229,9 @@ use Common::{
 	IPC::SkyEvent,
 	Window,
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
 
 use super::super::{

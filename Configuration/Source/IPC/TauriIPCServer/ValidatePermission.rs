@@ -26,13 +26,12 @@
 /// Returns `"Missing permission: <name>"` for the first required permission
 /// the context lacks.
 pub(crate) async fn Fn(
-	Manager:&PermissionManager,
+	Manager: &PermissionManager,
 
-	operation:&str,
+	operation: &str,
 
-	context:&SecurityContext,
+	context: &SecurityContext,
 ) -> Result<(), String> {
-
 	// Check if operation requires specific permissions
 	let required_permissions =
 		PermissionManager::Required_Permissions(operation);
@@ -42,7 +41,7 @@ pub(crate) async fn Fn(
 	}
 
 	// Check if user has required permissions
-	let mut user_permissions:Vec<String> =
+	let mut user_permissions: Vec<String> =
 		context.permissions.iter().cloned().collect();
 
 	for role in context.roles.iter() {
@@ -52,7 +51,6 @@ pub(crate) async fn Fn(
 	for required in required_permissions {
 		M!(Guard(
 			user_permissions.iter().any(|p| p == required),
-
 			format!("Missing permission: {}", required)
 		));
 	}
@@ -60,15 +58,14 @@ pub(crate) async fn Fn(
 	// Log successful access
 	Manager
 		.LogSecurityEvent(SecurityEvent {
-			details:Some(format!(
+			details: Some(format!(
 				"Access granted for operation: {}",
-
 				operation
 			)),
-			event_type:SecurityEventType::AccessGranted,
-			operation:operation.to_string(),
-			timestamp:Hosted::Time::System_Clock::System_Time_Now(),
-			user_id:context.user_id.clone(),
+			event_type: SecurityEventType::AccessGranted,
+			operation: operation.to_string(),
+			timestamp: Hosted::Time::System_Clock::System_Time_Now(),
+			user_id: context.user_id.clone(),
 		})
 		.await;
 

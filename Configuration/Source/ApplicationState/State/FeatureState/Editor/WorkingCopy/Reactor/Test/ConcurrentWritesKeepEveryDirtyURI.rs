@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	// Concurrent first writes race the lazy actor start as well as each
 	// other's snapshot publications.
 	let State = WorkingCopy::default();
@@ -33,7 +32,7 @@ fn Fn() {
 
 		Dirty.sort();
 
-		let mut Expected:Vec<String> =
+		let mut Expected: Vec<String> =
 			(0..32).map(|Index| format!("file:///dirty{Index}.rs")).collect();
 
 		Expected.sort();

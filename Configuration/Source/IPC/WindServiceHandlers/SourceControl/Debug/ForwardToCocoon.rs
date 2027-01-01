@@ -13,13 +13,12 @@
 /// Forwards a command and arguments to `cocoon-main`, answering `null` when
 /// Cocoon is disconnected or the RPC fails.
 pub(super) async fn Fn(
-	tag:&str,
+	tag: &str,
 
-	command:&str,
+	command: &str,
 
-	arguments:Vec<Value>,
+	arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	dev_log!("ipc", "{}: {} (→ Cocoon)", tag, command);
 
 	let payload = CocoonPayload::Fn(arguments);
@@ -27,11 +26,8 @@ pub(super) async fn Fn(
 	if Vine::Client::Connection::IsClientConnected::Fn("cocoon-main") {
 		Ok(Vine::Client::Dispatch::SendRequest::Fn(
 			"cocoon-main",
-
 			command.to_string(),
-
 			payload,
-
 			10_000,
 		)
 		.await

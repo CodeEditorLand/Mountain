@@ -2,12 +2,11 @@
 
 /// Maps the hottest readable sensor temperature to a VS Code thermal state.
 pub(crate) fn Fn() -> &'static str {
-
 	let Ok(Components) = sysinfo::Components::new_with_refreshed_list() else {
 		return "unknown";
 	};
 
-	let mut Hottest:f32 = 0.0;
+	let mut Hottest: f32 = 0.0;
 
 	for Component in &Components {
 		if let Some(Temperature) = Component.temperature() {

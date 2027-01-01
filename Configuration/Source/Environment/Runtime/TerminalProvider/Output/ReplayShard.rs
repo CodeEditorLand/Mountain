@@ -8,53 +8,49 @@
 //! shard command instead of under a shared map lock.
 
 use bbtree::unsync::BBTreeMap;
-
 use ::Reactor::{
 	Actor::{Outbox, Reactor as ReactorActor},
 	ByteRing,
 };
-
 use tokio::sync::oneshot;
 
 /// Per-terminal replay state owned by a shard.
 pub(crate) struct TerminalReplay {
-
 	/// Newest `MaxBufferedBytes` bytes retained for replay.
-	pub(crate) ring:ByteRing,
+	pub(crate) ring: ByteRing,
 
 	/// Whether `localPty:start` has handed the terminal over to live output.
-	pub(crate) started:bool,
+	pub(crate) started: bool,
 }
 
 /// Commands accepted by a replay shard.
 pub(crate) enum ReplayCommand {
-
 	/// Register a terminal with its initial started flag (from the terminal
 	/// state created before the PTY reader task is spawned).
-	Register { terminal:u64, started:bool },
+	Register { terminal: u64, started: bool },
 
 	/// Append bytes and reply whether the terminal is already started (so the
 	/// caller should emit the chunk live). Unregistered terminals default to
 	/// `started = false` and buffer.
-	Append { terminal:u64, bytes:Vec<u8>, reply:oneshot::Sender<bool> },
+	Append { terminal: u64, bytes: Vec<u8>, reply: oneshot::Sender<bool> },
 
 	/// Atomically mark a terminal started and reply its replay bytes only when
 	/// it was not already started.
-	Start { terminal:u64, reply:oneshot::Sender<Vec<u8>> },
+	Start { terminal: u64, reply: oneshot::Sender<Vec<u8>> },
 
 	/// Empty a terminal's ring while preserving its started flag
 	/// (clear-buffer). No-op when the terminal is unregistered.
-	Clear { terminal:u64 },
+	Clear { terminal: u64 },
 
 	/// Drop a terminal's whole replay state (process exit), so a reused id
 	/// starts fresh.
-	Forget { terminal:u64 },
+	Forget { terminal: u64 },
 
 	/// Reply with the terminal's current replay bytes, oldest first.
-	Snapshot { terminal:u64, reply:oneshot::Sender<Vec<u8>> },
+	Snapshot { terminal: u64, reply: oneshot::Sender<Vec<u8>> },
 
 	/// Reply with every terminal owned by this shard, ordered by terminal id.
-	ReplayAll { reply:oneshot::Sender<Vec<(u64, Vec<u8>)>> },
+	ReplayAll { reply: oneshot::Sender<Vec<(u64, Vec<u8>)>> },
 }
 
 /// Events emitted by a replay shard. The shard has no observers yet; the
@@ -63,36 +59,34 @@ pub(crate) enum ReplayEvent {}
 
 /// Owns the replay state for one shard of terminal ids.
 pub(crate) struct ReplayShard {
+	capacity: usize,
 
-	capacity:usize,
-
-	terminals:BBTreeMap<u64, TerminalReplay>,
+	terminals: BBTreeMap<u64, TerminalReplay>,
 }
 
 impl ReplayShard {
-
 	/// Creates an empty shard whose rings keep at most `capacity` bytes each.
-	pub(crate) fn new(capacity:usize) -> Self {
-		Self { capacity, terminals:BBTreeMap::new() }
+	pub(crate) fn new(capacity: usize) -> Self {
+		Self { capacity, terminals: BBTreeMap::new() }
 	}
 
 	fn terminal_or_insert(
 		&mut self,
 
-		terminal:u64,
+		terminal: u64,
 
-		started:bool,
+		started: bool,
 	) -> &mut TerminalReplay {
 		let capacity = self.capacity;
 
 		self.terminals.entry(terminal).or_insert_with(|| {
-			TerminalReplay { ring:ByteRing::new(capacity), started }
+			TerminalReplay { ring: ByteRing::new(capacity), started }
 		})
 	}
 
 	/// Applies one command. Kept separate from `handle` so the shard logic can
 	/// be unit-tested without a Tokio runtime or actor runner.
-	pub(crate) fn apply(&mut self, command:ReplayCommand) {
+	pub(crate) fn apply(&mut self, command: ReplayCommand) {
 		match command {
 			ReplayCommand::Register { terminal, started } => {
 				self.terminal_or_insert(terminal, started).started = started;
@@ -138,7 +132,7 @@ impl ReplayShard {
 			},
 
 			ReplayCommand::ReplayAll { reply } => {
-				let mut All:Vec<(u64, Vec<u8>)> = self
+				let mut All: Vec<(u64, Vec<u8>)> = self
 					.terminals
 					.iter()
 					.map(|(&terminal, Replay)| (terminal, Replay.ring.to_vec()))
@@ -154,12 +148,15 @@ impl ReplayShard {
 }
 
 impl ReactorActor for ReplayShard {
-
 	type Command = ReplayCommand;
 
 	type Event = ReplayEvent;
 
-	fn handle(&mut self, command:Self::Command, _out:&mut Outbox<Self::Event>) {
+	fn handle(
+		&mut self,
+		command: Self::Command,
+		_out: &mut Outbox<Self::Event>,
+	) {
 		self.apply(command);
 	}
 }
@@ -168,45 +165,48 @@ impl ReactorActor for ReplayShard {
 mod Tests {
 	use super::*;
 
-	fn RegisterOf(Shard:&mut ReplayShard, Terminal:u64, Started:bool) {
+	fn RegisterOf(Shard: &mut ReplayShard, Terminal: u64, Started: bool) {
 		Shard.apply(ReplayCommand::Register {
-			terminal:Terminal,
-			started:Started,
+			terminal: Terminal,
+			started: Started,
 		});
 	}
 
-	fn AppendOf(Shard:&mut ReplayShard, Terminal:u64, Bytes:&[u8]) -> bool {
+	fn AppendOf(Shard: &mut ReplayShard, Terminal: u64, Bytes: &[u8]) -> bool {
 		let (Reply, mut Response) = oneshot::channel();
 
 		Shard.apply(ReplayCommand::Append {
-			terminal:Terminal,
-			bytes:Bytes.to_vec(),
-			reply:Reply,
+			terminal: Terminal,
+			bytes: Bytes.to_vec(),
+			reply: Reply,
 		});
 
 		Response.try_recv().unwrap_or(false)
 	}
 
-	fn StartOf(Shard:&mut ReplayShard, Terminal:u64) -> Vec<u8> {
+	fn StartOf(Shard: &mut ReplayShard, Terminal: u64) -> Vec<u8> {
 		let (Reply, mut Response) = oneshot::channel();
 
-		Shard.apply(ReplayCommand::Start { terminal:Terminal, reply:Reply });
+		Shard.apply(ReplayCommand::Start { terminal: Terminal, reply: Reply });
 
 		Response.try_recv().unwrap_or_default()
 	}
 
-	fn SnapshotOf(Shard:&mut ReplayShard, Terminal:u64) -> Vec<u8> {
+	fn SnapshotOf(Shard: &mut ReplayShard, Terminal: u64) -> Vec<u8> {
 		let (Reply, mut Response) = oneshot::channel();
 
-		Shard.apply(ReplayCommand::Snapshot { terminal:Terminal, reply:Reply });
+		Shard.apply(ReplayCommand::Snapshot {
+			terminal: Terminal,
+			reply: Reply,
+		});
 
 		Response.try_recv().unwrap_or_default()
 	}
 
-	fn ReplayOf(Shard:&mut ReplayShard) -> Vec<(u64, Vec<u8>)> {
+	fn ReplayOf(Shard: &mut ReplayShard) -> Vec<(u64, Vec<u8>)> {
 		let (Reply, mut Response) = oneshot::channel();
 
-		Shard.apply(ReplayCommand::ReplayAll { reply:Reply });
+		Shard.apply(ReplayCommand::ReplayAll { reply: Reply });
 
 		Response.try_recv().unwrap_or_default()
 	}
@@ -286,7 +286,7 @@ mod Tests {
 
 		assert!(AppendOf(&mut Shard, 1, b"before"));
 
-		Shard.apply(ReplayCommand::Clear { terminal:1 });
+		Shard.apply(ReplayCommand::Clear { terminal: 1 });
 
 		assert!(SnapshotOf(&mut Shard, 1).is_empty());
 
@@ -307,7 +307,7 @@ mod Tests {
 
 		assert!(!AppendOf(&mut Shard, 1, b"one"));
 
-		Shard.apply(ReplayCommand::Clear { terminal:1 });
+		Shard.apply(ReplayCommand::Clear { terminal: 1 });
 
 		assert!(!AppendOf(&mut Shard, 1, b"two"));
 
@@ -318,7 +318,7 @@ mod Tests {
 	fn Clear_Unknown_Terminal_Is_A_Noop() {
 		let mut Shard = ReplayShard::new(16);
 
-		Shard.apply(ReplayCommand::Clear { terminal:99 });
+		Shard.apply(ReplayCommand::Clear { terminal: 99 });
 
 		assert!(SnapshotOf(&mut Shard, 99).is_empty());
 
@@ -338,7 +338,7 @@ mod Tests {
 
 		assert!(!AppendOf(&mut Shard, 2, b"two"));
 
-		Shard.apply(ReplayCommand::Forget { terminal:1 });
+		Shard.apply(ReplayCommand::Forget { terminal: 1 });
 
 		assert!(SnapshotOf(&mut Shard, 1).is_empty());
 
@@ -366,7 +366,6 @@ mod Tests {
 
 		assert_eq!(
 			All.iter().map(|(terminal, _)| *terminal).collect::<Vec<_>>(),
-
 			vec![2, 5, 7]
 		);
 
@@ -384,7 +383,7 @@ mod Tests {
 
 	#[test]
 	fn Append_And_Start_Race_Delivers_Each_Chunk_Exactly_Once() {
-		let Chunks:[&[u8]; 4] = [b"a", b"b", b"c", b"d"];
+		let Chunks: [&[u8]; 4] = [b"a", b"b", b"c", b"d"];
 
 		// Appends first, then Start: every chunk is replayed, none live.
 		let mut Shard = ReplayShard::new(64);

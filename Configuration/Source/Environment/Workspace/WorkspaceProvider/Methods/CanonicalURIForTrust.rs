@@ -1,20 +1,17 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Methods::CanonicalURIForTrust: leaf
 
 impl MountainEnvironment {
-
 	/// Resolves `URI` through the canonical-URI provider registered for its
 	/// scheme; returns `URI` unchanged when no provider exists or the reverse
 	/// call fails. Plain `file` URIs are never resolved.
-	pub(crate) async fn CanonicalURIForTrust(&self, URI:&Url) -> Url {
+	pub(crate) async fn CanonicalURIForTrust(&self, URI: &Url) -> Url {
 		if URI.scheme() == "file"
 			|| ProviderRegistration(
 				&(&self.ApplicationState.Feature.MainThread.Services)
 					.CanonicalURIProviders,
-
 				URI.scheme(),
 			)
 			.is_none()
-
 		{
 			return URI.clone();
 		}
@@ -77,4 +74,3 @@ use crate::{
 use super::super::super::Registration::ProviderRegistration::Fn as ProviderRegistration;
 
 use super::super::super::Registration::URLFromCanonicalValue::Fn as URLFromCanonicalValue;
-

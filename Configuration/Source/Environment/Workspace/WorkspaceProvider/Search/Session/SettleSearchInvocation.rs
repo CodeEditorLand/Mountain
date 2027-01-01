@@ -8,11 +8,10 @@
 /// batch can arrive after the `$provide*` reverse request resolves; this
 /// settles once no batch has arrived for a short quiet period (bounded by a
 /// hard maximum wait).
-pub(crate) async fn Fn(Session:u64) -> Vec<Value> {
+pub(crate) async fn Fn(Session: u64) -> Vec<Value> {
+	const QuietPeriod: Duration = Duration::from_millis(25);
 
-	const QuietPeriod:Duration = Duration::from_millis(25);
-
-	const MaximumWait:Duration = Duration::from_millis(500);
+	const MaximumWait: Duration = Duration::from_millis(500);
 
 	let QuietMillis = QuietPeriod.as_millis() as u64;
 
@@ -36,7 +35,6 @@ pub(crate) async fn Fn(Session:u64) -> Vec<Value> {
 			}
 		}) >= QuietMillis
 			|| Hosted::Time::Now_Millis::Fn().saturating_sub(Started)
-
 				>= MaximumMillis
 		{
 			break;
@@ -92,4 +90,3 @@ use crate::{
 use super::SearchInvocations::Fn as SearchInvocations;
 
 use super::CloseSearchInvocation::Fn as CloseSearchInvocation;
-

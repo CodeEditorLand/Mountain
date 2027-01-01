@@ -24,13 +24,12 @@
 
 /// Forwards one token-at-position query to Sky.
 pub async fn Fn(
-	RequestID:u64,
+	RequestID: u64,
 
-	Params:Value,
+	Params: Value,
 
-	Environment:&MountainEnvironment,
+	Environment: &MountainEnvironment,
 ) -> Response<GenericResponse> {
-
 	let Resource =
 		match super::super::Parameters::Field::At::Fn(&Params, "resource", 0) {
 			Some(Resource) if !Resource.is_null() => (*Resource).clone(),
@@ -38,9 +37,7 @@ pub async fn Fn(
 			_ => {
 				return super::super::FileSystem::Result::Err::Fn(
 					RequestID,
-
 					-32000,
-
 					"language.tokensAtPosition: missing resource".to_string(),
 				);
 			},
@@ -65,9 +62,7 @@ pub async fn Fn(
 
 	match SendUserInterfaceRequest(
 		Environment,
-
 		SkyEvent::Enum::LanguageTokensAtPosition.AsStr(),
-
 		Payload,
 	)
 	.await
@@ -77,9 +72,7 @@ pub async fn Fn(
 				Some(Message) => {
 					super::super::FileSystem::Result::Err::Fn(
 						RequestID,
-
 						-32000,
-
 						format!("language.tokensAtPosition: {}", Message),
 					)
 				},
@@ -93,9 +86,7 @@ pub async fn Fn(
 		Err(Error) => {
 			super::super::FileSystem::Result::Err::Fn(
 				RequestID,
-
 				-32000,
-
 				format!("language.tokensAtPosition: {}", Error),
 			)
 		},
@@ -103,11 +94,8 @@ pub async fn Fn(
 }
 
 use serde_json::{Value, json};
-
 use tonic::Response;
-
 use Vine::Generated::GenericResponse;
-
 use Common::IPC::SkyEvent;
 
 use crate::Environment::{

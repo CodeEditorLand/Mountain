@@ -3,9 +3,8 @@
 /// The sort order of an argument: a VS Code enum name, `asc`/`desc`, or the
 /// numeric `SortOrder` value (`1` ascending, `2` descending).
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsRouter) fn Fn(
-	Value:&Value,
+	Value: &Value,
 ) -> String {
-
 	match Value {
 		Value::String(Text) => Text.clone(),
 
@@ -26,7 +25,6 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Extensi
 use std::sync::Arc;
 
 use Common::ExtensionManagement::ContractExtensionManagement as _;
-
 use serde_json::{Value, json};
 
 use crate::{

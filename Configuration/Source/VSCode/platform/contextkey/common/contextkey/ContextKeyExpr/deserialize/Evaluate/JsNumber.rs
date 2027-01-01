@@ -2,8 +2,7 @@
 
 /// JavaScript `parseFloat(Text)`: parses the longest numeric prefix after
 /// leading whitespace; `None` means `NaN`.
-pub(crate) fn ParseFloat(Text:&str) -> Option<f64> {
-
+pub(crate) fn ParseFloat(Text: &str) -> Option<f64> {
 	let Trimmed = Text.trim_start();
 
 	let Bytes = Trimmed.as_bytes();
@@ -51,17 +50,13 @@ pub(crate) fn ParseFloat(Text:&str) -> Option<f64> {
 	}
 
 	if Index < RestBytes.len()
-
 		&& (RestBytes[Index] == b'e' || RestBytes[Index] == b'E')
-
 	{
 		let mut ExponentEnd = Index + 1;
 
 		if ExponentEnd < RestBytes.len()
-
 			&& (RestBytes[ExponentEnd] == b'+'
 				|| RestBytes[ExponentEnd] == b'-')
-
 		{
 			ExponentEnd += 1;
 		}
@@ -69,9 +64,7 @@ pub(crate) fn ParseFloat(Text:&str) -> Option<f64> {
 		let DigitsStart = ExponentEnd;
 
 		while ExponentEnd < RestBytes.len()
-
 			&& RestBytes[ExponentEnd].is_ascii_digit()
-
 		{
 			ExponentEnd += 1;
 		}
@@ -97,8 +90,7 @@ pub(crate) fn ParseFloat(Text:&str) -> Option<f64> {
 
 /// JavaScript `Number(Text)`: the whole trimmed string must be numeric;
 /// `None` means `NaN`.
-pub(crate) fn ToNumber(Text:&str) -> Option<f64> {
-
+pub(crate) fn ToNumber(Text: &str) -> Option<f64> {
 	let Trimmed = Text.trim();
 
 	if Trimmed.is_empty() {
@@ -157,7 +149,6 @@ pub(crate) fn ToNumber(Text:&str) -> Option<f64> {
 		Index += 1;
 
 		if Index < Bytes.len() && (Bytes[Index] == b'+' || Bytes[Index] == b'-')
-
 		{
 			Index += 1;
 		}
@@ -199,8 +190,7 @@ pub(crate) fn ToNumber(Text:&str) -> Option<f64> {
 }
 
 /// JavaScript `String(Number)` for a JSON number.
-pub(crate) fn NumberToString(Number:&serde_json::Number) -> String {
-
+pub(crate) fn NumberToString(Number: &serde_json::Number) -> String {
 	if let Some(Integer) = Number.as_i64() {
 		return Integer.to_string();
 	}

@@ -2,16 +2,15 @@
 
 /// Shared writer for the disabled/enabled lists under one storage key.
 pub(in crate::ExtensionManagement::Enablement) async fn Fn(
-	Environment:&MountainEnvironment,
+	Environment: &MountainEnvironment,
 
-	Key:&str,
+	Key: &str,
 
-	IDs:&[String],
+	IDs: &[String],
 
-	Workspace:bool,
+	Workspace: bool,
 ) {
-
-	let mut Normalized:Vec<String> =
+	let mut Normalized: Vec<String> =
 		IDs.iter().map(|ID| ID.to_lowercase()).collect();
 
 	Normalized.sort();
@@ -33,7 +32,6 @@ pub(in crate::ExtensionManagement::Enablement) async fn Fn(
 				.Configuration
 				.SetWorkSpaceMementoValue(
 					Key.to_string(),
-
 					Value::String(Text.clone()),
 				);
 
@@ -43,7 +41,6 @@ pub(in crate::ExtensionManagement::Enablement) async fn Fn(
 				.Configuration
 				.SetWorkSpaceMementoValue(
 					Key.to_string(),
-
 					Value::String(Text.clone()),
 				)
 				.await;
@@ -53,7 +50,6 @@ pub(in crate::ExtensionManagement::Enablement) async fn Fn(
 			#[cfg(not(feature = "ReactorMementos"))]
 			Environment.ApplicationState.Configuration.SetGlobalMementoValue(
 				Key.to_string(),
-
 				Value::String(Text.clone()),
 			);
 
@@ -63,7 +59,6 @@ pub(in crate::ExtensionManagement::Enablement) async fn Fn(
 				.Configuration
 				.SetGlobalMementoValue(
 					Key.to_string(),
-
 					Value::String(Text.clone()),
 				)
 				.await;
@@ -71,8 +66,9 @@ pub(in crate::ExtensionManagement::Enablement) async fn Fn(
 	}
 
 	if let Err(Error) = {
-		let Eliminated:std::sync::Arc<dyn Storage::Provider::StorageProviderTrait> =
-			Environment.Require();
+		let Eliminated: std::sync::Arc<
+			dyn Storage::Provider::StorageProviderTrait,
+		> = Environment.Require();
 
 		Eliminated
 	}
@@ -81,13 +77,9 @@ pub(in crate::ExtensionManagement::Enablement) async fn Fn(
 	{
 		dev_log!(
 			"extensions",
-
 			"warn: [Enablement] failed to persist {} (workspace={}): {}",
-
 			Key,
-
 			Workspace,
-
 			Error
 		);
 	}
@@ -100,7 +92,6 @@ use Common::{
 	Storage,
 	Storage::Provider::StorageProviderTrait as _,
 };
-
 use serde_json::{Value, json};
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

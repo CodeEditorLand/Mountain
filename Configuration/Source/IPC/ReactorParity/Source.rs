@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - Each flag names one compiled fact table that contributed an endpoint to the
-//!   parity catalog: `EffectClaim` (Rest effect claims), `RPCMethod`,
+//! - Each flag names one compiled fact table that contributed an endpoint to
+//!   the parity catalog: `EffectClaim` (Rest effect claims), `RPCMethod`,
 //!   `RPCDispatch`, `RPCHandler`, `RPCGap` (generated `Generated::RPC`) and
 //!   `Descriptor` (`ReactorCommands` command descriptors).
 //! - `union` combines provenance when several tables name the same endpoint;
@@ -24,37 +24,32 @@
 pub struct Source(u16);
 
 impl Source {
-
-/// Rest `effectClaims` row (`crate::EffectClaims::All()`).
-	pub const EffectClaim:Self = Self(1 << 0);
+	/// Rest `effectClaims` row (`crate::EffectClaims::All()`).
+	pub const EffectClaim: Self = Self(1 << 0);
 
 	/// Maintain-generated RPC method row (`Generated::RPC::METHODS`).
-	pub const RPCMethod:Self = Self(1 << 1);
+	pub const RPCMethod: Self = Self(1 << 1);
 
 	/// Maintain-generated dispatch row (`Generated::RPC::DISPATCH`).
-	pub const RPCDispatch:Self = Self(1 << 2);
+	pub const RPCDispatch: Self = Self(1 << 2);
 
 	/// Maintain-generated handler row (`Generated::RPC::HANDLERS`).
-	pub const RPCHandler:Self = Self(1 << 3);
+	pub const RPCHandler: Self = Self(1 << 3);
 
 	/// Maintain-generated gap row (`Generated::RPC::GAPS`).
-	pub const RPCGap:Self = Self(1 << 4);
+	pub const RPCGap: Self = Self(1 << 4);
 
-	/// `ReactorCommands` command descriptor (`CommandDescriptor::All::File::Fn()`).
-	pub const Descriptor:Self = Self(1 << 5);
+	/// `ReactorCommands` command descriptor
+	/// (`CommandDescriptor::All::File::Fn()`).
+	pub const Descriptor: Self = Self(1 << 5);
 
 	/// Every individual source flag with its stable report label.
-	pub const Flags:[(&'static str, Self); 6] = [
+	pub const Flags: [(&'static str, Self); 6] = [
 		("EffectClaim", Self::EffectClaim),
-
 		("RPCMethod", Self::RPCMethod),
-
 		("RPCDispatch", Self::RPCDispatch),
-
 		("RPCHandler", Self::RPCHandler),
-
 		("RPCGap", Self::RPCGap),
-
 		("Descriptor", Self::Descriptor),
 	];
 
@@ -74,12 +69,12 @@ impl Source {
 	}
 
 	/// Whether every bit of `Other` is present in `self`.
-	pub const fn contains(self, Other:Self) -> bool {
+	pub const fn contains(self, Other: Self) -> bool {
 		self.0 & Other.0 == Other.0
 	}
 
 	/// Combine two provenances.
-	pub const fn union(self, Other:Self) -> Self { Self(self.0 | Other.0) }
+	pub const fn union(self, Other: Self) -> Self { Self(self.0 | Other.0) }
 
 	/// Whether no source contributed.
 	pub const fn is_empty(self) -> bool { self.0 == 0 }

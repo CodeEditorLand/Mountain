@@ -7,11 +7,10 @@
 ///
 /// Returns the transport error text when the extension host is unavailable.
 pub async fn Fn(
-	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment: &crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	State:Value,
+	State: Value,
 ) -> Result<(), String> {
-
 	crate::MainThreadWrite!(
 		Environment
 			.ApplicationState
@@ -19,16 +18,13 @@ pub async fn Fn(
 			.MainThread
 			.Services
 			.InlineCompletionsUnificationState,
-
 		Insert("current".to_string(), State.clone())
 	);
 
 	Vine::Client::Dispatch::SendNotification::Fn(
 		"cocoon-main".to_string(),
-
 		"ExtHostLanguageFeatures$acceptInlineCompletionsUnificationState"
 			.to_string(),
-
 		json!([State]),
 	)
 	.await

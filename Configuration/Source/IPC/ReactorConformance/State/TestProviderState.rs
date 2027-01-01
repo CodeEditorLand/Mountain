@@ -21,7 +21,6 @@ use super::Unsupported;
 
 /// Builds the `TestProviderState` behavioural suite.
 pub fn Fn() -> Suite {
-
 	#[cfg(feature = "ReactorTestProvider")]
 	{
 		use std::sync::Arc;
@@ -38,7 +37,6 @@ pub fn Fn() -> Suite {
 			},
 			IPC::ReactorConformance::Runtime::Run,
 		};
-
 		use super::Check::Fn as Verify;
 
 		let Family = "TestProviderState";
@@ -61,35 +59,36 @@ pub fn Fn() -> Suite {
 
 		let Read = "TestProviderState::Read";
 
-		let Controller = |Identifier:&str, Label:&str, SideCar:Option<&str>| {
-			TestControllerState::TestProviderTestControllerState {
-				ControllerIdentifier:Identifier.to_string(),
+		let Controller =
+			|Identifier: &str, Label: &str, SideCar: Option<&str>| {
+				TestControllerState::TestProviderTestControllerState {
+					ControllerIdentifier: Identifier.to_string(),
 
-				Label:Label.to_string(),
+					Label: Label.to_string(),
 
-				SideCarIdentifier:SideCar.map(str::to_string),
+					SideCarIdentifier: SideCar.map(str::to_string),
 
-				IsActive:true,
+					IsActive: true,
 
-				SupportedTestTypes:vec![
-					"unit".to_string(),
+					SupportedTestTypes: vec![
+						"unit".to_string(),
+						"integration".to_string(),
+					],
+				}
+			};
 
-					"integration".to_string(),
-				],
-			}
-		};
-
-		let QueuedRun = |Identifier:&str, ControllerIdentifier:&str| {
+		let QueuedRun = |Identifier: &str, ControllerIdentifier: &str| {
 			TestRun::TestProviderTestRun {
-				RunIdentifier:Identifier.to_string(),
+				RunIdentifier: Identifier.to_string(),
 
-				ControllerIdentifier:ControllerIdentifier.to_string(),
+				ControllerIdentifier: ControllerIdentifier.to_string(),
 
-				Status:TestRunStatus::TestProviderTestRunStatusEnumType::Queued,
+				Status:
+					TestRunStatus::TestProviderTestRunStatusEnumType::Queued,
 
-				StartedAt:Hosted::Time::Now_Millis::Fn(),
+				StartedAt: Hosted::Time::Now_Millis::Fn(),
 
-				Results:BBTreeMap::new(),
+				Results: BBTreeMap::new(),
 			}
 		};
 
@@ -111,17 +110,12 @@ pub fn Fn() -> Suite {
 
 		Suite::new(
 			"State::TestProviderState",
-
 			Family,
-
 			vec![
 				Verify(
 					"default-and-new-start-empty",
-
 					Controllers,
-
 					Family,
-
 					|| {
 						let State = TestProviderState::default();
 
@@ -143,7 +137,6 @@ pub fn Fn() -> Suite {
 
 						assert!(Handle.Read(|Snapshot| {
 							Snapshot.Controllers.is_empty()
-
 								&& Snapshot.ActiveRuns.is_empty()
 						}));
 
@@ -158,14 +151,10 @@ pub fn Fn() -> Suite {
 						assert!(Constructed.Handle.ActiveRuns().is_empty());
 					},
 				),
-
 				Verify(
 					"inserts-and-replaces-by-identifier",
-
 					InsertController,
-
 					Family,
-
 					|| {
 						let State = TestProviderState::default();
 
@@ -177,12 +166,9 @@ pub fn Fn() -> Suite {
 							Handle
 								.InsertController(
 									"tp.insert.alpha".to_string(),
-
 									Controller(
 										"tp.insert.alpha",
-
 										"Alpha",
-
 										Some("cocoon-one"),
 									),
 								)
@@ -191,7 +177,6 @@ pub fn Fn() -> Suite {
 							Handle
 								.InsertController(
 									"tp.insert.beta".to_string(),
-
 									Controller("tp.insert.beta", "Beta", None),
 								)
 								.await;
@@ -215,12 +200,9 @@ pub fn Fn() -> Suite {
 							Handle
 								.InsertController(
 									"tp.insert.alpha".to_string(),
-
 									Controller(
 										"tp.insert.alpha",
-
 										"Alpha Reloaded",
-
 										Some("cocoon-two"),
 									),
 								)
@@ -234,7 +216,6 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								Replaced.ControllerIdentifier,
-
 								"tp.insert.alpha"
 							);
 
@@ -242,7 +223,6 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								Replaced.SideCarIdentifier,
-
 								Some("cocoon-two".to_string())
 							);
 
@@ -250,10 +230,8 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								Replaced.SupportedTestTypes,
-
 								vec![
 									"unit".to_string(),
-
 									"integration".to_string()
 								]
 							);
@@ -270,7 +248,6 @@ pub fn Fn() -> Suite {
 								Handle.Read(|Snapshot| {
 									Snapshot.Controllers.len()
 								}),
-
 								2
 							);
 
@@ -278,14 +255,10 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
-
 				Verify(
 					"remove-keeps-owned-runs",
-
 					RemoveController,
-
 					Family,
-
 					|| {
 						let State = TestProviderState::default();
 
@@ -295,12 +268,9 @@ pub fn Fn() -> Suite {
 							Handle
 								.InsertController(
 									"tp.remove.alpha".to_string(),
-
 									Controller(
 										"tp.remove.alpha",
-
 										"Alpha",
-
 										None,
 									),
 								)
@@ -309,7 +279,6 @@ pub fn Fn() -> Suite {
 							Handle
 								.InsertController(
 									"tp.remove.beta".to_string(),
-
 									Controller("tp.remove.beta", "Beta", None),
 								)
 								.await;
@@ -317,10 +286,8 @@ pub fn Fn() -> Suite {
 							Handle
 								.InsertRun(
 									"tp.remove.run-a1".to_string(),
-
 									QueuedRun(
 										"tp.remove.run-a1",
-
 										"tp.remove.alpha",
 									),
 								)
@@ -329,10 +296,8 @@ pub fn Fn() -> Suite {
 							Handle
 								.InsertRun(
 									"tp.remove.run-a2".to_string(),
-
 									QueuedRun(
 										"tp.remove.run-a2",
-
 										"tp.remove.alpha",
 									),
 								)
@@ -341,10 +306,8 @@ pub fn Fn() -> Suite {
 							Handle
 								.InsertRun(
 									"tp.remove.run-b1".to_string(),
-
 									QueuedRun(
 										"tp.remove.run-b1",
-
 										"tp.remove.beta",
 									),
 								)
@@ -384,14 +347,10 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
-
 				Verify(
 					"unregister-drops-controller-and-its-runs",
-
 					UnregisterController,
-
 					Family,
-
 					|| {
 						let State = TestProviderState::default();
 
@@ -401,12 +360,9 @@ pub fn Fn() -> Suite {
 							Handle
 								.InsertController(
 									"tp.unregister.alpha".to_string(),
-
 									Controller(
 										"tp.unregister.alpha",
-
 										"Alpha",
-
 										None,
 									),
 								)
@@ -415,12 +371,9 @@ pub fn Fn() -> Suite {
 							Handle
 								.InsertController(
 									"tp.unregister.beta".to_string(),
-
 									Controller(
 										"tp.unregister.beta",
-
 										"Beta",
-
 										None,
 									),
 								)
@@ -429,10 +382,8 @@ pub fn Fn() -> Suite {
 							Handle
 								.InsertRun(
 									"tp.unregister.run-a1".to_string(),
-
 									QueuedRun(
 										"tp.unregister.run-a1",
-
 										"tp.unregister.alpha",
 									),
 								)
@@ -441,10 +392,8 @@ pub fn Fn() -> Suite {
 							Handle
 								.InsertRun(
 									"tp.unregister.run-a2".to_string(),
-
 									QueuedRun(
 										"tp.unregister.run-a2",
-
 										"tp.unregister.alpha",
 									),
 								)
@@ -453,10 +402,8 @@ pub fn Fn() -> Suite {
 							Handle
 								.InsertRun(
 									"tp.unregister.run-b1".to_string(),
-
 									QueuedRun(
 										"tp.unregister.run-b1",
-
 										"tp.unregister.beta",
 									),
 								)
@@ -507,14 +454,10 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
-
 				Verify(
 					"inserts-and-replaces-whole-run-record",
-
 					InsertRun,
-
 					Family,
-
 					|| {
 						let State = TestProviderState::default();
 
@@ -524,10 +467,8 @@ pub fn Fn() -> Suite {
 							Handle
 								.InsertRun(
 									"tp.insert-run.r1".to_string(),
-
 									QueuedRun(
 										"tp.insert-run.r1",
-
 										"tp.insert-run.controller",
 									),
 								)
@@ -541,13 +482,11 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								Stored.RunIdentifier,
-
 								"tp.insert-run.r1"
 							);
 
 							assert_eq!(
 								Stored.ControllerIdentifier,
-
 								"tp.insert-run.controller"
 							);
 
@@ -573,7 +512,6 @@ pub fn Fn() -> Suite {
 								Handle
 									.StoreTestResults(
 										"tp.insert-run.r1",
-
 										vec![Outcome(
 											"tp.insert-run.test-one",
 
@@ -595,7 +533,6 @@ pub fn Fn() -> Suite {
 								Handle
 									.Run("tp.insert-run.r1")
 									.map(|Run| Run.Results.len()),
-
 								Some(1)
 							);
 
@@ -604,10 +541,8 @@ pub fn Fn() -> Suite {
 							Handle
 								.InsertRun(
 									"tp.insert-run.r1".to_string(),
-
 									QueuedRun(
 										"tp.insert-run.r1",
-
 										"tp.insert-run.other",
 									),
 								)
@@ -619,7 +554,6 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								Replaced.ControllerIdentifier,
-
 								"tp.insert-run.other"
 							);
 
@@ -636,10 +570,8 @@ pub fn Fn() -> Suite {
 							Handle
 								.InsertRun(
 									"tp.insert-run.r2".to_string(),
-
 									QueuedRun(
 										"tp.insert-run.r2",
-
 										"tp.insert-run.other",
 									),
 								)
@@ -649,14 +581,10 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
-
 				Verify(
 					"remove-drops-only-target-run",
-
 					RemoveRun,
-
 					Family,
-
 					|| {
 						let State = TestProviderState::default();
 
@@ -666,10 +594,8 @@ pub fn Fn() -> Suite {
 							Handle
 								.InsertRun(
 									"tp.remove-run.r1".to_string(),
-
 									QueuedRun(
 										"tp.remove-run.r1",
-
 										"tp.remove-run.controller",
 									),
 								)
@@ -678,10 +604,8 @@ pub fn Fn() -> Suite {
 							Handle
 								.InsertRun(
 									"tp.remove-run.r2".to_string(),
-
 									QueuedRun(
 										"tp.remove-run.r2",
-
 										"tp.remove-run.controller",
 									),
 								)
@@ -707,14 +631,10 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
-
 				Verify(
 					"updates-existing-status-only",
-
 					UpdateRunStatus,
-
 					Family,
-
 					|| {
 						let State = TestProviderState::default();
 
@@ -724,10 +644,8 @@ pub fn Fn() -> Suite {
 							Handle
 								.InsertRun(
 									"tp.status.r1".to_string(),
-
 									QueuedRun(
 										"tp.status.r1",
-
 										"tp.status.controller",
 									),
 								)
@@ -783,7 +701,6 @@ pub fn Fn() -> Suite {
 
 							assert!(
 								Arc::ptr_eq(&Before, &Handle.Snapshot()),
-
 								"unknown run must not publish a snapshot"
 							);
 
@@ -793,14 +710,10 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
-
 				Verify(
 					"merges-and-replaces-results-by-test-id",
-
 					StoreTestResults,
-
 					Family,
-
 					|| {
 						let State = TestProviderState::default();
 
@@ -810,10 +723,8 @@ pub fn Fn() -> Suite {
 							Handle
 								.InsertRun(
 									"tp.results.r1".to_string(),
-
 									QueuedRun(
 										"tp.results.r1",
-
 										"tp.results.controller",
 									),
 								)
@@ -823,7 +734,6 @@ pub fn Fn() -> Suite {
 								Handle
 									.StoreTestResults(
 										"tp.results.r1",
-
 										vec![
 											Outcome(
 												"tp.results.test-one",
@@ -870,7 +780,6 @@ pub fn Fn() -> Suite {
 									.Results
 									.get("tp.results.test-one")
 									.map(|Result| Result.FullName.clone()),
-
 								Some("suite::tp.results.test-one".to_string())
 							);
 
@@ -880,7 +789,6 @@ pub fn Fn() -> Suite {
 								Handle
 									.StoreTestResults(
 										"tp.results.r1",
-
 										vec![Outcome(
 											"tp.results.test-one",
 
@@ -920,7 +828,6 @@ pub fn Fn() -> Suite {
 								Handle
 									.StoreTestResults(
 										"tp.results.r1",
-
 										Vec::new()
 									)
 									.await
@@ -930,7 +837,6 @@ pub fn Fn() -> Suite {
 								Handle
 									.Run("tp.results.r1")
 									.map(|Run| Run.Results.len()),
-
 								Some(2)
 							);
 
@@ -940,7 +846,6 @@ pub fn Fn() -> Suite {
 								!Handle
 									.StoreTestResults(
 										"tp.results.missing",
-
 										vec![Outcome(
 											"tp.results.test-x",
 
@@ -952,7 +857,6 @@ pub fn Fn() -> Suite {
 
 							assert!(
 								Arc::ptr_eq(&Before, &Handle.Snapshot()),
-
 								"unknown run must not publish a snapshot"
 							);
 
@@ -960,14 +864,10 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
-
 				Verify(
 					"snapshots-reflect-writes-and-clones-share",
-
 					Read,
-
 					Family,
-
 					|| {
 						let State = TestProviderState::default();
 
@@ -983,12 +883,9 @@ pub fn Fn() -> Suite {
 							Handle
 								.InsertController(
 									"tp.read.controller".to_string(),
-
 									Controller(
 										"tp.read.controller",
-
 										"Read Controller",
-
 										Some("cocoon-read"),
 									),
 								)
@@ -1002,7 +899,6 @@ pub fn Fn() -> Suite {
 								Handle
 									.Controller("tp.read.controller")
 									.map(|Controller| Controller.Label),
-
 								Some("Read Controller".to_string())
 							);
 
@@ -1010,7 +906,6 @@ pub fn Fn() -> Suite {
 								Handle.Read(|Snapshot| {
 									Snapshot.Controllers.len()
 								}),
-
 								1
 							);
 
@@ -1028,10 +923,8 @@ pub fn Fn() -> Suite {
 							Handle
 								.InsertRun(
 									"tp.read.run".to_string(),
-
 									QueuedRun(
 										"tp.read.run",
-
 										"tp.read.controller",
 									),
 								)
@@ -1048,7 +941,6 @@ pub fn Fn() -> Suite {
 							assert_eq!(
 								Handle
 									.Read(|Snapshot| Snapshot.ActiveRuns.len()),
-
 								1
 							);
 
@@ -1059,19 +951,15 @@ pub fn Fn() -> Suite {
 
 							assert!(Arc::ptr_eq(
 								&Handle.Snapshot(),
-
 								&Clone.Snapshot()
 							));
 
 							Clone
 								.InsertController(
 									"tp.read.clone-controller".to_string(),
-
 									Controller(
 										"tp.read.clone-controller",
-
 										"Clone Controller",
-
 										None,
 									),
 								)
@@ -1083,7 +971,6 @@ pub fn Fn() -> Suite {
 
 							assert!(Arc::ptr_eq(
 								&Handle.Snapshot(),
-
 								&Clone.Snapshot()
 							));
 
@@ -1093,7 +980,6 @@ pub fn Fn() -> Suite {
 
 							assert!(Arc::ptr_eq(
 								&Handle.Snapshot(),
-
 								&Clone.Snapshot()
 							));
 						});
@@ -1107,9 +993,7 @@ pub fn Fn() -> Suite {
 	{
 		Unsupported(
 			"State::TestProviderState",
-
 			"TestProviderState",
-
 			"ReactorTestProvider",
 		)
 	}

@@ -4,7 +4,6 @@
 /// the category-only variant leaves the other filters in place.
 #[test]
 fn extracts_search_filters() {
-
 	let Parsed = Search_Filters::Extract(
 		"git tag:git tag:\"source control\" category:themes featured",
 	);
@@ -15,14 +14,14 @@ fn extracts_search_filters() {
 
 	assert_eq!(
 		Parsed.Tags,
-
 		vec!["git".to_string(), "source control".to_string()]
 	);
 
 	assert!(Parsed.Featured);
 
-	let (Text, Category) =
-		Search_Filters::Extract_Category("category:\"hello world\" rest tag:git");
+	let (Text, Category) = Search_Filters::Extract_Category(
+		"category:\"hello world\" rest tag:git",
+	);
 
 	assert_eq!(Text, "rest tag:git");
 

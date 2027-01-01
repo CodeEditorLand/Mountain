@@ -19,14 +19,13 @@
 /// Never returns `Err`; the `Result` is the Tauri command signature.
 #[tauri::command]
 pub fn dns_get_server_info(
-	dns_port:State<DNSPort>,
+	dns_port: State<DNSPort>,
 ) -> Result<DNSServerInfo, String> {
-
 	let port = dns_port.0;
 
 	let is_running = port > 0;
 
-	Ok(DNSServerInfo { is_running, port, startup_time:StartupTime::Get::Fn() })
+	Ok(DNSServerInfo { is_running, port, startup_time: StartupTime::Get::Fn() })
 }
 
 use tauri::State;

@@ -1,8 +1,7 @@
 //! # LanguageProviders::Dispatch::LabelOf: label/extension reader
 
 /// Reads the second positional string or named `label`/`extensionId` field.
-pub(super) fn Fn(Params:&Value) -> String {
-
+pub(super) fn Fn(Params: &Value) -> String {
 	match Params {
 		Value::Array(Items) => {
 			Items.get(1).and_then(Value::as_str).unwrap_or("").to_string()

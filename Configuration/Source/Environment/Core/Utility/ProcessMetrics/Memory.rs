@@ -3,20 +3,15 @@
 /// `(private, shared, resident)` bytes for the current process, or `None` when
 /// the platform probe fails.
 pub fn Fn() -> Option<(u64, u64, u64)> {
-
 	#[cfg(target_os = "macos")]
 	{
 		let Output = Hosted::Process::Run::Block(
 			&Hosted::Process::Specification::New("ps").With_Arguments([
 				String::from("-o"),
-
 				String::from("rss="),
-
 				String::from("-p"),
-
 				std::process::id().to_string(),
 			]),
-
 			&Hosted::Process::Cancellation::New(),
 		)
 		.ok()?;
@@ -37,16 +32,11 @@ pub fn Fn() -> Option<(u64, u64, u64)> {
 		let Output = Hosted::Process::Run::Block(
 			&Hosted::Process::Specification::New("tasklist").With_Arguments([
 				String::from("/FI"),
-
 				format!("PID eq {}", std::process::id()),
-
 				String::from("/FO"),
-
 				String::from("CSV"),
-
 				String::from("/NH"),
 			]),
-
 			&Hosted::Process::Cancellation::New(),
 		)
 		.ok()?;
@@ -70,9 +60,9 @@ pub fn Fn() -> Option<(u64, u64, u64)> {
 	{
 		let Content = std::fs::read_to_string("/proc/self/statm").ok()?;
 
-		let Parts:Vec<&str> = Content.split_whitespace().collect();
+		let Parts: Vec<&str> = Content.split_whitespace().collect();
 
-		let PageSize:u64 = 4096;
+		let PageSize: u64 = 4096;
 
 		let Resident = Parts
 			.get(1)
@@ -83,7 +73,6 @@ pub fn Fn() -> Option<(u64, u64, u64)> {
 			.get(2)
 			.and_then(|Value| Value.parse::<u64>().ok())
 			.unwrap_or(0)
-
 			* PageSize;
 
 		return Some((Resident.saturating_sub(Shared), Shared, Resident));

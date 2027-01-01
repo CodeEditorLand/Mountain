@@ -13,7 +13,6 @@
 /// empty. `InstallScanned` runs the state update unconditionally.
 #[test]
 fn install_scanned_populates_state_without_logging() {
-
 	let State =
 		crate::ApplicationState::State::ExtensionState::State::ExtensionStateStateRow::default(
 		);
@@ -55,12 +54,10 @@ fn install_scanned_populates_state_without_logging() {
 /// the configuration merge.
 #[test]
 fn Supplement_Does_Not_Load_Configuration() {
-
 	let Source = include_str!("../ScanAndPopulateExtensions.rs");
 
 	assert!(
 		!Source.contains("Loading::Load::Fn::Fn"),
-
 		"extension scan must not trigger a configuration re-merge"
 	);
 }

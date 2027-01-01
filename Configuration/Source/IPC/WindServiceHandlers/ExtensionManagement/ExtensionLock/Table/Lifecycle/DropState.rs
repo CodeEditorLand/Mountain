@@ -2,11 +2,13 @@
 
 /// Drop an extension's entry once nothing holds or waits for it.
 pub fn Fn(
-	Entries:&mut bbtree::unsync::BBTreeMap<String, ExtensionState::ContractExtensionState>,
+	Entries: &mut bbtree::unsync::BBTreeMap<
+		String,
+		ExtensionState::ContractExtensionState,
+	>,
 
-	ExtensionID:&str,
+	ExtensionID: &str,
 ) {
-
 	let Empty = Entries
 		.get(ExtensionID)
 		.is_some_and(|State| State.Held.is_none() && State.Waiters.is_empty());

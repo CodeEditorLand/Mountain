@@ -2,18 +2,14 @@
 
 /// Replaces the value of a variable for the given extension, discarding any
 /// inherited value.
-pub fn Fn(ExtensionID:&str, Variable:String, Value:String) {
-
+pub fn Fn(ExtensionID: &str, Variable: String, Value: String) {
 	let _ = Get().update_or_insert(
 		ExtensionID.to_string(),
-
 		ExtensionCollection::default(),
-
 		|_, Entry, _| {
 			Entry.Mutators.insert(
 				Variable.clone(),
-
-				Mutator { Kind:MutatorType::Replace, Value, Variable },
+				Mutator { Kind: MutatorType::Replace, Value, Variable },
 			);
 		},
 	);
@@ -31,5 +27,4 @@ use super::super::{
 		MutatorType::TypesMutatorType as MutatorType,
 	},
 };
-
 use self::Fn as Replace;

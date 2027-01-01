@@ -2,16 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Binding) -> Option<String>`: translates an upstream `IMenubarKeybinding`
-//!   whose label is an Electron menu accelerator
+//! - `Fn(Binding) -> Option<String>`: translates an upstream
+//!   `IMenubarKeybinding` whose label is an Electron menu accelerator
 //!   (`ElectronAcceleratorLabelProvider`, `vs/base/common/keybindingLabels.ts`)
 //!   into Tauri's `muda` accelerator syntax.
 //! - Electron modifiers map one to one: `Ctrl`/`Control` -> `Ctrl`,
-//!   `Alt`/`Option` -> `Alt`, `Shift` -> `Shift`, `Cmd`/`Command`/`Super`/`Meta`
-//!   -> `Cmd`, `CommandOrControl`/`CmdOrCtrl` -> `CmdOrCtrl`; tokens are
-//!   case-insensitive. Electron key names (`Up`, `Down`, `PageUp`, `F1`, single
-//!   characters, punctuation) pass through when `muda` recognizes them; `Return`
-//!   maps to `Enter`.
+//!   `Alt`/`Option` -> `Alt`, `Shift` -> `Shift`,
+//!   `Cmd`/`Command`/`Super`/`Meta` -> `Cmd`, `CommandOrControl`/`CmdOrCtrl` ->
+//!   `CmdOrCtrl`; tokens are case-insensitive. Electron key names (`Up`,
+//!   `Down`, `PageUp`, `F1`, single characters, punctuation) pass through when
+//!   `muda` recognizes them; `Return` maps to `Enter`.
 //! - Returns `None` for a non-native binding, an empty label, an unknown
 //!   modifier, an empty key or a key `muda` cannot parse; `Label::Menu` then
 //!   shows the label with the upstream non-native `[binding]` suffix instead of
@@ -20,14 +20,13 @@
 //!
 //! ## Limits
 //!
-//! - Translation is static; it does not validate the accelerator against the
-//!   OS keyboard layout, `muda` itself drops an accelerator it cannot parse.
-//! - A chord or modifier-only binding never reaches this function; upstream labels
-//!   those `isNative: false`.
+//! - Translation is static; it does not validate the accelerator against the OS
+//!   keyboard layout, `muda` itself drops an accelerator it cannot parse.
+//! - A chord or modifier-only binding never reaches this function; upstream
+//!   labels those `isNative: false`.
 
 /// Translates one keybinding row into a Tauri accelerator string.
-pub fn Fn(Binding:&MenubarKeybinding) -> Option<String> {
-
+pub fn Fn(Binding: &MenubarKeybinding) -> Option<String> {
 	if !Binding.Is_Native {
 		return None;
 	}
@@ -42,7 +41,7 @@ pub fn Fn(Binding:&MenubarKeybinding) -> Option<String> {
 
 	let Key = Normalize_Key(Key_Text)?;
 
-	let mut Tokens:Vec<String> = Vec::new();
+	let mut Tokens: Vec<String> = Vec::new();
 
 	if !Modifiers_Text.trim().is_empty() {
 		for Token in Modifiers_Text.split('+') {
@@ -56,8 +55,7 @@ pub fn Fn(Binding:&MenubarKeybinding) -> Option<String> {
 }
 
 /// Splits an accelerator into the modifier text and the key text.
-fn Split(Text:&str) -> (&str, &str) {
-
+fn Split(Text: &str) -> (&str, &str) {
 	match Text.rfind('+') {
 		Some(Position) => {
 			let Key = &Text[Position + 1..];
@@ -74,8 +72,7 @@ fn Split(Text:&str) -> (&str, &str) {
 }
 
 /// Maps one Electron modifier token to the `muda` spelling.
-fn Normalize_Modifier(Token:&str) -> Option<String> {
-
+fn Normalize_Modifier(Token: &str) -> Option<String> {
 	match Token.to_uppercase().as_str() {
 		"CTRL" | "CONTROL" => Some(String::from("Ctrl")),
 
@@ -83,7 +80,9 @@ fn Normalize_Modifier(Token:&str) -> Option<String> {
 
 		"SHIFT" => Some(String::from("Shift")),
 
-		"CMD" | "COMMAND" | "SUPER" | "META" | "WIN" => Some(String::from("Cmd")),
+		"CMD" | "COMMAND" | "SUPER" | "META" | "WIN" => {
+			Some(String::from("Cmd"))
+		},
 
 		"COMMANDORCONTROL" | "COMMANDORCTRL" | "CMDORCTRL" | "CMDORCONTROL" => {
 			Some(String::from("CmdOrCtrl"))
@@ -94,8 +93,7 @@ fn Normalize_Modifier(Token:&str) -> Option<String> {
 }
 
 /// Accepts the Electron key names `muda` parses; returns the `muda` spelling.
-fn Normalize_Key(Token:&str) -> Option<String> {
-
+fn Normalize_Key(Token: &str) -> Option<String> {
 	let Token = Token.trim();
 
 	if Token.is_empty() {
@@ -104,91 +102,49 @@ fn Normalize_Key(Token:&str) -> Option<String> {
 
 	let Upper = Token.to_uppercase();
 
-	const NAMED:&[&str] = &[
+	const NAMED: &[&str] = &[
 		"BACKQUOTE",
-
 		"BACKSLASH",
-
 		"BRACKETLEFT",
-
 		"BRACKETRIGHT",
-
 		"COMMA",
-
 		"EQUAL",
-
 		"MINUS",
-
 		"PERIOD",
-
 		"QUOTE",
-
 		"SEMICOLON",
-
 		"SLASH",
-
 		"BACKSPACE",
-
 		"CAPSLOCK",
-
 		"ENTER",
-
 		"SPACE",
-
 		"TAB",
-
 		"DELETE",
-
 		"END",
-
 		"HELP",
-
 		"HOME",
-
 		"INSERT",
-
 		"PAGEDOWN",
-
 		"PAGEUP",
-
 		"ARROWDOWN",
-
 		"ARROWLEFT",
-
 		"ARROWRIGHT",
-
 		"ARROWUP",
-
 		"UP",
-
 		"DOWN",
-
 		"LEFT",
-
 		"RIGHT",
-
 		"ESCAPE",
-
 		"ESC",
-
 		"PAUSE",
-
 		"PRINTSCREEN",
-
 		"SCROLLLOCK",
-
 		"NUMLOCK",
-
 		"NUMPADENTER",
-
 		"NUMPADADD",
-
 		"NUMPADSUBTRACT",
-
 		"NUMPADMULTIPLY",
-
 		"NUMPADDIVIDE",
-
 		"NUMPADDECIMAL",
 	];
 
@@ -201,7 +157,9 @@ fn Normalize_Key(Token:&str) -> Option<String> {
 	}
 
 	if let Some(Digits) = Upper.strip_prefix('F') {
-		if !Digits.is_empty() && Digits.chars().all(|Each| Each.is_ascii_digit()) {
+		if !Digits.is_empty()
+			&& Digits.chars().all(|Each| Each.is_ascii_digit())
+		{
 			if let Ok(Number) = Digits.parse::<u32>() {
 				if (1..=24).contains(&Number) {
 					return Some(Token.to_owned());

@@ -1,13 +1,11 @@
 /// Tauri event name for server-pushed frames.
-pub const Const:&str =
+pub const Const: &str =
 	Common::Generated::TransportPolicy::TAURI_CHANNEL_FRAME_COMMAND;
 
 use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
-
 use tauri::{AppHandle, Manager};
-
 use tokio::sync::Mutex;
 
 use crate::{

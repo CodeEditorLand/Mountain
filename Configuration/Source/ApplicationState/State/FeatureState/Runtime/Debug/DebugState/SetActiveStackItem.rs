@@ -2,26 +2,24 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl DebugDebugStateRow {
-
 	/// Records the focused stack item (`stackFrame` or `thread` DTO).
-	pub fn SetActiveStackItem(&self, Item:Option<serde_json::Value>) {
+	pub fn SetActiveStackItem(&self, Item: Option<serde_json::Value>) {
 		*self.ActiveStackItem.lock() = Item;
 	}
 }
 
 #[cfg(feature = "ReactorDebug")]
 impl DebugDebugStateRow {
-
 	/// Records the focused stack item (`stackFrame` or `thread` DTO).
-	pub async fn SetActiveStackItem(&self, Item:Option<serde_json::Value>) {
+	pub async fn SetActiveStackItem(&self, Item: Option<serde_json::Value>) {
 		self.Sessions.SetActiveStackItem(Item).await;
 	}
 }
 
 use std::sync::{
-		Arc,
-		atomic::{AtomicU64, Ordering},
-	};
+	Arc,
+	atomic::{AtomicU64, Ordering},
+};
 
 use parking_lot::Mutex;
 

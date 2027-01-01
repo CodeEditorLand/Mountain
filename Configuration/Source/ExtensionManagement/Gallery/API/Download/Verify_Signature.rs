@@ -13,19 +13,18 @@
 /// write failure, or any `Verify_Signature_Archive` failure. The caller owns
 /// the staged VSIX and removes it on error.
 pub(in crate::ExtensionManagement::Gallery) async fn Fn(
-	VSIXPath:&Path,
+	VSIXPath: &Path,
 
-	Signature_URL:&str,
+	Signature_URL: &str,
 
-	Directory:&Path,
+	Directory: &Path,
 
-	File_Name:&str,
+	File_Name: &str,
 
-	Identifier:&str,
+	Identifier: &str,
 
-	Resolved:&str,
+	Resolved: &str,
 ) -> Result<(), String> {
-
 	let Parsed = url::Url::parse(Signature_URL).map_err(|Error| {
 		format!(
 			"gallery: invalid signature archive URL for `{Identifier}`: \
@@ -41,12 +40,13 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 		));
 	}
 
-	let Response = Send_With_Retry::Fn(Signature_URL).await.map_err(|Error| {
-		format!(
-			"gallery: signature archive request failed for `{Identifier}` \
+	let Response =
+		Send_With_Retry::Fn(Signature_URL).await.map_err(|Error| {
+			format!(
+				"gallery: signature archive request failed for `{Identifier}` \
 			 v{Resolved}: {Error}"
-		)
-	})?;
+			)
+		})?;
 
 	if !Response.status().is_success() {
 		return Err(format!(
@@ -66,7 +66,6 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 	if !(Bytes.starts_with(b"PK\x03\x04")
 		|| Bytes.starts_with(b"PK\x05\x06")
 		|| Bytes.starts_with(b"PK\x07\x08"))
-
 	{
 		return Err(format!(
 			"gallery: signature archive for `{Identifier}` v{Resolved} is \
@@ -75,14 +74,14 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 		));
 	}
 
-	let Archive = Directory.join(format!(".{File_Name}.{}.sigzip.tmp", Unique::Fn()));
+	let Archive =
+		Directory.join(format!(".{File_Name}.{}.sigzip.tmp", Unique::Fn()));
 
 	if let Err(Error) = tokio::fs::write(&Archive, &Bytes).await {
 		let _ = tokio::fs::remove_file(&Archive).await;
 
 		return Err(format!(
 			"gallery: writing signature archive {} failed: {Error}",
-
 			Archive.display()
 		));
 	}
@@ -105,15 +104,11 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 
 	dev_log!(
 		"extensions",
-
 		"gallery: verified signature integrity for `{Identifier}` v{Resolved}: \
 		 signer='{}' certificateValid={} entries={} trust={:?}",
 		Report.SignerSubject,
-
 		Report.SignerCertificateValid,
-
 		Report.VerifiedEntries,
-
 		Report.Trust
 	);
 

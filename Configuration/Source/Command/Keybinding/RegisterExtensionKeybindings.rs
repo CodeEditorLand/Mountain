@@ -32,24 +32,21 @@
 ///
 /// Panics when no `Arc<ApplicationRunTime>` was managed into Tauri state.
 pub async fn RegisterExtensionKeybindings(
-	ApplicationHandle:AppHandle<Wry>,
+	ApplicationHandle: AppHandle<Wry>,
 
-	ExtensionIdentifier:String,
+	ExtensionIdentifier: String,
 
-	Keybindings:Value,
+	Keybindings: Value,
 ) -> Result<Value, String> {
-
 	dev_log!(
 		"keybinding",
-
 		"registering keybindings for extension: {}",
-
 		ExtensionIdentifier
 	);
 
 	let RunTime = ApplicationHandle.state::<Arc<Runtime>>().inner().clone();
 
-	let Entries:Vec<Value> = match Keybindings {
+	let Entries: Vec<Value> = match Keybindings {
 		Value::Array(Item) => Item,
 
 		Single @ Value::Object(_) => vec![Single],
@@ -81,11 +78,8 @@ pub async fn RegisterExtensionKeybindings(
 				(&RunTime.Environment.ApplicationState.Feature.Keybindings)
 					.AddKeybindingFromSource(
 						Command.to_owned(),
-
 						Key.to_owned(),
-
 						When,
-
 						ExtensionIdentifier.clone(),
 					);
 
@@ -93,11 +87,8 @@ pub async fn RegisterExtensionKeybindings(
 				(&RunTime.Environment.ApplicationState.Feature.Keybindings)
 					.AddKeybindingFromSource(
 						Command.to_owned(),
-
 						Key.to_owned(),
-
 						When,
-
 						ExtensionIdentifier.clone(),
 					)
 					.await;
@@ -124,7 +115,6 @@ pub async fn RegisterExtensionKeybindings(
 pub async fn Seed(
 	Keybindings:&crate::ApplicationState::State::FeatureState::Editor::Keybindings::KeybindingState::KeybindingsKeybindingStateRow,
 ) -> usize {
-
 	if Seeded.swap(true, std::sync::atomic::Ordering::AcqRel) {
 		return 0;
 	}
@@ -147,11 +137,8 @@ pub async fn Seed(
 		#[cfg(not(feature = "ReactorKeybindings"))]
 		Keybindings.AddKeybindingFromSource(
 			Row.Command.to_string(),
-
 			Row.Key.to_string(),
-
 			When,
-
 			Source,
 		);
 
@@ -159,11 +146,8 @@ pub async fn Seed(
 		Keybindings
 			.AddKeybindingFromSource(
 				Row.Command.to_string(),
-
 				Row.Key.to_string(),
-
 				When,
-
 				Source,
 			)
 			.await;
@@ -175,13 +159,15 @@ pub async fn Seed(
 }
 
 /// Whether the derived built-in keybinding seed already ran in this process.
-static Seeded:std::sync::atomic::AtomicBool =
+static Seeded: std::sync::atomic::AtomicBool =
 	std::sync::atomic::AtomicBool::new(false);
 
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Manager, Wry, command};
 
-use crate::{RunTime::ApplicationRunTime::RunTimeApplicationRunTime as Runtime, dev_log};
+use crate::{
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as Runtime,
+	dev_log,
+};

@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::GetNextTerminalIdentifier: GetNextTerminalIdentifier
 
 impl TerminalsTerminalState {
-
 	/// Gets the next available unique identifier for a terminal instance.
 	#[cfg(not(feature = "ReactorTerminalState"))]
 	pub fn GetNextTerminalIdentifier(&self) -> u64 {

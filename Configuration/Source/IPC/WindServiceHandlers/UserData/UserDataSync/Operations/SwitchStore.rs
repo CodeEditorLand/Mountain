@@ -1,14 +1,15 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::Operations::SwitchStore: fn
 
 /// `userDataSyncStoreManagement:switch`.
-pub fn Fn(Arguments:&[serde_json::Value]) -> Result<serde_json::Value, String> {
-
+pub fn Fn(
+	Arguments: &[serde_json::Value],
+) -> Result<serde_json::Value, String> {
 	let Store = super::super::State::RequireStore::Fn("switch")?;
 
-	let Kind = Arguments
-		.first()
-		.and_then(serde_json::Value::as_str)
-		.ok_or_else(|| String::from("switch expects the store type at index 0"))?;
+	let Kind =
+		Arguments.first().and_then(serde_json::Value::as_str).ok_or_else(
+			|| String::from("switch expects the store type at index 0"),
+		)?;
 
 	if !Store.CanSwitch {
 		return Err(String::from(

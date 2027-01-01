@@ -2,15 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `StatePersistenceTreeViewsState`: the shared `ActiveTreeViews` map (`Arc<BBTreeMap<String,
-//!   TreeViewStateDTO>>`).
+//! - `StatePersistenceTreeViewsState`: the shared `ActiveTreeViews` map
+//!   (`Arc<BBTreeMap<String, TreeViewStateDTO>>`).
 //!
 //! ## Limits
 //!
 //! - Alias only; the map owner is `ApplicationState.Feature.TreeViews`.
 
 /// The shared `ActiveTreeViews` map.
-pub(crate) type StatePersistenceTreeViewsState = Arc<BBTreeMap<String, TreeViewStateDTO>>;
+pub(crate) type StatePersistenceTreeViewsState =
+	Arc<BBTreeMap<String, TreeViewStateDTO>>;
 
 use std::sync::Arc;
 

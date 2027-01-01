@@ -43,19 +43,18 @@ mod Severity_Of;
 
 /// Show the message with the decoded severity and return the chosen command.
 pub async fn Fn(
-	RequestID:u64,
+	RequestID: u64,
 
-	Params:Value,
+	Params: Value,
 
-	Environment:&MountainEnvironment,
+	Environment: &MountainEnvironment,
 ) -> Response<GenericResponse> {
-
 	let Severity = Severity_Of::Fn(&Params);
 
 	let Message =
 		super::super::super::Parameters::Text::Fn(&Params, "message", 1);
 
-	let Commands:Vec<Value> = match &Params {
+	let Commands: Vec<Value> = match &Params {
 		Value::Array(Items) => {
 			Items.get(3).and_then(Value::as_array).cloned().unwrap_or_default()
 		},
@@ -74,11 +73,9 @@ pub async fn Fn(
 	match Environment
 		.ShowMessage(
 			Severity,
-
 			Message,
-
 			super::ShowMessage::MessageOptions::Fn(&Commands, {
-				let Eliminated:Option<&Value> = match &Params {
+				let Eliminated: Option<&Value> = match &Params {
 					Value::Array(Items) => {
 						Items.get(2).filter(|Each| Each.is_object())
 					},
@@ -110,9 +107,7 @@ pub async fn Fn(
 		Err(Error) => {
 			super::super::super::FileSystem::Err::Fn(
 				RequestID,
-
 				-32000,
-
 				Error.to_string(),
 			)
 		},
@@ -120,11 +115,11 @@ pub async fn Fn(
 }
 
 use serde_json::{Value, json};
-
 use tonic::Response;
-
-use Common::UserInterface::{DTO::Severity, Provider::UserInterfaceProviderTrait as _};
-
+use Common::UserInterface::{
+	DTO::Severity,
+	Provider::UserInterfaceProviderTrait as _,
+};
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

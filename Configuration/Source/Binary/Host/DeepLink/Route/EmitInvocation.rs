@@ -14,12 +14,11 @@
 
 /// Emits one workbench command invocation.
 pub(super) fn Fn(
-	AppHandle:&AppHandle,
+	AppHandle: &AppHandle,
 
-	Invocation:&crate::CLI::CommandInvocation::CLICommandInvocationRow,
+	Invocation: &crate::CLI::CommandInvocation::CLICommandInvocationRow,
 ) -> Result<(), String> {
-
-	let Arguments:Vec<Value> = Invocation
+	let Arguments: Vec<Value> = Invocation
 		.Arguments
 		.iter()
 		.map(|Text| {
@@ -32,7 +31,6 @@ pub(super) fn Fn(
 }
 
 use serde_json::Value;
-
 use tauri::AppHandle;
 
 use super::EmitCommand;

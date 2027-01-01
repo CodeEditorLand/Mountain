@@ -19,7 +19,6 @@
 /// A language with a built-in lexer.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Language {
-
 	/// Rust.
 	Rust,
 
@@ -85,8 +84,7 @@ pub enum Language {
 }
 
 /// Maps a VS Code language id (or alias) to a built-in lexer.
-pub fn LanguageOf(ID:&str) -> Option<Language> {
-
+pub fn LanguageOf(ID: &str) -> Option<Language> {
 	let Normalized = ID.trim().to_ascii_lowercase();
 
 	let Aliases = crate::Generated_Fact_LanguageAssociations::ALIASES;
@@ -97,55 +95,31 @@ pub fn LanguageOf(ID:&str) -> Option<Language> {
 		.map(|Index| Aliases[Index].Language)?;
 
 	{
-		let Eliminated:[(&str, Language); 25] = [
+		let Eliminated: [(&str, Language); 25] = [
 			(LanguageID::Rust.As_Str(), Language::Rust),
-
 			(LanguageID::Javascript.As_Str(), Language::JavaScript),
-
 			(LanguageID::Javascriptreact.As_Str(), Language::JavaScript),
-
 			(LanguageID::Typescript.As_Str(), Language::TypeScript),
-
 			(LanguageID::Typescriptreact.As_Str(), Language::TypeScript),
-
 			(LanguageID::JSON.As_Str(), Language::JSON),
-
 			(LanguageID::Jsonl.As_Str(), Language::JSON),
-
 			(LanguageID::JSONC.As_Str(), Language::JSONC),
-
 			(LanguageID::Python.As_Str(), Language::Python),
-
 			(LanguageID::C.As_Str(), Language::C),
-
 			(LanguageID::Cpp.As_Str(), Language::Cpp),
-
 			(LanguageID::Csharp.As_Str(), Language::CSharp),
-
 			(LanguageID::Java.As_Str(), Language::Java),
-
 			(LanguageID::Go.As_Str(), Language::Go),
-
 			(LanguageID::Shellscript.As_Str(), Language::Shell),
-
 			(LanguageID::YAML.As_Str(), Language::YAML),
-
 			(LanguageID::TOML.As_Str(), Language::TOML),
-
 			(LanguageID::CSS.As_Str(), Language::CSS),
-
 			(LanguageID::Scss.As_Str(), Language::Scss),
-
 			(LanguageID::Less.As_Str(), Language::Less),
-
 			(LanguageID::HTML.As_Str(), Language::HTML),
-
 			(LanguageID::XML.As_Str(), Language::XML),
-
 			(LanguageID::Xsl.As_Str(), Language::XML),
-
 			(LanguageID::Markdown.As_Str(), Language::Markdown),
-
 			(LanguageID::SQL.As_Str(), Language::SQL),
 		];
 

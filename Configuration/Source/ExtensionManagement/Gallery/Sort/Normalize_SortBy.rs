@@ -3,9 +3,8 @@
 /// Maps a workbench `SortBy` value (or a registry spelling) to the Open VSX
 /// `sortBy` parameter; `None` leaves the registry's relevance order.
 pub(in crate::ExtensionManagement::Gallery) fn Fn(
-	SortBy:&str,
+	SortBy: &str,
 ) -> Option<&'static str> {
-
 	match SortBy.trim() {
 		"LastUpdatedDate" | "PublishedDate" | "timestamp" | "updateDate" => {
 			Some("timestamp")

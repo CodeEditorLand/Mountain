@@ -2,31 +2,24 @@
 //!
 //! ## Contract
 //!
-//! - One unified `Proactor` serves both descriptor slices: completions for
-//!   file and domain wires deliver replies and `Completed` events in FIFO
-//!   order, each completion fulfils its own caller with the exact outcome, and
-//!   the event carries the wire and success flag.
+//! - One unified `Proactor` serves both descriptor slices: completions for file
+//!   and domain wires deliver replies and `Completed` events in FIFO order,
+//!   each completion fulfils its own caller with the exact outcome, and the
+//!   event carries the wire and success flag.
 
 #[test]
 fn Fn() {
-
 	super::Support::Run(async {
 		use serde_json::json;
-
 		use tokio::sync::{mpsc, oneshot};
-
 		use Reactor::Actor::{ProactorHandle, spawn_proactor};
 
-		use super::super::Proactor::{
-			Completion,
-			Event,
-			Struct as Proactor,
-		};
+		use super::super::Proactor::{Completion, Event, Struct as Proactor};
 
 		let (EventSender, mut EventReceiver) =
 			mpsc::unbounded_channel::<Event::Enum>();
 
-		let (Handle, Task):(ProactorHandle<Completion::Struct>, _) =
+		let (Handle, Task): (ProactorHandle<Completion::Struct>, _) =
 			spawn_proactor(Proactor, 8, move |Event| {
 				let _ = EventSender.send(Event);
 			});
@@ -55,9 +48,9 @@ fn Fn() {
 
 			Handle
 				.try_send(Completion::Struct {
-					wire:Wire,
-					outcome:Outcome.clone(),
-					reply:Reply,
+					wire: Wire,
+					outcome: Outcome.clone(),
+					reply: Reply,
 				})
 				.unwrap();
 
@@ -68,9 +61,7 @@ fn Fn() {
 		for (Index, Wire, Outcome, Response) in Replies {
 			assert_eq!(
 				Response.await.expect("reply fulfilled by proactor"),
-
 				Outcome,
-
 				"reply {Index} for {Wire}"
 			);
 		}

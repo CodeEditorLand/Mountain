@@ -7,7 +7,6 @@ pub fn Fn() -> Vec<String> { Registry::Fn().lock().keys().cloned().collect() }
 use std::sync::OnceLock;
 
 use parking_lot::Mutex;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use super::Registry;
-
-use bbtree::unsync::{BBTreeMap, BBTreeSet};

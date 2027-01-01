@@ -5,9 +5,8 @@
 /// the bridge cannot answer.
 #[cfg(target_os = "macos")]
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn(
-	MediaType:&str,
+	MediaType: &str,
 ) -> &'static str {
-
 	if MediaType == "screen" {
 		return match super::Run_Osascript_Jxa::Fn("ObjC.import('CoreGraphics'); $.CGPreflightScreenCaptureAccess() ? 'granted' : 'not-determined'").as_deref() {
 			Some("granted") => "granted",
@@ -64,4 +63,3 @@ use serde_json::{Value, json};
 use tauri::{AppHandle, Manager};
 
 use crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::{ ArgBool::Fn as ArgBool, ArgString::Fn as ArgString };
-

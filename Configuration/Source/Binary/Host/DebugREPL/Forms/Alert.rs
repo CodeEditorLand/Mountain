@@ -32,41 +32,41 @@
 
 /// Default bounded wait for `--wait`, in milliseconds, from the authored
 /// `DebugREPL.Call` operation class.
-pub const DefaultTimeout:u64 =
+pub const DefaultTimeout: u64 =
 	Hosted::Backoff::Policy::Operation_Timeout_Milliseconds("DebugREPL.Call");
 
 /// The message the handler shows when no message or detail is supplied.
-pub const FallbackMessage:&str = "FIDDEE needs your attention.";
+pub const FallbackMessage: &str = "FIDDEE needs your attention.";
 
 /// The title the handler shows when no title is supplied.
-pub const FallbackTitle:&str = "FIDDEE";
+pub const FallbackTitle: &str = "FIDDEE";
 
 /// The options object handed to `ShowMessageBox` plus ledger metadata.
 pub struct Options {
-
 	/// The positional options object: `{message?, title?, detail?, type,
 	/// buttons?, cancelId?}`.
-	pub Value:Value,
+	pub Value: Value,
 
 	/// Effective message shown in the dialog (fallback applied).
-	pub Message:String,
+	pub Message: String,
 
 	/// Effective title shown in the dialog (fallback applied).
-	pub Title:String,
+	pub Title: String,
 
 	/// Normalised dialog kind: `info`, `warning` or `error`.
-	pub Kind:String,
+	pub Kind: String,
 
 	/// Whether the caller asked to wait for the dialog outcome.
-	pub Wait:bool,
+	pub Wait: bool,
 
 	/// Bounded wait in milliseconds.
-	pub Timeout:u64,
+	pub Timeout: u64,
 }
 
 /// Builds the `ShowMessageBox` options from a plain or JSON `alert` request.
-pub fn Build(Request:&Request::DebugREPLRequestRow) -> Result<Options, Failure> {
-
+pub fn Build(
+	Request: &Request::DebugREPLRequestRow,
+) -> Result<Options, Failure> {
 	let (Message, Title, Kind, Detail, Buttons, CancelID, Wait, Timeout) =
 		match &Request.JSON {
 			Some(JSON) => {
@@ -108,31 +108,24 @@ pub fn Build(Request:&Request::DebugREPLRequestRow) -> Result<Options, Failure> 
 						.and_then(Value::as_str)
 						.unwrap_or("")
 						.to_string(),
-
 					Title,
-
 					Kind,
-
 					Detail,
-
 					Buttons,
-
 					CancelID,
-
 					Wait,
-
 					Timeout,
 				)
 			},
 
 			None => {
-				let mut MessageWords:Vec<String> = Vec::new();
+				let mut MessageWords: Vec<String> = Vec::new();
 
 				let mut Title = String::new();
 
 				let mut Kind = String::from("info");
 
-				let mut Detail:Option<String> = None;
+				let mut Detail: Option<String> = None;
 
 				let mut Wait = false;
 
@@ -189,19 +182,12 @@ pub fn Build(Request:&Request::DebugREPLRequestRow) -> Result<Options, Failure> 
 
 				(
 					MessageWords.join(" "),
-
 					Title,
-
 					Kind,
-
 					Detail,
-
 					None,
-
 					None,
-
 					Wait,
-
 					Timeout,
 				)
 			},
@@ -261,9 +247,9 @@ pub fn Build(Request:&Request::DebugREPLRequestRow) -> Result<Options, Failure> 
 	}
 
 	Ok(Options {
-		Value:Value::Object(Object),
-		Message:EffectiveMessage,
-		Title:EffectiveTitle,
+		Value: Value::Object(Object),
+		Message: EffectiveMessage,
+		Title: EffectiveTitle,
 		Kind,
 		Wait,
 		Timeout,
@@ -271,8 +257,7 @@ pub fn Build(Request:&Request::DebugREPLRequestRow) -> Result<Options, Failure> 
 }
 
 /// Opens a native message dialog and answers with the alert record.
-pub fn Fn(Request:&Request::DebugREPLRequestRow) -> String {
-
+pub fn Fn(Request: &Request::DebugREPLRequestRow) -> String {
 	let Options = match Build(Request) {
 		Ok(Each) => Each,
 
@@ -285,7 +270,6 @@ pub fn Fn(Request:&Request::DebugREPLRequestRow) -> String {
 		None => {
 			return Reply::Err(Failure::New(
 				"not_ready",
-
 				"not ready: AppHandle has not been attached yet (the REPL starts \
 			 in the setup preamble; retry once the main window is built)",
 			));
@@ -294,37 +278,34 @@ pub fn Fn(Request:&Request::DebugREPLRequestRow) -> String {
 
 	let ID = super::super::Alerts::Begin(
 		Options.Message.clone(),
-
 		Options.Title.clone(),
-
 		Options.Kind.clone(),
 	);
 
 	let DialogOptions = Options.Value.clone();
 
-	Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-		super::super::Alerts::Finish(ID, crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Dialog::ShowMessageBox::Fn(
+	Hosted::Execution::Spawn::Tauri(
+		Hosted::Execution::Lane::ExecutionLane::Background,
+		async move {
+			super::super::Alerts::Finish(ID, crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Dialog::ShowMessageBox::Fn(
 			Handle,
 
 			vec![DialogOptions],
 		)
 		.await);
-	});
+		},
+	);
 
 	if Options.Wait {
 		match super::super::Alerts::Wait(ID, Options.Timeout) {
 			Some(Entry) if Entry.Status == "pending" => {
 				return Reply::Err(Failure::With(
 					"timeout",
-
 					format!(
 						"timeout after {}ms waiting for alert {ID} to be dismissed",
-
 						Options.Timeout
 					),
-
 					"id",
-
 					json!(ID),
 				));
 			},
@@ -334,13 +315,10 @@ pub fn Fn(Request:&Request::DebugREPLRequestRow) -> String {
 			None => {
 				return Reply::Err(Failure::With(
 					"dispatch",
-
 					format!(
 						"alert {ID} vanished from the ledger before it was answered"
 					),
-
 					"id",
-
 					json!(ID),
 				));
 			},
@@ -353,11 +331,8 @@ pub fn Fn(Request:&Request::DebugREPLRequestRow) -> String {
 		None => {
 			Reply::Err(Failure::With(
 				"dispatch",
-
 				format!("alert {ID} vanished from the ledger"),
-
 				"id",
-
 				json!(ID),
 			))
 		},

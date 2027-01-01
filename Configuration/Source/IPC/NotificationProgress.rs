@@ -67,20 +67,18 @@ use self::Handle::Handle as ActorHandle;
 /// Starts one notification progress item; `true` when the actor emitted the
 /// begin event, `false` when the caller must emit inline.
 pub async fn Begin(
-	ApplicationHandle:&AppHandle,
+	ApplicationHandle: &AppHandle,
 
-	ID:String,
+	ID: String,
 
-	Title:String,
+	Title: String,
 
-	Cancellable:bool,
+	Cancellable: bool,
 ) -> bool {
-
 	matches!(
 		ActorHandle::Global(ApplicationHandle)
 			.Begin(ID, Title, Cancellable)
 			.await,
-
 		Some(Outcome::BeginOutcome::Started { .. })
 			| Some(Outcome::BeginOutcome::Restarted { .. })
 	)
@@ -90,20 +88,18 @@ pub async fn Begin(
 /// owns the outcome (queued, merged or intentionally deduplicated) and the
 /// caller must not emit inline.
 pub async fn Update(
-	ApplicationHandle:&AppHandle,
+	ApplicationHandle: &AppHandle,
 
-	ID:String,
+	ID: String,
 
-	Message:String,
+	Message: String,
 
-	Increment:f64,
+	Increment: f64,
 ) -> bool {
-
 	matches!(
 		ActorHandle::Global(ApplicationHandle)
 			.Update(ID, Message, Increment)
 			.await,
-
 		Some(Outcome::UpdateOutcome::Queued { .. })
 			| Some(Outcome::UpdateOutcome::Merged { .. })
 			| Some(Outcome::UpdateOutcome::Deduped { .. })
@@ -112,17 +108,14 @@ pub async fn Update(
 
 /// Ends one notification progress item; `true` when the actor emitted the
 /// pending update and/or end event and the caller must not emit inline.
-pub async fn End(ApplicationHandle:&AppHandle, ID:String) -> bool {
-
+pub async fn End(ApplicationHandle: &AppHandle, ID: String) -> bool {
 	matches!(
 		ActorHandle::Global(ApplicationHandle).End(ID).await,
-
 		Some(Outcome::EndOutcome::Ended { .. })
 	)
 }
 
 /// Latest immutable notification/progress actor status snapshot.
-pub fn Snapshot_Status(ApplicationHandle:&AppHandle) -> Arc<Status::Status> {
-
+pub fn Snapshot_Status(ApplicationHandle: &AppHandle) -> Arc<Status::Status> {
 	ActorHandle::Global(ApplicationHandle).Snapshot_Status()
 }

@@ -11,4 +11,4 @@
 //! - Returns nothing; the caller cannot tell whether the write won.
 
 /// Stores the localhost plugin base URL once; a later call is ignored.
-pub fn Fn(URL:String) { let _ = super::URL.set(URL); }
+pub fn Fn(URL: String) { let _ = super::URL.set(URL); }

@@ -17,12 +17,14 @@
 
 use crate::IPC::Generated::HandlerRegistry::STOCK_CHANNELS;
 
-/// Renderer-owned channels the requested-channel gate accepts as renderer-registered.
+/// Renderer-owned channels the requested-channel gate accepts as
+/// renderer-registered.
 pub fn Const() -> Vec<(&'static str, &'static str)> {
-
 	STOCK_CHANNELS
 		.iter()
-		.filter(|Row| Row.Disposition == "Disabled" && Row.Reason == "SharedProcessOnly")
+		.filter(|Row| {
+			Row.Disposition == "Disabled" && Row.Reason == "SharedProcessOnly"
+		})
 		.map(|Row| (Row.Channel, Row.Reason))
 		.collect()
 }

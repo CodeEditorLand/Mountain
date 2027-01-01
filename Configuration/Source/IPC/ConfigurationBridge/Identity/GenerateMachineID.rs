@@ -1,5 +1,4 @@
 impl IPCConfigurationBridge {
-
 	/// Generate a machine ID from the platform serial or UUID, falling back to
 	/// hostname plus millisecond timestamp.
 	pub(in crate::IPC::ConfigurationBridge) async fn GenerateMachineID(
@@ -24,7 +23,6 @@ impl IPCConfigurationBridge {
 					Ok(json) => {
 						match json["SPHardwareDataType"][0]["serial_number"]
 							.as_str()
-
 						{
 							Some(serial) => {
 								return Ok(format!("mac-{}", serial));
@@ -53,7 +51,7 @@ impl IPCConfigurationBridge {
 			if result.Success {
 				let output_str = result.Stdout.Text();
 
-				let lines:Vec<&str> = output_str.lines().collect();
+				let lines: Vec<&str> = output_str.lines().collect();
 
 				if lines.len() > 1 {
 					let uuid = lines[1].trim();
@@ -100,10 +98,8 @@ impl IPCConfigurationBridge {
 
 		Ok(format!(
 			"fallback-{}-{}",
-
 			M!(M!(hostname::get() |> Context("Failed to get hostname"))?
 				|> Lossy),
-
 			Hosted::Time::Now_Millis::Fn()
 		))
 	}

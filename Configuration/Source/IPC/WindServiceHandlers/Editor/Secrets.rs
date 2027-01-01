@@ -2,12 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - Declares `Namespace`, `Key` and `Operations`; `Operations::SecretsWorkbench`
-//!   handles the `secrets:workbench` wire through `Common::Secret::Provider::Trait`.
+//! - Declares `Namespace`, `Key` and `Operations`;
+//!   `Operations::SecretsWorkbench` handles the `secrets:workbench` wire
+//!   through `Common::Secret::Provider::Trait`.
 //! - `MUST` keep one workbench secret namespace: every value is stored under
-//!   `Namespace::Const` (`workbench`) in the OS keyring owner; extension secrets
-//!   use `Key::Extension::Fn(extensionId, key)` (the `{ extensionId, key }` JSON
-//!   string `MainThreadSecretState` passes to `ISecretStorageService`).
+//!   `Namespace::Const` (`workbench`) in the OS keyring owner; extension
+//!   secrets use `Key::Extension::Fn(extensionId, key)` (the `{ extensionId,
+//!   key }` JSON string `MainThreadSecretState` passes to
+//!   `ISecretStorageService`).
 //! - `MUST NOT` log a secret value: only the operation and key are logged
 //!   (mechanism: `SecretsWorkbench` logs `Key`, never the value).
 //!

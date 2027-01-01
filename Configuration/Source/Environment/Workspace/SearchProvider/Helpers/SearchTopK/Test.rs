@@ -1,8 +1,7 @@
 //! # LibraryMountain::Environment::Workspace::SearchProvider::Helpers::SearchTopK::Test: unit tests
 
 /// Deterministic LCG for reproducible random orders without an external RNG.
-fn Next(State:&mut u64) -> u64 {
-
+fn Next(State: &mut u64) -> u64 {
 	*State = State
 		.wrapping_mul(6364136223846793005)
 		.wrapping_add(1442695040888963407);
@@ -13,13 +12,12 @@ fn Next(State:&mut u64) -> u64 {
 /// Offer one `(resource, matches)` event the same way the sink does: empty
 /// match lists are skipped and duplicate resources append their matches.
 fn OfferEvent(
-	Selector:&mut Struct<Vec<u32>>,
+	Selector: &mut Struct<Vec<u32>>,
 
-	Resource:&str,
+	Resource: &str,
 
-	Own:&[u32],
+	Own: &[u32],
 ) -> Option<(String, Vec<u32>)> {
-
 	if Own.is_empty() {
 		return None;
 	}
@@ -31,13 +29,12 @@ fn OfferEvent(
 
 /// Offer one string-valued event, merging duplicates by concatenation.
 fn OfferString(
-	Selector:&mut Struct<String>,
+	Selector: &mut Struct<String>,
 
-	Key:&str,
+	Key: &str,
 
-	Value:&str,
+	Value: &str,
 ) -> Option<(String, String)> {
-
 	Selector.Offer(Key.to_string(), Value.to_string(), |Existing, New| {
 		Existing.push_str(&New);
 	})
@@ -47,14 +44,13 @@ fn OfferString(
 /// resources by appending in completion order, stable-sort by resource, then
 /// slice the requested page.
 fn FullPage(
-	Events:&[(String, Vec<u32>)],
+	Events: &[(String, Vec<u32>)],
 
-	Offset:usize,
+	Offset: usize,
 
-	MaxResults:usize,
+	MaxResults: usize,
 ) -> Vec<(String, Vec<u32>)> {
-
-	let mut Files:Vec<(String, Vec<u32>)> = Vec::new();
+	let mut Files: Vec<(String, Vec<u32>)> = Vec::new();
 
 	for (Resource, Own) in Events {
 		if Own.is_empty() {
@@ -63,7 +59,6 @@ fn FullPage(
 
 		if let Some(Existing) =
 			Files.iter_mut().find(|(Key, _)| Key == Resource)
-
 		{
 			Existing.1.extend(Own.iter().copied());
 		} else {
@@ -79,16 +74,16 @@ fn FullPage(
 /// Bounded path: feed the same events through the top-K selector and slice
 /// its sorted output exactly like the final page.
 fn BoundedPage(
-	Events:&[(String, Vec<u32>)],
+	Events: &[(String, Vec<u32>)],
 
-	Offset:usize,
+	Offset: usize,
 
-	MaxResults:usize,
+	MaxResults: usize,
 ) -> Vec<(String, Vec<u32>)> {
-
 	let Capacity = PageCapacity(Offset, MaxResults);
 
-	let mut Selector:HelpersSearchTopK<Vec<u32>> = HelpersSearchTopK::WithCapacity(Capacity);
+	let mut Selector: HelpersSearchTopK<Vec<u32>> =
+		HelpersSearchTopK::WithCapacity(Capacity);
 
 	for (Resource, Own) in Events {
 		let _ = OfferEvent(&mut Selector, Resource, Own);
@@ -102,13 +97,12 @@ fn BoundedPage(
 /// Generate `Count` events over a small `Pool` of resource keys so duplicate
 /// resources and empty match lists both occur.
 fn RandomEvents(
-	State:&mut u64,
+	State: &mut u64,
 
-	Count:usize,
+	Count: usize,
 
-	Pool:usize,
+	Pool: usize,
 ) -> Vec<(String, Vec<u32>)> {
-
 	let mut Events = Vec::with_capacity(Count);
 
 	for _ in 0..Count {
@@ -130,8 +124,7 @@ fn RandomEvents(
 
 #[test]
 fn ParityAcrossRandomOrdersDuplicateKeysAndPaging() {
-
-	let Seeds:&[u64] = &[0, 1, 2, 17, 123_456_789];
+	let Seeds: &[u64] = &[0, 1, 2, 17, 123_456_789];
 
 	let Offsets = [0usize, 1, 2, 5, 17, 64, 500];
 
@@ -153,9 +146,7 @@ fn ParityAcrossRandomOrdersDuplicateKeysAndPaging() {
 
 					assert_eq!(
 						BoundedPage(&Events, Offset, MaxResults),
-
 						Expected,
-
 						"seed={Seed} round={Round} offset={Offset} \
 						 max_results={MaxResults}"
 					);
@@ -167,45 +158,32 @@ fn ParityAcrossRandomOrdersDuplicateKeysAndPaging() {
 
 #[test]
 fn OverflowingOffsetAndMaxResultsSaturate() {
-
 	let Events = vec![
 		("file:///a.rs".to_string(), vec![1]),
-
 		("file:///b.rs".to_string(), vec![2]),
-
 		("file:///c.rs".to_string(), vec![3]),
-
 		("file:///a.rs".to_string(), vec![4]),
 	];
 
 	let Cases = [
 		(usize::MAX, usize::MAX),
-
 		(usize::MAX, 1),
-
 		(usize::MAX - 1, 5),
-
 		(usize::MAX - 2, 2),
-
 		(0, usize::MAX),
-
 		(1, usize::MAX),
-
 		(usize::MAX / 2, usize::MAX / 2 + 5),
 	];
 
 	for &(Offset, MaxResults) in &Cases {
 		assert_eq!(
 			PageCapacity(Offset, MaxResults),
-
 			if MaxResults == 0 { 0 } else { Offset.saturating_add(MaxResults) }
 		);
 
 		assert_eq!(
 			BoundedPage(&Events, Offset, MaxResults),
-
 			FullPage(&Events, Offset, MaxResults),
-
 			"offset={Offset} max_results={MaxResults}"
 		);
 	}
@@ -223,7 +201,6 @@ fn OverflowingOffsetAndMaxResultsSaturate() {
 
 #[test]
 fn DefaultMaxResultsKeepsTenThousand() {
-
 	let mut Events = Vec::new();
 
 	for Index in (0..10_050u32).rev() {
@@ -242,7 +219,8 @@ fn DefaultMaxResultsKeepsTenThousand() {
 
 	let Capacity = PageCapacity(0, MaxResults);
 
-	let mut Selector:HelpersSearchTopK<Vec<u32>> = HelpersSearchTopK::WithCapacity(Capacity);
+	let mut Selector: HelpersSearchTopK<Vec<u32>> =
+		HelpersSearchTopK::WithCapacity(Capacity);
 
 	for (Resource, Own) in &Events {
 		let _ = OfferEvent(&mut Selector, Resource, Own);
@@ -255,8 +233,8 @@ fn DefaultMaxResultsKeepsTenThousand() {
 
 #[test]
 fn ProgressEmitsOnlyNewRetainedEntries() {
-
-	let mut Selector:HelpersSearchTopK<String> = HelpersSearchTopK::WithCapacity(3);
+	let mut Selector: HelpersSearchTopK<String> =
+		HelpersSearchTopK::WithCapacity(3);
 
 	for Key in ["b", "a", "c"] {
 		let _ = OfferString(&mut Selector, Key, &format!("{Key}1"));
@@ -264,7 +242,6 @@ fn ProgressEmitsOnlyNewRetainedEntries() {
 
 	assert_eq!(
 		Selector.TakeProgress(),
-
 		vec!["a1".to_string(), "b1".to_string(), "c1".to_string()]
 	);
 
@@ -276,16 +253,13 @@ fn ProgressEmitsOnlyNewRetainedEntries() {
 
 	assert!(Selector.TakeProgress().is_empty());
 
-	let Entries:Vec<(String, String)> = Selector.IntoEntries().collect();
+	let Entries: Vec<(String, String)> = Selector.IntoEntries().collect();
 
 	assert_eq!(
 		Entries,
-
 		vec![
 			("a".to_string(), "a1".to_string()),
-
 			("b".to_string(), "b1b2".to_string()),
-
 			("c".to_string(), "c1".to_string()),
 		]
 	);
@@ -293,8 +267,8 @@ fn ProgressEmitsOnlyNewRetainedEntries() {
 
 #[test]
 fn ProgressEmitsNewSmallerKeyAfterTick() {
-
-	let mut Selector:HelpersSearchTopK<String> = HelpersSearchTopK::WithCapacity(2);
+	let mut Selector: HelpersSearchTopK<String> =
+		HelpersSearchTopK::WithCapacity(2);
 
 	let _ = OfferString(&mut Selector, "m", "m1");
 
@@ -302,7 +276,6 @@ fn ProgressEmitsNewSmallerKeyAfterTick() {
 
 	assert_eq!(
 		Selector.TakeProgress(),
-
 		vec!["m1".to_string(), "z1".to_string()]
 	);
 
@@ -320,14 +293,12 @@ fn ProgressEmitsNewSmallerKeyAfterTick() {
 
 	assert!(Selector.TakeProgress().is_empty());
 
-	let Entries:Vec<(String, String)> = Selector.IntoEntries().collect();
+	let Entries: Vec<(String, String)> = Selector.IntoEntries().collect();
 
 	assert_eq!(
 		Entries,
-
 		vec![
 			("a".to_string(), "a1".to_string()),
-
 			("b".to_string(), "b1".to_string()),
 		]
 	);
@@ -335,8 +306,8 @@ fn ProgressEmitsNewSmallerKeyAfterTick() {
 
 #[test]
 fn EvictedBeforeClaimIsNeverEmitted() {
-
-	let mut Selector:HelpersSearchTopK<String> = HelpersSearchTopK::WithCapacity(2);
+	let mut Selector: HelpersSearchTopK<String> =
+		HelpersSearchTopK::WithCapacity(2);
 
 	assert!(OfferString(&mut Selector, "z", "z1").is_none());
 
@@ -344,13 +315,11 @@ fn EvictedBeforeClaimIsNeverEmitted() {
 
 	assert_eq!(
 		OfferString(&mut Selector, "a", "a1"),
-
 		Some(("z".to_string(), "z1".to_string()))
 	);
 
 	assert_eq!(
 		OfferString(&mut Selector, "b", "b1"),
-
 		Some(("y".to_string(), "y1".to_string()))
 	);
 
@@ -358,20 +327,17 @@ fn EvictedBeforeClaimIsNeverEmitted() {
 	// the retained `a` and `b`.
 	assert_eq!(
 		Selector.TakeProgress(),
-
 		vec!["a1".to_string(), "b1".to_string()]
 	);
 
 	assert!(Selector.TakeProgress().is_empty());
 
-	let Entries:Vec<(String, String)> = Selector.IntoEntries().collect();
+	let Entries: Vec<(String, String)> = Selector.IntoEntries().collect();
 
 	assert_eq!(
 		Entries,
-
 		vec![
 			("a".to_string(), "a1".to_string()),
-
 			("b".to_string(), "b1".to_string()),
 		]
 	);
@@ -379,8 +345,8 @@ fn EvictedBeforeClaimIsNeverEmitted() {
 
 #[test]
 fn EvictedKeyCannotReenterAndDuplicatesDrop() {
-
-	let mut Selector:HelpersSearchTopK<Vec<u32>> = HelpersSearchTopK::WithCapacity(2);
+	let mut Selector: HelpersSearchTopK<Vec<u32>> =
+		HelpersSearchTopK::WithCapacity(2);
 
 	let _ = OfferEvent(&mut Selector, "file:///m.rs", &[1]);
 
@@ -395,14 +361,12 @@ fn EvictedKeyCannotReenterAndDuplicatesDrop() {
 
 	assert_eq!(Selector.TakeProgress(), vec![vec![3], vec![1]]);
 
-	let Entries:Vec<(String, Vec<u32>)> = Selector.IntoEntries().collect();
+	let Entries: Vec<(String, Vec<u32>)> = Selector.IntoEntries().collect();
 
 	assert_eq!(
 		Entries,
-
 		vec![
 			("file:///a.rs".to_string(), vec![3]),
-
 			("file:///m.rs".to_string(), vec![1]),
 		]
 	);
@@ -410,12 +374,12 @@ fn EvictedKeyCannotReenterAndDuplicatesDrop() {
 
 #[test]
 fn CapacityZeroDropsEverything() {
-
 	let Capacity = PageCapacity(10, 0);
 
 	assert_eq!(Capacity, 0);
 
-	let mut Selector:HelpersSearchTopK<Vec<u32>> = HelpersSearchTopK::WithCapacity(Capacity);
+	let mut Selector: HelpersSearchTopK<Vec<u32>> =
+		HelpersSearchTopK::WithCapacity(Capacity);
 
 	assert_eq!(Selector.Capacity(), 0);
 
@@ -428,4 +392,4 @@ fn CapacityZeroDropsEverything() {
 	assert!(Selector.IntoEntries().next().is_none());
 }
 
-use super::{PageCapacity, HelpersSearchTopK};
+use super::{HelpersSearchTopK, PageCapacity};

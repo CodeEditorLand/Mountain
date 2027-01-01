@@ -12,12 +12,10 @@
 //!   `Hosted::Execution::Handle::Submit`.
 
 /// Awaits admission on the process-wide `Lane` and spawns `Operation` directly.
-pub async fn Fn<F>(Lane:Lane, Operation:F) -> JoinHandle<F::Output>
+pub async fn Fn<F>(Lane: Lane, Operation: F) -> JoinHandle<F::Output>
 where
 	F: Future + Send + 'static,
-
 	F::Output: Send + 'static, {
-
 	Global::Fn().Submit(Lane, Operation).await
 }
 

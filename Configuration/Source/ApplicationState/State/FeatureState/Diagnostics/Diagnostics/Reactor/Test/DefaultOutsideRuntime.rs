@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	// `default()` must be valid outside a Tokio runtime: the handle starts
 	// with an empty snapshot and spawns nothing.
 	let State = DiagnosticsState::default();
@@ -22,6 +21,6 @@ fn Fn() {
 }
 
 use crate::ApplicationState::State::FeatureState::Diagnostics::Diagnostics::{
-	Reactor::Handle::Handle,
 	DiagnosticsDiagnostics as DiagnosticsState,
+	Reactor::Handle::Handle,
 };

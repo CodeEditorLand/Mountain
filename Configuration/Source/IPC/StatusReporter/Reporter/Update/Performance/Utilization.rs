@@ -1,8 +1,7 @@
 /// Share of the pool's connection slots in use.
 pub(in crate::IPC::StatusReporter::Reporter::Update::Performance) fn Fn(
-	Stats:&ConnectionStats,
+	Stats: &ConnectionStats,
 ) -> f64 {
-
 	if Stats.total_connections == 0 {
 		return 0.0;
 	}

@@ -15,13 +15,15 @@
 /// Immutable snapshot of the test-provider aggregate state.
 #[derive(Clone, Debug, Default)]
 pub struct Snapshot {
-
 	/// Registered test controllers, keyed by `ControllerIdentifier`.
-	pub Controllers:
-		bbtree::unsync::BBTreeMap<String, TestControllerState::TestProviderTestControllerState>,
+	pub Controllers: bbtree::unsync::BBTreeMap<
+		String,
+		TestControllerState::TestProviderTestControllerState,
+	>,
 
 	/// Active test runs, keyed by `RunIdentifier`.
-	pub ActiveRuns:bbtree::unsync::BBTreeMap<String, TestRun::TestProviderTestRun>,
+	pub ActiveRuns:
+		bbtree::unsync::BBTreeMap<String, TestRun::TestProviderTestRun>,
 }
 
 use crate::Environment::TestProvider::{TestControllerState, TestRun};

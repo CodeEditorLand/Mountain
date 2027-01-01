@@ -41,18 +41,15 @@
 /// `ReactorRegistry` this is the `async fn` below.
 #[cfg(not(feature = "ReactorRegistry"))]
 pub fn CommandRegister(
-	ApplicationHandle:&tauri::AppHandle,
+	ApplicationHandle: &tauri::AppHandle,
 
-	AppState:&Arc<ApplicationState>,
+	AppState: &Arc<ApplicationState>,
 
-	Relay:Composition::Relay,
+	Relay: Composition::Relay,
 ) -> Result<(), String> {
-
 	Command::Bootstrap::Registration::RegisterNativeCommands::Fn(
 		ApplicationHandle,
-
 		AppState,
-
 		Relay,
 	)
 	.map_err(|Error| {
@@ -80,18 +77,15 @@ pub fn CommandRegister(
 /// `Command::Bootstrap::Registration::RegisterNativeCommands::Fn` fails.
 #[cfg(feature = "ReactorRegistry")]
 pub async fn CommandRegister(
-	ApplicationHandle:&tauri::AppHandle,
+	ApplicationHandle: &tauri::AppHandle,
 
-	AppState:&Arc<ApplicationState>,
+	AppState: &Arc<ApplicationState>,
 
-	Relay:Composition::Relay,
+	Relay: Composition::Relay,
 ) -> Result<(), String> {
-
 	Command::Bootstrap::Registration::RegisterNativeCommands::Fn(
 		ApplicationHandle,
-
 		AppState,
-
 		Relay,
 	)
 	.await

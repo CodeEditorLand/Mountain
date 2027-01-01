@@ -15,18 +15,17 @@
 /// Aggregated health snapshot with score, findings and recovery count.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct HealthHealthMonitorRow {
-
 	/// Health score from 0 to 100 as last written by a health check.
-	pub health_score:f64,
+	pub health_score: f64,
 
 	/// Unix epoch timestamp in milliseconds of the last health check.
-	pub last_health_check:u64,
+	pub last_health_check: u64,
 
 	/// Findings that drove deductions in the last health check.
-	pub issues_detected:Vec<HealthIssue::HealthHealthIssueRow>,
+	pub issues_detected: Vec<HealthIssue::HealthHealthIssueRow>,
 
 	/// Number of automatic recovery attempts recorded.
-	pub recovery_attempts:u32,
+	pub recovery_attempts: u32,
 }
 
 use serde::{Deserialize, Serialize};

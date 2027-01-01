@@ -3,14 +3,15 @@
 //! ## Contract
 //!
 //! - `Fn(<SignatureBytes>, <SignedBytes>) -> Result<Signer,
-//!   InstallError::ContractInstallError>`: parses a DER-encoded CMS `ContentInfo` carrying
-//!   `SignedData`, requires a detached signature over `SignedBytes` (or an
-//!   embedded `eContent` equal to `SignedBytes`), checks the `messageDigest`
-//!   signed attribute against the hash of `SignedBytes`, and verifies the
-//!   `SignerInfo` RSA PKCS#1 v1.5 signature over the DER `SignedAttributes` SET
-//!   (or over `SignedBytes` when no signed attributes are present) against the
-//!   X.509 certificates embedded in the `SignedData`. The certificate whose
-//!   public key verifies the signature is returned as `Signer`.
+//!   InstallError::ContractInstallError>`: parses a DER-encoded CMS
+//!   `ContentInfo` carrying `SignedData`, requires a detached signature over
+//!   `SignedBytes` (or an embedded `eContent` equal to `SignedBytes`), checks
+//!   the `messageDigest` signed attribute against the hash of `SignedBytes`,
+//!   and verifies the `SignerInfo` RSA PKCS#1 v1.5 signature over the DER
+//!   `SignedAttributes` SET (or over `SignedBytes` when no signed attributes
+//!   are present) against the X.509 certificates embedded in the `SignedData`.
+//!   The certificate whose public key verifies the signature is returned as
+//!   `Signer`.
 //!
 //! ## Limits
 //!
@@ -27,51 +28,49 @@
 
 /// The certificate whose key verified the CMS signature.
 pub struct Signer {
-
 	/// Subject distinguished name of the signer certificate.
-	pub Subject:String,
+	pub Subject: String,
 
 	/// Issuer distinguished name of the signer certificate.
-	pub Issuer:String,
+	pub Issuer: String,
 
 	/// Whether the signer certificate is inside its validity window now.
-	pub CertificateValid:bool,
+	pub CertificateValid: bool,
 
 	/// Lowercase hex SHA-256 of the signer certificate's DER bytes.
-	pub CertificateSHA256:String,
+	pub CertificateSHA256: String,
 
 	/// Whether chain material is available: the signer is self-issued (its own
 	/// subject names its issuer) or the SignedData embeds a certificate whose
 	/// subject distinguished name equals the signer's issuer distinguished
 	/// name. `false` means no issuer certificate accompanies the signer, so a
 	/// chain cannot even be attempted.
-	pub IssuerCertificateEmbedded:bool,
+	pub IssuerCertificateEmbedded: bool,
 }
 
 /// One parsed DER tag-length-value.
 struct Tlv<'a> {
+	Tag: u8,
 
-	Tag:u8,
+	Content: &'a [u8],
 
-	Content:&'a [u8],
-
-	Raw:&'a [u8],
+	Raw: &'a [u8],
 }
 
 // OID contents (without the 0x06 tag and length).
-const OID_SIGNED_DATA:&[u8] =
+const OID_SIGNED_DATA: &[u8] =
 	&[0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x07, 0x02];
 
-const OID_DATA:&[u8] = &[0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x07, 0x01];
+const OID_DATA: &[u8] = &[0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x07, 0x01];
 
-fn Invalid(Reason:String) -> InstallError::ContractInstallError {
-
-	InstallError::ContractInstallError::SignatureInvalid(format!("CMS/PKCS#7: {Reason}"))
+fn Invalid(Reason: String) -> InstallError::ContractInstallError {
+	InstallError::ContractInstallError::SignatureInvalid(format!(
+		"CMS/PKCS#7: {Reason}"
+	))
 }
 
 /// Reads one definite-length DER TLV and returns it with the remaining input.
-fn Read_Tlv<'a>(Input:&'a [u8]) -> Result<(Tlv<'a>, &'a [u8]), String> {
-
+fn Read_Tlv<'a>(Input: &'a [u8]) -> Result<(Tlv<'a>, &'a [u8]), String> {
 	let Tag =
 		*Input.first().ok_or_else(|| String::from("truncated DER tag"))?;
 
@@ -120,8 +119,7 @@ fn Read_Tlv<'a>(Input:&'a [u8]) -> Result<(Tlv<'a>, &'a [u8]), String> {
 	}
 
 	Ok((
-		Tlv { Tag, Content:&Input[Header..End], Raw:&Input[..End] },
-
+		Tlv { Tag, Content: &Input[Header..End], Raw: &Input[..End] },
 		&Input[End..],
 	))
 }
@@ -131,19 +129,18 @@ fn Read_Tlv<'a>(Input:&'a [u8]) -> Result<(Tlv<'a>, &'a [u8]), String> {
 ///
 /// # Errors
 ///
-/// Returns `InstallError::ContractInstallError::SignatureInvalid` for malformed DER/CMS, a
-/// wrong content type, an embedded content mismatch, a missing or wrong
-/// `messageDigest`/`contentType` signed attribute, a signature that does not
-/// verify under any embedded certificate, or a trailing-bytes/overflow shape.
-/// Returns `InstallError::ContractInstallError::SignatureUnsupported` for multiple signers or
-/// a digest/signature algorithm other than RSA PKCS#1 v1.5 with
-/// SHA-256/384/512.
+/// Returns `InstallError::ContractInstallError::SignatureInvalid` for malformed
+/// DER/CMS, a wrong content type, an embedded content mismatch, a missing or
+/// wrong `messageDigest`/`contentType` signed attribute, a signature that does
+/// not verify under any embedded certificate, or a trailing-bytes/overflow
+/// shape. Returns `InstallError::ContractInstallError::SignatureUnsupported`
+/// for multiple signers or a digest/signature algorithm other than RSA PKCS#1
+/// v1.5 with SHA-256/384/512.
 pub fn Fn(
-	SignatureBytes:&[u8],
+	SignatureBytes: &[u8],
 
-	SignedBytes:&[u8],
+	SignedBytes: &[u8],
 ) -> Result<Signer, InstallError::ContractInstallError> {
-
 	let (ContentInfo, Trailing) = Read_Tlv(SignatureBytes).map_err(Invalid)?;
 
 	if !Trailing.is_empty() {
@@ -233,9 +230,9 @@ pub fn Fn(
 		}
 	}
 
-	let mut Certificates:Option<&[u8]> = None;
+	let mut Certificates: Option<&[u8]> = None;
 
-	let mut SignerInfos:Option<&[u8]> = None;
+	let mut SignerInfos: Option<&[u8]> = None;
 
 	while !Fields.is_empty() {
 		let (Field, Rest) = Read_Tlv(Fields).map_err(Invalid)?;
@@ -280,9 +277,11 @@ pub fn Fn(
 	let (SignerInfo, OtherSigners) = Read_Tlv(SignerInfos).map_err(Invalid)?;
 
 	if !OtherSigners.is_empty() {
-		return Err(InstallError::ContractInstallError::SignatureUnsupported(String::from(
-			"CMS SignedData with more than one SignerInfo is not verified",
-		)));
+		return Err(InstallError::ContractInstallError::SignatureUnsupported(
+			String::from(
+				"CMS SignedData with more than one SignerInfo is not verified",
+			),
+		));
 	}
 
 	if SignerInfo.Tag != 0x30 {
@@ -326,47 +325,48 @@ pub fn Fn(
 	let (HashAlgorithm, SignatureAlgorithm, ExpectedSignatureOID) = if DigestOID
 		.Content
 		== {
-			let Eliminated:&[u8] =
+			let Eliminated: &[u8] =
 				&[0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, 0x01];
 
 			Eliminated
 		} {
 		(&ring::digest::SHA256, &ring::signature::RSA_PKCS1_2048_8192_SHA256, {
-			let Eliminated:&[u8] =
+			let Eliminated: &[u8] =
 				&[0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x01, 0x0B];
 
 			Eliminated
 		})
 	} else if DigestOID.Content == {
-		let Eliminated:&[u8] =
+		let Eliminated: &[u8] =
 			&[0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, 0x02];
 
 		Eliminated
 	} {
 		(&ring::digest::SHA384, &ring::signature::RSA_PKCS1_2048_8192_SHA384, {
-			let Eliminated:&[u8] =
+			let Eliminated: &[u8] =
 				&[0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x01, 0x0C];
 
 			Eliminated
 		})
 	} else if DigestOID.Content == {
-		let Eliminated:&[u8] =
+		let Eliminated: &[u8] =
 			&[0x60, 0x86, 0x48, 0x01, 0x65, 0x03, 0x04, 0x02, 0x03];
 
 		Eliminated
 	} {
 		(&ring::digest::SHA512, &ring::signature::RSA_PKCS1_2048_8192_SHA512, {
-			let Eliminated:&[u8] =
+			let Eliminated: &[u8] =
 				&[0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x01, 0x0D];
 
 			Eliminated
 		})
 	} else {
-		return Err(InstallError::ContractInstallError::SignatureUnsupported(format!(
-			"CMS digest algorithm OID 0x{} (only SHA-256/384/512 are verified)",
-
-			Hosted::Hex::Fn(DigestOID.Content)
-		)));
+		return Err(InstallError::ContractInstallError::SignatureUnsupported(
+			format!(
+				"CMS digest algorithm OID 0x{} (only SHA-256/384/512 are verified)",
+				Hosted::Hex::Fn(DigestOID.Content)
+			),
+		));
 	};
 
 	let SignedAttrs = if Fields.first().copied() == Some(0xA0) {
@@ -397,17 +397,18 @@ pub fn Fn(
 	}
 
 	if SignatureOID.Content != {
-		let Eliminated:&[u8] =
+		let Eliminated: &[u8] =
 			&[0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x01, 0x01];
 
 		Eliminated
 	} && SignatureOID.Content != ExpectedSignatureOID
 	{
-		return Err(InstallError::ContractInstallError::SignatureUnsupported(format!(
-			"CMS signature algorithm OID 0x{} (only RSA PKCS#1 v1.5 is verified)",
-
-			Hosted::Hex::Fn(SignatureOID.Content)
-		)));
+		return Err(InstallError::ContractInstallError::SignatureUnsupported(
+			format!(
+				"CMS signature algorithm OID 0x{} (only RSA PKCS#1 v1.5 is verified)",
+				Hosted::Hex::Fn(SignatureOID.Content)
+			),
+		));
 	}
 
 	let (SignatureValue, Rest) = Read_Tlv(Remaining).map_err(Invalid)?;
@@ -429,12 +430,12 @@ pub fn Fn(
 		}
 	}
 
-	let MessageToVerify:Vec<u8>;
+	let MessageToVerify: Vec<u8>;
 
 	if let Some(Attrs) = &SignedAttrs {
-		let mut MessageDigest:Option<&[u8]> = None;
+		let mut MessageDigest: Option<&[u8]> = None;
 
-		let mut DeclaredContentType:Option<&[u8]> = None;
+		let mut DeclaredContentType: Option<&[u8]> = None;
 
 		let mut Cursor = Attrs.Content;
 
@@ -471,7 +472,7 @@ pub fn Fn(
 				Read_Tlv(AttributeValues.Content).map_err(Invalid)?;
 
 			if AttributeType.Content == {
-				let Eliminated:&[u8] =
+				let Eliminated: &[u8] =
 					&[0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x09, 0x04];
 
 				Eliminated
@@ -490,7 +491,7 @@ pub fn Fn(
 
 				MessageDigest = Some(FirstValue.Content);
 			} else if AttributeType.Content == {
-				let Eliminated:&[u8] =
+				let Eliminated: &[u8] =
 					&[0x2A, 0x86, 0x48, 0x86, 0xF7, 0x0D, 0x01, 0x09, 0x03];
 
 				Eliminated
@@ -510,7 +511,6 @@ pub fn Fn(
 		})?;
 
 		if ring::digest::digest(HashAlgorithm, SignedBytes).as_ref()
-
 			!= ExpectedDigest
 		{
 			return Err(Invalid(String::from(
@@ -543,8 +543,12 @@ pub fn Fn(
 	// bytes. The signer is the one whose public key verifies the signature;
 	// `IssuerCertificateEmbedded` reports whether any other embedded
 	// certificate names the signer's issuer as its subject (chain material).
-	let mut Parsed:Vec<(String, String, &[u8], x509_parser::certificate::X509Certificate<'_>)> =
-		Vec::new();
+	let mut Parsed: Vec<(
+		String,
+		String,
+		&[u8],
+		x509_parser::certificate::X509Certificate<'_>,
+	)> = Vec::new();
 
 	while !Cursor.is_empty() {
 		let (Choice, Rest) = Read_Tlv(Cursor).map_err(Invalid)?;
@@ -557,7 +561,6 @@ pub fn Fn(
 
 		let Ok((CertificateRest, Certificate)) =
 			x509_parser::parse_x509_certificate(Choice.Raw)
-
 		else {
 			continue;
 		};
@@ -568,21 +571,18 @@ pub fn Fn(
 
 		Parsed.push((
 			Certificate.subject().to_string(),
-
 			Certificate.issuer().to_string(),
-
 			Choice.Raw,
-
 			Certificate,
 		));
 	}
 
-	let mut Found:Option<Signer> = None;
+	let mut Found: Option<Signer> = None;
 
 	for (Subject, Issuer, Raw, Certificate) in &Parsed {
 		let Verified =
 			ring::signature::UnparsedPublicKey::new(SignatureAlgorithm, {
-				let Eliminated:&[u8] =
+				let Eliminated: &[u8] =
 					&Certificate.public_key().subject_public_key.data;
 
 				Eliminated
@@ -593,21 +593,21 @@ pub fn Fn(
 		if Verified {
 			// Chain material is available when the signer is self-issued (it is
 			// its own root candidate) or another embedded certificate names the
-			// signer's issuer as its subject. Either way the root still has to be
-			// anchored in trust-root data this build does not model.
+			// signer's issuer as its subject. Either way the root still has to
+			// be anchored in trust-root data this build does not model.
 			let IssuerCertificateEmbedded = Subject == Issuer
 				|| Parsed.iter().any(|(OtherSubject, _, OtherRaw, _)| {
 					OtherSubject == Issuer && OtherRaw != Raw
 				});
 
 			Found = Some(Signer {
-				Subject:Subject.clone(),
+				Subject: Subject.clone(),
 
-				Issuer:Issuer.clone(),
+				Issuer: Issuer.clone(),
 
-				CertificateValid:Certificate.validity().is_valid(),
+				CertificateValid: Certificate.validity().is_valid(),
 
-				CertificateSHA256:Hosted::Digest::Bytes::Fn(Raw),
+				CertificateSHA256: Hosted::Digest::Bytes::Fn(Raw),
 
 				IssuerCertificateEmbedded,
 			});

@@ -2,16 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `FileSystem::Watcher::ContractWatcher` for `MountainEnvironment`: `notify`-based
-//!   watchers feed a single forwarder task that sends `$fileWatcher:event`
-//!   notifications to `cocoon-main` and emits `sky://vfs/fileChange`; events
-//!   are debounced per `(handle, path, kind)` for 100 ms. The Cocoon payload is
-//!   the vanilla `FileSystemEvents` shape (`{ created, changed, deleted }`
-//!   per-kind `file:` URI arrays plus `session` for `fs-event-<session>`
-//!   handles) with `handle`, `kind` and `path` retained as legacy-compatible
-//!   alias fields; the Sky payload stays the legacy `{ handle, kind, path }`
-//!   object. Cocoon's `Protocol/Reverse` adapts both `$fileWatcher:event` and
-//!   vanilla `$onFileEvent` to
+//! - `FileSystem::Watcher::ContractWatcher` for `MountainEnvironment`:
+//!   `notify`-based watchers feed a single forwarder task that sends
+//!   `$fileWatcher:event` notifications to `cocoon-main` and emits
+//!   `sky://vfs/fileChange`; events are debounced per `(handle, path, kind)`
+//!   for 100 ms. The Cocoon payload is the vanilla `FileSystemEvents` shape (`{
+//!   created, changed, deleted }` per-kind `file:` URI arrays plus `session`
+//!   for `fs-event-<session>` handles) with `handle`, `kind` and `path`
+//!   retained as legacy-compatible alias fields; the Sky payload stays the
+//!   legacy `{ handle, kind, path }` object. Cocoon's `Protocol/Reverse` adapts
+//!   both `$fileWatcher:event` and vanilla `$onFileEvent` to
 //!   `ExtHostFileSystemEventService.$onFileEvent(events)`.
 //! - State machine: `RegisterWatcher`/`RegisterFilteredWatcher` records a
 //!   handle (primary, alias or deferred) with its base `Root` and
@@ -52,8 +52,8 @@
 //!   outside the root and dropped.
 //!
 //! Cohesive mechanism: WatcherEntry, WatchFilter, WatcherState, the forwarder
-//! task and the FileSystem::Watcher::ContractWatcher impl share process-wide watcher
-//! state.
+//! task and the FileSystem::Watcher::ContractWatcher impl share process-wide
+//! watcher state.
 
 pub mod Contract;
 

@@ -16,9 +16,8 @@
 /// union of address families; both facts are decided here rather than in the
 /// method that reads the certificate, so the extraction site stays one call.
 pub(super) fn Fn(
-	Names:&[x509_parser::extensions::GeneralName<'_>],
+	Names: &[x509_parser::extensions::GeneralName<'_>],
 ) -> Vec<String> {
-
 	Names
 		.iter()
 		.filter_map(|Each| {

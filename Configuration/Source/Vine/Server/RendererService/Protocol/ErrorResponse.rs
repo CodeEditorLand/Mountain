@@ -11,25 +11,24 @@
 
 /// Builds a JSON-RPC error response.
 pub(in super::super) fn Fn(
-	RequestIdentifier:u64,
+	RequestIdentifier: u64,
 
-	Code:i32,
+	Code: i32,
 
-	Message:String,
+	Message: String,
 
-	Data:Option<Vec<u8>>,
+	Data: Option<Vec<u8>>,
 ) -> GenericResponse {
-
 	GenericResponse {
-		error:Some(RPCError {
-			code:Code,
-			data:Data.unwrap_or_default(),
-			message:Message,
+		error: Some(RPCError {
+			code: Code,
+			data: Data.unwrap_or_default(),
+			message: Message,
 		}),
 
-		request_identifier:RequestIdentifier,
+		request_identifier: RequestIdentifier,
 
-		result:Vec::new(),
+		result: Vec::new(),
 	}
 }
 

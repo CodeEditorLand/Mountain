@@ -7,8 +7,7 @@
 /// announced model-id set is persisted at
 /// `SelectedModels["embeddingModelIds"]` so a re-registration that leaves the
 /// set unchanged does not spin listeners.
-pub async fn Fn(run_time:&Arc<ApplicationRunTime>) {
-
+pub async fn Fn(run_time: &Arc<ApplicationRunTime>) {
 	let State = &run_time
 		.Environment
 		.ApplicationState
@@ -18,7 +17,7 @@ pub async fn Fn(run_time:&Arc<ApplicationRunTime>) {
 
 	let IDs = super::CollectEmbeddingModelIDs::Fn(State);
 
-	let mut Previous:Vec<String> = State
+	let mut Previous: Vec<String> = State
 		.SelectedModels
 		.Get("embeddingModelIds")
 		.and_then(|Value_| Value_.as_array().cloned())
@@ -37,7 +36,6 @@ pub async fn Fn(run_time:&Arc<ApplicationRunTime>) {
 
 	crate::MainThreadWrite!(
 		State.SelectedModels,
-
 		Insert("embeddingModelIds".to_string(), json!(IDs.clone()))
 	);
 

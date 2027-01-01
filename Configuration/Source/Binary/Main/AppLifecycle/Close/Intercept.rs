@@ -23,8 +23,7 @@
 /// setup seed and the Tauri window-event callback are synchronous; both go
 /// through `ApplyWindowFocused`, which runs the write on Tauri's async runtime
 /// and waits for its typed transition so events stay ordered.
-pub fn Fn(MainWindow:Option<&tauri::WebviewWindow<tauri::Wry>>) {
-
+pub fn Fn(MainWindow: Option<&tauri::WebviewWindow<tauri::Wry>>) {
 	// -------------------------------------------------------------------------
 	// [UI] [Window] Intercept CloseRequested so Cmd+W (and the macOS app
 	// menu's Window > Close item) routes through the workbench instead of
@@ -63,11 +62,8 @@ pub fn Fn(MainWindow:Option<&tauri::WebviewWindow<tauri::Wry>>) {
 
 			dev_log!(
 				"window",
-
 				"[UI] [Window] Initial focus state: focused={} active={}",
-
 				InitialFocused,
-
 				InitialFocused
 			);
 		}
@@ -79,7 +75,6 @@ pub fn Fn(MainWindow:Option<&tauri::WebviewWindow<tauri::Wry>>) {
 		if !Intercept {
 			dev_log!(
 				"window",
-
 				"[UI] [Window] Disable=true: CloseRequested intercept SKIPPED \
 				 (Cmd+W will close window natively)"
 			);
@@ -96,7 +91,6 @@ pub fn Fn(MainWindow:Option<&tauri::WebviewWindow<tauri::Wry>>) {
 
 						dev_log!(
 							"window",
-
 							"[UI] [Window] CloseRequested intercepted; \
 							 forwarded to webview"
 						);
@@ -120,7 +114,6 @@ pub fn Fn(MainWindow:Option<&tauri::WebviewWindow<tauri::Wry>>) {
 					// workspace window state and derive active from focus.
 					let (FocusValue, ActiveValue, FocusChanged, ActiveChanged) =
 						match CloseEmitter.try_state::<SharedApplicationState>()
-
 						{
 							Some(State) => {
 								#[cfg(not(feature = "ReactorWorkspaceState"))]
@@ -132,17 +125,13 @@ pub fn Fn(MainWindow:Option<&tauri::WebviewWindow<tauri::Wry>>) {
 								#[cfg(feature = "ReactorWorkspaceState")]
 								let Transition = ApplyWindowFocused(
 									State.inner(),
-
 									NowFocused,
 								);
 
 								(
 									Transition.State.IsFocused,
-
 									Transition.State.IsActive,
-
 									Transition.FocusedChanged,
-
 									Transition.ActiveChanged,
 								)
 							},
@@ -152,8 +141,10 @@ pub fn Fn(MainWindow:Option<&tauri::WebviewWindow<tauri::Wry>>) {
 
 					// -> Notified: push focus/active (when they changed) and
 					// the native handle to the ext host.
-					Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-						let _ = Vine::Client::Dispatch::SendNotification::Fn(
+					Hosted::Execution::Spawn::Tauri(
+						Hosted::Execution::Lane::ExecutionLane::Background,
+						async move {
+							let _ = Vine::Client::Dispatch::SendNotification::Fn(
 							"cocoon-main".to_string(),
 
 							"ExtHostWindow$onDidChangeActiveNativeWindowHandle"
@@ -163,8 +154,8 @@ pub fn Fn(MainWindow:Option<&tauri::WebviewWindow<tauri::Wry>>) {
 						)
 						.await;
 
-						if FocusChanged {
-							let _ = Vine::Client::Dispatch::SendNotification::Fn(
+							if FocusChanged {
+								let _ = Vine::Client::Dispatch::SendNotification::Fn(
 								"cocoon-main".to_string(),
 
 								"ExtHostWindow$onDidChangeWindowFocus"
@@ -173,10 +164,10 @@ pub fn Fn(MainWindow:Option<&tauri::WebviewWindow<tauri::Wry>>) {
 								serde_json::json!([FocusValue]),
 							)
 							.await;
-						}
+							}
 
-						if ActiveChanged {
-							let _ = Vine::Client::Dispatch::SendNotification::Fn(
+							if ActiveChanged {
+								let _ = Vine::Client::Dispatch::SendNotification::Fn(
 								"cocoon-main".to_string(),
 
 								"ExtHostWindow$onDidChangeWindowActive"
@@ -185,8 +176,9 @@ pub fn Fn(MainWindow:Option<&tauri::WebviewWindow<tauri::Wry>>) {
 								serde_json::json!([ActiveValue]),
 							)
 							.await;
-						}
-					});
+							}
+						},
+					);
 				},
 
 				_ => {},
@@ -200,7 +192,6 @@ use crate::ApplicationState::State::ApplicationState::SharedApplicationState::Ap
 }
 
 use crate::dev_log;
-
 use super::super::super::Support::Gate;
 
 /// `ReactorWorkspaceState` mode: runs one focus write on Tauri's async runtime
@@ -213,14 +204,16 @@ fn ApplyWindowFocused(
 	Focused:bool,
 ) -> crate::ApplicationState::State::WorkspaceState::WorkspaceState::WindowFocusTransition::WorkspaceStateWindowFocusTransition
 {
-
 	let (Sender, Receiver) = std::sync::mpsc::channel();
 
 	let Workspace = State.Workspace.clone();
 
-	Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-		let _ = Sender.send(Workspace.SetWindowFocused(Focused).await);
-	});
+	Hosted::Execution::Spawn::Tauri(
+		Hosted::Execution::Lane::ExecutionLane::Background,
+		async move {
+			let _ = Sender.send(Workspace.SetWindowFocused(Focused).await);
+		},
+	);
 
 	Receiver.recv().unwrap_or_else(|_| {
 		crate::ApplicationState::State::WorkspaceState::WorkspaceState::WindowFocusTransition::WorkspaceStateWindowFocusTransition {

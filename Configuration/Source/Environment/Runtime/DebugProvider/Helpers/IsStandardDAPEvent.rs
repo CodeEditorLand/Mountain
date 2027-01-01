@@ -2,11 +2,9 @@
 
 /// Returns whether `EventName` is a DAP event the workbench's raw debug
 /// session handles itself (and therefore not a custom session event).
-pub(crate) fn Fn(EventName:&str) -> bool {
-
+pub(crate) fn Fn(EventName: &str) -> bool {
 	matches!(
 		EventName,
-
 		"initialized"
 			| "loadedSource"
 			| "capabilities"
@@ -37,13 +35,9 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
 
 use crate::{

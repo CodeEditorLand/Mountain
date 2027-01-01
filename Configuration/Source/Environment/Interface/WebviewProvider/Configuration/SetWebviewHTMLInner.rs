@@ -2,20 +2,16 @@
 
 /// Stores the HTML and emits it on the target webview window.
 pub(crate) async fn Fn(
-	env:&MountainEnvironment,
+	env: &MountainEnvironment,
 
-	handle:String,
+	handle: String,
 
-	html:String,
+	html: String,
 ) -> Result<(), Error_Common::ErrorCommon> {
-
 	dev_log!(
 		"extensions",
-
 		"[WebviewProvider] Setting HTML for Webview: {} ({} bytes)",
-
 		handle,
-
 		html.len()
 	);
 
@@ -55,9 +51,7 @@ pub(crate) async fn Fn(
 	if let Some(Webview) = env.ApplicationState.Feature.Webviews.Get(&handle) {
 		super::super::Cache::Put(
 			&Webview.ExtensionIdentifier,
-
 			&Webview.ViewType,
-
 			&html,
 		);
 	}
@@ -74,7 +68,6 @@ pub(crate) async fn Fn(
 
 	let Outcome = Hosted::Authorization::Evaluate(
 		&[Hosted::Authorization::Requirement::WebviewContentSecurityPolicy],
-
 		&Policy,
 	);
 
@@ -85,27 +78,23 @@ pub(crate) async fn Fn(
 
 		if let Some(Webview) =
 			env.ApplicationState.Feature.Webviews.Get(&handle)
-
 		{
 			if let Err(Error) = {
-				let Eliminated:Arc<dyn IPC::Provider::IPCProviderTrait> = env.Require();
+				let Eliminated: Arc<dyn IPC::Provider::IPCProviderTrait> =
+					env.Require();
 
 				Eliminated
 			}
 			.SendNotificationToSideCar(
 				"cocoon-main".to_string(),
-
 				"ExtHostWebviews$onMissingCsp".to_string(),
-
 				json!([handle.clone(), Webview.ExtensionIdentifier]),
 			)
 			.await
 			{
 				crate::dev_log!(
 					"ipc",
-
 					"warn: [SkyEmit] Cocoon notification failed: {:?}",
-
 					Error
 				);
 			}
@@ -117,14 +106,12 @@ pub(crate) async fn Fn(
 			webview_window
 				.emit::<Value>(
 					SkyEvent::Enum::WebviewSetHTML.AsStr(),
-
 					json!({ "handle": handle, "html": html }),
 				)
 				.map_err(|error| {
 					Error_Common::ErrorCommon::IPCError {
-						Description:format!(
+						Description: format!(
 							"Failed to set Webview HTML: {}",
-
 							error
 						),
 					}
@@ -133,7 +120,9 @@ pub(crate) async fn Fn(
 			Ok(())
 		},
 
-		None => Err(Error_Common::ErrorCommon::WebviewNotFound { Handle:handle }),
+		None => {
+			Err(Error_Common::ErrorCommon::WebviewNotFound { Handle: handle })
+		},
 	}
 }
 
@@ -145,15 +134,11 @@ use Common::{
 	IPC,
 	IPC::{Provider::IPCProviderTrait as _, SkyEvent},
 };
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
 
 use super::super::super::super::super::{
 	MountainEnvironment::MountainEnvironment,
 	Utility,
 };
-
 use crate::dev_log;
-

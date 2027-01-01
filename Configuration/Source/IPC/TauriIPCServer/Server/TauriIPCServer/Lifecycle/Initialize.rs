@@ -1,5 +1,4 @@
 impl ServerTauriIPCServer {
-
 	/// Marks the server connected, emits `vscode-ipc-status` and drains the
 	/// message queue.
 	///

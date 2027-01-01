@@ -3,12 +3,9 @@
 /// Compresses `Stored` into a gzip envelope when its encoded JSON is at least
 /// `CompressionThresholdBytes` and gzip shrinks it. Values already wrapped in
 /// a compression or expiry envelope are returned unchanged.
-pub(crate) fn Fn(Stored:&Value) -> Value {
-
+pub(crate) fn Fn(Stored: &Value) -> Value {
 	if Stored.get(CompressedEnvelopeField).is_some()
-
 		|| Stored.get(ExpiryEnvelopeField).is_some()
-
 	{
 		return Stored.clone();
 	}
@@ -43,7 +40,6 @@ pub(crate) fn Fn(Stored:&Value) -> Value {
 
 	Envelope.insert(
 		CompressedEnvelopeField.to_string(),
-
 		Value::String(B64.encode(&Compressed)),
 	);
 
@@ -53,30 +49,29 @@ pub(crate) fn Fn(Stored:&Value) -> Value {
 	Value::Object(Envelope)
 }
 
-use std::{io::{Read, Write}, path::PathBuf, sync::{
+use std::{
+	io::{Read, Write},
+	path::PathBuf,
+	sync::{
 		Arc,
 		Mutex,
 		OnceLock,
 		atomic::{AtomicBool, AtomicU64, Ordering},
-	}, time::{SystemTime, UNIX_EPOCH}};
+	},
+	time::{SystemTime, UNIX_EPOCH},
+};
 
 use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
-
 use Common::{
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Storage,
 	Storage::Provider::StorageProviderTrait as _,
 };
-
 use async_trait::async_trait;
-
 use flate2::{Compression, read::GzDecoder, write::GzEncoder};
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use tokio::fs;
 
 use super::super::{
@@ -91,6 +86,4 @@ use super::super::{
 		Limits::CompressionThresholdBytes::Const as CompressionThresholdBytes,
 	},
 };
-
 use crate::dev_log;
-

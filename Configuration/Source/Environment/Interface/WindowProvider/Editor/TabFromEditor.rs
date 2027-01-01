@@ -2,9 +2,8 @@
 
 /// Derives a text tab from an editor when no tab record exists.
 pub(crate) fn Fn(
-	Editor:&Window::DTO::Editor::TextEditor::EditorTextEditor,
+	Editor: &Window::DTO::Editor::TextEditor::EditorTextEditor,
 ) -> Window::DTO::Tab::Tab::TabTab {
-
 	let Label = Editor
 		.DocumentURI
 		.path()
@@ -17,22 +16,21 @@ pub(crate) fn Fn(
 	Window::DTO::Tab::Tab::TabTab {
 		Label,
 
-		IsActive:Editor.IsActive,
+		IsActive: Editor.IsActive,
 
-		IsDirty:false,
+		IsDirty: false,
 
-		IsPinned:false,
+		IsPinned: false,
 
-		IsPreview:false,
+		IsPreview: false,
 
-		IsGroupActive:Editor.IsActive,
+		IsGroupActive: Editor.IsActive,
 
-		InputKind:Window::DTO::Tab::TabInputKind::TabTabInputKind::TextInput,
+		InputKind: Window::DTO::Tab::TabInputKind::TabTabInputKind::TextInput,
 
-		Input:json!({ "uri": Editor.DocumentURI.to_string() }),
+		Input: json!({ "uri": Editor.DocumentURI.to_string() }),
 	}
 }
-
 
 use Common::{
 	Configuration::{DTO::Overrides, Provider::ConfigurationProvider as _},
@@ -40,13 +38,9 @@ use Common::{
 	IPC::SkyEvent,
 	Window,
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
 
 use super::super::super::super::MountainEnvironment::{

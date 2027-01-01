@@ -8,7 +8,6 @@
 /// observed raw value, so a `WatchIgnore` change made after the first event is
 /// observed on the next event without rebuilding the list on every event.
 pub(crate) fn Fn() -> Arc<Vec<String>> {
-
 	let Raw = Hosted::Environment::Read::String("WatchIgnore");
 
 	let mut Guard = match Cache().lock() {
@@ -33,8 +32,7 @@ pub(crate) fn Fn() -> Arc<Vec<String>> {
 }
 
 /// Resolves the active ignore segments from a raw `WatchIgnore` value.
-pub(crate) fn SegmentsOf(Raw:Option<&str>) -> Vec<String> {
-
+pub(crate) fn SegmentsOf(Raw: Option<&str>) -> Vec<String> {
 	match Raw {
 		Some(Raw) if Raw.is_empty() => Vec::new(),
 
@@ -57,8 +55,7 @@ pub(crate) fn SegmentsOf(Raw:Option<&str>) -> Vec<String> {
 type Cached = Option<(Option<String>, Arc<Vec<String>>)>;
 
 fn Cache() -> &'static Mutex<Cached> {
-
-	static Cache:OnceLock<Mutex<Cached>> = OnceLock::new();
+	static Cache: OnceLock<Mutex<Cached>> = OnceLock::new();
 
 	Cache.get_or_init(|| Mutex::new(None))
 }

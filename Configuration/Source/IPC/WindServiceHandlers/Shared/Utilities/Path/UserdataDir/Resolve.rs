@@ -22,16 +22,14 @@
 
 /// Resolves the effective Mountain profile (user data) directory.
 pub fn Fn(
-	ApplicationHandle:&tauri::AppHandle,
+	ApplicationHandle: &tauri::AppHandle,
 ) -> Result<std::path::PathBuf, String> {
-
 	if let Some(Directory) = super::Base::Const.get() {
 		return Ok(std::path::PathBuf::from(Directory));
 	}
 
 	if let Some(Directory) =
 		crate::CLI::LaunchOverrides::Get().UserDataDir.as_ref()
-
 	{
 		return Ok(Directory.clone());
 	}

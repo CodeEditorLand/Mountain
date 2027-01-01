@@ -4,10 +4,9 @@
 pub(crate) fn Fn(
 	Session:&Authentication::DTO::Session::AuthenticationSession::SessionAuthenticationSession,
 ) -> Result<Value, Error_Common::ErrorCommon> {
-
 	serde_json::to_value(Session).map_err(|Error| {
 		Error_Common::ErrorCommon::SerializationError {
-			Description:format!("AuthenticationSession: {}", Error),
+			Description: format!("AuthenticationSession: {}", Error),
 		}
 	})
 }

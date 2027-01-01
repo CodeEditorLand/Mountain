@@ -19,33 +19,27 @@
 ///
 /// Returns `UserInterfaceInteraction` when the event cannot be emitted.
 pub(crate) async fn Fn(
-	env:&MountainEnvironment,
+	env: &MountainEnvironment,
 
-	message_identifier:String,
+	message_identifier: String,
 ) -> Result<(), Error_Common::ErrorCommon> {
-
 	dev_log!(
 		"lifecycle",
-
 		"[StatusBarProvider] Disposing status message '{}'",
-
 		message_identifier
 	);
 
 	LogSkyEmit(
 		&env.ApplicationHandle,
-
 		SkyEvent::Enum::StatusBarDisposeMessage.AsStr(),
-
 		json!({ "id": message_identifier }),
 	)
 	.map_err(|error| {
-		Error_Common::ErrorCommon::UserInterfaceInteraction { Reason:error }
+		Error_Common::ErrorCommon::UserInterfaceInteraction { Reason: error }
 	})
 }
 
 use Common::{Error::Common as Error_Common, IPC::SkyEvent};
-
 use serde_json::json;
 
 use crate::{

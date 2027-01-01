@@ -2,13 +2,12 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl DebugDebugStateRow {
-
 	/// Registers a pending DAP request for `seq` and returns its response
 	/// receiver.
 	pub fn RegisterPendingDAPRequest(
 		&self,
 
-		seq:u64,
+		seq: u64,
 	) -> tokio::sync::oneshot::Receiver<serde_json::Value> {
 		let (Sender, Receiver) = tokio::sync::oneshot::channel();
 
@@ -20,13 +19,12 @@ impl DebugDebugStateRow {
 
 #[cfg(feature = "ReactorDebug")]
 impl DebugDebugStateRow {
-
 	/// Registers a pending DAP request for `seq` and returns its response
 	/// receiver.
 	pub async fn RegisterPendingDAPRequest(
 		&self,
 
-		seq:u64,
+		seq: u64,
 	) -> tokio::sync::oneshot::Receiver<serde_json::Value> {
 		let (Sender, Receiver) = tokio::sync::oneshot::channel();
 
@@ -37,9 +35,9 @@ impl DebugDebugStateRow {
 }
 
 use std::sync::{
-		Arc,
-		atomic::{AtomicU64, Ordering},
-	};
+	Arc,
+	atomic::{AtomicU64, Ordering},
+};
 
 use parking_lot::Mutex;
 

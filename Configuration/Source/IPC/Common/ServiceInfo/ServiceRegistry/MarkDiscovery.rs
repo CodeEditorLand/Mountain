@@ -1,5 +1,4 @@
 impl ServiceInfoServiceRegistryRow {
-
 	/// Reset `LastDiscovery` to now.
 	pub fn MarkDiscovery(&mut self) {
 		self.LastDiscovery = self.Clock.Uptime();

@@ -2,11 +2,10 @@
 
 /// Sync subset of the `url` channel: `url:create` and `url:registerHandler`.
 pub(crate) fn Fn(
-	Command:&str,
+	Command: &str,
 
-	Arguments:&[Value],
+	Arguments: &[Value],
 ) -> Option<Result<Value, String>> {
-
 	match Command {
 		"url:create" => {
 			let Options = Arguments.first().cloned().unwrap_or(Value::Null);
@@ -39,7 +38,6 @@ use std::sync::Arc;
 use serde_json::Value;
 
 use super::super::URLHandler::Create_URI::Fn as Create_URI;
-
 use crate::{
 	IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal,
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,

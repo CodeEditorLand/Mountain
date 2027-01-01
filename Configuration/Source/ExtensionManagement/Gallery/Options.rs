@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - Declares `Query_Options` (`ProductVersion`, `ProductDate`,
-//!   `IncludePreRelease`, `Compatible`, `Exclude`, `Source`,
-//!   `VerifySignature`) and its default/from-object/from-args constructors.
+//!   `IncludePreRelease`, `Compatible`, `Exclude`, `Source`, `VerifySignature`)
+//!   and its default/from-object/from-args constructors.
 //! - Declares `Search_Filters`: the `category:`/`tag:`/`featured` search-text
 //!   parser shared by the router and the gallery search.
 //!

@@ -21,8 +21,7 @@
 //!   read-only opens (`create:false`) never truncate.
 
 /// Whether an open-for-write descriptor must truncate the existing file.
-pub(crate) fn Fn(Create:bool, Append:bool, Truncate:bool) -> bool {
-
+pub(crate) fn Fn(Create: bool, Append: bool, Truncate: bool) -> bool {
 	Truncate || (Create && !Append)
 }
 

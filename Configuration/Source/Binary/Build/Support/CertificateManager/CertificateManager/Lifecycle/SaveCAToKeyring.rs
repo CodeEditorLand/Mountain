@@ -14,14 +14,16 @@
 //! - UTF-8 and keyring write failures propagate as `anyhow::Error`.
 
 impl CertificateManagerCertificateManager {
-
 	/// Save CA certificate and key to keyring
-	pub(super) fn SaveCAToKeyring(&self, cert:&[u8], key:&[u8]) -> Result<()> {
+	pub(super) fn SaveCAToKeyring(
+		&self,
+		cert: &[u8],
+		key: &[u8],
+	) -> Result<()> {
 		EnsureKeyringStore::Fn();
 
 		let keyring_entry_cert = Entry::new(
 			Self::KeyringService,
-
 			&format!("{}:{}", self.app_id, Self::KeyringCACertificate),
 		)
 		.map_err(|e| {
@@ -30,7 +32,6 @@ impl CertificateManagerCertificateManager {
 
 		let keyring_entry_key = Entry::new(
 			Self::KeyringService,
-
 			&format!("{}:{}", self.app_id, Self::KeyringCAKey),
 		)
 		.map_err(|e| {
@@ -59,12 +60,10 @@ impl CertificateManagerCertificateManager {
 }
 
 use anyhow::Result;
-
 use keyring_core::Entry;
 
 use crate::{
 	Environment::Language::SecretProvider::EnsureKeyringStore,
 	dev_log,
 };
-
 use super::super::CertificateManagerCertificateManager;

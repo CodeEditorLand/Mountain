@@ -24,11 +24,10 @@
 ///
 /// Never returns `Err`.
 pub async fn Fn(
-	ApplicationHandle:AppHandle,
+	ApplicationHandle: AppHandle,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	let ID = ArgString(&Arguments, 0);
 
 	// With `ReactorNotificationProgress` the actor flushes any pending
@@ -39,16 +38,13 @@ pub async fn Fn(
 	{
 		if !crate::IPC::NotificationProgress::End(
 			&ApplicationHandle,
-
 			ID.clone(),
 		)
 		.await
 		{
 			let _ = crate::IPC::SkyEmit::LogSkyEmit(
 				&ApplicationHandle,
-
 				SkyEvent::Enum::NotificationProgressEnd.AsStr(),
-
 				json!({ "id": ID }),
 			);
 		}
@@ -57,9 +53,7 @@ pub async fn Fn(
 	#[cfg(not(feature = "ReactorNotificationProgress"))]
 	let _ = crate::IPC::SkyEmit::LogSkyEmit(
 		&ApplicationHandle,
-
 		SkyEvent::Enum::NotificationProgressEnd.AsStr(),
-
 		json!({ "id": ID }),
 	);
 

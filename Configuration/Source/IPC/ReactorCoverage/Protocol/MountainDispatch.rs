@@ -14,8 +14,7 @@
 //! - Read-only query; the generated tables remain the single source of truth.
 
 /// Whether `command` resolves to a generated MainThread dispatch row.
-pub fn Fn(command:&str) -> bool {
-
+pub fn Fn(command: &str) -> bool {
 	#[cfg(feature = "Surface_Generated")]
 	{
 		match super::Match::Method(command) {

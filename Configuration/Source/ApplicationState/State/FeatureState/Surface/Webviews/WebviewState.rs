@@ -30,29 +30,28 @@
 /// Active webviews state containing webviews by ID.
 #[derive(Clone)]
 pub struct WebviewsWebviewState {
-
 	/// Active webviews organized by ID.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
-	pub ActiveWebviews:Arc<BBTreeMap<String, WebviewStateDTO>>,
+	pub ActiveWebviews: Arc<BBTreeMap<String, WebviewStateDTO>>,
 
 	/// Webview view providers keyed by view id.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
-	pub ViewProviders:Arc<BBTreeMap<String, WebviewProviderRegistration>>,
+	pub ViewProviders: Arc<BBTreeMap<String, WebviewProviderRegistration>>,
 
 	/// Webview panel serializers keyed by view type.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
-	pub Serializers:Arc<BBTreeMap<String, WebviewProviderRegistration>>,
+	pub Serializers: Arc<BBTreeMap<String, WebviewProviderRegistration>>,
 
 	/// Per-panel runtime state keyed by handle.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
-	pub Runtime:Arc<BBTreeMap<String, WebviewRuntime>>,
+	pub Runtime: Arc<BBTreeMap<String, WebviewRuntime>>,
 
 	/// `ReactorSurfaceState` mode: handle reading the reactor's latest
 	/// immutable snapshot and sending it typed commands. The reactor solely
 	/// owns the active webviews, view providers, serializers and runtime
 	/// tables.
 	#[cfg(feature = "ReactorSurfaceState")]
-	pub Webviews:Reactor::Handle::Handle,
+	pub Webviews: Reactor::Handle::Handle,
 
 	/// Typed provider-registration broker: one owner per view provider or
 	/// serializer key.
@@ -123,7 +122,6 @@ pub mod Reactor;
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use serde_json::Value;
 
 use crate::{

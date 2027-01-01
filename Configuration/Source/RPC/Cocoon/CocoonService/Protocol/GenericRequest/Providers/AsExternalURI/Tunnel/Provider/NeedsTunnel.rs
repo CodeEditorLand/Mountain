@@ -4,9 +4,9 @@
 //!
 //! - `Fn(&MountainEnvironment) -> bool`: true when a remote authority is set
 //!   (`Environment::Workspace::RemoteAuthority::Authority`; the one reader of
-//!   `VSCODE_REMOTE_NAME`), when the extension host registered a tunnel provider
-//!   (`TunnelProviderActive`), or when a remote tunnel service is recorded under
-//!   `Services.TunnelProvider` `remote`.
+//!   `VSCODE_REMOTE_NAME`), when the extension host registered a tunnel
+//!   provider (`TunnelProviderActive`), or when a remote tunnel service is
+//!   recorded under `Services.TunnelProvider` `remote`.
 //!
 //! ## Limits
 //!
@@ -15,9 +15,9 @@
 
 /// Returns true when loopback addresses need a tunnel to be externally
 /// reachable.
-pub fn Fn(Environment:&MountainEnvironment) -> bool {
-
-	if crate::Environment::Workspace::RemoteAuthority::Authority::Fn().is_some() {
+pub fn Fn(Environment: &MountainEnvironment) -> bool {
+	if crate::Environment::Workspace::RemoteAuthority::Authority::Fn().is_some()
+	{
 		return true;
 	}
 

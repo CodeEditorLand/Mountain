@@ -3,8 +3,7 @@
 /// Reads the contributing extension id from named `extensionId` /
 /// `extension_id` fields only, so a positional scheme argument is never
 /// mistaken for an extension identifier.
-pub(super) fn Fn(Params:&Value) -> String {
-
+pub(super) fn Fn(Params: &Value) -> String {
 	match Params {
 		Value::Object(Object) => {
 			Object

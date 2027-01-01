@@ -7,8 +7,8 @@
 //!   argument 1 (context object) via `deserialize::EvaluateClause` and returns
 //!   the boolean as JSON. When argument 1 is absent or not an object, the
 //!   clause is evaluated against the provider's live context snapshot
-//!   (`Keybinding::WorkbenchKeybinding::EvaluateWhenClause`: workspace trust, folder count,
-//!   open documents and terminals).
+//!   (`Keybinding::WorkbenchKeybinding::EvaluateWhenClause`: workspace trust,
+//!   folder count, open documents and terminals).
 //! - `MUST` answer `true` for an absent or empty clause and `false` for an
 //!   unparseable clause (mechanism: `deserialize::EvaluateClause`).
 //! - `MUST` use the provider's live `EvaluateWhenClause` context when argument
@@ -29,11 +29,10 @@
 ///
 /// Never returns `Err`.
 pub async fn Fn(
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	let Clause = Arguments.first().and_then(|V| V.as_str());
 
 	if let Some(Context) = Arguments.get(1).filter(|V| V.is_object()) {
@@ -44,7 +43,7 @@ pub async fn Fn(
 
 	// No caller snapshot: evaluate against the provider's live state context
 	// (workspace trust, folder count, open documents, terminals).
-	let Provider:Arc<dyn Common::Keybinding::WorkbenchKeybinding> =
+	let Provider: Arc<dyn Common::Keybinding::WorkbenchKeybinding> =
 		RunTime.Environment.Require();
 
 	Ok(json!(
@@ -63,8 +62,10 @@ pub async fn Fn(
 
 use std::sync::Arc;
 
-use Common::{Environment::Requires::EnvironmentRequires as _, Keybinding::WorkbenchKeybinding as _};
-
+use Common::{
+	Environment::Requires::EnvironmentRequires as _,
+	Keybinding::WorkbenchKeybinding as _,
+};
 use serde_json::{Value, json};
 
 use crate::{

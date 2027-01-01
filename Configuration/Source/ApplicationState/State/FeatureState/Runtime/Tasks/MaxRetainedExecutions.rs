@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Tasks::MaxRetainedExecutions: MaxRetainedExecutions
 
 /// Maximum number of ended executions retained for `Get` after `Finish`.
-pub(crate) const Const:usize = 256;
+pub(crate) const Const: usize = 256;
 
 use std::sync::{
 	Arc,

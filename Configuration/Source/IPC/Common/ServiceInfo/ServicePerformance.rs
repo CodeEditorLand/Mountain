@@ -30,20 +30,19 @@ pub mod ImplDefault;
 /// Request/error counters and running average latency for one service.
 #[derive(Debug, Clone, Serialize)]
 pub struct ServiceInfoServicePerformance {
-
 	/// Total requests recorded.
-	pub RequestCount:u64,
+	pub RequestCount: u64,
 
 	/// Total errors recorded.
-	pub ErrorCount:u64,
+	pub ErrorCount: u64,
 
 	/// Running mean response time in milliseconds.
-	pub AverageResponseTimeMs:f64,
+	pub AverageResponseTimeMs: f64,
 
 	/// Wall-clock epoch milliseconds when the counters last changed (not
 	/// serialised).
 	#[serde(skip)]
-	pub LastUpdated:u64,
+	pub LastUpdated: u64,
 }
 
 use serde::Serialize;

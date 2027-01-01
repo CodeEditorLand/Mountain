@@ -3,7 +3,6 @@
 /// Pushing after going back drops the forward tail.
 #[test]
 fn test_push_truncates_forward_tail() {
-
 	let State = NavigationHistoryState::default();
 
 	State.Push("a".to_string());

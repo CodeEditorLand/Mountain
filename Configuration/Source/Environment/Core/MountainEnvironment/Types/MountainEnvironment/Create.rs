@@ -1,21 +1,20 @@
 //! # LibraryMountain::Environment::Core::MountainEnvironment::Types::MountainEnvironment::Create: leaf
 
 impl MountainEnvironment {
-
 	/// Constructs a new `MountainEnvironment` without an Air client.
 	///
 	/// Used when the `AirIntegration` feature is either disabled or the Air
 	/// service is not yet available.
 	pub fn Create(
-		ApplicationHandle:AppHandle<Wry>,
+		ApplicationHandle: AppHandle<Wry>,
 
-		ApplicationState:Arc<ApplicationState>,
+		ApplicationState: Arc<ApplicationState>,
 	) -> Self {
 		dev_log!("lifecycle", "[MountainEnvironment] New instance created.");
 
 		#[cfg(feature = "AirIntegration")]
 		{
-			Self { AirClient:None, ApplicationHandle, ApplicationState }
+			Self { AirClient: None, ApplicationHandle, ApplicationState }
 		}
 
 		#[cfg(not(feature = "AirIntegration"))]
@@ -33,14 +32,16 @@ use Air::Vine::Generated::air::{
 	HealthCheckRequest,
 	air_service_client::AirServiceClient,
 };
-
 use Common::{
 	Authentication,
 	Chat,
 	Command::{Executor, Executor::CommandExecutor as _},
 	Comments,
 	Configuration,
-	Configuration::{Inspector::ConfigurationInspector as _, Provider::ConfigurationProvider as _},
+	Configuration::{
+		Inspector::ConfigurationInspector as _,
+		Provider::ConfigurationProvider as _,
+	},
 	CustomEditor,
 	Debug,
 	Decoration,
@@ -85,13 +86,13 @@ use Common::{
 	Webview::Provider::WebviewProviderTrait as _,
 	Window,
 	Workspace,
-	Workspace::{EditApplier::WorkspaceEditApplier as _, Provider::WorkspaceProviderTrait as _},
+	Workspace::{
+		EditApplier::WorkspaceEditApplier as _,
+		Provider::WorkspaceProviderTrait as _,
+	},
 };
-
 use async_trait::async_trait;
-
 use serde_json::Value;
-
 use tauri::{AppHandle, Manager, Wry};
 
 use crate::{
@@ -104,9 +105,7 @@ use crate::{
 	},
 	dev_log,
 };
-
 // Import the macro for generating trait implementations
 // Note: Macros annotated with #[macro_export] are available at crate root
 use crate::impl_provider;
-
 use super::TypesMountainEnvironment as MountainEnvironment;

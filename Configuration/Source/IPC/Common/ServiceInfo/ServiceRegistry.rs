@@ -9,8 +9,9 @@
 //!   readings.
 //! - `Register(Service)`: inserts by `Service.Name` (replacing an existing
 //!   entry) and stamps `LastDiscovery`.
-//! - `Unregister(Name) -> Option<ServiceInfo::ServiceInfoServiceInfo>`: removes the entry,
-//!   stamps `LastDiscovery` only when a service was removed, and returns it.
+//! - `Unregister(Name) -> Option<ServiceInfo::ServiceInfoServiceInfo>`: removes
+//!   the entry, stamps `LastDiscovery` only when a service was removed, and
+//!   returns it.
 //! - `Get(Name)` / `GetMut(Name)`: look up by name, `None` when absent.
 //! - `ShouldDiscover() -> bool`: `true` once the injected clock's uptime since
 //!   `LastDiscovery` reaches `DiscoveryInterval`.
@@ -52,23 +53,21 @@ mod Test;
 /// Registered services keyed by name plus the discovery schedule.
 #[derive(Clone)]
 pub struct ServiceInfoServiceRegistryRow {
-
 	/// Services keyed by `ServiceInfo::ServiceInfoServiceInfo::Name`.
-	pub Services:BBTreeMap<String, ServiceInfo::ServiceInfoServiceInfo>,
+	pub Services: BBTreeMap<String, ServiceInfo::ServiceInfoServiceInfo>,
 
 	/// Monotonic uptime of the last registration, removal or explicit mark.
-	pub LastDiscovery:Duration,
+	pub LastDiscovery: Duration,
 
 	/// Minimum time between discovery passes.
-	pub DiscoveryInterval:Duration,
+	pub DiscoveryInterval: Duration,
 
 	/// Injected monotonic clock for discovery stamps.
-	Clock:Arc<dyn Hosted::Time::Clock>,
+	Clock: Arc<dyn Hosted::Time::Clock>,
 }
 
 impl std::fmt::Debug for ServiceInfoServiceRegistryRow {
-
-	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+	fn fmt(&self, Formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		Formatter
 			.debug_struct("Struct")
 			.field("Services", &self.Services)
@@ -80,6 +79,6 @@ impl std::fmt::Debug for ServiceInfoServiceRegistryRow {
 
 use std::{sync::Arc, time::Duration};
 
-use crate::IPC::Common::ServiceInfo::ServiceInfo;
-
 use bbtree::unsync::BBTreeMap;
+
+use crate::IPC::Common::ServiceInfo::ServiceInfo;

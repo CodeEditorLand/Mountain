@@ -4,10 +4,9 @@
 /// last object argument that carries one), a numeric `Arguments[0]` window id,
 /// or `"main"`.
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn(
-	Arguments:&[Value],
+	Arguments: &[Value],
 ) -> String {
-
-	let mut Key:Option<String> = None;
+	let mut Key: Option<String> = None;
 
 	for Each in Arguments {
 		if let Some(Options) = Each.as_object() {
@@ -45,4 +44,3 @@ use serde_json::{Value, json};
 use tauri::{AppHandle, Manager};
 
 use crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::{ ArgBool::Fn as ArgBool, ArgString::Fn as ArgString };
-

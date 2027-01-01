@@ -24,11 +24,10 @@
 /// loop cannot be started.
 #[tauri::command]
 pub async fn mountain_start_ipc_status_reporting(
-	app_handle:tauri::AppHandle,
+	app_handle: tauri::AppHandle,
 
-	interval_seconds:u64,
+	interval_seconds: u64,
 ) -> Result<serde_json::Value, String> {
-
 	dev_log!("lifecycle", "Tauri command: start_ipc_status_reporting");
 
 	match app_handle.try_state::<Reporter>() {
@@ -45,6 +44,9 @@ pub async fn mountain_start_ipc_status_reporting(
 use tauri::Manager;
 
 use crate::{
-	IPC::StatusReporter::Reporter::{Start, StatusReporterReporter as Reporter},
+	IPC::StatusReporter::Reporter::{
+		Start,
+		StatusReporterReporter as Reporter,
+	},
 	dev_log,
 };

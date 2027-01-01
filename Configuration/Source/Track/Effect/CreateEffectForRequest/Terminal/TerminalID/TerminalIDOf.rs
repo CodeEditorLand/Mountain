@@ -11,8 +11,7 @@
 
 /// Parses a terminal id from a number or a `terminal:<id>` / `<prefix>:<id>`
 /// string; anything unparsable is `None`.
-pub(crate) fn Fn(Raw:&Value) -> Option<u64> {
-
+pub(crate) fn Fn(Raw: &Value) -> Option<u64> {
 	match Raw {
 		Value::Number(Number) => Number.as_u64(),
 

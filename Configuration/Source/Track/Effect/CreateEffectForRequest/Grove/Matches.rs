@@ -18,4 +18,4 @@
 //! createLogger, ...) with `Unhandled grove command: <name>`.
 
 /// Returns whether `MethodName` is a `grove:*` service registry method.
-pub fn Fn(MethodName:&str) -> bool { MethodName.starts_with("grove:") }
+pub fn Fn(MethodName: &str) -> bool { MethodName.starts_with("grove:") }

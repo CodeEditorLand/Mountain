@@ -2,14 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Argv>) -> Outcome::ParseOutcomeRowType`: keeps the program name, the `Open` verb,
-//!   every flag and every flag value in `CLIArgs`; extracts positional
-//!   URI/path-shaped tokens into `Targets`; tokens after `--` are classified as
-//!   targets; unknown bare words stay in `CLIArgs`.
+//! - `Fn(<Argv>) -> Outcome::ParseOutcomeRowType`: keeps the program name, the
+//!   `Open` verb, every flag and every flag value in `CLIArgs`; extracts
+//!   positional URI/path-shaped tokens into `Targets`; tokens after `--` are
+//!   classified as targets; unknown bare words stay in `CLIArgs`.
 //! - `MUST` keep the value tokens of every flag `CLI::FlagValue::Kind` reports
-//!   (`--Folder`, `--user-data-dir`, `--Goto`, `--Diff`, `--Merge`, `--Command`,
-//!   `--ExtensionTestsPath`, `--InstallExtension`, ...) with clap and never
-//!   extract them as file targets (mechanism: `CLI::FlagValue::Kind`).
+//!   (`--Folder`, `--user-data-dir`, `--Goto`, `--Diff`, `--Merge`,
+//!   `--Command`, `--ExtensionTestsPath`, `--InstallExtension`, ...) with clap
+//!   and never extract them as file targets (mechanism:
+//!   `CLI::FlagValue::Kind`).
 //! - An optional-value flag (`--InspectExtensions`, `--InspectBreakExtensions`)
 //!   keeps the next token when it is not another flag or the `Open` verb.
 //!
@@ -18,17 +19,16 @@
 //! - Relative paths resolve against the process CWD at parse time.
 
 /// Splits argv into clap arguments and deep-link targets.
-pub fn Fn(Argv:&[OsString]) -> Outcome {
+pub fn Fn(Argv: &[OsString]) -> Outcome {
+	let mut CLIArgs: Vec<OsString> = Vec::new();
 
-	let mut CLIArgs:Vec<OsString> = Vec::new();
-
-	let mut Targets:Vec<Target> = Vec::new();
+	let mut Targets: Vec<Target> = Vec::new();
 
 	if let Some(First) = Argv.first() {
 		CLIArgs.push(First.clone());
 	}
 
-	let mut Remaining:usize = 0;
+	let mut Remaining: usize = 0;
 
 	let mut OptionalNext = false;
 
@@ -107,4 +107,8 @@ pub fn Fn(Argv:&[OsString]) -> Outcome {
 
 use std::ffi::OsString;
 
-use super::{Classify, Outcome::ParseOutcomeRowType as Outcome, Target::Enum as Target};
+use super::{
+	Classify,
+	Outcome::ParseOutcomeRowType as Outcome,
+	Target::Enum as Target,
+};

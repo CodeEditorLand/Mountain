@@ -20,8 +20,8 @@
 //!
 //! - The actor task is detached: it ends when every handle clone is dropped and
 //!   queued commands drain. `Shutdown` clears active state and closes the actor
-//!   to writes; armed timers fire within `Configuration::Window` and are then ignored
-//!   as stale.
+//!   to writes; armed timers fire within `Configuration::Window` and are then
+//!   ignored as stale.
 //! - The handle must be used inside a Tokio runtime once the actor is started.
 //! - One process-wide handle exists per process; tests use `With_Emitter` to
 //!   build isolated handles instead of `Global`.
@@ -32,13 +32,9 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
-
 use once_cell::sync::OnceCell as SharedOnceCell;
-
 use serde_json::Value;
-
 use tauri::AppHandle;
-
 use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
 
 use super::{
@@ -61,8 +57,7 @@ pub type Emitter = Arc<dyn Fn(&str, Value) + Send + Sync>;
 
 /// Monotonic milliseconds since the first call in this process.
 fn NowMillis() -> u64 {
-
-	static Origin:OnceLock<Hosted::Time::System_Clock> = OnceLock::new();
+	static Origin: OnceLock<Hosted::Time::System_Clock> = OnceLock::new();
 
 	u64::try_from(
 		Origin
@@ -76,49 +71,46 @@ fn NowMillis() -> u64 {
 /// Cheaply cloneable handle to the lazily started notification/progress actor.
 #[derive(Clone)]
 pub struct Handle {
-
 	/// Latest immutable status snapshot.
-	Status:Latest<Arc<Status>>,
+	Status: Latest<Arc<Status>>,
 
 	/// Handle to the lazily started actor, shared across clones.
-	Actor:Arc<OnceCell<ReactorHandle<Command>>>,
+	Actor: Arc<OnceCell<ReactorHandle<Command>>>,
 
 	/// Async gate that orders write commands issued through this handle.
-	WriteGate:Arc<AsyncMutex<()>>,
+	WriteGate: Arc<AsyncMutex<()>>,
 
 	/// Bounds and coalescing policy applied when the actor starts.
-	Config:Configuration,
+	Config: Configuration,
 
 	/// Renderer emitter owned by the actor sink.
-	Emitter:Emitter,
+	Emitter: Emitter,
 }
 
 impl Handle {
-
 	/// Creates a handle bound to `ApplicationHandle`, emitting through
 	/// `IPC::SkyEmit::LogSkyEmit`.
-	pub fn For_App(ApplicationHandle:AppHandle) -> Self {
-		let Emitter:Emitter = Arc::new(move |Channel:&str, Payload:Value| {
-			let _ = crate::IPC::SkyEmit::LogSkyEmit(
-				&ApplicationHandle,
-
-				Channel,
-
-				Payload,
-			);
-		});
+	pub fn For_App(ApplicationHandle: AppHandle) -> Self {
+		let Emitter: Emitter =
+			Arc::new(move |Channel: &str, Payload: Value| {
+				let _ = crate::IPC::SkyEmit::LogSkyEmit(
+					&ApplicationHandle,
+					Channel,
+					Payload,
+				);
+			});
 
 		Self::With_Emitter(Configuration::default(), Emitter)
 	}
 
 	/// Creates a handle with explicit `Configuration` and renderer `Emitter`.
-	pub fn With_Emitter(Config:Configuration, Emitter:Emitter) -> Self {
+	pub fn With_Emitter(Config: Configuration, Emitter: Emitter) -> Self {
 		Self {
-			Status:Latest::new(Arc::new(Status::default())),
+			Status: Latest::new(Arc::new(Status::default())),
 
-			Actor:Arc::new(OnceCell::new()),
+			Actor: Arc::new(OnceCell::new()),
 
-			WriteGate:Arc::new(AsyncMutex::new(())),
+			WriteGate: Arc::new(AsyncMutex::new(())),
 
 			Config,
 
@@ -127,14 +119,14 @@ impl Handle {
 	}
 
 	/// Process-wide handle bound to the application handle on first use.
-	pub fn Global(ApplicationHandle:&AppHandle) -> &'static Self {
-		static GlobalHandle:SharedOnceCell<Handle> = SharedOnceCell::new();
+	pub fn Global(ApplicationHandle: &AppHandle) -> &'static Self {
+		static GlobalHandle: SharedOnceCell<Handle> = SharedOnceCell::new();
 
 		GlobalHandle.get_or_init(|| Self::For_App(ApplicationHandle.clone()))
 	}
 
 	/// Runs `Access` with the latest immutable status snapshot.
-	pub fn Read<R>(&self, Access:impl FnOnce(&Status) -> R) -> R {
+	pub fn Read<R>(&self, Access: impl FnOnce(&Status) -> R) -> R {
 		let Current = self.Status.borrow();
 
 		Access(&**Current)
@@ -149,14 +141,14 @@ impl Handle {
 	pub async fn Begin(
 		&self,
 
-		ID:String,
+		ID: String,
 
-		Title:String,
+		Title: String,
 
-		Cancellable:bool,
+		Cancellable: bool,
 	) -> Option<BeginOutcome> {
 		self.Dispatch_Write(|Reply| {
-			Command::Begin { ID, Title, Cancellable, Now:NowMillis(), Reply }
+			Command::Begin { ID, Title, Cancellable, Now: NowMillis(), Reply }
 		})
 		.await
 	}
@@ -165,28 +157,30 @@ impl Handle {
 	pub async fn Update(
 		&self,
 
-		ID:String,
+		ID: String,
 
-		Message:String,
+		Message: String,
 
-		Increment:f64,
+		Increment: f64,
 	) -> Option<UpdateOutcome> {
 		self.Dispatch_Write(|Reply| {
-			Command::Update { ID, Message, Increment, Now:NowMillis(), Reply }
+			Command::Update { ID, Message, Increment, Now: NowMillis(), Reply }
 		})
 		.await
 	}
 
 	/// Ends one notification progress item, flushing any pending update.
-	pub async fn End(&self, ID:String) -> Option<EndOutcome> {
-		self.Dispatch_Write(|Reply| Command::End { ID, Now:NowMillis(), Reply })
-			.await
+	pub async fn End(&self, ID: String) -> Option<EndOutcome> {
+		self.Dispatch_Write(|Reply| {
+			Command::End { ID, Now: NowMillis(), Reply }
+		})
+		.await
 	}
 
 	/// Cancels one notification progress item, flushing any pending update.
-	pub async fn Cancel(&self, ID:String) -> Option<CancelOutcome> {
+	pub async fn Cancel(&self, ID: String) -> Option<CancelOutcome> {
 		self.Dispatch_Write(|Reply| {
-			Command::Cancel { ID, Now:NowMillis(), Reply }
+			Command::Cancel { ID, Now: NowMillis(), Reply }
 		})
 		.await
 	}
@@ -201,7 +195,7 @@ impl Handle {
 	async fn Dispatch_Write<R>(
 		&self,
 
-		Build:impl FnOnce(oneshot::Sender<R>) -> Command,
+		Build: impl FnOnce(oneshot::Sender<R>) -> Command,
 	) -> Option<R>
 	where
 		R: Send + 'static, {
@@ -214,7 +208,6 @@ impl Handle {
 		if Actor.send(Build(Reply)).await.is_err() {
 			dev_log!(
 				"notification",
-
 				"warn: [NotificationProgressActor] actor is not accepting \
 				 commands; write skipped"
 			);

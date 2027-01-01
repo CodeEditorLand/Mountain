@@ -50,9 +50,9 @@
 //! - Does not keep stale channel senders across a Cocoon reconnect; a new
 //!   stream drops them, so in-flight responses to the old stream are lost.
 //!
-//! Cohesive mechanism: `CocoonCocoonService`, its helpers, the channel registry and the
-//! `CocoonService` trait implementation share one operation/channel state and
-//! call each other.
+//! Cohesive mechanism: `CocoonCocoonService`, its helpers, the channel registry
+//! and the `CocoonService` trait implementation share one operation/channel
+//! state and call each other.
 
 /// Generic protocol modules: request/notification dispatchers and the read
 /// pump.
@@ -77,23 +77,19 @@ pub mod Method;
 /// to the appropriate Mountain services.
 #[derive(Clone)]
 pub struct CocoonCocoonService {
-
 	/// Environment - Mountain environment providing access to all services.
-	Environment:Arc<MountainEnvironment>,
+	Environment: Arc<MountainEnvironment>,
 
 	/// ActiveOperations - Registry of active operations keyed by request ID,
 	/// each with a cancellation token for operation cancellation.
-	ActiveOperations:Arc<BBTreeMap<u64, CancellationToken>>,
+	ActiveOperations: Arc<BBTreeMap<u64, CancellationToken>>,
 }
 
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use tokio_util::sync::CancellationToken;
-
 pub use Protocol::*;
-
 pub use Handler::*;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

@@ -2,17 +2,16 @@
 
 /// Refuses a cross-scheme rename/copy with the two schemes named.
 pub(crate) fn Fn(
-	Operation:&str,
+	Operation: &str,
 
-	SourceScheme:&str,
+	SourceScheme: &str,
 
-	TargetScheme:&str,
+	TargetScheme: &str,
 ) -> Error_Common::ErrorCommon {
-
 	Error_Common::ErrorCommon::InvalidArgument {
-		ArgumentName:"Target".to_string(),
+		ArgumentName: "Target".to_string(),
 
-		Reason:format!(
+		Reason: format!(
 			"Cannot {} from scheme '{}' to scheme '{}': only same-scheme \
 			 provider operations are bridged",
 			Operation, SourceScheme, TargetScheme
@@ -31,11 +30,8 @@ use Common::{
 		Writer,
 	},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use url::Url;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

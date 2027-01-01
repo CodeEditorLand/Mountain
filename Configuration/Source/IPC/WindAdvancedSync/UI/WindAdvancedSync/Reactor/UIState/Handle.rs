@@ -6,11 +6,9 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
-
 use tokio::sync::{OnceCell, oneshot};
 
 use super::{Command::Command, UIStateReactor::UIStateReactor};
-
 use crate::{
 	IPC::WindAdvancedSync::UI::{
 		GridLayout::UIGridLayout as GridLayout,
@@ -22,7 +20,7 @@ use crate::{
 };
 
 /// Bounded capacity of the UI-state reactor's command mailbox.
-pub(super) const CommandCapacity:usize = 64;
+pub(super) const CommandCapacity: usize = 64;
 
 /// Cheaply cloneable handle to the UI-state reactor.
 ///
@@ -32,17 +30,15 @@ pub(super) const CommandCapacity:usize = 64;
 /// `Arc<UIStateSynchronization>`.
 #[derive(Clone)]
 pub struct Handle {
-
 	/// Latest immutable snapshot of the UI-state aggregate.
-	Snapshot:Latest<Arc<UIStateSynchronization>>,
+	Snapshot: Latest<Arc<UIStateSynchronization>>,
 
 	/// Handle to the lazily started actor. Shared across clones through `Arc`
 	/// so concurrent first writes initialize it exactly once.
-	Actor:Arc<OnceCell<ReactorHandle<Command>>>,
+	Actor: Arc<OnceCell<ReactorHandle<Command>>>,
 }
 
 impl Handle {
-
 	/// Creates a handle whose snapshot is the default UI state: theme
 	/// `"default"`, a 1x1 grid of 100x100 cells, zoom `1.0` with sidebar,
 	/// panel and status bar visible.
@@ -52,38 +48,38 @@ impl Handle {
 	/// the first write.
 	pub fn new() -> Self {
 		Self::WithState(UIStateSynchronization {
-			active_editor:None,
+			active_editor: None,
 
-			cursor_positions:BBTreeMap::new(),
+			cursor_positions: BBTreeMap::new(),
 
-			layout:LayoutState {
-				active_group:0,
+			layout: LayoutState {
+				active_group: 0,
 
-				editor_groups:Vec::new(),
+				editor_groups: Vec::new(),
 
-				grid_layout:GridLayout {
-					cell_height:100,
+				grid_layout: GridLayout {
+					cell_height: 100,
 
-					cell_width:100,
+					cell_width: 100,
 
-					columns:1,
+					columns: 1,
 
-					rows:1,
+					rows: 1,
 				},
 			},
 
-			selection_ranges:BBTreeMap::new(),
+			selection_ranges: BBTreeMap::new(),
 
-			theme:"default".to_string(),
+			theme: "default".to_string(),
 
-			view_state:ViewState {
-				panel_visible:true,
+			view_state: ViewState {
+				panel_visible: true,
 
-				sidebar_visible:true,
+				sidebar_visible: true,
 
-				status_bar_visible:true,
+				status_bar_visible: true,
 
-				zoom_level:1.0,
+				zoom_level: 1.0,
 			},
 		})
 	}
@@ -91,11 +87,11 @@ impl Handle {
 	/// Creates a handle whose snapshot is `Initial`.
 	///
 	/// Does not spawn a task; the actor starts lazily on the first write.
-	pub(crate) fn WithState(Initial:UIStateSynchronization) -> Self {
+	pub(crate) fn WithState(Initial: UIStateSynchronization) -> Self {
 		Self {
-			Snapshot:Latest::new(Arc::new(Initial)),
+			Snapshot: Latest::new(Arc::new(Initial)),
 
-			Actor:Arc::new(OnceCell::new()),
+			Actor: Arc::new(OnceCell::new()),
 		}
 	}
 
@@ -106,12 +102,12 @@ impl Handle {
 	pub fn Read<R>(
 		&self,
 
-		Access:impl FnOnce(&UIStateSynchronization) -> R,
+		Access: impl FnOnce(&UIStateSynchronization) -> R,
 	) -> R {
 		let Snapshot = self.Snapshot.borrow();
 
 		Access({
-			let Eliminated:&UIStateSynchronization = &**Snapshot;
+			let Eliminated: &UIStateSynchronization = &**Snapshot;
 
 			Eliminated
 		})
@@ -126,10 +122,10 @@ impl Handle {
 
 	/// Replaces the UI state through the owning actor and awaits the reply
 	/// sent after the new snapshot is published.
-	pub(crate) async fn UpdateUIState(&self, State:UIStateSynchronization) {
+	pub(crate) async fn UpdateUIState(&self, State: UIStateSynchronization) {
 		let _ = self
 			.Request::<()>(|reply| {
-				Command::UpdateUIState { state:State, reply }
+				Command::UpdateUIState { state: State, reply }
 			})
 			.await;
 	}
@@ -140,7 +136,7 @@ impl Handle {
 	async fn Request<T>(
 		&self,
 
-		Build:impl FnOnce(oneshot::Sender<T>) -> Command,
+		Build: impl FnOnce(oneshot::Sender<T>) -> Command,
 	) -> Option<T> {
 		let Actor = self.Actor().await;
 
@@ -149,7 +145,6 @@ impl Handle {
 		if Actor.send(Build(Reply)).await.is_err() {
 			dev_log!(
 				"ipc",
-
 				"warn: [WindAdvancedSync] UI state reactor is not accepting \
 				 commands; write skipped"
 			);
@@ -172,10 +167,8 @@ impl Handle {
 
 					let (Actor, _Task) = spawn(
 						UIStateReactor::new(Initial, self.Snapshot.clone()),
-
 						CommandCapacity,
-
-						|_Event:()| {},
+						|_Event: ()| {},
 					);
 
 					Actor

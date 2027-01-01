@@ -10,10 +10,9 @@
 /// so this reconciliation is the self-heal for the lifecycle
 /// provider/session/inline-list entries.
 pub(crate) fn Fn(
-	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment: &crate::Environment::MountainEnvironment::MountainEnvironment,
 ) {
-
-	let mut Live:BBTreeSet<u32> = BBTreeSet::new();
+	let mut Live: BBTreeSet<u32> = BBTreeSet::new();
 
 	let _ = Environment
 		.ApplicationState
@@ -31,20 +30,16 @@ pub(crate) fn Fn(
 	});
 }
 
-
 use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::ProviderType,
 };
-
 use url::Url;
+use bbtree::unsync::BBTreeSet;
 
 use crate::{
 	ApplicationState::DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
 	Environment::LanguageFeatureProvider::Lifecycle,
 	dev_log,
 };
-
 use super::super::Native::Handle::Fn as Handle;
-
-use bbtree::unsync::BBTreeSet;

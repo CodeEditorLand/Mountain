@@ -1,10 +1,9 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::SetRuntime: SetRuntime
 
 impl WebviewsWebviewState {
-
 	/// Stores the runtime entry for `ID`.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
-	pub fn SetRuntime(&self, ID:String, Runtime:WebviewRuntime) {
+	pub fn SetRuntime(&self, ID: String, Runtime: WebviewRuntime) {
 		let _ = self.Runtime.insert(ID, Runtime);
 	}
 
@@ -13,7 +12,7 @@ impl WebviewsWebviewState {
 	/// Under `ReactorSurfaceState` this is an `async fn`; the default mode
 	/// signature is the synchronous map insert.
 	#[cfg(feature = "ReactorSurfaceState")]
-	pub async fn SetRuntime(&self, ID:String, Runtime:WebviewRuntime) {
+	pub async fn SetRuntime(&self, ID: String, Runtime: WebviewRuntime) {
 		self.Webviews.SetRuntime(ID, Runtime).await;
 	}
 }

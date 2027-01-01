@@ -5,9 +5,9 @@
 //! - `SearchFiltersRow::Struct`: the free text of a gallery search with its
 //!   `category:`, `tag:` and `featured` terms removed, plus the extracted
 //!   categories, tags and the featured flag.
-//! - `Extract(<text>) -> SearchFiltersRow`: parses every `category:` and
-//!   `tag:` term (bare or double-quoted) and every standalone `featured` word
-//!   out of the free text; runs of whitespace collapse to one space.
+//! - `Extract(<text>) -> SearchFiltersRow`: parses every `category:` and `tag:`
+//!   term (bare or double-quoted) and every standalone `featured` word out of
+//!   the free text; runs of whitespace collapse to one space.
 //! - `Extract_Category(<text>) -> (String, Option<String>)`: the category-only
 //!   variant the router uses to log and select the registry category while
 //!   leaving `tag:`/`featured` for this owner's full parse.
@@ -25,23 +25,21 @@
 /// Parsed search-text filters.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct SearchFiltersRow {
-
 	/// Free text with the filter terms removed.
-	pub Text:String,
+	pub Text: String,
 
 	/// `category:` values in text order.
-	pub Categories:Vec<String>,
+	pub Categories: Vec<String>,
 
 	/// `tag:` values in text order.
-	pub Tags:Vec<String>,
+	pub Tags: Vec<String>,
 
 	/// Whether a `featured` term was present.
-	pub Featured:bool,
+	pub Featured: bool,
 }
 
 /// Parses every `category:`, `tag:` and `featured` filter out of `Text`.
-pub fn Extract(Text:&str) -> SearchFiltersRow {
-
+pub fn Extract(Text: &str) -> SearchFiltersRow {
 	let (Text, Categories) = Take_Term(Text, "category:");
 
 	let (Text, Featured) = Take_Featured(&Text);
@@ -52,19 +50,17 @@ pub fn Extract(Text:&str) -> SearchFiltersRow {
 }
 
 /// Parses only `category:` terms, leaving `tag:`/`featured` in the text.
-pub fn Extract_Category(Text:&str) -> (String, Option<String>) {
-
+pub fn Extract_Category(Text: &str) -> (String, Option<String>) {
 	let (Text, Categories) = Take_Term(Text, "category:");
 
 	(Text, Categories.into_iter().next())
 }
 
 /// Removes every occurrence of `Prefix` with its bare or quoted value.
-fn Take_Term(Text:&str, Prefix:&str) -> (String, Vec<String>) {
-
+fn Take_Term(Text: &str, Prefix: &str) -> (String, Vec<String>) {
 	let mut Remaining = Text.to_string();
 
-	let mut Values:Vec<String> = Vec::new();
+	let mut Values: Vec<String> = Vec::new();
 
 	loop {
 		let Lower = Remaining.to_ascii_lowercase();
@@ -104,10 +100,11 @@ fn Take_Term(Text:&str, Prefix:&str) -> (String, Vec<String>) {
 			Values.push(Value.to_string());
 		}
 
-		let Collapsed = format!("{} {}", &Remaining[..Index], &Remaining[End..])
-			.split_whitespace()
-			.collect::<Vec<_>>()
-			.join(" ");
+		let Collapsed =
+			format!("{} {}", &Remaining[..Index], &Remaining[End..])
+				.split_whitespace()
+				.collect::<Vec<_>>()
+				.join(" ");
 
 		if Collapsed == Remaining {
 			break;
@@ -120,11 +117,10 @@ fn Take_Term(Text:&str, Prefix:&str) -> (String, Vec<String>) {
 }
 
 /// Removes standalone `featured` words and reports whether any was present.
-fn Take_Featured(Text:&str) -> (String, bool) {
-
+fn Take_Featured(Text: &str) -> (String, bool) {
 	let mut Featured = false;
 
-	let Kept:Vec<&str> = Text
+	let Kept: Vec<&str> = Text
 		.split_whitespace()
 		.filter(|Token| {
 			if Token.eq_ignore_ascii_case("featured") {

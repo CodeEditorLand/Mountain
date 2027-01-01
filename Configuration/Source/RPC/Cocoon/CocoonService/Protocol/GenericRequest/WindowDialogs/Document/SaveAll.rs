@@ -22,18 +22,15 @@
 
 /// Emit `sky://editor/saveAll` with the include-untitled flag.
 pub fn Fn(
-	RequestID:u64,
+	RequestID: u64,
 
-	Params:Value,
+	Params: Value,
 
-	Environment:&MountainEnvironment,
+	Environment: &MountainEnvironment,
 ) -> Response<GenericResponse> {
-
 	match crate::IPC::SkyEmit::LogSkyEmit(
 		&Environment.ApplicationHandle,
-
 		"sky://editor/saveAll",
-
 		json!({ "includeUntitled": super::super::super::Parameters::Flag::Fn(&Params, "includeUntitled", 0) }),
 	) {
 		Ok(()) => {
@@ -43,9 +40,7 @@ pub fn Fn(
 		Err(Error) => {
 			super::super::super::FileSystem::Err::Fn(
 				RequestID,
-
 				-32000,
-
 				format!("editor.saveAll: {}", Error),
 			)
 		},
@@ -53,9 +48,7 @@ pub fn Fn(
 }
 
 use serde_json::{Value, json};
-
 use tonic::Response;
-
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::OnDidChangeMementoValue: OnDidChangeMementoValue
 
 impl StateConfigurationState {
-
 	/// Subscribes to memento value-change events for `Scope`.
 	///
 	/// `Key: None` receives every key in the scope, including clear-all
@@ -11,17 +10,15 @@ impl StateConfigurationState {
 	pub fn OnDidChangeMementoValue(
 		&self,
 
-		Scope:MementoScope,
+		Scope: MementoScope,
 
-		Key:Option<&str>,
+		Key: Option<&str>,
 
-		Callback:impl Fn(&Event) + Send + Sync + 'static,
+		Callback: impl Fn(&Event) + Send + Sync + 'static,
 	) -> Subscription {
 		self.MementoChangeRegistry.SubscribeValue(
 			Scope,
-
 			Key.map(str::to_string),
-
 			Arc::new(Callback),
 		)
 	}

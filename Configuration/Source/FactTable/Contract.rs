@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Trait::FactTableContract`: `const NAME`, `type Row` and `rows() -> &'static
-//!   [Self::Row]`.
+//! - `Trait::FactTableContract`: `const NAME`, `type Row` and `rows() ->
+//!   &'static [Self::Row]`.
 //! - `Rows::Fn::<Table>()`, `Walk::Fn::<Table>(Visit)`, `Find::Fn::<Table>(Key,
 //!   Key_Of)`, `Contains::Fn::<Table>(Key, Key_Of)` and `Count::Fn::<Table>()`:
 //!   generic row slice, iteration, key lookup, membership and count.

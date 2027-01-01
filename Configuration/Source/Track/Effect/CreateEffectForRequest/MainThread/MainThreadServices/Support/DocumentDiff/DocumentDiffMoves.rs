@@ -28,22 +28,21 @@
 
 /// Detects exact moved line blocks between different hunks of a matched diff.
 pub(crate) fn Fn(
-	Original:&[String],
+	Original: &[String],
 
-	Modified:&[String],
+	Modified: &[String],
 
-	Pairs:&[(usize, usize)],
+	Pairs: &[(usize, usize)],
 
-	MaxCells:usize,
+	MaxCells: usize,
 
-	Deadline:Option<std::time::Duration>,
+	Deadline: Option<std::time::Duration>,
 
-	Clock:&dyn Hosted::Time::Clock,
+	Clock: &dyn Hosted::Time::Clock,
 ) -> (Vec<Value>, bool) {
-
 	let Regions = Hunks::Fn(Pairs, Original.len(), Modified.len());
 
-	let mut Candidates:Vec<Candidate> = Vec::new();
+	let mut Candidates: Vec<Candidate> = Vec::new();
 
 	let mut Spent = 0usize;
 
@@ -75,7 +74,6 @@ pub(crate) fn Fn(
 				if Row % 64 == 0
 					&& Deadline
 						.is_some_and(|Deadline| Clock.Uptime() >= Deadline)
-
 				{
 					return (Build::Fn(Candidates), true);
 				}
@@ -129,39 +127,36 @@ pub(crate) fn Fn(
 
 /// One replacement or insert/delete hunk between matched line pairs.
 struct Hunk {
+	OriginalStart: usize,
 
-	OriginalStart:usize,
+	OriginalEnd: usize,
 
-	OriginalEnd:usize,
+	ModifiedStart: usize,
 
-	ModifiedStart:usize,
-
-	ModifiedEnd:usize,
+	ModifiedEnd: usize,
 }
 
 /// One exact moved block candidate.
 struct Candidate {
+	Length: usize,
 
-	Length:usize,
+	OriginalStart: usize,
 
-	OriginalStart:usize,
-
-	ModifiedStart:usize,
+	ModifiedStart: usize,
 }
 
 /// Splits the matched pairs into the hunks between them.
 struct Hunks;
 
 impl Hunks {
-
 	fn Fn(
-		Pairs:&[(usize, usize)],
+		Pairs: &[(usize, usize)],
 
-		OriginalLen:usize,
+		OriginalLen: usize,
 
-		ModifiedLen:usize,
+		ModifiedLen: usize,
 	) -> Vec<Hunk> {
-		let mut Result:Vec<Hunk> = Vec::new();
+		let mut Result: Vec<Hunk> = Vec::new();
 
 		let mut OriginalStart = 0usize;
 
@@ -171,9 +166,9 @@ impl Hunks {
 			if OriginalStart < OriginalMatch || ModifiedStart < ModifiedMatch {
 				Result.push(Hunk {
 					OriginalStart,
-					OriginalEnd:OriginalMatch,
+					OriginalEnd: OriginalMatch,
 					ModifiedStart,
-					ModifiedEnd:ModifiedMatch,
+					ModifiedEnd: ModifiedMatch,
 				});
 			}
 
@@ -185,9 +180,9 @@ impl Hunks {
 		if OriginalStart < OriginalLen || ModifiedStart < ModifiedLen {
 			Result.push(Hunk {
 				OriginalStart,
-				OriginalEnd:OriginalLen,
+				OriginalEnd: OriginalLen,
 				ModifiedStart,
-				ModifiedEnd:ModifiedLen,
+				ModifiedEnd: ModifiedLen,
 			});
 		}
 
@@ -199,8 +194,7 @@ impl Hunks {
 struct Build;
 
 impl Build {
-
-	fn Fn(mut Candidates:Vec<Candidate>) -> Vec<Value> {
+	fn Fn(mut Candidates: Vec<Candidate>) -> Vec<Value> {
 		Candidates.sort_by(|Left, Right| {
 			Right
 				.Length
@@ -209,7 +203,7 @@ impl Build {
 				.then(Left.ModifiedStart.cmp(&Right.ModifiedStart))
 		});
 
-		let mut Selected:Vec<Candidate> = Vec::new();
+		let mut Selected: Vec<Candidate> = Vec::new();
 
 		for Candidate in Candidates {
 			let OriginalEnd = Candidate.OriginalStart + Candidate.Length;
@@ -219,19 +213,13 @@ impl Build {
 			let Overlaps = Selected.iter().any(|Existing| {
 				RangesOverlap(
 					Candidate.OriginalStart,
-
 					OriginalEnd,
-
 					Existing.OriginalStart,
-
 					Existing.OriginalStart + Existing.Length,
 				) || RangesOverlap(
 					Candidate.ModifiedStart,
-
 					ModifiedEnd,
-
 					Existing.ModifiedStart,
-
 					Existing.ModifiedStart + Existing.Length,
 				)
 			});
@@ -269,8 +257,7 @@ impl Build {
 }
 
 /// Half-open `[Start, End)` line range in the reply's 1-based DTO shape.
-fn LineRange(Start:usize, End:usize) -> Value {
-
+fn LineRange(Start: usize, End: usize) -> Value {
 	json!({
 		"endColumn": 1,
 		"endLineNumber": End + 1,
@@ -281,15 +268,14 @@ fn LineRange(Start:usize, End:usize) -> Value {
 
 /// Whether two half-open line ranges share at least one line.
 fn RangesOverlap(
-	LeftStart:usize,
+	LeftStart: usize,
 
-	LeftEnd:usize,
+	LeftEnd: usize,
 
-	RightStart:usize,
+	RightStart: usize,
 
-	RightEnd:usize,
+	RightEnd: usize,
 ) -> bool {
-
 	LeftStart < RightEnd && RightStart < LeftEnd
 }
 
@@ -298,13 +284,13 @@ mod Test {
 	/// A block deleted at the top and re-inserted at the bottom is one move.
 	#[test]
 	fn Reports_Exact_Moved_Block() {
-		let Original:Vec<String> =
+		let Original: Vec<String> =
 			["a", "moved one", "moved two", "b", "c", "d", "e", "f"]
 				.iter()
 				.map(|Line| Line.to_string())
 				.collect();
 
-		let Modified:Vec<String> =
+		let Modified: Vec<String> =
 			["a", "b", "c", "d", "e", "f", "moved one", "moved two"]
 				.iter()
 				.map(|Line| Line.to_string())
@@ -312,28 +298,19 @@ mod Test {
 
 		let Pairs = super::super::DocumentDiffLcs::Fn(
 			&Original,
-
 			&Modified,
-
 			4_000_000,
-
 			None,
-
 			&Hosted::Time::System_Clock::New(),
 		)
 		.expect("LCS fits");
 
 		let (Moves, Exhausted) = super::Fn(
 			&Original,
-
 			&Modified,
-
 			&Pairs,
-
 			4_000_000,
-
 			None,
-
 			&Hosted::Time::System_Clock::New(),
 		);
 
@@ -355,36 +332,27 @@ mod Test {
 	/// Replacing a line in place is a change, not a move.
 	#[test]
 	fn Replacement_Is_Not_A_Move() {
-		let Original:Vec<String> =
+		let Original: Vec<String> =
 			["a", "x", "b"].iter().map(|Line| Line.to_string()).collect();
 
-		let Modified:Vec<String> =
+		let Modified: Vec<String> =
 			["a", "y", "b"].iter().map(|Line| Line.to_string()).collect();
 
 		let Pairs = super::super::DocumentDiffLcs::Fn(
 			&Original,
-
 			&Modified,
-
 			4_000_000,
-
 			None,
-
 			&Hosted::Time::System_Clock::New(),
 		)
 		.expect("LCS fits");
 
 		let (Moves, Exhausted) = super::Fn(
 			&Original,
-
 			&Modified,
-
 			&Pairs,
-
 			4_000_000,
-
 			None,
-
 			&Hosted::Time::System_Clock::New(),
 		);
 
@@ -396,36 +364,27 @@ mod Test {
 	/// Whitespace-only lines are not reported as moved code.
 	#[test]
 	fn Whitespace_Only_Run_Is_Ignored() {
-		let Original:Vec<String> =
+		let Original: Vec<String> =
 			["a", "", "b", "c"].iter().map(|Line| Line.to_string()).collect();
 
-		let Modified:Vec<String> =
+		let Modified: Vec<String> =
 			["a", "b", "c", ""].iter().map(|Line| Line.to_string()).collect();
 
 		let Pairs = super::super::DocumentDiffLcs::Fn(
 			&Original,
-
 			&Modified,
-
 			4_000_000,
-
 			None,
-
 			&Hosted::Time::System_Clock::New(),
 		)
 		.expect("LCS fits");
 
 		let (Moves, Exhausted) = super::Fn(
 			&Original,
-
 			&Modified,
-
 			&Pairs,
-
 			4_000_000,
-
 			None,
-
 			&Hosted::Time::System_Clock::New(),
 		);
 
@@ -437,36 +396,27 @@ mod Test {
 	/// A zero cell budget reports exhaustion and no moves.
 	#[test]
 	fn Budget_Exhaustion_Is_Reported() {
-		let Original:Vec<String> =
+		let Original: Vec<String> =
 			["a", "moved", "b"].iter().map(|Line| Line.to_string()).collect();
 
-		let Modified:Vec<String> =
+		let Modified: Vec<String> =
 			["a", "b", "moved"].iter().map(|Line| Line.to_string()).collect();
 
 		let Pairs = super::super::DocumentDiffLcs::Fn(
 			&Original,
-
 			&Modified,
-
 			4_000_000,
-
 			None,
-
 			&Hosted::Time::System_Clock::New(),
 		)
 		.expect("LCS fits");
 
 		let (Moves, Exhausted) = super::Fn(
 			&Original,
-
 			&Modified,
-
 			&Pairs,
-
 			0,
-
 			None,
-
 			&Hosted::Time::System_Clock::New(),
 		);
 
@@ -479,5 +429,4 @@ mod Test {
 }
 
 use serde_json::{Value, json};
-
 use Hosted::Time::Clock as _;

@@ -27,16 +27,14 @@
 /// errors, JSON parsing, state locking).
 #[tauri::command]
 pub async fn MountainGetWorkbenchConfiguration(
-	ApplicationHandle:AppHandle,
+	ApplicationHandle: AppHandle,
 
-	State:State<'_, Arc<ApplicationState>>,
+	State: State<'_, Arc<ApplicationState>>,
 ) -> Result<Value, String> {
-
 	dev_log!("ipc", "[IPC] [WorkbenchConfig] Request received.");
 
 	dev_log!(
 		"ipc",
-
 		"[IPC] [WorkbenchConfig] Constructing sandbox configuration..."
 	);
 
@@ -44,7 +42,6 @@ pub async fn MountainGetWorkbenchConfiguration(
 
 	Ok(InitializationData::Sandbox::ConstructSandboxConfiguration::Fn(
 		&ApplicationHandle,
-
 		State.inner(),
 	)
 	.await
@@ -58,7 +55,6 @@ pub async fn MountainGetWorkbenchConfiguration(
 use std::sync::Arc;
 
 use tauri::{AppHandle, State};
-
 use serde_json::Value;
 
 use crate::{

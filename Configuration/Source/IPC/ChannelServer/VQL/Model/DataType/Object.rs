@@ -1,2 +1,2 @@
 /// `Object` (JSON text).
-pub const Const:u8 = 5;
+pub const Const: u8 = 5;

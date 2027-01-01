@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - Every canonical descriptor owned by `CommandDescriptor::Domain`
-//!   carries a synthesized signature and has exactly one `MethodCodec` derived
-//!   by `Codecs::From_Schema` / reachable through `Codecs::Current()`.
+//! - Every canonical descriptor owned by `CommandDescriptor::Domain` carries a
+//!   synthesized signature and has exactly one `MethodCodec` derived by
+//!   `Codecs::From_Schema` / reachable through `Codecs::Current()`.
 //! - The codec's parameters follow the descriptor's `ArgSpec` declaration order
 //!   with the declared name, optional flag (`!required`), no rest flag and the
 //!   structural shape of the declared `ArgKind` through the shared
@@ -27,20 +27,20 @@ use Reactor::{
 	Codec::Shape,
 	Schema::{Mechanism, ReturnKind},
 };
-
 use serde_json::{Map, Value, json};
 
 use crate::IPC::{
-	ReactorCodecs::{Codecs, DescriptorCodec, Shape_For_Domain_ArgKind},
 	CommandDescriptor::{All::Domain as Domain_All, ArgKind},
+	ReactorCodecs::{Codecs, DescriptorCodec, Shape_For_Domain_ArgKind},
 	ReactorSchema::Canonical::Canonical,
 };
 
 /// A valid JSON value for one declared domain argument kind.
-fn Valid_Value(Kind:ArgKind::ArgumentKind) -> Value {
-
+fn Valid_Value(Kind: ArgKind::ArgumentKind) -> Value {
 	match Kind {
-		ArgKind::ArgumentKind::Path | ArgKind::ArgumentKind::String => json!("/tmp/example"),
+		ArgKind::ArgumentKind::Path | ArgKind::ArgumentKind::String => {
+			json!("/tmp/example")
+		},
 
 		ArgKind::ArgumentKind::JSON => json!({"any": [1, "two", null]}),
 
@@ -53,10 +53,11 @@ fn Valid_Value(Kind:ArgKind::ArgumentKind) -> Value {
 }
 
 /// A wrong-typed JSON value for one declared argument kind, when one exists.
-fn Invalid_Value(Kind:ArgKind::ArgumentKind) -> Option<Value> {
-
+fn Invalid_Value(Kind: ArgKind::ArgumentKind) -> Option<Value> {
 	match Kind {
-		ArgKind::ArgumentKind::Path | ArgKind::ArgumentKind::String => Some(json!(42)),
+		ArgKind::ArgumentKind::Path | ArgKind::ArgumentKind::String => {
+			Some(json!(42))
+		},
 
 		ArgKind::ArgumentKind::JSON => None,
 
@@ -70,7 +71,6 @@ fn Invalid_Value(Kind:ArgKind::ArgumentKind) -> Option<Value> {
 
 #[test]
 fn Every_Domain_Row_Has_A_Canonical_Method_Codec() {
-
 	let Schema = Canonical::Current();
 
 	let Codecs = Codecs::From_Schema(Schema);
@@ -110,7 +110,6 @@ fn Every_Domain_Row_Has_A_Canonical_Method_Codec() {
 
 		assert_eq!(
 			Method.return_kind,
-
 			ReturnKind::Classify(Command.result_layout)
 		);
 
@@ -128,21 +127,16 @@ fn Every_Domain_Row_Has_A_Canonical_Method_Codec() {
 			.zip(Command.args.iter())
 			.zip(Wire.args.iter())
 			.enumerate()
-
 		{
 			assert_eq!(
 				Param.name, Argument.name,
-
 				"{} param {Index}",
-
 				Command.wire
 			);
 
 			assert_eq!(
 				Param.optional, !Argument.required,
-
 				"{} param {Index}",
-
 				Command.wire
 			);
 
@@ -150,13 +144,9 @@ fn Every_Domain_Row_Has_A_Canonical_Method_Codec() {
 
 			assert_eq!(
 				Param.shape,
-
 				Shape_For_Domain_ArgKind(Argument.kind),
-
 				"{} param {}",
-
 				Command.wire,
-
 				Param.name
 			);
 
@@ -164,48 +154,35 @@ fn Every_Domain_Row_Has_A_Canonical_Method_Codec() {
 
 			assert_eq!(
 				Arg.required, !Param.optional,
-
 				"{} param {Index}",
-
 				Command.wire
 			);
 
 			assert_eq!(
 				Arg.shape, Param.shape,
-
 				"{} param {Index}",
-
 				Command.wire
 			);
 		}
 
 		assert_eq!(
 			Method.Min_Args(),
-
 			Command.args.iter().filter(|Arg| Arg.required).count(),
-
 			"{}",
-
 			Command.wire
 		);
 
 		assert_eq!(
 			Method.Max_Args(),
-
 			Some(Command.args.len()),
-
 			"{}",
-
 			Command.wire
 		);
 
 		assert_eq!(
 			Codecs::Current().find(Command.wire),
-
 			Some(Method),
-
 			"{}",
-
 			Command.wire
 		);
 	}
@@ -217,7 +194,6 @@ fn Every_Domain_Row_Has_A_Canonical_Method_Codec() {
 
 #[test]
 fn Domain_Method_Codecs_Validate_Declared_Arguments() {
-
 	let Schema = Canonical::Current();
 
 	let Codecs = Codecs::From_Schema(Schema);
@@ -241,7 +217,7 @@ fn Domain_Method_Codecs_Validate_Declared_Arguments() {
 		Checked += 1;
 
 		// Positional arguments in declaration order validate.
-		let Positional:Vec<Value> = Command
+		let Positional: Vec<Value> = Command
 			.args
 			.iter()
 			.map(|Argument| Valid_Value(Argument.kind))
@@ -250,13 +226,12 @@ fn Domain_Method_Codecs_Validate_Declared_Arguments() {
 		if let Err(Error) = Method.Validate_Args(&Positional) {
 			panic!(
 				"generated valid positional args failed for {}: {} (args: {:?})",
-
 				Command.wire, Error, Positional
 			);
 		}
 
 		// Named arguments keyed by the declared parameter name validate.
-		let mut Named:Map<String, Value> = Map::new();
+		let mut Named: Map<String, Value> = Map::new();
 
 		for (Param, Argument) in Method.params.iter().zip(Command.args.iter()) {
 			Named.insert(Param.name.clone(), Valid_Value(Argument.kind));
@@ -265,7 +240,6 @@ fn Domain_Method_Codecs_Validate_Declared_Arguments() {
 		if let Err(Error) = Method.Validate_Named_Args(&Named) {
 			panic!(
 				"generated valid named args failed for {}: {} (args: {:?})",
-
 				Command.wire, Error, Named
 			);
 		}
@@ -285,7 +259,6 @@ fn Domain_Method_Codecs_Validate_Declared_Arguments() {
 				Ok(()) => {
 					panic!(
 						"invalid arg accepted for {} at index {Index}",
-
 						Command.wire
 					)
 				},
@@ -295,21 +268,15 @@ fn Domain_Method_Codecs_Validate_Declared_Arguments() {
 
 			assert_eq!(
 				Error.path,
-
 				vec!["args".to_string(), format!("[{Index}]")],
-
 				"{} index {Index}",
-
 				Command.wire
 			);
 
 			assert_eq!(
 				Error.expected,
-
 				Method.params[Index].shape.Describe(),
-
 				"{} index {Index}",
-
 				Command.wire
 			);
 
@@ -320,24 +287,17 @@ fn Domain_Method_Codecs_Validate_Declared_Arguments() {
 		for Param in &Method.params {
 			assert_eq!(
 				Shape::Parse(&Param.shape.Describe()),
-
 				Param.shape,
-
 				"{} param {}",
-
 				Command.wire,
-
 				Param.name
 			);
 		}
 
 		assert_eq!(
 			Shape::Parse(&Method.returns.Describe()),
-
 			Method.returns,
-
 			"return of {}",
-
 			Command.wire
 		);
 	}

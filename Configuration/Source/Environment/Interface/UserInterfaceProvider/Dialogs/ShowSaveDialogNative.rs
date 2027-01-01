@@ -3,11 +3,10 @@
 /// Local `tauri-plugin-dialog` save picker used when the Sky dialog request
 /// fails.
 pub(crate) async fn Fn(
-	Environment:&MountainEnvironment,
+	Environment: &MountainEnvironment,
 
-	Options:Option<SaveDialog::DTOSaveDialog>,
+	Options: Option<SaveDialog::DTOSaveDialog>,
 ) -> Result<Option<PathBuf>, Error_Common::ErrorCommon> {
-
 	let mut Builder = Environment.ApplicationHandle.dialog().file();
 
 	match Options {
@@ -47,7 +46,7 @@ pub(crate) async fn Fn(
 			match options.Base.FilterList {
 				Some(filters) => {
 					for filter in filters {
-						let extensions:Vec<&str> = filter
+						let extensions: Vec<&str> = filter
 							.ExtensionList
 							.iter()
 							.map(AsRef::as_ref)
@@ -64,14 +63,17 @@ pub(crate) async fn Fn(
 		None => {},
 	}
 
-	let Some(Picked) =
-		Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::ExecutionLane::Background, move || Builder.blocking_save_file()).await
-			.await
-			.map_err(|Error| {
-				Error_Common::ErrorCommon::UserInterfaceInteraction {
-					Reason:format!("Dialog task failed: {}", Error),
-				}
-			})?
+	let Some(Picked) = Hosted::Execution::Spawn::Blocking(
+		Hosted::Execution::Lane::ExecutionLane::Background,
+		move || Builder.blocking_save_file(),
+	)
+	.await
+	.await
+	.map_err(|Error| {
+		Error_Common::ErrorCommon::UserInterfaceInteraction {
+			Reason: format!("Dialog task failed: {}", Error),
+		}
+	})?
 	else {
 		return Ok(None);
 	};
@@ -81,7 +83,7 @@ pub(crate) async fn Fn(
 
 		Err(_) => {
 			Err(Error_Common::ErrorCommon::UserInterfaceInteraction {
-				Reason:String::from("Save dialog returned a non-path result"),
+				Reason: String::from("Save dialog returned a non-path result"),
 			})
 		},
 	}
@@ -104,22 +106,15 @@ use Common::{
 		Provider,
 	},
 };
-
 use async_trait::async_trait;
-
 use serde::Serialize;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use tauri_plugin_dialog::{DialogExt, FilePath};
-
 use tokio::time::{Duration, timeout};
 
 use super::super::super::super::{
 	MountainEnvironment::MountainEnvironment,
 	Utility,
 };
-
 use crate::dev_log;

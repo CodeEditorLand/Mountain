@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	// No Tokio runtime is active here: `default()` must not spawn a task and
 	// synchronous snapshot reads must work.
 	assert!(tokio::runtime::Handle::try_current().is_err());
@@ -17,7 +16,6 @@ fn Fn() {
 
 	assert_eq!(
 		State.GetResolvedCache(&ResolvedKeybindingStamp::New(0, None, 0)),
-
 		None
 	);
 

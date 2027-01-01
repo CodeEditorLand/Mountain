@@ -1,5 +1,4 @@
 impl CompressionMessageCompressor {
-
 	/// Serialises `Messages` as JSON and gzips the result, adding both byte
 	/// counts to the `CompressionRatio` counters.
 	///
@@ -8,7 +7,7 @@ impl CompressionMessageCompressor {
 	pub fn CompressMessages(
 		&self,
 
-		Messages:Vec<TauriIPCMessage>,
+		Messages: Vec<TauriIPCMessage>,
 	) -> Result<Vec<u8>, String> {
 		let SerializedMessages = M!(serde_json::to_vec(&Messages)
 			|> Context("Failed to serialize messages"))?;

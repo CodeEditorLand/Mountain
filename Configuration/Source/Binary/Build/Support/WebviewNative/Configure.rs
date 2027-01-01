@@ -20,10 +20,9 @@ use tauri::{Manager, Runtime, WebviewWindowBuilder};
 use super::DevTools_Allowed;
 
 /// Returns the builder with native browser accelerators and zoom hotkeys off.
-pub fn Fn<'a, R:Runtime, M:Manager<R>>(
-	Builder:WebviewWindowBuilder<'a, R, M>,
+pub fn Fn<'a, R: Runtime, M: Manager<R>>(
+	Builder: WebviewWindowBuilder<'a, R, M>,
 ) -> WebviewWindowBuilder<'a, R, M> {
-
 	Builder
 		.browser_accelerator_keys(false)
 		.zoom_hotkeys_enabled(false)

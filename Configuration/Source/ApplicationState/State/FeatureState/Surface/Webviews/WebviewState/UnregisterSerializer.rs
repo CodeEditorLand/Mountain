@@ -1,13 +1,12 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::UnregisterSerializer: UnregisterSerializer
 
 impl WebviewsWebviewState {
-
 	/// Removes and returns the panel serializer registered for `ViewType`.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
 	pub fn UnregisterSerializer(
 		&self,
 
-		ViewType:&str,
+		ViewType: &str,
 	) -> Option<WebviewProviderRegistration> {
 		let Removed = self.Serializers.remove(ViewType);
 
@@ -18,9 +17,7 @@ impl WebviewsWebviewState {
 		if Removed.is_some() {
 			dev_log!(
 				"extensions",
-
 				"[WebviewState] Panel serializer removed: {}",
-
 				ViewType
 			);
 		}
@@ -37,7 +34,7 @@ impl WebviewsWebviewState {
 	pub async fn UnregisterSerializer(
 		&self,
 
-		ViewType:&str,
+		ViewType: &str,
 	) -> Option<WebviewProviderRegistration> {
 		let Removed = self.Webviews.UnregisterSerializer(ViewType).await;
 
@@ -48,9 +45,7 @@ impl WebviewsWebviewState {
 		if Removed.is_some() {
 			dev_log!(
 				"extensions",
-
 				"[WebviewState] Panel serializer removed: {}",
-
 				ViewType
 			);
 		}

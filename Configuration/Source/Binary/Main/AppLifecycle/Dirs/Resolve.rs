@@ -9,9 +9,9 @@
 //!   (`MementoWorkSpace::Boot`), and returns the blocking task that creates the
 //!   userdata directories and writes the default files.
 //! - `MUST NOT` write `security.workspace.trust.enabled` into
-//!   User/settings.json: workspace trust is enabled through the stock
-//!   workbench trust flow and the upstream default (`true`) applies. No
-//!   chat/AI setting policy is injected either.
+//!   User/settings.json: workspace trust is enabled through the stock workbench
+//!   trust flow and the upstream default (`true`) applies. No chat/AI setting
+//!   policy is injected either.
 //!
 //! ## Limits
 //!
@@ -20,11 +20,10 @@
 
 /// Resolves userdata paths and spawns the blocking directory/trust setup task.
 pub fn Fn(
-	app:&tauri::App,
+	app: &tauri::App,
 
-	app_state:&Arc<ApplicationState>,
+	app_state: &Arc<ApplicationState>,
 ) -> tokio::task::JoinHandle<()> {
-
 	// -------------------------------------------------------------------------
 	// Unified core: every flavor compiles the window, server and embedded
 	// capabilities, so the runtime route adapter decides which userdata
@@ -38,7 +37,6 @@ pub fn Fn(
 
 	let Ensures_Application_Directories = Opens_Window
 		|| crate::Route::Branch::Predicate::Server_Branch::Fn(&Active_Route)
-
 		|| crate::Route::Branch::Predicate::Embedded_Branch::Fn(&Active_Route);
 
 	// -------------------------------------------------------------------------
@@ -128,9 +126,7 @@ pub fn Fn(
 
 	dev_log!(
 		"lifecycle",
-
 		"[Lifecycle] [Dirs] Static application root: {}",
-
 		SkyTargetDir.display()
 	);
 
@@ -147,100 +143,96 @@ pub fn Fn(
 	// until `Workspaces::EnterWorkSpace` publishes it.
 	let _ = super::super::super::Support::MementoWorkSpace::Boot(
 		app_state,
-
 		&AppDataDir,
 	);
 
-	Hosted::Execution::Spawn::Tauri_Blocking(Hosted::Execution::Lane::ExecutionLane::Background, move || {
-		// Every directory VS Code may stat or readdir during startup.
-		// The app-data layout is owned by `Common::Profile::Layout`;
-		// route-specific directories are feature-gated so a Server-only
-		// or headless build never creates window/app-shell paths.
-		let mut Dirs:Vec<std::path::PathBuf> =
-			Common::Domain::Profile::Layout::Table::Dirs::Const
-				.iter()
-				.map(|Each| AppDataDir.join(Each))
-				.collect();
+	Hosted::Execution::Spawn::Tauri_Blocking(
+		Hosted::Execution::Lane::ExecutionLane::Background,
+		move || {
+			// Every directory VS Code may stat or readdir during startup.
+			// The app-data layout is owned by `Common::Profile::Layout`;
+			// route-specific directories are feature-gated so a Server-only
+			// or headless build never creates window/app-shell paths.
+			let mut Dirs: Vec<std::path::PathBuf> =
+				Common::Domain::Profile::Layout::Table::Dirs::Const
+					.iter()
+					.map(|Each| AppDataDir.join(Each))
+					.collect();
 
-		// Log directories - VS Code stats {logsPath}/window1/output_{ts}
-		if Opens_Window {
-			Dirs.push(LogDir.join("window1"));
-		}
+			// Log directories - VS Code stats {logsPath}/window1/output_{ts}
+			if Opens_Window {
+				Dirs.push(LogDir.join("window1"));
+			}
 
-		// System extensions directory - VS Code scans
-		// appRoot/../extensions which resolves to
-		// /Static/Application/extensions (mapped to Sky Target).
-		if Ensures_Application_Directories {
-			Dirs.push(SkyTargetDir.join(
+			// System extensions directory - VS Code scans
+			// appRoot/../extensions which resolves to
+			// /Static/Application/extensions (mapped to Sky Target).
+			if Ensures_Application_Directories {
+				Dirs.push(SkyTargetDir.join(
 				crate::ResourcePath::Frontend::Static_Application_Extensions,
 			));
-		}
-
-		// Agent directories VS Code probes for (create to avoid stat
-		// errors). The paths come from Rest's `promptLocations` fact,
-		// reflected into `Generated/Rest/AgentDirectories.rs` by the build;
-		// the policy and toggles live in `Common::Agent::Directory`.
-		if Ensures_Application_Directories {
-			for Entry in crate::AgentDirectories::Creatable() {
-				Dirs.push(HomeDir.join(Entry.Path));
 			}
-		}
 
-		for Directory in &Dirs {
-			match std::fs::create_dir_all(Directory) {
-				Err(Error) => {
-					dev_log!(
-						"lifecycle",
-
-						"warn: [Lifecycle] [Dirs] Failed to create {}: {}",
-
-						Directory.display(),
-
-						Error
-					);
-				},
-
-				Ok(_) => {},
-			}
-		}
-
-		// Default empty files VS Code reads on startup
-		for (Path, DefaultContent) in
-			Common::Domain::Profile::Layout::Table::Files::Const
-		{
-			let FilePath = AppDataDir.join(Path);
-
-			if !FilePath.exists() {
-				if let Err(Error) = std::fs::write(&FilePath, DefaultContent) {
-					dev_log!(
-						"lifecycle",
-
-						"warn: [Lifecycle] [Dirs] Failed to write {}: {}",
-
-						FilePath.display(),
-
-						Error
-					);
+			// Agent directories VS Code probes for (create to avoid stat
+			// errors). The paths come from Rest's `promptLocations` fact,
+			// reflected into `Generated/Rest/AgentDirectories.rs` by the build;
+			// the policy and toggles live in `Common::Agent::Directory`.
+			if Ensures_Application_Directories {
+				for Entry in crate::AgentDirectories::Creatable() {
+					Dirs.push(HomeDir.join(Entry.Path));
 				}
 			}
-		}
 
-		// Workspace trust is owned by the stock workbench trust flow and the
-		// upstream `security.workspace.trust.enabled` default (`true`): this
-		// task writes no trust or AI setting policy into User/settings.json.
-		// Chat and language models are stock-owned and stay enabled; the
-		// workbench activates them when an installed extension registers a
-		// default chat participant and model provider, and keeps its own
-		// honest unavailable state otherwise.
+			for Directory in &Dirs {
+				match std::fs::create_dir_all(Directory) {
+					Err(Error) => {
+						dev_log!(
+							"lifecycle",
+							"warn: [Lifecycle] [Dirs] Failed to create {}: {}",
+							Directory.display(),
+							Error
+						);
+					},
 
-		dev_log!(
-			"lifecycle",
+					Ok(_) => {},
+				}
+			}
 
-			"[Lifecycle] [Dirs] Userdata directories ensured at {}",
+			// Default empty files VS Code reads on startup
+			for (Path, DefaultContent) in
+				Common::Domain::Profile::Layout::Table::Files::Const
+			{
+				let FilePath = AppDataDir.join(Path);
 
-			AppDataDir.display()
-		);
-	})
+				if !FilePath.exists() {
+					if let Err(Error) =
+						std::fs::write(&FilePath, DefaultContent)
+					{
+						dev_log!(
+							"lifecycle",
+							"warn: [Lifecycle] [Dirs] Failed to write {}: {}",
+							FilePath.display(),
+							Error
+						);
+					}
+				}
+			}
+
+			// Workspace trust is owned by the stock workbench trust flow and
+			// the upstream `security.workspace.trust.enabled` default (`true`):
+			// this task writes no trust or AI setting policy into
+			// User/settings.json. Chat and language models are stock-owned and
+			// stay enabled; the workbench activates them when an installed
+			// extension registers a default chat participant and model
+			// provider, and keeps its own honest unavailable state otherwise.
+
+			dev_log!(
+				"lifecycle",
+				"[Lifecycle] [Dirs] Userdata directories ensured at {}",
+				AppDataDir.display()
+			);
+		},
+	)
 }
 
 use std::sync::Arc;

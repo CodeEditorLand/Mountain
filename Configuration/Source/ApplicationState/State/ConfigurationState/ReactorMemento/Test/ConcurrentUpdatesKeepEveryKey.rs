@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Runtime = tokio::runtime::Builder::new_multi_thread()
 		.worker_threads(4)
 		.enable_all()
@@ -28,7 +27,6 @@ fn Fn() {
 				// writer immediately observes its own update.
 				assert_eq!(
 					Handle.GetValue(&Key),
-
 					Some(json!({"index": Index}))
 				);
 			}));
@@ -43,9 +41,7 @@ fn Fn() {
 		for Index in 0..32u32 {
 			assert_eq!(
 				Handle.GetValue(&format!("key-{Index}")),
-
 				Some(json!({"index": Index})),
-
 				"missing key-{Index}"
 			);
 		}
@@ -72,9 +68,7 @@ fn Fn() {
 		for Index in 0..32u32 {
 			assert_eq!(
 				Handle.GetValue(&format!("key-{Index}")).is_some(),
-
 				Index % 2 == 1,
-
 				"unexpected presence for key-{Index}"
 			);
 		}
@@ -89,7 +83,7 @@ fn Fn() {
 			let Handle = Handle.clone();
 
 			Replacers.push(tokio::spawn(async move {
-				let Map:BBTreeMap<String, Value> = (0..4u32)
+				let Map: BBTreeMap<String, Value> = (0..4u32)
 					.map(|Index| {
 						(format!("round-{Round}-{Index}"), json!(Round))
 					})
@@ -107,7 +101,7 @@ fn Fn() {
 
 		assert_eq!(All.len(), 4);
 
-		let Rounds:BBTreeSet<u32> = All
+		let Rounds: BBTreeSet<u32> = All
 			.values()
 			.map(|Value| Value.as_u64().expect("round number") as u32)
 			.collect();
@@ -119,17 +113,13 @@ fn Fn() {
 		for Index in 0..4u32 {
 			assert_eq!(
 				All.get(&format!("round-{Winner}-{Index}")),
-
 				Some(&json!(Winner))
 			);
 		}
 	});
 }
 
-
-
 use serde_json::{Value, json};
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use super::super::Handle::Handle;
-
-use bbtree::unsync::{BBTreeMap, BBTreeSet};

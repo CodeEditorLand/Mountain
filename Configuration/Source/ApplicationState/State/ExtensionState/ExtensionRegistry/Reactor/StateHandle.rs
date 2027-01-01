@@ -6,7 +6,6 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
-
 use tokio::sync::{OnceCell, oneshot};
 
 use super::{
@@ -16,7 +15,7 @@ use super::{
 };
 
 /// Bounded capacity of the registry state actor's command mailbox.
-pub(super) const CommandCapacity:usize = 64;
+pub(super) const CommandCapacity: usize = 64;
 
 /// Cheaply cloneable handle to the extension registry's state reactor.
 ///
@@ -26,28 +25,27 @@ pub(super) const CommandCapacity:usize = 64;
 /// readers borrow the latest immutable `Arc<RegistrySnapshot>` snapshot.
 #[derive(Clone)]
 pub struct StateHandle {
-
 	/// Latest immutable snapshot of the actor-owned read state.
-	Snapshot:Latest<Arc<RegistrySnapshot>>,
+	Snapshot: Latest<Arc<RegistrySnapshot>>,
 
 	/// Handle to the lazily started actor. Shared across clones through `Arc`
 	/// so concurrent first writes initialize it exactly once.
-	Actor:Arc<OnceCell<ReactorHandle<StateCommand>>>,
+	Actor: Arc<OnceCell<ReactorHandle<StateCommand>>>,
 }
 
 impl StateHandle {
-
 	/// Creates a handle whose snapshot has empty scan paths and no enabled
 	/// proposed APIs.
 	///
 	/// Does not spawn a task, so it is safe to call outside a Tokio runtime
-	/// (for example from `ExtensionRegistry::ExtensionStateExtensionRegistryRow::default()` in synchronous
-	/// tests). The actor starts lazily on the first async write.
+	/// (for example from
+	/// `ExtensionRegistry::ExtensionStateExtensionRegistryRow::default()` in
+	/// synchronous tests). The actor starts lazily on the first async write.
 	pub fn new() -> Self {
 		Self {
-			Snapshot:Latest::new(Arc::new(RegistrySnapshot::default())),
+			Snapshot: Latest::new(Arc::new(RegistrySnapshot::default())),
 
-			Actor:Arc::new(OnceCell::new()),
+			Actor: Arc::new(OnceCell::new()),
 		}
 	}
 
@@ -55,11 +53,11 @@ impl StateHandle {
 	///
 	/// No mutex is taken and the snapshot is not cloned; the closure borrows
 	/// it directly for its duration.
-	pub fn Read<R>(&self, Access:impl FnOnce(&RegistrySnapshot) -> R) -> R {
+	pub fn Read<R>(&self, Access: impl FnOnce(&RegistrySnapshot) -> R) -> R {
 		let Snapshot = self.Snapshot.borrow();
 
 		Access({
-			let Eliminated:&RegistrySnapshot = &**Snapshot;
+			let Eliminated: &RegistrySnapshot = &**Snapshot;
 
 			Eliminated
 		})
@@ -74,7 +72,7 @@ impl StateHandle {
 
 	/// Replaces the extension scan-path vector through the owning actor and
 	/// awaits the reply sent after the new snapshot is published.
-	pub async fn SetExtensionScanPaths(&self, paths:Vec<PathBuf>) {
+	pub async fn SetExtensionScanPaths(&self, paths: Vec<PathBuf>) {
 		let _ = self
 			.Send(|reply| StateCommand::SetExtensionScanPaths { paths, reply })
 			.await;
@@ -82,7 +80,7 @@ impl StateHandle {
 
 	/// Appends one extension scan path through the owning actor and awaits the
 	/// reply sent after the new snapshot is published.
-	pub async fn AddExtensionScanPath(&self, path:PathBuf) {
+	pub async fn AddExtensionScanPath(&self, path: PathBuf) {
 		let _ = self
 			.Send(|reply| StateCommand::AddExtensionScanPath { path, reply })
 			.await;
@@ -94,9 +92,9 @@ impl StateHandle {
 	pub async fn EnableProposedAPI(
 		&self,
 
-		extension_id:String,
+		extension_id: String,
 
-		api_name:String,
+		api_name: String,
 	) {
 		let _ = self
 			.Send(|reply| {
@@ -114,7 +112,7 @@ impl StateHandle {
 	pub async fn SetEnabledProposedAPIs(
 		&self,
 
-		apis:BBTreeMap<String, Vec<String>>,
+		apis: BBTreeMap<String, Vec<String>>,
 	) {
 		let _ = self
 			.Send(|reply| StateCommand::SetEnabledProposedAPIs { apis, reply })
@@ -152,10 +150,8 @@ impl StateHandle {
 
 					let (Actor, _Task) = spawn(
 						StateReactor::new(Initial, self.Snapshot.clone()),
-
 						CommandCapacity,
-
-						|_Event:()| {},
+						|_Event: ()| {},
 					);
 
 					Actor
@@ -170,7 +166,7 @@ impl StateHandle {
 	async fn Send<T>(
 		&self,
 
-		Build:impl FnOnce(oneshot::Sender<T>) -> StateCommand,
+		Build: impl FnOnce(oneshot::Sender<T>) -> StateCommand,
 	) -> Option<T> {
 		let Actor = self.Actor().await;
 
@@ -179,7 +175,6 @@ impl StateHandle {
 		if Actor.send(Build(Reply)).await.is_err() {
 			dev_log!(
 				"extensions",
-
 				"warn: [ExtensionRegistry] Registry state reactor is not \
 				 accepting commands; write skipped"
 			);
@@ -191,6 +186,6 @@ impl StateHandle {
 	}
 }
 
-use crate::dev_log;
-
 use bbtree::unsync::BBTreeMap;
+
+use crate::dev_log;

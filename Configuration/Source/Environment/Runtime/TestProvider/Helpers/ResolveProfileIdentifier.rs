@@ -2,13 +2,12 @@
 
 /// Resolves the ext-host profile id for a provider-initiated run.
 pub(crate) fn Fn(
-	Environment:&MountainEnvironment,
+	Environment: &MountainEnvironment,
 
-	ControllerIdentifier:&str,
+	ControllerIdentifier: &str,
 
-	TestRunRequest:&Value,
+	TestRunRequest: &Value,
 ) -> String {
-
 	let ProfileID = TestRunRequest
 		.get("profileId")
 		.or_else(|| TestRunRequest.get("profileID"))
@@ -37,8 +36,7 @@ pub(crate) fn Fn(
 }
 
 /// Reads a string/number profile id or `{ id }` object into text.
-fn ProfileText(Value:&Value) -> String {
-
+fn ProfileText(Value: &Value) -> String {
 	match Value {
 		Value::String(Text) => Text.clone(),
 
@@ -81,11 +79,8 @@ use Common::{
 	Testing,
 	Testing::QualityTesting as _,
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
 
 use crate::{

@@ -22,9 +22,10 @@
 //!   `Debug::ContractDebug` (one shared breakpoint store and fan-out path);
 //!   `debug:getBreakpoints` and `debug:breakpoints` answer from the provider;
 //!   active-session/stack/console queries answer from the provider state; the
-//!   dot registration methods register through `Debug::ContractDebug` or the debug
-//!   state; `debug:getSessions` relays to Cocoon (stock session list) and falls
-//!   back to the provider's native sessions only when Cocoon returns no list.
+//!   dot registration methods register through `Debug::ContractDebug` or the
+//!   debug state; `debug:getSessions` relays to Cocoon (stock session list) and
+//!   falls back to the provider's native sessions only when Cocoon returns no
+//!   list.
 //! - Unclaimed debug wires forward to Cocoon with a 10 s timeout and answer
 //!   `null` when Cocoon is disconnected or the RPC fails.
 //! - Refuses any other command with `None` (mechanism: `match`).
@@ -98,13 +99,11 @@ mod Test {
 			FileURI.as_str().is_some_and(|Text| {
 				Text.starts_with("file://") && Text.contains("main.ts")
 			}),
-
 			"file source resolves: {FileURI}"
 		);
 
 		assert_eq!(
 			SourceURI(&json!({ "sourceReference": 3 }), "session-a"),
-
 			json!("debug:sourceReference?sourceReference=3&session=session-a")
 		);
 

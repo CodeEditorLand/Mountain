@@ -12,8 +12,10 @@
 //! - Fire-and-forget; only proves the event was emitted.
 
 /// Emits `_workbench.diff` for two files.
-pub(super) fn Fn(AppHandle:&AppHandle, Paths:&[PathBuf]) -> Result<(), String> {
-
+pub(super) fn Fn(
+	AppHandle: &AppHandle,
+	Paths: &[PathBuf],
+) -> Result<(), String> {
 	let (Some(Left), Some(Right)) = (Paths.first(), Paths.get(1)) else {
 		return Err(String::from("--Diff expects exactly two paths"));
 	};
@@ -21,8 +23,9 @@ pub(super) fn Fn(AppHandle:&AppHandle, Paths:&[PathBuf]) -> Result<(), String> {
 	let LeftURI =
 		crate::VSCode::base::common::uri::URI::file::Fn(Left.to_string_lossy());
 
-	let RightURI =
-		crate::VSCode::base::common::uri::URI::file::Fn(Right.to_string_lossy());
+	let RightURI = crate::VSCode::base::common::uri::URI::file::Fn(
+		Right.to_string_lossy(),
+	);
 
 	EmitCommand::Fn(AppHandle, "_workbench.diff", json!([LeftURI, RightURI]))
 }
@@ -30,7 +33,6 @@ pub(super) fn Fn(AppHandle:&AppHandle, Paths:&[PathBuf]) -> Result<(), String> {
 use std::path::PathBuf;
 
 use serde_json::json;
-
 use tauri::AppHandle;
 
 use super::EmitCommand;

@@ -21,27 +21,26 @@
 //! - Does not notify Sky of the registration; the fetch/execute reverse routes
 //!   read the registry directly.
 //! - No Mountain sender calls the ext-host task callbacks `$resolveTask`,
-//!   `$resolveVariables`, `$findExecutable` or `$jsonTasksSupported`: the
-//!   stock workbench `MainThreadTask` owns them on the native raw path, Sky's
-//!   non-native task bridge sends `$resolveVariables`/`$findExecutable`
-//!   through Cocoon's dynamic `cocoon:request` bridge, and Mountain's
-//!   `tasks:*` wire family is forwarded to the Node tier with no native task
-//!   resolver. Provider registration here feeds the handle bookkeeping only.
+//!   `$resolveVariables`, `$findExecutable` or `$jsonTasksSupported`: the stock
+//!   workbench `MainThreadTask` owns them on the native raw path, Sky's
+//!   non-native task bridge sends `$resolveVariables`/`$findExecutable` through
+//!   Cocoon's dynamic `cocoon:request` bridge, and Mountain's `tasks:*` wire
+//!   family is forwarded to the Node tier with no native task resolver.
+//!   Provider registration here feeds the handle bookkeeping only.
 
 mod HandleOf;
 
 /// Stores or removes the extHost task provider handle and acknowledges.
 #[cfg(not(feature = "ReactorTasks"))]
 pub fn Fn(
-	RequestID:u64,
+	RequestID: u64,
 
-	Method:&str,
+	Method: &str,
 
-	Params:Value,
+	Params: Value,
 
-	Environment:&MountainEnvironment,
+	Environment: &MountainEnvironment,
 ) -> Response<GenericResponse> {
-
 	let Handle =
 		HandleOf::Fn(super::super::Parameters::At::Fn(&Params, "handle", 0));
 
@@ -66,16 +65,13 @@ pub fn Fn(
 	} else {
 		dev_log!(
 			"cocoon",
-
 			"warn: [TaskProvider] '{}' carried no readable handle; ignoring",
-
 			Method
 		);
 	}
 
 	super::super::FileSystem::Ok::Fn(
 		RequestID,
-
 		&json!({
 			"handle": Handle,
 			"success": true,
@@ -92,15 +88,14 @@ pub fn Fn(
 /// registry command before acknowledging.
 #[cfg(feature = "ReactorTasks")]
 pub async fn Fn(
-	RequestID:u64,
+	RequestID: u64,
 
-	Method:&str,
+	Method: &str,
 
-	Params:Value,
+	Params: Value,
 
-	Environment:&MountainEnvironment,
+	Environment: &MountainEnvironment,
 ) -> Response<GenericResponse> {
-
 	let Handle =
 		HandleOf::Fn(super::super::Parameters::At::Fn(&Params, "handle", 0));
 
@@ -127,16 +122,13 @@ pub async fn Fn(
 	} else {
 		dev_log!(
 			"cocoon",
-
 			"warn: [TaskProvider] '{}' carried no readable handle; ignoring",
-
 			Method
 		);
 	}
 
 	super::super::FileSystem::Ok::Fn(
 		RequestID,
-
 		&json!({
 			"handle": Handle,
 			"success": true,
@@ -146,9 +138,7 @@ pub async fn Fn(
 }
 
 use serde_json::{Value, json};
-
 use tonic::Response;
-
 use Vine::Generated::GenericResponse;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

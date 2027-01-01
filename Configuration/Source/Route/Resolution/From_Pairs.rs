@@ -6,9 +6,8 @@
 ///
 /// Returns `Invalid_Route: <Field>=<value>: ...` for an unknown preset,
 /// profile or dimension value.
-pub fn Fn(Values:&[(&str, &str)]) -> Result<RouteRecordRow, String> {
-
-	let Lookup = |Key:&str| -> Option<&str> {
+pub fn Fn(Values: &[(&str, &str)]) -> Result<RouteRecordRow, String> {
+	let Lookup = |Key: &str| -> Option<&str> {
 		Values.iter().find(|Row| Row.0 == Key).map(|Row| Row.1)
 	};
 
@@ -17,11 +16,8 @@ pub fn Fn(Values:&[(&str, &str)]) -> Result<RouteRecordRow, String> {
 			Preset::Fn(Name).ok_or_else(|| {
 				format!(
 					"Invalid_Route: {}={}: unknown route preset (known: {})",
-
 					Common::Domain::Route::Environment::Route,
-
 					Name,
-
 					Presets::Const
 						.iter()
 						.map(|Row| Row.0)
@@ -37,11 +33,8 @@ pub fn Fn(Values:&[(&str, &str)]) -> Result<RouteRecordRow, String> {
 					Profile_Route::Fn(Profile).ok_or_else(|| {
 						format!(
 							"Invalid_Route: {}={}: unknown profile (known: {})",
-
 							Common::Domain::Route::Environment::Profile,
-
 							Profile,
-
 							Profiles::Const
 								.iter()
 								.map(|Row| Row.0)
@@ -55,7 +48,6 @@ pub fn Fn(Values:&[(&str, &str)]) -> Result<RouteRecordRow, String> {
 					Preset::Fn(Default_Route::Const).ok_or_else(|| {
 						format!(
 							"Invalid_Route: default preset {} is unknown",
-
 							Default_Route::Const
 						)
 					})?
@@ -88,7 +80,9 @@ pub fn Fn(Values:&[(&str, &str)]) -> Result<RouteRecordRow, String> {
 		})?;
 	}
 
-	if let Some(Text) = Lookup(Common::Domain::Route::Environment::ExtensionHost) {
+	if let Some(Text) =
+		Lookup(Common::Domain::Route::Environment::ExtensionHost)
+	{
 		Route.ExtensionHost = ExtensionHost::From_Str::Fn(Text).ok_or_else(|| {
 			format!(
 				"Invalid_Route: {}={}: unknown extension host (allowed: ServerNode, CocoonNode, CocoonInProcess, GroveWASM, WebWorker, None)",

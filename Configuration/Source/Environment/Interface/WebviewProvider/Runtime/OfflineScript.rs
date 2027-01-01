@@ -6,8 +6,7 @@
 //! the embedded string.
 
 /// Content-script event evaluated when offline mode changes.
-pub(crate) fn Fn(Offline:bool) -> String {
-
+pub(crate) fn Fn(Offline: bool) -> String {
 	match Offline {
 		true => Bound_True.to_string(),
 
@@ -16,10 +15,10 @@ pub(crate) fn Fn(Offline:bool) -> String {
 }
 
 /// The pre-bound `__LAND_OFFLINE__ = true` event script.
-const Bound_True:&str =
+const Bound_True: &str =
 	Script!("Environment/Interface/WebviewProvider/Runtime/OfflineScript.true");
 
 /// The pre-bound `__LAND_OFFLINE__ = false` event script.
-const Bound_False:&str = Script!(
+const Bound_False: &str = Script!(
 	"Environment/Interface/WebviewProvider/Runtime/OfflineScript.false"
 );

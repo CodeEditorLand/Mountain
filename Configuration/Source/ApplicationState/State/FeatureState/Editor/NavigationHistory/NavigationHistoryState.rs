@@ -9,12 +9,12 @@
 //!   one typed `Reactor::NavigationHistoryReactor::NavigationHistoryReactor`,
 //!   reached through a cheaply cloneable `Reactor::Handle::Handle`. There is no
 //!   `Arc<Mutex<History>>` in this path. Reads stay synchronous and borrow the
-//!   latest immutable `Arc<Reactor::Snapshot::ReactorSnapshotRowType>` published to
-//!   `Reactor::Latest` with no lock; writes are typed commands sent to the
-//!   owning actor, which mutates its owned aggregate, publishes a new snapshot
-//!   and then replies. `Default` never spawns a task: the actor starts lazily
-//!   on the first async write, so `NavigationHistoryState::default()` is valid
-//!   outside a Tokio runtime.
+//!   latest immutable `Arc<Reactor::Snapshot::ReactorSnapshotRowType>`
+//!   published to `Reactor::Latest` with no lock; writes are typed commands
+//!   sent to the owning actor, which mutates its owned aggregate, publishes a
+//!   new snapshot and then replies. `Default` never spawns a task: the actor
+//!   starts lazily on the first async write, so
+//!   `NavigationHistoryState::default()` is valid outside a Tokio runtime.
 //!
 //! ## Reactor-mode signature changes
 //!
@@ -37,9 +37,8 @@
 #[cfg(not(feature = "ReactorNavigation"))]
 #[derive(Clone)]
 pub struct NavigationHistoryNavigationHistoryStateRow {
-
 	/// The stack and its cursor under one lock.
-	Inner:Arc<Mutex<History>>,
+	Inner: Arc<Mutex<History>>,
 }
 
 /// Tracks the editor navigation history stack (back/forward).
@@ -49,9 +48,8 @@ pub struct NavigationHistoryNavigationHistoryStateRow {
 #[cfg(feature = "ReactorNavigation")]
 #[derive(Clone)]
 pub struct NavigationHistoryNavigationHistoryStateRow {
-
 	/// Handle to the navigation-history reactor.
-	Handle:super::Reactor::Handle::Handle,
+	Handle: super::Reactor::Handle::Handle,
 }
 
 pub mod ImplDefault;
@@ -72,7 +70,6 @@ pub mod GetStack;
 
 #[cfg(all(test, not(feature = "ReactorNavigation")))]
 impl NavigationHistoryNavigationHistoryStateRow {
-
 	/// Test-only access to the shared history guard for invariant checks.
 	pub(crate) fn Test_Inner(&self) -> &Arc<Mutex<History>> { &self.Inner }
 }

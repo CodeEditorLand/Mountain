@@ -19,7 +19,6 @@
 /// `None` when the file is missing/malformed, the entry has no resolvable
 /// path, the path doesn't exist on disk, or it isn't a directory.
 pub(super) fn Fn() -> Option<PathBuf> {
-
 	let Recent = ReadRecentlyOpened().ok()?;
 
 	let Workspaces = M!(Recent |> Key("workspaces") |> Listed)?;
@@ -28,7 +27,7 @@ pub(super) fn Fn() -> Option<PathBuf> {
 	// VS Code's `folderUri`/`folderUri.path`, then `workspace.configPath.path`.
 
 	let Raw = Workspaces.iter().find_map(
-		|Entry:&serde_json::Value| -> Option<String> {
+		|Entry: &serde_json::Value| -> Option<String> {
 			M!(Entry
 			|> Key("uri")
 			|> Texted
@@ -64,9 +63,7 @@ pub(super) fn Fn() -> Option<PathBuf> {
 
 			if Text.len() >= 3
 				&& Text.starts_with('/')
-
 				&& Text.as_bytes()[1].is_ascii_alphabetic()
-
 				&& Text.as_bytes()[2] == b':'
 			{
 				PathBuf::from(&Text[1..])

@@ -11,7 +11,6 @@
 //! - Subsequent attaches only bump the stream counter.
 
 impl ServiceRendererService {
-
 	/// Installs the renderer transport in the emit port when the first stream
 	/// attaches and wires its emitter to this service's connection table.
 	pub(in super::super) fn Attach_Transport(&self) {
@@ -24,8 +23,8 @@ impl ServiceRendererService {
 		let Connections = self.Connections.clone();
 
 		self.Transport.Attach({
-			let Eliminated:gRPCEmitter::ContractgRPCEmitter =
-				Arc::new(move |Channel:&str, Payload:Value| {
+			let Eliminated: gRPCEmitter::ContractgRPCEmitter =
+				Arc::new(move |Channel: &str, Payload: Value| {
 					BroadcastToStreams::Fn(&Connections, Channel, Payload)
 				});
 
@@ -33,14 +32,13 @@ impl ServiceRendererService {
 		});
 
 		Install::Fn({
-			let Eliminated:Arc<dyn RendererTransport> = self.Transport.clone();
+			let Eliminated: Arc<dyn RendererTransport> = self.Transport.clone();
 
 			Eliminated
 		});
 
 		crate::dev_log!(
 			"grpc",
-
 			"[RendererService] renderer stream attached; renderer transport \
 			 installed"
 		);
@@ -52,8 +50,10 @@ use std::sync::Arc;
 use serde_json::Value;
 
 use super::super::{super::BroadcastToStreams, ServiceRendererService};
-
 use crate::Transport::RendererAdapter::{
-	Contract::{RendererTransport::ContractRendererTransport as RendererTransport, gRPCEmitter},
+	Contract::{
+		RendererTransport::ContractRendererTransport as RendererTransport,
+		gRPCEmitter,
+	},
 	Operations::Install,
 };

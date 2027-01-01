@@ -2,11 +2,10 @@
 
 #[cfg(not(feature = "ReactorTasks"))]
 impl RuntimeTasksRow {
-
 	/// Evicts the oldest non-active task definitions beyond
 	/// `MaxRetainedDefinitions`.
 	pub(crate) fn PruneTaskDefinitions(&self) {
-		let IDs:Vec<u64> = self
+		let IDs: Vec<u64> = self
 			.TaskDefinitions
 			.range_cloned::<u64, _>(..)
 			.map(|(ID, _)| ID)
@@ -41,7 +40,6 @@ impl RuntimeTasksRow {
 
 #[cfg(feature = "ReactorTasks")]
 impl RuntimeTasksRow {
-
 	/// Evicts the oldest non-active task definitions beyond
 	/// `MaxRetainedDefinitions`.
 	///

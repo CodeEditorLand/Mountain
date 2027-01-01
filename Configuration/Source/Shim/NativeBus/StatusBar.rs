@@ -17,13 +17,12 @@
 ///
 /// Returns `Err` when the emit fails.
 pub(super) fn Fn(
-	app_handle:&AppHandle,
+	app_handle: &AppHandle,
 
-	method:&str,
+	method: &str,
 
-	params:&Value,
+	params: &Value,
 ) -> Result<Value, String> {
-
 	match method {
 		"statusbar:set" => {
 			dev_log!("nativebus", "statusbar:set emitting to sky");
@@ -39,12 +38,13 @@ pub(super) fn Fn(
 	}
 
 	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::DiscardReasonRow::New("Shim:NativeBus"),
+		Store::Foundation::Discard::Reason::DiscardReasonRow::New(
+			"Shim:NativeBus",
+		),
 	)
 }
 
 use serde_json::Value;
-
 use tauri::{AppHandle, Emitter};
 
 use crate::dev_log;

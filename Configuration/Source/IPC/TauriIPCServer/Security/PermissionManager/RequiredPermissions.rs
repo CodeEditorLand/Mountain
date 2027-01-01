@@ -1,10 +1,9 @@
 impl SecurityPermissionManager {
-
 	/// The permissions an operation requires, or an empty slice when none.
 	/// A static table: the check runs on every envelope and most operations
 	/// need no permission at all.
 	pub(crate) fn Required_Permissions(
-		operation:&str,
+		operation: &str,
 	) -> &'static [&'static str] {
 		match operation {
 			Store::Foundation::Vocabulary::IPC::File_Write

@@ -3,29 +3,30 @@
 /// Reads the text of `URI` from the open-document mirror, falling back to
 /// reading a `file:` URI from disk.
 pub(crate) async fn Fn(
-	Environment:&MountainEnvironment,
+	Environment: &MountainEnvironment,
 
-	URI:&Url,
+	URI: &Url,
 ) -> Result<String, Error_Common::ErrorCommon> {
-
 	let Key = URI.to_string();
 
 	if let Some(Document) =
 		Environment.ApplicationState.Feature.Documents.Get(&Key)
-
 	{
 		return Ok(Document.GetText());
 	}
 
 	let Path = URI.to_file_path().map_err(|_| {
 		Error_Common::ErrorCommon::FileSystemIO {
-			Description:format!("Cannot resolve document text for '{}'", Key),
-			Path:PathBuf::from(URI.path()),
+			Description: format!("Cannot resolve document text for '{}'", Key),
+			Path: PathBuf::from(URI.path()),
 		}
 	})?;
 
 	std::fs::read_to_string(&Path).map_err(|Error| {
-		Error_Common::ErrorCommon::FileSystemIO { Description:Error.to_string(), Path }
+		Error_Common::ErrorCommon::FileSystemIO {
+			Description: Error.to_string(),
+			Path,
+		}
 	})
 }
 
@@ -69,4 +70,3 @@ use crate::{
 	VSCode::workbench::api::common::extHostTypeConverters::GlobPattern::to::ExtractRelativeBase,
 	dev_log,
 };
-

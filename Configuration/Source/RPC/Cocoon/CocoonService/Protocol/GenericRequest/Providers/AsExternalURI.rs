@@ -31,20 +31,18 @@
 //!   `{host, port}` or a URL/`host:port` string); refuse a loopback URI that
 //!   needs a tunnel (a remote authority from `RemoteAuthority::Authority`, or
 //!   the registered tunnel provider is active / has a remote tunnel service)
-//!   but has no matching entry with
-//!   `TunnelUnavailable:<host>:<port>`; and leave a non-loopback URI or a
-//!   non-remote loopback URI unchanged.
+//!   but has no matching entry with `TunnelUnavailable:<host>:<port>`; and
+//!   leave a non-loopback URI or a non-remote loopback URI unchanged.
 //! - `Resolution::ResolveWithTunnel::Fn(&URL, &MountainEnvironment) ->
 //!   Result<URL, String>`: `Resolve` first; when it reports
 //!   `TunnelUnavailable`, the registered tunnel provider (`TunnelProvider`
 //!   `provider` entry presence, written by `RegisterTunnelProvider`) is active
-//!   and the URI is
-//!   loopback, it opens a tunnel on demand by sending `tunnel.forwardPort` (`{
-//!   tunnelOptions: { remoteAddress: { host, port }, label },
-//!   tunnelCreationOptions: {} }`) to the provider's sidecar (`TunnelProvider`
-//!   `"provider"` entry's `sidecar`, default `cocoon-main`), records the
-//!   returned tunnel descriptor in `Services.Tunnels` and rewrites the URI to
-//!   the tunnel's local address. A provider error string, missing
+//!   and the URI is loopback, it opens a tunnel on demand by sending
+//!   `tunnel.forwardPort` (`{ tunnelOptions: { remoteAddress: { host, port },
+//!   label }, tunnelCreationOptions: {} }`) to the provider's sidecar
+//!   (`TunnelProvider` `"provider"` entry's `sidecar`, default `cocoon-main`),
+//!   records the returned tunnel descriptor in `Services.Tunnels` and rewrites
+//!   the URI to the tunnel's local address. A provider error string, missing
 //!   `localAddress` or transport failure returns an explicit error.
 //! - `MUST` fall back to `file:///` when the URI does not parse in
 //!   `Resolution::Fn::Fn`, matching the `env:asExternalUri` IPC handler
@@ -83,5 +81,4 @@ pub mod Resolution;
 pub mod AllowTunneling;
 
 pub use Tunnel::*;
-
 pub use Resolution::*;

@@ -44,15 +44,10 @@ pub mod Clear;
 use std::sync::OnceLock;
 
 use parking_lot::Mutex;
-
 use serde_json::{Map, Value, json};
-
 pub(crate) use Clear::Fn as Clear;
-
 pub(crate) use Get::Fn as Get;
-
 pub(crate) use Merge::Fn as Merge;
-
 pub(crate) use Remove::Fn as Remove;
 
 /// Serializes tests and conformance checks that mutate or clear the
@@ -62,7 +57,7 @@ pub(crate) use Remove::Fn as Remove;
 	all(feature = "ReactorConformance", feature = "ReactorExtensionMetadata")
 ))]
 pub(crate) fn TestGuard() -> parking_lot::MutexGuard<'static, ()> {
-	static LOCK:parking_lot::Mutex<()> = parking_lot::Mutex::new(());
+	static LOCK: parking_lot::Mutex<()> = parking_lot::Mutex::new(());
 
 	LOCK.lock()
 }

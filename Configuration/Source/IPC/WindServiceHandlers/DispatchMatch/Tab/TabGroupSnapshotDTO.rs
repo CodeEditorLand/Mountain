@@ -2,15 +2,14 @@
 
 /// Vanilla `IEditorTabGroupDTO` wire shape.
 pub(super) fn Fn(
-	GroupID:&str,
+	GroupID: &str,
 
-	IsActive:bool,
+	IsActive: bool,
 
-	ViewColumn:i64,
+	ViewColumn: i64,
 
-	Tabs:&[TabSnapshot],
+	Tabs: &[TabSnapshot],
 ) -> Value {
-
 	json!({
 		"groupId": GroupID,
 		"isActive": IsActive,

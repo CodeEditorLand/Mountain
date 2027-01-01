@@ -1,8 +1,7 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Metadata::Legend::LegendStrings: fn
 
 /// Reads a string array field from a legend object.
-pub(crate) fn Fn(Legend:&Value, Key:&str) -> Vec<String> {
-
+pub(crate) fn Fn(Legend: &Value, Key: &str) -> Vec<String> {
 	Legend
 		.get(Key)
 		.and_then(Value::as_array)
@@ -15,9 +14,7 @@ pub(crate) fn Fn(Legend:&Value, Key:&str) -> Vec<String> {
 		.unwrap_or_default()
 }
 
-
 use serde_json::{Value, json};
-
 use Common::LanguageFeature::DTO::ProviderType;
 
 use crate::{

@@ -18,7 +18,6 @@ use super::Unsupported;
 
 /// Builds the `OutputChannels` behavioural suite.
 pub fn Fn() -> Suite {
-
 	#[cfg(feature = "ReactorOutput")]
 	{
 		use crate::{
@@ -28,7 +27,6 @@ pub fn Fn() -> Suite {
 			},
 			IPC::ReactorConformance::Runtime::Run,
 		};
-
 		use super::Check::Fn as Verify;
 
 		let Family = "OutputChannels";
@@ -47,11 +45,11 @@ pub fn Fn() -> Suite {
 
 		let Reveal = "OutputChannels::Reveal";
 
-		let Channel = |Name:&str, Buffer:&str| {
+		let Channel = |Name: &str, Buffer: &str| {
 			OutputChannelStateDTO {
-				Name:Name.to_string(),
+				Name: Name.to_string(),
 
-				Buffer:Buffer.to_string(),
+				Buffer: Buffer.to_string(),
 
 				..Default::default()
 			}
@@ -59,17 +57,12 @@ pub fn Fn() -> Suite {
 
 		Suite::new(
 			"State::OutputChannels",
-
 			Family,
-
 			vec![
 				Verify(
 					"upsert-and-detached-reads",
-
 					AddOrUpdate,
-
 					Family,
-
 					|| {
 						let State = OutputChannels::default();
 
@@ -77,7 +70,6 @@ pub fn Fn() -> Suite {
 							State
 								.AddOrUpdate(
 									"alpha".to_string(),
-
 									Channel("Alpha", "a"),
 								)
 								.await;
@@ -85,7 +77,6 @@ pub fn Fn() -> Suite {
 							State
 								.AddOrUpdate(
 									"beta".to_string(),
-
 									Channel("Beta", "b"),
 								)
 								.await;
@@ -100,7 +91,6 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.Get("beta").map(|Channel| Channel.Buffer),
-
 								Some("b".to_string())
 							);
 
@@ -116,14 +106,12 @@ pub fn Fn() -> Suite {
 								State
 									.Get("alpha")
 									.map(|Channel| Channel.Buffer),
-
 								Some("a".to_string())
 							);
 
 							State
 								.AddOrUpdate(
 									"alpha".to_string(),
-
 									Channel("Alpha 2", "updated"),
 								)
 								.await;
@@ -134,13 +122,11 @@ pub fn Fn() -> Suite {
 								State
 									.Get("alpha")
 									.map(|Channel| Channel.Buffer),
-
 								Some("updated".to_string())
 							);
 						});
 					},
 				),
-
 				Verify("remove-drops-one-channel", Remove, Family, || {
 					let State = OutputChannels::default();
 
@@ -148,7 +134,6 @@ pub fn Fn() -> Suite {
 						State
 							.AddOrUpdate(
 								"alpha".to_string(),
-
 								Channel("Alpha", "a"),
 							)
 							.await;
@@ -156,7 +141,6 @@ pub fn Fn() -> Suite {
 						State
 							.AddOrUpdate(
 								"beta".to_string(),
-
 								Channel("Beta", "b"),
 							)
 							.await;
@@ -176,7 +160,6 @@ pub fn Fn() -> Suite {
 						assert_eq!(State.Count(), 1);
 					});
 				}),
-
 				Verify("clear-empties-every-channel", Clear, Family, || {
 					let State = OutputChannels::default();
 
@@ -184,7 +167,6 @@ pub fn Fn() -> Suite {
 						State
 							.AddOrUpdate(
 								"alpha".to_string(),
-
 								Channel("Alpha", "a"),
 							)
 							.await;
@@ -192,7 +174,6 @@ pub fn Fn() -> Suite {
 						State
 							.AddOrUpdate(
 								"beta".to_string(),
-
 								Channel("Beta", "b"),
 							)
 							.await;
@@ -204,7 +185,6 @@ pub fn Fn() -> Suite {
 						assert!(State.GetAll().is_empty());
 					});
 				}),
-
 				Verify("append-existing-only", AppendContent, Family, || {
 					let State = OutputChannels::default();
 
@@ -212,7 +192,6 @@ pub fn Fn() -> Suite {
 						State
 							.AddOrUpdate(
 								"build".to_string(),
-
 								Channel("Build", ""),
 							)
 							.await;
@@ -221,26 +200,22 @@ pub fn Fn() -> Suite {
 
 						assert_eq!(
 							Handle.AppendContent("build", "hello").await,
-
 							Some(())
 						);
 
 						assert_eq!(
 							State.Get("build").map(|Channel| Channel.Buffer),
-
 							Some("hello".to_string())
 						);
 
 						assert_eq!(
 							Handle.AppendContent("missing", "x").await,
-
 							None
 						);
 
 						assert!(!State.Contains("missing"));
 					});
 				}),
-
 				Verify("replace-existing-only", ReplaceContent, Family, || {
 					let State = OutputChannels::default();
 
@@ -248,7 +223,6 @@ pub fn Fn() -> Suite {
 						State
 							.AddOrUpdate(
 								"build".to_string(),
-
 								Channel("Build", "old"),
 							)
 							.await;
@@ -257,26 +231,22 @@ pub fn Fn() -> Suite {
 
 						assert_eq!(
 							Handle.ReplaceContent("build", "fresh").await,
-
 							Some(())
 						);
 
 						assert_eq!(
 							State.Get("build").map(|Channel| Channel.Buffer),
-
 							Some("fresh".to_string())
 						);
 
 						assert_eq!(
 							Handle.ReplaceContent("missing", "x").await,
-
 							None
 						);
 
 						assert!(!State.Contains("missing"));
 					});
 				}),
-
 				Verify("clear-existing-only", ClearContent, Family, || {
 					let State = OutputChannels::default();
 
@@ -284,7 +254,6 @@ pub fn Fn() -> Suite {
 						State
 							.AddOrUpdate(
 								"build".to_string(),
-
 								Channel("Build", "old"),
 							)
 							.await;
@@ -293,27 +262,21 @@ pub fn Fn() -> Suite {
 
 						assert_eq!(
 							Handle.ClearContent("build").await,
-
 							Some(())
 						);
 
 						assert_eq!(
 							State.Get("build").map(|Channel| Channel.Buffer),
-
 							Some(String::new())
 						);
 
 						assert_eq!(Handle.ClearContent("missing").await, None);
 					});
 				}),
-
 				Verify(
 					"reveals-target-and-hides-peers",
-
 					Reveal,
-
 					Family,
-
 					|| {
 						let State = OutputChannels::default();
 
@@ -321,9 +284,8 @@ pub fn Fn() -> Suite {
 							State
 								.AddOrUpdate(
 									"build".to_string(),
-
 									OutputChannelStateDTO {
-										Name:"Build".to_string(),
+										Name: "Build".to_string(),
 
 										..Default::default()
 									},
@@ -333,11 +295,10 @@ pub fn Fn() -> Suite {
 							State
 								.AddOrUpdate(
 									"other".to_string(),
-
 									OutputChannelStateDTO {
-										Name:"Other".to_string(),
+										Name: "Other".to_string(),
 
-										IsVisible:true,
+										IsVisible: true,
 
 										..Default::default()
 									},
@@ -348,7 +309,6 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								Handle.SetVisibility("build", true).await,
-
 								Some(())
 							);
 
@@ -356,13 +316,11 @@ pub fn Fn() -> Suite {
 								State
 									.Get("build")
 									.map(|Channel| Channel.IsVisible),
-
 								Some(true)
 							);
 
 							assert_eq!(
 								Handle.SetVisibility("missing", true).await,
-
 								None
 							);
 
@@ -372,7 +330,6 @@ pub fn Fn() -> Suite {
 								State
 									.Get("other")
 									.map(|Channel| Channel.IsVisible),
-
 								Some(false)
 							);
 
@@ -380,7 +337,6 @@ pub fn Fn() -> Suite {
 								State
 									.Get("build")
 									.map(|Channel| Channel.IsVisible),
-
 								Some(true)
 							);
 
@@ -393,7 +349,6 @@ pub fn Fn() -> Suite {
 								State
 									.Get("build")
 									.map(|Channel| Channel.IsVisible),
-
 								Some(false)
 							);
 
@@ -401,7 +356,6 @@ pub fn Fn() -> Suite {
 								State
 									.Get("other")
 									.map(|Channel| Channel.IsVisible),
-
 								Some(false)
 							);
 						});

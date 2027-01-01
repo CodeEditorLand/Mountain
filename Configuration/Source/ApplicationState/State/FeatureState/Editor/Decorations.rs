@@ -55,7 +55,6 @@ pub mod DecorationsState;
 use std::sync::Arc;
 
 use parking_lot::Mutex;
-
 use serde_json::Value;
 
 use crate::dev_log;

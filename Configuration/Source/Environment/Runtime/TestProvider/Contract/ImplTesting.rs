@@ -2,7 +2,6 @@
 
 #[async_trait]
 impl Testing::QualityTesting for MountainEnvironment {
-
 	/// Registers a test controller owned by `cocoon-main` and emits
 	/// `TestRegistered`.
 	///
@@ -12,35 +11,32 @@ impl Testing::QualityTesting for MountainEnvironment {
 	async fn RegisterTestController(
 		&self,
 
-		ControllerID:String,
+		ControllerID: String,
 
-		Label:String,
+		Label: String,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		dev_log!(
 			"extensions",
-
 			"[TestProvider] Registering test controller '{}' with label '{}'",
-
 			ControllerID,
-
 			Label
 		);
 
-		let ControllerState = TestControllerState::TestProviderTestControllerState {
-			ControllerIdentifier:ControllerID.clone(),
+		let ControllerState =
+			TestControllerState::TestProviderTestControllerState {
+				ControllerIdentifier: ControllerID.clone(),
 
-			IsActive:true,
+				IsActive: true,
 
-			Label:Label.clone(),
+				Label: Label.clone(),
 
-			SideCarIdentifier:Some("cocoon-main".to_string()),
+				SideCarIdentifier: Some("cocoon-main".to_string()),
 
-			SupportedTestTypes:vec![
-				"unit".to_string(),
-
-				"integration".to_string(),
-			],
-		};
+				SupportedTestTypes: vec![
+					"unit".to_string(),
+					"integration".to_string(),
+				],
+			};
 
 		if let Err(Refusal) = self
 			.ApplicationState
@@ -48,12 +44,11 @@ impl Testing::QualityTesting for MountainEnvironment {
 			.read()
 			.Registrations
 			.Register_Test(&ControllerID, "cocoon-main")
-
 		{
 			return Err(Error_Common::ErrorCommon::ProviderRegistration {
-				ProviderType:"TestController".to_string(),
+				ProviderType: "TestController".to_string(),
 
-				Reason:Refusal.Message,
+				Reason: Refusal.Message,
 			});
 		}
 
@@ -86,10 +81,8 @@ impl Testing::QualityTesting for MountainEnvironment {
 
 		crate::MainThreadWrite!(
 			MainThreadControllers,
-
 			Insert(
 				ControllerID.clone(),
-
 				json!({
 					"capabilities": 0,
 					"controllerID": ControllerID,
@@ -101,14 +94,12 @@ impl Testing::QualityTesting for MountainEnvironment {
 		self.ApplicationHandle
 			.emit(
 				SkyEvent::Enum::TestRegistered.AsStr(),
-
 				json!({ "ControllerIdentifier": ControllerID }),
 			)
 			.map_err(|Error| {
 				Error_Common::ErrorCommon::IPCError {
-					Description:format!(
+					Description: format!(
 						"Failed to emit test registration event: {}",
-
 						Error
 					),
 				}
@@ -116,9 +107,7 @@ impl Testing::QualityTesting for MountainEnvironment {
 
 		let _ = crate::IPC::SkyEmit::LogSkyEmit(
 			&self.ApplicationHandle,
-
 			SkyEvent::Enum::TestsControllerCreated.AsStr(),
-
 			json!({
 				"capabilities": 0,
 				"controllerID": ControllerID,
@@ -128,9 +117,7 @@ impl Testing::QualityTesting for MountainEnvironment {
 
 		dev_log!(
 			"extensions",
-
 			"[TestProvider] Test controller '{}' registered successfully",
-
 			ControllerID
 		);
 
@@ -149,17 +136,14 @@ impl Testing::QualityTesting for MountainEnvironment {
 	async fn RunTests(
 		&self,
 
-		ControllerIdentifier:String,
+		ControllerIdentifier: String,
 
-		TestRunRequest:Value,
+		TestRunRequest: Value,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		dev_log!(
 			"extensions",
-
 			"[TestProvider] Running tests for controller '{}': {:?}",
-
 			ControllerIdentifier,
-
 			TestRunRequest
 		);
 
@@ -242,9 +226,7 @@ impl Testing::QualityTesting for MountainEnvironment {
 
 		let ProfileIdentifier = ResolveProfileIdentifier(
 			self,
-
 			&ControllerIdentifier,
-
 			&TestRunRequest,
 		);
 
@@ -273,15 +255,15 @@ impl Testing::QualityTesting for MountainEnvironment {
 			.unwrap_or(false);
 
 		let TestRunRecord = TestRun::TestProviderTestRun {
-			ControllerIdentifier:ControllerIdentifier.clone(),
+			ControllerIdentifier: ControllerIdentifier.clone(),
 
-			Results:bbtree::unsync::BBTreeMap::new(),
+			Results: bbtree::unsync::BBTreeMap::new(),
 
-			RunIdentifier:RunIdentifier.clone(),
+			RunIdentifier: RunIdentifier.clone(),
 
-			StartedAt:NowMillis(),
+			StartedAt: NowMillis(),
 
-			Status:TestRunStatus::TestProviderTestRunStatusEnumType::Queued,
+			Status: TestRunStatus::TestProviderTestRunStatusEnumType::Queued,
 		};
 
 		#[cfg(not(feature = "ReactorTestProvider"))]
@@ -305,10 +287,8 @@ impl Testing::QualityTesting for MountainEnvironment {
 		// run id) land on the same record and can flow back to Sky.
 		crate::MainThreadWrite!(
 			self.ApplicationState.Feature.MainThread.Testing.Runs,
-
 			Insert(
 				RunIdentifier.clone(),
-
 				json!({
 					"continuous": Continuous,
 					"controllerID": ControllerIdentifier,
@@ -329,7 +309,6 @@ impl Testing::QualityTesting for MountainEnvironment {
 
 		if let Err(Error) = self.ApplicationHandle.emit(
 			SkyEvent::Enum::TestsRunStarted.AsStr(),
-
 			json!({
 				"continuous": Continuous,
 				"controllerID": ControllerIdentifier,
@@ -365,14 +344,12 @@ impl Testing::QualityTesting for MountainEnvironment {
 
 			crate::MainThreadWrite!(
 				self.ApplicationState.Feature.MainThread.Testing.Runs,
-
 				Remove(&RunIdentifier)
 			);
 
 			return Err(Error_Common::ErrorCommon::IPCError {
-				Description:format!(
+				Description: format!(
 					"Failed to emit test run started event: {}",
-
 					Error
 				),
 			});
@@ -423,15 +400,10 @@ impl Testing::QualityTesting for MountainEnvironment {
 			Some(SideCarIdentifier) => {
 				Self::RunProxiedTests(
 					self,
-
 					SideCarIdentifier,
-
 					&ControllerIdentifier,
-
 					&ProfileIdentifier,
-
 					&RunIdentifier,
-
 					TestRunRequest,
 				)
 				.await?;
@@ -440,7 +412,6 @@ impl Testing::QualityTesting for MountainEnvironment {
 			None => {
 				dev_log!(
 					"extensions",
-
 					"warn: [TestProvider] Native test controllers not yet \
 					 implemented for '{}'",
 					ControllerIdentifier
@@ -448,9 +419,7 @@ impl Testing::QualityTesting for MountainEnvironment {
 
 				let _ = Self::UpdateRunStatus(
 					self,
-
 					&RunIdentifier,
-
 					TestRunStatus::TestProviderTestRunStatusEnumType::Skipped,
 				)
 				.await;
@@ -461,7 +430,6 @@ impl Testing::QualityTesting for MountainEnvironment {
 
 				crate::MainThreadWrite!(
 					self.ApplicationState.Feature.MainThread.Testing.Runs,
-
 					Update(&RunIdentifier, move |Entry| {
 						if let Some(Object) = Entry.as_object_mut() {
 							Object
@@ -474,7 +442,6 @@ impl Testing::QualityTesting for MountainEnvironment {
 
 							Object.insert(
 								"finishedAt".to_string(),
-
 								json!(NowMillis()),
 							);
 						}
@@ -483,9 +450,7 @@ impl Testing::QualityTesting for MountainEnvironment {
 
 				let _ = crate::IPC::SkyEmit::LogSkyEmit(
 					&self.ApplicationHandle,
-
 					SkyEvent::Enum::TestsRunEnded.AsStr(),
-
 					json!({
 						"controllerID": ControllerIdentifier,
 						"reason": Reason,
@@ -530,9 +495,9 @@ impl Testing::QualityTesting for MountainEnvironment {
 	async fn RegisterTestFollowupProvider(
 		&self,
 
-		ProviderHandle:u32,
+		ProviderHandle: u32,
 
-		SideCarIdentifier:String,
+		SideCarIdentifier: String,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		if let Err(Refusal) = self
 			.ApplicationState
@@ -541,13 +506,12 @@ impl Testing::QualityTesting for MountainEnvironment {
 			.Registrations
 			.Register_Test(
 				&format!("followup:{}", ProviderHandle),
-
 				&SideCarIdentifier,
 			) {
 			return Err(Error_Common::ErrorCommon::ProviderRegistration {
-				ProviderType:"TestFollowupProvider".to_string(),
+				ProviderType: "TestFollowupProvider".to_string(),
 
-				Reason:Refusal.Message,
+				Reason: Refusal.Message,
 			});
 		}
 
@@ -557,10 +521,8 @@ impl Testing::QualityTesting for MountainEnvironment {
 				.MainThread
 				.Services
 				.TestFollowupProviders,
-
 			Insert(
 				ProviderHandle.to_string(),
-
 				json!({
 					"handle": ProviderHandle,
 					"sidecar": SideCarIdentifier,
@@ -571,7 +533,6 @@ impl Testing::QualityTesting for MountainEnvironment {
 		self.ApplicationHandle
 			.emit(
 				SkyEvent::Enum::TestPayload.AsStr(),
-
 				json!({
 					"handle": ProviderHandle,
 					"kind": "testFollowupProviderRegistered",
@@ -580,9 +541,8 @@ impl Testing::QualityTesting for MountainEnvironment {
 			)
 			.map_err(|Error| {
 				Error_Common::ErrorCommon::IPCError {
-					Description:format!(
+					Description: format!(
 						"Failed to emit test follow-up provider event: {}",
-
 						Error
 					),
 				}
@@ -595,13 +555,13 @@ impl Testing::QualityTesting for MountainEnvironment {
 	async fn CreateTestRun(
 		&self,
 
-		ControllerID:String,
+		ControllerID: String,
 
-		Request:Value,
+		Request: Value,
 	) -> Result<u32, Error_Common::ErrorCommon> {
 		if !ControllerKnown(self, &ControllerID) {
 			return Err(Error_Common::ErrorCommon::TestControllerNotFound {
-				ControllerIdentifier:ControllerID,
+				ControllerIdentifier: ControllerID,
 			});
 		}
 
@@ -623,10 +583,8 @@ impl Testing::QualityTesting for MountainEnvironment {
 
 		crate::MainThreadWrite!(
 			State.Runs,
-
 			Insert(
 				RunKey.clone(),
-
 				json!({
 					"controllerID": ControllerID,
 					"exclude": Request.get("exclude").cloned().unwrap_or_else(|| json!([])),
@@ -645,7 +603,6 @@ impl Testing::QualityTesting for MountainEnvironment {
 
 		if let Err(Error) = self.ApplicationHandle.emit(
 			SkyEvent::Enum::TestsRunStarted.AsStr(),
-
 			json!({
 				"controllerID": ControllerID,
 				"isDebug": IsDebug,
@@ -656,9 +613,8 @@ impl Testing::QualityTesting for MountainEnvironment {
 			crate::MainThreadWrite!(State.Runs, Remove(&RunKey));
 
 			return Err(Error_Common::ErrorCommon::IPCError {
-				Description:format!(
+				Description: format!(
 					"Failed to emit test run started event: {}",
-
 					Error
 				),
 			});
@@ -668,14 +624,17 @@ impl Testing::QualityTesting for MountainEnvironment {
 	}
 
 	/// Ends the numeric-handle test run identified by `RunID`.
-	async fn EndTestRun(&self, RunID:u32) -> Result<(), Error_Common::ErrorCommon> {
+	async fn EndTestRun(
+		&self,
+		RunID: u32,
+	) -> Result<(), Error_Common::ErrorCommon> {
 		let RunKey = TestRunKey(RunID);
 
 		let State = &self.ApplicationState.Feature.MainThread.Testing;
 
 		let Some(Run) = State.Runs.Get(&RunKey) else {
 			return Err(Error_Common::ErrorCommon::TestRunNotFound {
-				RunIdentifier:RunKey,
+				RunIdentifier: RunKey,
 			});
 		};
 
@@ -691,18 +650,15 @@ impl Testing::QualityTesting for MountainEnvironment {
 
 		crate::MainThreadWrite!(
 			State.Runs,
-
 			Update(&RunKey, move |Entry| {
 				if let Some(Object) = Entry.as_object_mut() {
 					Object.insert(
 						"status".to_string(),
-
 						Value::String(Status.to_string()),
 					);
 
 					Object.insert(
 						"finishedAt".to_string(),
-
 						json!(Hosted::Time::Now_Millis::Fn()),
 					);
 				}
@@ -711,7 +667,6 @@ impl Testing::QualityTesting for MountainEnvironment {
 
 		let EmitResult = self.ApplicationHandle.emit(
 			SkyEvent::Enum::TestsRunEnded.AsStr(),
-
 			json!({
 				"controllerID": ControllerID,
 				"results": Results,
@@ -743,9 +698,8 @@ impl Testing::QualityTesting for MountainEnvironment {
 
 		EmitResult.map_err(|Error| {
 			Error_Common::ErrorCommon::IPCError {
-				Description:format!(
+				Description: format!(
 					"Failed to emit test run ended event: {}",
-
 					Error
 				),
 			}
@@ -758,9 +712,9 @@ impl Testing::QualityTesting for MountainEnvironment {
 	async fn PublishTestResults(
 		&self,
 
-		RunID:u32,
+		RunID: u32,
 
-		Results:Vec<Value>,
+		Results: Vec<Value>,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		let RunKey = TestRunKey(RunID);
 
@@ -768,7 +722,7 @@ impl Testing::QualityTesting for MountainEnvironment {
 
 		let Some(Run) = State.Runs.Get(&RunKey) else {
 			return Err(Error_Common::ErrorCommon::TestRunNotFound {
-				RunIdentifier:RunKey,
+				RunIdentifier: RunKey,
 			});
 		};
 
@@ -778,9 +732,9 @@ impl Testing::QualityTesting for MountainEnvironment {
 			.unwrap_or("")
 			.to_string();
 
-		let mut Records:Vec<(String, Value)> = Vec::new();
+		let mut Records: Vec<(String, Value)> = Vec::new();
 
-		let mut Updates:Vec<Value> = Vec::new();
+		let mut Updates: Vec<Value> = Vec::new();
 
 		for (Index, Result) in Results.iter().enumerate() {
 			let TestID = TestIDOf(Result, &format!("result-{}", Index));
@@ -800,7 +754,6 @@ impl Testing::QualityTesting for MountainEnvironment {
 
 		crate::MainThreadWrite!(
 			State.Runs,
-
 			UpdateEntry(&RunKey, move |Run| {
 				let ResultsMap = Run
 					.entry("results".to_string())
@@ -847,7 +800,6 @@ impl Testing::QualityTesting for MountainEnvironment {
 			self.ApplicationHandle
 				.emit(
 					SkyEvent::Enum::TestsResult.AsStr(),
-
 					json!({
 						"controllerID": ControllerID,
 						"duration": Record.get("duration").cloned().unwrap_or(Value::Null),
@@ -861,9 +813,8 @@ impl Testing::QualityTesting for MountainEnvironment {
 				)
 				.map_err(|Error| {
 					Error_Common::ErrorCommon::IPCError {
-						Description:format!(
+						Description: format!(
 							"Failed to emit test result event: {}",
-
 							Error
 						),
 					}
@@ -873,9 +824,7 @@ impl Testing::QualityTesting for MountainEnvironment {
 		if !Updates.is_empty() {
 			let _ = crate::IPC::SkyEmit::LogSkyEmit(
 				&self.ApplicationHandle,
-
 				"sky://tests/run-updated",
-
 				json!({
 					"controllerID": ControllerID,
 					"runId": RunKey,
@@ -891,13 +840,13 @@ impl Testing::QualityTesting for MountainEnvironment {
 	async fn UpdateTestItems(
 		&self,
 
-		ControllerID:String,
+		ControllerID: String,
 
-		Items:Vec<Value>,
+		Items: Vec<Value>,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		if !ControllerKnown(self, &ControllerID) {
 			return Err(Error_Common::ErrorCommon::TestControllerNotFound {
-				ControllerIdentifier:ControllerID,
+				ControllerIdentifier: ControllerID,
 			});
 		}
 
@@ -922,7 +871,6 @@ impl Testing::QualityTesting for MountainEnvironment {
 		self.ApplicationHandle
 			.emit(
 				SkyEvent::Enum::TestPayload.AsStr(),
-
 				json!({
 					"controllerID": ControllerID,
 					"count": Count,
@@ -931,9 +879,8 @@ impl Testing::QualityTesting for MountainEnvironment {
 			)
 			.map_err(|Error| {
 				Error_Common::ErrorCommon::IPCError {
-					Description:format!(
+					Description: format!(
 						"Failed to emit test items update event: {}",
-
 						Error
 					),
 				}
@@ -950,7 +897,7 @@ impl Testing::QualityTesting for MountainEnvironment {
 
 		let mut Runs = serde_json::Map::new();
 
-		let mut Results:Vec<Value> = Vec::new();
+		let mut Results: Vec<Value> = Vec::new();
 
 		for RunID in RunIDs {
 			let Some(Run) = State.Runs.Get(&RunID) else {
@@ -965,7 +912,6 @@ impl Testing::QualityTesting for MountainEnvironment {
 
 			if let Some(ResultsMap) =
 				Run.get("results").and_then(Value::as_object)
-
 			{
 				for (TestID, Result) in ResultsMap {
 					let mut Entry = Result.clone();
@@ -973,7 +919,6 @@ impl Testing::QualityTesting for MountainEnvironment {
 					if let Some(Object) = Entry.as_object_mut() {
 						Object.insert(
 							"controllerID".to_string(),
-
 							json!(ControllerID),
 						);
 
@@ -991,17 +936,15 @@ impl Testing::QualityTesting for MountainEnvironment {
 			Runs.insert(RunID, Run);
 		}
 
-		let ProviderRuns:Vec<Value> = {
-			let MapRuns = |ActiveRuns:&bbtree::unsync::BBTreeMap<
+		let ProviderRuns: Vec<Value> = {
+			let MapRuns = |ActiveRuns: &bbtree::unsync::BBTreeMap<
 				String,
-
 				TestRun::TestProviderTestRun,
-
 			>| {
 				ActiveRuns
 					.iter()
 					.map(|(RunID, Run)| {
-						let Results:Vec<Value> = Run
+						let Results: Vec<Value> = Run
 							.Results
 							.values()
 							.filter_map(|Each| serde_json::to_value(Each).ok())
@@ -1045,12 +988,15 @@ impl Testing::QualityTesting for MountainEnvironment {
 	async fn GetTestItems(
 		&self,
 
-		ControllerID:String,
-	) -> Result<Vec<Testing::DTO::Item::TestItem::ItemTestItem>, Error_Common::ErrorCommon>
-	{
+		ControllerID: String,
+	) -> Result<
+		Vec<Testing::DTO::Item::TestItem::ItemTestItem>,
+		Error_Common::ErrorCommon,
+	> {
 		let State = &self.ApplicationState.Feature.MainThread.Testing;
 
-		let mut Items:Vec<Testing::DTO::Item::TestItem::ItemTestItem> = Vec::new();
+		let mut Items: Vec<Testing::DTO::Item::TestItem::ItemTestItem> =
+			Vec::new();
 
 		for Key in State.Items.Keys() {
 			let Some(Stored) = State.Items.Get(&Key) else {
@@ -1062,7 +1008,6 @@ impl Testing::QualityTesting for MountainEnvironment {
 				.and_then(Value::as_str)
 				.map(|Owner| Owner == ControllerID.as_str())
 				.unwrap_or(false)
-
 			{
 				Items.push(TestItemOf(&Stored));
 			}
@@ -1070,7 +1015,7 @@ impl Testing::QualityTesting for MountainEnvironment {
 
 		if Items.is_empty() && !ControllerKnown(self, &ControllerID) {
 			return Err(Error_Common::ErrorCommon::TestControllerNotFound {
-				ControllerIdentifier:ControllerID,
+				ControllerIdentifier: ControllerID,
 			});
 		}
 
@@ -1082,11 +1027,11 @@ impl Testing::QualityTesting for MountainEnvironment {
 	async fn RefreshTestController(
 		&self,
 
-		ControllerID:String,
+		ControllerID: String,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		if !ControllerKnown(self, &ControllerID) {
 			return Err(Error_Common::ErrorCommon::TestControllerNotFound {
-				ControllerIdentifier:ControllerID,
+				ControllerIdentifier: ControllerID,
 			});
 		}
 
@@ -1126,17 +1071,14 @@ impl Testing::QualityTesting for MountainEnvironment {
 		if MainThreadControllers.Contains(&ControllerID) {
 			crate::MainThreadWrite!(
 				MainThreadControllers,
-
 				UpdateEntry(&ControllerID, move |Controller| {
 					Controller.insert(
 						"refreshStatus".to_string(),
-
 						json!("refreshing"),
 					);
 
 					Controller.insert(
 						"refreshRequestedAt".to_string(),
-
 						json!(NowMillis()),
 					);
 				})
@@ -1150,17 +1092,14 @@ impl Testing::QualityTesting for MountainEnvironment {
 			if MainThreadControllers.Contains(&ControllerID) {
 				crate::MainThreadWrite!(
 					MainThreadControllers,
-
 					UpdateEntry(&ControllerID, move |Controller| {
 						Controller.insert(
 							"refreshStatus".to_string(),
-
 							json!("unsupported"),
 						);
 
 						Controller.insert(
 							"refreshFinishedAt".to_string(),
-
 							json!(NowMillis()),
 						);
 					})
@@ -1170,7 +1109,6 @@ impl Testing::QualityTesting for MountainEnvironment {
 			self.ApplicationHandle
 				.emit(
 					SkyEvent::Enum::TestPayload.AsStr(),
-
 					json!({
 						"controllerID": ControllerID,
 						"kind": "refreshTestController",
@@ -1180,9 +1118,8 @@ impl Testing::QualityTesting for MountainEnvironment {
 				)
 				.map_err(|Error| {
 					Error_Common::ErrorCommon::IPCError {
-						Description:format!(
+						Description: format!(
 							"Failed to emit test controller refresh event: {}",
-
 							Error
 						),
 					}
@@ -1193,11 +1130,8 @@ impl Testing::QualityTesting for MountainEnvironment {
 
 		if let Err(Error) = Vine::Client::Dispatch::SendRequest::Fn(
 			&SideCar.unwrap_or_default(),
-
 			"test.refreshTests".to_string(),
-
 			json!({ "controllerID": ControllerID }),
-
 			30_000,
 		)
 		.await
@@ -1207,23 +1141,19 @@ impl Testing::QualityTesting for MountainEnvironment {
 
 				crate::MainThreadWrite!(
 					MainThreadControllers,
-
 					UpdateEntry(&ControllerID, move |Controller| {
 						Controller.insert(
 							"refreshStatus".to_string(),
-
 							json!("failed"),
 						);
 
 						Controller.insert(
 							"lastRefreshError".to_string(),
-
 							json!(ErrorForUpdate),
 						);
 
 						Controller.insert(
 							"refreshFinishedAt".to_string(),
-
 							json!(NowMillis()),
 						);
 					})
@@ -1232,15 +1162,12 @@ impl Testing::QualityTesting for MountainEnvironment {
 
 			let Description = format!(
 				"Failed to refresh test controller '{}': {}",
-
 				ControllerID, Error
 			);
 
 			let _ = crate::IPC::SkyEmit::LogSkyEmit(
 				&self.ApplicationHandle,
-
 				SkyEvent::Enum::TestPayload.AsStr(),
-
 				json!({
 					"controllerID": ControllerID,
 					"error": Description,
@@ -1255,23 +1182,19 @@ impl Testing::QualityTesting for MountainEnvironment {
 		if MainThreadControllers.Contains(&ControllerID) {
 			crate::MainThreadWrite!(
 				MainThreadControllers,
-
 				UpdateEntry(&ControllerID, move |Controller| {
 					Controller.insert(
 						"refreshStatus".to_string(),
-
 						json!("completed"),
 					);
 
 					Controller.insert(
 						"lastRefreshedAt".to_string(),
-
 						json!(NowMillis()),
 					);
 
 					Controller.insert(
 						"refreshFinishedAt".to_string(),
-
 						json!(NowMillis()),
 					);
 
@@ -1279,7 +1202,6 @@ impl Testing::QualityTesting for MountainEnvironment {
 						.get("refreshCount")
 						.and_then(Value::as_u64)
 						.unwrap_or(0)
-
 						+ 1;
 
 					Controller.insert("refreshCount".to_string(), json!(Count));
@@ -1290,7 +1212,6 @@ impl Testing::QualityTesting for MountainEnvironment {
 		self.ApplicationHandle
 			.emit(
 				SkyEvent::Enum::TestPayload.AsStr(),
-
 				json!({
 					"controllerID": ControllerID,
 					"kind": "refreshTestController",
@@ -1299,9 +1220,8 @@ impl Testing::QualityTesting for MountainEnvironment {
 			)
 			.map_err(|Error| {
 				Error_Common::ErrorCommon::IPCError {
-					Description:format!(
+					Description: format!(
 						"Failed to emit test controller refresh event: {}",
-
 						Error
 					),
 				}
@@ -1313,11 +1233,13 @@ impl Testing::QualityTesting for MountainEnvironment {
 	/// Returns the numeric-handle runs stored in the MainThread testing state.
 	async fn GetTestRuns(
 		&self,
-	) -> Result<Vec<Testing::DTO::Run::TestRun::RunTestRun>, Error_Common::ErrorCommon>
-	{
+	) -> Result<
+		Vec<Testing::DTO::Run::TestRun::RunTestRun>,
+		Error_Common::ErrorCommon,
+	> {
 		let State = &self.ApplicationState.Feature.MainThread.Testing;
 
-		let mut Runs:Vec<Testing::DTO::Run::TestRun::RunTestRun> = Vec::new();
+		let mut Runs: Vec<Testing::DTO::Run::TestRun::RunTestRun> = Vec::new();
 
 		for Key in State.Runs.Keys() {
 			let Some(Run) = State.Runs.Get(&Key) else {
@@ -1334,19 +1256,17 @@ impl Testing::QualityTesting for MountainEnvironment {
 				Run.get("isDebug").and_then(Value::as_bool).unwrap_or(false);
 
 			Runs.push(Testing::DTO::Run::TestRun::RunTestRun {
-				Completed:Run.get("finishedAt").is_some()
-
+				Completed: Run.get("finishedAt").is_some()
 					|| matches!(
 						Run.get("status").and_then(Value::as_str).unwrap_or(""),
-
 						"passed" | "failed" | "skipped" | "errored"
 					),
-				ControllerID:Run
+				ControllerID: Run
 					.get("controllerID")
 					.and_then(Value::as_str)
 					.unwrap_or("")
 					.to_string(),
-				ID:Key
+				ID: Key
 					.strip_prefix("test-run-")
 					.and_then(|Text| Text.parse::<u32>().ok())
 					.unwrap_or(0),
@@ -1364,11 +1284,10 @@ impl Testing::QualityTesting for MountainEnvironment {
 	async fn OnDidChangeTestItems(
 		&self,
 
-		ListenerHandle:u32,
+		ListenerHandle: u32,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"tests.onDidChangeTestItems",
-
 			ListenerHandle,
 		);
 
@@ -1379,11 +1298,10 @@ impl Testing::QualityTesting for MountainEnvironment {
 	async fn OnDidCreateTestRun(
 		&self,
 
-		ListenerHandle:u32,
+		ListenerHandle: u32,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"tests.onDidCreateTestRun",
-
 			ListenerHandle,
 		);
 
@@ -1394,11 +1312,10 @@ impl Testing::QualityTesting for MountainEnvironment {
 	async fn OnDidEndTestRun(
 		&self,
 
-		ListenerHandle:u32,
+		ListenerHandle: u32,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"tests.onDidEndTestRun",
-
 			ListenerHandle,
 		);
 
@@ -1409,11 +1326,10 @@ impl Testing::QualityTesting for MountainEnvironment {
 	async fn OnDidChangeTestResults(
 		&self,
 
-		ListenerHandle:u32,
+		ListenerHandle: u32,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"tests.onDidChangeTestResults",
-
 			ListenerHandle,
 		);
 
@@ -1430,11 +1346,8 @@ use Common::{
 	Testing,
 	Testing::QualityTesting as _,
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
 
 use super::super::{
@@ -1457,7 +1370,6 @@ use super::super::{
 	TestRun,
 	TestRunStatus,
 };
-
 use crate::{
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,

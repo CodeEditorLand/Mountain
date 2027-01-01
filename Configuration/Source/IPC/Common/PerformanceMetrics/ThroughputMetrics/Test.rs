@@ -4,10 +4,10 @@
 /// until time advances.
 #[test]
 fn rates_follow_the_injected_clock() {
-
 	let Clock = Arc::new(Manual_Clock::New(0));
 
-	let mut Metrics = super::PerformanceMetricsThroughputMetrics::With_Clock(Clock.clone());
+	let mut Metrics =
+		super::PerformanceMetricsThroughputMetrics::With_Clock(Clock.clone());
 
 	Metrics.RecordReceived(100);
 
@@ -15,9 +15,7 @@ fn rates_follow_the_injected_clock() {
 
 	assert_eq!(
 		Metrics.BytesPerSecondReceived(),
-
 		0.0,
-
 		"zero elapsed yields zero rate"
 	);
 

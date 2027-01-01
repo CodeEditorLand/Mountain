@@ -14,14 +14,12 @@ use std::{
 };
 
 use serde_json::json;
-
 use tokio::{sync::oneshot, time::timeout};
 
 use super::{
 	Command::{Command as LockCommand, Grant},
 	LockReactor::LockReactor,
 };
-
 use crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionLock::{
 	Acquire::{
 		Dispatch::Fn::Fn as Acquire,
@@ -31,9 +29,8 @@ use crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionLock::{
 };
 
 /// Runs `Future` on the shared long-lived test runtime.
-fn Run<F:std::future::Future>(Future:F) -> F::Output {
-
-	static RUNTIME:OnceLock<tokio::runtime::Runtime> = OnceLock::new();
+fn Run<F: std::future::Future>(Future: F) -> F::Output {
+	static RUNTIME: OnceLock<tokio::runtime::Runtime> = OnceLock::new();
 
 	let Shared = RUNTIME.get_or_init(|| {
 		tokio::runtime::Builder::new_multi_thread()
@@ -46,56 +43,52 @@ fn Run<F:std::future::Future>(Future:F) -> F::Output {
 	Shared.block_on(Future)
 }
 
-fn Request(Extension:&str, RequestID:&str) -> Vec<serde_json::Value> {
-
+fn Request(Extension: &str, RequestID: &str) -> Vec<serde_json::Value> {
 	vec![json!(RequestID), json!(Extension)]
 }
 
 fn AcquireAt(
-	Actor:&mut LockReactor,
+	Actor: &mut LockReactor,
 
-	RequestID:&str,
+	RequestID: &str,
 ) -> oneshot::Receiver<Grant> {
-
 	let (Reply, Response) = oneshot::channel();
 
 	Actor.Apply(LockCommand::Acquire {
-		window:Some("actor-window".to_string()),
-		request:RequestID.to_string(),
-		extension:"ext.reactor.unit".to_string(),
-		reply:Reply,
+		window: Some("actor-window".to_string()),
+		request: RequestID.to_string(),
+		extension: "ext.reactor.unit".to_string(),
+		reply: Reply,
 	});
 
 	Response
 }
 
 fn AcquireWindowAt(
-	Actor:&mut LockReactor,
+	Actor: &mut LockReactor,
 
-	WindowID:&str,
+	WindowID: &str,
 
-	RequestID:&str,
+	RequestID: &str,
 ) -> oneshot::Receiver<Grant> {
-
 	let (Reply, Response) = oneshot::channel();
 
 	Actor.Apply(LockCommand::Acquire {
-		window:Some(WindowID.to_string()),
-		request:RequestID.to_string(),
-		extension:"ext.reactor.unit".to_string(),
-		reply:Reply,
+		window: Some(WindowID.to_string()),
+		request: RequestID.to_string(),
+		extension: "ext.reactor.unit".to_string(),
+		reply: Reply,
 	});
 
 	Response
 }
 
-fn ReleaseAt(Actor:&mut LockReactor, RequestID:&str) {
-
+fn ReleaseAt(Actor: &mut LockReactor, RequestID: &str) {
 	let (Reply, mut Done) = oneshot::channel();
 
 	Actor.Apply(LockCommand::Release {
-		request:RequestID.to_string(),
-		reply:Reply,
+		request: RequestID.to_string(),
+		reply: Reply,
 	});
 
 	assert!(Done.try_recv().is_ok(), "release acknowledged");
@@ -104,7 +97,6 @@ fn ReleaseAt(Actor:&mut LockReactor, RequestID:&str) {
 /// Free acquire is granted immediately and release makes it free again.
 #[test]
 fn actor_free_acquire_release_grants_immediately() {
-
 	let mut Actor = LockReactor::New("ext.reactor.unit".to_string());
 
 	let mut First = AcquireAt(&mut Actor, "actor-free-1");
@@ -121,7 +113,6 @@ fn actor_free_acquire_release_grants_immediately() {
 /// Waiters are granted strictly in arrival order.
 #[test]
 fn actor_fifo_waiters_granted_in_order() {
-
 	let mut Actor = LockReactor::New("ext.reactor.unit".to_string());
 
 	let _Holder = AcquireAt(&mut Actor, "actor-fifo-holder");
@@ -148,7 +139,6 @@ fn actor_fifo_waiters_granted_in_order() {
 /// A waiter whose receiver was dropped is skipped and never holds the lock.
 #[test]
 fn actor_cancelled_waiter_is_skipped() {
-
 	let mut Actor = LockReactor::New("ext.reactor.unit".to_string());
 
 	let _Holder = AcquireAt(&mut Actor, "actor-cancel-holder");
@@ -168,7 +158,6 @@ fn actor_cancelled_waiter_is_skipped() {
 /// held lock.
 #[test]
 fn actor_free_acquire_with_cancelled_reply_does_not_leak() {
-
 	let mut Actor = LockReactor::New("ext.reactor.unit".to_string());
 
 	let (Reply, Response) = oneshot::channel();
@@ -176,10 +165,10 @@ fn actor_free_acquire_with_cancelled_reply_does_not_leak() {
 	drop(Response);
 
 	Actor.Apply(LockCommand::Acquire {
-		window:None,
-		request:"actor-cancelled-free".to_string(),
-		extension:"ext.reactor.unit".to_string(),
-		reply:Reply,
+		window: None,
+		request: "actor-cancelled-free".to_string(),
+		extension: "ext.reactor.unit".to_string(),
+		reply: Reply,
 	});
 
 	let mut Next = AcquireAt(&mut Actor, "actor-cancelled-free-next");
@@ -191,7 +180,6 @@ fn actor_free_acquire_with_cancelled_reply_does_not_leak() {
 /// to the next waiter when one is queued.
 #[test]
 fn actor_cleanup_releases_waiter_and_held_lock() {
-
 	let mut Actor = LockReactor::New("ext.reactor.unit".to_string());
 
 	let _Holder = AcquireAt(&mut Actor, "actor-cleanup-holder");
@@ -201,26 +189,23 @@ fn actor_cleanup_releases_waiter_and_held_lock() {
 	let mut Dropped = AcquireAt(&mut Actor, "actor-cleanup-dropped");
 
 	Actor.Apply(LockCommand::DropWaiterOrRelease {
-		extension:"ext.reactor.unit".to_string(),
-		request:"actor-cleanup-dropped".to_string(),
+		extension: "ext.reactor.unit".to_string(),
+		request: "actor-cleanup-dropped".to_string(),
 	});
 
 	assert!(
 		Dropped.try_recv().is_err(),
-
 		"cleanup dropped the queued waiter's sender"
 	);
 
 	Actor.Apply(LockCommand::DropWaiterOrRelease {
-		extension:"ext.reactor.unit".to_string(),
-		request:"actor-cleanup-holder".to_string(),
+		extension: "ext.reactor.unit".to_string(),
+		request: "actor-cleanup-holder".to_string(),
 	});
 
 	assert_eq!(
 		Queued.try_recv().unwrap(),
-
 		Grant::Granted,
-
 		"cleanup of the holder grants the next live waiter"
 	);
 
@@ -235,7 +220,6 @@ fn actor_cleanup_releases_waiter_and_held_lock() {
 /// hands them to the next waiter from another window.
 #[test]
 fn actor_release_window_releases_owned_locks_and_waiters() {
-
 	let mut Actor = LockReactor::New("ext.reactor.unit".to_string());
 
 	let _Held = AcquireWindowAt(&mut Actor, "actor-win-a", "actor-win-held");
@@ -246,34 +230,31 @@ fn actor_release_window_releases_owned_locks_and_waiters() {
 	let mut OtherWindowWaiter =
 		AcquireWindowAt(&mut Actor, "actor-win-b", "actor-win-waiter-other");
 
-	Actor
-		.Apply(LockCommand::ReleaseWindow { window:"actor-win-a".to_string() });
+	Actor.Apply(LockCommand::ReleaseWindow {
+		window: "actor-win-a".to_string(),
+	});
 
 	assert!(
 		SameWindowWaiter.try_recv().is_err(),
-
 		"same-window waiter was dropped"
 	);
 
 	assert_eq!(
 		OtherWindowWaiter.try_recv().unwrap(),
-
 		Grant::Granted,
-
 		"other-window waiter receives the freed lock"
 	);
 
-	Actor
-		.Apply(LockCommand::ReleaseWindow { window:"actor-win-b".to_string() });
+	Actor.Apply(LockCommand::ReleaseWindow {
+		window: "actor-win-b".to_string(),
+	});
 
 	let mut Fresh =
 		AcquireWindowAt(&mut Actor, "actor-win-c", "actor-win-fresh");
 
 	assert_eq!(
 		Fresh.try_recv().unwrap(),
-
 		Grant::Granted,
-
 		"other window's held lock was released"
 	);
 }
@@ -282,7 +263,6 @@ fn actor_release_window_releases_owned_locks_and_waiters() {
 /// the Tokio spawn fallback delivers it once capacity is available.
 #[test]
 fn sync_cleanup_reaches_full_mailbox() {
-
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -296,16 +276,16 @@ fn sync_cleanup_reaches_full_mailbox() {
 		let Extension = "ext.reactor.full";
 
 		let (Actor, Task) =
-			spawn(LockReactor::New(Extension.to_string()), 1, |_Event:()| {});
+			spawn(LockReactor::New(Extension.to_string()), 1, |_Event: ()| {});
 
 		let (Reply, Response) = oneshot::channel();
 
 		Actor
 			.try_send(LockCommand::Acquire {
-				window:Some("actor-full-window".to_string()),
-				request:"actor-full-held".to_string(),
-				extension:Extension.to_string(),
-				reply:Reply,
+				window: Some("actor-full-window".to_string()),
+				request: "actor-full-held".to_string(),
+				extension: Extension.to_string(),
+				reply: Reply,
 			})
 			.expect("fill the capacity-one mailbox");
 
@@ -314,10 +294,9 @@ fn sync_cleanup_reaches_full_mailbox() {
 		// cleanup directly.
 		SendSync(
 			&Actor,
-
 			LockCommand::DropWaiterOrRelease {
-				extension:Extension.to_string(),
-				request:"actor-full-held".to_string(),
+				extension: Extension.to_string(),
+				request: "actor-full-held".to_string(),
 			},
 		);
 
@@ -326,7 +305,6 @@ fn sync_cleanup_reaches_full_mailbox() {
 				.await
 				.expect("acquire reply")
 				.expect("grant"),
-
 			Grant::Granted
 		);
 
@@ -336,10 +314,10 @@ fn sync_cleanup_reaches_full_mailbox() {
 
 		Actor
 			.send(LockCommand::Acquire {
-				window:Some("actor-full-window".to_string()),
-				request:"actor-full-next".to_string(),
-				extension:Extension.to_string(),
-				reply:NextReply,
+				window: Some("actor-full-window".to_string()),
+				request: "actor-full-next".to_string(),
+				extension: Extension.to_string(),
+				reply: NextReply,
 			})
 			.await
 			.expect("send next acquire");
@@ -349,7 +327,6 @@ fn sync_cleanup_reaches_full_mailbox() {
 				.await
 				.expect("next acquire reply")
 				.expect("grant"),
-
 			Grant::Granted
 		);
 
@@ -362,7 +339,6 @@ fn sync_cleanup_reaches_full_mailbox() {
 /// Free acquire and release through the public handlers.
 #[test]
 fn handlers_free_acquire_and_release() {
-
 	Run(async {
 		let Extension = "ext.reactor.free";
 
@@ -373,13 +349,11 @@ fn handlers_free_acquire_and_release() {
 		assert!(
 			timeout(
 				Duration::from_secs(1),
-
 				Acquire(Request(Extension, "free-2"))
 			)
 			.await
 			.expect("reacquire within timeout")
 			.is_ok(),
-
 			"release frees the lock for the next acquire"
 		);
 
@@ -391,14 +365,12 @@ fn handlers_free_acquire_and_release() {
 /// uninitialized router is a no-op, and an initialized router only enqueues.
 #[test]
 fn sync_release_window_outside_tokio_is_safe() {
-
 	super::Runtime::ReleaseWindowSync("reactor-window-outside-tokio");
 }
 
 /// Waiters through the public handlers are granted in FIFO order.
 #[test]
 fn handlers_fifo_waiters() {
-
 	Run(async {
 		let Extension = "ext.reactor.fifo";
 
@@ -444,7 +416,6 @@ fn handlers_fifo_waiters() {
 /// and the next live waiter is granted when the holder releases.
 #[test]
 fn handlers_cancelled_waiter_skipped() {
-
 	Run(async {
 		let Extension = "ext.reactor.cancel";
 
@@ -481,7 +452,6 @@ fn handlers_cancelled_waiter_skipped() {
 /// the closing window across extensions, while other windows keep their place.
 #[test]
 fn handlers_release_window() {
-
 	Run(async {
 		let ExtensionA = "ext.reactor.window.a";
 
@@ -492,9 +462,7 @@ fn handlers_release_window() {
 		assert!(
 			Acquire(vec![
 				json!(WindowA),
-
 				json!("window-held-a"),
-
 				json!(ExtensionA)
 			])
 			.await
@@ -504,9 +472,7 @@ fn handlers_release_window() {
 		assert!(
 			Acquire(vec![
 				json!(WindowA),
-
 				json!("window-held-b"),
-
 				json!(ExtensionB)
 			])
 			.await
@@ -515,9 +481,7 @@ fn handlers_release_window() {
 
 		let SameWindowWaiter = tokio::spawn(Acquire(vec![
 			json!(WindowA),
-
 			json!("window-waiter-same"),
-
 			json!(ExtensionA),
 		]));
 
@@ -525,9 +489,7 @@ fn handlers_release_window() {
 
 		let OtherWindowWaiter = tokio::spawn(Acquire(vec![
 			json!("reactor-window-b"),
-
 			json!("window-waiter-other"),
-
 			json!(ExtensionA),
 		]));
 
@@ -545,7 +507,6 @@ fn handlers_release_window() {
 				.expect("same-window waiter resolves")
 				.expect("join")
 				.is_err(),
-
 			"same-window waiter is cancelled by window release"
 		);
 
@@ -555,7 +516,6 @@ fn handlers_release_window() {
 				.expect("other-window waiter granted")
 				.expect("join")
 				.is_ok(),
-
 			"other-window waiter receives the freed lock"
 		);
 
@@ -563,7 +523,6 @@ fn handlers_release_window() {
 		assert!(
 			timeout(
 				Duration::from_secs(1),
-
 				Acquire(Request(ExtensionB, "window-fresh-b"))
 			)
 			.await
@@ -581,7 +540,6 @@ fn handlers_release_window() {
 /// and every task eventually completes.
 #[test]
 fn handlers_concurrent_acquire_release() {
-
 	Run(async {
 		let Extension = "ext.reactor.concurrent";
 
@@ -601,9 +559,7 @@ fn handlers_concurrent_acquire_release() {
 
 				assert_eq!(
 					(Active.fetch_add(1, Ordering::SeqCst) + 1),
-
 					1,
-
 					"exclusive holder for {RequestID}"
 				);
 
@@ -611,9 +567,7 @@ fn handlers_concurrent_acquire_release() {
 
 				assert_eq!(
 					Active.fetch_sub(1, Ordering::SeqCst),
-
 					1,
-
 					"exclusive release for {RequestID}"
 				);
 
@@ -633,7 +587,6 @@ fn handlers_concurrent_acquire_release() {
 		assert!(
 			timeout(
 				Duration::from_secs(1),
-
 				Acquire(Request(Extension, "concurrent-final"))
 			)
 			.await

@@ -18,9 +18,8 @@
 /// Return the current message cache snapshot from the managed `Features` state.
 #[tauri::command]
 pub async fn mountain_get_cache_stats(
-	app_handle:tauri::AppHandle,
+	app_handle: tauri::AppHandle,
 ) -> Result<MessageCache, String> {
-
 	dev_log!("lifecycle", "Tauri command: get_cache_stats");
 
 	match app_handle.try_state::<Features>() {

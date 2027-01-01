@@ -10,20 +10,22 @@
 //! - `Effect::Resolve::Fn(Args) -> Result<String, String>`: parses Args and
 //!   returns the Command:PickWorkspaceFolder instruction with the options
 //!   argument.
-//! - `windowshowWorkspaceFolderPick` (`ImplSurface`) implements `Surface::Projection::Contract::Surface`
-//!   under `Surface_Generated`: `Handle(Args)` delegates to
-//!   `Effect::Resolve::Fn`.
+//! - `windowshowWorkspaceFolderPick` (`ImplSurface`) implements
+//!   `Surface::Projection::Contract::Surface` under `Surface_Generated`:
+//!   `Handle(Args)` delegates to `Effect::Resolve::Fn`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
 //!
 //! ## Limits
 //!
 //! - Pure decision only: it does not perform the provider call or emit; the
 //!   caller owns `RunTime.Environment` and performs it.
-//! - `Handle` and `windowshowWorkspaceFolderPick` exist only with `Surface_Generated`.
+//! - `Handle` and `windowshowWorkspaceFolderPick` exist only with
+//!   `Surface_Generated`.
 //!
 //! Because: borrowed from Configuration/Source/Command/Bootstrap.rs:540-619.
 
-/// `windowshowWorkspaceFolderPick` implementation of the generated `Surface` contract.
+/// `windowshowWorkspaceFolderPick` implementation of the generated `Surface`
+/// contract.
 #[cfg(feature = "Surface_Generated")]
 pub struct windowshowWorkspaceFolderPick;
 

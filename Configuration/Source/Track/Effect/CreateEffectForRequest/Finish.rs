@@ -14,13 +14,12 @@
 /// outcome through; the span compiles out when `Telemetry` is off.
 #[inline]
 pub(super) fn Fn(
-	MethodName:&str,
+	MethodName: &str,
 
-	Start:u64,
+	Start: u64,
 
-	Outcome:Result<MappedEffect, String>,
+	Outcome: Result<MappedEffect, String>,
 ) -> Result<MappedEffect, String> {
-
 	let _ = (MethodName, Start);
 
 	crate::otel_span!(

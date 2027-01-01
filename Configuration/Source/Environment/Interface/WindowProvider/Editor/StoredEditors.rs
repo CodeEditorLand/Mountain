@@ -3,11 +3,10 @@
 /// Collects the tracked text editors, marking the one matching `ActiveURI` as
 /// active.
 pub(crate) fn Fn(
-	Environment:&MountainEnvironment,
+	Environment: &MountainEnvironment,
 
-	ActiveURI:Option<&str>,
+	ActiveURI: Option<&str>,
 ) -> Vec<Window::DTO::Editor::TextEditor::EditorTextEditor> {
-
 	let Registry =
 		&Environment.ApplicationState.Feature.MainThread.Editors.TextEditors;
 
@@ -27,7 +26,6 @@ pub(crate) fn Fn(
 				if ParseURI::Fn(Active)
 					.map(|Parsed| Parsed == Editor.DocumentURI)
 					.unwrap_or(false)
-
 				{
 					Editor.IsActive = true;
 				}
@@ -40,20 +38,15 @@ pub(crate) fn Fn(
 	Editors
 }
 
-
 use Common::{
 	Configuration::{DTO::Overrides, Provider::ConfigurationProvider as _},
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Window,
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
 
 use super::super::{

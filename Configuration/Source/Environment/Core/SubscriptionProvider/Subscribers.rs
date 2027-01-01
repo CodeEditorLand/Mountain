@@ -2,8 +2,7 @@
 
 /// Returns every listener handle recorded for `Channel` (diagnostic reader;
 /// not consulted for delivery).
-pub fn Fn(Channel:&str) -> Vec<u32> {
-
+pub fn Fn(Channel: &str) -> Vec<u32> {
 	Registry::Fn()
 		.lock()
 		.get(Channel)
@@ -14,7 +13,6 @@ pub fn Fn(Channel:&str) -> Vec<u32> {
 use std::sync::OnceLock;
 
 use parking_lot::Mutex;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use super::Registry;
-
-use bbtree::unsync::{BBTreeMap, BBTreeSet};

@@ -10,4 +10,4 @@
 //! - Constant only.
 
 /// Legacy lowercase id probed as a fallback for builds without config tray.
-pub(super) const Const:&str = "tray";
+pub(super) const Const: &str = "tray";

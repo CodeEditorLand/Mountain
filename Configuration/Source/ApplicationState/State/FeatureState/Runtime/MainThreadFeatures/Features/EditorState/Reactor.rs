@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `ReactorMainThread` mode: `EditorState::FeaturesEditorState` fields `Tabs`, `Groups`,
-//!   `Insets`, `DecorationTypes`, `TextEditors` and `DiffInformation` are
-//!   independent `Core::Reactor::Handle::Handle` actors, and `NextTabID`,
-//!   `NextInsetID` and `NextGroupID` are independent
+//! - `ReactorMainThread` mode: `EditorState::FeaturesEditorState` fields
+//!   `Tabs`, `Groups`, `Insets`, `DecorationTypes`, `TextEditors` and
+//!   `DiffInformation` are independent `Core::Reactor::Handle::Handle` actors,
+//!   and `NextTabID`, `NextInsetID` and `NextGroupID` are independent
 //!   `Core::Reactor::IDCounterHandle::Handle` actors. Each starts empty (or at
 //!   1 for counters) without spawning outside a Tokio runtime.
 //! - Tests here run only under `ReactorMainThread`; default-mode parity lives

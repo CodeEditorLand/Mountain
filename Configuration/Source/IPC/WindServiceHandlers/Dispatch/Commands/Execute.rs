@@ -47,11 +47,10 @@
 /// Returns an error when slot 0 is missing or not a string, or when the
 /// command execution fails.
 pub async fn Fn(
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	let CommandID = match Arguments.first().and_then(Value::as_str) {
 		Some(Text) => {
 			{
@@ -86,7 +85,7 @@ pub async fn Fn(
 		},
 	};
 
-	let CommandArgs:Vec<Value> = Arguments.into_iter().skip(1).collect();
+	let CommandArgs: Vec<Value> = Arguments.into_iter().skip(1).collect();
 
 	// Forward every post-id argument as one positional array. The provider
 	// (and the native handler contracts) understand the array shape, so
@@ -103,9 +102,7 @@ pub async fn Fn(
 
 	let _ = crate::IPC::SkyEmit::LogSkyEmit(
 		&RunTime.Environment.ApplicationHandle,
-
 		"sky://commands/executed",
-
 		json!({ "arguments": CommandArgs, "command": CommandID }),
 	);
 
@@ -124,18 +121,14 @@ pub async fn Fn(
 	#[cfg(feature = "ReactorBestEffort")]
 	crate::IPC::WindServiceHandlers::Shared::Utilities::ReactorNotify::Notify(
 		"cocoon-main",
-
 		"$acceptCommandExecuted",
-
 		CocoonPayload,
 	);
 
 	#[cfg(not(feature = "ReactorBestEffort"))]
 	let _ = Vine::Client::Dispatch::SendNotification::Fn(
 		"cocoon-main".to_string(),
-
 		"$acceptCommandExecuted".to_string(),
-
 		CocoonPayload,
 	)
 	.await;

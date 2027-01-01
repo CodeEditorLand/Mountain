@@ -17,16 +17,15 @@ use super::Status::EntryStatus;
 /// Immutable tracked-invocation snapshot captured at one actor epoch.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Snapshot {
-
 	/// Actor epoch at capture time.
-	pub Epoch:u64,
+	pub Epoch: u64,
 
 	/// Admitted invocations that have not settled yet.
-	pub InFlight:usize,
+	pub InFlight: usize,
 
 	/// Queued invocations at capture time.
-	pub Queued:usize,
+	pub Queued: usize,
 
 	/// Tracked invocations ordered by arrival.
-	pub Entries:Vec<EntryStatus>,
+	pub Entries: Vec<EntryStatus>,
 }

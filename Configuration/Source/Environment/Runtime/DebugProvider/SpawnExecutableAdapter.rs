@@ -31,30 +31,28 @@
 /// Returns `InvalidArgument` when `Descriptor` has no string `command`, and
 /// `IPCError` when the spawn fails or stdio pipes are missing.
 pub(crate) async fn Fn(
-	Environment:&MountainEnvironment,
+	Environment: &MountainEnvironment,
 
-	Descriptor:&Value,
+	Descriptor: &Value,
 
-	SessionID:&str,
+	SessionID: &str,
 
-	TargetSideCar:&str,
+	TargetSideCar: &str,
 ) -> Result<
 	(tokio::sync::mpsc::UnboundedSender<Vec<u8>>, Option<u32>),
-
 	Error_Common::ErrorCommon,
-
 > {
-
 	let Command = M!(Descriptor |> Key("command") |> Texted)
 		.ok_or_else(|| {
 			Error_Common::ErrorCommon::InvalidArgument {
-				ArgumentName:"Descriptor.command".into(),
-				Reason:"executable adapter descriptor missing 'command'".into(),
+				ArgumentName: "Descriptor.command".into(),
+				Reason: "executable adapter descriptor missing 'command'"
+					.into(),
 			}
 		})?
 		.to_string();
 
-	let Args:Vec<String> = M!(Descriptor
+	let Args: Vec<String> = M!(Descriptor
 		|> Key("args")
 		|> Listed
 		|> Map(|A| {
@@ -66,7 +64,7 @@ pub(crate) async fn Fn(
 
 	let CWD = M!(OptionsValue |> Key("cwd") |> Texted |> Map(str::to_string));
 
-	let EnvironmentOverrides:Vec<(String, String)> = M!(OptionsValue
+	let EnvironmentOverrides: Vec<(String, String)> = M!(OptionsValue
 		|> Key("env")
 		|> Objected
 		|> Map(|O| {
@@ -97,16 +95,13 @@ pub(crate) async fn Fn(
 	// by the owner and is reaped in the background when its handle is dropped.
 	let mut Adapter = Hosted::Process::Spawn::Live(
 		&Specification,
-
 		Hosted::Platform::Process::Policy::Detached,
-
 		None,
 	)
 	.map_err(|Error| {
 		Error_Common::ErrorCommon::IPCError {
-			Description:format!(
+			Description: format!(
 				"Failed to spawn debug adapter '{}' for session {}: {}",
-
 				Command, SessionID, Error
 			),
 		}
@@ -118,18 +113,16 @@ pub(crate) async fn Fn(
 		.Take_Stdin_Async()
 		.map_err(|Error| {
 			Error_Common::ErrorCommon::IPCError {
-				Description:format!(
+				Description: format!(
 					"Adapter for session {} stdin pipe failed: {}",
-
 					SessionID, Error
 				),
 			}
 		})?
 		.ok_or_else(|| {
 			Error_Common::ErrorCommon::IPCError {
-				Description:format!(
+				Description: format!(
 					"Adapter for session {} had no stdin pipe",
-
 					SessionID
 				),
 			}
@@ -139,18 +132,16 @@ pub(crate) async fn Fn(
 		.Take_Stdout_Async()
 		.map_err(|Error| {
 			Error_Common::ErrorCommon::IPCError {
-				Description:format!(
+				Description: format!(
 					"Adapter for session {} stdout pipe failed: {}",
-
 					SessionID, Error
 				),
 			}
 		})?
 		.ok_or_else(|| {
 			Error_Common::ErrorCommon::IPCError {
-				Description:format!(
+				Description: format!(
 					"Adapter for session {} had no stdout pipe",
-
 					SessionID
 				),
 			}
@@ -160,18 +151,16 @@ pub(crate) async fn Fn(
 		.Take_Stderr_Async()
 		.map_err(|Error| {
 			Error_Common::ErrorCommon::IPCError {
-				Description:format!(
+				Description: format!(
 					"Adapter for session {} stderr pipe failed: {}",
-
 					SessionID, Error
 				),
 			}
 		})?
 		.ok_or_else(|| {
 			Error_Common::ErrorCommon::IPCError {
-				Description:format!(
+				Description: format!(
 					"Adapter for session {} had no stderr pipe",
-
 					SessionID
 				),
 			}
@@ -194,11 +183,9 @@ pub(crate) async fn Fn(
 				Err(Error) => {
 					dev_log!(
 						"exthost",
-
 						"warn: [DebugAdapter] stdin write failed for session \
 						 {}: {}",
 						StdinSessionID,
-
 						Error
 					);
 
@@ -212,11 +199,9 @@ pub(crate) async fn Fn(
 				Err(Error) => {
 					dev_log!(
 						"exthost",
-
 						"warn: [DebugAdapter] stdin flush failed for session \
 						 {}: {}",
 						StdinSessionID,
-
 						Error
 					);
 
@@ -234,17 +219,13 @@ pub(crate) async fn Fn(
 
 	if Hosted::Execution::Spawn::Owned(
 		Hosted::Execution::Lane::ExecutionLane::Background,
-
 		StdinWriter,
 	)
 	.is_err()
-
 	{
 		dev_log!(
 			"exthost",
-
 			"warn: [DebugAdapter] stdin writer unavailable for session {}",
-
 			SessionID
 		);
 	}
@@ -264,7 +245,8 @@ pub(crate) async fn Fn(
 
 	let StdoutEnvironment = Environment.clone();
 
-	let StdoutIPC:Arc<dyn Common::IPC::Provider::IPCProviderTrait> = Environment.Require();
+	let StdoutIPC: Arc<dyn Common::IPC::Provider::IPCProviderTrait> =
+		Environment.Require();
 
 	let StdoutReader = async move {
 		let mut Reader = BufReader::new(Stdout);
@@ -274,7 +256,7 @@ pub(crate) async fn Fn(
 		'frames: loop {
 			Header.clear();
 
-			let mut ContentLength:usize = 0;
+			let mut ContentLength: usize = 0;
 
 			loop {
 				Header.clear();
@@ -287,11 +269,9 @@ pub(crate) async fn Fn(
 					Err(Error) => {
 						dev_log!(
 							"exthost",
-
 							"warn: [DebugAdapter] stdout read failed for \
 							 session {}: {}",
 							StdoutSessionID,
-
 							Error
 						);
 
@@ -331,11 +311,9 @@ pub(crate) async fn Fn(
 				Err(Error) => {
 					dev_log!(
 						"exthost",
-
 						"warn: [DebugAdapter] stdout body read failed for \
 						 session {}: {}",
 						StdoutSessionID,
-
 						Error
 					);
 
@@ -345,12 +323,11 @@ pub(crate) async fn Fn(
 				Ok(_) => {},
 			}
 
-			let Parsed:Value =
+			let Parsed: Value =
 				serde_json::from_slice(&Body).unwrap_or(Value::Null);
 
 			if let Err(Error) = StdoutHandle.emit(
 				"sky://debug/dap-message",
-
 				json!({
 					"message": Parsed,
 					"sessionId": StdoutSessionID,
@@ -359,11 +336,9 @@ pub(crate) async fn Fn(
 			) {
 				dev_log!(
 					"exthost",
-
 					"warn: [DebugAdapter] dap-message emit failed for session \
 					 {}: {}",
 					StdoutSessionID,
-
 					Error
 				);
 			}
@@ -373,7 +348,6 @@ pub(crate) async fn Fn(
 
 				if let Err(Error) = StdoutHandle.emit(
 					"sky://debug/consoleAppend",
-
 					json!({
 						"category": OutputBody
 					.and_then(|Body| Body.get("category"))
@@ -388,11 +362,9 @@ pub(crate) async fn Fn(
 				) {
 					dev_log!(
 						"exthost",
-
 						"warn: [DebugAdapter] consoleAppend emit failed for \
 						 session {}: {}",
 						StdoutSessionID,
-
 						Error
 					);
 				}
@@ -407,11 +379,8 @@ pub(crate) async fn Fn(
 
 		HandleAdapterExit(
 			&StdoutState,
-
 			&StdoutHandle,
-
 			StdoutIPC,
-
 			&StdoutSessionID,
 		)
 		.await;
@@ -421,17 +390,13 @@ pub(crate) async fn Fn(
 
 	if Hosted::Execution::Spawn::Owned(
 		Hosted::Execution::Lane::ExecutionLane::Background,
-
 		StdoutReader,
 	)
 	.is_err()
-
 	{
 		dev_log!(
 			"exthost",
-
 			"warn: [DebugAdapter] stdout reader unavailable for session {}",
-
 			SessionID
 		);
 	}
@@ -448,11 +413,8 @@ pub(crate) async fn Fn(
 		while let Ok(Some(Line)) = Lines.next_line().await {
 			dev_log!(
 				"exthost",
-
 				"[DebugAdapter] stderr session={}: {}",
-
 				StderrSessionID,
-
 				Line
 			);
 		}
@@ -460,30 +422,23 @@ pub(crate) async fn Fn(
 
 	if Hosted::Execution::Spawn::Owned(
 		Hosted::Execution::Lane::ExecutionLane::Background,
-
 		StderrDrain,
 	)
 	.is_err()
-
 	{
 		dev_log!(
 			"exthost",
-
 			"warn: [DebugAdapter] stderr drain unavailable for session {}",
-
 			SessionID
 		);
 	}
 
 	dev_log!(
 		"exthost",
-
 		"[DebugProvider] Spawned executable adapter for session '{}' pid={:?} \
 		 command={:?}",
 		SessionID,
-
 		PID,
-
 		Command
 	);
 
@@ -496,9 +451,7 @@ use Common::{
 	Environment::Requires::EnvironmentRequires as _,
 	Error::Common as Error_Common,
 };
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
 
 use crate::{

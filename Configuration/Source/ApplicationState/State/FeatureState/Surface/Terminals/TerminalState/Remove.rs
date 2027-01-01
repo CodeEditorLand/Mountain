@@ -1,10 +1,9 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::Remove: Remove
 
 impl TerminalsTerminalState {
-
 	/// Removes a terminal by its ID.
 	#[cfg(not(feature = "ReactorTerminalState"))]
-	pub fn Remove(&self, id:u64) {
+	pub fn Remove(&self, id: u64) {
 		let Guard = self.Inner.lock();
 
 		Guard.ActiveTerminals.remove(&id);
@@ -13,9 +12,7 @@ impl TerminalsTerminalState {
 
 		dev_log!(
 			"terminal",
-
 			"[TerminalState] Terminal removed with ID: {}",
-
 			id
 		);
 	}
@@ -30,12 +27,10 @@ impl TerminalsTerminalState {
 	/// `None` when it was absent; `DisposeTerminal` drops that handle to close
 	/// the PTY. The default mode signature returns `()`.
 	#[cfg(feature = "ReactorTerminalState")]
-	pub async fn Remove(&self, id:u64) -> Option<Arc<TerminalStateDTO>> {
+	pub async fn Remove(&self, id: u64) -> Option<Arc<TerminalStateDTO>> {
 		dev_log!(
 			"terminal",
-
 			"[TerminalState] Terminal removed with ID: {}",
-
 			id
 		);
 

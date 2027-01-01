@@ -2,14 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Admission::SessionAdmissionRow`: pure per-connection admission and cancellation table.
-//!   It bounds the number of admitted requests, keys each entry by the wire
-//!   `RequestIdentifier`, owns one `CancellationToken` per admitted request,
-//!   refuses duplicate ids, overflow and closed sessions, fires a known token
-//!   on `Cancel`, releases an entry on `Complete` and fires every token while
-//!   emptying the table on `Close`.
-//! - `Controller::SessionController` / `Controller::Run`: feature-on read pump for one
-//!   `open_stream` connection. It keeps reading `Envelope` frames while
+//! - `Admission::SessionAdmissionRow`: pure per-connection admission and
+//!   cancellation table. It bounds the number of admitted requests, keys each
+//!   entry by the wire `RequestIdentifier`, owns one `CancellationToken` per
+//!   admitted request, refuses duplicate ids, overflow and closed sessions,
+//!   fires a known token on `Cancel`, releases an entry on `Complete` and fires
+//!   every token while emptying the table on `Close`.
+//! - `Controller::SessionController` / `Controller::Run`: feature-on read pump
+//!   for one `open_stream` connection. It keeps reading `Envelope` frames while
 //!   admitted request and notification tasks run concurrently on the current
 //!   Tokio runtime, bounded by a `tokio::sync::Semaphore`. Request tasks own
 //!   their response send through the connection's bounded outbound sender;

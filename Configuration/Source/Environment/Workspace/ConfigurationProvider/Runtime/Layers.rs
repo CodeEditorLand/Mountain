@@ -3,27 +3,25 @@
 /// The five configuration layers, one per scope.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub(crate) struct Layers {
-
 	/// Generated model defaults.
-	pub Default:Value,
+	pub Default: Value,
 
 	/// User `settings.json`.
-	pub User:Value,
+	pub User: Value,
 
 	/// Workspace settings.
-	pub Workspace:Value,
+	pub Workspace: Value,
 
 	/// Workspace-folder `.vscode/settings.json`.
-	pub WorkspaceFolder:Value,
+	pub WorkspaceFolder: Value,
 
 	/// Process-local in-memory overrides.
-	pub Memory:Value,
+	pub Memory: Value,
 }
 
 impl Layers {
-
 	/// Returns the layer value for `Scope`.
-	pub(crate) fn For(&self, Scope:Scope) -> &Value {
+	pub(crate) fn For(&self, Scope: Scope) -> &Value {
 		match Scope {
 			Scope::Default => &self.Default,
 
@@ -40,15 +38,15 @@ impl Layers {
 	/// Normalizes every layer once (dotted keys become nested objects).
 	pub(crate) fn Normalized(&self) -> Layers {
 		Layers {
-			Default:NormalizeLayer(&self.Default),
+			Default: NormalizeLayer(&self.Default),
 
-			User:NormalizeLayer(&self.User),
+			User: NormalizeLayer(&self.User),
 
-			Workspace:NormalizeLayer(&self.Workspace),
+			Workspace: NormalizeLayer(&self.Workspace),
 
-			WorkspaceFolder:NormalizeLayer(&self.WorkspaceFolder),
+			WorkspaceFolder: NormalizeLayer(&self.WorkspaceFolder),
 
-			Memory:NormalizeLayer(&self.Memory),
+			Memory: NormalizeLayer(&self.Memory),
 		}
 	}
 
@@ -66,7 +64,11 @@ impl Layers {
 
 	/// Overlays the workspaceFolder layer and the in-memory layer on an
 	/// already merged base (the read path: global base + folder + memory).
-	pub(crate) fn Overlay(Base:&Value, Folder:&Value, Memory:&Value) -> Value {
+	pub(crate) fn Overlay(
+		Base: &Value,
+		Folder: &Value,
+		Memory: &Value,
+	) -> Value {
 		let mut Merged = match Base {
 			Value::Object(Object) => Object.clone(),
 
@@ -83,8 +85,7 @@ impl Layers {
 
 /// Normalizes one layer value: objects become nested settings trees, every
 /// other JSON value is returned unchanged.
-pub(crate) fn NormalizeLayer(Layer:&Value) -> Value {
-
+pub(crate) fn NormalizeLayer(Layer: &Value) -> Value {
 	match Layer {
 		Value::Object(Object) => Value::Object(NormalizeSettingsTree(Object)),
 
@@ -93,8 +94,7 @@ pub(crate) fn NormalizeLayer(Layer:&Value) -> Value {
 }
 
 /// Merges one raw layer into the accumulated tree after normalization.
-fn MergeLayer(Merged:&mut Map<String, Value>, Layer:&Value) {
-
+fn MergeLayer(Merged: &mut Map<String, Value>, Layer: &Value) {
 	if let Some(Object) = Layer.as_object() {
 		MergeSettingsTrees(Merged, &NormalizeSettingsTree(Object));
 	}

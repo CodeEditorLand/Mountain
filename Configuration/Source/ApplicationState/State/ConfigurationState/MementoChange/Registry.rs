@@ -28,14 +28,12 @@
 //!   delays the writer.
 
 use std::sync::{
-		Arc,
-		atomic::{AtomicU64, Ordering},
-	};
+	Arc,
+	atomic::{AtomicU64, Ordering},
+};
 
 use parking_lot::{Mutex, RwLock};
-
 use serde_json::Value;
-
 use bbtree::unsync::BBTreeMap;
 
 use super::{
@@ -56,67 +54,63 @@ pub type TargetCallback = Arc<dyn Fn(Scope) + Send + Sync>;
 
 /// One value-change listener entry.
 struct ValueListener {
-
 	/// Scope the listener filters on.
-	Scope:Scope,
+	Scope: Scope,
 
 	/// Optional key filter; `None` receives every key in the scope.
-	Key:Option<String>,
+	Key: Option<String>,
 
 	/// Invoked for each matching event.
-	Callback:ValueCallback,
+	Callback: ValueCallback,
 }
 
 /// One target-change listener entry.
 struct TargetListener {
-
 	/// Optional scope filter; `None` receives both scopes.
-	Scope:Option<Scope>,
+	Scope: Option<Scope>,
 
 	/// Invoked with the scope whose target metadata changed.
-	Callback:TargetCallback,
+	Callback: TargetCallback,
 }
 
 /// Shared per-`ConfigurationState` memento change registry.
 pub struct MementoChangeRegistryRow {
-
 	/// Next identifier handed to a listener, flush hook or subscription.
-	NextID:AtomicU64,
+	NextID: AtomicU64,
 
 	/// Value-change listeners keyed by subscription identifier.
-	ValueListeners:RwLock<BBTreeMap<u64, ValueListener>>,
+	ValueListeners: RwLock<BBTreeMap<u64, ValueListener>>,
 
 	/// Target-change listeners keyed by subscription identifier.
-	TargetListeners:RwLock<BBTreeMap<u64, TargetListener>>,
+	TargetListeners: RwLock<BBTreeMap<u64, TargetListener>>,
 
 	/// Storage-target metadata per scope and memento key.
-	Targets:RwLock<BBTreeMap<Scope, BBTreeMap<String, Target>>>,
+	Targets: RwLock<BBTreeMap<Scope, BBTreeMap<String, Target>>>,
 
 	/// Persistence flush hooks keyed by registration identifier.
-	FlushHooks:RwLock<BBTreeMap<u64, FlushHook::MementoChangeFlushHook>>,
+	FlushHooks: RwLock<BBTreeMap<u64, FlushHook::MementoChangeFlushHook>>,
 
 	/// Serializes read-modify-write mutations of the default-mode memento maps
 	/// so the old value recorded in a change event is the value the write
 	/// actually replaced. Never held while callbacks run.
-	MutationGate:Mutex<()>,
+	MutationGate: Mutex<()>,
 }
 
 impl MementoChangeRegistryRow {
-
 	/// Creates an empty registry.
 	pub fn new() -> Self {
 		Self {
-			NextID:AtomicU64::new(0),
+			NextID: AtomicU64::new(0),
 
-			ValueListeners:RwLock::new(BBTreeMap::new()),
+			ValueListeners: RwLock::new(BBTreeMap::new()),
 
-			TargetListeners:RwLock::new(BBTreeMap::new()),
+			TargetListeners: RwLock::new(BBTreeMap::new()),
 
-			Targets:RwLock::new(BBTreeMap::new()),
+			Targets: RwLock::new(BBTreeMap::new()),
 
-			FlushHooks:RwLock::new(BBTreeMap::new()),
+			FlushHooks: RwLock::new(BBTreeMap::new()),
 
-			MutationGate:Mutex::new(()),
+			MutationGate: Mutex::new(()),
 		}
 	}
 
@@ -130,7 +124,7 @@ impl MementoChangeRegistryRow {
 	/// concurrent writer cannot interleave between reading the old value and
 	/// applying the new one. Event publication happens after the gate is
 	/// released, so listener callbacks may safely re-enter the state.
-	pub(crate) fn Serialize<F, R>(&self, Work:F) -> R
+	pub(crate) fn Serialize<F, R>(&self, Work: F) -> R
 	where
 		F: FnOnce() -> R, {
 		let _Gate = self.MutationGate.lock();
@@ -142,11 +136,11 @@ impl MementoChangeRegistryRow {
 	pub fn SubscribeValue(
 		self: &Arc<Self>,
 
-		Scope:Scope,
+		Scope: Scope,
 
-		Key:Option<String>,
+		Key: Option<String>,
 
-		Callback:ValueCallback,
+		Callback: ValueCallback,
 	) -> Subscription {
 		let ID = self.Next();
 
@@ -162,9 +156,9 @@ impl MementoChangeRegistryRow {
 	pub fn SubscribeTarget(
 		self: &Arc<Self>,
 
-		Scope:Option<Scope>,
+		Scope: Option<Scope>,
 
-		Callback:TargetCallback,
+		Callback: TargetCallback,
 	) -> Subscription {
 		let ID = self.Next();
 
@@ -180,7 +174,7 @@ impl MementoChangeRegistryRow {
 	pub fn RegisterFlushHook(
 		self: &Arc<Self>,
 
-		Hook:FlushHook::MementoChangeFlushHook,
+		Hook: FlushHook::MementoChangeFlushHook,
 	) -> Subscription {
 		let ID = self.Next();
 
@@ -190,7 +184,7 @@ impl MementoChangeRegistryRow {
 	}
 
 	/// Removes the listener or hook registered under `ID`, if any.
-	pub fn Unsubscribe(&self, ID:u64) {
+	pub fn Unsubscribe(&self, ID: u64) {
 		let _ = self.ValueListeners.write().remove(&ID);
 
 		let _ = self.TargetListeners.write().remove(&ID);
@@ -202,7 +196,7 @@ impl MementoChangeRegistryRow {
 	pub fn FlushHooks(&self) -> Vec<FlushHook::MementoChangeFlushHook> {
 		let Hooks = self.FlushHooks.read();
 
-		let mut Entries:Vec<(u64, FlushHook::MementoChangeFlushHook)> =
+		let mut Entries: Vec<(u64, FlushHook::MementoChangeFlushHook)> =
 			Hooks.iter().map(|(ID, Hook)| (*ID, Arc::clone(Hook))).collect();
 
 		Entries.sort_by_key(|(ID, _)| *ID);
@@ -211,8 +205,8 @@ impl MementoChangeRegistryRow {
 	}
 
 	/// Publishes a value-change event to matching listeners.
-	pub fn Publish(&self, Change:Event) {
-		let Callbacks:Vec<ValueCallback> = {
+	pub fn Publish(&self, Change: Event) {
+		let Callbacks: Vec<ValueCallback> = {
 			self.ValueListeners
 				.read()
 				.values()
@@ -232,8 +226,8 @@ impl MementoChangeRegistryRow {
 	}
 
 	/// Publishes a target-change event for `Scope`.
-	pub fn PublishTarget(&self, Scope:Scope) {
-		let Callbacks:Vec<TargetCallback> = {
+	pub fn PublishTarget(&self, Scope: Scope) {
+		let Callbacks: Vec<TargetCallback> = {
 			self.TargetListeners
 				.read()
 				.values()
@@ -254,11 +248,11 @@ impl MementoChangeRegistryRow {
 	pub fn SetTarget(
 		&self,
 
-		Scope:Scope,
+		Scope: Scope,
 
-		Key:&str,
+		Key: &str,
 
-		Target:Option<Target>,
+		Target: Option<Target>,
 	) -> bool {
 		let mut Targets = self.Targets.write();
 
@@ -288,9 +282,9 @@ impl MementoChangeRegistryRow {
 	pub fn ReplaceTargets(
 		&self,
 
-		Scope:Scope,
+		Scope: Scope,
 
-		NewTargets:BBTreeMap<String, Target>,
+		NewTargets: BBTreeMap<String, Target>,
 	) {
 		let mut Targets = self.Targets.write();
 
@@ -302,7 +296,7 @@ impl MementoChangeRegistryRow {
 	}
 
 	/// Removes every target entry of `Scope`; returns whether any existed.
-	pub fn ClearTargets(&self, Scope:Scope) -> bool {
+	pub fn ClearTargets(&self, Scope: Scope) -> bool {
 		self.Targets
 			.write()
 			.remove(&Scope)
@@ -311,10 +305,10 @@ impl MementoChangeRegistryRow {
 
 	/// Returns the recorded target keys of `Scope` matching `Target`, sorted
 	/// ascending. Callers that need only live keys filter by storage presence.
-	pub fn KeysForTarget(&self, Scope:Scope, Target:Target) -> Vec<String> {
+	pub fn KeysForTarget(&self, Scope: Scope, Target: Target) -> Vec<String> {
 		let Targets = self.Targets.read();
 
-		let mut Keys:Vec<String> = Targets
+		let mut Keys: Vec<String> = Targets
 			.get(&Scope)
 			.map(|ScopeTargets| {
 				ScopeTargets
@@ -339,17 +333,17 @@ impl MementoChangeRegistryRow {
 	pub fn RecordSet(
 		&self,
 
-		Scope:Scope,
+		Scope: Scope,
 
-		Key:&str,
+		Key: &str,
 
-		Old:Option<Value>,
+		Old: Option<Value>,
 
-		New:Value,
+		New: Value,
 
-		Target:Option<Target>,
+		Target: Option<Target>,
 
-		External:bool,
+		External: bool,
 	) {
 		if Key == TargetKey::Const {
 			if Old.as_ref() == Some(&New) {
@@ -370,17 +364,11 @@ impl MementoChangeRegistryRow {
 		if Old.as_ref() != Some(&New) {
 			self.Publish(Event::New(
 				Scope,
-
 				Some(Key.to_string()),
-
 				Target,
-
 				External,
-
 				Old,
-
 				Some(New),
-
 				Kind::Set,
 			));
 		}
@@ -393,13 +381,13 @@ impl MementoChangeRegistryRow {
 	pub fn RecordClear(
 		&self,
 
-		Scope:Scope,
+		Scope: Scope,
 
-		Key:&str,
+		Key: &str,
 
-		Old:Option<Value>,
+		Old: Option<Value>,
 
-		External:bool,
+		External: bool,
 	) {
 		if Key == TargetKey::Const {
 			if Old.is_none() {
@@ -420,17 +408,11 @@ impl MementoChangeRegistryRow {
 		if let Some(OldValue) = Old {
 			self.Publish(Event::New(
 				Scope,
-
 				Some(Key.to_string()),
-
 				None,
-
 				External,
-
 				Some(OldValue),
-
 				None,
-
 				Kind::Clear,
 			));
 		}
@@ -445,21 +427,21 @@ impl MementoChangeRegistryRow {
 	pub fn RecordReplaceAll(
 		&self,
 
-		Scope:Scope,
+		Scope: Scope,
 
-		Old:&BBTreeMap<String, Value>,
+		Old: &BBTreeMap<String, Value>,
 
-		New:&BBTreeMap<String, Value>,
+		New: &BBTreeMap<String, Value>,
 
-		External:bool,
+		External: bool,
 	) {
-		let NewTargets:BBTreeMap<String, Target> = New
+		let NewTargets: BBTreeMap<String, Target> = New
 			.get(TargetKey::Const)
 			.map(ParseTargetMarkers)
 			.unwrap_or_default();
 
 		let TargetsChanged = {
-			let Eliminated:BBTreeMap<String, Target> =
+			let Eliminated: BBTreeMap<String, Target> =
 				self.Targets.read().get(&Scope).cloned().unwrap_or_default();
 
 			Eliminated
@@ -473,7 +455,7 @@ impl MementoChangeRegistryRow {
 			self.PublishTarget(Scope);
 		}
 
-		let mut Keys:Vec<&String> = Old.keys().chain(New.keys()).collect();
+		let mut Keys: Vec<&String> = Old.keys().chain(New.keys()).collect();
 
 		Keys.sort();
 
@@ -491,17 +473,11 @@ impl MementoChangeRegistryRow {
 					if OldValue.as_ref() != Some(NewValue) {
 						self.Publish(Event::New(
 							Scope,
-
 							Some(Key.clone()),
-
 							NewTargets.get(Key).copied(),
-
 							External,
-
 							OldValue,
-
 							Some(NewValue.clone()),
-
 							Kind::Set,
 						));
 					}
@@ -511,17 +487,11 @@ impl MementoChangeRegistryRow {
 					if OldValue.is_some() {
 						self.Publish(Event::New(
 							Scope,
-
 							Some(Key.clone()),
-
 							None,
-
 							External,
-
 							OldValue,
-
 							None,
-
 							Kind::Clear,
 						));
 					}
@@ -535,7 +505,12 @@ impl MementoChangeRegistryRow {
 	/// Target metadata is cleared; one target-change event is published when
 	/// metadata existed. One value event with `Key: None` and
 	/// `Kind: ClearAll` is published when the scope had entries.
-	pub fn RecordClearAll(&self, Scope:Scope, External:bool, HadEntries:bool) {
+	pub fn RecordClearAll(
+		&self,
+		Scope: Scope,
+		External: bool,
+		HadEntries: bool,
+	) {
 		if self.ClearTargets(Scope) {
 			self.PublishTarget(Scope);
 		}
@@ -543,17 +518,11 @@ impl MementoChangeRegistryRow {
 		if HadEntries {
 			self.Publish(Event::New(
 				Scope,
-
 				None,
-
 				None,
-
 				External,
-
 				None,
-
 				None,
-
 				Kind::ClearAll,
 			));
 		}
@@ -563,15 +532,15 @@ impl MementoChangeRegistryRow {
 /// Parses a VS Code `TARGET_KEY` marker value (JSON string or already-parsed
 /// JSON value) into key-to-target metadata. Invalid JSON or markers yield an
 /// empty map, matching VS Code's graceful `loadKeyTargets` fallback.
-fn ParseTargetMarkers(Marker:&Value) -> BBTreeMap<String, Target> {
-
-	let Parsed:Option<Value> = match Marker {
-		Value::String(Raw) => Hosted::Boundary::Decode::Fn(
-			Raw,
-
-			&Hosted::Boundary::Limit::Default(),
-		)
-		.ok(),
+fn ParseTargetMarkers(Marker: &Value) -> BBTreeMap<String, Target> {
+	let Parsed: Option<Value> = match Marker {
+		Value::String(Raw) => {
+			Hosted::Boundary::Decode::Fn(
+				Raw,
+				&Hosted::Boundary::Limit::Default(),
+			)
+			.ok()
+		},
 
 		Other => Some(Other.clone()),
 	};
@@ -587,7 +556,6 @@ fn ParseTargetMarkers(Marker:&Value) -> BBTreeMap<String, Target> {
 			.as_u64()
 			.and_then(|Number| u8::try_from(Number).ok())
 			.and_then(Target::FromMarker)
-
 		{
 			let _ = Targets.insert(Key, Target);
 		}

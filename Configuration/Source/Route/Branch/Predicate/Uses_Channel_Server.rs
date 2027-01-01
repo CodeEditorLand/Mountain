@@ -5,12 +5,11 @@
 /// workbench is not the legacy `Sky` bridge, which keeps
 /// `TauriMainProcessService`). The Vine gRPC transports (`VinegRPC` and
 /// `VinegRPCWeb`) do not use the R5 channel server.
-pub fn Fn(Route:&RouteRecordRow) -> bool {
-
+pub fn Fn(Route: &RouteRecordRow) -> bool {
 	matches!(
 		Route.Transport,
-
-		Transport::Enum::DimensionTransportEnum::TauriChannel | Transport::Enum::DimensionTransportEnum::TauriIPC
+		Transport::Enum::DimensionTransportEnum::TauriChannel
+			| Transport::Enum::DimensionTransportEnum::TauriIPC
 	) && Route.Workbench != Workbench::Enum::DimensionWorkbench::Sky
 }
 

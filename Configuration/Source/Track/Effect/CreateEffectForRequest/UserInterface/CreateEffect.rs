@@ -29,16 +29,15 @@
 /// `MethodName` is not matched.
 ///
 /// The returned effect resolves to the provider result or an error string.
-pub fn Fn<R:Runtime>(
-	MethodName:&str,
+pub fn Fn<R: Runtime>(
+	MethodName: &str,
 
-	Parameters:Value,
+	Parameters: Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		"UserInterface.ShowQuickPick" | "showQuickPick" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Provider::UserInterfaceProviderTrait> =
+				let provider: Arc<dyn Provider::UserInterfaceProviderTrait> =
 					run_time.Environment.Require();
 
 				let items = M!(Parameters
@@ -62,7 +61,6 @@ pub fn Fn<R:Runtime>(
 					Common::UserInterface::DTO::QuickPick::DTOQuickPick,
 				>(
 					&Parameters.get(1).cloned().unwrap_or(Value::Null),
-
 					"QuickPick::DTOQuickPick",
 				);
 
@@ -76,12 +74,14 @@ pub fn Fn<R:Runtime>(
 
 		"UserInterface.ShowInputBox" | "showInputBox" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Provider::UserInterfaceProviderTrait> =
+				let provider: Arc<dyn Provider::UserInterfaceProviderTrait> =
 					run_time.Environment.Require();
 
 				let options = super::Parameters::DialogOptionsOf::Fn::<
 					Common::UserInterface::DTO::InputBox::DTOInputBoxRowType,
-				>(&Parameters, "InputBox::DTOInputBoxRowType");
+				>(
+					&Parameters, "InputBox::DTOInputBoxRowType"
+				);
 
 				M!(provider
 					.ShowInputBox(options)
@@ -93,13 +93,14 @@ pub fn Fn<R:Runtime>(
 
 		"UserInterface.ShowOpenDialog" | "showOpenDialog" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Provider::UserInterfaceProviderTrait> =
+				let provider: Arc<dyn Provider::UserInterfaceProviderTrait> =
 					run_time.Environment.Require();
 
-				let options =
-					super::Parameters::DialogOptionsOf::Fn::<
-						Common::UserInterface::DTO::OpenDialog::DTOOpenDialog,
-					>(&Parameters, "OpenDialog::DTOOpenDialog");
+				let options = super::Parameters::DialogOptionsOf::Fn::<
+					Common::UserInterface::DTO::OpenDialog::DTOOpenDialog,
+				>(
+					&Parameters, "OpenDialog::DTOOpenDialog"
+				);
 
 				M!(provider
 					.ShowOpenDialog(options)
@@ -111,13 +112,14 @@ pub fn Fn<R:Runtime>(
 
 		"UserInterface.ShowSaveDialog" | "showSaveDialog" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Provider::UserInterfaceProviderTrait> =
+				let provider: Arc<dyn Provider::UserInterfaceProviderTrait> =
 					run_time.Environment.Require();
 
-				let options =
-					super::Parameters::DialogOptionsOf::Fn::<
-						Common::UserInterface::DTO::SaveDialog::DTOSaveDialog,
-					>(&Parameters, "SaveDialog::DTOSaveDialog");
+				let options = super::Parameters::DialogOptionsOf::Fn::<
+					Common::UserInterface::DTO::SaveDialog::DTOSaveDialog,
+				>(
+					&Parameters, "SaveDialog::DTOSaveDialog"
+				);
 
 				M!(provider
 					.ShowSaveDialog(options)
@@ -133,24 +135,21 @@ pub fn Fn<R:Runtime>(
 		// title.
 		"UserInterface.ShowMessage" | "showMessage" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Provider::UserInterfaceProviderTrait> =
+				let provider: Arc<dyn Provider::UserInterfaceProviderTrait> =
 					run_time.Environment.Require();
 
 				let (Severity_, Message, mut Options) = if Parameters
 					.is_object()
-
 				{
 					(
 						super::Mapping::SeverityOf::Fn(
 							Parameters.get("severity").unwrap_or(&Value::Null),
 						),
-
 						Parameters
 							.get("message")
 							.and_then(Value::as_str)
 							.unwrap_or("")
 							.to_string(),
-
 						Parameters
 							.get("options")
 							.cloned()
@@ -161,9 +160,7 @@ pub fn Fn<R:Runtime>(
 						super::Mapping::SeverityOf::Fn(
 							Parameters.get(0).unwrap_or(&Value::Null),
 						),
-
 						StringAt(&Parameters, 1),
-
 						Parameters.get(2).cloned().unwrap_or(Value::Null),
 					)
 				};
@@ -224,7 +221,7 @@ pub fn Fn<R:Runtime>(
 			let MethodNameOwned = MethodName.to_string();
 
 			effect!(run_time, {
-				let provider:Arc<dyn Provider::UserInterfaceProviderTrait> =
+				let provider: Arc<dyn Provider::UserInterfaceProviderTrait> =
 					run_time.Environment.Require();
 
 				let Message = StringAt(&Parameters, 0);
@@ -235,7 +232,7 @@ pub fn Fn<R:Runtime>(
 					_ => Severity::DTOSeverityEnum::Info,
 				};
 
-				let Items:Vec<Value> = Parameters
+				let Items: Vec<Value> = Parameters
 					.as_array()
 					.map(|Array| ActionTitles::Fn(&Array[1..]))
 					.unwrap_or_default();
@@ -283,9 +280,7 @@ pub fn Fn<R:Runtime>(
 
 				let _ = crate::IPC::SkyEmit::LogSkyEmit(
 					&run_time.Environment.ApplicationHandle,
-
 					"sky://progress/begin",
-
 					json!({
 						"cancellable": Cancellable,
 						"id": ID,
@@ -308,10 +303,8 @@ mod Test {
 	fn DialogOptionsOf_Deserializes_And_Falls_Back_To_Default() {
 		let Options = super::super::Parameters::DialogOptionsOf::Fn::<
 			Common::UserInterface::DTO::QuickPick::DTOQuickPick,
-
 		>(
 			&json!([{ "canPickMany": true, "title": "Pick" }]),
-
 			"QuickPick::DTOQuickPick",
 		)
 		.expect("object options");
@@ -323,10 +316,8 @@ mod Test {
 		// Malformed field types fall back to the DTO default.
 		let Fallback = super::super::Parameters::DialogOptionsOf::Fn::<
 			Common::UserInterface::DTO::QuickPick::DTOQuickPick,
-
 		>(
 			&json!([{ "canPickMany": "yes" }]),
-
 			"QuickPick::DTOQuickPick",
 		)
 		.expect("malformed object still yields a DTO");
@@ -336,7 +327,6 @@ mod Test {
 		assert!(
 			super::super::Parameters::DialogOptionsOf::Fn::<
 				Common::UserInterface::DTO::QuickPick::DTOQuickPick,
-
 			>(&json!(["not-an-object"]), "QuickPick::DTOQuickPick",)
 			.is_none()
 		);
@@ -348,21 +338,16 @@ mod Test {
 			super::super::Parameters::MessageCommandsOf::Fn(
 				&json!({ "commands": ["a", "b"] })
 			),
-
 			vec![json!("a"), json!("b")]
 		);
 
 		assert_eq!(
 			super::super::Parameters::MessageCommandsOf::Fn(&json!([
 				1,
-
 				"message",
-
 				{},
-
 				["x"]
 			])),
-
 			vec![json!("x")]
 		);
 

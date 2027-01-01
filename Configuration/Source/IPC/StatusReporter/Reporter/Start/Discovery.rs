@@ -20,8 +20,9 @@
 ///
 /// # Errors
 /// Never returns `Err`; the `Result` matches the Tauri command call shape.
-pub(crate) async fn Fn(Reporter:&StatusReporterReporter) -> Result<(), String> {
-
+pub(crate) async fn Fn(
+	Reporter: &StatusReporterReporter,
+) -> Result<(), String> {
 	dev_log!("lifecycle", "Starting periodic service discovery");
 
 	let Registry = Reporter.service_registry.read().await;
@@ -32,28 +33,31 @@ pub(crate) async fn Fn(Reporter:&StatusReporterReporter) -> Result<(), String> {
 
 	let Reporter = Clone::Fn(Reporter);
 
-	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-		let mut Interval =
-			tokio::time::interval(Duration::from_millis(Interval));
+	Hosted::Execution::Spawn::Owned(
+		Hosted::Execution::Lane::ExecutionLane::Background,
+		async move {
+			let mut Interval =
+				tokio::time::interval(Duration::from_millis(Interval));
 
-		loop {
-			Interval.tick().await;
+			loop {
+				Interval.tick().await;
 
-			match Discover::Service::Fn(&Reporter).await {
-				Ok(_) => {},
+				match Discover::Service::Fn(&Reporter).await {
+					Ok(_) => {},
 
-				Err(Error) => {
-					dev_log!(
-						"lifecycle",
-
-						"error: [StatusReporter] Periodic service discovery \
+					Err(Error) => {
+						dev_log!(
+							"lifecycle",
+							"error: [StatusReporter] Periodic service discovery \
 						 failed: {}",
-						Error
-					);
-				},
+							Error
+						);
+					},
+				}
 			}
-		}
-	}).expect("Hosted::Execution spawn requires a Tokio runtime");
+		},
+	)
+	.expect("Hosted::Execution spawn requires a Tokio runtime");
 
 	Ok(())
 }

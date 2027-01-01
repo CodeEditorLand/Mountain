@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::WebviewStateDTO::New: New
 
 impl SurfaceWebviewStateDTO {
-
 	/// Creates a new `Struct` with validation.
 	///
 	/// # Errors
@@ -9,25 +8,24 @@ impl SurfaceWebviewStateDTO {
 	/// Returns an error when `Handle`, `ViewType`, `SideCarIdentifier` or
 	/// `ExtensionIdentifier` exceeds 128 bytes, or `Title` exceeds 256 bytes.
 	pub fn New(
-		Handle:String,
+		Handle: String,
 
-		ViewType:String,
+		ViewType: String,
 
-		Title:String,
+		Title: String,
 
-		ContentOptions:DTO::WebviewDTORow,
+		ContentOptions: DTO::WebviewDTORow,
 
-		PanelOptions:Value,
+		PanelOptions: Value,
 
-		SideCarIdentifier:String,
+		SideCarIdentifier: String,
 
-		ExtensionIdentifier:String,
+		ExtensionIdentifier: String,
 	) -> Result<Self, String> {
 		// Validate handle length
 		if Handle.len() > MaxHandleLength {
 			return Err(format!(
 				"Handle exceeds maximum length of {} bytes",
-
 				MaxHandleLength
 			));
 		}
@@ -36,7 +34,6 @@ impl SurfaceWebviewStateDTO {
 		if ViewType.len() > MaxViewTypeLength {
 			return Err(format!(
 				"ViewType exceeds maximum length of {} bytes",
-
 				MaxViewTypeLength
 			));
 		}
@@ -45,7 +42,6 @@ impl SurfaceWebviewStateDTO {
 		if Title.len() > MaxTitleLength {
 			return Err(format!(
 				"Title exceeds maximum length of {} bytes",
-
 				MaxTitleLength
 			));
 		}
@@ -54,7 +50,6 @@ impl SurfaceWebviewStateDTO {
 		if SideCarIdentifier.len() > MaxSidecarIdentifierLength {
 			return Err(format!(
 				"SideCar identifier exceeds maximum length of {} bytes",
-
 				MaxSidecarIdentifierLength
 			));
 		}
@@ -63,7 +58,6 @@ impl SurfaceWebviewStateDTO {
 		if ExtensionIdentifier.len() > MaxExtensionIdentifierLength {
 			return Err(format!(
 				"Extension identifier exceeds maximum length of {} bytes",
-
 				MaxExtensionIdentifierLength
 			));
 		}
@@ -72,11 +66,11 @@ impl SurfaceWebviewStateDTO {
 			ContentOptions,
 			ExtensionIdentifier,
 			Handle,
-			HTML:String::new(),
-			IsActive:false,
-			IsVisible:false,
+			HTML: String::new(),
+			IsActive: false,
+			IsVisible: false,
 			PanelOptions,
-			Ready:false,
+			Ready: false,
 			SideCarIdentifier,
 			Title,
 			ViewType,
@@ -85,13 +79,10 @@ impl SurfaceWebviewStateDTO {
 }
 
 use Common::Webview::DTO;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::Value;
 
 use crate::ApplicationState::DTO::Surface::WebviewStateDTO::{
-	SurfaceWebviewStateDTO,
 	Support::{
 		MaxExtensionIdentifierLength::Const as MaxExtensionIdentifierLength,
 		MaxHandleLength::Const as MaxHandleLength,
@@ -99,4 +90,5 @@ use crate::ApplicationState::DTO::Surface::WebviewStateDTO::{
 		MaxTitleLength::Const as MaxTitleLength,
 		MaxViewTypeLength::Const as MaxViewTypeLength,
 	},
+	SurfaceWebviewStateDTO,
 };

@@ -23,26 +23,25 @@ use Reactor::Routing::Candidate;
 /// One merged endpoint row of the parity catalog.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Entry {
-
-	/// Canonical `Reactor::Routing::Endpoint::name` method, wire or event name.
-	pub endpoint:&'static str,
+	/// Canonical `Reactor::Routing::Endpoint::name` method, wire or event
+	/// name.
+	pub endpoint: &'static str,
 
 	/// Owning domain, namespace or generated source label.
-	pub owner:&'static str,
+	pub owner: &'static str,
 
 	/// Fact tables that contributed this endpoint.
-	pub sources:super::Source::Source,
+	pub sources: super::Source::Source,
 
 	/// Observable contract; descriptor contracts win over conservative ones.
-	pub contract:Reactor::Routing::Contract,
+	pub contract: Reactor::Routing::Contract,
 
 	/// Candidate routes in priority order, deduplicated by
 	/// `(route, implementation, capability)`.
-	pub candidates:Vec<Candidate>,
+	pub candidates: Vec<Candidate>,
 }
 
 impl Entry {
-
 	/// Whether the entry declares no usable route.
 	pub fn is_gap(&self) -> bool {
 		self.candidates.iter().all(|Candidate| Candidate.route.is_unavailable())

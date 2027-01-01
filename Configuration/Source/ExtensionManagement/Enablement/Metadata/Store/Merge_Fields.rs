@@ -2,13 +2,12 @@
 
 /// Merges `Fields` into one map entry, creating it when missing.
 pub(in crate::ExtensionManagement::Enablement::Metadata) fn Fn(
-	Entries:&mut Map<String, Value>,
+	Entries: &mut Map<String, Value>,
 
-	Key:&str,
+	Key: &str,
 
-	Fields:&Map<String, Value>,
+	Fields: &Map<String, Value>,
 ) -> Value {
-
 	let mut Merged = Entries.get(Key).cloned().unwrap_or_else(|| json!({}));
 
 	match Merged {
@@ -31,7 +30,6 @@ pub(in crate::ExtensionManagement::Enablement::Metadata) fn Fn(
 use std::{fs, path::PathBuf, sync::OnceLock};
 
 use parking_lot::Mutex;
-
 use serde_json::{Map, Value, json};
 
 use crate::{

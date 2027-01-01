@@ -2,16 +2,14 @@
 
 /// Handles the `webview` state commands (no `AppHandle` required).
 pub(crate) fn Fn(
-	Command:&str,
+	Command: &str,
 
-	Arguments:&[Value],
+	Arguments: &[Value],
 ) -> Option<Result<Value, String>> {
-
 	match Command {
 		"webview:setIgnoreMenuShortcuts" => {
 			super::super::Flags::Ignore_Menu_Shortcuts_Flag::Const.store(
 				Arguments.first().and_then(Value::as_bool).unwrap_or(false),
-
 				Ordering::Relaxed,
 			);
 
@@ -25,7 +23,6 @@ pub(crate) fn Fn(
 		"webview:setContextMenuVisible" => {
 			super::super::Flags::Context_Menu_Visible_Flag::Const.store(
 				Arguments.first().and_then(Value::as_bool).unwrap_or(false),
-
 				Ordering::Relaxed,
 			);
 
@@ -39,7 +36,6 @@ pub(crate) fn Fn(
 		"webview:showReference" => {
 			if let Ok(mut Guard) =
 				super::super::Flags::Reference_State::Fn().lock()
-
 			{
 				*Guard = Arguments.first().cloned();
 			}
@@ -54,7 +50,6 @@ pub(crate) fn Fn(
 		"webview:hideReference" => {
 			if let Ok(mut Guard) =
 				super::super::Flags::Reference_State::Fn().lock()
-
 			{
 				*Guard = None;
 			}
@@ -77,7 +72,6 @@ use std::sync::{
 };
 
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Emitter, Wry};
 
 use crate::dev_log;

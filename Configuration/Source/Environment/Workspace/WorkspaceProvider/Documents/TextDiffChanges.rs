@@ -13,15 +13,14 @@ pub(crate) fn Fn(
 	Modified:&[String],
 
 	IgnoreWhitespace:bool,
-) -> (Vec<Common::Workspace::DTO::TextDiff::TextDiffChange::TextDiffTextDiffChange>, bool) {
-
-	let Normalize = |Line:&String| {
+) -> (Vec<Common::Workspace::DTO::TextDiff::TextDiffChange::TextDiffTextDiffChange>, bool){
+	let Normalize = |Line: &String| {
 		if IgnoreWhitespace { Line.trim().to_string() } else { Line.clone() }
 	};
 
-	let A:Vec<String> = Original.iter().map(Normalize).collect();
+	let A: Vec<String> = Original.iter().map(Normalize).collect();
 
-	let B:Vec<String> = Modified.iter().map(Normalize).collect();
+	let B: Vec<String> = Modified.iter().map(Normalize).collect();
 
 	let (N, M) = (A.len(), B.len());
 
@@ -34,9 +33,7 @@ pub(crate) fn Fn(
 	let mut Suffix = 0usize;
 
 	while Suffix < N.saturating_sub(Prefix)
-
 		&& Suffix < M.saturating_sub(Prefix)
-
 		&& A[N - 1 - Suffix] == B[M - 1 - Suffix]
 	{
 		Suffix += 1;
@@ -149,7 +146,7 @@ pub(crate) fn Fn(
 mod Tests {
 	use super::Fn as TextDiffChanges;
 
-	fn Lines(Text:&str) -> Vec<String> {
+	fn Lines(Text: &str) -> Vec<String> {
 		Text.split('\n').map(str::to_string).collect()
 	}
 
@@ -266,4 +263,3 @@ use super::{
 	LineRange::Fn as LineRange,
 	TextDiffInnerChanges::Fn as TextDiffInnerChanges,
 };
-

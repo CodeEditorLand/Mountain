@@ -24,8 +24,7 @@
 //! - A missing `path` defaults to `""` (mechanism: `Parameters::Path::Fn`).
 
 /// List a directory as `{name, type}` records.
-pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
-
+pub async fn Fn(RequestID: u64, Params: Value) -> Response<GenericResponse> {
 	let Raw = super::super::ProviderForward::Text::Fn(&Params, false);
 
 	if let Some(Scheme) = Registry::Lookup::SchemeOf::Fn(&Raw) {
@@ -35,9 +34,7 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 			Err(Message) => {
 				return super::super::ProviderForward::ForwardError::Fn(
 					RequestID,
-
 					"fs.listDir",
-
 					Message,
 				);
 			},
@@ -45,7 +42,6 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 
 		return match Bridge::ReadDirectory::Fn(
 			&Registration,
-
 			super::super::ProviderForward::Resource::Fn(&Params, &Raw),
 		)
 		.await
@@ -62,9 +58,7 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 			Err(Message) => {
 				super::super::ProviderForward::ForwardError::Fn(
 					RequestID,
-
 					"fs.listDir",
-
 					Message,
 				)
 			},
@@ -75,14 +69,13 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 
 	match tokio::fs::read_dir(&Path).await {
 		Ok(mut Entries) => {
-			let mut Item:Vec<(String, u32)> = Vec::new();
+			let mut Item: Vec<(String, u32)> = Vec::new();
 
 			while let Ok(Some(Entry)) = Entries.next_entry().await {
 				match Entry.file_name().to_str() {
 					Some(Name) => {
 						Item.push((
 							Name.to_string(),
-
 							match Entry
 								.file_type()
 								.await
@@ -103,7 +96,7 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 			// deterministic across filesystems.
 			Item.sort_by(|A, B| A.0.cmp(&B.0));
 
-			let Item:Vec<Value> = Item
+			let Item: Vec<Value> = Item
 				.into_iter()
 				.map(
 					|(Name, FileType)| json!({ "name": Name, "type": FileType }),
@@ -116,9 +109,7 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 		Err(Error) => {
 			super::super::Err::Fn(
 				RequestID,
-
 				-32000,
-
 				format!("fs.listDir: {}", Error),
 			)
 		},
@@ -126,9 +117,7 @@ pub async fn Fn(RequestID:u64, Params:Value) -> Response<GenericResponse> {
 }
 
 use serde_json::{Value, json};
-
 use tonic::Response;
-
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::FileSystemProvider::{Bridge, Registry};

@@ -66,16 +66,13 @@
 /// non-bundled cache fails. A missing, stale, unreadable, unparseable,
 /// wrong-version or empty cache returns `Ok(None)` instead.
 pub async fn Fn(
-	BinaryDir:&PathBuf,
+	BinaryDir: &PathBuf,
 
-	ScanPaths:&[PathBuf],
+	ScanPaths: &[PathBuf],
 ) -> Result<
 	Option<BBTreeMap<String, ExtensionDescriptionStateDTO>>,
-
 	Error_Common::ErrorCommon,
-
 > {
-
 	// Probe 1: alongside the binary (dev / repo run).
 	let DevCachePath = BinaryDir.join("extensions.manifest.json");
 
@@ -93,9 +90,7 @@ pub async fn Fn(
 		} else {
 			dev_log!(
 				"extensions",
-
 				"[ExtensionCache] Cache not found at {}",
-
 				DevCachePath.display()
 			);
 
@@ -110,7 +105,7 @@ pub async fn Fn(
 			.await
 			.map_err(|_| {
 				Error_Common::ErrorCommon::Unknown {
-					Description:"cache stat failed".into(),
+					Description: "cache stat failed".into(),
 				}
 			})?
 			.modified()
@@ -122,11 +117,9 @@ pub async fn Fn(
 	if !IsBundled && Age > MaxCacheAge {
 		dev_log!(
 			"extensions",
-
 			"[ExtensionCache] Cache is stale ({:.0}s > {:.0}s), falling back \
 			 to live scan",
 			Age.as_secs_f32(),
-
 			MaxCacheAge.as_secs_f32()
 		);
 
@@ -137,9 +130,7 @@ pub async fn Fn(
 	let Bytes = M!(Take_Ok(tokio::fs::read(&CachePath).await, B, E, {
 		dev_log!(
 			"extensions",
-
 			"warn: [ExtensionCache] Read failed: {}; falling back to live scan",
-
 			E
 		);
 
@@ -152,9 +143,7 @@ pub async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"extensions",
-
 				"warn: [ExtensionCache] Parse error: {}; falling back to live scan",
-
 				Error
 			);
 
@@ -197,7 +186,6 @@ pub async fn Fn(
 	if Blob.version != 1 {
 		dev_log!(
 			"extensions",
-
 			"[ExtensionCache] Unsupported cache version {}; falling back to \
 			 live scan",
 			Blob.version
@@ -212,7 +200,6 @@ pub async fn Fn(
 	if Blob.extensions.is_empty() {
 		dev_log!(
 			"extensions",
-
 			"[ExtensionCache] Empty cache (count=0), falling back to live scan"
 		);
 
@@ -220,13 +207,13 @@ pub async fn Fn(
 	}
 
 	// --- Hydrate into ExtensionDescriptionStateDTO ---
-	let mut Map:BBTreeMap<String, ExtensionDescriptionStateDTO> =
+	let mut Map: BBTreeMap<String, ExtensionDescriptionStateDTO> =
 		BBTreeMap::with_capacity(Blob.extensions.len());
 
 	// Built-in entries record `extensions/<dir>`. The real extension root is
 	// whatever `ScanPathConfigure` resolved for this run, so the directory name
 	// is looked up under those roots instead of a hardcoded bundle layout.
-	let Resolve = |Builtin:bool, Recorded:&str| -> String {
+	let Resolve = |Builtin: bool, Recorded: &str| -> String {
 		let RecordedPath = PathBuf::from(Recorded);
 
 		match Builtin || !RecordedPath.is_absolute() {
@@ -270,9 +257,7 @@ pub async fn Fn(
 		// extensions through the cache and Cocoon init data.
 		if !Entry.builtin
 			&& Path::new(&Entry.path).is_absolute()
-
 			&& !IsWithinScanRoot(Path::new(&Entry.path), ScanPaths)
-
 		{
 			SkippedUserEntries += 1;
 
@@ -294,7 +279,6 @@ pub async fn Fn(
 		if !IncludeTestExtensions
 			&& Hosted::ExtensionManifest::IsTestOnlyExtension(
 				&Directory,
-
 				Common::Probe::ExtensionScan::Deny::TestOnlyExtensions::Const,
 			) {
 			SkippedTestOnlyEntries += 1;
@@ -307,9 +291,7 @@ pub async fn Fn(
 		// once through the shared owner; a foreign schema is not trusted.
 		let Parsed = match Entry.normalized.as_ref() {
 			Some(Row)
-
 				if Row.get("schema").and_then(Value::as_str)
-
 					== Some(Hosted::ExtensionManifest::Schema) =>
 			{
 				match Hosted::ExtensionManifest::ParseNormalized(Row) {
@@ -320,7 +302,6 @@ pub async fn Fn(
 
 						dev_log!(
 							"extensions",
-
 							"warn: [ExtensionCache] Skipped row '{}' with an \
 							 invalid normalized manifest",
 							ExtID
@@ -342,7 +323,6 @@ pub async fn Fn(
 
 						dev_log!(
 							"extensions",
-
 							"warn: [ExtensionCache] Skipped row '{}' without a \
 						 Land.ExtensionManifest/1 normalized row or legacy \
 						 manifest",
@@ -374,7 +354,7 @@ pub async fn Fn(
 		// Identity, entries, normalized activation events, contribution rows
 		// and every manifest metadata field come from the one shared
 		// parser/normalizer; discovery metadata stays at its neutral default.
-		let mut DTO:ExtensionDescriptionStateDTO =
+		let mut DTO: ExtensionDescriptionStateDTO =
 			ExtensionDescriptionStateDTO::ProjectManifest(&Parsed);
 
 		DTO.Identifier = serde_json::json!({ "value": ExtID });
@@ -398,7 +378,6 @@ pub async fn Fn(
 	if SkippedUserEntries > 0 {
 		dev_log!(
 			"extensions",
-
 			"[ExtensionCache] Skipped {} cached non-builtin extension(s) \
 			 outside the configured scan paths",
 			SkippedUserEntries
@@ -408,7 +387,6 @@ pub async fn Fn(
 	if SkippedTestOnlyEntries > 0 {
 		dev_log!(
 			"extensions",
-
 			"[ExtensionCache] Skipped {} cached test-only extension(s) while \
 			 the Test switch is off",
 			SkippedTestOnlyEntries
@@ -418,7 +396,6 @@ pub async fn Fn(
 	if SkippedInvalidRows > 0 {
 		dev_log!(
 			"extensions",
-
 			"[ExtensionCache] Skipped {} cache row(s) without a valid \
 			 Land.ExtensionManifest/1 boundary or legacy manifest",
 			SkippedInvalidRows
@@ -427,15 +404,10 @@ pub async fn Fn(
 
 	dev_log!(
 		"extensions",
-
 		"[ExtensionCache] Loaded {} extensions from {} cache ({} bytes{})",
-
 		Map.len(),
-
 		if IsBundled { "bundled" } else { "dev" },
-
 		Bytes.len(),
-
 		if IsBundled {
 			String::new()
 		} else {
@@ -450,15 +422,13 @@ pub async fn Fn(
 /// roots. Both sides go through `Hosted::File::Canonical`, which resolves
 /// existing paths and simplifies a safe Windows verbatim prefix so slash styles
 /// and verbatim prefixes compare consistently.
-fn IsWithinScanRoot(Candidate:&Path, ScanPaths:&[PathBuf]) -> bool {
-
+fn IsWithinScanRoot(Candidate: &Path, ScanPaths: &[PathBuf]) -> bool {
 	let ResolvedCandidate = Hosted::File::Canonical::Fn(Candidate);
 
 	ScanPaths.iter().any(|Root| {
 		let ResolvedRoot = Hosted::File::Canonical::Fn(Root);
 
 		ResolvedCandidate.starts_with(&ResolvedRoot)
-
 			&& ResolvedCandidate != ResolvedRoot
 	})
 }
@@ -472,13 +442,15 @@ mod MaxCacheAge;
 #[cfg(test)]
 mod Test;
 
-use std::{path::{Path, PathBuf}, time::Duration};
+use std::{
+	path::{Path, PathBuf},
+	time::Duration,
+};
 
 use Common::Error::Common as Error_Common;
-
 use serde::Deserialize;
-
 use serde_json::Value;
+use bbtree::unsync::BBTreeMap;
 
 use crate::{
 	ApplicationState::{
@@ -487,5 +459,3 @@ use crate::{
 	},
 	dev_log,
 };
-
-use bbtree::unsync::BBTreeMap;

@@ -3,14 +3,13 @@
 /// Builds the `folderQueries` array the ext host's file/text search managers
 /// expect from the shared `SearchOptions` and optional per-folder encoding.
 pub(crate) fn Fn(
-	Environment:&MountainEnvironment,
+	Environment: &MountainEnvironment,
 
 	Options:&Common::Workspace::DTO::Search::SearchOptions::SearchSearchOptions,
 
-	Encoding:Option<&str>,
+	Encoding: Option<&str>,
 ) -> Vec<Value> {
-
-	let Folders:Vec<Url> = match Options.Folder.trim() {
+	let Folders: Vec<Url> = match Options.Folder.trim() {
 		"" => {
 			Environment
 				.ApplicationState
@@ -50,7 +49,6 @@ pub(crate) fn Fn(
 					.as_object()
 					.map(|Map| Map.is_empty())
 					.unwrap_or(true)
-
 				{
 					Object
 						.insert("includePattern".to_string(), Includes.clone());
@@ -60,17 +58,14 @@ pub(crate) fn Fn(
 					.as_object()
 					.map(|Map| Map.is_empty())
 					.unwrap_or(true)
-
 				{
 					Object.insert(
 						"excludePattern".to_string(),
-
 						json!([{ "pattern": Excludes }]),
 					);
 				}
 
 				if let Some(Encoding) = Encoding.filter(|Text| !Text.is_empty())
-
 				{
 					Object.insert("fileEncoding".to_string(), json!(Encoding));
 				}
@@ -125,4 +120,3 @@ use crate::{
 use super::SearchFolderComponents::Fn as SearchFolderComponents;
 
 use super::SearchGlobMap::Fn as SearchGlobMap;
-

@@ -20,11 +20,10 @@
 ///
 /// Returns `Err` when the provider fails to hide the terminal.
 pub async fn Fn(
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	let TerminalID = ArgU64(&Arguments, 0);
 
 	M!(RunTime

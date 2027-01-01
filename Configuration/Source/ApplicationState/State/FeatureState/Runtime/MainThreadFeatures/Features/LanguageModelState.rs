@@ -2,54 +2,53 @@
 
 /// Language-model and tool registries.
 pub struct FeaturesLanguageModelState {
-
 	/// Vendor -> provider registration.
-	pub Providers:Registry,
+	pub Providers: Registry,
 
 	/// Tool id -> tool registration.
-	pub Tools:Registry,
+	pub Tools: Registry,
 
 	/// Embedding-provider handle -> registration.
-	pub EmbeddingProviders:Registry,
+	pub EmbeddingProviders: Registry,
 
 	/// AI embedding-vector provider handle -> registration.
-	pub AIEmbeddingVectorProviders:Registry,
+	pub AIEmbeddingVectorProviders: Registry,
 
 	/// Related-information-provider handle -> registration.
-	pub RelatedInformationProviders:Registry,
+	pub RelatedInformationProviders: Registry,
 
 	/// Settings-search-provider handle -> registration.
-	pub SettingsSearchProviders:Registry,
+	pub SettingsSearchProviders: Registry,
 
 	/// File-ignore-provider handle -> registration.
-	pub FileIgnoreProviders:Registry,
+	pub FileIgnoreProviders: Registry,
 
 	/// Chat request id -> `{ from, modelId, messages, options, status }`.
-	pub ChatRequests:Registry,
+	pub ChatRequests: Registry,
 
 	/// Chat request id -> array of streamed response parts.
-	pub Responses:Registry,
+	pub Responses: Registry,
 
 	/// Tool call id -> `{ toolId, parameters, progress, result }`.
-	pub ToolInvocations:Registry,
+	pub ToolInvocations: Registry,
 
 	/// Vendor/model selection -> selected model descriptors.
-	pub SelectedModels:Registry,
+	pub SelectedModels: Registry,
 
 	/// Embedding model -> computed embeddings.
-	pub Embeddings:Registry,
+	pub Embeddings: Registry,
 
 	/// Related-information type -> computed information.
-	pub RelatedInformation:Registry,
+	pub RelatedInformation: Registry,
 
 	/// Settings-search handle -> array of search results.
-	pub SettingsSearchResults:Registry,
+	pub SettingsSearchResults: Registry,
 
 	/// Language-model proxy provider handle -> `{ handle, sidecar }`.
-	pub ProxyProviders:Registry,
+	pub ProxyProviders: Registry,
 
 	/// MCP server-definition provider id -> `{ providerId, handle, sidecar }`.
-	pub MCPServerDefinitionProviders:Registry,
+	pub MCPServerDefinitionProviders: Registry,
 }
 
 pub mod ImplDefault;
@@ -58,7 +57,6 @@ pub mod ImplDefault;
 /// `ReactorMainThread`).
 #[cfg(feature = "ReactorMainThread")]
 pub mod Reactor;
-
 
 use std::sync::atomic::AtomicU64;
 

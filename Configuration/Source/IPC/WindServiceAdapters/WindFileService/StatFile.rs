@@ -1,5 +1,4 @@
 impl WindServiceAdaptersWindFileService {
-
 	/// Returns the stat result for `path` as JSON.
 	///
 	/// # Errors
@@ -8,13 +7,13 @@ impl WindServiceAdaptersWindFileService {
 	pub async fn StatFile(
 		&self,
 
-		path:String,
+		path: String,
 	) -> Result<serde_json::Value, String> {
 		Ok(json!(
 			self.reader
 				.StatFile(&PathBuf::from(path))
 				.await
-				.map_err(|e:Error_Common::ErrorCommon| e.to_string())?
+				.map_err(|e: Error_Common::ErrorCommon| e.to_string())?
 		))
 	}
 }

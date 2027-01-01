@@ -11,12 +11,13 @@
 
 /// Saves the document at `URI` through the document provider.
 pub(in super::super) async fn Fn(
-	run_time:&std::sync::Arc<crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime>,
+	run_time: &std::sync::Arc<
+		crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime,
+	>,
 
-	URI:Url,
+	URI: Url,
 ) -> Result<Value, String> {
-
-	let document_provider:Arc<dyn Document::Provider::DocumentProviderTrait> =
+	let document_provider: Arc<dyn Document::Provider::DocumentProviderTrait> =
 		run_time.Environment.Require();
 
 	M!(document_provider
@@ -33,7 +34,5 @@ use Common::{
 	Document::Provider::DocumentProviderTrait as _,
 	Environment::Requires::EnvironmentRequires as _,
 };
-
 use serde_json::{Value, json};
-
 use url::Url;

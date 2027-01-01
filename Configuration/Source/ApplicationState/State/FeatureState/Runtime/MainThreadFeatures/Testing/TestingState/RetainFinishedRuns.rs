@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Testing::TestingState::RetainFinishedRuns: RetainFinishedRuns
 
 impl TestingTestingState {
-
 	/// Prunes the oldest finished test runs so at most `MaxFinishedRuns`
 	/// remain, removing each pruned run's outputs, coverage and messages too.
 	///
@@ -10,7 +9,7 @@ impl TestingTestingState {
 	/// touched.
 	#[cfg(not(feature = "ReactorMainThread"))]
 	pub fn RetainFinishedRuns(&self) {
-		let mut Finished:Vec<(u64, String)> = self
+		let mut Finished: Vec<(u64, String)> = self
 			.Runs
 			.Keys()
 			.into_iter()
@@ -20,7 +19,6 @@ impl TestingTestingState {
 				if !(Run.get("finishedAt").is_some()
 					|| matches!(
 						Run.get("status").and_then(Value::as_str).unwrap_or(""),
-
 						"passed" | "failed" | "skipped" | "errored"
 					)) {
 					return None;
@@ -59,7 +57,7 @@ impl TestingTestingState {
 	/// and messages are gone from the published snapshots on return.
 	#[cfg(feature = "ReactorMainThread")]
 	pub async fn RetainFinishedRuns(&self) {
-		let mut Finished:Vec<(u64, String)> = self
+		let mut Finished: Vec<(u64, String)> = self
 			.Runs
 			.Keys()
 			.into_iter()
@@ -69,7 +67,6 @@ impl TestingTestingState {
 				if !(Run.get("finishedAt").is_some()
 					|| matches!(
 						Run.get("status").and_then(Value::as_str).unwrap_or(""),
-
 						"passed" | "failed" | "skipped" | "errored"
 					)) {
 					return None;
@@ -103,7 +100,6 @@ impl TestingTestingState {
 		}
 	}
 }
-
 
 use std::sync::atomic::AtomicU64;
 

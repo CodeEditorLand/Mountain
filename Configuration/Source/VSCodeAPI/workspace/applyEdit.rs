@@ -11,9 +11,9 @@
 //!   [...]}]` or `[uri, edits]`) and returns the relay instruction
 //!   `{"event":"sky://editor/applyEdits","payload":{"edits":edits,"uri":uri}}`;
 //!   a missing URI becomes `""` and a missing edit list becomes `[]`.
-//! - `workspaceapplyEdit` (`ImplSurface`) implements `Surface::Projection::Contract::Surface`
-//!   under `Surface_Generated`: `Handle(Args)` delegates to
-//!   `Effect::Relay::Fn`.
+//! - `workspaceapplyEdit` (`ImplSurface`) implements
+//!   `Surface::Projection::Contract::Surface` under `Surface_Generated`:
+//!   `Handle(Args)` delegates to `Effect::Relay::Fn`.
 //! - Refuses non-JSON `Args` with `Invalid_Args:` (mechanism: `Result`).
 //!
 //! ## Limits

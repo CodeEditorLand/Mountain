@@ -1,10 +1,9 @@
 impl SecurityPermissionManager {
-
 	/// Get permissions for a role
 	pub(in crate::IPC::TauriIPCServer) async fn GetRolePermissions(
 		&self,
 
-		role_name:&str,
+		role_name: &str,
 	) -> Vec<String> {
 		M!(self
 			.roles

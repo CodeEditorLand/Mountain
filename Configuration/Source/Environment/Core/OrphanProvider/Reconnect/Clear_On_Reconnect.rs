@@ -8,8 +8,7 @@
 /// providers; any entry still present here belongs to the dead host. The
 /// legacy scheme-keyed `Feature.ExternalURIOpeners` mirror is cleared too so a
 /// stale opener cannot survive a reconnect after `URIOpeners` is emptied.
-pub async fn Fn(Environment:&MountainEnvironment) {
-
+pub async fn Fn(Environment: &MountainEnvironment) {
 	let Services = &Environment.ApplicationState.Feature.MainThread.Services;
 
 	crate::MainThreadWrite!(Services.URIOpeners, Clear());
@@ -29,15 +28,13 @@ pub async fn Fn(Environment:&MountainEnvironment) {
 	let Registration =
 		&Environment.ApplicationState.Extension.ProviderRegistration;
 
-	let mut DecorationHandles:Vec<u64> = Vec::new();
+	let mut DecorationHandles: Vec<u64> = Vec::new();
 
 	let _ = Registration.LanguageProviders.scan::<u64, ()>(
 		..,
-
 		|Handle, Provider| {
 			if matches!(
 				&Provider.ProviderType,
-
 				ProviderType::DTOProviderType::FileDecoration
 			) {
 				DecorationHandles.push(*Handle);
@@ -57,13 +54,9 @@ pub async fn Fn(Environment:&MountainEnvironment) {
 }
 
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
-
 use Common::{
 	Decoration,
 	Error::Common as Error_Common,

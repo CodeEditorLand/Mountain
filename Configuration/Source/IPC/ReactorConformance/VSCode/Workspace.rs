@@ -25,26 +25,20 @@
 //!   diagnostics suite whose entries re-emit these real checks' verdicts.
 
 use Reactor::Conformance::{Check, Suite};
-
 use serde_json::json;
-
 use url::Url;
 
 use crate::{
 	ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO,
 	Environment::Workspace::ConfigurationProvider::Loading::Paths::FolderContainingResource,
 };
-
 use super::Check::Fn as Verify;
 
 /// Builds one workspace-folder DTO rooted at `file:///src/<Name>`.
-fn Folder(Name:&str, Index:usize) -> WorkSpaceFolderStateDTO {
-
+fn Folder(Name: &str, Index: usize) -> WorkSpaceFolderStateDTO {
 	WorkSpaceFolderStateDTO::New(
 		Url::parse(&format!("file:///src/{Name}")).expect("folder URI"),
-
 		Name.to_string(),
-
 		Index,
 	)
 	.expect("folder DTO")
@@ -52,12 +46,11 @@ fn Folder(Name:&str, Index:usize) -> WorkSpaceFolderStateDTO {
 
 /// Builds the `VSCode::Workspace` behavioural suite.
 pub fn Fn() -> Suite {
-
 	let Family = "VSCode::Workspace";
 
 	let Get_Folder = "VSCode::Workspace::getFolder";
 
-	let mut Checks:Vec<Check> = vec![
+	let mut Checks: Vec<Check> = vec![
 		// Oracle: vs/platform/workspace/test/common/workspace.test.ts:32-39
 		// (getFolder returns the folder with the given URI).
 		Verify("exact-uri", Get_Folder, Family, || {
@@ -68,14 +61,12 @@ pub fn Fn() -> Suite {
 
 			let Found = FolderContainingResource::Fn(
 				&Folders,
-
 				Some(&json!(Target.URI.as_str())),
 			)
 			.expect("the exact folder URI must resolve");
 
 			assert_eq!(Found.URI, Target.URI);
 		}),
-
 		// Oracle: workspace.test.ts:41-48 (a resource below a folder resolves
 		// to that folder).
 		Verify("nested-resource", Get_Folder, Family, || {
@@ -84,18 +75,15 @@ pub fn Fn() -> Suite {
 
 			let Found = FolderContainingResource::Fn(
 				&Folders,
-
 				Some(&json!("file:///src/test/a")),
 			)
 			.expect("a resource inside the test folder must resolve");
 
 			assert_eq!(
 				Found.URI,
-
 				Url::parse("file:///src/test").expect("folder URI")
 			);
 		}),
-
 		// Oracle: workspace.test.ts:109-116 (getFolder returns the closest
 		// folder when the URI is a subpath).
 		Verify("closest-folder", Get_Folder, Family, || {
@@ -104,18 +92,15 @@ pub fn Fn() -> Suite {
 
 			let Found = FolderContainingResource::Fn(
 				&Folders,
-
 				Some(&json!("file:///src/test/a")),
 			)
 			.expect("the containing test folder must resolve");
 
 			assert_eq!(
 				Found.URI,
-
 				Url::parse("file:///src/test").expect("folder URI")
 			);
 		}),
-
 		// Oracle: workspace.test.ts:118-125 (a query on the resource URI does
 		// not prevent folder resolution).
 		Verify("query-uri-resolves-to-folder", Get_Folder, Family, || {
@@ -124,18 +109,15 @@ pub fn Fn() -> Suite {
 
 			let Found = FolderContainingResource::Fn(
 				&Folders,
-
 				Some(&json!("file:///src/test/a?somequery")),
 			)
 			.expect("a query URI below the test folder must resolve");
 
 			assert_eq!(
 				Found.URI,
-
 				Url::parse("file:///src/test").expect("folder URI")
 			);
 		}),
-
 		// Oracle: workspace.test.ts:127-133 (a URI outside every folder
 		// returns no folder).
 		Verify("outside-every-folder-is-none", Get_Folder, Family, || {
@@ -143,13 +125,11 @@ pub fn Fn() -> Suite {
 
 			let Found = FolderContainingResource::Fn(
 				&Folders,
-
 				Some(&json!("file:///src/main/a")),
 			);
 
 			assert!(
 				Found.is_none(),
-
 				"a resource outside every workspace folder must not resolve, got {Found:?}"
 			);
 		}),
@@ -168,11 +148,8 @@ pub fn Fn() -> Suite {
 
 		Checks.push(Verify(
 			"folder-delta-reports-uri-membership",
-
 			"VSCode::Workspace::WorkspaceState",
-
 			Family,
-
 			|| {
 				let State = WorkspaceState::default();
 
@@ -188,14 +165,12 @@ pub fn Fn() -> Suite {
 					let (Added, Removed) = State
 						.SetWorkSpaceFoldersReturnDelta(vec![
 							Folder("test1", 0),
-
 							Folder("test2", 1),
 						])
 						.await;
 
 					assert_eq!(
 						Added,
-
 						vec![Folder("test1", 0), Folder("test2", 1)]
 					);
 
@@ -208,7 +183,6 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						Removed,
-
 						vec![Folder("test1", 0), Folder("test2", 1)]
 					);
 
@@ -236,11 +210,8 @@ pub fn Fn() -> Suite {
 	// fall back to the folder basename and indexes are sequential).
 	Checks.push(Verify(
 		"toWorkspaceFolders-relative-resolution-and-dedupe",
-
 		"VSCode::Workspace::toWorkspaceFolders",
-
 		Family,
-
 		|| {
 			let Config = Url::parse("file:///src/test.code-workspace")
 				.expect("config URI");
@@ -264,7 +235,7 @@ pub fn Fn() -> Suite {
 					&Config,
 				);
 
-			let Resolved:Vec<(&str, &str, usize)> = Actual
+			let Resolved: Vec<(&str, &str, usize)> = Actual
 				.iter()
 				.map(|Folder| {
 					(Folder.URI.as_str(), Folder.Name.as_str(), Folder.Index)
@@ -273,12 +244,9 @@ pub fn Fn() -> Suite {
 
 			assert_eq!(
 				Resolved,
-
 				vec![
 					("file:///src/test2", "test2", 0),
-
 					("file:///src/test3", "noName", 1),
-
 					("file:///src/test1", "test1", 2),
 				]
 			);
@@ -290,11 +258,8 @@ pub fn Fn() -> Suite {
 	// workspace file has no scope).
 	Checks.push(Verify(
 		"getWorkspaceScope-workspace-file-or-folder-or-empty",
-
 		"VSCode::Workspace::getWorkspaceScope",
-
 		Family,
-
 		|| {
 			let Single = Url::parse("file:///src/folder").expect("folder URI");
 

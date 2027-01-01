@@ -5,13 +5,12 @@
 /// Returns a string error for an unknown command, a malformed request or a
 /// provider failure.
 pub async fn Fn(
-	Transport:&dyn RendererTransport,
+	Transport: &dyn RendererTransport,
 
-	Command:&str,
+	Command: &str,
 
-	Arg:&Value,
+	Arg: &Value,
 ) -> Result<Outcome, String> {
-
 	match Command {
 		"getValue" => {
 			let Key = Key_Of(Arg)?;
@@ -26,8 +25,8 @@ pub async fn Fn(
 				})?;
 
 			Ok(Outcome {
-				Value:Stored.unwrap_or(Value::Null),
-				Changes:Vec::new(),
+				Value: Stored.unwrap_or(Value::Null),
+				Changes: Vec::new(),
 			})
 		},
 
@@ -36,7 +35,7 @@ pub async fn Fn(
 
 			let State = M!((Provider.GetAllStorage(Global_Scope(Arg)).await) |> Context("Failed to read storage items"))?;
 
-			let Tuples:Vec<Value> = State
+			let Tuples: Vec<Value> = State
 				.as_object()
 				.map(|Object| {
 					Object
@@ -46,7 +45,7 @@ pub async fn Fn(
 				})
 				.unwrap_or_default();
 
-			Ok(Outcome { Value:json!(Tuples), Changes:Vec::new() })
+			Ok(Outcome { Value: json!(Tuples), Changes: Vec::new() })
 		},
 
 		"updateItems" => {
@@ -54,7 +53,7 @@ pub async fn Fn(
 
 			let Is_Global = Global_Scope(Arg);
 
-			let mut Changes:Vec<(String, Option<Value>)> = Vec::new();
+			let mut Changes: Vec<(String, Option<Value>)> = Vec::new();
 
 			if let Some(Insert) = Arg.get("insert").and_then(Value::as_array) {
 				for Entry in Insert {
@@ -79,9 +78,7 @@ pub async fn Fn(
 					Provider
 						.UpdateStorageValue(
 							Is_Global,
-
 							Key.clone(),
-
 							Some(Value.clone()),
 						)
 						.await
@@ -114,7 +111,7 @@ pub async fn Fn(
 				}
 			}
 
-			Ok(Outcome { Value:Value::Null, Changes })
+			Ok(Outcome { Value: Value::Null, Changes })
 		},
 
 		"compareAndSwap" => {
@@ -134,12 +131,11 @@ pub async fn Fn(
 
 			if Current
 				!= Arg.get("expectedValue").cloned().unwrap_or(Value::Null)
-
 			{
 				return Ok(Outcome {
-					Value:json!({ "currentValue": Current, "swapped": false }),
+					Value: json!({ "currentValue": Current, "swapped": false }),
 
-					Changes:Vec::new(),
+					Changes: Vec::new(),
 				});
 			}
 
@@ -148,9 +144,7 @@ pub async fn Fn(
 			Provider
 				.UpdateStorageValue(
 					Is_Global,
-
 					Key.clone(),
-
 					match New_Value.clone() {
 						Value::Null => None,
 
@@ -169,7 +163,7 @@ pub async fn Fn(
 			};
 
 			Ok(Outcome {
-				Value:json!({ "currentValue": New_Value, "swapped": true }),
+				Value: json!({ "currentValue": New_Value, "swapped": true }),
 
 				Changes,
 			})
@@ -178,23 +172,20 @@ pub async fn Fn(
 		"optimize" => {
 			DispatchRendererMethod::Fn(
 				Transport,
-
 				Store::Foundation::Vocabulary::IPC::Storage_Optimize
 					.to_string(),
-
 				Value::Array(Vec::new()),
-
 				None,
 			)
 			.await?;
 
-			Ok(Outcome { Value:Value::Null, Changes:Vec::new() })
+			Ok(Outcome { Value: Value::Null, Changes: Vec::new() })
 		},
 
-		"isUsed" => Ok(Outcome { Value:json!(false), Changes:Vec::new() }),
+		"isUsed" => Ok(Outcome { Value: json!(false), Changes: Vec::new() }),
 
 		"getFallbackApplicationStorageItems" => {
-			Ok(Outcome { Value:json!([]), Changes:Vec::new() })
+			Ok(Outcome { Value: json!([]), Changes: Vec::new() })
 		},
 
 		Other => Err(format!("Method not found: storage.{Other}")),
@@ -206,9 +197,7 @@ use Common::{
 	Storage,
 	Storage::Provider::StorageProviderTrait as _,
 };
-
 use serde_json::{Value, json};
-
 use tauri::Manager;
 
 use crate::{

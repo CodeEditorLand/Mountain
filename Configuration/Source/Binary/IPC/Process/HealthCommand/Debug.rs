@@ -22,9 +22,8 @@
 /// Does not currently return `Err`.
 #[tauri::command]
 pub async fn cocoon_debug_service_health(
-	app_handle:tauri::AppHandle,
+	app_handle: tauri::AppHandle,
 ) -> Result<bool, String> {
-
 	match Vine::Client::Connection::IsClientConnected::Fn("cocoon-main") {
 		true => Ok(true),
 

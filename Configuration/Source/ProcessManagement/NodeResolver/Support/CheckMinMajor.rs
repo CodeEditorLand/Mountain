@@ -14,26 +14,23 @@
 //! - Does not warn when `Require` itself is unparseable; it falls back to 20.
 
 /// Warns when `VersionString` has a major version below `Require`.
-pub fn Fn(VersionString:&str) {
-
+pub fn Fn(VersionString: &str) {
 	let Trimmed = VersionString.trim_start_matches('v');
 
 	let MajorToken = Trimmed.split('.').next().unwrap_or("");
 
-	let Major:u32 = M!(Take_Ok_Or(MajorToken.parse(), Value, _, return));
+	let Major: u32 = M!(Take_Ok_Or(MajorToken.parse(), Value, _, return));
 
-	let Required:u32 = Hosted::Environment::Read::String("Require")
+	let Required: u32 = Hosted::Environment::Read::String("Require")
 		.and_then(|Raw| Raw.parse().ok())
 		.unwrap_or(20);
 
 	if Major < Required {
 		dev_log!(
 			"cocoon",
-
 			"warn: [NodeResolver] Node {} is below Require={}; extension host \
 			 may fail to boot. Override via Pick or upgrade Node.",
 			VersionString,
-
 			Required
 		);
 	}

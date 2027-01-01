@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	super::Support::Run(async {
 		use serde_json::{Value, json};
 
@@ -45,7 +44,8 @@ fn Fn() {
 
 		let DirectURI = FileRealpath(URIArguments.clone()).await;
 
-		let FastURI = Dispatch::Try::Fn::<Slice::File>(Wire, &URIArguments).await;
+		let FastURI =
+			Dispatch::Try::Fn::<Slice::File>(Wire, &URIArguments).await;
 
 		assert_eq!(FastURI, Some(DirectURI));
 
@@ -54,7 +54,6 @@ fn Fn() {
 		// Missing path argument error parity: the handler says "Missing path".
 		assert_eq!(
 			Dispatch::Try::Fn::<Slice::File>(Wire, &[]).await,
-
 			Some(Err("Missing path".to_string()))
 		);
 
@@ -66,7 +65,8 @@ fn Fn() {
 
 		let DirectMissing = FileRealpath(MissingArgs.clone()).await;
 
-		let FastMissing = Dispatch::Try::Fn::<Slice::File>(Wire, &MissingArgs).await;
+		let FastMissing =
+			Dispatch::Try::Fn::<Slice::File>(Wire, &MissingArgs).await;
 
 		assert_eq!(FastMissing, Some(DirectMissing));
 

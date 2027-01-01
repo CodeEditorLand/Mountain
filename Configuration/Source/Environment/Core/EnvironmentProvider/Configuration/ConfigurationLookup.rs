@@ -5,11 +5,10 @@
 /// `.vscode/settings.json` in index order, and the in-memory `Memory` layer
 /// (which wins over the disk scopes).
 pub(crate) async fn Fn(
-	Environment:&MountainEnvironment,
+	Environment: &MountainEnvironment,
 
-	Key:&str,
+	Key: &str,
 ) -> Option<Value> {
-
 	let Effective = crate::Environment::ConfigurationProvider::Loading::Paths::EffectiveConfigurationForRead::Fn(
 		Environment,
 
@@ -23,7 +22,11 @@ pub(crate) async fn Fn(
 	)
 }
 
-use std::{collections::hash_map::DefaultHasher, hash::{Hash, Hasher}, sync::OnceLock};
+use std::{
+	collections::hash_map::DefaultHasher,
+	hash::{Hash, Hasher},
+	sync::OnceLock,
+};
 
 use Common::{
 	Environment::Values::DTO::{
@@ -32,13 +35,9 @@ use Common::{
 	},
 	Error::Common as Error_Common,
 };
-
 use async_trait::async_trait;
-
 use serde_json::Value;
-
 use tauri::Manager;
-
 use url::Url;
 
 use crate::Environment::{

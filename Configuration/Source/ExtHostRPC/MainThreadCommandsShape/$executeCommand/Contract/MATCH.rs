@@ -9,4 +9,4 @@
 //! - Static match kind only.
 
 /// Match kind.
-pub const Const:&str = "exact";
+pub const Const: &str = "exact";

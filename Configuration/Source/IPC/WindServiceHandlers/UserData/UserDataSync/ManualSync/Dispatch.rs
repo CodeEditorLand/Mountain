@@ -2,17 +2,14 @@
 
 /// Routes one `userDataSync:manualSync/*` command.
 pub fn Fn(
-	Command:&str,
+	Command: &str,
 
-	Arguments:&[serde_json::Value],
+	Arguments: &[serde_json::Value],
 ) -> Result<serde_json::Value, String> {
-
 	let Name = Command.trim_start_matches("userDataSync:manualSync/");
 
-	let Id = Arguments
-		.first()
-		.and_then(serde_json::Value::as_str)
-		.unwrap_or("");
+	let Id =
+		Arguments.first().and_then(serde_json::Value::as_str).unwrap_or("");
 
 	match Name {
 		"merge" => {

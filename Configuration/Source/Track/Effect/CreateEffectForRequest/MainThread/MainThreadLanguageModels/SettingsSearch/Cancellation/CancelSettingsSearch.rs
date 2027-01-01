@@ -2,8 +2,7 @@
 
 /// Records that the settings search named `SearchID` was cancelled and wakes
 /// the watch signal of an in-flight fan-out, if one exists.
-pub(in super::super::super) fn Fn(SearchID:&str) {
-
+pub(in super::super::super) fn Fn(SearchID: &str) {
 	if SearchID.is_empty() {
 		return;
 	}

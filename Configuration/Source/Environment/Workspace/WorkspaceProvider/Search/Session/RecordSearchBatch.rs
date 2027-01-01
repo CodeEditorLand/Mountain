@@ -6,8 +6,7 @@
 ///
 /// Batches for a session that is not active (or whose handle differs) are
 /// ignored so a late callback cannot grow a finished invocation.
-pub fn Fn(Parameters:&Value) {
-
+pub fn Fn(Parameters: &Value) {
 	let Some(Session) = Parameters.get(1) else {
 		return;
 	};
@@ -27,7 +26,6 @@ pub fn Fn(Parameters:&Value) {
 	if let Ok(mut Invocations) = SearchInvocations().lock() {
 		if let Some(Invocation) = Invocations.get_mut(&SessionKey) {
 			if Handle.map(|Value_| Value_ == Invocation.Handle).unwrap_or(true)
-
 			{
 				Invocation.Batches.push(Data);
 
@@ -79,4 +77,3 @@ use crate::{
 };
 
 use super::SearchInvocations::Fn as SearchInvocations;
-

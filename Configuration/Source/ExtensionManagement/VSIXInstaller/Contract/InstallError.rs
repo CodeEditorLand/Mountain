@@ -1,11 +1,10 @@
 //! # LibraryMountain::ExtensionManagement::VSIXInstaller::Contract::InstallError: InstallError
 
 /// Errors distinct enough that the IPC handler can produce useful messages
-/// without a `Error::Common::ErrorCommon` cast. Flattened to String at the handler
-/// boundary.
+/// without a `Error::Common::ErrorCommon` cast. Flattened to String at the
+/// handler boundary.
 #[derive(Debug, thiserror::Error)]
 pub enum ContractInstallError {
-
 	/// The VSIX path does not exist.
 	#[error("VSIX path '{0}' does not exist")]
 	SourceMissing(PathBuf),
@@ -33,7 +32,7 @@ pub enum ContractInstallError {
 
 	/// The VSIX file's SHA-256 does not match the expected digest.
 	#[error("VSIX checksum mismatch: expected {Expected}, got {Actual}")]
-	ChecksumMismatch { Expected:String, Actual:String },
+	ChecksumMismatch { Expected: String, Actual: String },
 
 	/// A VSIX signature is detached: the `.signature.manifest` and
 	/// `.signature.p7s` live in a separate `.signature.zip` archive, so a bare

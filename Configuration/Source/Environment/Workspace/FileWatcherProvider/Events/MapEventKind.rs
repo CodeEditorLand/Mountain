@@ -2,9 +2,8 @@
 
 /// Maps a `notify` event kind to the exposed watcher event kind.
 pub(crate) fn Fn(
-	raw:&EventKind,
+	raw: &EventKind,
 ) -> Option<Common::FileSystem::Watcher::EventKind::WatcherEventKindEnum> {
-
 	match raw {
 		EventKind::Create(_) => {
 			Some(Common::FileSystem::Watcher::EventKind::WatcherEventKindEnum::Create)
@@ -23,7 +22,11 @@ pub(crate) fn Fn(
 	}
 }
 
-use std::{path::PathBuf, sync::{Arc, Mutex}, time::{Duration, Instant}};
+use std::{
+	path::PathBuf,
+	sync::{Arc, Mutex},
+	time::{Duration, Instant},
+};
 
 use Common::{
 	Environment::Requires::EnvironmentRequires as _,
@@ -32,15 +35,10 @@ use Common::{
 	IPC,
 	IPC::{Provider::IPCProviderTrait as _, SkyEvent},
 };
-
 use async_trait::async_trait;
-
 use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};
-
 use serde_json::json;
-
 use tokio::sync::mpsc as TokioMPSC;
 
 use super::super::super::super::MountainEnvironment::MountainEnvironment;
-
 use crate::dev_log;

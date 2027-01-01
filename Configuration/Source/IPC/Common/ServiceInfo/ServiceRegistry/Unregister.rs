@@ -1,7 +1,9 @@
 impl ServiceInfoServiceRegistryRow {
-
 	/// Remove a service by name; stamps `LastDiscovery` only on removal.
-	pub fn Unregister(&mut self, Name:&str) -> Option<ServiceInfo::ServiceInfoServiceInfo> {
+	pub fn Unregister(
+		&mut self,
+		Name: &str,
+	) -> Option<ServiceInfo::ServiceInfoServiceInfo> {
 		self.Services.remove(Name).map(|Service| {
 			self.LastDiscovery = self.Clock.Uptime();
 

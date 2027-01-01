@@ -1,17 +1,16 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Methods::MatchEditSessionIdentity: leaf
 
 impl MountainEnvironment {
-
 	/// Sends `ExtHostWorkspace$provideEditSessionIdentityMatch(workspaceFolder,
 	/// identity1, identity2, token)` and records `matched`/`failed`.
 	pub(crate) async fn MatchEditSessionIdentity(
 		&self,
 
-		Folder:&Url,
+		Folder: &Url,
 
-		Identity1:&str,
+		Identity1: &str,
 
-		Identity2:&str,
+		Identity2: &str,
 	) -> Option<Value> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
@@ -28,23 +27,16 @@ impl MountainEnvironment {
 
 		SetProviderState(
 			&State.EditSessionIdentityProviders,
-
 			Scheme,
-
 			"requested",
-
 			"lastRequest",
-
 			Request.clone(),
 		);
 
 		match Vine::Client::Dispatch::SendRequest::Fn(
 			&SideCar,
-
 			"ExtHostWorkspace$provideEditSessionIdentityMatch".to_string(),
-
 			Request,
-
 			EditSessionIdentityRequestTimeoutMilliseconds,
 		)
 		.await
@@ -52,13 +44,9 @@ impl MountainEnvironment {
 			Ok(Reply) if Reply.is_null() => {
 				SetProviderState(
 					&State.EditSessionIdentityProviders,
-
 					Scheme,
-
 					"matched",
-
 					"lastMatch",
-
 					Value::Null,
 				);
 
@@ -68,13 +56,9 @@ impl MountainEnvironment {
 			Ok(Reply) => {
 				SetProviderState(
 					&State.EditSessionIdentityProviders,
-
 					Scheme,
-
 					"matched",
-
 					"lastMatch",
-
 					Reply.clone(),
 				);
 
@@ -84,23 +68,17 @@ impl MountainEnvironment {
 			Err(Error) => {
 				dev_log!(
 					"workspaces",
-
 					"warn: [WorkspaceProvider] \
 					 ExtHostWorkspace$provideEditSessionIdentityMatch failed for {}: {}",
 					Folder,
-
 					Error
 				);
 
 				SetProviderState(
 					&State.EditSessionIdentityProviders,
-
 					Scheme,
-
 					"failed",
-
 					"lastError",
-
 					json!(Error.to_string()),
 				);
 
@@ -158,4 +136,3 @@ use super::super::super::Registration::URIComponentsOf::Fn as URIComponentsOf;
 use super::super::super::Registration::SetProviderState::Fn as SetProviderState;
 
 use super::super::super::Operations::EditSessionIdentityRequestTimeoutMilliseconds::Const as EditSessionIdentityRequestTimeoutMilliseconds;
-

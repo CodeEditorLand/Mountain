@@ -14,20 +14,22 @@
 
 /// Build an error `GenericResponse` with the caller's code and message.
 pub(crate) fn Fn(
-	RequestID:u64,
+	RequestID: u64,
 
-	Code:i32,
+	Code: i32,
 
-	Message:String,
+	Message: String,
 ) -> Response<GenericResponse> {
-
 	Response::new(GenericResponse {
-		error:Some(RPCError { code:Code, data:Vec::new(), message:Message }),
-		request_identifier:RequestID,
-		result:Vec::new(),
+		error: Some(RPCError {
+			code: Code,
+			data: Vec::new(),
+			message: Message,
+		}),
+		request_identifier: RequestID,
+		result: Vec::new(),
 	})
 }
 
 use tonic::Response;
-
 use Vine::Generated::{GenericResponse, RPCError};

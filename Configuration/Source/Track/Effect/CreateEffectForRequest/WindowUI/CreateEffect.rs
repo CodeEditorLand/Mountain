@@ -42,12 +42,11 @@
 /// is not matched.
 ///
 /// The returned effect resolves to the frontend reply or an error string.
-pub fn Fn<R:Runtime>(
-	MethodName:&str,
+pub fn Fn<R: Runtime>(
+	MethodName: &str,
 
-	Parameters:Value,
+	Parameters: Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		// MainThreadWindowShape.$getInitialState: read the real main-window
 		// focus/active state recorded from Tauri window events.
@@ -222,7 +221,6 @@ pub fn Fn<R:Runtime>(
 					Err(Why) => {
 						Err(format!(
 							"asExternalUri: invalid URI '{}' ({})",
-
 							Text, Why
 						))
 					},
@@ -237,9 +235,7 @@ pub fn Fn<R:Runtime>(
 				// transport closed is an expected failure
 				let _ = crate::IPC::SkyEmit::LogSkyEmit(
 					&run_time.Environment.ApplicationHandle,
-
 					"sky://editor/revealRange",
-
 					Parameters.clone(),
 				);
 
@@ -287,8 +283,9 @@ pub fn Fn<R:Runtime>(
 		// Extension API `window.setStatusBarMessage(text, timeout?)`.
 		"setStatusBarMessage" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Common::StatusBar::Provider::StatusBarProviderTrait> =
-					run_time.Environment.Require();
+				let provider: Arc<
+					dyn Common::StatusBar::Provider::StatusBarProviderTrait,
+				> = run_time.Environment.Require();
 
 				let Text = StringAt(&Parameters, 0);
 
@@ -310,14 +307,18 @@ pub fn Fn<R:Runtime>(
 
 					let ID = ID.clone();
 
-					Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-						tokio::time::sleep(std::time::Duration::from_millis(
-							Timeout,
-						))
-						.await;
+					Hosted::Execution::Spawn::Owned(
+						Hosted::Execution::Lane::ExecutionLane::Background,
+						async move {
+							tokio::time::sleep(
+								std::time::Duration::from_millis(Timeout),
+							)
+							.await;
 
-						let _ = provider.DisposeStatusBarMessage(ID).await;
-					}).expect("Hosted::Execution spawn requires a Tokio runtime");
+							let _ = provider.DisposeStatusBarMessage(ID).await;
+						},
+					)
+					.expect("Hosted::Execution spawn requires a Tokio runtime");
 				}
 
 				Ok(json!(ID))
@@ -327,8 +328,9 @@ pub fn Fn<R:Runtime>(
 		// Extension API `window.createStatusBarItem(alignment?, priority?)`.
 		"createStatusBarItem" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Common::StatusBar::Provider::StatusBarProviderTrait> =
-					run_time.Environment.Require();
+				let provider: Arc<
+					dyn Common::StatusBar::Provider::StatusBarProviderTrait,
+				> = run_time.Environment.Require();
 
 				let Alignment =
 					Parameters.get(0).and_then(Value::as_u64).unwrap_or(1);
@@ -340,19 +342,19 @@ pub fn Fn<R:Runtime>(
 				);
 
 				let Entry = StatusBarStruct {
-					EntryIdentifier:ID.clone(),
-					ItemIdentifier:ID.clone(),
-					ExtensionIdentifier:"window".to_string(),
-					Name:None,
-					Text:String::new(),
-					Tooltip:None,
-					HasTooltipProvider:false,
-					Command:None,
-					Color:None,
-					BackgroundColor:None,
-					IsAlignedLeft:Alignment != 2,
+					EntryIdentifier: ID.clone(),
+					ItemIdentifier: ID.clone(),
+					ExtensionIdentifier: "window".to_string(),
+					Name: None,
+					Text: String::new(),
+					Tooltip: None,
+					HasTooltipProvider: false,
+					Command: None,
+					Color: None,
+					BackgroundColor: None,
+					IsAlignedLeft: Alignment != 2,
 					Priority,
-					AccessibilityInformation:None,
+					AccessibilityInformation: None,
 				};
 
 				M!(provider
@@ -454,9 +456,7 @@ pub fn Fn<R:Runtime>(
 					// transport closed is an expected failure
 					let _ = crate::IPC::SkyEmit::LogSkyEmit(
 						&AppHandle,
-
 						"sky://notification/show",
-
 						json!({
 							"message": Message,
 							"severity": Level,
@@ -475,11 +475,10 @@ pub fn Fn<R:Runtime>(
 				// Round-trip: emit to the show-message-request channel
 				// (which INotificationService handles with real action
 				// buttons) and block until the user clicks or dismisses.
-				static UIMessageSequence:AtomicU64 = AtomicU64::new(1);
+				static UIMessageSequence: AtomicU64 = AtomicU64::new(1);
 
 				let Nonce = format!(
 					"msg-{}",
-
 					UIMessageSequence.fetch_add(1, AO::Relaxed)
 				);
 
@@ -500,7 +499,7 @@ pub fn Fn<R:Runtime>(
 					.AddPendingRequest(Nonce.clone(), tx)
 					.await;
 
-				let Actions:Vec<serde_json::Value> = Items
+				let Actions: Vec<serde_json::Value> = Items
 					.iter()
 					.map(|Item| {
 						if Item.is_string() {
@@ -513,7 +512,6 @@ pub fn Fn<R:Runtime>(
 
 				match AppHandle.emit(
 					"sky://ui/show-message-request",
-
 					json!({
 						"Origin": Common::IPC::Origin::Origin::Mountain.AsStr(),
 						"RequestIdentifier": Nonce,
@@ -543,9 +541,7 @@ pub fn Fn<R:Runtime>(
 
 						dev_log!(
 							"notification",
-
 							"warn: [Window.ShowMessage] emit failed: {}",
-
 							Error
 						);
 
@@ -610,7 +606,7 @@ pub fn Fn<R:Runtime>(
 
 				use std::sync::atomic::{AtomicU64, Ordering as AO};
 
-				static UISequence:AtomicU64 = AtomicU64::new(1);
+				static UISequence: AtomicU64 = AtomicU64::new(1);
 
 				let Nonce =
 					format!("ui-{}", UISequence.fetch_add(1, AO::Relaxed));
@@ -638,7 +634,6 @@ pub fn Fn<R:Runtime>(
 
 				match AppHandle
 					.emit(Channel, json!({ "nonce": Nonce, "args": Args }))
-
 				{
 					Err(Error) => {
 						// Emit failed -- remove the dangling sender so the map
@@ -660,19 +655,14 @@ pub fn Fn<R:Runtime>(
 
 						dev_log!(
 							"ipc",
-
 							"warn: [{}] {} emit failed: {}",
-
 							MethodNameOwned,
-
 							Channel,
-
 							Error
 						);
 
 						return Err(format!(
 							"[{}] emit failed: {}",
-
 							MethodNameOwned, Error
 						));
 					},
@@ -693,9 +683,7 @@ pub fn Fn<R:Runtime>(
 						// quick-pick / input-box).
 						dev_log!(
 							"ipc",
-
 							"[{}] dialog dismissed (nonce dropped)",
-
 							MethodNameOwned
 						);
 
@@ -744,7 +732,6 @@ pub fn Fn<R:Runtime>(
 				if let Some(FileText) = super::Output::FileURIText::Fn(&File) {
 					if let Ok(mut Map) =
 						super::Output::OutputChannelFiles::Static.lock()
-
 					{
 						Map.insert(ID.clone(), FileText);
 					}
@@ -807,19 +794,15 @@ pub fn Fn<R:Runtime>(
 							if let Err(Error) =
 								run_time.Environment.ApplicationHandle.emit_to(
 									"main",
-
 									"sky://output/replace",
-
 									OutputReplaceDTO {
-										channel:Channel.clone(),
-										value:Content,
+										channel: Channel.clone(),
+										value: Content,
 									},
 								) {
 								crate::dev_log!(
 									"ipc",
-
 									"warn: [SkyEmit] targeted renderer emit failed: {:?}",
-
 									Error
 								);
 							}
@@ -833,16 +816,12 @@ pub fn Fn<R:Runtime>(
 					if let Err(Error) =
 						run_time.Environment.ApplicationHandle.emit_to(
 							"main",
-
 							"sky://output/clear",
-
-							OutputClearDTO { channel:Channel },
+							OutputClearDTO { channel: Channel },
 						) {
 						crate::dev_log!(
 							"ipc",
-
 							"warn: [SkyEmit] targeted renderer emit failed: {:?}",
-
 							Error
 						);
 					}
@@ -882,20 +861,16 @@ pub fn Fn<R:Runtime>(
 				if let Err(Error) =
 					run_time.Environment.ApplicationHandle.emit_to(
 						"main",
-
 						"sky://output/show",
-
 						OutputShowDTO {
-							channel:Channel,
-							preserve_focus:Some(PreserveFocus),
-							visible:None,
+							channel: Channel,
+							preserve_focus: Some(PreserveFocus),
+							visible: None,
 						},
 					) {
 					crate::dev_log!(
 						"ipc",
-
 						"warn: [SkyEmit] targeted renderer emit failed: {:?}",
-
 						Error
 					);
 				}
@@ -915,7 +890,6 @@ pub fn Fn<R:Runtime>(
 
 				if let Ok(mut Map) =
 					super::Output::OutputChannelFiles::Static.lock()
-
 				{
 					Map.remove(&Channel);
 				}
@@ -963,7 +937,6 @@ pub fn Fn<R:Runtime>(
 				if let Some(ID) = Params.get("id").and_then(Value::as_u64) {
 					if let (Ok(mut Guard), Some(Source)) = (
 						super::QuickOpen::QuickOpenInstances::Static.lock(),
-
 						Params.as_object(),
 					) {
 						let Entry =
@@ -1001,7 +974,6 @@ pub fn Fn<R:Runtime>(
 
 				if let (Some(ID), Ok(mut Guard)) =
 					(ID, super::QuickOpen::QuickOpenInstances::Static.lock())
-
 				{
 					let Entry = Guard.entry(ID).or_insert_with(|| json!({}));
 
@@ -1025,7 +997,6 @@ pub fn Fn<R:Runtime>(
 				if let Some(ID) = Parameters.get(0).and_then(Value::as_u64) {
 					if let Ok(mut Guard) =
 						super::QuickOpen::QuickOpenInstances::Static.lock()
-
 					{
 						Guard.remove(&ID);
 					}
@@ -1162,11 +1133,12 @@ use Common::{
 		OutputReplaceDTO,
 		OutputShowDTO,
 	},
-	StatusBar::{DTO::StatusBarDTORow as StatusBarStruct, Provider::StatusBarProviderTrait as _},
+	StatusBar::{
+		DTO::StatusBarDTORow as StatusBarStruct,
+		Provider::StatusBarProviderTrait as _,
+	},
 };
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Runtime};
 
 use crate::{

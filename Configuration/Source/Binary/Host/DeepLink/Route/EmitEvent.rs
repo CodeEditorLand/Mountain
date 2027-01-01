@@ -13,13 +13,12 @@
 /// Emits one `sky://` event on the `main` webview, or app-wide when it does
 /// not exist yet.
 pub(super) fn Fn(
-	AppHandle:&AppHandle,
+	AppHandle: &AppHandle,
 
-	Channel:&str,
+	Channel: &str,
 
-	Payload:Value,
+	Payload: Value,
 ) -> Result<(), String> {
-
 	if let Some(MainWindow) = AppHandle.get_webview_window("main") {
 		MainWindow
 			.emit(Channel, Payload)
@@ -32,5 +31,4 @@ pub(super) fn Fn(
 }
 
 use serde_json::Value;
-
 use tauri::{AppHandle, Emitter, Manager};

@@ -2,16 +2,13 @@
 
 /// Disposes of an output channel permanently.
 pub(crate) async fn Fn(
-	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	env: &crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	channel_identifier:String,
+	channel_identifier: String,
 ) -> Result<(), Error_Common::ErrorCommon> {
-
 	dev_log!(
 		"output",
-
 		"[OutputProvider] Disposing channel: '{}'",
-
 		channel_identifier
 	);
 
@@ -39,20 +36,17 @@ pub(crate) async fn Fn(
 	env.ApplicationHandle
 		.emit(
 			SkyEvent::Enum::OutputDispose.AsStr(),
-
 			json!({ "channel": channel_identifier }),
 		)
 		.map_err(|Error| {
 			Error_Common::ErrorCommon::UserInterfaceInteraction {
-				Reason:Error.to_string(),
+				Reason: Error.to_string(),
 			}
 		})
 }
 
 use Common::{Error::Common as Error_Common, IPC::SkyEvent};
-
 use serde_json::json;
-
 use tauri::Emitter;
 
 use crate::{
@@ -60,7 +54,6 @@ use crate::{
 	Environment::Utility,
 	dev_log,
 };
-
 use super::super::ChannelVisibility::{
 	Content::NotifyVisibleChannel::Fn as NotifyVisibleChannel,
 	Operations::VisibleChannelOf::Fn as VisibleChannelOf,

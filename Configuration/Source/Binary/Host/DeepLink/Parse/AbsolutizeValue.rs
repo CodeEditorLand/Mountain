@@ -11,8 +11,7 @@
 //! - Does not check that the resulting path exists.
 
 /// Absolutises one token when it is a relative, path-shaped value.
-pub(in super::super) fn Fn(Token:&str, CWD:Option<&Path>) -> String {
-
+pub(in super::super) fn Fn(Token: &str, CWD: Option<&Path>) -> String {
 	if IsURI::Fn(Token) {
 		return Token.to_string();
 	}

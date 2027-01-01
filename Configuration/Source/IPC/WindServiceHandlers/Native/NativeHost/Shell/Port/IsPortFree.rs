@@ -19,8 +19,7 @@
 //! - Always `Ok`, never `Err`.
 
 /// Reports whether a loopback TCP port can be bound.
-pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-
+pub async fn Fn(Arguments: Vec<Value>) -> Result<Value, String> {
 	let Offset = match Arguments.len() >= 2 {
 		true => 1,
 
@@ -38,7 +37,6 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		Ok(json!(
 			tokio::net::TcpListener::bind(std::net::SocketAddr::from((
 				[127, 0, 0, 1],
-
 				Port,
 			)))
 			.await

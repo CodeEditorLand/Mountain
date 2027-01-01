@@ -23,11 +23,11 @@
 //!   `unregister*` method. Positional `[handle, label|scheme]` and named
 //!   `{handle, ...}` payloads are both accepted.
 //! - `MUST` support every provider method name `LanguageFeatures::
-//!   Registration::Provider` recognizes, plus `register_authentication_provider`
-//!   and `register_task_provider`, which build their own selector/options shape
-//!   (authentication keyed by provider id, task keyed by task type).
-//!   `register_task_provider` uses the payload's real extHost `handle` (or the
-//!   handle already stored for that type in
+//!   Registration::Provider` recognizes, plus
+//!   `register_authentication_provider` and `register_task_provider`, which
+//!   build their own selector/options shape (authentication keyed by provider
+//!   id, task keyed by task type). `register_task_provider` uses the payload's
+//!   real extHost `handle` (or the handle already stored for that type in
 //!   `ApplicationState.Feature.Tasks.TaskProviders`) and stores a provided
 //!   handle there; only the `ProviderRegistration` fallback uses the derived
 //!   x31 handle when no extHost handle is known.
@@ -79,8 +79,7 @@ mod HandleFor;
 
 /// Maps a `register_*_provider` method name to its `ProviderType` and
 /// registers it, returning whether the method was recognised.
-pub fn Fn(Method:&str, Params:Value, Service:&CocoonCocoonService) -> bool {
-
+pub fn Fn(Method: &str, Params: Value, Service: &CocoonCocoonService) -> bool {
 	if HandleProviderBoundary::Fn(Method, &Params, &Service.Environment) {
 		return true;
 	}
@@ -94,11 +93,9 @@ pub fn Fn(Method:&str, Params:Value, Service:&CocoonCocoonService) -> bool {
 			Ok(Registration) => {
 				dev_log!(
 					"provider-register",
-
 					"[FileSystemProvider] registered scheme='{}' handle={} \
 					 from legacy notification",
 					Registration.Scheme,
-
 					Registration.Handle
 				);
 			},
@@ -106,7 +103,6 @@ pub fn Fn(Method:&str, Params:Value, Service:&CocoonCocoonService) -> bool {
 			Err(Reason) => {
 				dev_log!(
 					"provider-register",
-
 					"warn: [FileSystemProvider] legacy notification \
 					 registration failed: {}",
 					Reason
@@ -124,7 +120,6 @@ pub fn Fn(Method:&str, Params:Value, Service:&CocoonCocoonService) -> bool {
 			None => Registry::Parameters::NumberAt::Fn(&Params, "handle", 0),
 		})
 		.and_then(|Handle| u32::try_from(Handle).ok())
-
 		{
 			#[cfg(not(feature = "ReactorExtensionState"))]
 			Service
@@ -145,9 +140,7 @@ pub fn Fn(Method:&str, Params:Value, Service:&CocoonCocoonService) -> bool {
 
 		dev_log!(
 			"provider-register",
-
 			"[FileSystemProvider] legacy notification unregister removed={}",
-
 			Removed.is_some()
 		);
 
@@ -164,7 +157,7 @@ pub fn Fn(Method:&str, Params:Value, Service:&CocoonCocoonService) -> bool {
 			let Handle = HandleFor::Fn(&ID);
 
 			let DTO = ProviderRegistrationDTO {
-				ExtensionIdentifier:M!(Params
+				ExtensionIdentifier: M!(Params
 					|> Key("extensionId")
 					|> Clone
 					|> Or_Else(|| M!(Params
@@ -174,7 +167,7 @@ pub fn Fn(Method:&str, Params:Value, Service:&CocoonCocoonService) -> bool {
 
 				Handle,
 
-				Options:Some(json!({
+				Options: Some(json!({
 					"label": M!(Params |> Key("label") |> Texted |> Or("") |> Genic),
 					"supportsMultipleAccounts": M!(Params
 						|> Key("supportsMultipleAccounts")
@@ -185,11 +178,11 @@ pub fn Fn(Method:&str, Params:Value, Service:&CocoonCocoonService) -> bool {
 						|> Or(json!(false))),
 				})),
 
-				ProviderType:ProviderType::DTOProviderType::Authentication,
+				ProviderType: ProviderType::DTOProviderType::Authentication,
 
-				Selector:json!([{ "provider": ID }]),
+				Selector: json!([{ "provider": ID }]),
 
-				SideCarIdentifier:"cocoon-main".to_string(),
+				SideCarIdentifier: "cocoon-main".to_string(),
 			};
 
 			#[cfg(not(feature = "ReactorExtensionState"))]
@@ -239,17 +232,15 @@ pub fn Fn(Method:&str, Params:Value, Service:&CocoonCocoonService) -> bool {
 			} else if ExistingHandle.is_none() {
 				dev_log!(
 					"provider-register",
-
 					"warn: [TaskProvider] '{}' has no extHost handle; using \
 					 derived handle={} for ProviderRegistration only",
 					TaskType,
-
 					Handle
 				);
 			}
 
 			let DTO = ProviderRegistrationDTO {
-				ExtensionIdentifier:M!(Params
+				ExtensionIdentifier: M!(Params
 					|> Key("extensionId")
 					|> Clone
 					|> Or_Else(|| M!(Params
@@ -259,13 +250,13 @@ pub fn Fn(Method:&str, Params:Value, Service:&CocoonCocoonService) -> bool {
 
 				Handle,
 
-				Options:Some(json!({ "type": TaskType })),
+				Options: Some(json!({ "type": TaskType })),
 
-				ProviderType:ProviderType::DTOProviderType::Task,
+				ProviderType: ProviderType::DTOProviderType::Task,
 
-				Selector:json!([{ "language": "*" }]),
+				Selector: json!([{ "language": "*" }]),
 
-				SideCarIdentifier:"cocoon-main".to_string(),
+				SideCarIdentifier: "cocoon-main".to_string(),
 			};
 
 			#[cfg(not(feature = "ReactorExtensionState"))]
@@ -305,8 +296,10 @@ pub fn Fn(Method:&str, Params:Value, Service:&CocoonCocoonService) -> bool {
 /// `ReactorTasks` mode: stores the extHost task provider handle asynchronously
 /// before the derived `ProviderRegistration` fallback is recorded.
 #[cfg(feature = "ReactorTasks")]
-pub(crate) async fn RegisterTaskProvider(Params:Value, Service:&CocoonCocoonService) {
-
+pub(crate) async fn RegisterTaskProvider(
+	Params: Value,
+	Service: &CocoonCocoonService,
+) {
 	let TaskType = M!(Params |> Key("type") |> Texted |> Or("") |> Genic);
 
 	let ProvidedHandle = HandleOf::Fn(&Params);
@@ -333,17 +326,15 @@ pub(crate) async fn RegisterTaskProvider(Params:Value, Service:&CocoonCocoonServ
 	} else if ExistingHandle.is_none() {
 		dev_log!(
 			"provider-register",
-
 			"warn: [TaskProvider] '{}' has no extHost handle; using \
 			 derived handle={} for ProviderRegistration only",
 			TaskType,
-
 			Handle
 		);
 	}
 
 	let DTO = ProviderRegistrationDTO {
-		ExtensionIdentifier:M!(Params
+		ExtensionIdentifier: M!(Params
 			|> Key("extensionId")
 			|> Clone
 			|> Or_Else(|| M!(Params
@@ -353,13 +344,13 @@ pub(crate) async fn RegisterTaskProvider(Params:Value, Service:&CocoonCocoonServ
 
 		Handle,
 
-		Options:Some(json!({ "type": TaskType })),
+		Options: Some(json!({ "type": TaskType })),
 
-		ProviderType:ProviderType::DTOProviderType::Task,
+		ProviderType: ProviderType::DTOProviderType::Task,
 
-		Selector:json!([{ "language": "*" }]),
+		Selector: json!([{ "language": "*" }]),
 
-		SideCarIdentifier:"cocoon-main".to_string(),
+		SideCarIdentifier: "cocoon-main".to_string(),
 	};
 
 	#[cfg(not(feature = "ReactorExtensionState"))]
@@ -380,7 +371,6 @@ pub(crate) async fn RegisterTaskProvider(Params:Value, Service:&CocoonCocoonServ
 }
 
 use Common::LanguageFeature::DTO::ProviderType;
-
 use serde_json::{Value, json};
 
 use crate::{

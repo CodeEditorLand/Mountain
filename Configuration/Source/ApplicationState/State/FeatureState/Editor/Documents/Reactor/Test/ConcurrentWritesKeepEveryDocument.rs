@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	// Concurrent first writes race the lazy actor start as well as each
 	// other's snapshot publications.
 	let State = Documents::default();
@@ -23,9 +22,7 @@ fn Fn() {
 
 				let Document = DocumentStateDTO::Create(
 					Url::parse(&URI).expect("uri"),
-
 					Some("rust".to_string()),
-
 					format!("fn doc{Index}() {{}}"),
 				)
 				.expect("document");
@@ -47,7 +44,6 @@ fn Fn() {
 
 			assert_eq!(
 				State.Get(&URI).expect("document").GetText(),
-
 				format!("fn doc{Index}() {{}}")
 			);
 		}
@@ -59,12 +55,9 @@ fn Fn() {
 		State
 			.AddOrUpdate(
 				CounterURI.clone(),
-
 				DocumentStateDTO::Create(
 					Url::parse(&CounterURI).expect("uri"),
-
 					Some("rust".to_string()),
-
 					"counter".to_string(),
 				)
 				.expect("document"),

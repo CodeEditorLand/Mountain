@@ -11,10 +11,9 @@
 //! `AppendOutput`).
 
 impl TerminalsTerminalState {
-
 	/// Gets a terminal's Arc<Mutex<>> by its ID for direct manipulation.
 	#[cfg(not(feature = "ReactorTerminalState"))]
-	pub fn GetArc(&self, id:u64) -> Option<Arc<Mutex<TerminalStateDTO>>> {
+	pub fn GetArc(&self, id: u64) -> Option<Arc<Mutex<TerminalStateDTO>>> {
 		let Guard = self.Inner.lock();
 
 		Guard.ActiveTerminals.read(&id, |_, Terminal| Terminal.clone())
@@ -22,7 +21,7 @@ impl TerminalsTerminalState {
 
 	/// Gets a terminal's shared immutable snapshot handle by its ID.
 	#[cfg(feature = "ReactorTerminalState")]
-	pub fn GetArc(&self, id:u64) -> Option<Arc<TerminalStateDTO>> {
+	pub fn GetArc(&self, id: u64) -> Option<Arc<TerminalStateDTO>> {
 		self.Reactor
 			.Read(|Snapshot| Snapshot.ActiveTerminals.get(&id).map(Arc::clone))
 	}

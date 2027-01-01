@@ -6,14 +6,17 @@
 ///
 /// # Errors
 ///
-/// Returns `InstallError::ContractInstallError` for a missing source, archive/manifest failure,
-/// a missing manifest field, a rejected zip-slip entry or a filesystem failure.
+/// Returns `InstallError::ContractInstallError` for a missing source,
+/// archive/manifest failure, a missing manifest field, a rejected zip-slip
+/// entry or a filesystem failure.
 pub fn Fn(
-	VSIXPath:&Path,
+	VSIXPath: &Path,
 
-	InstallRoot:&Path,
-) -> Result<InstallOutcome::ContractInstallOutcome, InstallError::ContractInstallError> {
-
+	InstallRoot: &Path,
+) -> Result<
+	InstallOutcome::ContractInstallOutcome,
+	InstallError::ContractInstallError,
+> {
 	InstallVSIX_WithPlatform::Fn(VSIXPath, InstallRoot, None)
 }
 
@@ -26,9 +29,7 @@ use std::{
 };
 
 use serde_json::Value;
-
 use zip::ZipArchive;
-
 use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
 
 use crate::{

@@ -21,8 +21,7 @@
 ///
 /// Returns an error string when `repoPath` is empty, when `git` cannot run,
 /// or when `git push` exits non-zero.
-pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-
+pub async fn Fn(Arguments: Vec<Value>) -> Result<Value, String> {
 	let OperationID = ArgString(&Arguments, 0);
 
 	let RepoPath = ArgString(&Arguments, 1);
@@ -31,7 +30,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		return Err("git:push requires repoPath".to_string());
 	}
 
-	let mut Args:Vec<String> = vec!["push".to_string()];
+	let mut Args: Vec<String> = vec!["push".to_string()];
 
 	if let Some(Value::Array(Extra)) = Arguments.get(2) {
 		for Each in Extra {

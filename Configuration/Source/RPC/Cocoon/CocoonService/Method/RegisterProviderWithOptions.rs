@@ -1,22 +1,21 @@
 //! # LibraryMountain::RPC::Cocoon::CocoonService::RegisterProviderWithOptions: provider registration
 
 impl CocoonCocoonService {
-
 	/// Registers a language feature provider and persists the sender's
 	/// registration options (semantic-token legend, trigger characters, edit
 	/// kinds, ...) when one was supplied.
 	pub(in super::super) fn RegisterProviderWithOptions(
 		&self,
 
-		handle:u32,
+		handle: u32,
 
-		provider_type:ProviderType::DTOProviderType,
+		provider_type: ProviderType::DTOProviderType,
 
-		language_selector:&str,
+		language_selector: &str,
 
-		extension_id:&str,
+		extension_id: &str,
 
-		options:Option<Value>,
+		options: Option<Value>,
 	) {
 		// SideCarIdentifier = "cocoon-main" so FeatureMethods::invoke_provider
 		// can route back via
@@ -26,17 +25,17 @@ impl CocoonCocoonService {
 		// `.as_array()` call finds the language entry: [{ "language":
 		// "typescript" }].
 		let dto = ProviderRegistrationDTO {
-			ExtensionIdentifier:json!(extension_id),
+			ExtensionIdentifier: json!(extension_id),
 
-			Handle:handle,
+			Handle: handle,
 
-			Options:options,
+			Options: options,
 
-			ProviderType:provider_type,
+			ProviderType: provider_type,
 
-			Selector:json!([{ "language": language_selector }]),
+			Selector: json!([{ "language": language_selector }]),
 
-			SideCarIdentifier:"cocoon-main".to_string(),
+			SideCarIdentifier: "cocoon-main".to_string(),
 		};
 
 		#[cfg(not(feature = "ReactorExtensionState"))]
@@ -55,25 +54,19 @@ impl CocoonCocoonService {
 
 		dev_log!(
 			"cocoon",
-
 			"[CocoonService] Provider {:?} registered: handle={}, language={}",
-
 			provider_type,
-
 			handle,
-
 			language_selector
 		);
 	}
 }
 
 use serde_json::{Value, json};
-
 use Common::LanguageFeature::DTO::ProviderType;
 
 use crate::{
 	ApplicationState::DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
 	dev_log,
 };
-
 use super::super::CocoonCocoonService;

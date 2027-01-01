@@ -4,8 +4,8 @@
 //!
 //! - `Fn()` returns the sorted unique endpoint names for which
 //!   `Report::Current().fidelity_for(endpoint)` is `Fidelity::Exact`.
-//! - An endpoint appears only when at least one check covers it, every check for
-//!   it passed, and at least one behavioural suite covers it; structural
+//! - An endpoint appears only when at least one check covers it, every check
+//!   for it passed, and at least one behavioural suite covers it; structural
 //!   routing checks alone never make an endpoint exact.
 //!
 //! ## Limits
@@ -16,16 +16,14 @@
 //!   the state-reactor endpoints of every passing state suite. Structural
 //!   routing-only endpoints and unsupported state suites never appear.
 
-
 use Reactor::Routing::Fidelity;
 
 /// Sorted unique endpoints whose current report fidelity is `Exact`.
 pub fn Fn() -> Vec<String> {
-
 	let Report = super::Current();
 
 	{
-		let Eliminated:BBTreeSet<String> = Report
+		let Eliminated: BBTreeSet<String> = Report
 			.certificates()
 			.into_iter()
 			.map(|Certificate| Certificate.endpoint)

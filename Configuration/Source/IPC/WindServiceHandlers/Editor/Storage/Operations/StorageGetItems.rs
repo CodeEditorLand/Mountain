@@ -22,24 +22,22 @@
 /// Bulk-reads all storage entries of the request's scope as `[key, value]`
 /// tuples; failures yield an empty array.
 pub async fn Fn(
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
-	let provider:Arc<dyn Storage::Provider::StorageProviderTrait> =
+	let provider: Arc<dyn Storage::Provider::StorageProviderTrait> =
 		RunTime.Environment.Require();
 
 	match provider.GetAllStorage(RequestScope::Fn(&Arguments)).await {
 		Ok(State) => {
 			match State.as_object() {
 				Some(Obj) => {
-					let Tuples:Vec<Value> = Obj
+					let Tuples: Vec<Value> = Obj
 						.iter()
 						.map(|(K, V)| {
 							json!([
 								K,
-
 								(match V {
 									Value::String(S) => S.clone(),
 									_ => V.to_string(),
@@ -66,7 +64,6 @@ use Common::{
 	Storage,
 	Storage::Provider::StorageProviderTrait as _,
 };
-
 use serde_json::{Value, json};
 
 use crate::{

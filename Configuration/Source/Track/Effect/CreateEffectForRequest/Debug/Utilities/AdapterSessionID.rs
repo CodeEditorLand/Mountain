@@ -3,11 +3,10 @@
 /// Resolves an inline-adapter handle to the session id that owns it, falling
 /// back to the raw handle text for an unknown adapter.
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Runtime::Debug) fn Fn(
-	RunTime:&crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime,
+	RunTime: &crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime,
 
-	Handle:&Value,
+	Handle: &Value,
 ) -> String {
-
 	let HandleText = super::KeyText::Fn(Handle);
 
 	HandleText

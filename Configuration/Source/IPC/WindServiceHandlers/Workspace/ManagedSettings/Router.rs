@@ -19,11 +19,10 @@
 /// Routes managed-settings commands. Returns `Some(result)` for handled
 /// commands, `None` otherwise.
 pub(crate) async fn route(
-	command:&str,
+	command: &str,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Option<Result<Value, String>> {
-
 	match command {
 		Store::Foundation::Vocabulary::IPC::File_Managed_Settings_Get_Raw_Managed_Settings => {
 			dev_log!("managedSettings", "{}", command);

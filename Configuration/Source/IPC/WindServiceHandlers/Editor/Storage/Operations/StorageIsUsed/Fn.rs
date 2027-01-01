@@ -6,11 +6,10 @@
 ///
 /// Never returns `Err`.
 pub async fn Fn(
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	let Requested = Arguments
 		.first()
 		.and_then(|Argument| Argument.get("payload"))
@@ -33,7 +32,6 @@ pub async fn Fn(
 					.parent()
 					.map(|Parent| Parent.to_path_buf())
 			}),
-
 			({
 				RunTime
 					.Environment
@@ -59,5 +57,4 @@ use std::{path::Path, sync::Arc};
 use serde_json::{Value, json};
 
 use super::{Contains::Fn as Contains, Normalize::Fn as Normalize};
-
 use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;

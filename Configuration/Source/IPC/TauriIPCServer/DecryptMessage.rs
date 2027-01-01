@@ -33,16 +33,13 @@
 /// Returns a string error on HMAC mismatch, a non-12-byte nonce, AEAD
 /// failure or invalid JSON.
 pub(crate) fn Fn(
-	Channel:&SecureMessageChannel,
+	Channel: &SecureMessageChannel,
 
-	encrypted:&EncryptedMessage,
+	encrypted: &EncryptedMessage,
 ) -> Result<TauriIPCMessage, String> {
-
 	if !Hosted::Digest::HMAC::Verify(
 		&Channel.hmac_key,
-
 		&encrypted.ciphertext,
-
 		&encrypted.hmac_tag,
 	) {
 		return Err(String::from("HMAC verification failed"));
@@ -51,8 +48,8 @@ pub(crate) fn Fn(
 	let mut in_out = encrypted.ciphertext.clone();
 
 	let nonce = aead::Nonce::assume_unique_for_key({
-		let Eliminated:[u8; 12] = {
-			let Eliminated:&[u8] = &encrypted.nonce;
+		let Eliminated: [u8; 12] = {
+			let Eliminated: &[u8] = &encrypted.nonce;
 
 			Eliminated
 		}
@@ -82,7 +79,7 @@ pub(crate) fn Fn(
 	let Limit = Hosted::Boundary::Limit::Default();
 
 	Ok({
-		let Eliminated:TauriIPCMessage = Deserialize::deserialize(
+		let Eliminated: TauriIPCMessage = Deserialize::deserialize(
 			Hosted::Boundary::Decode::Fn(Text, &Limit).map_err(|Error| {
 				format!("Failed to deserialize Message: {Error}")
 			})?,
@@ -94,7 +91,6 @@ pub(crate) fn Fn(
 }
 
 use ring::aead::{self, AES_256_GCM};
-
 use serde::Deserialize;
 
 use super::super::{

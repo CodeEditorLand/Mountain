@@ -9,17 +9,20 @@
 ///
 /// Same as `InstallVSIX`.
 pub fn Fn(
-	VSIXPath:&Path,
+	VSIXPath: &Path,
 
-	InstallRoot:&Path,
+	InstallRoot: &Path,
 
-	TargetPlatform:Option<&str>,
-) -> Result<InstallOutcome::ContractInstallOutcome, InstallError::ContractInstallError> {
-
+	TargetPlatform: Option<&str>,
+) -> Result<
+	InstallOutcome::ContractInstallOutcome,
+	InstallError::ContractInstallError,
+> {
 	M!(Guard(
 		VSIXPath.exists(),
-
-		InstallError::ContractInstallError::SourceMissing(VSIXPath.to_path_buf())
+		InstallError::ContractInstallError::SourceMissing(
+			VSIXPath.to_path_buf()
+		)
 	));
 
 	let Facts = ReadManifestFacts::Fn(VSIXPath)?;
@@ -32,7 +35,6 @@ pub fn Fn(
 		Some(Platform) => {
 			format!(
 				"{}.{}-{}-{}",
-
 				Facts.Publisher, Facts.Name, Facts.Version, Platform
 			)
 		},
@@ -71,21 +73,16 @@ pub fn Fn(
 
 				dev_log!(
 					"extensions",
-
 					"[VSIXInstaller] Reinstall no-op - '{}' v{} already \
 					 present at {}",
 					Identifier,
-
 					Facts.Version,
-
 					InstalledAt.display()
 				);
 
 				SweepStaleSiblings::Fn(
 					InstallRoot,
-
 					&Base,
-
 					std::time::Duration::from_secs(3600),
 				);
 
@@ -93,7 +90,7 @@ pub fn Fn(
 					Description,
 					Identifier,
 					InstalledAt,
-					Version:Facts.Version,
+					Version: Facts.Version,
 				});
 			},
 
@@ -104,7 +101,6 @@ pub fn Fn(
 		// payload below once extraction succeeds.
 		dev_log!(
 			"extensions",
-
 			"[VSIXInstaller] Existing install at {} is unreadable - \
 			 reinstalling through a staging directory",
 			InstalledAt.display()
@@ -143,7 +139,9 @@ pub fn Fn(
 		if let Err(Error) = fs::rename(&InstalledAt, BackupPath) {
 			let _ = fs::remove_dir_all(&Staging);
 
-			return Err(InstallError::ContractInstallError::FilesystemIO(Error.to_string()));
+			return Err(InstallError::ContractInstallError::FilesystemIO(
+				Error.to_string(),
+			));
 		}
 	}
 
@@ -152,7 +150,6 @@ pub fn Fn(
 			if let Err(Rollback) = fs::rename(BackupPath, &InstalledAt) {
 				dev_log!(
 					"extensions",
-
 					"error: [VSIXInstaller] restoring backup {} failed: \
 					 {Rollback}",
 					BackupPath.display()
@@ -162,7 +159,9 @@ pub fn Fn(
 
 		let _ = fs::remove_dir_all(&Staging);
 
-		return Err(InstallError::ContractInstallError::FilesystemIO(Error.to_string()));
+		return Err(InstallError::ContractInstallError::FilesystemIO(
+			Error.to_string(),
+		));
 	}
 
 	let mut Description = match BuildDescription::Fn(&InstalledAt) {
@@ -177,7 +176,6 @@ pub fn Fn(
 				if let Err(Rollback) = fs::rename(BackupPath, &InstalledAt) {
 					dev_log!(
 						"extensions",
-
 						"error: [VSIXInstaller] restoring backup {} failed: \
 						 {Rollback}",
 						BackupPath.display()
@@ -205,21 +203,15 @@ pub fn Fn(
 	// window while stale directories do not accumulate forever.
 	SweepStaleSiblings::Fn(
 		InstallRoot,
-
 		&Base,
-
 		std::time::Duration::from_secs(3600),
 	);
 
 	dev_log!(
 		"extensions",
-
 		"[VSIXInstaller] Installed '{}' v{} at {}",
-
 		Identifier,
-
 		Facts.Version,
-
 		InstalledAt.display()
 	);
 
@@ -227,7 +219,7 @@ pub fn Fn(
 		Description,
 		Identifier,
 		InstalledAt,
-		Version:Facts.Version,
+		Version: Facts.Version,
 	})
 }
 
@@ -240,9 +232,7 @@ use std::{
 };
 
 use serde_json::Value;
-
 use zip::ZipArchive;
-
 use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
 
 use crate::{

@@ -26,20 +26,19 @@
 /// Returns a string error when the health-monitor lock is poisoned or `Emit`
 /// returns an error.
 pub(crate) fn Fn<F>(
-	Monitor:&Mutex<HealthMonitor>,
+	Monitor: &Mutex<HealthMonitor>,
 
-	Score:f64,
+	Score: f64,
 
-	Emit:F,
+	Emit: F,
 ) -> Result<(), String>
 where
 	F: Fn(&str, &HealthMonitor) -> Result<(), String>, {
-
 	if Score >= Threshold {
 		return Ok(());
 	}
 
-	let Alert:HealthMonitor = match Monitor.lock() {
+	let Alert: HealthMonitor = match Monitor.lock() {
 		Ok(Guard) => Guard.clone(),
 
 		Err(Error) => {
@@ -57,15 +56,15 @@ mod Test {
 
 	/// An emit that holds the guard across the listener blocks forever, so the
 	/// bound is what turns the hang into a failure instead of a stuck suite.
-	const Bound:Duration = Duration::from_secs(2);
+	const Bound: Duration = Duration::from_secs(2);
 
 	/// Builds a monitor with `health_score` set to `Score` and no issues.
-	fn Monitor(Score:f64) -> Arc<Mutex<HealthMonitor>> {
+	fn Monitor(Score: f64) -> Arc<Mutex<HealthMonitor>> {
 		Arc::new(Mutex::new(HealthMonitor {
-			health_score:Score,
-			issues_detected:Vec::new(),
-			last_health_check:0,
-			recovery_attempts:0,
+			health_score: Score,
+			issues_detected: Vec::new(),
+			last_health_check: 0,
+			recovery_attempts: 0,
 		}))
 	}
 
@@ -84,7 +83,7 @@ mod Test {
 			let Listener = Arc::clone(&Monitor);
 
 			let Result =
-				super::Fn(&Monitor, 40.0, |_Event, Alert:&HealthMonitor| {
+				super::Fn(&Monitor, 40.0, |_Event, Alert: &HealthMonitor| {
 					let Reentered = Listener.lock().expect("health monitor");
 
 					let _ = Reentered.health_score;

@@ -9,20 +9,23 @@
 /// carries and honors them before the IPC hop.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct FiltersWatchFilter {
-
 	/// Suppress create events (`ignoreCreateEvents`).
-	pub IgnoreCreate:bool,
+	pub IgnoreCreate: bool,
 
 	/// Suppress change events (`ignoreChangeEvents`).
-	pub IgnoreChange:bool,
+	pub IgnoreChange: bool,
 
 	/// Suppress delete events (`ignoreDeleteEvents`).
-	pub IgnoreDelete:bool,
+	pub IgnoreDelete: bool,
 }
 
 pub mod Ignores;
 
-use std::{path::PathBuf, sync::{Arc, Mutex}, time::{Duration, Instant}};
+use std::{
+	path::PathBuf,
+	sync::{Arc, Mutex},
+	time::{Duration, Instant},
+};
 
 use Common::{
 	Environment::Requires::EnvironmentRequires as _,
@@ -31,15 +34,10 @@ use Common::{
 	IPC,
 	IPC::{Provider::IPCProviderTrait as _, SkyEvent},
 };
-
 use async_trait::async_trait;
-
 use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};
-
 use serde_json::json;
-
 use tokio::sync::mpsc as TokioMPSC;
 
 use super::super::super::super::super::MountainEnvironment::MountainEnvironment;
-
 use crate::dev_log;

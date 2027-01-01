@@ -1,75 +1,56 @@
 //! # LibraryMountain::FactTable::Adapters::Constant_Rows: Constants adapter rows
 
 /// Adapter rows for the const-only `Constants` table.
-pub(in crate::FactTable) const Const:&[ShapesConstant_Row] = &[
+pub(in crate::FactTable) const Const: &[ShapesConstant_Row] = &[
 	ShapesConstant_Row {
+		Name: "ManagedSettingsMacOS",
 
-		Name:"ManagedSettingsMacOS",
-
-		Value:crate::Tables::Constants::ManagedSettingsMacOS,
+		Value: crate::Tables::Constants::ManagedSettingsMacOS,
 	},
-
 	ShapesConstant_Row {
+		Name: "ManagedSettingsLinux",
 
-		Name:"ManagedSettingsLinux",
-
-		Value:crate::Tables::Constants::ManagedSettingsLinux,
+		Value: crate::Tables::Constants::ManagedSettingsLinux,
 	},
-
 	ShapesConstant_Row {
+		Name: "ManagedSettingsWindowsVendor",
 
-		Name:"ManagedSettingsWindowsVendor",
-
-		Value:crate::Tables::Constants::ManagedSettingsWindowsVendor,
+		Value: crate::Tables::Constants::ManagedSettingsWindowsVendor,
 	},
-
 	ShapesConstant_Row {
+		Name: "FolderConfigFolderName",
 
-		Name:"FolderConfigFolderName",
-
-		Value:crate::Tables::Constants::FolderConfigFolderName,
+		Value: crate::Tables::Constants::FolderConfigFolderName,
 	},
-
 	ShapesConstant_Row {
+		Name: "FolderSettingsName",
 
-		Name:"FolderSettingsName",
-
-		Value:crate::Tables::Constants::FolderSettingsName,
+		Value: crate::Tables::Constants::FolderSettingsName,
 	},
-
 	ShapesConstant_Row {
+		Name: "FolderSettingsPath",
 
-		Name:"FolderSettingsPath",
-
-		Value:crate::Tables::Constants::FolderSettingsPath,
+		Value: crate::Tables::Constants::FolderSettingsPath,
 	},
-
 	ShapesConstant_Row {
+		Name: "ExtensionsConfig",
 
-		Name:"ExtensionsConfig",
-
-		Value:crate::Tables::Constants::ExtensionsConfig,
+		Value: crate::Tables::Constants::ExtensionsConfig,
 	},
-
 	ShapesConstant_Row {
+		Name: "DisabledExtensionsStoragePath",
 
-		Name:"DisabledExtensionsStoragePath",
-
-		Value:crate::Tables::Constants::DisabledExtensionsStoragePath,
+		Value: crate::Tables::Constants::DisabledExtensionsStoragePath,
 	},
-
 	ShapesConstant_Row {
+		Name: "EnabledExtensionsStoragePath",
 
-		Name:"EnabledExtensionsStoragePath",
-
-		Value:crate::Tables::Constants::EnabledExtensionsStoragePath,
+		Value: crate::Tables::Constants::EnabledExtensionsStoragePath,
 	},
-
 	ShapesConstant_Row {
+		Name: "ManagedSettingsFileName",
 
-		Name:"ManagedSettingsFileName",
-
-		Value:crate::Tables::Constants::ManagedSettingsFileName,
+		Value: crate::Tables::Constants::ManagedSettingsFileName,
 	},
 ];
 

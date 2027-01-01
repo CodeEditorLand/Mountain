@@ -2,16 +2,14 @@
 
 #[cfg(not(feature = "ReactorDocuments"))]
 impl Default for EditorWorkingCopy {
-
 	fn default() -> Self {
 		dev_log!(
 			"workingcopy",
-
 			"[WorkingCopyState] Initializing default working-copy state..."
 		);
 
 		Self {
-			DirtyURIs:Arc::new(Mutex::new(bbtree::unsync::BBTreeSet::new())),
+			DirtyURIs: Arc::new(Mutex::new(bbtree::unsync::BBTreeSet::new())),
 		}
 	}
 }
@@ -21,15 +19,13 @@ impl Default for EditorWorkingCopy {
 /// the actor starts lazily on the first async write.
 #[cfg(feature = "ReactorDocuments")]
 impl Default for EditorWorkingCopy {
-
 	fn default() -> Self {
 		dev_log!(
 			"workingcopy",
-
 			"[WorkingCopyState] Initializing default working-copy state..."
 		);
 
-		Self { DirtyURIs:super::Reactor::Handle::Handle::new() }
+		Self { DirtyURIs: super::Reactor::Handle::Handle::new() }
 	}
 }
 

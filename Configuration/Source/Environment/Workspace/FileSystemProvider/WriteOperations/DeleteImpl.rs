@@ -11,15 +11,14 @@
 ///
 /// Returns `Err` when path security rejects `path` or deletion fails.
 pub(crate) async fn Fn(
-	env:&MountainEnvironment,
+	env: &MountainEnvironment,
 
-	path:&PathBuf,
+	path: &PathBuf,
 
-	recursive:bool,
+	recursive: bool,
 
-	use_trash:bool,
+	use_trash: bool,
 ) -> Result<(), Error_Common::ErrorCommon> {
-
 	Utility::PathSecurity::Fn::Fn(&env.ApplicationState, path)?;
 
 	if use_trash {
@@ -61,14 +60,11 @@ pub(crate) async fn Fn(
 use std::path::PathBuf;
 
 use Common::Error::Common as Error_Common;
-
 use Hosted::File::Port::{Async, Async::PortAsync as _, Local};
-
 use serde_json::Value;
 
 use super::super::super::super::{
 	MountainEnvironment::MountainEnvironment,
 	Utility,
 };
-
 use crate::dev_log;

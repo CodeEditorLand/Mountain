@@ -1,13 +1,11 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Keys: Keys
 
 impl Legacy {
-
 	/// Returns every stored key in sorted order.
 	pub fn Keys(&self) -> Vec<String> {
 		self.Entries.lock().keys().cloned().collect()
 	}
 }
-
 
 use std::sync::atomic::AtomicU64;
 

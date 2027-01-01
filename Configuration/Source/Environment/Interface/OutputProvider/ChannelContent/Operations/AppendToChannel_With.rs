@@ -3,36 +3,34 @@
 /// Appends `Value` to the named channel, then emits `OutputAppend`.
 #[cfg(not(feature = "ReactorOutput"))]
 pub(crate) fn Fn<F>(
-	Channels:&ChannelsState,
+	Channels: &ChannelsState,
 
-	ChannelIdentifier:&str,
+	ChannelIdentifier: &str,
 
-	Value:&str,
+	Value: &str,
 
-	Emit:F,
+	Emit: F,
 ) -> Result<(), Error_Common::ErrorCommon>
 where
 	F: Fn(&str, Value) -> Result<(), String>, {
-
 	match Channels.update(ChannelIdentifier, |_, ChannelState| {
 		// Enforce total buffer size limit of 10MB per channel to
 		// prevent unbounded memory growth from excessive output
 		// accumulation.
-		const MaxBufferSize:usize = 10 * 1_048_576;
+		const MaxBufferSize: usize = 10 * 1_048_576;
 
 		if ChannelState.Buffer.len() + Value.len() > MaxBufferSize {
 			// Trim from beginning to make room for new content.
 			// Keep 1MB headroom to avoid frequent reallocation.
-			let KeepBudget:usize = MaxBufferSize
+			let KeepBudget: usize = MaxBufferSize
 				.saturating_sub(Value.len())
 				.saturating_sub(1_048_576);
 
-			let mut TrimSize:usize =
+			let mut TrimSize: usize =
 				ChannelState.Buffer.len().saturating_sub(KeepBudget);
 
 			while TrimSize > 0
 				&& !ChannelState.Buffer.is_char_boundary(TrimSize)
-
 			{
 				TrimSize -= 1;
 			}
@@ -60,7 +58,7 @@ where
 			return Emit(SkyEvent::Enum::OutputAppend.AsStr(), Payload)
 				.map_err(|Error| {
 					Error_Common::ErrorCommon::UserInterfaceInteraction {
-						Reason:Error,
+						Reason: Error,
 					}
 				});
 		},
@@ -70,9 +68,7 @@ where
 
 	dev_log!(
 		"output",
-
 		"warn: [OutputProvider] Channel '{}' not found for append.",
-
 		ChannelIdentifier
 	);
 
@@ -83,17 +79,16 @@ where
 /// channels reactor, then emits `OutputAppend` after the actor replies.
 #[cfg(feature = "ReactorOutput")]
 pub(crate) async fn Fn<F>(
-	Channels:&ChannelsState,
+	Channels: &ChannelsState,
 
-	ChannelIdentifier:&str,
+	ChannelIdentifier: &str,
 
-	Value:&str,
+	Value: &str,
 
-	Emit:F,
+	Emit: F,
 ) -> Result<(), Error_Common::ErrorCommon>
 where
 	F: Fn(&str, Value) -> Result<(), String>, {
-
 	match Channels.AppendContent(ChannelIdentifier, Value).await {
 		Some(()) => {
 			// Build the payload after the actor's reply: no snapshot guard or
@@ -104,7 +99,7 @@ where
 			return Emit(SkyEvent::Enum::OutputAppend.AsStr(), Payload)
 				.map_err(|Error| {
 					Error_Common::ErrorCommon::UserInterfaceInteraction {
-						Reason:Error,
+						Reason: Error,
 					}
 				});
 		},
@@ -114,9 +109,7 @@ where
 
 	dev_log!(
 		"output",
-
 		"warn: [OutputProvider] Channel '{}' not found for append.",
-
 		ChannelIdentifier
 	);
 
@@ -126,9 +119,7 @@ where
 use std::sync::Arc;
 
 use Common::{Error::Common as Error_Common, IPC::SkyEvent};
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
 
 use crate::{
@@ -136,5 +127,4 @@ use crate::{
 	Environment::Utility,
 	dev_log,
 };
-
 use super::super::Types::ChannelsState::TypesChannelsStateTypeType as ChannelsState;

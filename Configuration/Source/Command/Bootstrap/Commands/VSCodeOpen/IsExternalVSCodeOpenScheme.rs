@@ -15,8 +15,7 @@
 
 /// External schemes `vscode.open` sends to the OS opener instead of the editor.
 pub(in crate::Command::Bootstrap::Commands::VSCodeOpen) fn Fn(
-	Scheme:&str,
+	Scheme: &str,
 ) -> bool {
-
 	Common::URI::Scheme::Capability::ExternalOpen(Scheme)
 }

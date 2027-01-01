@@ -2,9 +2,8 @@
 
 /// The payload's cancellation request id, when present.
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures) fn Fn(
-	Payload:&Value,
+	Payload: &Value,
 ) -> Option<String> {
-
 	Payload
 		.get("requestId")
 		.and_then(Value::as_str)
@@ -21,11 +20,8 @@ use Common::{
 		Registry::ContractRegistryTrait as _,
 	},
 };
-
 use serde::Serialize;
-
 use serde_json::{Value, json};
-
 use url::Url;
 
 use crate::{

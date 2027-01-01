@@ -2,10 +2,8 @@
 
 /// Normalizes a serializer `NotebookData` (cells/output items) to the
 /// canonical JSON shape: every output item's `valueBytes` is base64 text.
-pub(in super::super) fn Fn(Raw:&Value) -> Value {
-
+pub(in super::super) fn Fn(Raw: &Value) -> Value {
 	let Source = if Raw.get("cells").is_some() || Raw.get("metadata").is_some()
-
 	{
 		Raw
 	} else {
@@ -20,7 +18,7 @@ pub(in super::super) fn Fn(Raw:&Value) -> Value {
 		.cloned()
 		.unwrap_or_default();
 
-	let mut NormalizedCells:Vec<Value> = Vec::with_capacity(Cells.len());
+	let mut NormalizedCells: Vec<Value> = Vec::with_capacity(Cells.len());
 
 	for Cell in Cells {
 		let mut CellOut = Cell.clone();
@@ -31,7 +29,7 @@ pub(in super::super) fn Fn(Raw:&Value) -> Value {
 			.cloned()
 			.unwrap_or_default();
 
-		let mut NormalizedOutputs:Vec<Value> =
+		let mut NormalizedOutputs: Vec<Value> =
 			Vec::with_capacity(Outputs.len());
 
 		for Output in Outputs {
@@ -43,7 +41,7 @@ pub(in super::super) fn Fn(Raw:&Value) -> Value {
 				.cloned()
 				.unwrap_or_default();
 
-			let NormalizedItems:Vec<Value> =
+			let NormalizedItems: Vec<Value> =
 				Items.iter().map(super::NormalizeOutputItem::Fn).collect();
 
 			if let Some(Object) = OutputOut.as_object_mut() {

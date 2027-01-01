@@ -2,10 +2,8 @@
 
 #[test]
 fn Fn() {
-
 	super::Support::Run(async {
 		use Reactor::Capability::{Capability, Plan, Route};
-
 		use serde_json::{Value, json};
 
 		use super::{
@@ -32,11 +30,8 @@ fn Fn() {
 		// Detached TryWithContext dispatches the same way as context-free Try.
 		let ViaContext = Dispatch::TryWithContext::Fn::<Slice::File>(
 			Store::Foundation::Vocabulary::IPC::File_Mkdir,
-
 			&Arguments,
-
 			CommandPlan::Current::Fn::<Slice::File>(),
-
 			&Detached,
 		)
 		.await;
@@ -55,12 +50,13 @@ fn Fn() {
 
 		assert!(Available.remove(DeleteCapability));
 
-		let WithoutDelete =
-			Plan::assemble(&CommandPlan::Requirements::Fn::<Slice::File>(), &Available);
+		let WithoutDelete = Plan::assemble(
+			&CommandPlan::Requirements::Fn::<Slice::File>(),
+			&Available,
+		);
 
 		assert_eq!(
 			WithoutDelete.resolve(DeleteCapability),
-
 			Some(Route::Legacy)
 		);
 
@@ -71,15 +67,11 @@ fn Fn() {
 		assert_eq!(
 			Dispatch::TryWithContext::Fn::<Slice::File>(
 				DeleteWire,
-
 				&vec![json!(Victim.to_string_lossy())],
-
 				&WithoutDelete,
-
 				&Detached
 			)
 			.await,
-
 			None
 		);
 
@@ -90,15 +82,11 @@ fn Fn() {
 		assert_eq!(
 			Dispatch::TryWithContext::Fn::<Slice::File>(
 				"logger:log",
-
 				&Arguments,
-
 				&WithoutDelete,
-
 				&Detached
 			)
 			.await,
-
 			None
 		);
 

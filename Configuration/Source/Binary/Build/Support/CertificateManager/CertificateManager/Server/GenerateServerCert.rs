@@ -13,7 +13,6 @@
 //!   config-build failures propagate as `anyhow::Error`.
 
 impl CertificateManagerCertificateManager {
-
 	/// Generate a self-signed server certificate for `hostname`
 	///
 	/// The CA is not used to sign this certificate. The certificate includes:
@@ -24,7 +23,7 @@ impl CertificateManagerCertificateManager {
 	pub(super) fn GenerateServerCert(
 		&self,
 
-		hostname:&str,
+		hostname: &str,
 	) -> Result<ServerCertData> {
 		// Build server certificate
 		let mut params = rcgen::CertificateParams::default();
@@ -36,9 +35,7 @@ impl CertificateManagerCertificateManager {
 
 		params.not_before = rcgen::date_time_ymd(
 			now.format("%Y").to_string().parse::<i32>().unwrap_or(2024),
-
 			now.format("%m").to_string().parse::<u8>().unwrap_or(1),
-
 			now.format("%d").to_string().parse::<u8>().unwrap_or(1),
 		);
 
@@ -46,9 +43,7 @@ impl CertificateManagerCertificateManager {
 
 		params.not_after = rcgen::date_time_ymd(
 			expiry.format("%Y").to_string().parse::<i32>().unwrap_or(2025),
-
 			expiry.format("%m").to_string().parse::<u8>().unwrap_or(1),
-
 			expiry.format("%d").to_string().parse::<u8>().unwrap_or(1),
 		);
 
@@ -63,11 +58,9 @@ impl CertificateManagerCertificateManager {
 						)
 					})?,
 			),
-
 			rcgen::SanType::DnsName(rcgen::string::Ia5String::try_from(
 				"localhost".to_string(),
 			)?),
-
 			rcgen::SanType::IpAddress(std::net::IpAddr::V4(
 				std::net::Ipv4Addr::LOCALHOST,
 			)),
@@ -75,13 +68,11 @@ impl CertificateManagerCertificateManager {
 
 		params.key_usages = vec![
 			rcgen::KeyUsagePurpose::DigitalSignature,
-
 			rcgen::KeyUsagePurpose::KeyEncipherment,
 		];
 
 		params.extended_key_usages = vec![
 			rcgen::ExtendedKeyUsagePurpose::ServerAuth,
-
 			rcgen::ExtendedKeyUsagePurpose::ClientAuth,
 		];
 
@@ -100,20 +91,20 @@ impl CertificateManagerCertificateManager {
 
 		// Store DER bytes for rustls; PEM is built separately for storage
 		// and display.
-		let cert_der:Vec<u8> = server_cert_der.to_vec();
+		let cert_der: Vec<u8> = server_cert_der.to_vec();
 
 		// Clone for cert info extraction
 		let cert_der_for_info = cert_der.clone();
 
 		// Create rustls configuration with owned data
-		let cert_chain:Vec<CertificateDer<'static>> =
+		let cert_chain: Vec<CertificateDer<'static>> =
 			vec![CertificateDer::from(cert_der)];
 
 		// Parse private key - owned data
 
 		let private_key = PrivateKeyDer::Pkcs8(
 			PrivatePkcs8KeyDer::try_from({
-				let Eliminated:Vec<u8> = server_key_der.to_vec();
+				let Eliminated: Vec<u8> = server_key_der.to_vec();
 
 				Eliminated
 			})
@@ -124,9 +115,9 @@ impl CertificateManagerCertificateManager {
 
 		// Generate PEM format for storage/display (rcgen provides .pem() and
 		// .serialize_pem())
-		let cert_pem:Vec<u8> = cert.pem().into_bytes();
+		let cert_pem: Vec<u8> = cert.pem().into_bytes();
 
-		let key_pem:Vec<u8> = key_pair.serialize_pem().into_bytes();
+		let key_pem: Vec<u8> = key_pair.serialize_pem().into_bytes();
 
 		let mut server_config = ServerConfig::builder_with_provider(Arc::new(
 			rustls::crypto::aws_lc_rs::default_provider(),
@@ -147,16 +138,12 @@ impl CertificateManagerCertificateManager {
 		let info = self.ExtractCertInfo(&cert_der_for_info, hostname, true)?;
 
 		let valid_until = chrono::Utc::now()
-
 			+ chrono::Duration::days(Self::ServerValidityDays);
 
 		dev_log!(
 			"security",
-
 			"server certificate generated for {} (valid until {})",
-
 			hostname,
-
 			valid_until
 		);
 
@@ -164,7 +151,7 @@ impl CertificateManagerCertificateManager {
 			cert_pem,
 			info,
 			key_pem,
-			server_config:Arc::new(server_config),
+			server_config: Arc::new(server_config),
 			valid_until,
 		})
 	}
@@ -173,13 +160,10 @@ impl CertificateManagerCertificateManager {
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use rustls::ServerConfig;
-
 use rustls_pki_types::{CertificateDer, PrivateKeyDer, PrivatePkcs8KeyDer};
 
 use super::super::CertificateManagerCertificateManager;
-
 use crate::{
 	Binary::Build::Support::CertificateManager::ServerCertData::CertificateManagerServerCertData as ServerCertData,
 	dev_log,

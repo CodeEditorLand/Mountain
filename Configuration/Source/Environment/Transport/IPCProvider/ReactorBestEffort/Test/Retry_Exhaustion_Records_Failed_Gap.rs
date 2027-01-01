@@ -20,7 +20,6 @@ use super::{
 
 #[tokio::test]
 async fn Exhausted_Retries_Record_Failed_Gap_And_Continue() {
-
 	let transport = Arc::new(FakeTransport::new());
 
 	transport
@@ -33,7 +32,8 @@ async fn Exhausted_Retries_Record_Failed_Gap_And_Continue() {
 	proactor.submit(job("cocoon", "after"));
 
 	wait_until(|| {
-		proactor.metrics().delivered.Value() == 1 && proactor.metrics().failed.Value() == 1
+		proactor.metrics().delivered.Value() == 1
+			&& proactor.metrics().failed.Value() == 1
 	})
 	.await;
 
@@ -72,12 +72,10 @@ async fn Exhausted_Retries_Record_Failed_Gap_And_Continue() {
 
 #[tokio::test]
 async fn Exhaustion_Of_One_Sidecar_Does_Not_Block_Another() {
-
 	let transport = Arc::new(FakeTransport::new());
 
 	transport.fail_next([
 		FakeError::Transient("down-1"),
-
 		FakeError::Transient("down-2"),
 	]);
 
@@ -88,7 +86,8 @@ async fn Exhaustion_Of_One_Sidecar_Does_Not_Block_Another() {
 	proactor.submit(job("beta", "healthy"));
 
 	wait_until(|| {
-		proactor.metrics().failed.Value() == 1 && proactor.metrics().delivered.Value() == 1
+		proactor.metrics().failed.Value() == 1
+			&& proactor.metrics().delivered.Value() == 1
 	})
 	.await;
 

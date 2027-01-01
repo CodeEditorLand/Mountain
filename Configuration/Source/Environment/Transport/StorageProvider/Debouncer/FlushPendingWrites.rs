@@ -10,15 +10,14 @@
 /// is empty is skipped. Direct saves advance the store generation, so an older
 /// queued snapshot that fires later cannot overwrite this checkpoint.
 pub async fn Fn(
-	GlobalPath:Option<std::path::PathBuf>,
+	GlobalPath: Option<std::path::PathBuf>,
 
-	WorkSpacePath:Option<std::path::PathBuf>,
+	WorkSpacePath: Option<std::path::PathBuf>,
 
-	GlobalData:BBTreeMap<String, Value>,
+	GlobalData: BBTreeMap<String, Value>,
 
-	WorkSpaceData:BBTreeMap<String, Value>,
+	WorkSpaceData: BBTreeMap<String, Value>,
 ) {
-
 	FlushAllPendingWrites::Fn().await;
 
 	match GlobalPath {
@@ -27,11 +26,9 @@ pub async fn Fn(
 				if let Err(Error) = MementoStore::Save(&Path, &GlobalData) {
 					dev_log!(
 						"storage",
-
 						"error: [StorageProvider] Failed to checkpoint global \
 						 storage '{}': {}",
 						Path.display(),
-
 						Error
 					);
 				}
@@ -47,11 +44,9 @@ pub async fn Fn(
 				if let Err(Error) = MementoStore::Save(&Path, &WorkSpaceData) {
 					dev_log!(
 						"storage",
-
 						"error: [StorageProvider] Failed to checkpoint \
 						 workspace storage '{}': {}",
 						Path.display(),
-
 						Error
 					);
 				}
@@ -62,11 +57,8 @@ pub async fn Fn(
 	}
 }
 
-
 use serde_json::Value;
+use bbtree::unsync::BBTreeMap;
 
 use super::FlushAllPendingWrites;
-
 use crate::{ApplicationState::Internal::Persistence::MementoStore, dev_log};
-
-use bbtree::unsync::BBTreeMap;

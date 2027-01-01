@@ -2,12 +2,11 @@
 
 #[test]
 fn Fn() {
-
 	let Current_Report = crate::IPC::ReactorConformance::Report::Current();
 
-	let Current_Certificates:Vec<Certificate> = Current_Report.certificates();
+	let Current_Certificates: Vec<Certificate> = Current_Report.certificates();
 
-	let Expected_Exact:Vec<String> =
+	let Expected_Exact: Vec<String> =
 		crate::IPC::ReactorConformance::Report::ExactEndpoints::Fn();
 
 	let Rows =
@@ -16,7 +15,6 @@ fn Fn() {
 	// Deterministic: repeated calls and fresh reports build identical rows.
 	assert_eq!(
 		Rows,
-
 		crate::IPC::ReactorConformance::Report::Export::Rows(Current_Report)
 	);
 
@@ -24,11 +22,9 @@ fn Fn() {
 		crate::IPC::ReactorConformance::Report::Export::Rows(
 			&crate::IPC::ReactorConformance::Report::Fn()
 		),
-
 		crate::IPC::ReactorConformance::Report::Export::Rows(
 			&crate::IPC::ReactorConformance::Report::Fn()
 		),
-
 		"equal reports must build identical rows"
 	);
 
@@ -41,7 +37,6 @@ fn Fn() {
 
 		assert_eq!(
 			Row.Provenance,
-
 			crate::IPC::ReactorConformance::Report::Export::Generator
 		);
 
@@ -56,7 +51,7 @@ fn Fn() {
 		})
 		.expect("report summary row");
 
-	let Certificate_Rows:Vec<&Store::Derived::Row::DerivedRowType> = Rows
+	let Certificate_Rows: Vec<&Store::Derived::Row::DerivedRowType> = Rows
 		.iter()
 		.filter(|Row| {
 			Row.Key
@@ -74,13 +69,11 @@ fn Fn() {
 
 	assert_eq!(
 		Text_Column(Summary, "Generator"),
-
 		"Mountain::IPC::ReactorConformance::Report::Export"
 	);
 
 	assert_eq!(
 		Unsigned_Column(Summary, "Checks"),
-
 		Current_Report.total_checks() as u64
 	);
 
@@ -88,13 +81,11 @@ fn Fn() {
 
 	assert_eq!(
 		Unsigned_Column(Summary, "Failed"),
-
 		Current_Report.failed() as u64
 	);
 
 	assert_eq!(
 		Text_Column(Summary, "Fidelity"),
-
 		Current_Report.fidelity().as_str()
 	);
 
@@ -102,19 +93,16 @@ fn Fn() {
 
 	assert_eq!(
 		Unsigned_Column(Summary, "Passed"),
-
 		Current_Report.passed() as u64
 	);
 
 	assert_eq!(
 		Unsigned_Column(Summary, "Suites"),
-
 		Current_Report.suites().len() as u64
 	);
 
 	assert_eq!(
 		Unsigned_Column(Summary, "Unsupported"),
-
 		Current_Report.unsupported() as u64
 	);
 
@@ -126,13 +114,12 @@ fn Fn() {
 			.then_with(|| Left.family.cmp(&Right.family))
 	});
 
-	let mut Pairs:Vec<(String, String)> = Vec::new();
+	let mut Pairs: Vec<(String, String)> = Vec::new();
 
 	let mut Exact_Certificates = 0usize;
 
 	for (Row, Certificate) in
 		Certificate_Rows.iter().zip(Sorted_Certificates.iter())
-
 	{
 		assert_eq!(Text_Column(Row, "Endpoint"), Certificate.endpoint);
 
@@ -144,7 +131,6 @@ fn Fn() {
 
 		assert_eq!(
 			Text_Column(Row, "Fidelity"),
-
 			Certificate.fidelity().as_str()
 		);
 
@@ -158,7 +144,6 @@ fn Fn() {
 
 		assert_eq!(
 			Unsigned_Column(Row, "Unsupported"),
-
 			Certificate.unsupported as u64
 		);
 
@@ -177,13 +162,12 @@ fn Fn() {
 
 	assert_eq!(
 		Pairs, Sorted_Pairs,
-
 		"certificates must be sorted by endpoint then family"
 	);
 
 	// One canonical group per (endpoint, family), ASCII case-insensitive: no
 	// two certificate rows may differ only in endpoint or family letter case.
-	let Folded_Pairs:BBTreeSet<(String, String)> = Pairs
+	let Folded_Pairs: BBTreeSet<(String, String)> = Pairs
 		.iter()
 		.map(|(Endpoint, Family)| {
 			(Endpoint.to_ascii_lowercase(), Family.to_ascii_lowercase())
@@ -192,24 +176,20 @@ fn Fn() {
 
 	assert_eq!(
 		Folded_Pairs.len(),
-
 		Pairs.len(),
-
 		"certificates must have one canonical group per ASCII case-insensitive (endpoint, family)"
 	);
 
 	// Exact endpoints are exactly the actual Exact endpoints, sorted unique.
-	let Exact_Endpoints:Vec<String> = List_Column(Summary, "ExactEndpoints");
+	let Exact_Endpoints: Vec<String> = List_Column(Summary, "ExactEndpoints");
 
 	assert_eq!(Exact_Endpoints, Expected_Exact);
 
-	let Unique_Endpoints:BBTreeSet<&String> = Exact_Endpoints.iter().collect();
+	let Unique_Endpoints: BBTreeSet<&String> = Exact_Endpoints.iter().collect();
 
 	assert_eq!(
 		Unique_Endpoints.len(),
-
 		Exact_Endpoints.len(),
-
 		"exactEndpoints must be unique"
 	);
 
@@ -217,12 +197,15 @@ fn Fn() {
 
 	Sorted_Endpoints.sort();
 
-	assert_eq!(Exact_Endpoints, Sorted_Endpoints, "exactEndpoints must be sorted");
+	assert_eq!(
+		Exact_Endpoints, Sorted_Endpoints,
+		"exactEndpoints must be sorted"
+	);
 
 	// Families are the sorted unique families of the actual certificates.
-	let Families:Vec<String> = List_Column(Summary, "Families");
+	let Families: Vec<String> = List_Column(Summary, "Families");
 
-	let Expected_Families:Vec<String> = Pairs
+	let Expected_Families: Vec<String> = Pairs
 		.iter()
 		.map(|(_, Family)| Family.clone())
 		.collect::<BBTreeSet<_>>()
@@ -237,36 +220,23 @@ fn Fn() {
 	{
 		for Required in [
 			"ScannedExtensions",
-
 			"ProviderRegistration",
-
 			"Providers",
-
 			"RPC",
-
 			"MainThreadCore",
-
 			"EditorState",
-
 			"TestingState",
-
 			"ChatState",
-
 			"LanguageModelState",
-
 			"NotebookState",
-
 			"ServiceState",
-
 			"Mementos",
-
 			"ExtensionMetadata",
 		] {
 			assert!(
 				Expected_Families
 					.iter()
 					.any(|Family| Family.as_str() == Required),
-
 				"expected certificate families must include {Required}"
 			);
 
@@ -274,7 +244,6 @@ fn Fn() {
 				Exact_Endpoints.iter().any(|Endpoint| {
 					Endpoint.starts_with(&format!("{Required}::"))
 				}),
-
 				"expected exact endpoints must include {Required}"
 			);
 		}
@@ -283,49 +252,42 @@ fn Fn() {
 	// Counts are derived from the exported rows and actual certificates.
 	assert_eq!(
 		Unsigned_Column(Summary, "CertificateCount"),
-
 		Current_Certificates.len() as u64
 	);
 
 	assert_eq!(
 		Unsigned_Column(Summary, "ExactCertificateCount"),
-
 		Exact_Certificates as u64
 	);
 
 	assert_eq!(
 		Unsigned_Column(Summary, "ExactEndpointCount"),
-
 		Expected_Exact.len() as u64
 	);
 
 	assert_eq!(
 		Unsigned_Column(Summary, "FamilyCount"),
-
 		Expected_Families.len() as u64
 	);
 
 	// Every exact endpoint has at least one exact behavioural certificate.
 	for Endpoint in &Exact_Endpoints {
-		let Matching:Vec<&Certificate> = Current_Certificates
+		let Matching: Vec<&Certificate> = Current_Certificates
 			.iter()
 			.filter(|Certificate| Certificate.endpoint == *Endpoint)
 			.collect();
 
 		assert!(
 			!Matching.is_empty(),
-
 			"exact endpoint {Endpoint} has no certificate"
 		);
 
 		assert!(
 			Matching.iter().any(|Certificate| {
 				Certificate.is_exact()
-
 					&& Certificate.oracle == OracleKind::Behavioural
 					&& Certificate.fidelity() == Fidelity::Exact
 			}),
-
 			"exact endpoint {Endpoint} must have an exact behavioural certificate"
 		);
 	}
@@ -342,13 +304,13 @@ fn Fn() {
 		}
 	}
 
-	// Structural certificates are never exported as exact; an endpoint that also
-	// has an exact behavioural certificate (for example a descriptor wire) may
-	// still be listed in exactEndpoints because of that behavioural evidence.
+	// Structural certificates are never exported as exact; an endpoint that
+	// also has an exact behavioural certificate (for example a descriptor wire)
+	// may still be listed in exactEndpoints because of that behavioural
+	// evidence.
 	for Certificate in Current_Certificates
 		.iter()
 		.filter(|Certificate| Certificate.oracle == OracleKind::Structural)
-
 	{
 		assert!(!Certificate.is_exact());
 
@@ -379,7 +341,6 @@ fn Fn() {
 
 	assert_eq!(
 		Empty_Summary.Key,
-
 		crate::IPC::ReactorConformance::Report::Export::Summary_Key
 	);
 
@@ -407,7 +368,6 @@ fn Fn() {
 	assert_eq!(
 		crate::IPC::ReactorConformance::Report::Export::Write(&Target)
 			.expect("publish rows to temp store"),
-
 		Rows.len()
 	);
 
@@ -428,7 +388,6 @@ fn Fn() {
 	)
 	.ok()
 	.as_deref()
-
 	{
 		Some("1") => {
 			let Requested =
@@ -437,7 +396,6 @@ fn Fn() {
 
 			assert_eq!(
 				Requested,
-
 				crate::IPC::ReactorConformance::Report::Export::Store_Path()
 			);
 
@@ -457,7 +415,6 @@ fn Fn() {
 			assert_eq!(
 				crate::IPC::ReactorConformance::Report::Export::Write_Requested(
 				),
-
 				None
 			);
 		},
@@ -493,11 +450,10 @@ fn Fn() {
 }
 
 fn Column<'a>(
-	Row:&'a Store::Derived::Row::DerivedRowType,
+	Row: &'a Store::Derived::Row::DerivedRowType,
 
-	Name:&str,
+	Name: &str,
 ) -> &'a Store::Derived::Value::DerivedValueEnum {
-
 	&Row.Values
 		.iter()
 		.find(|Each| Each.Name == Name)
@@ -505,8 +461,10 @@ fn Column<'a>(
 		.Value
 }
 
-fn Text_Column(Row:&Store::Derived::Row::DerivedRowType, Name:&str) -> String {
-
+fn Text_Column(
+	Row: &Store::Derived::Row::DerivedRowType,
+	Name: &str,
+) -> String {
 	match Column(Row, Name) {
 		Store::Derived::Value::DerivedValueEnum::Text(Value) => Value.clone(),
 
@@ -516,8 +474,10 @@ fn Text_Column(Row:&Store::Derived::Row::DerivedRowType, Name:&str) -> String {
 	}
 }
 
-fn Unsigned_Column(Row:&Store::Derived::Row::DerivedRowType, Name:&str) -> u64 {
-
+fn Unsigned_Column(
+	Row: &Store::Derived::Row::DerivedRowType,
+	Name: &str,
+) -> u64 {
 	match Column(Row, Name) {
 		Store::Derived::Value::DerivedValueEnum::Unsigned(Value) => *Value,
 
@@ -527,8 +487,7 @@ fn Unsigned_Column(Row:&Store::Derived::Row::DerivedRowType, Name:&str) -> u64 {
 	}
 }
 
-fn Flag_Column(Row:&Store::Derived::Row::DerivedRowType, Name:&str) -> bool {
-
+fn Flag_Column(Row: &Store::Derived::Row::DerivedRowType, Name: &str) -> bool {
 	match Column(Row, Name) {
 		Store::Derived::Value::DerivedValueEnum::Flag(Value) => *Value,
 
@@ -538,10 +497,14 @@ fn Flag_Column(Row:&Store::Derived::Row::DerivedRowType, Name:&str) -> bool {
 	}
 }
 
-fn List_Column(Row:&Store::Derived::Row::DerivedRowType, Name:&str) -> Vec<String> {
-
+fn List_Column(
+	Row: &Store::Derived::Row::DerivedRowType,
+	Name: &str,
+) -> Vec<String> {
 	match Column(Row, Name) {
-		Store::Derived::Value::DerivedValueEnum::TextList(Value) => Value.clone(),
+		Store::Derived::Value::DerivedValueEnum::TextList(Value) => {
+			Value.clone()
+		},
 
 		Other => {
 			panic!("row {} column {Name} is not TextList: {Other:?}", Row.Key)
@@ -549,10 +512,8 @@ fn List_Column(Row:&Store::Derived::Row::DerivedRowType, Name:&str) -> Vec<Strin
 	}
 }
 
-
 use Reactor::{
 	Conformance::{Certificate, OracleKind, Report},
 	Routing::Fidelity,
 };
-
 use bbtree::unsync::BBTreeSet;

@@ -1,8 +1,7 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::LocalData::Record: fn
 
 /// Stores one local resource entry by key and URI.
-pub fn Fn(Key:&str, Uri:&str, Content:&str) -> Result<(), String> {
-
+pub fn Fn(Key: &str, Uri: &str, Content: &str) -> Result<(), String> {
 	let Store = super::Open::Fn()?;
 
 	let Key = Key.to_string();

@@ -2,8 +2,7 @@
 
 /// Returns a cached result when present and not older than
 /// `FindFilesCacheTTL`.
-pub(crate) fn Fn(Key:&FindFilesCacheKey) -> Option<Vec<Url>> {
-
+pub(crate) fn Fn(Key: &FindFilesCacheKey) -> Option<Vec<Url>> {
 	FindFilesCache().lock().ok()?.get(Key).and_then(|Entry| {
 		(Hosted::Time::Now_Millis::Fn().saturating_sub(Entry.StoredAt)
 			<= FindFilesCacheTTL.as_millis() as u64)
@@ -57,4 +56,3 @@ use super::super::State::FindFilesCacheTTL::Const as FindFilesCacheTTL;
 use super::super::State::FindFilesCacheKey::CacheFindFilesCacheKey as FindFilesCacheKey;
 
 use super::super::State::FindFilesCache::Fn as FindFilesCache;
-

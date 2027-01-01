@@ -2,12 +2,11 @@
 
 /// Cached find-files result with its store time.
 pub(crate) struct CacheFindFilesCacheEntry {
-
 	/// Returned file URIs.
-	pub(crate) Result:Vec<Url>,
+	pub(crate) Result: Vec<Url>,
 
 	/// Wall-clock epoch milliseconds when the entry was inserted.
-	pub(crate) StoredAt:u64,
+	pub(crate) StoredAt: u64,
 }
 
 use std::{path::PathBuf, sync::{
@@ -49,4 +48,3 @@ use crate::{
 	VSCode::workbench::api::common::extHostTypeConverters::GlobPattern::to::ExtractRelativeBase,
 	dev_log,
 };
-

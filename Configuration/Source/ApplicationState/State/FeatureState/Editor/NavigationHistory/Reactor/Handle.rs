@@ -6,7 +6,6 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
-
 use tokio::sync::{OnceCell, oneshot};
 
 use super::{
@@ -14,11 +13,10 @@ use super::{
 	NavigationHistoryReactor::NavigationHistoryReactor,
 	Snapshot::ReactorSnapshotRowType as Snapshot,
 };
-
 use crate::dev_log;
 
 /// Bounded capacity of the navigation-history reactor's command mailbox.
-pub(super) const CommandCapacity:usize = 64;
+pub(super) const CommandCapacity: usize = 64;
 
 /// Cheaply cloneable handle to the navigation-history reactor.
 ///
@@ -28,17 +26,15 @@ pub(super) const CommandCapacity:usize = 64;
 /// `Arc<Snapshot>`.
 #[derive(Clone)]
 pub struct Handle {
-
 	/// Latest immutable snapshot of the navigation-history aggregate.
-	Snapshot:Latest<Arc<Snapshot>>,
+	Snapshot: Latest<Arc<Snapshot>>,
 
 	/// Handle to the lazily started actor. Shared across clones through `Arc`
 	/// so concurrent first writes initialize it exactly once.
-	Actor:Arc<OnceCell<ReactorHandle<Command>>>,
+	Actor: Arc<OnceCell<ReactorHandle<Command>>>,
 }
 
 impl Handle {
-
 	/// Creates a handle whose snapshot is the empty navigation history.
 	///
 	/// Does not spawn a task, so it is safe to call outside a Tokio runtime
@@ -46,9 +42,9 @@ impl Handle {
 	/// tests). The actor starts lazily on the first async write.
 	pub fn new() -> Self {
 		Self {
-			Snapshot:Latest::new(Arc::new(Snapshot::new())),
+			Snapshot: Latest::new(Arc::new(Snapshot::new())),
 
-			Actor:Arc::new(OnceCell::new()),
+			Actor: Arc::new(OnceCell::new()),
 		}
 	}
 
@@ -56,11 +52,11 @@ impl Handle {
 	///
 	/// No mutex is taken and the aggregate is not cloned; the closure borrows
 	/// the snapshot directly for its duration.
-	pub fn Read<R>(&self, Access:impl FnOnce(&Snapshot) -> R) -> R {
+	pub fn Read<R>(&self, Access: impl FnOnce(&Snapshot) -> R) -> R {
 		let Snapshot = self.Snapshot.borrow();
 
 		Access({
-			let Eliminated:&Snapshot = &**Snapshot;
+			let Eliminated: &Snapshot = &**Snapshot;
 
 			Eliminated
 		})
@@ -74,9 +70,9 @@ impl Handle {
 	}
 
 	/// Pushes a URI onto the navigation stack through the owning actor.
-	pub(crate) async fn Push(&self, URI:String) {
+	pub(crate) async fn Push(&self, URI: String) {
 		let _ =
-			self.Request::<()>(|reply| Command::Push { uri:URI, reply }).await;
+			self.Request::<()>(|reply| Command::Push { uri: URI, reply }).await;
 	}
 
 	/// Moves the history cursor one entry back through the owning actor and
@@ -108,7 +104,7 @@ impl Handle {
 	async fn Request<T>(
 		&self,
 
-		Build:impl FnOnce(oneshot::Sender<T>) -> Command,
+		Build: impl FnOnce(oneshot::Sender<T>) -> Command,
 	) -> Option<T> {
 		let Actor = self.Actor().await;
 
@@ -117,7 +113,6 @@ impl Handle {
 		if Actor.send(Build(Reply)).await.is_err() {
 			dev_log!(
 				"history",
-
 				"warn: [NavigationHistoryState] Navigation history reactor is \
 				 not accepting commands; write skipped"
 			);
@@ -142,13 +137,10 @@ impl Handle {
 					let (Actor, _Task) = spawn(
 						NavigationHistoryReactor::new(
 							Initial,
-
 							self.Snapshot.clone(),
 						),
-
 						CommandCapacity,
-
-						|_Event:()| {},
+						|_Event: ()| {},
 					);
 
 					Actor

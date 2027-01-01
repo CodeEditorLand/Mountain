@@ -1,17 +1,14 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Decorations::DecorationsState::ClearDecoration: ClearDecoration
 
 impl DecorationsDecorationsState {
-
 	/// Remove the decoration for a URI.
 	#[cfg(not(feature = "ReactorDecorations"))]
-	pub fn ClearDecoration(&self, URI:&str) {
+	pub fn ClearDecoration(&self, URI: &str) {
 		self.Entries.remove(URI);
 
 		dev_log!(
 			"decorations",
-
 			"[DecorationsState] Decoration cleared for: {}",
-
 			URI
 		);
 	}
@@ -24,19 +21,16 @@ impl DecorationsDecorationsState {
 	/// `ClearDecoration` command's reply after the new snapshot is published.
 	/// The default mode signature is the synchronous map removal.
 	#[cfg(feature = "ReactorDecorations")]
-	pub async fn ClearDecoration(&self, URI:&str) {
+	pub async fn ClearDecoration(&self, URI: &str) {
 		self.Entries.ClearDecoration(URI).await;
 
 		dev_log!(
 			"decorations",
-
 			"[DecorationsState] Decoration cleared for: {}",
-
 			URI
 		);
 	}
 }
-
 
 use std::sync::Arc;
 

@@ -16,8 +16,7 @@
 //! - Does not parse `energy_now`/`power_now` or battery percentage.
 
 /// Decides battery power from `(type, status, online)` sysfs rows.
-pub(super) fn From_Entries(Entries:&[(String, String, String)]) -> bool {
-
+pub(super) fn From_Entries(Entries: &[(String, String, String)]) -> bool {
 	let mut Has_Battery = false;
 
 	let mut Discharging = false;
@@ -42,17 +41,16 @@ pub(super) fn From_Entries(Entries:&[(String, String, String)]) -> bool {
 /// Reads `/sys/class/power_supply` and reports whether on battery power.
 #[cfg(target_os = "linux")]
 pub(super) fn On_Battery() -> bool {
-
 	let Ok(Entries) = std::fs::read_dir("/sys/class/power_supply") else {
 		return false;
 	};
 
-	let Rows:Vec<(String, String, String)> = Entries
+	let Rows: Vec<(String, String, String)> = Entries
 		.filter_map(|Entry| Entry.ok())
 		.map(|Entry| {
 			let Path = Entry.path();
 
-			let Read = |Name:&str| {
+			let Read = |Name: &str| {
 				std::fs::read_to_string(Path.join(Name))
 					.map(|Text| Text.trim().to_string())
 					.unwrap_or_default()
@@ -69,7 +67,7 @@ pub(super) fn On_Battery() -> bool {
 mod Test {
 	use super::From_Entries;
 
-	fn Row(Kind:&str, Status:&str, Online:&str) -> (String, String, String) {
+	fn Row(Kind: &str, Status: &str, Online: &str) -> (String, String, String) {
 		(Kind.to_string(), Status.to_string(), Online.to_string())
 	}
 
@@ -82,7 +80,6 @@ mod Test {
 	fn Charging_Battery_With_Online_Mains_Is_Not_On_Battery() {
 		assert!(!From_Entries(&[
 			Row("Battery", "Charging", ""),
-
 			Row("Mains", "Unknown", "1"),
 		]));
 	}
@@ -91,7 +88,6 @@ mod Test {
 	fn Battery_With_Offline_Mains_Is_On_Battery() {
 		assert!(From_Entries(&[
 			Row("Battery", "Full", ""),
-
 			Row("Mains", "Unknown", "0"),
 		]));
 	}

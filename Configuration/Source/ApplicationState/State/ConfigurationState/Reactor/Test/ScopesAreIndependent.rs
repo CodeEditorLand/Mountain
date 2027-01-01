@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let State = ConfigurationState::default();
 
 	let Runtime = tokio::runtime::Builder::new_current_thread()
@@ -20,19 +19,16 @@ fn Fn() {
 
 		assert_eq!(
 			State.GetGlobalConfiguration(),
-
 			json!({ "editor": { "fontSize": 14 } })
 		);
 
 		assert_eq!(
 			State.GetWorkSpaceConfiguration(),
-
 			json!({ "editor.fontSize": 18 })
 		);
 
 		assert_eq!(
 			State.GetMemoryConfiguration(),
-
 			json!({ "editor.fontSize": 22 })
 		);
 
@@ -45,19 +41,16 @@ fn Fn() {
 
 		assert_eq!(
 			State.GetGlobalConfiguration(),
-
 			json!({ "editor": { "fontSize": 14 } })
 		);
 
 		assert_eq!(
 			State.GetMemoryConfiguration(),
-
 			json!({ "editor.fontSize": 22 })
 		);
 
 		assert_eq!(
 			State.with_workspace(|Config| Config.clone()),
-
 			json!({ "terminal.integrated.fontSize": 11 })
 		);
 
@@ -70,13 +63,11 @@ fn Fn() {
 
 		assert_eq!(
 			State.GetMemoryConfiguration(),
-
 			json!({ "editor.tabSize": 2 })
 		);
 
 		assert_eq!(
 			State.GetGlobalConfiguration(),
-
 			json!({ "editor": { "fontSize": 14 } })
 		);
 	});

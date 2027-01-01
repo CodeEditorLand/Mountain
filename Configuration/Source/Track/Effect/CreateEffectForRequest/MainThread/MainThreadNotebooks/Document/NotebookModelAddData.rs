@@ -5,15 +5,8 @@
 ///
 /// Public so `NotebookProvider::OpenNotebookDocument` can build the
 /// `addedDocuments` entry of `ExtHostNotebook$acceptDocumentAndEditorsDelta`.
-pub fn Fn(
-	Document:&Value,
-
-	URI:&Value,
-
-	DocumentKey:&str,
-) -> Value {
-
-	let Cells:Vec<Value> = Document
+pub fn Fn(Document: &Value, URI: &Value, DocumentKey: &str) -> Value {
+	let Cells: Vec<Value> = Document
 		.get("cells")
 		.and_then(Value::as_array)
 		.map(|Array| {
@@ -23,11 +16,8 @@ pub fn Fn(
 				.map(|(Index, Cell)| {
 					super::super::Cell::NotebookCellDTOOf::Fn(
 						Cell,
-
 						Index,
-
 						URI,
-
 						DocumentKey,
 					)
 				})

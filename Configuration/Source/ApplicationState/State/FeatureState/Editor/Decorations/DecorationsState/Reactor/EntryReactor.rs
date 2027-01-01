@@ -7,7 +7,10 @@ use ::Reactor::{
 	Latest,
 };
 
-use super::{EntryCommand::Command, EntrySnapshot::ReactorEntrySnapshot as SnapshotMap};
+use super::{
+	EntryCommand::Command,
+	EntrySnapshot::ReactorEntrySnapshot as SnapshotMap,
+};
 
 /// Typed reactor that solely owns the per-URI decoration entries.
 ///
@@ -16,24 +19,22 @@ use super::{EntryCommand::Command, EntrySnapshot::ReactorEntrySnapshot as Snapsh
 /// publishes a new immutable snapshot through `Reactor::Latest`, then replies
 /// so a writer that awaits the reply can immediately observe it.
 pub struct EntryReactor {
-
 	/// The decoration entries owned by this actor.
-	Entries:SnapshotMap,
+	Entries: SnapshotMap,
 
 	/// Latest-value cell shared with the handle's snapshot readers.
-	Snapshot:Latest<Arc<SnapshotMap>>,
+	Snapshot: Latest<Arc<SnapshotMap>>,
 }
 
 impl EntryReactor {
-
 	/// Creates a reactor owning the entries of `Initial` and publishing
 	/// snapshots to `Snapshot`.
 	pub fn new(
-		Initial:Arc<SnapshotMap>,
+		Initial: Arc<SnapshotMap>,
 
-		Snapshot:Latest<Arc<SnapshotMap>>,
+		Snapshot: Latest<Arc<SnapshotMap>>,
 	) -> Self {
-		Self { Entries:(*Initial).clone(), Snapshot }
+		Self { Entries: (*Initial).clone(), Snapshot }
 	}
 
 	/// Publishes a fresh immutable snapshot of the owned entries.
@@ -41,12 +42,15 @@ impl EntryReactor {
 }
 
 impl Reactor for EntryReactor {
-
 	type Command = Command;
 
 	type Event = ();
 
-	fn handle(&mut self, command:Self::Command, _out:&mut Outbox<Self::Event>) {
+	fn handle(
+		&mut self,
+		command: Self::Command,
+		_out: &mut Outbox<Self::Event>,
+	) {
 		match command {
 			Command::SetDecoration { uri, decoration, reply } => {
 				let _ = self.Entries.insert(uri, decoration);

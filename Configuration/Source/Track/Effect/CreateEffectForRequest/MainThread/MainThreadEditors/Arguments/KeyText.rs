@@ -2,8 +2,7 @@
 
 /// Reads a handle-ish value (string, number or `{ external/value/path/id }`)
 /// into its string form.
-pub fn Fn(Value:&Value) -> String {
-
+pub fn Fn(Value: &Value) -> String {
 	match Value {
 		Value::String(Text) => Text.clone(),
 

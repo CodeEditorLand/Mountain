@@ -9,10 +9,10 @@
 //!   `:onDidChange`, `:inspect`, `environment:get` and
 //!   `workbench:getConfiguration` commands.
 //! - `configuration:inspect` reads the key in argument 0 and the optional
-//!   `Overrides::DTOOverrides` in argument 1, and answers the scope object `{ value,
-//!   defaultValue, userValue, workspaceValue, workspaceFolderValue, memoryValue
-//!   }`; when the provider has no per-scope entry it falls back to the merged
-//!   value.
+//!   `Overrides::DTOOverrides` in argument 1, and answers the scope object `{
+//!   value, defaultValue, userValue, workspaceValue, workspaceFolderValue,
+//!   memoryValue }`; when the provider has no per-scope entry it falls back to
+//!   the merged value.
 //! - `MUST` NOT emit `sky://configuration/changed` itself: the provider's
 //!   `UpdateConfigurationValue` already emits it once per successful write
 //!   (mechanism: delegate and return the result unchanged).

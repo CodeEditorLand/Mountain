@@ -13,8 +13,7 @@
 /// Returns every history URI oldest first as a JSON array of strings.
 ///
 /// Always returns `Ok`; the history is only read.
-pub async fn Fn(RunTime:Arc<ApplicationRunTime>) -> Result<Value, String> {
-
+pub async fn Fn(RunTime: Arc<ApplicationRunTime>) -> Result<Value, String> {
 	let Stack = RunTime
 		.Environment
 		.ApplicationState

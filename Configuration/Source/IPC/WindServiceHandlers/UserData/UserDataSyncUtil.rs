@@ -14,8 +14,8 @@
 //!     machine-specific keys; see the literal list below) as a JSON array;
 //!   - `resolveUserBindings` → `{}` when no user binding list is supplied,
 //!     otherwise one entry per supplied binding string mapped to itself;
-//!   - `resolveFormattingOptions` → the default formatting options
-//!     `{ eol: "\n", insertSpaces: true, tabSize: 4 }` when no model exists;
+//!   - `resolveFormattingOptions` → the default formatting options `{ eol:
+//!     "\n", insertSpaces: true, tabSize: 4 }` when no model exists;
 //!   - unknown `userDataSyncUtil:*` commands return `None`.
 //! - `MUST NOT` fabricate keybindings or parse settings files: only the
 //!   upstream defaults are answered, and the renderer-backed resolution runs in
@@ -30,59 +30,38 @@
 
 /// The upstream default ignored settings (machine-specific keys the stock
 /// sync never syncs): one key per entry.
-pub const DefaultIgnoredSettings:[&str; 24] = [
+pub const DefaultIgnoredSettings: [&str; 24] = [
 	"remote.SSH.defaultExtensions",
-
 	"remote.SSH.path",
-
 	"remote.SSH.configFile",
-
 	"remote.SSH.defaultForwardedPorts",
-
 	"remote.SSH.remotePlatform",
-
 	"remote.SSH.useLocalServer",
-
 	"remote.SSH.useExecServer",
-
 	"remote.SSH.showLoginTerminal",
-
 	"remote.SSH.lockfilesInTmp",
-
 	"remote.SSH.enableDynamicForwarding",
-
 	"remote.SSH.enableRemoteCommand",
-
 	"remote.SSH.localServerDownload",
-
 	"remote.SSH.remoteServerListenOnSocket",
-
 	"remote.SSH.connectTimeout",
-
 	"http.proxy",
-
 	"http.proxyStrictSSL",
-
 	"http.proxyAuthorization",
-
 	"http.proxySupport",
-
 	"http.systemCertificates",
-
 	"http.noProxy",
-
 	"http.experimental.systemCertificatesV2",
-
 	"http.fetchAdditionalSupport",
-
 	"terminal.integrated.defaultProfile.windows",
-
 	"terminal.integrated.defaultProfile.linux",
 ];
 
 /// Dispatches one `userDataSyncUtil:*` command, or `None` when unknown.
-pub fn Route(Command:&str, Arguments:&[Value]) -> Option<Result<Value, String>> {
-
+pub fn Route(
+	Command: &str,
+	Arguments: &[Value],
+) -> Option<Result<Value, String>> {
 	match Command {
 		"userDataSyncUtil:resolveDefaultIgnoredSettings"
 		| "userDataSyncUtil:resolveDefaultCoreIgnoredSettings" => {
@@ -100,7 +79,10 @@ pub fn Route(Command:&str, Arguments:&[Value]) -> Option<Result<Value, String>> 
 
 			for Binding in Bindings {
 				if let Some(Text) = Binding.as_str() {
-					Map.insert(Text.to_string(), Value::String(Text.to_string()));
+					Map.insert(
+						Text.to_string(),
+						Value::String(Text.to_string()),
+					);
 				}
 			}
 
@@ -127,19 +109,16 @@ mod Test {
 			Route("userDataSyncUtil:resolveDefaultCoreIgnoredSettings", &[])
 				.expect("ignored settings arm")
 				.unwrap(),
-
 			json!(DefaultIgnoredSettings)
 		);
 
 		assert_eq!(
 			Route(
 				"userDataSyncUtil:resolveUserBindings",
-
 				&[json!(["ctrl+k ctrl+o"])],
 			)
 			.expect("bindings arm")
 			.unwrap(),
-
 			json!({ "ctrl+k ctrl+o": "ctrl+k ctrl+o" })
 		);
 
@@ -147,7 +126,6 @@ mod Test {
 			Route("userDataSyncUtil:resolveFormattingOptions", &[])
 				.expect("formatting arm")
 				.unwrap(),
-
 			json!({ "eol": "\n", "insertSpaces": true, "tabSize": 4 })
 		);
 

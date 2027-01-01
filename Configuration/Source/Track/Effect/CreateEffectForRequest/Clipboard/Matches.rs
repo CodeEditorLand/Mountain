@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(&str) -> bool`: true for the methods generated
-//!   `EffectClaims::Claimed_Exact("Clipboard", MethodName)` accepts (`Clipboard.Read`,
-//!   `Clipboard.Write` and the MainThread clipboard methods `readText` and
-//!   `writeText`).
+//!   `EffectClaims::Claimed_Exact("Clipboard", MethodName)` accepts
+//!   (`Clipboard.Read`, `Clipboard.Write` and the MainThread clipboard methods
+//!   `readText` and `writeText`).
 //!
 //! ## Limits
 //!
@@ -13,7 +13,6 @@
 
 /// Returns `true` when `MethodName` is `Clipboard.Read` or
 /// `Clipboard.Write`.
-pub fn Fn(MethodName:&str) -> bool {
-
+pub fn Fn(MethodName: &str) -> bool {
 	crate::EffectClaims::Claimed_Exact("Clipboard", MethodName)
 }

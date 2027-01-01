@@ -26,11 +26,10 @@
 /// Returns `Err` when the key or value is missing, the key is not a string,
 /// or the provider fails to write.
 pub async fn Fn(
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	let key = Arguments
 		.first()
 		.ok_or("Missing storage key".to_string())?
@@ -40,7 +39,7 @@ pub async fn Fn(
 	let value =
 		Arguments.get(1).ok_or("Missing storage value".to_string())?.clone();
 
-	let provider:Arc<dyn Storage::Provider::StorageProviderTrait> =
+	let provider: Arc<dyn Storage::Provider::StorageProviderTrait> =
 		RunTime.Environment.Require();
 
 	M!(provider
@@ -51,7 +50,9 @@ pub async fn Fn(
 	dev_log!("storage", "set: {}", key);
 
 	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::DiscardReasonRow::New("Storage:StorageSet"),
+		Store::Foundation::Discard::Reason::DiscardReasonRow::New(
+			"Storage:StorageSet",
+		),
 	)
 }
 
@@ -62,7 +63,6 @@ use Common::{
 	Storage,
 	Storage::Provider::StorageProviderTrait as _,
 };
-
 use serde_json::Value;
 
 use crate::{

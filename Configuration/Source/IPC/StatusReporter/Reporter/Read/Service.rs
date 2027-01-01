@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(&Struct, &str) -> Result<Option<ServiceInfo>, String>`: looks up one
-//!   `ServiceInfo::HealthServiceInfoRow` by name in `service_registry` and returns a copy, or
-//!   `None` when discovery has not recorded that name.
+//!   `ServiceInfo::HealthServiceInfoRow` by name in `service_registry` and
+//!   returns a copy, or `None` when discovery has not recorded that name.
 //!
 //! ## Limits
 //!
@@ -17,11 +17,10 @@
 /// # Errors
 /// Never returns `Err`; the `Result` matches the shared reader shape.
 pub(crate) async fn Fn(
-	Reporter:&StatusReporterReporter,
+	Reporter: &StatusReporterReporter,
 
-	ServiceName:&str,
+	ServiceName: &str,
 ) -> Result<Option<ServiceInfo>, String> {
-
 	let Registry = Reporter.service_registry.read().await;
 
 	Ok(Registry.services.get(ServiceName).cloned())

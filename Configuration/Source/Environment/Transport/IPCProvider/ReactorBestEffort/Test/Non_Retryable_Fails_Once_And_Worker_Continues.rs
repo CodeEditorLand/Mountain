@@ -20,7 +20,6 @@ use super::{
 
 #[tokio::test]
 async fn Permanent_Failure_Is_Not_Retried_And_Next_Job_Runs() {
-
 	let transport = Arc::new(FakeTransport::new());
 
 	transport.fail_next([FakeError::Permanent("bad method")]);
@@ -32,7 +31,8 @@ async fn Permanent_Failure_Is_Not_Retried_And_Next_Job_Runs() {
 	proactor.submit(job("cocoon", "next"));
 
 	wait_until(|| {
-		proactor.metrics().failed.Value() == 1 && proactor.metrics().delivered.Value() == 1
+		proactor.metrics().failed.Value() == 1
+			&& proactor.metrics().delivered.Value() == 1
 	})
 	.await;
 

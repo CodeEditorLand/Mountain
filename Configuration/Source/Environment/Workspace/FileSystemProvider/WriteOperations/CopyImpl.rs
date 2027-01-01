@@ -9,15 +9,14 @@
 /// missing, copying to itself, the target exists without `overwrite`, or IO
 /// fails.
 pub(crate) async fn Fn(
-	env:&MountainEnvironment,
+	env: &MountainEnvironment,
 
-	source:&PathBuf,
+	source: &PathBuf,
 
-	Target:&PathBuf,
+	Target: &PathBuf,
 
-	overwrite:bool,
+	overwrite: bool,
 ) -> Result<(), Error_Common::ErrorCommon> {
-
 	Utility::PathSecurity::Fn::Fn(&env.ApplicationState, source)?;
 
 	Utility::PathSecurity::Fn::Fn(&env.ApplicationState, Target)?;
@@ -27,7 +26,6 @@ pub(crate) async fn Fn(
 	// Validate that source exists
 	M!(Guard(
 		Port.Exists(source).await.unwrap_or(false),
-
 		Error_Common::ErrorCommon::FileSystemNotFound(source.clone())
 	));
 
@@ -36,19 +34,16 @@ pub(crate) async fn Fn(
 	let Source_Canonical = Port.Canonical(source).await.ok();
 
 	if Source_Canonical.is_some()
-
 		&& Source_Canonical == Port.Canonical(Target).await.ok()
-
 	{
 		return Err(Error_Common::ErrorCommon::InvalidArgument {
-			ArgumentName:"Target".to_string(),
-			Reason:"Cannot copy file to itself".to_string(),
+			ArgumentName: "Target".to_string(),
+			Reason: "Cannot copy file to itself".to_string(),
 		});
 	}
 
 	M!(Guard(
 		overwrite || !Port.Exists(Target).await.unwrap_or(false),
-
 		Error_Common::ErrorCommon::FileSystemFileExists(Target.clone())
 	));
 
@@ -75,7 +70,6 @@ pub(crate) async fn Fn(
 use std::path::PathBuf;
 
 use Common::Error::Common as Error_Common;
-
 use Hosted::File::Port::{Async, Async::PortAsync as _, Local};
 
 use super::super::super::super::{

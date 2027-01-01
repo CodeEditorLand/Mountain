@@ -4,15 +4,14 @@ use tokio::sync::oneshot;
 
 /// Typed commands accepted by the decoration type-key reactor.
 pub enum Command {
-
 	/// Marks `key` as registered when absent and publishes a new immutable
 	/// snapshot.
 	RegisterTypeKey {
 		/// Decoration type key being registered.
-		key:String,
+		key: String,
 
 		/// Sends `true` only when the key was not already known, after the new
 		/// snapshot has been published.
-		reply:oneshot::Sender<bool>,
+		reply: oneshot::Sender<bool>,
 	},
 }

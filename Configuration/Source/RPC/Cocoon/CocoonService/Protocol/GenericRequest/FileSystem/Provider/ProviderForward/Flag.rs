@@ -1,8 +1,7 @@
 //! # GenericRequest::FileSystem::Provider::ProviderForward::Flag: boolean flag reader
 
 /// Reads a boolean flag from the top-level object or from `options`/`opts`.
-pub fn Fn(Params:&Value, Key:&str, Default:bool) -> bool {
-
+pub fn Fn(Params: &Value, Key: &str, Default: bool) -> bool {
 	let Direct = Params.get(Key).and_then(Value::as_bool);
 
 	Direct
@@ -25,25 +24,19 @@ mod Test {
 
 		assert!(!super::Fn(
 			&json!({ "options": { "overwrite": false } }),
-
 			"overwrite",
-
 			true
 		));
 
 		assert!(!super::Fn(
 			&json!({ "opts": { "overwrite": false } }),
-
 			"overwrite",
-
 			true
 		));
 
 		assert!(!super::Fn(
 			&json!({ "options": { "create": false } }),
-
 			"create",
-
 			true
 		));
 
@@ -52,9 +45,7 @@ mod Test {
 				"recursive": false,
 				"options": { "recursive": true }
 			}),
-
 			"recursive",
-
 			true
 		));
 

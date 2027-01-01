@@ -12,9 +12,8 @@
 
 /// `grove:getServiceInfo`: stored registration or the Grove placeholder.
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(
-	Arguments:&[Value],
+	Arguments: &[Value],
 ) -> Result<Value, String> {
-
 	let Some(Payload) = Payload::Fn(Arguments) else {
 		return Err("missing getServiceInfo payload".to_string());
 	};

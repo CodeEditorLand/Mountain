@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	super::Support::Run(async {
 		use Reactor::Capability::{
 			Capability,
@@ -11,7 +10,6 @@ fn Fn() {
 			Requirement,
 			Route,
 		};
-
 		use serde_json::json;
 
 		use super::{
@@ -26,16 +24,18 @@ fn Fn() {
 
 		let ReadCapability = Capability::new("file.read");
 
-		let Requirements:Vec<Requirement> = CommandPlan::Requirements::Fn::<Slice::File>()
-			.into_iter()
-			.map(|Declared| {
-				if Declared.capability == ReadCapability {
-					Requirement::new(Declared.capability, Fallback::Unavailable)
-				} else {
-					Declared
-				}
-			})
-			.collect();
+		let Requirements: Vec<Requirement> = CommandPlan::Requirements::Fn::<
+			Slice::File,
+		>()
+		.into_iter()
+		.map(|Declared| {
+			if Declared.capability == ReadCapability {
+				Requirement::new(Declared.capability, Fallback::Unavailable)
+			} else {
+				Declared
+			}
+		})
+		.collect();
 
 		let mut Available = CommandPlan::Available::Fn::<Slice::File>();
 
@@ -47,9 +47,7 @@ fn Fn() {
 
 		let Outcome = Dispatch::TryWithPlan::Fn::<Slice::File>(
 			Store::Foundation::Vocabulary::IPC::File_Read_File,
-
 			&Arguments,
-
 			&Plan,
 		)
 		.await;
@@ -72,9 +70,7 @@ fn Fn() {
 		// capability gate runs before decoding.
 		let Outcome = Dispatch::TryWithPlan::Fn::<Slice::File>(
 			Store::Foundation::Vocabulary::IPC::File_Read_File,
-
 			&[],
-
 			&Plan,
 		)
 		.await;
@@ -83,7 +79,10 @@ fn Fn() {
 
 		let Coverage = Plan.coverage();
 
-		assert_eq!(Coverage.total.Value(), CommandPlan::Requirements::Fn::<Slice::File>().len() as u64);
+		assert_eq!(
+			Coverage.total.Value(),
+			CommandPlan::Requirements::Fn::<Slice::File>().len() as u64
+		);
 
 		assert_eq!(Coverage.missing.Value(), 1);
 
@@ -99,16 +98,16 @@ fn Fn() {
 
 		// The fallback policy only applies while the capability is missing:
 		// with the full available set the same requirements route native.
-		let NativePlan =
-			Plan::assemble(&Requirements, &CommandPlan::Available::Fn::<Slice::File>());
+		let NativePlan = Plan::assemble(
+			&Requirements,
+			&CommandPlan::Available::Fn::<Slice::File>(),
+		);
 
 		assert_eq!(NativePlan.resolve(ReadCapability), Some(Route::Native));
 
 		let Outcome = Dispatch::TryWithPlan::Fn::<Slice::File>(
 			Store::Foundation::Vocabulary::IPC::File_Read_File,
-
 			&Arguments,
-
 			&NativePlan,
 		)
 		.await;
@@ -121,9 +120,12 @@ fn Fn() {
 
 		// Unknown wires still fall through under an unavailable-declaring plan.
 		assert_eq!(
-			Dispatch::TryWithPlan::Fn::<Slice::File>("file:readBinary", &Arguments, &Plan)
-				.await,
-
+			Dispatch::TryWithPlan::Fn::<Slice::File>(
+				"file:readBinary",
+				&Arguments,
+				&Plan
+			)
+			.await,
 			None
 		);
 

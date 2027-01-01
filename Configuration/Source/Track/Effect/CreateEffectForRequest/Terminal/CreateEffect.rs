@@ -21,17 +21,17 @@
 /// `MethodName` is not matched.
 ///
 /// The returned effect resolves to the provider result or an error string.
-pub fn Fn<R:Runtime>(
-	MethodName:&str,
+pub fn Fn<R: Runtime>(
+	MethodName: &str,
 
-	Parameters:Value,
+	Parameters: Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		"$terminal:create" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Terminal::Provider::TerminalProviderTrait> =
-					run_time.Environment.Require();
+				let provider: Arc<
+					dyn Terminal::Provider::TerminalProviderTrait,
+				> = run_time.Environment.Require();
 
 				let (ExtHostTerminalID, Options) =
 					TerminalCreateArgumentsOf(&Parameters);
@@ -48,8 +48,9 @@ pub fn Fn<R:Runtime>(
 		| "Terminal.Create"
 		| "$terminal:createTerminal" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Terminal::Provider::TerminalProviderTrait> =
-					run_time.Environment.Require();
+				let provider: Arc<
+					dyn Terminal::Provider::TerminalProviderTrait,
+				> = run_time.Environment.Require();
 
 				let (ExtHostTerminalID, Options) =
 					TerminalCreateArgumentsOf(&Parameters);
@@ -70,8 +71,9 @@ pub fn Fn<R:Runtime>(
 		| "Terminal.SendText"
 		| "Terminal.SendTextToTerminal" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Terminal::Provider::TerminalProviderTrait> =
-					run_time.Environment.Require();
+				let provider: Arc<
+					dyn Terminal::Provider::TerminalProviderTrait,
+				> = run_time.Environment.Require();
 
 				let terminal_id = I64At(&Parameters, 0) as u64;
 
@@ -89,8 +91,9 @@ pub fn Fn<R:Runtime>(
 		| "Terminal.Dispose"
 		| "Terminal.DisposeTerminal" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Terminal::Provider::TerminalProviderTrait> =
-					run_time.Environment.Require();
+				let provider: Arc<
+					dyn Terminal::Provider::TerminalProviderTrait,
+				> = run_time.Environment.Require();
 
 				let terminal_id = I64At(&Parameters, 0) as u64;
 
@@ -104,8 +107,9 @@ pub fn Fn<R:Runtime>(
 
 		"Terminal.Resize" | "$terminal:resize" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Terminal::Provider::TerminalProviderTrait> =
-					run_time.Environment.Require();
+				let provider: Arc<
+					dyn Terminal::Provider::TerminalProviderTrait,
+				> = run_time.Environment.Require();
 
 				let terminal_id =
 					Parameters.get(0).and_then(TerminalIDOf).unwrap_or(0);
@@ -124,12 +128,13 @@ pub fn Fn<R:Runtime>(
 
 		"Terminal.GetProcessID" | "Terminal.GetProcessId" => {
 			effect!(run_time, {
-				let Provider:Arc<dyn Terminal::Provider::TerminalProviderTrait> =
-					run_time.Environment.Require();
+				let Provider: Arc<
+					dyn Terminal::Provider::TerminalProviderTrait,
+				> = run_time.Environment.Require();
 
 				let Handle = ValAt(&Parameters, 0);
 
-				let ID:u64 = TerminalIDOf(&Handle).unwrap_or(0);
+				let ID: u64 = TerminalIDOf(&Handle).unwrap_or(0);
 
 				match Provider.GetTerminalProcessID(ID).await {
 					Ok(Some(PID)) => Ok(json!(PID)),
@@ -153,8 +158,9 @@ pub fn Fn<R:Runtime>(
 		// implementation.
 		"$terminal:show" | "Terminal.Show" | "Terminal.ShowTerminal" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Terminal::Provider::TerminalProviderTrait> =
-					run_time.Environment.Require();
+				let provider: Arc<
+					dyn Terminal::Provider::TerminalProviderTrait,
+				> = run_time.Environment.Require();
 
 				let terminal_id =
 					Parameters.get(0).and_then(TerminalIDOf).unwrap_or(0);
@@ -171,8 +177,9 @@ pub fn Fn<R:Runtime>(
 
 		"$terminal:hide" | "Terminal.Hide" | "Terminal.HideTerminal" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Terminal::Provider::TerminalProviderTrait> =
-					run_time.Environment.Require();
+				let provider: Arc<
+					dyn Terminal::Provider::TerminalProviderTrait,
+				> = run_time.Environment.Require();
 
 				let terminal_id =
 					Parameters.get(0).and_then(TerminalIDOf).unwrap_or(0);
@@ -197,9 +204,7 @@ pub fn Fn<R:Runtime>(
 
 				let _ = crate::IPC::SkyEmit::LogSkyEmit(
 					&run_time.Environment.ApplicationHandle,
-
 					"sky://terminal/data",
-
 					json!({ "data": Data, "id": ID }),
 				);
 
@@ -227,9 +232,7 @@ pub fn Fn<R:Runtime>(
 
 				let _ = crate::IPC::SkyEmit::LogSkyEmit(
 					&run_time.Environment.ApplicationHandle,
-
 					"sky://terminal/exit",
-
 					json!({ "exitCode": ExitCode, "id": ID }),
 				);
 
@@ -249,9 +252,7 @@ pub fn Fn<R:Runtime>(
 					{
 						match Vine::Client::Dispatch::SendNotification::Fn(
 							"cocoon-main".to_string(),
-
 							"$acceptTerminalClosed".to_string(),
-
 							json!({ "id": ID }),
 						)
 						.await
@@ -261,9 +262,7 @@ pub fn Fn<R:Runtime>(
 							Err(Error) => {
 								crate::dev_log!(
 									"ipc",
-
 									"warn: [SkyEmit] Cocoon notification failed: {:?}",
-
 									Error
 								);
 							},
@@ -285,9 +284,7 @@ pub fn Fn<R:Runtime>(
 					{
 						match Vine::Client::Dispatch::SendNotification::Fn(
 							"cocoon-main".to_string(),
-
 							"$closeTerminal".to_string(),
-
 							json!([ID]),
 						)
 						.await
@@ -297,9 +294,7 @@ pub fn Fn<R:Runtime>(
 							Err(Error) => {
 								crate::dev_log!(
 									"ipc",
-
 									"warn: [SkyEmit] Cocoon notification failed: {:?}",
-
 									Error
 								);
 							},
@@ -326,9 +321,7 @@ pub fn Fn<R:Runtime>(
 
 				let _ = crate::IPC::SkyEmit::LogSkyEmit(
 					&run_time.Environment.ApplicationHandle,
-
 					"sky://terminal/property-changed",
-
 					json!({ "id": ID, "property": Property }),
 				);
 
@@ -353,9 +346,7 @@ pub fn Fn<R:Runtime>(
 
 				let _ = crate::IPC::SkyEmit::LogSkyEmit(
 					&run_time.Environment.ApplicationHandle,
-
 					"sky://terminal/processId",
-
 					json!({ "cwd": CWD, "id": ID, "pid": PID }),
 				);
 
@@ -386,13 +377,12 @@ pub fn Fn<R:Runtime>(
 					.MainThread
 					.Services;
 
-				let mut Profiles:Vec<Value> = Registration
+				let mut Profiles: Vec<Value> = Registration
 					.GetProviders()
 					.values()
 					.filter(|DTO| {
 						matches!(
 							DTO.ProviderType,
-
 							ProviderType::DTOProviderType::TerminalProfile
 						)
 					})
@@ -419,13 +409,12 @@ pub fn Fn<R:Runtime>(
 					Entry.get("handle").and_then(Value::as_u64)
 				});
 
-				let mut Links:Vec<Value> = Registration
+				let mut Links: Vec<Value> = Registration
 					.GetProviders()
 					.values()
 					.filter(|DTO| {
 						matches!(
 							DTO.ProviderType,
-
 							ProviderType::DTOProviderType::TerminalLink
 						)
 					})
@@ -436,7 +425,7 @@ pub fn Fn<R:Runtime>(
 					Entry.get("handle").and_then(Value::as_u64)
 				});
 
-				let mut Completions:Vec<Value> = Services
+				let mut Completions: Vec<Value> = Services
 					.TerminalCompletionProviders
 					.Values()
 					.into_iter()
@@ -457,7 +446,7 @@ pub fn Fn<R:Runtime>(
 					Entry.get("handle").and_then(Value::as_u64)
 				});
 
-				let mut QuickFixes:Vec<Value> = Services
+				let mut QuickFixes: Vec<Value> = Services
 					.TerminalQuickFixProviders
 					.Values()
 					.into_iter()
@@ -620,8 +609,9 @@ pub fn Fn<R:Runtime>(
 		// the shared registries through the provider defaults.
 		"Terminal.RegisterProfileProvider" | "registerProfileProvider" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Terminal::Provider::TerminalProviderTrait> =
-					run_time.Environment.Require();
+				let provider: Arc<
+					dyn Terminal::Provider::TerminalProviderTrait,
+				> = run_time.Environment.Require();
 
 				let ProviderID = ProviderIDOf(&Parameters);
 
@@ -728,8 +718,9 @@ pub fn Fn<R:Runtime>(
 		"Terminal.RegisterCompletionProvider"
 		| "registerCompletionProvider" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Terminal::Provider::TerminalProviderTrait> =
-					run_time.Environment.Require();
+				let provider: Arc<
+					dyn Terminal::Provider::TerminalProviderTrait,
+				> = run_time.Environment.Require();
 
 				let ProviderID = ProviderIDOf(&Parameters);
 
@@ -754,7 +745,7 @@ pub fn Fn<R:Runtime>(
 					.map(|_| json!(null))
 					|> Text)?;
 
-				let TriggerCharacters:Vec<Value> = Parameters
+				let TriggerCharacters: Vec<Value> = Parameters
 					.get("triggerCharacters")
 					.and_then(Value::as_array)
 					.cloned()
@@ -781,23 +772,19 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(
 					Registry,
-
 					UpdateEntry(&Handle.to_string(), move |Entry| {
 						Entry.insert(
 							"extensionId".to_string(),
-
 							json!(ExtensionID),
 						);
 
 						Entry.insert(
 							"providerId".to_string(),
-
 							json!(ProviderIDForUpdate),
 						);
 
 						Entry.insert(
 							"triggerCharacters".to_string(),
-
 							json!(TriggerCharacters),
 						);
 					})
@@ -851,7 +838,6 @@ pub fn Fn<R:Runtime>(
 						.MainThread
 						.Services
 						.TerminalCompletionProviders,
-
 					Remove(&Handle.to_string())
 				);
 
@@ -865,8 +851,9 @@ pub fn Fn<R:Runtime>(
 
 		"Terminal.RegisterQuickFixProvider" | "registerQuickFixProvider" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Terminal::Provider::TerminalProviderTrait> =
-					run_time.Environment.Require();
+				let provider: Arc<
+					dyn Terminal::Provider::TerminalProviderTrait,
+				> = run_time.Environment.Require();
 
 				let ProviderID = ProviderIDOf(&Parameters);
 
@@ -903,17 +890,14 @@ pub fn Fn<R:Runtime>(
 
 				crate::MainThreadWrite!(
 					Registry,
-
 					UpdateEntry(&Handle.to_string(), move |Entry| {
 						Entry.insert(
 							"extensionId".to_string(),
-
 							json!(ExtensionID),
 						);
 
 						Entry.insert(
 							"providerId".to_string(),
-
 							json!(ProviderIDForUpdate),
 						);
 					})
@@ -967,7 +951,6 @@ pub fn Fn<R:Runtime>(
 						.MainThread
 						.Services
 						.TerminalQuickFixProviders,
-
 					Remove(&Handle.to_string())
 				);
 
@@ -984,8 +967,9 @@ pub fn Fn<R:Runtime>(
 		// registration on stop.
 		"Terminal.StartLinkProvider" | "startLinkProvider" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Terminal::Provider::TerminalProviderTrait> =
-					run_time.Environment.Require();
+				let provider: Arc<
+					dyn Terminal::Provider::TerminalProviderTrait,
+				> = run_time.Environment.Require();
 
 				#[cfg(not(feature = "ReactorRegistry"))]
 				let Handle = run_time
@@ -1036,13 +1020,12 @@ pub fn Fn<R:Runtime>(
 					.Extension
 					.ProviderRegistration;
 
-				let Handles:Vec<u32> = Registration
+				let Handles: Vec<u32> = Registration
 					.LanguageProviders
 					.range_cloned::<u64, _>(..)
 					.filter(|(_, DTO)| {
 						matches!(
 							DTO.ProviderType,
-
 							ProviderType::DTOProviderType::TerminalLink
 						)
 					})
@@ -1151,7 +1134,6 @@ pub fn Fn<R:Runtime>(
 
 				TerminalEnvironmentCollection::Mutations::SetPersistent::Fn(
 					&ExtensionID,
-
 					Persistent,
 				);
 
@@ -1260,11 +1242,12 @@ use std::sync::Arc;
 use Common::{
 	Environment::Requires::EnvironmentRequires as _,
 	LanguageFeature::DTO::ProviderType,
-	Services::Surface::{Terminal, Terminal::Provider::TerminalProviderTrait as _},
+	Services::Surface::{
+		Terminal,
+		Terminal::Provider::TerminalProviderTrait as _,
+	},
 };
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Runtime};
 
 use crate::{
@@ -1283,7 +1266,6 @@ use crate::{
 	},
 	dev_log,
 };
-
 use super::{
 	Create::{
 		TerminalCreateArgumentsOf::Fn as TerminalCreateArgumentsOf,

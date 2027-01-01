@@ -2,8 +2,7 @@
 
 /// Builds URI components from a URI string; a string without a parseable
 /// scheme yields an empty-scheme object.
-pub fn Fn(Text:&str) -> Value {
-
+pub fn Fn(Text: &str) -> Value {
 	let Trimmed = Text.trim();
 
 	match url::Url::parse(Trimmed) {
@@ -52,20 +51,23 @@ pub fn Fn(Text:&str) -> Value {
 			// git:/path/file.ts?ref=HEAD (single slash after scheme).
 			match Trimmed.split_once(':') {
 				Some((Scheme, Rest)) => {
-					// Extract fragment and query before splitting authority/path
+					// Extract fragment and query before splitting
+					// authority/path
 					let (RestNoFrag, Fragment) = match Rest.split_once('#') {
 						Some((Before, After)) => (Before, After.to_string()),
 
 						None => (Rest, String::new()),
 					};
 
-					let (RestNoQuery, Query) = match RestNoFrag.split_once('?') {
+					let (RestNoQuery, Query) = match RestNoFrag.split_once('?')
+					{
 						Some((Before, After)) => (Before, After.to_string()),
 
 						None => (RestNoFrag, String::new()),
 					};
 
-					let (Authority, Path) = match RestNoQuery.strip_prefix("//") {
+					let (Authority, Path) = match RestNoQuery.strip_prefix("//")
+					{
 						Some(AfterAuthority) => {
 							match AfterAuthority.split_once('/') {
 								Some((Host, Tail)) => {
@@ -104,11 +106,8 @@ pub fn Fn(Text:&str) -> Value {
 	}
 }
 
-
 use once_cell::sync::Lazy;
-
 use parking_lot::RwLock;
-
 use serde_json::{Value, json};
 
 use crate::dev_log;

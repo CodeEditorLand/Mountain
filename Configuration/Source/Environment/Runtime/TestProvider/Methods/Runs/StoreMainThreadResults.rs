@@ -1,7 +1,6 @@
 //! # LibraryMountain::Environment::Runtime::TestProvider::Methods::Runs::StoreMainThreadResults: leaf
 
 impl MountainEnvironment {
-
 	/// Merges parsed provider results into the shared MainThread testing run so
 	/// the stored results and the run status reflect error envelopes as well as
 	/// the ext-host's streamed `applyTestRunUpdates` records.
@@ -9,9 +8,9 @@ impl MountainEnvironment {
 	pub(crate) fn StoreMainThreadResults(
 		&self,
 
-		RunIdentifier:&str,
+		RunIdentifier: &str,
 
-		Results:&[TestResult::TestProviderTestResultRowType],
+		Results: &[TestResult::TestProviderTestResultRowType],
 	) {
 		for Result in Results {
 			let StateValue = TestRunStatusNumber(&Result.Status);
@@ -31,11 +30,9 @@ impl MountainEnvironment {
 						.entry("results".to_string())
 						.or_insert_with(|| json!({}))
 						.as_object_mut()
-
 					{
 						Object.insert(
 							Result.TestIdentifier.clone(),
-
 							Record.clone(),
 						);
 					}
@@ -50,9 +47,9 @@ impl MountainEnvironment {
 	pub(crate) async fn StoreMainThreadResults(
 		&self,
 
-		RunIdentifier:&str,
+		RunIdentifier: &str,
 
-		Results:&[TestResult::TestProviderTestResultRowType],
+		Results: &[TestResult::TestProviderTestResultRowType],
 	) {
 		for Result in Results {
 			let StateValue = TestRunStatusNumber(&Result.Status);
@@ -74,7 +71,6 @@ impl MountainEnvironment {
 						.entry("results".to_string())
 						.or_insert_with(|| json!({}))
 						.as_object_mut()
-
 					{
 						Object.insert(TestIdentifier.clone(), Record.clone());
 					}
@@ -93,11 +89,8 @@ use Common::{
 	Testing,
 	Testing::QualityTesting as _,
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
 
 use super::super::super::super::{
@@ -108,7 +101,6 @@ use super::super::super::super::{
 	Helpers::TestRunStatusNumber::Fn as TestRunStatusNumber,
 	TestResult,
 };
-
 use crate::{
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,

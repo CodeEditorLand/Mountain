@@ -1,22 +1,21 @@
 /// R5 channel server connection state.
 #[derive(Clone, Debug, Default)]
 pub struct ServerServer {
+	Context: Option<VQL::Model::Value::ModelValueEnum>,
 
-	Context:Option<VQL::Model::Value::ModelValueEnum>,
+	Initialized: bool,
 
-	Initialized:bool,
+	Client_Ready: bool,
 
-	Client_Ready:bool,
+	Listeners: BBTreeMap<i64, Listener>,
 
-	Listeners:BBTreeMap<i64, Listener>,
+	Active_Promises: BBTreeSet<i64>,
 
-	Active_Promises:BBTreeSet<i64>,
+	Next_Client_ID: i64,
 
-	Next_Client_ID:i64,
+	Client_Responses: BBTreeMap<i64, Result<Value, String>>,
 
-	Client_Responses:BBTreeMap<i64, Result<Value, String>>,
-
-	Ignored_Client_Events:usize,
+	Ignored_Client_Events: usize,
 }
 
 pub mod Lifecycle;
@@ -28,7 +27,6 @@ pub mod Framing;
 pub mod Client;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::Value;
 
 use crate::IPC::ChannelServer::{

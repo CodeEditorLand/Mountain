@@ -2,9 +2,8 @@
 
 /// Parses the options for `FileWatcher.Watch` into `(recursive, pattern)`.
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Files::FileWatcher) fn Fn(
-	Parameters:&Value,
+	Parameters: &Value,
 ) -> (bool, Option<String>) {
-
 	match Parameters.get(1) {
 		Some(Value::Bool(Flag)) => (*Flag, None),
 
@@ -33,7 +32,7 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Files::FileWatcher
 				// The provider compiles `{a,b}` into an alternation, so
 				// `excludes` is folded into that form rather than joined
 				// with `|` (which the compiler escapes as a literal).
-				let Globs:Vec<&str> = Map
+				let Globs: Vec<&str> = Map
 					.get("excludes")
 					.and_then(Value::as_array)
 					.map(|Array| {

@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ExtensionStateScannedExtensionsRow`: holds scanned extension metadata keyed by identifier.
+//! - `ExtensionStateScannedExtensionsRow`: holds scanned extension metadata
+//!   keyed by identifier.
 //! - `GetAll`/`Get`/`AddOrUpdate`/`Remove`/`Clear`/`Count`/`Contains`: read,
 //!   mutate and query the scanned extension map.
 //! - `SetAll(<extensions>) -> ()`: replaces every entry with `<extensions>`.
@@ -15,15 +16,17 @@
 //! - `ReactorExtensionState`: `ScannedExtensions` is a cheaply cloneable
 //!   `Reactor::Handle::Handle`. `Reactor::ScannedExtensionsReactor` solely owns
 //!   the table once started and publishes an immutable
-//!   `Arc<Reactor::Snapshot::ReactorSnapshotTypeType>` through `Reactor::Latest` after every
-//!   write. Reads borrow the latest snapshot with no mutex and go through the
-//!   handle's `BBTreeMap`-compatible `read`/`scan`/`range_cloned`/
-//!   `contains_key` facade, so read getters and read-only callers keep their
-//!   synchronous signatures and closure shapes. Writes are typed
-//!   `Reactor::Command::Command`s sent through the handle's async write gate.
+//!   `Arc<Reactor::Snapshot::ReactorSnapshotTypeType>` through
+//!   `Reactor::Latest` after every write. Reads borrow the latest snapshot with
+//!   no mutex and go through the handle's `BBTreeMap`-compatible
+//!   `read`/`scan`/`range_cloned`/ `contains_key` facade, so read getters and
+//!   read-only callers keep their synchronous signatures and closure shapes.
+//!   Writes are typed `Reactor::Command::Command`s sent through the handle's
+//!   async write gate.
 //! - `Default` never spawns a task: a reactor-mode handle starts with an empty
 //!   snapshot and lazily starts its actor on the first write, so
-//!   `ScannedExtensions::ExtensionStateScannedExtensionsRow::default()` is valid outside a Tokio runtime.
+//!   `ScannedExtensions::ExtensionStateScannedExtensionsRow::default()` is
+//!   valid outside a Tokio runtime.
 //!
 //! ## Reactor-mode signature changes
 //!
@@ -49,9 +52,8 @@
 #[cfg(not(feature = "ReactorExtensionState"))]
 #[derive(Clone)]
 pub struct ExtensionStateScannedExtensionsRow {
-
 	/// Scanned extensions by identifier.
-	pub ScannedExtensions:Arc<BBTreeMap<String, ExtensionDescriptionStateDTO>>,
+	pub ScannedExtensions: Arc<BBTreeMap<String, ExtensionDescriptionStateDTO>>,
 }
 
 /// Scanned extensions containing discovered extension metadata.
@@ -62,10 +64,9 @@ pub struct ExtensionStateScannedExtensionsRow {
 #[cfg(feature = "ReactorExtensionState")]
 #[derive(Clone)]
 pub struct ExtensionStateScannedExtensionsRow {
-
 	/// Handle to the scanned extensions reactor; reads mirror `BBTreeMap` over
 	/// the latest immutable snapshot and writes are typed commands.
-	pub ScannedExtensions:Reactor::Handle::Handle,
+	pub ScannedExtensions: Reactor::Handle::Handle,
 }
 
 pub mod ImplDefault;

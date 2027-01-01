@@ -6,17 +6,16 @@
 ///
 /// Propagates the sidecar forward failure as `Error_Common::Enum`.
 pub(crate) async fn Fn(
-	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment: &crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	ProviderKind:ProviderType::DTOProviderType,
+	ProviderKind: ProviderType::DTOProviderType,
 
-	Method:&str,
+	Method: &str,
 
-	Handle:u32,
+	Handle: u32,
 
-	IDArgs:Vec<Value>,
+	IDArgs: Vec<Value>,
 ) -> Result<Option<Value>, Error_Common::ErrorCommon> {
-
 	crate::Environment::LanguageFeatureProvider::ProviderLookup::Lookup::ReconcileLifecycle::Fn(Environment);
 
 	let Some(Registration) = Environment
@@ -24,15 +23,11 @@ pub(crate) async fn Fn(
 		.Extension
 		.ProviderRegistration
 		.GetProvider(Handle)
-
 	else {
 		dev_log!(
 			"language",
-
 			"warn: [Resolve] '{}' requested for unregistered provider handle {}",
-
 			Method,
-
 			Handle
 		);
 
@@ -46,15 +41,10 @@ pub(crate) async fn Fn(
 	if Registration.ProviderType != ProviderKind {
 		dev_log!(
 			"language",
-
 			"warn: [Resolve] '{}' requested with kind {:?} for provider handle {} registered as {:?}",
-
 			Method,
-
 			ProviderKind,
-
 			Handle,
-
 			Registration.ProviderType
 		);
 
@@ -65,7 +55,8 @@ pub(crate) async fn Fn(
 		return Ok(None);
 	}
 
-	let Kind = Lifecycle::Types::Kind::TypesKindEnum::FromProvider(ProviderKind);
+	let Kind =
+		Lifecycle::Types::Kind::TypesKindEnum::FromProvider(ProviderKind);
 
 	let SessionID = Kind.and_then(|Kind| {
 		IDArgs.first().and_then(|Value_| SessionIDOfArgument::Fn(Kind, Value_))
@@ -87,11 +78,8 @@ pub(crate) async fn Fn(
 
 	let Response = super::super::super::InvokeProviderMethod::Fn(
 		Environment,
-
 		&Registration,
-
 		Method,
-
 		Args,
 	)
 	.await?;
@@ -111,11 +99,8 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::{Position, ProviderType},
 };
-
 use serde_json::{Value, json};
-
 use url::Url;
 
 use crate::{Environment::LanguageFeatureProvider::Lifecycle, dev_log};
-
 use super::{super::Annotation::Annotate, SessionIDOfArgument};

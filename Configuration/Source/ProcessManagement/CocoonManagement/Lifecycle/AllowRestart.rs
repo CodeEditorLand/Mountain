@@ -15,6 +15,5 @@
 
 /// Re-enables automatic restarts after a close whose notification failed.
 pub async fn Fn() {
-
 	Hosted::Platform::Process::Supervisor::Allow_Restart("cocoon");
 }

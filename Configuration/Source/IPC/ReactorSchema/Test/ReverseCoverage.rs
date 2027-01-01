@@ -2,13 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - Every `Reverse` family row of
-//!   `Generated_Transport_SurfaceDescriptor` resolves under its descriptor id
-//!   (`<Shape>/<Member>` = `Reverse/<Key>/<Request|Notification>`) with plane
-//!   `ExtHostRPC`, mechanism `ExtHostRPC`, namespace = row `Request`, name =
-//!   the handler wire from `TypeSignature`, provider = row `Handle`, no
-//!   signature, no capability or fallback and source
-//!   `Generated_Transport_SurfaceDescriptor`.
+//! - Every `Reverse` family row of `Generated_Transport_SurfaceDescriptor`
+//!   resolves under its descriptor id (`<Shape>/<Member>` =
+//!   `Reverse/<Key>/<Request|Notification>`) with plane `ExtHostRPC`, mechanism
+//!   `ExtHostRPC`, namespace = row `Request`, name = the handler wire from
+//!   `TypeSignature`, provider = row `Handle`, no signature, no capability or
+//!   fallback and source `Generated_Transport_SurfaceDescriptor`.
 //! - `/Request` rows carry `Contract::Request()`; `/Notification` rows carry
 //!   `Contract::Notification()`; no other suffix is generated.
 //! - Every canonical descriptor with a `Reverse/` id or the reverse source is
@@ -22,14 +21,12 @@
 //! - Manifest metadata only; no reverse dispatch is executed and payload
 //!   shapes/signatures are not parsed.
 
-
 use Reactor::{
 	Routing::Contract,
 	Schema::{Mechanism, Plane},
 };
 
 use crate::Generated_Transport_SurfaceDescriptor;
-
 use super::{
 	super::{
 		Canonical::Canonical,
@@ -40,14 +37,13 @@ use super::{
 
 #[test]
 fn Fn() {
-
 	let Current = Canonical::Current();
 
 	let Provenance = Canonical::Provenance();
 
 	let Earlier = Support::Earlier_Than_Reverse();
 
-	let mut Manifest_IDs:BBTreeSet<String> = BBTreeSet::new();
+	let mut Manifest_IDs: BBTreeSet<String> = BBTreeSet::new();
 
 	let mut Requests = 0usize;
 
@@ -60,13 +56,11 @@ fn Fn() {
 
 		assert!(
 			Manifest_IDs.insert(ID.clone()),
-
 			"duplicate reverse manifest id {ID}"
 		);
 
 		assert!(
 			ID.ends_with("/Request") || ID.ends_with("/Notification"),
-
 			"unexpected reverse id suffix {ID}"
 		);
 
@@ -79,7 +73,6 @@ fn Fn() {
 			// would add nothing; the live manifest has no such collision.
 			assert_ne!(
 				Descriptor.source,
-
 				"Generated_Transport_SurfaceDescriptor"
 			);
 
@@ -100,7 +93,6 @@ fn Fn() {
 
 		assert_eq!(
 			Descriptor.contract,
-
 			(if ID.ends_with("/Request") {
 				Requests += 1;
 
@@ -116,7 +108,6 @@ fn Fn() {
 
 		assert_eq!(
 			Descriptor.provider,
-
 			match Row.Body.Handle.as_str() {
 				"None" | "" => String::new(),
 
@@ -124,11 +115,7 @@ fn Fn() {
 			}
 		);
 
-		assert_eq!(
-			Descriptor.source,
-
-			"Generated_Transport_SurfaceDescriptor"
-		);
+		assert_eq!(Descriptor.source, "Generated_Transport_SurfaceDescriptor");
 
 		assert!(Descriptor.signature.is_none());
 
@@ -138,9 +125,7 @@ fn Fn() {
 
 		assert_eq!(
 			Provenance.get(&ID),
-
 			None,
-
 			"reverse route {ID} must not enter the routing catalog"
 		);
 	}
@@ -167,15 +152,12 @@ fn Fn() {
 		if Descriptor.id.starts_with("Reverse/") {
 			assert!(
 				Manifest_IDs.contains(&Descriptor.id),
-
 				"extra reverse descriptor {}",
-
 				Descriptor.id
 			);
 
 			assert_eq!(
 				Descriptor.source,
-
 				"Generated_Transport_SurfaceDescriptor"
 			);
 
@@ -183,7 +165,6 @@ fn Fn() {
 		} else {
 			assert_ne!(
 				Descriptor.source,
-
 				"Generated_Transport_SurfaceDescriptor"
 			);
 		}

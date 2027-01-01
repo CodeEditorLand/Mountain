@@ -2,9 +2,8 @@
 
 /// Maps a workbench `SortOrder` enum/name to the registry's `asc`/`desc`.
 pub(in crate::ExtensionManagement::Gallery) fn Fn(
-	SortOrder:&str,
+	SortOrder: &str,
 ) -> Option<&'static str> {
-
 	match SortOrder.trim() {
 		"Ascending" | "asc" | "1" => Some("asc"),
 

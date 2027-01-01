@@ -12,8 +12,11 @@
 /// a transport failure is logged and swallowed as before. The authentication
 /// reverse *requests* (`ExtHostAuthentication$*` through `ProxyCocoon`) are
 /// issued from the parent `AuthenticationProvider.rs` and are not touched here.
-pub(crate) async fn Fn(ProviderID:&str, Added:Vec<Value>, Removed:Vec<Value>) {
-
+pub(crate) async fn Fn(
+	ProviderID: &str,
+	Added: Vec<Value>,
+	Removed: Vec<Value>,
+) {
 	let Payload = json!({
 		"added": Added,
 

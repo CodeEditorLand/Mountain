@@ -3,17 +3,16 @@
 /// OS idle time in seconds since the last user input event.
 #[cfg(target_os = "windows")]
 pub(crate) fn Fn() -> u64 {
-
 	#[repr(C)]
 	struct LastInputInfo {
-		Size:u32,
+		Size: u32,
 
-		TickCount:u32,
+		TickCount: u32,
 	}
 
 	#[link(name = "user32")]
 	unsafe extern "system" {
-		fn GetLastInputInfo(Info:*mut LastInputInfo) -> i32;
+		fn GetLastInputInfo(Info: *mut LastInputInfo) -> i32;
 	}
 
 	#[link(name = "kernel32")]
@@ -22,9 +21,9 @@ pub(crate) fn Fn() -> u64 {
 	}
 
 	let mut Info = LastInputInfo {
-		Size:std::mem::size_of::<LastInputInfo>() as u32,
+		Size: std::mem::size_of::<LastInputInfo>() as u32,
 
-		TickCount:0,
+		TickCount: 0,
 	};
 
 	// SAFETY: `Info` is a valid, correctly sized `LASTINPUTINFO`; the call

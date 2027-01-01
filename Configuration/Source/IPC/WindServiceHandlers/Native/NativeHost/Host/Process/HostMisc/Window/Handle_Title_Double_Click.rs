@@ -2,8 +2,7 @@
 
 /// `nativeHost:handleTitleDoubleClick`: toggles the main window's maximise
 /// state, matching the platform title-bar double-click.
-pub fn Fn(ApplicationHandle:&AppHandle) -> Result<Value, String> {
-
+pub fn Fn(ApplicationHandle: &AppHandle) -> Result<Value, String> {
 	if let Some(Window) = ApplicationHandle.get_webview_window("main") {
 		match Window.is_maximized() {
 			Ok(true) => {
@@ -17,7 +16,9 @@ pub fn Fn(ApplicationHandle:&AppHandle) -> Result<Value, String> {
 	}
 
 	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::DiscardReasonRow::New("NativeHost:HostMisc"),
+		Store::Foundation::Discard::Reason::DiscardReasonRow::New(
+			"NativeHost:HostMisc",
+		),
 	)
 }
 
@@ -28,4 +29,3 @@ use serde_json::{Value, json};
 use tauri::{AppHandle, Manager};
 
 use crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::{ ArgBool::Fn as ArgBool, ArgString::Fn as ArgString };
-

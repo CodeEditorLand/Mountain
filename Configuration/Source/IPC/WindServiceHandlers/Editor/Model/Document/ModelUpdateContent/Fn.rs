@@ -7,11 +7,10 @@
 /// Returns an error string when the URI or content argument is missing or not
 /// a string, or when the model is not open.
 pub async fn Fn(
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	let URI = M!(
 		Arguments
 			|> First
@@ -28,7 +27,7 @@ pub async fn Fn(
 	)?
 	.to_owned();
 
-	let mut UpdateDocument = |_:&str, Document:&mut DocumentStateDTO| {
+	let mut UpdateDocument = |_: &str, Document: &mut DocumentStateDTO| {
 		Document.Version += 1;
 
 		// Reuse the existing line vector's capacity.
@@ -40,9 +39,7 @@ pub async fn Fn(
 
 		(
 			Document.Version,
-
 			Document.LanguageIdentifier.clone(),
-
 			Document.IsDirty,
 		)
 	};
@@ -54,7 +51,7 @@ pub async fn Fn(
 		.Feature
 		.Documents
 		.OpenDocuments
-		.update(URI.as_str(), |Key:&String, Document| {
+		.update(URI.as_str(), |Key: &String, Document| {
 			UpdateDocument(Key.as_str(), Document)
 		});
 
@@ -72,7 +69,6 @@ pub async fn Fn(
 		None => {
 			return Err(format!(
 				"model:updateContent - model not open: {}",
-
 				URI
 			));
 		},
@@ -93,9 +89,7 @@ pub async fn Fn(
 	#[cfg(feature = "ReactorBestEffort")]
 	crate::IPC::WindServiceHandlers::Shared::Utilities::ReactorNotify::Notify(
 		"cocoon-main",
-
 		"$acceptModelChanged",
-
 		serde_json::json!([
 			{ "$mid": 1, "external": URIForCocoon },
 
@@ -104,20 +98,22 @@ pub async fn Fn(
 	);
 
 	#[cfg(not(feature = "ReactorBestEffort"))]
-	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-		let _ = Vine::Client::Dispatch::SendNotification::Fn(
-			"cocoon-main".to_string(),
+	Hosted::Execution::Spawn::Owned(
+		Hosted::Execution::Lane::ExecutionLane::Background,
+		async move {
+			let _ = Vine::Client::Dispatch::SendNotification::Fn(
+				"cocoon-main".to_string(),
+				"$acceptModelChanged".to_string(),
+				serde_json::json!([
+					{ "$mid": 1, "external": URIForCocoon },
 
-			"$acceptModelChanged".to_string(),
-
-			serde_json::json!([
-				{ "$mid": 1, "external": URIForCocoon },
-
-				ContentReplacedEventData(&ContentForCocoon, NewVersion, IsDirty)
-			]),
-		)
-		.await;
-	}).expect("Hosted::Execution spawn requires a Tokio runtime");
+					ContentReplacedEventData(&ContentForCocoon, NewVersion, IsDirty)
+				]),
+			)
+			.await;
+		},
+	)
+	.expect("Hosted::Execution spawn requires a Tokio runtime");
 
 	Ok(json!({
 		"content": NewContent,
@@ -132,7 +128,6 @@ use std::sync::Arc;
 use serde_json::{Value, json};
 
 use super::ContentReplacedEventData::Fn as ContentReplacedEventData;
-
 use crate::{
 	ApplicationState::DTO::Document::DocumentStateDTO::DocumentDocumentStateDTO as DocumentStateDTO,
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,

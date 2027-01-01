@@ -1,16 +1,17 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ScannedExtensions::Get: Get
 
 impl ExtensionStateScannedExtensionsRow {
-
 	/// Gets an extension by its identifier.
-	pub fn Get(&self, identifier:&str) -> Option<ExtensionDescriptionStateDTO> {
+	pub fn Get(
+		&self,
+		identifier: &str,
+	) -> Option<ExtensionDescriptionStateDTO> {
 		self.ScannedExtensions
 			.read(identifier, |_, Extension| Extension.clone())
 	}
 }
 
 use std::sync::Arc;
-
 
 use crate::{
 	ApplicationState::{

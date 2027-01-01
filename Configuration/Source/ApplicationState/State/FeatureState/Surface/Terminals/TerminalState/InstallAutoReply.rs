@@ -2,13 +2,12 @@
 
 #[cfg(feature = "ReactorTerminalState")]
 impl TerminalsTerminalState {
-
 	/// Installs an auto-reply rule through the registry reactor.
 	///
 	/// Applies the same precedence as the default closure path: a custom rule
 	/// replaces a default rule with the same `Match` in place, a default rule
 	/// never replaces an existing custom rule, and an unseen `Match` appends.
-	pub async fn InstallAutoReply(&self, Rule:AutoReplyRule) {
+	pub async fn InstallAutoReply(&self, Rule: AutoReplyRule) {
 		self.Reactor.InstallAutoReply(Rule).await;
 	}
 }

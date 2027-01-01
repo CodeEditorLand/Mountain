@@ -7,14 +7,13 @@
 /// Only `textEdit` entries are converted; file-operation edits
 /// (`oldResource`/`newResource`) are dropped because the applier accepts text
 /// edits only.
-pub(crate) fn Fn(Reply:&Value) -> Option<RuntimeDTO> {
-
+pub(crate) fn Fn(Reply: &Value) -> Option<RuntimeDTO> {
 	let RawEdits = Reply
 		.get("edit")
 		.and_then(|Edit| Edit.get("edits"))
 		.and_then(Value::as_array)?;
 
-	let mut Grouped:Vec<(Value, Vec<Value>)> = Vec::new();
+	let mut Grouped: Vec<(Value, Vec<Value>)> = Vec::new();
 
 	for Each in RawEdits {
 		let Some(TextEdit) = Each.get("textEdit") else {
@@ -35,7 +34,6 @@ pub(crate) fn Fn(Reply:&Value) -> Option<RuntimeDTO> {
 		match Grouped
 			.iter_mut()
 			.find(|(Existing, _)| Existing.as_str() == Some(URI.as_str()))
-
 		{
 			Some((_, TextEdits)) => TextEdits.push(Converted),
 
@@ -45,7 +43,7 @@ pub(crate) fn Fn(Reply:&Value) -> Option<RuntimeDTO> {
 		}
 	}
 
-	Some(RuntimeDTO { Edits:Grouped })
+	Some(RuntimeDTO { Edits: Grouped })
 }
 
 use std::{path::PathBuf, sync::{
@@ -90,4 +88,3 @@ use crate::{
 };
 
 use super::WillURIStringOf::Fn as WillURIStringOf;
-

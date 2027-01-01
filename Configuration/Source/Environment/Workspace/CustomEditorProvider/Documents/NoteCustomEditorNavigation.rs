@@ -3,13 +3,12 @@
 /// Applies one navigation/view-state transition to the document owning
 /// `Handle`.
 pub fn Fn(
-	Handle:&str,
+	Handle: &str,
 
-	Change:CustomEditorNavigationChange,
+	Change: CustomEditorNavigationChange,
 ) -> Option<CustomEditorDocumentState> {
-
 	WithDocuments(|Documents| -> Option<CustomEditorDocumentState> {
-		let Entries:Vec<(String, CustomEditorDocumentState)> =
+		let Entries: Vec<(String, CustomEditorDocumentState)> =
 			Documents.range_cloned::<String, _>(..).collect();
 
 		for (Key, mut State) in Entries {
@@ -38,13 +37,9 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
-
 use url::Url;
 
 use super::super::{
@@ -55,7 +50,6 @@ use super::super::{
 		CustomEditorNavigationState::Change as CustomEditorNavigationChange,
 	},
 };
-
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::DocumentCustomDocumentStateDTO as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,

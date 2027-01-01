@@ -26,51 +26,49 @@
 //!   transitions.
 
 /// Maximum retained transition records per machine.
-pub const HISTORY_CAPACITY:usize = 64;
+pub const HISTORY_CAPACITY: usize = 64;
 
 /// Pure ordered reload/restart lifecycle state machine.
 pub struct Machine {
-
 	/// Flow owned by this machine.
-	Flow:Flow,
+	Flow: Flow,
 
 	/// Current state.
-	State:State,
+	State: State,
 
 	/// Current or last run generation.
-	Generation:u64,
+	Generation: u64,
 
 	/// Phases completed in the current generation.
-	Completed:Vec<Phase>,
+	Completed: Vec<Phase>,
 
 	/// Failure reason when the current generation settled as `Failed`.
-	Failure:Option<String>,
+	Failure: Option<String>,
 
 	/// Bounded transition history.
-	History:VecDeque<Record>,
+	History: VecDeque<Record>,
 
 	/// Last assigned history sequence.
-	Sequence:u64,
+	Sequence: u64,
 }
 
 impl Machine {
-
 	/// Creates an idle machine for `Flow` at generation `0`.
-	pub fn New(Flow:Flow) -> Self {
+	pub fn New(Flow: Flow) -> Self {
 		Self {
 			Flow,
 
-			State:State::Idle,
+			State: State::Idle,
 
-			Generation:0,
+			Generation: 0,
 
-			Completed:Vec::new(),
+			Completed: Vec::new(),
 
-			Failure:None,
+			Failure: None,
 
-			History:VecDeque::new(),
+			History: VecDeque::new(),
 
-			Sequence:0,
+			Sequence: 0,
 		}
 	}
 
@@ -106,21 +104,21 @@ impl Machine {
 	/// Immutable view of this machine.
 	pub fn Snapshot(&self) -> Snapshot {
 		Snapshot {
-			Flow:self.Flow,
+			Flow: self.Flow,
 
-			State:self.State,
+			State: self.State,
 
-			Generation:self.Generation,
+			Generation: self.Generation,
 
-			Planned:self.Flow.Phases().to_vec(),
+			Planned: self.Flow.Phases().to_vec(),
 
-			Completed:self.Completed.clone(),
+			Completed: self.Completed.clone(),
 
-			Failure:self.Failure.clone(),
+			Failure: self.Failure.clone(),
 
-			Sequence:self.Sequence,
+			Sequence: self.Sequence,
 
-			History:self.History.len(),
+			History: self.History.len(),
 		}
 	}
 
@@ -133,7 +131,7 @@ impl Machine {
 		let Planned = self.Flow.Phases();
 
 		let Some(First) = Planned.first().copied() else {
-			return Err(Refusal::Empty_Plan { Flow:self.Flow });
+			return Err(Refusal::Empty_Plan { Flow: self.Flow });
 		};
 
 		let From = self.State;
@@ -149,17 +147,17 @@ impl Machine {
 		let To = self.State;
 
 		Ok(self.Push(Record {
-			Sequence:0,
+			Sequence: 0,
 
-			Generation:self.Generation,
+			Generation: self.Generation,
 
-			Flow:self.Flow,
+			Flow: self.Flow,
 
 			From,
 
 			To,
 
-			Event:Event::Begin,
+			Event: Event::Begin,
 		}))
 	}
 
@@ -167,9 +165,9 @@ impl Machine {
 	pub fn Complete(
 		&mut self,
 
-		Generation:u64,
+		Generation: u64,
 
-		Phase:Phase,
+		Phase: Phase,
 	) -> Result<Record, Refusal> {
 		let From = self.State;
 
@@ -179,9 +177,9 @@ impl Machine {
 
 		if Generation != self.Generation {
 			return Err(Refusal::Stale_Generation {
-				Supplied:Generation,
+				Supplied: Generation,
 
-				Current:self.Generation,
+				Current: self.Generation,
 			});
 		}
 
@@ -197,9 +195,9 @@ impl Machine {
 
 		if Current != Phase {
 			return Err(Refusal::Phase_Mismatch {
-				Expected:Current,
+				Expected: Current,
 
-				Received:Phase,
+				Received: Phase,
 			});
 		}
 
@@ -208,7 +206,7 @@ impl Machine {
 		let Position = Planned
 			.iter()
 			.position(|Candidate| *Candidate == Phase)
-			.ok_or(Refusal::Phase_Not_Planned { Flow:self.Flow, Phase })?;
+			.ok_or(Refusal::Phase_Not_Planned { Flow: self.Flow, Phase })?;
 
 		self.Completed.push(Phase);
 
@@ -221,17 +219,17 @@ impl Machine {
 		self.State = To;
 
 		Ok(self.Push(Record {
-			Sequence:0,
+			Sequence: 0,
 
-			Generation:self.Generation,
+			Generation: self.Generation,
 
-			Flow:self.Flow,
+			Flow: self.Flow,
 
 			From,
 
 			To,
 
-			Event:Event::Complete { Generation:self.Generation, Phase },
+			Event: Event::Complete { Generation: self.Generation, Phase },
 		}))
 	}
 
@@ -239,11 +237,11 @@ impl Machine {
 	pub fn Fail(
 		&mut self,
 
-		Generation:u64,
+		Generation: u64,
 
-		Phase:Phase,
+		Phase: Phase,
 
-		Reason:impl Into<String>,
+		Reason: impl Into<String>,
 	) -> Result<Record, Refusal> {
 		let From = self.State;
 
@@ -253,9 +251,9 @@ impl Machine {
 
 		if Generation != self.Generation {
 			return Err(Refusal::Stale_Generation {
-				Supplied:Generation,
+				Supplied: Generation,
 
-				Current:self.Generation,
+				Current: self.Generation,
 			});
 		}
 
@@ -271,9 +269,9 @@ impl Machine {
 
 		if Current != Phase {
 			return Err(Refusal::Phase_Mismatch {
-				Expected:Current,
+				Expected: Current,
 
-				Received:Phase,
+				Received: Phase,
 			});
 		}
 
@@ -284,22 +282,22 @@ impl Machine {
 		self.State = State::Failed;
 
 		Ok(self.Push(Record {
-			Sequence:0,
+			Sequence: 0,
 
-			Generation:self.Generation,
+			Generation: self.Generation,
 
-			Flow:self.Flow,
+			Flow: self.Flow,
 
 			From,
 
-			To:self.State,
+			To: self.State,
 
-			Event:Event::Fail { Generation:self.Generation, Phase, Reason },
+			Event: Event::Fail { Generation: self.Generation, Phase, Reason },
 		}))
 	}
 
 	/// Applies one typed event.
-	pub fn Apply(&mut self, Event:Event) -> Result<Record, Refusal> {
+	pub fn Apply(&mut self, Event: Event) -> Result<Record, Refusal> {
 		match Event {
 			Event::Begin => self.Begin(),
 
@@ -314,7 +312,7 @@ impl Machine {
 	}
 
 	/// Appends one record with the next sequence and keeps history bounded.
-	fn Push(&mut self, mut Record:Record) -> Record {
+	fn Push(&mut self, mut Record: Record) -> Record {
 		self.Sequence = self.Sequence.wrapping_add(1);
 
 		Record.Sequence = self.Sequence;

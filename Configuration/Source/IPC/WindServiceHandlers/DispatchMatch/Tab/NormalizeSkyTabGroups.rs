@@ -11,16 +11,15 @@
 /// duplicate ids within a group get an index suffix so operations stay
 /// unambiguous.
 pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
-	Payload:&Value,
+	Payload: &Value,
 ) -> Vec<Value> {
-
 	let Groups = Payload
 		.get("groups")
 		.and_then(Value::as_array)
 		.cloned()
 		.unwrap_or_default();
 
-	let mut Normalized:Vec<Value> = Vec::with_capacity(Groups.len());
+	let mut Normalized: Vec<Value> = Vec::with_capacity(Groups.len());
 
 	let mut ActiveGroupSeen = false;
 
@@ -56,9 +55,9 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 			.cloned()
 			.unwrap_or_default();
 
-		let mut Used:Vec<String> = Vec::new();
+		let mut Used: Vec<String> = Vec::new();
 
-		let mut Tabs:Vec<Value> = Vec::with_capacity(RawTabs.len());
+		let mut Tabs: Vec<Value> = Vec::with_capacity(RawTabs.len());
 
 		for (TabIndex, Tab) in RawTabs.iter().enumerate() {
 			let Explicit = Tab.get("id").map(TabIDText).unwrap_or_default();

@@ -11,8 +11,7 @@
 //! - Single-threaded; no reconnect after the listener closes.
 
 /// Accepts forwarded connections until the listener closes.
-pub(super) fn Fn(ListenerValue:TcpListener, TokenValue:String) {
-
+pub(super) fn Fn(ListenerValue: TcpListener, TokenValue: String) {
 	for Stream in ListenerValue.incoming() {
 		match Stream {
 			Ok(Stream) => Handle::Fn(Stream, &TokenValue),
@@ -20,9 +19,7 @@ pub(super) fn Fn(ListenerValue:TcpListener, TokenValue:String) {
 			Err(Error) => {
 				dev_log!(
 					"lifecycle",
-
 					"warn: [SingleInstance] accept failed: {}",
-
 					Error
 				);
 
@@ -35,5 +32,4 @@ pub(super) fn Fn(ListenerValue:TcpListener, TokenValue:String) {
 use std::net::TcpListener;
 
 use super::Handle;
-
 use crate::dev_log;

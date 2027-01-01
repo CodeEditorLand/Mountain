@@ -23,13 +23,12 @@
 /// Returns a string error for a malformed frame; handler failures are encoded
 /// as `PromiseError` reply frames instead of errors.
 pub async fn Fn(
-	Shared:&Shared,
+	Shared: &Shared,
 
-	Transport:&dyn RendererTransport,
+	Transport: &dyn RendererTransport,
 
-	Frame:&[u8],
+	Frame: &[u8],
 ) -> Result<Option<Vec<u8>>, String> {
-
 	let Outcome = {
 		let mut Guard = Shared.lock().await;
 
@@ -52,7 +51,6 @@ pub async fn Fn(
 					Ok(Reply) => {
 						(
 							Guard.Finish_Promise(ID, Ok(Reply.Value)),
-
 							Reply.Events,
 						)
 					},
@@ -66,11 +64,8 @@ pub async fn Fn(
 			for Published in Events {
 				Publish(
 					Transport,
-
 					&Published.Channel,
-
 					&Published.Event,
-
 					&Published.Data,
 				)
 				.await;
@@ -101,7 +96,10 @@ use crate::{
 		Contract::Shared::ContractShared as Shared,
 		Dispatch::Publish::Fn as Publish,
 		Registry,
-		Server::{Begin::ServerBegin as Begin, CallKind::ServerCallKind as CallKind},
+		Server::{
+			Begin::ServerBegin as Begin,
+			CallKind::ServerCallKind as CallKind,
+		},
 	},
 	Transport::RendererAdapter::Contract::RendererTransport::ContractRendererTransport as RendererTransport,
 };

@@ -6,11 +6,9 @@ use ::Reactor::{
 	Actor::{Outbox, Reactor},
 	Latest,
 };
-
 use tokio::sync::Notify;
 
 use super::{Command::Command, Snapshot::Snapshot, Transition::Transition};
-
 use crate::{
 	ApplicationState::State::FeatureState::Runtime::LifecyclePhase::Phase::LifecyclePhasePhaseType as Phase,
 	dev_log,
@@ -24,36 +22,34 @@ use crate::{
 /// waiters and only then replies. Lower or equal phases are ignored and never
 /// publish, notify or reply with a transition.
 pub struct LifecycleReactor {
-
 	/// Current phase owned by this actor.
-	State:Phase,
+	State: Phase,
 
 	/// Latest-value cell shared with the handle's snapshot readers.
-	Snapshot:Latest<Arc<Snapshot>>,
+	Snapshot: Latest<Arc<Snapshot>>,
 
 	/// Shared notify handle woken on every actual forward transition.
-	Notify:Arc<Notify>,
+	Notify: Arc<Notify>,
 }
 
 impl LifecycleReactor {
-
 	/// Creates a reactor seeded from `Initial`, publishing snapshots to
 	/// `Snapshot` and waking `Notify` on every actual forward transition.
 	pub fn new(
-		Initial:Arc<Snapshot>,
+		Initial: Arc<Snapshot>,
 
-		Snapshot:Latest<Arc<Snapshot>>,
+		Snapshot: Latest<Arc<Snapshot>>,
 
-		Notify:Arc<Notify>,
+		Notify: Arc<Notify>,
 	) -> Self {
-		Self { State:Initial.Phase, Snapshot, Notify }
+		Self { State: Initial.Phase, Snapshot, Notify }
 	}
 
 	/// Applies the monotonic guard: advances only when `NewPhase` is greater
 	/// than the actor-owned phase. On advance it logs, publishes a new
 	/// immutable snapshot, wakes `PhaseNotify` waiters and returns the applied
 	/// transition; otherwise it returns `None`.
-	fn Advance(&mut self, NewPhase:Phase) -> Option<Transition> {
+	fn Advance(&mut self, NewPhase: Phase) -> Option<Transition> {
 		if NewPhase <= self.State {
 			return None;
 		}
@@ -62,11 +58,8 @@ impl LifecycleReactor {
 
 		dev_log!(
 			"lifecycle",
-
 			"[LifecyclePhaseState] Phase advanced: {} → {}",
-
 			Previous,
-
 			NewPhase
 		);
 
@@ -77,17 +70,20 @@ impl LifecycleReactor {
 		// Wake all `LifecycleWhenPhase` waiters after the snapshot is visible.
 		self.Notify.notify_waiters();
 
-		Some(Transition { Previous, Current:NewPhase })
+		Some(Transition { Previous, Current: NewPhase })
 	}
 }
 
 impl Reactor for LifecycleReactor {
-
 	type Command = Command;
 
 	type Event = ();
 
-	fn handle(&mut self, command:Self::Command, _out:&mut Outbox<Self::Event>) {
+	fn handle(
+		&mut self,
+		command: Self::Command,
+		_out: &mut Outbox<Self::Event>,
+	) {
 		match command {
 			Command::SetPhase { new_phase, reply } => {
 				let _ = self.Advance(new_phase);

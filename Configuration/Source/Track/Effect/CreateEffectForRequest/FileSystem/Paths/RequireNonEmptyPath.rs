@@ -13,8 +13,7 @@
 /// Consistent with VS Code's FileSystemProvider contract for empty-path probes.
 /// Validated before Environment.Require() in all four read/write handlers.
 #[inline]
-pub(crate) fn Fn(method:&str, path:&str) -> Result<(), String> {
-
+pub(crate) fn Fn(method: &str, path: &str) -> Result<(), String> {
 	if path.is_empty() {
 		Err(format!("{}: empty path (resource not found)", method))
 	} else {

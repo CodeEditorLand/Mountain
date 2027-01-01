@@ -18,7 +18,6 @@ use super::Unsupported;
 
 /// Builds the `NavigationHistory` behavioural suite.
 pub fn Fn() -> Suite {
-
 	#[cfg(feature = "ReactorNavigation")]
 	{
 		use crate::{
@@ -42,9 +41,7 @@ pub fn Fn() -> Suite {
 
 		Suite::new(
 			"State::NavigationHistory",
-
 			Family,
-
 			vec![
 				Verify("pushes-in-order", Push, Family, || {
 					let State = NavigationHistoryState::default();
@@ -60,12 +57,9 @@ pub fn Fn() -> Suite {
 
 						assert_eq!(
 							State.GetStack(),
-
 							vec![
 								"a".to_string(),
-
 								"b".to_string(),
-
 								"c".to_string()
 							]
 						);
@@ -75,7 +69,6 @@ pub fn Fn() -> Suite {
 						assert!(!State.CanGoForward());
 					});
 				}),
-
 				Verify("walks-back-to-start-boundary", GoBack, Family, || {
 					let State = NavigationHistoryState::default();
 
@@ -99,14 +92,10 @@ pub fn Fn() -> Suite {
 						assert!(State.CanGoForward());
 					});
 				}),
-
 				Verify(
 					"walks-forward-to-end-boundary",
-
 					GoForward,
-
 					Family,
-
 					|| {
 						let State = NavigationHistoryState::default();
 
@@ -121,25 +110,21 @@ pub fn Fn() -> Suite {
 
 							assert_eq!(
 								State.GoBack().await,
-
 								Some("b".to_string())
 							);
 
 							assert_eq!(
 								State.GoBack().await,
-
 								Some("a".to_string())
 							);
 
 							assert_eq!(
 								State.GoForward().await,
-
 								Some("b".to_string())
 							);
 
 							assert_eq!(
 								State.GoForward().await,
-
 								Some("c".to_string())
 							);
 
@@ -149,7 +134,6 @@ pub fn Fn() -> Suite {
 						});
 					},
 				),
-
 				Verify("push-truncates-forward-tail", Push, Family, || {
 					let State = NavigationHistoryState::default();
 
@@ -166,12 +150,9 @@ pub fn Fn() -> Suite {
 
 						assert_eq!(
 							State.GetStack(),
-
 							vec![
 								"a".to_string(),
-
 								"b".to_string(),
-
 								"d".to_string()
 							]
 						);
@@ -183,7 +164,6 @@ pub fn Fn() -> Suite {
 						assert_eq!(State.GoBack().await, Some("b".to_string()));
 					});
 				}),
-
 				Verify("clear-empties-history", Clear, Family, || {
 					let State = NavigationHistoryState::default();
 
@@ -203,7 +183,6 @@ pub fn Fn() -> Suite {
 						assert_eq!(State.GoBack().await, None);
 					});
 				}),
-
 				Verify("clones-share-history", CanGoForward, Family, || {
 					let State = NavigationHistoryState::default();
 
@@ -218,12 +197,9 @@ pub fn Fn() -> Suite {
 
 						assert_eq!(
 							State.GetStack(),
-
 							vec![
 								"a".to_string(),
-
 								"b".to_string(),
-
 								"c".to_string()
 							]
 						);
@@ -243,9 +219,7 @@ pub fn Fn() -> Suite {
 	{
 		Unsupported(
 			"State::NavigationHistory",
-
 			"NavigationHistory",
-
 			"ReactorNavigation",
 		)
 	}

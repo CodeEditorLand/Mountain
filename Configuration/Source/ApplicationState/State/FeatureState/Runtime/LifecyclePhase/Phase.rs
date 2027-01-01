@@ -9,8 +9,7 @@ pub type LifecyclePhasePhaseType = u8;
 /// The generated `Lifecycle` consts are `Starting`, `Ready`, `Restored` and
 /// `Eventually`; any other value (including an unknown phase above 4) is
 /// labelled `"Unknown"`.
-pub fn Label(Phase:LifecyclePhasePhaseType) -> &'static str {
-
+pub fn Label(Phase: LifecyclePhasePhaseType) -> &'static str {
 	match Phase {
 		Starting => "Starting",
 
@@ -27,9 +26,7 @@ pub fn Label(Phase:LifecyclePhasePhaseType) -> &'static str {
 use std::sync::Arc;
 
 use parking_lot::Mutex;
-
 use tokio::sync::Notify;
-
 use Common::IPC::SkyEvent;
 
 use crate::{

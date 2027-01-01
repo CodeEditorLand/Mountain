@@ -9,8 +9,9 @@
 //!
 //! - Single constant answer.
 
-impl Vine::Host::ApplicationStateAccess::HostApplicationStateAccess for MountainVinegRPCServiceMountainVinegRPCService {
-
+impl Vine::Host::ApplicationStateAccess::HostApplicationStateAccess
+	for MountainVinegRPCServiceMountainVinegRPCService
+{
 	fn EmbedderName(&self) -> &'static str { crate::TauriConfig::ProductName }
 }
 

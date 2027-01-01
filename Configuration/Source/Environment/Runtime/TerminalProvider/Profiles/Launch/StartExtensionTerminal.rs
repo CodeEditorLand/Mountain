@@ -16,11 +16,10 @@
 /// direct `IPCError` text and is logged below. With the feature off the
 /// original `SendRequestToSideCar` call is unchanged.
 pub(crate) async fn Fn(
-	Provider:&Arc<dyn IPC::Provider::IPCProviderTrait>,
+	Provider: &Arc<dyn IPC::Provider::IPCProviderTrait>,
 
-	TerminalID:u64,
+	TerminalID: u64,
 ) {
-
 	if crate::IPC::WindServiceHandlers::ExtensionManagement::Cocoon::NativeExtensionHostRPC::IsActive() {
 		return;
 	}
@@ -47,11 +46,8 @@ pub(crate) async fn Fn(
 			Provider
 				.SendRequestToSideCar(
 					"cocoon-main".to_string(),
-
 					"$startExtensionTerminal".to_string(),
-
 					json!([TerminalID]),
-
 					5000,
 				)
 				.await
@@ -59,11 +55,8 @@ pub(crate) async fn Fn(
 	} {
 		dev_log!(
 			"terminal",
-
 			"warn: [TerminalProvider] $startExtensionTerminal failed ID={}: {}",
-
 			TerminalID,
-
 			Error
 		);
 	}
@@ -82,11 +75,8 @@ use Common::{
 	LanguageFeature::DTO::ProviderType,
 	Services::Surface::Terminal::Provider::TerminalProviderTrait as _,
 };
-
 use async_trait::async_trait;
-
 use parking_lot::Mutex;
-
 use portable_pty::{
 	CommandBuilder,
 	MasterPty,
@@ -94,18 +84,14 @@ use portable_pty::{
 	PtySize,
 	PtySystem,
 };
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use tokio::sync::mpsc as TokioMPSC;
 
 use super::super::super::super::super::{
 	MountainEnvironment::MountainEnvironment,
 	Utility,
 };
-
 use crate::{
 	ApplicationState::DTO::{
 		Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,

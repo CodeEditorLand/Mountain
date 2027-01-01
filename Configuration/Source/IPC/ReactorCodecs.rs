@@ -43,11 +43,11 @@
 //! - `DescriptorCodec::Validate_Args_For_Decode` (and `Validate_Args_With(...,
 //!   Validation::Decode)`) is the decode-compatible validation mode: optional
 //!   boolean arguments accept any value because the runtime decoder coerces
-//!   non-booleans to `false`. `CommandRuntime::Decode::Fn::Fn::<Slice::File>` and
-//!   `CommandRuntime::Decode::Fn::Fn::<Slice::Domain>` call it through their
-//!   `Decode::Validate` adapters under the `ReactorCodecs` feature after manual
-//!   decode succeeds; decode error strings stay authoritative and no accepted
-//!   input is rejected.
+//!   non-booleans to `false`. `CommandRuntime::Decode::Fn::Fn::<Slice::File>`
+//!   and `CommandRuntime::Decode::Fn::Fn::<Slice::Domain>` call it through
+//!   their `Decode::Validate` adapters under the `ReactorCodecs` feature after
+//!   manual decode succeeds; decode error strings stay authoritative and no
+//!   accepted input is rejected.
 //!
 //! ## Limits
 //!
@@ -128,7 +128,6 @@ mod ArgShape_Impl;
 
 #[cfg(feature = "ReactorCommands")]
 pub use ArgShape_Impl::Shape_For_ArgKind;
-
 #[cfg(feature = "ReactorDomainCommands")]
 pub use ArgShape_Impl::Shape_For_Domain_ArgKind;
 

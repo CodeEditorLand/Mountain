@@ -7,26 +7,22 @@
 ///
 /// Returns `Common::ErrorCommon` when the document is not open.
 pub(crate) async fn Fn(
-	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment: &crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	uri:&Url,
+	uri: &Url,
 
-	is_readonly:bool,
+	is_readonly: bool,
 ) -> Result<bool, Error_Common::ErrorCommon> {
-
 	dev_log!(
 		"model",
-
 		"[DocumentProvider] Setting readonly={} for: {}",
-
 		is_readonly,
-
 		uri
 	);
 
 	let mut Changed = false;
 
-	let mut UpdateDocument = |_:&str, Document:&mut DocumentStateDTO| {
+	let mut UpdateDocument = |_: &str, Document: &mut DocumentStateDTO| {
 		Changed = Document.IsReadonly != is_readonly;
 
 		Document.IsReadonly = is_readonly;
@@ -38,7 +34,7 @@ pub(crate) async fn Fn(
 		.Feature
 		.Documents
 		.OpenDocuments
-		.update(uri.as_str(), |Key:&String, Document| {
+		.update(uri.as_str(), |Key: &String, Document| {
 			UpdateDocument(Key.as_str(), Document)
 		})
 		.is_none();
@@ -55,17 +51,15 @@ pub(crate) async fn Fn(
 
 	if Missing {
 		return Err(Error_Common::ErrorCommon::InvalidArgument {
-			ArgumentName:"URI".into(),
-			Reason:format!("Document is not open: {}", uri),
+			ArgumentName: "URI".into(),
+			Reason: format!("Document is not open: {}", uri),
 		});
 	}
 
 	if Changed {
 		super::Notifications::NotifyReadonlyStateChanged::Fn(
 			Environment,
-
 			uri,
-
 			is_readonly,
 		)
 		.await;
@@ -75,7 +69,6 @@ pub(crate) async fn Fn(
 }
 
 use Common::Error::Common as Error_Common;
-
 use url::Url;
 
 use crate::{

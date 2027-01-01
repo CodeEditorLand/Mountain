@@ -19,15 +19,14 @@
 /// Runs the ordered window-reload lifecycle; `{ "success": true }` is returned
 /// either way.
 pub(in crate::Command::Bootstrap) fn Fn(
-	_ApplicationHandle:AppHandle<Wry>,
+	_ApplicationHandle: AppHandle<Wry>,
 
-	Window:WebviewWindow<Wry>,
+	Window: WebviewWindow<Wry>,
 
-	_RunTime:Arc<ApplicationRunTime>,
+	_RunTime: Arc<ApplicationRunTime>,
 
-	_Argument:Value,
+	_Argument: Value,
 ) -> Pin<Box<dyn Future<Output = Result<Value, String>> + Send>> {
-
 	Box::pin(async move {
 		dev_log!("commands", "[Native Command] Executing Reload Window...");
 
@@ -38,7 +37,6 @@ pub(in crate::Command::Bootstrap) fn Fn(
 use std::{future::Future, pin::Pin, sync::Arc};
 
 use serde_json::Value;
-
 use tauri::{AppHandle, WebviewWindow, Wry};
 
 use crate::{

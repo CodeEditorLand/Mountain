@@ -22,7 +22,6 @@
 //!   in the bounded per-flight waiter list until it drops.
 
 use Reactor::RequestKey;
-
 use tokio::sync::oneshot;
 
 use super::{
@@ -32,33 +31,31 @@ use super::{
 
 /// Caller handle to one submitted flight.
 pub struct Ticket {
-
 	/// Logical single-flight key of the flight.
-	key:FlightKey,
+	key: FlightKey,
 
 	/// Generational key of the live operation when this ticket was issued.
-	request:Option<RequestKey>,
+	request: Option<RequestKey>,
 
 	/// One-shot receiver of the flight's settlement.
-	receiver:Option<oneshot::Receiver<Outcome>>,
+	receiver: Option<oneshot::Receiver<Outcome>>,
 
 	/// Whether this caller coalesced onto an existing flight.
-	coalesced:bool,
+	coalesced: bool,
 }
 
 impl Ticket {
-
 	/// Build one ticket for a caller attached to a flight.
 	pub(crate) fn New(
-		key:FlightKey,
+		key: FlightKey,
 
-		request:Option<RequestKey>,
+		request: Option<RequestKey>,
 
-		receiver:oneshot::Receiver<Outcome>,
+		receiver: oneshot::Receiver<Outcome>,
 
-		coalesced:bool,
+		coalesced: bool,
 	) -> Self {
-		Self { key, request, receiver:Some(receiver), coalesced }
+		Self { key, request, receiver: Some(receiver), coalesced }
 	}
 
 	/// Logical single-flight key of this ticket's flight.

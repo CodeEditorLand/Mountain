@@ -4,8 +4,7 @@
 /// shape (`ExtHostNotebook$notebookToData` input): textual `source`,
 /// `language`, numeric `cellKind`, outputs keyed by `outputId`/`items` and
 /// `executionSummary` carried as `internalMetadata`.
-pub(in super::super) fn Fn(Cell:&Value) -> Value {
-
+pub(in super::super) fn Fn(Cell: &Value) -> Value {
 	let Source = match Cell.get("source").or_else(|| Cell.get("value")) {
 		Some(Value::Array(Lines)) => {
 			Lines
@@ -35,7 +34,7 @@ pub(in super::super) fn Fn(Cell:&Value) -> Value {
 
 	let MIME = Cell.get("mime").and_then(Value::as_str).map(str::to_string);
 
-	let Outputs:Vec<Value> = Cell
+	let Outputs: Vec<Value> = Cell
 		.get("outputs")
 		.and_then(Value::as_array)
 		.map(|Outputs| {

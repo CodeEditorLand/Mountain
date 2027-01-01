@@ -8,19 +8,18 @@
 /// `Requires<T>` lookups.
 #[derive(Clone)]
 pub struct TypesMountainEnvironment {
-
 	/// Tauri application handle for window and event management.
-	pub ApplicationHandle:AppHandle<Wry>,
+	pub ApplicationHandle: AppHandle<Wry>,
 
 	/// Thread-safe shared application state machine.
-	pub ApplicationState:Arc<ApplicationState>,
+	pub ApplicationState: Arc<ApplicationState>,
 
 	/// Optional Air gRPC client for cloud-backed services.
 	///
 	/// Only present when the `AirIntegration` feature is enabled; providers
 	/// probe it with `IsAirAvailable` before delegating.
 	#[cfg(feature = "AirIntegration")]
-	pub AirClient:Option<AirServiceClient<tonic::transport::Channel>>,
+	pub AirClient: Option<AirServiceClient<tonic::transport::Channel>>,
 }
 
 pub mod Create;
@@ -41,14 +40,16 @@ use Air::Vine::Generated::air::{
 	HealthCheckRequest,
 	air_service_client::AirServiceClient,
 };
-
 use Common::{
 	Authentication,
 	Chat,
 	Command::{Executor, Executor::CommandExecutor as _},
 	Comments,
 	Configuration,
-	Configuration::{Inspector::ConfigurationInspector as _, Provider::ConfigurationProvider as _},
+	Configuration::{
+		Inspector::ConfigurationInspector as _,
+		Provider::ConfigurationProvider as _,
+	},
 	CustomEditor,
 	Debug,
 	Decoration,
@@ -93,13 +94,13 @@ use Common::{
 	Webview::Provider::WebviewProviderTrait as _,
 	Window,
 	Workspace,
-	Workspace::{EditApplier::WorkspaceEditApplier as _, Provider::WorkspaceProviderTrait as _},
+	Workspace::{
+		EditApplier::WorkspaceEditApplier as _,
+		Provider::WorkspaceProviderTrait as _,
+	},
 };
-
 use async_trait::async_trait;
-
 use serde_json::Value;
-
 use tauri::{AppHandle, Manager, Wry};
 
 use crate::{
@@ -112,7 +113,6 @@ use crate::{
 	},
 	dev_log,
 };
-
 // Import the macro for generating trait implementations
 // Note: Macros annotated with #[macro_export] are available at crate root
 use crate::impl_provider;

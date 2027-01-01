@@ -7,7 +7,10 @@ use ::Reactor::{
 	Latest,
 };
 
-use super::{Command::Command, Snapshot::ReactorSnapshotTypeType as SnapshotMap};
+use super::{
+	Command::Command,
+	Snapshot::ReactorSnapshotTypeType as SnapshotMap,
+};
 
 /// Typed reactor that solely owns the active tree views table.
 ///
@@ -16,24 +19,22 @@ use super::{Command::Command, Snapshot::ReactorSnapshotTypeType as SnapshotMap};
 /// a new immutable snapshot through `Reactor::Latest`, then replies so a
 /// writer that awaits the reply can immediately observe it.
 pub struct TreeViewsReactor {
-
 	/// The active tree views table owned by this actor.
-	ActiveTreeViews:SnapshotMap,
+	ActiveTreeViews: SnapshotMap,
 
 	/// Latest-value cell shared with the handle's snapshot readers.
-	Snapshot:Latest<Arc<SnapshotMap>>,
+	Snapshot: Latest<Arc<SnapshotMap>>,
 }
 
 impl TreeViewsReactor {
-
 	/// Creates a reactor owning the rows of `Initial` and publishing snapshots
 	/// to `Snapshot`.
 	pub fn new(
-		Initial:Arc<SnapshotMap>,
+		Initial: Arc<SnapshotMap>,
 
-		Snapshot:Latest<Arc<SnapshotMap>>,
+		Snapshot: Latest<Arc<SnapshotMap>>,
 	) -> Self {
-		Self { ActiveTreeViews:(*Initial).clone(), Snapshot }
+		Self { ActiveTreeViews: (*Initial).clone(), Snapshot }
 	}
 
 	/// Publishes a fresh immutable snapshot of the owned table.
@@ -43,12 +44,15 @@ impl TreeViewsReactor {
 }
 
 impl Reactor for TreeViewsReactor {
-
 	type Command = Command;
 
 	type Event = ();
 
-	fn handle(&mut self, command:Self::Command, _out:&mut Outbox<Self::Event>) {
+	fn handle(
+		&mut self,
+		command: Self::Command,
+		_out: &mut Outbox<Self::Event>,
+	) {
 		match command {
 			Command::AddOrUpdate { id, tree_view, reply } => {
 				let _ = self.ActiveTreeViews.insert(id, Arc::new(tree_view));

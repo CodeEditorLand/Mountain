@@ -1,13 +1,14 @@
 //! # VSCodeAPI::window::showQuickPick::ImplSurface: `Surface` implementation for `Struct`
 
 #[cfg(feature = "Surface_Generated")]
-impl crate::Surface::Projection::Contract::Surface for super::windowshowQuickPick {
+impl crate::Surface::Projection::Contract::Surface
+	for super::windowshowQuickPick
+{
+	const TILE: &'static str = super::Contract::TILE::Const;
 
-	const TILE:&'static str = super::Contract::TILE::Const;
+	const SURFACE: &'static str = super::Contract::SURFACE::Const;
 
-	const SURFACE:&'static str = super::Contract::SURFACE::Const;
-
-	fn Handle(&self, Args:&str) -> Result<String, String> {
+	fn Handle(&self, Args: &str) -> Result<String, String> {
 		super::Effect::Resolve::Fn(Args)
 	}
 }

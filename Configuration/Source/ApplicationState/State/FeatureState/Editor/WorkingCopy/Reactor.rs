@@ -23,8 +23,8 @@
 //! - One actor task per state; dropping every handle closes the mailbox and
 //!   ends that task.
 //! - Snapshots are whole-set immutable values: a write publishes a new set
-//!   rather than mutating readers' snapshot. Iteration order remains `BBTreeSet`
-//!   iteration order.
+//!   rather than mutating readers' snapshot. Iteration order remains
+//!   `BBTreeSet` iteration order.
 
 pub mod Command;
 

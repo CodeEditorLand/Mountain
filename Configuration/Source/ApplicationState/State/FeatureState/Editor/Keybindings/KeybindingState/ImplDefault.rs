@@ -2,22 +2,20 @@
 
 #[cfg(not(feature = "ReactorKeybindings"))]
 impl Default for KeybindingsKeybindingStateRow {
-
 	fn default() -> Self {
 		dev_log!(
 			"keybinding",
-
 			"[KeybindingState] Initializing default keybinding state..."
 		);
 
 		Self {
-			Inner:Arc::new(Mutex::new(Keybindings {
-				Entries:Vec::new(),
+			Inner: Arc::new(Mutex::new(Keybindings {
+				Entries: Vec::new(),
 
-				ResolvedCache:None,
+				ResolvedCache: None,
 			})),
 
-			Revision:Arc::new(AtomicU64::new(0)),
+			Revision: Arc::new(AtomicU64::new(0)),
 		}
 	}
 }
@@ -28,15 +26,13 @@ impl Default for KeybindingsKeybindingStateRow {
 /// lazily on the first async write.
 #[cfg(feature = "ReactorKeybindings")]
 impl Default for KeybindingsKeybindingStateRow {
-
 	fn default() -> Self {
 		dev_log!(
 			"keybinding",
-
 			"[KeybindingState] Initializing default keybinding state..."
 		);
 
-		Self { Handle:super::super::Reactor::Handle::Handle::new() }
+		Self { Handle: super::super::Reactor::Handle::Handle::new() }
 	}
 }
 

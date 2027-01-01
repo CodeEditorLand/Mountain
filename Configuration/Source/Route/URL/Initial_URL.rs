@@ -6,15 +6,14 @@
 /// before delegating: `<dev>/` for an empty `Query`, `<dev>/?<Query>` for a
 /// non-empty `Query` (trailing slash trimmed from `<dev>`).
 pub fn Fn(
-	Route:&RouteRecordRow,
+	Route: &RouteRecordRow,
 
-	LocalhostURL:&str,
+	LocalhostURL: &str,
 
-	ServerURL:&str,
+	ServerURL: &str,
 
-	Query:&str,
+	Query: &str,
 ) -> String {
-
 	let Dev = super::Dev_URL::Fn();
 
 	if !Dev.is_empty() {
@@ -29,13 +28,9 @@ pub fn Fn(
 
 	super::Initial_URL_With::Fn(
 		Route,
-
 		LocalhostURL,
-
 		ServerURL,
-
 		&super::Remote_URL::Fn(),
-
 		Query,
 	)
 }

@@ -3,8 +3,7 @@
 /// The manual `Source` tile layer: each surface id maps to its pure decision
 /// function. `Handle` reaches this layer through `TileSet::First` under
 /// `Surface_Generated` and directly without the generated tree.
-pub(super) fn Fn(Surface:&str, Args:&str) -> Option<Result<String, String>> {
-
+pub(super) fn Fn(Surface: &str, Args: &str) -> Option<Result<String, String>> {
 	if Surface == crate::VSCodeAPI::authentication::getAccounts::Contract::SURFACE::Const {
 		return Some(crate::VSCodeAPI::authentication::getAccounts::Effect::Resolve::Fn(
 			Args,

@@ -12,9 +12,8 @@
 
 /// Normalises a `ServiceRegistration` object into the Grove wire shape.
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(
-	Raw:&Value,
+	Raw: &Value,
 ) -> Result<Value, String> {
-
 	let Object = Raw
 		.as_object()
 		.ok_or_else(|| "registration must be an object".to_string())?;
@@ -33,7 +32,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(
 	let Version =
 		Object.get("version").and_then(Value::as_str).unwrap_or("").to_string();
 
-	let Capabilities:Vec<String> = match Object.get("capabilities") {
+	let Capabilities: Vec<String> = match Object.get("capabilities") {
 		None | Some(Value::Null) => Vec::new(),
 
 		Some(Value::Array(Items)) => {

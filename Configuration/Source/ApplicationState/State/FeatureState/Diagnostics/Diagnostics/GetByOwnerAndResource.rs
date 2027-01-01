@@ -2,14 +2,13 @@
 
 #[cfg(not(feature = "ReactorDiagnostics"))]
 impl DiagnosticsDiagnostics {
-
 	/// Gets all diagnostics for a specific owner and resource.
 	pub fn GetByOwnerAndResource(
 		&self,
 
-		owner:&str,
+		owner: &str,
 
-		resource:&str,
+		resource: &str,
 	) -> Vec<MarkerDataDTO> {
 		M!(self.DiagnosticsMap.read(owner, |_, Resources| Resources.get(resource).cloned()).flatten() |> Default)
 	}
@@ -17,14 +16,13 @@ impl DiagnosticsDiagnostics {
 
 #[cfg(feature = "ReactorDiagnostics")]
 impl DiagnosticsDiagnostics {
-
 	/// Gets all diagnostics for a specific owner and resource.
 	pub fn GetByOwnerAndResource(
 		&self,
 
-		owner:&str,
+		owner: &str,
 
-		resource:&str,
+		resource: &str,
 	) -> Vec<MarkerDataDTO> {
 		self.DiagnosticsMap.Read(|Owners| {
 			Owners

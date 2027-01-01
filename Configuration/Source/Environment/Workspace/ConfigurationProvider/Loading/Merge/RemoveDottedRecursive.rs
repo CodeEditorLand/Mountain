@@ -1,8 +1,7 @@
 //! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Merge::RemoveDottedRecursive: leaf
 
 /// Recursive worker for `RemoveDottedValue`.
-pub(crate) fn Fn(Tree:&mut Map<String, Value>, Parts:&[&str]) -> bool {
-
+pub(crate) fn Fn(Tree: &mut Map<String, Value>, Parts: &[&str]) -> bool {
 	let Some((Head, Rest)) = Parts.split_first() else {
 		return false;
 	};
@@ -22,7 +21,6 @@ pub(crate) fn Fn(Tree:&mut Map<String, Value>, Parts:&[&str]) -> bool {
 			.get(*Head)
 			.and_then(Value::as_object)
 			.is_some_and(|Child| Child.is_empty())
-
 	{
 		Tree.remove(*Head);
 	}
@@ -30,16 +28,18 @@ pub(crate) fn Fn(Tree:&mut Map<String, Value>, Parts:&[&str]) -> bool {
 	Removed
 }
 
-use std::{path::PathBuf, sync::{Arc, Mutex, OnceLock}, time::{Duration, Instant}};
+use std::{
+	path::PathBuf,
+	sync::{Arc, Mutex, OnceLock},
+	time::{Duration, Instant},
+};
 
 use Common::{
 	Effect::RunTime::EffectRunTime as _,
 	Error::Common as Error_Common,
 	FileSystem::ReadFile::Fn as ReadFile,
 };
-
 use serde_json::{Map, Value};
-
 use tauri::Manager;
 
 use crate::{
@@ -51,5 +51,4 @@ use crate::{
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
-
 use self::Fn as RemoveDottedRecursive;

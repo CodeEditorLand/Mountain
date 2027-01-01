@@ -22,11 +22,10 @@
 /// Returns a parameter error when the first argument is not a string, or
 /// `"extensions:get failed: <cause>"` when the lookup fails.
 pub async fn Fn(
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	let ID = Arguments
 		.first()
 		.and_then(|V| V.as_str())
@@ -46,8 +45,10 @@ pub async fn Fn(
 
 use std::sync::Arc;
 
-use Common::{ExtensionManagement, ExtensionManagement::ContractExtensionManagement as _};
-
+use Common::{
+	ExtensionManagement,
+	ExtensionManagement::ContractExtensionManagement as _,
+};
 use serde_json::Value;
 
 use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;

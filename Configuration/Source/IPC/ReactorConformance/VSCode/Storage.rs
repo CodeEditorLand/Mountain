@@ -32,7 +32,6 @@ use Reactor::Conformance::{Check, Suite};
 
 /// Builds the `VSCode::Storage` behavioural suite.
 pub fn Fn() -> Suite {
-
 	let Family = "VSCode::Storage";
 
 	#[cfg(feature = "ReactorMementos")]
@@ -43,24 +42,20 @@ pub fn Fn() -> Suite {
 			ApplicationState::State::ConfigurationState::StateConfigurationState as ConfigurationState,
 			IPC::ReactorConformance::Runtime::Run,
 		};
-
 		use super::Check::Fn as Verify;
 
 		let Get_Endpoint = "VSCode::Storage::Memento.Get";
 
 		let Set_Endpoint = "VSCode::Storage::Memento.Set";
 
-		let mut Checks:Vec<Check> = Vec::new();
+		let mut Checks: Vec<Check> = Vec::new();
 
 		// Oracle: storageService.test.ts:95-103, 139-142 (get/getNumber/
 		// getBoolean/getObject return the supplied default when absent).
 		Checks.push(Verify(
 			"missing-key-falls-back-to-default",
-
 			Get_Endpoint,
-
 			Family,
-
 			|| {
 				let State = ConfigurationState::default();
 
@@ -70,7 +65,6 @@ pub fn Fn() -> Suite {
 					State
 						.GetGlobalMementoValue("test.get")
 						.unwrap_or(json!("foobar")),
-
 					json!("foobar")
 				);
 
@@ -78,7 +72,6 @@ pub fn Fn() -> Suite {
 					State
 						.GetGlobalMementoValue("test.getNumber")
 						.unwrap_or(json!(5)),
-
 					json!(5)
 				);
 
@@ -86,7 +79,6 @@ pub fn Fn() -> Suite {
 					State
 						.GetGlobalMementoValue("test.getBoolean")
 						.unwrap_or(json!(true)),
-
 					json!(true)
 				);
 
@@ -94,7 +86,6 @@ pub fn Fn() -> Suite {
 					State
 						.GetGlobalMementoValue("test.getObject")
 						.unwrap_or(json!({ "foo":"bar" })),
-
 					json!({ "foo":"bar" })
 				);
 			},
@@ -104,11 +95,8 @@ pub fn Fn() -> Suite {
 		// and an empty string is a stored value, not an absent key).
 		Checks.push(Verify(
 			"string-roundtrip-including-empty",
-
 			Set_Endpoint,
-
 			Family,
-
 			|| {
 				let State = ConfigurationState::default();
 
@@ -116,28 +104,24 @@ pub fn Fn() -> Suite {
 					State
 						.SetGlobalMementoValue(
 							"test.get".to_string(),
-
 							json!("foobar"),
 						)
 						.await;
 
 					assert_eq!(
 						State.GetGlobalMementoValue("test.get"),
-
 						Some(json!("foobar"))
 					);
 
 					State
 						.SetGlobalMementoValue(
 							"test.get".to_string(),
-
 							json!(""),
 						)
 						.await;
 
 					assert_eq!(
 						State.GetGlobalMementoValue("test.get"),
-
 						Some(json!(""))
 					);
 				});
@@ -148,11 +132,8 @@ pub fn Fn() -> Suite {
 		// including 0 and false, round-trip without truthiness coercion).
 		Checks.push(Verify(
 			"number-and-boolean-preserved",
-
 			Set_Endpoint,
-
 			Family,
-
 			|| {
 				let State = ConfigurationState::default();
 
@@ -166,16 +147,13 @@ pub fn Fn() -> Suite {
 						State
 							.SetGlobalMementoValue(
 								Key.to_string(),
-
 								Value_.clone(),
 							)
 							.await;
 
 						assert_eq!(
 							State.GetGlobalMementoValue(Key),
-
 							Some(Value_),
-
 							"stored value for {Key}"
 						);
 					}
@@ -187,11 +165,8 @@ pub fn Fn() -> Suite {
 		// arrays and nested objects round-trip as structured values).
 		Checks.push(Verify(
 			"object-and-array-preserved",
-
 			Set_Endpoint,
-
 			Family,
-
 			|| {
 				let State = ConfigurationState::default();
 
@@ -204,16 +179,13 @@ pub fn Fn() -> Suite {
 						State
 							.SetGlobalMementoValue(
 								Key.to_string(),
-
 								Value_.clone(),
 							)
 							.await;
 
 						assert_eq!(
 							State.GetGlobalMementoValue(Key),
-
 							Some(Value_),
-
 							"stored value for {Key}"
 						);
 					}
@@ -226,11 +198,8 @@ pub fn Fn() -> Suite {
 		// not touch the other).
 		Checks.push(Verify(
 			"global-and-workspace-scopes-are-independent",
-
 			Get_Endpoint,
-
 			Family,
-
 			|| {
 				let State = ConfigurationState::default();
 
@@ -238,7 +207,6 @@ pub fn Fn() -> Suite {
 					State
 						.SetGlobalMementoValue(
 							"test.get".to_string(),
-
 							json!("application"),
 						)
 						.await;
@@ -246,26 +214,22 @@ pub fn Fn() -> Suite {
 					State
 						.SetWorkSpaceMementoValue(
 							"test.get".to_string(),
-
 							json!("workspace"),
 						)
 						.await;
 
 					assert_eq!(
 						State.GetGlobalMementoValue("test.get"),
-
 						Some(json!("application"))
 					);
 
 					assert_eq!(
 						State.GetWorkSpaceMementoValue("test.get"),
-
 						Some(json!("workspace"))
 					);
 
 					assert_eq!(
 						State.GetWorkSpaceMementoValue("application-only"),
-
 						None
 					);
 
@@ -275,7 +239,6 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						State.GetWorkSpaceMementoValue("test.get"),
-
 						Some(json!("workspace"))
 					);
 				});
@@ -286,11 +249,8 @@ pub fn Fn() -> Suite {
 		// and :195-236 (keys count tracks added and removed values).
 		Checks.push(Verify(
 			"remove-key-clears-only-that-key",
-
 			"VSCode::Storage::Memento.Remove",
-
 			Family,
-
 			|| {
 				let State = ConfigurationState::default();
 
@@ -298,7 +258,6 @@ pub fn Fn() -> Suite {
 					State
 						.SetWorkSpaceMementoValue(
 							"test.remove".to_string(),
-
 							json!("foobar"),
 						)
 						.await;
@@ -306,14 +265,12 @@ pub fn Fn() -> Suite {
 					State
 						.SetWorkSpaceMementoValue(
 							"test.sibling".to_string(),
-
 							json!(42),
 						)
 						.await;
 
 					assert_eq!(
 						State.GetWorkSpaceMementoValue("test.remove"),
-
 						Some(json!("foobar"))
 					);
 
@@ -321,13 +278,11 @@ pub fn Fn() -> Suite {
 
 					assert_eq!(
 						State.GetWorkSpaceMementoValue("test.remove"),
-
 						None
 					);
 
 					assert_eq!(
 						State.GetWorkSpaceMementoValue("test.sibling"),
-
 						Some(json!(42))
 					);
 
@@ -340,11 +295,8 @@ pub fn Fn() -> Suite {
 		// values) and :181-193 (removing every value leaves no keys).
 		Checks.push(Verify(
 			"keys-track-stored-values",
-
 			"VSCode::Storage::Memento.Keys",
-
 			Family,
-
 			|| {
 				let State = ConfigurationState::default();
 
@@ -355,7 +307,6 @@ pub fn Fn() -> Suite {
 						State
 							.SetGlobalMementoValue(
 								format!("test.key{Index}"),
-
 								json!(Index),
 							)
 							.await;
@@ -368,7 +319,6 @@ pub fn Fn() -> Suite {
 							State.GetGlobalMementoValue(&format!(
 								"test.key{Index}"
 							)),
-
 							Some(json!(Index))
 						);
 					}
@@ -457,11 +407,8 @@ pub fn Fn() -> Suite {
 		// scope/key-filtered change events carrying the external flag).
 		Checks.push(Verify(
 			"change-events",
-
 			"VSCode::Storage::StorageService.ChangeEvents",
-
 			Family,
-
 			|| {
 				use std::sync::{Arc, Mutex};
 
@@ -480,9 +427,7 @@ pub fn Fn() -> Suite {
 
 				let _Subscription = State.OnDidChangeMementoValue(
 					Scope::Global,
-
 					Some("test.change"),
-
 					move |Event| {
 						Captured
 							.lock()
@@ -495,13 +440,9 @@ pub fn Fn() -> Suite {
 					State
 						.SetMementoValue(
 							Scope::Global,
-
 							"test.change".to_string(),
-
 							json!(1),
-
 							Some(Target::Machine),
-
 							true,
 						)
 						.await;
@@ -518,7 +459,10 @@ pub fn Fn() -> Suite {
 
 				assert_eq!(Captured[0].Body.Scope, Scope::Global);
 
-				assert_eq!(Captured[0].Body.Key.as_deref(), Some("test.change"));
+				assert_eq!(
+					Captured[0].Body.Key.as_deref(),
+					Some("test.change")
+				);
 
 				assert_eq!(Captured[0].Body.Target, Some(Target::Machine));
 
@@ -626,16 +570,11 @@ pub fn Fn() -> Suite {
 	{
 		Suite::new(
 			"VSCode::Storage",
-
 			Family,
-
 			vec![Check::Unsupported(
 				"VSCode::Storage/feature-off",
-
 				"VSCode::Storage::Memento",
-
 				Family,
-
 				"ReactorMementos not compiled: no memento storage handle is available to exercise",
 			)],
 		)

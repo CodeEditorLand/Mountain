@@ -16,15 +16,17 @@
 //!   `handlerSurface` the shape handler surface, plus
 //!   `tile`/`provider`/`state`/`dispatch`, or `Gap`/`Discard` with their
 //!   reason).
-//! - `executeCommand` (`ImplSurface`) implements `Surface::Projection::Contract::Surface`
-//!   under `Surface_Generated`: `Handle(Args)` delegates to `Resolve::Fn`;
-//!   `Args` is not read because the decision comes from the generated tables.
+//! - `executeCommand` (`ImplSurface`) implements
+//!   `Surface::Projection::Contract::Surface` under `Surface_Generated`:
+//!   `Handle(Args)` delegates to `Resolve::Fn`; `Args` is not read because the
+//!   decision comes from the generated tables.
 //!
 //! ## Limits
 //!
 //! - Pure classification only: it executes no handler and builds no payload.
-//! - `Resolve` and `executeCommand` exist only with `Surface_Generated` (the generated
-//!   dispatch tables and `RPC::Dispatch` are gated by the same feature).
+//! - `Resolve` and `executeCommand` exist only with `Surface_Generated` (the
+//!   generated dispatch tables and `RPC::Dispatch` are gated by the same
+//!   feature).
 //!
 //! Because: borrowed from
 //! `Configuration/Source/RPC/Generated/Dispatch/Resolve_Method.rs:8`

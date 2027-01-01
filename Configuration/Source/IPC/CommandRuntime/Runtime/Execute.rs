@@ -15,14 +15,14 @@
 //!   `Mkdir`, `Copy` and `CloneFile` call `FileDeleteNative::Fn`,
 //!   `FileRenameNative::Fn`, `FileMkdirNative::Fn` and `FileCloneNative::Fn`,
 //!   preserving their Cocoon notifications and will-file-operation
-//!   participants; without a runtime they call the matching
-//!   `Runtime::Detached` operation with the same result and error strings.
-//!   Path-only commands pass one `Value::String(path)` argument; `WriteFile`
-//!   passes the resource argument first (`{ external, fsPath }`, `{ fsPath }`
-//!   or `Value::String(path)` for an empty decoded path) and the byte-number
+//!   participants; without a runtime they call the matching `Runtime::Detached`
+//!   operation with the same result and error strings. Path-only commands pass
+//!   one `Value::String(path)` argument; `WriteFile` passes the resource
+//!   argument first (`{ external, fsPath }`, `{ fsPath }` or
+//!   `Value::String(path)` for an empty decoded path) and the byte-number
 //!   content array; the mutating handlers receive `{ fsPath: path }` (or
-//!   `Value::String(path)` when empty) and the delete handler's optional
-//!   `{ recursive }`.
+//!   `Value::String(path)` when empty) and the delete handler's optional `{
+//!   recursive }`.
 //! - `Domain(decoded, context)` returns the same result shapes and error
 //!   strings as the existing native handlers for every covered wire:
 //!   acknowledgements go through `Store::Foundation::Discard::Ack::Fn`;
@@ -30,9 +30,9 @@
 //!   `Configuration::EnvironmentGet::Fn` with a runtime; runtime-dependent
 //!   configuration, storage, workspace, search, `localPty`, `terminal`,
 //!   `commands`, `debug`, `decorations`, `keybinding`, `scm`, `themes`,
-//!   `workingCopy`, `git` and `localPty` relay rows call their existing
-//!   handler or router verbatim with the carried runtime (and handle where the
-//!   router signature needs one); handle-only `output:*`, `notification:*`,
+//!   `workingCopy`, `git` and `localPty` relay rows call their existing handler
+//!   or router verbatim with the carried runtime (and handle where the router
+//!   signature needs one); handle-only `output:*`, `notification:*`,
 //!   `progress:*` and `window:setTitle` rows call their existing handler with
 //!   the carried application handle or mirror the inline arm; the runtime-free
 //!   `process:*`, `window:*` and detached `localPty:*` rows replicate the
@@ -53,9 +53,9 @@
 //!   `sky://storage/changed` emit is skipped when no handle is threaded in.
 //! - A runtime-dependent domain command executed directly with a context that
 //!   does not carry the required handles returns a documented error naming the
-//!   wire and the missing handle instead of panicking. `Dispatch::TryWithContext`
-//!   never reaches this path: it returns `None` for a row whose `context` need
-//!   the carried context does not satisfy.
+//!   wire and the missing handle instead of panicking.
+//!   `Dispatch::TryWithContext` never reaches this path: it returns `None` for
+//!   a row whose `context` need the carried context does not satisfy.
 //! - Provider-relay wires whose Echo arms await a provider callback or forward
 //!   to Cocoon (`auth:*`, `scm:createSourceControl`, `debug:startDebugging`,
 //!   `debug:stopDebugging`, `debug:getSessions`, `decorations:get`,
@@ -73,24 +73,22 @@
 /// Returns the handler's own error string unchanged, or a documented
 /// missing-context error when a runtime-dependent domain command is executed
 /// with a context that lacks the runtime or application handle it needs.
-pub async fn Fn<C:Command::Trait>(
-	Decoded:C,
+pub async fn Fn<C: Command::Trait>(
+	Decoded: C,
 
-	Context:ExecutionContext::Struct,
+	Context: ExecutionContext::Struct,
 ) -> Result<Value, String> {
-
 	Decoded.Execute(Context).await
 }
 
 #[cfg(feature = "ReactorCommands")]
 impl Command::Trait for Command::File::Enum {
-
 	fn Wire_Of(&self) -> &'static str { self.wire() }
 
 	async fn Execute(
 		self,
 
-		Context:ExecutionContext::Struct,
+		Context: ExecutionContext::Struct,
 	) -> Result<Value, String> {
 		File(self, Context).await
 	}
@@ -98,13 +96,12 @@ impl Command::Trait for Command::File::Enum {
 
 #[cfg(feature = "ReactorDomainCommands")]
 impl Command::Trait for Command::Domain::Enum {
-
 	fn Wire_Of(&self) -> &'static str { self.wire() }
 
 	async fn Execute(
 		self,
 
-		Context:ExecutionContext::Struct,
+		Context: ExecutionContext::Struct,
 	) -> Result<Value, String> {
 		Domain(self, Context).await
 	}
@@ -112,11 +109,10 @@ impl Command::Trait for Command::Domain::Enum {
 
 #[cfg(feature = "ReactorCommands")]
 pub(in crate::IPC::CommandRuntime) async fn File(
-	Decoded:Command::File::Enum,
+	Decoded: Command::File::Enum,
 
-	Context:ExecutionContext::Struct,
+	Context: ExecutionContext::Struct,
 ) -> Result<Value, String> {
-
 	match Decoded {
 		Command::File::ReadFile { path } => {
 			FileReadNative::Fn(vec![Value::String(path)]).await
@@ -151,7 +147,6 @@ pub(in crate::IPC::CommandRuntime) async fn File(
 
 			FileWriteNative::Fn(vec![
 				Resource,
-
 				Value::Array(content.into_iter().map(Value::from).collect()),
 			])
 			.await
@@ -162,7 +157,6 @@ pub(in crate::IPC::CommandRuntime) async fn File(
 				Some(RunTime) => {
 					FileDeleteNative::Fn(
 						RunTime,
-
 						vec![Resource(&path), json!({ "recursive":recursive })],
 					)
 					.await
@@ -177,7 +171,6 @@ pub(in crate::IPC::CommandRuntime) async fn File(
 				Some(RunTime) => {
 					FileRenameNative::Fn(
 						RunTime,
-
 						vec![Resource(&source), Resource(&target)],
 					)
 					.await
@@ -192,7 +185,6 @@ pub(in crate::IPC::CommandRuntime) async fn File(
 				Some(RunTime) => {
 					FileRenameNative::Fn(
 						RunTime,
-
 						vec![Resource(&source), Resource(&target)],
 					)
 					.await
@@ -217,7 +209,6 @@ pub(in crate::IPC::CommandRuntime) async fn File(
 				Some(RunTime) => {
 					FileCloneNative::Fn(
 						RunTime,
-
 						vec![Resource(&source), Resource(&target)],
 					)
 					.await
@@ -232,7 +223,6 @@ pub(in crate::IPC::CommandRuntime) async fn File(
 				Some(RunTime) => {
 					FileCloneNative::Fn(
 						RunTime,
-
 						vec![Resource(&source), Resource(&target)],
 					)
 					.await
@@ -247,8 +237,7 @@ pub(in crate::IPC::CommandRuntime) async fn File(
 /// Reconstructs a decoded path argument so the native handler's
 /// `PathExtraction` returns it verbatim instead of normalising it again.
 #[cfg(feature = "ReactorCommands")]
-fn Resource(Path:&str) -> Value {
-
+fn Resource(Path: &str) -> Value {
 	if Path.is_empty() {
 		Value::String(String::new())
 	} else {
@@ -258,11 +247,10 @@ fn Resource(Path:&str) -> Value {
 
 #[cfg(feature = "ReactorDomainCommands")]
 pub(in crate::IPC::CommandRuntime) async fn Domain(
-	Decoded:Command::Domain::Enum,
+	Decoded: Command::Domain::Enum,
 
-	Context:ExecutionContext::Struct,
+	Context: ExecutionContext::Struct,
 ) -> Result<Value, String> {
-
 	let CommandWire = Decoded.wire();
 
 	match Decoded {
@@ -1594,8 +1582,7 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 
 /// A typed intentional null acknowledgement with the given static reason.
 #[cfg(feature = "ReactorDomainCommands")]
-fn Ack(Reason:&'static str) -> Result<Value, String> {
-
+fn Ack(Reason: &'static str) -> Result<Value, String> {
 	Store::Foundation::Discard::Ack::Fn(
 		Store::Foundation::Discard::Reason::DiscardReasonRow::New(Reason),
 	)
@@ -1606,17 +1593,14 @@ fn Ack(Reason:&'static str) -> Result<Value, String> {
 /// `null` (the `debug:asDebugSourceUri` route arm is pure and ignores its
 /// runtime and handle, so the row is detached).
 #[cfg(feature = "ReactorDomainCommands")]
-fn DebugSourceURI(Source:&Value, SessionID:&str) -> Value {
-
+fn DebugSourceURI(Source: &Value, SessionID: &str) -> Value {
 	let SourceReference =
 		Source.get("sourceReference").and_then(Value::as_u64).unwrap_or(0);
 
 	if SourceReference > 0 {
 		return json!(format!(
 			"debug:sourceReference?sourceReference={}{}",
-
 			SourceReference,
-
 			(match SessionID.is_empty() {
 				true => String::new(),
 
@@ -1629,7 +1613,6 @@ fn DebugSourceURI(Source:&Value, SessionID:&str) -> Value {
 		.get("path")
 		.and_then(Value::as_str)
 		.filter(|Text| !Text.is_empty())
-
 	else {
 		return Value::Null;
 	};
@@ -1655,13 +1638,12 @@ fn DebugSourceURI(Source:&Value, SessionID:&str) -> Value {
 /// to a documented error naming the wire.
 #[cfg(feature = "ReactorDomainCommands")]
 async fn TerminalCommand(
-	Context:&ExecutionContext::Struct,
+	Context: &ExecutionContext::Struct,
 
-	Wire:&str,
+	Wire: &str,
 
-	arguments:Vec<Value>,
+	arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	let RunTime = RequireRuntime(Context, Wire)?;
 
 	let Handle = RequireHandle(Context, Wire)?;
@@ -1683,13 +1665,12 @@ async fn TerminalCommand(
 /// unreachable here; it still maps to a documented error naming the wire.
 #[cfg(feature = "ReactorDomainCommands")]
 async fn WorkspacesCommand(
-	Context:&ExecutionContext::Struct,
+	Context: &ExecutionContext::Struct,
 
-	Wire:&str,
+	Wire: &str,
 
-	arguments:Vec<Value>,
+	arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	let RunTime = RequireRuntime(Context, Wire)?;
 
 	let Handle = RequireHandle(Context, Wire)?;
@@ -1706,20 +1687,18 @@ async fn WorkspacesCommand(
 /// Routes one `git:*` command through the existing Git router verbatim.
 #[cfg(feature = "ReactorDomainCommands")]
 async fn GitCommand(
-	Context:&ExecutionContext::Struct,
+	Context: &ExecutionContext::Struct,
 
-	Wire:&str,
+	Wire: &str,
 
-	arguments:Vec<Value>,
+	arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	let RunTime = RequireRuntime(Context, Wire)?;
 
 	let Handle = RequireHandle(Context, Wire)?;
 
 	Store::Foundation::Discard::Routed::Fn(
 		GitRoute(Handle, RunTime, Wire, arguments).await,
-
 		Wire,
 	)
 }
@@ -1727,11 +1706,10 @@ async fn GitCommand(
 /// The carried runtime, or a documented missing-context error naming `Wire`.
 #[cfg(feature = "ReactorDomainCommands")]
 fn RequireRuntime(
-	Context:&ExecutionContext::Struct,
+	Context: &ExecutionContext::Struct,
 
-	Wire:&str,
+	Wire: &str,
 ) -> Result<Arc<ApplicationRunTime>, String> {
-
 	Context.RunTime().cloned().ok_or_else(|| {
 		format!("{}: requires an application runtime context", Wire)
 	})
@@ -1741,11 +1719,10 @@ fn RequireRuntime(
 /// naming `Wire`.
 #[cfg(feature = "ReactorDomainCommands")]
 fn RequireHandle(
-	Context:&ExecutionContext::Struct,
+	Context: &ExecutionContext::Struct,
 
-	Wire:&str,
+	Wire: &str,
 ) -> Result<AppHandle<Wry>, String> {
-
 	Context.ApplicationHandle().cloned().ok_or_else(|| {
 		format!("{}: requires an application handle context", Wire)
 	})
@@ -1758,11 +1735,8 @@ use Common::{
 	Environment::Requires::EnvironmentRequires as _,
 	Storage::Provider::StorageProviderTrait as _,
 };
-
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Emitter, Manager, Wry};
-
 use Store::Foundation::Vocabulary::IPC as Wire;
 
 use crate::{
@@ -1892,7 +1866,6 @@ use crate::{
 	},
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 };
-
 use super::{
 	super::{Command, ExecutionContext},
 	Detached,

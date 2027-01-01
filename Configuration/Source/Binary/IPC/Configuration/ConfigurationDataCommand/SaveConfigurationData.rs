@@ -16,15 +16,13 @@
 /// Returns an error if validation or persistence fails in the bridge.
 #[tauri::command]
 pub async fn SaveConfigurationData(
-	app:AppHandle,
+	app: AppHandle,
 
-	config_data:Value,
+	config_data: Value,
 ) -> Result<(), String> {
-
 	crate::IPC::ConfigurationBridge::Commands::SaveConfigurationData::save_configuration_data(app, config_data)
 		.await
 }
 
 use serde_json::Value;
-
 use tauri::AppHandle;

@@ -3,40 +3,37 @@
 /// Mirrors the default `BBTreeMap` map semantics with a `BBTreeMap` so every
 /// reactor operation can be compared against the default implementation.
 struct Reference {
-
-	Map:BBTreeMap<String, Value>,
+	Map: BBTreeMap<String, Value>,
 }
 
 impl Reference {
+	fn new() -> Self { Self { Map: BBTreeMap::new() } }
 
-	fn new() -> Self { Self { Map:BBTreeMap::new() } }
-
-	fn Set(&mut self, Key:&str, Value:Value) {
+	fn Set(&mut self, Key: &str, Value: Value) {
 		self.Map.insert(Key.to_string(), Value);
 	}
 
-	fn Clear(&mut self, Key:&str) { self.Map.remove(Key); }
+	fn Clear(&mut self, Key: &str) { self.Map.remove(Key); }
 
-	fn Replace(&mut self, Storage:BBTreeMap<String, Value>) {
+	fn Replace(&mut self, Storage: BBTreeMap<String, Value>) {
 		self.Map = Storage.into_iter().collect();
 	}
 
 	fn ClearAll(&mut self) { self.Map.clear(); }
 }
 
-fn AssertParity(Handle:&Handle, Reference:&Reference) {
-
+fn AssertParity(Handle: &Handle, Reference: &Reference) {
 	let All = Handle.GetAll();
 
-	let Actual:Vec<(String, Value)> = {
-		let mut Entries:Vec<(String, Value)> = All.into_iter().collect();
+	let Actual: Vec<(String, Value)> = {
+		let mut Entries: Vec<(String, Value)> = All.into_iter().collect();
 
 		Entries.sort_by(|Left, Right| Left.0.cmp(&Right.0));
 
 		Entries
 	};
 
-	let Expected:Vec<(String, Value)> = Reference
+	let Expected: Vec<(String, Value)> = Reference
 		.Map
 		.iter()
 		.map(|(Key, Value)| (Key.clone(), Value.clone()))
@@ -53,9 +50,7 @@ fn AssertParity(Handle:&Handle, Reference:&Reference) {
 	for (Key, Value) in &Expected {
 		assert_eq!(
 			Handle.GetValue(Key),
-
 			Some(Value.clone()),
-
 			"value differs for {Key}"
 		);
 	}
@@ -65,7 +60,6 @@ fn AssertParity(Handle:&Handle, Reference:&Reference) {
 
 #[test]
 fn Fn() {
-
 	let Handle = Handle::new();
 
 	let mut Reference = Reference::new();
@@ -116,11 +110,8 @@ fn Fn() {
 		// that are absent from the replacement) and installs every new entry.
 		let Replacement = BBTreeMap::from([
 			("gamma".to_string(), json!(true)),
-
 			("delta".to_string(), Value::Null),
-
 			("alpha".to_string(), json!({"replaced": true})),
-
 			("beta".to_string(), json!([9, 8, 7])),
 		]);
 
@@ -144,9 +135,7 @@ fn Fn() {
 
 		assert_eq!(
 			Published.read("gamma", |_, Value| Value.clone()),
-
 			Some(json!(true)),
-
 			"working copy must not mutate the published snapshot"
 		);
 
@@ -191,10 +180,7 @@ fn Fn() {
 	});
 }
 
-
-
 use serde_json::{Value, json};
+use bbtree::unsync::BBTreeMap;
 
 use super::super::Handle::Handle;
-
-use bbtree::unsync::BBTreeMap;

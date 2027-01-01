@@ -3,15 +3,15 @@
 //! ## Contract
 //!
 //! - Every canonical `SurfaceDescriptor` family row projected into the routing
-//!   schema (`VSCodeAPI` rows, `EffectClaims` rows and `Reverse` rows)
-//!   resolves in `Canonical::Current()` through the single
+//!   schema (`VSCodeAPI` rows, `EffectClaims` rows and `Reverse` rows) resolves
+//!   in `Canonical::Current()` through the single
 //!   `Projection::From_SurfaceDescriptor` owner with matching identity,
 //!   namespace, name and routing classification.
 //! - The canonical `VSCodeAPI` family covers every typed `VSCodeAPI` key: a
 //!   dts-only endpoint equals its pure canonical projection, an API-backed
 //!   endpoint carries only the typed signature enrichment over the same
-//!   canonical identity, and every `VSCodeAPI` routing descriptor resolves to
-//!   a canonical family row (no API-only routing descriptor exists).
+//!   canonical identity, and every `VSCodeAPI` routing descriptor resolves to a
+//!   canonical family row (no API-only routing descriptor exists).
 //! - `Enrich` refuses a typed API key without a canonical row (negative
 //!   control).
 //! - Every `EffectClaim` descriptor equals the projection of a canonical
@@ -27,34 +27,33 @@
 
 #[test]
 fn Canonical_Surface_Rows_Project_To_The_Routed_Descriptors() {
-
 	let Current = Canonical::Current();
 
-	let Canonical_IDs:BBTreeSet<String> = Generated_Transport_SurfaceDescriptor
-		::By_Family("VSCodeAPI")
-		.into_iter()
-		.map(|Row| {
-			format!("{}.{}", Row.Body.Shape, Member_Name(&Row.Body.Member))
-		})
-		.collect();
+	let Canonical_IDs: BBTreeSet<String> =
+		Generated_Transport_SurfaceDescriptor::By_Family("VSCodeAPI")
+			.into_iter()
+			.map(|Row| {
+				format!("{}.{}", Row.Body.Shape, Member_Name(&Row.Body.Member))
+			})
+			.collect();
 
 	assert!(!Canonical_IDs.is_empty());
 
 	for Key in Support::API_Keys() {
 		assert!(
 			Canonical_IDs.contains(&Key),
-
 			"typed VSCodeAPI key {Key} has no canonical VSCodeAPI SurfaceDescriptor row"
 		);
 	}
 
 	for Row in Generated_Transport_SurfaceDescriptor::By_Family("VSCodeAPI") {
-		let Base = From_SurfaceDescriptor(&Row)
-			.unwrap_or_else(|| panic!("canonical VSCodeAPI row {}", Row.Body.Member));
+		let Base = From_SurfaceDescriptor(&Row).unwrap_or_else(|| {
+			panic!("canonical VSCodeAPI row {}", Row.Body.Member)
+		});
 
-		let Descriptor = Current
-			.find(&Base.id)
-			.unwrap_or_else(|| panic!("missing routing descriptor {}", Base.id));
+		let Descriptor = Current.find(&Base.id).unwrap_or_else(|| {
+			panic!("missing routing descriptor {}", Base.id)
+		});
 
 		assert_eq!(Descriptor.id, Base.id);
 
@@ -75,9 +74,7 @@ fn Canonical_Surface_Rows_Project_To_The_Routed_Descriptors() {
 		if Descriptor.signature.is_none() {
 			assert_eq!(
 				Descriptor, &Base,
-
 				"dts-only endpoint {} must be the pure canonical projection",
-
 				Base.id
 			);
 		}
@@ -86,9 +83,7 @@ fn Canonical_Surface_Rows_Project_To_The_Routed_Descriptors() {
 	for Descriptor in Current.by_mechanism(Mechanism::VSCodeAPI) {
 		assert!(
 			Canonical_IDs.contains(&Descriptor.id),
-
 			"VSCodeAPI descriptor {} has no canonical VSCodeAPI SurfaceDescriptor row",
-
 			Descriptor.id
 		);
 	}
@@ -136,7 +131,6 @@ fn Canonical_Surface_Rows_Project_To_The_Routed_Descriptors() {
 
 #[test]
 fn Enrich_Refuses_A_Typed_Key_Without_A_Canonical_Row() {
-
 	let mut Into = BBTreeMap::new();
 
 	super::super::VSCodeDts::Collect(&mut Into);
@@ -156,30 +150,26 @@ fn Enrich_Refuses_A_Typed_Key_Without_A_Canonical_Row() {
 
 	assert!(
 		Why.contains(Victim.as_str()),
-
 		"error `{Why}` must name uncovered typed key `{Victim}`"
 	);
 
 	assert!(
 		Into.get(Victim.as_str()).is_none(),
-
 		"enrichment must not insert an API-only descriptor for {Victim}"
 	);
 }
 
 #[test]
 fn Projection_Refuses_Families_Outside_The_Routing_Plane() {
-
-	let Unrelated = Generated_Transport_SurfaceDescriptor::By_Family("MainThreadProtocol");
+	let Unrelated =
+		Generated_Transport_SurfaceDescriptor::By_Family("MainThreadProtocol");
 
 	assert!(!Unrelated.is_empty());
 
 	for Row in Unrelated {
 		assert!(
 			From_SurfaceDescriptor(&Row).is_none(),
-
 			"family {} must not enter the routing schema projection",
-
 			Row.Body.Family
 		);
 	}
@@ -190,13 +180,13 @@ fn Projection_Refuses_Families_Outside_The_Routing_Plane() {
 }
 
 use Reactor::Schema::{Mechanism, Plane};
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use crate::Generated_Transport_SurfaceDescriptor;
-
-use super::super::Canonical::Canonical;
-
-use super::super::Projection::{From_SurfaceDescriptor, Member_Name};
-
-use super::Support;
-
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use super::{
+	super::{
+		Canonical::Canonical,
+		Projection::{From_SurfaceDescriptor, Member_Name},
+	},
+	Support,
+};

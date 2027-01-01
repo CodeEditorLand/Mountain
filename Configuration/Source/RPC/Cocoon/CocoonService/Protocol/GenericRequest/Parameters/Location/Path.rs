@@ -2,8 +2,7 @@
 
 /// Returns the filesystem path text of `Params` (bare string, `{path}`, or a
 /// positional URI).
-pub fn Fn(Params:&Value) -> String {
-
+pub fn Fn(Params: &Value) -> String {
 	match Params {
 		Value::Array(_) => super::super::Resource::URI::Fn(Params),
 

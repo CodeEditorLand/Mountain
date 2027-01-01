@@ -181,29 +181,24 @@ mod Test {
 
 		assert_eq!(
 			Fields.get("HTTPProxy").map(String::as_str),
-
 			Some("10.0.0.1")
 		);
 
 		assert_eq!(
 			Proxy_Entries(&Fields, "https://example.com"),
-
 			vec![json!({ "host": "proxy.local:8443", "kind": "PROXY" })]
 		);
 
 		assert_eq!(
 			Proxy_Entries(&Fields, "http://example.com"),
-
 			vec![json!({ "host": "10.0.0.1:8080", "kind": "PROXY" })]
 		);
 
 		assert_eq!(
 			Proxy_Entries(
 				&Scutil_Proxy_Fields("HTTPEnable : 0\n"),
-
 				"https://example.com"
 			),
-
 			vec![json!({ "kind": "DIRECT" })]
 		);
 	}

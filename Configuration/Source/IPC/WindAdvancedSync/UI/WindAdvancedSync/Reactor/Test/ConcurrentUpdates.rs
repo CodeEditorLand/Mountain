@@ -24,7 +24,6 @@ use crate::IPC::WindAdvancedSync::{
 
 #[test]
 fn test_concurrent_updates() {
-
 	let Runtime = tokio::runtime::Builder::new_multi_thread()
 		.worker_threads(4)
 		.enable_all()
@@ -44,7 +43,6 @@ fn test_concurrent_updates() {
 				Documents
 					.AddDocument(
 						format!("doc-{Index}.rs"),
-
 						format!("/tmp/doc-{Index}.rs"),
 					)
 					.await;
@@ -84,9 +82,7 @@ fn test_concurrent_updates() {
 				Documents
 					.RecordAppliedChange(
 						format!("doc-{Index}.rs"),
-
 						"missing".to_string(),
-
 						Some(format!("hash-{Index}")),
 					)
 					.await;
@@ -146,55 +142,53 @@ fn test_concurrent_updates() {
 			.as_secs();
 
 		let Shared = DocumentSyncHandle::WithState(DocumentSynchronization {
-			last_sync_time:0,
+			last_sync_time: 0,
 
-			pending_changes:BBTreeMap::from([(
+			pending_changes: BBTreeMap::from([(
 				"shared.rs".to_string(),
-
 				(0..32)
 					.map(|Index| {
 						DocumentChange {
-							change_id:format!("c-{Index}"),
+							change_id: format!("c-{Index}"),
 
-							document_id:"shared.rs".to_string(),
+							document_id: "shared.rs".to_string(),
 
-							change_type:ChangeType::Update,
+							change_type: ChangeType::Update,
 
-							content:Some("content".to_string()),
+							content: Some("content".to_string()),
 
-							applied:false,
+							applied: false,
 						}
 					})
 					.collect(),
 			)]),
 
-			sync_status:SyncStatus {
-				conflicted_documents:0,
+			sync_status: SyncStatus {
+				conflicted_documents: 0,
 
-				last_sync_duration_ms:0,
+				last_sync_duration_ms: 0,
 
-				offline_documents:0,
+				offline_documents: 0,
 
-				synced_documents:0,
+				synced_documents: 0,
 
-				total_documents:0,
+				total_documents: 0,
 			},
 
-			synchronized_documents:BBTreeMap::from([(
+			synchronized_documents: BBTreeMap::from([(
 				"shared.rs".to_string(),
-
 				SynchronizedDocument {
-					content_hash:"old".to_string(),
+					content_hash: "old".to_string(),
 
-					document_id:"shared.rs".to_string(),
+					document_id: "shared.rs".to_string(),
 
-					file_path:"/tmp/shared.rs".to_string(),
+					file_path: "/tmp/shared.rs".to_string(),
 
-					last_modified:NowSecs.saturating_sub(100),
+					last_modified: NowSecs.saturating_sub(100),
 
-					sync_state:SyncState::Modified,
+					sync_state: SyncState::Modified,
 
-					version:1,
+					version: 1,
 				},
 			)]),
 		});
@@ -208,9 +202,7 @@ fn test_concurrent_updates() {
 				Shared
 					.RecordAppliedChange(
 						"shared.rs".to_string(),
-
 						format!("c-{Index}"),
-
 						Some(format!("hash-{Index}")),
 					)
 					.await;
@@ -252,9 +244,9 @@ fn test_concurrent_updates() {
 			Tasks.push(tokio::spawn(async move {
 				Updates
 					.QueueUpdate(RealTimeUpdate {
-						Target:format!("target-{}", Index % 4),
+						Target: format!("target-{}", Index % 4),
 
-						data:format!("payload-{Index}"),
+						data: format!("payload-{Index}"),
 					})
 					.await;
 			}));
@@ -267,7 +259,6 @@ fn test_concurrent_updates() {
 				Updates
 					.SubscribeToUpdates(
 						format!("target-{}", Index % 4),
-
 						format!("sub-{Index}"),
 					)
 					.await;
@@ -284,7 +275,6 @@ fn test_concurrent_updates() {
 
 		assert_eq!(
 			Snapshot.Subscribers.values().map(Vec::len).sum::<usize>(),
-
 			16
 		);
 
@@ -309,12 +299,12 @@ fn test_concurrent_updates() {
 
 		assert_eq!(Delivered.len(), 32);
 
-		let mut Payloads:Vec<String> =
+		let mut Payloads: Vec<String> =
 			Delivered.into_iter().map(|Update| Update.data).collect();
 
 		Payloads.sort();
 
-		let mut Expected:Vec<String> =
+		let mut Expected: Vec<String> =
 			(0..32).map(|Index| format!("payload-{Index}")).collect();
 
 		Expected.sort();
@@ -351,7 +341,7 @@ fn test_concurrent_updates() {
 
 		let FinalUI = UI.Snapshot();
 
-		let Index:usize = FinalUI
+		let Index: usize = FinalUI
 			.theme
 			.trim_start_matches("theme-")
 			.parse()
@@ -361,7 +351,6 @@ fn test_concurrent_updates() {
 
 		assert_eq!(
 			FinalUI.cursor_positions.get(&format!("editor-{Index}")),
-
 			Some(&(Index as u32, 0))
 		);
 
@@ -392,7 +381,6 @@ fn test_concurrent_updates() {
 
 		assert_eq!(
 			Uptimes,
-
 			(1..=16).map(|Step| Step * 10).collect::<Vec<u64>>()
 		);
 

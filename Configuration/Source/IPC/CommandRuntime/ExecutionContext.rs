@@ -10,7 +10,8 @@
 //! - `RunTime()` and `ApplicationHandle()` expose the carried handles, or
 //!   `None` in detached mode.
 //! - `Satisfies(need)` reports whether the context carries the handles a
-//!   descriptor row requires (`CommandDescriptor::Context::CommandDescriptorContext`): `Detached` is
+//!   descriptor row requires
+//!   (`CommandDescriptor::Context::CommandDescriptorContext`): `Detached` is
 //!   always satisfied, `Runtime` needs a runtime, `ApplicationHandle` needs an
 //!   application handle (no runtime), and `RuntimeAndHandle` needs both a
 //!   runtime and an application handle.
@@ -38,31 +39,31 @@
 /// Optional runtime handles threaded into descriptor-backed dispatch.
 #[derive(Clone)]
 pub struct Struct {
-
 	/// Shared application runtime, when one is available.
-	RunTime:Option<Arc<ApplicationRunTime>>,
+	RunTime: Option<Arc<ApplicationRunTime>>,
 
 	/// Tauri application handle, when one is available.
-	ApplicationHandle:Option<AppHandle<Wry>>,
+	ApplicationHandle: Option<AppHandle<Wry>>,
 }
 
 impl Struct {
-
 	/// Builds a context carrying the application runtime and Tauri handle.
 	pub fn Create(
-		RunTime:Arc<ApplicationRunTime>,
+		RunTime: Arc<ApplicationRunTime>,
 
-		ApplicationHandle:AppHandle<Wry>,
+		ApplicationHandle: AppHandle<Wry>,
 	) -> Self {
 		Self {
-			RunTime:Some(RunTime),
+			RunTime: Some(RunTime),
 
-			ApplicationHandle:Some(ApplicationHandle),
+			ApplicationHandle: Some(ApplicationHandle),
 		}
 	}
 
 	/// Builds the context-free context: no runtime and no Tauri handle.
-	pub fn Detached() -> Self { Self { RunTime:None, ApplicationHandle:None } }
+	pub fn Detached() -> Self {
+		Self { RunTime: None, ApplicationHandle: None }
+	}
 
 	/// The carried application runtime, or `None` in detached mode.
 	pub fn RunTime(&self) -> Option<&Arc<ApplicationRunTime>> {
@@ -75,7 +76,10 @@ impl Struct {
 	}
 
 	/// Whether this context carries the handles required by `Need`.
-	pub fn Satisfies(&self, Need:crate::IPC::CommandDescriptor::Context::CommandDescriptorContext) -> bool {
+	pub fn Satisfies(
+		&self,
+		Need: crate::IPC::CommandDescriptor::Context::CommandDescriptorContext,
+	) -> bool {
 		match Need {
 			crate::IPC::CommandDescriptor::Context::CommandDescriptorContext::Detached => true,
 

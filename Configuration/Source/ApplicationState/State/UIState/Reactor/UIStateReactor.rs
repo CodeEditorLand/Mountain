@@ -6,13 +6,9 @@ use ::Reactor::{
 	Actor::{Outbox, Reactor},
 	Latest,
 };
-
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
 use serde_json::Value;
-
 use tokio::sync::oneshot;
-
 use Common::Error::Common as Error_Common;
 
 use super::Command::Command;
@@ -23,38 +19,41 @@ use super::Command::Command;
 /// ever see an immutable snapshot of the pending ids published through
 /// `Latest`.
 pub struct UIStateReactor {
-
 	/// Pending request senders owned by this actor.
-	Pending:
-		BBTreeMap<String, oneshot::Sender<Result<Value, Error_Common::ErrorCommon>>>,
+	Pending: BBTreeMap<
+		String,
+		oneshot::Sender<Result<Value, Error_Common::ErrorCommon>>,
+	>,
 
 	/// Latest-value cell shared with the handle's snapshot readers.
-	Snapshot:Latest<Arc<BBTreeSet<String>>>,
+	Snapshot: Latest<Arc<BBTreeSet<String>>>,
 }
 
 impl UIStateReactor {
-
 	/// Creates a reactor with an empty pending map publishing snapshots to
 	/// `Snapshot`.
-	pub fn new(Snapshot:Latest<Arc<BBTreeSet<String>>>) -> Self {
-		Self { Pending:BBTreeMap::new(), Snapshot }
+	pub fn new(Snapshot: Latest<Arc<BBTreeSet<String>>>) -> Self {
+		Self { Pending: BBTreeMap::new(), Snapshot }
 	}
 
 	/// Publishes a new immutable snapshot of the pending request ids.
 	fn Publish(&self) {
-		let IDs:BBTreeSet<String> = self.Pending.keys().cloned().collect();
+		let IDs: BBTreeSet<String> = self.Pending.keys().cloned().collect();
 
 		self.Snapshot.publish(Arc::new(IDs));
 	}
 }
 
 impl Reactor for UIStateReactor {
-
 	type Command = Command;
 
 	type Event = ();
 
-	fn handle(&mut self, command:Self::Command, _out:&mut Outbox<Self::Event>) {
+	fn handle(
+		&mut self,
+		command: Self::Command,
+		_out: &mut Outbox<Self::Event>,
+	) {
 		match command {
 			Command::Add { id, sender, reply } => {
 				// Inserting over an existing id drops the replaced sender.

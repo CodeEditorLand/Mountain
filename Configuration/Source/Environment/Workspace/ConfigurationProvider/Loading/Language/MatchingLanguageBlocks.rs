@@ -5,16 +5,15 @@
 /// `[<Identifier>]` block, so a single-language block wins when both define the
 /// same key.
 pub(crate) fn Fn<'a>(
-	Layer:&'a Value,
+	Layer: &'a Value,
 
-	Identifier:&str,
+	Identifier: &str,
 ) -> Vec<(&'a String, &'a Value)> {
-
 	let Some(Object) = Layer.as_object() else {
 		return Vec::new();
 	};
 
-	let mut Blocks:Vec<(&String, &Value)> = Vec::new();
+	let mut Blocks: Vec<(&String, &Value)> = Vec::new();
 
 	for (BlockKey, Block) in Object {
 		if !IsLanguageOverrideKey(BlockKey) {
@@ -24,7 +23,6 @@ pub(crate) fn Fn<'a>(
 		if !LanguageIdentifiersOfKey(BlockKey)
 			.iter()
 			.any(|Each| *Each == Identifier)
-
 		{
 			continue;
 		}
@@ -39,16 +37,18 @@ pub(crate) fn Fn<'a>(
 	Blocks
 }
 
-use std::{path::PathBuf, sync::{Arc, Mutex, OnceLock}, time::{Duration, Instant}};
+use std::{
+	path::PathBuf,
+	sync::{Arc, Mutex, OnceLock},
+	time::{Duration, Instant},
+};
 
 use Common::{
 	Effect::RunTime::EffectRunTime as _,
 	Error::Common as Error_Common,
 	FileSystem::ReadFile::Fn as ReadFile,
 };
-
 use serde_json::{Map, Value};
-
 use tauri::Manager;
 
 use crate::{
@@ -60,7 +60,6 @@ use crate::{
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
-
 use super::{
 	IsLanguageOverrideKey::Fn as IsLanguageOverrideKey,
 	LanguageIdentifiersOfKey::Fn as LanguageIdentifiersOfKey,

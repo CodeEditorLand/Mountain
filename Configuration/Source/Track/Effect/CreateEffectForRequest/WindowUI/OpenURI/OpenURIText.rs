@@ -7,8 +7,7 @@
 
 /// Renders a URI-shaped value (string, URI components object or `{ uri }`
 /// wrapper) as a URI string.
-pub fn Fn(Value_:&Value) -> Option<String> {
-
+pub fn Fn(Value_: &Value) -> Option<String> {
 	match Value_ {
 		Value::String(Text) if !Text.is_empty() => Some(Text.clone()),
 
@@ -56,17 +55,13 @@ pub fn Fn(Value_:&Value) -> Option<String> {
 
 			Some(Hosted::URL::Build_Reference::Fn(
 				Scheme,
-
 				Authority,
-
 				&Joined,
-
 				Object
 					.get("query")
 					.or_else(|| Object.get("_query"))
 					.and_then(Value::as_str)
 					.unwrap_or(""),
-
 				Object
 					.get("fragment")
 					.or_else(|| Object.get("_fragment"))

@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::GetAll: GetAll
 
 impl TerminalsTerminalState {
-
 	/// Gets all active terminals.
 	#[cfg(not(feature = "ReactorTerminalState"))]
 	pub fn GetAll(&self) -> BBTreeMap<u64, TerminalStateDTO> {
@@ -34,7 +33,6 @@ impl TerminalsTerminalState {
 use std::sync::Arc;
 
 use bbtree::unsync::BBTreeMap;
-
 #[cfg(not(feature = "ReactorTerminalState"))]
 use parking_lot::Mutex;
 

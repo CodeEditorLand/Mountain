@@ -17,15 +17,12 @@ use Reactor::Coverage::{Confidence, Decision, Rule};
 
 /// Build the alias rules from the Common Route::Alias table.
 pub fn Fn() -> Vec<Rule> {
-
 	Common::IPC::Channel::Route::Alias
 		.iter()
 		.map(|&(channel, prefix)| {
 			Rule::namespace(
 				channel,
-
 				Decision::Alias(prefix),
-
 				"Common Route::Alias: channel id maps to a Mountain wire prefix",
 			)
 			.with_confidence(Confidence::Certain)

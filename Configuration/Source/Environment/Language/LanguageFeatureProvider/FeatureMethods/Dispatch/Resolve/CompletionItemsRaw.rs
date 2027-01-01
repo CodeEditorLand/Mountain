@@ -18,17 +18,16 @@
 /// Propagates provider-lookup failures as `Error_Common::Enum`. A provider
 /// forward failure is logged and the next matching provider is tried.
 pub(crate) async fn Fn(
-	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment: &crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	document_uri:Url,
+	document_uri: Url,
 
-	position_dto:Position::DTOPosition,
+	position_dto: Position::DTOPosition,
 
-	context_dto:Value,
+	context_dto: Value,
 
-	token_value:Value,
+	token_value: Value,
 ) -> Result<Option<Value>, Error_Common::ErrorCommon> {
-
 	let Matching = crate::Environment::Language::LanguageFeatureProvider::ProviderLookup::Lookup::GetMatchingProviders::Fn(
 		Environment,
 
@@ -46,25 +45,19 @@ pub(crate) async fn Fn(
 
 	let WirePosition = super::super::super::Wire::Position::Fn(&position_dto);
 
-	let mut FirstEmpty:Option<(u32, Value)> = None;
+	let mut FirstEmpty: Option<(u32, Value)> = None;
 
 	for registration in Matching {
 		let Handle = registration.Handle;
 
 		let Reply = match super::super::super::InvokeProvider::Dispatch::Fn::Fn(
 			Environment,
-
 			&registration,
-
 			vec![
 				json!(Handle),
-
 				TaggedURI.clone(),
-
 				WirePosition.clone(),
-
 				context_dto.clone(),
-
 				token_value.clone(),
 			],
 		)
@@ -75,11 +68,8 @@ pub(crate) async fn Fn(
 			Err(Error) => {
 				dev_log!(
 					"language",
-
 					"warn: completion provider handle {} failed: {:?}",
-
 					Handle,
-
 					Error
 				);
 
@@ -101,9 +91,7 @@ pub(crate) async fn Fn(
 
 		return Ok(Some(super::super::Annotation::RecordAndAnnotate::Fn(
 			ProviderType::DTOProviderType::Completion,
-
 			Some(Handle),
-
 			Reply,
 		)));
 	}
@@ -111,9 +99,7 @@ pub(crate) async fn Fn(
 	Ok(FirstEmpty.map(|(Handle, Reply)| {
 		super::super::Annotation::RecordAndAnnotate::Fn(
 			ProviderType::DTOProviderType::Completion,
-
 			Some(Handle),
-
 			Reply,
 		)
 	}))
@@ -122,8 +108,7 @@ pub(crate) async fn Fn(
 /// Whether a completion reply carries no items in any of the shapes the relay
 /// accepts: the extHost compressed suggest DTO (`b`), an explicit
 /// `suggestions`/`items` list, or a bare array.
-fn IsCompletionReplyEmpty(Reply:&Value) -> bool {
-
+fn IsCompletionReplyEmpty(Reply: &Value) -> bool {
 	match Reply {
 		Value::Array(Items) => Items.is_empty(),
 
@@ -131,7 +116,6 @@ fn IsCompletionReplyEmpty(Reply:&Value) -> bool {
 			if let Some(Value::Array(Items)) = Object.get("b") {
 				Items.is_empty()
 			} else if let Some(Value::Array(Items)) = Object.get("suggestions")
-
 			{
 				Items.is_empty()
 			} else if let Some(Value::Array(Items)) = Object.get("items") {
@@ -149,9 +133,7 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::{Position, ProviderType},
 };
-
 use serde_json::{Value, json};
-
 use url::Url;
 
 use crate::dev_log;

@@ -48,20 +48,19 @@
 /// Open documents state containing documents by URI.
 #[derive(Clone)]
 pub struct EditorDocuments {
-
 	/// Open documents organized by URI.
 	///
 	/// Default mode: shared map mutated through interior mutability.
 	/// `ReactorDocuments`: handle to the document reactor.
 	#[cfg(not(feature = "ReactorDocuments"))]
-	pub OpenDocuments:Arc<BBTreeMap<String, DocumentStateDTO>>,
+	pub OpenDocuments: Arc<BBTreeMap<String, DocumentStateDTO>>,
 
 	/// Open documents organized by URI.
 	///
 	/// `ReactorDocuments` mode: handle reading the document reactor's latest
 	/// immutable snapshot and sending it typed write commands.
 	#[cfg(feature = "ReactorDocuments")]
-	pub OpenDocuments:Reactor::Handle::Handle,
+	pub OpenDocuments: Reactor::Handle::Handle,
 }
 
 pub mod ImplDefault;

@@ -1,7 +1,6 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Documents::ProvideInlineEditsImpl: leaf
 
 impl MountainEnvironment {
-
 	/// Provides inline edits for the range at `DocumentURI`.
 	///
 	/// Refuses with `NotImplemented`: no Cocoon reverse route exists for
@@ -18,16 +17,16 @@ impl MountainEnvironment {
 	pub(crate) async fn ProvideInlineEditsImpl(
 		&self,
 
-		DocumentURI:Url,
+		DocumentURI: Url,
 
-		RangeDTO:Value,
+		RangeDTO: Value,
 
-		ContextDTO:Value,
+		ContextDTO: Value,
 	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		let _ = (DocumentURI, RangeDTO, ContextDTO);
 
 		Err(Error_Common::ErrorCommon::NotImplemented {
-			FeatureName:"LanguageFeature::ProvideInlineEdits (no vanilla \
+			FeatureName: "LanguageFeature::ProvideInlineEdits (no vanilla \
 			              ExtHostLanguageFeatures.$provideInlineEdits method \
 			              exists in the compiled extension host)"
 				.to_string(),
@@ -54,13 +53,9 @@ use Common::{
 		Registry::ContractRegistryTrait as _,
 	},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

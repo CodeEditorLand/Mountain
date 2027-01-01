@@ -21,9 +21,8 @@
 
 /// The generated row for a path's final extension.
 pub(crate) fn MIME_For_Path(
-	Path:&str,
+	Path: &str,
 ) -> Option<&'static crate::Generated_Asset_Tables::MIMERow> {
-
 	let Extension = std::path::Path::new(Path).extension()?.to_str()?;
 
 	crate::Generated_Asset_Tables::MIME_ROWS
@@ -32,14 +31,12 @@ pub(crate) fn MIME_For_Path(
 }
 
 /// Whether `Lower` ends with `.<Extension>`.
-fn Has_Suffix(Lower:&str, Extension:&str) -> bool {
-
+fn Has_Suffix(Lower: &str, Extension: &str) -> bool {
 	Lower.strip_suffix(Extension).is_some_and(|Head| Head.ends_with('.'))
 }
 
 /// Whether the `land://` static-asset cache may retain a response for `Path`.
-pub(crate) fn Is_Cacheable_Path(Path:&str) -> bool {
-
+pub(crate) fn Is_Cacheable_Path(Path: &str) -> bool {
 	let Lower = Path.to_ascii_lowercase();
 
 	crate::Generated_Asset_Tables::MIME_ROWS
@@ -49,8 +46,7 @@ pub(crate) fn Is_Cacheable_Path(Path:&str) -> bool {
 
 /// Whether `Path` names an asset request whose HTML error page is replaced
 /// with an empty `text/plain` miss.
-pub(crate) fn Is_Asset_Request_Path(Path:&str) -> bool {
-
+pub(crate) fn Is_Asset_Request_Path(Path: &str) -> bool {
 	let Lower = Path.to_ascii_lowercase();
 
 	crate::Generated_Asset_Tables::MIME_ROWS

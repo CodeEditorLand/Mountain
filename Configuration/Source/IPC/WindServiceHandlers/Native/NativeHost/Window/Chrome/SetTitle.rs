@@ -20,13 +20,12 @@
 ///
 /// Always returns `Ok(Value::Null)`.
 pub fn Fn(
-	ApplicationHandle:&AppHandle,
+	ApplicationHandle: &AppHandle,
 
-	command:&str,
+	command: &str,
 
-	Arguments:&[Value],
+	Arguments: &[Value],
 ) -> Result<Value, String> {
-
 	dev_log!("window", "{}", command);
 
 	let Title = M!(Arguments |> Key(0) |> Texted |> Or("") |> Genic);
@@ -42,12 +41,13 @@ pub fn Fn(
 	}
 
 	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::DiscardReasonRow::New("NativeHost:SetTitle"),
+		Store::Foundation::Discard::Reason::DiscardReasonRow::New(
+			"NativeHost:SetTitle",
+		),
 	)
 }
 
 use serde_json::Value;
-
 use tauri::{AppHandle, Manager};
 
 use crate::dev_log;

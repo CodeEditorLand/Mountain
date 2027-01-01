@@ -22,22 +22,19 @@
 /// Routes a search command and returns `Some` with the handler result, or
 /// `None` when the command is not handled.
 pub(crate) async fn route(
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	_command:&str,
+	_command: &str,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Option<Result<Value, String>> {
-
 	match _command {
 		Store::Foundation::Vocabulary::IPC::Search_Find_In_Files
 		| Store::Foundation::Vocabulary::IPC::Search_Text_Search
 		| Store::Foundation::Vocabulary::IPC::Search_Search_Text => {
 			dev_log!(
 				"search",
-
 				"{}",
-
 				Store::Foundation::Vocabulary::IPC::Search_Find_In_Files
 			);
 
@@ -49,9 +46,7 @@ pub(crate) async fn route(
 		| Store::Foundation::Vocabulary::IPC::Search_Search_File => {
 			dev_log!(
 				"search",
-
 				"{}",
-
 				Store::Foundation::Vocabulary::IPC::Search_Find_Files
 			);
 
@@ -84,7 +79,6 @@ pub(crate) async fn route(
 							.Feature
 							.ActiveSearches)
 							.remove(&SearchID)
-
 						{
 							Some(Handle) => {
 								Handle.abort();
@@ -110,9 +104,7 @@ pub(crate) async fn route(
 						true => {
 							dev_log!(
 								"search",
-
 								"search:cancel aborted id={}",
-
 								SearchID
 							);
 						},
@@ -120,9 +112,7 @@ pub(crate) async fn route(
 						false => {
 							dev_log!(
 								"search",
-
 								"search:cancel id={} not found (already done?)",
-
 								SearchID
 							);
 						},
@@ -146,9 +136,7 @@ pub(crate) async fn route(
 
 			dev_log!(
 				"search",
-
 				"{} cleared the find-files cache",
-
 				Store::Foundation::Vocabulary::IPC::Search_Clear_Cache
 			);
 
@@ -162,9 +150,7 @@ pub(crate) async fn route(
 		Store::Foundation::Vocabulary::IPC::Search_On_Did_Change_Result => {
 			dev_log!(
 				"search-verbose",
-
 				"{} subscription ack",
-
 				Store::Foundation::Vocabulary::IPC::Search_On_Did_Change_Result
 			);
 
@@ -184,7 +170,6 @@ use std::sync::Arc;
 use serde_json::Value;
 
 use super::*;
-
 use crate::{
 	IPC::WindServiceHandlers::Editor::Search::{
 		FindFiles::Fn as SearchFindFiles,

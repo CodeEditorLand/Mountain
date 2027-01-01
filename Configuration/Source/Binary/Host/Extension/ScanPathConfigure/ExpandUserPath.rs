@@ -13,8 +13,7 @@
 /// overrides frequently come from operators typing `~/.vscode/extensions`
 /// without shell expansion (e.g. in `.env` files, GUI launchers, sidecar
 /// manifests). Leaves absolute and relative paths untouched.
-pub(super) fn Fn(Raw:&str) -> PathBuf {
-
+pub(super) fn Fn(Raw: &str) -> PathBuf {
 	match Raw.strip_prefix("~/") {
 		Some(Stripped) => {
 			match dirs::home_dir() {

@@ -12,7 +12,7 @@
 //!   modules.
 
 /// Shared Cocoon health monitor state behind a standard mutex.
-pub(crate) static Const:Lazy<Mutex<HealthMonitor>> =
+pub(crate) static Const: Lazy<Mutex<HealthMonitor>> =
 	Lazy::new(|| Mutex::new(HealthMonitor::new()));
 
 use std::sync::Mutex;

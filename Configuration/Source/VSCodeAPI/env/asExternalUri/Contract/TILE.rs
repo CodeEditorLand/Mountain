@@ -1,4 +1,4 @@
 //! # VSCodeAPI::env::asExternalUri::Contract::TILE: tile constant
 
 /// Tile id.
-pub const Const:&str = "Mountain/VSCodeAPI/env/asExternalUri";
+pub const Const: &str = "Mountain/VSCodeAPI/env/asExternalUri";

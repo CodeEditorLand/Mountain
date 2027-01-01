@@ -6,8 +6,7 @@ pub(crate) fn Fn(
 	ProviderID:&str,
 
 	Scopes:&[String],
-) -> Authentication::DTO::Session::AuthenticationSession::SessionAuthenticationSession {
-
+) -> Authentication::DTO::Session::AuthenticationSession::SessionAuthenticationSession{
 	Authentication::DTO::Session::AuthenticationSession::SessionAuthenticationSession {
 		ID:"fake-session".to_string(),
 

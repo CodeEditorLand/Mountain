@@ -25,18 +25,14 @@ use std::sync::{
 };
 
 use bbtree::unsync::BBTreeMap;
-
 use Common::LanguageFeature::DTO::ProviderType;
-
 use Reactor::{
 	Actor::{Outbox, Proactor},
 	Operation::{Completion, Outcome as OperationOutcome},
 	RequestKey,
 	Routing::{Fidelity, Ledger, Observation, ResultKind, Route},
 };
-
 use serde_json::Value;
-
 use tokio::sync::broadcast;
 
 use super::{
@@ -50,102 +46,98 @@ use super::{
 /// completion proactor.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct ProviderReply {
-
 	/// Delivered provider value.
-	pub value:Value,
+	pub value: Value,
 
 	/// Surface invoked (provider kind or protocol key).
-	pub target:Target,
+	pub target: Target,
 
 	/// Invocation method.
-	pub method:String,
+	pub method: String,
 }
 
 /// Failed/degraded operation payload carrying the surface metadata.
 #[derive(Clone, Debug, PartialEq)]
 pub(crate) struct ProviderFailure {
-
 	/// Final provider error.
-	pub error:ProviderError,
+	pub error: ProviderError,
 
 	/// Surface invoked (provider kind or protocol key).
-	pub target:Target,
+	pub target: Target,
 
 	/// Invocation method.
-	pub method:String,
+	pub method: String,
 }
 
 /// Shared counters, ledger, completion channel and surface map.
 pub(crate) struct State {
-
 	/// Settlements with `Outcome::Delivered`.
-	pub delivered:AtomicU64,
+	pub delivered: AtomicU64,
 
 	/// Settlements with `Outcome::Failed`.
-	pub failed:AtomicU64,
+	pub failed: AtomicU64,
 
 	/// Settlements with `Outcome::Degraded`.
-	pub degraded:AtomicU64,
+	pub degraded: AtomicU64,
 
 	/// Gaps recorded (pre-admission and settled).
-	pub gaps:AtomicU64,
+	pub gaps: AtomicU64,
 
 	/// Settlements with `Outcome::TimedOut`.
-	pub timed_out:AtomicU64,
+	pub timed_out: AtomicU64,
 
 	/// Settlements with `Outcome::Cancelled`.
-	pub cancelled:AtomicU64,
+	pub cancelled: AtomicU64,
 
 	/// Admissions refused as overloaded.
-	pub overloaded:AtomicU64,
+	pub overloaded: AtomicU64,
 
 	/// Admissions refused because the mailbox was closed.
-	pub closed:AtomicU64,
+	pub closed: AtomicU64,
 
 	/// Structural gaps delegated to the existing provider path.
-	pub fallbacks:AtomicU64,
+	pub fallbacks: AtomicU64,
 
 	/// Bounded routing observation ledger.
-	pub ledger:Ledger,
+	pub ledger: Ledger,
 
 	/// Completion event broadcast channel.
-	pub completions:broadcast::Sender<CompletionEvent>,
+	pub completions: broadcast::Sender<CompletionEvent>,
 
 	/// Live operation surface map keyed by generational request key.
-	pub surfaces:Mutex<BBTreeMap<RequestKey, (Target, String)>>,
+	pub surfaces: Mutex<BBTreeMap<RequestKey, (Target, String)>>,
 }
 
 impl State {
-
 	/// Build zeroed state with bounded ledger and completion channel.
-	pub(crate) fn New(config:&Configuration) -> Self {
+	pub(crate) fn New(config: &Configuration) -> Self {
 		let (completions, _) =
 			broadcast::channel(config.completion_capacity.max(1));
 
 		Self {
-			delivered:AtomicU64::new(0),
+			delivered: AtomicU64::new(0),
 
-			failed:AtomicU64::new(0),
+			failed: AtomicU64::new(0),
 
-			degraded:AtomicU64::new(0),
+			degraded: AtomicU64::new(0),
 
-			gaps:AtomicU64::new(0),
+			gaps: AtomicU64::new(0),
 
-			timed_out:AtomicU64::new(0),
+			timed_out: AtomicU64::new(0),
 
-			cancelled:AtomicU64::new(0),
+			cancelled: AtomicU64::new(0),
 
-			overloaded:AtomicU64::new(0),
+			overloaded: AtomicU64::new(0),
 
-			closed:AtomicU64::new(0),
+			closed: AtomicU64::new(0),
 
-			fallbacks:AtomicU64::new(0),
+			fallbacks: AtomicU64::new(0),
 
-			ledger:Ledger::new(config.ledger_capacity.max(1)),
+			ledger: Ledger::new(config.ledger_capacity.max(1)),
 
 			completions,
 
-			surfaces:Mutex::new(BBTreeMap::new()),
+			surfaces: Mutex::new(BBTreeMap::new()),
 		}
 	}
 
@@ -153,7 +145,7 @@ impl State {
 	pub(crate) fn Surface_Of(
 		&self,
 
-		key:RequestKey,
+		key: RequestKey,
 	) -> Option<(Target, String)> {
 		self.surfaces
 			.lock()
@@ -163,7 +155,7 @@ impl State {
 	}
 
 	/// Record one completion event: counters, ledger and broadcast.
-	pub(crate) fn Record_Event(&self, event:&CompletionEvent) {
+	pub(crate) fn Record_Event(&self, event: &CompletionEvent) {
 		let result = match &event.outcome {
 			Outcome::Delivered(_) => {
 				self.delivered.fetch_add(1, Ordering::Relaxed);
@@ -208,13 +200,9 @@ impl State {
 
 				false => event.method.clone(),
 			},
-
 			Route::Native,
-
 			"reactor-providers:proactor",
-
 			Fidelity::Unverified,
-
 			result,
 		));
 
@@ -225,37 +213,35 @@ impl State {
 	pub(crate) fn Record_Gap(
 		&self,
 
-		target:Target,
+		target: Target,
 
-		method:&str,
+		method: &str,
 
-		gap:&super::Outcome::ProviderGap,
+		gap: &super::Outcome::ProviderGap,
 	) {
 		let (kind, protocol) = Event_Target(&target);
 
 		self.Record_Event(&CompletionEvent {
-			key:None,
+			key: None,
 
 			kind,
 
 			protocol,
 
-			method:method.to_string(),
+			method: method.to_string(),
 
-			outcome:Outcome::Gap(gap.clone()),
+			outcome: Outcome::Gap(gap.clone()),
 		});
 	}
 }
 
 /// Completion-driven provider proactor state machine.
 pub(crate) struct ProviderProactor {
-
 	/// Shared state used to resolve cancelled/timed-out surfaces.
-	pub state:std::sync::Arc<State>,
+	pub state: std::sync::Arc<State>,
 }
 
 impl Proactor for ProviderProactor {
-
 	type Completion = Completion<ProviderReply, ProviderFailure>;
 
 	type Event = CompletionEvent;
@@ -263,9 +249,9 @@ impl Proactor for ProviderProactor {
 	fn completed(
 		&mut self,
 
-		completion:Completion<ProviderReply, ProviderFailure>,
+		completion: Completion<ProviderReply, ProviderFailure>,
 
-		out:&mut Outbox<CompletionEvent>,
+		out: &mut Outbox<CompletionEvent>,
 	) {
 		let key = completion.key;
 
@@ -274,15 +260,15 @@ impl Proactor for ProviderProactor {
 				let (kind, protocol) = Event_Target(&reply.target);
 
 				CompletionEvent {
-					key:Some(key),
+					key: Some(key),
 
 					kind,
 
 					protocol,
 
-					method:reply.method,
+					method: reply.method,
 
-					outcome:Outcome::Delivered(reply.value),
+					outcome: Outcome::Delivered(reply.value),
 				}
 			},
 
@@ -290,15 +276,15 @@ impl Proactor for ProviderProactor {
 				let (kind, protocol) = Event_Target(&failure.target);
 
 				CompletionEvent {
-					key:Some(key),
+					key: Some(key),
 
 					kind,
 
 					protocol,
 
-					method:failure.method,
+					method: failure.method,
 
-					outcome:Outcome::Failed(failure.error),
+					outcome: Outcome::Failed(failure.error),
 				}
 			},
 
@@ -306,15 +292,15 @@ impl Proactor for ProviderProactor {
 				let (kind, protocol) = Event_Target(&failure.target);
 
 				CompletionEvent {
-					key:Some(key),
+					key: Some(key),
 
 					kind,
 
 					protocol,
 
-					method:failure.method,
+					method: failure.method,
 
-					outcome:Outcome::Degraded(failure.error),
+					outcome: Outcome::Degraded(failure.error),
 				}
 			},
 
@@ -327,17 +313,17 @@ impl Proactor for ProviderProactor {
 					.unwrap_or((None, None));
 
 				CompletionEvent {
-					key:Some(key),
+					key: Some(key),
 
 					kind,
 
 					protocol,
 
-					method:surface
+					method: surface
 						.map(|(_, method)| method)
 						.unwrap_or_else(|| "unknown".to_string()),
 
-					outcome:Outcome::Cancelled,
+					outcome: Outcome::Cancelled,
 				}
 			},
 
@@ -350,17 +336,17 @@ impl Proactor for ProviderProactor {
 					.unwrap_or((None, None));
 
 				CompletionEvent {
-					key:Some(key),
+					key: Some(key),
 
 					kind,
 
 					protocol,
 
-					method:surface
+					method: surface
 						.map(|(_, method)| method)
 						.unwrap_or_else(|| "unknown".to_string()),
 
-					outcome:Outcome::TimedOut,
+					outcome: Outcome::TimedOut,
 				}
 			},
 		};
@@ -379,9 +365,8 @@ impl Proactor for ProviderProactor {
 
 /// Event target fields for one surface: provider kind or protocol key.
 fn Event_Target(
-	target:&Target,
+	target: &Target,
 ) -> (Option<ProviderType::DTOProviderType>, Option<String>) {
-
 	match target {
 		Target::Kind(kind) => (Some(*kind), None),
 

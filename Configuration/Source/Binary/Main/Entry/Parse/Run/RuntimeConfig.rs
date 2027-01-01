@@ -19,26 +19,25 @@
 //!   Tokio's stock builder untouched.
 
 /// Upper bound for the worker-thread count (Tokio's historical pool ceiling).
-pub const MAX_WORKER_THREADS:usize = 512;
+pub const MAX_WORKER_THREADS: usize = 512;
 
 /// Upper bound for the blocking-pool cap (Tokio's stock default cap).
-pub const MAX_BLOCKING_THREADS:usize = 512;
+pub const MAX_BLOCKING_THREADS: usize = 512;
 
 /// Blocking-pool cap when `LAND_RUNTIME_MAX_BLOCKING` is unset.
-pub const DEFAULT_MAX_BLOCKING_THREADS:usize = 64;
+pub const DEFAULT_MAX_BLOCKING_THREADS: usize = 64;
 
 /// Name assigned to every Tokio worker and blocking-pool thread.
-pub const THREAD_NAME:&str = "land-runtime";
+pub const THREAD_NAME: &str = "land-runtime";
 
 /// Resolved runtime tuning.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Configuration {
-
 	/// Number of async worker threads.
-	pub WorkerThreads:usize,
+	pub WorkerThreads: usize,
 
 	/// Maximum number of blocking-pool threads.
-	pub MaxBlockingThreads:usize,
+	pub MaxBlockingThreads: usize,
 }
 
 /// Resolves runtime tuning from the process environment.
@@ -49,7 +48,6 @@ pub struct Configuration {
 /// clamped to `[1, 512]`; an unset, empty or unparsable value falls back to
 /// the default.
 pub fn FromEnv() -> Configuration {
-
 	let Workers = Hosted::Environment::Read::String("LAND_RUNTIME_WORKERS");
 
 	let MaxBlocking =
@@ -57,9 +55,7 @@ pub fn FromEnv() -> Configuration {
 
 	Resolve(
 		Workers.as_deref(),
-
 		MaxBlocking.as_deref(),
-
 		std::thread::available_parallelism().map(|N| N.get()).unwrap_or(1),
 	)
 }
@@ -69,20 +65,19 @@ pub fn FromEnv() -> Configuration {
 /// Kept free of environment reads so unit tests can exercise precedence and
 /// bounds without mutating process-wide state.
 pub fn Resolve(
-	WorkersEnv:Option<&str>,
+	WorkersEnv: Option<&str>,
 
-	MaxBlockingEnv:Option<&str>,
+	MaxBlockingEnv: Option<&str>,
 
-	AvailableParallelism:usize,
+	AvailableParallelism: usize,
 ) -> Configuration {
-
 	let WorkerDefault = AvailableParallelism.clamp(1, MAX_WORKER_THREADS);
 
 	Configuration {
-		WorkerThreads:ParseOverride(WorkersEnv, MAX_WORKER_THREADS)
+		WorkerThreads: ParseOverride(WorkersEnv, MAX_WORKER_THREADS)
 			.unwrap_or(WorkerDefault),
 
-		MaxBlockingThreads:ParseOverride(MaxBlockingEnv, MAX_BLOCKING_THREADS)
+		MaxBlockingThreads: ParseOverride(MaxBlockingEnv, MAX_BLOCKING_THREADS)
 			.unwrap_or(DEFAULT_MAX_BLOCKING_THREADS),
 	}
 }
@@ -92,8 +87,7 @@ pub fn Resolve(
 /// Returns `None` for unset, empty or non-numeric input so the caller applies
 /// its default. A numeric zero clamps to 1 instead of reaching Tokio's
 /// `assert!(val > 0)` panic.
-fn ParseOverride(Raw:Option<&str>, Max:usize) -> Option<usize> {
-
+fn ParseOverride(Raw: Option<&str>, Max: usize) -> Option<usize> {
 	let Parsed = Raw?.trim().parse::<usize>().ok()?;
 
 	Some(Parsed.clamp(1, Max))
@@ -104,11 +98,10 @@ fn ParseOverride(Raw:Option<&str>, Max:usize) -> Option<usize> {
 /// Sets the worker count, blocking-pool cap and thread name; the caller still
 /// enables the drivers (`enable_all`) and builds the runtime.
 pub fn Apply(
-	mut Builder:tokio::runtime::Builder,
+	mut Builder: tokio::runtime::Builder,
 
-	Configuration:Configuration,
+	Configuration: Configuration,
 ) -> tokio::runtime::Builder {
-
 	Builder
 		.worker_threads(Configuration.WorkerThreads)
 		.max_blocking_threads(Configuration.MaxBlockingThreads)
@@ -136,12 +129,16 @@ mod Tests {
 
 		assert_eq!(Resolved.MaxBlockingThreads, DEFAULT_MAX_BLOCKING_THREADS);
 
-		// The defaults are bounded: at least one thread and never above the cap.
+		// The defaults are bounded: at least one thread and never above the
+		// cap.
 		assert!(DEFAULT_MAX_BLOCKING_THREADS >= 1);
 
 		assert!(DEFAULT_MAX_BLOCKING_THREADS <= MAX_BLOCKING_THREADS);
 
-		assert!(Resolved.WorkerThreads >= 1 && Resolved.WorkerThreads <= MAX_WORKER_THREADS);
+		assert!(
+			Resolved.WorkerThreads >= 1
+				&& Resolved.WorkerThreads <= MAX_WORKER_THREADS
+		);
 
 		assert!(!THREAD_NAME.is_empty());
 	}
@@ -161,7 +158,6 @@ mod Tests {
 
 		assert_eq!(
 			Resolve(Some("999999"), None, 8).WorkerThreads,
-
 			MAX_WORKER_THREADS
 		);
 
@@ -169,7 +165,6 @@ mod Tests {
 
 		assert_eq!(
 			Resolve(None, None, 100_000).WorkerThreads,
-
 			MAX_WORKER_THREADS
 		);
 	}
@@ -180,7 +175,6 @@ mod Tests {
 
 		assert_eq!(
 			Resolve(None, Some("999999"), 8).MaxBlockingThreads,
-
 			MAX_BLOCKING_THREADS
 		);
 	}
@@ -196,7 +190,6 @@ mod Tests {
 
 			assert_eq!(
 				Resolved.MaxBlockingThreads,
-
 				DEFAULT_MAX_BLOCKING_THREADS
 			);
 		}
@@ -235,7 +228,6 @@ mod Tests {
 					.expect("blocking task")
 				})
 				.as_deref(),
-
 			Some(THREAD_NAME)
 		);
 
@@ -249,7 +241,6 @@ mod Tests {
 					.expect("worker task")
 				})
 				.as_deref(),
-
 			Some(THREAD_NAME)
 		);
 	}

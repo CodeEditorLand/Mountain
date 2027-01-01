@@ -1,16 +1,14 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::SetField: SetField
 
 impl Legacy {
-
 	/// Sets the field `Field` of the object stored under `Key`; `false` when
 	/// `Key` is absent.
-	pub fn SetField(&self, Key:&str, Field:&str, FieldValue:Value) -> bool {
+	pub fn SetField(&self, Key: &str, Field: &str, FieldValue: Value) -> bool {
 		self.UpdateEntry(Key, |Object| {
 			Object.insert(Field.to_string(), FieldValue);
 		})
 	}
 }
-
 
 use std::sync::atomic::AtomicU64;
 

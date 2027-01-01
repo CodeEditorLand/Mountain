@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	super::Support::Run(async {
 		use serde_json::{Value, json};
 
@@ -13,7 +12,7 @@ fn Fn() {
 
 		let Dir = Support::Fn("copy");
 
-		let Bytes:Vec<u8> =
+		let Bytes: Vec<u8> =
 			vec![0, 1, 2, 3, 250, 251, 252, b'c', b'o', b'p', b'y'];
 
 		for (Index, Wire) in [
@@ -22,7 +21,6 @@ fn Fn() {
 		]
 		.into_iter()
 		.enumerate()
-
 		{
 			let Source = Dir.join(format!("source-{Index}.bin"));
 
@@ -42,13 +40,10 @@ fn Fn() {
 			assert_eq!(
 				Dispatch::Try::Fn::<Slice::File>(
 					Wire,
-
 					&[json!(SourceText.clone()), json!(TargetText.clone())]
 				)
 				.await,
-
 				Some(Ok(Value::Null)),
-
 				"{Wire}"
 			);
 
@@ -60,17 +55,17 @@ fn Fn() {
 			// native handler.
 			assert_eq!(
 				Dispatch::Try::Fn::<Slice::File>(Wire, &[]).await,
-
 				Some(Err("Missing source path".to_string())),
-
 				"{Wire}"
 			);
 
 			assert_eq!(
-				Dispatch::Try::Fn::<Slice::File>(Wire, &[json!(SourceText.clone())]).await,
-
+				Dispatch::Try::Fn::<Slice::File>(
+					Wire,
+					&[json!(SourceText.clone())]
+				)
+				.await,
 				Some(Err("Missing target path".to_string())),
-
 				"{Wire}"
 			);
 
@@ -78,26 +73,20 @@ fn Fn() {
 			assert_eq!(
 				Dispatch::Try::Fn::<Slice::File>(
 					Wire,
-
 					&[json!(42), json!(TargetText.clone())]
 				)
 				.await,
-
 				Some(Err(Invalid.to_string())),
-
 				"{Wire} source"
 			);
 
 			assert_eq!(
 				Dispatch::Try::Fn::<Slice::File>(
 					Wire,
-
 					&[json!(SourceText.clone()), json!(42)]
 				)
 				.await,
-
 				Some(Err(Invalid.to_string())),
-
 				"{Wire} target"
 			);
 
@@ -108,7 +97,6 @@ fn Fn() {
 
 			let MissingOutcome = Dispatch::Try::Fn::<Slice::File>(
 				Wire,
-
 				&[json!(MissingText.clone()), json!(TargetText.clone())],
 			)
 			.await
@@ -118,10 +106,8 @@ fn Fn() {
 			assert!(
 				MissingOutcome.starts_with(&format!(
 					"Failed to clone: {} -> {} (",
-
 					MissingText, TargetText
 				)),
-
 				"unexpected missing-source copy error: {MissingOutcome}"
 			);
 
@@ -137,7 +123,6 @@ fn Fn() {
 
 			let BlockedOutcome = Dispatch::Try::Fn::<Slice::File>(
 				Wire,
-
 				&[json!(SourceText.clone()), json!(BlockedText)],
 			)
 			.await
@@ -147,10 +132,8 @@ fn Fn() {
 			assert!(
 				BlockedOutcome.starts_with(&format!(
 					"Failed to create target dir {}: ",
-
 					Blocker.display()
 				)),
-
 				"unexpected blocked-target copy error: {BlockedOutcome}"
 			);
 
@@ -164,17 +147,13 @@ fn Fn() {
 			assert_eq!(
 				Dispatch::Try::Fn::<Slice::File>(
 					Wire,
-
 					&vec![
 						json!({ "scheme":"file", "fsPath":URISource.to_string_lossy() }),
-
 						json!({ "scheme":"file", "fsPath":URITarget.to_string_lossy() }),
 					]
 				)
 				.await,
-
 				Some(Ok(Value::Null)),
-
 				"{Wire} URI"
 			);
 

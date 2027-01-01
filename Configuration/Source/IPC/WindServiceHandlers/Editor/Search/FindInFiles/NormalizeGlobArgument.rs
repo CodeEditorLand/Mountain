@@ -3,15 +3,14 @@
 /// Normalizes a positional include/exclude argument that arrives as either a
 /// single glob string or a `string[]` into a JSON array of non-empty glob
 /// strings. Returns `None` when nothing usable remains.
-pub(super) fn Fn(Argument:Option<&Value>) -> Option<Vec<Value>> {
-
+pub(super) fn Fn(Argument: Option<&Value>) -> Option<Vec<Value>> {
 	match Argument {
 		Some(Value::String(Pattern)) if !Pattern.is_empty() => {
 			Some(vec![Value::String(Pattern.clone())])
 		},
 
 		Some(Value::Array(Items)) => {
-			let Patterns:Vec<Value> = Items
+			let Patterns: Vec<Value> = Items
 				.iter()
 				.filter(|Item| {
 					Item.as_str()

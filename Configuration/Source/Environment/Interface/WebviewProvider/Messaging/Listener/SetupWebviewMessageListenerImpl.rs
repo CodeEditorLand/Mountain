@@ -8,16 +8,13 @@
 /// `SendNotificationToSideCar("cocoon-main", "webview.message", {handle,
 /// message})` so the extension host's `onDidReceiveMessage` subscriber fires.
 pub(crate) async fn Fn(
-	env:&MountainEnvironment,
+	env: &MountainEnvironment,
 
-	handle:String,
+	handle: String,
 ) -> Result<(), Error_Common::ErrorCommon> {
-
 	dev_log!(
 		"extensions",
-
 		"[WebviewProvider] Setting up message listener for Webview: {}",
-
 		handle
 	);
 
@@ -50,27 +47,32 @@ pub(crate) async fn Fn(
 
 					let HandleForUpdate = H2.clone();
 
-					Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-						let _ = WebviewsForUpdate
-							.UpdateRuntime(&HandleForUpdate, move |State| {
-								State.Performance.MessagesReceived = State
-									.Performance
-									.MessagesReceived
-									.saturating_add(1);
+					Hosted::Execution::Spawn::Owned(
+						Hosted::Execution::Lane::ExecutionLane::Background,
+						async move {
+							let _ = WebviewsForUpdate
+								.UpdateRuntime(&HandleForUpdate, move |State| {
+									State.Performance.MessagesReceived = State
+										.Performance
+										.MessagesReceived
+										.saturating_add(1);
 
-								if State.Performance.FirstMessageAtMs == 0 {
-									State.Performance.FirstMessageAtMs = Now;
-								}
+									if State.Performance.FirstMessageAtMs == 0 {
+										State.Performance.FirstMessageAtMs =
+											Now;
+									}
 
-								State.Performance.LastActivityAtMs = Now;
-							})
-							.await;
-					}).expect("Hosted::Execution spawn requires a Tokio runtime");
+									State.Performance.LastActivityAtMs = Now;
+								})
+								.await;
+						},
+					)
+					.expect("Hosted::Execution spawn requires a Tokio runtime");
 				}
 
 				let RawPayload = Event.payload();
 
-				let Parsed:Value = serde_json::from_str(RawPayload)
+				let Parsed: Value = serde_json::from_str(RawPayload)
 					.unwrap_or_else(|_| {
 						// If it's not valid JSON, wrap as a string value so
 						// Cocoon still receives something meaningful.
@@ -83,9 +85,7 @@ pub(crate) async fn Fn(
 				// `VSBuffer` entries; a payload without buffers stays `[]`.
 				let (Message, Buffers) = match Parsed.as_object() {
 					Some(Object)
-
 						if Object.contains_key("message")
-
 							&& (Object.contains_key("buffers")
 								|| Object.contains_key("transfer")
 								|| Object.contains_key("arrayBuffers")) =>
@@ -102,7 +102,6 @@ pub(crate) async fn Fn(
 								.get("message")
 								.cloned()
 								.unwrap_or(Value::Null),
-
 							Buffers,
 						)
 					},
@@ -110,42 +109,40 @@ pub(crate) async fn Fn(
 					_ => (Parsed.clone(), Value::Array(Vec::new())),
 				};
 
-				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-					match Vine::Client::Dispatch::SendNotification::Fn(
-						"cocoon-main".to_string(),
-
-						"webview.message".to_string(),
-
-						serde_json::json!({
-							"buffers": Buffers,
-							"handle": H2,
-							"message": Message,
-						}),
-					)
-					.await
-					{
-						Err(E) => {
-							dev_log!(
-								"extensions",
-
-								"warn: [WebviewProvider] webview.message \
+				Hosted::Execution::Spawn::Owned(
+					Hosted::Execution::Lane::ExecutionLane::Background,
+					async move {
+						match Vine::Client::Dispatch::SendNotification::Fn(
+							"cocoon-main".to_string(),
+							"webview.message".to_string(),
+							serde_json::json!({
+								"buffers": Buffers,
+								"handle": H2,
+								"message": Message,
+							}),
+						)
+						.await
+						{
+							Err(E) => {
+								dev_log!(
+									"extensions",
+									"warn: [WebviewProvider] webview.message \
 								 notify failed handle={}: {}",
-								H2,
+									H2,
+									E
+								);
+							},
 
-								E
-							);
-						},
-
-						Ok(_) => {},
-					}
-				}).expect("Hosted::Execution spawn requires a Tokio runtime");
+							Ok(_) => {},
+						}
+					},
+				)
+				.expect("Hosted::Execution spawn requires a Tokio runtime");
 			});
 
 			dev_log!(
 				"extensions",
-
 				"[WebviewProvider] Message listener installed for handle={}",
-
 				handle
 			);
 		},
@@ -153,7 +150,6 @@ pub(crate) async fn Fn(
 		None => {
 			dev_log!(
 				"extensions",
-
 				"warn: [WebviewProvider] Webview window not found for \
 				 handle={}, listener skipped",
 				handle
@@ -164,17 +160,11 @@ pub(crate) async fn Fn(
 	Ok(())
 }
 
-
 use Common::{Error::Common as Error_Common, IPC::SkyEvent};
-
 use base64::{Engine as _, engine::general_purpose::STANDARD};
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::Value;
-
 use tauri::{Emitter, Listener, Manager};
 
 use super::super::super::super::super::super::MountainEnvironment::MountainEnvironment;
-
 use crate::dev_log;

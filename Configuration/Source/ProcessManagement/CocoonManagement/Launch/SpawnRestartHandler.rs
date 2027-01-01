@@ -15,8 +15,8 @@
 //!   restart worker is launching) all skip the stale respawn; only `Started`
 //!   proceeds.
 //! - `MUST` run `LaunchAndManageCocoonSideCar::Fn` inside a current-thread
-//!   runtime through `Hosted::Execution::Runtime::Block_On_Owned` because it
-//!   is `!Send`.
+//!   runtime through `Hosted::Execution::Runtime::Block_On_Owned` because it is
+//!   `!Send`.
 //! - `MUST` call `Supervisor::End_Restart("cocoon", true)` after a successful
 //!   restart (resetting the budget) and `End_Restart("cocoon", false)` on
 //!   failure (leaving the budget unchanged and clearing the in-progress guard).
@@ -34,11 +34,10 @@
 /// Creates the restart channel and starts the restart thread; returns the
 /// sender that schedules backoff delays.
 pub(crate) async fn Fn(
-	ApplicationHandle:&tauri::AppHandle,
+	ApplicationHandle: &tauri::AppHandle,
 
-	Environment:&Arc<MountainEnvironment>,
+	Environment: &Arc<MountainEnvironment>,
 ) -> tokio::sync::mpsc::Sender<u64> {
-
 	let (RestartTx, mut RestartRx) = tokio::sync::mpsc::channel::<u64>(1);
 
 	let RestartAppHandle = ApplicationHandle.clone();
@@ -51,44 +50,34 @@ pub(crate) async fn Fn(
 	// move is required. `RestartRx`, `AppHandle`, and
 	// `Arc<MountainEnvironment>` are all `Send`, so they cross the thread
 	// boundary without issue.
-	match Hosted::Execution::Spawn::Thread(
-		"cocoon-restart",
+	match Hosted::Execution::Spawn::Thread("cocoon-restart", 0, move || {
+		let Ok(rt) = Hosted::Execution::Runtime::Current_Thread() else {
+			dev_log!("cocoon", "error: [CocoonRestart] runtime build failed");
 
-		0,
+			return;
+		};
 
-		move || {
-			let Ok(rt) = Hosted::Execution::Runtime::Current_Thread() else {
+		Hosted::Execution::Runtime::Block_On_Owned(&rt, async move {
+			while let Some(BackoffSecs) = RestartRx.recv().await {
+				tokio::time::sleep(tokio::time::Duration::from_secs(
+					BackoffSecs,
+				))
+				.await;
+
 				dev_log!(
 					"cocoon",
-
-					"error: [CocoonRestart] runtime build failed"
+					"[CocoonRestart] Restarting Cocoon after {}s \
+						 backoff...",
+					BackoffSecs
 				);
 
-				return;
-			};
-
-			Hosted::Execution::Runtime::Block_On_Owned(&rt, async move {
-				while let Some(BackoffSecs) = RestartRx.recv().await {
-					tokio::time::sleep(tokio::time::Duration::from_secs(
-						BackoffSecs,
-					))
-					.await;
-
-					dev_log!(
-						"cocoon",
-
-						"[CocoonRestart] Restarting Cocoon after {}s \
-						 backoff...",
-						BackoffSecs
-					);
-
-					// A deliberate shutdown/close may have started while this
-					// backoff was sleeping, a manual relaunch may already own
-					// a fresh child, or another restart worker may be
-					// launching. The supervisor's persistent per-name state
-					// answers all three atomically so a stale backoff cannot
-					// spawn a second Cocoon on the same port.
-					match Hosted::Platform::Process::Supervisor::Begin_Restart(
+				// A deliberate shutdown/close may have started while this
+				// backoff was sleeping, a manual relaunch may already own
+				// a fresh child, or another restart worker may be
+				// launching. The supervisor's persistent per-name state
+				// answers all three atomically so a stale backoff cannot
+				// spawn a second Cocoon on the same port.
+				match Hosted::Platform::Process::Supervisor::Begin_Restart(
 						"cocoon",
 					) {
 						Hosted::Platform::Process::Supervisor::Restart_Begin::Suppressed => {
@@ -127,49 +116,42 @@ pub(crate) async fn Fn(
 						Hosted::Platform::Process::Supervisor::Restart_Begin::Started => {},
 					}
 
-					match super::LaunchAndManageCocoonSideCar::Fn(
-						RestartAppHandle.clone(),
+				match super::LaunchAndManageCocoonSideCar::Fn(
+					RestartAppHandle.clone(),
+					RestartEnvironment.clone(),
+				)
+				.await
+				{
+					Ok(()) => {
+						dev_log!(
+							"cocoon",
+							"[CocoonRestart] Cocoon restarted successfully"
+						);
 
-						RestartEnvironment.clone(),
-					)
-					.await
-					{
-						Ok(()) => {
-							dev_log!(
-								"cocoon",
+						Hosted::Platform::Process::Supervisor::End_Restart(
+							"cocoon", true,
+						);
+					},
 
-								"[CocoonRestart] Cocoon restarted successfully"
-							);
+					Err(Error) => {
+						dev_log!(
+							"cocoon",
+							"error: [CocoonRestart] Restart failed: {}",
+							Error
+						);
 
-							Hosted::Platform::Process::Supervisor::End_Restart(
-								"cocoon", true,
-							);
-						},
-
-						Err(Error) => {
-							dev_log!(
-								"cocoon",
-
-								"error: [CocoonRestart] Restart failed: {}",
-
-								Error
-							);
-
-							Hosted::Platform::Process::Supervisor::End_Restart(
-								"cocoon", false,
-							);
-						},
-					}
+						Hosted::Platform::Process::Supervisor::End_Restart(
+							"cocoon", false,
+						);
+					},
 				}
-			});
-		},
-	) {
+			}
+		});
+	}) {
 		Err(Error) => {
 			dev_log!(
 				"cocoon",
-
 				"error: [CocoonRestart] thread spawn failed: {}",
-
 				Error
 			);
 		},

@@ -16,20 +16,17 @@
 
 /// Build a success `GenericResponse` from a serialisable value.
 pub(crate) fn Fn(
-	RequestID:u64,
+	RequestID: u64,
 
-	Value:&impl serde::Serialize,
+	Value: &impl serde::Serialize,
 ) -> Response<GenericResponse> {
-
 	Response::new(GenericResponse {
-		error:None,
-		request_identifier:RequestID,
-		result:M!(serde_json::to_vec(Value) |> Default),
+		error: None,
+		request_identifier: RequestID,
+		result: M!(serde_json::to_vec(Value) |> Default),
 	})
 }
 
 use serde_json::Value;
-
 use tonic::Response;
-
 use Vine::Generated::GenericResponse;

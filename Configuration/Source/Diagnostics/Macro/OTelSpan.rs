@@ -15,7 +15,6 @@
 /// Surface)]);`
 #[macro_export]
 macro_rules! otel_span {
-
 	($Name:expr, $Start:expr, $Attrs:expr) => {{
 		#[cfg(all(feature = "Telemetry", debug_assertions))]
 		{

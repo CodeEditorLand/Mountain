@@ -1,5 +1,4 @@
 impl AdvancedFeaturesFeatures {
-
 	/// Emit `ipc-performance-stats` every 10 seconds, starting after the first
 	/// interval so boot does not run a monitoring pass before the window
 	/// subscribes; an emit failure is logged and the loop continues.
@@ -22,12 +21,10 @@ impl AdvancedFeaturesFeatures {
 				.Environment
 				.ApplicationHandle
 				.emit("ipc-performance-stats", &stats)
-
 			{
 				Err(e) => {
 					dev_log!(
 						"ipc",
-
 						"error: [AdvancedFeatures] Failed to emit performance \
 						 stats: {}",
 						e

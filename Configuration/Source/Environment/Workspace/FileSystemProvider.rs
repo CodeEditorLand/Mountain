@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `FileSystem::Reader::ContractReader` and `Writer::ContractWriter` for `MountainEnvironment`:
-//!   the impls delegate `ReadFile`, `StatFile`, `ReadDirectory`, `WriteFile`,
-//!   `CreateDirectory`, `Delete`, `Rename`, `Copy` and `CreateFile` to
-//!   `ReadOperations`/`WriteOperations`, which enforce
-//!   `Utility::PathSecurity::Fn` before disk access.
+//! - `FileSystem::Reader::ContractReader` and `Writer::ContractWriter` for
+//!   `MountainEnvironment`: the impls delegate `ReadFile`, `StatFile`,
+//!   `ReadDirectory`, `WriteFile`, `CreateDirectory`, `Delete`, `Rename`,
+//!   `Copy` and `CreateFile` to `ReadOperations`/`WriteOperations`, which
+//!   enforce `Utility::PathSecurity::Fn` before disk access.
 //! - `MUST` route a path whose text carries a non-`file` URI scheme through
 //!   `Registry::Lookup::Lookup::Fn` and `Bridge` to the extension host's
 //!   `ExtHostFileSystem` proxy instead of local disk; `file:` and bare paths

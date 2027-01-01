@@ -10,28 +10,27 @@
 #[derive(Deserialize, Debug, Default)]
 #[serde(rename_all = "camelCase")]
 pub(crate) struct TypesTextSearchQueryRowType {
-
 	/// The user's typed query.
-	pub(crate) pattern:String,
+	pub(crate) pattern: String,
 
 	/// `isCaseSensitive` (default `false`); sets the regex's case-insensitive
 	/// flag to its inverse.
 	#[serde(default)]
-	pub(crate) is_case_sensitive:Option<bool>,
+	pub(crate) is_case_sensitive: Option<bool>,
 
 	/// `isWordMatch` (default `false`); wraps the pattern in word boundaries
 	/// via `RegexMatcherBuilder::word(true)`.
 	#[serde(default)]
-	pub(crate) is_word_match:Option<bool>,
+	pub(crate) is_word_match: Option<bool>,
 
 	/// `isRegExp` (default `false`); when `false`, the pattern is
 	/// `regex::escape`'d before compilation.
 	#[serde(default)]
-	pub(crate) is_reg_exp:Option<bool>,
+	pub(crate) is_reg_exp: Option<bool>,
 
 	/// `isMultiline` (default `false`); toggles `.` matching `\n`.
 	#[serde(default)]
-	pub(crate) is_multiline:Option<bool>,
+	pub(crate) is_multiline: Option<bool>,
 }
 
 use std::{
@@ -40,16 +39,15 @@ use std::{
 	sync::{Arc, Mutex},
 };
 
-use Common::{Error::Common as Error_Common, Search, Search::WorkbenchSearch as _};
-
+use Common::{
+	Error::Common as Error_Common,
+	Search,
+	Search::WorkbenchSearch as _,
+};
 use async_trait::async_trait;
-
 use globset::{Glob, GlobMatcher};
-
 use grep_matcher::{Captures as _, Matcher};
-
 use grep_regex::{RegexMatcher, RegexMatcherBuilder};
-
 use grep_searcher::{
 	Searcher,
 	SearcherBuilder,
@@ -58,18 +56,13 @@ use grep_searcher::{
 	SinkFinish,
 	SinkMatch,
 };
-
 use ignore::WalkBuilder;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
 
 use super::super::super::super::{
 	MountainEnvironment::MountainEnvironment,
 	Utility,
 };
-
 use crate::dev_log;

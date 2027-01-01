@@ -43,10 +43,9 @@
 //!   starting with `//` instead of throwing.
 
 /// Builds a tagged `file` URI component for `Path` in URI form.
-pub fn Fn<S:AsRef<str>>(Path:S) -> Value {
-
+pub fn Fn<S: AsRef<str>>(Path: S) -> Value {
 	let (Authority, URIPath) = Components::Fn({
-		let Eliminated:&str = Path.as_ref();
+		let Eliminated: &str = Path.as_ref();
 
 		Eliminated
 	});

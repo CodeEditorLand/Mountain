@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> Option<ResolvedNode::ContractResolvedNode>`: checks the `Homebrew` rows of
-//!   `Common::Probe::ToolInstall` (`/opt/homebrew/bin`, `/usr/local/bin`,
-//!   `/home/linuxbrew/.linuxbrew/bin`) in order and returns the first existing
-//!   `<dir>/<node>` with `NodeSource::Homebrew`.
+//! - `Fn() -> Option<ResolvedNode::ContractResolvedNode>`: checks the
+//!   `Homebrew` rows of `Common::Probe::ToolInstall` (`/opt/homebrew/bin`,
+//!   `/usr/local/bin`, `/home/linuxbrew/.linuxbrew/bin`) in order and returns
+//!   the first existing `<dir>/<node>` with `NodeSource::Homebrew`.
 //! - `MUST` read its candidate directories from `Common::Probe::ToolInstall`,
 //!   never a local list (mechanism:
 //!   `ToolInstall::Query::Rows::Fn(ToolInstall::Environment::Homebrew::Const)`).
@@ -17,10 +17,8 @@
 
 /// Returns the first existing Homebrew Node binary.
 pub fn Fn() -> Option<ResolvedNode::ContractResolvedNode> {
-
 	for Row in
 		ToolInstall::Query::Rows::Fn(ToolInstall::Environment::Homebrew::Const)
-
 	{
 		let Path =
 			ToolInstall::Query::Dir::Fn(Row)?.join(NodeExecutableName::Fn());
@@ -28,7 +26,7 @@ pub fn Fn() -> Option<ResolvedNode::ContractResolvedNode> {
 		if Path.exists() {
 			return Some(ResolvedNode::ContractResolvedNode {
 				Path,
-				Source:NodeSource::ContractNodeSource::Homebrew,
+				Source: NodeSource::ContractNodeSource::Homebrew,
 			});
 		}
 	}

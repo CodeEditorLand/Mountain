@@ -11,7 +11,6 @@
 
 /// The watched definition table, seeded with the upstream control definitions.
 pub fn Fn() -> &'static Mutex<BBTreeMap<String, Kind::PolicyKindEnum>> {
-
 	Watched::Const.get_or_init(|| {
 		let mut Table = BBTreeMap::new();
 
@@ -23,9 +22,7 @@ pub fn Fn() -> &'static Mutex<BBTreeMap<String, Kind::PolicyKindEnum>> {
 	})
 }
 
-
 use parking_lot::Mutex;
+use bbtree::unsync::BBTreeMap;
 
 use super::{Controls, Kind, Watched};
-
-use bbtree::unsync::BBTreeMap;

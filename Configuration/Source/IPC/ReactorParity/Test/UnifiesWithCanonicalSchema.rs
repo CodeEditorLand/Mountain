@@ -8,8 +8,8 @@
 //! - The catalog endpoint set equals the provenance id set equals the set of
 //!   endpoints named by the live fact tables (Rest effect claims, Generated RPC
 //!   methods, dispatch, handlers and gaps, and compiled command descriptors).
-//! - No fact table contributes a endpoint missing from the canonical schema, and
-//!   no provenance record names an id missing from the schema or catalog.
+//! - No fact table contributes a endpoint missing from the canonical schema,
+//!   and no provenance record names an id missing from the schema or catalog.
 //! - Descriptor-backed entries carry the canonical descriptor contract,
 //!   capability and owner; gap entries carry no candidates.
 //!
@@ -19,33 +19,24 @@
 //!   builds); a standalone `ReactorParity` build uses the gated table-direct
 //!   fallback and does not compile this test.
 
-
-
 use Reactor::Schema::Mechanism;
 
 use crate::IPC::ReactorSchema::{
 	Canonical::Canonical,
 	Provenance::Sources as SchemaSources,
 };
-
 use super::super::{Catalog::Catalog, Source::Source};
 
 /// Independently map schema provenance flags to parity provenance flags.
-fn Expected_Sources(Sources:SchemaSources) -> Source {
-
+fn Expected_Sources(Sources: SchemaSources) -> Source {
 	let mut Out = Source::None();
 
 	for (Schema, Parity) in [
 		(SchemaSources::EffectClaim, Source::EffectClaim),
-
 		(SchemaSources::RPCMethod, Source::RPCMethod),
-
 		(SchemaSources::RPCDispatch, Source::RPCDispatch),
-
 		(SchemaSources::RPCHandler, Source::RPCHandler),
-
 		(SchemaSources::RPCGap, Source::RPCGap),
-
 		(SchemaSources::Descriptor, Source::Descriptor),
 	] {
 		if Sources.contains(Schema) {
@@ -58,7 +49,6 @@ fn Expected_Sources(Sources:SchemaSources) -> Source {
 
 #[test]
 fn Fn() {
-
 	let Catalog = Catalog::Current();
 
 	let Schema = Canonical::Current();
@@ -71,10 +61,10 @@ fn Fn() {
 
 	assert_eq!(Catalog.plan().len(), Provenance.len());
 
-	let Entry_Endpoints:BBTreeSet<&str> =
+	let Entry_Endpoints: BBTreeSet<&str> =
 		Catalog.entries().iter().map(|Entry| Entry.endpoint).collect();
 
-	let Provenance_IDs:BBTreeSet<&str> =
+	let Provenance_IDs: BBTreeSet<&str> =
 		Provenance.iter().map(|(ID, _)| ID).collect();
 
 	assert_eq!(Entry_Endpoints, Provenance_IDs);
@@ -84,7 +74,6 @@ fn Fn() {
 		let Descriptor = Schema.find(Entry.endpoint).unwrap_or_else(|| {
 			panic!(
 				"canonical schema is missing catalog endpoint {}",
-
 				Entry.endpoint
 			)
 		});
@@ -94,7 +83,6 @@ fn Fn() {
 		let Record = Provenance.get(Entry.endpoint).unwrap_or_else(|| {
 			panic!(
 				"canonical provenance is missing catalog endpoint {}",
-
 				Entry.endpoint
 			)
 		});
@@ -130,7 +118,6 @@ fn Fn() {
 	for (ID, Record) in Provenance.iter() {
 		assert!(
 			Schema.find(ID).is_some(),
-
 			"provenance id {ID} is missing from the canonical schema"
 		);
 
@@ -148,12 +135,11 @@ fn Fn() {
 	}
 
 	// No fact table contributes a endpoint outside the schema or catalog.
-	let mut Fact_Rows:BBTreeSet<(&'static str, Source)> = BBTreeSet::new();
+	let mut Fact_Rows: BBTreeSet<(&'static str, Source)> = BBTreeSet::new();
 
 	for &Row in crate::EffectClaims::All() {
 		Fact_Rows.insert((
 			crate::EffectClaims::Method_Of(Row).0,
-
 			Source::EffectClaim,
 		));
 	}
@@ -184,7 +170,7 @@ fn Fn() {
 		Fact_Rows.insert((Descriptor.wire, Source::Descriptor));
 	}
 
-	let Fact_Endpoints:BBTreeSet<&str> =
+	let Fact_Endpoints: BBTreeSet<&str> =
 		Fact_Rows.iter().map(|(Endpoint, _)| *Endpoint).collect();
 
 	assert_eq!(Fact_Endpoints, Entry_Endpoints);
@@ -202,7 +188,6 @@ fn Fn() {
 				})
 				.id
 				.as_str(),
-
 			Endpoint
 		);
 
@@ -216,7 +201,6 @@ fn Fn() {
 				})
 				.sources
 				.contains(*Source_Flag),
-
 			"endpoint {Endpoint} missing provenance {Source_Flag:?}"
 		);
 	}

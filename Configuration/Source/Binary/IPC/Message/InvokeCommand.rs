@@ -6,8 +6,9 @@
 //!   Result<Value, String>`: accepts a method name, params and an optional
 //!   correlation id from Wind and delegates to the transport-neutral
 //!   `Transport::RendererAdapter::DispatchRendererMethod::Fn` through a
-//!   `TauriRendererTransport::TransportTauriRendererTransport` wrapping `app_handle`; array params pass
-//!   through, other values wrap in a one-element array.
+//!   `TauriRendererTransport::TransportTauriRendererTransport` wrapping
+//!   `app_handle`; array params pass through, other values wrap in a
+//!   one-element array.
 //! - `MUST NOT` place the correlation id inside the positional `params` array
 //!   (mechanism: passed as a separate argument).
 //! - Refuses an invalid params array or handler failure with error strings
@@ -31,19 +32,21 @@
 /// fails.
 #[tauri::command(rename_all = "camelCase")]
 pub async fn MountainIPCInvoke(
-	app_handle:AppHandle,
+	app_handle: AppHandle,
 
-	method:String,
+	method: String,
 
-	params:Value,
+	params: Value,
 
-	correlation_id:Option<String>,
+	correlation_id: Option<String>,
 ) -> Result<Value, String> {
-
 	// The correlation id is a sibling of `method`/`params` on the wire, never
 	// an element of `params` - it must not reach the handler's positional
 	// array.
-	let Transport = TauriRendererTransport::TransportTauriRendererTransport::New(app_handle);
+	let Transport =
+		TauriRendererTransport::TransportTauriRendererTransport::New(
+			app_handle,
+		);
 
 	#[cfg(feature = "ReactorObservation")]
 	let ObservedMethod = method.clone();
@@ -55,9 +58,7 @@ pub async fn MountainIPCInvoke(
 	#[cfg(feature = "ReactorObservation")]
 	crate::IPC::ReactorObservation::Record::Invoke(
 		&ObservedMethod,
-
 		Outcome.is_ok(),
-
 		Outcome.as_ref().err().map(String::as_str),
 	);
 
@@ -65,7 +66,6 @@ pub async fn MountainIPCInvoke(
 }
 
 use serde_json::Value;
-
 use tauri::AppHandle;
 
 use crate::Transport::RendererAdapter::{

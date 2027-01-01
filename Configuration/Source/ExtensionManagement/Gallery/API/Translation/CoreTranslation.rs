@@ -8,17 +8,16 @@
 /// Returns an error string for a failed identifier query (for example an unsafe
 /// requested version) or a non-HTTP translation asset URL.
 pub async fn Fn(
-	Identifier:&str,
+	Identifier: &str,
 
-	Version:&str,
+	Version: &str,
 
-	Target_Platform:&str,
+	Target_Platform: &str,
 
-	Language:&str,
+	Language: &str,
 
-	Options:&Query_Options::OptionsQuery_Options,
+	Options: &Query_Options::OptionsQuery_Options,
 ) -> Result<Option<Value>, String> {
-
 	let Locale = Language.trim().to_uppercase();
 
 	if Identifier.trim().is_empty() || Locale.is_empty() {
@@ -27,11 +26,8 @@ pub async fn Fn(
 
 	let Rows = Query_With_Options::Fn(
 		&[Identifier.trim().to_string()],
-
 		Version,
-
 		Target_Platform,
-
 		Options,
 	)
 	.await?;
@@ -43,25 +39,16 @@ pub async fn Fn(
 	let Asset_Type =
 		format!("Microsoft.VisualStudio.Code.Translation.{Locale}");
 
-	let URL = Row
-		.get("versions")
-		.and_then(Value::as_array)
-		.and_then(|Versions| {
+	let URL =
+		Row.get("versions").and_then(Value::as_array).and_then(|Versions| {
 			Versions.iter().find_map(|Version_Row| {
-				Version_Row
-					.get("files")
-					.and_then(Value::as_array)
-					.and_then(|Files| {
+				Version_Row.get("files").and_then(Value::as_array).and_then(
+					|Files| {
 						Files.iter().find_map(|File| {
-							if File
-								.get("assetType")
-								.and_then(Value::as_str)
-
+							if File.get("assetType").and_then(Value::as_str)
 								== Some(Asset_Type.as_str())
-
 							{
-								File
-									.get("source")
+								File.get("source")
 									.and_then(Value::as_str)
 									.filter(|URL| !URL.is_empty())
 									.map(str::to_string)
@@ -69,7 +56,8 @@ pub async fn Fn(
 								None
 							}
 						})
-					})
+					},
+				)
 			})
 		});
 

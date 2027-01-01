@@ -1,5 +1,4 @@
 impl ServerTauriIPCServer {
-
 	/// Returns statistics from a freshly constructed `ConnectionPool`.
 	///
 	/// # Errors

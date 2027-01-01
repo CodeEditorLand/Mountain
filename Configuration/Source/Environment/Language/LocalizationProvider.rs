@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - Implements `Common::Localization::WorkbenchLocalization` for `MountainEnvironment` on top
-//!   of `ApplicationState.Feature.MainThread.Services.LocalizationBundles`
-//!   (bundle key -> `{ uri, contents, registeredAt }`), the active locale from
-//!   `Environment::Values::EnvironmentValues::GetLanguage` and the extension `l10n`
-//!   directories resolved through `ExtensionManagement::ContractExtensionManagement::GetExtension`.
+//! - Implements `Common::Localization::WorkbenchLocalization` for
+//!   `MountainEnvironment` on top of
+//!   `ApplicationState.Feature.MainThread.Services.LocalizationBundles` (bundle
+//!   key -> `{ uri, contents, registeredAt }`), the active locale from
+//!   `Environment::Values::EnvironmentValues::GetLanguage` and the extension
+//!   `l10n` directories resolved through
+//!   `ExtensionManagement::ContractExtensionManagement::GetExtension`.
 //! - `RegisterLocalizationBundle` stores `{ uri, contents, registeredAt }`
 //!   under the bundle URI (or `default` when the bundle has no URI).
 //! - `GetBundle` answers from the registry (trying `BundleID/Locale`, then
@@ -48,15 +50,14 @@
 
 #[async_trait]
 impl Localization::WorkbenchLocalization for MountainEnvironment {
-
 	/// Returns the registered bundle, or the extension's `l10n` file when one
 	/// exists.
 	async fn GetBundle(
 		&self,
 
-		BundleID:String,
+		BundleID: String,
 
-		Locale:Option<String>,
+		Locale: Option<String>,
 	) -> Result<Value, Error_Common::ErrorCommon> {
 		let State = &self.ApplicationState.Feature.MainThread.Services;
 
@@ -99,11 +100,11 @@ impl Localization::WorkbenchLocalization for MountainEnvironment {
 	async fn Translate(
 		&self,
 
-		BundleID:String,
+		BundleID: String,
 
-		Key:String,
+		Key: String,
 
-		Args:Vec<String>,
+		Args: Vec<String>,
 	) -> Result<String, Error_Common::ErrorCommon> {
 		let Bundle = self.GetBundle(BundleID, None).await?;
 
@@ -120,13 +121,12 @@ impl Localization::WorkbenchLocalization for MountainEnvironment {
 	async fn GetURI(
 		&self,
 
-		BundleID:String,
+		BundleID: String,
 	) -> Result<Option<Url>, Error_Common::ErrorCommon> {
 		if let Some(Entry) =
 			(&self.ApplicationState.Feature.MainThread.Services)
 				.LocalizationBundles
 				.Get(&BundleID)
-
 		{
 			if let Some(URI) = Entry.get("uri").and_then(Value::as_str) {
 				if URI.is_empty() {
@@ -173,8 +173,10 @@ impl Localization::WorkbenchLocalization for MountainEnvironment {
 	/// Returns the selectable locales known to the host.
 	async fn GetLocales(
 		&self,
-	) -> Result<Vec<Localization::DTO::Locale::DTOLocale>, Error_Common::ErrorCommon>
-	{
+	) -> Result<
+		Vec<Localization::DTO::Locale::DTOLocale>,
+		Error_Common::ErrorCommon,
+	> {
 		let Active =
 			self.GetLanguage().await.unwrap_or_else(|_| "en".to_string());
 
@@ -196,7 +198,7 @@ impl Localization::WorkbenchLocalization for MountainEnvironment {
 			.into_iter()
 			.map(|ID| {
 				Localization::DTO::Locale::DTOLocale {
-					Label:Common::Localization::Resolver::Locale_Label(&ID),
+					Label: Common::Localization::Resolver::Locale_Label(&ID),
 
 					ID,
 				}
@@ -208,7 +210,7 @@ impl Localization::WorkbenchLocalization for MountainEnvironment {
 	async fn RegisterLocalizationBundle(
 		&self,
 
-		Bundle:Localization::DTO::Bundle::DTOBundle,
+		Bundle: Localization::DTO::Bundle::DTOBundle,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		crate::MainThreadWrite!(
 			self.ApplicationState
@@ -216,7 +218,6 @@ impl Localization::WorkbenchLocalization for MountainEnvironment {
 				.MainThread
 				.Services
 				.LocalizationBundles,
-
 			Insert(
 				Bundle
 					.URI
@@ -224,7 +225,6 @@ impl Localization::WorkbenchLocalization for MountainEnvironment {
 					.filter(|URI| !URI.is_empty())
 					.unwrap_or_else(|| "default".to_string())
 					.clone(),
-
 				json!({
 					"contents": Bundle.Contents,
 
@@ -242,11 +242,10 @@ impl Localization::WorkbenchLocalization for MountainEnvironment {
 	async fn OnDidChangeLocale(
 		&self,
 
-		ListenerHandle:u32,
+		ListenerHandle: u32,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		SubscriptionProvider::Subscribe::Fn(
 			"l10n.onDidChangeLocale",
-
 			ListenerHandle,
 		);
 

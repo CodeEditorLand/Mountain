@@ -1,17 +1,18 @@
 //! # LibraryMountain::FileSystem::Struct::ImplTreeViewProvider: TreeView provider impl
 
 #[async_trait]
-impl Common::TreeView::Provider::TreeViewProviderTrait for super::MountainFileSystem {
-
+impl Common::TreeView::Provider::TreeViewProviderTrait
+	for super::MountainFileSystem
+{
 	// Push methods - no-ops for native providers.
 
 	/// No-op: native providers have no registration step.
 	async fn RegisterTreeDataProvider(
 		&self,
 
-		_ViewIdentifier:String,
+		_ViewIdentifier: String,
 
-		_Options:Value,
+		_Options: Value,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		Ok(())
 	}
@@ -20,7 +21,7 @@ impl Common::TreeView::Provider::TreeViewProviderTrait for super::MountainFileSy
 	async fn UnregisterTreeDataProvider(
 		&self,
 
-		_ViewIdentifier:String,
+		_ViewIdentifier: String,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		Ok(())
 	}
@@ -29,11 +30,11 @@ impl Common::TreeView::Provider::TreeViewProviderTrait for super::MountainFileSy
 	async fn RevealTreeItem(
 		&self,
 
-		_ViewIdentifier:String,
+		_ViewIdentifier: String,
 
-		_ItemHandle:String,
+		_ItemHandle: String,
 
-		_Options:Value,
+		_Options: Value,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		Ok(())
 	}
@@ -42,9 +43,9 @@ impl Common::TreeView::Provider::TreeViewProviderTrait for super::MountainFileSy
 	async fn RefreshTreeView(
 		&self,
 
-		_ViewIdentifier:String,
+		_ViewIdentifier: String,
 
-		_ItemsToRefresh:Option<Value>,
+		_ItemsToRefresh: Option<Value>,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		Ok(())
 	}
@@ -53,9 +54,9 @@ impl Common::TreeView::Provider::TreeViewProviderTrait for super::MountainFileSy
 	async fn SetTreeViewMessage(
 		&self,
 
-		_ViewIdentifier:String,
+		_ViewIdentifier: String,
 
-		_Message:Option<String>,
+		_Message: Option<String>,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		Ok(())
 	}
@@ -64,11 +65,11 @@ impl Common::TreeView::Provider::TreeViewProviderTrait for super::MountainFileSy
 	async fn SetTreeViewTitle(
 		&self,
 
-		_ViewIdentifier:String,
+		_ViewIdentifier: String,
 
-		_Title:Option<String>,
+		_Title: Option<String>,
 
-		_Description:Option<String>,
+		_Description: Option<String>,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		Ok(())
 	}
@@ -77,9 +78,9 @@ impl Common::TreeView::Provider::TreeViewProviderTrait for super::MountainFileSy
 	async fn SetTreeViewBadge(
 		&self,
 
-		_ViewIdentifier:String,
+		_ViewIdentifier: String,
 
-		_BadgeValue:Option<Value>,
+		_BadgeValue: Option<Value>,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		Ok(())
 	}
@@ -89,15 +90,14 @@ impl Common::TreeView::Provider::TreeViewProviderTrait for super::MountainFileSy
 	async fn OnTreeNodeExpanded(
 		&self,
 
-		_ViewIdentifier:String,
+		_ViewIdentifier: String,
 
-		_ElementHandle:String,
+		_ElementHandle: String,
 
-		_IsExpanded:bool,
+		_IsExpanded: bool,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		dev_log!(
 			"vfs",
-
 			"[FileExplorer] OnTreeNodeExpanded - native provider no-op"
 		);
 
@@ -109,13 +109,12 @@ impl Common::TreeView::Provider::TreeViewProviderTrait for super::MountainFileSy
 	async fn OnTreeSelectionChanged(
 		&self,
 
-		_ViewIdentifier:String,
+		_ViewIdentifier: String,
 
-		_SelectedHandles:Vec<String>,
+		_SelectedHandles: Vec<String>,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		dev_log!(
 			"vfs",
-
 			"[FileExplorer] OnTreeSelectionChanged - native provider no-op"
 		);
 
@@ -126,7 +125,7 @@ impl Common::TreeView::Provider::TreeViewProviderTrait for super::MountainFileSy
 	async fn PersistTreeViewState(
 		&self,
 
-		_ViewIdentifier:String,
+		_ViewIdentifier: String,
 	) -> Result<Value, Error_Common::ErrorCommon> {
 		Ok(json!({ "supported": false }))
 	}
@@ -135,9 +134,9 @@ impl Common::TreeView::Provider::TreeViewProviderTrait for super::MountainFileSy
 	async fn RestoreTreeViewState(
 		&self,
 
-		_ViewIdentifier:String,
+		_ViewIdentifier: String,
 
-		_StateValue:Value,
+		_StateValue: Value,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		Ok(())
 	}
@@ -154,9 +153,9 @@ impl Common::TreeView::Provider::TreeViewProviderTrait for super::MountainFileSy
 	async fn GetChildren(
 		&self,
 
-		_ViewIdentifier:String,
+		_ViewIdentifier: String,
 
-		ElementHandle:Option<String>,
+		ElementHandle: Option<String>,
 	) -> Result<Vec<Value>, Error_Common::ErrorCommon> {
 		let RunTime =
 			self.AppicationHandle.state::<Arc<Runtime>>().inner().clone();
@@ -168,31 +167,29 @@ impl Common::TreeView::Provider::TreeViewProviderTrait for super::MountainFileSy
 				Url::parse(&Handle)
 					.map_err(|_| {
 						Error_Common::ErrorCommon::InvalidArgument {
-							ArgumentName:"ElementHandle".into(),
-							Reason:"Handle is not a valid URI".into(),
+							ArgumentName: "ElementHandle".into(),
+							Reason: "Handle is not a valid URI".into(),
 						}
 					})?
 					.to_file_path()
 					.map_err(|_| {
 						Error_Common::ErrorCommon::InvalidArgument {
-							ArgumentName:"ElementHandle".into(),
-							Reason:"Handle URI is not a file path".into(),
+							ArgumentName: "ElementHandle".into(),
+							Reason: "Handle URI is not a file path".into(),
 						}
 					})?
 			},
 
 			None => {
 				return Ok({
-					let Eliminated:Vec<Value> = AppState
+					let Eliminated: Vec<Value> = AppState
 						.Workspace
 						.GetWorkSpaceFolders()
 						.iter()
 						.map(|Folder| {
 							self.CreateTreeItemDTO(
 								&Folder.Name,
-
 								&Folder.URI,
-
 								Type::ContractDTOEnum::Directory,
 							)
 						})
@@ -205,7 +202,7 @@ impl Common::TreeView::Provider::TreeViewProviderTrait for super::MountainFileSy
 
 		dev_log!("vfs", "[FileExplorer] GetChildren {}", PathToRead.display());
 
-		let Entries:Vec<(String, Type::ContractDTOEnum)> =
+		let Entries: Vec<(String, Type::ContractDTOEnum)> =
 			RunTime.Run(ReadDirectory(PathToRead.clone())).await?;
 
 		Ok(Entries
@@ -227,14 +224,14 @@ impl Common::TreeView::Provider::TreeViewProviderTrait for super::MountainFileSy
 	async fn GetTreeItem(
 		&self,
 
-		_ViewIdentifier:String,
+		_ViewIdentifier: String,
 
-		ElementHandle:String,
+		ElementHandle: String,
 	) -> Result<Value, Error_Common::ErrorCommon> {
 		let URI = Url::parse(&ElementHandle).map_err(|Error| {
 			Error_Common::ErrorCommon::InvalidArgument {
-				ArgumentName:"ElementHandle".into(),
-				Reason:Error.to_string(),
+				ArgumentName: "ElementHandle".into(),
+				Reason: Error.to_string(),
 			}
 		})?;
 
@@ -245,9 +242,7 @@ impl Common::TreeView::Provider::TreeViewProviderTrait for super::MountainFileSy
 			.to_string();
 
 		let FileType = if URI.as_str().ends_with('/')
-
 			|| URI.to_file_path().map_or(false, |P| P.is_dir())
-
 		{
 			Type::ContractDTOEnum::Directory
 		} else {
@@ -266,13 +261,12 @@ use Common::{
 	FileSystem::{DTO::Type, ReadDirectory::Fn as ReadDirectory},
 	TreeView::Provider::TreeViewProviderTrait as _,
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Manager;
-
 use url::Url;
 
-use crate::{RunTime::ApplicationRunTime::RunTimeApplicationRunTime as Runtime, dev_log};
+use crate::{
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as Runtime,
+	dev_log,
+};

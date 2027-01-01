@@ -11,21 +11,19 @@
 /// exact name, so a lowercased name would silently bypass those checks.
 /// Checksum, signature and updater-bundle assets (`.sha256`, `.sig`, `.asc`,
 /// `.tar.gz`) never match the installer-extension rule.
-pub fn Fn(Assets:&[Value]) -> Option<(String, String)> {
-
-	let (OS, Extensions):(&[&str], &[&str]) = match Hosted::Platform::OS::Const {
+pub fn Fn(Assets: &[Value]) -> Option<(String, String)> {
+	let (OS, Extensions): (&[&str], &[&str]) = match Hosted::Platform::OS::Const
+	{
 		"macos" => (&["macos", "darwin", "osx", "apple"], &["dmg", "pkg"]),
 
 		"windows" => (&["windows", "win", "msi", "exe"], &["exe", "msi"]),
 
-		_ => (
-			&["linux", "deb", "appimage", "rpm"],
-
-			&["deb", "rpm", "appimage"],
-		),
+		_ => {
+			(&["linux", "deb", "appimage", "rpm"], &["deb", "rpm", "appimage"])
+		},
 	};
 
-	let Arch:&[&str] = match Hosted::Platform::Arch::Const {
+	let Arch: &[&str] = match Hosted::Platform::Arch::Const {
 		"aarch64" => &["aarch64", "arm64"],
 
 		"x86_64" => &["x86_64", "x64", "amd64"],
@@ -33,7 +31,7 @@ pub fn Fn(Assets:&[Value]) -> Option<(String, String)> {
 		Other => &[Other, Other],
 	};
 
-	let Lower = |Text:&str| Text.to_ascii_lowercase();
+	let Lower = |Text: &str| Text.to_ascii_lowercase();
 
 	Assets
 		.iter()
@@ -44,15 +42,13 @@ pub fn Fn(Assets:&[Value]) -> Option<(String, String)> {
 
 			let Name = Lower(Original);
 
-			let Installer = Extensions.iter().any(|Extension| {
-				Name.ends_with(&format!(".{Extension}"))
-			});
+			let Installer = Extensions
+				.iter()
+				.any(|Extension| Name.ends_with(&format!(".{Extension}")));
 
 			match Installer
 				&& OS.iter().any(|Token| Name.contains(Token))
-
 				&& Arch.iter().any(|Token| Name.contains(Token))
-
 			{
 				true => Some((Original.to_string(), URL.to_string())),
 
@@ -68,7 +64,7 @@ mod Test {
 
 	/// An installer asset name that carries every OS and architecture token
 	/// and the host's installer extension.
-	fn Installer_Name(Stem:&str) -> String {
+	fn Installer_Name(Stem: &str) -> String {
 		let Extension = match Hosted::Platform::OS::Const {
 			"macos" => "dmg",
 
@@ -115,25 +111,21 @@ mod Test {
 				"size": 64,
 				"url": "https://example.invalid/sha256",
 			}),
-
 			json!({
 				"name": format!("{Name}.sig"),
 				"size": 128,
 				"url": "https://example.invalid/sig",
 			}),
-
 			json!({
 				"name": format!("{Name}.asc"),
 				"size": 256,
 				"url": "https://example.invalid/asc",
 			}),
-
 			json!({
 				"name": "Land_1.2.3_windows_x64.app.tar.gz",
 				"size": 4096,
 				"url": "https://example.invalid/bundle",
 			}),
-
 			json!({
 				"name": Name,
 				"size": 4096,
@@ -141,8 +133,7 @@ mod Test {
 			}),
 		];
 
-		let (Found, URL) =
-			super::Fn(&Assets).expect("the installer asset");
+		let (Found, URL) = super::Fn(&Assets).expect("the installer asset");
 
 		assert_eq!(Found, Name);
 

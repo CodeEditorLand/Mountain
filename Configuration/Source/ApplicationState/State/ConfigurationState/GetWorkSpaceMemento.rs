@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::GetWorkSpaceMemento: GetWorkSpaceMemento
 
 impl StateConfigurationState {
-
 	/// Gets all workspace memento storage.
 	///
 	/// Default mode reads the shared concurrent map; `ReactorMementos` reads
@@ -19,7 +18,6 @@ impl StateConfigurationState {
 	}
 }
 
+use bbtree::unsync::BBTreeMap;
 
 use crate::ApplicationState::State::ConfigurationState::StateConfigurationState;
-
-use bbtree::unsync::BBTreeMap;

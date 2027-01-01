@@ -8,7 +8,6 @@ use ::Reactor::{
 };
 
 use super::Command::Command;
-
 use crate::IPC::WindAdvancedSync::UI::RealTimeUpdateManager::UIRealTimeUpdateManager as RealTimeUpdateManager;
 
 /// Typed reactor that solely owns the real-time updates manager aggregate.
@@ -19,29 +18,27 @@ use crate::IPC::WindAdvancedSync::UI::RealTimeUpdateManager::UIRealTimeUpdateMan
 /// `Arc<RealTimeUpdateManager>` and publishes it to the shared `Latest` before
 /// replying.
 pub struct RealtimeUpdatesReactor {
-
 	/// The real-time updates aggregate owned by this actor.
-	State:Arc<RealTimeUpdateManager>,
+	State: Arc<RealTimeUpdateManager>,
 
 	/// Latest-value cell shared with the handle's snapshot readers.
-	Snapshot:Latest<Arc<RealTimeUpdateManager>>,
+	Snapshot: Latest<Arc<RealTimeUpdateManager>>,
 }
 
 impl RealtimeUpdatesReactor {
-
 	/// Creates a reactor owning `Initial` and publishing snapshots to
 	/// `Snapshot`.
 	pub fn new(
-		Initial:Arc<RealTimeUpdateManager>,
+		Initial: Arc<RealTimeUpdateManager>,
 
-		Snapshot:Latest<Arc<RealTimeUpdateManager>>,
+		Snapshot: Latest<Arc<RealTimeUpdateManager>>,
 	) -> Self {
-		Self { State:Initial, Snapshot }
+		Self { State: Initial, Snapshot }
 	}
 
 	/// Replaces the actor-owned aggregate with `Next` and publishes it to the
 	/// shared latest-value cell.
-	fn Publish(&mut self, Next:RealTimeUpdateManager) {
+	fn Publish(&mut self, Next: RealTimeUpdateManager) {
 		let Published = Arc::new(Next);
 
 		self.State = Arc::clone(&Published);
@@ -51,12 +48,15 @@ impl RealtimeUpdatesReactor {
 }
 
 impl Reactor for RealtimeUpdatesReactor {
-
 	type Command = Command;
 
 	type Event = ();
 
-	fn handle(&mut self, command:Self::Command, _out:&mut Outbox<Self::Event>) {
+	fn handle(
+		&mut self,
+		command: Self::Command,
+		_out: &mut Outbox<Self::Event>,
+	) {
 		match command {
 			Command::SubscribeToUpdates { target, subscriber, reply } => {
 				let mut Next = (*self.State).clone();

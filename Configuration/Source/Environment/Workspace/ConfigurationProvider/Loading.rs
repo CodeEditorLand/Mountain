@@ -49,11 +49,11 @@
 //!   SelectLanguage}` own the settings write and override selection.
 //! - The default tree (generated built-in rows plus scanned-extension
 //!   contributed defaults through `Runtime::ExtensionDefaults`), scoped merge
-//!   precedence, language overlay, settings write and change payloads are
-//!   owned by `ConfigurationProvider::Runtime`;
-//!   `Loading` owns file parsing/caching and the pure tree primitives
-//!   (`NormalizeSettingsTree`, `MergeSettingsTrees`, `MergeValues`,
-//!   `SetDottedValue`, `RemoveDottedValue`, language-block matching).
+//!   precedence, language overlay, settings write and change payloads are owned
+//!   by `ConfigurationProvider::Runtime`; `Loading` owns file parsing/caching
+//!   and the pure tree primitives (`NormalizeSettingsTree`,
+//!   `MergeSettingsTrees`, `MergeValues`, `SetDottedValue`,
+//!   `RemoveDottedValue`, language-block matching).
 //! - `ClearSettingsFileCache()`: drops every cached parse.
 //! - `MUST` never propagate read or parse failures from
 //!   `ReadAndParseConfigurationFile`; those return an empty object.
@@ -98,61 +98,34 @@ pub mod State;
 mod Test;
 
 pub(crate) use Language::{
-
 	IsLanguageOverrideKey::Fn as IsLanguageOverrideKey,
-
 	LanguageIdentifiersFor::Fn as LanguageIdentifiersFor,
-
 	LanguageIdentifiersOfKey::Fn as LanguageIdentifiersOfKey,
-
 	LanguageLayerFor::Fn as LanguageLayerFor,
-
 	LanguageValueFor::Fn as LanguageValueFor,
-
 	MatchingLanguageBlocks::Fn as MatchingLanguageBlocks,
 };
-
 pub(crate) use Load::Fn::Fn;
-
 pub(crate) use Merge::{
-
 	InsertDottedEntry::Fn as InsertDottedEntry,
-
 	MergeSettingsTrees::Fn as MergeSettingsTrees,
-
 	MergeValues::Fn as MergeValues,
-
 	NormalizeSettingsTree::Fn as NormalizeSettingsTree,
-
 	RemoveDottedRecursive::Fn as RemoveDottedRecursive,
-
 	RemoveDottedValue::Fn as RemoveDottedValue,
-
 	SetDottedValue::Fn as SetDottedValue,
 };
-
 pub(crate) use Paths::{
-
 	EffectiveConfigurationForRead::Fn as EffectiveConfigurationForRead,
-
 	FolderContainingResource::Fn as FolderContainingResource,
-
 	FolderSettingsPath::Fn as FolderSettingsPath,
-
 	FolderSettingsPathsForRead::Fn as FolderSettingsPathsForRead,
-
 	LoadFolderLayerForRead::Fn as LoadFolderLayerForRead,
-
 	ReadAndParseConfigurationFile::Fn as ReadAndParseConfigurationFile,
-
 	ResourceURLOf::Fn as ResourceURLOf,
 };
-
 pub(crate) use State::{
-
 	ClearSettingsFileCache::Fn as ClearSettingsFileCache,
-
 	SettingsFileCache::Fn as SettingsFileCache,
-
 	SettingsFileCacheTTLMilliseconds::Const as SettingsFileCacheTTLMilliseconds,
 };

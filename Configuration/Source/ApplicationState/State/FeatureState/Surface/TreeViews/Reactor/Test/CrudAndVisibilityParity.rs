@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -15,7 +14,6 @@ fn Fn() {
 			State
 				.AddOrUpdate(
 					Identifier.to_string(),
-
 					View(Identifier, Some(Identifier)),
 				)
 				.await;
@@ -33,7 +31,6 @@ fn Fn() {
 
 		assert_eq!(
 			State.Get("beta").and_then(|View| View.Title),
-
 			Some("beta".to_string())
 		);
 
@@ -46,7 +43,6 @@ fn Fn() {
 		for Identifier in ["alpha", "beta", "gamma"] {
 			assert_eq!(
 				All.get(Identifier).and_then(|View| View.Title.clone()),
-
 				Some(Identifier.to_string())
 			);
 		}
@@ -61,7 +57,6 @@ fn Fn() {
 
 		assert_eq!(
 			State.Get("alpha").and_then(|View| View.Title),
-
 			Some("alpha".to_string())
 		);
 
@@ -72,7 +67,6 @@ fn Fn() {
 
 		assert_eq!(
 			State.Get("beta").and_then(|View| View.Title),
-
 			Some("Beta Renamed".to_string())
 		);
 
@@ -119,7 +113,6 @@ fn Fn() {
 
 		assert_eq!(
 			Clone.Get("delta").and_then(|View| View.Title),
-
 			Some("Delta".to_string())
 		);
 
@@ -146,19 +139,13 @@ fn Fn() {
 	});
 }
 
-fn View(Identifier:&str, Title:Option<&str>) -> TreeViewStateDTO {
-
+fn View(Identifier: &str, Title: Option<&str>) -> TreeViewStateDTO {
 	let mut View = TreeViewStateDTO::New(
 		Identifier.to_string(),
-
 		None,
-
 		Some("cocoon-main".to_string()),
-
 		false,
-
 		false,
-
 		false,
 	)
 	.expect("tree view DTO");

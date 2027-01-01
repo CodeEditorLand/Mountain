@@ -16,9 +16,9 @@
 //! ## Compile time versus runtime
 //!
 //! Cargo features decide what code is compiled: `ReactorCommands` compiles the
-//! file slice, `ReactorDomainCommands` the domain slice. With a slice on, all of
-//! its descriptor-backed native implementations are compiled and registered, so
-//! the default plan selects `Route::Native` for every row. A runtime plan
+//! file slice, `ReactorDomainCommands` the domain slice. With a slice on, all
+//! of its descriptor-backed native implementations are compiled and registered,
+//! so the default plan selects `Route::Native` for every row. A runtime plan
 //! decides which compiled implementation is used and automatically selects the
 //! declared fallback when a capability is absent; it never synthesizes missing
 //! code.

@@ -3,14 +3,13 @@
 /// The signature URL and core-translation `(locale, url)` assets of one raw
 /// registry row's `files` map (or top-level `signature`).
 pub(in crate::ExtensionManagement::Gallery) fn Fn(
-	Row:&Value,
+	Row: &Value,
 ) -> (String, Vec<(String, String)>) {
-
 	let mut Signature = String::new();
 
-	let mut Translations:Vec<(String, String)> = Vec::new();
+	let mut Translations: Vec<(String, String)> = Vec::new();
 
-	let URL_Of = |Each:&Value| {
+	let URL_Of = |Each: &Value| {
 		Each.as_str().map(str::to_string).or_else(|| {
 			Each.get("source").and_then(Value::as_str).map(str::to_string)
 		})
@@ -32,7 +31,6 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 				Signature = URL;
 			} else if let Some(Locale) =
 				Key.strip_prefix("Microsoft.VisualStudio.Code.Translation.")
-
 			{
 				Translations.push((Locale.to_uppercase(), URL));
 			}

@@ -23,18 +23,18 @@
 /// Returns `Err(String)` when the path argument is missing or not a JSON
 /// string, or when `Reader::ReadFile` fails.
 pub async fn Fn(
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	let path = Arguments
 		.get(0)
 		.ok_or("Missing file path".to_string())?
 		.as_str()
 		.ok_or("File path must be a string".to_string())?;
 
-	let provider:Arc<dyn Reader::ContractReader> = RunTime.Environment.Require();
+	let provider: Arc<dyn Reader::ContractReader> =
+		RunTime.Environment.Require();
 
 	let content = M!(provider
 		.ReadFile(&PathBuf::from(path))
@@ -49,9 +49,10 @@ pub async fn Fn(
 use std::{path::PathBuf, sync::Arc};
 
 use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
-
-use Common::{Environment::Requires::EnvironmentRequires as _, FileSystem::Reader};
-
+use Common::{
+	Environment::Requires::EnvironmentRequires as _,
+	FileSystem::Reader,
+};
 use serde_json::{Value, json};
 
 use crate::{

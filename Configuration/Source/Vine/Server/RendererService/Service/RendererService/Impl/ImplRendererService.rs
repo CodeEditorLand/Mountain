@@ -19,7 +19,6 @@
 
 #[tonic::async_trait]
 impl RendererServiceTrait for ServiceRendererService {
-
 	type OpenStreamStream =
 		Pin<Box<dyn Stream<Item = Result<Envelope, Status>> + Send + 'static>>;
 
@@ -31,7 +30,7 @@ impl RendererServiceTrait for ServiceRendererService {
 	async fn call(
 		&self,
 
-		request:Request<GenericRequest>,
+		request: Request<GenericRequest>,
 	) -> Result<Response<GenericResponse>, Status> {
 		let RequestData = request.into_inner();
 
@@ -46,7 +45,7 @@ impl RendererServiceTrait for ServiceRendererService {
 	async fn notify(
 		&self,
 
-		request:Request<GenericNotification>,
+		request: Request<GenericNotification>,
 	) -> Result<Response<Empty>, Status> {
 		let Notification = request.into_inner();
 
@@ -65,7 +64,7 @@ impl RendererServiceTrait for ServiceRendererService {
 	async fn cancel(
 		&self,
 
-		request:Request<CancelOperationRequest>,
+		request: Request<CancelOperationRequest>,
 	) -> Result<Response<Empty>, Status> {
 		let RequestID = request.into_inner().request_identifier_to_cancel;
 
@@ -81,9 +80,7 @@ impl RendererServiceTrait for ServiceRendererService {
 
 				dev_log!(
 					"grpc",
-
 					"[RendererService] Cancelled operation {}",
-
 					RequestID
 				);
 			},
@@ -91,7 +88,6 @@ impl RendererServiceTrait for ServiceRendererService {
 			None => {
 				dev_log!(
 					"grpc",
-
 					"warn: [RendererService] Cannot cancel operation {}: not \
 					 found (may have already completed)",
 					RequestID
@@ -106,7 +102,7 @@ impl RendererServiceTrait for ServiceRendererService {
 	async fn open_stream(
 		&self,
 
-		request:Request<tonic::Streaming<Envelope>>,
+		request: Request<tonic::Streaming<Envelope>>,
 	) -> Result<Response<Self::OpenStreamStream>, Status> {
 		let ChannelID = self.NextChannelID.fetch_add(1, Ordering::Relaxed);
 
@@ -114,15 +110,16 @@ impl RendererServiceTrait for ServiceRendererService {
 			ServiceConfig::StreamBuffer::Const,
 		);
 
-		let Connection = Arc::new(RendererConnection::ContractRendererConnection {
-			ChannelID,
+		let Connection =
+			Arc::new(RendererConnection::ContractRendererConnection {
+				ChannelID,
 
-			ActiveOperations:Arc::new(BBTreeMap::new()),
+				ActiveOperations: Arc::new(BBTreeMap::new()),
 
-			Outbound:Some(OutTx),
+				Outbound: Some(OutTx),
 
-			WatchFilter:None,
-		});
+				WatchFilter: None,
+			});
 
 		self.Connections.write().insert(ChannelID, Connection.clone());
 
@@ -130,27 +127,25 @@ impl RendererServiceTrait for ServiceRendererService {
 
 		dev_log!(
 			"grpc",
-
 			"[RendererService] open_stream channel_id={}",
-
 			ChannelID
 		);
 
 		SpawnRendererReadPump::Fn(
 			self.clone(),
-
 			Connection,
-
 			request.into_inner(),
 		);
 
-		Ok(Response::new(Box::pin(ConnectionStream::ContractConnectionStream {
-			Inner:tokio_stream::wrappers::ReceiverStream::new(OutRx),
+		Ok(Response::new(Box::pin(
+			ConnectionStream::ContractConnectionStream {
+				Inner: tokio_stream::wrappers::ReceiverStream::new(OutRx),
 
-			Service:self.clone(),
+				Service: self.clone(),
 
-			ChannelID,
-		})))
+				ChannelID,
+			},
+		)))
 	}
 
 	/// Opens a server-streaming event subscription filtered by the
@@ -158,7 +153,7 @@ impl RendererServiceTrait for ServiceRendererService {
 	async fn watch(
 		&self,
 
-		request:Request<GenericNotification>,
+		request: Request<GenericNotification>,
 	) -> Result<Response<Self::WatchStream>, Status> {
 		let Notification = request.into_inner();
 
@@ -166,13 +161,11 @@ impl RendererServiceTrait for ServiceRendererService {
 		{
 			return Err(Status::invalid_argument(format!(
 				"Method name exceeds maximum length of {} characters",
-
 				ServiceConfig::MaxMethodNameLength::Const
 			)));
 		}
 
 		if Notification.parameter.len()
-
 			> ServiceConfig::MaxParameterBytes::Const
 		{
 			return Err(Status::resource_exhausted(
@@ -192,15 +185,16 @@ impl RendererServiceTrait for ServiceRendererService {
 			ServiceConfig::WatchBuffer::Const,
 		);
 
-		let Connection = Arc::new(RendererConnection::ContractRendererConnection {
-			ChannelID,
+		let Connection =
+			Arc::new(RendererConnection::ContractRendererConnection {
+				ChannelID,
 
-			ActiveOperations:Arc::new(BBTreeMap::new()),
+				ActiveOperations: Arc::new(BBTreeMap::new()),
 
-			Outbound:Some(OutTx),
+				Outbound: Some(OutTx),
 
-			WatchFilter:Some(Filter.clone()),
-		});
+				WatchFilter: Some(Filter.clone()),
+			});
 
 		self.Connections.write().insert(ChannelID, Connection);
 
@@ -208,21 +202,20 @@ impl RendererServiceTrait for ServiceRendererService {
 
 		dev_log!(
 			"grpc",
-
 			"[RendererService] watch channel_id={} filter={}",
-
 			ChannelID,
-
 			Filter
 		);
 
-		Ok(Response::new(Box::pin(ConnectionStream::ContractConnectionStream {
-			Inner:tokio_stream::wrappers::ReceiverStream::new(OutRx),
+		Ok(Response::new(Box::pin(
+			ConnectionStream::ContractConnectionStream {
+				Inner: tokio_stream::wrappers::ReceiverStream::new(OutRx),
 
-			Service:self.clone(),
+				Service: self.clone(),
 
-			ChannelID,
-		})))
+				ChannelID,
+			},
+		)))
 	}
 }
 
@@ -232,9 +225,7 @@ use std::{
 };
 
 use futures_util::Stream;
-
 use tonic::{Request, Response, Status};
-
 use Vine::Generated::{
 	CancelOperationRequest,
 	Empty,
@@ -244,6 +235,7 @@ use Vine::Generated::{
 	GenericResponse,
 	renderer_service_server::RendererService as RendererServiceTrait,
 };
+use bbtree::BBTreeMap;
 
 use super::super::{
 	super::{
@@ -255,7 +247,4 @@ use super::super::{
 	},
 	ServiceRendererService,
 };
-
 use crate::dev_log;
-
-use bbtree::BBTreeMap;

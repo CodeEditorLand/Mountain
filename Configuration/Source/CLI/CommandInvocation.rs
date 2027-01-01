@@ -16,10 +16,9 @@
 /// One workbench command invocation requested on the command line.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct CLICommandInvocationRow {
-
 	/// Workbench command identifier (`workbench.action.closeAllEditors`, ...).
-	pub ID:String,
+	pub ID: String,
 
 	/// JSON texts of the command arguments, in argv order.
-	pub Arguments:Vec<String>,
+	pub Arguments: Vec<String>,
 }

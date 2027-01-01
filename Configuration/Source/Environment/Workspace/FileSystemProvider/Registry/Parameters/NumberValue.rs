@@ -1,8 +1,7 @@
 //! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Parameters::NumberValue: leaf
 
 /// Reads a number, numeric string, or `{ "value": ... }` wrapper as `u64`.
-pub(crate) fn Fn(Raw:&Value) -> Option<u64> {
-
+pub(crate) fn Fn(Raw: &Value) -> Option<u64> {
 	match Raw {
 		Value::Number(Number) => Number.as_u64(),
 
@@ -14,15 +13,10 @@ pub(crate) fn Fn(Raw:&Value) -> Option<u64> {
 	}
 }
 
-
 use once_cell::sync::Lazy;
-
 use parking_lot::RwLock;
-
 use serde_json::{Value, json};
 
 use crate::dev_log;
-
 use super::super::State::Registry::Const as Registry;
-
 use self::Fn as NumberValue;

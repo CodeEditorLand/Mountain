@@ -1,5 +1,4 @@
 impl AdvancedFeaturesFeatures {
-
 	/// Add `participant` to `session_id` once (duplicates are ignored) and
 	/// refresh `last_activity`.
 	///
@@ -10,9 +9,9 @@ impl AdvancedFeaturesFeatures {
 	pub async fn AddParticipant(
 		&self,
 
-		session_id:&str,
+		session_id: &str,
 
-		participant:String,
+		participant: String,
 	) -> Result<(), String> {
 		if self
 			.collaboration_sessions
@@ -24,15 +23,12 @@ impl AdvancedFeaturesFeatures {
 
 					dev_log!(
 						"lifecycle",
-
 						"Participant added to session: {}",
-
 						session_id
 					);
 				}
 			})
 			.is_none()
-
 		{
 			return Err(format!("Session not found: {}", session_id));
 		}

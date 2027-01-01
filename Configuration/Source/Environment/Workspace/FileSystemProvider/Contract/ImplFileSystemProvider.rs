@@ -2,18 +2,17 @@
 
 #[async_trait]
 impl FileSystem::Provider::ContractProviderTrait for MountainEnvironment {
-
 	/// Records the extension provider for `Scheme` in the registry.
 	async fn RegisterFileSystemProvider(
 		&self,
 
-		Scheme:String,
+		Scheme: String,
 
-		ProviderHandle:u32,
+		ProviderHandle: u32,
 
-		SideCarIdentifier:String,
+		SideCarIdentifier: String,
 
-		Options:Option<Value>,
+		Options: Option<Value>,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		let OptionsValue = Options.unwrap_or(Value::Null);
 
@@ -26,7 +25,6 @@ impl FileSystem::Provider::ContractProviderTrait for MountainEnvironment {
 			.get("isReadonly")
 			.and_then(Value::as_bool)
 			.unwrap_or(false)
-
 		{
 			Capabilities |= Registry::Constants::CapabilityReadonly::Const;
 		}
@@ -35,7 +33,6 @@ impl FileSystem::Provider::ContractProviderTrait for MountainEnvironment {
 			.get("isCaseSensitive")
 			.and_then(Value::as_bool)
 			.unwrap_or(false)
-
 		{
 			Capabilities |=
 				Registry::Constants::CapabilityPathCaseSensitive::Const;
@@ -53,21 +50,16 @@ impl FileSystem::Provider::ContractProviderTrait for MountainEnvironment {
 
 		Registry::Lookup::RegisterWithExtension::Fn(
 			&Scheme,
-
 			u64::from(ProviderHandle),
-
 			Capabilities,
-
 			ReadOnlyMessage,
-
 			&SideCarIdentifier,
-
 			ExtensionIdentifier,
 		)
 		.map(|_| ())
 		.map_err(|Reason| {
 			Error_Common::ErrorCommon::InvalidArgument {
-				ArgumentName:"Scheme".to_string(),
+				ArgumentName: "Scheme".to_string(),
 
 				Reason,
 			}
@@ -78,7 +70,7 @@ impl FileSystem::Provider::ContractProviderTrait for MountainEnvironment {
 	async fn UnregisterFileSystemProvider(
 		&self,
 
-		Scheme:String,
+		Scheme: String,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		let _ = Registry::Lookup::UnregisterByScheme::Fn(&Scheme);
 
@@ -86,11 +78,13 @@ impl FileSystem::Provider::ContractProviderTrait for MountainEnvironment {
 	}
 
 	/// Reads the resource at `URI`, bridging non-`file` schemes.
-	async fn ReadFile(&self, URI:Url) -> Result<Vec<u8>, Error_Common::ErrorCommon> {
+	async fn ReadFile(
+		&self,
+		URI: Url,
+	) -> Result<Vec<u8>, Error_Common::ErrorCommon> {
 		if URI.scheme() == "file" {
 			return ReadOperations::ReadFileImpl::Fn(
 				self,
-
 				&LocalPathOfURL(&URI)?,
 			)
 			.await;
@@ -98,7 +92,6 @@ impl FileSystem::Provider::ContractProviderTrait for MountainEnvironment {
 
 		Bridge::ReadFile::Fn(
 			&RequireRegistration(URI.scheme(), "URI")?,
-
 			ResourceOfURL(&URI),
 		)
 		.await
@@ -109,22 +102,18 @@ impl FileSystem::Provider::ContractProviderTrait for MountainEnvironment {
 	async fn WriteFile(
 		&self,
 
-		URI:Url,
+		URI: Url,
 
-		Content:Vec<u8>,
+		Content: Vec<u8>,
 
-		Options:Value,
+		Options: Value,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		if URI.scheme() == "file" {
 			return WriteOperations::WriteFileImpl::Fn(
 				self,
-
 				&LocalPathOfURL(&URI)?,
-
 				Content,
-
 				true,
-
 				true,
 			)
 			.await;
@@ -138,11 +127,8 @@ impl FileSystem::Provider::ContractProviderTrait for MountainEnvironment {
 
 		Bridge::WriteFile::Fn(
 			&RequireRegistration(URI.scheme(), "URI")?,
-
 			ResourceOfURL(&URI),
-
 			Content,
-
 			json!({ "create": Create, "overwrite": Overwrite }),
 		)
 		.await
@@ -150,11 +136,13 @@ impl FileSystem::Provider::ContractProviderTrait for MountainEnvironment {
 	}
 
 	/// Returns metadata for `URI`, bridging non-`file` schemes.
-	async fn Stat(&self, URI:Url) -> Result<Stat::DTOStat, Error_Common::ErrorCommon> {
+	async fn Stat(
+		&self,
+		URI: Url,
+	) -> Result<Stat::DTOStat, Error_Common::ErrorCommon> {
 		if URI.scheme() == "file" {
 			return ReadOperations::StatFileImpl::Fn(
 				self,
-
 				&LocalPathOfURL(&URI)?,
 			)
 			.await;
@@ -173,12 +161,11 @@ impl FileSystem::Provider::ContractProviderTrait for MountainEnvironment {
 	async fn ReadDirectory(
 		&self,
 
-		URI:Url,
+		URI: Url,
 	) -> Result<Vec<(String, u8)>, Error_Common::ErrorCommon> {
 		if URI.scheme() == "file" {
 			return Ok(ReadOperations::ReadDirectoryImpl::Fn(
 				self,
-
 				&LocalPathOfURL(&URI)?,
 			)
 			.await?
@@ -189,7 +176,6 @@ impl FileSystem::Provider::ContractProviderTrait for MountainEnvironment {
 
 		Bridge::ReadDirectory::Fn(
 			&RequireRegistration(URI.scheme(), "URI")?,
-
 			ResourceOfURL(&URI),
 		)
 		.await
@@ -197,13 +183,14 @@ impl FileSystem::Provider::ContractProviderTrait for MountainEnvironment {
 	}
 
 	/// Creates the directory at `URI`, creating ancestors.
-	async fn CreateDirectory(&self, URI:Url) -> Result<(), Error_Common::ErrorCommon> {
+	async fn CreateDirectory(
+		&self,
+		URI: Url,
+	) -> Result<(), Error_Common::ErrorCommon> {
 		if URI.scheme() == "file" {
 			return WriteOperations::CreateDirectoryImpl::Fn(
 				self,
-
 				&LocalPathOfURL(&URI)?,
-
 				true,
 			)
 			.await;
@@ -211,9 +198,7 @@ impl FileSystem::Provider::ContractProviderTrait for MountainEnvironment {
 
 		Bridge::CreateDirectory::Fn(
 			&RequireRegistration(URI.scheme(), "URI")?,
-
 			ResourceOfURL(&URI),
-
 			true,
 		)
 		.await
@@ -224,9 +209,9 @@ impl FileSystem::Provider::ContractProviderTrait for MountainEnvironment {
 	async fn Delete(
 		&self,
 
-		URI:Url,
+		URI: Url,
 
-		Options:Value,
+		Options: Value,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		let Recursive =
 			Options.get("recursive").and_then(Value::as_bool).unwrap_or(true);
@@ -237,11 +222,8 @@ impl FileSystem::Provider::ContractProviderTrait for MountainEnvironment {
 		if URI.scheme() == "file" {
 			return WriteOperations::DeleteImpl::Fn(
 				self,
-
 				&LocalPathOfURL(&URI)?,
-
 				Recursive,
-
 				UseTrash,
 			)
 			.await;
@@ -249,9 +231,7 @@ impl FileSystem::Provider::ContractProviderTrait for MountainEnvironment {
 
 		Bridge::Delete::Fn(
 			&RequireRegistration(URI.scheme(), "URI")?,
-
 			ResourceOfURL(&URI),
-
 			json!({ "recursive": Recursive, "useTrash": UseTrash }),
 		)
 		.await
@@ -262,20 +242,18 @@ impl FileSystem::Provider::ContractProviderTrait for MountainEnvironment {
 	async fn Rename(
 		&self,
 
-		Source:Url,
+		Source: Url,
 
-		Target:Url,
+		Target: Url,
 
-		Options:Value,
+		Options: Value,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		let Overwrite =
 			Options.get("overwrite").and_then(Value::as_bool).unwrap_or(false);
 
 		let Scheme = ResolveSchemePair(
 			"rename",
-
 			URLScheme(&Source),
-
 			URLScheme(&Target),
 		)?;
 
@@ -287,11 +265,8 @@ impl FileSystem::Provider::ContractProviderTrait for MountainEnvironment {
 
 				WriteOperations::RenameImpl::Fn(
 					self,
-
 					&SourcePath,
-
 					&TargetPath,
-
 					Overwrite,
 				)
 				.await
@@ -300,11 +275,8 @@ impl FileSystem::Provider::ContractProviderTrait for MountainEnvironment {
 			Some(Scheme) => {
 				Bridge::Rename::Fn(
 					&RequireRegistration(&Scheme, "Source")?,
-
 					ResourceOfURL(&Source),
-
 					ResourceOfURL(&Target),
-
 					json!({ "overwrite": Overwrite }),
 				)
 				.await
@@ -317,11 +289,11 @@ impl FileSystem::Provider::ContractProviderTrait for MountainEnvironment {
 	async fn Copy(
 		&self,
 
-		Source:Url,
+		Source: Url,
 
-		Target:Url,
+		Target: Url,
 
-		Options:Value,
+		Options: Value,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		let Overwrite =
 			Options.get("overwrite").and_then(Value::as_bool).unwrap_or(false);
@@ -337,11 +309,8 @@ impl FileSystem::Provider::ContractProviderTrait for MountainEnvironment {
 
 				WriteOperations::CopyImpl::Fn(
 					self,
-
 					&SourcePath,
-
 					&TargetPath,
-
 					Overwrite,
 				)
 				.await
@@ -350,11 +319,8 @@ impl FileSystem::Provider::ContractProviderTrait for MountainEnvironment {
 			Some(Scheme) => {
 				Bridge::Copy::Fn(
 					&RequireRegistration(&Scheme, "Source")?,
-
 					ResourceOfURL(&Source),
-
 					ResourceOfURL(&Target),
-
 					json!({ "overwrite": Overwrite }),
 				)
 				.await
@@ -375,11 +341,8 @@ use Common::{
 		Writer,
 	},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use url::Url;
 
 use super::super::{

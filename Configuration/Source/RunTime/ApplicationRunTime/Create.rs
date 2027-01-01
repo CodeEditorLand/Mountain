@@ -10,12 +10,11 @@
 //! - Infallible: neither handle is validated.
 
 impl RunTimeApplicationRunTime {
-
 	/// Creates a new runtime instance with the given scheduler and environment.
 	pub fn Create(
-		Scheduler:Arc<Scheduler>,
+		Scheduler: Arc<Scheduler>,
 
-		Environment:Arc<MountainEnvironment>,
+		Environment: Arc<MountainEnvironment>,
 	) -> Self {
 		dev_log!("lifecycle", "new Echo-based instance created");
 
@@ -28,5 +27,4 @@ use std::sync::Arc;
 use Echo::Scheduler::EchoScheduler as Scheduler;
 
 use super::RunTimeApplicationRunTime;
-
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

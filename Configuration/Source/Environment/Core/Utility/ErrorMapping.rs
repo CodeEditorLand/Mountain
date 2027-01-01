@@ -22,13 +22,12 @@
 ///
 /// Panics when the mutex is poisoned.
 pub(crate) fn WithParkingLotMutex<T, F, R>(
-	mutex:&parking_lot::Mutex<T>,
+	mutex: &parking_lot::Mutex<T>,
 
-	f:F,
+	f: F,
 ) -> R
 where
 	F: FnOnce(&mut T) -> R, {
-
 	let mut guard = mutex.lock();
 
 	f(&mut guard)

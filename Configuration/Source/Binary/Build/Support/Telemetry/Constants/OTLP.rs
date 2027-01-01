@@ -14,8 +14,7 @@
 //! - Governs only the OTLP pipe.
 
 /// Per-tier OTLP enable flag from the compile-time `Emit` environment variable.
-pub const Const:&str = match option_env!("Emit") {
-
+pub const Const: &str = match option_env!("Emit") {
 	Some(Value) => Value,
 
 	None => "false",

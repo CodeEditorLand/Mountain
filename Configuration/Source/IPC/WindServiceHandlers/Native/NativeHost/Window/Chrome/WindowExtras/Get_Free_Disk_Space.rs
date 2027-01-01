@@ -7,14 +7,13 @@
 /// # Errors
 ///
 /// Returns `Err` when `sysinfo` cannot list disks.
-pub fn Fn(Arguments:&[Value]) -> Result<Value, String> {
-
+pub fn Fn(Arguments: &[Value]) -> Result<Value, String> {
 	let Path = ArgString(Arguments, 0);
 
 	let Disks =
 		M!((sysinfo::Disks::new_with_refreshed_list()) |> Context("disks"))?;
 
-	let mut Best:Option<(usize, u64)> = None;
+	let mut Best: Option<(usize, u64)> = None;
 
 	for Disk in &Disks {
 		let Mount = Disk.mount_point().to_string_lossy().to_string();

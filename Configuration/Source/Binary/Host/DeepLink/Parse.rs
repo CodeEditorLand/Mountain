@@ -4,14 +4,14 @@
 //!
 //! - `Target::Enum`: either `Path(PathBuf)` (a file, directory or workspace
 //!   file) or `URI(String)` (any `scheme://...` token, including `file://`).
-//! - `Split::Fn(<Argv>) -> Outcome::ParseOutcomeRowType`: walks the full argv (`Argv[0]` is
-//!   the program name). It keeps the program name, the `Open` verb, every flag
-//!   and every flag's value tokens (per `CLI::FlagValue::Kind`: `--Folder`,
-//!   `--user-data-dir`, `--Goto`, `--Diff`, `--Merge`, `--Command`,
-//!   `--ExtensionTestsPath`, ...) in `CLIArgs` for clap, and extracts positional
-//!   URI/path-shaped tokens into `Targets`. Tokens that
-//!   are neither flags nor path-shaped stay in `CLIArgs` so clap still reports
-//!   an unknown verb.
+//! - `Split::Fn(<Argv>) -> Outcome::ParseOutcomeRowType`: walks the full argv
+//!   (`Argv[0]` is the program name). It keeps the program name, the `Open`
+//!   verb, every flag and every flag's value tokens (per
+//!   `CLI::FlagValue::Kind`: `--Folder`, `--user-data-dir`, `--Goto`, `--Diff`,
+//!   `--Merge`, `--Command`, `--ExtensionTestsPath`, ...) in `CLIArgs` for
+//!   clap, and extracts positional URI/path-shaped tokens into `Targets`.
+//!   Tokens that are neither flags nor path-shaped stay in `CLIArgs` so clap
+//!   still reports an unknown verb.
 //! - `Forwarded::Fn(<Args>) -> Vec<Target::Enum>`: parses argv forwarded by a
 //!   second instance (`Args` excludes the program name). Flags and `Open` are
 //!   dropped; values of `--Folder` / `-F` / `--Workspace` are extracted as
@@ -54,5 +54,4 @@ pub mod Targets;
 pub mod Paths;
 
 pub use Targets::*;
-
 pub use Paths::*;

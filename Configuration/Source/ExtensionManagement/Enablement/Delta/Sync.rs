@@ -2,8 +2,7 @@
 
 /// Diff the current disabled set against what the extension host holds and
 /// send the matching `$deltaExtensions`.
-pub fn Fn(Environment:&MountainEnvironment) {
-
+pub fn Fn(Environment: &MountainEnvironment) {
 	let New = Disabled::Fn(Environment);
 
 	let Old = match Applied::Const.lock() {
@@ -22,9 +21,9 @@ pub fn Fn(Environment:&MountainEnvironment) {
 		return;
 	}
 
-	let mut ToRemove:Vec<Value> = Vec::new();
+	let mut ToRemove: Vec<Value> = Vec::new();
 
-	let mut ToAdd:Vec<Value> = Vec::new();
+	let mut ToAdd: Vec<Value> = Vec::new();
 
 	for ID in &New {
 		if !Old.contains(ID) {
@@ -76,7 +75,6 @@ use Common::{
 	Storage,
 	Storage::Provider::StorageProviderTrait as _,
 };
-
 use serde_json::{Value, json};
 
 use crate::{

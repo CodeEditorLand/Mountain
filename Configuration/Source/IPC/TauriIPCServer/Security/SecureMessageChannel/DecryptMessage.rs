@@ -1,5 +1,4 @@
 impl SecuritySecureMessageChannel {
-
 	/// Verifies the HMAC, decrypts the ciphertext and deserialises the message.
 	///
 	/// # Errors
@@ -8,7 +7,7 @@ impl SecuritySecureMessageChannel {
 	pub fn DecryptMessage(
 		&self,
 
-		encrypted:&EncryptedMessage,
+		encrypted: &EncryptedMessage,
 	) -> Result<TauriIPCMessage, String> {
 		crate::IPC::TauriIPCServer::DecryptMessage::Fn(self, encrypted)
 	}

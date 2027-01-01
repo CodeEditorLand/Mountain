@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `AcquireAnonymous(Arguments)`: registers one anonymous client lease for the
-//!   caller-generated `clientId` (default github.com endpoints, no token); a
-//!   duplicate lease is refused as a channel error; answers `null`.
+//! - `AcquireAnonymous(Arguments)`: registers one anonymous client lease for
+//!   the caller-generated `clientId` (default github.com endpoints, no token);
+//!   a duplicate lease is refused as a channel error; answers `null`.
 //! - `AcquireClient(Arguments, Environment)`: resolves the caller's
 //!   authorization context through the existing authentication owner
 //!   (`Common::Authentication::ContractAuthentication::GetSessions` with
@@ -12,21 +12,21 @@
 //!   REST/GraphQL endpoints) and answers the upstream `ClientResponse` tuple
 //!   `[{ type: 'success', value: <resolved authorization> }, null]`; a
 //!   resolution failure answers the upstream error tuple.
-//! - `ReleaseClient(Arguments)` / `CancelRequest(Arguments)`: drop one lease and
-//!   flag one pending request as cancelled; both answer `null`.
-//! - `Request(Arguments)`: executes one `ApiRequestMessage` tuple
-//!   `[envelope, bodyText]` for target `rest`, `graphql` or `rawContent` and
-//!   answers the upstream `ApiResponseMessage` tuple `[success, bodyText]` or
-//!   the serialized error tuple. Targets `missionControl` and `connectors`
-//!   have no Land endpoint and answer a typed `validation` error instead of a
-//!   fake success.
+//! - `ReleaseClient(Arguments)` / `CancelRequest(Arguments)`: drop one lease
+//!   and flag one pending request as cancelled; both answer `null`.
+//! - `Request(Arguments)`: executes one `ApiRequestMessage` tuple `[envelope,
+//!   bodyText]` for target `rest`, `graphql` or `rawContent` and answers the
+//!   upstream `ApiResponseMessage` tuple `[success, bodyText]` or the
+//!   serialized error tuple. Targets `missionControl` and `connectors` have no
+//!   Land endpoint and answer a typed `validation` error instead of a fake
+//!   success.
 //! - `ResolveClientWire` / `GetTokenWire`: serve the `githubCredentials`
-//!   channel methods from the same credential owner: `resolveClient` answers
-//!   `{ authorization, apiBaseUri, graphQlUri }` and `getToken` answers the
+//!   channel methods from the same credential owner: `resolveClient` answers `{
+//!   authorization, apiBaseUri, graphQlUri }` and `getToken` answers the
 //!   session access token (or `null` when no session exists).
-//! - `MUST` refuse GraphQL without a session, anonymous non-read REST
-//!   requests, raw-content non-text requests and paths that escape the
-//!   configured API endpoint (mechanism: `Result` with typed `Kind`).
+//! - `MUST` refuse GraphQL without a session, anonymous non-read REST requests,
+//!   raw-content non-text requests and paths that escape the configured API
+//!   endpoint (mechanism: `Result` with typed `Kind`).
 //! - `MUST` derive endpoints from the authorization server exactly like the
 //!   built-in GitHub authentication extension: github.com defaults
 //!   (`https://api.github.com`, `https://api.github.com/graphql`,
@@ -36,12 +36,12 @@
 //! - `MUST` serialize failures in the upstream GitHub wire error shape
 //!   (`request` with optional status code, status text, GraphQL errors and
 //!   response metadata, `timeout` with `requestDispatched`, `rateLimit` with
-//!   `retryAfterMs`, `cancelled`) so the stock renderer provider
-//!   deserializes them unchanged.
+//!   `retryAfterMs`, `cancelled`) so the stock renderer provider deserializes
+//!   them unchanged.
 //! - `MUST` reuse the shared outbound HTTP client
-//!   (`ExtensionManagement::Gallery::Transport::Client`); a `redirect: 'manual'`
-//!   request uses that owner's `NoRedirect` client, built from the same shared
-//!   builder configuration.
+//!   (`ExtensionManagement::Gallery::Transport::Client`); a `redirect:
+//!   'manual'` request uses that owner's `NoRedirect` client, built from the
+//!   same shared builder configuration.
 //! - `MUST` answer a `redirect: 'manual'` request without following the
 //!   redirect: when the response is one of 301/302/307/308 its text slot is the
 //!   validated `Location` target (an https URL without credentials), a missing
@@ -49,12 +49,12 @@
 //!   non-https or credentialed target is an `authorization` error. A GraphQL
 //!   request never accepts `manual` and only accepts the `application/json`
 //!   content type (mechanism: the target guard in `Execute`).
-//! - `MUST` answer a raw-content download with the upstream 1 MiB byte limit:
-//!   a larger body is a `responseTooLarge` error instead of a truncated or
+//! - `MUST` answer a raw-content download with the upstream 1 MiB byte limit: a
+//!   larger body is a `responseTooLarge` error instead of a truncated or
 //!   complete body (mechanism: `BoundedBody`).
-//! - `MUST` decode a GraphQL response `errors` array: a non-empty array
-//!   answers a `request` error carrying the `graphQLErrors`, the status code
-//!   and the response metadata, with the kind chosen like the stock
+//! - `MUST` decode a GraphQL response `errors` array: a non-empty array answers
+//!   a `request` error carrying the `graphQLErrors`, the status code and the
+//!   response metadata, with the kind chosen like the stock
 //!   `getGraphQLErrorKind` (mechanism: `GraphQLErrorsOf`/`GraphQLErrorKind`).
 //! - `MUST` answer the upstream `{ type: 'rateLimit', retryAfterMs }` tuple
 //!   when the server-directed cooldown (`Retry-After` or an exhausted
@@ -88,109 +88,107 @@
 /// One stored GitHub client lease.
 #[derive(Clone)]
 struct Lease {
-
-	/// The resolved authorization context for an account lease, `None` anonymous.
-	Authorization:Option<Value>,
+	/// The resolved authorization context for an account lease, `None`
+	/// anonymous.
+	Authorization: Option<Value>,
 
 	/// The session access token (empty for an anonymous lease).
-	Token:String,
+	Token: String,
 
 	/// The normalized REST API base URI.
-	ApiBaseUri:String,
+	ApiBaseUri: String,
 
 	/// The normalized GraphQL endpoint URI.
-	GraphQlUri:String,
+	GraphQlUri: String,
 
 	/// The raw-content base URI, when the endpoint set names one.
-	RawBaseUri:Option<String>,
+	RawBaseUri: Option<String>,
 }
 
 /// The process-wide lease table and pending-request cancellation flags.
 struct ServiceState {
+	Leases: BBTreeMap<String, Lease>,
 
-	Leases:BBTreeMap<String, Lease>,
-
-	Pending:BBTreeMap<String, Arc<AtomicBool>>,
+	Pending: BBTreeMap<String, Arc<AtomicBool>>,
 }
 
-/// One authorization context read from a `githubCredentials` or `acquireClient` call.
+/// One authorization context read from a `githubCredentials` or `acquireClient`
+/// call.
 struct AuthorizationRequest {
+	ProviderID: String,
 
-	ProviderID:String,
+	SessionID: String,
 
-	SessionID:String,
+	AccountID: Option<String>,
 
-	AccountID:Option<String>,
+	Scopes: Vec<String>,
 
-	Scopes:Vec<String>,
-
-	AuthorizationServer:Option<String>,
+	AuthorizationServer: Option<String>,
 }
 
 /// One resolved account credential.
 struct GatewayClient {
+	Authorization: Value,
 
-	Authorization:Value,
+	Token: String,
 
-	Token:String,
+	ApiBaseUri: String,
 
-	ApiBaseUri:String,
+	GraphQlUri: String,
 
-	GraphQlUri:String,
-
-	RawBaseUri:Option<String>,
+	RawBaseUri: Option<String>,
 }
 
 /// One typed GitHub request failure.
 struct GatewayError {
+	Message: String,
 
-	Message:String,
-
-	Kind:&'static str,
+	Kind: &'static str,
 }
 
 /// One HTTP send configuration.
 struct Ship {
+	Url: String,
 
-	Url:String,
+	Method: String,
 
-	Method:String,
+	Token: Option<String>,
 
-	Token:Option<String>,
+	Accept: Option<String>,
 
-	Accept:Option<String>,
+	Body: Option<String>,
 
-	Body:Option<String>,
+	Deadline: Option<f64>,
 
-	Deadline:Option<f64>,
+	OmitBody: bool,
 
-	OmitBody:bool,
-
-	ApiBase:Option<String>,
+	ApiBase: Option<String>,
 
 	/// Whether the shared client follows redirects for this request.
-	FollowRedirects:bool,
+	FollowRedirects: bool,
 
 	/// The upstream raw-content byte limit, when the response is size capped.
-	MaxBytes:Option<u64>,
+	MaxBytes: Option<u64>,
 
-	/// Whether the response is a GraphQL document whose `errors` array is decoded.
-	GraphQL:bool,
+	/// Whether the response is a GraphQL document whose `errors` array is
+	/// decoded.
+	GraphQL: bool,
 }
 
 /// The process-wide GitHub service state.
 fn State() -> &'static Mutex<ServiceState> {
-
-	static Shared:OnceLock<Mutex<ServiceState>> = OnceLock::new();
+	static Shared: OnceLock<Mutex<ServiceState>> = OnceLock::new();
 
 	Shared.get_or_init(|| {
-		Mutex::new(ServiceState { Leases:BBTreeMap::new(), Pending:BBTreeMap::new() })
+		Mutex::new(ServiceState {
+			Leases: BBTreeMap::new(),
+			Pending: BBTreeMap::new(),
+		})
 	})
 }
 
 /// Locks the service state, recovering a poisoned guard.
 fn Locked() -> MutexGuard<'static, ServiceState> {
-
 	match State().lock() {
 		Ok(Guard) => Guard,
 
@@ -199,8 +197,7 @@ fn Locked() -> MutexGuard<'static, ServiceState> {
 }
 
 /// Formats the upstream error response tuple for one typed request error.
-fn RequestErrorResponse(Message:&str, Kind:&str) -> Value {
-
+fn RequestErrorResponse(Message: &str, Kind: &str) -> Value {
 	json!([
 		{ "error": { "kind": Kind, "message": Message, "type": "request" }, "type": "error" },
 
@@ -209,20 +206,17 @@ fn RequestErrorResponse(Message:&str, Kind:&str) -> Value {
 }
 
 /// Formats the upstream error response tuple for one `GatewayError`.
-fn ErrorResponse(Error:&GatewayError) -> Value {
-
+fn ErrorResponse(Error: &GatewayError) -> Value {
 	RequestErrorResponse(&Error.Message, Error.Kind)
 }
 
 /// Formats the upstream serialized cancellation response tuple.
 fn CancelledResponse() -> Value {
-
 	json!([{ "error": { "type": "cancelled" }, "type": "error" }, null])
 }
 
 /// Formats the upstream serialized timeout response tuple.
-fn TimeoutResponse(RequestDispatched:bool) -> Value {
-
+fn TimeoutResponse(RequestDispatched: bool) -> Value {
 	json!([
 		{ "error": { "requestDispatched": RequestDispatched, "type": "timeout" }, "type": "error" },
 
@@ -231,8 +225,7 @@ fn TimeoutResponse(RequestDispatched:bool) -> Value {
 }
 
 /// Formats the upstream serialized rate-limit response tuple.
-fn RateLimitResponse(RetryAfterMs:f64) -> Value {
-
+fn RateLimitResponse(RetryAfterMs: f64) -> Value {
 	json!([
 		{ "error": { "retryAfterMs": RetryAfterMs, "type": "rateLimit" }, "type": "error" },
 
@@ -241,41 +234,34 @@ fn RateLimitResponse(RetryAfterMs:f64) -> Value {
 }
 
 /// The upstream byte limit for one raw-content download (1 MiB).
-const RawContentByteLimit:u64 = 1024 * 1024;
+const RawContentByteLimit: u64 = 1024 * 1024;
 
 /// The closed upstream GraphQL request priority values.
-const PRIORITIES:&[&str] = &[
+const PRIORITIES: &[&str] = &[
 	"mutationReconciliation",
-
 	"mutation",
-
 	"interactive",
-
 	"mergeGate",
-
 	"visible",
-
 	"background",
-
 	"enrichment",
 ];
 
 /// Formats one `request` error tuple carrying a status code, status text,
 /// GraphQL error list and response metadata when present.
 fn RequestFailureResponse(
-	Message:&str,
+	Message: &str,
 
-	Kind:&str,
+	Kind: &str,
 
-	StatusCode:Option<u16>,
+	StatusCode: Option<u16>,
 
-	StatusText:Option<&str>,
+	StatusText: Option<&str>,
 
-	GraphQLErrors:Option<&Value>,
+	GraphQLErrors: Option<&Value>,
 
-	ResponseMetadata:Option<&Value>,
+	ResponseMetadata: Option<&Value>,
 ) -> Value {
-
 	let mut Error = serde_json::Map::new();
 
 	Error.insert(String::from("type"), json!("request"));
@@ -297,11 +283,8 @@ fn RequestFailureResponse(
 	}
 
 	if let Some(ResponseMetadata) = ResponseMetadata {
-		Error.insert(
-			String::from("responseMetadata"),
-
-			ResponseMetadata.clone(),
-		);
+		Error
+			.insert(String::from("responseMetadata"), ResponseMetadata.clone());
 	}
 
 	json!([{ "error": Value::Object(Error), "type": "error" }, null])
@@ -310,25 +293,23 @@ fn RequestFailureResponse(
 /// Chooses the request error kind of a GraphQL error list like the stock
 /// `getGraphQLErrorKind`: rate-limit types, authorization types, not-found
 /// types, validation types and schema codes map to their kinds, else `server`.
-fn GraphQLErrorKind(Errors:&[Value]) -> &'static str {
-
-	let Types:Vec<String> = Errors
+fn GraphQLErrorKind(Errors: &[Value]) -> &'static str {
+	let Types: Vec<String> = Errors
 		.iter()
 		.filter_map(|Each| FieldText(Each, "type"))
 		.map(|Each| Each.to_ascii_uppercase())
 		.collect();
 
-	let Codes:Vec<String> = Errors
+	let Codes: Vec<String> = Errors
 		.iter()
 		.filter_map(|Each| {
-			Each
-				.get("extensions")
+			Each.get("extensions")
 				.and_then(|Extensions| FieldText(Extensions, "code"))
 		})
 		.map(|Each| Each.to_ascii_uppercase())
 		.collect();
 
-	let Has = |Wanted:&str| Types.iter().any(|Each| Each == Wanted);
+	let Has = |Wanted: &str| Types.iter().any(|Each| Each == Wanted);
 
 	if Has("RATE_LIMIT") || Has("RATE_LIMITED") {
 		return "rateLimit";
@@ -349,7 +330,6 @@ fn GraphQLErrorKind(Errors:&[Value]) -> &'static str {
 	if Codes.iter().any(|Each| {
 		matches!(
 			Each.as_str(),
-
 			"UNDEFINEDFIELD" | "ARGUMENTNOTACCEPTED" | "VARIABLEMISMATCH"
 		)
 	}) {
@@ -361,13 +341,12 @@ fn GraphQLErrorKind(Errors:&[Value]) -> &'static str {
 
 /// Reads the non-empty `errors` array of a GraphQL response body, with the
 /// upstream `GitHub GraphQL request failed: ...` message and the chosen kind.
-fn GraphQLErrorsOf(Body:&str) -> Option<(String, &'static str, Value)> {
-
+fn GraphQLErrorsOf(Body: &str) -> Option<(String, &'static str, Value)> {
 	let Ok(Parsed) = serde_json::from_str::<Value>(Body) else {
 		return None;
 	};
 
-	let Errors:Vec<Value> = Parsed
+	let Errors: Vec<Value> = Parsed
 		.get("errors")?
 		.as_array()?
 		.iter()
@@ -391,9 +370,7 @@ fn GraphQLErrorsOf(Body:&str) -> Option<(String, &'static str, Value)> {
 
 	Some((
 		format!("GitHub GraphQL request failed: {Summary}"),
-
 		GraphQLErrorKind(&Errors),
-
 		Value::Array(Errors),
 	))
 }
@@ -401,15 +378,12 @@ fn GraphQLErrorsOf(Body:&str) -> Option<(String, &'static str, Value)> {
 /// Validates the request `options` and `policy` fields against the upstream
 /// closed values; the host has no scheduler, cache or retry, so nothing else
 /// depends on them.
-fn PolicyValidate(Request:&Value) -> Result<(), GatewayError> {
+fn PolicyValidate(Request: &Value) -> Result<(), GatewayError> {
+	let Invalid =
+		|Message: String| GatewayError { Message, Kind: "validation" };
 
-	let Invalid = |Message:String| GatewayError {
-		Message,
-
-		Kind:"validation",
-	};
-
-	if let Some(Options) = Request.get("options").filter(|Each| !Each.is_null()) {
+	if let Some(Options) = Request.get("options").filter(|Each| !Each.is_null())
+	{
 		if let Some(Priority) = FieldText(Options, "priority") {
 			if !PRIORITIES.contains(&Priority) {
 				return Err(Invalid(String::from(
@@ -428,7 +402,9 @@ fn PolicyValidate(Request:&Value) -> Result<(), GatewayError> {
 			}
 		}
 
-		if let Some(Resource) = Policy.get("rateLimitResource").filter(|Each| !Each.is_null()) {
+		if let Some(Resource) =
+			Policy.get("rateLimitResource").filter(|Each| !Each.is_null())
+		{
 			if Resource != &json!("agents:sandbox") {
 				return Err(Invalid(String::from(
 					"GitHub request rate-limit resource is not supported",
@@ -443,12 +419,13 @@ fn PolicyValidate(Request:&Value) -> Result<(), GatewayError> {
 /// Resolves one `redirect: 'manual'` Location header against the request URL;
 /// a missing header or an invalid target is `malformedResponse`, a non-https or
 /// credentialed target is `authorization`.
-fn ManualRedirectTarget(Location:Option<&str>, RequestUrl:&str) -> Result<String, (String, &'static str)> {
-
+fn ManualRedirectTarget(
+	Location: Option<&str>,
+	RequestUrl: &str,
+) -> Result<String, (String, &'static str)> {
 	let Some(Location) = Location.filter(|Each| !Each.trim().is_empty()) else {
 		return Err((
 			String::from("GitHub API redirect was missing a Location header"),
-
 			"malformedResponse",
 		));
 	};
@@ -456,7 +433,6 @@ fn ManualRedirectTarget(Location:Option<&str>, RequestUrl:&str) -> Result<String
 	let Base = Url::parse(RequestUrl).map_err(|_| {
 		(
 			String::from("GitHub API redirect used an invalid target"),
-
 			"malformedResponse",
 		)
 	})?;
@@ -466,20 +442,16 @@ fn ManualRedirectTarget(Location:Option<&str>, RequestUrl:&str) -> Result<String
 		.map_err(|_| {
 			(
 				String::from("GitHub API redirect used an invalid target"),
-
 				"malformedResponse",
 			)
 		})?;
 
 	if Target.scheme() != "https"
 		|| !Target.username().is_empty()
-
 		|| Target.password().is_some()
-
 	{
 		return Err((
 			String::from("GitHub API redirect used an unsafe target"),
-
 			"authorization",
 		));
 	}
@@ -489,9 +461,11 @@ fn ManualRedirectTarget(Location:Option<&str>, RequestUrl:&str) -> Result<String
 
 /// Reads a response body up to `Maximum` bytes; a larger body is reported as
 /// `None` so the caller answers `responseTooLarge` instead of a truncated body.
-async fn BoundedBody(Response:reqwest::Response, Maximum:u64) -> Result<Option<String>, String> {
-
-	let mut Buffer:Vec<u8> = Vec::new();
+async fn BoundedBody(
+	Response: reqwest::Response,
+	Maximum: u64,
+) -> Result<Option<String>, String> {
+	let mut Buffer: Vec<u8> = Vec::new();
 
 	let mut Response = Response;
 
@@ -519,8 +493,12 @@ async fn BoundedBody(Response:reqwest::Response, Maximum:u64) -> Result<Option<S
 /// Computes the server-directed cooldown in milliseconds from the rate-limit
 /// headers, when the response names one: `Retry-After` seconds, or an exhausted
 /// `x-ratelimit-remaining: 0` with the `x-ratelimit-reset` epoch second.
-fn RateLimitCooldown(RetryAfterSeconds:Option<u64>, Remaining:Option<&str>, Reset:Option<&str>, NowMs:f64) -> Option<f64> {
-
+fn RateLimitCooldown(
+	RetryAfterSeconds: Option<u64>,
+	Remaining: Option<&str>,
+	Reset: Option<&str>,
+	NowMs: f64,
+) -> Option<f64> {
 	if let Some(Seconds) = RetryAfterSeconds {
 		return Some(Seconds as f64 * 1000.0);
 	}
@@ -536,7 +514,6 @@ fn RateLimitCooldown(RetryAfterSeconds:Option<u64>, Remaining:Option<&str>, Rese
 
 /// The current Unix time in milliseconds.
 fn NowMilliseconds() -> f64 {
-
 	std::time::SystemTime::now()
 		.duration_since(std::time::UNIX_EPOCH)
 		.map(|Each| Each.as_millis() as f64)
@@ -544,14 +521,12 @@ fn NowMilliseconds() -> f64 {
 }
 
 /// Returns the string field `Key` of a JSON object, when present and a string.
-fn FieldText<'a>(Object:&'a Value, Key:&str) -> Option<&'a str> {
-
+fn FieldText<'a>(Object: &'a Value, Key: &str) -> Option<&'a str> {
 	Object.get(Key).and_then(Value::as_str)
 }
 
 /// Reads the caller-generated `clientId` of request arguments.
-fn ClientIDOf(Arguments:&[Value], Wire:&str) -> Result<String, String> {
-
+fn ClientIDOf(Arguments: &[Value], Wire: &str) -> Result<String, String> {
 	Arguments
 		.first()
 		.and_then(|Each| FieldText(Each, "clientId"))
@@ -561,35 +536,40 @@ fn ClientIDOf(Arguments:&[Value], Wire:&str) -> Result<String, String> {
 }
 
 /// Reads one authorization context, refusing a missing provider or session id.
-fn AuthorizationOf(Value:&Value) -> Result<AuthorizationRequest, GatewayError> {
-
+fn AuthorizationOf(
+	Value: &Value,
+) -> Result<AuthorizationRequest, GatewayError> {
 	let ProviderID = FieldText(Value, "providerId")
 		.filter(|Each| !Each.is_empty())
 		.map(str::to_string)
-		.ok_or_else(|| GatewayError {
-			Message:String::from("GitHub authorization context is missing providerId"),
+		.ok_or_else(|| {
+			GatewayError {
+				Message: String::from(
+					"GitHub authorization context is missing providerId",
+				),
 
-			Kind:"validation",
+				Kind: "validation",
+			}
 		})?;
 
 	let SessionID = FieldText(Value, "sessionId")
 		.filter(|Each| !Each.is_empty())
 		.map(str::to_string)
-		.ok_or_else(|| GatewayError {
-			Message:String::from("GitHub authorization context is missing sessionId"),
+		.ok_or_else(|| {
+			GatewayError {
+				Message: String::from(
+					"GitHub authorization context is missing sessionId",
+				),
 
-			Kind:"validation",
+				Kind: "validation",
+			}
 		})?;
 
-	let Scopes:Vec<String> = Value
+	let Scopes: Vec<String> = Value
 		.get("scopes")
 		.and_then(Value::as_array)
 		.map(|Items| {
-			Items
-				.iter()
-				.filter_map(Value::as_str)
-				.map(str::to_string)
-				.collect()
+			Items.iter().filter_map(Value::as_str).map(str::to_string).collect()
 		})
 		.unwrap_or_default();
 
@@ -598,44 +578,40 @@ fn AuthorizationOf(Value:&Value) -> Result<AuthorizationRequest, GatewayError> {
 
 		SessionID,
 
-		AccountID:FieldText(Value, "accountId").map(str::to_string),
+		AccountID: FieldText(Value, "accountId").map(str::to_string),
 
 		Scopes,
 
-		AuthorizationServer:FieldText(Value, "authorizationServer").map(str::to_string),
+		AuthorizationServer: FieldText(Value, "authorizationServer")
+			.map(str::to_string),
 	})
 }
 
 /// Whether every requested scope is granted by the session (case-insensitive).
-fn ScopesMatch(Granted:&[String], Requested:&[String]) -> bool {
-
+fn ScopesMatch(Granted: &[String], Requested: &[String]) -> bool {
 	Requested.iter().all(|Wanted| {
-		Granted
-			.iter()
-			.any(|Each| Each.eq_ignore_ascii_case(Wanted))
+		Granted.iter().any(|Each| Each.eq_ignore_ascii_case(Wanted))
 	})
 }
 
-/// Normalizes one trusted HTTPS API base URI (no credentials, query or fragment).
-fn NormalizeReadApiBase(Text:&str) -> Result<String, GatewayError> {
+/// Normalizes one trusted HTTPS API base URI (no credentials, query or
+/// fragment).
+fn NormalizeReadApiBase(Text: &str) -> Result<String, GatewayError> {
+	let Invalid = || {
+		GatewayError {
+			Message: String::from("Invalid GitHub read API endpoint"),
 
-	let Invalid = || GatewayError {
-		Message:String::from("Invalid GitHub read API endpoint"),
-
-		Kind:"validation",
+			Kind: "validation",
+		}
 	};
 
 	let Parsed = Url::parse(Text).map_err(|_| Invalid())?;
 
 	if Parsed.scheme() != "https"
 		|| !Parsed.username().is_empty()
-
 		|| Parsed.password().is_some()
-
 		|| Parsed.query().is_some()
-
 		|| Parsed.fragment().is_some()
-
 	{
 		return Err(Invalid());
 	}
@@ -643,22 +619,21 @@ fn NormalizeReadApiBase(Text:&str) -> Result<String, GatewayError> {
 	Ok(Parsed.as_str().trim_end_matches('/').to_string())
 }
 
-/// Derives the GitHub endpoints for an optional enterprise authorization server.
+/// Derives the GitHub endpoints for an optional enterprise authorization
+/// server.
 fn DeriveEndpoints(
-	AuthorizationServer:Option<&str>,
+	AuthorizationServer: Option<&str>,
 ) -> Result<(String, String, Option<String>), GatewayError> {
-
 	let DotCom = || {
 		(
 			String::from("https://api.github.com"),
-
 			String::from("https://api.github.com/graphql"),
-
 			Some(String::from("https://raw.githubusercontent.com")),
 		)
 	};
 
-	let Some(Server) = AuthorizationServer.filter(|Each| !Each.is_empty()) else {
+	let Some(Server) = AuthorizationServer.filter(|Each| !Each.is_empty())
+	else {
 		return Ok(DotCom());
 	};
 
@@ -683,43 +658,37 @@ fn DeriveEndpoints(
 	if Host.ends_with(".ghe.com") {
 		return Ok((
 			format!("{Scheme}://api.{Host}"),
-
 			format!("{Scheme}://api.{Host}/graphql"),
-
 			None,
 		));
 	}
 
 	Ok((
 		format!("{Scheme}://{Host}/api/v3"),
-
 		format!("{Scheme}://{Host}/api/graphql"),
-
 		None,
 	))
 }
-
 
 /// Looks up the authorized session in the existing authentication owner.
 async fn SessionOf(
 	Request:&AuthorizationRequest,
 
 	Environment:&MountainEnvironment,
-) -> Result<Option<Common::Authentication::DTO::Session::AuthenticationSession::SessionAuthenticationSession>, GatewayError> {
-
+) -> Result<Option<Common::Authentication::DTO::Session::AuthenticationSession::SessionAuthenticationSession>, GatewayError>{
 	let Sessions = Environment
 		.GetSessions(
 			Request.ProviderID.clone(),
-
 			Request.Scopes.clone(),
-
 			Some(json!({ "silent": true })),
 		)
 		.await
-		.map_err(|Error| GatewayError {
-			Message:format!("GitHub session lookup failed: {Error}"),
+		.map_err(|Error| {
+			GatewayError {
+				Message: format!("GitHub session lookup failed: {Error}"),
 
-			Kind:"authentication",
+				Kind: "authentication",
+			}
 		})?;
 
 	Ok(Sessions.into_iter().find(|Each| Each.ID == Request.SessionID))
@@ -727,34 +696,39 @@ async fn SessionOf(
 
 /// Resolves one authorization context into a client lease credential.
 async fn ResolveAuthorization(
-	Request:&AuthorizationRequest,
+	Request: &AuthorizationRequest,
 
-	Environment:&MountainEnvironment,
+	Environment: &MountainEnvironment,
 ) -> Result<GatewayClient, GatewayError> {
-
 	let Some(Session) = SessionOf(Request, Environment).await? else {
 		return Err(GatewayError {
-			Message:String::from("GitHub session is not available"),
+			Message: String::from("GitHub session is not available"),
 
-			Kind:"authentication",
+			Kind: "authentication",
 		});
 	};
 
 	if let Some(AccountID) = &Request.AccountID {
 		if &Session.Account.ID != AccountID {
 			return Err(GatewayError {
-				Message:String::from("GitHub credential callback returned a different grant"),
+				Message: String::from(
+					"GitHub credential callback returned a different grant",
+				),
 
-				Kind:"authentication",
+				Kind: "authentication",
 			});
 		}
 	}
 
-	if !ScopesMatch(&Session.Scopes, &Request.Scopes) || Session.AccessToken.is_empty() {
+	if !ScopesMatch(&Session.Scopes, &Request.Scopes)
+		|| Session.AccessToken.is_empty()
+	{
 		return Err(GatewayError {
-			Message:String::from("GitHub credential callback returned a different grant"),
+			Message: String::from(
+				"GitHub credential callback returned a different grant",
+			),
 
-			Kind:"authentication",
+			Kind: "authentication",
 		});
 	}
 
@@ -765,29 +739,32 @@ async fn ResolveAuthorization(
 
 	let GraphQlUri = NormalizeReadApiBase(&GraphQl)?;
 
-	let ApiUrl = Url::parse(&ApiBaseUri).map_err(|_| GatewayError {
-		Message:String::from("Invalid GitHub read API endpoint"),
+	let ApiUrl = Url::parse(&ApiBaseUri).map_err(|_| {
+		GatewayError {
+			Message: String::from("Invalid GitHub read API endpoint"),
 
-		Kind:"validation",
+			Kind: "validation",
+		}
 	})?;
 
-	let GraphUrl = Url::parse(&GraphQlUri).map_err(|_| GatewayError {
-		Message:String::from("Invalid GitHub read API endpoint"),
+	let GraphUrl = Url::parse(&GraphQlUri).map_err(|_| {
+		GatewayError {
+			Message: String::from("Invalid GitHub read API endpoint"),
 
-		Kind:"validation",
+			Kind: "validation",
+		}
 	})?;
 
 	if ApiUrl.scheme() != GraphUrl.scheme()
-
 		|| ApiUrl.host_str() != GraphUrl.host_str()
-
 		|| ApiUrl.port_or_known_default() != GraphUrl.port_or_known_default()
-
 	{
 		return Err(GatewayError {
-			Message:String::from("GitHub credential callback returned mismatched endpoints"),
+			Message: String::from(
+				"GitHub credential callback returned mismatched endpoints",
+			),
 
-			Kind:"validation",
+			Kind: "validation",
 		});
 	}
 
@@ -807,19 +784,18 @@ async fn ResolveAuthorization(
 	Ok(GatewayClient {
 		Authorization,
 
-		Token:Session.AccessToken,
+		Token: Session.AccessToken,
 
 		ApiBaseUri,
 
 		GraphQlUri,
 
-		RawBaseUri:RawBase,
+		RawBaseUri: RawBase,
 	})
 }
 
 /// Registers one anonymous client lease (`github:acquireAnonymousClient`).
-pub(crate) fn AcquireAnonymous(Arguments:&[Value]) -> Result<Value, String> {
-
+pub(crate) fn AcquireAnonymous(Arguments: &[Value]) -> Result<Value, String> {
 	let ClientID = ClientIDOf(Arguments, "github:acquireAnonymousClient")?;
 
 	let mut Guard = Locked();
@@ -830,17 +806,16 @@ pub(crate) fn AcquireAnonymous(Arguments:&[Value]) -> Result<Value, String> {
 
 	Guard.Leases.insert(
 		ClientID,
-
 		Lease {
-			Authorization:None,
+			Authorization: None,
 
-			Token:String::new(),
+			Token: String::new(),
 
-			ApiBaseUri:String::from("https://api.github.com"),
+			ApiBaseUri: String::from("https://api.github.com"),
 
-			GraphQlUri:String::from("https://api.github.com/graphql"),
+			GraphQlUri: String::from("https://api.github.com/graphql"),
 
-			RawBaseUri:Some(String::from("https://raw.githubusercontent.com")),
+			RawBaseUri: Some(String::from("https://raw.githubusercontent.com")),
 		},
 	);
 
@@ -849,11 +824,10 @@ pub(crate) fn AcquireAnonymous(Arguments:&[Value]) -> Result<Value, String> {
 
 /// Registers one account client lease (`github:acquireClient`).
 pub(crate) async fn AcquireClient(
-	Arguments:&[Value],
+	Arguments: &[Value],
 
-	Environment:&MountainEnvironment,
+	Environment: &MountainEnvironment,
 ) -> Result<Value, String> {
-
 	let ClientID = ClientIDOf(Arguments, "github:acquireClient")?;
 
 	let Authorization = Arguments
@@ -883,17 +857,16 @@ pub(crate) async fn AcquireClient(
 
 				Guard.Leases.insert(
 					ClientID,
-
 					Lease {
-						Authorization:Some(Client.Authorization.clone()),
+						Authorization: Some(Client.Authorization.clone()),
 
-						Token:Client.Token,
+						Token: Client.Token,
 
-						ApiBaseUri:Client.ApiBaseUri,
+						ApiBaseUri: Client.ApiBaseUri,
 
-						GraphQlUri:Client.GraphQlUri,
+						GraphQlUri: Client.GraphQlUri,
 
-						RawBaseUri:Client.RawBaseUri,
+						RawBaseUri: Client.RawBaseUri,
 					},
 				);
 			}
@@ -910,8 +883,7 @@ pub(crate) async fn AcquireClient(
 }
 
 /// Drops one client lease (`github:releaseClient`).
-pub(crate) fn ReleaseClient(Arguments:&[Value]) -> Result<Value, String> {
-
+pub(crate) fn ReleaseClient(Arguments: &[Value]) -> Result<Value, String> {
 	let ClientID = ClientIDOf(Arguments, "github:releaseClient")?;
 
 	let mut Guard = Locked();
@@ -922,8 +894,7 @@ pub(crate) fn ReleaseClient(Arguments:&[Value]) -> Result<Value, String> {
 }
 
 /// Flags one pending request as cancelled (`github:cancelRequest`).
-pub(crate) fn CancelRequest(Arguments:&[Value]) -> Result<Value, String> {
-
+pub(crate) fn CancelRequest(Arguments: &[Value]) -> Result<Value, String> {
 	let Object = Arguments
 		.first()
 		.ok_or_else(|| String::from("github:cancelRequest: missing request"))?;
@@ -931,16 +902,21 @@ pub(crate) fn CancelRequest(Arguments:&[Value]) -> Result<Value, String> {
 	let ClientID = FieldText(Object, "clientId")
 		.filter(|Each| !Each.is_empty())
 		.map(str::to_string)
-		.ok_or_else(|| String::from("github:cancelRequest: missing clientId"))?;
+		.ok_or_else(|| {
+			String::from("github:cancelRequest: missing clientId")
+		})?;
 
 	let RequestID = FieldText(Object, "requestId")
 		.filter(|Each| !Each.is_empty())
 		.map(str::to_string)
-		.ok_or_else(|| String::from("github:cancelRequest: missing requestId"))?;
+		.ok_or_else(|| {
+			String::from("github:cancelRequest: missing requestId")
+		})?;
 
 	let mut Guard = Locked();
 
-	if let Some(Flag) = Guard.Pending.remove(&format!("{ClientID}|{RequestID}")) {
+	if let Some(Flag) = Guard.Pending.remove(&format!("{ClientID}|{RequestID}"))
+	{
 		Flag.store(true, Ordering::Relaxed);
 	}
 
@@ -949,11 +925,10 @@ pub(crate) fn CancelRequest(Arguments:&[Value]) -> Result<Value, String> {
 
 /// Serves `githubCredentials:resolveClient` from the credential owner.
 pub(crate) async fn ResolveClientWire(
-	Arguments:&[Value],
+	Arguments: &[Value],
 
-	Environment:&MountainEnvironment,
+	Environment: &MountainEnvironment,
 ) -> Result<Value, String> {
-
 	let Argument = Arguments.first().cloned().unwrap_or(Value::Null);
 
 	let Request = match AuthorizationOf(&Argument) {
@@ -963,18 +938,20 @@ pub(crate) async fn ResolveClientWire(
 	};
 
 	match ResolveAuthorization(&Request, Environment).await {
-		Ok(Client) => Ok(json!([
-			{
-				"type": "success",
-				"value": {
-					"apiBaseUri": Client.ApiBaseUri,
-					"authorization": Client.Authorization,
-					"graphQlUri": Client.GraphQlUri,
+		Ok(Client) => {
+			Ok(json!([
+				{
+					"type": "success",
+					"value": {
+						"apiBaseUri": Client.ApiBaseUri,
+						"authorization": Client.Authorization,
+						"graphQlUri": Client.GraphQlUri,
+					},
 				},
-			},
 
-			null
-		])),
+				null
+			]))
+		},
 
 		Err(Error) => Ok(ErrorResponse(&Error)),
 	}
@@ -982,11 +959,10 @@ pub(crate) async fn ResolveClientWire(
 
 /// Serves `githubCredentials:getToken` from the credential owner.
 pub(crate) async fn GetTokenWire(
-	Arguments:&[Value],
+	Arguments: &[Value],
 
-	Environment:&MountainEnvironment,
+	Environment: &MountainEnvironment,
 ) -> Result<Value, String> {
-
 	let Argument = Arguments.first().cloned().unwrap_or(Value::Null);
 
 	let Request = match AuthorizationOf(&Argument) {
@@ -996,11 +972,13 @@ pub(crate) async fn GetTokenWire(
 	};
 
 	match SessionOf(&Request, Environment).await {
-		Ok(Some(Session)) => Ok(json!([
-			{ "type": "success", "value": Session.AccessToken },
+		Ok(Some(Session)) => {
+			Ok(json!([
+				{ "type": "success", "value": Session.AccessToken },
 
-			null
-		])),
+				null
+			]))
+		},
 
 		Ok(None) => Ok(json!([{ "type": "success", "value": null }, null])),
 
@@ -1009,15 +987,14 @@ pub(crate) async fn GetTokenWire(
 }
 
 /// Executes one `github:request` message (`[envelope, bodyText]`).
-pub(crate) async fn Request(Arguments:&[Value]) -> Result<Value, String> {
+pub(crate) async fn Request(Arguments: &[Value]) -> Result<Value, String> {
+	let Message = Arguments.first().ok_or_else(|| {
+		String::from("github:request: missing request message")
+	})?;
 
-	let Message = Arguments
-		.first()
-		.ok_or_else(|| String::from("github:request: missing request message"))?;
-
-	let Envelope = Message
-		.get(0)
-		.ok_or_else(|| String::from("github:request: missing request envelope"))?;
+	let Envelope = Message.get(0).ok_or_else(|| {
+		String::from("github:request: missing request envelope")
+	})?;
 
 	let ClientID = FieldText(Envelope, "clientId")
 		.filter(|Each| !Each.is_empty())
@@ -1035,9 +1012,8 @@ pub(crate) async fn Request(Arguments:&[Value]) -> Result<Value, String> {
 
 	let BodyText = Message.get(1).and_then(Value::as_str);
 
-	let PendingKey = RequestID
-		.as_ref()
-		.map(|Each| format!("{ClientID}|{Each}"));
+	let PendingKey =
+		RequestID.as_ref().map(|Each| format!("{ClientID}|{Each}"));
 
 	let Flag = Arc::new(AtomicBool::new(false));
 
@@ -1047,7 +1023,6 @@ pub(crate) async fn Request(Arguments:&[Value]) -> Result<Value, String> {
 		if Guard.Pending.contains_key(Key) {
 			return Ok(RequestErrorResponse(
 				"GitHub request is already in progress",
-
 				"validation",
 			));
 		}
@@ -1065,7 +1040,6 @@ pub(crate) async fn Request(Arguments:&[Value]) -> Result<Value, String> {
 			.get(Key)
 			.map(|Existing| Arc::ptr_eq(Existing, &Flag))
 			.unwrap_or(false)
-
 		{
 			Guard.Pending.remove(Key);
 		}
@@ -1076,17 +1050,16 @@ pub(crate) async fn Request(Arguments:&[Value]) -> Result<Value, String> {
 
 /// Dispatches one GitHub API request for the lease named by `ClientID`.
 async fn Execute(
-	ClientID:&str,
+	ClientID: &str,
 
-	Target:&str,
+	Target: &str,
 
-	Request:&Value,
+	Request: &Value,
 
-	BodyText:Option<&str>,
+	BodyText: Option<&str>,
 
-	Flag:&Arc<AtomicBool>,
+	Flag: &Arc<AtomicBool>,
 ) -> Value {
-
 	if Flag.load(Ordering::Relaxed) {
 		return CancelledResponse();
 	}
@@ -1096,17 +1069,21 @@ async fn Execute(
 	let Some(Lease) = Lease else {
 		return RequestErrorResponse(
 			"GitHub client lease is not available for this connection",
-
 			"authorization",
 		);
 	};
 
-	let Method = FieldText(Request, "method")
-		.unwrap_or("GET")
-		.to_ascii_uppercase();
+	let Method =
+		FieldText(Request, "method").unwrap_or("GET").to_ascii_uppercase();
 
-	if !matches!(Method.as_str(), "HEAD" | "GET" | "POST" | "PUT" | "PATCH" | "DELETE") {
-		return RequestErrorResponse("Unsupported GitHub request method", "validation");
+	if !matches!(
+		Method.as_str(),
+		"HEAD" | "GET" | "POST" | "PUT" | "PATCH" | "DELETE"
+	) {
+		return RequestErrorResponse(
+			"Unsupported GitHub request method",
+			"validation",
+		);
 	}
 
 	let Read = Method == "GET" || Method == "HEAD";
@@ -1114,7 +1091,6 @@ async fn Execute(
 	if BodyText.is_some() && Read {
 		return RequestErrorResponse(
 			"GitHub request body must be serialized JSON on a non-read operation",
-
 			"validation",
 		);
 	}
@@ -1141,7 +1117,6 @@ async fn Execute(
 			if Method != "GET" || ResponseBody != Some("text") || Manual {
 				return RequestErrorResponse(
 					"GitHub raw content only supports text downloads",
-
 					"validation",
 				);
 			}
@@ -1149,7 +1124,6 @@ async fn Execute(
 			if Authentication == Some("required") {
 				return RequestErrorResponse(
 					"GitHub raw content downloads must be anonymous",
-
 					"authentication",
 				);
 			}
@@ -1157,7 +1131,6 @@ async fn Execute(
 			let Some(RawBase) = &Lease.RawBaseUri else {
 				return RequestErrorResponse(
 					"The requested API endpoint is not configured for this client",
-
 					"validation",
 				);
 			};
@@ -1165,7 +1138,6 @@ async fn Execute(
 			let Some(Url) = RawContentUrl(RawBase, Path) else {
 				return RequestErrorResponse(
 					"GitHub raw content requires an immutable commit path",
-
 					"validation",
 				);
 			};
@@ -1176,25 +1148,24 @@ async fn Execute(
 
 					Method,
 
-					Token:None,
+					Token: None,
 
-					Accept:None,
+					Accept: None,
 
-					Body:None,
+					Body: None,
 
 					Deadline,
 
-					OmitBody:false,
+					OmitBody: false,
 
-					ApiBase:None,
+					ApiBase: None,
 
-					FollowRedirects:true,
+					FollowRedirects: true,
 
-					MaxBytes:Some(RawContentByteLimit),
+					MaxBytes: Some(RawContentByteLimit),
 
-					GraphQL:false,
+					GraphQL: false,
 				},
-
 				Flag,
 			)
 			.await
@@ -1209,13 +1180,10 @@ async fn Execute(
 				|| Manual
 				|| AcceptInvalid
 				|| (ResponseBody.is_some() && ResponseBody != Some("json"))
-
 				|| BodyText.map(str::is_empty).unwrap_or(true)
-
 			{
 				return RequestErrorResponse(
 					"GitHub GraphQL requires a JSON POST to its fixed endpoint",
-
 					"validation",
 				);
 			}
@@ -1223,36 +1191,34 @@ async fn Execute(
 			if Lease.Authorization.is_none() {
 				return RequestErrorResponse(
 					"GitHub GraphQL requests require an authenticated client",
-
 					"authentication",
 				);
 			}
 
 			RootSend(
 				Ship {
-					Url:Lease.GraphQlUri.clone(),
+					Url: Lease.GraphQlUri.clone(),
 
 					Method,
 
-					Token:Some(Lease.Token.clone()),
+					Token: Some(Lease.Token.clone()),
 
-					Accept:Some(String::from("application/json")),
+					Accept: Some(String::from("application/json")),
 
-					Body:BodyText.map(str::to_string),
+					Body: BodyText.map(str::to_string),
 
 					Deadline,
 
-					OmitBody:false,
+					OmitBody: false,
 
-					ApiBase:None,
+					ApiBase: None,
 
-					FollowRedirects:true,
+					FollowRedirects: true,
 
-					MaxBytes:None,
+					MaxBytes: None,
 
-					GraphQL:true,
+					GraphQL: true,
 				},
-
 				Flag,
 			)
 			.await
@@ -1266,19 +1232,20 @@ async fn Execute(
 					if !Read || Authentication == Some("required") {
 						return RequestErrorResponse(
 							"GitHub authentication is required",
-
 							"authentication",
 						);
 					}
 
 					None
-				}
+				},
 			};
 
 			let Url = match ReadUrl(&Lease.ApiBaseUri, Path) {
 				Ok(Url) => Url,
 
-				Err(Message) => return RequestErrorResponse(Message, "validation"),
+				Err(Message) => {
+					return RequestErrorResponse(Message, "validation");
+				},
 			};
 
 			let Accept = FieldText(Request, "accept")
@@ -1293,39 +1260,38 @@ async fn Execute(
 
 					Token,
 
-					Accept:Some(Accept),
+					Accept: Some(Accept),
 
-					Body:BodyText.map(str::to_string),
+					Body: BodyText.map(str::to_string),
 
 					Deadline,
 
-					OmitBody:ResponseBody == Some("none") || Manual,
+					OmitBody: ResponseBody == Some("none") || Manual,
 
-					ApiBase:Some(Lease.ApiBaseUri.clone()),
+					ApiBase: Some(Lease.ApiBaseUri.clone()),
 
-					FollowRedirects:!Manual,
+					FollowRedirects: !Manual,
 
-					MaxBytes:None,
+					MaxBytes: None,
 
-					GraphQL:false,
+					GraphQL: false,
 				},
-
 				Flag,
 			)
 			.await
 		},
 
-		_ => RequestErrorResponse(
-			"The requested API endpoint is not configured for this client",
-
-			"validation",
-		),
+		_ => {
+			RequestErrorResponse(
+				"The requested API endpoint is not configured for this client",
+				"validation",
+			)
+		},
 	}
 }
 
 /// Sends one GitHub request and serializes status, body and metadata.
-async fn RootSend(Settings:Ship, Flag:&Arc<AtomicBool>) -> Value {
-
+async fn RootSend(Settings: Ship, Flag: &Arc<AtomicBool>) -> Value {
 	let Response = match Ship(&Settings, Flag).await {
 		Ok(Response) => Response,
 
@@ -1367,9 +1333,7 @@ async fn RootSend(Settings:Ship, Flag:&Arc<AtomicBool>) -> Value {
 	let NextPath = Settings.ApiBase.as_deref().map(|Base| {
 		NextPagePath(
 			Base,
-
 			&Settings.Url,
-
 			Response
 				.headers()
 				.get(reqwest::header::LINK)
@@ -1401,53 +1365,58 @@ async fn RootSend(Settings:Ship, Flag:&Arc<AtomicBool>) -> Value {
 				json!([Value::Object(Success), json!(Target)])
 			},
 
-			Err((Message, Kind)) => RequestFailureResponse(
-				&Message,
-
-				Kind,
-
-				Some(Status),
-
-				None,
-
-				None,
-
-				None,
-			),
+			Err((Message, Kind)) => {
+				RequestFailureResponse(
+					&Message,
+					Kind,
+					Some(Status),
+					None,
+					None,
+					None,
+				)
+			},
 		};
 	}
 
 	let Body = match Settings.OmitBody {
 		true => None,
 
-		false => match Settings.MaxBytes {
-			Some(Maximum) => match BoundedBody(Response, Maximum).await {
-				Ok(Some(Text)) => Some(Text),
+		false => {
+			match Settings.MaxBytes {
+				Some(Maximum) => {
+					match BoundedBody(Response, Maximum).await {
+						Ok(Some(Text)) => Some(Text),
 
-				Ok(None) => {
-					return RequestFailureResponse(
-						"GitHub repository file exceeded its byte limit.",
+						Ok(None) => {
+							return RequestFailureResponse(
+								"GitHub repository file exceeded its byte limit.",
+								"responseTooLarge",
+								None,
+								None,
+								None,
+								None,
+							);
+						},
 
-						"responseTooLarge",
-
-						None,
-
-						None,
-
-						None,
-
-						None,
-					);
+						Err(Message) => {
+							return RequestErrorResponse(&Message, "network");
+						},
+					}
 				},
 
-				Err(Message) => return RequestErrorResponse(&Message, "network"),
-			},
+				None => {
+					match Response.text().await {
+						Ok(Text) => Some(Text),
 
-			None => match Response.text().await {
-				Ok(Text) => Some(Text),
-
-				Err(Error) => return RequestErrorResponse(&Error.to_string(), "network"),
-			},
+						Err(Error) => {
+							return RequestErrorResponse(
+								&Error.to_string(),
+								"network",
+							);
+						},
+					}
+				},
+			}
 		},
 	};
 
@@ -1480,15 +1449,10 @@ async fn RootSend(Settings:Ship, Flag:&Arc<AtomicBool>) -> Value {
 
 				return RequestFailureResponse(
 					&Message,
-
 					Kind,
-
 					Some(Status),
-
 					None,
-
 					Some(&Errors),
-
 					Metadata.as_ref(),
 				);
 			}
@@ -1497,8 +1461,12 @@ async fn RootSend(Settings:Ship, Flag:&Arc<AtomicBool>) -> Value {
 
 	if let (Some(Deadline), Some(Cooldown)) = (
 		Settings.Deadline,
-
-		RateLimitCooldown(RetryAfter, Remaining.as_deref(), Reset.as_deref(), Now),
+		RateLimitCooldown(
+			RetryAfter,
+			Remaining.as_deref(),
+			Reset.as_deref(),
+			Now,
+		),
 	) {
 		if Cooldown > 0.0 && Deadline - Now < Cooldown {
 			return RateLimitResponse(Cooldown);
@@ -1544,9 +1512,12 @@ async fn RootSend(Settings:Ship, Flag:&Arc<AtomicBool>) -> Value {
 	json!([Value::Object(Success), Body])
 }
 
-/// Sends one HTTP request with the shared outbound client and serialized failures.
-async fn Ship(Settings:&Ship, Flag:&Arc<AtomicBool>) -> Result<reqwest::Response, Value> {
-
+/// Sends one HTTP request with the shared outbound client and serialized
+/// failures.
+async fn Ship(
+	Settings: &Ship,
+	Flag: &Arc<AtomicBool>,
+) -> Result<reqwest::Response, Value> {
 	if Flag.load(Ordering::Relaxed) {
 		return Err(CancelledResponse());
 	}
@@ -1554,7 +1525,9 @@ async fn Ship(Settings:&Ship, Flag:&Arc<AtomicBool>) -> Result<reqwest::Response
 	let Client = match Settings.FollowRedirects {
 		true => crate::ExtensionManagement::Gallery::Transport::Client::Fn(),
 
-		false => crate::ExtensionManagement::Gallery::Transport::Client::NoRedirect(),
+		false => {
+			crate::ExtensionManagement::Gallery::Transport::Client::NoRedirect()
+		},
 	}
 	.map_err(|Error| RequestErrorResponse(&Error, "network"))?;
 
@@ -1579,7 +1552,8 @@ async fn Ship(Settings:&Ship, Flag:&Arc<AtomicBool>) -> Result<reqwest::Response
 	}
 
 	if let Some(Token) = &Settings.Token {
-		Builder = Builder.header(reqwest::header::AUTHORIZATION, format!("Bearer {Token}"));
+		Builder = Builder
+			.header(reqwest::header::AUTHORIZATION, format!("Bearer {Token}"));
 	}
 
 	if let Some(Body) = &Settings.Body {
@@ -1600,46 +1574,45 @@ async fn Ship(Settings:&Ship, Flag:&Arc<AtomicBool>) -> Result<reqwest::Response
 			return Err(TimeoutResponse(false));
 		}
 
-		Builder = Builder.timeout(std::time::Duration::from_millis(
-			Remaining as u64 + 1,
-		));
+		Builder = Builder
+			.timeout(std::time::Duration::from_millis(Remaining as u64 + 1));
 	}
 
 	match Builder.send().await {
 		Ok(Response) => Ok(Response),
 
-		Err(Error) => match Error.is_timeout() {
-			true => Err(TimeoutResponse(true)),
+		Err(Error) => {
+			match Error.is_timeout() {
+				true => Err(TimeoutResponse(true)),
 
-			false => Err(RequestErrorResponse(&Error.to_string(), "network")),
+				false => {
+					Err(RequestErrorResponse(&Error.to_string(), "network"))
+				},
+			}
 		},
 	}
 }
 
 /// Whether a request path carries a forbidden character.
-fn PathUnsafe(Path:&str) -> bool {
-
+fn PathUnsafe(Path: &str) -> bool {
 	Path.chars().any(|Each| matches!(Each, '\\' | '\r' | '\n' | '#'))
 }
 
 /// Resolves one REST read URL, refusing a path that escapes the API endpoint.
-fn ReadUrl(ApiBase:&str, Path:&str) -> Result<String, &'static str> {
-
+fn ReadUrl(ApiBase: &str, Path: &str) -> Result<String, &'static str> {
 	if !Path.starts_with('/') || Path.starts_with("//") || PathUnsafe(Path) {
 		return Err("GitHub reads require an API-relative path");
 	}
 
-	let Base = Url::parse(ApiBase).map_err(|_| "Invalid GitHub read API endpoint")?;
+	let Base =
+		Url::parse(ApiBase).map_err(|_| "Invalid GitHub read API endpoint")?;
 
 	let Joined = Url::parse(&format!("{ApiBase}{Path}"))
 		.map_err(|_| "GitHub reads require an API-relative path")?;
 
 	if Joined.scheme() != Base.scheme()
-
 		|| Joined.host_str() != Base.host_str()
-
 		|| Joined.port_or_known_default() != Base.port_or_known_default()
-
 	{
 		return Err("GitHub read escaped its API endpoint");
 	}
@@ -1647,13 +1620,9 @@ fn ReadUrl(ApiBase:&str, Path:&str) -> Result<String, &'static str> {
 	let Prefix = format!("{}/", Base.path().trim_end_matches('/'));
 
 	if !Joined.path().starts_with(&Prefix)
-
 		|| !Joined.username().is_empty()
-
 		|| Joined.password().is_some()
-
 		|| Joined.fragment().is_some()
-
 	{
 		return Err("GitHub read escaped its API endpoint");
 	}
@@ -1662,21 +1631,16 @@ fn ReadUrl(ApiBase:&str, Path:&str) -> Result<String, &'static str> {
 }
 
 /// Resolves one raw-content URL for an immutable commit path.
-fn RawContentUrl(RawBase:&str, Path:&str) -> Option<String> {
-
+fn RawContentUrl(RawBase: &str, Path: &str) -> Option<String> {
 	if !Path.starts_with('/')
-
 		|| Path.starts_with("//")
-
 		|| PathUnsafe(Path)
-
 		|| Path.contains('?')
-
 	{
 		return None;
 	}
 
-	let Segments:Vec<&str> = Path[1..].split('/').collect();
+	let Segments: Vec<&str> = Path[1..].split('/').collect();
 
 	if Segments.len() < 4 {
 		return None;
@@ -1691,7 +1655,6 @@ fn RawContentUrl(RawBase:&str, Path:&str) -> Option<String> {
 	if !Commit
 		.chars()
 		.all(|Each| Each.is_ascii_digit() || matches!(Each, 'a'..='f'))
-
 	{
 		return None;
 	}
@@ -1700,13 +1663,12 @@ fn RawContentUrl(RawBase:&str, Path:&str) -> Option<String> {
 }
 
 /// Accepts one GitHub request identifier in the upstream header format.
-fn ValidRequestID(Value:&str) -> Option<String> {
-
+fn ValidRequestID(Value: &str) -> Option<String> {
 	if Value.len() > 128 {
 		return None;
 	}
 
-	let Parts:Vec<&str> = Value.split(':').collect();
+	let Parts: Vec<&str> = Value.split(':').collect();
 
 	if Parts.len() != 5 {
 		return None;
@@ -1714,10 +1676,8 @@ fn ValidRequestID(Value:&str) -> Option<String> {
 
 	for Part in &Parts {
 		if Part.is_empty()
-
 			|| Part.len() > 16
 			|| !Part.chars().all(|Each| Each.is_ascii_hexdigit())
-
 		{
 			return None;
 		}
@@ -1727,8 +1687,7 @@ fn ValidRequestID(Value:&str) -> Option<String> {
 }
 
 /// Reads `rel="next"` from a Link header value.
-fn NextLinkOf(Link:&str) -> Option<String> {
-
+fn NextLinkOf(Link: &str) -> Option<String> {
 	for Part in Link.split(',') {
 		let Trimmed = Part.trim();
 
@@ -1761,8 +1720,11 @@ fn NextLinkOf(Link:&str) -> Option<String> {
 }
 
 /// Resolves the API-relative next page path from a Link header.
-fn NextPagePath(ApiBase:&str, _ResponseUrl:&str, Link:Option<&str>) -> Option<Option<String>> {
-
+fn NextPagePath(
+	ApiBase: &str,
+	_ResponseUrl: &str,
+	Link: Option<&str>,
+) -> Option<Option<String>> {
 	let Link = Link?;
 
 	let Some(Next) = NextLinkOf(Link) else {
@@ -1780,19 +1742,12 @@ fn NextPagePath(ApiBase:&str, _ResponseUrl:&str, Link:Option<&str>) -> Option<Op
 	let Prefix = format!("{}/", Base.path().trim_end_matches('/'));
 
 	let Escapes = Target.scheme() != Base.scheme()
-
 		|| Target.host_str() != Base.host_str()
-
 		|| Target.port_or_known_default() != Base.port_or_known_default()
-
 		|| !Target.path().starts_with(&Prefix)
-
 		|| !Target.username().is_empty()
-
 		|| Target.password().is_some()
-
 		|| Target.fragment().is_some()
-
 		|| PathUnsafe(&Next);
 
 	if Escapes {
@@ -1801,23 +1756,29 @@ fn NextPagePath(ApiBase:&str, _ResponseUrl:&str, Link:Option<&str>) -> Option<Op
 
 	let Tail = &Target.path()[Prefix.len()..];
 
-	let Query = Target
-		.query()
-		.map(|Each| format!("?{Each}"))
-		.unwrap_or_default();
+	let Query =
+		Target.query().map(|Each| format!("?{Each}")).unwrap_or_default();
 
 	Some(Some(format!("/{Tail}{Query}")))
 }
 
 #[cfg(test)]
 mod Test {
+	use serde_json::json;
+
 	use super::{
-		DeriveEndpoints, GraphQLErrorKind, GraphQLErrorsOf, ManualRedirectTarget, NextLinkOf,
-		NextPagePath, PolicyValidate, RateLimitCooldown, RawContentUrl, ScopesMatch,
+		DeriveEndpoints,
+		GraphQLErrorKind,
+		GraphQLErrorsOf,
+		ManualRedirectTarget,
+		NextLinkOf,
+		NextPagePath,
+		PolicyValidate,
+		RateLimitCooldown,
+		RawContentUrl,
+		ScopesMatch,
 		ValidRequestID,
 	};
-
-	use serde_json::json;
 
 	#[test]
 	fn Endpoints_Follow_The_Enterprise_Rules() {
@@ -1829,7 +1790,8 @@ mod Test {
 
 		assert!(Raw.is_some());
 
-		let (Api, GraphQl, Raw) = DeriveEndpoints(Some("https://acme.ghe.com")).expect("cloud");
+		let (Api, GraphQl, Raw) =
+			DeriveEndpoints(Some("https://acme.ghe.com")).expect("cloud");
 
 		assert_eq!(Api, "https://api.acme.ghe.com");
 
@@ -1837,7 +1799,8 @@ mod Test {
 
 		assert!(Raw.is_none());
 
-		let (Api, GraphQl, _) = DeriveEndpoints(Some("https://ghe.example.com")).expect("on-prem");
+		let (Api, GraphQl, _) =
+			DeriveEndpoints(Some("https://ghe.example.com")).expect("on-prem");
 
 		assert_eq!(Api, "https://ghe.example.com/api/v3");
 
@@ -1849,14 +1812,30 @@ mod Test {
 		let Commit = "0123456789abcdef0123456789abcdef01234567";
 
 		assert_eq!(
-			RawContentUrl("https://raw.githubusercontent.com", &format!("/o/r/{Commit}/a.txt")),
-
-			Some(format!("https://raw.githubusercontent.com/o/r/{Commit}/a.txt"))
+			RawContentUrl(
+				"https://raw.githubusercontent.com",
+				&format!("/o/r/{Commit}/a.txt")
+			),
+			Some(format!(
+				"https://raw.githubusercontent.com/o/r/{Commit}/a.txt"
+			))
 		);
 
-		assert!(RawContentUrl("https://raw.githubusercontent.com", "/o/r/main/a.txt").is_none());
+		assert!(
+			RawContentUrl(
+				"https://raw.githubusercontent.com",
+				"/o/r/main/a.txt"
+			)
+			.is_none()
+		);
 
-		assert!(RawContentUrl("https://raw.githubusercontent.com", "/o/r/abc/a.txt").is_none());
+		assert!(
+			RawContentUrl(
+				"https://raw.githubusercontent.com",
+				"/o/r/abc/a.txt"
+			)
+			.is_none()
+		);
 	}
 
 	#[test]
@@ -1865,43 +1844,33 @@ mod Test {
 
 		assert_eq!(
 			NextLinkOf(Link).as_deref(),
-
 			Some("https://api.github.com/repositories/1/issues?page=2")
 		);
 
 		assert_eq!(
 			NextPagePath(
 				"https://api.github.com",
-
 				"https://api.github.com/repositories/1/issues",
-
 				Some(Link)
 			),
-
 			Some(Some(String::from("/repositories/1/issues?page=2")))
 		);
 
 		assert_eq!(
 			NextPagePath(
 				"https://api.github.com",
-
 				"https://api.github.com/repositories/1/issues",
-
 				Some("<https://evil.example/next>; rel=\"next\"")
 			),
-
 			Some(None)
 		);
 
 		assert_eq!(
 			NextPagePath(
 				"https://api.github.com",
-
 				"https://api.github.com/repositories/1/issues",
-
 				None
 			),
-
 			None
 		);
 	}
@@ -1910,7 +1879,6 @@ mod Test {
 	fn Request_ID_Validation_Matches_The_Header_Format() {
 		assert_eq!(
 			ValidRequestID("1234ABCD:1:2:3:4"),
-
 			Some(String::from("1234ABCD:1:2:3:4"))
 		);
 
@@ -1930,25 +1898,23 @@ mod Test {
 	fn GraphQL_Errors_Decode_With_The_Stock_Kinds() {
 		assert_eq!(
 			GraphQLErrorKind(&[json!({ "type": "RATE_LIMITED" })]),
-
 			"rateLimit"
 		);
 
 		assert_eq!(
 			GraphQLErrorKind(&[json!({ "type": "FORBIDDEN" })]),
-
 			"authorization"
 		);
 
 		assert_eq!(
 			GraphQLErrorKind(&[json!({ "type": "NOT_FOUND" })]),
-
 			"notFound"
 		);
 
 		assert_eq!(
-			GraphQLErrorKind(&[json!({ "extensions": { "code": "VARIABLEMISMATCH" } })]),
-
+			GraphQLErrorKind(&[
+				json!({ "extensions": { "code": "VARIABLEMISMATCH" } })
+			]),
 			"schema"
 		);
 
@@ -1960,7 +1926,8 @@ mod Test {
 		})
 		.to_string();
 
-		let (Message, Kind, Errors) = GraphQLErrorsOf(&Body).expect("errors decoded");
+		let (Message, Kind, Errors) =
+			GraphQLErrorsOf(&Body).expect("errors decoded");
 
 		assert_eq!(Kind, "authorization");
 
@@ -1968,14 +1935,19 @@ mod Test {
 
 		assert_eq!(Errors.as_array().map(Vec::len), Some(2));
 
-		assert!(GraphQLErrorsOf(&json!({ "data": { "x": 1 } }).to_string()).is_none());
+		assert!(
+			GraphQLErrorsOf(&json!({ "data": { "x": 1 } }).to_string())
+				.is_none()
+		);
 
 		assert!(GraphQLErrorsOf("not json").is_none());
 	}
 
 	#[test]
 	fn Request_Policy_Accepts_Only_The_Upstream_Values() {
-		assert!(PolicyValidate(&json!({ "method": "GET", "path": "/" })).is_ok());
+		assert!(
+			PolicyValidate(&json!({ "method": "GET", "path": "/" })).is_ok()
+		);
 
 		assert!(
 			PolicyValidate(&json!({
@@ -2000,9 +1972,11 @@ mod Test {
 		);
 
 		assert!(
-			PolicyValidate(&json!({ "policy": { "rateLimitResource": "other" } }))
-				.expect_err("unknown resource")
-				.Kind
+			PolicyValidate(
+				&json!({ "policy": { "rateLimitResource": "other" } })
+			)
+			.expect_err("unknown resource")
+			.Kind
 				== "validation"
 		);
 	}
@@ -2014,22 +1988,22 @@ mod Test {
 		assert_eq!(
 			ManualRedirectTarget(
 				Some("https://codeload.github.com/o/r/zip/refs/heads/main"),
-
 				Request
 			),
-
-			Ok(String::from("https://codeload.github.com/o/r/zip/refs/heads/main"))
+			Ok(String::from(
+				"https://codeload.github.com/o/r/zip/refs/heads/main"
+			))
 		);
 
 		assert_eq!(
 			ManualRedirectTarget(Some("/repositories/1/zipball"), Request),
-
 			Ok(String::from("https://api.github.com/repositories/1/zipball"))
 		);
 
 		assert_eq!(
-			ManualRedirectTarget(None, Request).expect_err("missing location").1,
-
+			ManualRedirectTarget(None, Request)
+				.expect_err("missing location")
+				.1,
 			"malformedResponse"
 		);
 
@@ -2037,44 +2011,41 @@ mod Test {
 			ManualRedirectTarget(Some("http://codeload.github.com/x"), Request)
 				.expect_err("plain http")
 				.1,
-
 			"authorization"
 		);
 
 		assert_eq!(
-			ManualRedirectTarget(Some("https://user:pass@codeload.github.com/x"), Request)
-				.expect_err("credentials")
-				.1,
-
+			ManualRedirectTarget(
+				Some("https://user:pass@codeload.github.com/x"),
+				Request
+			)
+			.expect_err("credentials")
+			.1,
 			"authorization"
 		);
 
 		assert_eq!(
-			ManualRedirectTarget(Some("https://codeload.github.com/x y"), Request)
-				.expect_err("invalid target")
-				.1,
-
+			ManualRedirectTarget(
+				Some("https://codeload.github.com/x y"),
+				Request
+			)
+			.expect_err("invalid target")
+			.1,
 			"malformedResponse"
 		);
 	}
 
 	#[test]
 	fn Rate_Limit_Cooldown_Reads_Retry_After_And_Reset() {
-		assert_eq!(
-			RateLimitCooldown(Some(30), None, None, 0.0),
-
-			Some(30000.0)
-		);
+		assert_eq!(RateLimitCooldown(Some(30), None, None, 0.0), Some(30000.0));
 
 		assert_eq!(
 			RateLimitCooldown(None, Some("0"), Some("2000"), 1_000_000.0),
-
 			Some(1_000_000.0)
 		);
 
 		assert_eq!(
 			RateLimitCooldown(None, Some("5"), Some("2000"), 1_000_000.0),
-
 			None
 		);
 
@@ -2082,14 +2053,17 @@ mod Test {
 	}
 }
 
-use std::sync::{Arc, Mutex, MutexGuard, OnceLock, atomic::{AtomicBool, Ordering}};
+use std::sync::{
+	Arc,
+	Mutex,
+	MutexGuard,
+	OnceLock,
+	atomic::{AtomicBool, Ordering},
+};
 
 use bbtree::unsync::BBTreeMap;
-
 use serde_json::{Value, json};
-
 use url::Url;
-
 use Common::Authentication::ContractAuthentication as _;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

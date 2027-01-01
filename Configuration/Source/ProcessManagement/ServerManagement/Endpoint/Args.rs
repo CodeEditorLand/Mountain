@@ -27,34 +27,25 @@
 ///
 /// Delegates to the shared permissive truthiness owner
 /// (`Hosted::Text::Truthy`: `1`, `true`, `yes`, `on`, `enabled`).
-pub fn Is_Enabled(Value:&str) -> bool { Hosted::Text::Truthy::Fn(Value) }
+pub fn Is_Enabled(Value: &str) -> bool { Hosted::Text::Truthy::Fn(Value) }
 
 /// Vanilla server command-line arguments with an explicit driver choice.
 pub fn With_Smoke_Test_Driver(
-	Port:u16,
+	Port: u16,
 
-	DataDir:&Path,
+	DataDir: &Path,
 
-	Smoke_Test_Driver:bool,
+	Smoke_Test_Driver: bool,
 ) -> Vec<String> {
-
 	let mut Arguments = vec![
 		"--start-server".to_string(),
-
 		"--host".to_string(),
-
 		"127.0.0.1".to_string(),
-
 		"--port".to_string(),
-
 		Port.to_string(),
-
 		"--without-connection-token".to_string(),
-
 		"--accept-server-license-terms".to_string(),
-
 		"--server-data-dir".to_string(),
-
 		DataDir.display().to_string(),
 	];
 
@@ -66,13 +57,10 @@ pub fn With_Smoke_Test_Driver(
 }
 
 /// Vanilla server command-line arguments.
-pub fn Fn(Port:u16, DataDir:&Path) -> Vec<String> {
-
+pub fn Fn(Port: u16, DataDir: &Path) -> Vec<String> {
 	With_Smoke_Test_Driver(
 		Port,
-
 		DataDir,
-
 		["Smoke", "VSCODE_SMOKE_TEST_DRIVER"].iter().any(|Key| {
 			Hosted::Environment::Read::String(Key)
 				.map(|Value| Is_Enabled(&Value))

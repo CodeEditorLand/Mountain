@@ -29,31 +29,28 @@
 /// Returns `"Failed to get tree item for view '<ViewID>': <Error>"` when the
 /// tree-view provider refuses the request.
 pub async fn GetTreeViewItem(
-	ApplicationHandle:AppHandle<Wry>,
+	ApplicationHandle: AppHandle<Wry>,
 
-	_State:State<'_, Arc<ApplicationState>>,
+	_State: State<'_, Arc<ApplicationState>>,
 
-	ViewID:String,
+	ViewID: String,
 
-	ElementHandle:String,
+	ElementHandle: String,
 ) -> Result<Value, String> {
-
 	dev_log!(
 		"commands",
-
 		"getting TreeView item for '{}', element: {}",
-
 		ViewID,
-
 		ElementHandle
 	);
 
 	let RunTime =
 		ApplicationHandle.state::<Arc<ApplicationRunTime>>().inner().clone();
 
-	let Environment:Arc<MountainEnvironment> = RunTime.Environment.clone();
+	let Environment: Arc<MountainEnvironment> = RunTime.Environment.clone();
 
-	let TreeProvider:Arc<dyn TreeView::Provider::TreeViewProviderTrait> = Environment.Require();
+	let TreeProvider: Arc<dyn TreeView::Provider::TreeViewProviderTrait> =
+		Environment.Require();
 
 	match TreeProvider.GetTreeItem(ViewID.clone(), ElementHandle).await {
 		Ok(Item) => Ok(json!(Item)),
@@ -61,7 +58,6 @@ pub async fn GetTreeViewItem(
 		Err(Error) => {
 			let ErrorMessage = format!(
 				"Failed to get tree item for view '{}': {}",
-
 				ViewID, Error
 			);
 
@@ -79,9 +75,7 @@ use Common::{
 	TreeView,
 	TreeView::Provider::TreeViewProviderTrait as _,
 };
-
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Manager, State, Wry, command};
 
 use crate::{

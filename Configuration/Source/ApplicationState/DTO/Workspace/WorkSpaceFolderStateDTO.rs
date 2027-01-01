@@ -28,17 +28,16 @@
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
 #[serde(rename_all = "camelCase")]
 pub struct WorkspaceWorkSpaceFolderStateDTORowType {
-
 	/// The URI of the folder.
 	#[serde(rename = "uri", alias = "uRI", with = "URLSerializationHelper")]
-	pub URI:Url,
+	pub URI: Url,
 
 	/// The display name of the folder.
 	#[serde(skip_serializing_if = "String::is_empty")]
-	pub Name:String,
+	pub Name: String,
 
 	/// The zero-based index of the folder in the workspace.
-	pub Index:usize,
+	pub Index: usize,
 }
 
 mod Support;
@@ -59,7 +58,5 @@ pub mod ExtractFolderName;
 mod Test;
 
 use serde::{Deserialize, Serialize};
-
 use url::Url;
-
 use Common::Utility::URLSerializationHelper;

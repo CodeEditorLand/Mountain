@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorTasks"))]
 impl RuntimeTasksRow {
-
 	/// Returns every registered task provider as `{ handle, type }`.
 	pub fn Providers(&self) -> Vec<Value> {
 		self.TaskProviders
@@ -14,7 +13,6 @@ impl RuntimeTasksRow {
 
 #[cfg(feature = "ReactorTasks")]
 impl RuntimeTasksRow {
-
 	/// Returns every registered task provider as `{ handle, type }`.
 	///
 	/// # Reactor mode

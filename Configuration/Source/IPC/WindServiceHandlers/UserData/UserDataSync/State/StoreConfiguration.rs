@@ -3,7 +3,6 @@
 /// One product `configurationSync.store` object.
 #[derive(Clone, Debug, Default)]
 pub struct StoreConfiguration {
-
 	/// The active store URL.
 	pub Url: String,
 

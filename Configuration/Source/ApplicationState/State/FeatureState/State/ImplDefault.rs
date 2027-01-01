@@ -1,70 +1,68 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::State::ImplDefault: ImplDefault
 
 impl Default for FeatureStateStateRow {
-
 	fn default() -> Self {
 		dev_log!(
 			"lifecycle",
-
 			"[FeatureState::State] Initializing default feature state..."
 		);
 
 		Self {
 			#[cfg(not(feature = "ReactorSearch"))]
-			ActiveSearches:Arc::new(BBTreeMap::new()),
+			ActiveSearches: Arc::new(BBTreeMap::new()),
 
 			#[cfg(feature = "ReactorSearch")]
-			Search:super::SearchReactor::Handle::Handle::new(),
+			Search: super::SearchReactor::Handle::Handle::new(),
 
-			Debug:Default::default(),
+			Debug: Default::default(),
 
-			Decorations:Default::default(),
+			Decorations: Default::default(),
 
-			Diagnostics:Default::default(),
+			Diagnostics: Default::default(),
 
-			Documents:Default::default(),
+			Documents: Default::default(),
 
 			#[cfg(not(feature = "ReactorMainThread"))]
-			ExternalURIOpeners:Arc::new(BBTreeMap::new()),
+			ExternalURIOpeners: Arc::new(BBTreeMap::new()),
 
 			#[cfg(feature = "ReactorMainThread")]
 			ExternalURIOpeners:
 				super::ExternalURIOpenersReactor::Handle::Handle::new(),
 
-			Keybindings:Default::default(),
+			Keybindings: Default::default(),
 
 			#[cfg(not(feature = "ReactorProviders"))]
-			LanguageProviderCancellations:Arc::new(BBTreeMap::new()),
+			LanguageProviderCancellations: Arc::new(BBTreeMap::new()),
 
 			#[cfg(feature = "ReactorProviders")]
 			LanguageProviderCancellations:
 				super::LanguageProviderCancellations::Handle::Handle::new(),
 
-			Lifecycle:Default::default(),
+			Lifecycle: Default::default(),
 
-			MainThread:Default::default(),
+			MainThread: Default::default(),
 
-			Markers:Default::default(),
+			Markers: Default::default(),
 
-			NavigationHistory:Default::default(),
+			NavigationHistory: Default::default(),
 
-			OutputChannels:Default::default(),
-
-			#[cfg(not(feature = "ReactorSearch"))]
-			SearchCancellationFlags:Arc::new(BBTreeMap::new()),
+			OutputChannels: Default::default(),
 
 			#[cfg(not(feature = "ReactorSearch"))]
-			SearchIDCounter:Arc::new(AtomicU64::new(1)),
+			SearchCancellationFlags: Arc::new(BBTreeMap::new()),
 
-			Tasks:Default::default(),
+			#[cfg(not(feature = "ReactorSearch"))]
+			SearchIDCounter: Arc::new(AtomicU64::new(1)),
 
-			Terminals:Default::default(),
+			Tasks: Default::default(),
 
-			TreeViews:Default::default(),
+			Terminals: Default::default(),
 
-			Webviews:Default::default(),
+			TreeViews: Default::default(),
 
-			WorkingCopy:Default::default(),
+			Webviews: Default::default(),
+
+			WorkingCopy: Default::default(),
 		}
 	}
 }
@@ -72,7 +70,6 @@ impl Default for FeatureStateStateRow {
 use std::sync::{Arc, atomic::AtomicU64};
 
 use bbtree::BBTreeMap;
-
 use tokio::sync::watch;
 
 use crate::{

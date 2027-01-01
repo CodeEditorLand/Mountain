@@ -22,34 +22,29 @@ use Reactor::Routing::{Fidelity, ResultKind, Route};
 /// Structured attributes of the latest observation for one command.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct SpanAttributes {
-
 	/// Route that ran, or `Unavailable` for a gap.
-	pub route:Route,
+	pub route: Route,
 
 	/// Declared fidelity of the route.
-	pub fidelity:Fidelity,
+	pub fidelity: Fidelity,
 
 	/// Outcome category recorded for the route.
-	pub result:ResultKind,
+	pub result: ResultKind,
 
 	/// Static implementation id that ran, or `""` for a gap.
-	pub implementation:&'static str,
+	pub implementation: &'static str,
 
 	/// Whether the invocation was classified as a notification.
-	pub notification:bool,
+	pub notification: bool,
 }
 
 impl SpanAttributes {
-
 	/// Static OTel-ready `(key, value)` pairs for this observation.
 	pub fn Labels(&self) -> [(&'static str, &'static str); 4] {
 		[
 			("ipc.route", self.route.as_str()),
-
 			("ipc.fidelity", self.fidelity.as_str()),
-
 			("ipc.result", self.result.as_str()),
-
 			("ipc.implementation", self.implementation),
 		]
 	}

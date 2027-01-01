@@ -1,30 +1,28 @@
 //! # LibraryMountain::ApplicationState::State::ApplicationState::ImplDefault: ImplDefault
 
 impl Default for StateApplicationState {
-
 	fn default() -> Self {
 		dev_log!(
 			"lifecycle",
-
 			"[ApplicationState] Initializing default application state..."
 		);
 
 		Self {
-			Configuration:Default::default(),
+			Configuration: Default::default(),
 
-			Extension:Default::default(),
+			Extension: Default::default(),
 
-			Feature:Default::default(),
+			Feature: Default::default(),
 
-			GlobalMementoPath:Arc::new(Mutex::new(Default::default())),
+			GlobalMementoPath: Arc::new(Mutex::new(Default::default())),
 
-			TestProviderState:Arc::new(RwLock::new(TestProviderState::new())),
+			TestProviderState: Arc::new(RwLock::new(TestProviderState::new())),
 
-			UI:Default::default(),
+			UI: Default::default(),
 
-			WorkSpaceMementoPath:Arc::new(Mutex::new(None)),
+			WorkSpaceMementoPath: Arc::new(Mutex::new(None)),
 
-			Workspace:Default::default(),
+			Workspace: Default::default(),
 		}
 	}
 }
@@ -32,7 +30,6 @@ impl Default for StateApplicationState {
 use std::sync::Arc;
 
 use parking_lot::{Mutex, RwLock};
-
 use Common::Error::Common as Error_Common;
 
 use crate::{

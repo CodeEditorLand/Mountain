@@ -3,21 +3,20 @@
 /// Marks the named channel visible, then emits `OutputReveal`.
 #[cfg(not(feature = "ReactorOutput"))]
 pub(crate) fn Fn<F>(
-	Channels:&ChannelsState,
+	Channels: &ChannelsState,
 
-	ChannelIdentifier:&str,
+	ChannelIdentifier: &str,
 
-	PreserveFocus:bool,
+	PreserveFocus: bool,
 
-	Emit:F,
+	Emit: F,
 ) -> Result<(), Error_Common::ErrorCommon>
 where
 	F: Fn(&str, Value) -> Result<(), String>, {
-
 	// One visible output channel at a time: hide every other row before marking
 	// this one visible so Close/Dispose report the real owner. Done before the
 	// target update because `update` holds the map's write lock.
-	let Others:Vec<String> = Channels
+	let Others: Vec<String> = Channels
 		.range_cloned::<String, _>(..)
 		.map(|(Identifier, _)| Identifier)
 		.filter(|Identifier| Identifier != ChannelIdentifier)
@@ -30,7 +29,7 @@ where
 	}
 
 	match {
-		let Eliminated:Option<Value> =
+		let Eliminated: Option<Value> =
 			Channels.update(ChannelIdentifier, |_, ChannelState| {
 				ChannelState.IsVisible = true;
 
@@ -46,7 +45,7 @@ where
 			return Emit(SkyEvent::Enum::OutputReveal.AsStr(), Payload)
 				.map_err(|Error| {
 					Error_Common::ErrorCommon::UserInterfaceInteraction {
-						Reason:Error,
+						Reason: Error,
 					}
 				});
 		},
@@ -56,9 +55,7 @@ where
 
 	dev_log!(
 		"output",
-
 		"warn: [OutputProvider] Channel '{}' not found for reveal.",
-
 		ChannelIdentifier
 	);
 
@@ -70,19 +67,18 @@ where
 /// after the actor replies.
 #[cfg(feature = "ReactorOutput")]
 pub(crate) async fn Fn<F>(
-	Channels:&ChannelsState,
+	Channels: &ChannelsState,
 
-	ChannelIdentifier:&str,
+	ChannelIdentifier: &str,
 
-	PreserveFocus:bool,
+	PreserveFocus: bool,
 
-	Emit:F,
+	Emit: F,
 ) -> Result<(), Error_Common::ErrorCommon>
 where
 	F: Fn(&str, Value) -> Result<(), String>, {
-
 	match {
-		let Eliminated:Option<Value> =
+		let Eliminated: Option<Value> =
 			Channels.Reveal(ChannelIdentifier).await.map(|()| {
 				json!({
 					"channel": ChannelIdentifier,
@@ -96,7 +92,7 @@ where
 			return Emit(SkyEvent::Enum::OutputReveal.AsStr(), Payload)
 				.map_err(|Error| {
 					Error_Common::ErrorCommon::UserInterfaceInteraction {
-						Reason:Error,
+						Reason: Error,
 					}
 				});
 		},
@@ -106,9 +102,7 @@ where
 
 	dev_log!(
 		"output",
-
 		"warn: [OutputProvider] Channel '{}' not found for reveal.",
-
 		ChannelIdentifier
 	);
 
@@ -123,9 +117,7 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::IPCProviderTrait as _, SkyEvent},
 };
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
 
 use crate::{
@@ -133,5 +125,4 @@ use crate::{
 	Environment::Utility,
 	dev_log,
 };
-
 use super::super::Types::ChannelsState::TypesChannelsStateTypeType as ChannelsState;

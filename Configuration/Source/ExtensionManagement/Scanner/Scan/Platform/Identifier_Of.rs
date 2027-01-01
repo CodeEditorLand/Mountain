@@ -3,9 +3,8 @@
 /// The canonical identifier string for one scanned description:
 /// `identifier.value` when present, else `publisher.name`, else `name`.
 pub(in crate::ExtensionManagement::Scanner) fn Fn(
-	Description:&ExtensionDescriptionStateDTO,
+	Description: &ExtensionDescriptionStateDTO,
 ) -> String {
-
 	Description
 		.Identifier
 		.get("value")
@@ -33,11 +32,8 @@ use Common::{
 	},
 	Probe::ExtensionScan,
 };
-
 use futures::future::join_all;
-
 use serde_json::{Map, Value};
-
 use tauri::Manager;
 
 use crate::{

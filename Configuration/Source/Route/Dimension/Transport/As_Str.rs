@@ -3,4 +3,4 @@
 use super::Enum::DimensionTransportEnum;
 
 /// Spelling used in env and logs; delegates to the canonical enum As_Str.
-pub fn Fn(Value:DimensionTransportEnum) -> &'static str { Value.As_Str() }
+pub fn Fn(Value: DimensionTransportEnum) -> &'static str { Value.As_Str() }

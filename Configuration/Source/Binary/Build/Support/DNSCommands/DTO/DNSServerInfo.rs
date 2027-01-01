@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `DTODNSServerInfo` serializes and deserializes as basic server information with
-//!   `port`, `is_running` and `startup_time`.
+//! - `DTODNSServerInfo` serializes and deserializes as basic server information
+//!   with `port`, `is_running` and `startup_time`.
 //! - `MUST` keep those field names as the JSON wire keys (mechanism: `serde`
 //!   field names).
 //!
@@ -16,15 +16,14 @@
 /// `dns_get_server_info`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct DTODNSServerInfo {
-
 	/// DNS server UDP port; `0` means not running.
-	pub port:u16,
+	pub port: u16,
 
 	/// Whether the DNS server is running (`port > 0`).
-	pub is_running:bool,
+	pub is_running: bool,
 
 	/// Recorded server bind instant, or `unknown`.
-	pub startup_time:String,
+	pub startup_time: String,
 }
 
 use serde::{Deserialize, Serialize};

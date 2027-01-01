@@ -19,16 +19,13 @@
 ///
 /// Returns `Error_Common::Enum::UserInterfaceInteraction` when the emit fails.
 pub(crate) async fn Fn(
-	env:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	env: &crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	view_identifier:String,
+	view_identifier: String,
 ) -> Result<(), Error_Common::ErrorCommon> {
-
 	dev_log!(
 		"extensions",
-
 		"[TreeViewProvider] Unregistering data provider for view: {}",
-
 		view_identifier
 	);
 
@@ -45,20 +42,17 @@ pub(crate) async fn Fn(
 	env.ApplicationHandle
 		.emit(
 			SkyEvent::Enum::TreeViewDispose.AsStr(),
-
 			json!({ "viewId": view_identifier }),
 		)
 		.map_err(|Error| {
 			Error_Common::ErrorCommon::UserInterfaceInteraction {
-				Reason:Error.to_string(),
+				Reason: Error.to_string(),
 			}
 		})
 }
 
 use Common::{Error::Common as Error_Common, IPC::SkyEvent};
-
 use serde_json::json;
-
 use tauri::Emitter;
 
 use crate::dev_log;

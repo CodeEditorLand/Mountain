@@ -10,12 +10,12 @@
 //!   `Reactor::KeybindingsReactor::KeybindingsReactor`, reached through a
 //!   cheaply cloneable `Reactor::Handle::Handle`. There is no
 //!   `Arc<Mutex<Keybindings>>` in this path. Reads stay synchronous and borrow
-//!   the latest immutable `Arc<Reactor::Snapshot::ReactorSnapshotRowType>` published to
-//!   `Reactor::Latest` with no lock; writes are typed commands sent to the
-//!   owning actor, which mutates its owned aggregate, publishes a new snapshot
-//!   and then replies. `Default` never spawns a task: the actor starts lazily
-//!   on the first async write, so `KeybindingState::default()` is valid outside
-//!   a Tokio runtime.
+//!   the latest immutable `Arc<Reactor::Snapshot::ReactorSnapshotRowType>`
+//!   published to `Reactor::Latest` with no lock; writes are typed commands
+//!   sent to the owning actor, which mutates its owned aggregate, publishes a
+//!   new snapshot and then replies. `Default` never spawns a task: the actor
+//!   starts lazily on the first async write, so `KeybindingState::default()` is
+//!   valid outside a Tokio runtime.
 //!
 //! ## Reactor-mode signature changes
 //!
@@ -39,13 +39,12 @@
 #[cfg(not(feature = "ReactorKeybindings"))]
 #[derive(Clone)]
 pub struct KeybindingsKeybindingStateRow {
-
 	/// Entries and resolved cache behind one mutex.
-	Inner:Arc<Mutex<Keybindings>>,
+	Inner: Arc<Mutex<Keybindings>>,
 
 	/// Monotonic counter bumped on every entry mutation; cached resolved
 	/// lists keyed on an older revision are ignored.
-	Revision:Arc<AtomicU64>,
+	Revision: Arc<AtomicU64>,
 }
 
 /// Stores dynamically registered keyboard shortcuts.
@@ -55,9 +54,8 @@ pub struct KeybindingsKeybindingStateRow {
 #[cfg(feature = "ReactorKeybindings")]
 #[derive(Clone)]
 pub struct KeybindingsKeybindingStateRow {
-
 	/// Handle to the keybinding-state reactor.
-	Handle:super::Reactor::Handle::Handle,
+	Handle: super::Reactor::Handle::Handle,
 }
 
 pub mod ImplDefault;
@@ -91,7 +89,6 @@ use std::sync::{
 
 #[cfg(not(feature = "ReactorKeybindings"))]
 use parking_lot::Mutex;
-
 use serde::{Deserialize, Serialize};
 
 #[cfg(not(feature = "ReactorKeybindings"))]

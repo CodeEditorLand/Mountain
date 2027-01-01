@@ -9,8 +9,7 @@
 /// themselves keep their first-seen order. No changes yield an empty change,
 /// and a single change is returned as-is (including any duplicate keys),
 /// exactly like the vanilla helper.
-pub(crate) fn Fn(Changes:&[Value]) -> Value {
-
+pub(crate) fn Fn(Changes: &[Value]) -> Value {
 	if Changes.is_empty() {
 		return json!({ "keys": [], "overrides": [] });
 	}
@@ -19,9 +18,9 @@ pub(crate) fn Fn(Changes:&[Value]) -> Value {
 		return Changes[0].clone();
 	}
 
-	let mut Keys:Vec<String> = Vec::new();
+	let mut Keys: Vec<String> = Vec::new();
 
-	let mut Overrides:Vec<(String, Vec<String>)> = Vec::new();
+	let mut Overrides: Vec<(String, Vec<String>)> = Vec::new();
 
 	for Change in Changes {
 		if let Some(ChangeKeys) = Change.get("keys").and_then(Value::as_array) {
@@ -34,7 +33,6 @@ pub(crate) fn Fn(Changes:&[Value]) -> Value {
 
 		let Some(ChangeOverrides) =
 			Change.get("overrides").and_then(Value::as_array)
-
 		else {
 			continue;
 		};
@@ -49,14 +47,12 @@ pub(crate) fn Fn(Changes:&[Value]) -> Value {
 			};
 
 			let Some(IdentifierKeys) = Pair.get(1).and_then(Value::as_array)
-
 			else {
 				continue;
 			};
 
 			let Index =
 				match Overrides.iter().position(|(Each, _)| Each == Identifier)
-
 				{
 					Some(Index) => Index,
 
@@ -77,7 +73,7 @@ pub(crate) fn Fn(Changes:&[Value]) -> Value {
 		}
 	}
 
-	let OverridesWire:Vec<Value> = Overrides
+	let OverridesWire: Vec<Value> = Overrides
 		.into_iter()
 		.map(|(Identifier, IdentifierKeys)| json!([Identifier, IdentifierKeys]))
 		.collect();

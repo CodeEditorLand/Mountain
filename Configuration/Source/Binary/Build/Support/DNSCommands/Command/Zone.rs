@@ -19,77 +19,70 @@
 
 /// Builds the static `editor.land.` zone record fixture.
 pub(super) fn Static_Records() -> Vec<ZoneRecord> {
-
 	let mut Records = vec![
 		ZoneRecord {
-			name:"editor.land.".to_string(),
+			name: "editor.land.".to_string(),
 
-			record_type:"SOA".to_string(),
+			record_type: "SOA".to_string(),
 
-			ttl:3600,
+			ttl: 3600,
 
-			data:"ns1.editor.land. admin.editor.land. 1 3600 600 604800 86400"
+			data: "ns1.editor.land. admin.editor.land. 1 3600 600 604800 86400"
 				.to_string(),
 		},
-
 		ZoneRecord {
-			name:"editor.land.".to_string(),
+			name: "editor.land.".to_string(),
 
-			record_type:"NS".to_string(),
+			record_type: "NS".to_string(),
 
-			ttl:3600,
+			ttl: 3600,
 
-			data:"ns1.editor.land.".to_string(),
+			data: "ns1.editor.land.".to_string(),
 		},
-
 		ZoneRecord {
-			name:"editor.land.".to_string(),
+			name: "editor.land.".to_string(),
 
-			record_type:"DNSKEY".to_string(),
+			record_type: "DNSKEY".to_string(),
 
-			ttl:432000,
+			ttl: 432000,
 
-			data:"256 3 13 (ECDSA P-256 Zone Signing Key)".to_string(),
+			data: "256 3 13 (ECDSA P-256 Zone Signing Key)".to_string(),
 		},
-
 		ZoneRecord {
-			name:"ns1.editor.land.".to_string(),
+			name: "ns1.editor.land.".to_string(),
 
-			record_type:"A".to_string(),
+			record_type: "A".to_string(),
 
-			ttl:3600,
+			ttl: 3600,
 
-			data:"127.0.0.1".to_string(),
+			data: "127.0.0.1".to_string(),
 		},
-
 		ZoneRecord {
-			name:"code.editor.land.".to_string(),
+			name: "code.editor.land.".to_string(),
 
-			record_type:"A".to_string(),
+			record_type: "A".to_string(),
 
-			ttl:3600,
+			ttl: 3600,
 
-			data:"127.0.0.1".to_string(),
+			data: "127.0.0.1".to_string(),
 		},
-
 		ZoneRecord {
-			name:"api.editor.land.".to_string(),
+			name: "api.editor.land.".to_string(),
 
-			record_type:"A".to_string(),
+			record_type: "A".to_string(),
 
-			ttl:3600,
+			ttl: 3600,
 
-			data:"127.0.0.1".to_string(),
+			data: "127.0.0.1".to_string(),
 		},
-
 		ZoneRecord {
-			name:"*.editor.land.".to_string(),
+			name: "*.editor.land.".to_string(),
 
-			record_type:"A".to_string(),
+			record_type: "A".to_string(),
 
-			ttl:3600,
+			ttl: 3600,
 
-			data:"127.0.0.1".to_string(),
+			data: "127.0.0.1".to_string(),
 		},
 	];
 
@@ -97,14 +90,13 @@ pub(super) fn Static_Records() -> Vec<ZoneRecord> {
 
 	for Rtype in Rrsig_Types {
 		Records.push(ZoneRecord {
-			data:format!(
+			data: format!(
 				"{} 13 2 432000 {} {} {} editor.land.",
-
 				Rtype, 0, 0, 0
 			),
-			name:"editor.land.".to_string(),
-			record_type:"RRSIG".to_string(),
-			ttl:432000,
+			name: "editor.land.".to_string(),
+			record_type: "RRSIG".to_string(),
+			ttl: 432000,
 		});
 	}
 
@@ -117,8 +109,7 @@ pub(super) fn Static_Records() -> Vec<ZoneRecord> {
 ///
 /// Returns `"DNS server is not running"` when `dns_port.0 == 0`.
 #[tauri::command]
-pub fn dns_get_zone_info(dns_port:State<DNSPort>) -> Result<ZoneInfo, String> {
-
+pub fn dns_get_zone_info(dns_port: State<DNSPort>) -> Result<ZoneInfo, String> {
 	if dns_port.0 == 0 {
 		return Err("DNS server is not running".to_string());
 	}
@@ -128,10 +119,10 @@ pub fn dns_get_zone_info(dns_port:State<DNSPort>) -> Result<ZoneInfo, String> {
 	let Record_Count = Records.len();
 
 	Ok(ZoneInfo {
-		has_dnssec:true,
-		origin:"editor.land.".to_string(),
-		record_count:Record_Count,
-		records:Records,
+		has_dnssec: true,
+		origin: "editor.land.".to_string(),
+		record_count: Record_Count,
+		records: Records,
 	})
 }
 
@@ -161,20 +152,16 @@ mod Test {
 			assert!(Each.name.ends_with('.'), "{}", Each.name);
 
 			assert!(
-				Each.name == "editor.land." || Each.name.ends_with(".editor.land."),
-
+				Each.name == "editor.land."
+					|| Each.name.ends_with(".editor.land."),
 				"{} is outside the zone",
-
 				Each.name
 			);
 
 			assert!(
 				Keys.insert((Each.name.clone(), Each.record_type.clone())),
-
 				"duplicate record {} {}",
-
 				Each.name,
-
 				Each.record_type
 			);
 		}

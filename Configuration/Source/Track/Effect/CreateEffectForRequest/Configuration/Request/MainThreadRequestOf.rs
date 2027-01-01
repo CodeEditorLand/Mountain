@@ -2,11 +2,10 @@
 
 /// Parses the MainThreadConfiguration positional shape.
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Configuration) fn Fn(
-	Parameters:&Value,
+	Parameters: &Value,
 
-	Remove:bool,
+	Remove: bool,
 ) -> ConfigurationRequest {
-
 	if let Some(Object) = Parameters.as_object() {
 		let Key =
 			Object.get("key").and_then(Value::as_str).unwrap_or("").to_string();
@@ -20,15 +19,15 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Configu
 		return ConfigurationRequest {
 			Key,
 
-			Overrides:OverridesOf(Object.get("overrides")),
+			Overrides: OverridesOf(Object.get("overrides")),
 
-			ScopeToLanguage:ScopeToLanguageOf(Object.get("scopeToLanguage")),
+			ScopeToLanguage: ScopeToLanguageOf(Object.get("scopeToLanguage")),
 
-			Target:TargetFromInternal(
+			Target: TargetFromInternal(
 				Object.get("target").and_then(Value::as_u64),
 			),
 
-			Value:Value_,
+			Value: Value_,
 		};
 	}
 
@@ -40,25 +39,25 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Workspace::Configu
 		ConfigurationRequest {
 			Key,
 
-			Overrides:OverridesOf(Parameters.get(2)),
+			Overrides: OverridesOf(Parameters.get(2)),
 
-			ScopeToLanguage:ScopeToLanguageOf(Parameters.get(3)),
+			ScopeToLanguage: ScopeToLanguageOf(Parameters.get(3)),
 
 			Target,
 
-			Value:Value::Null,
+			Value: Value::Null,
 		}
 	} else {
 		ConfigurationRequest {
 			Key,
 
-			Overrides:OverridesOf(Parameters.get(3)),
+			Overrides: OverridesOf(Parameters.get(3)),
 
-			ScopeToLanguage:ScopeToLanguageOf(Parameters.get(4)),
+			ScopeToLanguage: ScopeToLanguageOf(Parameters.get(4)),
 
 			Target,
 
-			Value:ValAt(Parameters, 2),
+			Value: ValAt(Parameters, 2),
 		}
 	}
 }
@@ -69,7 +68,6 @@ use crate::Track::Effect::CreateEffectForRequest::Utilities::Params::{
 	Text::StringAt::Fn as StringAt,
 	Value::ValAt::Fn as ValAt,
 };
-
 use super::{
 	super::{
 		Overrides::{

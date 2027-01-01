@@ -2,27 +2,26 @@
 
 /// Builds a fresh `ResourceOpened` state for one document.
 pub(crate) fn Fn(
-	ViewType:&str,
+	ViewType: &str,
 
-	Resource:&str,
+	Resource: &str,
 
-	Sidecar:&str,
+	Sidecar: &str,
 
-	IsEditable:bool,
+	IsEditable: bool,
 ) -> CustomEditorDocumentState {
-
 	CustomEditorDocumentState {
-		BackupIdentifier:None,
+		BackupIdentifier: None,
 
-		CurrentEditIndex:-1,
+		CurrentEditIndex: -1,
 
-		Dirty:false,
+		Dirty: false,
 
-		Edits:Vec::new(),
+		Edits: Vec::new(),
 
-		Handle:None,
+		Handle: None,
 
-		InitData:json!({
+		InitData: json!({
 			"active": false,
 			"contentOptions": {},
 			"options": {},
@@ -31,25 +30,25 @@ pub(crate) fn Fn(
 
 		IsEditable,
 
-		Navigation:CustomEditorNavigationState::default(),
+		Navigation: CustomEditorNavigationState::default(),
 
-		Outline:None,
+		Outline: None,
 
-		Phase:CustomEditorPhase::ResourceOpened,
+		Phase: CustomEditorPhase::ResourceOpened,
 
-		Position:0,
+		Position: 0,
 
-		Resource:Resource.to_string(),
+		Resource: Resource.to_string(),
 
-		SavePoint:-1,
+		SavePoint: -1,
 
-		Selection:None,
+		Selection: None,
 
-		Sidecar:Sidecar.to_string(),
+		Sidecar: Sidecar.to_string(),
 
-		ViewType:ViewType.to_string(),
+		ViewType: ViewType.to_string(),
 
-		WebviewLive:false,
+		WebviewLive: false,
 	}
 }
 
@@ -63,13 +62,9 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
-
 use url::Url;
 
 use super::super::super::{
@@ -80,7 +75,6 @@ use super::super::super::{
 		CustomEditorPhase::TypesCustomEditorPhase as CustomEditorPhase,
 	},
 };
-
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::DocumentCustomDocumentStateDTO as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,

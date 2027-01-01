@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `SurfaceTreeViews`: holds `ActiveTreeViews`, a `BBTreeMap<String, TreeViewStateDTO>`
-//!   keyed by view id behind `Arc`.
+//! - `SurfaceTreeViews`: holds `ActiveTreeViews`, a `BBTreeMap<String,
+//!   TreeViewStateDTO>` keyed by view id behind `Arc`.
 //! - `GetAll() -> BBTreeMap<String, TreeViewStateDTO>` and `Get(<ID>) ->
 //!   Option<TreeViewStateDTO>`: clones of the stored views.
 //! - `AddOrUpdate(<ID>, <TreeView>) -> ()`, `Remove(<ID>) -> ()`, `Clear() ->
@@ -11,10 +11,9 @@
 //!   the table.
 //! - `SetVisible(<ID>, <Visible>) -> ()`: flips `IsVisible` on the entry under
 //!   `<ID>`; a no-op when the view is not registered.
-//! - `SetExpanded(<ID>, <Handle>, <Expanded>) -> ()` and
-//!   `SetSelection(<ID>, <Handles>) -> ()`: record per-item expansion and the
-//!   ordered selection on the entry under `<ID>`; no-ops when the view is not
-//!   registered.
+//! - `SetExpanded(<ID>, <Handle>, <Expanded>) -> ()` and `SetSelection(<ID>,
+//!   <Handles>) -> ()`: record per-item expansion and the ordered selection on
+//!   the entry under `<ID>`; no-ops when the view is not registered.
 //! - `MUST` hand out clones: a value from `Get` or `GetAll` is detached from
 //!   the stored view.
 //! - Refuses an unknown `<ID>`: `Get` returns `None` (mechanism: `Option`).
@@ -25,7 +24,8 @@
 //!   no entry and the call ends silently.
 //! - `AddOrUpdate` ignores the `Result` from `BBTreeMap::insert`; `Remove` and
 //!   `Clear` ignore the removed value.
-//! - `GetAll` collects into a `BBTreeMap`, so its iteration order is unspecified.
+//! - `GetAll` collects into a `BBTreeMap`, so its iteration order is
+//!   unspecified.
 //!
 //! ## Reactor-mode signature changes
 //!
@@ -44,20 +44,19 @@
 /// Active tree views state containing tree views by ID.
 #[derive(Clone)]
 pub struct SurfaceTreeViews {
-
 	/// Active tree views organized by ID.
 	///
 	/// Default mode: shared map mutated in place. `ReactorSurfaceState`:
 	/// handle to the tree views reactor, which owns the map after start.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
-	pub ActiveTreeViews:Arc<BBTreeMap<String, TreeViewStateDTO>>,
+	pub ActiveTreeViews: Arc<BBTreeMap<String, TreeViewStateDTO>>,
 
 	/// Active tree views organized by ID.
 	///
 	/// `ReactorSurfaceState` mode: handle reading the reactor's latest
 	/// immutable snapshot and sending it typed commands.
 	#[cfg(feature = "ReactorSurfaceState")]
-	pub ActiveTreeViews:Reactor::Handle::Handle,
+	pub ActiveTreeViews: Reactor::Handle::Handle,
 }
 
 pub mod ImplDefault;

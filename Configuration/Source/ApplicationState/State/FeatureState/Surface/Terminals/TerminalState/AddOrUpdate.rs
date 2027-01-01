@@ -1,10 +1,9 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::AddOrUpdate: AddOrUpdate
 
 impl TerminalsTerminalState {
-
 	/// Adds or updates a terminal.
 	#[cfg(not(feature = "ReactorTerminalState"))]
-	pub fn AddOrUpdate(&self, id:u64, terminal:TerminalStateDTO) {
+	pub fn AddOrUpdate(&self, id: u64, terminal: TerminalStateDTO) {
 		let Guard = self.Inner.lock();
 
 		let _ =
@@ -14,9 +13,7 @@ impl TerminalsTerminalState {
 
 		dev_log!(
 			"terminal",
-
 			"[TerminalState] Terminal added/updated with ID: {}",
-
 			id
 		);
 	}
@@ -29,14 +26,12 @@ impl TerminalsTerminalState {
 	/// `AddOrUpdate` command's reply after the new snapshot is published. The
 	/// default mode signature is the synchronous map insert.
 	#[cfg(feature = "ReactorTerminalState")]
-	pub async fn AddOrUpdate(&self, id:u64, terminal:TerminalStateDTO) {
+	pub async fn AddOrUpdate(&self, id: u64, terminal: TerminalStateDTO) {
 		self.Reactor.AddOrUpdate(id, terminal).await;
 
 		dev_log!(
 			"terminal",
-
 			"[TerminalState] Terminal added/updated with ID: {}",
-
 			id
 		);
 	}

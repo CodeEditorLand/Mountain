@@ -2,13 +2,12 @@
 
 #[cfg(not(feature = "ReactorRegistry"))]
 impl ExtensionStateExtensionRegistryRow {
-
 	/// Sets the enabled proposed APIs.
 	///
 	/// Default mode only: synchronous in-place map replacement. Under
 	/// `ReactorRegistry` this is the `async fn` below, which awaits the state
 	/// actor's reply sent after the new snapshot is published.
-	pub fn SetEnabledProposedAPIs(&self, apis:BBTreeMap<String, Vec<String>>) {
+	pub fn SetEnabledProposedAPIs(&self, apis: BBTreeMap<String, Vec<String>>) {
 		let mut Keys = Vec::new();
 
 		let _ = self.EnabledProposedAPIs.scan::<String, ()>(.., |Key, _| {
@@ -35,9 +34,7 @@ impl ExtensionStateExtensionRegistryRow {
 
 		dev_log!(
 			"extensions",
-
 			"[ExtensionRegistry] Enabled proposed APIs updated ({} entries)",
-
 			Count
 		);
 	}
@@ -45,7 +42,6 @@ impl ExtensionStateExtensionRegistryRow {
 
 #[cfg(feature = "ReactorRegistry")]
 impl ExtensionStateExtensionRegistryRow {
-
 	/// Sets the enabled proposed APIs.
 	///
 	/// # Reactor mode
@@ -57,7 +53,7 @@ impl ExtensionStateExtensionRegistryRow {
 	pub async fn SetEnabledProposedAPIs(
 		&self,
 
-		apis:BBTreeMap<String, Vec<String>>,
+		apis: BBTreeMap<String, Vec<String>>,
 	) {
 		let Count = apis.len();
 
@@ -65,28 +61,26 @@ impl ExtensionStateExtensionRegistryRow {
 
 		dev_log!(
 			"extensions",
-
 			"[ExtensionRegistry] Enabled proposed APIs updated ({} entries)",
-
 			Count
 		);
 	}
 }
 
 #[cfg(not(feature = "ReactorRegistry"))]
-use std::{path::PathBuf, sync::{
+use std::{
+	path::PathBuf,
+	sync::{
 		Arc,
 		atomic::{AtomicU32, Ordering as AtomicOrdering},
-	}};
+	},
+};
 
 #[cfg(feature = "ReactorRegistry")]
-
 #[cfg(not(feature = "ReactorRegistry"))]
 use bbtree::unsync::BBTreeMap;
-
 #[cfg(not(feature = "ReactorRegistry"))]
 use parking_lot::Mutex;
-
 #[cfg(not(feature = "ReactorRegistry"))]
 use tauri::Wry;
 
@@ -94,6 +88,5 @@ use crate::{
 	ApplicationState::State::ExtensionState::ExtensionRegistry::ExtensionStateExtensionRegistryRow,
 	dev_log,
 };
-
 #[cfg(not(feature = "ReactorRegistry"))]
 use crate::Environment::CommandProvider::Types::CommandHandler::TypesCommandHandler as CommandHandler;

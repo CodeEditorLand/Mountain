@@ -24,13 +24,12 @@
 ///
 /// Returns `Some(Err)` when the matched handler returns an error string.
 pub(crate) async fn route(
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	command:&str,
+	command: &str,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Option<Result<Value, String>> {
-
 	Compositional::Routes! {
 		Match: command,
 

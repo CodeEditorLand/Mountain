@@ -36,4 +36,3 @@ pub mod ResidentMegabytes;
 
 /// CPUPercent.
 pub mod CPUPercent;
-

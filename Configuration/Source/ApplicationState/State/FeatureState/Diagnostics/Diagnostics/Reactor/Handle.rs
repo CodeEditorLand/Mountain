@@ -6,9 +6,7 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
-
 use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
-
 use Common::Contract::Diagnostic::DTO::MarkerData::DTOMarkerData as MarkerDataDTO;
 
 use super::{
@@ -18,7 +16,7 @@ use super::{
 };
 
 /// Bounded capacity of the diagnostics actor's command mailbox.
-pub(super) const CommandCapacity:usize = 64;
+pub(super) const CommandCapacity: usize = 64;
 
 /// Cheaply cloneable handle to the diagnostics reactor.
 ///
@@ -28,21 +26,19 @@ pub(super) const CommandCapacity:usize = 64;
 /// latest immutable `Arc<Snapshot::ReactorSnapshotTypeType>` snapshot.
 #[derive(Clone)]
 pub struct Handle {
-
 	/// Latest immutable snapshot of the diagnostics map.
-	Snapshot:Latest<Arc<SnapshotMap>>,
+	Snapshot: Latest<Arc<SnapshotMap>>,
 
 	/// Handle to the lazily started actor. Shared across clones through `Arc`
 	/// so concurrent first writes initialize it exactly once.
-	Actor:Arc<OnceCell<ReactorHandle<Command>>>,
+	Actor: Arc<OnceCell<ReactorHandle<Command>>>,
 
 	/// Async gate that orders write commands issued through this handle (and
 	/// its clones). Never taken by readers.
-	WriteGate:Arc<AsyncMutex<()>>,
+	WriteGate: Arc<AsyncMutex<()>>,
 }
 
 impl Handle {
-
 	/// Creates a handle whose snapshot is an empty diagnostics map.
 	///
 	/// Does not spawn a task, so it is safe to call outside a Tokio runtime
@@ -50,11 +46,11 @@ impl Handle {
 	/// The actor starts lazily on the first async write.
 	pub fn new() -> Self {
 		Self {
-			Snapshot:Latest::new(Arc::new(SnapshotMap::new())),
+			Snapshot: Latest::new(Arc::new(SnapshotMap::new())),
 
-			Actor:Arc::new(OnceCell::new()),
+			Actor: Arc::new(OnceCell::new()),
 
-			WriteGate:Arc::new(AsyncMutex::new(())),
+			WriteGate: Arc::new(AsyncMutex::new(())),
 		}
 	}
 
@@ -62,11 +58,11 @@ impl Handle {
 	///
 	/// No mutex is taken and the map is not cloned; the closure borrows the
 	/// snapshot directly for its duration.
-	pub fn Read<R>(&self, Access:impl FnOnce(&SnapshotMap) -> R) -> R {
+	pub fn Read<R>(&self, Access: impl FnOnce(&SnapshotMap) -> R) -> R {
 		let Snapshot = self.Snapshot.borrow();
 
 		Access({
-			let Eliminated:&SnapshotMap = &**Snapshot;
+			let Eliminated: &SnapshotMap = &**Snapshot;
 
 			Eliminated
 		})
@@ -83,9 +79,9 @@ impl Handle {
 	pub async fn SetByOwner(
 		&self,
 
-		owner:String,
+		owner: String,
 
-		diagnostics:BBTreeMap<String, Vec<MarkerDataDTO>>,
+		diagnostics: BBTreeMap<String, Vec<MarkerDataDTO>>,
 	) {
 		let _ = self
 			.Dispatch(|reply| Command::SetByOwner { owner, diagnostics, reply })
@@ -97,11 +93,11 @@ impl Handle {
 	pub async fn SetByOwnerAndResource(
 		&self,
 
-		owner:String,
+		owner: String,
 
-		resource:String,
+		resource: String,
 
-		markers:Vec<MarkerDataDTO>,
+		markers: Vec<MarkerDataDTO>,
 	) {
 		let _ = self
 			.Dispatch(|reply| {
@@ -117,9 +113,9 @@ impl Handle {
 
 	/// Removes every resource entry for `owner` and returns the removed
 	/// resource keys, or `None` when the owner was absent.
-	pub async fn ClearByOwner(&self, owner:&str) -> Option<Vec<String>> {
+	pub async fn ClearByOwner(&self, owner: &str) -> Option<Vec<String>> {
 		self.Dispatch(|reply| {
-			Command::ClearByOwner { owner:owner.to_string(), reply }
+			Command::ClearByOwner { owner: owner.to_string(), reply }
 		})
 		.await
 		.flatten()
@@ -130,14 +126,14 @@ impl Handle {
 	pub async fn ClearByOwnerAndResource(
 		&self,
 
-		owner:&str,
+		owner: &str,
 
-		resource:&str,
+		resource: &str,
 	) -> bool {
 		self.Dispatch(|reply| {
 			Command::ClearByOwnerAndResource {
-				owner:owner.to_string(),
-				resource:resource.to_string(),
+				owner: owner.to_string(),
+				resource: resource.to_string(),
 				reply,
 			}
 		})
@@ -158,7 +154,7 @@ impl Handle {
 	async fn Dispatch<R>(
 		&self,
 
-		Build:impl FnOnce(oneshot::Sender<R>) -> Command,
+		Build: impl FnOnce(oneshot::Sender<R>) -> Command,
 	) -> Option<R>
 	where
 		R: Send + 'static, {
@@ -171,7 +167,6 @@ impl Handle {
 		if Actor.send(Build(Reply)).await.is_err() {
 			dev_log!(
 				"extensions",
-
 				"warn: [DiagnosticsState] Diagnostics reactor is not accepting \
 				 commands; write skipped"
 			);
@@ -194,10 +189,8 @@ impl Handle {
 
 					let (Actor, _Task) = spawn(
 						DiagnosticsReactor::new(Initial, self.Snapshot.clone()),
-
 						CommandCapacity,
-
-						|_Event:()| {},
+						|_Event: ()| {},
 					);
 
 					Actor
@@ -207,6 +200,6 @@ impl Handle {
 	}
 }
 
-use crate::dev_log;
-
 use bbtree::unsync::BBTreeMap;
+
+use crate::dev_log;

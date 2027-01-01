@@ -6,12 +6,11 @@
 /// non-Windows hosts or when no known location holds a Git Bash executable, so
 /// callers can fall back to a `PATH` lookup.
 pub(crate) fn Fn() -> Option<String> {
-
 	if !Hosted::Platform::Is_Windows::Const {
 		return None;
 	}
 
-	let mut Candidates:Vec<PathBuf> = Vec::new();
+	let mut Candidates: Vec<PathBuf> = Vec::new();
 
 	for Variable in ["ProgramFiles", "ProgramW6432", "ProgramFiles(x86)"] {
 		if let Some(Base) = Hosted::Environment::Read::OS(Variable) {

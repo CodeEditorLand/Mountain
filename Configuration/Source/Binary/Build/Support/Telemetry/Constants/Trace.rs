@@ -14,8 +14,7 @@
 //!   environment; the eventual `tracing-subscriber` filter is not wired.
 
 /// Span filter value from the compile-time `Trace` environment variable.
-pub const Const:&str = match option_env!("Trace") {
-
+pub const Const: &str = match option_env!("Trace") {
 	Some(Value) => Value,
 
 	None => "",

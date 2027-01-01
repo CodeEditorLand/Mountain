@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Document::DocumentStateDTO::ApplyChanges: ApplyChanges
 
 impl DocumentDocumentStateDTO {
-
 	/// Applies a set of changes to the document, as either a full-text
 	/// replacement or a collection of delta changes.
 	///
@@ -12,11 +11,11 @@ impl DocumentDocumentStateDTO {
 	pub fn ApplyChanges(
 		&mut self,
 
-		NewVersion:i64,
+		NewVersion: i64,
 
-		ChangesValue:&Value,
+		ChangesValue: &Value,
 
-		IsDirtyAfterChange:bool,
+		IsDirtyAfterChange: bool,
 	) -> Result<ApplyOutcome, Error_Common::ErrorCommon> {
 		// Ignore stale changes: the caller must not forward them.
 		if NewVersion <= self.Version {
@@ -29,11 +28,8 @@ impl DocumentDocumentStateDTO {
 			Ok(RPCChange) => {
 				dev_log!(
 					"model",
-
 					"applying {} delta change(s) to document {}",
-
 					RPCChange.len(),
-
 					self.URI
 				);
 
@@ -55,15 +51,17 @@ impl DocumentDocumentStateDTO {
 					},
 
 					_ => {
-						return Err(Error_Common::ErrorCommon::InvalidArgument {
-							ArgumentName:"ChangesValue".into(),
+						return Err(
+							Error_Common::ErrorCommon::InvalidArgument {
+								ArgumentName: "ChangesValue".into(),
 
-							Reason:format!(
-								"Invalid change format for {}: expected \
+								Reason: format!(
+									"Invalid change format for {}: expected \
 								 string or RPCModelContentChangeDTO array.",
-								self.URI
-							),
-						});
+									self.URI
+								),
+							},
+						);
 					},
 				}
 			},
@@ -84,11 +82,8 @@ impl DocumentDocumentStateDTO {
 }
 
 use Common::{Error::Common as Error_Common, Utility::URLSerializationHelper};
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::Value;
-
 use url::Url;
 
 use crate::{

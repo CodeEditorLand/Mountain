@@ -4,12 +4,12 @@
 /// `Common::IPC::Channel::Route::Tier` prefix-to-capability mapping and the
 /// descriptor-driven `ResolveRouteTier`. Unknown prefixes never route to Node.
 #[inline]
-pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(Prefix:&str) -> bool {
-
+pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
+	Prefix: &str,
+) -> bool {
 	let Some((_, Capability)) = Common::IPC::Channel::Route::Tier
 		.iter()
 		.find(|(Name, _)| *Name == Prefix)
-
 	else {
 		return false;
 	};
@@ -17,4 +17,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(Prefix:&str) -> boo
 	ResolveRouteTier(Capability) == RouteTier::Node
 }
 
-use super::{ResolveRouteTier::Fn as ResolveRouteTier, RouteTier::RoutingRouteTier as RouteTier};
+use super::{
+	ResolveRouteTier::Fn as ResolveRouteTier,
+	RouteTier::RoutingRouteTier as RouteTier,
+};

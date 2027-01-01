@@ -40,21 +40,21 @@
 /// # Errors
 ///
 /// Returns `Err(String)` when `TextSearch` or `FindFilesInWorkSpace` fails.
-pub fn Fn<R:Runtime>(
-	MethodName:&str,
+pub fn Fn<R: Runtime>(
+	MethodName: &str,
 
-	Parameters:Value,
+	Parameters: Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		"findFiles" | "findTextInFiles" => {
 			let MethodNameOwned = MethodName.to_string();
 
 			effect!(run_time, {
-				let _workspace:Arc<dyn Workspace::Provider::WorkspaceProviderTrait> =
-					run_time.Environment.Require();
+				let _workspace: Arc<
+					dyn Workspace::Provider::WorkspaceProviderTrait,
+				> = run_time.Environment.Require();
 
-				let provider:Arc<dyn Search::WorkbenchSearch> =
+				let provider: Arc<dyn Search::WorkbenchSearch> =
 					run_time.Environment.Require();
 
 				// Accept three call shapes:
@@ -66,7 +66,6 @@ pub fn Fn<R:Runtime>(
 					Some(Object) => {
 						(
 							M!(Object |> Key("pattern") |> Clone |> Null),
-
 							M!(Object |> Key("options") |> Clone |> Null),
 						)
 					},
@@ -117,13 +116,9 @@ pub fn Fn<R:Runtime>(
 					.Environment
 					.FindFilesInWorkSpace(
 						Pattern,
-
 						Exclude,
-
 						MaxResults,
-
 						UseIgnoreFiles,
-
 						FollowSymlinks,
 					)
 					.await
@@ -137,7 +132,7 @@ pub fn Fn<R:Runtime>(
 
 		"Search.TextSearch" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Search::WorkbenchSearch> =
+				let provider: Arc<dyn Search::WorkbenchSearch> =
 					run_time.Environment.Require();
 
 				let query = ValAt(&Parameters, 0);
@@ -166,9 +161,7 @@ pub fn Fn<R:Runtime>(
 
 				let _ = crate::IPC::SkyEmit::LogSkyEmit(
 					&run_time.Environment.ApplicationHandle,
-
 					"sky://search/progress",
-
 					json!({
 						"data": Parameters.get(2).cloned().unwrap_or(Value::Null),
 						"handle": Parameters.get(0).cloned().unwrap_or(Value::Null),
@@ -193,9 +186,7 @@ pub fn Fn<R:Runtime>(
 
 				dev_log!(
 					"search",
-
 					"[handleTelemetry] {}",
-
 					Parameters.get(0).and_then(Value::as_str).unwrap_or("")
 				);
 
@@ -219,7 +210,6 @@ pub fn Fn<R:Runtime>(
 			effect!(run_time, {
 				let Handle =
 					Parameters.get(0).and_then(Value::as_u64).unwrap_or(0)
-
 						as u32;
 
 				let Scheme = Parameters
@@ -271,9 +261,7 @@ pub fn Fn<R:Runtime>(
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Runtime};
-
 use Common::{
 	Environment::Requires::EnvironmentRequires as _,
 	Search,

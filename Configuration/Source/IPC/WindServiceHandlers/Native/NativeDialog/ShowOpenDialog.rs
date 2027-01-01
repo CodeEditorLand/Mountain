@@ -28,11 +28,10 @@
 ///
 /// Returns an error string when the blocking dialog task fails to join.
 pub async fn Fn(
-	ApplicationHandle:AppHandle,
+	ApplicationHandle: AppHandle,
 
-	Args:Vec<Value>,
+	Args: Vec<Value>,
 ) -> Result<Value, String> {
-
 	dev_log!("folder", "showOpenDialog: {:?}", Args);
 
 	// Electron passes `(windowID, options)`; `options` is always the last
@@ -45,7 +44,7 @@ pub async fn Fn(
 		.cloned()
 		.unwrap_or(Value::Null);
 
-	let Properties:Vec<String> = M!(Options
+	let Properties: Vec<String> = M!(Options
 		|> Key("properties")
 		|> Listed
 		|> Map(|Array| {
@@ -62,9 +61,7 @@ pub async fn Fn(
 
 	let Title = M!(Texted(
 		Options,
-
 		"title",
-
 		if IsFolder { "Open Folder" } else { "Open File" }
 	))
 	.to_string();
@@ -141,15 +138,11 @@ pub async fn Fn(
 	} else {
 		dev_log!(
 			"folder",
-
 			"showOpenDialog selected {} path(s) (folder={}, multi={}, \
 			 filters={})",
 			Selected.len(),
-
 			IsFolder,
-
 			IsMultiple,
-
 			Filters.len()
 		);
 
@@ -158,7 +151,6 @@ pub async fn Fn(
 }
 
 use serde_json::{Value, json};
-
 use tauri::AppHandle;
 
 use crate::{

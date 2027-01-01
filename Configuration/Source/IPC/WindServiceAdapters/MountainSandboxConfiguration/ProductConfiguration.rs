@@ -1,24 +1,22 @@
 /// Product identity and packaging flags.
 #[derive(Debug, Clone, Serialize, Deserialize)]
-pub(in crate::IPC::WindServiceAdapters) struct MountainSandboxConfigurationProductConfiguration {
-
+pub(in crate::IPC::WindServiceAdapters) struct MountainSandboxConfigurationProductConfiguration
+{
 	/// Short product name.
-	pub name_short:String,
+	pub name_short: String,
 
 	/// Long product name.
-	pub name_long:String,
+	pub name_long: String,
 
 	/// Application name.
-	pub application_name:String,
+	pub application_name: String,
 
 	/// Embedder identifier.
-	pub embedder_identifier:String,
+	pub embedder_identifier: String,
 
 	/// Whether the application is packaged.
-	pub is_packaged:bool,
+	pub is_packaged: bool,
 }
-
-
 
 use serde::{Deserialize, Serialize};
 

@@ -28,21 +28,20 @@
 #[derive(Serialize, Deserialize, Clone, Debug, Default)]
 #[serde(rename_all = "camelCase")]
 pub struct SurfaceOutputChannelStateDTO {
-
 	/// Channel display name
 	#[serde(skip_serializing_if = "String::is_empty")]
-	pub Name:String,
+	pub Name: String,
 
 	/// Language identifier for syntax highlighting
 	#[serde(skip_serializing_if = "Option::is_none")]
-	pub LanguageIdentifier:Option<String>,
+	pub LanguageIdentifier: Option<String>,
 
 	/// Buffered output content
 	#[serde(skip_serializing_if = "String::is_empty")]
-	pub Buffer:String,
+	pub Buffer: String,
 
 	/// Whether the channel is currently visible in UI
-	pub IsVisible:bool,
+	pub IsVisible: bool,
 }
 
 mod Support;

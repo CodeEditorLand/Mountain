@@ -52,15 +52,14 @@
 /// counter.
 #[derive(Clone)]
 pub struct TerminalsTerminalState {
-
 	/// Single mutex guarding every terminal-state invariant.
 	#[cfg(not(feature = "ReactorTerminalState"))]
-	Inner:Arc<Mutex<Terminals>>,
+	Inner: Arc<Mutex<Terminals>>,
 
 	/// Handle to the terminal registry reactor that owns every terminal-state
 	/// invariant once started.
 	#[cfg(feature = "ReactorTerminalState")]
-	Reactor:self::Reactor::Handle::Handle,
+	Reactor: self::Reactor::Handle::Handle,
 }
 
 pub mod ImplDefault;

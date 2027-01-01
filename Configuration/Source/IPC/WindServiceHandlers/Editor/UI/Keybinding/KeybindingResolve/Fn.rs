@@ -9,11 +9,10 @@
 /// missing or not a string, and the provider error string when the resolved
 /// rules cannot be fetched.
 pub async fn Fn(
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	let KeyExpression = M!(Arguments
 		|> First
 		|> Texted
@@ -30,7 +29,8 @@ pub async fn Fn(
 	let NormalizedInput =
 		deserialize::Key::NormalizeKeyExpression::Fn(KeyExpression);
 
-	let Provider:Arc<dyn Keybinding::WorkbenchKeybinding> = RunTime.Environment.Require();
+	let Provider: Arc<dyn Keybinding::WorkbenchKeybinding> =
+		RunTime.Environment.Require();
 
 	let Rules = Provider
 		.GetResolvedKeybinding()
@@ -99,11 +99,9 @@ use Common::{
 	Keybinding,
 	Keybinding::WorkbenchKeybinding as _,
 };
-
 use serde_json::{Value, json};
 
 use super::SourceWeight::Fn as SourceWeight;
-
 use crate::{
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize,

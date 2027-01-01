@@ -5,8 +5,7 @@
 /// - Object with `pattern` field (VS Code `RelativePattern`).
 /// - Object with `value` field (legacy serialised form).
 /// - Object with `Pattern` field (PascalCase variant).
-pub(crate) fn Fn(Pattern:&Value) -> Option<String> {
-
+pub(crate) fn Fn(Pattern: &Value) -> Option<String> {
 	M!(Pattern
 		|> Str
 		|> Map(str::to_string)

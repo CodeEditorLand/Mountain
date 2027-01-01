@@ -2,10 +2,8 @@
 
 #[test]
 fn Fn() {
-
 	super::Support::Run(async {
 		use serde_json::{Value, json};
-
 		use Store::Foundation::Vocabulary::IPC as Wire;
 
 		use super::super::{Dispatch, ExecutionContext, Plan as CommandPlan};
@@ -18,7 +16,7 @@ fn Fn() {
 
 		let Plan = CommandPlan::Current::Fn::<Slice::Domain>();
 
-		let Cases:[(&str, Vec<Value>); 4] = [
+		let Cases: [(&str, Vec<Value>); 4] = [
 			(Wire::Configuration_On_Did_Change, Vec::new()),
 			(Wire::Storage_Close, Vec::new()),
 			(Wire::Search_Clear_Cache, Vec::new()),
@@ -33,9 +31,10 @@ fn Fn() {
 
 			assert_eq!(
 				WithContext,
-
-				Dispatch::TryWithPlan::Fn::<Slice::Domain>(WireName, &Arguments, Plan).await,
-
+				Dispatch::TryWithPlan::Fn::<Slice::Domain>(
+					WireName, &Arguments, Plan
+				)
+				.await,
 				"{WireName} context-free dispatch matches plan dispatch"
 			);
 
@@ -43,9 +42,7 @@ fn Fn() {
 
 			assert_eq!(
 				Dispatch::Try::Fn::<Slice::Domain>(WireName, &Arguments).await,
-
 				WithContext,
-
 				"{WireName} default entry matches context dispatch"
 			);
 		}

@@ -51,7 +51,6 @@ use ::Reactor::{
 	Actor::{Outbox, Reactor},
 	Latest,
 };
-
 use tokio::sync::oneshot;
 
 use super::{
@@ -81,144 +80,141 @@ use super::{
 
 /// One tracked `git` invocation owned by the actor.
 struct Entry {
-
 	/// Actor token supplied by the handle.
-	Token:u64,
+	Token: u64,
 
 	/// Per-invocation generation minted at `Begin`.
-	Generation:u64,
+	Generation: u64,
 
 	/// Wire operation id used by `git:cancel`.
-	OperationID:String,
+	OperationID: String,
 
 	/// Working directory text the invocation was started for.
-	Repo:Option<String>,
+	Repo: Option<String>,
 
 	/// Current lifecycle state.
-	State:EntryState,
+	State: EntryState,
 
 	/// Spawned PID once the worker reported it.
-	PID:Option<u32>,
+	PID: Option<u32>,
 
 	/// Arrival sequence within the actor.
-	Arrival:u64,
+	Arrival: u64,
 
 	/// Deferred admission reply; present only while queued.
-	Reply:Option<oneshot::Sender<BeginOutcome>>,
+	Reply: Option<oneshot::Sender<BeginOutcome>>,
 
 	/// Cancellation signal sender fired on cancel/shutdown.
-	CancelSignal:Option<oneshot::Sender<()>>,
+	CancelSignal: Option<oneshot::Sender<()>>,
 
 	/// Cancellation receiver handed to the worker on admission; present only
 	/// while queued.
-	CancelWait:Option<oneshot::Receiver<()>>,
+	CancelWait: Option<oneshot::Receiver<()>>,
 }
 
 /// Single-owner actor for `git` subprocess lifecycle and PID accounting.
 pub struct GitProcessActor {
-
 	/// Tracked invocations keyed by actor token.
-	Entries:BBTreeMap<u64, Entry>,
+	Entries: BBTreeMap<u64, Entry>,
 
 	/// Queued tokens in FIFO order.
-	Queue:VecDeque<u64>,
+	Queue: VecDeque<u64>,
 
 	/// Number of admitted invocations that have not settled yet.
-	InFlight:usize,
+	InFlight: usize,
 
 	/// Next per-invocation generation minted at `Begin`.
-	NextGeneration:u64,
+	NextGeneration: u64,
 
 	/// Monotonic epoch advanced by shutdown.
-	Epoch:u64,
+	Epoch: u64,
 
 	/// Monotonic ledger sequence.
-	LedgerSequence:u64,
+	LedgerSequence: u64,
 
 	/// Monotonic arrival sequence.
-	Arrival:u64,
+	Arrival: u64,
 
 	/// Saturating lifecycle counters.
-	Metrics:Metrics,
+	Metrics: Metrics,
 
 	/// Bounded recent-outcome ring, oldest first.
-	Ledger:VecDeque<LedgerEntry>,
+	Ledger: VecDeque<LedgerEntry>,
 
 	/// Clamped bounds applied by this actor.
-	Limits:Limits,
+	Limits: Limits,
 
 	/// Latest-value cell shared with the handle's status readers.
-	Status:Latest<Arc<Status>>,
+	Status: Latest<Arc<Status>>,
 
 	/// Whether `Shutdown` has closed the actor to new invocations.
-	Closed:bool,
+	Closed: bool,
 }
 
 /// Saturating increment helper for one lifecycle counter.
-fn Bump(Counter:&mut u64) { *Counter = Counter.saturating_add(1); }
+fn Bump(Counter: &mut u64) { *Counter = Counter.saturating_add(1); }
 
 impl GitProcessActor {
-
 	/// Creates an actor with `Bounds` (each ceiling clamped to at least one)
 	/// publishing status to `Status`.
-	pub fn new(Bounds:Limits, Status:Latest<Arc<Status>>) -> Self {
+	pub fn new(Bounds: Limits, Status: Latest<Arc<Status>>) -> Self {
 		Self {
-			Entries:BBTreeMap::new(),
+			Entries: BBTreeMap::new(),
 
-			Queue:VecDeque::new(),
+			Queue: VecDeque::new(),
 
-			InFlight:0,
+			InFlight: 0,
 
-			NextGeneration:1,
+			NextGeneration: 1,
 
-			Epoch:0,
+			Epoch: 0,
 
-			LedgerSequence:0,
+			LedgerSequence: 0,
 
-			Arrival:0,
+			Arrival: 0,
 
-			Metrics:Metrics::default(),
+			Metrics: Metrics::default(),
 
-			Ledger:VecDeque::new(),
+			Ledger: VecDeque::new(),
 
-			Limits:Limits {
-				MaxInFlight:Bounds.MaxInFlight.max(1),
+			Limits: Limits {
+				MaxInFlight: Bounds.MaxInFlight.max(1),
 
-				MaxQueue:Bounds.MaxQueue.max(1),
+				MaxQueue: Bounds.MaxQueue.max(1),
 
-				MaxLedger:Bounds.MaxLedger.max(1),
+				MaxLedger: Bounds.MaxLedger.max(1),
 
-				CommandCapacity:Bounds.CommandCapacity.max(1),
+				CommandCapacity: Bounds.CommandCapacity.max(1),
 
-				ExecTimeout:Bounds.ExecTimeout,
+				ExecTimeout: Bounds.ExecTimeout,
 			},
 
 			Status,
 
-			Closed:false,
+			Closed: false,
 		}
 	}
 
 	/// Publishes a fresh immutable snapshot of the owned state.
 	fn Publish(&self) {
-		let mut Entries:Vec<EntryStatus> = self
+		let mut Entries: Vec<EntryStatus> = self
 			.Entries
 			.values()
 			.map(|Entry| {
 				EntryStatus {
-					Token:Entry.Token,
+					Token: Entry.Token,
 
-					Generation:Entry.Generation,
+					Generation: Entry.Generation,
 
-					OperationID:Entry.OperationID.clone(),
+					OperationID: Entry.OperationID.clone(),
 
-					Repo:Entry.Repo.clone(),
+					Repo: Entry.Repo.clone(),
 
-					State:Entry.State,
+					State: Entry.State,
 
-					PID:Entry.PID,
+					PID: Entry.PID,
 
-					Arrival:Entry.Arrival,
+					Arrival: Entry.Arrival,
 				}
 			})
 			.collect();
@@ -228,24 +224,24 @@ impl GitProcessActor {
 		self.Status.publish(Arc::new(Status {
 			Entries,
 
-			InFlight:self.InFlight,
+			InFlight: self.InFlight,
 
-			Queued:self.Queue.len(),
+			Queued: self.Queue.len(),
 
-			Metrics:self.Metrics.clone(),
+			Metrics: self.Metrics.clone(),
 
-			Ledger:self.Ledger.clone(),
+			Ledger: self.Ledger.clone(),
 
-			Closed:self.Closed,
+			Closed: self.Closed,
 
-			Epoch:self.Epoch,
+			Epoch: self.Epoch,
 
-			LastSequence:self.LedgerSequence,
+			LastSequence: self.LedgerSequence,
 		}));
 	}
 
 	/// Appends one bounded ledger entry.
-	fn Note(&mut self, Token:Option<u64>, Generation:u64, Kind:LedgerKind) {
+	fn Note(&mut self, Token: Option<u64>, Generation: u64, Kind: LedgerKind) {
 		self.LedgerSequence = self.LedgerSequence.saturating_add(1);
 
 		while self.Ledger.len() >= self.Limits.MaxLedger {
@@ -253,7 +249,7 @@ impl GitProcessActor {
 		}
 
 		self.Ledger.push_back(LedgerEntry {
-			Sequence:self.LedgerSequence,
+			Sequence: self.LedgerSequence,
 
 			Token,
 
@@ -264,7 +260,7 @@ impl GitProcessActor {
 	}
 
 	/// Counts and publishes one command refused after shutdown.
-	fn Refuse_Closed(&mut self, Token:Option<u64>, out:&mut Outbox<Event>) {
+	fn Refuse_Closed(&mut self, Token: Option<u64>, out: &mut Outbox<Event>) {
 		Bump(&mut self.Metrics.RefusedClosed);
 
 		self.Note(Token, 0, LedgerKind::RefusedClosed);
@@ -279,17 +275,17 @@ impl GitProcessActor {
 	fn Settle(
 		&mut self,
 
-		Token:u64,
+		Token: u64,
 
-		Generation:u64,
+		Generation: u64,
 
-		State:EntryState,
+		State: EntryState,
 
-		PID:Option<u32>,
+		PID: Option<u32>,
 
-		Outcome:WorkerOutcome,
+		Outcome: WorkerOutcome,
 
-		out:&mut Outbox<Event>,
+		out: &mut Outbox<Event>,
 	) -> TerminalOutcome {
 		let Terminal = if State == EntryState::Cancelling {
 			TerminalOutcome::Cancelled
@@ -327,7 +323,7 @@ impl GitProcessActor {
 			TerminalOutcome::Cancelled => {
 				Bump(&mut self.Metrics.Cancelled);
 
-				LedgerKind::Cancelled { Queued:false }
+				LedgerKind::Cancelled { Queued: false }
 			},
 
 			TerminalOutcome::SpawnFailed => {
@@ -352,7 +348,12 @@ impl GitProcessActor {
 
 	/// Removes an admitted invocation whose caller disappeared before a worker
 	/// took ownership, releasing its slot.
-	fn Abandon(&mut self, Token:u64, Generation:u64, out:&mut Outbox<Event>) {
+	fn Abandon(
+		&mut self,
+		Token: u64,
+		Generation: u64,
+		out: &mut Outbox<Event>,
+	) {
 		self.Entries.remove(&Token);
 
 		self.InFlight = self.InFlight.saturating_sub(1);
@@ -368,11 +369,11 @@ impl GitProcessActor {
 	fn Cancel_Queued(
 		&mut self,
 
-		Token:u64,
+		Token: u64,
 
-		Generation:u64,
+		Generation: u64,
 
-		out:&mut Outbox<Event>,
+		out: &mut Outbox<Event>,
 	) -> Option<oneshot::Sender<BeginOutcome>> {
 		self.Queue.retain(|Queued| *Queued != Token);
 
@@ -384,13 +385,11 @@ impl GitProcessActor {
 
 		self.Note(
 			Some(Token),
-
 			Generation,
-
-			LedgerKind::Cancelled { Queued:true },
+			LedgerKind::Cancelled { Queued: true },
 		);
 
-		out.push(Event::Cancelled { Token, Generation, Queued:true });
+		out.push(Event::Cancelled { Token, Generation, Queued: true });
 
 		Removed.Reply
 	}
@@ -402,9 +401,9 @@ impl GitProcessActor {
 	fn Request_Cancel_Running(
 		&mut self,
 
-		Token:u64,
+		Token: u64,
 
-		out:&mut Outbox<Event>,
+		out: &mut Outbox<Event>,
 	) -> Option<(u64, Option<u32>)> {
 		let mut Generation = 0;
 
@@ -440,9 +439,7 @@ impl GitProcessActor {
 
 		self.Note(
 			Some(Token),
-
 			Generation,
-
 			LedgerKind::CancelRequested { Token },
 		);
 
@@ -453,7 +450,7 @@ impl GitProcessActor {
 
 	/// Admits queued invocations in FIFO order while a concurrency slot is
 	/// free.
-	fn Promote(&mut self, out:&mut Outbox<Event>) {
+	fn Promote(&mut self, out: &mut Outbox<Event>) {
 		while self.InFlight < self.Limits.MaxInFlight {
 			let Some(Token) = self.Queue.pop_front() else {
 				break;
@@ -505,10 +502,9 @@ impl GitProcessActor {
 
 					Generation,
 
-					Cancel:CancelWait,
+					Cancel: CancelWait,
 				})
 				.is_err()
-
 			{
 				// The caller's admission receiver is gone; no worker will
 				// ever take ownership of this slot.
@@ -519,12 +515,15 @@ impl GitProcessActor {
 }
 
 impl Reactor for GitProcessActor {
-
 	type Command = Command;
 
 	type Event = Event;
 
-	fn handle(&mut self, command:Self::Command, out:&mut Outbox<Self::Event>) {
+	fn handle(
+		&mut self,
+		command: Self::Command,
+		out: &mut Outbox<Self::Event>,
+	) {
 		match command {
 			Command::Begin { Token, OperationID, Repo, Reply } => {
 				if self.Closed {
@@ -563,13 +562,11 @@ impl Reactor for GitProcessActor {
 
 				if self.InFlight < self.Limits.MaxInFlight
 					&& self.Queue.is_empty()
-
 				{
 					self.InFlight = self.InFlight.saturating_add(1);
 
 					self.Entries.insert(
 						Token,
-
 						Entry {
 							Token,
 
@@ -579,17 +576,17 @@ impl Reactor for GitProcessActor {
 
 							Repo,
 
-							State:EntryState::Running,
+							State: EntryState::Running,
 
-							PID:None,
+							PID: None,
 
 							Arrival,
 
-							Reply:None,
+							Reply: None,
 
-							CancelSignal:Some(CancelSignal),
+							CancelSignal: Some(CancelSignal),
 
-							CancelWait:None,
+							CancelWait: None,
 						},
 					);
 
@@ -607,10 +604,9 @@ impl Reactor for GitProcessActor {
 
 							Generation,
 
-							Cancel:CancelWait,
+							Cancel: CancelWait,
 						})
 						.is_err()
-
 					{
 						self.Abandon(Token, Generation, out);
 
@@ -619,7 +615,6 @@ impl Reactor for GitProcessActor {
 				} else if self.Queue.len() < self.Limits.MaxQueue {
 					self.Entries.insert(
 						Token,
-
 						Entry {
 							Token,
 
@@ -629,17 +624,17 @@ impl Reactor for GitProcessActor {
 
 							Repo,
 
-							State:EntryState::Queued,
+							State: EntryState::Queued,
 
-							PID:None,
+							PID: None,
 
 							Arrival,
 
-							Reply:Some(Reply),
+							Reply: Some(Reply),
 
-							CancelSignal:Some(CancelSignal),
+							CancelSignal: Some(CancelSignal),
 
-							CancelWait:Some(CancelWait),
+							CancelWait: Some(CancelWait),
 						},
 					);
 
@@ -651,9 +646,7 @@ impl Reactor for GitProcessActor {
 
 					self.Note(
 						Some(Token),
-
 						Generation,
-
 						LedgerKind::Queued { Depth },
 					);
 
@@ -665,9 +658,7 @@ impl Reactor for GitProcessActor {
 
 					self.Note(
 						Some(Token),
-
 						Generation,
-
 						LedgerKind::RejectedOverloaded,
 					);
 
@@ -676,9 +667,9 @@ impl Reactor for GitProcessActor {
 					out.push(Event::RejectedOverloaded { Token, Generation });
 
 					let _ = Reply.send(BeginOutcome::Overloaded {
-						MaxInFlight:self.Limits.MaxInFlight,
+						MaxInFlight: self.Limits.MaxInFlight,
 
-						MaxQueue:self.Limits.MaxQueue,
+						MaxQueue: self.Limits.MaxQueue,
 					});
 				}
 			},
@@ -686,11 +677,9 @@ impl Reactor for GitProcessActor {
 			Command::Started { Token, Generation, PID, Reply } => {
 				let Disposition = match self.Entries.get_mut(&Token) {
 					Some(Entry)
-
 						if Entry.Generation == Generation
 							&& matches!(
 								Entry.State,
-
 								EntryState::Running | EntryState::Cancelling
 							) =>
 					{
@@ -712,9 +701,7 @@ impl Reactor for GitProcessActor {
 
 						self.Note(
 							Some(Token),
-
 							Generation,
-
 							LedgerKind::Started { PID },
 						);
 
@@ -738,9 +725,7 @@ impl Reactor for GitProcessActor {
 
 						self.Note(
 							Some(Token),
-
 							Generation,
-
 							LedgerKind::StaleCompletion,
 						);
 
@@ -764,9 +749,7 @@ impl Reactor for GitProcessActor {
 
 					self.Note(
 						Some(Token),
-
 						Generation,
-
 						LedgerKind::StaleCompletion,
 					);
 
@@ -785,9 +768,7 @@ impl Reactor for GitProcessActor {
 
 					self.Note(
 						Some(Token),
-
 						Generation,
-
 						LedgerKind::StaleCompletion,
 					);
 
@@ -824,7 +805,7 @@ impl Reactor for GitProcessActor {
 			},
 
 			Command::Cancel { OperationID, Reply } => {
-				let mut Matches:Vec<(u64, u64)> = self
+				let mut Matches: Vec<(u64, u64)> = self
 					.Entries
 					.values()
 					.filter(|Entry| Entry.OperationID == OperationID)
@@ -833,7 +814,7 @@ impl Reactor for GitProcessActor {
 
 				Matches.sort_unstable_by_key(|(Arrival, _)| *Arrival);
 
-				let mut PIDs:Vec<u32> = Vec::new();
+				let mut PIDs: Vec<u32> = Vec::new();
 
 				let mut Matched = 0usize;
 
@@ -841,7 +822,8 @@ impl Reactor for GitProcessActor {
 
 				let mut AlreadyCancelling = 0usize;
 
-				let mut Replies:Vec<oneshot::Sender<BeginOutcome>> = Vec::new();
+				let mut Replies: Vec<oneshot::Sender<BeginOutcome>> =
+					Vec::new();
 
 				for (_, Token) in Matches {
 					let State =
@@ -857,7 +839,6 @@ impl Reactor for GitProcessActor {
 
 							if let Some(Pending) =
 								self.Cancel_Queued(Token, Generation, out)
-
 							{
 								Replies.push(Pending);
 							}
@@ -872,7 +853,6 @@ impl Reactor for GitProcessActor {
 
 							if let Some((_, PID)) =
 								self.Request_Cancel_Running(Token, out)
-
 							{
 								if let Some(PID) = PID {
 									PIDs.push(PID);
@@ -887,7 +867,6 @@ impl Reactor for GitProcessActor {
 
 							if let Some(PID) =
 								self.Entries.get(&Token).and_then(|E| E.PID)
-
 							{
 								PIDs.push(PID);
 							}
@@ -902,9 +881,7 @@ impl Reactor for GitProcessActor {
 
 					self.Note(
 						None,
-
 						0,
-
 						LedgerKind::CancelByID { Matched, QueuedCancelled },
 					);
 				}
@@ -913,7 +890,7 @@ impl Reactor for GitProcessActor {
 
 				for Pending in Replies {
 					let _ =
-						Pending.send(BeginOutcome::Cancelled { Queued:true });
+						Pending.send(BeginOutcome::Cancelled { Queued: true });
 				}
 
 				out.push(Event::CancelByID {
@@ -957,12 +934,12 @@ impl Reactor for GitProcessActor {
 
 						if let Some(Pending) = Pending {
 							let _ = Pending
-								.send(BeginOutcome::Cancelled { Queued:true });
+								.send(BeginOutcome::Cancelled { Queued: true });
 
 							let _ = Reply.send(CancelTokenOutcome::Cancelled {
-								Queued:true,
+								Queued: true,
 
-								PID:None,
+								PID: None,
 							});
 						} else {
 							let _ = Reply.send(CancelTokenOutcome::Unknown);
@@ -977,7 +954,7 @@ impl Reactor for GitProcessActor {
 						let _ = Reply.send(match Signalled {
 							Some((_, PID)) => {
 								CancelTokenOutcome::Cancelled {
-									Queued:false,
+									Queued: false,
 
 									PID,
 								}
@@ -985,9 +962,9 @@ impl Reactor for GitProcessActor {
 
 							None => {
 								CancelTokenOutcome::Cancelled {
-									Queued:false,
+									Queued: false,
 
-									PID:None,
+									PID: None,
 								}
 							},
 						});
@@ -996,7 +973,7 @@ impl Reactor for GitProcessActor {
 					Some(EntryState::Cancelling) => {
 						let _ =
 							Reply.send(CancelTokenOutcome::AlreadyCancelling {
-								PID:self
+								PID: self
 									.Entries
 									.get(&Token)
 									.and_then(|E| E.PID),
@@ -1008,24 +985,24 @@ impl Reactor for GitProcessActor {
 			Command::Snapshot { Reply } => {
 				Bump(&mut self.Metrics.Snapshots);
 
-				let mut Entries:Vec<EntryStatus> = self
+				let mut Entries: Vec<EntryStatus> = self
 					.Entries
 					.values()
 					.map(|Entry| {
 						EntryStatus {
-							Token:Entry.Token,
+							Token: Entry.Token,
 
-							Generation:Entry.Generation,
+							Generation: Entry.Generation,
 
-							OperationID:Entry.OperationID.clone(),
+							OperationID: Entry.OperationID.clone(),
 
-							Repo:Entry.Repo.clone(),
+							Repo: Entry.Repo.clone(),
 
-							State:Entry.State,
+							State: Entry.State,
 
-							PID:Entry.PID,
+							PID: Entry.PID,
 
-							Arrival:Entry.Arrival,
+							Arrival: Entry.Arrival,
 						}
 					})
 					.collect();
@@ -1034,18 +1011,22 @@ impl Reactor for GitProcessActor {
 
 				let Count = Entries.len();
 
-				self.Note(None, 0, LedgerKind::SnapshotTaken { Entries:Count });
+				self.Note(
+					None,
+					0,
+					LedgerKind::SnapshotTaken { Entries: Count },
+				);
 
 				self.Publish();
 
-				out.push(Event::SnapshotTaken { Entries:Count });
+				out.push(Event::SnapshotTaken { Entries: Count });
 
 				let _ = Reply.send(Snapshot {
-					Epoch:self.Epoch,
+					Epoch: self.Epoch,
 
-					InFlight:self.InFlight,
+					InFlight: self.InFlight,
 
-					Queued:self.Queue.len(),
+					Queued: self.Queue.len(),
 
 					Entries,
 				});
@@ -1062,7 +1043,7 @@ impl Reactor for GitProcessActor {
 
 				self.Epoch = self.Epoch.saturating_add(1);
 
-				let QueuedTokens:Vec<u64> = self.Queue.drain(..).collect();
+				let QueuedTokens: Vec<u64> = self.Queue.drain(..).collect();
 
 				let mut QueuedClosed = 0usize;
 
@@ -1075,7 +1056,6 @@ impl Reactor for GitProcessActor {
 
 					if let Some(Pending) =
 						self.Cancel_Queued(Token, Generation, out)
-
 					{
 						let _ = Pending.send(BeginOutcome::Closed);
 
@@ -1085,7 +1065,7 @@ impl Reactor for GitProcessActor {
 
 				let mut Cancelled = 0usize;
 
-				let Tokens:Vec<u64> = self.Entries.keys().copied().collect();
+				let Tokens: Vec<u64> = self.Entries.keys().copied().collect();
 
 				for Token in Tokens {
 					let State =
@@ -1110,20 +1090,18 @@ impl Reactor for GitProcessActor {
 
 				self.Note(
 					None,
-
 					0,
-
-					LedgerKind::Shutdown { Cancelled, Queued:QueuedClosed },
+					LedgerKind::Shutdown { Cancelled, Queued: QueuedClosed },
 				);
 
 				self.Publish();
 
-				out.push(Event::Shutdown { Cancelled, Queued:QueuedClosed });
+				out.push(Event::Shutdown { Cancelled, Queued: QueuedClosed });
 
 				let _ = Reply.send(ShutdownOutcome::Closed {
 					Cancelled,
 
-					Queued:QueuedClosed,
+					Queued: QueuedClosed,
 				});
 			},
 		}

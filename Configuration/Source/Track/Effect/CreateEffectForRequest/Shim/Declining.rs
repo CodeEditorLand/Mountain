@@ -19,4 +19,4 @@
 /// rather than a decision. The declaration lives here as well as in the
 /// dispatcher so a reader of this module knows which contract its `None`
 /// follows; `Lower::Track` refuses a tree where the two disagree.
-pub const Const:bool = true;
+pub const Const: bool = true;

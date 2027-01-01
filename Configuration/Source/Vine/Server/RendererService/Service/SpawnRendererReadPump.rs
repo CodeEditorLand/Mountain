@@ -24,18 +24,20 @@
 /// connection token, `Response` is ignored (Mountain initiates no requests on
 /// this stream), and the connection is closed when the stream ends.
 pub(in super::super) fn Fn(
-	Service:RendererService,
+	Service: RendererService,
 
-	Connection:Arc<RendererConnection::ContractRendererConnection>,
+	Connection: Arc<RendererConnection::ContractRendererConnection>,
 
-	mut Inbound:tonic::Streaming<Envelope>,
+	mut Inbound: tonic::Streaming<Envelope>,
 ) {
-
 	#[cfg(feature = "ReactorSessions")]
 	{
-		Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::ExecutionLane::Background, super::super::Session::Controller::Run(
-			Service, Connection, Inbound,
-		));
+		Hosted::Execution::Spawn::Tauri(
+			Hosted::Execution::Lane::ExecutionLane::Background,
+			super::super::Session::Controller::Run(
+				Service, Connection, Inbound,
+			),
+		);
 
 		return;
 	}
@@ -44,105 +46,106 @@ pub(in super::super) fn Fn(
 	{
 		let ChannelID = Connection.ChannelID;
 
-		Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-			while let Some(FrameResult) = Inbound.next().await {
-				let Frame = match FrameResult {
-					Ok(Frame) => Frame,
+		Hosted::Execution::Spawn::Tauri(
+			Hosted::Execution::Lane::ExecutionLane::Background,
+			async move {
+				while let Some(FrameResult) = Inbound.next().await {
+					let Frame = match FrameResult {
+						Ok(Frame) => Frame,
 
-					Err(Status) => {
-						dev_log!(
-							"grpc",
+						Err(Status) => {
+							dev_log!(
+								"grpc",
+								"[RendererService] channel_id={} inbound error: {}",
+								ChannelID,
+								Status
+							);
 
-							"[RendererService] channel_id={} inbound error: {}",
-
-							ChannelID,
-
-							Status
-						);
-
-						break;
-					},
-				};
-
-				let Some(Payload) = Frame.payload else {
-					continue;
-				};
-
-				match Payload {
-					EnvelopePayload::Notification(Notification) => {
-						Service.Dispatch_Notification(Notification).await;
-					},
-
-					EnvelopePayload::Request(RequestData) => {
-						let Response_Frame = Envelope {
-							channel_id:ChannelID,
-
-							payload:Some(EnvelopePayload::Response(
-								Service
-									.Dispatch_Request(&Connection, RequestData)
-									.await,
-							)),
-						};
-
-						let Some(Outbound) = &Connection.Outbound else {
 							break;
-						};
+						},
+					};
 
-						if Outbound.send(Response_Frame).await.is_err() {
-							break;
-						}
-					},
+					let Some(Payload) = Frame.payload else {
+						continue;
+					};
 
-					EnvelopePayload::Response(_) => {
-						dev_log!(
-							"grpc",
+					match Payload {
+						EnvelopePayload::Notification(Notification) => {
+							Service.Dispatch_Notification(Notification).await;
+						},
 
-							"[RendererService] channel_id={} unexpected Response \
+						EnvelopePayload::Request(RequestData) => {
+							let Response_Frame = Envelope {
+								channel_id: ChannelID,
+
+								payload: Some(EnvelopePayload::Response(
+									Service
+										.Dispatch_Request(
+											&Connection,
+											RequestData,
+										)
+										.await,
+								)),
+							};
+
+							let Some(Outbound) = &Connection.Outbound else {
+								break;
+							};
+
+							if Outbound.send(Response_Frame).await.is_err() {
+								break;
+							}
+						},
+
+						EnvelopePayload::Response(_) => {
+							dev_log!(
+								"grpc",
+								"[RendererService] channel_id={} unexpected Response \
 							 frame; ignored",
-							ChannelID
-						);
-					},
+								ChannelID
+							);
+						},
 
-					EnvelopePayload::Cancel(Cancel) => {
-						let RequestID = Cancel.request_identifier_to_cancel;
+						EnvelopePayload::Cancel(Cancel) => {
+							let RequestID = Cancel.request_identifier_to_cancel;
 
-						match Connection.ActiveOperations.get_cloned(&RequestID)
+							match Connection
+								.ActiveOperations
+								.get_cloned(&RequestID)
+							{
+								Some(Token) => {
+									Token.cancel();
 
-						{
-							Some(Token) => {
-								Token.cancel();
+									Connection
+										.ActiveOperations
+										.remove(&RequestID);
 
-								Connection.ActiveOperations.remove(&RequestID);
-
-								dev_log!(
-									"grpc",
-
-									"[RendererService] channel_id={} cancelled \
+									dev_log!(
+										"grpc",
+										"[RendererService] channel_id={} cancelled \
 									 operation {}",
-									ChannelID,
+										ChannelID,
+										RequestID
+									);
+								},
 
-									RequestID
-								);
-							},
-
-							None => {
-								dev_log!(
-									"grpc",
-
-									"warn: [RendererService] channel_id={} cannot \
+								None => {
+									dev_log!(
+										"grpc",
+										"warn: [RendererService] channel_id={} cannot \
 									 cancel operation {}: not found",
-									ChannelID,
-
-									RequestID
-								);
-							},
-						}
-					},
+										ChannelID,
+										RequestID
+									);
+								},
+							}
+						},
+					}
 				}
-			}
 
-			Service.Close_Connection(ChannelID);
-		});
+				Service.Close_Connection(ChannelID);
+			},
+		);
 	}
 
 	use futures_util::StreamExt;
@@ -156,5 +159,4 @@ use super::{
 	super::Contract::RendererConnection,
 	RendererService::ServiceRendererService as RendererService,
 };
-
 use crate::dev_log;

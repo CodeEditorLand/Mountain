@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `StateConfigurationState`: holds merged global and workspace configuration JSON, the
-//!   in-memory `Memory` target layer, and global and workspace memento maps.
+//! - `StateConfigurationState`: holds merged global and workspace configuration
+//!   JSON, the in-memory `Memory` target layer, and global and workspace
+//!   memento maps.
 //! - Two storage modes share the same public read surface:
 //!   - Default (`not(feature = "ReactorConfiguration")`): the three
 //!     configuration trees are `Arc<Mutex<serde_json::Value>>` cells mutated
@@ -78,15 +79,16 @@
 //!   `ReactorMementos` modes. Events carry scope, key (`None` for clear-all),
 //!   target metadata, external flag, old/new values and kind. Subscribers
 //!   filter by scope and optional key and receive a
-//!   `MementoChange::Subscription::MementoChangeSubscription` guard that unsubscribes on drop.
-//!   Same-value writes emit no value event, clearing a missing key emits no
-//!   event, whole-map replacement emits per-key `Set`/`Clear` events for keys
-//!   whose presence or value changed, and clear-all emits one event with `Key:
-//!   None` when the scope had entries (VS Code storageService semantics). The
-//!   old value/map recorded in every event is captured atomically with the
-//!   write: in default mode under the registry's mutation gate, and under
-//!   `ReactorMementos` inside the owning actor's typed write command. A write
-//!   rejected by a closed reactor actor publishes no event.
+//!   `MementoChange::Subscription::MementoChangeSubscription` guard that
+//!   unsubscribes on drop. Same-value writes emit no value event, clearing a
+//!   missing key emits no event, whole-map replacement emits per-key
+//!   `Set`/`Clear` events for keys whose presence or value changed, and
+//!   clear-all emits one event with `Key: None` when the scope had entries (VS
+//!   Code storageService semantics). The old value/map recorded in every event
+//!   is captured atomically with the write: in default mode under the
+//!   registry's mutation gate, and under `ReactorMementos` inside the owning
+//!   actor's typed write command. A write rejected by a closed reactor actor
+//!   publishes no event.
 //! - Storage-target metadata (`MementoChange::Target::Enum::{Machine, User}`)
 //!   lives in a sidecar in the same registry, keyed by scope and memento key,
 //!   so the `BBTreeMap<String, Value>` snapshot shape is unchanged.
@@ -136,10 +138,11 @@
 //!   disk paths. The boot/shutdown owner wires persistence (`MementoStore` over
 //!   `Hosted::Persistence`, including queued StorageProvider snapshots) through
 //!   `RegisterMementoFlushHook`.
-//! - `Last_Known_Menubar_Data::Key`/`Last_Known_Menubar_Data::Value` are the one
-//!   owner of the cached menubar template memento value; the keys are global,
-//!   read through `GetGlobalMementoValue`/written through
-//!   `SetGlobalMementoValue` (default mode synchronous, `ReactorMementos` async).
+//! - `Last_Known_Menubar_Data::Key`/`Last_Known_Menubar_Data::Value` are the
+//!   one owner of the cached menubar template memento value; the keys are
+//!   global, read through `GetGlobalMementoValue`/written through
+//!   `SetGlobalMementoValue` (default mode synchronous, `ReactorMementos`
+//!   async).
 //! - Listener callbacks run synchronously on the mutating thread after the
 //!   write; a slow callback delays the writer that published the event.
 //!
@@ -149,34 +152,33 @@
 /// Configuration and storage state.
 #[derive(Clone)]
 pub struct StateConfigurationState {
-
 	/// Merged global configuration from all sources.
 	///
 	/// Default mode: shared locked tree. `ReactorConfiguration`: handle to
 	/// the global scope's own reactor.
 	#[cfg(not(feature = "ReactorConfiguration"))]
-	pub GlobalConfiguration:Arc<Mutex<serde_json::Value>>,
+	pub GlobalConfiguration: Arc<Mutex<serde_json::Value>>,
 
 	/// Merged global configuration from all sources.
 	///
 	/// `ReactorConfiguration` mode: per-scope handle reading the global
 	/// reactor's latest immutable snapshot and sending it replace commands.
 	#[cfg(feature = "ReactorConfiguration")]
-	pub GlobalConfiguration:Reactor::Handle::Handle,
+	pub GlobalConfiguration: Reactor::Handle::Handle,
 
 	/// Merged workspace configuration from all sources.
 	///
 	/// Default mode: shared locked tree. `ReactorConfiguration`: handle to
 	/// the workspace scope's own reactor.
 	#[cfg(not(feature = "ReactorConfiguration"))]
-	pub WorkspaceConfiguration:Arc<Mutex<serde_json::Value>>,
+	pub WorkspaceConfiguration: Arc<Mutex<serde_json::Value>>,
 
 	/// Merged workspace configuration from all sources.
 	///
 	/// `ReactorConfiguration` mode: per-scope handle reading the workspace
 	/// reactor's latest immutable snapshot and sending it replace commands.
 	#[cfg(feature = "ReactorConfiguration")]
-	pub WorkspaceConfiguration:Reactor::Handle::Handle,
+	pub WorkspaceConfiguration: Reactor::Handle::Handle,
 
 	/// In-memory configuration overrides written with the `Memory` target.
 	/// Merged on top of the disk layers on every re-merge and read.
@@ -184,7 +186,7 @@ pub struct StateConfigurationState {
 	/// Default mode: shared locked tree. `ReactorConfiguration`: handle to
 	/// the memory scope's own reactor.
 	#[cfg(not(feature = "ReactorConfiguration"))]
-	pub MemoryConfiguration:Arc<Mutex<serde_json::Value>>,
+	pub MemoryConfiguration: Arc<Mutex<serde_json::Value>>,
 
 	/// In-memory configuration overrides written with the `Memory` target.
 	/// Merged on top of the disk layers on every re-merge and read.
@@ -192,39 +194,40 @@ pub struct StateConfigurationState {
 	/// `ReactorConfiguration` mode: per-scope handle reading the memory
 	/// reactor's latest immutable snapshot and sending it replace commands.
 	#[cfg(feature = "ReactorConfiguration")]
-	pub MemoryConfiguration:Reactor::Handle::Handle,
+	pub MemoryConfiguration: Reactor::Handle::Handle,
 
 	/// Global memento storage for crash recovery.
 	///
 	/// Default mode: shared concurrent map. `ReactorMementos`: handle to the
 	/// global memento scope's own reactor.
 	#[cfg(not(feature = "ReactorMementos"))]
-	pub MementoGlobalStorage:Arc<BBTreeMap<String, serde_json::Value>>,
+	pub MementoGlobalStorage: Arc<BBTreeMap<String, serde_json::Value>>,
 
 	/// Workspace memento storage for crash recovery.
 	///
 	/// Default mode: shared concurrent map. `ReactorMementos`: handle to the
 	/// workspace memento scope's own reactor.
 	#[cfg(not(feature = "ReactorMementos"))]
-	pub MementoWorkSpaceStorage:Arc<BBTreeMap<String, serde_json::Value>>,
+	pub MementoWorkSpaceStorage: Arc<BBTreeMap<String, serde_json::Value>>,
 
 	/// Global memento storage for crash recovery.
 	///
 	/// `ReactorMementos` mode: per-scope handle reading the global memento
 	/// reactor's latest immutable snapshot and sending it typed commands.
 	#[cfg(feature = "ReactorMementos")]
-	pub MementoGlobalStorage:ReactorMemento::Handle::Handle,
+	pub MementoGlobalStorage: ReactorMemento::Handle::Handle,
 
 	/// Workspace memento storage for crash recovery.
 	///
 	/// `ReactorMementos` mode: per-scope handle reading the workspace memento
 	/// reactor's latest immutable snapshot and sending it typed commands.
 	#[cfg(feature = "ReactorMementos")]
-	pub MementoWorkSpaceStorage:ReactorMemento::Handle::Handle,
+	pub MementoWorkSpaceStorage: ReactorMemento::Handle::Handle,
 
 	/// Per-state memento change listeners, storage-target metadata sidecars
 	/// and persistence flush hooks shared by both storage modes.
-	pub MementoChangeRegistry:Arc<MementoChange::Registry::MementoChangeRegistryRow>,
+	pub MementoChangeRegistry:
+		Arc<MementoChange::Registry::MementoChangeRegistryRow>,
 }
 
 #[cfg(not(feature = "ReactorMementos"))]
@@ -344,7 +347,6 @@ use std::sync::Arc;
 
 #[cfg(not(feature = "ReactorMementos"))]
 use bbtree::BBTreeMap;
-
 #[cfg(not(feature = "ReactorConfiguration"))]
 use parking_lot::Mutex;
 

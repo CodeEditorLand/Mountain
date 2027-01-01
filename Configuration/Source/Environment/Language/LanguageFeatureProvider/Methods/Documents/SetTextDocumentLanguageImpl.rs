@@ -1,7 +1,6 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Documents::SetTextDocumentLanguageImpl: leaf
 
 impl MountainEnvironment {
-
 	/// Changes the language identifier of the open document at
 	/// `DocumentURI`, emits `sky://languages/setDocumentLanguage`, notifies
 	/// Cocoon via `$acceptModelLanguageChanged` and returns the updated
@@ -9,9 +8,9 @@ impl MountainEnvironment {
 	pub(crate) async fn SetTextDocumentLanguageImpl(
 		&self,
 
-		DocumentURI:Url,
+		DocumentURI: Url,
 
-		LanguageID:String,
+		LanguageID: String,
 	) -> Result<Value, Error_Common::ErrorCommon> {
 		let Key = DocumentURI.to_string();
 
@@ -19,8 +18,8 @@ impl MountainEnvironment {
 
 		let Some(mut Document) = Documents.Get(&Key) else {
 			return Err(Error_Common::ErrorCommon::InvalidArgument {
-				ArgumentName:"DocumentURI".to_string(),
-				Reason:format!("Document '{}' is not open", Key),
+				ArgumentName: "DocumentURI".to_string(),
+				Reason: format!("Document '{}' is not open", Key),
 			});
 		};
 
@@ -36,9 +35,7 @@ impl MountainEnvironment {
 
 		let _ = crate::IPC::SkyEmit::LogSkyEmit(
 			&self.ApplicationHandle,
-
 			SkyEvent::Enum::LanguagesSetDocumentLanguage.AsStr(),
-
 			json!({
 				"languageId": LanguageID,
 				"uri": Key.clone(),
@@ -60,7 +57,9 @@ impl MountainEnvironment {
 			Some(Document) => Document.ToDTO(),
 
 			None => {
-				Store::Foundation::Discard::Ack_With::Fn::<Error_Common::ErrorCommon>(
+				Store::Foundation::Discard::Ack_With::Fn::<
+					Error_Common::ErrorCommon,
+				>(
 					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 						"LanguageFeatures:SetTextDocumentLanguage:MissingDocument",
 					),
@@ -89,13 +88,9 @@ use Common::{
 		Registry::ContractRegistryTrait as _,
 	},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

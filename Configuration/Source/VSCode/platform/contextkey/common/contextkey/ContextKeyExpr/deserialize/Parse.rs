@@ -8,8 +8,8 @@
 //!   Code's `ContextKeyExpr.deserialize` (constants folded, `And`/`Or`
 //!   flattened/sorted/deduplicated, `Or` distributed out of `And`, `Not` pushed
 //!   to leaves).
-//! - `Tokenize::Fn(<Source>) -> Result<Vec<Contract::Token::ContractTokenEnum>, String>`:
-//!   tokenizes the clause; regex literals are only valid after `=~`.
+//! - `Tokenize::Fn(<Source>) -> Result<Vec<Contract::Token::ContractTokenEnum>,
+//!   String>`: tokenizes the clause; regex literals are only valid after `=~`.
 //! - `Parser::ParseParser`: recursive-descent parser over the token stream; its
 //!   methods live under `Parser`.
 //! - Refuses malformed input with `Err(String)`.
@@ -20,8 +20,7 @@
 //!   tokenizer and the parser methods.
 
 /// Parse a when-clause string into its expression tree.
-pub(crate) fn Fn(Source:&str) -> Result<WhenExpression, String> {
-
+pub(crate) fn Fn(Source: &str) -> Result<WhenExpression, String> {
 	let Trimmed = Source.trim();
 
 	if Trimmed.is_empty() {
@@ -29,14 +28,13 @@ pub(crate) fn Fn(Source:&str) -> Result<WhenExpression, String> {
 	}
 
 	let mut Machine =
-		Parser::ParseParser { Position:0, Tokens:Tokenize::Fn(Trimmed)? };
+		Parser::ParseParser { Position: 0, Tokens: Tokenize::Fn(Trimmed)? };
 
 	let Expression = Machine.ParseOr()?;
 
 	if Machine.Position != Machine.Tokens.len() {
 		return Err(format!(
 			"Trailing tokens after expression in when clause '{}'",
-
 			Trimmed
 		));
 	}

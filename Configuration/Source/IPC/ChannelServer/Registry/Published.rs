@@ -1,15 +1,14 @@
 /// One server-pushed channel event to publish after the reply.
 #[derive(Clone, Debug, PartialEq)]
 pub struct RegistryPublished {
-
 	/// Channel name (vanilla spelling).
-	pub Channel:String,
+	pub Channel: String,
 
 	/// Event name (e.g. `onDidChangeStorage`).
-	pub Event:String,
+	pub Event: String,
 
 	/// Event payload.
-	pub Data:Value,
+	pub Data: Value,
 }
 
 use serde_json::Value;

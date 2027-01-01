@@ -2,48 +2,49 @@
 
 /// Rebuilds an input-box session DTO from its stored snapshot.
 pub(crate) fn Fn(
-	SessionID:u32,
+	SessionID: u32,
 
-	Stored:&Value,
+	Stored: &Value,
 ) -> Window::DTO::Session::InputBoxSession::SessionInputBoxSession {
-
 	Window::DTO::Session::InputBoxSession::SessionInputBoxSession {
-		ID:Stored.get("id").and_then(Value::as_u64).unwrap_or(SessionID as u64)
-
+		ID: Stored.get("id").and_then(Value::as_u64).unwrap_or(SessionID as u64)
 			as u32,
 
-		Value:Stored
+		Value: Stored
 			.get("value")
 			.and_then(Value::as_str)
 			.unwrap_or("")
 			.to_string(),
 
-		Title:Stored.get("title").and_then(Value::as_str).map(str::to_string),
+		Title: Stored.get("title").and_then(Value::as_str).map(str::to_string),
 
-		PlaceHolder:Stored
+		PlaceHolder: Stored
 			.get("placeHolder")
 			.or_else(|| Stored.get("placeholder"))
 			.and_then(Value::as_str)
 			.map(str::to_string),
 
-		Prompt:Stored.get("prompt").and_then(Value::as_str).map(str::to_string),
+		Prompt: Stored
+			.get("prompt")
+			.and_then(Value::as_str)
+			.map(str::to_string),
 
-		Password:Stored
+		Password: Stored
 			.get("password")
 			.and_then(Value::as_bool)
 			.unwrap_or(false),
 
-		ValidationMessage:Stored
+		ValidationMessage: Stored
 			.get("validationMessage")
 			.and_then(Value::as_str)
 			.map(str::to_string),
 
-		Severity:Stored
+		Severity: Stored
 			.get("severity")
 			.and_then(Value::as_u64)
 			.map(|Number| Number as u8),
 
-		ValueSelection:Stored.get("valueSelection").and_then(|Pair| {
+		ValueSelection: Stored.get("valueSelection").and_then(|Pair| {
 			let Pair = Pair.as_array()?;
 
 			if Pair.len() != 2 {
@@ -55,10 +56,9 @@ pub(crate) fn Fn(
 			Some((Start, u32::try_from(Pair[1].as_u64()?).ok()?))
 		}),
 
-		Busy:Stored.get("busy").and_then(Value::as_bool),
+		Busy: Stored.get("busy").and_then(Value::as_bool),
 	}
 }
-
 
 use Common::{
 	Configuration::{DTO::Overrides, Provider::ConfigurationProvider as _},
@@ -66,13 +66,9 @@ use Common::{
 	IPC::SkyEvent,
 	Window,
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
 
 use super::super::super::super::MountainEnvironment::{

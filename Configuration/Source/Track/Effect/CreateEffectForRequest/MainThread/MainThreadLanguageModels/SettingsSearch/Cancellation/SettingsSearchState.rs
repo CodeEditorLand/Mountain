@@ -5,8 +5,7 @@
 /// currently fanning out, so a cancel dispatch can abort the in-flight
 /// `$startSearch` request.
 pub(in super::super::super) struct CancellationSettingsSearchState {
-
-	pub(in super::super::super) Cancelled:BBTreeSet<String>,
+	pub(in super::super::super) Cancelled: BBTreeSet<String>,
 
 	pub(in super::super::super) Signals:
 		BBTreeMap<String, Arc<watch::Sender<bool>>>,
@@ -15,5 +14,4 @@ pub(in super::super::super) struct CancellationSettingsSearchState {
 use std::sync::Arc;
 
 use tokio::sync::watch;
-
 use bbtree::unsync::{BBTreeMap, BBTreeSet};

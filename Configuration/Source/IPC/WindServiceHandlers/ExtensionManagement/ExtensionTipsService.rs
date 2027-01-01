@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Route(Command, Arguments) -> Option<Result<Value, String>>`: answers
-//!   `extensionTipsService:*` and the legacy `extensions:get*BasedTips`
-//!   aliases by method name:
+//!   `extensionTipsService:*` and the legacy `extensions:get*BasedTips` aliases
+//!   by method name:
 //!   - `getConfigBasedTips(<folder>)`: `Config_Based_Tips::Fn` reads the
 //!     product document's `configBasedExtensionTips`, reads each named config
 //!     file under the folder and answers one `IConfigBasedExtensionTip` row per
@@ -13,11 +13,11 @@
 //!     pattern always applies.
 //!   - `getImportantExecutableBasedTips` / `getOtherExecutableBasedTips` /
 //!     `getImportantExecutableBasedTipsForExecutable(<exe>)`:
-//!     `Executable_Based_Tips::Fn` reads `exeBasedExtensionTips` and answers one
-//!     `IExecutableBasedExtensionTip` row per recommendation whose executable
-//!     is present (Windows `windowsPath` with the product placeholders expanded
-//!     through `Hosted::Environment::Read`, else `/usr/local/bin/<exe>`,
-//!     `/usr/bin/<exe>` or `$HOME/<exe>`).
+//!     `Executable_Based_Tips::Fn` reads `exeBasedExtensionTips` and answers
+//!     one `IExecutableBasedExtensionTip` row per recommendation whose
+//!     executable is present (Windows `windowsPath` with the product
+//!     placeholders expanded through `Hosted::Environment::Read`, else
+//!     `/usr/local/bin/<exe>`, `/usr/bin/<exe>` or `$HOME/<exe>`).
 //!   - `getAllWorkSpacesTips`: `[]`; no workspace tips source is modelled.
 //!   - unknown commands return `None`.
 //! - With no product tips data the answers are empty lists, exactly like
@@ -45,15 +45,12 @@ pub mod Executable_Based_Tips;
 /// Dispatches one `extensionTipsService:*` or `extensions:get*BasedTips`
 /// command, or `None` when unknown.
 pub fn Route(
-	Command:&str,
+	Command: &str,
 
-	Arguments:&[Value],
+	Arguments: &[Value],
 ) -> Option<Result<Value, String>> {
-
-	let Method = Command
-		.rsplit_once(':')
-		.map(|(_, Method)| Method)
-		.unwrap_or(Command);
+	let Method =
+		Command.rsplit_once(':').map(|(_, Method)| Method).unwrap_or(Command);
 
 	match Method {
 		"getConfigBasedTips" => Some(Config_Based_Tips::Fn(Arguments)),
@@ -71,23 +68,16 @@ pub fn Route(
 				.first()
 				.and_then(|Each| {
 					Each.as_str()
+						.or_else(|| Each.get("exeName").and_then(Value::as_str))
 						.or_else(|| {
-							Each.get("exeName").and_then(Value::as_str)
-						})
-						.or_else(|| {
-							Each.get("executable")
-								.and_then(Value::as_str)
+							Each.get("executable").and_then(Value::as_str)
 						})
 				})
 				.map(str::trim)
 				.filter(|Name| !Name.is_empty())
 				.map(str::to_string);
 
-			Some(Executable_Based_Tips::Fn(
-				true,
-
-				Executable.as_deref(),
-			))
+			Some(Executable_Based_Tips::Fn(true, Executable.as_deref()))
 		},
 
 		"getAllWorkSpacesTips" => Some(Ok(json!([]))),
@@ -103,16 +93,12 @@ mod Test {
 	fn reports_no_tips_without_product_data() {
 		for Method in [
 			"extensionTipsService:getImportantExecutableBasedTips",
-
 			"extensionTipsService:getOtherExecutableBasedTips",
-
 			"extensionTipsService:getAllWorkSpacesTips",
-
 			"extensions:getImportantExecutableBasedTips",
 		] {
 			assert_eq!(
 				Route(Method, &[]).expect("tips arm").unwrap(),
-
 				json!([])
 			);
 		}
@@ -123,13 +109,16 @@ mod Test {
 	/// A config tip row is emitted only when its config file holds the pattern.
 	#[test]
 	fn config_based_tips_match_a_config_file() {
-		let Folder =
-			std::env::temp_dir().join(format!("land-tips-{}", std::process::id()));
+		let Folder = std::env::temp_dir()
+			.join(format!("land-tips-{}", std::process::id()));
 
 		std::fs::create_dir_all(&Folder).expect("temp folder");
 
-		std::fs::write(Folder.join("settings.json"), "{ \"eslint.enable\": true }")
-			.expect("temp config");
+		std::fs::write(
+			Folder.join("settings.json"),
+			"{ \"eslint.enable\": true }",
+		)
+		.expect("temp config");
 
 		let Tips = json!({
 			"eslint": {
@@ -142,7 +131,8 @@ mod Test {
 			}
 		});
 
-		let Rows = super::Config_Based_Tips::From_Object(&Tips, &Folder, "file");
+		let Rows =
+			super::Config_Based_Tips::From_Object(&Tips, &Folder, "file");
 
 		assert_eq!(Rows.len(), 1);
 
@@ -169,7 +159,7 @@ mod Test {
 			}
 		});
 
-		let Present = |Exe_Name:&str, _Windows_Path:Option<&str>| -> bool {
+		let Present = |Exe_Name: &str, _Windows_Path: Option<&str>| -> bool {
 			Exe_Name == "python"
 		};
 

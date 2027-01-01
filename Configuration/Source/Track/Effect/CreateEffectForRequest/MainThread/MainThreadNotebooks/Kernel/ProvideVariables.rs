@@ -2,35 +2,28 @@
 
 /// Public entry point for Sky: pulls notebook variables for `Handle`.
 pub async fn Fn(
-	run_time:&Arc<ApplicationRunTime>,
+	run_time: &Arc<ApplicationRunTime>,
 
-	Handle:&str,
+	Handle: &str,
 
-	RequestID:&str,
+	RequestID: &str,
 
-	NotebookURI:Value,
+	NotebookURI: Value,
 
-	ParentID:Value,
+	ParentID: Value,
 
-	Kind:&str,
+	Kind: &str,
 
-	Start:u64,
+	Start: u64,
 ) -> Result<Value, String> {
-
 	Ok(json!(
 		super::PullKernelVariables::Fn(
 			run_time,
-
 			Handle,
-
 			RequestID,
-
 			&NotebookURI,
-
 			ParentID,
-
 			Kind,
-
 			Start,
 		)
 		.await

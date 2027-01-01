@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Source, LanguageID) -> SyntaxHighlighting::DTOSyntaxHighlighting` is the pure entry
-//!   point behind `ComputeFullSyntaxHighlightingImpl`: it checks the byte
-//!   bound, resolves `LanguageID` through `Languages::LanguageOf`, lexes into a
-//!   `Sink::Sink`, finishes the dense token stream and returns the fixed
-//!   dark-plus `ColorMap` with the tokens.
+//! - `Fn(Source, LanguageID) -> SyntaxHighlighting::DTOSyntaxHighlighting` is
+//!   the pure entry point behind `ComputeFullSyntaxHighlightingImpl`: it checks
+//!   the byte bound, resolves `LanguageID` through `Languages::LanguageOf`,
+//!   lexes into a `Sink::Sink`, finishes the dense token stream and returns the
+//!   fixed dark-plus `ColorMap` with the tokens.
 //! - A source larger than `Limits::MAX_SOURCE_BYTES` or an unknown/plaintext
 //!   language id returns the whole source as one default-foreground token
 //!   (`ColorMap[0]`, no font style) without lexing, matching the previous
@@ -39,8 +39,10 @@ use super::{
 };
 
 /// Highlights `Source` for the VS Code language id `LanguageID`.
-pub fn Fn(Source:&str, LanguageID:&str) -> SyntaxHighlighting::DTOSyntaxHighlighting {
-
+pub fn Fn(
+	Source: &str,
+	LanguageID: &str,
+) -> SyntaxHighlighting::DTOSyntaxHighlighting {
 	if Source.len() > MAX_SOURCE_BYTES {
 		return DefaultResult(Source);
 	}
@@ -55,12 +57,14 @@ pub fn Fn(Source:&str, LanguageID:&str) -> SyntaxHighlighting::DTOSyntaxHighligh
 
 	let Tokens = Sink.Finish(Source);
 
-	SyntaxHighlighting::DTOSyntaxHighlighting { ColorMap:Theme::ColorMapOf(), Tokens }
+	SyntaxHighlighting::DTOSyntaxHighlighting {
+		ColorMap: Theme::ColorMapOf(),
+		Tokens,
+	}
 }
 
 /// Dispatches `Source` to the lexer for `Language`.
-pub fn LexWith(Source:&str, Language:Language, Sink:&mut Sink) {
-
+pub fn LexWith(Source: &str, Language: Language, Sink: &mut Sink) {
 	match Language {
 		Language::Rust
 		| Language::JavaScript
@@ -97,8 +101,7 @@ pub fn LexWith(Source:&str, Language:Language, Sink:&mut Sink) {
 }
 
 /// The whole-source default-foreground fallback.
-fn DefaultResult(Source:&str) -> SyntaxHighlighting::DTOSyntaxHighlighting {
-
+fn DefaultResult(Source: &str) -> SyntaxHighlighting::DTOSyntaxHighlighting {
 	let Length = Source.encode_utf16().count();
 
 	let mut Tokens = Vec::new();
@@ -109,15 +112,18 @@ fn DefaultResult(Source:&str) -> SyntaxHighlighting::DTOSyntaxHighlighting {
 		let Chunk = Remaining.min(u32::MAX as usize);
 
 		Tokens.push(Token::SyntaxHighlightingToken {
-			Length:Chunk as u32,
+			Length: Chunk as u32,
 
-			Foreground:Theme::FOREGROUND_DEFAULT,
+			Foreground: Theme::FOREGROUND_DEFAULT,
 
-			FontStyle:0,
+			FontStyle: 0,
 		});
 
 		Remaining -= Chunk;
 	}
 
-	SyntaxHighlighting::DTOSyntaxHighlighting { ColorMap:Theme::ColorMapOf(), Tokens }
+	SyntaxHighlighting::DTOSyntaxHighlighting {
+		ColorMap: Theme::ColorMapOf(),
+		Tokens,
+	}
 }

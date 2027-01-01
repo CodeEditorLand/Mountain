@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Cache::FindFilesCacheCapacity: leaf
 
 /// Maximum number of cached find-files results before eviction.
-pub(crate) const Const:usize = 128;
+pub(crate) const Const: usize = 128;
 
 use std::{path::PathBuf, sync::{
 		Arc,
@@ -43,4 +43,3 @@ use crate::{
 	VSCode::workbench::api::common::extHostTypeConverters::GlobPattern::to::ExtractRelativeBase,
 	dev_log,
 };
-

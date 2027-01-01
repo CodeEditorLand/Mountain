@@ -1,8 +1,7 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Documents::LineRange: leaf
 
 /// Builds a zero-based line range DTO (`[Start, End)` lines).
-pub(crate) fn Fn(Start:usize, End:usize) -> Value {
-
+pub(crate) fn Fn(Start: usize, End: usize) -> Value {
 	json!({
 		"end": { "character": 0, "line": End },
 		"start": { "character": 0, "line": Start },
@@ -49,4 +48,3 @@ use crate::{
 	VSCode::workbench::api::common::extHostTypeConverters::GlobPattern::to::ExtractRelativeBase,
 	dev_log,
 };
-

@@ -5,9 +5,8 @@
 pub(crate) fn Fn(
 	State:&crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ServiceState::FeaturesServiceState,
 
-	ProviderID:&str,
+	ProviderID: &str,
 ) -> Option<u32> {
-
 	if ProviderID.is_empty() {
 		return None;
 	}

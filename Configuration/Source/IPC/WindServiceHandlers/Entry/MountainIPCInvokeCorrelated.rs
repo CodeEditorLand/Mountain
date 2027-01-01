@@ -28,15 +28,14 @@
 /// Propagates the error returned by
 /// `DispatchMatch::Invoke::MountainIPCInvoke::Fn`.
 pub async fn Fn(
-	ApplicationHandle:tauri::AppHandle,
+	ApplicationHandle: tauri::AppHandle,
 
-	command:String,
+	command: String,
 
-	Arguments:Vec<serde_json::Value>,
+	Arguments: Vec<serde_json::Value>,
 
-	CorrelationID:Option<String>,
+	CorrelationID: Option<String>,
 ) -> Result<serde_json::Value, String> {
-
 	#[cfg(feature = "ReactorObservation")]
 	let ObservedCommand = command.clone();
 
@@ -55,9 +54,7 @@ pub async fn Fn(
 	#[cfg(feature = "ReactorObservation")]
 	crate::IPC::ReactorObservation::Record::Invoke(
 		&ObservedCommand,
-
 		Outcome.is_ok(),
-
 		Outcome.as_ref().err().map(String::as_str),
 	);
 

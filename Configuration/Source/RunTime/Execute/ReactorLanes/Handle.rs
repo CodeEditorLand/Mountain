@@ -23,29 +23,27 @@
 /// A shared registry of the three bounded execution lanes.
 #[derive(Clone)]
 pub struct Handle {
-
-	Inner:Hosted::Execution::Handle::Handle,
+	Inner: Hosted::Execution::Handle::Handle,
 }
 
 impl Handle {
-
 	/// Builds a handle with explicit `[Interactive, Normal, Background]`
 	/// capacities.
 	///
 	/// # Panics
 	///
 	/// Panics when any capacity is zero.
-	pub fn New(Capacities:[usize; 3]) -> Self {
-		Self { Inner:Hosted::Execution::Handle::Handle::New(Capacities) }
+	pub fn New(Capacities: [usize; 3]) -> Self {
+		Self { Inner: Hosted::Execution::Handle::Handle::New(Capacities) }
 	}
 
 	/// Wraps an existing shared owner handle (used for the process-wide one).
-	pub(super) fn From_Inner(Inner:Hosted::Execution::Handle::Handle) -> Self {
+	pub(super) fn From_Inner(Inner: Hosted::Execution::Handle::Handle) -> Self {
 		Self { Inner }
 	}
 
 	/// Returns the configured permit count of `Lane`.
-	pub fn Capacity(&self, Lane:Lane) -> usize {
+	pub fn Capacity(&self, Lane: Lane) -> usize {
 		self.Inner.Capacity(Lane.Class())
 	}
 
@@ -53,13 +51,12 @@ impl Handle {
 	pub async fn Submit<F>(
 		&self,
 
-		Lane:Lane,
+		Lane: Lane,
 
-		Operation:F,
+		Operation: F,
 	) -> JoinHandle<F::Output>
 	where
 		F: Future + Send + 'static,
-
 		F::Output: Send + 'static, {
 		self.Inner.Submit(Lane.Class(), Operation).await
 	}
@@ -68,13 +65,12 @@ impl Handle {
 	pub fn Try_Submit<F>(
 		&self,
 
-		Lane:Lane,
+		Lane: Lane,
 
-		Operation:F,
+		Operation: F,
 	) -> Result<JoinHandle<F::Output>, Overloaded>
 	where
 		F: Future + Send + 'static,
-
 		F::Output: Send + 'static, {
 		self.Inner.Try_Submit(Lane.Class(), Operation)
 	}
@@ -83,13 +79,12 @@ impl Handle {
 	pub async fn Submit_Blocking<F, T>(
 		&self,
 
-		Lane:Lane,
+		Lane: Lane,
 
-		Work:F,
+		Work: F,
 	) -> JoinHandle<T>
 	where
 		F: FnOnce() -> T + Send + 'static,
-
 		T: Send + 'static, {
 		self.Inner.Submit_Blocking(Lane.Class(), Work).await
 	}
@@ -98,13 +93,12 @@ impl Handle {
 	pub fn Try_Submit_Blocking<F, T>(
 		&self,
 
-		Lane:Lane,
+		Lane: Lane,
 
-		Work:F,
+		Work: F,
 	) -> Result<JoinHandle<T>, Overloaded>
 	where
 		F: FnOnce() -> T + Send + 'static,
-
 		T: Send + 'static, {
 		self.Inner.Try_Submit_Blocking(Lane.Class(), Work)
 	}
@@ -113,9 +107,9 @@ impl Handle {
 	pub fn Detached<F>(
 		&self,
 
-		Lane:Lane,
+		Lane: Lane,
 
-		Operation:F,
+		Operation: F,
 	) -> Result<(), Overloaded>
 	where
 		F: Future<Output = ()> + Send + 'static, {
@@ -126,13 +120,12 @@ impl Handle {
 	pub fn Owned<F>(
 		&self,
 
-		Lane:Lane,
+		Lane: Lane,
 
-		Operation:F,
+		Operation: F,
 	) -> Option<JoinHandle<F::Output>>
 	where
 		F: Future + Send + 'static,
-
 		F::Output: Send + 'static, {
 		self.Inner.Owned(Lane.Class(), Operation)
 	}
@@ -146,7 +139,6 @@ impl Handle {
 use std::future::Future;
 
 use tokio::task::JoinHandle;
-
 pub use Hosted::Execution::Handle::{Overloaded, Unavailable};
 
 use super::Lane::ReactorLanesLaneEnum as Lane;

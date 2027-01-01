@@ -1,13 +1,15 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::Insert: Insert
 
 impl Legacy {
-
 	/// Stores `Entry` under `Key`, returning the replaced value.
-	pub fn Insert(&self, Key:impl Into<String>, Entry:Value) -> Option<Value> {
+	pub fn Insert(
+		&self,
+		Key: impl Into<String>,
+		Entry: Value,
+	) -> Option<Value> {
 		self.Entries.lock().insert(Key.into(), Entry)
 	}
 }
-
 
 use std::sync::atomic::AtomicU64;
 

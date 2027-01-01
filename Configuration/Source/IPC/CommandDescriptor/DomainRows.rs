@@ -2,4125 +2,3760 @@
 //!
 //! ## Contract
 //!
-//! - `ROWS` MUST hold one `Row::CommandDescriptorRow` per descriptor-backed non-file command in strict
-//!   ascending wire order (the order of `Channel::AsStr()`), so `All::Domain::Fn()` emits the
-//!   table `Find::Fn` binary-searches.
-//! - A row authors only the irreducible per-command policy: the Common channel variant,
-//!   declared argument specs, result layout, handler target, capability id, runtime context
-//!   and routing contract. `wire`, `lane`, `result`, `feature_gate`, `fallback` and `cancel`
-//!   are derived from `Common::IPC::Channel` and the slice gate by `Expand::Row_Of`.
-//! - `MUST NOT` be reordered or edited to add a derived column; add the policy to
-//!   `Row::CommandDescriptorRow`/`Expand` instead.
+//! - `ROWS` MUST hold one `Row::CommandDescriptorRow` per descriptor-backed
+//!   non-file command in strict ascending wire order (the order of
+//!   `Channel::AsStr()`), so `All::Domain::Fn()` emits the table `Find::Fn`
+//!   binary-searches.
+//! - A row authors only the irreducible per-command policy: the Common channel
+//!   variant, declared argument specs, result layout, handler target,
+//!   capability id, runtime context and routing contract. `wire`, `lane`,
+//!   `result`, `feature_gate`, `fallback` and `cancel` are derived from
+//!   `Common::IPC::Channel` and the slice gate by `Expand::Row_Of`.
+//! - `MUST NOT` be reordered or edited to add a derived column; add the policy
+//!   to `Row::CommandDescriptorRow`/`Expand` instead.
 //!
 //! ## Limits
 //!
-//! - Order, wire uniqueness, non-empty metadata, argument-shape invariants and the capability
-//!   naming policy are const-evaluated by `Expand::Valid`; the runtime behavior of the named
-//!   handlers is not proven here.
+//! - Order, wire uniqueness, non-empty metadata, argument-shape invariants and
+//!   the capability naming policy are const-evaluated by `Expand::Valid`; the
+//!   runtime behavior of the named handlers is not proven here.
 
 use Reactor::Routing::Contract;
 
 use super::{ArgKind, ArgSource, ArgSpec, Context, Row};
 
 /// The authored rows, in strict ascending wire order.
-pub const ROWS:&[Row::CommandDescriptorRow] = &[
+pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::CommandsExecute,
 
-		channel:Common::IPC::Channel::Enum::CommandsExecute,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "command_id",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"command_id",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::String,
 
-			kind:ArgKind::ArgumentKind::String,
-
-			required:true,
+			required: true,
 		}],
 
-		result_layout:"command result JSON (the executed command's return value)",
+		result_layout: "command result JSON (the executed command's return value)",
 
-		target:"IPC::WindServiceHandlers::Dispatch::Commands::Execute::Fn",
+		target: "IPC::WindServiceHandlers::Dispatch::Commands::Execute::Fn",
 
-		capability:"commands.execute",
+		capability: "commands.execute",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::CommandsExecuteCommand,
 
-		channel:Common::IPC::Channel::Enum::CommandsExecuteCommand,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "command_id",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"command_id",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::String,
 
-			kind:ArgKind::ArgumentKind::String,
-
-			required:true,
+			required: true,
 		}],
 
-		result_layout:"command result JSON (the executed command's return value)",
+		result_layout: "command result JSON (the executed command's return value)",
 
-		target:"IPC::WindServiceHandlers::Dispatch::Commands::Execute::Fn",
+		target: "IPC::WindServiceHandlers::Dispatch::Commands::Execute::Fn",
 
-		capability:"commands.executeCommand",
+		capability: "commands.executeCommand",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::CommandsGetAll,
 
-		channel:Common::IPC::Channel::Enum::CommandsGetAll,
+		args: &[],
 
-		args:&[],
+		result_layout: "string[] of registered command identifiers",
 
-		result_layout:"string[] of registered command identifiers",
+		target: "IPC::WindServiceHandlers::Dispatch::Commands::GetAll::Fn",
 
-		target:"IPC::WindServiceHandlers::Dispatch::Commands::GetAll::Fn",
+		capability: "commands.getAll",
 
-		capability:"commands.getAll",
+		context: Context::CommandDescriptorContext::Runtime,
 
-		context:Context::CommandDescriptorContext::Runtime,
-
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::CommandsGetCommands,
 
-		channel:Common::IPC::Channel::Enum::CommandsGetCommands,
+		args: &[],
 
-		args:&[],
+		result_layout: "string[] of registered command identifiers",
 
-		result_layout:"string[] of registered command identifiers",
+		target: "IPC::WindServiceHandlers::Dispatch::Commands::GetAll::Fn",
 
-		target:"IPC::WindServiceHandlers::Dispatch::Commands::GetAll::Fn",
+		capability: "commands.getCommands",
 
-		capability:"commands.getCommands",
+		context: Context::CommandDescriptorContext::Runtime,
 
-		context:Context::CommandDescriptorContext::Runtime,
-
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::ConfigurationGet,
 
-		channel:Common::IPC::Channel::Enum::ConfigurationGet,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "configuration key",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"configuration key",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::JSON,
 
-			kind:ArgKind::ArgumentKind::JSON,
-
-			required:false,
+			required: false,
 		}],
 
-		result_layout:"JSON configuration value (whole configuration when key is absent/null)",
+		result_layout: "JSON configuration value (whole configuration when key is absent/null)",
 
-		target:"IPC::WindServiceHandlers::Editor::Configuration::Get::Fn",
+		target: "IPC::WindServiceHandlers::Editor::Configuration::Get::Fn",
 
-		capability:"configuration.get",
+		capability: "configuration.get",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::ConfigurationGetValue,
 
-		channel:Common::IPC::Channel::Enum::ConfigurationGetValue,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "configuration key",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"configuration key",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::JSON,
 
-			kind:ArgKind::ArgumentKind::JSON,
-
-			required:false,
+			required: false,
 		}],
 
-		result_layout:"JSON configuration value (whole configuration when key is absent/null)",
+		result_layout: "JSON configuration value (whole configuration when key is absent/null)",
 
-		target:"IPC::WindServiceHandlers::Editor::Configuration::Get::Fn",
+		target: "IPC::WindServiceHandlers::Editor::Configuration::Get::Fn",
 
-		capability:"configuration.getValue",
+		capability: "configuration.getValue",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::ConfigurationInspect,
 
-		channel:Common::IPC::Channel::Enum::ConfigurationInspect,
-
-		args:&[
+		args: &[
 			ArgSpec::ArgumentSpec {
-				name:"configuration key",
+				name: "configuration key",
 
-				source:ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:false,
+				required: false,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"overrides",
+				name: "overrides",
 
-				source:ArgSource::ArgumentSource::Positional(1),
+				source: ArgSource::ArgumentSource::Positional(1),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:false,
+				required: false,
 			},
 		],
 
-		result_layout:"{ value, defaultValue, userValue, workspaceValue, workspaceFolderValue, memoryValue }",
+		result_layout: "{ value, defaultValue, userValue, workspaceValue, workspaceFolderValue, memoryValue }",
 
-		target:"IPC::WindServiceHandlers::Editor::Configuration::Router::route::Fn",
+		target: "IPC::WindServiceHandlers::Editor::Configuration::Router::route::Fn",
 
-		capability:"configuration.inspect",
+		capability: "configuration.inspect",
 
-		context:Context::CommandDescriptorContext::RuntimeAndHandle,
+		context: Context::CommandDescriptorContext::RuntimeAndHandle,
 
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::ConfigurationLookup,
 
-		channel:Common::IPC::Channel::Enum::ConfigurationLookup,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "configuration key",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"configuration key",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::JSON,
 
-			kind:ArgKind::ArgumentKind::JSON,
-
-			required:false,
+			required: false,
 		}],
 
-		result_layout:"JSON configuration value (whole configuration when key is absent/null)",
+		result_layout: "JSON configuration value (whole configuration when key is absent/null)",
 
-		target:"IPC::WindServiceHandlers::Editor::Configuration::Get::Fn",
+		target: "IPC::WindServiceHandlers::Editor::Configuration::Get::Fn",
 
-		capability:"configuration.lookup",
+		capability: "configuration.lookup",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::ConfigurationOnDidChange,
 
-		channel:Common::IPC::Channel::Enum::ConfigurationOnDidChange,
+		args: &[],
 
-		args:&[],
+		result_layout: "null",
 
-		result_layout:"null",
+		target: "IPC::WindServiceHandlers::Editor::Configuration::Router::route::Fn",
 
-		target:"IPC::WindServiceHandlers::Editor::Configuration::Router::route::Fn",
+		capability: "configuration.onDidChange",
 
-		capability:"configuration.onDidChange",
+		context: Context::CommandDescriptorContext::Detached,
 
-		context:Context::CommandDescriptorContext::Detached,
-
-		contract:Contract::Event(),
+		contract: Contract::Event(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::ConfigurationUpdate,
 
-		channel:Common::IPC::Channel::Enum::ConfigurationUpdate,
-
-		args:&[
+		args: &[
 			ArgSpec::ArgumentSpec {
-				name:"configuration key",
+				name: "configuration key",
 
-				source:ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-				kind:ArgKind::ArgumentKind::String,
+				kind: ArgKind::ArgumentKind::String,
 
-				required:true,
+				required: true,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"configuration value",
+				name: "configuration value",
 
-				source:ArgSource::ArgumentSource::Positional(1),
+				source: ArgSource::ArgumentSource::Positional(1),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:true,
+				required: true,
 			},
 		],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Editor::Configuration::Update::Fn",
+		target: "IPC::WindServiceHandlers::Editor::Configuration::Update::Fn",
 
-		capability:"configuration.update",
+		capability: "configuration.update",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::ConfigurationUpdateValue,
 
-		channel:Common::IPC::Channel::Enum::ConfigurationUpdateValue,
-
-		args:&[
+		args: &[
 			ArgSpec::ArgumentSpec {
-				name:"configuration key",
+				name: "configuration key",
 
-				source:ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-				kind:ArgKind::ArgumentKind::String,
+				kind: ArgKind::ArgumentKind::String,
 
-				required:true,
+				required: true,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"configuration value",
+				name: "configuration value",
 
-				source:ArgSource::ArgumentSource::Positional(1),
+				source: ArgSource::ArgumentSource::Positional(1),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:true,
+				required: true,
 			},
 		],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Editor::Configuration::Update::Fn",
+		target: "IPC::WindServiceHandlers::Editor::Configuration::Update::Fn",
 
-		capability:"configuration.updateValue",
+		capability: "configuration.updateValue",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::DebugAddBreakpoints,
 
-		channel:Common::IPC::Channel::Enum::DebugAddBreakpoints,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "breakpoints",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"breakpoints",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::JSON,
 
-			kind:ArgKind::ArgumentKind::JSON,
-
-			required:false,
+			required: false,
 		}],
 
-		result_layout:"null (or the empty-list acknowledgement when no breakpoint is given)",
+		result_layout: "null (or the empty-list acknowledgement when no breakpoint is given)",
 
-		target:"IPC::WindServiceHandlers::SourceControl::Debug::route::Fn",
+		target: "IPC::WindServiceHandlers::SourceControl::Debug::route::Fn",
 
-		capability:"debug.addBreakpoints",
+		capability: "debug.addBreakpoints",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::DebugAsDebugSourceURI,
 
-		channel:Common::IPC::Channel::Enum::DebugAsDebugSourceURI,
-
-		args:&[
+		args: &[
 			ArgSpec::ArgumentSpec {
-				name:"source",
+				name: "source",
 
-				source:ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:false,
+				required: false,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"session",
+				name: "session",
 
-				source:ArgSource::ArgumentSource::Positional(1),
+				source: ArgSource::ArgumentSource::Positional(1),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:false,
+				required: false,
 			},
 		],
 
-		result_layout:"string file: URI, debug:sourceReference URI or null",
+		result_layout: "string file: URI, debug:sourceReference URI or null",
 
-		target:"IPC::WindServiceHandlers::SourceControl::Debug::route::Fn",
+		target: "IPC::WindServiceHandlers::SourceControl::Debug::route::Fn",
 
-		capability:"debug.asDebugSourceUri",
+		capability: "debug.asDebugSourceUri",
 
-		context:Context::CommandDescriptorContext::Detached,
+		context: Context::CommandDescriptorContext::Detached,
 
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::DebugGetBreakpoints,
 
-		channel:Common::IPC::Channel::Enum::DebugGetBreakpoints,
+		args: &[],
 
-		args:&[],
+		result_layout: "JSON array of stored breakpoints",
 
-		result_layout:"JSON array of stored breakpoints",
+		target: "IPC::WindServiceHandlers::SourceControl::Debug::route::Fn",
 
-		target:"IPC::WindServiceHandlers::SourceControl::Debug::route::Fn",
+		capability: "debug.getBreakpoints",
 
-		capability:"debug.getBreakpoints",
+		context: Context::CommandDescriptorContext::Runtime,
 
-		context:Context::CommandDescriptorContext::Runtime,
-
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::DebugRemoveBreakpoints,
 
-		channel:Common::IPC::Channel::Enum::DebugRemoveBreakpoints,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "breakpoints",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"breakpoints",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::JSON,
 
-			kind:ArgKind::ArgumentKind::JSON,
-
-			required:false,
+			required: false,
 		}],
 
-		result_layout:"null (or the empty-list acknowledgement when no breakpoint is given)",
+		result_layout: "null (or the empty-list acknowledgement when no breakpoint is given)",
 
-		target:"IPC::WindServiceHandlers::SourceControl::Debug::route::Fn",
+		target: "IPC::WindServiceHandlers::SourceControl::Debug::route::Fn",
 
-		capability:"debug.removeBreakpoints",
+		capability: "debug.removeBreakpoints",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::DecorationsClear,
 
-		channel:Common::IPC::Channel::Enum::DecorationsClear,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "uri",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"uri",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::String,
 
-			kind:ArgKind::ArgumentKind::String,
-
-			required:true,
+			required: true,
 		}],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Editor::UI::Decorations::DecorationsClear::Fn",
+		target: "IPC::WindServiceHandlers::Editor::UI::Decorations::DecorationsClear::Fn",
 
-		capability:"decorations.clear",
+		capability: "decorations.clear",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::DecorationsGetMany,
 
-		channel:Common::IPC::Channel::Enum::DecorationsGetMany,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "uris",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"uris",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::JSON,
 
-			kind:ArgKind::ArgumentKind::JSON,
-
-			required:false,
+			required: false,
 		}],
 
-		result_layout:"object mapping cached decoration URI to its decoration JSON",
+		result_layout: "object mapping cached decoration URI to its decoration JSON",
 
-		target:"IPC::WindServiceHandlers::Editor::UI::Decorations::DecorationsGetMany::Fn",
+		target: "IPC::WindServiceHandlers::Editor::UI::Decorations::DecorationsGetMany::Fn",
 
-		capability:"decorations.getMany",
+		capability: "decorations.getMany",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::DecorationsSet,
 
-		channel:Common::IPC::Channel::Enum::DecorationsSet,
-
-		args:&[
+		args: &[
 			ArgSpec::ArgumentSpec {
-				name:"uri",
+				name: "uri",
 
-				source:ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-				kind:ArgKind::ArgumentKind::String,
+				kind: ArgKind::ArgumentKind::String,
 
-				required:true,
+				required: true,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"decoration",
+				name: "decoration",
 
-				source:ArgSource::ArgumentSource::Positional(1),
+				source: ArgSource::ArgumentSource::Positional(1),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:false,
+				required: false,
 			},
 		],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Editor::UI::Decorations::DecorationsSet::Fn",
+		target: "IPC::WindServiceHandlers::Editor::UI::Decorations::DecorationsSet::Fn",
 
-		capability:"decorations.set",
+		capability: "decorations.set",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::EnvironmentGet,
 
-		channel:Common::IPC::Channel::Enum::EnvironmentGet,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "environment key",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"environment key",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::String,
 
-			kind:ArgKind::ArgumentKind::String,
-
-			required:true,
+			required: true,
 		}],
 
-		result_layout:"string",
+		result_layout: "string",
 
-		target:"IPC::WindServiceHandlers::Editor::Configuration::EnvironmentGet::Fn",
+		target: "IPC::WindServiceHandlers::Editor::Configuration::EnvironmentGet::Fn",
 
-		capability:"environment.get",
+		capability: "environment.get",
 
-		context:Context::CommandDescriptorContext::Detached,
+		context: Context::CommandDescriptorContext::Detached,
 
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::GitCancel,
 
-		channel:Common::IPC::Channel::Enum::GitCancel,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "operationId",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"operationId",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::JSON,
 
-			kind:ArgKind::ArgumentKind::JSON,
-
-			required:false,
+			required: false,
 		}],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::SourceControl::Git::Router::route",
+		target: "IPC::WindServiceHandlers::SourceControl::Git::Router::route",
 
-		capability:"git.cancel",
+		capability: "git.cancel",
 
-		context:Context::CommandDescriptorContext::RuntimeAndHandle,
+		context: Context::CommandDescriptorContext::RuntimeAndHandle,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::GitCheckout,
 
-		channel:Common::IPC::Channel::Enum::GitCheckout,
-
-		args:&[
+		args: &[
 			ArgSpec::ArgumentSpec {
-				name:"operationId",
+				name: "operationId",
 
-				source:ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:false,
+				required: false,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"repoPath",
+				name: "repoPath",
 
-				source:ArgSource::ArgumentSource::Positional(1),
+				source: ArgSource::ArgumentSource::Positional(1),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:false,
+				required: false,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"treeish",
+				name: "treeish",
 
-				source:ArgSource::ArgumentSource::Positional(2),
+				source: ArgSource::ArgumentSource::Positional(2),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:false,
+				required: false,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"detached",
+				name: "detached",
 
-				source:ArgSource::ArgumentSource::Positional(3),
+				source: ArgSource::ArgumentSource::Positional(3),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:false,
+				required: false,
 			},
 		],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::SourceControl::Git::Router::route",
+		target: "IPC::WindServiceHandlers::SourceControl::Git::Router::route",
 
-		capability:"git.checkout",
+		capability: "git.checkout",
 
-		context:Context::CommandDescriptorContext::RuntimeAndHandle,
+		context: Context::CommandDescriptorContext::RuntimeAndHandle,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::GitClone,
 
-		channel:Common::IPC::Channel::Enum::GitClone,
-
-		args:&[
+		args: &[
 			ArgSpec::ArgumentSpec {
-				name:"operationId",
+				name: "operationId",
 
-				source:ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:false,
+				required: false,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"cloneURL",
+				name: "cloneURL",
 
-				source:ArgSource::ArgumentSource::Positional(1),
+				source: ArgSource::ArgumentSource::Positional(1),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:false,
+				required: false,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"targetPath",
+				name: "targetPath",
 
-				source:ArgSource::ArgumentSource::Positional(2),
+				source: ArgSource::ArgumentSource::Positional(2),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:false,
+				required: false,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"branch",
+				name: "branch",
 
-				source:ArgSource::ArgumentSource::Positional(3),
+				source: ArgSource::ArgumentSource::Positional(3),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:false,
+				required: false,
 			},
 		],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::SourceControl::Git::Router::route",
+		target: "IPC::WindServiceHandlers::SourceControl::Git::Router::route",
 
-		capability:"git.clone",
+		capability: "git.clone",
 
-		context:Context::CommandDescriptorContext::RuntimeAndHandle,
+		context: Context::CommandDescriptorContext::RuntimeAndHandle,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::GitExec,
 
-		channel:Common::IPC::Channel::Enum::GitExec,
-
-		args:&[
+		args: &[
 			ArgSpec::ArgumentSpec {
-				name:"request or argv",
+				name: "request or argv",
 
-				source:ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:false,
+				required: false,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"cwd",
+				name: "cwd",
 
-				source:ArgSource::ArgumentSource::Positional(1),
+				source: ArgSource::ArgumentSource::Positional(1),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:false,
+				required: false,
 			},
 		],
 
-		result_layout:"{ exitCode, stdout, stderr }",
+		result_layout: "{ exitCode, stdout, stderr }",
 
-		target:"IPC::WindServiceHandlers::SourceControl::Git::Router::route",
+		target: "IPC::WindServiceHandlers::SourceControl::Git::Router::route",
 
-		capability:"git.exec",
+		capability: "git.exec",
 
-		context:Context::CommandDescriptorContext::RuntimeAndHandle,
+		context: Context::CommandDescriptorContext::RuntimeAndHandle,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::GitFetch,
 
-		channel:Common::IPC::Channel::Enum::GitFetch,
-
-		args:&[
+		args: &[
 			ArgSpec::ArgumentSpec {
-				name:"operationId",
+				name: "operationId",
 
-				source:ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:false,
+				required: false,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"repoPath",
+				name: "repoPath",
 
-				source:ArgSource::ArgumentSource::Positional(1),
+				source: ArgSource::ArgumentSource::Positional(1),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:false,
+				required: false,
 			},
 		],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::SourceControl::Git::Router::route",
+		target: "IPC::WindServiceHandlers::SourceControl::Git::Router::route",
 
-		capability:"git.fetch",
+		capability: "git.fetch",
 
-		context:Context::CommandDescriptorContext::RuntimeAndHandle,
+		context: Context::CommandDescriptorContext::RuntimeAndHandle,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::GitIsAvailable,
 
-		channel:Common::IPC::Channel::Enum::GitIsAvailable,
+		args: &[],
 
-		args:&[],
+		result_layout: "boolean",
 
-		result_layout:"boolean",
+		target: "IPC::WindServiceHandlers::SourceControl::Git::Router::route",
 
-		target:"IPC::WindServiceHandlers::SourceControl::Git::Router::route",
+		capability: "git.isAvailable",
 
-		capability:"git.isAvailable",
+		context: Context::CommandDescriptorContext::RuntimeAndHandle,
 
-		context:Context::CommandDescriptorContext::RuntimeAndHandle,
-
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::GitPull,
 
-		channel:Common::IPC::Channel::Enum::GitPull,
-
-		args:&[
+		args: &[
 			ArgSpec::ArgumentSpec {
-				name:"operationId",
+				name: "operationId",
 
-				source:ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:false,
+				required: false,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"repoPath",
+				name: "repoPath",
 
-				source:ArgSource::ArgumentSource::Positional(1),
+				source: ArgSource::ArgumentSource::Positional(1),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:false,
+				required: false,
 			},
 		],
 
-		result_layout:"boolean (whether HEAD changed)",
+		result_layout: "boolean (whether HEAD changed)",
 
-		target:"IPC::WindServiceHandlers::SourceControl::Git::Router::route",
+		target: "IPC::WindServiceHandlers::SourceControl::Git::Router::route",
 
-		capability:"git.pull",
+		capability: "git.pull",
 
-		context:Context::CommandDescriptorContext::RuntimeAndHandle,
+		context: Context::CommandDescriptorContext::RuntimeAndHandle,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::GitPush,
 
-		channel:Common::IPC::Channel::Enum::GitPush,
-
-		args:&[
+		args: &[
 			ArgSpec::ArgumentSpec {
-				name:"operationId",
+				name: "operationId",
 
-				source:ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:false,
+				required: false,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"repoPath",
+				name: "repoPath",
 
-				source:ArgSource::ArgumentSource::Positional(1),
+				source: ArgSource::ArgumentSource::Positional(1),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:false,
+				required: false,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"arguments",
+				name: "arguments",
 
-				source:ArgSource::ArgumentSource::Positional(2),
+				source: ArgSource::ArgumentSource::Positional(2),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:false,
+				required: false,
 			},
 		],
 
-		result_layout:"true",
+		result_layout: "true",
 
-		target:"IPC::WindServiceHandlers::SourceControl::Git::Router::route",
+		target: "IPC::WindServiceHandlers::SourceControl::Git::Router::route",
 
-		capability:"git.push",
+		capability: "git.push",
 
-		context:Context::CommandDescriptorContext::RuntimeAndHandle,
+		context: Context::CommandDescriptorContext::RuntimeAndHandle,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::GitRevListCount,
 
-		channel:Common::IPC::Channel::Enum::GitRevListCount,
-
-		args:&[
+		args: &[
 			ArgSpec::ArgumentSpec {
-				name:"repoPath",
+				name: "repoPath",
 
-				source:ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:false,
+				required: false,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"fromRef",
+				name: "fromRef",
 
-				source:ArgSource::ArgumentSource::Positional(1),
+				source: ArgSource::ArgumentSource::Positional(1),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:false,
+				required: false,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"toRef",
+				name: "toRef",
 
-				source:ArgSource::ArgumentSource::Positional(2),
+				source: ArgSource::ArgumentSource::Positional(2),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:false,
+				required: false,
 			},
 		],
 
-		result_layout:"number (commit count)",
+		result_layout: "number (commit count)",
 
-		target:"IPC::WindServiceHandlers::SourceControl::Git::Router::route",
+		target: "IPC::WindServiceHandlers::SourceControl::Git::Router::route",
 
-		capability:"git.revListCount",
+		capability: "git.revListCount",
 
-		context:Context::CommandDescriptorContext::RuntimeAndHandle,
+		context: Context::CommandDescriptorContext::RuntimeAndHandle,
 
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::GitRevParse,
 
-		channel:Common::IPC::Channel::Enum::GitRevParse,
-
-		args:&[
+		args: &[
 			ArgSpec::ArgumentSpec {
-				name:"repoPath",
+				name: "repoPath",
 
-				source:ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:false,
+				required: false,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"reference",
+				name: "reference",
 
-				source:ArgSource::ArgumentSource::Positional(1),
+				source: ArgSource::ArgumentSource::Positional(1),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:false,
+				required: false,
 			},
 		],
 
-		result_layout:"string (resolved commit hash)",
+		result_layout: "string (resolved commit hash)",
 
-		target:"IPC::WindServiceHandlers::SourceControl::Git::Router::route",
+		target: "IPC::WindServiceHandlers::SourceControl::Git::Router::route",
 
-		capability:"git.revParse",
+		capability: "git.revParse",
 
-		context:Context::CommandDescriptorContext::RuntimeAndHandle,
+		context: Context::CommandDescriptorContext::RuntimeAndHandle,
 
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::KeybindingAdd,
 
-		channel:Common::IPC::Channel::Enum::KeybindingAdd,
-
-		args:&[
+		args: &[
 			ArgSpec::ArgumentSpec {
-				name:"commandID",
+				name: "commandID",
 
-				source:ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-				kind:ArgKind::ArgumentKind::String,
+				kind: ArgKind::ArgumentKind::String,
 
-				required:true,
+				required: true,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"keybinding",
+				name: "keybinding",
 
-				source:ArgSource::ArgumentSource::Positional(1),
+				source: ArgSource::ArgumentSource::Positional(1),
 
-				kind:ArgKind::ArgumentKind::String,
+				kind: ArgKind::ArgumentKind::String,
 
-				required:true,
+				required: true,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"when",
+				name: "when",
 
-				source:ArgSource::ArgumentSource::Positional(2),
+				source: ArgSource::ArgumentSource::Positional(2),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:false,
+				required: false,
 			},
 		],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Editor::UI::Keybinding::KeybindingAdd::Fn",
+		target: "IPC::WindServiceHandlers::Editor::UI::Keybinding::KeybindingAdd::Fn",
 
-		capability:"keybinding.add",
+		capability: "keybinding.add",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::KeybindingEvaluateWhen,
 
-		channel:Common::IPC::Channel::Enum::KeybindingEvaluateWhen,
-
-		args:&[
+		args: &[
 			ArgSpec::ArgumentSpec {
-				name:"when clause",
+				name: "when clause",
 
-				source:ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:false,
+				required: false,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"context",
+				name: "context",
 
-				source:ArgSource::ArgumentSource::Positional(1),
+				source: ArgSource::ArgumentSource::Positional(1),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:false,
+				required: false,
 			},
 		],
 
-		result_layout:"boolean",
+		result_layout: "boolean",
 
-		target:"IPC::WindServiceHandlers::Editor::UI::Keybinding::KeybindingEvaluateWhen::Fn",
+		target: "IPC::WindServiceHandlers::Editor::UI::Keybinding::KeybindingEvaluateWhen::Fn",
 
-		capability:"keybinding.evaluateWhen",
+		capability: "keybinding.evaluateWhen",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::KeybindingGetAll,
 
-		channel:Common::IPC::Channel::Enum::KeybindingGetAll,
+		args: &[],
 
-		args:&[],
+		result_layout: "array of dynamic keybinding entries [{ CommandID, Keybinding, When, Source? }]",
 
-		result_layout:"array of dynamic keybinding entries [{ CommandID, Keybinding, When, Source? }]",
+		target: "IPC::WindServiceHandlers::Editor::UI::Keybinding::KeybindingGetAll::Fn",
 
-		target:"IPC::WindServiceHandlers::Editor::UI::Keybinding::KeybindingGetAll::Fn",
+		capability: "keybinding.getAll",
 
-		capability:"keybinding.getAll",
+		context: Context::CommandDescriptorContext::Runtime,
 
-		context:Context::CommandDescriptorContext::Runtime,
-
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::KeybindingLookup,
 
-		channel:Common::IPC::Channel::Enum::KeybindingLookup,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "commandID",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"commandID",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::String,
 
-			kind:ArgKind::ArgumentKind::String,
-
-			required:true,
+			required: true,
 		}],
 
-		result_layout:"string (stored key expression) or null",
+		result_layout: "string (stored key expression) or null",
 
-		target:"IPC::WindServiceHandlers::Editor::UI::Keybinding::KeybindingLookup::Fn",
+		target: "IPC::WindServiceHandlers::Editor::UI::Keybinding::KeybindingLookup::Fn",
 
-		capability:"keybinding.lookup",
+		capability: "keybinding.lookup",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::KeybindingRemove,
 
-		channel:Common::IPC::Channel::Enum::KeybindingRemove,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "commandID",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"commandID",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::String,
 
-			kind:ArgKind::ArgumentKind::String,
-
-			required:true,
+			required: true,
 		}],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Editor::UI::Keybinding::KeybindingRemove::Fn",
+		target: "IPC::WindServiceHandlers::Editor::UI::Keybinding::KeybindingRemove::Fn",
 
-		capability:"keybinding.remove",
+		capability: "keybinding.remove",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::KeybindingResolve,
 
-		channel:Common::IPC::Channel::Enum::KeybindingResolve,
-
-		args:&[
+		args: &[
 			ArgSpec::ArgumentSpec {
-				name:"key expression",
+				name: "key expression",
 
-				source:ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-				kind:ArgKind::ArgumentKind::String,
+				kind: ArgKind::ArgumentKind::String,
 
-				required:true,
+				required: true,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"context",
+				name: "context",
 
-				source:ArgSource::ArgumentSource::Positional(1),
+				source: ArgSource::ArgumentSource::Positional(1),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:false,
+				required: false,
 			},
 		],
 
-		result_layout:"winning keybinding rule JSON or null",
+		result_layout: "winning keybinding rule JSON or null",
 
-		target:"IPC::WindServiceHandlers::Editor::UI::Keybinding::KeybindingResolve::Fn::Fn",
+		target: "IPC::WindServiceHandlers::Editor::UI::Keybinding::KeybindingResolve::Fn::Fn",
 
-		capability:"keybinding.resolve",
+		capability: "keybinding.resolve",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::LocalPTYAcceptDetachInstanceReply,
 
-		channel:Common::IPC::Channel::Enum::LocalPTYAcceptDetachInstanceReply,
+		args: &[],
 
-		args:&[],
+		result_layout: "null",
 
-		result_layout:"null",
+		target: "IPC::WindServiceHandlers::Native::Terminal::Session::PTYMisc::Acknowledge::Fn",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::Session::PTYMisc::Acknowledge::Fn",
+		capability: "localPty.acceptDetachInstanceReply",
 
-		capability:"localPty.acceptDetachInstanceReply",
+		context: Context::CommandDescriptorContext::Detached,
 
-		context:Context::CommandDescriptorContext::Detached,
-
-		contract:Contract::Notification(),
+		contract: Contract::Notification(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::LocalPTYAcknowledgeDataEvent,
 
-		channel:Common::IPC::Channel::Enum::LocalPTYAcknowledgeDataEvent,
+		args: &[],
 
-		args:&[],
+		result_layout: "null",
 
-		result_layout:"null",
+		target: "IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
+		capability: "localPty.acknowledgeDataEvent",
 
-		capability:"localPty.acknowledgeDataEvent",
+		context: Context::CommandDescriptorContext::Detached,
 
-		context:Context::CommandDescriptorContext::Detached,
-
-		contract:Contract::Notification(),
+		contract: Contract::Notification(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::LocalPTYAttachToProcess,
 
-		channel:Common::IPC::Channel::Enum::LocalPTYAttachToProcess,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "terminal id or options",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"terminal id or options",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::JSON,
 
-			kind:ArgKind::ArgumentKind::JSON,
-
-			required:false,
+			required: false,
 		}],
 
-		result_layout:"{ id, pid } or null",
+		result_layout: "{ id, pid } or null",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::LocalPTY::AttachToProcess::Fn",
+		target: "IPC::WindServiceHandlers::Native::Terminal::LocalPTY::AttachToProcess::Fn",
 
-		capability:"localPty.attachToProcess",
+		capability: "localPty.attachToProcess",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::LocalPTYClearBuffer,
 
-		channel:Common::IPC::Channel::Enum::LocalPTYClearBuffer,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "terminal_id",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"terminal_id",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::JSON,
 
-			kind:ArgKind::ArgumentKind::JSON,
-
-			required:false,
+			required: false,
 		}],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::Session::PTYMisc::Clear_Buffer::Fn",
+		target: "IPC::WindServiceHandlers::Native::Terminal::Session::PTYMisc::Clear_Buffer::Fn",
 
-		capability:"localPty.clearBuffer",
+		capability: "localPty.clearBuffer",
 
-		context:Context::CommandDescriptorContext::Detached,
+		context: Context::CommandDescriptorContext::Detached,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::LocalPTYCreateProcess,
 
-		channel:Common::IPC::Channel::Enum::LocalPTYCreateProcess,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "create options or positional arguments",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"create options or positional arguments",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::JSON,
 
-			kind:ArgKind::ArgumentKind::JSON,
-
-			required:false,
+			required: false,
 		}],
 
-		result_layout:"number (bare positive terminal id)",
+		result_layout: "number (bare positive terminal id)",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::LocalPTY::LocalPTYCreateProcess::Fn",
+		target: "IPC::WindServiceHandlers::Native::Terminal::LocalPTY::LocalPTYCreateProcess::Fn",
 
-		capability:"localPty.createProcess",
+		capability: "localPty.createProcess",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::LocalPTYDetachFromProcess,
 
-		channel:Common::IPC::Channel::Enum::LocalPTYDetachFromProcess,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "terminal id or options",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"terminal id or options",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::JSON,
 
-			kind:ArgKind::ArgumentKind::JSON,
-
-			required:false,
+			required: false,
 		}],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::LocalPTY::DetachFromProcess::Fn",
+		target: "IPC::WindServiceHandlers::Native::Terminal::LocalPTY::DetachFromProcess::Fn",
 
-		capability:"localPty.detachFromProcess",
+		capability: "localPty.detachFromProcess",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::Notification(),
+		contract: Contract::Notification(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::LocalPTYDispose,
 
-		channel:Common::IPC::Channel::Enum::LocalPTYDispose,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "terminal_id",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"terminal_id",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::Number,
 
-			kind:ArgKind::ArgumentKind::Number,
-
-			required:false,
+			required: false,
 		}],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::Session::TerminalDispose::Fn",
+		target: "IPC::WindServiceHandlers::Native::Terminal::Session::TerminalDispose::Fn",
 
-		capability:"localPty.dispose",
+		capability: "localPty.dispose",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::LocalPTYFreePortKillProcess,
 
-		channel:Common::IPC::Channel::Enum::LocalPTYFreePortKillProcess,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "port",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"port",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::JSON,
 
-			kind:ArgKind::ArgumentKind::JSON,
-
-			required:false,
+			required: false,
 		}],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
+		target: "IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
 
-		capability:"localPty.freePortKillProcess",
+		capability: "localPty.freePortKillProcess",
 
-		context:Context::CommandDescriptorContext::RuntimeAndHandle,
+		context: Context::CommandDescriptorContext::RuntimeAndHandle,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::LocalPTYGetBackendOS,
 
-		channel:Common::IPC::Channel::Enum::LocalPTYGetBackendOS,
+		args: &[],
 
-		args:&[],
+		result_layout: "number: 1 = macOS, 2 = Linux, 3 = Windows",
 
-		result_layout:"number: 1 = macOS, 2 = Linux, 3 = Windows",
+		target: "IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
+		capability: "localPty.getBackendOS",
 
-		capability:"localPty.getBackendOS",
+		context: Context::CommandDescriptorContext::Detached,
 
-		context:Context::CommandDescriptorContext::Detached,
-
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::LocalPTYGetCWD,
 
-		channel:Common::IPC::Channel::Enum::LocalPTYGetCWD,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "terminal_id",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"terminal_id",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::JSON,
 
-			kind:ArgKind::ArgumentKind::JSON,
-
-			required:false,
+			required: false,
 		}],
 
-		result_layout:"string current working directory (live lsof on Unix, recorded cwd fallback) or null",
+		result_layout: "string current working directory (live lsof on Unix, recorded cwd fallback) or null",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::Session::PTYMisc::Get_CWD::Fn",
+		target: "IPC::WindServiceHandlers::Native::Terminal::Session::PTYMisc::Get_CWD::Fn",
 
-		capability:"localPty.getCwd",
+		capability: "localPty.getCwd",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::LocalPTYGetDefaultSystemShell,
 
-		channel:Common::IPC::Channel::Enum::LocalPTYGetDefaultSystemShell,
+		args: &[],
 
-		args:&[],
+		result_layout: "string (default shell path)",
 
-		result_layout:"string (default shell path)",
+		target: "IPC::WindServiceHandlers::Native::Terminal::LocalPTY::LocalPTYGetDefaultShell::Fn",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::LocalPTY::LocalPTYGetDefaultShell::Fn",
+		capability: "localPty.getDefaultSystemShell",
 
-		capability:"localPty.getDefaultSystemShell",
+		context: Context::CommandDescriptorContext::Detached,
 
-		context:Context::CommandDescriptorContext::Detached,
-
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::LocalPTYGetEnvironment,
 
-		channel:Common::IPC::Channel::Enum::LocalPTYGetEnvironment,
+		args: &[],
 
-		args:&[],
+		result_layout: "object mapping environment variable names to values",
 
-		result_layout:"object mapping environment variable names to values",
+		target: "IPC::WindServiceHandlers::Native::Terminal::LocalPTY::LocalPTYGetEnvironment::Fn",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::LocalPTY::LocalPTYGetEnvironment::Fn",
+		capability: "localPty.getEnvironment",
 
-		capability:"localPty.getEnvironment",
+		context: Context::CommandDescriptorContext::Detached,
 
-		context:Context::CommandDescriptorContext::Detached,
-
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::LocalPTYGetInitialCWD,
 
-		channel:Common::IPC::Channel::Enum::LocalPTYGetInitialCWD,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "terminal_id",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"terminal_id",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::JSON,
 
-			kind:ArgKind::ArgumentKind::JSON,
-
-			required:false,
+			required: false,
 		}],
 
-		result_layout:"string recorded working directory or null",
+		result_layout: "string recorded working directory or null",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::Session::PTYMisc::Get_Initial_CWD::Fn",
+		target: "IPC::WindServiceHandlers::Native::Terminal::Session::PTYMisc::Get_Initial_CWD::Fn",
 
-		capability:"localPty.getInitialCwd",
+		capability: "localPty.getInitialCwd",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::LocalPTYGetLatency,
 
-		channel:Common::IPC::Channel::Enum::LocalPTYGetLatency,
+		args: &[],
 
-		args:&[],
+		result_layout: "array (always [])",
 
-		result_layout:"array (always [])",
+		target: "IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
+		capability: "localPty.getLatency",
 
-		capability:"localPty.getLatency",
+		context: Context::CommandDescriptorContext::Detached,
 
-		context:Context::CommandDescriptorContext::Detached,
-
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::LocalPTYGetPerformanceMarks,
 
-		channel:Common::IPC::Channel::Enum::LocalPTYGetPerformanceMarks,
+		args: &[],
 
-		args:&[],
+		result_layout: "array (always [])",
 
-		result_layout:"array (always [])",
+		target: "IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
+		capability: "localPty.getPerformanceMarks",
 
-		capability:"localPty.getPerformanceMarks",
+		context: Context::CommandDescriptorContext::Detached,
 
-		context:Context::CommandDescriptorContext::Detached,
-
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::LocalPTYGetProfiles,
 
-		channel:Common::IPC::Channel::Enum::LocalPTYGetProfiles,
+		args: &[],
 
-		args:&[],
+		result_layout: "array of ITerminalProfile { profileName, path, args, env, icon, isDefault }",
 
-		result_layout:"array of ITerminalProfile { profileName, path, args, env, icon, isDefault }",
+		target: "IPC::WindServiceHandlers::Native::Terminal::LocalPTY::LocalPTYGetProfiles::Fn",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::LocalPTY::LocalPTYGetProfiles::Fn",
+		capability: "localPty.getProfiles",
 
-		capability:"localPty.getProfiles",
+		context: Context::CommandDescriptorContext::Detached,
 
-		context:Context::CommandDescriptorContext::Detached,
-
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::LocalPTYGetRevivedPTYNewID,
 
-		channel:Common::IPC::Channel::Enum::LocalPTYGetRevivedPTYNewID,
-
-		args:&[
+		args: &[
 			ArgSpec::ArgumentSpec {
-				name:"workspace id",
+				name: "workspace id",
 
-				source:ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:false,
+				required: false,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"old terminal id",
+				name: "old terminal id",
 
-				source:ArgSource::ArgumentSource::Positional(1),
+				source: ArgSource::ArgumentSource::Positional(1),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:false,
+				required: false,
 			},
 		],
 
-		result_layout:"number (new terminal id)",
+		result_layout: "number (new terminal id)",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
+		target: "IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
 
-		capability:"localPty.getRevivedPtyNewId",
+		capability: "localPty.getRevivedPtyNewId",
 
-		context:Context::CommandDescriptorContext::RuntimeAndHandle,
+		context: Context::CommandDescriptorContext::RuntimeAndHandle,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::LocalPTYGetTerminalLayoutInfo,
 
-		channel:Common::IPC::Channel::Enum::LocalPTYGetTerminalLayoutInfo,
+		args: &[],
 
-		args:&[],
+		result_layout: "stored terminal layout JSON, or null when absent/unreadable",
 
-		result_layout:"stored terminal layout JSON, or null when absent/unreadable",
+		target: "IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
+		capability: "localPty.getTerminalLayoutInfo",
 
-		capability:"localPty.getTerminalLayoutInfo",
+		context: Context::CommandDescriptorContext::Runtime,
 
-		context:Context::CommandDescriptorContext::Runtime,
-
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::LocalPTYGetWSLPath,
 
-		channel:Common::IPC::Channel::Enum::LocalPTYGetWSLPath,
+		args: &[],
 
-		args:&[],
+		result_layout: "null",
 
-		result_layout:"null",
+		target: "IPC::WindServiceHandlers::Native::Terminal::Session::PTYMisc::Acknowledge::Fn",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::Session::PTYMisc::Acknowledge::Fn",
+		capability: "localPty.getWslPath",
 
-		capability:"localPty.getWslPath",
+		context: Context::CommandDescriptorContext::Detached,
 
-		context:Context::CommandDescriptorContext::Detached,
-
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::LocalPTYInput,
 
-		channel:Common::IPC::Channel::Enum::LocalPTYInput,
-
-		args:&[
+		args: &[
 			ArgSpec::ArgumentSpec {
-				name:"terminal_id",
+				name: "terminal_id",
 
-				source:ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-				kind:ArgKind::ArgumentKind::Number,
+				kind: ArgKind::ArgumentKind::Number,
 
-				required:false,
+				required: false,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"text",
+				name: "text",
 
-				source:ArgSource::ArgumentSource::Positional(1),
+				source: ArgSource::ArgumentSource::Positional(1),
 
-				kind:ArgKind::ArgumentKind::String,
+				kind: ArgKind::ArgumentKind::String,
 
-				required:false,
+				required: false,
 			},
 		],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::Session::TerminalSendText::Fn",
+		target: "IPC::WindServiceHandlers::Native::Terminal::Session::TerminalSendText::Fn",
 
-		capability:"localPty.input",
+		capability: "localPty.input",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::LocalPTYInstallAutoReply,
 
-		channel:Common::IPC::Channel::Enum::LocalPTYInstallAutoReply,
-
-		args:&[
+		args: &[
 			ArgSpec::ArgumentSpec {
-				name:"auto-reply rule or match",
+				name: "auto-reply rule or match",
 
-				source:ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:false,
+				required: false,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"reply",
+				name: "reply",
 
-				source:ArgSource::ArgumentSource::Positional(1),
+				source: ArgSource::ArgumentSource::Positional(1),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:false,
+				required: false,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"useCustomAnswer",
+				name: "useCustomAnswer",
 
-				source:ArgSource::ArgumentSource::Positional(2),
+				source: ArgSource::ArgumentSource::Positional(2),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:false,
+				required: false,
 			},
 		],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
+		target: "IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
 
-		capability:"localPty.installAutoReply",
+		capability: "localPty.installAutoReply",
 
-		context:Context::CommandDescriptorContext::RuntimeAndHandle,
+		context: Context::CommandDescriptorContext::RuntimeAndHandle,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::LocalPTYListProcesses,
 
-		channel:Common::IPC::Channel::Enum::LocalPTYListProcesses,
+		args: &[],
 
-		args:&[],
+		result_layout: "array of IProcessDetails",
 
-		result_layout:"array of IProcessDetails",
+		target: "IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
+		capability: "localPty.listProcesses",
 
-		capability:"localPty.listProcesses",
+		context: Context::CommandDescriptorContext::Runtime,
 
-		context:Context::CommandDescriptorContext::Runtime,
-
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::LocalPTYOrphanQuestionReply,
 
-		channel:Common::IPC::Channel::Enum::LocalPTYOrphanQuestionReply,
+		args: &[],
 
-		args:&[],
+		result_layout: "null",
 
-		result_layout:"null",
+		target: "IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
+		capability: "localPty.orphanQuestionReply",
 
-		capability:"localPty.orphanQuestionReply",
+		context: Context::CommandDescriptorContext::Detached,
 
-		context:Context::CommandDescriptorContext::Detached,
-
-		contract:Contract::Notification(),
+		contract: Contract::Notification(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::LocalPTYProcessBinary,
 
-		channel:Common::IPC::Channel::Enum::LocalPTYProcessBinary,
-
-		args:&[
+		args: &[
 			ArgSpec::ArgumentSpec {
-				name:"terminal_id",
+				name: "terminal_id",
 
-				source:ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-				kind:ArgKind::ArgumentKind::Number,
+				kind: ArgKind::ArgumentKind::Number,
 
-				required:false,
+				required: false,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"text",
+				name: "text",
 
-				source:ArgSource::ArgumentSource::Positional(1),
+				source: ArgSource::ArgumentSource::Positional(1),
 
-				kind:ArgKind::ArgumentKind::String,
+				kind: ArgKind::ArgumentKind::String,
 
-				required:false,
+				required: false,
 			},
 		],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::Session::TerminalSendText::Fn",
+		target: "IPC::WindServiceHandlers::Native::Terminal::Session::TerminalSendText::Fn",
 
-		capability:"localPty.processBinary",
+		capability: "localPty.processBinary",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::LocalPTYReduceConnectionGraceTime,
 
-		channel:Common::IPC::Channel::Enum::LocalPTYReduceConnectionGraceTime,
+		args: &[],
 
-		args:&[],
+		result_layout: "null",
 
-		result_layout:"null",
+		target: "IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
+		capability: "localPty.reduceConnectionGraceTime",
 
-		capability:"localPty.reduceConnectionGraceTime",
+		context: Context::CommandDescriptorContext::Detached,
 
-		context:Context::CommandDescriptorContext::Detached,
-
-		contract:Contract::Notification(),
+		contract: Contract::Notification(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::LocalPTYRefreshProperty,
 
-		channel:Common::IPC::Channel::Enum::LocalPTYRefreshProperty,
-
-		args:&[
+		args: &[
 			ArgSpec::ArgumentSpec {
-				name:"terminal_id",
+				name: "terminal_id",
 
-				source:ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:false,
+				required: false,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"property_id",
+				name: "property_id",
 
-				source:ArgSource::ArgumentSource::Positional(1),
+				source: ArgSource::ArgumentSource::Positional(1),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:false,
+				required: false,
 			},
 		],
 
-		result_layout:"string cwd (property 0), number pid (property 1) or null",
+		result_layout: "string cwd (property 0), number pid (property 1) or null",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
+		target: "IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
 
-		capability:"localPty.refreshProperty",
+		capability: "localPty.refreshProperty",
 
-		context:Context::CommandDescriptorContext::RuntimeAndHandle,
+		context: Context::CommandDescriptorContext::RuntimeAndHandle,
 
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::LocalPTYRequestDetachInstance,
 
-		channel:Common::IPC::Channel::Enum::LocalPTYRequestDetachInstance,
+		args: &[],
 
-		args:&[],
+		result_layout: "null",
 
-		result_layout:"null",
+		target: "IPC::WindServiceHandlers::Native::Terminal::Session::PTYMisc::Acknowledge::Fn",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::Session::PTYMisc::Acknowledge::Fn",
+		capability: "localPty.requestDetachInstance",
 
-		capability:"localPty.requestDetachInstance",
+		context: Context::CommandDescriptorContext::Detached,
 
-		context:Context::CommandDescriptorContext::Detached,
-
-		contract:Contract::Notification(),
+		contract: Contract::Notification(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::LocalPTYResize,
 
-		channel:Common::IPC::Channel::Enum::LocalPTYResize,
-
-		args:&[
+		args: &[
 			ArgSpec::ArgumentSpec {
-				name:"terminal id or options",
+				name: "terminal id or options",
 
-				source:ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:false,
+				required: false,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"columns",
+				name: "columns",
 
-				source:ArgSource::ArgumentSource::Positional(1),
+				source: ArgSource::ArgumentSource::Positional(1),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:false,
+				required: false,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"rows",
+				name: "rows",
 
-				source:ArgSource::ArgumentSource::Positional(2),
+				source: ArgSource::ArgumentSource::Positional(2),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:false,
+				required: false,
 			},
 		],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::LocalPTY::LocalPTYResize::Fn",
+		target: "IPC::WindServiceHandlers::Native::Terminal::LocalPTY::LocalPTYResize::Fn",
 
-		capability:"localPty.resize",
+		capability: "localPty.resize",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::LocalPTYReviveTerminalProcesses,
 
-		channel:Common::IPC::Channel::Enum::LocalPTYReviveTerminalProcesses,
-
-		args:&[
+		args: &[
 			ArgSpec::ArgumentSpec {
-				name:"states",
+				name: "states",
 
-				source:ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:false,
+				required: false,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"dateTimeFormatLocale",
+				name: "dateTimeFormatLocale",
 
-				source:ArgSource::ArgumentSource::Positional(1),
+				source: ArgSource::ArgumentSource::Positional(1),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:false,
+				required: false,
 			},
 		],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
+		target: "IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
 
-		capability:"localPty.reviveTerminalProcesses",
+		capability: "localPty.reviveTerminalProcesses",
 
-		context:Context::CommandDescriptorContext::RuntimeAndHandle,
+		context: Context::CommandDescriptorContext::RuntimeAndHandle,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::LocalPTYSendSignal,
 
-		channel:Common::IPC::Channel::Enum::LocalPTYSendSignal,
-
-		args:&[
+		args: &[
 			ArgSpec::ArgumentSpec {
-				name:"terminal_id",
+				name: "terminal_id",
 
-				source:ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:false,
+				required: false,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"signal",
+				name: "signal",
 
-				source:ArgSource::ArgumentSource::Positional(1),
+				source: ArgSource::ArgumentSource::Positional(1),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:false,
+				required: false,
 			},
 		],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::Session::PTYMisc::Send_Signal::Fn",
+		target: "IPC::WindServiceHandlers::Native::Terminal::Session::PTYMisc::Send_Signal::Fn",
 
-		capability:"localPty.sendSignal",
+		capability: "localPty.sendSignal",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::LocalPTYSerializeTerminalState,
 
-		channel:Common::IPC::Channel::Enum::LocalPTYSerializeTerminalState,
+		args: &[],
 
-		args:&[],
+		result_layout: "array of ISerializedTerminalState",
 
-		result_layout:"array of ISerializedTerminalState",
+		target: "IPC::WindServiceHandlers::Native::Terminal::Session::SerializeTerminalState::Fn",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::Session::SerializeTerminalState::Fn",
+		capability: "localPty.serializeTerminalState",
 
-		capability:"localPty.serializeTerminalState",
+		context: Context::CommandDescriptorContext::Runtime,
 
-		context:Context::CommandDescriptorContext::Runtime,
-
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::LocalPTYSetActive,
 
-		channel:Common::IPC::Channel::Enum::LocalPTYSetActive,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "terminal_id",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"terminal_id",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::JSON,
 
-			kind:ArgKind::ArgumentKind::JSON,
-
-			required:false,
+			required: false,
 		}],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
+		target: "IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
 
-		capability:"localPty.setActive",
+		capability: "localPty.setActive",
 
-		context:Context::CommandDescriptorContext::RuntimeAndHandle,
+		context: Context::CommandDescriptorContext::RuntimeAndHandle,
 
-		contract:Contract::Notification(),
+		contract: Contract::Notification(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::LocalPTYSetCWD,
 
-		channel:Common::IPC::Channel::Enum::LocalPTYSetCWD,
-
-		args:&[
+		args: &[
 			ArgSpec::ArgumentSpec {
-				name:"terminal_id",
+				name: "terminal_id",
 
-				source:ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:false,
+				required: false,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"cwd",
+				name: "cwd",
 
-				source:ArgSource::ArgumentSource::Positional(1),
+				source: ArgSource::ArgumentSource::Positional(1),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:false,
+				required: false,
 			},
 		],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
+		target: "IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
 
-		capability:"localPty.setCwd",
+		capability: "localPty.setCwd",
 
-		context:Context::CommandDescriptorContext::RuntimeAndHandle,
+		context: Context::CommandDescriptorContext::RuntimeAndHandle,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::LocalPTYSetInteracted,
 
-		channel:Common::IPC::Channel::Enum::LocalPTYSetInteracted,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "payload",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"payload",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::JSON,
 
-			kind:ArgKind::ArgumentKind::JSON,
-
-			required:false,
+			required: false,
 		}],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
+		target: "IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
 
-		capability:"localPty.setInteracted",
+		capability: "localPty.setInteracted",
 
-		context:Context::CommandDescriptorContext::RuntimeAndHandle,
+		context: Context::CommandDescriptorContext::RuntimeAndHandle,
 
-		contract:Contract::Notification(),
+		contract: Contract::Notification(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::LocalPTYSetNextCommandID,
 
-		channel:Common::IPC::Channel::Enum::LocalPTYSetNextCommandID,
+		args: &[],
 
-		args:&[],
+		result_layout: "null",
 
-		result_layout:"null",
+		target: "IPC::WindServiceHandlers::Native::Terminal::Session::PTYMisc::Acknowledge::Fn",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::Session::PTYMisc::Acknowledge::Fn",
+		capability: "localPty.setNextCommandId",
 
-		capability:"localPty.setNextCommandId",
+		context: Context::CommandDescriptorContext::Detached,
 
-		context:Context::CommandDescriptorContext::Detached,
-
-		contract:Contract::Notification(),
+		contract: Contract::Notification(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::LocalPTYSetParentWindow,
 
-		channel:Common::IPC::Channel::Enum::LocalPTYSetParentWindow,
+		args: &[],
 
-		args:&[],
+		result_layout: "null",
 
-		result_layout:"null",
+		target: "IPC::WindServiceHandlers::Native::Terminal::Session::PTYMisc::Acknowledge::Fn",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::Session::PTYMisc::Acknowledge::Fn",
+		capability: "localPty.setParentWindow",
 
-		capability:"localPty.setParentWindow",
+		context: Context::CommandDescriptorContext::Detached,
 
-		context:Context::CommandDescriptorContext::Detached,
-
-		contract:Contract::Notification(),
+		contract: Contract::Notification(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::LocalPTYSetShellIntegrationActive,
 
-		channel:Common::IPC::Channel::Enum::LocalPTYSetShellIntegrationActive,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "terminal_id",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"terminal_id",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::JSON,
 
-			kind:ArgKind::ArgumentKind::JSON,
-
-			required:false,
+			required: false,
 		}],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
+		target: "IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
 
-		capability:"localPty.setShellIntegrationActive",
+		capability: "localPty.setShellIntegrationActive",
 
-		context:Context::CommandDescriptorContext::RuntimeAndHandle,
+		context: Context::CommandDescriptorContext::RuntimeAndHandle,
 
-		contract:Contract::Notification(),
+		contract: Contract::Notification(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::LocalPTYSetTerminalLayoutInfo,
 
-		channel:Common::IPC::Channel::Enum::LocalPTYSetTerminalLayoutInfo,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "layout payload",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"layout payload",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::JSON,
 
-			kind:ArgKind::ArgumentKind::JSON,
-
-			required:false,
+			required: false,
 		}],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
+		target: "IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
 
-		capability:"localPty.setTerminalLayoutInfo",
+		capability: "localPty.setTerminalLayoutInfo",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::LocalPTYSetUnicodeVersion,
 
-		channel:Common::IPC::Channel::Enum::LocalPTYSetUnicodeVersion,
+		args: &[],
 
-		args:&[],
+		result_layout: "null",
 
-		result_layout:"null",
+		target: "IPC::WindServiceHandlers::Native::Terminal::Session::PTYMisc::Acknowledge::Fn",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::Session::PTYMisc::Acknowledge::Fn",
+		capability: "localPty.setUnicodeVersion",
 
-		capability:"localPty.setUnicodeVersion",
+		context: Context::CommandDescriptorContext::Detached,
 
-		context:Context::CommandDescriptorContext::Detached,
-
-		contract:Contract::Notification(),
+		contract: Contract::Notification(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::LocalPTYShellExecutionEnd,
 
-		channel:Common::IPC::Channel::Enum::LocalPTYShellExecutionEnd,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "payload",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"payload",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::JSON,
 
-			kind:ArgKind::ArgumentKind::JSON,
-
-			required:false,
+			required: false,
 		}],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
+		target: "IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
 
-		capability:"localPty.shellExecutionEnd",
+		capability: "localPty.shellExecutionEnd",
 
-		context:Context::CommandDescriptorContext::RuntimeAndHandle,
+		context: Context::CommandDescriptorContext::RuntimeAndHandle,
 
-		contract:Contract::Notification(),
+		contract: Contract::Notification(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::LocalPTYShellExecutionStart,
 
-		channel:Common::IPC::Channel::Enum::LocalPTYShellExecutionStart,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "payload",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"payload",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::JSON,
 
-			kind:ArgKind::ArgumentKind::JSON,
-
-			required:false,
+			required: false,
 		}],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
+		target: "IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
 
-		capability:"localPty.shellExecutionStart",
+		capability: "localPty.shellExecutionStart",
 
-		context:Context::CommandDescriptorContext::RuntimeAndHandle,
+		context: Context::CommandDescriptorContext::RuntimeAndHandle,
 
-		contract:Contract::Notification(),
+		contract: Contract::Notification(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::LocalPTYShutdown,
 
-		channel:Common::IPC::Channel::Enum::LocalPTYShutdown,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "terminal_id",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"terminal_id",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::Number,
 
-			kind:ArgKind::ArgumentKind::Number,
-
-			required:false,
+			required: false,
 		}],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::Session::TerminalDispose::Fn",
+		target: "IPC::WindServiceHandlers::Native::Terminal::Session::TerminalDispose::Fn",
 
-		capability:"localPty.shutdown",
+		capability: "localPty.shutdown",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::LocalPTYShutdownAll,
 
-		channel:Common::IPC::Channel::Enum::LocalPTYShutdownAll,
+		args: &[],
 
-		args:&[],
+		result_layout: "null",
 
-		result_layout:"null",
+		target: "IPC::WindServiceHandlers::Native::Terminal::Session::PTYMisc::Shutdown_All::Fn",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::Session::PTYMisc::Shutdown_All::Fn",
+		capability: "localPty.shutdownAll",
 
-		capability:"localPty.shutdownAll",
+		context: Context::CommandDescriptorContext::Runtime,
 
-		context:Context::CommandDescriptorContext::Runtime,
-
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::LocalPTYSpawn,
 
-		channel:Common::IPC::Channel::Enum::LocalPTYSpawn,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "options",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"options",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::JSON,
 
-			kind:ArgKind::ArgumentKind::JSON,
-
-			required:false,
+			required: false,
 		}],
 
-		result_layout:"provider terminal response JSON { id, name, pid }",
+		result_layout: "provider terminal response JSON { id, name, pid }",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::Session::TerminalCreate::Fn",
+		target: "IPC::WindServiceHandlers::Native::Terminal::Session::TerminalCreate::Fn",
 
-		capability:"localPty.spawn",
+		capability: "localPty.spawn",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::LocalPTYStart,
 
-		channel:Common::IPC::Channel::Enum::LocalPTYStart,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "terminal_id",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"terminal_id",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::JSON,
 
-			kind:ArgKind::ArgumentKind::JSON,
-
-			required:false,
+			required: false,
 		}],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
+		target: "IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
 
-		capability:"localPty.start",
+		capability: "localPty.start",
 
-		context:Context::CommandDescriptorContext::RuntimeAndHandle,
+		context: Context::CommandDescriptorContext::RuntimeAndHandle,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::LocalPTYUninstallAllAutoReplies,
 
-		channel:Common::IPC::Channel::Enum::LocalPTYUninstallAllAutoReplies,
+		args: &[],
 
-		args:&[],
+		result_layout: "null",
 
-		result_layout:"null",
+		target: "IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
+		capability: "localPty.uninstallAllAutoReplies",
 
-		capability:"localPty.uninstallAllAutoReplies",
+		context: Context::CommandDescriptorContext::RuntimeAndHandle,
 
-		context:Context::CommandDescriptorContext::RuntimeAndHandle,
-
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::LocalPTYUpdateIcon,
 
-		channel:Common::IPC::Channel::Enum::LocalPTYUpdateIcon,
+		args: &[],
 
-		args:&[],
+		result_layout: "null",
 
-		result_layout:"null",
+		target: "IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
+		capability: "localPty.updateIcon",
 
-		capability:"localPty.updateIcon",
+		context: Context::CommandDescriptorContext::Detached,
 
-		context:Context::CommandDescriptorContext::Detached,
-
-		contract:Contract::Notification(),
+		contract: Contract::Notification(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::LocalPTYUpdateProperty,
 
-		channel:Common::IPC::Channel::Enum::LocalPTYUpdateProperty,
-
-		args:&[
+		args: &[
 			ArgSpec::ArgumentSpec {
-				name:"terminal_id",
+				name: "terminal_id",
 
-				source:ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:false,
+				required: false,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"property_id",
+				name: "property_id",
 
-				source:ArgSource::ArgumentSource::Positional(1),
+				source: ArgSource::ArgumentSource::Positional(1),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:false,
+				required: false,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"value",
+				name: "value",
 
-				source:ArgSource::ArgumentSource::Positional(2),
+				source: ArgSource::ArgumentSource::Positional(2),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:false,
+				required: false,
 			},
 		],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
+		target: "IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
 
-		capability:"localPty.updateProperty",
+		capability: "localPty.updateProperty",
 
-		context:Context::CommandDescriptorContext::RuntimeAndHandle,
+		context: Context::CommandDescriptorContext::RuntimeAndHandle,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::LocalPTYUpdateTitle,
 
-		channel:Common::IPC::Channel::Enum::LocalPTYUpdateTitle,
+		args: &[],
 
-		args:&[],
+		result_layout: "null",
 
-		result_layout:"null",
+		target: "IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::TerminalRouter::route",
+		capability: "localPty.updateTitle",
 
-		capability:"localPty.updateTitle",
+		context: Context::CommandDescriptorContext::Detached,
 
-		context:Context::CommandDescriptorContext::Detached,
-
-		contract:Contract::Notification(),
+		contract: Contract::Notification(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::LocalPTYWrite,
 
-		channel:Common::IPC::Channel::Enum::LocalPTYWrite,
-
-		args:&[
+		args: &[
 			ArgSpec::ArgumentSpec {
-				name:"terminal_id",
+				name: "terminal_id",
 
-				source:ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-				kind:ArgKind::ArgumentKind::Number,
+				kind: ArgKind::ArgumentKind::Number,
 
-				required:false,
+				required: false,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"text",
+				name: "text",
 
-				source:ArgSource::ArgumentSource::Positional(1),
+				source: ArgSource::ArgumentSource::Positional(1),
 
-				kind:ArgKind::ArgumentKind::String,
+				kind: ArgKind::ArgumentKind::String,
 
-				required:false,
+				required: false,
 			},
 		],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::Session::TerminalSendText::Fn",
+		target: "IPC::WindServiceHandlers::Native::Terminal::Session::TerminalSendText::Fn",
 
-		capability:"localPty.write",
+		capability: "localPty.write",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::NotificationEndProgress,
 
-		channel:Common::IPC::Channel::Enum::NotificationEndProgress,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "id",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"id",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::String,
 
-			kind:ArgKind::ArgumentKind::String,
-
-			required:false,
+			required: false,
 		}],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Editor::UI::Notification::NotificationEndProgress::Fn",
+		target: "IPC::WindServiceHandlers::Editor::UI::Notification::NotificationEndProgress::Fn",
 
-		capability:"notification.endProgress",
+		capability: "notification.endProgress",
 
-		context:Context::CommandDescriptorContext::ApplicationHandle,
+		context: Context::CommandDescriptorContext::ApplicationHandle,
 
-		contract:Contract::Notification(),
+		contract: Contract::Notification(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::NotificationShow,
 
-		channel:Common::IPC::Channel::Enum::NotificationShow,
-
-		args:&[
+		args: &[
 			ArgSpec::ArgumentSpec {
-				name:"message",
+				name: "message",
 
-				source:ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-				kind:ArgKind::ArgumentKind::String,
+				kind: ArgKind::ArgumentKind::String,
 
-				required:false,
+				required: false,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"severity",
+				name: "severity",
 
-				source:ArgSource::ArgumentSource::Positional(1),
+				source: ArgSource::ArgumentSource::Positional(1),
 
-				kind:ArgKind::ArgumentKind::String,
+				kind: ArgKind::ArgumentKind::String,
 
-				required:false,
+				required: false,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"actions",
+				name: "actions",
 
-				source:ArgSource::ArgumentSource::Positional(2),
+				source: ArgSource::ArgumentSource::Positional(2),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:false,
+				required: false,
 			},
 		],
 
-		result_layout:"minted notification id string",
+		result_layout: "minted notification id string",
 
-		target:"IPC::WindServiceHandlers::Editor::UI::Notification::NotificationShow::Fn",
+		target: "IPC::WindServiceHandlers::Editor::UI::Notification::NotificationShow::Fn",
 
-		capability:"notification.show",
+		capability: "notification.show",
 
-		context:Context::CommandDescriptorContext::ApplicationHandle,
+		context: Context::CommandDescriptorContext::ApplicationHandle,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::NotificationShowProgress,
 
-		channel:Common::IPC::Channel::Enum::NotificationShowProgress,
-
-		args:&[
+		args: &[
 			ArgSpec::ArgumentSpec {
-				name:"title",
+				name: "title",
 
-				source:ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-				kind:ArgKind::ArgumentKind::String,
+				kind: ArgKind::ArgumentKind::String,
 
-				required:false,
+				required: false,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"cancellable",
+				name: "cancellable",
 
-				source:ArgSource::ArgumentSource::Positional(1),
+				source: ArgSource::ArgumentSource::Positional(1),
 
-				kind:ArgKind::ArgumentKind::Bool,
+				kind: ArgKind::ArgumentKind::Bool,
 
-				required:false,
+				required: false,
 			},
 		],
 
-		result_layout:"minted progress id string",
+		result_layout: "minted progress id string",
 
-		target:"IPC::WindServiceHandlers::Editor::UI::Notification::NotificationShowProgress::Fn",
+		target: "IPC::WindServiceHandlers::Editor::UI::Notification::NotificationShowProgress::Fn",
 
-		capability:"notification.showProgress",
+		capability: "notification.showProgress",
 
-		context:Context::CommandDescriptorContext::ApplicationHandle,
+		context: Context::CommandDescriptorContext::ApplicationHandle,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::NotificationUpdateProgress,
 
-		channel:Common::IPC::Channel::Enum::NotificationUpdateProgress,
-
-		args:&[
+		args: &[
 			ArgSpec::ArgumentSpec {
-				name:"id",
+				name: "id",
 
-				source:ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-				kind:ArgKind::ArgumentKind::String,
+				kind: ArgKind::ArgumentKind::String,
 
-				required:false,
+				required: false,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"increment",
+				name: "increment",
 
-				source:ArgSource::ArgumentSource::Positional(1),
+				source: ArgSource::ArgumentSource::Positional(1),
 
-				kind:ArgKind::ArgumentKind::Number,
+				kind: ArgKind::ArgumentKind::Number,
 
-				required:false,
+				required: false,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"message",
+				name: "message",
 
-				source:ArgSource::ArgumentSource::Positional(2),
+				source: ArgSource::ArgumentSource::Positional(2),
 
-				kind:ArgKind::ArgumentKind::String,
+				kind: ArgKind::ArgumentKind::String,
 
-				required:false,
+				required: false,
 			},
 		],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Editor::UI::Notification::NotificationUpdateProgress::Fn",
+		target: "IPC::WindServiceHandlers::Editor::UI::Notification::NotificationUpdateProgress::Fn",
 
-		capability:"notification.updateProgress",
+		capability: "notification.updateProgress",
 
-		context:Context::CommandDescriptorContext::ApplicationHandle,
+		context: Context::CommandDescriptorContext::ApplicationHandle,
 
-		contract:Contract::Notification(),
+		contract: Contract::Notification(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::OutputAppendLine,
 
-		channel:Common::IPC::Channel::Enum::OutputAppendLine,
-
-		args:&[
+		args: &[
 			ArgSpec::ArgumentSpec {
-				name:"channel",
+				name: "channel",
 
-				source:ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-				kind:ArgKind::ArgumentKind::String,
+				kind: ArgKind::ArgumentKind::String,
 
-				required:false,
+				required: false,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"text",
+				name: "text",
 
-				source:ArgSource::ArgumentSource::Positional(1),
+				source: ArgSource::ArgumentSource::Positional(1),
 
-				kind:ArgKind::ArgumentKind::String,
+				kind: ArgKind::ArgumentKind::String,
 
-				required:false,
+				required: false,
 			},
 		],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Editor::Output::OutputAppendLine::Fn",
+		target: "IPC::WindServiceHandlers::Editor::Output::OutputAppendLine::Fn",
 
-		capability:"output.appendLine",
+		capability: "output.appendLine",
 
-		context:Context::CommandDescriptorContext::ApplicationHandle,
+		context: Context::CommandDescriptorContext::ApplicationHandle,
 
-		contract:Contract::Notification(),
+		contract: Contract::Notification(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::OutputClear,
 
-		channel:Common::IPC::Channel::Enum::OutputClear,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "channel",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"channel",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::String,
 
-			kind:ArgKind::ArgumentKind::String,
-
-			required:false,
+			required: false,
 		}],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Editor::Output::OutputClear::Fn",
+		target: "IPC::WindServiceHandlers::Editor::Output::OutputClear::Fn",
 
-		capability:"output.clear",
+		capability: "output.clear",
 
-		context:Context::CommandDescriptorContext::ApplicationHandle,
+		context: Context::CommandDescriptorContext::ApplicationHandle,
 
-		contract:Contract::Notification(),
+		contract: Contract::Notification(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::OutputCreate,
 
-		channel:Common::IPC::Channel::Enum::OutputCreate,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "channel",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"channel",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::String,
 
-			kind:ArgKind::ArgumentKind::String,
-
-			required:false,
+			required: false,
 		}],
 
-		result_layout:"{ channelName: string }",
+		result_layout: "{ channelName: string }",
 
-		target:"IPC::WindServiceHandlers::Editor::Output::OutputCreate::Fn",
+		target: "IPC::WindServiceHandlers::Editor::Output::OutputCreate::Fn",
 
-		capability:"output.create",
+		capability: "output.create",
 
-		context:Context::CommandDescriptorContext::ApplicationHandle,
+		context: Context::CommandDescriptorContext::ApplicationHandle,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::OutputDispose,
 
-		channel:Common::IPC::Channel::Enum::OutputDispose,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "channel",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"channel",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::String,
 
-			kind:ArgKind::ArgumentKind::String,
-
-			required:false,
+			required: false,
 		}],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Editor::Output::OutputDispose::Fn",
+		target: "IPC::WindServiceHandlers::Editor::Output::OutputDispose::Fn",
 
-		capability:"output.dispose",
+		capability: "output.dispose",
 
-		context:Context::CommandDescriptorContext::ApplicationHandle,
+		context: Context::CommandDescriptorContext::ApplicationHandle,
 
-		contract:Contract::Notification(),
+		contract: Contract::Notification(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::OutputReplace,
 
-		channel:Common::IPC::Channel::Enum::OutputReplace,
-
-		args:&[
+		args: &[
 			ArgSpec::ArgumentSpec {
-				name:"channel",
+				name: "channel",
 
-				source:ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-				kind:ArgKind::ArgumentKind::String,
+				kind: ArgKind::ArgumentKind::String,
 
-				required:false,
+				required: false,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"text",
+				name: "text",
 
-				source:ArgSource::ArgumentSource::Positional(1),
+				source: ArgSource::ArgumentSource::Positional(1),
 
-				kind:ArgKind::ArgumentKind::String,
+				kind: ArgKind::ArgumentKind::String,
 
-				required:false,
+				required: false,
 			},
 		],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Editor::Output::OutputReplace::Fn",
+		target: "IPC::WindServiceHandlers::Editor::Output::OutputReplace::Fn",
 
-		capability:"output.replace",
+		capability: "output.replace",
 
-		context:Context::CommandDescriptorContext::ApplicationHandle,
+		context: Context::CommandDescriptorContext::ApplicationHandle,
 
-		contract:Contract::Notification(),
+		contract: Contract::Notification(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::OutputShow,
 
-		channel:Common::IPC::Channel::Enum::OutputShow,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "channel",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"channel",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::String,
 
-			kind:ArgKind::ArgumentKind::String,
-
-			required:false,
+			required: false,
 		}],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Editor::Output::OutputShow::Fn",
+		target: "IPC::WindServiceHandlers::Editor::Output::OutputShow::Fn",
 
-		capability:"output.show",
+		capability: "output.show",
 
-		context:Context::CommandDescriptorContext::ApplicationHandle,
+		context: Context::CommandDescriptorContext::ApplicationHandle,
 
-		contract:Contract::Notification(),
+		contract: Contract::Notification(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::ProcessGetArch,
 
-		channel:Common::IPC::Channel::Enum::ProcessGetArch,
+		args: &[],
 
-		args:&[],
+		result_layout: "string: \"x64\" | \"arm64\" | \"ia32\"",
 
-		result_layout:"string: \"x64\" | \"arm64\" | \"ia32\"",
+		target: "IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Fn",
 
-		target:"IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Fn",
+		capability: "process.getArch",
 
-		capability:"process.getArch",
+		context: Context::CommandDescriptorContext::Detached,
 
-		context:Context::CommandDescriptorContext::Detached,
-
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::ProcessGetCPUInfo,
 
-		channel:Common::IPC::Channel::Enum::ProcessGetCPUInfo,
+		args: &[],
 
-		args:&[],
+		result_layout: "single-entry os.cpus() array [{ model, speed, times: { user, nice, sys, idle, irq } }]",
 
-		result_layout:"single-entry os.cpus() array [{ model, speed, times: { user, nice, sys, idle, irq } }]",
+		target: "IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Fn",
 
-		target:"IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Fn",
+		capability: "process.getCpuInfo",
 
-		capability:"process.getCpuInfo",
+		context: Context::CommandDescriptorContext::Detached,
 
-		context:Context::CommandDescriptorContext::Detached,
-
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::ProcessGetExecPath,
 
-		channel:Common::IPC::Channel::Enum::ProcessGetExecPath,
+		args: &[],
 
-		args:&[],
+		result_layout: "string (current executable path, empty when unavailable)",
 
-		result_layout:"string (current executable path, empty when unavailable)",
+		target: "IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Fn",
 
-		target:"IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Fn",
+		capability: "process.getExecPath",
 
-		capability:"process.getExecPath",
+		context: Context::CommandDescriptorContext::Detached,
 
-		context:Context::CommandDescriptorContext::Detached,
-
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::ProcessGetMemoryInfo,
 
-		channel:Common::IPC::Channel::Enum::ProcessGetMemoryInfo,
+		args: &[],
 
-		args:&[],
+		result_layout: "{ workingSetSize, peakWorkingSetSize, privateBytes, sharedBytes } in kilobytes",
 
-		result_layout:"{ workingSetSize, peakWorkingSetSize, privateBytes, sharedBytes } in kilobytes",
+		target: "IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Fn",
 
-		target:"IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Fn",
+		capability: "process.getMemoryInfo",
 
-		capability:"process.getMemoryInfo",
+		context: Context::CommandDescriptorContext::Detached,
 
-		context:Context::CommandDescriptorContext::Detached,
-
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::ProcessGetPID,
 
-		channel:Common::IPC::Channel::Enum::ProcessGetPID,
+		args: &[],
 
-		args:&[],
+		result_layout: "number (current process id)",
 
-		result_layout:"number (current process id)",
+		target: "IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Fn",
 
-		target:"IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Fn",
+		capability: "process.getPid",
 
-		capability:"process.getPid",
+		context: Context::CommandDescriptorContext::Detached,
 
-		context:Context::CommandDescriptorContext::Detached,
-
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::ProcessGetPlatform,
 
-		channel:Common::IPC::Channel::Enum::ProcessGetPlatform,
+		args: &[],
 
-		args:&[],
+		result_layout: "string: \"win32\" | \"darwin\" | \"linux\"",
 
-		result_layout:"string: \"win32\" | \"darwin\" | \"linux\"",
+		target: "IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Fn",
 
-		target:"IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Fn",
+		capability: "process.getPlatform",
 
-		capability:"process.getPlatform",
+		context: Context::CommandDescriptorContext::Detached,
 
-		context:Context::CommandDescriptorContext::Detached,
-
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::ProgressBegin,
 
-		channel:Common::IPC::Channel::Enum::ProgressBegin,
-
-		args:&[
+		args: &[
 			ArgSpec::ArgumentSpec {
-				name:"location",
+				name: "location",
 
-				source:ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-				kind:ArgKind::ArgumentKind::String,
+				kind: ArgKind::ArgumentKind::String,
 
-				required:false,
+				required: false,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"title",
+				name: "title",
 
-				source:ArgSource::ArgumentSource::Positional(1),
+				source: ArgSource::ArgumentSource::Positional(1),
 
-				kind:ArgKind::ArgumentKind::String,
+				kind: ArgKind::ArgumentKind::String,
 
-				required:false,
+				required: false,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"cancellable",
+				name: "cancellable",
 
-				source:ArgSource::ArgumentSource::Positional(2),
+				source: ArgSource::ArgumentSource::Positional(2),
 
-				kind:ArgKind::ArgumentKind::Bool,
+				kind: ArgKind::ArgumentKind::Bool,
 
-				required:false,
+				required: false,
 			},
 		],
 
-		result_layout:"minted progress id string",
+		result_layout: "minted progress id string",
 
-		target:"IPC::WindServiceHandlers::Editor::UI::Progress::ProgressBegin::Fn",
+		target: "IPC::WindServiceHandlers::Editor::UI::Progress::ProgressBegin::Fn",
 
-		capability:"progress.begin",
+		capability: "progress.begin",
 
-		context:Context::CommandDescriptorContext::ApplicationHandle,
+		context: Context::CommandDescriptorContext::ApplicationHandle,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::ProgressEnd,
 
-		channel:Common::IPC::Channel::Enum::ProgressEnd,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "id",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"id",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::String,
 
-			kind:ArgKind::ArgumentKind::String,
-
-			required:false,
+			required: false,
 		}],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Editor::UI::Progress::ProgressEnd::Fn",
+		target: "IPC::WindServiceHandlers::Editor::UI::Progress::ProgressEnd::Fn",
 
-		capability:"progress.end",
+		capability: "progress.end",
 
-		context:Context::CommandDescriptorContext::ApplicationHandle,
+		context: Context::CommandDescriptorContext::ApplicationHandle,
 
-		contract:Contract::Notification(),
+		contract: Contract::Notification(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::SCMGetSourceControls,
 
-		channel:Common::IPC::Channel::Enum::SCMGetSourceControls,
+		args: &[],
 
-		args:&[],
+		result_layout: "JSON array of registered SCM providers",
 
-		result_layout:"JSON array of registered SCM providers",
+		target: "IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Fn",
 
-		target:"IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Fn",
+		capability: "scm.getSourceControls",
 
-		capability:"scm.getSourceControls",
+		context: Context::CommandDescriptorContext::Runtime,
 
-		context:Context::CommandDescriptorContext::Runtime,
-
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::SCMSetActiveProvider,
 
-		channel:Common::IPC::Channel::Enum::SCMSetActiveProvider,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "handle",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"handle",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::Number,
 
-			kind:ArgKind::ArgumentKind::Number,
-
-			required:false,
+			required: false,
 		}],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Fn",
+		target: "IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Fn",
 
-		capability:"scm.setActiveProvider",
+		capability: "scm.setActiveProvider",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::SearchCancel,
 
-		channel:Common::IPC::Channel::Enum::SearchCancel,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "search id",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"search id",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::JSON,
 
-			kind:ArgKind::ArgumentKind::JSON,
-
-			required:false,
+			required: false,
 		}],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Editor::Search::SearchRouter::route",
+		target: "IPC::WindServiceHandlers::Editor::Search::SearchRouter::route",
 
-		capability:"search.cancel",
+		capability: "search.cancel",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::SearchClearCache,
 
-		channel:Common::IPC::Channel::Enum::SearchClearCache,
+		args: &[],
 
-		args:&[],
+		result_layout: "null",
 
-		result_layout:"null",
+		target: "IPC::WindServiceHandlers::Editor::Search::SearchRouter::route",
 
-		target:"IPC::WindServiceHandlers::Editor::Search::SearchRouter::route",
+		capability: "search.clearCache",
 
-		capability:"search.clearCache",
+		context: Context::CommandDescriptorContext::Detached,
 
-		context:Context::CommandDescriptorContext::Detached,
-
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::SearchFileSearch,
 
-		channel:Common::IPC::Channel::Enum::SearchFileSearch,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "include pattern",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"include pattern",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::JSON,
 
-			kind:ArgKind::ArgumentKind::JSON,
-
-			required:true,
+			required: true,
 		}],
 
-		result_layout:"string[] of matching URIs",
+		result_layout: "string[] of matching URIs",
 
-		target:"IPC::WindServiceHandlers::Editor::Search::FindFiles::Fn",
+		target: "IPC::WindServiceHandlers::Editor::Search::FindFiles::Fn",
 
-		capability:"search.fileSearch",
+		capability: "search.fileSearch",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::SearchFindFiles,
 
-		channel:Common::IPC::Channel::Enum::SearchFindFiles,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "include pattern",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"include pattern",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::JSON,
 
-			kind:ArgKind::ArgumentKind::JSON,
-
-			required:true,
+			required: true,
 		}],
 
-		result_layout:"string[] of matching URIs",
+		result_layout: "string[] of matching URIs",
 
-		target:"IPC::WindServiceHandlers::Editor::Search::FindFiles::Fn",
+		target: "IPC::WindServiceHandlers::Editor::Search::FindFiles::Fn",
 
-		capability:"search.findFiles",
+		capability: "search.findFiles",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::SearchFindInFiles,
 
-		channel:Common::IPC::Channel::Enum::SearchFindInFiles,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "query or pattern",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"query or pattern",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::JSON,
 
-			kind:ArgKind::ArgumentKind::JSON,
-
-			required:true,
+			required: true,
 		}],
 
-		result_layout:"search result JSON (provider shape), or [] when cancelled",
+		result_layout: "search result JSON (provider shape), or [] when cancelled",
 
-		target:"IPC::WindServiceHandlers::Editor::Search::FindInFiles::Fn::Fn",
+		target: "IPC::WindServiceHandlers::Editor::Search::FindInFiles::Fn::Fn",
 
-		capability:"search.findInFiles",
+		capability: "search.findInFiles",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::SearchOnDidChangeResult,
 
-		channel:Common::IPC::Channel::Enum::SearchOnDidChangeResult,
+		args: &[],
 
-		args:&[],
+		result_layout: "null",
 
-		result_layout:"null",
+		target: "IPC::WindServiceHandlers::Editor::Search::SearchRouter::route",
 
-		target:"IPC::WindServiceHandlers::Editor::Search::SearchRouter::route",
+		capability: "search.onDidChangeResult",
 
-		capability:"search.onDidChangeResult",
+		context: Context::CommandDescriptorContext::Detached,
 
-		context:Context::CommandDescriptorContext::Detached,
-
-		contract:Contract::Event(),
+		contract: Contract::Event(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::SearchSearchFile,
 
-		channel:Common::IPC::Channel::Enum::SearchSearchFile,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "include pattern",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"include pattern",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::JSON,
 
-			kind:ArgKind::ArgumentKind::JSON,
-
-			required:true,
+			required: true,
 		}],
 
-		result_layout:"string[] of matching URIs",
+		result_layout: "string[] of matching URIs",
 
-		target:"IPC::WindServiceHandlers::Editor::Search::FindFiles::Fn",
+		target: "IPC::WindServiceHandlers::Editor::Search::FindFiles::Fn",
 
-		capability:"search.searchFile",
+		capability: "search.searchFile",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::SearchSearchText,
 
-		channel:Common::IPC::Channel::Enum::SearchSearchText,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "query or pattern",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"query or pattern",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::JSON,
 
-			kind:ArgKind::ArgumentKind::JSON,
-
-			required:true,
+			required: true,
 		}],
 
-		result_layout:"search result JSON (provider shape), or [] when cancelled",
+		result_layout: "search result JSON (provider shape), or [] when cancelled",
 
-		target:"IPC::WindServiceHandlers::Editor::Search::FindInFiles::Fn::Fn",
+		target: "IPC::WindServiceHandlers::Editor::Search::FindInFiles::Fn::Fn",
 
-		capability:"search.searchText",
+		capability: "search.searchText",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::SearchTextSearch,
 
-		channel:Common::IPC::Channel::Enum::SearchTextSearch,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "query or pattern",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"query or pattern",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::JSON,
 
-			kind:ArgKind::ArgumentKind::JSON,
-
-			required:true,
+			required: true,
 		}],
 
-		result_layout:"search result JSON (provider shape), or [] when cancelled",
+		result_layout: "search result JSON (provider shape), or [] when cancelled",
 
-		target:"IPC::WindServiceHandlers::Editor::Search::FindInFiles::Fn::Fn",
+		target: "IPC::WindServiceHandlers::Editor::Search::FindInFiles::Fn::Fn",
 
-		capability:"search.textSearch",
+		capability: "search.textSearch",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::StorageClose,
 
-		channel:Common::IPC::Channel::Enum::StorageClose,
+		args: &[],
 
-		args:&[],
+		result_layout: "null",
 
-		result_layout:"null",
+		target: "IPC::WindServiceHandlers::Editor::Storage::Router::route",
 
-		target:"IPC::WindServiceHandlers::Editor::Storage::Router::route",
+		capability: "storage.close",
 
-		capability:"storage.close",
+		context: Context::CommandDescriptorContext::Detached,
 
-		context:Context::CommandDescriptorContext::Detached,
-
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::StorageDelete,
 
-		channel:Common::IPC::Channel::Enum::StorageDelete,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "storage key",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"storage key",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::String,
 
-			kind:ArgKind::ArgumentKind::String,
-
-			required:true,
+			required: true,
 		}],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Editor::Storage::StorageDelete::Fn",
+		target: "IPC::WindServiceHandlers::Editor::Storage::StorageDelete::Fn",
 
-		capability:"storage.delete",
+		capability: "storage.delete",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::StorageGet,
 
-		channel:Common::IPC::Channel::Enum::StorageGet,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "storage key",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"storage key",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::String,
 
-			kind:ArgKind::ArgumentKind::String,
-
-			required:true,
+			required: true,
 		}],
 
-		result_layout:"JSON value or null when the key is missing",
+		result_layout: "JSON value or null when the key is missing",
 
-		target:"IPC::WindServiceHandlers::Editor::Storage::StorageGet::Fn",
+		target: "IPC::WindServiceHandlers::Editor::Storage::StorageGet::Fn",
 
-		capability:"storage.get",
+		capability: "storage.get",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::StorageGetItems,
 
-		channel:Common::IPC::Channel::Enum::StorageGetItems,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "request",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"request",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::JSON,
 
-			kind:ArgKind::ArgumentKind::JSON,
-
-			required:false,
+			required: false,
 		}],
 
-		result_layout:"array of [key, value] tuples",
+		result_layout: "array of [key, value] tuples",
 
-		target:"IPC::WindServiceHandlers::Editor::Storage::StorageGetItems::Fn",
+		target: "IPC::WindServiceHandlers::Editor::Storage::StorageGetItems::Fn",
 
-		capability:"storage.getItems",
+		capability: "storage.getItems",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::StorageIsUsed,
 
-		channel:Common::IPC::Channel::Enum::StorageIsUsed,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "request",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"request",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::JSON,
 
-			kind:ArgKind::ArgumentKind::JSON,
-
-			required:false,
+			required: false,
 		}],
 
-		result_layout:"boolean",
+		result_layout: "boolean",
 
-		target:"IPC::WindServiceHandlers::Editor::Storage::StorageIsUsed::Fn::Fn",
+		target: "IPC::WindServiceHandlers::Editor::Storage::StorageIsUsed::Fn::Fn",
 
-		capability:"storage.isUsed",
+		capability: "storage.isUsed",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::StorageKeys,
 
-		channel:Common::IPC::Channel::Enum::StorageKeys,
+		args: &[],
 
-		args:&[],
+		result_layout: "string[] of global storage keys",
 
-		result_layout:"string[] of global storage keys",
+		target: "IPC::WindServiceHandlers::Editor::Storage::StorageKeys::Fn",
 
-		target:"IPC::WindServiceHandlers::Editor::Storage::StorageKeys::Fn",
+		capability: "storage.keys",
 
-		capability:"storage.keys",
+		context: Context::CommandDescriptorContext::Runtime,
 
-		context:Context::CommandDescriptorContext::Runtime,
-
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::StorageLogStorage,
 
-		channel:Common::IPC::Channel::Enum::StorageLogStorage,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "payload",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"payload",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::JSON,
 
-			kind:ArgKind::ArgumentKind::JSON,
-
-			required:false,
+			required: false,
 		}],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Editor::Storage::Router::route",
+		target: "IPC::WindServiceHandlers::Editor::Storage::Router::route",
 
-		capability:"storage.logStorage",
+		capability: "storage.logStorage",
 
-		context:Context::CommandDescriptorContext::Detached,
+		context: Context::CommandDescriptorContext::Detached,
 
-		contract:Contract::Notification(),
+		contract: Contract::Notification(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::StorageOnDidChangeItems,
 
-		channel:Common::IPC::Channel::Enum::StorageOnDidChangeItems,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "payload",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"payload",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::JSON,
 
-			kind:ArgKind::ArgumentKind::JSON,
-
-			required:false,
+			required: false,
 		}],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Editor::Storage::Router::route",
+		target: "IPC::WindServiceHandlers::Editor::Storage::Router::route",
 
-		capability:"storage.onDidChangeItems",
+		capability: "storage.onDidChangeItems",
 
-		context:Context::CommandDescriptorContext::Detached,
+		context: Context::CommandDescriptorContext::Detached,
 
-		contract:Contract::Event(),
+		contract: Contract::Event(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::StorageOptimize,
 
-		channel:Common::IPC::Channel::Enum::StorageOptimize,
+		args: &[],
 
-		args:&[],
+		result_layout: "null",
 
-		result_layout:"null",
+		target: "IPC::WindServiceHandlers::Editor::Storage::Router::route",
 
-		target:"IPC::WindServiceHandlers::Editor::Storage::Router::route",
+		capability: "storage.optimize",
 
-		capability:"storage.optimize",
+		context: Context::CommandDescriptorContext::RuntimeAndHandle,
 
-		context:Context::CommandDescriptorContext::RuntimeAndHandle,
-
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::StorageSet,
 
-		channel:Common::IPC::Channel::Enum::StorageSet,
-
-		args:&[
+		args: &[
 			ArgSpec::ArgumentSpec {
-				name:"storage key",
+				name: "storage key",
 
-				source:ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-				kind:ArgKind::ArgumentKind::String,
+				kind: ArgKind::ArgumentKind::String,
 
-				required:true,
+				required: true,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"storage value",
+				name: "storage value",
 
-				source:ArgSource::ArgumentSource::Positional(1),
+				source: ArgSource::ArgumentSource::Positional(1),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:true,
+				required: true,
 			},
 		],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Editor::Storage::StorageSet::Fn",
+		target: "IPC::WindServiceHandlers::Editor::Storage::StorageSet::Fn",
 
-		capability:"storage.set",
+		capability: "storage.set",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::StorageUpdateItems,
 
-		channel:Common::IPC::Channel::Enum::StorageUpdateItems,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "request",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"request",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::JSON,
 
-			kind:ArgKind::ArgumentKind::JSON,
-
-			required:false,
+			required: false,
 		}],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Editor::Storage::StorageUpdateItems::Fn",
+		target: "IPC::WindServiceHandlers::Editor::Storage::StorageUpdateItems::Fn",
 
-		capability:"storage.updateItems",
+		capability: "storage.updateItems",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::TerminalCreate,
 
-		channel:Common::IPC::Channel::Enum::TerminalCreate,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "options",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"options",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::JSON,
 
-			kind:ArgKind::ArgumentKind::JSON,
-
-			required:false,
+			required: false,
 		}],
 
-		result_layout:"provider terminal response JSON",
+		result_layout: "provider terminal response JSON",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::Session::TerminalCreate::Fn",
+		target: "IPC::WindServiceHandlers::Native::Terminal::Session::TerminalCreate::Fn",
 
-		capability:"terminal.create",
+		capability: "terminal.create",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::TerminalDispose,
 
-		channel:Common::IPC::Channel::Enum::TerminalDispose,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "terminal_id",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"terminal_id",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::Number,
 
-			kind:ArgKind::ArgumentKind::Number,
-
-			required:false,
+			required: false,
 		}],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::Session::TerminalDispose::Fn",
+		target: "IPC::WindServiceHandlers::Native::Terminal::Session::TerminalDispose::Fn",
 
-		capability:"terminal.dispose",
+		capability: "terminal.dispose",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::TerminalHide,
 
-		channel:Common::IPC::Channel::Enum::TerminalHide,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "terminal_id",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"terminal_id",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::Number,
 
-			kind:ArgKind::ArgumentKind::Number,
-
-			required:false,
+			required: false,
 		}],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::Session::TerminalHide::Fn",
+		target: "IPC::WindServiceHandlers::Native::Terminal::Session::TerminalHide::Fn",
 
-		capability:"terminal.hide",
+		capability: "terminal.hide",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::TerminalSendText,
 
-		channel:Common::IPC::Channel::Enum::TerminalSendText,
-
-		args:&[
+		args: &[
 			ArgSpec::ArgumentSpec {
-				name:"terminal_id",
+				name: "terminal_id",
 
-				source:ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-				kind:ArgKind::ArgumentKind::Number,
+				kind: ArgKind::ArgumentKind::Number,
 
-				required:false,
+				required: false,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"text",
+				name: "text",
 
-				source:ArgSource::ArgumentSource::Positional(1),
+				source: ArgSource::ArgumentSource::Positional(1),
 
-				kind:ArgKind::ArgumentKind::String,
+				kind: ArgKind::ArgumentKind::String,
 
-				required:false,
+				required: false,
 			},
 		],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::Session::TerminalSendText::Fn",
+		target: "IPC::WindServiceHandlers::Native::Terminal::Session::TerminalSendText::Fn",
 
-		capability:"terminal.sendText",
+		capability: "terminal.sendText",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::TerminalShow,
 
-		channel:Common::IPC::Channel::Enum::TerminalShow,
-
-		args:&[
+		args: &[
 			ArgSpec::ArgumentSpec {
-				name:"terminal_id",
+				name: "terminal_id",
 
-				source:ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-				kind:ArgKind::ArgumentKind::Number,
+				kind: ArgKind::ArgumentKind::Number,
 
-				required:false,
+				required: false,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"preserve_focus",
+				name: "preserve_focus",
 
-				source:ArgSource::ArgumentSource::Positional(1),
+				source: ArgSource::ArgumentSource::Positional(1),
 
-				kind:ArgKind::ArgumentKind::Bool,
+				kind: ArgKind::ArgumentKind::Bool,
 
-				required:false,
+				required: false,
 			},
 		],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Native::Terminal::Session::TerminalShow::Fn",
+		target: "IPC::WindServiceHandlers::Native::Terminal::Session::TerminalShow::Fn",
 
-		capability:"terminal.show",
+		capability: "terminal.show",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::ThemesGetActive,
 
-		channel:Common::IPC::Channel::Enum::ThemesGetActive,
+		args: &[],
 
-		args:&[],
+		result_layout: "{ id, kind, label, semanticHighlighting, type }",
 
-		result_layout:"{ id, kind, label, semanticHighlighting, type }",
+		target: "IPC::WindServiceHandlers::Editor::UI::Themes::ThemesGetActive::Fn",
 
-		target:"IPC::WindServiceHandlers::Editor::UI::Themes::ThemesGetActive::Fn",
+		capability: "themes.getActive",
 
-		capability:"themes.getActive",
+		context: Context::CommandDescriptorContext::Runtime,
 
-		context:Context::CommandDescriptorContext::Runtime,
-
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::ThemesList,
 
-		channel:Common::IPC::Channel::Enum::ThemesList,
+		args: &[],
 
-		args:&[],
+		result_layout: "array of built-in theme entries [{ id, label, kind }]",
 
-		result_layout:"array of built-in theme entries [{ id, label, kind }]",
+		target: "IPC::WindServiceHandlers::Editor::UI::Themes::ThemesList::Fn",
 
-		target:"IPC::WindServiceHandlers::Editor::UI::Themes::ThemesList::Fn",
+		capability: "themes.list",
 
-		capability:"themes.list",
+		context: Context::CommandDescriptorContext::Runtime,
 
-		context:Context::CommandDescriptorContext::Runtime,
-
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::ThemesSet,
 
-		channel:Common::IPC::Channel::Enum::ThemesSet,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "themeID",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"themeID",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::String,
 
-			kind:ArgKind::ArgumentKind::String,
-
-			required:true,
+			required: true,
 		}],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Editor::UI::Themes::ThemesSet::Fn",
+		target: "IPC::WindServiceHandlers::Editor::UI::Themes::ThemesSet::Fn",
 
-		capability:"themes.set",
+		capability: "themes.set",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::WindowGetActiveWindowCount,
 
-		channel:Common::IPC::Channel::Enum::WindowGetActiveWindowCount,
+		args: &[],
 
-		args:&[],
+		result_layout: "number (always 1)",
 
-		result_layout:"number (always 1)",
+		target: "IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Fn",
 
-		target:"IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Fn",
+		capability: "window.getActiveWindowCount",
 
-		capability:"window.getActiveWindowCount",
+		context: Context::CommandDescriptorContext::Detached,
 
-		context:Context::CommandDescriptorContext::Detached,
-
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::WindowSetTitle,
 
-		channel:Common::IPC::Channel::Enum::WindowSetTitle,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "title",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"title",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::String,
 
-			kind:ArgKind::ArgumentKind::String,
-
-			required:false,
+			required: false,
 		}],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Fn",
+		target: "IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Fn",
 
-		capability:"window.setTitle",
+		capability: "window.setTitle",
 
-		context:Context::CommandDescriptorContext::ApplicationHandle,
+		context: Context::CommandDescriptorContext::ApplicationHandle,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::WorkbenchGetConfiguration,
 
-		channel:Common::IPC::Channel::Enum::WorkbenchGetConfiguration,
+		args: &[],
 
-		args:&[],
+		result_layout: "merged workbench configuration JSON",
 
-		result_layout:"merged workbench configuration JSON",
+		target: "IPC::WindServiceHandlers::Editor::Configuration::Workbench::Fn",
 
-		target:"IPC::WindServiceHandlers::Editor::Configuration::Workbench::Fn",
+		capability: "workbench.getConfiguration",
 
-		capability:"workbench.getConfiguration",
+		context: Context::CommandDescriptorContext::Runtime,
 
-		context:Context::CommandDescriptorContext::Runtime,
-
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::WorkingCopyGetAllDirty,
 
-		channel:Common::IPC::Channel::Enum::WorkingCopyGetAllDirty,
+		args: &[],
 
-		args:&[],
+		result_layout: "string[] of dirty working-copy URIs",
 
-		result_layout:"string[] of dirty working-copy URIs",
+		target: "IPC::WindServiceHandlers::Editor::UI::WorkingCopy::WorkingCopyGetAllDirty::Fn",
 
-		target:"IPC::WindServiceHandlers::Editor::UI::WorkingCopy::WorkingCopyGetAllDirty::Fn",
+		capability: "workingCopy.getAllDirty",
 
-		capability:"workingCopy.getAllDirty",
+		context: Context::CommandDescriptorContext::Runtime,
 
-		context:Context::CommandDescriptorContext::Runtime,
-
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::WorkingCopyGetDirtyCount,
 
-		channel:Common::IPC::Channel::Enum::WorkingCopyGetDirtyCount,
+		args: &[],
 
-		args:&[],
+		result_layout: "number of dirty working copies",
 
-		result_layout:"number of dirty working copies",
+		target: "IPC::WindServiceHandlers::Editor::UI::WorkingCopy::WorkingCopyGetDirtyCount::Fn",
 
-		target:"IPC::WindServiceHandlers::Editor::UI::WorkingCopy::WorkingCopyGetDirtyCount::Fn",
+		capability: "workingCopy.getDirtyCount",
 
-		capability:"workingCopy.getDirtyCount",
+		context: Context::CommandDescriptorContext::Runtime,
 
-		context:Context::CommandDescriptorContext::Runtime,
-
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::WorkingCopyIsDirty,
 
-		channel:Common::IPC::Channel::Enum::WorkingCopyIsDirty,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "uri",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"uri",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::String,
 
-			kind:ArgKind::ArgumentKind::String,
-
-			required:false,
+			required: false,
 		}],
 
-		result_layout:"boolean (true when the URI is marked dirty)",
+		result_layout: "boolean (true when the URI is marked dirty)",
 
-		target:"IPC::WindServiceHandlers::Editor::UI::WorkingCopy::WorkingCopyIsDirty::Fn",
+		target: "IPC::WindServiceHandlers::Editor::UI::WorkingCopy::WorkingCopyIsDirty::Fn",
 
-		capability:"workingCopy.isDirty",
+		capability: "workingCopy.isDirty",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::WorkingCopySetDirty,
 
-		channel:Common::IPC::Channel::Enum::WorkingCopySetDirty,
-
-		args:&[
+		args: &[
 			ArgSpec::ArgumentSpec {
-				name:"uri",
+				name: "uri",
 
-				source:ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-				kind:ArgKind::ArgumentKind::String,
+				kind: ArgKind::ArgumentKind::String,
 
-				required:false,
+				required: false,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"dirty",
+				name: "dirty",
 
-				source:ArgSource::ArgumentSource::Positional(1),
+				source: ArgSource::ArgumentSource::Positional(1),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:false,
+				required: false,
 			},
 		],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Editor::UI::WorkingCopy::WorkingCopySetDirty::Fn",
+		target: "IPC::WindServiceHandlers::Editor::UI::WorkingCopy::WorkingCopySetDirty::Fn",
 
-		capability:"workingCopy.setDirty",
+		capability: "workingCopy.setDirty",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::WorkSpacesAddFolder,
 
-		channel:Common::IPC::Channel::Enum::WorkSpacesAddFolder,
-
-		args:&[
+		args: &[
 			ArgSpec::ArgumentSpec {
-				name:"folder uri",
+				name: "folder uri",
 
-				source:ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-				kind:ArgKind::ArgumentKind::String,
+				kind: ArgKind::ArgumentKind::String,
 
-				required:true,
+				required: true,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"folder name",
+				name: "folder name",
 
-				source:ArgSource::ArgumentSource::Positional(1),
+				source: ArgSource::ArgumentSource::Positional(1),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:false,
+				required: false,
 			},
 		],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Editor::UI::Workspaces::WorkSpacesAddFolder::Fn",
+		target: "IPC::WindServiceHandlers::Editor::UI::Workspaces::WorkSpacesAddFolder::Fn",
 
-		capability:"workspaces.addFolder",
+		capability: "workspaces.addFolder",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::WorkSpacesAddRecentlyOpened,
 
-		channel:Common::IPC::Channel::Enum::WorkSpacesAddRecentlyOpened,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "entries",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"entries",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::JSON,
 
-			kind:ArgKind::ArgumentKind::JSON,
-
-			required:false,
+			required: false,
 		}],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Editor::Workspaces::WorkSpacesRouter::route",
+		target: "IPC::WindServiceHandlers::Editor::Workspaces::WorkSpacesRouter::route",
 
-		capability:"workspaces.addRecentlyOpened",
+		capability: "workspaces.addRecentlyOpened",
 
-		context:Context::CommandDescriptorContext::RuntimeAndHandle,
+		context: Context::CommandDescriptorContext::RuntimeAndHandle,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::WorkSpacesAddWorkSpaceFolders,
 
-		channel:Common::IPC::Channel::Enum::WorkSpacesAddWorkSpaceFolders,
-
-		args:&[
+		args: &[
 			ArgSpec::ArgumentSpec {
-				name:"folder uri",
+				name: "folder uri",
 
-				source:ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-				kind:ArgKind::ArgumentKind::String,
+				kind: ArgKind::ArgumentKind::String,
 
-				required:true,
+				required: true,
 			},
-
 			ArgSpec::ArgumentSpec {
-				name:"folder name",
+				name: "folder name",
 
-				source:ArgSource::ArgumentSource::Positional(1),
+				source: ArgSource::ArgumentSource::Positional(1),
 
-				kind:ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-				required:false,
+				required: false,
 			},
 		],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Editor::UI::Workspaces::WorkSpacesAddFolder::Fn",
+		target: "IPC::WindServiceHandlers::Editor::UI::Workspaces::WorkSpacesAddFolder::Fn",
 
-		capability:"workspaces.addWorkSpaceFolders",
+		capability: "workspaces.addWorkSpaceFolders",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::WorkSpacesClearRecentlyOpened,
 
-		channel:Common::IPC::Channel::Enum::WorkSpacesClearRecentlyOpened,
+		args: &[],
 
-		args:&[],
+		result_layout: "null",
 
-		result_layout:"null",
+		target: "IPC::WindServiceHandlers::Editor::Workspaces::WorkSpacesRouter::route",
 
-		target:"IPC::WindServiceHandlers::Editor::Workspaces::WorkSpacesRouter::route",
+		capability: "workspaces.clearRecentlyOpened",
 
-		capability:"workspaces.clearRecentlyOpened",
+		context: Context::CommandDescriptorContext::RuntimeAndHandle,
 
-		context:Context::CommandDescriptorContext::RuntimeAndHandle,
-
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::WorkSpacesCreateUntitledWorkSpace,
 
-		channel:Common::IPC::Channel::Enum::WorkSpacesCreateUntitledWorkSpace,
+		args: &[],
 
-		args:&[],
+		result_layout: "{ configPath, id }",
 
-		result_layout:"{ configPath, id }",
+		target: "IPC::WindServiceHandlers::Editor::Workspaces::WorkSpacesRouter::route",
 
-		target:"IPC::WindServiceHandlers::Editor::Workspaces::WorkSpacesRouter::route",
+		capability: "workspaces.createUntitledWorkspace",
 
-		capability:"workspaces.createUntitledWorkspace",
+		context: Context::CommandDescriptorContext::RuntimeAndHandle,
 
-		context:Context::CommandDescriptorContext::RuntimeAndHandle,
-
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::WorkSpacesDeleteUntitledWorkSpace,
 
-		channel:Common::IPC::Channel::Enum::WorkSpacesDeleteUntitledWorkSpace,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "target",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"target",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::JSON,
 
-			kind:ArgKind::ArgumentKind::JSON,
-
-			required:false,
+			required: false,
 		}],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Editor::Workspaces::WorkSpacesRouter::route",
+		target: "IPC::WindServiceHandlers::Editor::Workspaces::WorkSpacesRouter::route",
 
-		capability:"workspaces.deleteUntitledWorkspace",
+		capability: "workspaces.deleteUntitledWorkspace",
 
-		context:Context::CommandDescriptorContext::RuntimeAndHandle,
+		context: Context::CommandDescriptorContext::RuntimeAndHandle,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::WorkSpacesEnterWorkSpace,
 
-		channel:Common::IPC::Channel::Enum::WorkSpacesEnterWorkSpace,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "target",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"target",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::JSON,
 
-			kind:ArgKind::ArgumentKind::JSON,
-
-			required:false,
+			required: false,
 		}],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Editor::Workspaces::WorkSpacesRouter::route",
+		target: "IPC::WindServiceHandlers::Editor::Workspaces::WorkSpacesRouter::route",
 
-		capability:"workspaces.enterWorkspace",
+		capability: "workspaces.enterWorkspace",
 
-		context:Context::CommandDescriptorContext::RuntimeAndHandle,
+		context: Context::CommandDescriptorContext::RuntimeAndHandle,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::WorkSpacesGetDirtyWorkSpaces,
 
-		channel:Common::IPC::Channel::Enum::WorkSpacesGetDirtyWorkSpaces,
+		args: &[],
 
-		args:&[],
+		result_layout: "string[] of dirty working-copy URIs",
 
-		result_layout:"string[] of dirty working-copy URIs",
+		target: "IPC::WindServiceHandlers::Editor::Workspaces::WorkSpacesRouter::route",
 
-		target:"IPC::WindServiceHandlers::Editor::Workspaces::WorkSpacesRouter::route",
+		capability: "workspaces.getDirtyWorkspaces",
 
-		capability:"workspaces.getDirtyWorkspaces",
+		context: Context::CommandDescriptorContext::RuntimeAndHandle,
 
-		context:Context::CommandDescriptorContext::RuntimeAndHandle,
-
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::WorkSpacesGetFolders,
 
-		channel:Common::IPC::Channel::Enum::WorkSpacesGetFolders,
+		args: &[],
 
-		args:&[],
+		result_layout: "[ { index, name, uri }, ... ]",
 
-		result_layout:"[ { index, name, uri }, ... ]",
+		target: "IPC::WindServiceHandlers::Editor::UI::Workspaces::WorkSpacesGetFolders::Fn",
 
-		target:"IPC::WindServiceHandlers::Editor::UI::Workspaces::WorkSpacesGetFolders::Fn",
+		capability: "workspaces.getFolders",
 
-		capability:"workspaces.getFolders",
+		context: Context::CommandDescriptorContext::Runtime,
 
-		context:Context::CommandDescriptorContext::Runtime,
-
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::WorkSpacesGetName,
 
-		channel:Common::IPC::Channel::Enum::WorkSpacesGetName,
+		args: &[],
 
-		args:&[],
+		result_layout: "string or null when there is no folder",
 
-		result_layout:"string or null when there is no folder",
+		target: "IPC::WindServiceHandlers::Editor::UI::Workspaces::WorkSpacesGetName::Fn",
 
-		target:"IPC::WindServiceHandlers::Editor::UI::Workspaces::WorkSpacesGetName::Fn",
+		capability: "workspaces.getName",
 
-		capability:"workspaces.getName",
+		context: Context::CommandDescriptorContext::Runtime,
 
-		context:Context::CommandDescriptorContext::Runtime,
-
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::WorkSpacesGetRecentlyOpened,
 
-		channel:Common::IPC::Channel::Enum::WorkSpacesGetRecentlyOpened,
+		args: &[],
 
-		args:&[],
+		result_layout: "{ \"files\": array, \"workspaces\": array }",
 
-		result_layout:"{ \"files\": array, \"workspaces\": array }",
+		target: "IPC::WindServiceHandlers::Shared::Utilities::Path::RecentlyOpened::Read::Fn",
 
-		target:"IPC::WindServiceHandlers::Shared::Utilities::Path::RecentlyOpened::Read::Fn",
+		capability: "workspaces.getRecentlyOpened",
 
-		capability:"workspaces.getRecentlyOpened",
+		context: Context::CommandDescriptorContext::Detached,
 
-		context:Context::CommandDescriptorContext::Detached,
-
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::WorkspacesGetWorkSpaceName,
 
-		channel:Common::IPC::Channel::Enum::WorkspacesGetWorkSpaceName,
+		args: &[],
 
-		args:&[],
+		result_layout: "string label of the first workspace folder (empty string when none)",
 
-		result_layout:"string label of the first workspace folder (empty string when none)",
+		target: "IPC::WindServiceHandlers::Workspace::Navigation::Label::LabelGetWorkSpace::Fn",
 
-		target:"IPC::WindServiceHandlers::Workspace::Navigation::Label::LabelGetWorkSpace::Fn",
+		capability: "workspaces.getWorkSpaceName",
 
-		capability:"workspaces.getWorkSpaceName",
+		context: Context::CommandDescriptorContext::Runtime,
 
-		context:Context::CommandDescriptorContext::Runtime,
-
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::WorkSpacesGetWorkSpace,
 
-		channel:Common::IPC::Channel::Enum::WorkSpacesGetWorkSpace,
+		args: &[],
 
-		args:&[],
+		result_layout: "[ { index, name, uri }, ... ]",
 
-		result_layout:"[ { index, name, uri }, ... ]",
+		target: "IPC::WindServiceHandlers::Editor::UI::Workspaces::WorkSpacesGetFolders::Fn",
 
-		target:"IPC::WindServiceHandlers::Editor::UI::Workspaces::WorkSpacesGetFolders::Fn",
+		capability: "workspaces.getWorkspace",
 
-		capability:"workspaces.getWorkspace",
+		context: Context::CommandDescriptorContext::Runtime,
 
-		context:Context::CommandDescriptorContext::Runtime,
-
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::WorkSpacesGetWorkSpaceFolders,
 
-		channel:Common::IPC::Channel::Enum::WorkSpacesGetWorkSpaceFolders,
+		args: &[],
 
-		args:&[],
+		result_layout: "[ { index, name, uri }, ... ]",
 
-		result_layout:"[ { index, name, uri }, ... ]",
+		target: "IPC::WindServiceHandlers::Editor::UI::Workspaces::WorkSpacesGetFolders::Fn",
 
-		target:"IPC::WindServiceHandlers::Editor::UI::Workspaces::WorkSpacesGetFolders::Fn",
+		capability: "workspaces.getWorkspaceFolders",
 
-		capability:"workspaces.getWorkspaceFolders",
+		context: Context::CommandDescriptorContext::Runtime,
 
-		context:Context::CommandDescriptorContext::Runtime,
-
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::WorkSpacesGetWorkSpaceIdentifier,
 
-		channel:Common::IPC::Channel::Enum::WorkSpacesGetWorkSpaceIdentifier,
+		args: &[],
 
-		args:&[],
+		result_layout: "{ id, configPath, uri } or null when there is no folder",
 
-		result_layout:"{ id, configPath, uri } or null when there is no folder",
+		target: "IPC::WindServiceHandlers::Editor::Workspaces::WorkSpacesRouter::route",
 
-		target:"IPC::WindServiceHandlers::Editor::Workspaces::WorkSpacesRouter::route",
+		capability: "workspaces.getWorkspaceIdentifier",
 
-		capability:"workspaces.getWorkspaceIdentifier",
+		context: Context::CommandDescriptorContext::RuntimeAndHandle,
 
-		context:Context::CommandDescriptorContext::RuntimeAndHandle,
-
-		contract:Contract::ReadOnlyRequest(),
+		contract: Contract::ReadOnlyRequest(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::WorkSpacesRemoveFolder,
 
-		channel:Common::IPC::Channel::Enum::WorkSpacesRemoveFolder,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "folder uri",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"folder uri",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::String,
 
-			kind:ArgKind::ArgumentKind::String,
-
-			required:true,
+			required: true,
 		}],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Editor::UI::Workspaces::WorkSpacesRemoveFolder::Fn",
+		target: "IPC::WindServiceHandlers::Editor::UI::Workspaces::WorkSpacesRemoveFolder::Fn",
 
-		capability:"workspaces.removeFolder",
+		capability: "workspaces.removeFolder",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::WorkSpacesRemoveRecentlyOpened,
 
-		channel:Common::IPC::Channel::Enum::WorkSpacesRemoveRecentlyOpened,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "uri",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"uri",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::JSON,
 
-			kind:ArgKind::ArgumentKind::JSON,
-
-			required:false,
+			required: false,
 		}],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Editor::Workspaces::WorkSpacesRouter::route",
+		target: "IPC::WindServiceHandlers::Editor::Workspaces::WorkSpacesRouter::route",
 
-		capability:"workspaces.removeRecentlyOpened",
+		capability: "workspaces.removeRecentlyOpened",
 
-		context:Context::CommandDescriptorContext::RuntimeAndHandle,
+		context: Context::CommandDescriptorContext::RuntimeAndHandle,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
-
 	Row::CommandDescriptorRow {
+		channel: Common::IPC::Channel::Enum::WorkSpacesRemoveWorkSpaceFolders,
 
-		channel:Common::IPC::Channel::Enum::WorkSpacesRemoveWorkSpaceFolders,
+		args: &[ArgSpec::ArgumentSpec {
+			name: "folder uri",
 
-		args:&[ArgSpec::ArgumentSpec {
-			name:"folder uri",
+			source: ArgSource::ArgumentSource::Positional(0),
 
-			source:ArgSource::ArgumentSource::Positional(0),
+			kind: ArgKind::ArgumentKind::String,
 
-			kind:ArgKind::ArgumentKind::String,
-
-			required:true,
+			required: true,
 		}],
 
-		result_layout:"null",
+		result_layout: "null",
 
-		target:"IPC::WindServiceHandlers::Editor::UI::Workspaces::WorkSpacesRemoveFolder::Fn",
+		target: "IPC::WindServiceHandlers::Editor::UI::Workspaces::WorkSpacesRemoveFolder::Fn",
 
-		capability:"workspaces.removeWorkSpaceFolders",
+		capability: "workspaces.removeWorkSpaceFolders",
 
-		context:Context::CommandDescriptorContext::Runtime,
+		context: Context::CommandDescriptorContext::Runtime,
 
-		contract:Contract::Request(),
+		contract: Contract::Request(),
 	},
 ];

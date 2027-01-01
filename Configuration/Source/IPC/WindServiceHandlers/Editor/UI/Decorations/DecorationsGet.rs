@@ -26,11 +26,10 @@
 ///
 /// Returns `Err` when the first argument is missing or not a string.
 pub async fn Fn(
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	let URI = M!(
 		Arguments
 			|> First
@@ -44,7 +43,6 @@ pub async fn Fn(
 		.Feature
 		.Decorations
 		.GetDecoration(URI)
-
 	{
 		Some(Cached) => {
 			return Ok(Cached);
@@ -82,11 +80,8 @@ pub async fn Fn(
 				Err(E) => {
 					dev_log!(
 						"decorations",
-
 						"warn: [DecorationsGet] provider error for {}: {}",
-
 						URI,
-
 						E
 					);
 				},
@@ -97,14 +92,15 @@ pub async fn Fn(
 	}
 
 	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::DiscardReasonRow::New("UI:DecorationsGet"),
+		Store::Foundation::Discard::Reason::DiscardReasonRow::New(
+			"UI:DecorationsGet",
+		),
 	)
 }
 
 use std::sync::Arc;
 
 use serde_json::Value;
-
 use Common::LanguageFeature::Registry::ContractRegistryTrait as _;
 
 use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;

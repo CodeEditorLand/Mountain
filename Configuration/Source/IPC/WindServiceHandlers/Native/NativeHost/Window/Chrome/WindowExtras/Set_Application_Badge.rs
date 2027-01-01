@@ -15,11 +15,10 @@
 /// Returns `null` without touching the badge when there is no `main` window;
 /// the `options` argument is ignored.
 pub fn Fn(
-	ApplicationHandle:&AppHandle,
+	ApplicationHandle: &AppHandle,
 
-	Arguments:&[Value],
+	Arguments: &[Value],
 ) -> Result<Value, String> {
-
 	let Window = match ApplicationHandle.get_webview_window("main") {
 		Some(Window) => Window,
 

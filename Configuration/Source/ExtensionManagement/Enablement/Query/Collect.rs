@@ -2,11 +2,10 @@
 
 /// Read ids from a JSON string, array of `{id}` or array of strings.
 pub(in crate::ExtensionManagement::Enablement) fn Fn(
-	Value:&Value,
+	Value: &Value,
 
-	Out:&mut Vec<String>,
+	Out: &mut Vec<String>,
 ) {
-
 	match Value {
 		Value::String(Text) => {
 			match serde_json::from_str::<Value>(Text) {
@@ -43,7 +42,6 @@ use Common::{
 	Storage,
 	Storage::Provider::StorageProviderTrait as _,
 };
-
 use serde_json::{Value, json};
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

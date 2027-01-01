@@ -25,13 +25,12 @@
 //!   (shared utilities and services), `Native` (native OS handlers), `Process`
 //!   (process and tunnel channels), `Editor` (workbench editor channels),
 //!   `Workspace` (workbench workspace channels), `ExtensionManagement`
-//!   (extension and language channels), `GitHub` (GitHub service and
-//!   credential channels), `LocalTranscription` (local transcription channel),
+//!   (extension and language channels), `GitHub` (GitHub service and credential
+//!   channels), `LocalTranscription` (local transcription channel),
 //!   `LanguageModelEndpoint` (the out-of-box model-endpoint channel),
 //!   `UserData` (user-data and update channels), `Telemetry` (telemetry and
 //!   diagnostics channels) and `SourceControl` (source-control and debug
-//!   channels), plus the
-//!   `DispatchMatch` routing table.
+//!   channels), plus the `DispatchMatch` routing table.
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.

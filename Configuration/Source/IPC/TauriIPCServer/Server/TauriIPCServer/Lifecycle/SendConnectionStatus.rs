@@ -1,10 +1,9 @@
 impl ServerTauriIPCServer {
-
 	/// Emits `vscode-ipc-status` with the connection flag.
 	pub(in crate::IPC::TauriIPCServer) async fn SendConnectionStatus(
 		&self,
 
-		connected:bool,
+		connected: bool,
 	) -> Result<(), String> {
 		let status = ConnectionStatus { connected };
 
@@ -13,9 +12,7 @@ impl ServerTauriIPCServer {
 
 		dev_log!(
 			"ipc",
-
 			"[TauriIPCServer] Connection status sent: {}",
-
 			connected
 		);
 

@@ -3,30 +3,26 @@
 /// Calls `ExtHostURIOpeners$canOpenUri` for one candidate and normalizes the
 /// numeric-or-object reply.
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Open::OpenExternal) async fn Fn(
-	Candidate:&OpenerCandidate::ContractOpenerCandidate,
+	Candidate: &OpenerCandidate::ContractOpenerCandidate,
 
-	URI:&str,
+	URI: &str,
 ) -> OpenerEvaluation::ContractOpenerEvaluation {
-
 	let mut Evaluation = OpenerEvaluation::ContractOpenerEvaluation {
-		OpenerID:Candidate.OpenerID.clone(),
+		OpenerID: Candidate.OpenerID.clone(),
 
-		ExtensionID:Candidate.ExtensionID.clone(),
+		ExtensionID: Candidate.ExtensionID.clone(),
 
-		Priority:0,
+		Priority: 0,
 
-		TargetURI:None,
+		TargetURI: None,
 
-		Error:None,
+		Error: None,
 	};
 
 	match Vine::Client::Dispatch::SendRequest::Fn(
 		"cocoon-main",
-
 		"ExtHostUriOpeners$canOpenUri".to_string(),
-
 		json!({ "id": Candidate.OpenerID.clone(), "uri": URI }),
-
 		URIOpenerTimeoutMs::Const,
 	)
 	.await

@@ -2,7 +2,6 @@
 
 /// The application's product document with the frozen identity overlay.
 pub(super) fn Fn() -> Value {
-
 	let Overlay = super::Identity::Overlay();
 
 	super::Product_Configuration::Resolve::Resolve(crate::IPC::WindServiceHandlers::Shared::Utilities::Path::ApplicationRoot::Get::Fn()

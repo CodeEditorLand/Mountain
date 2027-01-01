@@ -18,12 +18,11 @@
 //!   `.vscode/extensions.json` recommendations, config/executable tips and a
 //!   registry recommendation feed are separate sources and are not merged.
 //! - The wire answer is a JSON array of identifier strings; the pinned upstream
-//!   VS Code 1.152 extension-management channel carries no
-//!   `getRecommendations` command, so no upstream caller pins a richer shape.
+//!   VS Code 1.152 extension-management channel carries no `getRecommendations`
+//!   command, so no upstream caller pins a richer shape.
 
 /// The product-configured recommended extension identifiers as a JSON array.
 pub fn Fn() -> Result<Value, String> {
-
 	let Recommendations = crate::ExtensionManagement::ProductDocument::Fn()
 		.and_then(|Product| Product.get("extensionRecommendations").cloned())
 		.unwrap_or(Value::Null);
@@ -32,8 +31,7 @@ pub fn Fn() -> Result<Value, String> {
 }
 
 /// The identifier keys of a recommendation map (condition objects only).
-pub(super) fn Ids(Recommendations:&Value) -> Vec<String> {
-
+pub(super) fn Ids(Recommendations: &Value) -> Vec<String> {
 	Recommendations
 		.as_object()
 		.map(|Entries| {
@@ -48,8 +46,8 @@ pub(super) fn Ids(Recommendations:&Value) -> Vec<String> {
 
 #[cfg(test)]
 mod Test {
-	/// Identifier keys are read from a recommendation map; non-object values and
-	/// a missing map answer no identifiers.
+	/// Identifier keys are read from a recommendation map; non-object values
+	/// and a missing map answer no identifiers.
 	#[test]
 	fn reads_recommendation_identifiers() {
 		let Recommendations = json!({
@@ -59,10 +57,8 @@ mod Test {
 
 		assert_eq!(
 			super::Ids(&Recommendations),
-
 			vec![
 				"dbaeumer.vscode-eslint".to_string(),
-
 				"esbenp.prettier-vscode".to_string()
 			]
 		);

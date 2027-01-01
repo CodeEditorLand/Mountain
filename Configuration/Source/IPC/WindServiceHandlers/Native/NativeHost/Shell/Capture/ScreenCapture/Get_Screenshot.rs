@@ -3,12 +3,11 @@
 /// Captures the full screen or argument-0 rectangle and returns PNG bytes.
 ///
 /// Always returns `Ok`; failures and non-macOS hosts answer `null`.
-pub async fn Fn(Arguments:&[Value]) -> Result<Value, String> {
-
-	let mut Args:Vec<String> = vec!["-x".into(), "-t".into(), "png".into()];
+pub async fn Fn(Arguments: &[Value]) -> Result<Value, String> {
+	let mut Args: Vec<String> = vec!["-x".into(), "-t".into(), "png".into()];
 
 	if let Some(Rect) = Arguments.first().and_then(|Each| Each.as_object()) {
-		let Number = |Key:&str| -> f64 {
+		let Number = |Key: &str| -> f64 {
 			Rect.get(Key).and_then(Value::as_f64).unwrap_or(0.0)
 		};
 
@@ -20,7 +19,6 @@ pub async fn Fn(Arguments:&[Value]) -> Result<Value, String> {
 
 			Args.push(format!(
 				"{},{},{},{}",
-
 				X as i64, Y as i64, Width as i64, Height as i64
 			));
 		}

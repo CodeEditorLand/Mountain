@@ -1,6 +1,9 @@
 //! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Reactor::Test::DocumentSyncParity: test_document_sync_parity
 
-use std::{sync::Mutex, time::{SystemTime, UNIX_EPOCH}};
+use std::{
+	sync::Mutex,
+	time::{SystemTime, UNIX_EPOCH},
+};
 
 use serde_json::Value;
 
@@ -19,14 +22,13 @@ use crate::IPC::WindAdvancedSync::{
 
 #[test]
 fn test_document_sync_parity() {
-
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
 		.expect("tokio runtime");
 
 	Runtime.block_on(async {
-		let Now = |Offset:u64| {
+		let Now = |Offset: u64| {
 			SystemTime::now()
 				.duration_since(UNIX_EPOCH)
 				.unwrap_or_default()
@@ -36,45 +38,45 @@ fn test_document_sync_parity() {
 
 		let ZeroStatus = || {
 			SyncStatus {
-				conflicted_documents:0,
+				conflicted_documents: 0,
 
-				last_sync_duration_ms:0,
+				last_sync_duration_ms: 0,
 
-				offline_documents:0,
+				offline_documents: 0,
 
-				synced_documents:0,
+				synced_documents: 0,
 
-				total_documents:0,
+				total_documents: 0,
 			}
 		};
 
-		let Tracked = |ID:&str, State:SyncState, LastModified:u64| {
+		let Tracked = |ID: &str, State: SyncState, LastModified: u64| {
 			SynchronizedDocument {
-				content_hash:"old".to_string(),
+				content_hash: "old".to_string(),
 
-				document_id:ID.to_string(),
+				document_id: ID.to_string(),
 
-				file_path:format!("/tmp/{ID}.rs"),
+				file_path: format!("/tmp/{ID}.rs"),
 
-				last_modified:LastModified,
+				last_modified: LastModified,
 
-				sync_state:State,
+				sync_state: State,
 
-				version:2,
+				version: 2,
 			}
 		};
 
-		let Change = |ID:&str, ChangeID:&str| {
+		let Change = |ID: &str, ChangeID: &str| {
 			DocumentChange {
-				change_id:ChangeID.to_string(),
+				change_id: ChangeID.to_string(),
 
-				document_id:ID.to_string(),
+				document_id: ID.to_string(),
 
-				change_type:ChangeType::Update,
+				change_type: ChangeType::Update,
 
-				content:Some("content".to_string()),
+				content: Some("content".to_string()),
 
-				applied:false,
+				applied: false,
 			}
 		};
 
@@ -134,81 +136,65 @@ fn test_document_sync_parity() {
 		let NowSecs = Now(0);
 
 		let Seeded = DocumentSyncHandle::WithState(DocumentSynchronization {
-			last_sync_time:0,
+			last_sync_time: 0,
 
-			pending_changes:BBTreeMap::from([
+			pending_changes: BBTreeMap::from([
 				(
 					"old".to_string(),
-
 					vec![
-						DocumentChange { applied:false, ..Change("old", "c1") },
-
-						DocumentChange { applied:true, ..Change("old", "c2") },
+						DocumentChange {
+							applied: false,
+							..Change("old", "c1")
+						},
+						DocumentChange { applied: true, ..Change("old", "c2") },
 					],
 				),
-
 				("other".to_string(), vec![Change("other", "c3")]),
 			]),
 
-			sync_status:SyncStatus { last_sync_duration_ms:7, ..ZeroStatus() },
+			sync_status: SyncStatus {
+				last_sync_duration_ms: 7,
+				..ZeroStatus()
+			},
 
-			synchronized_documents:BBTreeMap::from([
+			synchronized_documents: BBTreeMap::from([
 				(
 					"recent".to_string(),
-
 					Tracked(
 						"recent",
-
 						SyncState::Modified,
-
 						NowSecs.saturating_sub(5),
 					),
 				),
-
 				(
 					"old".to_string(),
-
 					Tracked(
 						"old",
-
 						SyncState::Synced,
-
 						NowSecs.saturating_sub(100),
 					),
 				),
-
 				(
 					"conflicted".to_string(),
-
 					Tracked(
 						"conflicted",
-
 						SyncState::Conflicted,
-
 						NowSecs.saturating_sub(100),
 					),
 				),
-
 				(
 					"offline".to_string(),
-
 					Tracked(
 						"offline",
-
 						SyncState::Offline,
-
 						NowSecs.saturating_sub(100),
 					),
 				),
-
 				(
 					"modified".to_string(),
-
 					Tracked(
 						"modified",
-
 						SyncState::Modified,
-
 						NowSecs.saturating_sub(100),
 					),
 				),
@@ -221,7 +207,6 @@ fn test_document_sync_parity() {
 
 		assert!(
 			Recent.starts_with("Document recent was modified recently ("),
-
 			"{Recent}"
 		);
 
@@ -229,7 +214,6 @@ fn test_document_sync_parity() {
 
 		assert_eq!(
 			Seeded.CheckForConflicts(&Change("conflicted", "x")),
-
 			Err("Document conflicted is in conflicted state".to_string())
 		);
 
@@ -242,7 +226,7 @@ fn test_document_sync_parity() {
 
 		assert_eq!(Pending.len(), 3);
 
-		let OldPending:Vec<(&str, bool)> = Pending
+		let OldPending: Vec<(&str, bool)> = Pending
 			.iter()
 			.filter(|Change| Change.document_id == "old")
 			.map(|Change| (Change.change_id.as_str(), Change.applied))
@@ -274,9 +258,7 @@ fn test_document_sync_parity() {
 		Seeded
 			.RecordAppliedChange(
 				"old".to_string(),
-
 				"c1".to_string(),
-
 				Some("new-hash".to_string()),
 			)
 			.await;
@@ -309,9 +291,7 @@ fn test_document_sync_parity() {
 		Seeded
 			.RecordAppliedChange(
 				"modified".to_string(),
-
 				"missing".to_string(),
-
 				None,
 			)
 			.await;
@@ -333,9 +313,7 @@ fn test_document_sync_parity() {
 		Seeded
 			.RecordAppliedChange(
 				"unknown".to_string(),
-
 				"x".to_string(),
-
 				Some("hash".to_string()),
 			)
 			.await;
@@ -348,9 +326,7 @@ fn test_document_sync_parity() {
 		Seeded
 			.RecordAppliedChange(
 				"conflicted".to_string(),
-
 				"none".to_string(),
-
 				Some("fixed".to_string()),
 			)
 			.await;
@@ -370,20 +346,18 @@ fn test_document_sync_parity() {
 		// ---- SyncTick (5 s task command) -------------------------------
 		let TickHandle =
 			DocumentSyncHandle::WithState(DocumentSynchronization {
-				last_sync_time:0,
+				last_sync_time: 0,
 
-				pending_changes:BBTreeMap::new(),
+				pending_changes: BBTreeMap::new(),
 
-				sync_status:SyncStatus {
-					last_sync_duration_ms:99,
+				sync_status: SyncStatus {
+					last_sync_duration_ms: 99,
 					..ZeroStatus()
 				},
 
-				synchronized_documents:BBTreeMap::from([
+				synchronized_documents: BBTreeMap::from([
 					("m".to_string(), Tracked("m", SyncState::Modified, 1)),
-
 					("s".to_string(), Tracked("s", SyncState::Synced, 1)),
-
 					("c".to_string(), Tracked("c", SyncState::Conflicted, 1)),
 				]),
 			});
@@ -432,7 +406,6 @@ fn test_document_sync_parity() {
 		// The tick does not change any document's sync state.
 		assert_eq!(
 			TickSnapshot.synchronized_documents.get("m").expect("m").sync_state,
-
 			SyncState::Modified
 		);
 
@@ -461,12 +434,12 @@ fn test_document_sync_parity() {
 		assert_eq!(NoModified.SyncStatus().total_documents, 0);
 
 		// ---- SyncOnce wrapper: event name, re-entrancy, rejection ------
-		let Emitted:Mutex<Vec<(String, Value)>> = Mutex::new(Vec::new());
+		let Emitted: Mutex<Vec<(String, Value)>> = Mutex::new(Vec::new());
 
 		let Listener = TickHandle.clone();
 
 		assert_eq!(
-			SyncOnce(&TickHandle, |Event, Payload:Value| {
+			SyncOnce(&TickHandle, |Event, Payload: Value| {
 				// The emit runs after the actor reply, so a listener that reads
 				// the handle synchronously cannot deadlock.
 				let Reentered =
@@ -482,7 +455,6 @@ fn test_document_sync_parity() {
 				true
 			})
 			.await,
-
 			1
 		);
 
@@ -498,7 +470,7 @@ fn test_document_sync_parity() {
 
 		// A rejected emit returns 0 even though the tick updated state.
 		let Rejected =
-			SyncOnce(&TickHandle, |_Event, _Payload:Value| false).await;
+			SyncOnce(&TickHandle, |_Event, _Payload: Value| false).await;
 
 		assert_eq!(Rejected, 0);
 	});

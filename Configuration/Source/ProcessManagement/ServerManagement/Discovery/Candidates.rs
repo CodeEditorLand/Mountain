@@ -10,20 +10,19 @@
 //! - Returns candidates without checking existence.
 
 /// Candidate `serve.js` paths in probe order (resource, exe-relative, cwd).
-pub fn Fn(ApplicationHandle:Option<&AppHandle>) -> Vec<PathBuf> {
-
-	let mut Candidates:Vec<PathBuf> = Vec::new();
+pub fn Fn(ApplicationHandle: Option<&AppHandle>) -> Vec<PathBuf> {
+	let mut Candidates: Vec<PathBuf> = Vec::new();
 
 	// 1) Tauri bundled resource:
 	//    Resources/Server/Target/Microsoft/VSCode/serve.js
 	if let Some(ApplicationHandle) = ApplicationHandle {
 		if let Ok(Path) = {
-			let Eliminated:PathResolver<Wry> = ApplicationHandle.path().clone();
+			let Eliminated: PathResolver<Wry> =
+				ApplicationHandle.path().clone();
 
 			Eliminated
 		}
 		.resolve(ServerServeProbe::Const, BaseDirectory::Resource)
-
 		{
 			Candidates.push(Path);
 		}

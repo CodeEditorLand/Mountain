@@ -22,14 +22,12 @@
 /// checks run, but no `Value` tree or string keys are allocated for an
 /// argument payload whose contents are never read.
 #[cfg(feature = "Surface_Generated")]
-pub fn Fn(Args:&str) -> Result<String, String> {
-
+pub fn Fn(Args: &str) -> Result<String, String> {
 	serde_json::from_str::<serde::de::IgnoredAny>(Args)
 		.map_err(|Error| format!("Invalid_Args:{}", Error))?;
 
 	Ok(crate::RPC::Family::Resolve::Fn(
 		super::Contract::SHAPE::Const,
-
 		super::Contract::METHOD::Const,
 	))
 }

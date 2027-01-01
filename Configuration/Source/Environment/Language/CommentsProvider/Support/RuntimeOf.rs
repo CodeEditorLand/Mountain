@@ -2,9 +2,8 @@
 
 /// Returns the managed `ApplicationRunTime`, or `None` when it is absent.
 pub(crate) fn Fn(
-	Environment:&MountainEnvironment,
+	Environment: &MountainEnvironment,
 ) -> Option<Arc<ApplicationRunTime>> {
-
 	Environment
 		.ApplicationHandle
 		.try_state::<Arc<ApplicationRunTime>>()

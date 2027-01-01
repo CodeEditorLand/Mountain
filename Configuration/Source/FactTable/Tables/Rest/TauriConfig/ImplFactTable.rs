@@ -1,8 +1,9 @@
 //! # LibraryMountain::FactTable::Tables::Rest::TauriConfig::ImplFactTable
 
-impl crate::FactTable::Contract::Trait::FactTableContract for super::TauriConfiguration {
-
-	const NAME:&'static str = "TauriConfig";
+impl crate::FactTable::Contract::Trait::FactTableContract
+	for super::TauriConfiguration
+{
+	const NAME: &'static str = "TauriConfig";
 
 	type Row = crate::FactTable::Shapes::Constant_Row::ShapesConstant_Row;
 

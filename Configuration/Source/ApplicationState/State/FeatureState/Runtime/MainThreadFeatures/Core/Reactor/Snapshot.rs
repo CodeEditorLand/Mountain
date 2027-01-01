@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `ReactorSnapshotTypeType`: ordered map from registry key to a shared immutable JSON value.
+//! - `ReactorSnapshotTypeType`: ordered map from registry key to a shared
+//!   immutable JSON value.
 //! - Keys stay in ascending key order, matching the default `BBTreeMap`
 //!   iteration order used by `Keys` and `Values`.
 //! - Values are `Arc`-shared so a new snapshot shares every untouched entry

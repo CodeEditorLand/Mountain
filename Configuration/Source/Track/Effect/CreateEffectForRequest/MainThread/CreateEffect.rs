@@ -8,16 +8,16 @@
 //! - MUST answer awaited calls with a typed result rather than an unknown
 //!   method error: every method claimed for `MainThread` is either refused by
 //!   the generated ownership gate before dispatch (a row with
-//!   `MountainForward=false`), handled by the two remaining live family
-//!   modules (`MainThreadTesting::cancelExtensionTestRun` and
+//!   `MountainForward=false`), handled by the two remaining live family modules
+//!   (`MainThreadTesting::cancelExtensionTestRun` and
 //!   `MainThreadLanguageModels::startAISettingsSearch`), or delegated to
 //!   `LanguageFeatures::CreateSupportEffect::Fn` (mechanism: family predicates
 //!   and the `match` arms below).
 //! - MUST consult the live family modules before the fallback match, in this
 //!   order: `Families::MainThreadTesting` and
-//!   `Families::MainThreadLanguageModels`. They keep the testing cancel
-//!   command and the AI settings-search trigger reachable; their state stays
-//!   in `ApplicationState.Feature.MainThread`.
+//!   `Families::MainThreadLanguageModels`. They keep the testing cancel command
+//!   and the AI settings-search trigger reachable; their state stays in
+//!   `ApplicationState.Feature.MainThread`.
 //! - Refuses a method outside the claimed set with `None` (mechanism: `match`
 //!   fall-through).
 //!
@@ -44,12 +44,11 @@
 ///
 /// Returns `Err(String)` only when a delegated language-feature support
 /// handler reports a failure; all other arms return a typed fallback.
-pub fn Fn<R:Runtime>(
-	MethodName:&str,
+pub fn Fn<R: Runtime>(
+	MethodName: &str,
 
-	Parameters:Value,
+	Parameters: Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	// Stateful families are consulted before the fallback match. Each family
 	// owns a disjoint set of method names, so the first `Matches` hit answers.
 	if Families::MainThreadTesting::Matches::Fn(MethodName) {
@@ -123,9 +122,7 @@ pub fn Fn<R:Runtime>(
 }
 
 use serde_json::Value;
-
 use tauri::Runtime;
 
 use crate::Track::Effect::MappedEffectType::MappedEffect::MappedEffectTypeMappedEffect as MappedEffect;
-
 use super::Families;

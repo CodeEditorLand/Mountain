@@ -14,12 +14,11 @@
 
 /// Builds the effect for a `grove:*` method, or returns `None` when not
 /// matched.
-pub fn Fn<R:Runtime>(
-	MethodName:&str,
+pub fn Fn<R: Runtime>(
+	MethodName: &str,
 
-	Parameters:Value,
+	Parameters: Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	if !super::Matches::Fn(MethodName) {
 		return None;
 	}
@@ -39,7 +38,6 @@ pub fn Fn<R:Runtime>(
 }
 
 use serde_json::Value;
-
 use tauri::Runtime;
 
 use crate::Track::Effect::MappedEffectType::MappedEffect::MappedEffectTypeMappedEffect as MappedEffect;

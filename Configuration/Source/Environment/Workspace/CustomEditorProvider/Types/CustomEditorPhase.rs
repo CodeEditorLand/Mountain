@@ -3,7 +3,6 @@
 /// Lifecycle phase of one custom editor document.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum TypesCustomEditorPhase {
-
 	/// A provider is registered and a document was opened for it.
 	ResourceOpened,
 
@@ -41,17 +40,12 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
-
 use url::Url;
 
 use super::super::super::super::MountainEnvironment::MountainEnvironment;
-
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::DocumentCustomDocumentStateDTO as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,

@@ -3,11 +3,7 @@
 /// Whether `Key` is the stock renderer's workspace-trust storage key
 /// (`content.trust.model.key`), whose value is the renderer's
 /// `IWorkspaceTrustInfo` JSON text.
-pub(crate) fn Fn(Key:&str) -> bool {
-
-	Key == WorkspaceTrustMementoKey
-}
-
+pub(crate) fn Fn(Key: &str) -> bool { Key == WorkspaceTrustMementoKey }
 
 use std::{path::PathBuf, sync::{
 		Arc,

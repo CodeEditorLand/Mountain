@@ -32,33 +32,29 @@
 //!   `unwrap_or(false)` fallback).
 
 use tonic::{Response, Status};
-
 use Vine::Generated::GenericResponse;
 
 use super::{
 	Classify::{Classification, Kind},
 	Observe::Outcome,
 };
-
 use crate::RPC::CocoonService::Protocol::GenericRequest::FileSystem::Err as ErrResponse;
 
 /// Classify one inbound request for callers that want the facts before
 /// dispatch.
-pub fn Classify(method:&str, explicit_route:bool) -> Classification {
-
+pub fn Classify(method: &str, explicit_route: bool) -> Classification {
 	super::Classify::Request(method, explicit_route)
 }
 
 /// Observe one finished request and guarantee a structured error instead of a
 /// silent null/empty success for unknown or generated-gap methods.
 pub fn Finish(
-	method:&str,
+	method: &str,
 
-	explicit_route:bool,
+	explicit_route: bool,
 
-	response:Response<GenericResponse>,
+	response: Response<GenericResponse>,
 ) -> Response<GenericResponse> {
-
 	let classification = super::Classify::Request(method, explicit_route);
 
 	let inner = response.get_ref();
@@ -84,17 +80,13 @@ pub fn Finish(
 	if inner.result.is_empty() {
 		super::Observe::Shared().RecordRequest(
 			method,
-
 			classification,
-
 			Outcome::Failed,
 		);
 
 		return ErrResponse::Fn(
 			request_id,
-
 			-32000,
-
 			format!("Method '{}' produced an empty response", method),
 		);
 	}
@@ -107,9 +99,7 @@ pub fn Finish(
 			Hosted::Boundary::Decode::Fn(Text, &Limit).ok()
 		})
 		.is_some_and(|value| value.is_null())
-
 		&& matches!(classification.kind, Kind::Unknown | Kind::Gap)
-
 	{
 		let outcome = if classification.kind == Kind::Gap {
 			Outcome::Gap
@@ -121,18 +111,14 @@ pub fn Finish(
 
 		return ErrResponse::Fn(
 			request_id,
-
 			-32601,
-
 			format!("Method '{}' not found", method),
 		);
 	}
 
 	super::Observe::Shared().RecordRequest(
 		method,
-
 		classification,
-
 		Outcome::Delivered,
 	);
 
@@ -141,13 +127,12 @@ pub fn Finish(
 
 /// Observe a request result that may already be a gRPC `Status` error.
 pub fn FinishResult(
-	method:&str,
+	method: &str,
 
-	explicit_route:bool,
+	explicit_route: bool,
 
-	result:Result<Response<GenericResponse>, Status>,
+	result: Result<Response<GenericResponse>, Status>,
 ) -> Result<Response<GenericResponse>, Status> {
-
 	match result {
 		Ok(response) => Ok(Finish(method, explicit_route, response)),
 
@@ -157,9 +142,7 @@ pub fn FinishResult(
 
 			super::Observe::Shared().RecordRequest(
 				method,
-
 				classification,
-
 				Outcome::Failed,
 			);
 
@@ -169,7 +152,6 @@ pub fn FinishResult(
 }
 
 /// Build the crate's existing structured `-32000` error frame.
-pub fn Failure(request_id:u64, message:String) -> Response<GenericResponse> {
-
+pub fn Failure(request_id: u64, message: String) -> Response<GenericResponse> {
 	ErrResponse::Fn(request_id, -32000, message)
 }

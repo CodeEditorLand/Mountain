@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -11,23 +10,21 @@ fn Fn() {
 	Runtime.block_on(async {
 		let State = DiagnosticsState::default();
 
-		let Marker = |Message:&str| {
+		let Marker = |Message: &str| {
 			MarkerDataDTO {
-				Severity:4,
-				Message:Message.to_string(),
+				Severity: 4,
+				Message: Message.to_string(),
 				..Default::default()
 			}
 		};
 
 		let OwnerA = BBTreeMap::from([
 			("file:///shared.rs".to_string(), vec![Marker("a-shared")]),
-
 			("file:///a.rs".to_string(), vec![Marker("a-only")]),
 		]);
 
 		let OwnerB = BBTreeMap::from([(
 			"file:///shared.rs".to_string(),
-
 			vec![Marker("b-shared")],
 		)]);
 
@@ -38,14 +35,12 @@ fn Fn() {
 		assert_eq!(
 			State.GetByOwnerAndResource("owner-a", "file:///shared.rs")[0]
 				.Message,
-
 			"a-shared"
 		);
 
 		assert_eq!(
 			State.GetByOwnerAndResource("owner-b", "file:///shared.rs")[0]
 				.Message,
-
 			"b-shared"
 		);
 
@@ -65,7 +60,6 @@ fn Fn() {
 
 		assert_eq!(
 			State.GetByOwnerAndResource("owner-a", "file:///a.rs")[0].Message,
-
 			"a-only"
 		);
 
@@ -75,10 +69,8 @@ fn Fn() {
 		State
 			.SetByOwner(
 				"owner-a".to_string(),
-
 				BBTreeMap::from([(
 					"file:///fresh.rs".to_string(),
-
 					vec![Marker("fresh")],
 				)]),
 			)
@@ -91,7 +83,6 @@ fn Fn() {
 		assert_eq!(
 			State.GetByOwnerAndResource("owner-a", "file:///fresh.rs")[0]
 				.Message,
-
 			"fresh"
 		);
 
@@ -130,9 +121,7 @@ fn Fn() {
 	});
 }
 
-
 use Common::Contract::Diagnostic::DTO::MarkerData::DTOMarkerData as MarkerDataDTO;
+use bbtree::unsync::BBTreeMap;
 
 use crate::ApplicationState::State::FeatureState::Diagnostics::Diagnostics::DiagnosticsDiagnostics as DiagnosticsState;
-
-use bbtree::unsync::BBTreeMap;

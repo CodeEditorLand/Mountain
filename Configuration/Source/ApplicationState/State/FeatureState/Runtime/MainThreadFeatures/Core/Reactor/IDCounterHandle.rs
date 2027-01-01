@@ -6,13 +6,12 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
-
 use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
 
 use super::{IDCounterCommand::Command, IDCounterReactor::IDCounterReactor};
 
 /// Bounded capacity of one counter actor's command mailbox.
-pub(super) const CommandCapacity:usize = 64;
+pub(super) const CommandCapacity: usize = 64;
 
 /// Cheaply cloneable handle to one MainThread ID counter reactor.
 ///
@@ -21,40 +20,37 @@ pub(super) const CommandCapacity:usize = 64;
 /// synchronously; `Next` is the typed async write returning the minted value.
 #[derive(Clone)]
 pub struct Handle {
-
 	/// Latest immutable counter snapshot.
-	Snapshot:Latest<Arc<u64>>,
+	Snapshot: Latest<Arc<u64>>,
 
 	/// Handle to the started actor. Shared across clones through `Arc` so
 	/// concurrent first writes initialize it exactly once.
-	Actor:Arc<OnceCell<ReactorHandle<Command>>>,
+	Actor: Arc<OnceCell<ReactorHandle<Command>>>,
 
 	/// Async gate that orders `Next` commands issued through this handle (and
 	/// its clones). Never taken by readers.
-	WriteGate:Arc<AsyncMutex<()>>,
+	WriteGate: Arc<AsyncMutex<()>>,
 }
 
 impl Default for Handle {
-
 	/// A default counter starts at zero, matching the default
 	/// `Core::IDCounter::CoreIDCounterRow` (`AtomicU64::default()`).
 	fn default() -> Self { Self::new(0) }
 }
 
 impl Handle {
-
 	/// Creates a counter starting at `Start`.
 	///
 	/// Outside a Tokio runtime this spawns nothing, so it is safe to call from
 	/// synchronous tests and `Default`; the actor starts lazily on the first
 	/// async `Next`. Inside a Tokio runtime the actor starts immediately.
-	pub fn new(Start:u64) -> Self {
+	pub fn new(Start: u64) -> Self {
 		let Handle = Self {
-			Snapshot:Latest::new(Arc::new(Start)),
+			Snapshot: Latest::new(Arc::new(Start)),
 
-			Actor:Arc::new(OnceCell::new()),
+			Actor: Arc::new(OnceCell::new()),
 
-			WriteGate:Arc::new(AsyncMutex::new(())),
+			WriteGate: Arc::new(AsyncMutex::new(())),
 		};
 
 		Handle.EnsureActorSync();
@@ -99,13 +95,10 @@ impl Handle {
 
 					Arc::clone(&*Snapshot)
 				},
-
 				ActorSnapshot,
 			),
-
 			CommandCapacity,
-
-			|_Event:()| {},
+			|_Event: ()| {},
 		);
 
 		let _ = self.Actor.set(Actor);
@@ -119,7 +112,7 @@ impl Handle {
 	async fn Dispatch<R>(
 		&self,
 
-		Build:impl FnOnce(oneshot::Sender<R>) -> Command,
+		Build: impl FnOnce(oneshot::Sender<R>) -> Command,
 	) -> Option<R>
 	where
 		R: Send + 'static, {
@@ -132,7 +125,6 @@ impl Handle {
 		if Actor.send(Build(Reply)).await.is_err() {
 			dev_log!(
 				"mainthread",
-
 				"warn: [MainThreadFeatures] ID counter reactor is not \
 				 accepting commands; write skipped"
 			);
@@ -159,10 +151,8 @@ impl Handle {
 
 					let (Actor, _Task) = spawn(
 						IDCounterReactor::new(Initial, self.Snapshot.clone()),
-
 						CommandCapacity,
-
-						|_Event:()| {},
+						|_Event: ()| {},
 					);
 
 					Actor

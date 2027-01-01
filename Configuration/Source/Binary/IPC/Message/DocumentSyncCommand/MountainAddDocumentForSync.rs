@@ -19,11 +19,10 @@
 /// string, or if registration fails.
 #[tauri::command]
 pub async fn MountainAddDocumentForSync(
-	app_handle:AppHandle,
+	app_handle: AppHandle,
 
-	document_data:Value,
+	document_data: Value,
 ) -> Result<Value, String> {
-
 	crate::IPC::WindAdvancedSync::Commands::MountainAddDocumentForSync::mountain_add_document_for_sync(
 		app_handle,
 
@@ -69,7 +68,6 @@ pub async fn MountainAddDocumentForSync(
 }
 
 use serde_json::Value;
-
 use tauri::AppHandle;
 
 use crate::dev_log;

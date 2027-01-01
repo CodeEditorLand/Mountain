@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `StateRegistryType`: correlation id -> admitted request. Cloned out of the managed IPC
-//!   server so a dispatch task can hold it without borrowing Tauri state across
-//!   an await.
+//! - `StateRegistryType`: correlation id -> admitted request. Cloned out of the
+//!   managed IPC server so a dispatch task can hold it without borrowing Tauri
+//!   state across an await.
 //!
 //! ## Limits
 //!

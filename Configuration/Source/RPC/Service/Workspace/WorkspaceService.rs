@@ -18,9 +18,8 @@
 
 /// File-and-workspace RPC service handle.
 pub struct WorkspaceWorkspaceService {
-
 	/// Optional workspace root directory.
-	workspace_root:Option<PathBuf>,
+	workspace_root: Option<PathBuf>,
 }
 
 pub mod New;

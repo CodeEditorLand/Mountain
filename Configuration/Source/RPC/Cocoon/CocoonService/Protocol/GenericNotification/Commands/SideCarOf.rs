@@ -12,8 +12,7 @@
 //!   falls back to `"cocoon-main"`.
 
 /// Returns the owning sidecar identifier for a command notification.
-pub(super) fn Fn(Params:&Value) -> String {
-
+pub(super) fn Fn(Params: &Value) -> String {
 	let ExtensionID =
 		Params.get("extensionId").and_then(Value::as_str).unwrap_or("");
 
@@ -31,7 +30,6 @@ mod Test {
 	fn Defaults_Missing_Or_Empty_Extension_To_Cocoon_Main() {
 		assert_eq!(
 			super::Fn(&json!({ "id": "workbench.action.files.save" })),
-
 			"cocoon-main"
 		);
 
@@ -41,7 +39,6 @@ mod Test {
 
 		assert_eq!(
 			super::Fn(&json!({ "extensionId": "publisher.extension" })),
-
 			"publisher.extension"
 		);
 

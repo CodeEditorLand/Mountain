@@ -5,17 +5,16 @@
 /// scope and per-owner quotas, mutates the live map, queues one debounced
 /// write and emits the change event.
 pub(crate) async fn Fn(
-	env:&MountainEnvironment,
+	env: &MountainEnvironment,
 
-	IsGlobalScope:bool,
+	IsGlobalScope: bool,
 
-	Key:String,
+	Key: String,
 
-	ValueToSet:Option<Value>,
+	ValueToSet: Option<Value>,
 
-	ExpiresAt:Option<u64>,
+	ExpiresAt: Option<u64>,
 ) -> Result<(), Error_Common::ErrorCommon> {
-
 	let ScopeName = if IsGlobalScope { "Global" } else { "Workspace" };
 
 	// Per-key updates fire at every workbench state change (sidebar view
@@ -27,11 +26,8 @@ pub(crate) async fn Fn(
 	} else {
 		dev_log!(
 			"storage-verbose",
-
 			"[StorageProvider] Updating value in {} scope for key: {}",
-
 			ScopeName,
-
 			Key
 		);
 	}
@@ -44,8 +40,9 @@ pub(crate) async fn Fn(
 	if let Some(ref Value) = ValueToSet {
 		if EncodedSize(Value) > MaximumValueBytes {
 			return Err(Error_Common::ErrorCommon::InvalidArgument {
-				ArgumentName:"ValueToSet".into(),
-				Reason:"Value size exceeds maximum allowed size of 10MB".into(),
+				ArgumentName: "ValueToSet".into(),
+				Reason: "Value size exceeds maximum allowed size of 10MB"
+					.into(),
 			});
 		}
 	}
@@ -87,11 +84,8 @@ pub(crate) async fn Fn(
 
 	CheckSingleWriteQuota(
 		&StorageMap,
-
 		&Key,
-
 		StoredValue.as_ref(),
-
 		"ValueToSet",
 	)?;
 
@@ -121,13 +115,9 @@ pub(crate) async fn Fn(
 
 	EmitStorageChanged(
 		env,
-
 		IsGlobalScope,
-
 		Some(Key.as_str()),
-
 		Deleted,
-
 		if Deleted { None } else { ValueToSet.as_ref() },
 	);
 
@@ -138,30 +128,29 @@ pub(crate) async fn Fn(
 	Ok(())
 }
 
-use std::{io::{Read, Write}, path::PathBuf, sync::{
+use std::{
+	io::{Read, Write},
+	path::PathBuf,
+	sync::{
 		Arc,
 		Mutex,
 		OnceLock,
 		atomic::{AtomicBool, AtomicU64, Ordering},
-	}, time::{SystemTime, UNIX_EPOCH}};
+	},
+	time::{SystemTime, UNIX_EPOCH},
+};
 
 use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
-
 use Common::{
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Storage,
 	Storage::Provider::StorageProviderTrait as _,
 };
-
 use async_trait::async_trait;
-
 use flate2::{Compression, read::GzDecoder, write::GzEncoder};
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use tokio::fs;
 
 use super::{
@@ -178,6 +167,4 @@ use super::{
 	EmitStorageChanged::Fn as EmitStorageChanged,
 	NotifyExtHostStorageValue::Fn as NotifyExtHostStorageValue,
 };
-
 use crate::dev_log;
-

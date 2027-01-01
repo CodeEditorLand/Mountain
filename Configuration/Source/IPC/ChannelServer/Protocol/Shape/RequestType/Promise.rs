@@ -1,2 +1,2 @@
 /// `call` request.
-pub const Const:i64 = 100;
+pub const Const: i64 = 100;

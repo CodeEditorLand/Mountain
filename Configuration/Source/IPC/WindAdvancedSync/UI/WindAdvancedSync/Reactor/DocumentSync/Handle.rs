@@ -6,13 +6,10 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
-
 use serde_json::Value;
-
 use tokio::sync::{OnceCell, oneshot};
 
 use super::{Command::Command, DocumentSyncReactor::DocumentSyncReactor};
-
 use crate::{
 	IPC::WindAdvancedSync::Document::{
 		DocumentChange::DocumentDocumentChange as DocumentChange,
@@ -24,7 +21,7 @@ use crate::{
 };
 
 /// Bounded capacity of the document-sync reactor's command mailbox.
-pub(super) const CommandCapacity:usize = 64;
+pub(super) const CommandCapacity: usize = 64;
 
 /// Cheaply cloneable handle to the document-sync reactor.
 ///
@@ -34,17 +31,15 @@ pub(super) const CommandCapacity:usize = 64;
 /// `Arc<DocumentSynchronization>`.
 #[derive(Clone)]
 pub struct Handle {
-
 	/// Latest immutable snapshot of the document-sync aggregate.
-	Snapshot:Latest<Arc<DocumentSynchronization>>,
+	Snapshot: Latest<Arc<DocumentSynchronization>>,
 
 	/// Handle to the lazily started actor. Shared across clones through `Arc`
 	/// so concurrent first commands initialize it exactly once.
-	Actor:Arc<OnceCell<ReactorHandle<Command>>>,
+	Actor: Arc<OnceCell<ReactorHandle<Command>>>,
 }
 
 impl Handle {
-
 	/// Creates a handle whose snapshot is the empty document-sync aggregate:
 	/// no documents, no pending changes, zeroed status and `last_sync_time`.
 	///
@@ -53,34 +48,34 @@ impl Handle {
 	/// the first command.
 	pub fn new() -> Self {
 		Self::WithState(DocumentSynchronization {
-			last_sync_time:0,
+			last_sync_time: 0,
 
-			pending_changes:BBTreeMap::new(),
+			pending_changes: BBTreeMap::new(),
 
-			sync_status:SyncStatus {
-				conflicted_documents:0,
+			sync_status: SyncStatus {
+				conflicted_documents: 0,
 
-				last_sync_duration_ms:0,
+				last_sync_duration_ms: 0,
 
-				offline_documents:0,
+				offline_documents: 0,
 
-				synced_documents:0,
+				synced_documents: 0,
 
-				total_documents:0,
+				total_documents: 0,
 			},
 
-			synchronized_documents:BBTreeMap::new(),
+			synchronized_documents: BBTreeMap::new(),
 		})
 	}
 
 	/// Creates a handle whose snapshot is `Initial`.
 	///
 	/// Does not spawn a task; the actor starts lazily on the first command.
-	pub(crate) fn WithState(Initial:DocumentSynchronization) -> Self {
+	pub(crate) fn WithState(Initial: DocumentSynchronization) -> Self {
 		Self {
-			Snapshot:Latest::new(Arc::new(Initial)),
+			Snapshot: Latest::new(Arc::new(Initial)),
 
-			Actor:Arc::new(OnceCell::new()),
+			Actor: Arc::new(OnceCell::new()),
 		}
 	}
 
@@ -91,12 +86,12 @@ impl Handle {
 	pub fn Read<R>(
 		&self,
 
-		Access:impl FnOnce(&DocumentSynchronization) -> R,
+		Access: impl FnOnce(&DocumentSynchronization) -> R,
 	) -> R {
 		let Snapshot = self.Snapshot.borrow();
 
 		Access({
-			let Eliminated:&DocumentSynchronization = &**Snapshot;
+			let Eliminated: &DocumentSynchronization = &**Snapshot;
 
 			Eliminated
 		})
@@ -130,7 +125,7 @@ impl Handle {
 	pub(crate) fn CheckForConflicts(
 		&self,
 
-		change:&DocumentChange,
+		change: &DocumentChange,
 	) -> Result<(), String> {
 		self.Read(|State| {
 			match State.synchronized_documents.get(&change.document_id) {
@@ -142,9 +137,7 @@ impl Handle {
 					if current_time - document.last_modified < 10 {
 						return Err(format!(
 							"Document {} was modified recently ({}s ago)",
-
 							document.document_id,
-
 							current_time - document.last_modified
 						));
 					}
@@ -153,7 +146,6 @@ impl Handle {
 					if matches!(document.sync_state, SyncState::Conflicted) {
 						return Err(format!(
 							"Document {} is in conflicted state",
-
 							document.document_id
 						));
 					}
@@ -170,9 +162,9 @@ impl Handle {
 	pub(crate) async fn AddDocument(
 		&self,
 
-		document_id:String,
+		document_id: String,
 
-		file_path:String,
+		file_path: String,
 	) {
 		let _ = self
 			.Request::<()>(|reply| {
@@ -185,11 +177,11 @@ impl Handle {
 	pub(crate) async fn RecordAppliedChange(
 		&self,
 
-		document_id:String,
+		document_id: String,
 
-		change_id:String,
+		change_id: String,
 
-		content_hash:Option<String>,
+		content_hash: Option<String>,
 	) {
 		let _ = self
 			.Request::<()>(|reply| {
@@ -230,7 +222,7 @@ impl Handle {
 	async fn Request<T>(
 		&self,
 
-		Build:impl FnOnce(oneshot::Sender<T>) -> Command,
+		Build: impl FnOnce(oneshot::Sender<T>) -> Command,
 	) -> Option<T> {
 		let Actor = self.Actor().await;
 
@@ -239,7 +231,6 @@ impl Handle {
 		if Actor.send(Build(Reply)).await.is_err() {
 			dev_log!(
 				"ipc",
-
 				"warn: [WindAdvancedSync] Document sync reactor is not \
 				 accepting commands; write skipped"
 			);
@@ -264,13 +255,10 @@ impl Handle {
 					let (Actor, _Task) = spawn(
 						DocumentSyncReactor::new(
 							Initial,
-
 							self.Snapshot.clone(),
 						),
-
 						CommandCapacity,
-
-						|_Event:()| {},
+						|_Event: ()| {},
 					);
 
 					Actor

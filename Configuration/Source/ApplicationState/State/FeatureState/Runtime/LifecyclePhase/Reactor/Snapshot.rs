@@ -11,19 +11,16 @@ use crate::{
 /// borrow the latest published `Arc<Snapshot>` and read the phase number.
 #[derive(Clone, Copy)]
 pub struct Snapshot {
-
 	/// Current lifecycle phase.
-	pub Phase:Phase,
+	pub Phase: Phase,
 }
 
 impl Snapshot {
-
 	/// Creates a snapshot holding `Phase`.
-	pub fn new(Phase:Phase) -> Self { Self { Phase } }
+	pub fn new(Phase: Phase) -> Self { Self { Phase } }
 }
 
 impl Default for Snapshot {
-
 	/// A snapshot at the initial `Starting` phase.
 	fn default() -> Self { Self::new(Starting) }
 }

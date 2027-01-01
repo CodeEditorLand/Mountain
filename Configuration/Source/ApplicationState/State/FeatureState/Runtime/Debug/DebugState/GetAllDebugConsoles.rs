@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl DebugDebugStateRow {
-
 	/// Returns every recorded debug console snapshot.
 	pub fn GetAllDebugConsoles(&self) -> Vec<serde_json::Value> {
 		self.DebugConsoles
@@ -14,7 +13,6 @@ impl DebugDebugStateRow {
 
 #[cfg(feature = "ReactorDebug")]
 impl DebugDebugStateRow {
-
 	/// Returns every recorded debug console snapshot.
 	pub fn GetAllDebugConsoles(&self) -> Vec<serde_json::Value> {
 		self.Sessions
@@ -23,9 +21,9 @@ impl DebugDebugStateRow {
 }
 
 use std::sync::{
-		Arc,
-		atomic::{AtomicU64, Ordering},
-	};
+	Arc,
+	atomic::{AtomicU64, Ordering},
+};
 
 use parking_lot::Mutex;
 

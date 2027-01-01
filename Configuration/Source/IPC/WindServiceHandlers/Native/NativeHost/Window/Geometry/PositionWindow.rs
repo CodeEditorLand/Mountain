@@ -20,11 +20,10 @@
 ///
 /// Always returns `Ok(Value::Null)`.
 pub fn Fn(
-	ApplicationHandle:&AppHandle,
+	ApplicationHandle: &AppHandle,
 
-	Arguments:&[Value],
+	Arguments: &[Value],
 ) -> Result<Value, String> {
-
 	match Arguments.first() {
 		Some(Rect) => {
 			let X = M!(Rect |> Key("x") |> Signed |> Default) as i32;
@@ -38,12 +37,12 @@ pub fn Fn(
 			match ApplicationHandle.get_webview_window("main") {
 				Some(Window) => {
 					let _ = Window.set_position(tauri::Position::Physical(
-						tauri::PhysicalPosition { x:X, y:Y },
+						tauri::PhysicalPosition { x: X, y: Y },
 					));
 
 					if W > 0 && H > 0 {
 						let _ = Window.set_size(tauri::Size::Physical(
-							tauri::PhysicalSize { height:H, width:W },
+							tauri::PhysicalSize { height: H, width: W },
 						));
 					}
 				},
@@ -63,5 +62,4 @@ pub fn Fn(
 }
 
 use serde_json::Value;
-
 use tauri::{AppHandle, Manager};

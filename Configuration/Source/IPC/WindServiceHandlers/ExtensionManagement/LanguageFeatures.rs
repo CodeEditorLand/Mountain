@@ -6,16 +6,17 @@
 //!   `language:prepareRename` channels, the `language:prepare*Hierarchy` /
 //!   `language:provide*Hierarchy*` traversal channels, and the lifecycle
 //!   resolve/release channels that Sky's Monaco language-feature providers
-//!   call; `language:cancelRequest` stays with its own dispatch arm and
-//!   reads the payload's `requestId` key, matching what Sky sends and what
+//!   call; `language:cancelRequest` stays with its own dispatch arm and reads
+//!   the payload's `requestId` key, matching what Sky sends and what
 //!   `Payload::RequestIDOf` binds around every provider forward.
 //! - `Route(<RunTime>, <Command>, <Arguments>) -> Result<Value, String>`: reads
 //!   the single object payload from `Arguments[0]`, resolves `uri` and
 //!   `position` (`{line, character}` is zero-based, `{lineNumber, column}` is
-//!   1-based) into the zero-based `Position::DTOPosition` DTO, and forwards to the
-//!   matching `Environment::LanguageFeatureProvider` method. The FeatureMethods
-//!   layer converts the DTO to the extension host's 1-based wire position; the
-//!   raw forwards build that wire shape themselves through `WirePosition`.
+//!   1-based) into the zero-based `Position::DTOPosition` DTO, and forwards to
+//!   the matching `Environment::LanguageFeatureProvider` method. The
+//!   FeatureMethods layer converts the DTO to the extension host's 1-based wire
+//!   position; the raw forwards build that wire shape themselves through
+//!   `WirePosition`.
 //! - `MUST` route `language:provideCompletions`, `language:provideHover`,
 //!   `language:provideDefinition`, `language:provideTypeDefinition`,
 //!   `language:provideDeclaration`, `language:provideImplementation`,
@@ -40,8 +41,9 @@
 //! - `MUST` route `language:provideColorPresentations`,
 //!   `language:provideMultiDocumentHighlights`,
 //!   `language:provideDocumentOnDropEdits`, `language:prepareDocumentPaste` and
-//!   `language:providePasteEdits` to the matching `Registry::ContractRegistryTrait` method; the
-//!   drop/paste payloads default a missing `dataTransfer` to `{ items: [] }`.
+//!   `language:providePasteEdits` to the matching
+//!   `Registry::ContractRegistryTrait` method; the drop/paste payloads default
+//!   a missing `dataTransfer` to `{ items: [] }`.
 //! - `MUST` bind the payload's `requestId` as
 //!   `MountainEnvironment::WithRequestIdentifier` around every provider forward
 //!   so `language:cancelRequest` can cancel it.
@@ -80,10 +82,10 @@
 //!   `language:provideCallHierarchyOutgoingCalls`,
 //!   `language:prepareTypeHierarchy`, `language:provideTypeHierarchySupertypes`
 //!   and `language:provideTypeHierarchySubtypes` to the matching
-//!   `Registry::ContractRegistryTrait` method so Sky's workbench hierarchy providers reach the
-//!   registered Cocoon provider (the prepare replies are annotated with
-//!   `_providerHandle`, and traversal payloads carry `{ handle, sessionId,
-//!   itemId }`).
+//!   `Registry::ContractRegistryTrait` method so Sky's workbench hierarchy
+//!   providers reach the registered Cocoon provider (the prepare replies are
+//!   annotated with `_providerHandle`, and traversal payloads carry `{ handle,
+//!   sessionId, itemId }`).
 //! - `MUST` reconcile the provider lifecycle against the live
 //!   `LanguageProviders` map at the start of every route call so RPC-boundary
 //!   registrations/unregistrations cannot leave stale provider, session or
@@ -107,11 +109,10 @@
 //!
 //! ## Limits
 //!
-//! - Call/type hierarchy and linked-editing channels route here natively
-//!   from the generated `LanguageFeatureChannels::Const` key table; the
-//!   former duplicate `DispatchMatch` hierarchy/linked-editing arms that
-//!   forwarded them to Cocoon were deleted so one route owns every
-//!   `language:*` channel.
+//! - Call/type hierarchy and linked-editing channels route here natively from
+//!   the generated `LanguageFeatureChannels::Const` key table; the former
+//!   duplicate `DispatchMatch` hierarchy/linked-editing arms that forwarded
+//!   them to Cocoon were deleted so one route owns every `language:*` channel.
 //! - Semantic-token data is re-encoded by
 //!   `FeatureMethods::ProvideSemanticTokensFull`/
 //!   `ProvideDocumentRangeSemanticTokens` from the provider legend into the

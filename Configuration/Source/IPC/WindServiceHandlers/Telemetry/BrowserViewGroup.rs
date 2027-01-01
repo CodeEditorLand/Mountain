@@ -17,11 +17,10 @@
 
 /// Dispatches one `browserViewGroup:*` command, or `None` when unknown.
 pub fn Route(
-	Command:&str,
+	Command: &str,
 
-	_Arguments:&[Value],
+	_Arguments: &[Value],
 ) -> Option<Result<Value, String>> {
-
 	match Command {
 		"browserViewGroup:getBrowserViews" => Some(Ok(json!([]))),
 
@@ -37,7 +36,6 @@ mod Test {
 			Route("browserViewGroup:getBrowserViews", &[])
 				.expect("getBrowserViews arm")
 				.expect("ok"),
-
 			json!([])
 		);
 

@@ -9,8 +9,7 @@
 /// `<FiddeeRoot>/workspaces/RecentlyOpened.json`, deduping by URI and capping
 /// at 50 entries (the VS Code default). Swallows every error - a failed write
 /// must not prevent the workspace change.
-pub(crate) fn Fn(Added:&[WorkSpaceFolderStateDTO]) {
-
+pub(crate) fn Fn(Added: &[WorkSpaceFolderStateDTO]) {
 	if Added.is_empty() {
 		return;
 	}

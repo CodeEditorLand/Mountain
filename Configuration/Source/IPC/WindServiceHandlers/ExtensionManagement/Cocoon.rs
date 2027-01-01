@@ -7,8 +7,8 @@
 //!   `ExtensionHostMessage` (binary extension-host protocol relay).
 //! - `NativeExtensionHostRPC` is the process-wide ownership signal set by
 //!   `ExtensionHostMessage` when the renderer relays a native extension-host
-//!   RPC frame; readers use it to yield stock-renderer-owned flows to the
-//!   stock `MainThread*` implementations.
+//!   RPC frame; readers use it to yield stock-renderer-owned flows to the stock
+//!   `MainThread*` implementations.
 //!
 //! ## Limits
 //!

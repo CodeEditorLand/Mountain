@@ -1,7 +1,6 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Methods::RunWillFileOperation: leaf
 
 impl MountainEnvironment {
-
 	/// Runs the `workspace.onWill*Files` participants for one real file
 	/// operation through Cocoon's `$onWillRunFileOperation` request, applies
 	/// the returned text edits, and returns the participant extension names.
@@ -13,9 +12,9 @@ impl MountainEnvironment {
 	pub(crate) async fn RunWillFileOperation(
 		&self,
 
-		Operation:u32,
+		Operation: u32,
 
-		Files:Vec<Value>,
+		Files: Vec<Value>,
 	) -> Vec<String> {
 		if !Vine::Client::Connection::IsClientConnected::Fn(
 			crate::Relay::Target::Const,
@@ -26,7 +25,6 @@ impl MountainEnvironment {
 		let Timeout = match self
 			.GetConfigurationValue(
 				Some("files.participants.timeout".to_string()),
-
 				Overrides::DTOOverrides::default(),
 			)
 			.await
@@ -43,15 +41,12 @@ impl MountainEnvironment {
 
 		let Reply = match Vine::Client::Dispatch::SendRequest::Fn(
 			&crate::Relay::Target::Const.to_string(),
-
 			"$onWillRunFileOperation".to_string(),
-
 			json!({
 				"files": Files,
 				"operation": Operation,
 				"timeout": Timeout,
 			}),
-
 			Timeout.saturating_add(WillFileOperationTransportGraceMilliseconds),
 		)
 		.await
@@ -61,11 +56,9 @@ impl MountainEnvironment {
 			Err(Error) => {
 				dev_log!(
 					"workspaces",
-
 					"warn: [WorkspaceProvider] $onWillRunFileOperation failed \
 					 for operation {}: {}",
 					Operation,
-
 					Error
 				);
 
@@ -73,7 +66,7 @@ impl MountainEnvironment {
 			},
 		};
 
-		let Participants:Vec<String> = Reply
+		let Participants: Vec<String> = Reply
 			.get("extensionNames")
 			.and_then(Value::as_array)
 			.map(|Names| {
@@ -88,11 +81,8 @@ impl MountainEnvironment {
 		if !Participants.is_empty() {
 			dev_log!(
 				"workspaces",
-
 				"[WorkspaceProvider] file operation {} participants: {}",
-
 				Operation,
-
 				Participants.join(", ")
 			);
 		}
@@ -105,7 +95,6 @@ impl MountainEnvironment {
 					Ok(false) => {
 						dev_log!(
 							"workspaces",
-
 							"warn: [WorkspaceProvider] participant edit for \
 							 operation {} was only partially applied",
 							Operation
@@ -115,11 +104,9 @@ impl MountainEnvironment {
 					Err(Error) => {
 						dev_log!(
 							"workspaces",
-
 							"warn: [WorkspaceProvider] participant edit for \
 							 operation {} failed: {}",
 							Operation,
-
 							Error
 						);
 					},
@@ -177,4 +164,3 @@ use super::super::super::Operations::DefaultWillFileOperationTimeoutMilliseconds
 use super::super::super::Operations::WillFileOperationTransportGraceMilliseconds::Const as WillFileOperationTransportGraceMilliseconds;
 
 use super::super::super::Operations::WillWorkspaceEditOf::Fn as WillWorkspaceEditOf;
-

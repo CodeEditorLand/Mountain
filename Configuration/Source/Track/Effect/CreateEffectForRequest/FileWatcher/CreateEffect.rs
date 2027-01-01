@@ -23,12 +23,11 @@
 /// # Errors
 ///
 /// Returns `Err(String)` when `RegisterWatcher` or `UnregisterWatcher` fails.
-pub fn Fn<R:Runtime>(
-	MethodName:&str,
+pub fn Fn<R: Runtime>(
+	MethodName: &str,
 
-	Parameters:Value,
+	Parameters: Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		"FileWatcher.Watch" => {
 			effect!(run_time, {
@@ -48,7 +47,6 @@ pub fn Fn<R:Runtime>(
 
 				let Handle = format!(
 					"watch-{}",
-
 					NextWatchHandle.fetch_add(1, Ordering::Relaxed)
 				);
 
@@ -73,7 +71,7 @@ pub fn Fn<R:Runtime>(
 
 		"FileWatcher.Unwatch" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Watcher::ContractWatcher> =
+				let provider: Arc<dyn Watcher::ContractWatcher> =
 					run_time.Environment.Require();
 
 				let Handle =
@@ -116,7 +114,6 @@ pub fn Fn<R:Runtime>(
 					.map(|(_, Primary)| Primary.clone());
 
 				let Active = Primaries.iter().any(|Primary| Primary == &Handle)
-
 					|| AliasOf.is_some();
 
 				Ok(json!({
@@ -170,7 +167,7 @@ pub fn Fn<R:Runtime>(
 
 		"FileWatcher.Unregister" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Watcher::ContractWatcher> =
+				let provider: Arc<dyn Watcher::ContractWatcher> =
 					run_time.Environment.Require();
 
 				let Handle =
@@ -264,13 +261,11 @@ pub fn Fn<R:Runtime>(
 					if let Some(Previous) = Previous {
 						if let Some(OldRegistration) =
 							Registry::Lookup::Lookup::Fn(&Previous.Scheme)
-
 						{
 							// swallow-policy: justified: unwatch of an already
 							// removed registration is an expected failure
 							let _ = Bridge::Watch::Unwatch::Fn(
 								&OldRegistration,
-
 								Previous.NumericSession,
 							)
 							.await;
@@ -294,12 +289,11 @@ pub fn Fn<R:Runtime>(
 					if let Ok(mut Guard) = ProviderWatchMap().lock() {
 						Guard.insert(
 							Key,
-
 							ProviderWatch {
 								Correlated,
-								Handle:Registration.Handle as u32,
+								Handle: Registration.Handle as u32,
 								NumericSession,
-								RootURI:URI,
+								RootURI: URI,
 								Scheme,
 								Session,
 							},
@@ -380,7 +374,6 @@ pub fn Fn<R:Runtime>(
 					if let Some(Watch) = Watch {
 						if let Some(Registration) =
 							Registry::Lookup::Lookup::Fn(&Watch.Scheme)
-
 						{
 							M!((Bridge::Watch::Unwatch::Fn(
 								&Registration,
@@ -398,7 +391,7 @@ pub fn Fn<R:Runtime>(
 					}
 				}
 
-				let provider:Arc<dyn Watcher::ContractWatcher> =
+				let provider: Arc<dyn Watcher::ContractWatcher> =
 					run_time.Environment.Require();
 
 				M!(provider
@@ -415,10 +408,11 @@ pub fn Fn<R:Runtime>(
 
 use std::sync::{Arc, atomic::Ordering};
 
-use Common::{Environment::Requires::EnvironmentRequires as _, FileSystem::Watcher};
-
+use Common::{
+	Environment::Requires::EnvironmentRequires as _,
+	FileSystem::Watcher,
+};
 use serde_json::{Value, json};
-
 use tauri::Runtime;
 
 use crate::{
@@ -432,7 +426,6 @@ use crate::{
 		MappedEffectType::MappedEffect::MappedEffectTypeMappedEffect as MappedEffect,
 	},
 };
-
 use super::{
 	Handle::{
 		HandleOf::Fn as HandleOf,

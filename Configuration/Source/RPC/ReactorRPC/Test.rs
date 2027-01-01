@@ -44,9 +44,7 @@
 //!   tests cover the same hook functions the dispatchers call.
 
 use serde_json::Value;
-
 use tonic::Response;
-
 use Vine::Generated::{GenericResponse, RPCError};
 
 use super::{
@@ -60,58 +58,54 @@ use super::{
 
 /// Per-method statistics from a ledger report, or zeroed defaults.
 fn Stats(
-	report:&Reactor::Routing::ObservationReport,
+	report: &Reactor::Routing::ObservationReport,
 
-	method:&str,
-	) -> Reactor::Routing::EndpointStats {
-
-		report
-			.endpoints
-			.iter()
+	method: &str,
+) -> Reactor::Routing::EndpointStats {
+	report
+		.endpoints
+		.iter()
 		.find(|(name, _)| name == method)
 		.map(|(_, stats)| stats.clone())
 		.unwrap_or_default()
 }
 
 /// A successful generic response whose JSON result is `null`.
-fn NullResponse(request_id:u64) -> Response<GenericResponse> {
-
+fn NullResponse(request_id: u64) -> Response<GenericResponse> {
 	Response::new(GenericResponse {
-		error:None,
+		error: None,
 
-		request_identifier:request_id,
+		request_identifier: request_id,
 
-		result:serde_json::to_vec(&Value::Null).expect("serialise null"),
+		result: serde_json::to_vec(&Value::Null).expect("serialise null"),
 	})
 }
 
 /// A generic response carrying one structured error.
 fn ErrorResponse(
-	request_id:u64,
+	request_id: u64,
 
-	code:i32,
+	code: i32,
 
-	message:&str,
+	message: &str,
 ) -> Response<GenericResponse> {
-
 	Response::new(GenericResponse {
-		error:Some(RPCError {
+		error: Some(RPCError {
 			code,
 
-			data:Vec::new(),
+			data: Vec::new(),
 
-			message:message.to_string(),
+			message: message.to_string(),
 		}),
 
-		request_identifier:request_id,
+		request_identifier: request_id,
 
-		result:Vec::new(),
+		result: Vec::new(),
 	})
 }
 
 #[test]
 fn ExplicitDispatchClassifiesAsDispatched() {
-
 	let request = Classify::Request("fs.readFile", true);
 
 	assert_eq!(request.kind, Kind::Dispatched);
@@ -127,7 +121,6 @@ fn ExplicitDispatchClassifiesAsDispatched() {
 
 #[test]
 fn EffectClaimsDomainClassifiesAsHandler() {
-
 	let classification = Classify::Fact("FileSystem.ReadFile");
 
 	assert_eq!(classification.kind, Kind::Handler);
@@ -137,7 +130,6 @@ fn EffectClaimsDomainClassifiesAsHandler() {
 
 #[test]
 fn UnknownMethodClassifiesAsUnknown() {
-
 	let classification =
 		Classify::Fact("reactor-rpc-test.definitely-unknown.method");
 
@@ -151,7 +143,6 @@ fn UnknownMethodClassifiesAsUnknown() {
 #[cfg(feature = "Surface_Generated")]
 #[test]
 fn GeneratedRPCRowsClassify() {
-
 	use crate::Generated::RPC;
 
 	let dispatch = RPC::DISPATCH.first().expect("generated dispatch rows");
@@ -206,7 +197,6 @@ fn GeneratedRPCRowsClassify() {
 			"ExtHostRPC/MainThreadCommandsShape/$reactorRPCTestMissing",
 		)
 		.kind,
-
 		Kind::Unknown
 	);
 }
@@ -214,7 +204,6 @@ fn GeneratedRPCRowsClassify() {
 #[cfg(feature = "ReactorSchema")]
 #[test]
 fn CanonicalSchemaClassifiesAsKnown() {
-
 	let descriptor = crate::IPC::ReactorSchema::Canonical::Canonical::Current()
 		.iter()
 		.find(|descriptor| {
@@ -234,7 +223,6 @@ fn CanonicalSchemaClassifiesAsKnown() {
 
 #[test]
 fn UnknownRequestNullBecomesStructuredError() {
-
 	let method = "reactor-rpc-test.unknown.request.null";
 
 	let response = Request::Finish(method, false, NullResponse(77));
@@ -266,20 +254,17 @@ fn UnknownRequestNullBecomesStructuredError() {
 
 #[test]
 fn UnknownRequestEmptyResultBecomesStructuredError() {
-
 	let method = "reactor-rpc-test.unknown.request.empty";
 
 	let response = Request::Finish(
 		method,
-
 		false,
-
 		Response::new(GenericResponse {
-			error:None,
+			error: None,
 
-			request_identifier:88,
+			request_identifier: 88,
 
-			result:Vec::new(),
+			result: Vec::new(),
 		}),
 	);
 
@@ -304,19 +289,14 @@ fn UnknownRequestEmptyResultBecomesStructuredError() {
 
 #[test]
 fn ExistingStructuredErrorsArePreserved() {
-
 	let unknown_method = "reactor-rpc-test.unknown.request.existing";
 
 	let unknown_response = Request::Finish(
 		unknown_method,
-
 		false,
-
 		ErrorResponse(
 			11,
-
 			-32601,
-
 			&format!("Method '{}' not found", unknown_method),
 		),
 	);
@@ -329,7 +309,6 @@ fn ExistingStructuredErrorsArePreserved() {
 
 	assert_eq!(
 		unknown_error.message,
-
 		format!("Method '{}' not found", unknown_method)
 	);
 
@@ -339,9 +318,7 @@ fn ExistingStructuredErrorsArePreserved() {
 
 	let failed_response = Request::Finish(
 		failed_method,
-
 		true,
-
 		ErrorResponse(12, -32000, "downstream failure"),
 	);
 
@@ -372,7 +349,6 @@ fn ExistingStructuredErrorsArePreserved() {
 
 #[test]
 fn NullSuccessForDispatchedOrKnownMethodIsPreserved() {
-
 	let dispatched_method = "reactor-rpc-test.dispatched.null";
 
 	let response = Request::Finish(dispatched_method, true, NullResponse(21));
@@ -385,7 +361,6 @@ fn NullSuccessForDispatchedOrKnownMethodIsPreserved() {
 
 	assert_eq!(
 		serde_json::from_slice::<Value>(&inner.result).expect("json result"),
-
 		Value::Null
 	);
 
@@ -407,12 +382,11 @@ fn NullSuccessForDispatchedOrKnownMethodIsPreserved() {
 
 #[test]
 fn UnknownNotificationIsDegradedAndCounted() {
-
 	let method = "reactor-rpc-test.unknown.notification";
 
 	let response = Notification::Unknown(method).expect("acknowledged");
 
-	let _:Vine::Generated::Empty = response.into_inner();
+	let _: Vine::Generated::Empty = response.into_inner();
 
 	let snapshot = Snapshot::Fn();
 
@@ -440,7 +414,6 @@ fn UnknownNotificationIsDegradedAndCounted() {
 
 #[test]
 fn StateChangingNotificationFailurePropagates() {
-
 	let method = "reactor-rpc-test.state-changing.notification";
 
 	let error =
@@ -469,7 +442,7 @@ fn StateChangingNotificationFailurePropagates() {
 	let response = Notification::StateChanging(method, Ok::<(), &str>(()))
 		.expect("success acknowledged");
 
-	let _:Vine::Generated::Empty = response.into_inner();
+	let _: Vine::Generated::Empty = response.into_inner();
 
 	let snapshot = Snapshot::Fn();
 
@@ -482,7 +455,6 @@ fn StateChangingNotificationFailurePropagates() {
 
 #[test]
 fn DegradedNotificationIsRecordedWithoutGap() {
-
 	let method = "reactor-rpc-test.degraded.notification";
 
 	Notification::Degraded(method);
@@ -512,16 +484,13 @@ fn DegradedNotificationIsRecordedWithoutGap() {
 	for Read_Only in ["getPassword", "secrets.get", "getKeys", "readFile", ""] {
 		assert!(
 			!Notification::IsStateChanging(Read_Only),
-
 			"{Read_Only} must not be state-changing"
 		);
 	}
 
 	assert_eq!(
 		Notification::STATE_CHANGING,
-
 		crate::IPC::Generated::HandlerRegistry::STATE_CHANGING_NOTIFICATIONS,
-
 		"state-changing set must be the generated table"
 	);
 }
@@ -529,12 +498,11 @@ fn DegradedNotificationIsRecordedWithoutGap() {
 #[cfg(feature = "Surface_Generated")]
 #[test]
 fn GeneratedGapNotificationIsAcknowledgedAsGap() {
-
 	let gap = crate::Generated::RPC::GAPS.first().expect("generated gap rows");
 
 	let response = Notification::Unknown(gap.Surface).expect("gap ack");
 
-	let _:Vine::Generated::Empty = response.into_inner();
+	let _: Vine::Generated::Empty = response.into_inner();
 
 	let snapshot = Snapshot::Fn();
 
@@ -560,7 +528,6 @@ fn GeneratedGapNotificationIsAcknowledgedAsGap() {
 
 #[test]
 fn BoundedRegistryKeepsCapsAndCountsEvictions() {
-
 	let registry = Registry::New(4, 3);
 
 	let request_classification = Classify::Fact("reactor-rpc-test.bounded");
@@ -568,9 +535,7 @@ fn BoundedRegistryKeepsCapsAndCountsEvictions() {
 	for index in 0..10 {
 		registry.RecordRequest(
 			&format!("reactor-rpc-test.bounded.request.{}", index),
-
 			request_classification,
-
 			Outcome::Unknown,
 		);
 	}
@@ -597,9 +562,14 @@ fn BoundedRegistryKeepsCapsAndCountsEvictions() {
 
 	assert_eq!(snapshot.Body.gaps.len(), 3);
 
-	assert!(snapshot.Body.requests.len() <= snapshot.Body.request_capacity.Value() as usize);
+	assert!(
+		snapshot.Body.requests.len()
+			<= snapshot.Body.request_capacity.Value() as usize
+	);
 
-	assert!(snapshot.Body.gaps.len() <= snapshot.Body.gap_capacity.Value() as usize);
+	assert!(
+		snapshot.Body.gaps.len() <= snapshot.Body.gap_capacity.Value() as usize
+	);
 
 	for index in 0..5 {
 		let method = format!("reactor-rpc-test.bounded.notification.{}", index);
@@ -609,9 +579,7 @@ fn BoundedRegistryKeepsCapsAndCountsEvictions() {
 
 		registry.RecordNotification(
 			&method,
-
 			notification_classification,
-
 			Outcome::Unknown,
 		);
 	}
@@ -637,7 +605,6 @@ fn BoundedRegistryKeepsCapsAndCountsEvictions() {
 
 #[test]
 fn DefaultCapacitiesAreBounded() {
-
 	assert_eq!(Capacity::GAP, 128);
 
 	assert_eq!(Capacity::LEDGER, 256);
@@ -646,7 +613,13 @@ fn DefaultCapacitiesAreBounded() {
 
 	assert_eq!(snapshot.Body.gap_capacity.Value() as usize, Capacity::GAP);
 
-	assert_eq!(snapshot.Body.request_capacity.Value() as usize, Capacity::LEDGER);
+	assert_eq!(
+		snapshot.Body.request_capacity.Value() as usize,
+		Capacity::LEDGER
+	);
 
-	assert_eq!(snapshot.Body.notification_capacity.Value() as usize, Capacity::LEDGER);
+	assert_eq!(
+		snapshot.Body.notification_capacity.Value() as usize,
+		Capacity::LEDGER
+	);
 }

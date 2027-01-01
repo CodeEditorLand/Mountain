@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&str) -> (SwallowAction::SwallowMapSwallowAction, RedirectTarget::SwallowMapRedirectTarget)`: checks the
-//!   generated `SwallowPolicy` rows of
-//!   `Generated_Transport_SurfaceDescriptor` in order (Shape `Swallow`, Member =
-//!   pattern, Guard = `SWALLOW:<Owner>` / `DISCARD:<Owner>`); the first prefix
-//!   match wins.
+//! - `Fn(&str) -> (SwallowAction::SwallowMapSwallowAction,
+//!   RedirectTarget::SwallowMapRedirectTarget)`: checks the generated
+//!   `SwallowPolicy` rows of `Generated_Transport_SurfaceDescriptor` in order
+//!   (Shape `Swallow`, Member = pattern, Guard = `SWALLOW:<Owner>` /
+//!   `DISCARD:<Owner>`); the first prefix match wins.
 //! - `MUST` default an unmatched method to `(Passthrough, None)`.
 //! - `MUST` preserve Mountain's typed policy exceptions from Common
 //!   `Route::Swallow`: `search:` is omitted so `SearchRouter` owns it, and
@@ -17,11 +17,14 @@
 //! - Does not evaluate rules beyond prefix matching.
 
 /// Decide what to do with a given method name.
-pub fn Fn(method:&str) -> (SwallowAction::SwallowMapSwallowAction, RedirectTarget::SwallowMapRedirectTarget) {
-
+pub fn Fn(
+	method: &str,
+) -> (
+	SwallowAction::SwallowMapSwallowAction,
+	RedirectTarget::SwallowMapRedirectTarget,
+) {
 	for Row in
 		crate::Generated_Transport_SurfaceDescriptor::By_Family("SwallowPolicy")
-
 	{
 		if Row.Body.Shape != "Swallow" {
 			continue;
@@ -44,7 +47,6 @@ pub fn Fn(method:&str) -> (SwallowAction::SwallowMapSwallowAction, RedirectTarge
 			"SWALLOW" => {
 				return (
 					SwallowAction::SwallowMapSwallowAction::Swallow,
-
 					if Row.Body.Member == "output:" {
 						RedirectTarget::SwallowMapRedirectTarget::Output
 					} else {
@@ -66,7 +68,6 @@ pub fn Fn(method:&str) -> (SwallowAction::SwallowMapSwallowAction, RedirectTarge
 			"DISCARD" => {
 				return (
 					SwallowAction::SwallowMapSwallowAction::Discard,
-
 					RedirectTarget::SwallowMapRedirectTarget::None,
 				);
 			},
@@ -75,7 +76,10 @@ pub fn Fn(method:&str) -> (SwallowAction::SwallowMapSwallowAction, RedirectTarge
 		}
 	}
 
-	(SwallowAction::SwallowMapSwallowAction::Passthrough, RedirectTarget::SwallowMapRedirectTarget::None)
+	(
+		SwallowAction::SwallowMapSwallowAction::Passthrough,
+		RedirectTarget::SwallowMapRedirectTarget::None,
+	)
 }
 
 use super::{RedirectTarget, SwallowAction};

@@ -21,25 +21,23 @@
 //!   compiled with `ReactorSearch`.
 
 /// Maximum number of text searches allowed to walk concurrently.
-pub(crate) const MAX_CONCURRENT_SEARCHES:usize = 3;
+pub(crate) const MAX_CONCURRENT_SEARCHES: usize = 3;
 
 /// Bounded admission lane for concurrent text searches.
 pub(crate) struct SearchLane {
-
 	/// Process-wide permit pool.
-	Permits:Arc<Semaphore>,
+	Permits: Arc<Semaphore>,
 }
 
 impl SearchLane {
-
 	/// Create a lane with `MAX_CONCURRENT_SEARCHES` permits.
 	fn New() -> Self {
-		Self { Permits:Arc::new(Semaphore::new(MAX_CONCURRENT_SEARCHES)) }
+		Self { Permits: Arc::new(Semaphore::new(MAX_CONCURRENT_SEARCHES)) }
 	}
 
 	/// Return the process-wide search lane.
 	pub(crate) fn Global() -> &'static Self {
-		static LANE:OnceLock<SearchLane> = OnceLock::new();
+		static LANE: OnceLock<SearchLane> = OnceLock::new();
 
 		LANE.get_or_init(Self::New)
 	}
@@ -49,7 +47,7 @@ impl SearchLane {
 	pub(crate) async fn Acquire(
 		&self,
 
-		CancelFlag:Option<Hosted::Time::Cancellation>,
+		CancelFlag: Option<Hosted::Time::Cancellation>,
 	) -> Option<OwnedSemaphorePermit> {
 		let Acquire = self.Permits.clone().acquire_owned();
 

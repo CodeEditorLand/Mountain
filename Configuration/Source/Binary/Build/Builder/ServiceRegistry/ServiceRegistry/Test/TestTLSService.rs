@@ -10,18 +10,13 @@
 /// round-trips its fields.
 #[test]
 fn Fn() {
-
 	let registry = ServiceRegistry::new();
 
 	registry.RegisterWithOptions(
 		"secure.service.land".to_string(),
-
 		8080,
-
 		Some(8443),
-
 		true,
-
 		Some("/health".to_string()),
 	);
 

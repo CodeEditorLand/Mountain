@@ -27,42 +27,40 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::ProviderType,
 };
-
 use serde_json::Value;
 
 /// Why a provider invocation failed.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ProviderError {
-
 	/// The existing provider path returned an error.
 	Forward {
 		/// Display text of the existing error.
-		description:String,
+		description: String,
 	},
 
 	/// A transport-style failure that the attempt policy may retry.
 	Transient {
 		/// Display text of the transient failure.
-		description:String,
+		description: String,
 	},
 
 	/// The invoker determined that the provider or extension host is
 	/// unavailable.
 	Unavailable {
 		/// Provider kind label.
-		kind:String,
+		kind: String,
 
 		/// Invocation method.
-		method:String,
+		method: String,
 
 		/// Why the provider/host is unavailable.
-		reason:String,
+		reason: String,
 	},
 
 	/// The request was rejected before reaching the provider.
 	InvalidRequest {
 		/// Rejection reason.
-		reason:String,
+		reason: String,
 	},
 
 	/// The operation's reply channel closed without an outcome.
@@ -70,15 +68,14 @@ pub enum ProviderError {
 }
 
 impl ProviderError {
-
 	/// Build a `Forward` error from the existing provider path error.
-	pub fn FromCommon(error:Error_Common::ErrorCommon) -> Self {
-		Self::Forward { description:error.to_string() }
+	pub fn FromCommon(error: Error_Common::ErrorCommon) -> Self {
+		Self::Forward { description: error.to_string() }
 	}
 
 	/// Convert into the crate's common error type.
 	pub fn IntoCommon(self) -> Error_Common::ErrorCommon {
-		Error_Common::ErrorCommon::IPCError { Description:self.to_string() }
+		Error_Common::ErrorCommon::IPCError { Description: self.to_string() }
 	}
 
 	/// Whether the attempt policy may retry this error.
@@ -88,13 +85,13 @@ impl ProviderError {
 }
 
 impl From<Error_Common::ErrorCommon> for ProviderError {
-
-	fn from(error:Error_Common::ErrorCommon) -> Self { Self::FromCommon(error) }
+	fn from(error: Error_Common::ErrorCommon) -> Self {
+		Self::FromCommon(error)
+	}
 }
 
 impl fmt::Display for ProviderError {
-
-	fn fmt(&self, formatter:&mut fmt::Formatter<'_>) -> fmt::Result {
+	fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
 		match self {
 			Self::Forward { description } => {
 				write!(formatter, "provider forward failed: {description}")
@@ -107,7 +104,6 @@ impl fmt::Display for ProviderError {
 			Self::Unavailable { kind, method, reason } => {
 				write!(
 					formatter,
-
 					"provider {kind}::{method} unavailable: {reason}"
 				)
 			},
@@ -126,53 +122,52 @@ impl fmt::Display for ProviderError {
 /// A structural gap before or around a provider invocation.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ProviderGap {
-
 	/// No provider is registered for the requested kind/document.
 	MissingProvider {
 		/// Provider kind label.
-		kind:String,
+		kind: String,
 	},
 
 	/// The registration has no extension-host sidecar to invoke.
 	MissingExtHost {
 		/// Provider kind label.
-		kind:String,
+		kind: String,
 
 		/// Invocation method.
-		method:String,
+		method: String,
 
 		/// Empty or missing sidecar identifier.
-		sidecar:String,
+		sidecar: String,
 	},
 
 	/// No invocation surface could be derived for the provider kind.
 	Unsupported {
 		/// Provider kind label.
-		kind:String,
+		kind: String,
 
 		/// Why the kind is unsupported.
-		reason:String,
+		reason: String,
 	},
 
 	/// The invocation method is not one of the derived invocation surfaces.
 	UnknownInvocation {
 		/// Provider kind label.
-		kind:String,
+		kind: String,
 
 		/// Rejected invocation method.
-		method:String,
+		method: String,
 	},
 
 	/// The request itself is malformed (for example an empty method).
 	InvalidRequest {
 		/// Rejection reason.
-		reason:String,
+		reason: String,
 	},
 
 	/// Every in-flight permit was taken.
 	Overloaded {
 		/// Configured in-flight bound.
-		max_in_flight:usize,
+		max_in_flight: usize,
 	},
 
 	/// The completion mailbox was closed.
@@ -180,16 +175,14 @@ pub enum ProviderGap {
 }
 
 impl ProviderGap {
-
 	/// Convert into the crate's common error type.
 	pub fn IntoCommon(self) -> Error_Common::ErrorCommon {
-		Error_Common::ErrorCommon::IPCError { Description:self.to_string() }
+		Error_Common::ErrorCommon::IPCError { Description: self.to_string() }
 	}
 }
 
 impl fmt::Display for ProviderGap {
-
-	fn fmt(&self, formatter:&mut fmt::Formatter<'_>) -> fmt::Result {
+	fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
 		match self {
 			Self::MissingProvider { kind } => {
 				write!(formatter, "no {kind} provider is registered")
@@ -198,7 +191,6 @@ impl fmt::Display for ProviderGap {
 			Self::MissingExtHost { kind, method, sidecar } => {
 				write!(
 					formatter,
-
 					"provider {kind}::{method} has no extension host \
 					 (sidecar='{sidecar}')"
 				)
@@ -211,7 +203,6 @@ impl fmt::Display for ProviderGap {
 			Self::UnknownInvocation { kind, method } => {
 				write!(
 					formatter,
-
 					"provider kind {kind} has no derived invocation '{method}'"
 				)
 			},
@@ -223,7 +214,6 @@ impl fmt::Display for ProviderGap {
 			Self::Overloaded { max_in_flight } => {
 				write!(
 					formatter,
-
 					"provider proactor overloaded (max_in_flight={max_in_flight})"
 				)
 			},
@@ -239,7 +229,6 @@ impl fmt::Display for ProviderGap {
 /// Structured outcome of one provider operation.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Outcome {
-
 	/// The provider returned a value (possibly JSON `null`, which is a real
 	/// provider reply and not a missing-provider gap).
 	Delivered(Value),
@@ -262,7 +251,6 @@ pub enum Outcome {
 }
 
 impl Outcome {
-
 	/// Whether this outcome carries a delivered provider value.
 	pub fn Is_Delivered(&self) -> bool { matches!(self, Self::Delivered(_)) }
 
@@ -290,13 +278,13 @@ impl Outcome {
 
 			Self::TimedOut => {
 				Err(Error_Common::ErrorCommon::IPCError {
-					Description:"provider operation timed out".to_string(),
+					Description: "provider operation timed out".to_string(),
 				})
 			},
 
 			Self::Cancelled => {
 				Err(Error_Common::ErrorCommon::IPCError {
-					Description:"provider operation cancelled".to_string(),
+					Description: "provider operation cancelled".to_string(),
 				})
 			},
 		}
@@ -325,17 +313,12 @@ impl Outcome {
 			Self::Gap(gap) => {
 				Some(match gap {
 					ProviderGap::MissingProvider { kind }
-
 					| ProviderGap::MissingExtHost { kind, .. }
-
 					| ProviderGap::Unsupported { kind, .. }
-
 					| ProviderGap::UnknownInvocation { kind, .. } => kind.as_str(),
 
 					ProviderGap::InvalidRequest { .. }
-
 					| ProviderGap::Overloaded { .. }
-
 					| ProviderGap::Closed => "",
 				})
 			},
@@ -346,7 +329,6 @@ impl Outcome {
 }
 
 /// Provider kind label helper used by errors and events.
-pub(crate) fn Kind_Label(kind:ProviderType::DTOProviderType) -> String {
-
+pub(crate) fn Kind_Label(kind: ProviderType::DTOProviderType) -> String {
 	format!("{kind:?}")
 }

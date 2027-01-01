@@ -1,5 +1,4 @@
 impl WindServiceAdaptersWindStorageService {
-
 	/// Writes `value` to `key` in workspace scope.
 	///
 	/// # Errors
@@ -8,14 +7,14 @@ impl WindServiceAdaptersWindStorageService {
 	pub async fn set(
 		&self,
 
-		key:String,
+		key: String,
 
-		value:serde_json::Value,
+		value: serde_json::Value,
 	) -> Result<(), String> {
 		self.provider
 			.UpdateStorageValue(false, key.to_string(), Some(value))
 			.await
-			.map_err(|e:Error_Common::ErrorCommon| e.to_string())
+			.map_err(|e: Error_Common::ErrorCommon| e.to_string())
 	}
 }
 

@@ -9,25 +9,24 @@
 /// the target exists without `overwrite`, the target is missing without
 /// `create`, or IO fails.
 pub(crate) async fn Fn(
-	env:&MountainEnvironment,
+	env: &MountainEnvironment,
 
-	path:&PathBuf,
+	path: &PathBuf,
 
-	content:Vec<u8>,
+	content: Vec<u8>,
 
-	create:bool,
+	create: bool,
 
-	overwrite:bool,
+	overwrite: bool,
 ) -> Result<(), Error_Common::ErrorCommon> {
-
 	Utility::PathSecurity::Fn::Fn(&env.ApplicationState, path)?;
 
 	// Validate that Content is not excessively large to prevent memory issues
 	if content.len() > 1024 * 1024 * 1024 {
 		// 1 GB limit
 		return Err(Error_Common::ErrorCommon::InvalidArgument {
-			ArgumentName:"Content".to_string(),
-			Reason:"Content exceeds maximum size limit of 1GB".to_string(),
+			ArgumentName: "Content".to_string(),
+			Reason: "Content exceeds maximum size limit of 1GB".to_string(),
 		});
 	}
 
@@ -36,12 +35,13 @@ pub(crate) async fn Fn(
 	let path_exists = Port.Exists(path).await.unwrap_or(false);
 
 	if path_exists && !overwrite {
-		return Err(Error_Common::ErrorCommon::FileSystemFileExists(path.clone()));
+		return Err(Error_Common::ErrorCommon::FileSystemFileExists(
+			path.clone(),
+		));
 	}
 
 	M!(Guard(
 		path_exists || create,
-
 		Error_Common::ErrorCommon::FileSystemNotFound(path.clone())
 	));
 
@@ -68,7 +68,6 @@ pub(crate) async fn Fn(
 use std::path::PathBuf;
 
 use Common::Error::Common as Error_Common;
-
 use Hosted::File::Port::{Async, Async::PortAsync as _, Local};
 
 use super::super::super::super::{

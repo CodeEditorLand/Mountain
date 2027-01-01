@@ -24,8 +24,7 @@
 //! - Always `Ok`, never `Err`.
 
 /// Maps an optional idle duration in milliseconds to an idle state.
-pub(super) fn State_From_Idle_Ms(Idle:Option<u64>) -> &'static str {
-
+pub(super) fn State_From_Idle_Ms(Idle: Option<u64>) -> &'static str {
 	match Idle {
 		Some(Milliseconds) if Milliseconds > 60_000 => "idle",
 
@@ -37,25 +36,23 @@ pub(super) fn State_From_Idle_Ms(Idle:Option<u64>) -> &'static str {
 
 /// Returns `"idle"`, `"active"` or `"unknown"` from the platform idle timer.
 pub fn Fn() -> Result<Value, String> {
-
 	#[cfg(target_os = "macos")]
 	{
 		unsafe extern "C" {
 			fn CGEventSourceSecondsSinceLastEventType(
-				eventSourceState:i32,
+				eventSourceState: i32,
 
-				eventType:u32,
+				eventType: u32,
 			) -> c_double;
 		}
 
-		const kCGEventSourceStateHIDSystemState:i32 = 1;
+		const kCGEventSourceStateHIDSystemState: i32 = 1;
 
 		let Idle = unsafe {
 			let Key = CGEventSourceSecondsSinceLastEventType(
 				kCGEventSourceStateHIDSystemState,
-
 				{
-					let Eliminated:u32 = 10;
+					let Eliminated: u32 = 10;
 
 					Eliminated
 				},
@@ -63,9 +60,8 @@ pub fn Fn() -> Result<Value, String> {
 
 			Key.min(CGEventSourceSecondsSinceLastEventType(
 				kCGEventSourceStateHIDSystemState,
-
 				{
-					let Eliminated:u32 = 1;
+					let Eliminated: u32 = 1;
 
 					Eliminated
 				},

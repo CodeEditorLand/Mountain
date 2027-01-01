@@ -23,8 +23,7 @@
 //! - Always `Ok`, never `Err`.
 
 /// Finds the first bindable port in the requested loopback scan, or `0`.
-pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-
+pub async fn Fn(Arguments: Vec<Value>) -> Result<Value, String> {
 	// The workbench native-host proxy prepends `windowId`; direct callers that
 	// omit it keep the old argument-0 shape.
 	let Offset = match Arguments.len() >= 2 {

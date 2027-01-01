@@ -1,13 +1,12 @@
 //! # LibraryMountain::RPC::Cocoon::CocoonService::URIToPath: URI to filesystem path
 
 impl CocoonCocoonService {
-
 	/// Converts a `file://` URI or bare absolute path to a filesystem path.
 	///
 	/// Virtual schemes (`untitled:`, `output:`, `vscode-*:`, `extension*:`) and
 	/// unknown schemes return `None`, as do an absent URI and an empty value.
 	pub(in super::super) fn URIToPath(
-		uri_opt:Option<&URI>,
+		uri_opt: Option<&URI>,
 	) -> Option<std::path::PathBuf> {
 		let value = uri_opt?.value.as_str();
 
@@ -27,13 +26,11 @@ impl CocoonCocoonService {
 
 		// Bare absolute path (Unix or Windows drive).
 		if value.starts_with('/')
-
 			|| (value.len() > 2
 				&& value.as_bytes()[1] == b':'
 				&& value.as_bytes()[0].is_ascii_alphabetic()
 				&& (value.as_bytes()[2] == b'\\'
 					|| value.as_bytes()[2] == b'/'))
-
 		{
 			return Some(std::path::PathBuf::from(value));
 		}
@@ -47,7 +44,6 @@ impl CocoonCocoonService {
 					.is_some_and(|B| B.is_ascii_alphabetic())
 					&& scheme.bytes().all(|B| {
 						B.is_ascii_alphanumeric()
-
 							|| B == b'+'
 							|| B == b'-'
 							|| B == b'.'
@@ -57,19 +53,14 @@ impl CocoonCocoonService {
 				}
 
 				if matches!(scheme, "untitled" | "output")
-
 					|| scheme.starts_with("vscode-")
-
 					|| scheme.starts_with("extension")
-
 				{
 					dev_log!(
 						"cocoon",
-
 						"[CocoonService] URIToPath: virtual scheme '{}' has \
 						 no filesystem path: {}",
 						scheme,
-
 						value
 					);
 
@@ -78,11 +69,9 @@ impl CocoonCocoonService {
 
 				dev_log!(
 					"cocoon",
-
 					"warn: [CocoonService] URIToPath: unknown scheme '{}' - \
 					 refusing to treat as disk path: {}",
 					scheme,
-
 					value
 				);
 
@@ -98,5 +87,4 @@ impl CocoonCocoonService {
 use Vine::Generated::URI;
 
 use crate::dev_log;
-
 use super::super::CocoonCocoonService;

@@ -2,35 +2,28 @@
 
 /// Returns metadata for `Resource`.
 pub async fn Fn(
-	Registration:&Registration,
+	Registration: &Registration,
 
-	Resource:Value,
+	Resource: Value,
 ) -> Result<Value, String> {
-
 	Send::Fn(
 		Registration,
-
 		"fs.stat",
-
 		json!({
 			"handle": Registration.Handle,
 			"resource": Resource,
 		}),
-
 		ReadTimeoutMilliseconds::Const,
 	)
 	.await
 }
 
 use base64::{Engine as _, engine::general_purpose::STANDARD};
-
 use serde_json::{Value, json};
-
 use Common::FileSystem::DTO::{Stat, Type};
 
 use crate::Environment::Workspace::FileSystemProvider::{
 	Bridge::Send,
 	Registry::{self, Registration},
 };
-
 use super::ReadTimeoutMilliseconds;

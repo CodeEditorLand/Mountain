@@ -8,15 +8,14 @@
 /// Returns `Err` when path security rejects either path, the target exists
 /// without `overwrite`, or the rename fails.
 pub(crate) async fn Fn(
-	env:&MountainEnvironment,
+	env: &MountainEnvironment,
 
-	source:&PathBuf,
+	source: &PathBuf,
 
-	Target:&PathBuf,
+	Target: &PathBuf,
 
-	overwrite:bool,
+	overwrite: bool,
 ) -> Result<(), Error_Common::ErrorCommon> {
-
 	Utility::PathSecurity::Fn::Fn(&env.ApplicationState, source)?;
 
 	Utility::PathSecurity::Fn::Fn(&env.ApplicationState, Target)?;
@@ -25,7 +24,6 @@ pub(crate) async fn Fn(
 
 	M!(Guard(
 		overwrite || !Port.Exists(Target).await.unwrap_or(false),
-
 		Error_Common::ErrorCommon::FileSystemFileExists(Target.clone())
 	));
 
@@ -37,7 +35,6 @@ pub(crate) async fn Fn(
 use std::path::PathBuf;
 
 use Common::Error::Common as Error_Common;
-
 use Hosted::File::Port::{Async, Async::PortAsync as _, Local};
 
 use super::super::super::super::{

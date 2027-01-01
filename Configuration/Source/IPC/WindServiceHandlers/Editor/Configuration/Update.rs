@@ -28,11 +28,10 @@
 /// Returns an error when slot 0 is missing or not a string, slot 1 is
 /// missing, or the provider rejects the write.
 pub async fn Fn(
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	let key = Arguments
 		.get(0)
 		.ok_or("Missing configuration key".to_string())?
@@ -75,7 +74,9 @@ pub async fn Fn(
 	};
 
 	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::DiscardReasonRow::New("Configuration:Update"),
+		Store::Foundation::Discard::Reason::DiscardReasonRow::New(
+			"Configuration:Update",
+		),
 	)
 }
 

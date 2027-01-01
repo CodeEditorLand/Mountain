@@ -1,7 +1,7 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Editor::Webview::Ignore_Menu_Shortcuts_Flag::Const: Ignore_Menu_Shortcuts_Flag
 
 /// Process-local "ignore menu shortcuts" flag.
-pub(in super::super) static Const:AtomicBool = AtomicBool::new(false);
+pub(in super::super) static Const: AtomicBool = AtomicBool::new(false);
 
 use std::sync::{
 	Mutex,
@@ -10,7 +10,6 @@ use std::sync::{
 };
 
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Emitter, Wry};
 
 use crate::dev_log;

@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Tasks::MaxRetainedSignatures: MaxRetainedSignatures
 
 /// Maximum number of remembered task signatures retained.
-pub(crate) const Const:usize = 1024;
+pub(crate) const Const: usize = 1024;
 
 use std::sync::{
 	Arc,

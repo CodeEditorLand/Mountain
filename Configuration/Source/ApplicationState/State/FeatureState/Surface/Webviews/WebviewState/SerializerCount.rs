@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::SerializerCount: SerializerCount
 
 impl WebviewsWebviewState {
-
 	/// Returns how many panel serializers are registered.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
 	pub fn SerializerCount(&self) -> usize {

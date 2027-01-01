@@ -11,8 +11,7 @@
 //!   VS Code drive/case/separator rules.
 
 /// Converts a Windows URI drive-form path to its native spelling.
-pub(crate) fn Fn(Text:&str) -> Option<String> {
-
+pub(crate) fn Fn(Text: &str) -> Option<String> {
 	#[cfg(windows)]
 	{
 		if Hosted::Path::Drive_End::Fn(Text).is_some() {

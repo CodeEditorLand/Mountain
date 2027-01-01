@@ -13,4 +13,4 @@
 //!   two readers.
 
 /// Health score below which an `ipc-health-alert` is raised.
-pub(crate) const Const:f64 = 70.0;
+pub(crate) const Const: f64 = 70.0;

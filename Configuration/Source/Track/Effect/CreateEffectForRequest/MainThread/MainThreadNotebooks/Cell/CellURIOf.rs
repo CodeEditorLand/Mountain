@@ -3,20 +3,18 @@
 /// Builds the `URIComponents` for one stored notebook cell, preferring the
 /// cell's own document URI and otherwise synthesizing a stable cell URI.
 pub(in super::super) fn Fn(
-	Cell:&Value,
+	Cell: &Value,
 
-	NotebookURI:&Value,
+	NotebookURI: &Value,
 
-	DocumentKey:&str,
+	DocumentKey: &str,
 
-	Index:usize,
+	Index: usize,
 ) -> Value {
-
 	if let Some(URI) = Cell
 		.get("document")
 		.or_else(|| Cell.get("documentUri"))
 		.or_else(|| Cell.get("uri"))
-
 	{
 		if URI.is_object() && URI.get("scheme").is_some() {
 			return URI.clone();

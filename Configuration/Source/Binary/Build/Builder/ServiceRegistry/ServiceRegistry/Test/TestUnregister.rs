@@ -9,7 +9,6 @@
 /// Proves `unregister` removes the service and is idempotent for absence.
 #[test]
 fn Fn() {
-
 	let registry = ServiceRegistry::new();
 
 	registry.register("test.service.land".to_string(), 8080, None);

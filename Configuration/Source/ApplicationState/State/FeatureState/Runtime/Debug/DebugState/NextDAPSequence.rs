@@ -2,7 +2,6 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl DebugDebugStateRow {
-
 	/// Allocates the next DAP request sequence number.
 	pub fn NextDAPSequence(&self) -> u64 {
 		self.NextDAPSeq.fetch_add(1, Ordering::SeqCst)
@@ -11,7 +10,6 @@ impl DebugDebugStateRow {
 
 #[cfg(feature = "ReactorDebug")]
 impl DebugDebugStateRow {
-
 	/// Allocates the next DAP request sequence number.
 	pub async fn NextDAPSequence(&self) -> u64 {
 		self.Pending.NextSequence().await
@@ -19,9 +17,9 @@ impl DebugDebugStateRow {
 }
 
 use std::sync::{
-		Arc,
-		atomic::{AtomicU64, Ordering},
-	};
+	Arc,
+	atomic::{AtomicU64, Ordering},
+};
 
 use parking_lot::Mutex;
 

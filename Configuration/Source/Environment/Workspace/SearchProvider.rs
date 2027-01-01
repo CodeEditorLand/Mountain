@@ -6,31 +6,30 @@
 //!   compiles the pattern (plain text escaped unless `isRegExp`;
 //!   case/word/multiline flags), walks workspace folders in parallel via
 //!   `WalkBuilder` (`.gitignore`/`.ignore` aware), searches each file with a
-//!   sink, and returns the engine-emitted page
-//!   `{ files: FileMatch[], limitHit, messages }`: each `FileMatch` has
-//!   `resource`, `matches[]` with 1-based `lineNumber`, `preview` capped at
-//!   512 bytes and `columns`/`captures` as 0-based UTF-16 code-unit ranges of
-//!   the serialized preview. `limitHit` is true when the engine filled the
-//!   requested page or stopped at its deadline/cancellation; `messages` carries
-//!   the user-visible reason (the timeout message).
+//!   sink, and returns the engine-emitted page `{ files: FileMatch[], limitHit,
+//!   messages }`: each `FileMatch` has `resource`, `matches[]` with 1-based
+//!   `lineNumber`, `preview` capped at 512 bytes and `columns`/`captures` as
+//!   0-based UTF-16 code-unit ranges of the serialized preview. `limitHit` is
+//!   true when the engine filled the requested page or stopped at its
+//!   deadline/cancellation; `messages` carries the user-visible reason (the
+//!   timeout message).
 //! - `MUST` honour cooperative cancellation scopes from
 //!   `Feature::SearchCancellationFlags` (default mode) or `Feature::Search`'s
 //!   snapshot-backed handle (`ReactorSearch`), include/exclude globs, hidden
 //!   files, symlinks, context lines, max file size, timeout, `max_results`,
-//!   `offset`, the VS Code folder-query ignore flags (`useIgnoreFiles`
-//!   default true, `useGlobalIgnoreFiles` default false,
-//!   `useParentIgnoreFiles` default false mapped onto the walker's
-//!   `.gitignore`/`.ignore`/global/parent controls) and progressive
-//!   `sky://search/progress` batches keyed by `clientID` (mechanism: walker
-//!   predicate and `PerFileSink`).
+//!   `offset`, the VS Code folder-query ignore flags (`useIgnoreFiles` default
+//!   true, `useGlobalIgnoreFiles` default false, `useParentIgnoreFiles` default
+//!   false mapped onto the walker's `.gitignore`/`.ignore`/global/parent
+//!   controls) and progressive `sky://search/progress` batches keyed by
+//!   `clientID` (mechanism: walker predicate and `PerFileSink`).
 //! - Refuses an invalid regex with `InvalidArgument` and propagates query
 //!   deserialisation errors (mechanism: `Result`); unreadable files are logged
 //!   and skipped; non-UTF-8 bytes are converted lossily.
-//! - `MUST` return the cancelled empty page
-//!   (`{ files: [], limitHit: false, messages: [] }`) when no workspace folder is
-//!   open and no explicit `folders` option is given (the renderer passes
-//!   `folders` from `ITextQuery.folderQueries` so a `?folder=` workspace
-//!   searches without a main-process workspace sync).
+//! - `MUST` return the cancelled empty page (`{ files: [], limitHit: false,
+//!   messages: [] }`) when no workspace folder is open and no explicit
+//!   `folders` option is given (the renderer passes `folders` from
+//!   `ITextQuery.folderQueries` so a `?folder=` workspace searches without a
+//!   main-process workspace sync).
 //! - Applies host-side root/pattern normalization: an empty or whitespace-only
 //!   `pattern` and any include/exclude glob that fails to compile are refused
 //!   with `InvalidArgument` instead of producing an empty page or a silently
@@ -55,9 +54,9 @@
 //!   ext-host `$handleTextSearchResult` callback is sent by the
 //!   `findTextInFiles` generic-request handler
 //!   (`RPC/Cocoon/CocoonService/Protocol/GenericRequest/FindTextInFiles`),
-//!   which serves the Relay wire of
-//!   `MainThreadWorkspaceShape.$startTextSearch` and converts each returned
-//!   `FileMatch` into one per-file `{ requestId, result }` notification.
+//!   which serves the Relay wire of `MainThreadWorkspaceShape.$startTextSearch`
+//!   and converts each returned `FileMatch` into one per-file `{ requestId,
+//!   result }` notification.
 //! - `PruneSearchProviders(<Environment>, <Handle>, <Scheme>)`: removes the
 //!   search-provider registrations owned by `Handle` (and any file/text row
 //!   registered under a non-empty `Scheme`) from

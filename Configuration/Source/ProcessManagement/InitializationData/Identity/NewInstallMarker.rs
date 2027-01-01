@@ -13,8 +13,7 @@
 /// The app-data-relative marker whose existence ends the
 /// `environment.isNewAppInstall` new-install state:
 /// `User/globalStorage/storage.json`.
-pub fn Fn(AppDataDir:&Path) -> PathBuf {
-
+pub fn Fn(AppDataDir: &Path) -> PathBuf {
 	AppDataDir.join(Storage::InstallMarkerFile::Const)
 }
 

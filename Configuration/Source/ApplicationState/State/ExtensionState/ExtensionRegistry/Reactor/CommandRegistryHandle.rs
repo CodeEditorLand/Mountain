@@ -10,22 +10,18 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
-
 use bbtree::BBTreeMap;
-
 use tauri::Wry;
-
 use tokio::sync::{OnceCell, oneshot};
 
 use super::{
 	CommandRegistryCommand::CommandRegistryCommand,
 	CommandRegistryReactor::CommandRegistryReactor,
 };
-
 use crate::Environment::CommandProvider::Types::CommandHandler::TypesCommandHandler as CommandHandler;
 
 /// Bounded capacity of the command registry actor's command mailbox.
-pub(super) const CommandCapacity:usize = 64;
+pub(super) const CommandCapacity: usize = 64;
 
 /// Cheaply cloneable handle to the extension registry's command reactor.
 ///
@@ -35,27 +31,26 @@ pub(super) const CommandCapacity:usize = 64;
 /// the owning actor.
 #[derive(Clone)]
 pub struct CommandRegistryHandle {
-
 	/// Latest immutable snapshot of the command map.
-	Snapshot:Latest<Arc<BBTreeMap<String, CommandHandler<Wry>>>>,
+	Snapshot: Latest<Arc<BBTreeMap<String, CommandHandler<Wry>>>>,
 
 	/// Handle to the lazily started actor. Shared across clones through `Arc`
 	/// so concurrent first writes initialize it exactly once.
-	Actor:Arc<OnceCell<ReactorHandle<CommandRegistryCommand>>>,
+	Actor: Arc<OnceCell<ReactorHandle<CommandRegistryCommand>>>,
 }
 
 impl CommandRegistryHandle {
-
 	/// Creates a handle whose snapshot is an empty command map.
 	///
 	/// Does not spawn a task, so it is safe to call outside a Tokio runtime
-	/// (for example from `ExtensionRegistry::ExtensionStateExtensionRegistryRow::default()` in synchronous
-	/// tests). The actor starts lazily on the first async write.
+	/// (for example from
+	/// `ExtensionRegistry::ExtensionStateExtensionRegistryRow::default()` in
+	/// synchronous tests). The actor starts lazily on the first async write.
 	pub fn new() -> Self {
 		Self {
-			Snapshot:Latest::new(Arc::new(BBTreeMap::new())),
+			Snapshot: Latest::new(Arc::new(BBTreeMap::new())),
 
-			Actor:Arc::new(OnceCell::new()),
+			Actor: Arc::new(OnceCell::new()),
 		}
 	}
 
@@ -66,12 +61,12 @@ impl CommandRegistryHandle {
 	pub fn With<R>(
 		&self,
 
-		Access:impl FnOnce(&BBTreeMap<String, CommandHandler<Wry>>) -> R,
+		Access: impl FnOnce(&BBTreeMap<String, CommandHandler<Wry>>) -> R,
 	) -> R {
 		let Snapshot = self.Snapshot.borrow();
 
 		Access({
-			let Eliminated:&BBTreeMap<String, CommandHandler<Wry>> =
+			let Eliminated: &BBTreeMap<String, CommandHandler<Wry>> =
 				&**Snapshot;
 
 			Eliminated
@@ -93,17 +88,16 @@ impl CommandRegistryHandle {
 	pub fn scan<Q, R>(
 		&self,
 
-		range:impl RangeBounds<Q>,
+		range: impl RangeBounds<Q>,
 
-		Visitor:impl FnMut(&String, &CommandHandler<Wry>) -> ControlFlow<R>,
+		Visitor: impl FnMut(&String, &CommandHandler<Wry>) -> ControlFlow<R>,
 	) -> Option<R>
 	where
 		String: Borrow<Q>,
-
 		Q: Ord + ?Sized, {
 		let Snapshot = self.Snapshot.borrow();
 
-		let Commands:&BBTreeMap<String, CommandHandler<Wry>> = &**Snapshot;
+		let Commands: &BBTreeMap<String, CommandHandler<Wry>> = &**Snapshot;
 
 		Commands.scan::<Q, R>(range, Visitor)
 	}
@@ -116,17 +110,16 @@ impl CommandRegistryHandle {
 	pub fn read<Q, R>(
 		&self,
 
-		key:&Q,
+		key: &Q,
 
-		Reader:impl FnOnce(&String, &CommandHandler<Wry>) -> R,
+		Reader: impl FnOnce(&String, &CommandHandler<Wry>) -> R,
 	) -> Option<R>
 	where
 		String: Borrow<Q>,
-
 		Q: Ord + ?Sized, {
 		let Snapshot = self.Snapshot.borrow();
 
-		let Commands:&BBTreeMap<String, CommandHandler<Wry>> = &**Snapshot;
+		let Commands: &BBTreeMap<String, CommandHandler<Wry>> = &**Snapshot;
 
 		Commands.read(key, Reader)
 	}
@@ -136,9 +129,9 @@ impl CommandRegistryHandle {
 	pub async fn RegisterCommand(
 		&self,
 
-		name:String,
+		name: String,
 
-		handler:CommandHandler<Wry>,
+		handler: CommandHandler<Wry>,
 	) {
 		let _ = self
 			.Send(|reply| {
@@ -149,7 +142,7 @@ impl CommandRegistryHandle {
 
 	/// Removes a command through the owning actor and awaits the reply sent
 	/// after the new snapshot is published.
-	pub async fn UnregisterCommand(&self, name:&str) {
+	pub async fn UnregisterCommand(&self, name: &str) {
 		let name = name.to_string();
 
 		let _ = self
@@ -172,13 +165,10 @@ impl CommandRegistryHandle {
 					let (Actor, _Task) = spawn(
 						CommandRegistryReactor::new(
 							Initial,
-
 							self.Snapshot.clone(),
 						),
-
 						CommandCapacity,
-
-						|_Event:()| {},
+						|_Event: ()| {},
 					);
 
 					Actor
@@ -193,7 +183,7 @@ impl CommandRegistryHandle {
 	async fn Send<T>(
 		&self,
 
-		Build:impl FnOnce(oneshot::Sender<T>) -> CommandRegistryCommand,
+		Build: impl FnOnce(oneshot::Sender<T>) -> CommandRegistryCommand,
 	) -> Option<T> {
 		let Actor = self.Actor().await;
 
@@ -202,7 +192,6 @@ impl CommandRegistryHandle {
 		if Actor.send(Build(Reply)).await.is_err() {
 			dev_log!(
 				"extensions",
-
 				"warn: [ExtensionRegistry] Command registry reactor is not \
 				 accepting commands; write skipped"
 			);

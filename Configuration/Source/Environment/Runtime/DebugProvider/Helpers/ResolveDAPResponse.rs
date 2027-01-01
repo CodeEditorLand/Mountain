@@ -3,8 +3,7 @@
 /// Resolves a pending awaited DAP request when `Message` is a DAP `response`
 /// carrying `request_seq`; returns whether a waiter existed.
 #[cfg(not(feature = "ReactorDebug"))]
-pub(crate) fn Fn(State:&Arc<ApplicationState>, Message:&Value) -> bool {
-
+pub(crate) fn Fn(State: &Arc<ApplicationState>, Message: &Value) -> bool {
 	if Message.get("type").and_then(Value::as_str) != Some("response") {
 		return false;
 	}
@@ -25,8 +24,7 @@ pub(crate) fn Fn(State:&Arc<ApplicationState>, Message:&Value) -> bool {
 /// and delivers the response through the pending-request actor, then awaits
 /// the actor's reply. The default-mode signature is synchronous.
 #[cfg(feature = "ReactorDebug")]
-pub(crate) async fn Fn(State:&Arc<ApplicationState>, Message:&Value) -> bool {
-
+pub(crate) async fn Fn(State: &Arc<ApplicationState>, Message: &Value) -> bool {
 	if Message.get("type").and_then(Value::as_str) != Some("response") {
 		return false;
 	}
@@ -48,13 +46,9 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
 
 use crate::{

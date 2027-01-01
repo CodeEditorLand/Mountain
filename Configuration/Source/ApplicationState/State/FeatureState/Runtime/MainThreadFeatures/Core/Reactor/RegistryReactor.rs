@@ -6,37 +6,37 @@ use ::Reactor::{
 	Actor::{Outbox, Reactor},
 	Latest,
 };
-
 use serde_json::{Value, json};
 
-use super::{Command::Command, Snapshot::ReactorSnapshotTypeType as SnapshotMap};
+use super::{
+	Command::Command,
+	Snapshot::ReactorSnapshotTypeType as SnapshotMap,
+};
 
 /// Typed reactor that solely owns one MainThread JSON registry.
 ///
 /// The registry starts as the snapshot handed over at spawn time. Afterwards
 /// this actor is the only writer: every command mutates the owned map with the
-/// same semantics as the default `Core::Registry::CoreRegistryRowType`, publishes a new
-/// immutable snapshot through `Reactor::Latest`, then replies so a writer that
-/// awaits the reply can immediately observe it.
+/// same semantics as the default `Core::Registry::CoreRegistryRowType`,
+/// publishes a new immutable snapshot through `Reactor::Latest`, then replies
+/// so a writer that awaits the reply can immediately observe it.
 pub struct RegistryReactor {
-
 	/// Registry entries owned by this actor, keyed by string identifier.
-	Entries:SnapshotMap,
+	Entries: SnapshotMap,
 
 	/// Latest-value cell shared with the handle's snapshot readers.
-	Snapshot:Latest<Arc<SnapshotMap>>,
+	Snapshot: Latest<Arc<SnapshotMap>>,
 }
 
 impl RegistryReactor {
-
 	/// Creates a reactor owning the entries of `Initial` and publishing
 	/// snapshots to `Snapshot`.
 	pub fn new(
-		Initial:Arc<SnapshotMap>,
+		Initial: Arc<SnapshotMap>,
 
-		Snapshot:Latest<Arc<SnapshotMap>>,
+		Snapshot: Latest<Arc<SnapshotMap>>,
 	) -> Self {
-		Self { Entries:(*Initial).clone(), Snapshot }
+		Self { Entries: (*Initial).clone(), Snapshot }
 	}
 
 	/// Publishes a fresh immutable snapshot of the owned map.
@@ -44,12 +44,15 @@ impl RegistryReactor {
 }
 
 impl Reactor for RegistryReactor {
-
 	type Command = Command;
 
 	type Event = ();
 
-	fn handle(&mut self, command:Self::Command, _out:&mut Outbox<Self::Event>) {
+	fn handle(
+		&mut self,
+		command: Self::Command,
+		_out: &mut Outbox<Self::Event>,
+	) {
 		match command {
 			Command::Insert { key, value, reply } => {
 				let Replaced = self
@@ -136,7 +139,6 @@ impl Reactor for RegistryReactor {
 						if Stored.is_object() && patch.is_object() {
 							if let (Some(Target), Some(Source)) =
 								(Stored.as_object_mut(), patch.as_object())
-
 							{
 								for (Name, Value_) in Source {
 									Target.insert(Name.clone(), Value_.clone());

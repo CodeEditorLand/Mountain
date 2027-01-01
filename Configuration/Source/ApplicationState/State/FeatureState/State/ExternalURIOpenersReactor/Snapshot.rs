@@ -10,11 +10,9 @@
 /// Immutable legacy external URI opener mirror snapshot.
 #[derive(Clone)]
 pub struct Snapshot {
-
 	/// Legacy opener registrations keyed by URI scheme.
-	pub ExternalURIOpeners:BBTreeMap<String, ExternalURIOpenerRegistration>,
+	pub ExternalURIOpeners: BBTreeMap<String, ExternalURIOpenerRegistration>,
 }
-
 
 use crate::ApplicationState::State::FeatureState::State::ExternalURIOpenerRegistration::StateExternalURIOpenerRegistration as ExternalURIOpenerRegistration;
 

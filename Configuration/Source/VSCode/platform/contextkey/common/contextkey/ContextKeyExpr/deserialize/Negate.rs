@@ -20,8 +20,7 @@
 //!   (logically equivalent, e.g. `A && B1 || A && B2 || A && B1 && B2`).
 
 /// Returns the normalized negation of `Expression`.
-pub(crate) fn Fn(Expression:&WhenExpression) -> WhenExpression {
-
+pub(crate) fn Fn(Expression: &WhenExpression) -> WhenExpression {
 	match Expression {
 		WhenExpression::True => WhenExpression::False,
 
@@ -40,9 +39,7 @@ pub(crate) fn Fn(Expression:&WhenExpression) -> WhenExpression {
 				WhenExpression::Matches(Key, Pattern, Flags) => {
 					WhenExpression::Matches(
 						Key.clone(),
-
 						Pattern.clone(),
-
 						Flags.clone(),
 					)
 				},
@@ -64,9 +61,7 @@ pub(crate) fn Fn(Expression:&WhenExpression) -> WhenExpression {
 		WhenExpression::Matches(Key, Pattern, Flags) => {
 			WhenExpression::Not(Box::new(WhenExpression::Matches(
 				Key.clone(),
-
 				Pattern.clone(),
-
 				Flags.clone(),
 			)))
 		},
@@ -74,9 +69,7 @@ pub(crate) fn Fn(Expression:&WhenExpression) -> WhenExpression {
 		WhenExpression::Compare(Key, Operator, Operand) => {
 			WhenExpression::Compare(
 				Key.clone(),
-
 				Flip(*Operator),
-
 				Operand.clone(),
 			)
 		},
@@ -88,12 +81,11 @@ pub(crate) fn Fn(Expression:&WhenExpression) -> WhenExpression {
 		WhenExpression::And(Parts) => {
 			Normalize::NormalizeOr(
 				{
-					let Eliminated:Vec<WhenExpression> =
+					let Eliminated: Vec<WhenExpression> =
 						Parts.iter().map(Fn).collect();
 
 					Eliminated
 				},
-
 				true,
 			)
 		},
@@ -102,7 +94,8 @@ pub(crate) fn Fn(Expression:&WhenExpression) -> WhenExpression {
 			// `ContextKeyOrExpr.negate`: distribute the AND over the OR
 			// terminals pairwise (take the first two results each round),
 			// then normalize the combined OR with the redundant-term check.
-			let mut Result:Vec<WhenExpression> = Parts.iter().map(Fn).collect();
+			let mut Result: Vec<WhenExpression> =
+				Parts.iter().map(Fn).collect();
 
 			while Result.len() > 1 {
 				let Left = Result.remove(0);
@@ -121,13 +114,12 @@ pub(crate) fn Fn(Expression:&WhenExpression) -> WhenExpression {
 					Other => vec![Other],
 				};
 
-				let mut All:Vec<WhenExpression> = Vec::new();
+				let mut All: Vec<WhenExpression> = Vec::new();
 
 				for LeftTerm in &LeftTerms {
 					for RightTerm in &RightTerms {
 						All.push(Normalize::NormalizeAnd(
 							vec![LeftTerm.clone(), RightTerm.clone()],
-
 							false,
 						));
 					}
@@ -142,8 +134,7 @@ pub(crate) fn Fn(Expression:&WhenExpression) -> WhenExpression {
 }
 
 /// Negates a relational comparison operator.
-fn Flip(Operator:CompareOperator) -> CompareOperator {
-
+fn Flip(Operator: CompareOperator) -> CompareOperator {
 	match Operator {
 		CompareOperator::Less => CompareOperator::GreaterOrEqual,
 

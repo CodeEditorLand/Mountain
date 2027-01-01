@@ -13,8 +13,7 @@
 //!   previous PID; the insert result is ignored.
 
 /// Registers `<PID>` under `<OperationID>`.
-pub fn Fn(OperationID:&str, PID:u32) {
-
+pub fn Fn(OperationID: &str, PID: u32) {
 	if OperationID.is_empty() {
 		return;
 	}

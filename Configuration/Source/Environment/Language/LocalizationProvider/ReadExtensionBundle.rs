@@ -3,13 +3,12 @@
 /// Reads the `l10n` bundle file for `ExtensionID` in `Locale`, preferring the
 /// locale-specific file and falling back to the default bundle.
 pub(crate) async fn Fn(
-	Environment:&MountainEnvironment,
+	Environment: &MountainEnvironment,
 
-	ExtensionID:&str,
+	ExtensionID: &str,
 
-	Locale:&str,
+	Locale: &str,
 ) -> Result<Option<Value>, Error_Common::ErrorCommon> {
-
 	let Extension =
 		match Environment.GetExtension(ExtensionID.to_string()).await {
 			Ok(Some(Extension)) => Extension,
@@ -30,7 +29,6 @@ pub(crate) async fn Fn(
 
 	for Path in Common::Localization::Resolver::Localization_Bundle_Paths(
 		&ExtensionPath,
-
 		Locale,
 	) {
 		if !Path.is_file() {
@@ -45,11 +43,8 @@ pub(crate) async fn Fn(
 					Err(Error) => {
 						crate::dev_log!(
 							"l10n",
-
 							"warn: [LocalizationProvider] cannot read {}: {}",
-
 							Path.display(),
-
 							Error
 						);
 
@@ -59,11 +54,9 @@ pub(crate) async fn Fn(
 			)
 			.map_err(|Error| {
 				Error_Common::ErrorCommon::SerializationError {
-					Description:format!(
+					Description: format!(
 						"Localization bundle '{}': {}",
-
 						Path.display(),
-
 						Error
 					),
 				}

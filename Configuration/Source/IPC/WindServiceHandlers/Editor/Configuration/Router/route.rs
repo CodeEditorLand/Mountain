@@ -4,15 +4,14 @@
 ///
 /// Returns `Some(result)` for handled commands, `None` otherwise.
 pub(crate) async fn Fn(
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	_ApplicationHandle:tauri::AppHandle,
+	_ApplicationHandle: tauri::AppHandle,
 
-	command:&str,
+	command: &str,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Option<Result<Value, String>> {
-
 	match command {
 		// --- configuration:get family ---
 		Store::Foundation::Vocabulary::IPC::Configuration_Get
@@ -51,16 +50,15 @@ pub(crate) async fn Fn(
 		Store::Foundation::Vocabulary::IPC::Configuration_Inspect => {
 			dev_log!(
 				"config",
-
 				"{}",
-
 				Store::Foundation::Vocabulary::IPC::Configuration_Inspect
 			);
 
 			let Key = M!(Arguments |> Key(0) |> Texted |> Default);
 
-			let Inspector:Arc<dyn Configuration::Inspector::ConfigurationInspector> =
-				RunTime.Environment.Require();
+			let Inspector: Arc<
+				dyn Configuration::Inspector::ConfigurationInspector,
+			> = RunTime.Environment.Require();
 
 			let Overrides = Arguments
 				.get(1)
@@ -84,7 +82,6 @@ pub(crate) async fn Fn(
 						// Settings UI still gets a scope object.
 						let Fallback = ConfigurationGet(
 							RunTime.clone(),
-
 							Arguments.clone(),
 						)
 						.await
@@ -103,11 +100,8 @@ pub(crate) async fn Fn(
 					Err(Error) => {
 						dev_log!(
 							"config",
-
 							"warn: configuration:inspect error for '{}': {}",
-
 							Key,
-
 							Error
 						);
 
@@ -141,7 +135,6 @@ use Common::{
 	},
 	Environment::Requires::EnvironmentRequires as _,
 };
-
 use serde_json::{Value, json};
 
 use crate::{

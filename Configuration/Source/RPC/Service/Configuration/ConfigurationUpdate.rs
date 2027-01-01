@@ -16,15 +16,14 @@
 /// configuration change.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ConfigurationConfigurationUpdateRowType {
-
 	/// Configuration setting key.
-	pub key:String,
+	pub key: String,
 
 	/// New value for the setting.
-	pub value:serde_json::Value,
+	pub value: serde_json::Value,
 
 	/// Scope the change applies to.
-	pub scope:ConfigurationScope::ConfigurationConfigurationScopeEnumType,
+	pub scope: ConfigurationScope::ConfigurationConfigurationScopeEnumType,
 }
 
 use serde::{Deserialize, Serialize};

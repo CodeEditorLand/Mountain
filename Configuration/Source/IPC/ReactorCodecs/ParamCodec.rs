@@ -18,22 +18,20 @@ use Reactor::Codec::Shape;
 /// One parameter of a derived method codec.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ParamCodec {
-
 	/// Parameter name verbatim from the signature.
-	pub name:String,
+	pub name: String,
 
 	/// Structural shape of the parameter type.
-	pub shape:Shape,
+	pub shape: Shape,
 
 	/// Whether the parameter is optional (`?`).
-	pub optional:bool,
+	pub optional: bool,
 
 	/// Whether the parameter is variadic (`...`).
-	pub rest:bool,
+	pub rest: bool,
 }
 
 impl ParamCodec {
-
 	/// Shape applied to each individual value of a rest parameter.
 	pub fn Rest_Element(&self) -> &Shape {
 		match &self.shape {

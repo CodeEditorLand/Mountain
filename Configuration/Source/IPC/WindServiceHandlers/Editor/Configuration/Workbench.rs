@@ -25,37 +25,38 @@
 ///
 /// Returns an error string when the configuration provider fails.
 pub async fn Fn(
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	_Arguments:Vec<Value>,
+	_Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	let Instruction = crate::Tile::Layer::Dispatch::Fn(
 		crate::VSCodeAPI::workspace::getConfiguration::Contract::SURFACE::Const,
-
 		"[]",
 	)
 	.unwrap_or_else(|_| "{}".to_string());
 
 	let Limit = Hosted::Boundary::Limit::Default();
 
-	let Parsed:Value = Hosted::Boundary::Decode::Fn(&Instruction, &Limit)
+	let Parsed: Value = Hosted::Boundary::Decode::Fn(&Instruction, &Limit)
 		.unwrap_or(Value::Null);
 
-	let Key:Option<String> = match Parsed.get("key") {
+	let Key: Option<String> = match Parsed.get("key") {
 		Some(Value::String(Text)) => Some(Text.clone()),
 
 		_ => None,
 	};
 
-	let provider:Arc<dyn Configuration::Provider::ConfigurationProvider> =
+	let provider: Arc<dyn Configuration::Provider::ConfigurationProvider> =
 		RunTime.Environment.Require();
 
 	dev_log!("config", "workbench config retrieved");
 
 	use Common::{
 		Configuration,
-		Configuration::{DTO::Overrides::DTOOverrides, Provider::ConfigurationProvider as _},
+		Configuration::{
+			DTO::Overrides::DTOOverrides,
+			Provider::ConfigurationProvider as _,
+		},
 		Environment::Requires::EnvironmentRequires as _,
 	};
 
@@ -70,7 +71,6 @@ pub async fn Fn(
 use std::sync::Arc;
 
 use Common::Configuration::DTO::Overrides;
-
 use serde_json::Value;
 
 use crate::{

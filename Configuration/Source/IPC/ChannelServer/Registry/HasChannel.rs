@@ -1,5 +1,5 @@
 /// Whether a vanilla channel is registered.
-pub fn Fn(Channel:&str) -> bool { Prefix(Channel).is_some() }
+pub fn Fn(Channel: &str) -> bool { Prefix(Channel).is_some() }
 
 use serde_json::Value;
 

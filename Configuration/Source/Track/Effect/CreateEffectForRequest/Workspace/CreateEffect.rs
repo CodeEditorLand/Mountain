@@ -38,12 +38,11 @@
 ///
 /// The returned effect resolves to the Sky reply, a fallback value or an
 /// error string.
-pub fn Fn<R:Runtime>(
-	MethodName:&str,
+pub fn Fn<R: Runtime>(
+	MethodName: &str,
 
-	Parameters:Value,
+	Parameters: Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		"applyEdit" => {
 			effect!(run_time, {
@@ -236,7 +235,7 @@ pub fn Fn<R:Runtime>(
 					.Workspace
 					.GetWorkSpaceFolders();
 
-				let Snapshot:Vec<Value> = Folders
+				let Snapshot: Vec<Value> = Folders
 					.iter()
 					.map(|Folder| {
 						json!({
@@ -257,7 +256,7 @@ pub fn Fn<R:Runtime>(
 			effect!(run_time, {
 				let Payload = ArrayUnwrap(&Parameters);
 
-				let Additions:Vec<(String, String)> = M!(Payload
+				let Additions: Vec<(String, String)> = M!(Payload
 					|> Key("additions")
 					|> Listed
 					|> Map(|Array| {
@@ -282,7 +281,7 @@ pub fn Fn<R:Runtime>(
 					})
 					|> Default);
 
-				let Removals:Vec<String> = M!(Payload
+				let Removals: Vec<String> = M!(Payload
 					|> Key("removals")
 					|> Listed
 					|> Map(|Array| {
@@ -396,7 +395,6 @@ pub fn Fn<R:Runtime>(
 				let NotebookKey = KeyText(&URIVal);
 
 				let IsNotebook = !NotebookKey.is_empty()
-
 					&& run_time
 						.Environment
 						.ApplicationState
@@ -438,12 +436,9 @@ pub fn Fn<R:Runtime>(
 
 				match tokio::time::timeout(
 					std::time::Duration::from_millis(1500),
-
 					Vine::Client::Dispatch::SendNotification::Fn(
 						"cocoon-main".to_string(),
-
 						"document.willSave".to_string(),
-
 						WillSavePayload,
 					),
 				)
@@ -506,7 +501,6 @@ pub fn Fn<R:Runtime>(
 				// with `URI.revive`, which needs a URI payload object, so
 				// normalize a string answer before returning it.
 				let NeedsNormalize = matches!(&SaveResult, Value::String(_))
-
 					|| matches!(&SaveResult, Value::Object(Map) if Map.contains_key("scheme"));
 
 				let SaveResult = if NeedsNormalize {
@@ -542,9 +536,7 @@ pub fn Fn<R:Runtime>(
 				{
 					match Vine::Client::Dispatch::SendNotification::Fn(
 						"cocoon-main".to_string(),
-
 						"$acceptModelSaved".to_string(),
-
 						serde_json::json!({ "uri": SavedURI }),
 					)
 					.await
@@ -646,7 +638,7 @@ pub fn Fn<R:Runtime>(
 		// reader. True when any requested folder or include path exists.
 		"checkExists" => {
 			effect!(run_time, {
-				let reader:Arc<dyn Reader::ContractReader> =
+				let reader: Arc<dyn Reader::ContractReader> =
 					run_time.Environment.Require();
 
 				let Folders = Parameters
@@ -655,7 +647,7 @@ pub fn Fn<R:Runtime>(
 					.cloned()
 					.unwrap_or_default();
 
-				let Includes:Vec<String> = Parameters
+				let Includes: Vec<String> = Parameters
 					.get(1)
 					.and_then(Value::as_array)
 					.map(|Items| {
@@ -690,7 +682,7 @@ pub fn Fn<R:Runtime>(
 
 					let Root = StripFileURI(&FolderText);
 
-					let Candidates:Vec<std::path::PathBuf> =
+					let Candidates: Vec<std::path::PathBuf> =
 						match Includes.is_empty() {
 							true => vec![Root],
 
@@ -876,9 +868,7 @@ use Common::{
 	FileSystem::Reader,
 	Workspace::Provider::WorkspaceProviderTrait as _,
 };
-
 use serde_json::{Value, json};
-
 use tauri::Runtime;
 
 use crate::{

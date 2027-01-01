@@ -16,8 +16,7 @@
 //!   `file://` URL and each `WorkSpaceFolderStateDTO::URI`).
 
 /// Selects the workbench scope URI for a workspace.
-pub fn Fn(Configuration:Option<&Url>, Folders:&[Url]) -> Option<Url> {
-
+pub fn Fn(Configuration: Option<&Url>, Folders: &[Url]) -> Option<Url> {
 	if let Some(Configuration) = Configuration {
 		return Some(Configuration.clone());
 	}

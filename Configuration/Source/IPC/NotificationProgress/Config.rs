@@ -23,36 +23,34 @@ use std::time::Duration;
 /// Bounds and coalescing policy for `NotificationProgressActor`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Configuration {
-
 	/// Coalescing window between the first pending update and its flush.
-	pub Window:Duration,
+	pub Window: Duration,
 
 	/// Lazy expiry horizon in monotonic milliseconds.
-	pub TtlMs:u64,
+	pub TtlMs: u64,
 
 	/// Maximum tracked active progress items.
-	pub MaxActive:usize,
+	pub MaxActive: usize,
 
 	/// Maximum completed-item history entries kept in `Status`.
-	pub MaxHistory:usize,
+	pub MaxHistory: usize,
 
 	/// Bounded command mailbox capacity used by `Handle`.
-	pub CommandCapacity:usize,
+	pub CommandCapacity: usize,
 }
 
 impl Default for Configuration {
-
 	fn default() -> Self {
 		Self {
-			Window:Duration::from_millis(16),
+			Window: Duration::from_millis(16),
 
-			TtlMs:10 * 60 * 1000,
+			TtlMs: 10 * 60 * 1000,
 
-			MaxActive:1024,
+			MaxActive: 1024,
 
-			MaxHistory:256,
+			MaxHistory: 256,
 
-			CommandCapacity:256,
+			CommandCapacity: 256,
 		}
 	}
 }

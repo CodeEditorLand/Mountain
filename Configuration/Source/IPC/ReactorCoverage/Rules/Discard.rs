@@ -26,10 +26,9 @@ use Reactor::Coverage::{Decision, Flags, Rule};
 
 /// Build the explicit discard rules.
 pub fn Fn() -> Vec<Rule> {
-
 	let mut rules = Vec::new();
 
-	let mut seen:Vec<&'static str> = Vec::new();
+	let mut seen: Vec<&'static str> = Vec::new();
 
 	for &(channel, kind, _owner) in Common::IPC::Channel::Route::Swallow {
 		if kind != "Discard" {
@@ -48,9 +47,7 @@ pub fn Fn() -> Vec<Rule> {
 			true => {
 				rules.push(Rule::prefix(
 					prefix,
-
 					Decision::DiscardAck,
-
 					"Common Route::Swallow Discard row",
 				));
 			},
@@ -58,9 +55,7 @@ pub fn Fn() -> Vec<Rule> {
 			false => {
 				rules.push(Rule::exact(
 					channel,
-
 					Decision::DiscardAck,
-
 					"Common Route::Swallow Discard row",
 				));
 			},
@@ -70,7 +65,7 @@ pub fn Fn() -> Vec<Rule> {
 	// Telemetry notification namespaces derived from the generated Common
 	// channel policy wires: every generated wire namespace whose name contains
 	// `telemetry` is discarded only when the method is a notification.
-	let mut seen_namespaces:Vec<&'static str> = Vec::new();
+	let mut seen_namespaces: Vec<&'static str> = Vec::new();
 
 	for Policy in Common::Generated::TransportPolicy::CHANNEL_POLICIES {
 		let Some((namespace, _)) = Policy.Wire.split_once(':') else {
@@ -90,9 +85,7 @@ pub fn Fn() -> Vec<Rule> {
 		rules.push(
 			Rule::namespace(
 				namespace,
-
 				Decision::DiscardAck,
-
 				"Generated telemetry namespace: fire-and-forget notification events",
 			)
 			.requiring(Flags::NOTIFICATION),
@@ -104,9 +97,7 @@ pub fn Fn() -> Vec<Rule> {
 	rules.push(
 		Rule::namespace(
 			"logger",
-
 			Decision::DiscardAck,
-
 			"Logger event methods are fire-and-forget notifications",
 		)
 		.requiring(Flags::NOTIFICATION),

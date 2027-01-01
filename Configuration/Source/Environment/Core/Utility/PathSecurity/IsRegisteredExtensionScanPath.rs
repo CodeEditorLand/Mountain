@@ -24,11 +24,10 @@
 
 /// Returns true when `PathToCheck` lies under a registered extension scan root.
 pub(crate) fn Fn(
-	ApplicationState:&ApplicationState,
+	ApplicationState: &ApplicationState,
 
-	PathToCheck:&Path,
+	PathToCheck: &Path,
 ) -> bool {
-
 	let Candidate = Cache::PathCanon::Canonicalize::Fn(PathToCheck)
 		.unwrap_or_else(|_| PathToCheck.to_path_buf());
 
@@ -39,11 +38,8 @@ pub(crate) fn Fn(
 			.unwrap_or_else(|_| Root.clone());
 
 		Candidate.starts_with(&ResolvedRoot)
-
 			|| Candidate.starts_with(Root)
-
 			|| PathToCheck.starts_with(&ResolvedRoot)
-
 			|| PathToCheck.starts_with(Root)
 	})
 }

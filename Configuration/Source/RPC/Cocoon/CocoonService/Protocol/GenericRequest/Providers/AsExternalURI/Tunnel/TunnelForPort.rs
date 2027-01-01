@@ -1,12 +1,10 @@
 //! # Providers::AsExternalURI::Tunnel::TunnelForPort: existing tunnel lookup by port
 
 /// Returns the existing tunnel entry whose local or remote port matches.
-pub fn Fn(Environment:&MountainEnvironment, Port:u16) -> Option<Value> {
-
+pub fn Fn(Environment: &MountainEnvironment, Port: u16) -> Option<Value> {
 	for Tunnel in (&Environment.ApplicationState.Feature.MainThread.Services)
 		.Tunnels
 		.Values()
-
 	{
 		let Local = super::LocalAddressOf::Fn(&Tunnel);
 
@@ -16,12 +14,10 @@ pub fn Fn(Environment:&MountainEnvironment, Port:u16) -> Option<Value> {
 			.as_ref()
 			.map(|(_, LocalPort)| *LocalPort == Port)
 			.unwrap_or(false)
-
 			|| Remote
 				.as_ref()
 				.map(|(_, RemotePort)| *RemotePort == Port)
 				.unwrap_or(false)
-
 		{
 			return Some(Tunnel);
 		}

@@ -2,27 +2,23 @@
 
 #[async_trait]
 impl Writer::ContractWriter for MountainEnvironment {
-
 	/// Writes content to a file, optionally creating or overwriting it.
 	async fn WriteFile(
 		&self,
 
-		path:&PathBuf,
+		path: &PathBuf,
 
-		content:Vec<u8>,
+		content: Vec<u8>,
 
-		create:bool,
+		create: bool,
 
-		overwrite:bool,
+		overwrite: bool,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		if let Some(Scheme) = SchemeOfPath(path) {
 			return Bridge::WriteFile::Fn(
 				&RequireRegistration(&Scheme, "Path")?,
-
 				ResourceOfPath(path),
-
 				content,
-
 				json!({ "create": create, "overwrite": overwrite }),
 			)
 			.await
@@ -40,16 +36,14 @@ impl Writer::ContractWriter for MountainEnvironment {
 	async fn CreateDirectory(
 		&self,
 
-		path:&PathBuf,
+		path: &PathBuf,
 
-		recursive:bool,
+		recursive: bool,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		if let Some(Scheme) = SchemeOfPath(path) {
 			return Bridge::CreateDirectory::Fn(
 				&RequireRegistration(&Scheme, "Path")?,
-
 				ResourceOfPath(path),
-
 				recursive,
 			)
 			.await
@@ -64,18 +58,16 @@ impl Writer::ContractWriter for MountainEnvironment {
 	async fn Delete(
 		&self,
 
-		path:&PathBuf,
+		path: &PathBuf,
 
-		recursive:bool,
+		recursive: bool,
 
-		use_trash:bool,
+		use_trash: bool,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		if let Some(Scheme) = SchemeOfPath(path) {
 			return Bridge::Delete::Fn(
 				&RequireRegistration(&Scheme, "Path")?,
-
 				ResourceOfPath(path),
-
 				json!({ "recursive": recursive, "useTrash": use_trash }),
 			)
 			.await
@@ -90,17 +82,15 @@ impl Writer::ContractWriter for MountainEnvironment {
 	async fn Rename(
 		&self,
 
-		source:&PathBuf,
+		source: &PathBuf,
 
-		Target:&PathBuf,
+		Target: &PathBuf,
 
-		overwrite:bool,
+		overwrite: bool,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		let Scheme = ResolveSchemePair(
 			"rename",
-
 			SchemeOfPath(source),
-
 			SchemeOfPath(Target),
 		)?;
 
@@ -113,11 +103,8 @@ impl Writer::ContractWriter for MountainEnvironment {
 			Some(Scheme) => {
 				Bridge::Rename::Fn(
 					&RequireRegistration(&Scheme, "Source")?,
-
 					ResourceOfPath(source),
-
 					ResourceOfPath(Target),
-
 					json!({ "overwrite": overwrite }),
 				)
 				.await
@@ -131,17 +118,15 @@ impl Writer::ContractWriter for MountainEnvironment {
 	async fn Copy(
 		&self,
 
-		source:&PathBuf,
+		source: &PathBuf,
 
-		Target:&PathBuf,
+		Target: &PathBuf,
 
-		overwrite:bool,
+		overwrite: bool,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		let Scheme = ResolveSchemePair(
 			"copy",
-
 			SchemeOfPath(source),
-
 			SchemeOfPath(Target),
 		)?;
 
@@ -154,11 +139,8 @@ impl Writer::ContractWriter for MountainEnvironment {
 			Some(Scheme) => {
 				Bridge::Copy::Fn(
 					&RequireRegistration(&Scheme, "Source")?,
-
 					ResourceOfPath(source),
-
 					ResourceOfPath(Target),
-
 					json!({ "overwrite": overwrite }),
 				)
 				.await
@@ -171,7 +153,7 @@ impl Writer::ContractWriter for MountainEnvironment {
 	async fn CreateFile(
 		&self,
 
-		path:&PathBuf,
+		path: &PathBuf,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		// `CreateFileImpl` forwards a provider-scheme path through the bridge
 		// and otherwise delegates to `WriteFileImpl`.
@@ -190,11 +172,8 @@ use Common::{
 		Writer,
 	},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use url::Url;
 
 use super::super::{

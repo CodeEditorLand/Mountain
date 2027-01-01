@@ -21,24 +21,20 @@
 /// Returns `Err("Failed to start Vine gRPC server: <Error>")` when the server
 /// fails to bind or initialise on either address.
 pub async fn Fn(
-	ApplicationHandle:tauri::AppHandle,
+	ApplicationHandle: tauri::AppHandle,
 
-	PrimaryAddress:String,
+	PrimaryAddress: String,
 
-	SecondaryAddress:String,
+	SecondaryAddress: String,
 ) -> Result<(), String> {
-
 	match crate::Vine::Server::Initialize::Fn(
 		ApplicationHandle,
-
 		PrimaryAddress,
-
 		SecondaryAddress,
 	) {
 		Ok(()) => {
 			dev_log!(
 				"grpc",
-
 				"[Vine] [Start] Vine gRPC server started successfully."
 			);
 

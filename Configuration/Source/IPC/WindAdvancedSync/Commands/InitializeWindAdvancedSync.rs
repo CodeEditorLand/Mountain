@@ -1,10 +1,9 @@
 /// Initialize Wind advanced synchronization
 pub fn Fn(
-	app_handle:&tauri::AppHandle,
+	app_handle: &tauri::AppHandle,
 
-	runtime:Arc<ApplicationRunTime>,
+	runtime: Arc<ApplicationRunTime>,
 ) -> Result<(), String> {
-
 	dev_log!("lifecycle", "Initializing Wind advanced synchronization");
 
 	let sync = Arc::new(WindAdvancedSync::new(runtime));
@@ -15,31 +14,35 @@ pub fn Fn(
 	// Start synchronization
 	let sync_clone = sync.clone();
 
-	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-		match sync_clone.StartSynchronization().await {
-			Err(e) => {
-				dev_log!(
-					"ipc",
-
-					"error: [WindAdvancedSync] Failed to start \
+	Hosted::Execution::Spawn::Owned(
+		Hosted::Execution::Lane::ExecutionLane::Background,
+		async move {
+			match sync_clone.StartSynchronization().await {
+				Err(e) => {
+					dev_log!(
+						"ipc",
+						"error: [WindAdvancedSync] Failed to start \
 					 synchronization: {}",
-					e
-				);
-			},
+						e
+					);
+				},
 
-			Ok(_) => {},
-		}
-	}).expect("Hosted::Execution spawn requires a Tokio runtime");
+				Ok(_) => {},
+			}
+		},
+	)
+	.expect("Hosted::Execution spawn requires a Tokio runtime");
 
 	Ok(())
 }
 
-use std::{sync::{Arc, Mutex}, time::{Duration, SystemTime}};
+use std::{
+	sync::{Arc, Mutex},
+	time::{Duration, SystemTime},
+};
 
 use serde::{Deserialize, Serialize};
-
 use tokio::time::interval;
-
 use tauri::Manager;
 
 use crate::{
@@ -50,4 +53,3 @@ use crate::{
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
-

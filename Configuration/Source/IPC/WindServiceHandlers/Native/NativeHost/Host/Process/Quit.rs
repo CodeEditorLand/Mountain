@@ -17,22 +17,22 @@
 ///
 /// Always exits with code `0`; the return value is never observed.
 pub async fn Fn(
-	ApplicationHandle:AppHandle,
+	ApplicationHandle: AppHandle,
 
-	_Arguments:Vec<Value>,
+	_Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	dev_log!("lifecycle", "nativeHost:quit - exiting cleanly");
 
 	crate::Binary::Shutdown::Exit::Fn(&ApplicationHandle, "IPCQuit", 0);
 
 	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::DiscardReasonRow::New("NativeHost:Quit"),
+		Store::Foundation::Discard::Reason::DiscardReasonRow::New(
+			"NativeHost:Quit",
+		),
 	)
 }
 
 use serde_json::Value;
-
 use tauri::AppHandle;
 
 use crate::dev_log;

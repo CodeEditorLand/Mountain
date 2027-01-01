@@ -4,9 +4,8 @@
 pub(crate) fn Fn(
 	Session:&Authentication::DTO::Session::AuthenticationSession::SessionAuthenticationSession,
 
-	Requested:&[String],
+	Requested: &[String],
 ) -> bool {
-
 	Requested.iter().all(|Scope| Session.Scopes.contains(Scope))
 }
 

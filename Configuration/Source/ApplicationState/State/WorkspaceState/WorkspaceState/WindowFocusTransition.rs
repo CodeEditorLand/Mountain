@@ -3,15 +3,14 @@
 /// Outcome of one main-window focus event.
 #[derive(Clone, Debug)]
 pub struct WorkspaceStateWindowFocusTransition {
-
 	/// Updated main-window state.
-	pub State:WindowStateDTO,
+	pub State: WindowStateDTO,
 
 	/// Whether `IsFocused` changed from the previous value.
-	pub FocusedChanged:bool,
+	pub FocusedChanged: bool,
 
 	/// Whether `IsActive` changed from the previous value.
-	pub ActiveChanged:bool,
+	pub ActiveChanged: bool,
 }
 
 use std::sync::{

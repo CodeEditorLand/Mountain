@@ -9,7 +9,6 @@ mod Reactor;
 #[cfg(not(feature = "ReactorSearch"))]
 #[async_trait]
 impl Search::WorkbenchSearch for MountainEnvironment {
-
 	/// Runs a text search over the open workspace folders and returns the
 	/// engine-emitted page `{ files: FileMatch[], limitHit, messages }`.
 	///
@@ -21,13 +20,13 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 	async fn TextSearch(
 		&self,
 
-		QueryValue:Value,
+		QueryValue: Value,
 
-		OptionsValue:Value,
+		OptionsValue: Value,
 	) -> Result<Value, Error_Common::ErrorCommon> {
-		let Query:TextSearchQuery = serde_json::from_value(QueryValue)?;
+		let Query: TextSearchQuery = serde_json::from_value(QueryValue)?;
 
-		let Options:TextSearchOptions =
+		let Options: TextSearchOptions =
 			M!(serde_json::from_value(OptionsValue) |> Default);
 
 		// Host-side root/pattern normalization: an empty or whitespace-only
@@ -35,18 +34,18 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 		// of a silent empty page or a silently ignored filter.
 		if Query.pattern.trim().is_empty() {
 			return Err(Error_Common::ErrorCommon::InvalidArgument {
-				ArgumentName:"pattern".into(),
+				ArgumentName: "pattern".into(),
 
-				Reason:"text search pattern must not be empty".into(),
+				Reason: "text search pattern must not be empty".into(),
 			});
 		}
 
 		for Pattern in M!(Options.include.clone() |> Default).iter() {
 			Glob::new(Pattern).map_err(|Error| {
 				Error_Common::ErrorCommon::InvalidArgument {
-					ArgumentName:"include".into(),
+					ArgumentName: "include".into(),
 
-					Reason:Error.to_string(),
+					Reason: Error.to_string(),
 				}
 			})?;
 		}
@@ -54,18 +53,16 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 		for Pattern in M!(Options.exclude.clone() |> Default).iter() {
 			Glob::new(Pattern).map_err(|Error| {
 				Error_Common::ErrorCommon::InvalidArgument {
-					ArgumentName:"exclude".into(),
+					ArgumentName: "exclude".into(),
 
-					Reason:Error.to_string(),
+					Reason: Error.to_string(),
 				}
 			})?;
 		}
 
 		dev_log!(
 			"search",
-
 			"[SearchProvider] Performing text search for: {:?}",
-
 			Query
 		);
 
@@ -89,19 +86,19 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 
 		let Matcher = Builder.build(&CompiledPattern).map_err(|Error| {
 			Error_Common::ErrorCommon::InvalidArgument {
-				ArgumentName:"pattern".into(),
-				Reason:Error.to_string(),
+				ArgumentName: "pattern".into(),
+				Reason: Error.to_string(),
 			}
 		})?;
 
 		// Pre-compile include/exclude glob patterns so the walker can
 		// filter files cheaply without regex overhead per-entry.
-		let IncludePatterns:Vec<GlobMatcher> = M!(Options.include |> Default)
+		let IncludePatterns: Vec<GlobMatcher> = M!(Options.include |> Default)
 			.iter()
 			.filter_map(|P| Glob::new(P).ok().map(|G| G.compile_matcher()))
 			.collect();
 
-		let ExcludePatterns:Vec<GlobMatcher> = M!(Options.exclude |> Default)
+		let ExcludePatterns: Vec<GlobMatcher> = M!(Options.exclude |> Default)
 			.iter()
 			.filter_map(|P| Glob::new(P).ok().map(|G| G.compile_matcher()))
 			.collect();
@@ -131,7 +128,7 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 
 		let AllMatches = Arc::new(Mutex::new(SearchResults::default()));
 
-		let Folders:Vec<PathBuf> = match Options.folders.as_deref() {
+		let Folders: Vec<PathBuf> = match Options.folders.as_deref() {
 			Some(Explicit) if !Explicit.is_empty() => {
 				Explicit.iter().filter_map(|Each| Folder_Path(Each)).collect()
 			},
@@ -150,7 +147,6 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 		if Folders.is_empty() {
 			dev_log!(
 				"search",
-
 				"warn: [SearchProvider] No workspace folders to search in."
 			);
 
@@ -162,7 +158,7 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 		// entry - this is the only mechanism that can stop the
 		// synchronous parallel walk mid-flight (task aborts only land at
 		// await points).
-		let CancelFlag:Option<Cancellation> =
+		let CancelFlag: Option<Cancellation> =
 			Options.search_id.and_then(|ID| {
 				self.ApplicationState
 					.Feature
@@ -180,9 +176,11 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 		// (`useIgnoreFiles`, `useGlobalIgnoreFiles`, `useParentIgnoreFiles`).
 		let UseIgnoreFiles = Options.use_ignore_files.unwrap_or(true);
 
-		let UseGlobalIgnoreFiles = Options.use_global_ignore_files.unwrap_or(false);
+		let UseGlobalIgnoreFiles =
+			Options.use_global_ignore_files.unwrap_or(false);
 
-		let UseParentIgnoreFiles = Options.use_parent_ignore_files.unwrap_or(false);
+		let UseParentIgnoreFiles =
+			Options.use_parent_ignore_files.unwrap_or(false);
 
 		let WalkMatcher = Matcher.clone();
 
@@ -201,72 +199,76 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 
 				let Handle = self.ApplicationHandle.clone();
 
-				Some(Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-					let mut Emitted = 0usize;
+				Some(
+					Hosted::Execution::Spawn::Owned(
+						Hosted::Execution::Lane::ExecutionLane::Background,
+						async move {
+							let mut Emitted = 0usize;
 
-					loop {
-						tokio::time::sleep(std::time::Duration::from_millis(
-							200,
-						))
-						.await;
+							loop {
+								tokio::time::sleep(
+									std::time::Duration::from_millis(200),
+								)
+								.await;
 
-						let Batch:Vec<Value> = {
-							let Guard = match Matches.lock() {
-								Ok(Guard) => Guard,
+								let Batch: Vec<Value> = {
+									let Guard = match Matches.lock() {
+										Ok(Guard) => Guard,
 
-								Err(Poisoned) => Poisoned.into_inner(),
-							};
+										Err(Poisoned) => Poisoned.into_inner(),
+									};
 
-							let New:Vec<Value> = Guard
+									let New: Vec<Value> = Guard
+										.Files
+										.iter()
+										.skip(Emitted)
+										.map(|Each| json!(Each))
+										.collect();
+
+									Emitted = Guard.Files.len();
+
+									New
+								};
+
+								if !Batch.is_empty() {
+									let _ = crate::IPC::SkyEmit::LogSkyEmit(
+										&Handle,
+										"sky://search/progress",
+										json!({ "clientID": ClientID, "files": Batch }),
+									);
+								}
+
+								if Done
+									.load(std::sync::atomic::Ordering::Relaxed)
+								{
+									break;
+								}
+							}
+
+							let Batch: Vec<Value> = {
+								(match Matches.lock() {
+									Ok(Guard) => Guard,
+
+									Err(Poisoned) => Poisoned.into_inner(),
+								})
 								.Files
 								.iter()
 								.skip(Emitted)
 								.map(|Each| json!(Each))
-								.collect();
+								.collect()
+							};
 
-							Emitted = Guard.Files.len();
-
-							New
-						};
-
-						if !Batch.is_empty() {
-							let _ = crate::IPC::SkyEmit::LogSkyEmit(
-								&Handle,
-
-								"sky://search/progress",
-
-								json!({ "clientID": ClientID, "files": Batch }),
-							);
-						}
-
-						if Done.load(std::sync::atomic::Ordering::Relaxed) {
-							break;
-						}
-					}
-
-					let Batch:Vec<Value> = {
-						(match Matches.lock() {
-							Ok(Guard) => Guard,
-
-							Err(Poisoned) => Poisoned.into_inner(),
-						})
-						.Files
-						.iter()
-						.skip(Emitted)
-						.map(|Each| json!(Each))
-						.collect()
-					};
-
-					if !Batch.is_empty() {
-						let _ = crate::IPC::SkyEmit::LogSkyEmit(
-							&Handle,
-
-							"sky://search/progress",
-
-							json!({ "clientID": ClientID, "files": Batch }),
-						);
-					}
-				}).expect("Hosted::Execution spawn requires a Tokio runtime"))
+							if !Batch.is_empty() {
+								let _ = crate::IPC::SkyEmit::LogSkyEmit(
+									&Handle,
+									"sky://search/progress",
+									json!({ "clientID": ClientID, "files": Batch }),
+								);
+							}
+						},
+					)
+					.expect("Hosted::Execution spawn requires a Tokio runtime"),
+				)
 			},
 
 			_ => None,
@@ -277,189 +279,200 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 		// whole search AND make the task abort in `search:cancel`
 		// meaningless. `spawn_blocking` moves it to the blocking pool.
 
-		match Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::ExecutionLane::Background, move || {
-			for FolderPath in Folders {
-				if CancelFlag.as_ref().is_some_and(|F| F.Is_Cancelled()) {
-					break;
-				}
+		match Hosted::Execution::Spawn::Blocking(
+			Hosted::Execution::Lane::ExecutionLane::Background,
+			move || {
+				for FolderPath in Folders {
+					if CancelFlag.as_ref().is_some_and(|F| F.Is_Cancelled()) {
+						break;
+					}
 
-				{
 					{
-						let mut WalkBuilderInst = WalkBuilder::new(&FolderPath);
+						{
+							let mut WalkBuilderInst =
+								WalkBuilder::new(&FolderPath);
 
-						// Hidden files: off by default unless caller opts in.
-						WalkBuilderInst.hidden(!IncludeHidden);
+							// Hidden files: off by default unless caller opts
+							// in.
+							WalkBuilderInst.hidden(!IncludeHidden);
 
-						// Symlinks: follow by default.
-						WalkBuilderInst.follow_links(FollowSymlinks);
+							// Symlinks: follow by default.
+							WalkBuilderInst.follow_links(FollowSymlinks);
 
-						// `.gitignore`/`.ignore` follow `useIgnoreFiles`; global
-						// gitignore and parent ignore files default off like VS Code.
-						WalkBuilderInst.git_ignore(UseIgnoreFiles);
+							// `.gitignore`/`.ignore` follow `useIgnoreFiles`;
+							// global gitignore and parent ignore files default
+							// off like VS Code.
+							WalkBuilderInst.git_ignore(UseIgnoreFiles);
 
-						WalkBuilderInst.git_exclude(UseIgnoreFiles);
+							WalkBuilderInst.git_exclude(UseIgnoreFiles);
 
-						WalkBuilderInst.ignore(UseIgnoreFiles);
+							WalkBuilderInst.ignore(UseIgnoreFiles);
 
-						WalkBuilderInst.git_global(UseIgnoreFiles && UseGlobalIgnoreFiles);
+							WalkBuilderInst.git_global(
+								UseIgnoreFiles && UseGlobalIgnoreFiles,
+							);
 
-						WalkBuilderInst.parents(UseParentIgnoreFiles);
+							WalkBuilderInst.parents(UseParentIgnoreFiles);
 
-						let Matcher = WalkMatcher.clone();
+							let Matcher = WalkMatcher.clone();
 
-						let AllMatchesWalker = AllMatchesRef.clone();
-
-						let IncludePatterns = IncludePatterns.clone();
-
-						let ExcludePatterns = ExcludePatterns.clone();
-
-						let FolderPathClone = FolderPath.clone();
-
-						let CancelFlag = CancelFlag.clone();
-
-						WalkBuilderInst.build_parallel().run(move || {
-							let mut Searcher = SearcherBuilder::new()
-								.line_number(true)
-								.before_context(BeforeContext)
-								.after_context(AfterContext)
-								.build();
-
-							let Matcher = Matcher.clone();
-
-							let AllMatches = AllMatchesWalker.clone();
+							let AllMatchesWalker = AllMatchesRef.clone();
 
 							let IncludePatterns = IncludePatterns.clone();
 
 							let ExcludePatterns = ExcludePatterns.clone();
 
-							let FolderPath = FolderPathClone.clone();
+							let FolderPathClone = FolderPath.clone();
 
 							let CancelFlag = CancelFlag.clone();
 
-							let Deadline = TimeoutMs.map(|Ms| {
-								Clock.Uptime().saturating_add(
-									std::time::Duration::from_millis(Ms),
-								)
-							});
+							WalkBuilderInst.build_parallel().run(move || {
+								let mut Searcher = SearcherBuilder::new()
+									.line_number(true)
+									.before_context(BeforeContext)
+									.after_context(AfterContext)
+									.build();
 
-							Box::new(move |EntryResult| {
-								// Cancelled via search:cancel - stop all walker
-								// threads.
-								if CancelFlag
-									.as_ref()
-									.is_some_and(|F| F.Is_Cancelled())
+								let Matcher = Matcher.clone();
 
-								{
-									return ignore::WalkState::Quit;
-								}
+								let AllMatches = AllMatchesWalker.clone();
 
-								// Timed out - stop the walk the same way.
-								if Deadline.is_some_and(|Limit| {
-									Clock.Uptime() >= Limit
-								}) {
-									return ignore::WalkState::Quit;
-								}
+								let IncludePatterns = IncludePatterns.clone();
 
-								match EntryResult {
-									Ok(Entry) => {
-										if Entry
-											.file_type()
-											.map_or(false, |ft| ft.is_file())
+								let ExcludePatterns = ExcludePatterns.clone();
 
-										{
-											let EntryPath = Entry.path();
+								let FolderPath = FolderPathClone.clone();
 
-											// Apply include/exclude glob
-											// patterns relative
-											// to the workspace folder so
-											// `**/*.ts` matches
-											// nested files without requiring
-											// absolute paths.
-											let RelPath = EntryPath
-												.strip_prefix(&FolderPath)
-												.unwrap_or(EntryPath)
-												.to_string_lossy();
+								let CancelFlag = CancelFlag.clone();
 
-											// Exclude takes priority over
-											// include.
+								let Deadline = TimeoutMs.map(|Ms| {
+									Clock.Uptime().saturating_add(
+										std::time::Duration::from_millis(Ms),
+									)
+								});
 
-											if !ExcludePatterns.is_empty()
+								Box::new(move |EntryResult| {
+									// Cancelled via search:cancel - stop all
+									// walker threads.
+									if CancelFlag
+										.as_ref()
+										.is_some_and(|F| F.Is_Cancelled())
+									{
+										return ignore::WalkState::Quit;
+									}
 
-												&& ExcludePatterns.iter().any(
-													|P| P.is_match(&*RelPath),
-												) {
-												return ignore::WalkState::Continue;
-											}
+									// Timed out - stop the walk the same way.
+									if Deadline.is_some_and(|Limit| {
+										Clock.Uptime() >= Limit
+									}) {
+										return ignore::WalkState::Quit;
+									}
 
-											if !(IncludePatterns.is_empty()
-												|| IncludePatterns.iter().any(
-													|P| P.is_match(&*RelPath),
-												)) {
-												return ignore::WalkState::Continue;
-											}
+									match EntryResult {
+										Ok(Entry) => {
+											if Entry
+												.file_type()
+												.map_or(false, |ft| {
+													ft.is_file()
+												}) {
+												let EntryPath = Entry.path();
 
-											// Skip files over the configured
-											// size cap.
-											if let Some(Cap) = MaxFileSize {
-												if let Ok(Meta) =
-													Entry.metadata()
+												// Apply include/exclude glob
+												// patterns relative
+												// to the workspace folder so
+												// `**/*.ts` matches
+												// nested files without
+												// requiring absolute paths.
+												let RelPath = EntryPath
+													.strip_prefix(&FolderPath)
+													.unwrap_or(EntryPath)
+													.to_string_lossy();
 
-												{
-													if Meta.len() > Cap {
-														return ignore::WalkState::Continue;
+												// Exclude takes priority over
+												// include.
+
+												if !ExcludePatterns.is_empty()
+													&& ExcludePatterns
+														.iter()
+														.any(|P| {
+															P.is_match(
+																&*RelPath,
+															)
+														}) {
+													return ignore::WalkState::Continue;
+												}
+
+												if !(IncludePatterns.is_empty()
+													|| IncludePatterns
+														.iter()
+														.any(|P| {
+															P.is_match(
+																&*RelPath,
+															)
+														})) {
+													return ignore::WalkState::Continue;
+												}
+
+												// Skip files over the
+												// configured size cap.
+												if let Some(Cap) = MaxFileSize {
+													if let Ok(Meta) =
+														Entry.metadata()
+													{
+														if Meta.len() > Cap {
+															return ignore::WalkState::Continue;
+														}
 													}
 												}
-											}
 
-											let Sink = PerFileSink {
-												after_cap:AfterContext,
-												after_remaining:0,
-												before:Vec::new(),
-												before_cap:BeforeContext,
-												matcher:Matcher.clone(),
-												own:Vec::new(),
-												path:EntryPath.to_path_buf(),
-												results:AllMatches.clone(),
-											};
+												let Sink = PerFileSink {
+													after_cap: AfterContext,
+													after_remaining: 0,
+													before: Vec::new(),
+													before_cap: BeforeContext,
+													matcher: Matcher.clone(),
+													own: Vec::new(),
+													path: EntryPath
+														.to_path_buf(),
+													results: AllMatches.clone(),
+												};
 
-											match Searcher.search_path(
-												&Matcher, EntryPath, Sink,
-											) {
-												Err(Error) => {
-													dev_log!(
-														"search",
-
-														"warn: [SearchProvider] Error \
+												match Searcher.search_path(
+													&Matcher, EntryPath, Sink,
+												) {
+													Err(Error) => {
+														dev_log!(
+															"search",
+															"warn: [SearchProvider] Error \
 														 searching path {}: {}",
-														EntryPath.display(),
+															EntryPath.display(),
+															Error
+														);
+													},
 
-														Error
-													);
-												},
-
-												Ok(_) => {},
+													Ok(_) => {},
+												}
 											}
-										}
-									},
+										},
 
-									Err(_) => {},
-								}
+										Err(_) => {},
+									}
 
-								ignore::WalkState::Continue
-							})
-						});
+									ignore::WalkState::Continue
+								})
+							});
+						}
 					}
 				}
-			}
-		}).await
+			},
+		)
+		.await
 		.await
 		{
 			Err(Error) => {
 				dev_log!(
 					"search",
-
 					"warn: [SearchProvider] search walk task failed: {}",
-
 					Error
 				);
 			},
@@ -479,27 +492,24 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 		// on which page: the parallel walk appends in completion order.
 		FinalMatches.sort_by(|Left, Right| Left.resource.cmp(&Right.resource));
 
-		let FinalMatches:Vec<FileMatch> =
+		let FinalMatches: Vec<FileMatch> =
 			FinalMatches.into_iter().skip(Offset).take(MaxResults).collect();
 
 		// The engine reports its own limit state: the page is full when it has
 		// exactly `max_results` files, and a walk that stopped at its deadline
-		// (or at a cooperative cancellation) returns a bounded partial page with
-		// a user-visible message. The boundary only marshals these fields.
+		// (or at a cooperative cancellation) returns a bounded partial page
+		// with a user-visible message. The boundary only marshals these fields.
 		let DeadlineReached = TimeoutMs.is_some_and(|Ms| {
 			Clock.Uptime().saturating_sub(SearchStarted)
-
 				>= std::time::Duration::from_millis(Ms)
 		});
 
 		let LimitHit = FinalMatches.len() >= MaxResults || DeadlineReached;
 
-		let Messages:Vec<String> = if DeadlineReached {
+		let Messages: Vec<String> = if DeadlineReached {
 			vec![format!(
 				"search stopped at timeout_ms={:?} after returning {} file(s)",
-
 				TimeoutMs,
-
 				FinalMatches.len()
 			)]
 		} else {
@@ -509,18 +519,15 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 		let Outcome =
 			SearchOutcome::Of(FinalMatches.clone(), LimitHit, Messages);
 
-		let TotalLineMatches:usize =
+		let TotalLineMatches: usize =
 			FinalMatches.iter().map(|F| F.matches.len()).sum();
 
 		dev_log!(
 			"search",
-
 			"[SearchProvider] returned {} files / {} line-matches for \
 			 pattern={:?}",
 			FinalMatches.len(),
-
 			TotalLineMatches,
-
 			Query.pattern
 		);
 
@@ -534,18 +541,16 @@ use std::{
 	sync::{Arc, Mutex},
 };
 
-use Common::{Error::Common as Error_Common, Search, Search::WorkbenchSearch as _};
-
+use Common::{
+	Error::Common as Error_Common,
+	Search,
+	Search::WorkbenchSearch as _,
+};
 use Hosted::Time::Cancellation;
-
 use async_trait::async_trait;
-
 use globset::{Glob, GlobMatcher};
-
 use grep_matcher::{Captures as _, Matcher};
-
 use grep_regex::{RegexMatcher, RegexMatcherBuilder};
-
 use grep_searcher::{
 	Searcher,
 	SearcherBuilder,
@@ -554,13 +559,9 @@ use grep_searcher::{
 	SinkFinish,
 	SinkMatch,
 };
-
 use ignore::WalkBuilder;
-
 use serde::{Deserialize, Serialize};
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
 
 use super::super::{
@@ -575,5 +576,4 @@ use super::super::{
 		TextSearchQuery::TypesTextSearchQueryRowType as TextSearchQuery,
 	},
 };
-
 use crate::dev_log;

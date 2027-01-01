@@ -1,20 +1,17 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ScannedExtensions::Remove: Remove
 
 impl ExtensionStateScannedExtensionsRow {
-
 	/// Removes an extension by its identifier.
 	///
 	/// Default mode only: synchronous in-place removal; an absent identifier is
 	/// a no-op.
 	#[cfg(not(feature = "ReactorExtensionState"))]
-	pub fn Remove(&self, identifier:&str) {
+	pub fn Remove(&self, identifier: &str) {
 		self.ScannedExtensions.remove(identifier);
 
 		dev_log!(
 			"extensions",
-
 			"[ScannedExtensions] Extension removed: {}",
-
 			identifier
 		);
 	}
@@ -29,21 +26,18 @@ impl ExtensionStateScannedExtensionsRow {
 	/// identifier is still a no-op. The default mode signature is the
 	/// synchronous removal.
 	#[cfg(feature = "ReactorExtensionState")]
-	pub async fn Remove(&self, identifier:&str) {
+	pub async fn Remove(&self, identifier: &str) {
 		self.ScannedExtensions.Remove(identifier).await;
 
 		dev_log!(
 			"extensions",
-
 			"[ScannedExtensions] Extension removed: {}",
-
 			identifier
 		);
 	}
 }
 
 use std::sync::Arc;
-
 
 use crate::{
 	ApplicationState::{

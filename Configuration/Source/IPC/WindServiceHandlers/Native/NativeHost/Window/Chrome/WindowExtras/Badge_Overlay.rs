@@ -26,15 +26,14 @@
 //!   to the taskbar.
 
 /// One 3x5 glyph row mask (bit 2 = leftmost column).
-fn Glyph(Character:char) -> Option<[[u8; 3]; 5]> {
-
+fn Glyph(Character: char) -> Option<[[u8; 3]; 5]> {
 	let Character = if Character.is_ascii_lowercase() {
 		Character.to_ascii_uppercase()
 	} else {
 		Character
 	};
 
-	let Rows:[[u8; 3]; 5] = match Character {
+	let Rows: [[u8; 3]; 5] = match Character {
 		'0' => [[1, 1, 1], [1, 0, 1], [1, 0, 1], [1, 0, 1], [1, 1, 1]],
 
 		'1' => [[0, 1, 0], [1, 1, 0], [0, 1, 0], [0, 1, 0], [1, 1, 1]],
@@ -140,8 +139,7 @@ fn Glyph(Character:char) -> Option<[[u8; 3]; 5]> {
 }
 
 /// The label rendered for a numeric count (`99+` above two digits).
-fn Label(Count:i64) -> String {
-
+fn Label(Count: i64) -> String {
 	if Count <= 0 {
 		String::new()
 	} else if Count > 99 {
@@ -153,9 +151,8 @@ fn Label(Count:i64) -> String {
 
 /// Builds the 32x32 RGBA overlay image for `Text` (empty renders the plain
 /// disc, no glyphs).
-fn Render(Text:&str, Dot:bool) -> (Vec<u8>, u32, u32) {
-
-	const Size:i32 = 32;
+fn Render(Text: &str, Dot: bool) -> (Vec<u8>, u32, u32) {
+	const Size: i32 = 32;
 
 	let Center = (Size as f32 - 1.0) / 2.0;
 
@@ -217,14 +214,14 @@ fn Render(Text:&str, Dot:bool) -> (Vec<u8>, u32, u32) {
 		return (RGBA, Size as u32, Size as u32);
 	}
 
-	let Glyphs:Vec<[[u8; 3]; 5]> =
+	let Glyphs: Vec<[[u8; 3]; 5]> =
 		Text.chars().filter_map(Glyph).take(8).collect();
 
 	if Glyphs.is_empty() {
 		return (RGBA, Size as u32, Size as u32);
 	}
 
-	let Scale:i32 = if Glyphs.len() <= 2 {
+	let Scale: i32 = if Glyphs.len() <= 2 {
 		4
 	} else if Glyphs.len() <= 4 {
 		2
@@ -241,7 +238,6 @@ fn Render(Text:&str, Dot:bool) -> (Vec<u8>, u32, u32) {
 	let Origin_X = (Size
 		- (Glyphs.len() as i32 * Glyph_Width
 			+ (Glyphs.len() as i32 - 1) * Gap))
-
 		/ 2;
 
 	let Origin_Y = (Size - Glyph_Height) / 2;
@@ -287,8 +283,7 @@ fn Render(Text:&str, Dot:bool) -> (Vec<u8>, u32, u32) {
 }
 
 /// Renders the numeric-count overlay icon.
-pub(super) fn Count(Count:i64) -> (Vec<u8>, u32, u32) {
-
+pub(super) fn Count(Count: i64) -> (Vec<u8>, u32, u32) {
 	Render(&Label(Count), false)
 }
 
@@ -297,8 +292,7 @@ pub(super) fn Dot() -> (Vec<u8>, u32, u32) { Render("", true) }
 
 /// Renders `Text` in the built-in pixel font, falling back to the dot when the
 /// label is empty or contains a character without a glyph.
-pub(super) fn Text(Text:&str) -> (Vec<u8>, u32, u32) {
-
+pub(super) fn Text(Text: &str) -> (Vec<u8>, u32, u32) {
 	let Trimmed = Text.trim();
 
 	if Trimmed.is_empty() || !Trimmed.chars().all(|C| Glyph(C).is_some()) {
@@ -421,7 +415,6 @@ mod Test {
 					})
 					.count()
 					> 0,
-
 				"sample {Sample} drew no glyph pixels"
 			);
 
@@ -467,7 +460,6 @@ mod Test {
 
 					assert!(
 						(Dx * Dx + Dy * Dy).sqrt() <= 15.5,
-
 						"glyph pixel at ({X}, {Y}) lies outside the disc"
 					);
 				}

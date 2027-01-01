@@ -4,7 +4,6 @@
 /// no waiter.
 #[tokio::test]
 async fn resolves_pending_dap_requests_by_sequence() {
-
 	let State = DebugState::default();
 
 	#[cfg(not(feature = "ReactorDebug"))]
@@ -68,9 +67,9 @@ async fn resolves_pending_dap_requests_by_sequence() {
 }
 
 use std::sync::{
-		Arc,
-		atomic::{AtomicU64, Ordering},
-	};
+	Arc,
+	atomic::{AtomicU64, Ordering},
+};
 
 use parking_lot::Mutex;
 

@@ -2,7 +2,6 @@
 
 /// `nativeHost:clearToasts`: forgets every live toast id.
 pub fn Fn() -> Result<Value, String> {
-
 	let mut Guard = match super::super::State::Live_Toasts::Fn().lock() {
 		Ok(Guard) => Guard,
 
@@ -12,7 +11,9 @@ pub fn Fn() -> Result<Value, String> {
 	Guard.clear();
 
 	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::DiscardReasonRow::New("NativeHost:HostMisc"),
+		Store::Foundation::Discard::Reason::DiscardReasonRow::New(
+			"NativeHost:HostMisc",
+		),
 	)
 }
 
@@ -23,4 +24,3 @@ use serde_json::{Value, json};
 use tauri::{AppHandle, Manager};
 
 use crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::{ ArgBool::Fn as ArgBool, ArgString::Fn as ArgString };
-

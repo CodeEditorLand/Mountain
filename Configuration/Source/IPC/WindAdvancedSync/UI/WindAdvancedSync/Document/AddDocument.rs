@@ -1,28 +1,27 @@
 #[cfg(not(feature = "ReactorWindSync"))]
 impl UIWindAdvancedSync {
-
 	/// Add document for synchronization
 	pub async fn AddDocument(
 		&self,
 
-		document_id:String,
+		document_id: String,
 
-		file_path:String,
+		file_path: String,
 	) -> Result<(), String> {
 		let mut sync = M!(Locked(self.document_sync));
 
 		let document = SynchronizedDocument {
-			content_hash:"".to_string(),
+			content_hash: "".to_string(),
 
-			document_id:document_id.clone(),
+			document_id: document_id.clone(),
 
 			file_path,
 
-			last_modified:Hosted::Time::Now_Seconds::Fn(),
+			last_modified: Hosted::Time::Now_Seconds::Fn(),
 
-			sync_state:SyncState::Synced,
+			sync_state: SyncState::Synced,
 
-			version:1,
+			version: 1,
 		};
 
 		sync.synchronized_documents.insert(document_id, document);
@@ -35,7 +34,6 @@ impl UIWindAdvancedSync {
 
 #[cfg(feature = "ReactorWindSync")]
 impl UIWindAdvancedSync {
-
 	/// Add document for synchronization.
 	///
 	/// Reactor mode: sends the typed `AddDocument` command to the
@@ -44,9 +42,9 @@ impl UIWindAdvancedSync {
 	pub async fn AddDocument(
 		&self,
 
-		document_id:String,
+		document_id: String,
 
-		file_path:String,
+		file_path: String,
 	) -> Result<(), String> {
 		self.document_sync.AddDocument(document_id, file_path).await;
 

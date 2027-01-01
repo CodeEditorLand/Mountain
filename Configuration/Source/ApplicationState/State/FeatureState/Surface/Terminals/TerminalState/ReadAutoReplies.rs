@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::ReadAutoReplies: ReadAutoReplies
 
 impl TerminalsTerminalState {
-
 	/// Runs `Access` with the session-wide auto-reply rules.
 	///
 	/// Synchronous in both modes. Default mode locks the shared state for the
@@ -11,7 +10,7 @@ impl TerminalsTerminalState {
 	pub fn ReadAutoReplies<R>(
 		&self,
 
-		Access:impl FnOnce(&[AutoReplyRule]) -> R,
+		Access: impl FnOnce(&[AutoReplyRule]) -> R,
 	) -> R {
 		let Guard = self.Inner.lock();
 
@@ -24,7 +23,7 @@ impl TerminalsTerminalState {
 	pub fn ReadAutoReplies<R>(
 		&self,
 
-		Access:impl FnOnce(&[AutoReplyRule]) -> R,
+		Access: impl FnOnce(&[AutoReplyRule]) -> R,
 	) -> R {
 		self.Reactor.Read(|Snapshot| Access(&Snapshot.AutoReplies))
 	}

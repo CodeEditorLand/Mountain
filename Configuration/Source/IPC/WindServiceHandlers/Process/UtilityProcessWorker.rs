@@ -18,11 +18,10 @@
 
 /// Dispatches one `utilityProcessWorker:*` command, or `None` when unknown.
 pub fn Route(
-	Command:&str,
+	Command: &str,
 
-	_Arguments:&[Value],
+	_Arguments: &[Value],
 ) -> Option<Result<Value, String>> {
-
 	match Command {
 		"utilityProcessWorker:createWorker" => {
 			Some(Ok(json!({ "reason": { "code": 0 } })))
@@ -48,7 +47,6 @@ mod Test {
 			Route("utilityProcessWorker:createWorker", &[])
 				.expect("create arm")
 				.unwrap(),
-
 			json!({ "reason": { "code": 0 } })
 		);
 

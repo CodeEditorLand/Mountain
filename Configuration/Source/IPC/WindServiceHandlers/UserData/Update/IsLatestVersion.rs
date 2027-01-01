@@ -21,46 +21,40 @@
 //! - A release body without `tag` compares as the empty tag.
 
 /// Returns whether the running version is at least the newest release tag.
-pub async fn Fn(
-	RunTime:Arc<ApplicationRunTime>,
-) -> Result<Value, String> {
-
+pub async fn Fn(RunTime: Arc<ApplicationRunTime>) -> Result<Value, String> {
 	#[cfg(feature = "AirIntegration")]
 	{
 		if let Some(mut Client) = super::Shared::Air::Client(&RunTime).await {
-		match super::Shared::Air::Check(&mut Client, &Current_Version()).await {
-			Ok(Answer) if !Answer.Error.is_empty() => {
-				dev_log!(
-					"update",
+			match super::Shared::Air::Check(&mut Client, &Current_Version())
+				.await
+			{
+				Ok(Answer) if !Answer.Error.is_empty() => {
+					dev_log!(
+						"update",
+						"update:isLatestVersion Air error: {}",
+						Answer.Error
+					);
 
-					"update:isLatestVersion Air error: {}",
+					return Ok(json!(false));
+				},
 
-					Answer.Error
-				);
+				Ok(Answer) if Answer.Available => {
+					return Ok(json!(matches!(
+						Compare_Version(&Answer.Version, &Current_Version()),
+						Ordering::Less | Ordering::Equal
+					)));
+				},
 
-				return Ok(json!(false));
-			},
+				Ok(_) => return Ok(json!(true)),
 
-			Ok(Answer) if Answer.Available => {
-				return Ok(json!(matches!(
-					Compare_Version(&Answer.Version, &Current_Version()),
-
-					Ordering::Less | Ordering::Equal
-				)));
-			},
-
-			Ok(_) => return Ok(json!(true)),
-
-			Err(Why) => {
-				dev_log!(
-					"update",
-
-					"update:isLatestVersion Air check failed, using native feed: {}",
-
-					Why
-				);
-			},
-		}
+				Err(Why) => {
+					dev_log!(
+						"update",
+						"update:isLatestVersion Air check failed, using native feed: {}",
+						Why
+					);
+				},
+			}
 		}
 	}
 
@@ -72,10 +66,8 @@ pub async fn Fn(
 			Ok(json!(matches!(
 				Compare_Version(
 					Release.get("tag").and_then(Value::as_str).unwrap_or(""),
-
 					&Current_Version()
 				),
-
 				Ordering::Less | Ordering::Equal
 			)))
 		},
@@ -88,10 +80,7 @@ pub async fn Fn(
 	}
 }
 
-use std::{
-	cmp::Ordering,
-	sync::Arc,
-};
+use std::{cmp::Ordering, sync::Arc};
 
 use serde_json::{Value, json};
 
@@ -99,7 +88,6 @@ use crate::{
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
-
 use super::Shared::{
 	Contract::Current_Version::Fn as Current_Version,
 	Version::{

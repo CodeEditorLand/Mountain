@@ -26,9 +26,8 @@
 /// headers are not valid UTF-8, the status line is missing, or the status
 /// code is not numeric.
 pub(crate) fn Fn(
-	response:&[u8],
+	response: &[u8],
 ) -> Result<(u16, Vec<u8>, BBTreeMap<String, String>), String> {
-
 	let headers_end = response
 		.windows(4)
 		.position(|w| w == b"\r\n\r\n")
@@ -60,7 +59,6 @@ pub(crate) fn Fn(
 			Some((name, value)) => {
 				headers.insert(
 					name.trim().to_lowercase(),
-
 					value.trim().to_string(),
 				);
 			},

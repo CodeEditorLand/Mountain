@@ -2,41 +2,40 @@
 
 #[tokio::test]
 async fn Fn() {
-
 	let State = DebugState::default();
 
 	// Breakpoints: insert replaces by id and reads return raw payloads in key
 	// order; removing an absent id is a no-op.
 	let Bp1 = BreakpointEntry {
-		id:"bp-1".to_string(),
+		id: "bp-1".to_string(),
 
-		kind:"source".to_string(),
+		kind: "source".to_string(),
 
-		uri:"file:///one.rs".to_string(),
+		uri: "file:///one.rs".to_string(),
 
-		line:3,
+		line: 3,
 
-		column:Some(2),
+		column: Some(2),
 
-		enabled:true,
+		enabled: true,
 
-		raw:json!({ "id": "bp-1", "line": 2 }),
+		raw: json!({ "id": "bp-1", "line": 2 }),
 	};
 
 	let Bp2 = BreakpointEntry {
-		id:"bp-2".to_string(),
+		id: "bp-2".to_string(),
 
-		kind:"function".to_string(),
+		kind: "function".to_string(),
 
-		uri:String::new(),
+		uri: String::new(),
 
-		line:0,
+		line: 0,
 
-		column:None,
+		column: None,
 
-		enabled:false,
+		enabled: false,
 
-		raw:json!({ "functionName": "main", "id": "bp-2" }),
+		raw: json!({ "functionName": "main", "id": "bp-2" }),
 	};
 
 	State.AddBreakpoints(vec![Bp2.clone(), Bp1.clone()]).await;
@@ -51,7 +50,6 @@ async fn Fn() {
 
 	assert_eq!(
 		State.GetBreakpoints(),
-
 		vec![Bp1Replacement.raw.clone(), Bp2.raw.clone()]
 	);
 
@@ -66,19 +64,38 @@ async fn Fn() {
 	// Sessions: registering focuses the new session and clears the stack
 	// item; unregistering the focused session promotes the first remaining
 	// session id in sorted order and clears a stack item it owns.
-	let SessionA = DebugSessionEntry::New("session-a".to_string(), "node".to_string(), "cocoon-main".to_string(), None, Some(101));
+	let SessionA = DebugSessionEntry::New(
+		"session-a".to_string(),
+		"node".to_string(),
+		"cocoon-main".to_string(),
+		None,
+		Some(101),
+	);
 
-	let SessionB = DebugSessionEntry::New("session-b".to_string(), "chrome".to_string(), "cocoon-b".to_string(), None, None);
+	let SessionB = DebugSessionEntry::New(
+		"session-b".to_string(),
+		"chrome".to_string(),
+		"cocoon-b".to_string(),
+		None,
+		None,
+	);
 
-	let SessionC = DebugSessionEntry::New("session-c".to_string(), "python".to_string(), "cocoon-c".to_string(), None, Some(303));
+	let SessionC = DebugSessionEntry::New(
+		"session-c".to_string(),
+		"python".to_string(),
+		"cocoon-c".to_string(),
+		None,
+		Some(303),
+	);
 
 	State.RegisterDebugSession(SessionA.clone()).await.expect("registered");
 
 	assert_eq!(State.GetActiveDebugSessionID().as_deref(), Some("session-a"));
 
 	assert_eq!(
-		State.GetDebugSession("session-a").map(|Session| Session.Body.SessionID),
-
+		State
+			.GetDebugSession("session-a")
+			.map(|Session| Session.Body.SessionID),
 		Some("session-a".to_string())
 	);
 
@@ -108,7 +125,6 @@ async fn Fn() {
 
 	assert_eq!(
 		State.ClearActiveDebugSession("session-b").await.as_deref(),
-
 		Some("session-a")
 	);
 
@@ -125,7 +141,6 @@ async fn Fn() {
 			.UnregisterDebugSession("session-b")
 			.await
 			.map(|Session| Session.Body.SessionID),
-
 		Some("session-b".to_string())
 	);
 
@@ -185,13 +200,11 @@ async fn Fn() {
 
 	assert_eq!(
 		State.GetDebugSessionIDByAdapterHandle(7),
-
 		Some("s3".to_string())
 	);
 
 	assert_eq!(
 		State.GetDebugSessionIDByAdapterHandle(9),
-
 		Some("s2".to_string())
 	);
 
@@ -205,7 +218,6 @@ async fn Fn() {
 
 	assert_eq!(
 		State.GetDebugSessionIDByAdapterHandle(7),
-
 		Some("s3".to_string())
 	);
 
@@ -215,7 +227,6 @@ async fn Fn() {
 
 	assert_eq!(
 		ConsoleOne,
-
 		json!({
 			"lines": [{ "category": "console", "output": "one" }],
 			"sessionId": "s1",
@@ -226,7 +237,6 @@ async fn Fn() {
 
 	assert_eq!(
 		ConsoleTwo,
-
 		json!({
 			"lines": [
 				{ "category": "console", "output": "one" },

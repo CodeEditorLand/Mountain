@@ -14,14 +14,12 @@
 
 /// Acknowledges a workbench detach from a live PTY without altering it.
 pub async fn Fn(
-	_RunTime:Arc<ApplicationRunTime>,
+	_RunTime: Arc<ApplicationRunTime>,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	dev_log!(
 		"terminal",
-
 		"[DetachFromProcess] id={} (PTY kept alive; output buffer \
 		 accumulating for next attach)",
 		(match Arguments.first() {

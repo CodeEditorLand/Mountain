@@ -15,19 +15,20 @@
 //!   for Cocoon) instead of resolving each path separately.
 //! - `MUST` project the launch-scoped `--DisableExtension` and
 //!   `--EnableProposedAPI` identifier lists as top-level `disable-extension` /
-//!   `enable-proposed-api` arrays (Wind forwards them into the workbench
-//!   window configuration as argv for this launch only; empty when unset).
+//!   `enable-proposed-api` arrays (Wind forwards them into the workbench window
+//!   configuration as argv for this launch only; empty when unset).
 //! - `MUST` project the launch-scoped `--extensionDevelopmentPath`,
-//!   `--extensionDevelopmentKind`, `--extensionTestsPath`, `--extensionEnvironment`
-//!   and `--debugId` values as top-level `extensionDevelopmentPath`
-//!   (`string[]`, `null` when unset), `extensionDevelopmentKind` (`string[]`,
-//!   `null` when unset), `extensionTestsPath` (`string`, `null` when unset),
-//!   `extensionEnvironment` (`string`, `null` when unset) and `debugId` (`string`,
-//!   `null` when unset) window-configuration args matching upstream
-//!   `NativeParsedArgs`; Wind forwards them so the stock workbench's
-//!   `NativeWorkbenchEnvironmentService` reads `isExtensionDevelopment`,
-//!   `extensionDevelopmentKind`, `extensionTestsLocationURI` and the
-//!   extension-host debug parameters and runs the extension test runner.
+//!   `--extensionDevelopmentKind`, `--extensionTestsPath`,
+//!   `--extensionEnvironment` and `--debugId` values as top-level
+//!   `extensionDevelopmentPath` (`string[]`, `null` when unset),
+//!   `extensionDevelopmentKind` (`string[]`, `null` when unset),
+//!   `extensionTestsPath` (`string`, `null` when unset), `extensionEnvironment`
+//!   (`string`, `null` when unset) and `debugId` (`string`, `null` when unset)
+//!   window-configuration args matching upstream `NativeParsedArgs`; Wind
+//!   forwards them so the stock workbench's `NativeWorkbenchEnvironmentService`
+//!   reads `isExtensionDevelopment`, `extensionDevelopmentKind`,
+//!   `extensionTestsLocationURI` and the extension-host debug parameters and
+//!   runs the extension test runner.
 //! - Refuses unresolvable host directories, paths or URLs by returning
 //!   `Error_Common::Enum::ConfigurationLoad` (mechanism: `Result` and `?`).
 //! - Refuses a workspace-identifier error from `ApplicationState` by
@@ -47,14 +48,12 @@
 /// Returns `Error_Common::Enum::ConfigurationLoad` when a host directory cannot
 /// be resolved or the workspace identifier fails.
 pub async fn Fn(
-	ApplicationHandle:&AppHandle<Wry>,
+	ApplicationHandle: &AppHandle<Wry>,
 
-	ApplicationState:&Arc<ApplicationState>,
+	ApplicationState: &Arc<ApplicationState>,
 ) -> Result<Value, Error_Common::ErrorCommon> {
-
 	dev_log!(
 		"cocoon",
-
 		"[InitializationData] Constructing ISandboxConfiguration for Sky."
 	);
 
@@ -62,9 +61,8 @@ pub async fn Fn(
 
 	let AppRootURI = PathResolver.resource_dir().map_err(|Error| {
 		Error_Common::ErrorCommon::ConfigurationLoad {
-			Description:format!(
+			Description: format!(
 				"Failed to resolve resource directory (app root): {}",
-
 				Error
 			),
 		}
@@ -157,7 +155,7 @@ pub async fn Fn(
 	// path. `file::Fn` puts the path in URI form (Windows drive paths
 	// become `/C:/...`, UNC hosts go to `authority`), which `URI.revive` on
 	// the extension-host side expects.
-	let FileURI = |P:std::path::PathBuf| -> serde_json::Value {
+	let FileURI = |P: std::path::PathBuf| -> serde_json::Value {
 		crate::VSCode::base::common::uri::URI::file::Fn(P.to_string_lossy())
 	};
 
@@ -202,7 +200,7 @@ pub async fn Fn(
 	// the generated `BuildInfo`/`ProductIdentity` constants as explicit
 	// fallbacks. A frozen value wins over the process environment, so the
 	// identity cannot drift at launch.
-	let Product = |Field:&str| {
+	let Product = |Field: &str| {
 		crate::IPC::WindServiceHandlers::Shared::Product::ProductRouter::Identity::Frozen(Field)
 			.unwrap_or_default()
 	};
@@ -425,14 +423,11 @@ use Common::{
 	Error::Common as Error_Common,
 	Profile::Layout::{Storage, Table},
 };
-
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Manager, Wry};
+use bbtree::unsync::BBTreeMap;
 
 use crate::{
 	ApplicationState::State::ApplicationState::StateApplicationState as ApplicationState,
 	dev_log,
 };
-
-use bbtree::unsync::BBTreeMap;

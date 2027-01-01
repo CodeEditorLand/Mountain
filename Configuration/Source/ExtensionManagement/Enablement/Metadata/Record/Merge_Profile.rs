@@ -9,13 +9,12 @@
 //! transaction on the shared `Hosted::Persistence::Store` (`extension-metadata`
 //! schema), serialized by the store's per-path gate.
 pub fn Fn(
-	ID:&str,
+	ID: &str,
 
-	Fields:&Map<String, Value>,
+	Fields: &Map<String, Value>,
 
-	ProfileLocation:Option<&str>,
+	ProfileLocation: Option<&str>,
 ) -> Value {
-
 	let Key = ID.to_lowercase();
 
 	let Store = match Open::Fn() {
@@ -24,11 +23,8 @@ pub fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"extensions",
-
 				"warn: [ExtensionMetadata] failed to open {}: {}",
-
 				Path::Fn().display(),
-
 				Error
 			);
 
@@ -38,7 +34,6 @@ pub fn Fn(
 
 			if let Some(Location) =
 				ProfileLocation.filter(|Each| !Each.is_empty())
-
 			{
 				let Scoped = Profile_Key::Fn(&Key, Location);
 
@@ -49,16 +44,15 @@ pub fn Fn(
 		},
 	};
 
-	let mut Merged_Value:Option<Value> = None;
+	let mut Merged_Value: Option<Value> = None;
 
 	let Outcome = Store.Modify(|Entries| {
-		let mut Map_Entries:Map<String, Value> =
+		let mut Map_Entries: Map<String, Value> =
 			std::mem::take(&mut *Entries).into_iter().collect();
 
 		let Merged = Merge_Fields::Fn(&mut Map_Entries, &Key, Fields);
 
 		if let Some(Location) = ProfileLocation.filter(|Each| !Each.is_empty())
-
 		{
 			let Scoped = Profile_Key::Fn(&Key, Location);
 
@@ -78,11 +72,8 @@ pub fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"extensions",
-
 				"warn: [ExtensionMetadata] failed to write {}: {}",
-
 				Path::Fn().display(),
-
 				Error
 			);
 
@@ -98,7 +89,6 @@ pub fn Fn(
 use std::{fs, path::PathBuf, sync::OnceLock};
 
 use parking_lot::Mutex;
-
 use serde_json::{Map, Value, json};
 
 use crate::{

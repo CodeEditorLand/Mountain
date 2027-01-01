@@ -9,4 +9,4 @@
 //! - Frames, not bytes.
 
 /// Outbound frames buffered per `watch` subscription.
-pub const Const:usize = 256;
+pub const Const: usize = 256;

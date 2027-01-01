@@ -22,20 +22,16 @@
 ///
 /// Propagates the error string from `ProvideDefinitionImpl`.
 pub async fn MountainProvideDefinition(
-	application_handle:AppHandle<Wry>,
+	application_handle: AppHandle<Wry>,
 
-	uri:String,
+	uri: String,
 
-	position:Value,
+	position: Value,
 ) -> Result<Value, String> {
-
 	dev_log!(
 		"commands",
-
 		"[Language Feature] Providing definition for: {} at {:?}",
-
 		uri,
-
 		position
 	);
 
@@ -43,7 +39,6 @@ pub async fn MountainProvideDefinition(
 }
 
 use serde_json::Value;
-
 use tauri::{AppHandle, Wry, command};
 
 use crate::{Command::LanguageFeature::Providers::Definition, dev_log};

@@ -6,13 +6,12 @@
 ///
 /// Propagates the `ForwardCancellable` error as `Error_Common::Enum`.
 pub(crate) async fn Fn(
-	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment: &crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	registration:&ProviderRegistrationDTO,
+	registration: &ProviderRegistrationDTO,
 
-	arguments:Vec<Value>,
+	arguments: Vec<Value>,
 ) -> Result<Value, Error_Common::ErrorCommon> {
-
 	let rpc_method = ResolveMethod(registration.ProviderType)?;
 
 	// Prefer the cancellation token forwarded from the `$provide*` wire as a
@@ -39,22 +38,22 @@ pub(crate) async fn Fn(
 		};
 
 		let Invocation = Invocation {
-			kind:registration.ProviderType,
+			kind: registration.ProviderType,
 
-			method:rpc_method.clone(),
+			method: rpc_method.clone(),
 
-			sidecar:registration.SideCarIdentifier.clone(),
+			sidecar: registration.SideCarIdentifier.clone(),
 
-			handle:registration.Handle,
+			handle: registration.Handle,
 
-			arguments:arguments.clone(),
+			arguments: arguments.clone(),
 
-			request_id:RequestIdentifier,
+			request_id: RequestIdentifier,
 		};
 
 		let OwnedEnvironment = Environment.clone();
 
-		let Invoker:Invoker = Arc::new(move |Invocation:Invocation| {
+		let Invoker: Invoker = Arc::new(move |Invocation: Invocation| {
 			let Environment = OwnedEnvironment.clone();
 
 			let SideCar = Invocation.sidecar.clone();
@@ -74,13 +73,9 @@ pub(crate) async fn Fn(
 			Box::pin(async move {
 				ForwardCancellable(
 					SideCar,
-
 					Method,
-
 					Arguments,
-
 					Cancellations,
-
 					RequestID,
 				)
 				.await
@@ -95,17 +90,13 @@ pub(crate) async fn Fn(
 	{
 		ForwardCancellable(
 			registration.SideCarIdentifier.clone(),
-
 			rpc_method,
-
 			json!(arguments),
-
 			Environment
 				.ApplicationState
 				.Feature
 				.LanguageProviderCancellations
 				.clone(),
-
 			RequestIdentifier,
 		)
 		.await
@@ -118,11 +109,8 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::ProviderType,
 };
-
 use serde_json::{Value, json};
-
 use tokio::sync::watch;
-
 use Vine::{
 	Client::Dispatch::SendRequest::Cancellable,
 	Error::VineError::ErrorVineError as VineError,
@@ -133,7 +121,6 @@ use crate::{
 	Environment::LanguageFeatureProvider::State::TaskLocal::ForwardRequestIdentifier,
 	dev_log,
 };
-
 use super::{
 	ForwardCancellable::Fn as ForwardCancellable,
 	ResolveMethod::Fn as ResolveMethod,

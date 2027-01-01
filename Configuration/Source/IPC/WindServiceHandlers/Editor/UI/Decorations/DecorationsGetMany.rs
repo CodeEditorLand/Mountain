@@ -17,12 +17,11 @@
 
 /// Reads cached decorations for the URI array in the first argument.
 pub async fn Fn(
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
-	let URIs:Vec<String> = M!(Arguments
+	let URIs: Vec<String> = M!(Arguments
 		.first()
 		.and_then(|V| V.as_array())
 		.map(|Arr| {
@@ -39,7 +38,6 @@ pub async fn Fn(
 			.Feature
 			.Decorations
 			.GetDecoration(URI)
-
 		{
 			Some(Decoration) => {
 				Result.insert(URI.clone(), Decoration);

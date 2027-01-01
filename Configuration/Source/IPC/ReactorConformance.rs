@@ -3,12 +3,12 @@
 //! ## Contract
 //!
 //! - `Filesystem::Fn()` procedurally iterates
-//!   `CommandDescriptor::All::File::Fn()` and, for every descriptor wire
-//!   with a registered oracle, runs each case through the ReactorCommands fast
-//!   path (`CommandRuntime::Dispatch::Try::Fn::<Slice::File>`). For the six context-free
-//!   wires (`file:exists`, `file:readFile`, `file:readdir`, `file:realpath`,
-//!   `file:stat`, `file:writeFile`) the oracle is the existing native handler
-//!   (`FileReadNative`, `FileStatNative`, `FileReaddirNative`,
+//!   `CommandDescriptor::All::File::Fn()` and, for every descriptor wire with a
+//!   registered oracle, runs each case through the ReactorCommands fast path
+//!   (`CommandRuntime::Dispatch::Try::Fn::<Slice::File>`). For the six
+//!   context-free wires (`file:exists`, `file:readFile`, `file:readdir`,
+//!   `file:realpath`, `file:stat`, `file:writeFile`) the oracle is the existing
+//!   native handler (`FileReadNative`, `FileStatNative`, `FileReaddirNative`,
 //!   `FileExistsNative`, `FileRealpath`, `FileWriteNative`); a check passes
 //!   only when the two outcomes agree exactly, or for writes when metadata
 //!   shape/type/size and the written bytes agree. For the six detached write
@@ -54,15 +54,16 @@
 //! - `DomainCommands::Fn()` builds one behavioural suite named
 //!   `"DomainCommands::DescriptorsAndProactor"` for family `"DomainCommands"`
 //!   when `ReactorDomainCommands` is compiled. Every check derives from the
-//!   live `CommandDescriptor::All::File::Fn()` table: descriptor metadata, feature gate,
-//!   `Fallback::Legacy`, contract, strict wire order and channel/lane
-//!   consistency; `Plan::Available`/`Requirements`/`Current` coverage and cache
-//!   stability; valid and malformed decode shapes; detached-row dispatch,
-//!   acknowledgement and context parity; runtime-row detached fall-through and
-//!   context gate; `Legacy` fall-through, structured `Unavailable`/`Degraded`
-//!   errors and unknown-wire fall-through; and `Proactor` completion
-//!   ordering, concurrent reply isolation and detached completion parity.
-//!   Without `ReactorDomainCommands` it emits one `Unsupported` check.
+//!   live `CommandDescriptor::All::File::Fn()` table: descriptor metadata,
+//!   feature gate, `Fallback::Legacy`, contract, strict wire order and
+//!   channel/lane consistency; `Plan::Available`/`Requirements`/`Current`
+//!   coverage and cache stability; valid and malformed decode shapes;
+//!   detached-row dispatch, acknowledgement and context parity; runtime-row
+//!   detached fall-through and context gate; `Legacy` fall-through, structured
+//!   `Unavailable`/`Degraded` errors and unknown-wire fall-through; and
+//!   `Proactor` completion ordering, concurrent reply isolation and detached
+//!   completion parity. Without `ReactorDomainCommands` it emits one
+//!   `Unsupported` check.
 //! - `Routing::Fn()` is a structural suite (`OracleKind::Structural`) over
 //!   family `"Routing"`: strict `Policy::Parity()` resolves every descriptor
 //!   wire to `Native`/`reactor-commands:native`/`Exact`; removing a
@@ -133,7 +134,8 @@
 //! - `DomainCommands` checks never construct an execution context carrying a
 //!   runtime or Tauri handle and never call runtime-dependent handlers; only
 //!   runtime-free (`Detached`) rows are dispatched for real. Row counts and
-//!   wire lists are derived from `CommandDescriptor::All::File::Fn()` and are never pinned.
+//!   wire lists are derived from `CommandDescriptor::All::File::Fn()` and are
+//!   never pinned.
 //! - `Report::Current()` is a per-process snapshot of the first run. The
 //!   exported manifest persists that snapshot's evidence for the compiled
 //!   feature set; it is not an independent oracle and does not upgrade any

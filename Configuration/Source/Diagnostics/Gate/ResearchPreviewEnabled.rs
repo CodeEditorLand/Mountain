@@ -7,7 +7,6 @@
 /// `Trace` tag.
 #[cfg(feature = "ResearchPreview")]
 pub fn Fn() -> bool {
-
 	if !crate::Generated_FeatureCore::Runtime::Feature::ResearchPreview {
 		return false;
 	}
@@ -15,8 +14,6 @@ pub fn Fn() -> bool {
 	super::EnvTruthy::Fn(
 		Common::Probe::Diagnostics::Preview::Variable_ResearchPreview::Const,
 	) || super::EnvTruthy::Fn("DebugREPL")
-
 		|| super::TraceTagEnabled::Fn("research-preview")
-
 		|| super::TraceTagEnabled::Fn("research")
 }

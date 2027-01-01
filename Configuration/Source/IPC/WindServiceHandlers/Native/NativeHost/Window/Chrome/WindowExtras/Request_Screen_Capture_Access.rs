@@ -5,7 +5,6 @@
 /// prompt when undetermined) and returns whether access is granted; Windows
 /// and Linux have no per-app capture gate and answer `true`.
 pub fn Fn() -> Result<Value, String> {
-
 	#[cfg(target_os = "macos")]
 	{
 		#[link(name = "CoreGraphics", kind = "framework")]

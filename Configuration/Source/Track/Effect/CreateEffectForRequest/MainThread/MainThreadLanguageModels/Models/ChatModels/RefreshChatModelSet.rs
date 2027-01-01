@@ -3,8 +3,7 @@
 /// Sends `ExtHostChatProvider$onChatModelsChange` only when the model-id set
 /// changed, mirroring vanilla `MainThreadLanguageModels`' `equalSets` guard
 /// that keeps metadata-only provider re-publishes from spinning listeners.
-pub async fn Fn(run_time:&Arc<ApplicationRunTime>) {
-
+pub async fn Fn(run_time: &Arc<ApplicationRunTime>) {
 	let State = &run_time
 		.Environment
 		.ApplicationState
@@ -14,7 +13,7 @@ pub async fn Fn(run_time:&Arc<ApplicationRunTime>) {
 
 	let IDs = super::CollectChatModelIDs::Fn(run_time).await;
 
-	let mut Previous:Vec<String> = State
+	let mut Previous: Vec<String> = State
 		.SelectedModels
 		.Get("chatModelIds")
 		.and_then(|Value_| Value_.as_array().cloned())
@@ -33,7 +32,6 @@ pub async fn Fn(run_time:&Arc<ApplicationRunTime>) {
 
 	crate::MainThreadWrite!(
 		State.SelectedModels,
-
 		Insert("chatModelIds".to_string(), json!(IDs))
 	);
 

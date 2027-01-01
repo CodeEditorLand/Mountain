@@ -1,13 +1,11 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Shared::PlatformOpener::Open_And_Wait::Fn: Open_And_Wait
 
 /// Opens `URI` with the platform opener and checks the exit status.
-pub fn Fn(URI:&str) -> Result<(), String> {
-
+pub fn Fn(URI: &str) -> Result<(), String> {
 	#[cfg(target_os = "macos")]
 	{
 		let result = Hosted::Process::Run::Block(
 			&Hosted::Process::Specification::New("open").With_Arguments([URI]),
-
 			&Hosted::Process::Cancellation::New(),
 		)
 		.map_err(|Error| {
@@ -17,7 +15,6 @@ pub fn Fn(URI:&str) -> Result<(), String> {
 		if !result.Success {
 			return Err(format!(
 				"Failed to open URL: {}",
-
 				result.Stderr.Text()
 			));
 		}
@@ -28,7 +25,6 @@ pub fn Fn(URI:&str) -> Result<(), String> {
 		let result = Hosted::Process::Run::Block(
 			&Hosted::Process::Specification::New("cmd")
 				.With_Arguments(["/c", "start", URI]),
-
 			&Hosted::Process::Cancellation::New(),
 		)
 		.map_err(|Error| {
@@ -38,7 +34,6 @@ pub fn Fn(URI:&str) -> Result<(), String> {
 		if !result.Success {
 			return Err(format!(
 				"Failed to open URL: {}",
-
 				result.Stderr.Text()
 			));
 		}
@@ -56,7 +51,6 @@ pub fn Fn(URI:&str) -> Result<(), String> {
 			match Hosted::Process::Run::Block(
 				&Hosted::Process::Specification::New(*handler)
 					.With_Arguments([URI]),
-
 				&Hosted::Process::Cancellation::New(),
 			) {
 				Ok(output) if output.Success => {
@@ -78,7 +72,6 @@ pub fn Fn(URI:&str) -> Result<(), String> {
 		if !opened && !last_error.is_empty() {
 			return Err(format!(
 				"Failed to open URL with any handler: {}",
-
 				last_error
 			));
 		}

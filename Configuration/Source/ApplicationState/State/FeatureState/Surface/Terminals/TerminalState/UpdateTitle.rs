@@ -2,12 +2,11 @@
 
 #[cfg(feature = "ReactorTerminalState")]
 impl TerminalsTerminalState {
-
 	/// Sets an existing terminal's dynamic title through the registry reactor.
 	///
 	/// Returns `true` when the terminal existed and the snapshot was published;
 	/// an absent id is ignored and returns `false`.
-	pub async fn UpdateTitle(&self, id:u64, title:String) -> bool {
+	pub async fn UpdateTitle(&self, id: u64, title: String) -> bool {
 		self.Reactor.UpdateTitle(id, title).await
 	}
 }

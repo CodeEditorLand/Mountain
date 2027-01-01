@@ -9,34 +9,36 @@
 //!   `None`), `Transport` (`ServerWS`, `TauriIPC`, `TauriChannel`,
 //!   `TauriEvents`, `WebSocketDirect`, `VinegRPC`, `VinegRPCWeb`,
 //!   `ElectronIPC`, `None`) and `Compile` (list of Rest/Sky flavours).
-//! - `Record::RouteRecordRow` is the resolved route record: `Route` (preset name), the
-//!   four dimensions and `Compile`.
-//! - `Lookup::Preset::Fn(Name) -> Option<Record::RouteRecordRow>`: the named route
-//!   presets (R1-R5, R7, R12/R20, R21/R23/R30/R31/R33/R38/R40/R43 families).
+//! - `Record::RouteRecordRow` is the resolved route record: `Route` (preset
+//!   name), the four dimensions and `Compile`.
+//! - `Lookup::Preset::Fn(Name) -> Option<Record::RouteRecordRow>`: the named
+//!   route presets (R1-R5, R7, R12/R20, R21/R23/R30/R31/R33/R38/R40/R43
+//!   families).
 //! - `Lookup::Profile_Route::Fn(Profile) -> Option<Record::RouteRecordRow>` and
-//!   `Lookup::Overlay_Route::Fn(Overlay) -> Option<Record::RouteRecordRow>`: every
-//!   existing build profile and `.env.Land.*` overlay is preserved as a mapping
-//!   onto a preset (tier-only overlays return `None` and keep the route
+//!   `Lookup::Overlay_Route::Fn(Overlay) -> Option<Record::RouteRecordRow>`:
+//!   every existing build profile and `.env.Land.*` overlay is preserved as a
+//!   mapping onto a preset (tier-only overlays return `None` and keep the route
 //!   unchanged); no configuration is discarded.
 //! - Source Of Truth: `Common::Domain::Route::{Presets, Profiles,
 //!   Overlays}::Const` are the one authored tables; Mountain keeps no parallel
 //!   literal copy. The profile and overlay lookups read those Common tables
 //!   directly; the Maintain-generated `Route.rs` mirror is retired.
-//! - `Resolution::From_Pairs::Fn(Values) -> Result<Record::RouteRecordRow, String>` /
-//!   `Resolution::From_Env::Fn()`: start from `LandRoute` (preset) or
-//!   `LandProfile` (profile mapping), default `Sidecar`, then apply
+//! - `Resolution::From_Pairs::Fn(Values) -> Result<Record::RouteRecordRow,
+//!   String>` / `Resolution::From_Env::Fn()`: start from `LandRoute` (preset)
+//!   or `LandProfile` (profile mapping), default `Sidecar`, then apply
 //!   `LandShell`, `LandWorkbench`, `LandExtensionHost`, `LandTransport`,
 //!   `LandCompile` (comma separated) overrides; an unknown value refuses with
 //!   `Invalid_Route: <Field>=<value>: ...` naming the field.
 //! - `Resolution::Validate::Fn(Route) -> Result<(), String>`: checks the
 //!   Route-Matrix invariants and refuses an invalid combination naming the
 //!   field.
-//! - `Resolution::Resolve::Fn() -> Result<Record::RouteRecordRow, String>`: `From_Env`
+//! - `Resolution::Resolve::Fn() -> Result<Record::RouteRecordRow, String>`:
+//!   `From_Env`
 //!   + `Validate`.
 //! - Branches (`Branch`): `Server_Branch` (`Workbench=Server`),
 //!   `Embedded_Branch` (`Workbench=Embedded`), `Spawns_Cocoon` (`ExtensionHost`
-//!   is `CocoonNode` or `CocoonInProcess`), `Extension_Host_Available`
-//!   (all extension hosts including `GroveWASM` now have runnable launch paths),
+//!   is `CocoonNode` or `CocoonInProcess`), `Extension_Host_Available` (all
+//!   extension hosts including `GroveWASM` now have runnable launch paths),
 //!   `Uses_Shims` (`Workbench` is `Static`, `Sky`, `Bundled` or `Embedded`;
 //!   `Server`/`RemoteWeb`/`None` skip the Wind/Sky shims), `Uses_Localhost`
 //!   (`Workbench` is not `Embedded`), `Opens_Window`, `Uses_Channel_Server`,

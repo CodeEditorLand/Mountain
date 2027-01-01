@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&[String], &BBTreeMap<String, BBTreeMap<String, Vec<MarkerDataDTO>>>) ->
-//!   Vec<Value>`: builds `[[uriComponents, markers], ...]` for `URIs` from
+//! - `Fn(&[String], &BBTreeMap<String, BBTreeMap<String, Vec<MarkerDataDTO>>>)
+//!   -> Vec<Value>`: builds `[[uriComponents, markers], ...]` for `URIs` from
 //!   every owner's post-update state, omitting markers whose origin is the
 //!   reporting ext host.
 //!
@@ -15,14 +15,13 @@
 /// Builds `[[uriComponents, markers], ...]` for `URIs` from every owner's
 /// post-update state, omitting markers whose origin is the reporting ext host.
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Editor::Diagnostics) fn Fn(
-	URIs:&[String],
+	URIs: &[String],
 
-	AllOwners:&BBTreeMap<String, BBTreeMap<String, Vec<MarkerDataDTO>>>,
+	AllOwners: &BBTreeMap<String, BBTreeMap<String, Vec<MarkerDataDTO>>>,
 ) -> Vec<Value> {
-
 	URIs.iter()
 		.map(|URIKey| {
-			let mut Markers:Vec<MarkerDataDTO> = Vec::new();
+			let mut Markers: Vec<MarkerDataDTO> = Vec::new();
 
 			for Resources in AllOwners.values() {
 				let Some(OwnerMarkers) = Resources.get(URIKey) else {
@@ -34,7 +33,6 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Editor::Diagnostic
 						.iter()
 						.filter(|Marker| {
 							Marker.Origin.as_deref()
-
 								!= Some(ExtHostOrigin::Const)
 						})
 						.cloned(),
@@ -46,11 +44,8 @@ pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Editor::Diagnostic
 		.collect()
 }
 
-
 use serde_json::{Value, json};
-
 use Common::Contract::Diagnostic::DTO::MarkerData::DTOMarkerData as MarkerDataDTO;
+use bbtree::unsync::BBTreeMap;
 
 use super::super::{Origin::ExtHostOrigin, URI::URIComponentsOf};
-
-use bbtree::unsync::BBTreeMap;

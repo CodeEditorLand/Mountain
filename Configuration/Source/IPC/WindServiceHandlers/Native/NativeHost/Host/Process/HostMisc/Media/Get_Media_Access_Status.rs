@@ -12,8 +12,7 @@
 ///
 /// Returns `Err` when `Arguments[0]` is not `microphone`, `camera` or
 /// `screen`.
-pub fn Fn(Arguments:&[Value]) -> Result<Value, String> {
-
+pub fn Fn(Arguments: &[Value]) -> Result<Value, String> {
 	let MediaType =
 		Arguments.first().and_then(Value::as_str).unwrap_or("").to_lowercase();
 
@@ -54,4 +53,3 @@ use serde_json::{Value, json};
 use tauri::{AppHandle, Manager};
 
 use crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::{ ArgBool::Fn as ArgBool, ArgString::Fn as ArgString };
-

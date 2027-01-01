@@ -6,11 +6,10 @@
 /// in-memory `Memory` target layer, which wins over every disk scope. The
 /// overlay and precedence are owned by `Runtime::Layers::Layers::Overlay`.
 pub(crate) async fn Fn(
-	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment: &crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	Resource:Option<&Value>,
+	Resource: Option<&Value>,
 ) -> Result<Value, Error_Common::ErrorCommon> {
-
 	let Global =
 		Environment.ApplicationState.Configuration.GetGlobalConfiguration();
 
@@ -25,7 +24,6 @@ pub(crate) async fn Fn(
 }
 
 use Common::Error::Common as Error_Common;
-
 use serde_json::Value;
 
 use super::LoadFolderLayerForRead::Fn as LoadFolderLayerForRead;

@@ -2,8 +2,7 @@
 
 /// Renders a resolved URI as the shared `URIComponents`-shaped reply: the
 /// five `URI.revive()` fields plus the resolved `uri` string.
-pub fn Fn(Resolved:&Url) -> Value {
-
+pub fn Fn(Resolved: &Url) -> Value {
 	json!({
 		"authority": Resolved.authority(),
 		"fragment": Resolved.fragment().unwrap_or(""),
@@ -15,5 +14,4 @@ pub fn Fn(Resolved:&Url) -> Value {
 }
 
 use serde_json::{Value, json};
-
 use url::Url;

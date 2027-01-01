@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(<Environment>) -> Result<ApplicationState, String>`: builds state with
-//!   `StateBuildConfig::StateBuildConfiguration::default()` through `BuildWithConfig::Fn`.
+//!   `StateBuildConfig::StateBuildConfiguration::default()` through
+//!   `BuildWithConfig::Fn`.
 //!
 //! ## Limits
 //!
@@ -17,13 +18,16 @@
 ///
 /// Returns `Err` if strict capability validation fails (currently unreachable;
 /// see `ValidateCapabilities`).
-pub fn Fn(Environment:MountainEnvironment) -> Result<ApplicationState, String> {
-
+pub fn Fn(
+	Environment: MountainEnvironment,
+) -> Result<ApplicationState, String> {
 	BuildWithConfig::Fn(Environment, StateBuildConfig::default())
 }
 
-use super::{BuildWithConfig, StateBuildConfig::StateBuildConfiguration as StateBuildConfig};
-
+use super::{
+	BuildWithConfig,
+	StateBuildConfig::StateBuildConfiguration as StateBuildConfig,
+};
 use crate::{
 	ApplicationState::State::ApplicationState::StateApplicationState as ApplicationState,
 	Environment::MountainEnvironment::MountainEnvironment,

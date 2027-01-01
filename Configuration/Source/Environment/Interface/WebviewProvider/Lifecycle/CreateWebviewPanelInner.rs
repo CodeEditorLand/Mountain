@@ -3,21 +3,20 @@
 /// Creates the webview window, stores its state, installs the listener and
 /// emits `WebviewCreated`.
 pub(crate) async fn Fn(
-	env:&MountainEnvironment,
+	env: &MountainEnvironment,
 
-	extension_data_value:Value,
+	extension_data_value: Value,
 
-	view_type:String,
+	view_type: String,
 
-	title:String,
+	title: String,
 
-	_show_options_value:Value,
+	_show_options_value: Value,
 
-	panel_options_value:Value,
+	panel_options_value: Value,
 
-	content_options_value:Value,
+	content_options_value: Value,
 ) -> Result<String, Error_Common::ErrorCommon> {
-
 	let handle = Hosted::Identity::UUID::Mint();
 
 	let ExtensionIdentifier = M!(extension_data_value
@@ -32,50 +31,47 @@ pub(crate) async fn Fn(
 
 	dev_log!(
 		"extensions",
-
 		"[WebviewProvider] Creating WebviewPanel with handle: {}, viewType: {}",
-
 		handle,
-
 		view_type
 	);
 
 	// Parse content options to ensure security settings
 
 	let state = WebviewStateDTO {
-		ContentOptions:{
-			let Eliminated:Webview::DTO::WebviewDTORow = serde_json::from_value(
-				content_options_value.clone(),
-			)
-			.map_err(|error| {
-				Error_Common::ErrorCommon::InvalidArgument {
-					ArgumentName:"ContentOptions".into(),
-					Reason:error.to_string(),
-				}
-			})?;
+		ContentOptions: {
+			let Eliminated: Webview::DTO::WebviewDTORow =
+				serde_json::from_value(content_options_value.clone()).map_err(
+					|error| {
+						Error_Common::ErrorCommon::InvalidArgument {
+							ArgumentName: "ContentOptions".into(),
+							Reason: error.to_string(),
+						}
+					},
+				)?;
 
 			Eliminated
 		},
 
-		ExtensionIdentifier:ExtensionIdentifier.clone(),
+		ExtensionIdentifier: ExtensionIdentifier.clone(),
 
-		Handle:handle.clone(),
+		Handle: handle.clone(),
 
-		HTML:String::new(),
+		HTML: String::new(),
 
-		IsActive:true,
+		IsActive: true,
 
-		IsVisible:true,
+		IsVisible: true,
 
-		PanelOptions:panel_options_value.clone(),
+		PanelOptions: panel_options_value.clone(),
 
-		Ready:false,
+		Ready: false,
 
-		SideCarIdentifier:"cocoon-main".to_string(),
+		SideCarIdentifier: "cocoon-main".to_string(),
 
-		Title:title.clone(),
+		Title: title.clone(),
 
-		ViewType:view_type.clone(),
+		ViewType: view_type.clone(),
 	};
 
 	// Store the initial webview state.
@@ -132,7 +128,6 @@ pub(crate) async fn Fn(
 	let InitialStateScript =
 		Script!("Environment/Interface/WebviewProvider/InitialState").replace(
 			"__LAND_INITIAL_STATE__",
-
 			&serde_json::to_string(&InitialState)
 				.unwrap_or_else(|_| String::from("null")),
 		);
@@ -140,9 +135,7 @@ pub(crate) async fn Fn(
 	let WebviewWindow = WebviewNative::Configure::Fn(
 		WebviewWindowBuilder::new(
 			&env.ApplicationHandle,
-
 			&handle,
-
 			WebviewHostURL
 				.parse::<url::Url>()
 				.map(tauri::WebviewUrl::External)
@@ -154,9 +147,7 @@ pub(crate) async fn Fn(
 		.on_navigation(move |URL| {
 			super::super::Runtime::IsNavigationAllowed::Fn(
 				&WebviewsForNavigation,
-
 				&HandleForNavigation,
-
 				URL,
 			)
 		})
@@ -166,14 +157,12 @@ pub(crate) async fn Fn(
 	.map_err(|error| {
 		dev_log!(
 			"extensions",
-
 			"error: [WebviewProvider] Failed to create Webview window: {}",
-
 			error
 		);
 
 		Error_Common::ErrorCommon::UserInterfaceInteraction {
-			Reason:error.to_string(),
+			Reason: error.to_string(),
 		}
 	})?;
 
@@ -189,9 +178,7 @@ pub(crate) async fn Fn(
 
 		super::super::Runtime::StartVisibilityMonitor::Fn(
 			env,
-
 			handle.clone(),
-
 			WebviewWindow.clone(),
 		);
 	}
@@ -202,9 +189,7 @@ pub(crate) async fn Fn(
 
 		super::super::Runtime::StartVisibilityMonitor::Fn(
 			env,
-
 			handle.clone(),
-
 			WebviewWindow.clone(),
 		)
 		.await;
@@ -261,9 +246,7 @@ pub(crate) async fn Fn(
 }
 
 use Common::{Error::Common as Error_Common, IPC::SkyEvent, Webview};
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager, WebviewWindowBuilder};
 
 use crate::{
@@ -271,7 +254,6 @@ use crate::{
 	Binary::Build::Support::WebviewNative,
 	dev_log,
 };
-
 use super::super::super::super::super::{
 	MountainEnvironment::MountainEnvironment,
 	Utility,

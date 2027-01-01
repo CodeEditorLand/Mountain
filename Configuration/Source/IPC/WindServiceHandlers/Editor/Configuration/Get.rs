@@ -7,8 +7,8 @@
 //!   `VSCodeAPI/workspace/getConfiguration` tile
 //!   (`VSCodeAPI::workspace::getConfiguration::Resolve(&args_json)`), then
 //!   reads the configuration through the runtime's
-//!   `Configuration::Provider::Trait` with `Overrides::DTOOverrides::default()` and
-//!   returns its JSON value.
+//!   `Configuration::Provider::Trait` with `Overrides::DTOOverrides::default()`
+//!   and returns its JSON value.
 //! - An absent or `null` key reads the whole configuration (`Section: None`),
 //!   matching the recorded observation `[] -> {}`.
 //! - Refuses a non-string key with `"Configuration key must be a string"`,
@@ -34,32 +34,30 @@
 /// `Configuration key must be a string`) or when the provider cannot read the
 /// key.
 pub async fn Fn(
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	let Args_JSON =
 		serde_json::to_string(&Arguments).unwrap_or_else(|_| "[]".to_string());
 
 	let Instruction = crate::Tile::Layer::Dispatch::Fn(
 		crate::VSCodeAPI::workspace::getConfiguration::Contract::SURFACE::Const,
-
 		&Args_JSON,
 	)?;
 
 	let Limit = Hosted::Boundary::Limit::Default();
 
-	let Parsed:Value = Hosted::Boundary::Decode::Fn(&Instruction, &Limit)
+	let Parsed: Value = Hosted::Boundary::Decode::Fn(&Instruction, &Limit)
 		.map_err(|Error| format!("Invalid_Tile_Instruction:{}", Error))?;
 
-	let Key:Option<String> = match Parsed.get("key") {
+	let Key: Option<String> = match Parsed.get("key") {
 		Some(Value::String(Text)) => Some(Text.clone()),
 
 		_ => None,
 	};
 
-	let provider:Arc<dyn Configuration::Provider::ConfigurationProvider> =
+	let provider: Arc<dyn Configuration::Provider::ConfigurationProvider> =
 		RunTime.Environment.Require();
 
 	let value = M!(provider
@@ -71,7 +69,10 @@ pub async fn Fn(
 
 	use Common::{
 		Configuration,
-		Configuration::{DTO::Overrides::DTOOverrides, Provider::ConfigurationProvider as _},
+		Configuration::{
+			DTO::Overrides::DTOOverrides,
+			Provider::ConfigurationProvider as _,
+		},
 		Environment::Requires::EnvironmentRequires as _,
 	};
 

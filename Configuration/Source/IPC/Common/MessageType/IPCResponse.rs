@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `MessageTypeIPCResponse`: IPC response envelope with `CorrelationID` (wire name
-//!   `CorrelationID`; legacy `correlation_id` accepted on read), `Data`,
+//! - `MessageTypeIPCResponse`: IPC response envelope with `CorrelationID` (wire
+//!   name `CorrelationID`; legacy `correlation_id` accepted on read), `Data`,
 //!   `Success`, optional `Error` and millisecond `Timestamp`.
 //! - `Success(<CorrelationID>, <Data>) -> Self`: builds a success response with
 //!   `Error: None` and the current UTC millisecond timestamp.
@@ -22,23 +22,22 @@ pub mod Error;
 /// An IPC response envelope.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct MessageTypeIPCResponse {
-
 	/// Correlation id of the request, serialized as `CorrelationID`; legacy
 	/// `correlation_id` is accepted on read.
 	#[serde(rename = "CorrelationID", alias = "correlation_id")]
-	pub CorrelationID:String,
+	pub CorrelationID: String,
 
 	/// Response payload; `null` on the error form.
-	pub Data:serde_json::Value,
+	pub Data: serde_json::Value,
 
 	/// Whether the request succeeded.
-	pub Success:bool,
+	pub Success: bool,
 
 	/// Error text; `None` on the success form.
-	pub Error:Option<String>,
+	pub Error: Option<String>,
 
 	/// UTC timestamp in milliseconds.
-	pub Timestamp:u64,
+	pub Timestamp: u64,
 }
 
 use serde::{Deserialize, Serialize};

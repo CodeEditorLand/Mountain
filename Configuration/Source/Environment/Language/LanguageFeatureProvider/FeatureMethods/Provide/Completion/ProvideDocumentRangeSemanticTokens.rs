@@ -35,15 +35,14 @@
 ///
 /// Propagates provider-lookup and forward failures as `Error_Common::Enum`.
 pub(crate) async fn Fn(
-	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment: &crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	document_uri:Url,
+	document_uri: Url,
 
-	range_dto:Value,
+	range_dto: Value,
 
-	previous_result_id:Option<String>,
+	previous_result_id: Option<String>,
 ) -> Result<Option<Value>, Error_Common::ErrorCommon> {
-
 	// The compiled extHost range method has no previous-result-id argument;
 	// the renderer's cached id is bookkeeping for Sky's per-range state only.
 	let _ = previous_result_id;
@@ -51,14 +50,10 @@ pub(crate) async fn Fn(
 	let (Handle, Response) =
 		super::super::super::super::Forward::Request_With_Handle::Fn(
 			Environment,
-
 			ProviderType::DTOProviderType::DocumentRangeSemanticTokens,
-
 			&document_uri,
-
 			vec![
 				json!({ "external": document_uri.to_string(), "$mid": 1 }),
-
 				super::super::super::super::Wire::Range::Fn(&range_dto),
 			],
 		)
@@ -89,7 +84,5 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::DTO::ProviderType,
 };
-
 use serde_json::{Value, json};
-
 use url::Url;

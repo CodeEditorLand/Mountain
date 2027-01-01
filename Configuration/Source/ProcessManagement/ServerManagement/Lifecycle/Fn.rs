@@ -28,9 +28,8 @@
 /// Returns `FileSystemNotFound` for a missing `serve.js`, and `IPCError` for a
 /// spawn failure, data-dir failure or health timeout.
 pub(crate) async fn Fn(
-	ApplicationHandle:&AppHandle,
+	ApplicationHandle: &AppHandle,
 ) -> Result<String, Error_Common::ErrorCommon> {
-
 	let ScriptPath = ResolveServeScript::Fn(ApplicationHandle)?;
 
 	let ScriptDir = ScriptPath
@@ -47,11 +46,9 @@ pub(crate) async fn Fn(
 
 	std::fs::create_dir_all(&DataDir).map_err(|Error| {
 		Error_Common::ErrorCommon::IPCError {
-			Description:format!(
+			Description: format!(
 				"Failed to create server data dir {}: {}",
-
 				DataDir.display(),
-
 				Error
 			),
 		}
@@ -84,15 +81,15 @@ pub(crate) async fn Fn(
 		.With_Lease_Grace(Duration::from_millis(500))
 		.With_Readiness(
 			Hosted::Platform::Process::Supervisor::Readiness_Probe::HTTP {
-				URL:ServerURL.clone(),
+				URL: ServerURL.clone(),
 
-				Interval:Duration::from_millis(
+				Interval: Duration::from_millis(
 					HealthIntervalMilliseconds::Const,
 				),
 
-				Timeout:Duration::from_secs(HealthTimeoutSeconds::Const),
+				Timeout: Duration::from_secs(HealthTimeoutSeconds::Const),
 
-				Request_Timeout:Duration::from_millis(1000),
+				Request_Timeout: Duration::from_millis(1000),
 			},
 		)
 		.With_Event_Sink(Arc::new(|Event| {
@@ -102,11 +99,8 @@ pub(crate) async fn Fn(
 				Supervisor_Event::Log(Record) => {
 					dev_log!(
 						"server",
-
 						"[Server {}] {}",
-
 						Record.Stream.Label(),
-
 						Record.Line
 					);
 				},
@@ -114,11 +108,9 @@ pub(crate) async fn Fn(
 				Supervisor_Event::Lease_Failed { PID, Message, .. } => {
 					dev_log!(
 						"lifecycle",
-
 						"warn: [ServerManagement] failed to attach a \
 						 kill-on-close lease to vanilla server PID {}: {}",
 						PID,
-
 						Message
 					);
 				},
@@ -126,7 +118,6 @@ pub(crate) async fn Fn(
 				Supervisor_Event::Readiness_Failed { Last_Error, .. } => {
 					dev_log!(
 						"lifecycle",
-
 						"warn: [ServerManagement] vanilla server readiness \
 						 failed: {}",
 						Last_Error
@@ -136,11 +127,9 @@ pub(crate) async fn Fn(
 				Supervisor_Event::Exited { Status, ExitCode, .. } => {
 					dev_log!(
 						"lifecycle",
-
 						"[ServerManagement] Vanilla server exited \
 						 (status={:?}, code={:?})",
 						Status,
-
 						ExitCode
 					);
 				},
@@ -148,9 +137,7 @@ pub(crate) async fn Fn(
 				Supervisor_Event::Failed { Message, .. } => {
 					dev_log!(
 						"lifecycle",
-
 						"warn: [ServerManagement] vanilla server wait error: {}",
-
 						Message
 					);
 				},
@@ -166,14 +153,12 @@ pub(crate) async fn Fn(
 
 			Err(Error) => {
 				return Err(Error_Common::ErrorCommon::IPCError {
-					Description:format!(
+					Description: format!(
 						"Failed to spawn vanilla server with node={} \
 						 (source={}): {}. Override with Pick=/absolute/path \
 						 or install Node.js.",
 						ResolvedNodeBinary.Path.display(),
-
 						ResolvedNodeBinary.Source.AsLabel(),
-
 						Error
 					),
 				});
@@ -198,13 +183,9 @@ pub(crate) async fn Fn(
 
 	dev_log!(
 		"lifecycle",
-
 		"[ServerManagement] Spawned vanilla server pid={:?} port={} url={}",
-
 		PID,
-
 		Port,
-
 		ServerURL
 	);
 
@@ -212,13 +193,11 @@ pub(crate) async fn Fn(
 		Stop::Fn();
 
 		return Err(Error_Common::ErrorCommon::IPCError {
-			Description:format!(
+			Description: format!(
 				"Vanilla server failed health check: server health timeout \
 				 after {}s at {} ({})",
 				Failure.Timeout.as_secs(),
-
 				ServerURL,
-
 				Failure.Last_Error
 			),
 		});
@@ -226,9 +205,7 @@ pub(crate) async fn Fn(
 
 	dev_log!(
 		"lifecycle",
-
 		"[ServerManagement] Vanilla server healthy at {}",
-
 		ServerURL
 	);
 
@@ -242,7 +219,6 @@ use std::{
 };
 
 use Common::Error::Common as Error_Common;
-
 use tauri::AppHandle;
 
 use crate::{

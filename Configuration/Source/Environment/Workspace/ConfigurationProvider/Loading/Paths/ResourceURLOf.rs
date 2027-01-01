@@ -2,15 +2,13 @@
 
 /// Parses a serialized resource override (URI payload DTO, `{ external }`,
 /// `{ value }` or a URI string) into a URL.
-pub(crate) fn Fn(Resource:Option<&Value>) -> Option<url::Url> {
-
+pub(crate) fn Fn(Resource: Option<&Value>) -> Option<url::Url> {
 	match Resource? {
 		Value::String(Text) => url::Url::parse(Text).ok(),
 
 		Value::Object(Object) => {
 			if let Some(External) =
 				Object.get("external").and_then(Value::as_str)
-
 			{
 				if !External.is_empty() {
 					return url::Url::parse(External).ok();
@@ -44,16 +42,18 @@ pub(crate) fn Fn(Resource:Option<&Value>) -> Option<url::Url> {
 	}
 }
 
-use std::{path::PathBuf, sync::{Arc, Mutex, OnceLock}, time::{Duration, Instant}};
+use std::{
+	path::PathBuf,
+	sync::{Arc, Mutex, OnceLock},
+	time::{Duration, Instant},
+};
 
 use Common::{
 	Effect::RunTime::EffectRunTime as _,
 	Error::Common as Error_Common,
 	FileSystem::ReadFile::Fn as ReadFile,
 };
-
 use serde_json::{Map, Value};
-
 use tauri::Manager;
 
 use crate::{

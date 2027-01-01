@@ -3,19 +3,18 @@
 /// Builds the `sky://webview/create` payload shared by the positional
 /// `$webview:create` and `$createWebviewPanel` arms.
 pub fn Fn(
-	Extension:Value,
+	Extension: Value,
 
-	Handle:Value,
+	Handle: Value,
 
-	ViewType:String,
+	ViewType: String,
 
-	InitData:&Value,
+	InitData: &Value,
 
-	ShowOptions:&Value,
+	ShowOptions: &Value,
 
-	ExtraOptions:Option<&Value>,
+	ExtraOptions: Option<&Value>,
 ) -> Value {
-
 	let Title = match InitData.get("title") {
 		Some(Value::String(Text)) => Text.clone(),
 

@@ -7,8 +7,9 @@
 //!   handlers (`mountain.helloWorld`, `mountain.openFile`, the native
 //!   `_workbench.pickWorkspaceFolder` picker), the workbench-internal relay
 //!   rows and the route-backed dispatch rows from
-//!   `Command::Registry::Contribution_Gateway_Routed()` (`ContributionRegistry.rs`,
-//!   derived from the typed command, contribution and route facts).
+//!   `Command::Registry::Contribution_Gateway_Routed()`
+//!   (`ContributionRegistry.rs`, derived from the typed command, contribution
+//!   and route facts).
 //! - Registration follows the generated dispatch class: a `Native` row binds
 //!   its handler key through the authored host-boundary table
 //!   (`Native_Handler_Of`), a `Relay` row binds the composed relay, and a row
@@ -47,13 +48,12 @@
 #[cfg(not(feature = "ReactorRegistry"))]
 #[Rail::gated]
 pub fn Fn(
-	AppHandle:&AppHandle<Wry>,
+	AppHandle: &AppHandle<Wry>,
 
-	ApplicationState:&Arc<ApplicationState>,
+	ApplicationState: &Arc<ApplicationState>,
 
-	Relay:crate::Command::Composition::Relay,
+	Relay: crate::Command::Composition::Relay,
 ) -> Result<(), Error_Common::ErrorCommon> {
-
 	// --- Command Registration ---
 	dev_log!("commands", "[Bootstrap] Registering native commands...");
 
@@ -100,16 +100,13 @@ pub fn Fn(
 
 	dev_log!(
 		"commands",
-
 		"[Bootstrap] {} native commands registered.",
-
 		CommandCount
 	);
 
 	// --- Command Validation ---
 	dev_log!(
 		"commands",
-
 		"[Bootstrap] Command validation runs at execution time \
 		 (ValidateCommandParameters); {} native commands registered.",
 		CommandCount
@@ -133,13 +130,12 @@ pub fn Fn(
 #[cfg(feature = "ReactorRegistry")]
 #[Rail::gated]
 pub async fn Fn(
-	AppHandle:&AppHandle<Wry>,
+	AppHandle: &AppHandle<Wry>,
 
-	ApplicationState:&Arc<ApplicationState>,
+	ApplicationState: &Arc<ApplicationState>,
 
-	Relay:crate::Command::Composition::Relay,
+	Relay: crate::Command::Composition::Relay,
 ) -> Result<(), Error_Common::ErrorCommon> {
-
 	// --- Command Registration ---
 	dev_log!("commands", "[Bootstrap] Registering native commands...");
 
@@ -188,16 +184,13 @@ pub async fn Fn(
 
 	dev_log!(
 		"commands",
-
 		"[Bootstrap] {} native commands registered.",
-
 		CommandCount
 	);
 
 	// --- Command Validation ---
 	dev_log!(
 		"commands",
-
 		"[Bootstrap] Command validation runs at execution time \
 		 (ValidateCommandParameters); {} native commands registered.",
 		CommandCount
@@ -218,15 +211,11 @@ pub async fn Fn(
 /// `Constructive::Requirement::Requirements_Test::Models::mountain_routes_come_from_store`
 /// test (`#[test] fn Fn()`) refuses a pre-registered extension command by name.
 fn LocalHandlers() -> [(&'static str, CommandHandler<Wry>); 3] {
-
 	[
 		("mountain.helloWorld", CommandHandler::Native(CommandHelloWorld::Fn)),
-
 		("mountain.openFile", CommandHandler::Native(CommandOpenFile::Fn)),
-
 		(
 			crate::Command::Registry::ID::_workbench_pickWorkspaceFolder,
-
 			CommandHandler::Native(CommandPickWorkspaceFolder::Fn),
 		),
 	]
@@ -237,8 +226,7 @@ fn LocalHandlers() -> [(&'static str, CommandHandler<Wry>); 3] {
 /// reload, setContext, vscode.open); route-to-handler-key, dispatch
 /// classification and the binding gate are generated from the typed rows.
 #[Rail::gated]
-fn Native_Handler_Of(Handler_Key:&str) -> Option<CommandHandler<Wry>> {
-
+fn Native_Handler_Of(Handler_Key: &str) -> Option<CommandHandler<Wry>> {
 	match Handler_Key {
 		"OpenFile" => Some(CommandHandler::Native(CommandOpenFile::Fn)),
 
@@ -268,9 +256,8 @@ fn Native_Handler_Of(Handler_Key:&str) -> Option<CommandHandler<Wry>> {
 /// binding gate test instead of falling through silently.
 #[Rail::gated]
 fn RouteHandlers(
-	Relay:&crate::Command::Composition::Relay,
+	Relay: &crate::Command::Composition::Relay,
 ) -> Vec<(String, CommandHandler<Wry>)> {
-
 	let mut Handlers = Vec::new();
 
 	for Descriptor in crate::Command::Registry::Contribution_Gateway_Routed() {
@@ -293,11 +280,8 @@ fn RouteHandlers(
 			Other => {
 				dev_log!(
 					"commands",
-
 					"[Bootstrap] route `{}` names unknown capability `{}`",
-
 					Command,
-
 					Other
 				);
 
@@ -315,11 +299,9 @@ fn RouteHandlers(
 					None => {
 						dev_log!(
 							"commands",
-
 							"[Bootstrap] route `{}` names unknown native \
 							 handler `{}`",
 							Command,
-
 							Descriptor.Handler_Key
 						);
 
@@ -328,20 +310,19 @@ fn RouteHandlers(
 				}
 			},
 
-			ContributionCommandDispatch::Relay => match Relay.as_ref() {
-				Some(Relay) => CommandHandler::Relay(Arc::clone(Relay)),
+			ContributionCommandDispatch::Relay => {
+				match Relay.as_ref() {
+					Some(Relay) => CommandHandler::Relay(Arc::clone(Relay)),
 
-				None => continue,
+					None => continue,
+				}
 			},
 
 			Other => {
 				dev_log!(
 					"commands",
-
 					"[Bootstrap] route `{}` has non-route dispatch `{}`",
-
 					Command,
-
 					Other.As_Str()
 				);
 
@@ -363,37 +344,38 @@ mod Test {
 	};
 
 	/// Every routed native handler key binds exactly one authored host-boundary
-	/// action and every routed relay row carries the relay capability; an unknown
-	/// handler key fails this gate instead of falling through at runtime.
+	/// action and every routed relay row carries the relay capability; an
+	/// unknown handler key fails this gate instead of falling through at
+	/// runtime.
 	#[test]
 	fn routed_handler_keys_bind_authored_host_actions() {
 		for Descriptor in Contribution_Gateway_Routed() {
 			match Descriptor.Dispatch {
-				ContributionCommandDispatch::Native => assert!(
-					super::Native_Handler_Of(Descriptor.Handler_Key).is_some(),
+				ContributionCommandDispatch::Native => {
+					assert!(
+						super::Native_Handler_Of(Descriptor.Handler_Key)
+							.is_some(),
+						"route {} names unknown native handler {}",
+						Descriptor.ID,
+						Descriptor.Handler_Key
+					)
+				},
 
-					"route {} names unknown native handler {}",
+				ContributionCommandDispatch::Relay => {
+					assert_eq!(
+						Descriptor.Capability, "CommandRelay",
+						"relay route {} needs CommandRelay capability",
+						Descriptor.ID
+					)
+				},
 
-					Descriptor.ID,
-
-					Descriptor.Handler_Key
-				),
-
-				ContributionCommandDispatch::Relay => assert_eq!(
-					Descriptor.Capability, "CommandRelay",
-
-					"relay route {} needs CommandRelay capability",
-
-					Descriptor.ID
-				),
-
-				Other => panic!(
-					"routed row {} has non-route dispatch {}",
-
-					Descriptor.ID,
-
-					Other.As_Str()
-				),
+				Other => {
+					panic!(
+						"routed row {} has non-route dispatch {}",
+						Descriptor.ID,
+						Other.As_Str()
+					)
+				},
 			}
 		}
 	}
@@ -408,7 +390,6 @@ mod Test {
 
 		assert_eq!(
 			Handlers[2].0,
-
 			crate::Command::Registry::ID::_workbench_pickWorkspaceFolder
 		);
 	}
@@ -417,7 +398,6 @@ mod Test {
 use std::sync::Arc;
 
 use Common::Error::Common as Error_Common;
-
 use tauri::{AppHandle, Wry};
 
 use super::{
@@ -433,7 +413,6 @@ use super::{
 	},
 	RegisterWorkbenchRelayCommands,
 };
-
 use crate::{
 	ApplicationState::State::ApplicationState::StateApplicationState as ApplicationState,
 	Command::Registry::ContributionCommandDispatch,

@@ -7,8 +7,7 @@
 /// This is the runtime adapter predicate for the unified core's `RouteCocoon`
 /// capability. Every flavor compiles the capability; only the active route
 /// starts the Vine server and offers output-channel coalescing to it.
-pub fn Fn(Route:&RouteRecordRow) -> bool {
-
+pub fn Fn(Route: &RouteRecordRow) -> bool {
 	super::Spawns_Cocoon::Fn(Route) || super::Uses_gRPC_Renderer::Fn(Route)
 }
 

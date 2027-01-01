@@ -6,8 +6,7 @@
 ///
 /// Returns `Err(String)` when the data argument cannot be decoded, the fd is
 /// zero or unknown, or the seek, write or flush fails.
-pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-
+pub async fn Fn(Arguments: Vec<Value>) -> Result<Value, String> {
 	let Fd = ArgU64(&Arguments, 0);
 
 	let Position = ArgU64(&Arguments, 1);
@@ -60,13 +59,9 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 
 	dev_log!(
 		"vfs-verbose",
-
 		"file:write fd={} pos={} wrote={}",
-
 		Fd,
-
 		Position,
-
 		Written
 	);
 
@@ -74,11 +69,9 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 }
 
 use serde_json::{Value, json};
-
 use tokio::io::{AsyncSeekExt, AsyncWriteExt};
 
 use super::ExtractBytes::Fn as ExtractBytes;
-
 use crate::{
 	IPC::WindServiceHandlers::{
 		Native::FileSystem::Native::Descriptor::FileOpenFd::Query::GetFdTable::Fn as GetFdTable,

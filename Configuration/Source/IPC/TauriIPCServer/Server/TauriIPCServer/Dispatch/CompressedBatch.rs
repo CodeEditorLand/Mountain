@@ -1,5 +1,4 @@
 impl ServerTauriIPCServer {
-
 	/// Decodes a base64 `compressed_batch` payload and dispatches each message
 	/// it contains.
 	///
@@ -9,7 +8,7 @@ impl ServerTauriIPCServer {
 	pub async fn CompressedBatch(
 		&self,
 
-		Message:TauriIPCMessage,
+		Message: TauriIPCMessage,
 	) -> Result<(), String> {
 		let compressed_data_base64 = Message
 			.data

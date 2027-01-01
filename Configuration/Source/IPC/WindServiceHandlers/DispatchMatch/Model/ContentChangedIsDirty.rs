@@ -10,6 +10,5 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch) fn Fn(
 
 	>,
 ) -> bool {
-
 	Document.map(|D| D.IsDirty).unwrap_or(false)
 }

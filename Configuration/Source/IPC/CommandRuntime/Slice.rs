@@ -13,9 +13,9 @@
 //!   mutating commands carry the documented detached filesystem fallback when
 //!   no runtime is carried), the domain slice admits only when
 //!   `ExecutionContext::Struct::Satisfies(Need)` holds.
-//! - `Trait` is the typed slice parameter: `Selector`, `Command`, `Descriptors`,
-//!   `Admits` and `Decode`. `File` and `Domain` are the two slice markers,
-//!   each compiled only with its Cargo feature.
+//! - `Trait` is the typed slice parameter: `Selector`, `Command`,
+//!   `Descriptors`, `Admits` and `Decode`. `File` and `Domain` are the two
+//!   slice markers, each compiled only with its Cargo feature.
 //!
 //! ## Limits
 //!
@@ -26,7 +26,6 @@
 /// Closed descriptor slice selector: file commands or non-file domain commands.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Enum {
-
 	/// File command descriptor slice (`ReactorCommands`).
 	File,
 
@@ -35,7 +34,6 @@ pub enum Enum {
 }
 
 impl Enum {
-
 	/// Cargo feature that compiles this slice.
 	pub fn FeatureGate(self) -> &'static str {
 		match self {
@@ -64,7 +62,10 @@ impl Enum {
 	}
 
 	/// Binary-searches this slice's descriptor table for `Wire`.
-	pub fn Find(self, Wire:&str) -> Option<&'static CommandDescriptor::Struct> {
+	pub fn Find(
+		self,
+		Wire: &str,
+	) -> Option<&'static CommandDescriptor::Struct> {
 		let Descriptors = self.Descriptors();
 
 		Descriptors
@@ -78,9 +79,9 @@ impl Enum {
 	pub fn Admits(
 		self,
 
-		Need:CommandDescriptor::Context::CommandDescriptorContext,
+		Need: CommandDescriptor::Context::CommandDescriptorContext,
 
-		Context:&ExecutionContext::Struct,
+		Context: &ExecutionContext::Struct,
 	) -> bool {
 		match self {
 			Self::File => true,
@@ -91,13 +92,12 @@ impl Enum {
 }
 
 /// Typed descriptor slice parameter for the command runtime entries.
-pub trait Trait:'static {
-
+pub trait Trait: 'static {
 	/// Selector value of this slice.
-	const Selector:Enum;
+	const Selector: Enum;
 
 	/// Typed decoded command enum of this slice.
-	type Command:super::Command::Trait;
+	type Command: super::Command::Trait;
 
 	/// Compiled descriptor rows of this slice.
 	fn Descriptors() -> &'static [CommandDescriptor::Struct] {
@@ -106,18 +106,18 @@ pub trait Trait:'static {
 
 	/// Whether the carried context is admitted for a descriptor context need.
 	fn Admits(
-		Need:CommandDescriptor::Context::CommandDescriptorContext,
+		Need: CommandDescriptor::Context::CommandDescriptorContext,
 
-		Context:&ExecutionContext::Struct,
+		Context: &ExecutionContext::Struct,
 	) -> bool {
 		Self::Selector.Admits(Need, Context)
 	}
 
 	/// Decodes `Wire` and `Arguments` into this slice's typed command.
 	fn Decode(
-		Wire:&str,
+		Wire: &str,
 
-		Arguments:&[serde_json::Value],
+		Arguments: &[serde_json::Value],
 	) -> Result<Option<Self::Command>, String>;
 }
 
@@ -127,15 +127,14 @@ pub struct File;
 
 #[cfg(feature = "ReactorCommands")]
 impl Trait for File {
-
-	const Selector:Enum = Enum::File;
+	const Selector: Enum = Enum::File;
 
 	type Command = super::Command::File::Enum;
 
 	fn Decode(
-		Wire:&str,
+		Wire: &str,
 
-		Arguments:&[serde_json::Value],
+		Arguments: &[serde_json::Value],
 	) -> Result<Option<Self::Command>, String> {
 		super::Decode::Fn::File(Wire, Arguments)
 	}
@@ -147,20 +146,18 @@ pub struct Domain;
 
 #[cfg(feature = "ReactorDomainCommands")]
 impl Trait for Domain {
-
-	const Selector:Enum = Enum::Domain;
+	const Selector: Enum = Enum::Domain;
 
 	type Command = super::Command::Domain::Enum;
 
 	fn Decode(
-		Wire:&str,
+		Wire: &str,
 
-		Arguments:&[serde_json::Value],
+		Arguments: &[serde_json::Value],
 	) -> Result<Option<Self::Command>, String> {
 		super::Decode::Fn::Domain(Wire, Arguments)
 	}
 }
 
 use crate::IPC::CommandDescriptor;
-
 use super::ExecutionContext;

@@ -17,8 +17,8 @@
 //! - `End` flushes any pending update first, then emits the end event. `Cancel`
 //!   does the same with an `EmitKind::Cancelled` end event. `FlushDue` is the
 //!   timer completion and ignores stale generations.
-//! - Active items expire lazily past `Configuration::TtlMs` on the next command or
-//!   timer completion; expiry emits the pending update (if any) and an end
+//! - Active items expire lazily past `Configuration::TtlMs` on the next command
+//!   or timer completion; expiry emits the pending update (if any) and an end
 //!   event, records an `Expired` history row and frees the item.
 //! - `Update`/`End`/`Cancel` for an id the actor does not own return
 //!   `Passthrough` without emitting, so the caller keeps the legacy inline emit
@@ -43,9 +43,7 @@ use ::Reactor::{
 	Actor::{Outbox, Reactor},
 	Latest,
 };
-
 use serde_json::json;
-
 use Common::IPC::SkyEvent;
 
 use super::{
@@ -65,123 +63,119 @@ use super::{
 /// One coalesced update waiting for the flush timer or an end.
 #[derive(Debug, Clone)]
 struct PendingUpdate {
-
 	/// Latest message reported in the pending window.
-	Message:String,
+	Message: String,
 
 	/// Sum of finite increments reported in the pending window.
-	Increment:f64,
+	Increment: f64,
 }
 
 /// One active progress item owned by the actor.
 struct ActiveItem {
-
 	/// Generation minted when this item began.
-	Generation:u64,
+	Generation: u64,
 
 	/// Monotonic millisecond tick at which the item lazily expires.
-	ExpiresAt:u64,
+	ExpiresAt: u64,
 
 	/// Actor-local start order used for oldest-first eviction and status.
-	StartedSeq:u64,
+	StartedSeq: u64,
 
 	/// Coalesced update waiting for the flush timer or an end.
-	Pending:Option<PendingUpdate>,
+	Pending: Option<PendingUpdate>,
 
 	/// Whether a flush timer is currently armed for `Pending`.
-	TimerArmed:bool,
+	TimerArmed: bool,
 
 	/// Last emitted update as `(message, increment)` for dedup.
-	LastEmitted:Option<(String, f64)>,
+	LastEmitted: Option<(String, f64)>,
 
 	/// Total increment emitted so far.
-	TotalIncrement:f64,
+	TotalIncrement: f64,
 }
 
 /// Single-owner actor for notification progress state.
 pub struct NotificationProgressActor {
-
 	/// Active items keyed by progress id.
-	Active:BBTreeMap<String, ActiveItem>,
+	Active: BBTreeMap<String, ActiveItem>,
 
 	/// Next generation minted for an active item.
-	NextGeneration:u64,
+	NextGeneration: u64,
 
 	/// Monotonic start sequence.
-	Sequence:u64,
+	Sequence: u64,
 
 	/// Saturating lifecycle counters.
-	Metrics:Metrics,
+	Metrics: Metrics,
 
 	/// Bounded completed-item history ring, oldest first.
-	History:VecDeque<HistoryEntry>,
+	History: VecDeque<HistoryEntry>,
 
 	/// Clamped bounds and coalescing policy applied by this actor.
-	Config:Configuration,
+	Config: Configuration,
 
 	/// Latest-value cell shared with the handle's status readers.
-	Status:Latest<Arc<Status>>,
+	Status: Latest<Arc<Status>>,
 
 	/// Whether `Shutdown` has closed the actor to writes.
-	Closed:bool,
+	Closed: bool,
 }
 
 impl NotificationProgressActor {
-
-	/// Creates an actor with `Configuration` (non-duration ceilings clamped to at
-	/// least one) publishing status to `Status`.
-	pub fn new(Settings:Configuration, Status:Latest<Arc<Status>>) -> Self {
+	/// Creates an actor with `Configuration` (non-duration ceilings clamped to
+	/// at least one) publishing status to `Status`.
+	pub fn new(Settings: Configuration, Status: Latest<Arc<Status>>) -> Self {
 		Self {
-			Active:BBTreeMap::new(),
+			Active: BBTreeMap::new(),
 
-			NextGeneration:1,
+			NextGeneration: 1,
 
-			Sequence:0,
+			Sequence: 0,
 
-			Metrics:Metrics::default(),
+			Metrics: Metrics::default(),
 
-			History:VecDeque::new(),
+			History: VecDeque::new(),
 
-			Config:Configuration {
-				Window:Settings.Window,
+			Config: Configuration {
+				Window: Settings.Window,
 
-				TtlMs:Settings.TtlMs,
+				TtlMs: Settings.TtlMs,
 
-				MaxActive:Settings.MaxActive.max(1),
+				MaxActive: Settings.MaxActive.max(1),
 
-				MaxHistory:Settings.MaxHistory.max(1),
+				MaxHistory: Settings.MaxHistory.max(1),
 
-				CommandCapacity:Settings.CommandCapacity.max(1),
+				CommandCapacity: Settings.CommandCapacity.max(1),
 			},
 
 			Status,
 
-			Closed:false,
+			Closed: false,
 		}
 	}
 
 	/// Publishes a fresh immutable snapshot of the owned state.
 	fn Publish(&self) {
-		let mut Items:Vec<(&String, &ActiveItem)> =
+		let mut Items: Vec<(&String, &ActiveItem)> =
 			self.Active.iter().collect();
 
 		Items.sort_by_key(|(_, Item)| Item.StartedSeq);
 
 		self.Status.publish(Arc::new(Status {
-			Active:{
-				let Eliminated:VecDeque<ActiveSummary> = Items
+			Active: {
+				let Eliminated: VecDeque<ActiveSummary> = Items
 					.into_iter()
 					.map(|(ID, Item)| {
 						ActiveSummary {
-							ID:ID.clone(),
+							ID: ID.clone(),
 
-							Generation:Item.Generation,
+							Generation: Item.Generation,
 
-							Pending:Item.Pending.is_some(),
+							Pending: Item.Pending.is_some(),
 
-							TimerArmed:Item.TimerArmed,
+							TimerArmed: Item.TimerArmed,
 
-							TotalIncrement:Item.TotalIncrement,
+							TotalIncrement: Item.TotalIncrement,
 						}
 					})
 					.collect();
@@ -189,18 +183,18 @@ impl NotificationProgressActor {
 				Eliminated
 			},
 
-			History:self.History.clone(),
+			History: self.History.clone(),
 
-			Metrics:self.Metrics.clone(),
+			Metrics: self.Metrics.clone(),
 
-			Closed:self.Closed,
+			Closed: self.Closed,
 
-			LastSequence:self.Sequence,
+			LastSequence: self.Sequence,
 		}));
 	}
 
 	/// Appends one bounded history row.
-	fn Note_History(&mut self, Entry:HistoryEntry) {
+	fn Note_History(&mut self, Entry: HistoryEntry) {
 		while self.History.len() >= self.Config.MaxHistory {
 			self.History.pop_front();
 		}
@@ -212,22 +206,22 @@ impl NotificationProgressActor {
 	fn Push_Update(
 		&mut self,
 
-		ID:&str,
+		ID: &str,
 
-		Pending:&PendingUpdate,
+		Pending: &PendingUpdate,
 
-		out:&mut Outbox<Event>,
+		out: &mut Outbox<Event>,
 	) {
 		out.push(Event::Emit {
-			Channel:SkyEvent::Enum::NotificationProgressUpdate.AsStr(),
+			Channel: SkyEvent::Enum::NotificationProgressUpdate.AsStr(),
 
-			Payload:json!({
+			Payload: json!({
 				"id": ID,
 				"increment": Pending.Increment,
 				"message": Pending.Message,
 			}),
 
-			Kind:EmitKind::Update,
+			Kind: EmitKind::Update,
 		});
 
 		self.Metrics.UpdatesEmitted =
@@ -235,19 +229,19 @@ impl NotificationProgressActor {
 	}
 
 	/// Emits one end payload for `ID`.
-	fn Push_End(&mut self, ID:&str, Kind:EmitKind, out:&mut Outbox<Event>) {
+	fn Push_End(&mut self, ID: &str, Kind: EmitKind, out: &mut Outbox<Event>) {
 		out.push(Event::Emit {
-			Channel:SkyEvent::Enum::NotificationProgressEnd.AsStr(),
+			Channel: SkyEvent::Enum::NotificationProgressEnd.AsStr(),
 
-			Payload:json!({ "id": ID }),
+			Payload: json!({ "id": ID }),
 
 			Kind,
 		});
 	}
 
 	/// Ends every active item whose expiry horizon is at or before `Now`.
-	fn Expire_Due(&mut self, Now:u64, out:&mut Outbox<Event>) {
-		let Expired:Vec<String> = self
+	fn Expire_Due(&mut self, Now: u64, out: &mut Outbox<Event>) {
+		let Expired: Vec<String> = self
 			.Active
 			.iter()
 			.filter(|(_, Item)| Item.ExpiresAt <= Now)
@@ -270,23 +264,22 @@ impl NotificationProgressActor {
 			self.Note_History(HistoryEntry {
 				ID,
 
-				Generation:Item.Generation,
+				Generation: Item.Generation,
 
-				Kind:HistoryKind::Expired,
+				Kind: HistoryKind::Expired,
 
-				At:Now,
+				At: Now,
 			});
 		}
 	}
 
 	/// Evicts the oldest active item to make room for a new one.
-	fn Evict_Oldest(&mut self, Now:u64, out:&mut Outbox<Event>) -> bool {
+	fn Evict_Oldest(&mut self, Now: u64, out: &mut Outbox<Event>) -> bool {
 		let Some(Oldest) = self
 			.Active
 			.iter()
 			.min_by_key(|(_, Item)| Item.StartedSeq)
 			.map(|(ID, _)| ID.clone())
-
 		else {
 			return false;
 		};
@@ -304,13 +297,13 @@ impl NotificationProgressActor {
 		self.Push_End(&Oldest, EmitKind::Evicted, out);
 
 		self.Note_History(HistoryEntry {
-			ID:Oldest,
+			ID: Oldest,
 
-			Generation:Item.Generation,
+			Generation: Item.Generation,
 
-			Kind:HistoryKind::Evicted,
+			Kind: HistoryKind::Evicted,
 
-			At:Now,
+			At: Now,
 		});
 
 		true
@@ -318,12 +311,15 @@ impl NotificationProgressActor {
 }
 
 impl Reactor for NotificationProgressActor {
-
 	type Command = Command;
 
 	type Event = Event;
 
-	fn handle(&mut self, command:Self::Command, out:&mut Outbox<Self::Event>) {
+	fn handle(
+		&mut self,
+		command: Self::Command,
+		out: &mut Outbox<Self::Event>,
+	) {
 		match command {
 			Command::Begin { ID, Title, Cancellable, Now, Reply } => {
 				self.Expire_Due(Now, out);
@@ -352,13 +348,13 @@ impl Reactor for NotificationProgressActor {
 					self.Push_End(&ID, EmitKind::End, out);
 
 					self.Note_History(HistoryEntry {
-						ID:ID.clone(),
+						ID: ID.clone(),
 
-						Generation:Existing.Generation,
+						Generation: Existing.Generation,
 
-						Kind:HistoryKind::Restarted,
+						Kind: HistoryKind::Restarted,
 
-						At:Now,
+						At: Now,
 					});
 
 					self.Metrics.Restarts =
@@ -381,36 +377,35 @@ impl Reactor for NotificationProgressActor {
 
 				self.Active.insert(
 					ID.clone(),
-
 					ActiveItem {
 						Generation,
 
-						ExpiresAt:Now.saturating_add(self.Config.TtlMs),
+						ExpiresAt: Now.saturating_add(self.Config.TtlMs),
 
-						StartedSeq:self.Sequence,
+						StartedSeq: self.Sequence,
 
-						Pending:None,
+						Pending: None,
 
-						TimerArmed:false,
+						TimerArmed: false,
 
-						LastEmitted:None,
+						LastEmitted: None,
 
-						TotalIncrement:0.0,
+						TotalIncrement: 0.0,
 					},
 				);
 
 				self.Metrics.Begins = self.Metrics.Begins.saturating_add(1);
 
 				out.push(Event::Emit {
-					Channel:SkyEvent::Enum::NotificationProgressBegin.AsStr(),
+					Channel: SkyEvent::Enum::NotificationProgressBegin.AsStr(),
 
-					Payload:json!({
+					Payload: json!({
 						"cancellable": Cancellable,
 						"id": ID,
 						"title": Title,
 					}),
 
-					Kind:EmitKind::Begin,
+					Kind: EmitKind::Begin,
 				});
 
 				self.Publish();
@@ -509,7 +504,7 @@ impl Reactor for NotificationProgressActor {
 
 						Generation,
 
-						After:self.Config.Window,
+						After: self.Config.Window,
 					});
 				}
 
@@ -568,9 +563,9 @@ impl Reactor for NotificationProgressActor {
 
 					Generation,
 
-					Kind:HistoryKind::Ended,
+					Kind: HistoryKind::Ended,
 
-					At:Now,
+					At: Now,
 				});
 
 				self.Publish();
@@ -622,9 +617,9 @@ impl Reactor for NotificationProgressActor {
 
 					Generation,
 
-					Kind:HistoryKind::Cancelled,
+					Kind: HistoryKind::Cancelled,
 
-					At:Now,
+					At: Now,
 				});
 
 				self.Publish();

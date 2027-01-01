@@ -3,9 +3,8 @@
 /// `getManifest`: the static product gallery object, a local VSIX manifest or
 /// a gallery extension's manifest read from its downloaded VSIX.
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest) async fn Fn(
-	Arguments:&[Value],
+	Arguments: &[Value],
 ) -> Result<Value, String> {
-
 	// A local VSIX path (bare string or path object) delegates to the
 	// extension manifest reader before identifier parsing, because every
 	// bare string also parses as an identifier.
@@ -57,7 +56,10 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 	let TargetPlatform =
 		super::super::Parse::Target_Platform_From_Args::Fn(Arguments);
 
-	let Options = Gallery::Options::Query_Options::OptionsQuery_Options::From_Args(Arguments);
+	let Options =
+		Gallery::Options::Query_Options::OptionsQuery_Options::From_Args(
+			Arguments,
+		);
 
 	// Opt-in `ReactorExtensionState` + `LAND_EXTENSION_INSTALL_PROACTOR`:
 	// single-flight the VSIX download that backs the manifest read through the
@@ -93,11 +95,8 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Gallery
 	#[cfg(not(feature = "ReactorExtensionState"))]
 	let VSIX = Gallery::API::Download::Download_With_Options::Fn(
 		&Identifier,
-
 		&Version,
-
 		&TargetPlatform,
-
 		&Options,
 	)
 	.await?;

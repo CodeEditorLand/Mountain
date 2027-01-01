@@ -6,8 +6,8 @@
 //!   `languageModelEndpoint` channel: `describe` and `complete`.
 //! - `Endpoint` owns the environment-named OpenAI-compatible endpoint
 //!   resolution (`Hosted::Environment::Read` + the shared
-//!   `Common::Contract::Chat::ModelEndpoint::Endpoint` contract); `Describe` and
-//!   `Complete` are thin typed dispatch over that one owner, and `Complete`
+//!   `Common::Contract::Chat::ModelEndpoint::Endpoint` contract); `Describe`
+//!   and `Complete` are thin typed dispatch over that one owner, and `Complete`
 //!   sends the completion over the shared outbound client
 //!   (`ExtensionManagement::Gallery::Transport::Client`).
 //! - The channel is the transport for the typed `Chat/ModelEndpoint` contract:

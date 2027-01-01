@@ -31,7 +31,6 @@
 //!   report.
 
 use Reactor::Conformance::{Check, Suite};
-
 use serde_json::{Map, Value, json};
 
 use crate::Environment::{
@@ -50,13 +49,11 @@ use crate::Environment::{
 		},
 	},
 };
-
 use super::Check::Fn as Verify;
 
 /// Converts a JSON object value into a `serde_json::Map` for the map-taking
 /// helpers.
-fn Object(Value_:Value) -> Map<String, Value> {
-
+fn Object(Value_: Value) -> Map<String, Value> {
 	match Value_ {
 		Value::Object(Map) => Map,
 
@@ -66,7 +63,6 @@ fn Object(Value_:Value) -> Map<String, Value> {
 
 /// Builds the `VSCode::Configuration` behavioural suite.
 pub fn Fn() -> Suite {
-
 	let Family = "VSCode::Configuration";
 
 	let Merge = "VSCode::Configuration::MergeValues";
@@ -79,7 +75,7 @@ pub fn Fn() -> Suite {
 
 	let Model_Endpoint = "VSCode::Configuration::ConfigurationModelOf";
 
-	let mut Checks:Vec<Check> = Vec::new();
+	let mut Checks: Vec<Check> = Vec::new();
 
 	// ------------------------------------------------------------------
 	// merge (configuration.test.ts `simple merge` / `object merge` /
@@ -90,11 +86,8 @@ pub fn Fn() -> Suite {
 	// (merge(..., true) overwrites `a`, keeps `b`, adds `c`).
 	Checks.push(Verify(
 		"simple-merge-overwrites-existing-key",
-
 		Merge,
-
 		Family,
-
 		|| {
 			let mut Base = json!({ "a":1, "b":2 });
 
@@ -116,7 +109,6 @@ pub fn Fn() -> Suite {
 
 		assert_eq!(
 			Base,
-
 			json!({
 				"a": { "b":1, "c":false, "d":2, "e":"a" }
 			})
@@ -137,11 +129,8 @@ pub fn Fn() -> Suite {
 	// ts:857-874 (simple and recursive ConfigurationModel.merge).
 	Checks.push(Verify(
 		"settings-trees-merge-recursively",
-
 		"VSCode::Configuration::MergeSettingsTrees",
-
 		Family,
-
 		|| {
 			let mut Base = Object(json!({
 				"a": { "b":1 },
@@ -150,7 +139,6 @@ pub fn Fn() -> Suite {
 
 			MergeSettingsTrees::Fn(
 				&mut Base,
-
 				&Object(json!({
 					"a": { "b":2 },
 					"c": 4
@@ -159,7 +147,6 @@ pub fn Fn() -> Suite {
 
 			assert_eq!(
 				Value::Object(Base),
-
 				json!({
 					"a": { "b":2 },
 					"c": 4,
@@ -185,11 +172,8 @@ pub fn Fn() -> Suite {
 	// Oracle: configuration.test.ts:43-49.
 	Checks.push(Verify(
 		"remove-deep-key-with-missing-suffix",
-
 		Remove,
-
 		Family,
-
 		|| {
 			let mut Target = Object(json!({ "a": { "b":2 } }));
 
@@ -231,11 +215,8 @@ pub fn Fn() -> Suite {
 	// objects, so `a.0` is a no-op on `{ a: [1] }`).
 	Checks.push(Verify(
 		"does-not-traverse-array-intermediate",
-
 		Remove,
-
 		Family,
-
 		|| {
 			let mut Target = Object(json!({ "a":[ 1 ] }));
 
@@ -259,11 +240,8 @@ pub fn Fn() -> Suite {
 	// Oracle: configuration.test.ts:107-113.
 	Checks.push(Verify(
 		"keeps-siblings-at-intermediate-node",
-
 		Remove,
-
 		Family,
-
 		|| {
 			let mut Target = Object(json!({
 				"a": { "b": { "c": { "d":1 }, "d":1 } }
@@ -273,7 +251,6 @@ pub fn Fn() -> Suite {
 
 			assert_eq!(
 				Value::Object(Target),
-
 				json!({ "a": { "b": { "d":1 } } })
 			);
 		},
@@ -282,11 +259,8 @@ pub fn Fn() -> Suite {
 	// Oracle: configuration.test.ts:115-121.
 	Checks.push(Verify(
 		"keeps-siblings-at-last-parent",
-
 		Remove,
-
 		Family,
-
 		|| {
 			let mut Target = Object(json!({
 				"a": { "b": { "c":1, "d":1 } }
@@ -296,7 +270,6 @@ pub fn Fn() -> Suite {
 
 			assert_eq!(
 				Value::Object(Target),
-
 				json!({ "a": { "b": { "d":1 } } })
 			);
 		},
@@ -310,11 +283,8 @@ pub fn Fn() -> Suite {
 	// empty parent keeps the leaf; no key is promoted to the root).
 	Checks.push(Verify(
 		"dotted-key-through-explicit-parent",
-
 		Normalize,
-
 		Family,
-
 		|| {
 			let Raw = Object(json!({
 				"a": {},
@@ -329,7 +299,6 @@ pub fn Fn() -> Suite {
 
 			assert_eq!(
 				Value_["box"]["__proto__"]["pollutedByValuesTree"],
-
 				json!(true)
 			);
 
@@ -350,7 +319,6 @@ pub fn Fn() -> Suite {
 	Checks.push(Verify("multiple-identifiers", Overrides, Family, || {
 		assert_eq!(
 			OverrideIdentifiers::Fn("[x][y]"),
-
 			Some(vec!["x".to_string(), "y".to_string()])
 		);
 	}));
@@ -358,15 +326,11 @@ pub fn Fn() -> Suite {
 	// Oracle: configurationModels.test.ts:50-56.
 	Checks.push(Verify(
 		"duplicate-identifiers-are-distinct",
-
 		Overrides,
-
 		Family,
-
 		|| {
 			assert_eq!(
 				OverrideIdentifiers::Fn("[x][y][x][z]"),
-
 				Some(vec!["x".to_string(), "y".to_string(), "z".to_string()])
 			);
 		},
@@ -376,18 +340,13 @@ pub fn Fn() -> Suite {
 	// anchored and requires at least one non-`]` character per identifier).
 	Checks.push(Verify(
 		"rejects-malformed-and-ordinary-keys",
-
 		Overrides,
-
 		Family,
-
 		|| {
 			for Key in ["editor.fontSize", "[x]tail", "[x", "[]", ""] {
 				assert_eq!(
 					OverrideIdentifiers::Fn(Key),
-
 					None,
-
 					"key {Key:?} must not be an override identifier block"
 				);
 			}
@@ -399,36 +358,36 @@ pub fn Fn() -> Suite {
 	// ------------------------------------------------------------------
 
 	// Oracle: configurationModels.test.ts:34-40.
-	Checks.push(Verify("single-override-model", Model_Endpoint, Family, || {
-		let Model = ConfigurationModelOf::Fn(&json!({ "[x]": { "a":1 } }));
+	Checks.push(Verify(
+		"single-override-model",
+		Model_Endpoint,
+		Family,
+		|| {
+			let Model = ConfigurationModelOf::Fn(&json!({ "[x]": { "a":1 } }));
 
-		assert_eq!(Model["contents"]["[x]"], json!({ "a":1 }));
+			assert_eq!(Model["contents"]["[x]"], json!({ "a":1 }));
 
-		assert_eq!(Model["keys"], json!(["[x]"]));
+			assert_eq!(Model["keys"], json!(["[x]"]));
 
-		assert_eq!(
-			Model["overrides"],
-
-			json!([ {
+			assert_eq!(
+				Model["overrides"],
+				json!([ {
 					"identifiers": [ "x" ],
 					"keys": [ "a" ],
 					"contents": { "a":1 }
 				} ])
-		);
-	}));
+			);
+		},
+	));
 
 	// Oracle: configurationModels.test.ts:42-48.
 	Checks.push(Verify(
 		"multi-identifier-override-model",
-
 		Model_Endpoint,
-
 		Family,
-
 		|| {
 			assert_eq!(
 				ConfigurationModelOf::Fn(&json!({ "[x][y]": { "a":1 } }))["overrides"],
-
 				json!([ {
 					"identifiers": [ "x", "y" ],
 					"keys": [ "a" ],
@@ -443,11 +402,8 @@ pub fn Fn() -> Suite {
 	// flattened leaf keys).
 	Checks.push(Verify(
 		"nests-dotted-keys-and-derives-leaf-keys",
-
 		Model_Endpoint,
-
 		Family,
-
 		|| {
 			let Model = ConfigurationModelOf::Fn(&json!({
 				"editor.fontSize": 14,
@@ -457,7 +413,6 @@ pub fn Fn() -> Suite {
 
 			assert_eq!(
 				Model["contents"],
-
 				json!({
 					"editor": {
 						"fontSize": 14,
@@ -469,7 +424,7 @@ pub fn Fn() -> Suite {
 
 			assert_eq!(Model["overrides"], json!([]));
 
-			let mut Keys:Vec<String> = Model["keys"]
+			let mut Keys: Vec<String> = Model["keys"]
 				.as_array()
 				.expect("keys must be an array")
 				.iter()
@@ -481,12 +436,9 @@ pub fn Fn() -> Suite {
 
 			assert_eq!(
 				Keys,
-
 				vec![
 					"editor.fontSize".to_string(),
-
 					"editor.tabSize".to_string(),
-
 					"editor.wordWrap".to_string()
 				]
 			);
@@ -497,11 +449,8 @@ pub fn Fn() -> Suite {
 	// keys and contents alongside base dotted settings).
 	Checks.push(Verify(
 		"language-override-model-keys-and-contents",
-
 		Model_Endpoint,
-
 		Family,
-
 		|| {
 			let Model = ConfigurationModelOf::Fn(&json!({
 				"[typescript]": { "editor.wordWrap": "off" },
@@ -513,13 +462,11 @@ pub fn Fn() -> Suite {
 
 			assert_eq!(
 				Model["contents"]["[typescript]"]["editor"]["wordWrap"],
-
 				json!("off")
 			);
 
 			assert_eq!(
 				Model["overrides"],
-
 				json!([ {
 					"identifiers": [ "typescript" ],
 					"keys": [ "editor.wordWrap" ],
@@ -538,11 +485,8 @@ pub fn Fn() -> Suite {
 	// defined by `[x]`, the single-language block wins (`a = 3`, `b = 1`).
 	Checks.push(Verify(
 		"single-language-block-wins-over-multi-identifier-block",
-
 		"VSCode::Configuration::LanguageValueFor",
-
 		Family,
-
 		|| {
 			let Layer =
 				Value::Object(NormalizeSettingsTree::Fn(&Object(json!({
@@ -566,11 +510,8 @@ pub fn Fn() -> Suite {
 	// (`getKeysForOverrideIdentifier` lists the keys an override defines).
 	Checks.push(Verify(
 		"lists-identifiers-defining-a-key",
-
 		"VSCode::Configuration::LanguageIdentifiersFor",
-
 		Family,
-
 		|| {
 			let Layer =
 				Value::Object(NormalizeSettingsTree::Fn(&Object(json!({
@@ -586,7 +527,6 @@ pub fn Fn() -> Suite {
 
 			assert_eq!(
 				LanguageIdentifiersFor::Fn(&Layer, "editor.wordWrap"),
-
 				vec!["typescript".to_string()]
 			);
 
@@ -598,18 +538,14 @@ pub fn Fn() -> Suite {
 	// a dotted child through a null intermediate is ignored and the null stays.
 	Checks.push(Verify(
 		"null-intermediate-ignores-dotted-child",
-
 		Normalize,
-
 		Family,
-
 		|| {
 			assert_eq!(
 				Value::Object(NormalizeSettingsTree::Fn(&Object(json!({
 					"a": null,
 					"a.b.c": { "c":1 }
 				})))),
-
 				json!({ "a":null })
 			);
 		},
@@ -619,11 +555,8 @@ pub fn Fn() -> Suite {
 	// existing keys while still inserting missing ones.
 	Checks.push(Verify(
 		"merge-without-overwrite-preserves-existing-keys",
-
 		Merge,
-
 		Family,
-
 		|| {
 			let mut Base = json!({ "a":1, "b":2 });
 
@@ -635,9 +568,7 @@ pub fn Fn() -> Suite {
 
 			MergeValues::Fn_With(
 				&mut Base,
-
 				json!({ "a": { "b":9, "c":false, "d":2 } }),
-
 				false,
 			);
 
@@ -649,11 +580,8 @@ pub fn Fn() -> Suite {
 	// override identifier lists in first-seen order, de-duplicating entries.
 	Checks.push(Verify(
 		"merge-changes-deduplicates-keys-and-overrides",
-
 		"VSCode::Configuration::MergeChanges",
-
 		Family,
-
 		|| {
 			assert_eq!(
 				MergeChanges::Fn(&[
@@ -661,15 +589,12 @@ pub fn Fn() -> Suite {
 						"keys": ["b", "b"],
 						"overrides": [["a", ["1", "2"]], ["b", ["5", "4"]]]
 					}),
-
 					json!({ "keys": ["b"], "overrides": [["b", ["3", "4"]]] }),
-
 					json!({
 						"keys": ["c", "a"],
 						"overrides": [["c", ["1", "4"]], ["a", ["2", "3"]]]
 					}),
 				]),
-
 				json!({
 					"keys": ["b", "c", "a"],
 					"overrides": [
@@ -682,7 +607,6 @@ pub fn Fn() -> Suite {
 
 			assert_eq!(
 				MergeChanges::Fn(&[]),
-
 				json!({ "keys": [], "overrides": [] })
 			);
 		},

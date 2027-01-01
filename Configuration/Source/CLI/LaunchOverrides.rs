@@ -2,16 +2,17 @@
 //!
 //! ## Contract
 //!
-//! - `CLILaunchOverrides` carries the optional VS Code-compatible launch overrides:
-//!   `UserDataDir` (`--user-data-dir`), `ExtensionsDir` (`--extensions-dir`),
-//!   `ExtensionDevelopmentPath` (`--extensionDevelopmentPath`, repeatable),
-//!   `ExtensionDevelopmentKind` (`--extensionDevelopmentKind`, repeatable),
-//!   `ExtensionTestsPath` (`--ExtensionTestsPath`), `Locale` (`--locale`),
-//!   `DisableExtensions` (`--disable-extensions`), `DisableExtension`
-//!   (`--DisableExtension`), `EnableProposedAPI` (`--EnableProposedAPI`),
-//!   `InspectExtensions` (`--InspectExtensions` / `--InspectBreakExtensions`),
-//!   `InspectPtyHost`, `InspectAgentHost`, `InspectSharedProcess` (their
-//!   upstream inspect pairs), `DebugId` (`--debugId`) and `ExtensionEnvironment`
+//! - `CLILaunchOverrides` carries the optional VS Code-compatible launch
+//!   overrides: `UserDataDir` (`--user-data-dir`), `ExtensionsDir`
+//!   (`--extensions-dir`), `ExtensionDevelopmentPath`
+//!   (`--extensionDevelopmentPath`, repeatable), `ExtensionDevelopmentKind`
+//!   (`--extensionDevelopmentKind`, repeatable), `ExtensionTestsPath`
+//!   (`--ExtensionTestsPath`), `Locale` (`--locale`), `DisableExtensions`
+//!   (`--disable-extensions`), `DisableExtension` (`--DisableExtension`),
+//!   `EnableProposedAPI` (`--EnableProposedAPI`), `InspectExtensions`
+//!   (`--InspectExtensions` / `--InspectBreakExtensions`), `InspectPtyHost`,
+//!   `InspectAgentHost`, `InspectSharedProcess` (their upstream inspect pairs),
+//!   `DebugId` (`--debugId`) and `ExtensionEnvironment`
 //!   (`--extensionEnvironment`, a JSON-stringified string map).
 //! - `Set(Struct)` stores the first parsed value in a `OnceLock`; `Get()`
 //!   returns the stored value or an all-`None`/`false`/empty default when the
@@ -41,72 +42,78 @@
 /// The launch overrides chosen on the command line.
 #[derive(Debug, Clone, Default)]
 pub struct CLILaunchOverrides {
-
 	/// `--user-data-dir`: profile root replacing Tauri's app-data directory.
-	pub UserDataDir:Option<std::path::PathBuf>,
+	pub UserDataDir: Option<std::path::PathBuf>,
 
 	/// `--extensions-dir`: user-scope extension root (`Lodge` equivalent).
-	pub ExtensionsDir:Option<std::path::PathBuf>,
+	pub ExtensionsDir: Option<std::path::PathBuf>,
 
 	/// `--extensionDevelopmentPath`: development extension roots (`Probe`
 	/// equivalent); one element per occurrence, in argv order.
-	pub ExtensionDevelopmentPath:Vec<std::path::PathBuf>,
+	pub ExtensionDevelopmentPath: Vec<std::path::PathBuf>,
 
 	/// `--extensionDevelopmentKind`: upstream `ExtensionKind` per
-	/// `--extensionDevelopmentPath` occurrence (`ui`, `workspace` or `web`; any
-	/// other value resolves to `workspace`, matching upstream
+	/// `--extensionDevelopmentPath` occurrence (`ui`, `workspace` or `web`;
+	/// any other value resolves to `workspace`, matching upstream
 	/// `AbstractNativeEnvironmentService.extensionDevelopmentKind`).
-	pub ExtensionDevelopmentKind:Vec<String>,
+	pub ExtensionDevelopmentKind: Vec<String>,
 
 	/// `--ExtensionTestsPath`: extension-test runner path handed to the
 	/// extension host's `extensionTestsLocationURI`.
-	pub ExtensionTestsPath:Option<std::path::PathBuf>,
+	pub ExtensionTestsPath: Option<std::path::PathBuf>,
 
 	/// `--locale`: explicit UI locale overriding the environment chain.
-	pub Locale:Option<String>,
+	pub Locale: Option<String>,
 
 	/// `--disable-extensions`: request the workbench to disable every
 	/// non-builtin extension for this launch.
-	pub DisableExtensions:bool,
+	pub DisableExtensions: bool,
 
 	/// `--DisableExtension`: individual extensions disabled for this launch
 	/// only (never persisted).
-	pub DisableExtension:Vec<String>,
+	pub DisableExtension: Vec<String>,
 
 	/// `--EnableProposedAPI`: extensions allowed to use proposed APIs for this
 	/// launch only (never persisted).
-	pub EnableProposedAPI:Vec<String>,
+	pub EnableProposedAPI: Vec<String>,
 
 	/// `--InspectExtensions` / `--InspectBreakExtensions`: Node inspector
 	/// binding for the extension-host process.
-	pub InspectExtensions:Option<crate::CLI::InspectBinding::CLIInspectBindingRow>,
+	pub InspectExtensions:
+		Option<crate::CLI::InspectBinding::CLIInspectBindingRow>,
 
 	/// `--inspect-ptyhost` / `--inspect-brk-ptyhost`: Node inspector binding
 	/// for the shared terminal pty host.
-	pub InspectPtyHost:Option<crate::CLI::InspectBinding::CLIInspectBindingRow>,
+	pub InspectPtyHost:
+		Option<crate::CLI::InspectBinding::CLIInspectBindingRow>,
 
 	/// `--inspect-agenthost` / `--inspect-brk-agenthost`: Node inspector
 	/// binding for the agent host child process.
-	pub InspectAgentHost:Option<crate::CLI::InspectBinding::CLIInspectBindingRow>,
+	pub InspectAgentHost:
+		Option<crate::CLI::InspectBinding::CLIInspectBindingRow>,
 
 	/// `--inspect-sharedprocess` / `--inspect-brk-sharedprocess`: Node
 	/// inspector binding for the shared process.
-	pub InspectSharedProcess:Option<crate::CLI::InspectBinding::CLIInspectBindingRow>,
+	pub InspectSharedProcess:
+		Option<crate::CLI::InspectBinding::CLIInspectBindingRow>,
 
-	/// `--debugId`: upstream `IExtensionHostDebugParams.debugId`, passed through
-	/// beside the extension-host inspector binding.
-	pub DebugId:Option<String>,
+	/// `--debugId`: upstream `IExtensionHostDebugParams.debugId`, passed
+	/// through beside the extension-host inspector binding.
+	pub DebugId: Option<String>,
 
 	/// `--extensionEnvironment`: upstream JSON-stringified
-	/// `Record<string, string>` passed to the extension-host debug environment.
-	/// Kept as the raw text; the consumer parses it.
-	pub ExtensionEnvironment:Option<String>,
+	/// `Record<string, string>` passed to the extension-host debug
+	/// environment. Kept as the raw text; the consumer parses it.
+	pub ExtensionEnvironment: Option<String>,
 }
 
 /// Stores the first parsed launch override set for this process.
-pub fn Set(Overrides:CLILaunchOverrides) { let _ = Stored.set(Overrides); }
+pub fn Set(Overrides: CLILaunchOverrides) { let _ = Stored.set(Overrides); }
 
 /// Returns the stored launch overrides, or defaults when none were parsed.
-pub fn Get() -> &'static CLILaunchOverrides { Stored.get_or_init(CLILaunchOverrides::default) }
+pub fn Get() -> &'static CLILaunchOverrides {
+	Stored.get_or_init(CLILaunchOverrides::default)
+}
 
-static Stored:std::sync::OnceLock<CLILaunchOverrides> = std::sync::OnceLock::new();
+static Stored: std::sync::OnceLock<CLILaunchOverrides> =
+	std::sync::OnceLock::new();

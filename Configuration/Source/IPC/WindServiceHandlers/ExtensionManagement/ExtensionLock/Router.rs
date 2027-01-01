@@ -18,11 +18,10 @@
 /// Routes extension-lock commands. Returns `Some(result)` for handled
 /// commands, `None` otherwise.
 pub(crate) async fn route(
-	command:&str,
+	command: &str,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Option<Result<Value, String>> {
-
 	match command {
 		Store::Foundation::Vocabulary::IPC::Extension_Lock_Acquire => {
 			dev_log!("extensionLock", "{}", command);

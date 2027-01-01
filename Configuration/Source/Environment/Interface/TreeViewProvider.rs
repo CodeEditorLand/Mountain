@@ -9,7 +9,8 @@
 //!   `UIState`; `OnTreeNodeExpanded` / `OnTreeSelectionChanged` to `Events`;
 //!   `PersistTreeViewState` / `RestoreTreeViewState` to `StatePersistence`;
 //!   `RevealTreeItem` / `RefreshTreeView` to `Visibility`.
-//! - Errors from the helpers propagate as `Common::ErrorCommon` (mechanism: `Result`).
+//! - Errors from the helpers propagate as `Common::ErrorCommon` (mechanism:
+//!   `Result`).
 //!
 //! ## Limits
 //!
@@ -33,20 +34,17 @@ mod Visibility;
 impl TreeView::Provider::TreeViewProviderTrait
 	for crate::Environment::MountainEnvironment::MountainEnvironment
 {
-
 	/// Registers a tree data provider for a view.
 	async fn RegisterTreeDataProvider(
 		&self,
 
-		view_identifier:String,
+		view_identifier: String,
 
-		options:serde_json::Value,
+		options: serde_json::Value,
 	) -> Result<(), Common::Error::Common::ErrorCommon> {
 		Registration::RegisterTreeDataProvider::Fn(
 			self,
-
 			view_identifier,
-
 			options,
 		)
 		.await
@@ -56,7 +54,7 @@ impl TreeView::Provider::TreeViewProviderTrait
 	async fn UnregisterTreeDataProvider(
 		&self,
 
-		view_identifier:String,
+		view_identifier: String,
 	) -> Result<(), Common::Error::Common::ErrorCommon> {
 		Registration::UnregisterTreeDataProvider::Fn(self, view_identifier)
 			.await
@@ -66,10 +64,11 @@ impl TreeView::Provider::TreeViewProviderTrait
 	async fn GetChildren(
 		&self,
 
-		view_identifier:String,
+		view_identifier: String,
 
-		element_handle:Option<String>,
-	) -> Result<Vec<serde_json::Value>, Common::Error::Common::ErrorCommon> {
+		element_handle: Option<String>,
+	) -> Result<Vec<serde_json::Value>, Common::Error::Common::ErrorCommon>
+	{
 		DataAccess::GetChildren::Fn(self, view_identifier, element_handle).await
 	}
 
@@ -77,9 +76,9 @@ impl TreeView::Provider::TreeViewProviderTrait
 	async fn GetTreeItem(
 		&self,
 
-		view_identifier:String,
+		view_identifier: String,
 
-		element_handle:String,
+		element_handle: String,
 	) -> Result<serde_json::Value, Common::Error::Common::ErrorCommon> {
 		DataAccess::GetTreeItem::Fn(self, view_identifier, element_handle).await
 	}
@@ -88,9 +87,9 @@ impl TreeView::Provider::TreeViewProviderTrait
 	async fn SetTreeViewMessage(
 		&self,
 
-		view_identifier:String,
+		view_identifier: String,
 
-		message:Option<String>,
+		message: Option<String>,
 	) -> Result<(), Common::Error::Common::ErrorCommon> {
 		UIState::SetTreeViewMessage::Fn(self, view_identifier, message).await
 	}
@@ -99,11 +98,11 @@ impl TreeView::Provider::TreeViewProviderTrait
 	async fn SetTreeViewTitle(
 		&self,
 
-		view_identifier:String,
+		view_identifier: String,
 
-		title:Option<String>,
+		title: Option<String>,
 
-		description:Option<String>,
+		description: Option<String>,
 	) -> Result<(), Common::Error::Common::ErrorCommon> {
 		UIState::SetTreeViewTitle::Fn(self, view_identifier, title, description)
 			.await
@@ -113,9 +112,9 @@ impl TreeView::Provider::TreeViewProviderTrait
 	async fn SetTreeViewBadge(
 		&self,
 
-		view_identifier:String,
+		view_identifier: String,
 
-		badge:Option<serde_json::Value>,
+		badge: Option<serde_json::Value>,
 	) -> Result<(), Common::Error::Common::ErrorCommon> {
 		UIState::SetTreeViewBadge::Fn(self, view_identifier, badge).await
 	}
@@ -124,19 +123,16 @@ impl TreeView::Provider::TreeViewProviderTrait
 	async fn OnTreeNodeExpanded(
 		&self,
 
-		view_identifier:String,
+		view_identifier: String,
 
-		element_handle:String,
+		element_handle: String,
 
-		is_expanded:bool,
+		is_expanded: bool,
 	) -> Result<(), Common::Error::Common::ErrorCommon> {
 		Events::OnTreeNodeExpanded::Fn(
 			self,
-
 			view_identifier,
-
 			element_handle,
-
 			is_expanded,
 		)
 		.await
@@ -146,15 +142,13 @@ impl TreeView::Provider::TreeViewProviderTrait
 	async fn OnTreeSelectionChanged(
 		&self,
 
-		view_identifier:String,
+		view_identifier: String,
 
-		selected_handles:Vec<String>,
+		selected_handles: Vec<String>,
 	) -> Result<(), Common::Error::Common::ErrorCommon> {
 		Events::OnTreeSelectionChanged::Fn(
 			self,
-
 			view_identifier,
-
 			selected_handles,
 		)
 		.await
@@ -164,7 +158,7 @@ impl TreeView::Provider::TreeViewProviderTrait
 	async fn PersistTreeViewState(
 		&self,
 
-		view_identifier:String,
+		view_identifier: String,
 	) -> Result<serde_json::Value, Common::Error::Common::ErrorCommon> {
 		StatePersistence::PersistTreeViewState::Fn(self, view_identifier).await
 	}
@@ -173,15 +167,13 @@ impl TreeView::Provider::TreeViewProviderTrait
 	async fn RestoreTreeViewState(
 		&self,
 
-		view_identifier:String,
+		view_identifier: String,
 
-		state_value:serde_json::Value,
+		state_value: serde_json::Value,
 	) -> Result<(), Common::Error::Common::ErrorCommon> {
 		StatePersistence::RestoreTreeViewState::Fn(
 			self,
-
 			view_identifier,
-
 			state_value,
 		)
 		.await
@@ -191,19 +183,16 @@ impl TreeView::Provider::TreeViewProviderTrait
 	async fn RevealTreeItem(
 		&self,
 
-		view_identifier:String,
+		view_identifier: String,
 
-		item_handle:String,
+		item_handle: String,
 
-		options:serde_json::Value,
+		options: serde_json::Value,
 	) -> Result<(), Common::Error::Common::ErrorCommon> {
 		Visibility::RevealTreeItem::Fn(
 			self,
-
 			view_identifier,
-
 			item_handle,
-
 			options,
 		)
 		.await
@@ -213,9 +202,9 @@ impl TreeView::Provider::TreeViewProviderTrait
 	async fn RefreshTreeView(
 		&self,
 
-		view_identifier:String,
+		view_identifier: String,
 
-		items_to_refresh:Option<serde_json::Value>,
+		items_to_refresh: Option<serde_json::Value>,
 	) -> Result<(), Common::Error::Common::ErrorCommon> {
 		Visibility::RefreshTreeView::Fn(self, view_identifier, items_to_refresh)
 			.await
@@ -223,5 +212,4 @@ impl TreeView::Provider::TreeViewProviderTrait
 }
 
 use Common::{TreeView, TreeView::Provider::TreeViewProviderTrait as _};
-
 use async_trait::async_trait;

@@ -6,11 +6,9 @@ use ::Reactor::{
 	Actor::{Outbox, Reactor},
 	Latest,
 };
-
 use serde_json::Value;
 
 use super::Command::Command;
-
 use crate::{
 	IPC::WindAdvancedSync::{
 		Document::{
@@ -31,29 +29,27 @@ use crate::{
 /// `Arc<DocumentSynchronization>` and publishes it to the shared `Latest`
 /// before replying.
 pub struct DocumentSyncReactor {
-
 	/// The document-sync aggregate owned by this actor.
-	State:Arc<DocumentSynchronization>,
+	State: Arc<DocumentSynchronization>,
 
 	/// Latest-value cell shared with the handle's snapshot readers.
-	Snapshot:Latest<Arc<DocumentSynchronization>>,
+	Snapshot: Latest<Arc<DocumentSynchronization>>,
 }
 
 impl DocumentSyncReactor {
-
 	/// Creates a reactor owning `Initial` and publishing snapshots to
 	/// `Snapshot`.
 	pub fn new(
-		Initial:Arc<DocumentSynchronization>,
+		Initial: Arc<DocumentSynchronization>,
 
-		Snapshot:Latest<Arc<DocumentSynchronization>>,
+		Snapshot: Latest<Arc<DocumentSynchronization>>,
 	) -> Self {
-		Self { State:Initial, Snapshot }
+		Self { State: Initial, Snapshot }
 	}
 
 	/// Replaces the actor-owned aggregate with `Next` and publishes it to the
 	/// shared latest-value cell.
-	fn Publish(&mut self, Next:DocumentSynchronization) {
+	fn Publish(&mut self, Next: DocumentSynchronization) {
 		let Published = Arc::new(Next);
 
 		self.State = Arc::clone(&Published);
@@ -63,28 +59,31 @@ impl DocumentSyncReactor {
 }
 
 impl Reactor for DocumentSyncReactor {
-
 	type Command = Command;
 
 	type Event = ();
 
-	fn handle(&mut self, command:Self::Command, _out:&mut Outbox<Self::Event>) {
+	fn handle(
+		&mut self,
+		command: Self::Command,
+		_out: &mut Outbox<Self::Event>,
+	) {
 		match command {
 			Command::AddDocument { document_id, file_path, reply } => {
 				let mut Next = (*self.State).clone();
 
 				let Document = SynchronizedDocument {
-					content_hash:"".to_string(),
+					content_hash: "".to_string(),
 
-					document_id:document_id.clone(),
+					document_id: document_id.clone(),
 
 					file_path,
 
-					last_modified:Hosted::Time::Now_Seconds::Fn(),
+					last_modified: Hosted::Time::Now_Seconds::Fn(),
 
-					sync_state:SyncState::Synced,
+					sync_state: SyncState::Synced,
 
-					version:1,
+					version: 1,
 				};
 
 				Next.synchronized_documents.insert(document_id, Document);
@@ -110,7 +109,6 @@ impl Reactor for DocumentSyncReactor {
 				if let Some(ContentHash) = content_hash {
 					if let Some(Entry) =
 						Next.synchronized_documents.get_mut(&document_id)
-
 					{
 						Entry.content_hash = ContentHash;
 
@@ -126,12 +124,10 @@ impl Reactor for DocumentSyncReactor {
 
 				if let Some(Changes) =
 					Next.pending_changes.get_mut(&document_id)
-
 				{
 					if let Some(Index) = Changes
 						.iter()
 						.position(|Change| Change.change_id == change_id)
-
 					{
 						Changes[Index].applied = true;
 
@@ -184,7 +180,7 @@ impl Reactor for DocumentSyncReactor {
 			},
 
 			Command::SyncTick { reply } => {
-				let ModifiedDocuments:Vec<String> = self
+				let ModifiedDocuments: Vec<String> = self
 					.State
 					.synchronized_documents
 					.iter()
@@ -199,9 +195,7 @@ impl Reactor for DocumentSyncReactor {
 				} else {
 					dev_log!(
 						"ipc",
-
 						"Synchronizing {} documents",
-
 						ModifiedDocuments.len()
 					);
 
@@ -215,8 +209,9 @@ impl Reactor for DocumentSyncReactor {
 					Next.sync_status =
 						CalculateSyncStatus::Fn(&Next.synchronized_documents);
 
-					let Payload:Value = serde_json::to_value(&Next.sync_status)
-						.unwrap_or(Value::Null);
+					let Payload: Value =
+						serde_json::to_value(&Next.sync_status)
+							.unwrap_or(Value::Null);
 
 					self.Publish(Next);
 

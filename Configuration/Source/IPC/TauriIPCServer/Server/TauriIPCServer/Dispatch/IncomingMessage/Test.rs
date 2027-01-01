@@ -26,21 +26,21 @@ mod SharedPayload {
 	};
 
 	use bbtree::BBTreeMap;
-
 	use serde_json::{Value, json};
 
 	use super::super::super::Fanout;
-
 	use crate::IPC::TauriIPCServer::Server::ListenerCallback::ServerListenerCallbackType as ListenerCallback;
 
 	type Listeners = BBTreeMap<String, Vec<ListenerCallback>>;
 
-	fn register(listeners:&Listeners, channel:&str, callback:ListenerCallback) {
+	fn register(
+		listeners: &Listeners,
+		channel: &str,
+		callback: ListenerCallback,
+	) {
 		let _ = listeners.update_or_insert(
 			channel.to_string(),
-
 			vec![callback],
-
 			|_, channel_listeners, new| {
 				channel_listeners.extend(new);
 			},
@@ -68,8 +68,8 @@ mod SharedPayload {
 			let calls = Arc::clone(&calls);
 
 			register(&listeners, "channel", {
-				let Eliminated:ListenerCallback =
-					Arc::new(move |payload:Arc<Value>| -> Result<(), String> {
+				let Eliminated: ListenerCallback = Arc::new(
+					move |payload: Arc<Value>| -> Result<(), String> {
 						pointers
 							.lock()
 							.expect("pointer log")
@@ -87,7 +87,8 @@ mod SharedPayload {
 						calls.fetch_add(1, Ordering::SeqCst);
 
 						Ok(())
-					});
+					},
+				);
 
 				Eliminated
 			});
@@ -95,11 +96,8 @@ mod SharedPayload {
 
 		Fanout::Fn(
 			&listeners,
-
 			"channel",
-
 			json!({ "items": [0, 1], "message": "hello" }),
-
 			|_| {},
 		);
 
@@ -113,15 +111,12 @@ mod SharedPayload {
 
 		assert_eq!(
 			pointers[0], pointers[1],
-
 			"both listeners must see the same Arc payload allocation"
 		);
 
 		assert_eq!(
 			&*strong_counts.lock().expect("strong count log"),
-
 			&[2, 2],
-
 			"one handle in Fanout plus one per-listener handle; no payload clones"
 		);
 	}
@@ -140,18 +135,16 @@ mod SharedPayload {
 		let reentrant_listeners = Arc::clone(&listeners);
 
 		register(&listeners, "channel", {
-			let Eliminated:ListenerCallback =
-				Arc::new(move |payload:Arc<Value>| -> Result<(), String> {
+			let Eliminated: ListenerCallback =
+				Arc::new(move |payload: Arc<Value>| -> Result<(), String> {
 					assert!(
 						reentrant_listeners
 							.update_or_insert(
 								"channel".to_string(),
-
 								Vec::new(),
-
 								|_, channel_listeners, _| {
 									channel_listeners.push({
-										let Eliminated:ListenerCallback =
+										let Eliminated: ListenerCallback =
 											Arc::new(|_| Ok(()));
 
 										Eliminated
@@ -166,9 +159,7 @@ mod SharedPayload {
 							.read("channel", |_, channel_listeners| {
 								channel_listeners.len()
 							}),
-
 						Some(2),
-
 						"callback must be able to re-lock and update listeners"
 					);
 
@@ -190,11 +181,8 @@ mod SharedPayload {
 		let worker = std::thread::spawn(move || {
 			Fanout::Fn(
 				&dispatch_listeners,
-
 				"channel",
-
 				json!({ "message": "hello" }),
-
 				|_| {},
 			);
 		});
@@ -209,7 +197,6 @@ mod SharedPayload {
 			listeners.read("channel", |_, channel_listeners| {
 				channel_listeners.len()
 			}),
-
 			Some(2)
 		);
 	}
@@ -225,8 +212,8 @@ mod SharedPayload {
 		let failing_calls = Arc::clone(&calls);
 
 		register(&listeners, "channel", {
-			let Eliminated:ListenerCallback =
-				Arc::new(move |_:Arc<Value>| -> Result<(), String> {
+			let Eliminated: ListenerCallback =
+				Arc::new(move |_: Arc<Value>| -> Result<(), String> {
 					failing_calls.lock().expect("call log").push("failing");
 
 					Err("boom".to_string())
@@ -238,8 +225,8 @@ mod SharedPayload {
 		let healthy_calls = Arc::clone(&calls);
 
 		register(&listeners, "channel", {
-			let Eliminated:ListenerCallback =
-				Arc::new(move |payload:Arc<Value>| -> Result<(), String> {
+			let Eliminated: ListenerCallback =
+				Arc::new(move |payload: Arc<Value>| -> Result<(), String> {
 					healthy_calls.lock().expect("call log").push("healthy");
 
 					assert_eq!((&*payload)["message"], json!("hello"));
@@ -256,11 +243,8 @@ mod SharedPayload {
 
 		Fanout::Fn(
 			&listeners,
-
 			"channel",
-
 			json!({ "message": "hello" }),
-
 			move |error| {
 				error_sink.lock().expect("error log").push(error);
 			},
@@ -283,11 +267,8 @@ mod SharedPayload {
 
 		Fanout::Fn(
 			&listeners,
-
 			"missing",
-
 			json!({ "message": "hello" }),
-
 			move |error| {
 				error_sink.lock().expect("error log").push(error);
 			},
@@ -307,8 +288,8 @@ mod SharedPayload {
 		let listeners = Listeners::new();
 
 		register(&listeners, "diag-listener-failure", {
-			let Eliminated:ListenerCallback =
-				Arc::new(|_:Arc<Value>| Err("boom-diag".to_string()));
+			let Eliminated: ListenerCallback =
+				Arc::new(|_: Arc<Value>| Err("boom-diag".to_string()));
 
 			Eliminated
 		});
@@ -319,11 +300,8 @@ mod SharedPayload {
 
 		Fanout::Fn(
 			&listeners,
-
 			"diag-listener-failure",
-
 			json!({ "message": "hello" }),
-
 			move |error| {
 				error_sink.lock().expect("error log").push(error);
 			},
@@ -356,11 +334,8 @@ mod SharedPayload {
 
 		Fanout::Fn(
 			&Listeners::new(),
-
 			"diag-missing-channel",
-
 			json!({ "message": "hello" }),
-
 			|_| {},
 		);
 
@@ -375,7 +350,6 @@ mod SharedPayload {
 				.find(|Gap| Gap.channel == "diag-missing-channel")
 				.expect("no listeners gap recorded")
 				.kind,
-
 			Diagnostics::GapKind::NoListeners
 		);
 	}
@@ -389,7 +363,7 @@ mod SharedPayload {
 		let listeners = Listeners::new();
 
 		register(&listeners, "diag-delivered-channel", {
-			let Eliminated:ListenerCallback = Arc::new(|_:Arc<Value>| Ok(()));
+			let Eliminated: ListenerCallback = Arc::new(|_: Arc<Value>| Ok(()));
 
 			Eliminated
 		});
@@ -398,11 +372,8 @@ mod SharedPayload {
 
 		Fanout::Fn(
 			&listeners,
-
 			"diag-delivered-channel",
-
 			json!({ "message": "hello" }),
-
 			|_| {},
 		);
 
@@ -424,7 +395,6 @@ mod SharedPayload {
 		for Index in 0..(Diagnostics::GAP_CAPACITY as u64 + Extra) {
 			Recorder.RecordListenerFailure(
 				&format!("diag-channel-{Index}"),
-
 				"boom",
 			);
 		}
@@ -433,7 +403,6 @@ mod SharedPayload {
 
 		assert_eq!(
 			Snapshot.metrics.failed,
-
 			Diagnostics::GAP_CAPACITY as u64 + Extra
 		);
 
@@ -448,21 +417,21 @@ mod DefaultPath {
 	use std::sync::{Arc, Mutex};
 
 	use bbtree::BBTreeMap;
-
 	use serde_json::{Value, json};
 
 	use super::super::super::Fanout;
-
 	use crate::IPC::TauriIPCServer::Server::ListenerCallback::ServerListenerCallbackType as ListenerCallback;
 
 	type Listeners = BBTreeMap<String, Vec<ListenerCallback>>;
 
-	fn register(listeners:&Listeners, channel:&str, callback:ListenerCallback) {
+	fn register(
+		listeners: &Listeners,
+		channel: &str,
+		callback: ListenerCallback,
+	) {
 		let _ = listeners.update_or_insert(
 			channel.to_string(),
-
 			vec![callback],
-
 			|_, channel_listeners, new| {
 				channel_listeners.extend(new);
 			},
@@ -478,7 +447,7 @@ mod DefaultPath {
 		// Compiles only while the default callback is the original boxed
 		// `Fn(Value)`; the `ReactorTauriFanout` callback takes `Arc<Value>`.
 		fn takes_owned_value(
-			callback:ListenerCallback,
+			callback: ListenerCallback,
 		) -> Box<dyn Fn(Value) -> Result<(), String> + Send + Sync> {
 			callback
 		}
@@ -488,7 +457,7 @@ mod DefaultPath {
 		let first_calls = Arc::clone(&calls);
 
 		let first = takes_owned_value(Box::new(
-			move |mut payload:Value| -> Result<(), String> {
+			move |mut payload: Value| -> Result<(), String> {
 				first_calls.lock().expect("call log").push("first");
 
 				assert_eq!(payload["message"], json!("hello"));
@@ -501,15 +470,13 @@ mod DefaultPath {
 
 		let second_calls = Arc::clone(&calls);
 
-		let second:ListenerCallback =
-			Box::new(move |payload:Value| -> Result<(), String> {
+		let second: ListenerCallback =
+			Box::new(move |payload: Value| -> Result<(), String> {
 				second_calls.lock().expect("call log").push("second");
 
 				assert_eq!(
 					payload["message"],
-
 					json!("hello"),
-
 					"second listener must see the unmodified payload"
 				);
 

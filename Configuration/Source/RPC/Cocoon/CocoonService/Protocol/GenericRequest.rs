@@ -11,9 +11,8 @@
 //! - Nothing at this level: declaration file; `Commands`, `Dispatcher`,
 //!   `FileSystem`, `FindTextInFiles`, `Languages`, `Parameters`, `Passthrough`,
 //!   `Providers` and `WindowDialogs` own request handling. Secret storage is
-//!   owned by the one
-//!   `secrets:workbench` channel (`WindServiceHandlers/Editor/Secrets`), not
-//!   by a GenericRequest route.
+//!   owned by the one `secrets:workbench` channel
+//!   (`WindServiceHandlers/Editor/Secrets`), not by a GenericRequest route.
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.

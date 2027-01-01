@@ -1,7 +1,7 @@
 //! # LibraryMountain::ExtensionManagement::Gallery::Transport::Unique_Counter: Unique_Counter
 
 /// Monotonic suffix for temporary cache files.
-pub(in crate::ExtensionManagement::Gallery) static Const:AtomicU64 =
+pub(in crate::ExtensionManagement::Gallery) static Const: AtomicU64 =
 	AtomicU64::new(0);
 
 use std::{

@@ -2,34 +2,30 @@
 
 #[test]
 fn FindFiles_Cache_Accepts_Heap_Keys() {
-
 	let Key = FindFilesCacheKey {
-		Cap:10,
+		Cap: 10,
 
-		Exclude:None,
+		Exclude: None,
 
-		Folders:vec![PathBuf::from("/tmp/land-find-files-cache-test")],
+		Folders: vec![PathBuf::from("/tmp/land-find-files-cache-test")],
 
-		FollowSymlinks:false,
+		FollowSymlinks: false,
 
-		Include:"**/*.rs".to_string(),
+		Include: "**/*.rs".to_string(),
 
-		RestrictBase:None,
+		RestrictBase: None,
 
-		UseIgnoreFiles:false,
+		UseIgnoreFiles: false,
 	};
 
 	FindFilesCachePut(
 		Key.clone(),
-
 		vec![Url::parse("file:///tmp/land-a.rs").expect("url")],
 	);
 
 	assert_eq!(
 		FindFilesCacheGet(&Key).map(|Results| Results.len()),
-
 		Some(1),
-
 		"heap-keyed find-files cache must store and read"
 	);
 
@@ -100,4 +96,3 @@ use super::Cache::ClearFindFilesCache::Fn as ClearFindFilesCache;
 use super::Cache::FindFilesInFlight::Fn as FindFilesInFlight;
 
 	use super::*;
-

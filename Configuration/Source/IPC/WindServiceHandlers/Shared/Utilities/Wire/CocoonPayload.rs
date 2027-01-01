@@ -16,8 +16,7 @@
 //! one owner keeps the relayed payload shape identical.
 
 /// Builds the JSON-RPC payload forwarded to Cocoon from a wire argument list.
-pub fn Fn(Arguments:Vec<Value>) -> Value {
-
+pub fn Fn(Arguments: Vec<Value>) -> Value {
 	match Arguments.len() {
 		0 => Value::Null,
 

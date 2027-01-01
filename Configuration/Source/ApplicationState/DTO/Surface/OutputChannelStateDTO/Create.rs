@@ -1,22 +1,20 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::OutputChannelStateDTO::Create: Create
 
 impl SurfaceOutputChannelStateDTO {
-
 	/// Creates a new `Struct` with validation.
 	///
 	/// # Errors
 	///
 	/// Returns an error when `Name` or `LanguageIdentifier` exceeds 128 bytes.
 	pub fn Create(
-		Name:&str,
+		Name: &str,
 
-		LanguageIdentifier:Option<String>,
+		LanguageIdentifier: Option<String>,
 	) -> Result<Self, String> {
 		// Validate name length
 		if Name.len() > MaxChannelNameLength {
 			return Err(format!(
 				"Channel name exceeds maximum length of {} bytes",
-
 				MaxChannelNameLength
 			));
 		}
@@ -37,10 +35,10 @@ impl SurfaceOutputChannelStateDTO {
 		}
 
 		Ok(Self {
-			Buffer:String::new(),
-			IsVisible:false,
+			Buffer: String::new(),
+			IsVisible: false,
 			LanguageIdentifier,
-			Name:Name.to_string(),
+			Name: Name.to_string(),
 		})
 	}
 }
@@ -48,9 +46,9 @@ impl SurfaceOutputChannelStateDTO {
 use serde::{Deserialize, Serialize};
 
 use crate::ApplicationState::DTO::Surface::OutputChannelStateDTO::{
-	SurfaceOutputChannelStateDTO,
 	Support::{
 		MaxChannelNameLength::Const as MaxChannelNameLength,
 		MaxLanguageIDLength::Const as MaxLanguageIDLength,
 	},
+	SurfaceOutputChannelStateDTO,
 };

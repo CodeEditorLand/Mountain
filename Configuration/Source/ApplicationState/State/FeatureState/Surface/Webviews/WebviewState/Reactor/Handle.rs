@@ -6,7 +6,6 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
-
 use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
 
 use super::{
@@ -16,7 +15,7 @@ use super::{
 };
 
 /// Bounded capacity of the webviews actor's command mailbox.
-pub(super) const CommandCapacity:usize = 64;
+pub(super) const CommandCapacity: usize = 64;
 
 /// Cheaply cloneable handle to the webviews reactor.
 ///
@@ -26,21 +25,19 @@ pub(super) const CommandCapacity:usize = 64;
 /// latest immutable snapshot.
 #[derive(Clone)]
 pub struct Handle {
-
 	/// Latest immutable snapshot of the four webview tables.
-	Snapshot:Latest<Arc<Snapshot>>,
+	Snapshot: Latest<Arc<Snapshot>>,
 
 	/// Handle to the lazily started actor. Shared across clones through `Arc`
 	/// so concurrent first writes initialize it exactly once.
-	Actor:Arc<OnceCell<ReactorHandle<Command>>>,
+	Actor: Arc<OnceCell<ReactorHandle<Command>>>,
 
 	/// Async gate that orders write commands issued through this handle (and
 	/// its clones). Never taken by readers.
-	WriteGate:Arc<AsyncMutex<()>>,
+	WriteGate: Arc<AsyncMutex<()>>,
 }
 
 impl Handle {
-
 	/// Creates a handle whose snapshot has all four tables empty.
 	///
 	/// Does not spawn a task, so it is safe to call outside a Tokio runtime
@@ -48,11 +45,11 @@ impl Handle {
 	/// actor starts lazily on the first async write.
 	pub fn new() -> Self {
 		Self {
-			Snapshot:Latest::new(Arc::new(Snapshot::new())),
+			Snapshot: Latest::new(Arc::new(Snapshot::new())),
 
-			Actor:Arc::new(OnceCell::new()),
+			Actor: Arc::new(OnceCell::new()),
 
-			WriteGate:Arc::new(AsyncMutex::new(())),
+			WriteGate: Arc::new(AsyncMutex::new(())),
 		}
 	}
 
@@ -60,11 +57,11 @@ impl Handle {
 	///
 	/// No mutex is taken and the tables are not cloned; the closure borrows
 	/// the snapshot directly for its duration.
-	pub fn Read<R>(&self, Access:impl FnOnce(&Snapshot) -> R) -> R {
+	pub fn Read<R>(&self, Access: impl FnOnce(&Snapshot) -> R) -> R {
 		let Snapshot = self.Snapshot.borrow();
 
 		Access({
-			let Eliminated:&Snapshot = &**Snapshot;
+			let Eliminated: &Snapshot = &**Snapshot;
 
 			Eliminated
 		})
@@ -78,16 +75,16 @@ impl Handle {
 	}
 
 	/// Inserts or replaces an active webview through the owning actor.
-	pub async fn AddOrUpdate(&self, id:String, webview:WebviewStateDTO) {
+	pub async fn AddOrUpdate(&self, id: String, webview: WebviewStateDTO) {
 		let _ = self
 			.Dispatch(|reply| Command::AddOrUpdate { id, webview, reply })
 			.await;
 	}
 
 	/// Removes an active webview through the owning actor.
-	pub async fn Remove(&self, id:&str) {
+	pub async fn Remove(&self, id: &str) {
 		let _ = self
-			.Dispatch(|reply| Command::Remove { id:id.to_string(), reply })
+			.Dispatch(|reply| Command::Remove { id: id.to_string(), reply })
 			.await;
 	}
 
@@ -98,36 +95,36 @@ impl Handle {
 
 	/// Marks an existing webview ready through the owning actor; reports
 	/// whether the panel existed.
-	pub async fn MarkReady(&self, id:&str) -> bool {
-		self.Dispatch(|reply| Command::MarkReady { id:id.to_string(), reply })
+	pub async fn MarkReady(&self, id: &str) -> bool {
+		self.Dispatch(|reply| Command::MarkReady { id: id.to_string(), reply })
 			.await
 			.unwrap_or(false)
 	}
 
 	/// Stores an existing webview's last HTML through the owning actor;
 	/// reports whether the panel existed.
-	pub async fn SetHTML(&self, id:&str, html:String) -> bool {
+	pub async fn SetHTML(&self, id: &str, html: String) -> bool {
 		self.Dispatch(|reply| {
-			Command::SetHTML { id:id.to_string(), html, reply }
+			Command::SetHTML { id: id.to_string(), html, reply }
 		})
 		.await
 		.unwrap_or(false)
 	}
 
 	/// Updates an existing webview's title through the owning actor.
-	pub async fn SetTitle(&self, id:&str, title:String) {
+	pub async fn SetTitle(&self, id: &str, title: String) {
 		let _ = self
 			.Dispatch(|reply| {
-				Command::SetTitle { id:id.to_string(), title, reply }
+				Command::SetTitle { id: id.to_string(), title, reply }
 			})
 			.await;
 	}
 
 	/// Sets an existing webview's visibility flag through the owning actor.
-	pub async fn SetVisible(&self, id:&str, visible:bool) {
+	pub async fn SetVisible(&self, id: &str, visible: bool) {
 		let _ = self
 			.Dispatch(|reply| {
-				Command::SetVisible { id:id.to_string(), visible, reply }
+				Command::SetVisible { id: id.to_string(), visible, reply }
 			})
 			.await;
 	}
@@ -136,9 +133,9 @@ impl Handle {
 	pub async fn RegisterViewProvider(
 		&self,
 
-		view_id:String,
+		view_id: String,
 
-		registration:WebviewProviderRegistration,
+		registration: WebviewProviderRegistration,
 	) {
 		let _ = self
 			.Dispatch(|reply| {
@@ -152,11 +149,11 @@ impl Handle {
 	pub async fn UnregisterViewProvider(
 		&self,
 
-		view_id:&str,
+		view_id: &str,
 	) -> Option<WebviewProviderRegistration> {
 		self.Dispatch(|reply| {
 			Command::UnregisterViewProvider {
-				view_id:view_id.to_string(),
+				view_id: view_id.to_string(),
 				reply,
 			}
 		})
@@ -168,9 +165,9 @@ impl Handle {
 	pub async fn RegisterSerializer(
 		&self,
 
-		view_type:String,
+		view_type: String,
 
-		registration:WebviewProviderRegistration,
+		registration: WebviewProviderRegistration,
 	) {
 		let _ = self
 			.Dispatch(|reply| {
@@ -184,11 +181,11 @@ impl Handle {
 	pub async fn UnregisterSerializer(
 		&self,
 
-		view_type:&str,
+		view_type: &str,
 	) -> Option<WebviewProviderRegistration> {
 		self.Dispatch(|reply| {
 			Command::UnregisterSerializer {
-				view_type:view_type.to_string(),
+				view_type: view_type.to_string(),
 				reply,
 			}
 		})
@@ -197,16 +194,16 @@ impl Handle {
 	}
 
 	/// Stores a runtime entry through the owning actor.
-	pub async fn SetRuntime(&self, id:String, runtime:WebviewRuntime) {
+	pub async fn SetRuntime(&self, id: String, runtime: WebviewRuntime) {
 		let _ = self
 			.Dispatch(|reply| Command::SetRuntime { id, runtime, reply })
 			.await;
 	}
 
 	/// Removes and returns a runtime entry through the owning actor.
-	pub async fn RemoveRuntime(&self, id:&str) -> Option<WebviewRuntime> {
+	pub async fn RemoveRuntime(&self, id: &str) -> Option<WebviewRuntime> {
 		self.Dispatch(|reply| {
-			Command::RemoveRuntime { id:id.to_string(), reply }
+			Command::RemoveRuntime { id: id.to_string(), reply }
 		})
 		.await
 		.flatten()
@@ -217,14 +214,14 @@ impl Handle {
 	pub async fn UpdateRuntime(
 		&self,
 
-		id:&str,
+		id: &str,
 
-		update:impl FnOnce(&mut WebviewRuntime) + Send + 'static,
+		update: impl FnOnce(&mut WebviewRuntime) + Send + 'static,
 	) -> bool {
 		self.Dispatch(|reply| {
 			Command::UpdateRuntime {
-				id:id.to_string(),
-				update:Box::new(update),
+				id: id.to_string(),
+				update: Box::new(update),
 				reply,
 			}
 		})
@@ -234,11 +231,11 @@ impl Handle {
 
 	/// Moves one runtime entry from `from_id` to `to_id` through the owning
 	/// actor; reports whether a source entry existed.
-	pub async fn MigrateRuntime(&self, from_id:&str, to_id:&str) -> bool {
+	pub async fn MigrateRuntime(&self, from_id: &str, to_id: &str) -> bool {
 		self.Dispatch(|reply| {
 			Command::MigrateRuntime {
-				from_id:from_id.to_string(),
-				to_id:to_id.to_string(),
+				from_id: from_id.to_string(),
+				to_id: to_id.to_string(),
 				reply,
 			}
 		})
@@ -254,7 +251,7 @@ impl Handle {
 	async fn Dispatch<R>(
 		&self,
 
-		Build:impl FnOnce(oneshot::Sender<R>) -> Command,
+		Build: impl FnOnce(oneshot::Sender<R>) -> Command,
 	) -> Option<R>
 	where
 		R: Send + 'static, {
@@ -267,7 +264,6 @@ impl Handle {
 		if Actor.send(Build(Reply)).await.is_err() {
 			dev_log!(
 				"extensions",
-
 				"warn: [Webviews] Webviews reactor is not accepting commands; \
 				 write skipped"
 			);
@@ -290,10 +286,8 @@ impl Handle {
 
 					let (Actor, _Task) = spawn(
 						WebviewsReactor::new(Initial, self.Snapshot.clone()),
-
 						CommandCapacity,
-
-						|_Event:()| {},
+						|_Event: ()| {},
 					);
 
 					Actor

@@ -5,18 +5,16 @@
 /// cross-scheme refusal otherwise. Shared by the path and `URL` rename/copy
 /// implementations so both enforce the same same-scheme rule.
 pub(crate) fn Fn(
-	Operation:&str,
+	Operation: &str,
 
-	SourceScheme:Option<String>,
+	SourceScheme: Option<String>,
 
-	TargetScheme:Option<String>,
+	TargetScheme: Option<String>,
 ) -> Result<Option<String>, Error_Common::ErrorCommon> {
-
 	match (SourceScheme, TargetScheme) {
 		(None, None) => Ok(None),
 
 		(Some(SourceScheme), Some(TargetScheme))
-
 			if SourceScheme == TargetScheme =>
 		{
 			Ok(Some(SourceScheme))
@@ -47,13 +45,9 @@ use Common::{
 		Writer,
 	},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use url::Url;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
-
 use super::CrossSchemeRefusal::Fn as CrossSchemeRefusal;

@@ -13,4 +13,4 @@
 /// session or earlier dev edit; the handler's own in-process asset map already
 /// avoids re-reading embedded bytes on every request, and the dev path reads
 /// files fresh from disk.
-pub(super) fn Fn(_CleanPath:&str) -> &'static str { "no-store" }
+pub(super) fn Fn(_CleanPath: &str) -> &'static str { "no-store" }

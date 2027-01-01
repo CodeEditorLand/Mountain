@@ -22,13 +22,12 @@
 ///
 /// Propagates the delegate's `Err` (dialog worker join failure).
 pub(super) async fn Fn(
-	app_handle:&AppHandle,
+	app_handle: &AppHandle,
 
-	method:&str,
+	method: &str,
 
-	args:&[Value],
+	args: &[Value],
 ) -> Result<Value, String> {
-
 	match method {
 		"dialog:showOpenDialog" | "showOpenDialog" => {
 			let Response =
@@ -76,7 +75,6 @@ pub(super) async fn Fn(
 }
 
 use serde_json::Value;
-
 use tauri::AppHandle;
 
 use crate::dev_log;

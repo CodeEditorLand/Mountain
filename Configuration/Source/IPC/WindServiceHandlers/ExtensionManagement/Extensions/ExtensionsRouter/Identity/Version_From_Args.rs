@@ -3,9 +3,8 @@
 /// The version one download argument names: a bare string in the second slot
 /// or the `version` field of an extension envelope.
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsRouter) fn Fn(
-	Arguments:&[Value],
+	Arguments: &[Value],
 ) -> String {
-
 	match Arguments.get(1) {
 		Some(Value::String(Version)) => Version.clone(),
 
@@ -23,7 +22,6 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Extensi
 use std::sync::Arc;
 
 use Common::ExtensionManagement::ContractExtensionManagement as _;
-
 use serde_json::{Value, json};
 
 use crate::{

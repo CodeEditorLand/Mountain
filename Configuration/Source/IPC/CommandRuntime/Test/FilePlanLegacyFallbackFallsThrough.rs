@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	super::Support::Run(async {
 		use Reactor::Capability::{Capability, Plan, Route};
 
@@ -30,9 +29,7 @@ use crate::IPC::CommandDescriptor::All::File as All;
 		// existing handler byte for byte.
 		let Native = Dispatch::TryWithPlan::Fn::<Slice::File>(
 			Store::Foundation::Vocabulary::IPC::File_Read_File,
-
 			&Arguments,
-
 			FullPlan,
 		)
 		.await
@@ -51,18 +48,22 @@ use crate::IPC::CommandDescriptor::All::File as All;
 
 			assert!(Available.remove(Descriptor.capability));
 
-			let Plan =
-				Plan::assemble(&CommandPlan::Requirements::Fn::<Slice::File>(), &Available);
+			let Plan = Plan::assemble(
+				&CommandPlan::Requirements::Fn::<Slice::File>(),
+				&Available,
+			);
 
 			assert_eq!(
 				Plan.resolve(Descriptor.capability),
-
 				Some(Route::Legacy)
 			);
 
 			let Coverage = Plan.coverage();
 
-			assert_eq!(Coverage.available.Value(), (All::Fn().len() - 1) as u64);
+			assert_eq!(
+				Coverage.available.Value(),
+				(All::Fn().len() - 1) as u64
+			);
 
 			assert_eq!(Coverage.missing.Value(), 1);
 
@@ -76,7 +77,6 @@ use crate::IPC::CommandDescriptor::All::File as All;
 
 			assert_eq!(
 				Coverage.missing_capabilities,
-
 				vec![Descriptor.capability]
 			);
 
@@ -84,23 +84,26 @@ use crate::IPC::CommandDescriptor::All::File as All;
 			// arguments, so the native handler cannot run and the existing
 			// dispatcher receives the wire unchanged.
 			assert_eq!(
-				Dispatch::TryWithPlan::Fn::<Slice::File>(Descriptor.wire, &[], &Plan).await,
-
+				Dispatch::TryWithPlan::Fn::<Slice::File>(
+					Descriptor.wire,
+					&[],
+					&Plan
+				)
+				.await,
 				None,
-
 				"{} must fall through to the legacy dispatcher",
-
 				Descriptor.wire
 			);
 
 			assert_eq!(
-				Dispatch::TryWithPlan::Fn::<Slice::File>(Descriptor.wire, &Arguments, &Plan)
-					.await,
-
+				Dispatch::TryWithPlan::Fn::<Slice::File>(
+					Descriptor.wire,
+					&Arguments,
+					&Plan
+				)
+				.await,
 				None,
-
 				"{} must fall through with valid arguments",
-
 				Descriptor.wire
 			);
 
@@ -124,22 +127,20 @@ use crate::IPC::CommandDescriptor::All::File as All;
 		assert_eq!(
 			Dispatch::TryWithPlan::Fn::<Slice::File>(
 				Store::Foundation::Vocabulary::IPC::File_Read_File,
-
 				&Arguments,
-
-				&Plan::assemble(&CommandPlan::Requirements::Fn::<Slice::File>(), &WithoutRead),
+				&Plan::assemble(
+					&CommandPlan::Requirements::Fn::<Slice::File>(),
+					&WithoutRead
+				),
 			)
 			.await,
-
 			None
 		);
 
-		let StillNative:Option<Result<Value, String>> =
+		let StillNative: Option<Result<Value, String>> =
 			Dispatch::TryWithPlan::Fn::<Slice::File>(
 				Store::Foundation::Vocabulary::IPC::File_Read_File,
-
 				&Arguments,
-
 				FullPlan,
 			)
 			.await;
@@ -150,13 +151,11 @@ use crate::IPC::CommandDescriptor::All::File as All;
 		assert_eq!(
 			Dispatch::Try::Fn::<Slice::File>(
 				Store::Foundation::Vocabulary::IPC::File_Read_File,
-
 				&Arguments,
 			)
 			.await
 			.unwrap()
 			.unwrap(),
-
 			Legacy
 		);
 

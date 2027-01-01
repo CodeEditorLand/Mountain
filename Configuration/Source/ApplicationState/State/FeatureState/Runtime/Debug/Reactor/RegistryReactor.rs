@@ -6,16 +6,13 @@ use ::Reactor::{
 	Actor::{Outbox, Reactor},
 	Latest,
 };
-
 use serde_json::Value;
-
 use bbtree::unsync::BBTreeMap;
 
 use super::{
 	RegistryCommand::RegistryCommand,
 	RegistrySnapshot::RegistrySnapshot,
 };
-
 use crate::ApplicationState::State::FeatureState::Runtime::Debug::{
 	DebugAdapterDescriptorFactoryRegistration::DebugDebugAdapterDescriptorFactoryRegistration as DebugAdapterDescriptorFactoryRegistration,
 	DebugConfigurationProviderRegistration::DebugDebugConfigurationProviderRegistration as DebugConfigurationProviderRegistration,
@@ -29,7 +26,6 @@ use crate::ApplicationState::State::FeatureState::Runtime::Debug::{
 /// `Arc<RegistrySnapshot>` before replying, so readers observe whole-value
 /// snapshots without a mutex.
 pub struct RegistryReactor {
-
 	/// Latest debug configuration provider per debug type.
 	DebugConfigurationProviders:
 		BBTreeMap<String, DebugConfigurationProviderRegistration>,
@@ -43,40 +39,39 @@ pub struct RegistryReactor {
 		BBTreeMap<String, DebugAdapterDescriptorFactoryRegistration>,
 
 	/// Provided configuration caches keyed by debug type.
-	ProvidedConfigurations:BBTreeMap<String, Value>,
+	ProvidedConfigurations: BBTreeMap<String, Value>,
 
 	/// Resolved configuration caches keyed by debug type.
-	ResolvedConfigurations:BBTreeMap<String, Value>,
+	ResolvedConfigurations: BBTreeMap<String, Value>,
 
 	/// Latest-value cell shared with the handle's snapshot readers.
-	Snapshot:Latest<Arc<RegistrySnapshot>>,
+	Snapshot: Latest<Arc<RegistrySnapshot>>,
 }
 
 impl RegistryReactor {
-
 	/// Creates a reactor owning the state in `Initial` and publishing
 	/// snapshots to `Snapshot`.
 	pub fn new(
-		Initial:Arc<RegistrySnapshot>,
+		Initial: Arc<RegistrySnapshot>,
 
-		Snapshot:Latest<Arc<RegistrySnapshot>>,
+		Snapshot: Latest<Arc<RegistrySnapshot>>,
 	) -> Self {
 		Self {
-			DebugConfigurationProviders:Initial
+			DebugConfigurationProviders: Initial
 				.DebugConfigurationProviders
 				.clone(),
 
-			DebugConfigurationProviderLists:Initial
+			DebugConfigurationProviderLists: Initial
 				.DebugConfigurationProviderLists
 				.clone(),
 
-			DebugAdapterDescriptorFactories:Initial
+			DebugAdapterDescriptorFactories: Initial
 				.DebugAdapterDescriptorFactories
 				.clone(),
 
-			ProvidedConfigurations:Initial.ProvidedConfigurations.clone(),
+			ProvidedConfigurations: Initial.ProvidedConfigurations.clone(),
 
-			ResolvedConfigurations:Initial.ResolvedConfigurations.clone(),
+			ResolvedConfigurations: Initial.ResolvedConfigurations.clone(),
 
 			Snapshot,
 		}
@@ -85,32 +80,35 @@ impl RegistryReactor {
 	/// Publishes a new immutable snapshot of the actor's state.
 	fn Publish(&self) {
 		self.Snapshot.publish(Arc::new(RegistrySnapshot {
-			DebugConfigurationProviders:self
+			DebugConfigurationProviders: self
 				.DebugConfigurationProviders
 				.clone(),
 
-			DebugConfigurationProviderLists:self
+			DebugConfigurationProviderLists: self
 				.DebugConfigurationProviderLists
 				.clone(),
 
-			DebugAdapterDescriptorFactories:self
+			DebugAdapterDescriptorFactories: self
 				.DebugAdapterDescriptorFactories
 				.clone(),
 
-			ProvidedConfigurations:self.ProvidedConfigurations.clone(),
+			ProvidedConfigurations: self.ProvidedConfigurations.clone(),
 
-			ResolvedConfigurations:self.ResolvedConfigurations.clone(),
+			ResolvedConfigurations: self.ResolvedConfigurations.clone(),
 		}));
 	}
 }
 
 impl Reactor for RegistryReactor {
-
 	type Command = RegistryCommand;
 
 	type Event = ();
 
-	fn handle(&mut self, command:Self::Command, _out:&mut Outbox<Self::Event>) {
+	fn handle(
+		&mut self,
+		command: Self::Command,
+		_out: &mut Outbox<Self::Event>,
+	) {
 		match command {
 			RegistryCommand::RegisterProvider {
 				debug_type,
@@ -123,7 +121,6 @@ impl Reactor for RegistryReactor {
 			} => {
 				let Registration = DebugConfigurationProviderRegistration::New(
 					provider_handle,
-
 					sidecar_identifier,
 				);
 
@@ -163,7 +160,6 @@ impl Reactor for RegistryReactor {
 			} => {
 				let Some(mut Registration) =
 					self.DebugConfigurationProviders.get(&debug_type).cloned()
-
 				else {
 					let _ = reply.send(Err(format!(
 						"debug configuration provider not registered for \
@@ -189,7 +185,6 @@ impl Reactor for RegistryReactor {
 					.DebugConfigurationProviderLists
 					.get(&debug_type)
 					.cloned()
-
 				{
 					let mut Updated = false;
 
@@ -240,7 +235,6 @@ impl Reactor for RegistryReactor {
 
 					if let Some(mut Providers) =
 						self.DebugConfigurationProviderLists.get(&Key).cloned()
-
 					{
 						Providers.retain(|Provider| {
 							Provider.Body.ProviderHandle != handle
@@ -271,10 +265,8 @@ impl Reactor for RegistryReactor {
 			} => {
 				self.DebugAdapterDescriptorFactories.insert(
 					debug_type,
-
 					DebugAdapterDescriptorFactoryRegistration::New(
 						factory_handle,
-
 						sidecar_identifier,
 					),
 				);

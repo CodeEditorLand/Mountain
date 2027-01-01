@@ -3,11 +3,10 @@
 /// Resolves the caller's authorization through the authentication owner and
 /// registers one account GitHub client lease.
 pub async fn Fn(
-	Arguments:&[Value],
+	Arguments: &[Value],
 
-	Environment:&MountainEnvironment,
+	Environment: &MountainEnvironment,
 ) -> Result<Value, String> {
-
 	super::Service::AcquireClient(Arguments, Environment).await
 }
 

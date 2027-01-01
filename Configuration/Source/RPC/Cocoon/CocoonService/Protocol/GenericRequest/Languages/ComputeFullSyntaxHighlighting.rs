@@ -22,13 +22,12 @@
 
 /// Forwards one full-document syntax-highlighting request to Sky.
 pub async fn Fn(
-	RequestID:u64,
+	RequestID: u64,
 
-	Params:Value,
+	Params: Value,
 
-	Environment:&MountainEnvironment,
+	Environment: &MountainEnvironment,
 ) -> Response<GenericResponse> {
-
 	let Source =
 		super::super::Parameters::Field::Text::Fn(&Params, "source", 0);
 
@@ -39,9 +38,7 @@ pub async fn Fn(
 
 	match SendUserInterfaceRequest(
 		Environment,
-
 		SkyEvent::Enum::LanguageComputeFullSyntaxHighlighting.AsStr(),
-
 		Payload,
 	)
 	.await
@@ -51,12 +48,9 @@ pub async fn Fn(
 				Some(Message) => {
 					super::super::FileSystem::Result::Err::Fn(
 						RequestID,
-
 						-32000,
-
 						format!(
 							"language.computeFullSyntaxHighlighting: {}",
-
 							Message
 						),
 					)
@@ -71,9 +65,7 @@ pub async fn Fn(
 		Err(Error) => {
 			super::super::FileSystem::Result::Err::Fn(
 				RequestID,
-
 				-32000,
-
 				format!("language.computeFullSyntaxHighlighting: {}", Error),
 			)
 		},
@@ -81,11 +73,8 @@ pub async fn Fn(
 }
 
 use serde_json::{Value, json};
-
 use tonic::Response;
-
 use Vine::Generated::GenericResponse;
-
 use Common::IPC::SkyEvent;
 
 use crate::Environment::{

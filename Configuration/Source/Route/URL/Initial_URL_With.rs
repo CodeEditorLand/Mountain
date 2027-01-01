@@ -3,28 +3,22 @@
 /// Builds the webview URL for `Route` using `LandRemoteURL` for `RemoteWeb`
 /// and `LandDevURL` for the static/sky/bundled workbench.
 pub fn Fn(
-	Route:&RouteRecordRow,
+	Route: &RouteRecordRow,
 
-	LocalhostURL:&str,
+	LocalhostURL: &str,
 
-	ServerURL:&str,
+	ServerURL: &str,
 
-	RemoteURL:&str,
+	RemoteURL: &str,
 
-	Query:&str,
+	Query: &str,
 ) -> String {
-
 	super::Initial_URL_With_Dev::Fn(
 		Route,
-
 		LocalhostURL,
-
 		ServerURL,
-
 		RemoteURL,
-
 		&super::Dev_URL::Fn(),
-
 		Query,
 	)
 }

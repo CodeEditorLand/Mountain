@@ -1,15 +1,13 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Decorations::DecorationsState::RegisterTypeKey: RegisterTypeKey
 
 impl DecorationsDecorationsState {
-
 	/// Mark a decoration type key as registered (lazy-register).
 	#[cfg(not(feature = "ReactorDecorations"))]
-	pub fn RegisterTypeKey(&self, Key:&str) -> bool {
+	pub fn RegisterTypeKey(&self, Key: &str) -> bool {
 		if self
 			.Registrations
 			.Register_Decoration(Key, "Mountain/Decorations")
 			.is_err()
-
 		{
 			return false;
 		}
@@ -31,12 +29,11 @@ impl DecorationsDecorationsState {
 	/// The reply is `true` only when the key was not already known, matching
 	/// the default mode.
 	#[cfg(feature = "ReactorDecorations")]
-	pub async fn RegisterTypeKey(&self, Key:&str) -> bool {
+	pub async fn RegisterTypeKey(&self, Key: &str) -> bool {
 		if self
 			.Registrations
 			.Register_Decoration(Key, "Mountain/Decorations")
 			.is_err()
-
 		{
 			return false;
 		}
@@ -44,7 +41,6 @@ impl DecorationsDecorationsState {
 		self.KnownTypeKeys.RegisterTypeKey(Key).await
 	}
 }
-
 
 use std::sync::Arc;
 

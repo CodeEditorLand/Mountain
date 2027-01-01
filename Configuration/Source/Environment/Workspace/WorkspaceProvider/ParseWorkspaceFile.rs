@@ -22,21 +22,22 @@
 
 /// A parsed `.code-workspace` document.
 pub struct WorkspaceProviderParseWorkspaceFile {
-
 	/// The `file:` URI of the workspace configuration file.
-	pub ConfigurationURI:Url,
+	pub ConfigurationURI: Url,
 
 	/// The resolved folders, in document order.
-	pub Folders:Vec<Folder::ToWorkspaceFoldersFolder>,
+	pub Folders: Vec<Folder::ToWorkspaceFoldersFolder>,
 
 	/// The display name derived from the workspace file stem.
-	pub Name:String,
+	pub Name: String,
 }
 
 /// Parses one `.code-workspace` document and resolves its folders.
-pub fn Fn(Contents:&str, ConfigurationPath:&Path) -> Option<WorkspaceProviderParseWorkspaceFile> {
-
-	let Document:Value = serde_json::from_str(Contents).ok()?;
+pub fn Fn(
+	Contents: &str,
+	ConfigurationPath: &Path,
+) -> Option<WorkspaceProviderParseWorkspaceFile> {
+	let Document: Value = serde_json::from_str(Contents).ok()?;
 
 	let ConfigurationURI = Url::from_file_path(ConfigurationPath).ok()?;
 
@@ -46,7 +47,6 @@ pub fn Fn(Contents:&str, ConfigurationPath:&Path) -> Option<WorkspaceProviderPar
 			.and_then(Value::as_array)
 			.map(Vec::as_slice)
 			.unwrap_or(&[]),
-
 		&ConfigurationURI,
 	);
 
@@ -62,13 +62,16 @@ pub fn Fn(Contents:&str, ConfigurationPath:&Path) -> Option<WorkspaceProviderPar
 				.unwrap_or_else(|| "Workspace".to_string())
 		});
 
-	Some(WorkspaceProviderParseWorkspaceFile { ConfigurationURI, Folders, Name })
+	Some(WorkspaceProviderParseWorkspaceFile {
+		ConfigurationURI,
+		Folders,
+		Name,
+	})
 }
 
 use std::path::Path;
 
 use serde_json::Value;
-
 use url::Url;
 
 use super::ToWorkspaceFolders::{self, Folder};

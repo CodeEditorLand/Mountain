@@ -27,11 +27,10 @@
 /// Returns `Err(String)` when the path argument is missing or the delete
 /// fails.
 pub async fn Fn(
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	let Path =
 		extract_path_from_arg(Arguments.get(0).ok_or("Missing file path")?)?;
 
@@ -62,29 +61,30 @@ pub async fn Fn(
 	// Notify Cocoon so `onDidDeleteFiles` fires for extensions (GitLens, etc.)
 	dev_log!("vfs", "file:delete ok path={}", Path);
 
-	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-		match Vine::Client::Dispatch::SendNotification::Fn(
-			"cocoon-main".to_string(),
-
-			"$acceptDidDeleteFiles".to_string(),
-
-			json!({ "files": [{ "uri": FileURI }] }),
-		)
-		.await
-		{
-			Err(Error) => {
-				dev_log!(
-					"vfs",
-
-					"warn: [FileDeleteNative] $acceptDidDeleteFiles notify \
+	Hosted::Execution::Spawn::Owned(
+		Hosted::Execution::Lane::ExecutionLane::Background,
+		async move {
+			match Vine::Client::Dispatch::SendNotification::Fn(
+				"cocoon-main".to_string(),
+				"$acceptDidDeleteFiles".to_string(),
+				json!({ "files": [{ "uri": FileURI }] }),
+			)
+			.await
+			{
+				Err(Error) => {
+					dev_log!(
+						"vfs",
+						"warn: [FileDeleteNative] $acceptDidDeleteFiles notify \
 					 failed: {:?}",
-					Error
-				);
-			},
+						Error
+					);
+				},
 
-			Ok(_) => {},
-		}
-	}).expect("Hosted::Execution spawn requires a Tokio runtime");
+				Ok(_) => {},
+			}
+		},
+	)
+	.expect("Hosted::Execution spawn requires a Tokio runtime");
 
 	Store::Foundation::Discard::Ack::Fn(
 		Store::Foundation::Discard::Reason::DiscardReasonRow::New(
@@ -96,7 +96,6 @@ pub async fn Fn(
 use std::sync::Arc;
 
 use serde_json::{Value, json};
-
 use Hosted::File::Port::{Async, Async::PortAsync as _, Local};
 
 use crate::{

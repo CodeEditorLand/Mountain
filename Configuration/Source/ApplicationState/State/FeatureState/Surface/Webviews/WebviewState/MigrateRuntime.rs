@@ -1,11 +1,10 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::MigrateRuntime: MigrateRuntime
 
 impl WebviewsWebviewState {
-
 	/// Moves the runtime entry for `FromID` to `ToID`; answers whether a
 	/// source entry existed.
 	#[cfg(not(feature = "ReactorSurfaceState"))]
-	pub fn MigrateRuntime(&self, FromID:&str, ToID:&str) -> bool {
+	pub fn MigrateRuntime(&self, FromID: &str, ToID: &str) -> bool {
 		match self.RemoveRuntime(FromID) {
 			Some(mut Runtime) => {
 				Runtime.Handle = ToID.to_string();
@@ -26,7 +25,7 @@ impl WebviewsWebviewState {
 	/// remove, handle rewrite and re-insert as one command and publishes one
 	/// snapshot. The default mode signature is synchronous.
 	#[cfg(feature = "ReactorSurfaceState")]
-	pub async fn MigrateRuntime(&self, FromID:&str, ToID:&str) -> bool {
+	pub async fn MigrateRuntime(&self, FromID: &str, ToID: &str) -> bool {
 		self.Webviews.MigrateRuntime(FromID, ToID).await
 	}
 }

@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	// Default mode is synchronous and must work outside a Tokio runtime.
 	let State = Tasks::default();
 

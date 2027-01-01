@@ -15,8 +15,7 @@
 /// `$prepare*` wire's positional array or named object. The token is the last
 /// positional argument; a string is the request id and an object may carry
 /// `requestId` / `requestID` / `id`.
-pub fn Fn(Parameters:&Value) -> Option<String> {
-
+pub fn Fn(Parameters: &Value) -> Option<String> {
 	let Candidate = (match Parameters {
 		// Require at least `[handle, argument, token]` so a two-argument call
 		// whose second argument is a string (for example the workspace-symbol

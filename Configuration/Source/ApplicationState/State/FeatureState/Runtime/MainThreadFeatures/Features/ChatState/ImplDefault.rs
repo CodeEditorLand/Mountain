@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Features::ChatState::ImplDefault: ImplDefault
 
 impl Default for FeaturesChatState {
-
 	fn default() -> Self {
 		Self {
 			ActiveChatSession:Registry::new(),
@@ -64,7 +63,6 @@ impl Default for FeaturesChatState {
 		}
 	}
 }
-
 
 use std::sync::atomic::AtomicU64;
 

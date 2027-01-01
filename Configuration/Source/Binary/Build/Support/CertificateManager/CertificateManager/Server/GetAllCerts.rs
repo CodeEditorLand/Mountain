@@ -10,7 +10,6 @@
 //! - In-memory cache only; clones the metadata.
 
 impl CertificateManagerCertificateManager {
-
 	/// Get all cached server certificates
 	///
 	/// # Returns
@@ -41,9 +40,7 @@ impl CertificateManagerCertificateManager {
 	}
 }
 
+use bbtree::unsync::BBTreeMap;
 
 use super::super::CertificateManagerCertificateManager;
-
 use crate::Binary::Build::Support::CertificateManager::CertificateInfo::CertificateManagerCertificateInfo as CertificateInfo;
-
-use bbtree::unsync::BBTreeMap;

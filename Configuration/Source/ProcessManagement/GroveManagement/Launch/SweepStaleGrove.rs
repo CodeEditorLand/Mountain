@@ -10,19 +10,9 @@ use crate::Hosted::Platform::Process::Sweep_Listener;
 /// older Grove of this binary is terminated; any other listener is reported
 /// and left running.
 pub fn Fn(Port: u16, BinaryPath: &Path, ScriptPath: &Path) {
-
-    Sweep_Listener::Fn(
-        Port,
-
-        BinaryPath,
-
-        ScriptPath,
-
-        |Listener| {
-            // Verify this is a Grove process by checking command line
-            Listener.Command_Line.contains("Grove")
-
-                && Listener.Command_Line.contains("Host")
-        },
-    );
+	Sweep_Listener::Fn(Port, BinaryPath, ScriptPath, |Listener| {
+		// Verify this is a Grove process by checking command line
+		Listener.Command_Line.contains("Grove")
+			&& Listener.Command_Line.contains("Host")
+	});
 }

@@ -4,8 +4,7 @@
 /// `UriComponents` `{ scheme, authority, path, query, fragment }` (from
 /// `URI.toJSON()`), while older or hand-written lists may hold a plain URL
 /// string. Builds `<scheme>://<authority><path>` for the component shape.
-pub(crate) fn Fn(Entry:&Value) -> Option<String> {
-
+pub(crate) fn Fn(Entry: &Value) -> Option<String> {
 	match Entry.get("uri")? {
 		Value::String(URI) => Some(URI.clone()),
 
@@ -17,10 +16,8 @@ pub(crate) fn Fn(Entry:&Value) -> Option<String> {
 				.and_then(Value::as_str)
 				.unwrap_or("");
 
-			let Path = Components
-				.get("path")
-				.and_then(Value::as_str)
-				.unwrap_or("");
+			let Path =
+				Components.get("path").and_then(Value::as_str).unwrap_or("");
 
 			Some(format!("{}://{}{}", Scheme, Authority, Path))
 		},
@@ -28,7 +25,6 @@ pub(crate) fn Fn(Entry:&Value) -> Option<String> {
 		_ => None,
 	}
 }
-
 
 use std::{path::PathBuf, sync::{
 		Arc,

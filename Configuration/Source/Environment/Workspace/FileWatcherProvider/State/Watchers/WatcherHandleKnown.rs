@@ -1,15 +1,13 @@
 //! # LibraryMountain::Environment::Workspace::FileWatcherProvider::State::Watchers::WatcherHandleKnown: leaf
 
 /// Whether `Handle` is a live primary, alias or deferred registration.
-pub(crate) fn Fn(State:&Arc<WatcherState>, Handle:&str) -> bool {
-
+pub(crate) fn Fn(State: &Arc<WatcherState>, Handle: &str) -> bool {
 	if State
 		.Entries
 		.lock()
 		.ok()
 		.map(|Guard| Guard.contains_key(Handle))
 		.unwrap_or(false)
-
 	{
 		return true;
 	}
@@ -20,7 +18,6 @@ pub(crate) fn Fn(State:&Arc<WatcherState>, Handle:&str) -> bool {
 		.ok()
 		.map(|Guard| Guard.contains_key(Handle))
 		.unwrap_or(false)
-
 	{
 		return true;
 	}
@@ -33,7 +30,11 @@ pub(crate) fn Fn(State:&Arc<WatcherState>, Handle:&str) -> bool {
 		.unwrap_or(false)
 }
 
-use std::{path::PathBuf, sync::{Arc, Mutex}, time::{Duration, Instant}};
+use std::{
+	path::PathBuf,
+	sync::{Arc, Mutex},
+	time::{Duration, Instant},
+};
 
 use Common::{
 	Environment::Requires::EnvironmentRequires as _,
@@ -42,18 +43,13 @@ use Common::{
 	IPC,
 	IPC::{Provider::IPCProviderTrait as _, SkyEvent},
 };
-
 use async_trait::async_trait;
-
 use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};
-
 use serde_json::json;
-
 use tokio::sync::mpsc as TokioMPSC;
 
 use super::{
 	super::super::super::super::MountainEnvironment::MountainEnvironment,
 	WatcherState::WatchersWatcherState as WatcherState,
 };
-
 use crate::dev_log;

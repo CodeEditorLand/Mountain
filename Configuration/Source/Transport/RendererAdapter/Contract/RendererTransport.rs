@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `ContractRendererTransport`: the renderer link: one dispatch handle and one event sink.
-//!   `Application_Handle` returns the Tauri handle owning the managed runtime;
-//!   `Emit(Channel, Payload)` is the one event sink.
+//! - `ContractRendererTransport`: the renderer link: one dispatch handle and
+//!   one event sink. `Application_Handle` returns the Tauri handle owning the
+//!   managed runtime; `Emit(Channel, Payload)` is the one event sink.
 //!
 //! ## Limits
 //!
@@ -12,7 +12,6 @@
 
 /// The renderer link: one dispatch handle and one event sink.
 pub trait ContractRendererTransport: Send + Sync {
-
 	/// Tauri handle owning the managed `ApplicationRunTime`; `None` when the
 	/// transport has no Tauri host.
 	fn Application_Handle(&self) -> Option<AppHandle>;
@@ -22,9 +21,8 @@ pub trait ContractRendererTransport: Send + Sync {
 	/// # Errors
 	///
 	/// Returns the transport error text when the event cannot be delivered.
-	fn Emit(&self, Channel:&str, Payload:Value) -> Result<(), String>;
+	fn Emit(&self, Channel: &str, Payload: Value) -> Result<(), String>;
 }
 
 use serde_json::Value;
-
 use tauri::AppHandle;

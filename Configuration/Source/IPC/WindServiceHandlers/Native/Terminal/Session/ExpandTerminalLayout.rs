@@ -13,16 +13,15 @@
 
 /// Expands a stored terminal layout into process details for live terminals.
 pub(crate) fn Fn(
-	Layout:&Value,
+	Layout: &Value,
 
-	Terminals:&BBTreeMap<u64, TerminalStateDTO>,
+	Terminals: &BBTreeMap<u64, TerminalStateDTO>,
 
-	WorkspaceID:&str,
+	WorkspaceID: &str,
 
-	WorkspaceName:&str,
+	WorkspaceName: &str,
 ) -> Value {
-
-	let mut ByLayoutID:BBTreeMap<u64, &TerminalStateDTO> =
+	let mut ByLayoutID: BBTreeMap<u64, &TerminalStateDTO> =
 		BBTreeMap::with_capacity(Terminals.len());
 
 	for Terminal in Terminals.values() {
@@ -33,7 +32,7 @@ pub(crate) fn Fn(
 		}
 	}
 
-	let Resolve = |Entry:&Value| -> Option<Value> {
+	let Resolve = |Entry: &Value| -> Option<Value> {
 		ByLayoutID
 			.get(&match Entry {
 				Value::Number(Number) => Number.as_u64(),
@@ -57,25 +56,21 @@ pub(crate) fn Fn(
 			.map(|Terminal| {
 				TerminalProcessDetails(
 					Terminal,
-
 					true,
-
 					WorkspaceID,
-
 					WorkspaceName,
 				)
 			})
 	};
 
-	let mut ExpandedTabs:Vec<Value> = Vec::new();
+	let mut ExpandedTabs: Vec<Value> = Vec::new();
 
 	if let Some(Tabs) = Layout.get("tabs").and_then(Value::as_array) {
 		for Tab in Tabs {
-			let mut ExpandedTerminals:Vec<Value> = Vec::new();
+			let mut ExpandedTerminals: Vec<Value> = Vec::new();
 
 			if let Some(Entries) =
 				Tab.get("terminals").and_then(Value::as_array)
-
 			{
 				for Entry in Entries {
 					let RelativeSize = Entry
@@ -109,10 +104,9 @@ pub(crate) fn Fn(
 		}
 	}
 
-	let mut ExpandedBackground:Vec<Value> = Vec::new();
+	let mut ExpandedBackground: Vec<Value> = Vec::new();
 
 	if let Some(Background) = Layout.get("background").and_then(Value::as_array)
-
 	{
 		for Entry in Background {
 			if let Some(Details) = Resolve(Entry) {
@@ -127,11 +121,8 @@ pub(crate) fn Fn(
 	})
 }
 
-
 use serde_json::{Value, json};
+use bbtree::unsync::BBTreeMap;
 
 use super::TerminalProcessDetails::Fn as TerminalProcessDetails;
-
 use crate::ApplicationState::DTO::Surface::TerminalStateDTO::SurfaceTerminalStateDTO as TerminalStateDTO;
-
-use bbtree::unsync::BBTreeMap;

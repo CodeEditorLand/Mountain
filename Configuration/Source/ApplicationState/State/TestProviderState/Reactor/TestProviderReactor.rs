@@ -16,20 +16,21 @@ use super::{Command::Command, Snapshot::Snapshot};
 /// publishes a new immutable `Arc<Snapshot>` through `Reactor::Latest`, then
 /// replies so a writer that awaits the reply can immediately observe it.
 pub struct TestProviderReactor {
-
 	/// The test-provider state owned by this actor.
-	State:Snapshot,
+	State: Snapshot,
 
 	/// Latest-value cell shared with the handle's snapshot readers.
-	Snapshot:Latest<Arc<Snapshot>>,
+	Snapshot: Latest<Arc<Snapshot>>,
 }
 
 impl TestProviderReactor {
-
 	/// Creates a reactor owning `Initial` and publishing snapshots to
 	/// `Snapshot`.
-	pub fn new(Initial:Arc<Snapshot>, Snapshot:Latest<Arc<Snapshot>>) -> Self {
-		Self { State:(*Initial).clone(), Snapshot }
+	pub fn new(
+		Initial: Arc<Snapshot>,
+		Snapshot: Latest<Arc<Snapshot>>,
+	) -> Self {
+		Self { State: (*Initial).clone(), Snapshot }
 	}
 
 	/// Publishes a fresh immutable snapshot of the owned state.
@@ -37,12 +38,15 @@ impl TestProviderReactor {
 }
 
 impl Reactor for TestProviderReactor {
-
 	type Command = Command;
 
 	type Event = ();
 
-	fn handle(&mut self, command:Self::Command, _out:&mut Outbox<Self::Event>) {
+	fn handle(
+		&mut self,
+		command: Self::Command,
+		_out: &mut Outbox<Self::Event>,
+	) {
 		match command {
 			Command::InsertController { ControllerID, Controller, reply } => {
 				self.State.Controllers.insert(ControllerID, Controller);
@@ -63,10 +67,13 @@ impl Reactor for TestProviderReactor {
 			Command::UnregisterController { ControllerID, reply } => {
 				self.State.Controllers.remove(&ControllerID);
 
-				self.State.ActiveRuns = std::mem::take(&mut self.State.ActiveRuns)
-					.into_iter()
-					.filter(|(_, Run)| Run.ControllerIdentifier != ControllerID)
-					.collect();
+				self.State.ActiveRuns =
+					std::mem::take(&mut self.State.ActiveRuns)
+						.into_iter()
+						.filter(|(_, Run)| {
+							Run.ControllerIdentifier != ControllerID
+						})
+						.collect();
 
 				self.Publish();
 
@@ -110,7 +117,6 @@ impl Reactor for TestProviderReactor {
 
 			Command::StoreTestResults { RunIdentifier, Results, reply } => {
 				let Stored = match self.State.ActiveRuns.get_mut(&RunIdentifier)
-
 				{
 					Some(TestRunRecord) => {
 						for Result in Results {

@@ -19,19 +19,16 @@
 ///
 /// Propagates any `Err` from the delegate.
 pub async fn Fn(
-	ApplicationHandle:AppHandle,
+	ApplicationHandle: AppHandle,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	crate::IPC::WindServiceHandlers::Native::NativeDialog::ShowOpenDialog::Fn(
 		ApplicationHandle,
-
 		Arguments,
 	)
 	.await
 }
 
 use serde_json::Value;
-
 use tauri::AppHandle;

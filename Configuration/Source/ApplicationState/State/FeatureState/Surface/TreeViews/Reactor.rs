@@ -4,10 +4,10 @@
 //!
 //! - `Command::Command`: the typed write commands accepted by the tree views
 //!   actor. `AddOrUpdate`, `Remove`, `Clear` and `SetVisible` mirror the
-//!   methods of the same name on `TreeViews::SurfaceTreeViews`; `Update` carries a
-//!   caller-supplied mutation that mirrors `BBTreeMap::update` (runs only on an
-//!   existing entry). Every command carries a one-shot reply that completes
-//!   after the new snapshot has been published.
+//!   methods of the same name on `TreeViews::SurfaceTreeViews`; `Update`
+//!   carries a caller-supplied mutation that mirrors `BBTreeMap::update` (runs
+//!   only on an existing entry). Every command carries a one-shot reply that
+//!   completes after the new snapshot has been published.
 //! - `TreeViewsReactor::TreeViewsReactor`: typed `Reactor::Actor::Reactor` that
 //!   solely owns the active tree views table after start. Its initial table is
 //!   the snapshot supplied at spawn time; it never reads or writes another

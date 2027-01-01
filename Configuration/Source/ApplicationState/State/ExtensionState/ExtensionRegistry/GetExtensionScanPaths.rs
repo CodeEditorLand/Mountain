@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ExtensionRegistry::GetExtensionScanPaths: GetExtensionScanPaths
 
 impl ExtensionStateExtensionRegistryRow {
-
 	/// Gets all extension scan paths.
 	///
 	/// Synchronous in both modes. Default mode clones out of the locked vector;
@@ -19,13 +18,15 @@ impl ExtensionStateExtensionRegistryRow {
 	}
 }
 
-use std::{path::PathBuf, sync::{
+use std::{
+	path::PathBuf,
+	sync::{
 		Arc,
 		atomic::{AtomicU32, Ordering as AtomicOrdering},
-	}};
+	},
+};
 
 use parking_lot::Mutex;
-
 use tauri::Wry;
 
 use crate::{

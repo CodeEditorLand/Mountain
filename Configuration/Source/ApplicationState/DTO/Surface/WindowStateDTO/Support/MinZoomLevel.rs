@@ -1,6 +1,6 @@
 //! # LibraryMountain::ApplicationState::DTO::Surface::WindowStateDTO::Support::MinZoomLevel: MinZoomLevel
 
 /// Minimum allowed zoom level
-pub(crate) const Const:f64 = -20.0;
+pub(crate) const Const: f64 = -20.0;
 
 use serde::{Deserialize, Serialize};

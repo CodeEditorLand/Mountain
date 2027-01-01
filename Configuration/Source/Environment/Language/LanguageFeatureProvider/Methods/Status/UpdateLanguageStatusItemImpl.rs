@@ -1,8 +1,8 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Status::UpdateLanguageStatusItemImpl: leaf
 
 impl MountainEnvironment {
-
-	/// Implementation helper for `Registry::ContractRegistryTrait::UpdateLanguageStatusItem`.
+	/// Implementation helper for
+	/// `Registry::ContractRegistryTrait::UpdateLanguageStatusItem`.
 	///
 	/// The extension host assigns its own status-item handles through
 	/// `$setLanguageStatus`, so an update inserts the item when the handle is
@@ -10,9 +10,9 @@ impl MountainEnvironment {
 	pub(crate) async fn UpdateLanguageStatusItemImpl(
 		&self,
 
-		Handle:u32,
+		Handle: u32,
 
-		Item:LanguageStatusItem::DTOLanguageStatusItem,
+		Item: LanguageStatusItem::DTOLanguageStatusItem,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		crate::MainThreadWrite!(
 			self.ApplicationState
@@ -20,7 +20,6 @@ impl MountainEnvironment {
 				.MainThread
 				.Services
 				.LanguageStatusItems,
-
 			Insert(Handle.to_string(), serde_json::to_value(&Item)?)
 		);
 
@@ -47,13 +46,9 @@ use Common::{
 		Registry::ContractRegistryTrait as _,
 	},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

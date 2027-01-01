@@ -18,7 +18,6 @@
 
 /// Answers the `extensions` form.
 pub fn Fn() -> String {
-
 	let State = match super::StateOf() {
 		Ok(Each) => Each,
 
@@ -29,12 +28,11 @@ pub fn Fn() -> String {
 
 	let Count = Scanned.len();
 
-	let mut Sorted:Vec<(String, Value)> = Scanned
+	let mut Sorted: Vec<(String, Value)> = Scanned
 		.into_iter()
 		.map(|(Identifier, Description)| {
 			(
 				Identifier,
-
 				serde_json::to_value(&Description).unwrap_or(Value::Null),
 			)
 		})
@@ -42,15 +40,15 @@ pub fn Fn() -> String {
 
 	Sorted.sort_by(|A, B| A.0.cmp(&B.0));
 
-	let Extensions:serde_json::Map<String, Value> =
+	let Extensions: serde_json::Map<String, Value> =
 		Sorted.into_iter().collect();
 
-	let mut Commands:Vec<String> =
+	let mut Commands: Vec<String> =
 		State.Extension.Registry.GetCommands().keys().cloned().collect();
 
 	Commands.sort();
 
-	let Paths:Vec<String> = State
+	let Paths: Vec<String> = State
 		.Extension
 		.Registry
 		.GetExtensionScanPaths()

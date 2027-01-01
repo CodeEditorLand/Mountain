@@ -10,7 +10,6 @@
 //! - Never returns `Err`; the `Result` matches the async constructor signature.
 
 impl CertificateManagerCertificateManager {
-
 	/// Create a new CertificateManager instance
 	///
 	/// # Arguments
@@ -31,12 +30,12 @@ impl CertificateManagerCertificateManager {
 	/// # Ok(())
 	/// # }
 	/// ```
-	pub async fn new(app_id:&str) -> Result<Self> {
+	pub async fn new(app_id: &str) -> Result<Self> {
 		Ok(Self {
-			app_id:app_id.to_string(),
-			ca_cert:None,
-			ca_key:None,
-			server_certs:Arc::new(BBTreeMap::new()),
+			app_id: app_id.to_string(),
+			ca_cert: None,
+			ca_key: None,
+			server_certs: Arc::new(BBTreeMap::new()),
 		})
 	}
 }
@@ -44,7 +43,6 @@ impl CertificateManagerCertificateManager {
 use std::sync::Arc;
 
 use anyhow::Result;
-
 use bbtree::BBTreeMap;
 
 use super::super::CertificateManagerCertificateManager;

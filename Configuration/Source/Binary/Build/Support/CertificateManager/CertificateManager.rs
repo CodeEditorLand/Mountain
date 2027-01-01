@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `CertificateManagerCertificateManager`: manages a root CA certificate and generates self-signed server
-//!   certificates; methods and associated constants live in the `Lifecycle`,
-//!   `Server`, `Encoding`, `Validity`, `Keyring` and `Policy` categories.
+//! - `CertificateManagerCertificateManager`: manages a root CA certificate and
+//!   generates self-signed server certificates; methods and associated
+//!   constants live in the `Lifecycle`, `Server`, `Encoding`, `Validity`,
+//!   `Keyring` and `Policy` categories.
 //! - `MUST NOT` log or expose private keys.
 //!
 //! ## Limits
@@ -39,18 +40,17 @@ mod Test;
 /// Manages a root CA certificate and generates server certificates as needed.
 /// The CA certificate is persisted in the OS keyring for security.
 pub struct CertificateManagerCertificateManager {
-
 	/// Application identifier for keyring storage
-	app_id:String,
+	app_id: String,
 
 	/// CA certificate PEM (cached from keyring)
-	ca_cert:Option<Vec<u8>>,
+	ca_cert: Option<Vec<u8>>,
 
 	/// CA private key PEM (cached from keyring)
-	ca_key:Option<Vec<u8>>,
+	ca_key: Option<Vec<u8>>,
 
 	/// Cached server certificates (hostname -> cert data)
-	server_certs:Arc<BBTreeMap<String, ServerCertData>>,
+	server_certs: Arc<BBTreeMap<String, ServerCertData>>,
 }
 
 use std::sync::Arc;

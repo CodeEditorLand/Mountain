@@ -22,8 +22,7 @@
 ///
 /// Returns a message when the payload is neither a string, a byte array nor a
 /// `{ buffer }` object.
-pub fn Fn(Content:&Value) -> Result<Vec<u8>, String> {
-
+pub fn Fn(Content: &Value) -> Result<Vec<u8>, String> {
 	if let Some(S) = Content.as_str() {
 		return Ok(S.as_bytes().to_vec());
 	}
@@ -74,5 +73,4 @@ pub fn Fn(Content:&Value) -> Result<Vec<u8>, String> {
 }
 
 use base64::Engine as _;
-
 use serde_json::Value;

@@ -24,47 +24,46 @@ use super::Failure::Failure;
 /// Aggregated native IPC observation counters and retained details.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Report {
-
 	/// Cumulative observations recorded in the routing ledger.
-	pub total:u64,
+	pub total: u64,
 
 	/// Normally delivered observations in the routing ledger.
-	pub delivered:u64,
+	pub delivered: u64,
 
 	/// Degraded observations in the routing ledger.
-	pub degraded:u64,
+	pub degraded: u64,
 
 	/// Failed observations in the routing ledger.
-	pub failed:u64,
+	pub failed: u64,
 
 	/// Structured gap observations in the routing ledger.
-	pub gaps:u64,
+	pub gaps: u64,
 
 	/// Endpoints evicted from the bounded routing ledger.
-	pub evicted:u64,
+	pub evicted: u64,
 
 	/// Native observations classified as notifications.
-	pub notifications:u64,
+	pub notifications: u64,
 
 	/// Explicit, intentional native discards (for example Shim swallow-rule
 	/// telemetry drops) recorded with command and static rule reason.
-	pub discards:u64,
+	pub discards: u64,
 
 	/// Explicit-discard ring entries evicted at capacity.
-	pub discard_evicted:u64,
+	pub discard_evicted: u64,
 
 	/// Retained explicit-discard entries, oldest first (bounded to 64).
-	pub discard_gaps:Vec<GapEntry>,
+	pub discard_gaps: Vec<GapEntry>,
 
 	/// Cumulative records in the native failure gap ring.
-	pub failure_gaps:u64,
+	pub failure_gaps: u64,
 
 	/// Native failure gap ring entries evicted at capacity.
-	pub failure_evicted:u64,
+	pub failure_evicted: u64,
 
 	/// Retained per-endpoint statistics, sorted by endpoint name.
-	pub endpoints:Vec<(String, EndpointStats)>,
+	pub endpoints: Vec<(String, EndpointStats)>,
 
 	/// Retained recent failures, oldest first (bounded to 64).
-	pub failures:Vec<Failure>,
+	pub failures: Vec<Failure>,
 }

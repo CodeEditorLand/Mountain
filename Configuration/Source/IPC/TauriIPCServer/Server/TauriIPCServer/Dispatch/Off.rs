@@ -1,5 +1,4 @@
 impl ServerTauriIPCServer {
-
 	/// Removes `callback` from the listeners registered for `channel` by
 	/// pointer identity, and drops the channel entry when it becomes empty.
 	///
@@ -9,9 +8,9 @@ impl ServerTauriIPCServer {
 	pub fn off(
 		&self,
 
-		channel:&str,
+		channel: &str,
 
-		callback:&ListenerCallback,
+		callback: &ListenerCallback,
 	) -> Result<(), String> {
 		let Empty = self.listeners.update(channel, |_, channel_listeners| {
 			channel_listeners.retain(|cb| {
@@ -35,9 +34,7 @@ impl ServerTauriIPCServer {
 
 		dev_log!(
 			"ipc",
-
 			"[TauriIPCServer] Listener removed from channel: {}",
-
 			channel
 		);
 

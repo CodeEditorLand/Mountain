@@ -6,15 +6,13 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
-
 use bbtree::unsync::BBTreeSet;
-
 use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
 
 use super::{Command::Command, WorkingCopyReactor::WorkingCopyReactor};
 
 /// Bounded capacity of the working-copy actor's command mailbox.
-pub(super) const CommandCapacity:usize = 64;
+pub(super) const CommandCapacity: usize = 64;
 
 /// Cheaply cloneable handle to the dirty working-copy reactor.
 ///
@@ -24,21 +22,19 @@ pub(super) const CommandCapacity:usize = 64;
 /// immutable `Arc<BBTreeSet<String>>` snapshot.
 #[derive(Clone)]
 pub struct Handle {
-
 	/// Latest immutable snapshot of the dirty-URI set.
-	Snapshot:Latest<Arc<BBTreeSet<String>>>,
+	Snapshot: Latest<Arc<BBTreeSet<String>>>,
 
 	/// Handle to the lazily started actor. Shared across clones through `Arc`
 	/// so concurrent first writes initialize it exactly once.
-	Actor:Arc<OnceCell<ReactorHandle<Command>>>,
+	Actor: Arc<OnceCell<ReactorHandle<Command>>>,
 
 	/// Async gate that orders write requests issued through this handle (and
 	/// its clones). Never taken by readers.
-	WriteGate:Arc<AsyncMutex<()>>,
+	WriteGate: Arc<AsyncMutex<()>>,
 }
 
 impl Handle {
-
 	/// Creates a handle whose snapshot is an empty dirty-URI set.
 	///
 	/// Does not spawn a task, so it is safe to call outside a Tokio runtime
@@ -46,11 +42,11 @@ impl Handle {
 	/// actor starts lazily on the first async write.
 	pub fn new() -> Self {
 		Self {
-			Snapshot:Latest::new(Arc::new(BBTreeSet::new())),
+			Snapshot: Latest::new(Arc::new(BBTreeSet::new())),
 
-			Actor:Arc::new(OnceCell::new()),
+			Actor: Arc::new(OnceCell::new()),
 
-			WriteGate:Arc::new(AsyncMutex::new(())),
+			WriteGate: Arc::new(AsyncMutex::new(())),
 		}
 	}
 
@@ -62,10 +58,10 @@ impl Handle {
 	}
 
 	/// Whether the latest snapshot contains `uri`.
-	pub fn contains(&self, uri:&str) -> bool {
+	pub fn contains(&self, uri: &str) -> bool {
 		let Snapshot = self.Snapshot.borrow();
 
-		let Set:&BBTreeSet<String> = &**Snapshot;
+		let Set: &BBTreeSet<String> = &**Snapshot;
 
 		Set.contains(uri)
 	}
@@ -74,7 +70,7 @@ impl Handle {
 	pub fn len(&self) -> usize {
 		let Snapshot = self.Snapshot.borrow();
 
-		let Set:&BBTreeSet<String> = &**Snapshot;
+		let Set: &BBTreeSet<String> = &**Snapshot;
 
 		Set.len()
 	}
@@ -83,14 +79,14 @@ impl Handle {
 	pub fn is_empty(&self) -> bool {
 		let Snapshot = self.Snapshot.borrow();
 
-		let Set:&BBTreeSet<String> = &**Snapshot;
+		let Set: &BBTreeSet<String> = &**Snapshot;
 
 		Set.is_empty()
 	}
 
 	/// Marks `uri` dirty or clean through the owning actor and awaits the
 	/// reply sent after the new snapshot is published.
-	pub async fn set_dirty(&self, uri:&str, dirty:bool) {
+	pub async fn set_dirty(&self, uri: &str, dirty: bool) {
 		let _Gate = self.WriteGate.lock().await;
 
 		let Actor = self.Actor().await;
@@ -98,14 +94,16 @@ impl Handle {
 		let (Reply, Applied) = oneshot::channel();
 
 		if Actor
-			.send(Command::SetDirty { uri:uri.to_owned(), dirty, reply:Reply })
+			.send(Command::SetDirty {
+				uri: uri.to_owned(),
+				dirty,
+				reply: Reply,
+			})
 			.await
 			.is_err()
-
 		{
 			dev_log!(
 				"workingcopy",
-
 				"warn: [WorkingCopyState] Working-copy reactor is not \
 				 accepting commands; set-dirty skipped"
 			);
@@ -128,10 +126,8 @@ impl Handle {
 
 					let (Actor, _Task) = spawn(
 						WorkingCopyReactor::new(Initial, self.Snapshot.clone()),
-
 						CommandCapacity,
-
-						|_Event:()| {},
+						|_Event: ()| {},
 					);
 
 					Actor

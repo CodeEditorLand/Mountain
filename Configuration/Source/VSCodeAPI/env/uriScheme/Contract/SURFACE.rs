@@ -1,4 +1,4 @@
 //! # VSCodeAPI::env::uriScheme::Contract::SURFACE: tile constant
 
 /// Matched VS Code surface.
-pub const Const:&str = "VSCodeAPI/env/uriScheme";
+pub const Const: &str = "VSCodeAPI/env/uriScheme";

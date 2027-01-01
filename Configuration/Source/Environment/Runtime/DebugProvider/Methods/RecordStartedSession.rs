@@ -2,17 +2,16 @@
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl MountainEnvironment {
-
 	/// Records the session metadata in MainThread state and focuses the new
 	/// session.
 	pub(crate) fn RecordStartedSession(
 		&self,
 
-		SessionID:&str,
+		SessionID: &str,
 
-		FolderURI:Option<&Url>,
+		FolderURI: Option<&Url>,
 
-		Configuration:&Value,
+		Configuration: &Value,
 	) {
 		let TrackedType = self
 			.ApplicationState
@@ -58,10 +57,8 @@ impl MountainEnvironment {
 
 		crate::MainThreadWriteSync!(
 			self.ApplicationState.Feature.MainThread.Services.DebugSessions,
-
 			Merge(
 				SessionID.to_string(),
-
 				json!({
 					"configuration": Existing
 				.as_ref()
@@ -89,17 +86,16 @@ impl MountainEnvironment {
 /// focuses the new session through the session reactor.
 #[cfg(feature = "ReactorDebug")]
 impl MountainEnvironment {
-
 	/// Records the session metadata in MainThread state and focuses the new
 	/// session.
 	pub(crate) async fn RecordStartedSession(
 		&self,
 
-		SessionID:&str,
+		SessionID: &str,
 
-		FolderURI:Option<&Url>,
+		FolderURI: Option<&Url>,
 
-		Configuration:&Value,
+		Configuration: &Value,
 	) {
 		let TrackedType = self
 			.ApplicationState
@@ -146,10 +142,8 @@ impl MountainEnvironment {
 
 		crate::MainThreadWrite!(
 			self.ApplicationState.Feature.MainThread.Services.DebugSessions,
-
 			Merge(
 				SessionID.to_string(),
-
 				json!({
 					"configuration": Existing
 				.as_ref()
@@ -183,20 +177,15 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
 
 use super::super::{
 	super::super::MountainEnvironment::MountainEnvironment,
 	Helpers::NowMillis::Fn as NowMillis,
 };
-
 use crate::{
 	ApplicationState::State::{
 		ApplicationState::StateApplicationState as ApplicationState,

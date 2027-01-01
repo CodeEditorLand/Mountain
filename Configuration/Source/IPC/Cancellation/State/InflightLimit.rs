@@ -26,15 +26,15 @@
 /// lost settle (a panic between dispatch and return) cannot grow the table
 /// without bound. On overflow the table is cleared with a warning - in-flight
 /// requests lose their cancel binding but the IPC server keeps serving.
-pub(in crate::IPC::Cancellation) const Const:usize = 4096;
+pub(in crate::IPC::Cancellation) const Const: usize = 4096;
 
 /// Age beyond which an in-flight entry is considered stale (a lost settle)
 /// and reclaimed before any live entry under `ReactorBestEffort`.
 #[cfg(feature = "ReactorBestEffort")]
-pub(in crate::IPC::Cancellation) const StaleAfter:std::time::Duration =
+pub(in crate::IPC::Cancellation) const StaleAfter: std::time::Duration =
 	std::time::Duration::from_secs(300);
 
 /// Maximum gap entries retained by the cancellation diagnostics ring under
 /// `ReactorBestEffort`.
 #[cfg(feature = "ReactorBestEffort")]
-pub(in crate::IPC::Cancellation) const GapCapacity:usize = 64;
+pub(in crate::IPC::Cancellation) const GapCapacity: usize = 64;

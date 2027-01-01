@@ -32,11 +32,10 @@
 /// Returns `workspaces:removeFolder requires uri as first argument` when
 /// argument 0 is missing or not a string.
 pub async fn Fn(
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	let URIStr = Arguments
 		.first()
 		.and_then(|V| V.as_str())

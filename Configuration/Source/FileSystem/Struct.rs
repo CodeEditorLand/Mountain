@@ -15,9 +15,8 @@
 #[derive(Clone)]
 /// Native read-only tree-view provider for the workspace file explorer.
 pub struct MountainFileSystem {
-
 	/// Tauri app handle used to reach the application runtime.
-	AppicationHandle:AppHandle,
+	AppicationHandle: AppHandle,
 }
 
 pub mod CreateTreeItemDTO;

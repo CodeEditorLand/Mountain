@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(<AppHandle>, <CLIGotoTargetRow>) -> Result<(), String>`: emits
-//!   `sky://command/execute` for `_workbench.open` with the file's URI components
-//!   and `[-1, { preserveFocus, selection }]`; the selection is
-//!   `{ startLineNumber, startColumn }` when the spec named a line and only
+//!   `sky://command/execute` for `_workbench.open` with the file's URI
+//!   components and `[-1, { preserveFocus, selection }]`; the selection is `{
+//!   startLineNumber, startColumn }` when the spec named a line and only
 //!   `preserveFocus` otherwise (the same options VS Code's goto-line window
 //!   request builds).
 //!
@@ -15,25 +15,26 @@
 
 /// Emits `_workbench.open` at the target's line/character.
 pub(super) fn Fn(
-	AppHandle:&AppHandle,
+	AppHandle: &AppHandle,
 
-	Target:&crate::CLI::GotoTarget::CLIGotoTargetRow,
+	Target: &crate::CLI::GotoTarget::CLIGotoTargetRow,
 ) -> Result<(), String> {
-
 	let URI = crate::VSCode::base::common::uri::URI::file::Fn(
 		Target.Path.to_string_lossy(),
 	);
 
 	let Options = match Target.Line {
-		Some(Line) => json!({
-			"preserveFocus": false,
+		Some(Line) => {
+			json!({
+				"preserveFocus": false,
 
-			"selection": {
-				"startColumn": Target.Character.unwrap_or(1),
+				"selection": {
+					"startColumn": Target.Character.unwrap_or(1),
 
-				"startLineNumber": Line,
-			},
-		}),
+					"startLineNumber": Line,
+				},
+			})
+		},
 
 		None => json!({ "preserveFocus": false }),
 	};
@@ -42,7 +43,6 @@ pub(super) fn Fn(
 }
 
 use serde_json::json;
-
 use tauri::AppHandle;
 
 use super::EmitCommand;

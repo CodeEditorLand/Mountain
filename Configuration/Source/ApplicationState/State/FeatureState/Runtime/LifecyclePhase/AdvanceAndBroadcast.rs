@@ -2,19 +2,18 @@
 
 #[cfg(not(feature = "ReactorLifecycle"))]
 impl RuntimeLifecyclePhaseRow {
-
 	/// Advance the phase and emit a `sky://lifecycle/phaseChanged` Tauri
 	/// event so the workbench (subscribed via
 	/// `TauriChannel("lifecycle").listen("onDidChangePhase")`) can gate
 	/// long-running services (extension discovery, telemetry, heavy
 	/// providers) until the editor is fully restored. Mirrors VS Code's
 	/// `ILifecycleService.onDidChangePhase` signal.
-	pub fn AdvanceAndBroadcast<R:tauri::Runtime>(
+	pub fn AdvanceAndBroadcast<R: tauri::Runtime>(
 		&self,
 
-		NewPhase:Phase,
+		NewPhase: Phase,
 
-		ApplicationHandle:&tauri::AppHandle<R>,
+		ApplicationHandle: &tauri::AppHandle<R>,
 	) {
 		// `LogSkyEmit` carries the `tauri::Emitter` trait import internally.
 		let Previous = self.GetPhase();
@@ -29,9 +28,7 @@ impl RuntimeLifecyclePhaseRow {
 
 		match LogSkyEmit(
 			ApplicationHandle,
-
 			SkyEvent::Enum::LifecyclePhaseChanged.AsStr(),
-
 			serde_json::json!({
 				"label": Label,
 				"phase": NewPhase,
@@ -43,7 +40,6 @@ impl RuntimeLifecyclePhaseRow {
 			Err(Error) => {
 				dev_log!(
 					"lifecycle",
-
 					"warn: [LifecyclePhaseState] sky://lifecycle/phaseChanged \
 					 emit failed: {}",
 					Error
@@ -55,7 +51,6 @@ impl RuntimeLifecyclePhaseRow {
 
 #[cfg(feature = "ReactorLifecycle")]
 impl RuntimeLifecyclePhaseRow {
-
 	/// Advance the phase and emit a `sky://lifecycle/phaseChanged` Tauri
 	/// event so the workbench (subscribed via
 	/// `TauriChannel("lifecycle").listen("onDidChangePhase")`) can gate
@@ -70,12 +65,12 @@ impl RuntimeLifecyclePhaseRow {
 	/// transition. It emits only when the actor actually advanced, using the
 	/// `previous` phase returned by the actor. The default mode signature is
 	/// synchronous.
-	pub async fn AdvanceAndBroadcast<R:tauri::Runtime>(
+	pub async fn AdvanceAndBroadcast<R: tauri::Runtime>(
 		&self,
 
-		NewPhase:Phase,
+		NewPhase: Phase,
 
-		ApplicationHandle:&tauri::AppHandle<R>,
+		ApplicationHandle: &tauri::AppHandle<R>,
 	) {
 		let Some(Transition) = self.Handle.Advance(NewPhase).await else {
 			return;
@@ -87,9 +82,7 @@ impl RuntimeLifecyclePhaseRow {
 
 		match LogSkyEmit(
 			ApplicationHandle,
-
 			SkyEvent::Enum::LifecyclePhaseChanged.AsStr(),
-
 			serde_json::json!({
 				"label": Label,
 				"phase": NewPhase,
@@ -101,7 +94,6 @@ impl RuntimeLifecyclePhaseRow {
 			Err(Error) => {
 				dev_log!(
 					"lifecycle",
-
 					"warn: [LifecyclePhaseState] sky://lifecycle/phaseChanged \
 					 emit failed: {}",
 					Error
@@ -114,9 +106,7 @@ impl RuntimeLifecyclePhaseRow {
 use std::sync::Arc;
 
 use parking_lot::Mutex;
-
 use tokio::sync::Notify;
-
 use Common::IPC::SkyEvent;
 
 use crate::{

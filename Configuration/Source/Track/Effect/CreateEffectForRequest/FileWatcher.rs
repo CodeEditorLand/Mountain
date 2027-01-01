@@ -15,8 +15,8 @@
 //!   ignoreChangeEvents?, ignoreDeleteEvents?, filter? }`; it allocates a
 //!   process-unique `watch-<n>` handle and registers it through
 //!   `MountainEnvironment::RegisterFilteredWatcher` (which delegates to
-//!   `Common::FileSystem::Watcher::ContractWatcher` and records the per-handle ignore
-//!   flags), returning the handle string.
+//!   `Common::FileSystem::Watcher::ContractWatcher` and records the per-handle
+//!   ignore flags), returning the handle string.
 //! - `Register`, `Watch` and `watch` MUST carry the `ignoreCreateEvents` /
 //!   `ignoreChangeEvents` / `ignoreDeleteEvents` flags from the options object,
 //!   and `watch` MUST also map the correlated `filter` bitmask
@@ -37,9 +37,9 @@
 //!   report an OS-level failure that happened after registration.
 //! - For `file:`/bare paths, `watch` registers under the session-stable handle
 //!   `fs-event-<session>` and `unwatch` removes the same handle; both delegate
-//!   to `Common::FileSystem::Watcher::ContractWatcher`. Provider schemes go through the
-//!   `Bridge::Watch::Watch::Fn`/`Bridge::Watch::Unwatch::Fn` table instead (see
-//!   the provider-scheme contract above).
+//!   to `Common::FileSystem::Watcher::ContractWatcher`. Provider schemes go
+//!   through the `Bridge::Watch::Watch::Fn`/`Bridge::Watch::Unwatch::Fn` table
+//!   instead (see the provider-scheme contract above).
 //! - The vanilla extension host filters `ignore*Events` locally and does not
 //!   transmit them through uncorrelated `$watch`; Mountain carries them when a
 //!   caller supplies the flags explicitly (legacy `Watch`/`Register`, a

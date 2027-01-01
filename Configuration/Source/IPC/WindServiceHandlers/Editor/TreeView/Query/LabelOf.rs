@@ -1,8 +1,7 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Editor::TreeView::Query::LabelOf: tree child lookup helper
 
 /// Reads a tree item's label, accepting a string or a `{label}` object.
-pub(super) fn Fn(Item:&Value) -> String {
-
+pub(super) fn Fn(Item: &Value) -> String {
 	match Item.get("label") {
 		Some(Value::String(Text)) => Text.clone(),
 

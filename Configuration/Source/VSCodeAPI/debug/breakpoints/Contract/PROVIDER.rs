@@ -1,4 +1,4 @@
 //! # VSCodeAPI::debug::breakpoints::Contract::PROVIDER: tile constant
 
 /// The provider symbol the read instruction targets.
-pub const Const:&str = "Debug:GetBreakpoints";
+pub const Const: &str = "Debug:GetBreakpoints";

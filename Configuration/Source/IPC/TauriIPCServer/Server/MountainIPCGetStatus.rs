@@ -15,13 +15,12 @@
 /// connection-status lock is poisoned.
 #[tauri::command]
 pub async fn mountain_ipc_get_status(
-	app_handle:tauri::AppHandle,
+	app_handle: tauri::AppHandle,
 ) -> Result<ConnectionStatus, String> {
-
 	match app_handle.try_state::<TauriIPCServer>() {
 		Some(ipc_server) => {
 			Ok(ConnectionStatus {
-				connected:M!(ipc_server.GetConnectionStatus()
+				connected: M!(ipc_server.GetConnectionStatus()
 
 				|> Context("Failed to get connection status"))?,
 			})
@@ -31,26 +30,25 @@ pub async fn mountain_ipc_get_status(
 	}
 }
 
-use std::{io::{Read, Write}, sync::{
+use std::{
+	io::{Read, Write},
+	sync::{
 		Arc,
 		Mutex,
 		atomic::{AtomicBool, AtomicU64, Ordering},
-	}, time::Duration};
+	},
+	time::Duration,
+};
 
 use base64::{Engine, engine::general_purpose};
-
 use flate2::{Compression, read::GzDecoder, write::GzEncoder};
-
 use ring::{
 	aead::{self, AES_256_GCM, LessSafeKey, UnboundKey},
 	hmac,
 	rand::{SecureRandom, SystemRandom},
 };
-
 use serde::{Deserialize, Serialize};
-
 use tauri::{AppHandle, Emitter, Manager};
-
 use tokio::{
 	sync::{Mutex as AsyncMutex, RwLock, Semaphore},
 	time::timeout,
@@ -63,4 +61,3 @@ use crate::{
 	},
 	dev_log,
 };
-

@@ -3,9 +3,8 @@
 /// The URIs the stock renderer's `getWorkspaceUris()` trusts as one decision:
 /// every workspace folder URI and, when present, the saved workspace
 /// configuration file URI. Empty when no workspace is open.
-pub(crate) fn Fn(Environment:&MountainEnvironment) -> Vec<String> {
-
-	let mut Out:Vec<String> = Environment
+pub(crate) fn Fn(Environment: &MountainEnvironment) -> Vec<String> {
+	let mut Out: Vec<String> = Environment
 		.ApplicationState
 		.Workspace
 		.GetWorkSpaceFolders()
@@ -13,7 +12,9 @@ pub(crate) fn Fn(Environment:&MountainEnvironment) -> Vec<String> {
 		.map(|Folder| Folder.URI.to_string())
 		.collect();
 
-	if let Some(Path) = Environment.ApplicationState.Workspace.GetConfigurationPath() {
+	if let Some(Path) =
+		Environment.ApplicationState.Workspace.GetConfigurationPath()
+	{
 		if let Ok(URI) = url::Url::from_file_path(&Path) {
 			Out.push(URI.to_string());
 		}
@@ -21,7 +22,6 @@ pub(crate) fn Fn(Environment:&MountainEnvironment) -> Vec<String> {
 
 	Out
 }
-
 
 use std::{path::PathBuf, sync::{
 		Arc,

@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - Declares the anomaly discriminator for `HealthIssue::HealthHealthIssueRow`:
-//!   `HighLatency`, `MemoryPressure`, `ConnectionLoss`, `QueueOverflow`,
-//!   `SecurityViolation` and `PerformanceDegradation`.
+//! - Declares the anomaly discriminator for
+//!   `HealthIssue::HealthHealthIssueRow`: `HighLatency`, `MemoryPressure`,
+//!   `ConnectionLoss`, `QueueOverflow`, `SecurityViolation` and
+//!   `PerformanceDegradation`.
 //!
 //! ## Limits
 //!
@@ -14,7 +15,6 @@
 /// Kind of anomaly detected during a health check.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum HealthHealthIssueType {
-
 	/// Average processing latency exceeded the check threshold.
 	HighLatency,
 

@@ -6,7 +6,6 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
-
 use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
 
 use super::{
@@ -15,14 +14,13 @@ use super::{
 	StartOutcome::ReactorStartOutcome as StartOutcome,
 	TerminalRegistryReactor::TerminalRegistryReactor,
 };
-
 use crate::ApplicationState::{
 	DTO::Surface::TerminalStateDTO::SurfaceTerminalStateDTO as TerminalStateDTO,
 	State::FeatureState::Surface::Terminals::AutoReplyRule::TerminalsAutoReplyRule as AutoReplyRule,
 };
 
 /// Bounded capacity of the terminal registry actor's command mailbox.
-pub(super) const CommandCapacity:usize = 64;
+pub(super) const CommandCapacity: usize = 64;
 
 /// Cheaply cloneable handle to the terminal registry reactor.
 ///
@@ -32,21 +30,19 @@ pub(super) const CommandCapacity:usize = 64;
 /// immutable `Arc<Snapshot>`.
 #[derive(Clone)]
 pub struct Handle {
-
 	/// Latest immutable snapshot of the terminal registry.
-	Snapshot:Latest<Arc<Snapshot>>,
+	Snapshot: Latest<Arc<Snapshot>>,
 
 	/// Handle to the lazily started actor. Shared across clones through `Arc`
 	/// so concurrent first writes initialize it exactly once.
-	Actor:Arc<OnceCell<ReactorHandle<Command>>>,
+	Actor: Arc<OnceCell<ReactorHandle<Command>>>,
 
 	/// Async gate that orders write commands issued through this handle (and
 	/// its clones). Never taken by readers.
-	WriteGate:Arc<AsyncMutex<()>>,
+	WriteGate: Arc<AsyncMutex<()>>,
 }
 
 impl Handle {
-
 	/// Creates a handle whose snapshot is an empty registry with the
 	/// identifier counter at 1.
 	///
@@ -55,11 +51,11 @@ impl Handle {
 	/// actor starts lazily on the first async write.
 	pub fn new() -> Self {
 		Self {
-			Snapshot:Latest::new(Arc::new(Snapshot::new())),
+			Snapshot: Latest::new(Arc::new(Snapshot::new())),
 
-			Actor:Arc::new(OnceCell::new()),
+			Actor: Arc::new(OnceCell::new()),
 
-			WriteGate:Arc::new(AsyncMutex::new(())),
+			WriteGate: Arc::new(AsyncMutex::new(())),
 		}
 	}
 
@@ -67,11 +63,11 @@ impl Handle {
 	///
 	/// No mutex is taken and the registry is not cloned; the closure borrows
 	/// the snapshot directly for its duration.
-	pub fn Read<R>(&self, Access:impl FnOnce(&Snapshot) -> R) -> R {
+	pub fn Read<R>(&self, Access: impl FnOnce(&Snapshot) -> R) -> R {
 		let Snapshot = self.Snapshot.borrow();
 
 		Access({
-			let Eliminated:&Snapshot = &**Snapshot;
+			let Eliminated: &Snapshot = &**Snapshot;
 
 			Eliminated
 		})
@@ -85,7 +81,7 @@ impl Handle {
 	}
 
 	/// Inserts or replaces a terminal through the owning actor.
-	pub async fn AddOrUpdate(&self, id:u64, terminal:TerminalStateDTO) {
+	pub async fn AddOrUpdate(&self, id: u64, terminal: TerminalStateDTO) {
 		let _ = self
 			.Dispatch(|reply| Command::AddOrUpdate { id, terminal, reply })
 			.await;
@@ -93,7 +89,7 @@ impl Handle {
 
 	/// Removes a terminal through the owning actor, returning the removed
 	/// shared handle when it existed.
-	pub async fn Remove(&self, id:u64) -> Option<Arc<TerminalStateDTO>> {
+	pub async fn Remove(&self, id: u64) -> Option<Arc<TerminalStateDTO>> {
 		self.Dispatch(|reply| Command::Remove { id, reply }).await.flatten()
 	}
 
@@ -113,21 +109,21 @@ impl Handle {
 	}
 
 	/// Records a revived old-id to new-id mapping through the owning actor.
-	pub async fn InsertRevivedID(&self, old:u64, new:u64) {
+	pub async fn InsertRevivedID(&self, old: u64, new: u64) {
 		let _ = self
 			.Dispatch(|reply| Command::InsertRevivedID { old, new, reply })
 			.await;
 	}
 
 	/// Pops a revived mapping through the owning actor.
-	pub async fn PopRevivedID(&self, old:u64) -> Option<u64> {
+	pub async fn PopRevivedID(&self, old: u64) -> Option<u64> {
 		self.Dispatch(|reply| Command::PopRevivedID { old, reply })
 			.await
 			.flatten()
 	}
 
 	/// Installs an auto-reply rule through the owning actor.
-	pub async fn InstallAutoReply(&self, rule:AutoReplyRule) {
+	pub async fn InstallAutoReply(&self, rule: AutoReplyRule) {
 		let _ = self
 			.Dispatch(|reply| Command::InstallAutoReply { rule, reply })
 			.await;
@@ -140,7 +136,7 @@ impl Handle {
 	}
 
 	/// Sets an existing terminal's title; reports whether it existed.
-	pub async fn UpdateTitle(&self, id:u64, title:String) -> bool {
+	pub async fn UpdateTitle(&self, id: u64, title: String) -> bool {
 		self.Dispatch(|reply| Command::UpdateTitle { id, title, reply })
 			.await
 			.unwrap_or(false)
@@ -150,9 +146,9 @@ impl Handle {
 	pub async fn UpdateShellType(
 		&self,
 
-		id:u64,
+		id: u64,
 
-		shell_type:Option<String>,
+		shell_type: Option<String>,
 	) -> bool {
 		self.Dispatch(|reply| {
 			Command::UpdateShellType { id, shell_type, reply }
@@ -163,19 +159,19 @@ impl Handle {
 
 	/// Sets an existing terminal's working directory; reports whether it
 	/// existed.
-	pub async fn UpdateCWD(&self, id:u64, cwd:Option<PathBuf>) -> bool {
+	pub async fn UpdateCWD(&self, id: u64, cwd: Option<PathBuf>) -> bool {
 		self.Dispatch(|reply| Command::UpdateCWD { id, cwd, reply })
 			.await
 			.unwrap_or(false)
 	}
 
 	/// Marks a terminal started and returns its identity plus replay bytes.
-	pub async fn Start(&self, id:u64) -> Option<StartOutcome> {
+	pub async fn Start(&self, id: u64) -> Option<StartOutcome> {
 		self.Dispatch(|reply| Command::Start { id, reply }).await.flatten()
 	}
 
 	/// Appends a pre-start output chunk or reports the started bit.
-	pub async fn AppendOutput(&self, id:u64, chunk:Vec<u8>) -> Option<bool> {
+	pub async fn AppendOutput(&self, id: u64, chunk: Vec<u8>) -> Option<bool> {
 		self.Dispatch(|reply| Command::AppendOutput { id, chunk, reply })
 			.await
 			.flatten()
@@ -189,7 +185,7 @@ impl Handle {
 	async fn Dispatch<R>(
 		&self,
 
-		Build:impl FnOnce(oneshot::Sender<R>) -> Command,
+		Build: impl FnOnce(oneshot::Sender<R>) -> Command,
 	) -> Option<R>
 	where
 		R: Send + 'static, {
@@ -202,7 +198,6 @@ impl Handle {
 		if Actor.send(Build(Reply)).await.is_err() {
 			dev_log!(
 				"terminal",
-
 				"warn: [TerminalState] Terminal registry reactor is not \
 				 accepting commands; write skipped"
 			);
@@ -226,13 +221,10 @@ impl Handle {
 					let (Actor, _Task) = spawn(
 						TerminalRegistryReactor::new(
 							Initial,
-
 							self.Snapshot.clone(),
 						),
-
 						CommandCapacity,
-
-						|_Event:()| {},
+						|_Event: ()| {},
 					);
 
 					Actor

@@ -5,7 +5,7 @@
 /// itself (not through `RegisterAuthenticationProvider`), so Mountain
 /// synthesizes the same fake session its `LanguageModelAccessAuthProvider`
 /// creates instead of reverse-calling the extension host.
-pub(crate) fn Fn(ProviderID:&str) -> bool { ProviderID.starts_with("__") }
+pub(crate) fn Fn(ProviderID: &str) -> bool { ProviderID.starts_with("__") }
 
 use std::sync::Arc;
 

@@ -9,12 +9,9 @@
 /// Immutable language-provider cancellation snapshot.
 #[derive(Clone)]
 pub struct Snapshot {
-
 	/// Pending cancellation senders keyed by renderer request id.
-	pub Cancellations:BBTreeMap<String, watch::Sender<bool>>,
+	pub Cancellations: BBTreeMap<String, watch::Sender<bool>>,
 }
 
-
 use tokio::sync::watch;
-
 use bbtree::unsync::BBTreeMap;

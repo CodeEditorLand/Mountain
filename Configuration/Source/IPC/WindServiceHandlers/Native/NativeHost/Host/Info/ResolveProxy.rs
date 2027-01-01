@@ -25,11 +25,10 @@
 /// Resolves the proxy for argument 0 from the process environment.
 ///
 /// Always returns `Ok` with a PAC string or `"DIRECT"`.
-pub fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-
+pub fn Fn(Arguments: Vec<Value>) -> Result<Value, String> {
 	let URL = M!(Arguments |> Key(0) |> Texted |> Or(""));
 
-	let Env:BBTreeMap<String, String> =
+	let Env: BBTreeMap<String, String> =
 		Hosted::Environment::Read::Vars().into_iter().collect();
 
 	Ok(json!(crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc::Proxy::Env_Proxy::Fn(&URL, &Env)))
@@ -41,12 +40,10 @@ mod Test {
 
 	#[test]
 	fn HTTPS_Uses_HTTPS_Variable_And_Strips_Scheme() {
-		let Env:BBTreeMap<String, String> = [
+		let Env: BBTreeMap<String, String> = [
 			("HTTP_PROXY".to_string(), "http://10.0.0.1:3128".to_string()),
-
 			(
 				"HTTPS_PROXY".to_string(),
-
 				"http://user:secret@10.0.0.2:8443/".to_string(),
 			),
 		]
@@ -55,36 +52,32 @@ mod Test {
 
 		assert_eq!(
 			Env_Proxy("https://example.com/path", &Env),
-
 			"PROXY 10.0.0.2:8443"
 		);
 
 		assert_eq!(
 			Env_Proxy("http://example.com", &Env),
-
 			"PROXY 10.0.0.1:3128"
 		);
 	}
 
 	#[test]
 	fn All_Proxy_Fallback_Supports_Socks() {
-		let Env:BBTreeMap<String, String> =
+		let Env: BBTreeMap<String, String> =
 			[("ALL_PROXY".to_string(), "socks5://127.0.0.1:1080".to_string())]
 				.into_iter()
 				.collect();
 
 		assert_eq!(
 			Env_Proxy("https://example.com", &Env),
-
 			"SOCKS 127.0.0.1:1080"
 		);
 	}
 
 	#[test]
 	fn No_Proxy_Makes_Resolved_Result_Direct() {
-		let Env:BBTreeMap<String, String> = [
+		let Env: BBTreeMap<String, String> = [
 			("HTTPS_PROXY".to_string(), "http://10.0.0.2:8443".to_string()),
-
 			("no_proxy".to_string(), "localhost, .corp.internal".to_string()),
 		]
 		.into_iter()
@@ -94,12 +87,10 @@ mod Test {
 
 		assert_eq!(
 			Env_Proxy("https://example.com", &Env),
-
 			"PROXY 10.0.0.2:8443"
 		);
 	}
 }
 
 use serde_json::{Value, json};
-
 use bbtree::unsync::BBTreeMap;

@@ -10,23 +10,22 @@
 //! - `data` defaults to an empty byte vector; result is empty.
 
 impl MountainVinegRPCServiceMountainVinegRPCService {
-
 	/// Creates a JSON-RPC compliant error response.
 	pub(in super::super) fn CreateErrorResponse(
-		RequestIdentifier:u64,
+		RequestIdentifier: u64,
 
-		code:i32,
+		code: i32,
 
-		message:String,
+		message: String,
 
-		data:Option<Vec<u8>>,
+		data: Option<Vec<u8>>,
 	) -> GenericResponse {
 		GenericResponse {
-			error:Some(RPCError { code, data:M!(data |> Default), message }),
+			error: Some(RPCError { code, data: M!(data |> Default), message }),
 
-			request_identifier:RequestIdentifier,
+			request_identifier: RequestIdentifier,
 
-			result:vec![],
+			result: vec![],
 		}
 	}
 }

@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `WorkSpaceFolderCommandWorkSpaceFolderPayloadRowType`: JSON-serialisable record returned to Sky for every folder in the
-//!   set.
+//! - `WorkSpaceFolderCommandWorkSpaceFolderPayloadRowType`: JSON-serialisable
+//!   record returned to Sky for every folder in the set.
 //!
 //! ## Limits
 //!
@@ -16,16 +16,15 @@ pub mod ImplFrom;
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct WorkSpaceFolderCommandWorkSpaceFolderPayloadRowType {
-
 	/// Directory URL (`file://...`) for the folder.
 	#[serde(rename = "uri", alias = "uRI")]
-	pub URI:String,
+	pub URI: String,
 
 	/// Display name (last path component, or the raw input as fallback).
-	pub Name:String,
+	pub Name: String,
 
 	/// Zero-based position of the folder in the open set.
-	pub Index:usize,
+	pub Index: usize,
 }
 
 use serde::{Deserialize, Serialize};

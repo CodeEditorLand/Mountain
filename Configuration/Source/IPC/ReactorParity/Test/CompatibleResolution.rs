@@ -9,7 +9,6 @@ use super::{
 
 #[test]
 fn Fn() {
-
 	let Catalog = Catalog::Current();
 
 	let Available = Catalog::available();
@@ -26,7 +25,6 @@ fn Fn() {
 
 	assert_eq!(
 		Report.gap_endpoints, Expected_Gaps,
-
 		"gap set must be exactly generated GAPS plus unusable-only endpoints"
 	);
 
@@ -38,7 +36,6 @@ fn Fn() {
 			+ Report.degraded
 			+ Report.unverified
 			+ Report.gaps,
-
 		Report.total
 	);
 
@@ -62,40 +59,29 @@ fn Fn() {
 
 		assert_eq!(
 			First,
-
 			Catalog.plan().resolve(Entry.endpoint, &Available, &Compatible),
-
 			"resolution for {} is not deterministic",
-
 			Entry.endpoint
 		);
 
 		assert_eq!(
 			First,
-
 			Catalog.resolve(Entry.endpoint, &Compatible),
-
 			"Catalog::resolve must match Plan::resolve for {}",
-
 			Entry.endpoint
 		);
 
 		assert_eq!(
 			First.is_gap(),
-
 			Expected_Gaps.binary_search(&Entry.endpoint).is_ok(),
-
 			"gap classification mismatch for {}",
-
 			Entry.endpoint
 		);
 
 		if First.is_gap() {
 			assert!(
 				Entry.is_gap(),
-
 				"only structurally gap entries may gap under Compatible: {}",
-
 				Entry.endpoint
 			);
 
@@ -113,14 +99,12 @@ fn Fn() {
 				.find(|Candidate| {
 					Some(Candidate.route) == First.route
 						&& Some(Candidate.implementation)
-
 							== First.implementation
 						&& Candidate.fidelity == First.fidelity
 				})
 				.unwrap_or_else(|| {
 					panic!(
 						"decision for {} names no declared candidate",
-
 						Entry.endpoint
 					)
 				});
@@ -130,7 +114,6 @@ fn Fn() {
 
 				assert_eq!(
 					First.implementation,
-
 					Some("reactor-commands:native")
 				);
 
@@ -142,7 +125,6 @@ fn Fn() {
 					|| {
 						panic!(
 							"descriptor native without capability on {}",
-
 							Entry.endpoint
 						)
 					}
@@ -150,11 +132,8 @@ fn Fn() {
 			} else {
 				assert_eq!(
 					First.fidelity,
-
 					Fidelity::Unverified,
-
 					"generated endpoint {} must stay Unverified",
-
 					Entry.endpoint
 				);
 
@@ -177,9 +156,7 @@ fn Fn() {
 
 		assert!(
 			Partial.remove(Descriptor.capability),
-
 			"descriptor capability {} is not available by default",
-
 			Descriptor.capability
 		);
 
@@ -188,11 +165,8 @@ fn Fn() {
 
 		assert_eq!(
 			Fallback.route,
-
 			Some(Route::Legacy),
-
 			"fallback route for {}",
-
 			Descriptor.wire
 		);
 
@@ -204,17 +178,13 @@ fn Fn() {
 
 		let Strict = Catalog.plan().resolve(
 			Descriptor.wire,
-
 			&Partial,
-
 			&Policy::Parity(),
 		);
 
 		assert!(
 			Strict.is_gap(),
-
 			"strict parity must gap without capability for {}",
-
 			Descriptor.wire
 		);
 

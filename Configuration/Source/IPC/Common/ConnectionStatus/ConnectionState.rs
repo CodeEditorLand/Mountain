@@ -1,7 +1,6 @@
 /// The current state of an IPC connection
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ConnectionStatusConnectionState {
-
 	/// Connection is active and healthy
 	Connected,
 

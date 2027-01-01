@@ -23,11 +23,10 @@
 /// Returns an error string when the id argument is missing or not a string, or
 /// when the extension lookup fails.
 pub async fn Fn(
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	Ok(json!(
 		RunTime
 			.Environment
@@ -52,8 +51,10 @@ pub async fn Fn(
 
 use std::sync::Arc;
 
-use Common::{ExtensionManagement, ExtensionManagement::ContractExtensionManagement as _};
-
+use Common::{
+	ExtensionManagement,
+	ExtensionManagement::ContractExtensionManagement as _,
+};
 use serde_json::{Value, json};
 
 use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;

@@ -4,15 +4,14 @@
 /// `ExtHostNotebookRenderers$postRendererMessage(editorId, rendererId,
 /// message)`.
 pub async fn Fn(
-	run_time:&Arc<ApplicationRunTime>,
+	run_time: &Arc<ApplicationRunTime>,
 
-	EditorID:&str,
+	EditorID: &str,
 
-	RendererID:&str,
+	RendererID: &str,
 
-	Message:Value,
+	Message: Value,
 ) -> Result<Value, String> {
-
 	let _ = run_time;
 
 	#[cfg(feature = "ReactorBestEffort")]
@@ -30,9 +29,7 @@ pub async fn Fn(
 	{
 		match Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),
-
 			"ExtHostNotebookRenderers$postRendererMessage".to_string(),
-
 			json!([EditorID, RendererID, Message]),
 		)
 		.await
@@ -42,9 +39,7 @@ pub async fn Fn(
 			Err(Error) => {
 				crate::dev_log!(
 					"ipc",
-
 					"warn: [SkyEmit] Cocoon notification failed: {:?}",
-
 					Error
 				);
 			},

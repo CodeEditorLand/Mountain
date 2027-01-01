@@ -15,8 +15,7 @@
 //! - Always `Ok`, never `Err`.
 
 /// Reads clipboard text, or `""` when the clipboard is unavailable.
-pub async fn Fn(_Arguments:Vec<Value>) -> Result<Value, String> {
-
+pub async fn Fn(_Arguments: Vec<Value>) -> Result<Value, String> {
 	Ok(super::ClipboardText::Read::Fn())
 }
 

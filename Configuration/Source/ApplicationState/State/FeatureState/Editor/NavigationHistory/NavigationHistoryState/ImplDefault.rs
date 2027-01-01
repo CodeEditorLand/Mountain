@@ -2,17 +2,18 @@
 
 #[cfg(not(feature = "ReactorNavigation"))]
 impl Default for NavigationHistoryNavigationHistoryStateRow {
-
 	fn default() -> Self {
 		dev_log!(
 			"history",
-
 			"[NavigationHistoryState] Initializing default navigation history \
 			 state..."
 		);
 
 		Self {
-			Inner:Arc::new(Mutex::new(History { Index:0, Stack:Vec::new() })),
+			Inner: Arc::new(Mutex::new(History {
+				Index: 0,
+				Stack: Vec::new(),
+			})),
 		}
 	}
 }
@@ -23,16 +24,14 @@ impl Default for NavigationHistoryNavigationHistoryStateRow {
 /// write.
 #[cfg(feature = "ReactorNavigation")]
 impl Default for NavigationHistoryNavigationHistoryStateRow {
-
 	fn default() -> Self {
 		dev_log!(
 			"history",
-
 			"[NavigationHistoryState] Initializing default navigation history \
 			 state..."
 		);
 
-		Self { Handle:super::super::Reactor::Handle::Handle::new() }
+		Self { Handle: super::super::Reactor::Handle::Handle::new() }
 	}
 }
 

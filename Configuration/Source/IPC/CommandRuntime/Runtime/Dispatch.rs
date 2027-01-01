@@ -21,32 +21,35 @@
 ///
 /// Returns the handler error unchanged, or an error when the reply channel is
 /// dropped without a completion.
-pub async fn Fn<C:Command::Trait>(
-	Decoded:C,
+pub async fn Fn<C: Command::Trait>(
+	Decoded: C,
 
-	Context:ExecutionContext::Struct,
+	Context: ExecutionContext::Struct,
 ) -> Result<Value, String> {
-
 	let Wire = Decoded.Wire_Of();
 
 	let Handle = Handle::Fn();
 
 	let (Reply, Response) = oneshot::channel::<Result<Value, String>>();
 
-	Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-		if let Err(Error) = Handle
-			.send(Completion::Struct {
-				wire:Wire,
-				outcome:Decoded.Execute(Context).await,
-				reply:Reply,
-			})
-			.await
-		{
-			let Completion::Struct { outcome, reply, .. } = Error.0;
+	Hosted::Execution::Spawn::Owned(
+		Hosted::Execution::Lane::ExecutionLane::Background,
+		async move {
+			if let Err(Error) = Handle
+				.send(Completion::Struct {
+					wire: Wire,
+					outcome: Decoded.Execute(Context).await,
+					reply: Reply,
+				})
+				.await
+			{
+				let Completion::Struct { outcome, reply, .. } = Error.0;
 
-			let _ = reply.send(outcome);
-		}
-	}).expect("Hosted::Execution spawn requires a Tokio runtime");
+				let _ = reply.send(outcome);
+			}
+		},
+	)
+	.expect("Hosted::Execution spawn requires a Tokio runtime");
 
 	Response
 		.await
@@ -54,7 +57,6 @@ pub async fn Fn<C:Command::Trait>(
 }
 
 use serde_json::Value;
-
 use tokio::sync::oneshot;
 
 use super::{

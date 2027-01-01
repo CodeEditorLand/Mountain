@@ -1,7 +1,6 @@
 //! # LibraryMountain::Environment::Runtime::TestProvider::Methods::Runs::UpdateRunStatus: leaf
 
 impl MountainEnvironment {
-
 	/// Sets the status of an active run and emits `TestRunStatusChanged`.
 	///
 	/// # Errors
@@ -11,9 +10,9 @@ impl MountainEnvironment {
 	pub(crate) async fn UpdateRunStatus(
 		&self,
 
-		RunIdentifier:&str,
+		RunIdentifier: &str,
 
-		Status:TestRunStatus::TestProviderTestRunStatusEnumType,
+		Status: TestRunStatus::TestProviderTestRunStatusEnumType,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		#[cfg(not(feature = "ReactorTestProvider"))]
 		let Outcome = {
@@ -29,14 +28,12 @@ impl MountainEnvironment {
 					self.ApplicationHandle
 						.emit(
 							SkyEvent::Enum::TestRunStatusChanged.AsStr(),
-
 							json!({ "RunIdentifier": RunIdentifier, "Status": Status }),
 						)
 						.map_err(|Error| {
 							Error_Common::ErrorCommon::IPCError {
-								Description:format!(
+								Description: format!(
 									"Failed to emit test status change event: {}",
-
 									Error
 								),
 							}
@@ -47,7 +44,7 @@ impl MountainEnvironment {
 
 				None => {
 					Err(Error_Common::ErrorCommon::TestRunNotFound {
-						RunIdentifier:RunIdentifier.to_string(),
+						RunIdentifier: RunIdentifier.to_string(),
 					})
 				},
 			}
@@ -60,21 +57,19 @@ impl MountainEnvironment {
 
 			if !Handle.UpdateRunStatus(RunIdentifier, Status).await {
 				return Err(Error_Common::ErrorCommon::TestRunNotFound {
-					RunIdentifier:RunIdentifier.to_string(),
+					RunIdentifier: RunIdentifier.to_string(),
 				});
 			}
 
 			self.ApplicationHandle
 				.emit(
 					SkyEvent::Enum::TestRunStatusChanged.AsStr(),
-
 					json!({ "RunIdentifier": RunIdentifier, "Status": Status }),
 				)
 				.map_err(|Error| {
 					Error_Common::ErrorCommon::IPCError {
-						Description:format!(
+						Description: format!(
 							"Failed to emit test status change event: {}",
-
 							Error
 						),
 					}
@@ -96,11 +91,8 @@ use Common::{
 	Testing,
 	Testing::QualityTesting as _,
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
 
 use super::super::super::super::{
@@ -110,7 +102,6 @@ use super::super::super::super::{
 	},
 	TestRunStatus,
 };
-
 use crate::{
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,

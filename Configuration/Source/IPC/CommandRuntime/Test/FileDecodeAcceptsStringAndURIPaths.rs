@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	use serde_json::json;
 
 	use crate::IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn as ExtractPath;
@@ -11,15 +10,10 @@ fn Fn() {
 
 	for Wire in [
 		Store::Foundation::Vocabulary::IPC::File_Exists,
-
 		Store::Foundation::Vocabulary::IPC::File_Read_File,
-
 		Store::Foundation::Vocabulary::IPC::File_Readdir,
-
 		Store::Foundation::Vocabulary::IPC::File_Realpath,
-
 		Store::Foundation::Vocabulary::IPC::File_Stat,
-
 		Store::Foundation::Vocabulary::IPC::File_Write_File,
 	] {
 		let Plain = "/tmp/land reactor/decode plain.txt";
@@ -28,11 +22,12 @@ fn Fn() {
 		// the read-only wires ignore extra positional arguments just as their
 		// handlers do.
 		let WithContent =
-			|Resource:serde_json::Value| vec![Resource, json!("body")];
+			|Resource: serde_json::Value| vec![Resource, json!("body")];
 
-		let Decoded = Decode::Fn::Fn::<Slice::File>(Wire, &WithContent(json!(Plain)))
-			.unwrap()
-			.expect("supported wire decodes");
+		let Decoded =
+			Decode::Fn::Fn::<Slice::File>(Wire, &WithContent(json!(Plain)))
+				.unwrap()
+				.expect("supported wire decodes");
 
 		assert_eq!(Decoded.path(), ExtractPath(&json!(Plain)).unwrap());
 
@@ -48,9 +43,12 @@ fn Fn() {
 
 		let FSArgument = json!({ "fsPath":FSPath, "scheme":"file" });
 
-		let Decoded = Decode::Fn::Fn::<Slice::File>(Wire, &WithContent(FSArgument.clone()))
-			.unwrap()
-			.expect("URI fsPath decodes");
+		let Decoded = Decode::Fn::Fn::<Slice::File>(
+			Wire,
+			&WithContent(FSArgument.clone()),
+		)
+		.unwrap()
+		.expect("URI fsPath decodes");
 
 		assert_eq!(Decoded.path(), ExtractPath(&FSArgument).unwrap());
 
@@ -63,18 +61,19 @@ fn Fn() {
 		}), "scheme":"file" });
 
 		assert_eq!(
-			Decode::Fn::Fn::<Slice::File>(Wire, &WithContent(URIArgument.clone()))
-				.unwrap()
-				.expect("URI path decodes")
-				.path(),
-
+			Decode::Fn::Fn::<Slice::File>(
+				Wire,
+				&WithContent(URIArgument.clone())
+			)
+			.unwrap()
+			.expect("URI path decodes")
+			.path(),
 			ExtractPath(&URIArgument).unwrap()
 		);
 	}
 
 	let Exists = Decode::Fn::Fn::<Slice::File>(
 		Store::Foundation::Vocabulary::IPC::File_Exists,
-
 		&[json!("/tmp/a")],
 	)
 	.unwrap()
@@ -82,7 +81,6 @@ fn Fn() {
 
 	let Read = Decode::Fn::Fn::<Slice::File>(
 		Store::Foundation::Vocabulary::IPC::File_Read_File,
-
 		&[json!("/tmp/a")],
 	)
 	.unwrap()
@@ -90,7 +88,6 @@ fn Fn() {
 
 	let Stat = Decode::Fn::Fn::<Slice::File>(
 		Store::Foundation::Vocabulary::IPC::File_Stat,
-
 		&[json!("/tmp/a")],
 	)
 	.unwrap()
@@ -98,7 +95,6 @@ fn Fn() {
 
 	let ReadDir = Decode::Fn::Fn::<Slice::File>(
 		Store::Foundation::Vocabulary::IPC::File_Readdir,
-
 		&[json!("/tmp/a")],
 	)
 	.unwrap()
@@ -106,7 +102,6 @@ fn Fn() {
 
 	let Realpath = Decode::Fn::Fn::<Slice::File>(
 		Store::Foundation::Vocabulary::IPC::File_Realpath,
-
 		&[json!("/tmp/a")],
 	)
 	.unwrap()
@@ -114,7 +109,6 @@ fn Fn() {
 
 	let WriteFile = Decode::Fn::Fn::<Slice::File>(
 		Store::Foundation::Vocabulary::IPC::File_Write_File,
-
 		&[json!("/tmp/a"), json!("body")],
 	)
 	.unwrap()
@@ -140,31 +134,26 @@ fn Fn() {
 
 	assert_eq!(
 		ReadDir.descriptor().channel,
-
 		Common::IPC::Channel::Enum::FileReaddir
 	);
 
 	assert_eq!(
 		Realpath.wire(),
-
 		Store::Foundation::Vocabulary::IPC::File_Realpath
 	);
 
 	assert_eq!(
 		Realpath.descriptor().channel,
-
 		Common::IPC::Channel::Enum::FileRealpath
 	);
 
 	assert_eq!(
 		WriteFile.wire(),
-
 		Store::Foundation::Vocabulary::IPC::File_Write_File
 	);
 
 	assert_eq!(
 		WriteFile.descriptor().channel,
-
 		Common::IPC::Channel::Enum::FileWriteFile
 	);
 }

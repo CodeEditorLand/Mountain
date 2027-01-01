@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - Declares one health-check finding carried in
-//!   `HealthMonitor::HealthHealthMonitorRow::issues_detected`: `issue_type`, `severity`,
-//!   `description`, `detected_at` and `resolved_at`.
+//!   `HealthMonitor::HealthHealthMonitorRow::issues_detected`: `issue_type`,
+//!   `severity`, `description`, `detected_at` and `resolved_at`.
 //!
 //! ## Limits
 //!
@@ -17,22 +17,21 @@
 /// One health-check finding attached to a health snapshot.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct HealthHealthIssueRow {
-
 	/// Kind of anomaly detected.
-	pub issue_type:HealthIssueType::HealthHealthIssueType,
+	pub issue_type: HealthIssueType::HealthHealthIssueType,
 
 	/// Severity rating assigned to the finding.
-	pub severity:SeverityLevel::HealthSeverityLevelEnum,
+	pub severity: SeverityLevel::HealthSeverityLevelEnum,
 
 	/// Human-readable description of the finding.
-	pub description:String,
+	pub description: String,
 
 	/// Unix epoch timestamp in milliseconds when the issue was detected.
-	pub detected_at:u64,
+	pub detected_at: u64,
 
 	/// Unix epoch timestamp in milliseconds when the issue was resolved, or
 	/// `None` while unresolved.
-	pub resolved_at:Option<u64>,
+	pub resolved_at: Option<u64>,
 }
 
 use serde::{Deserialize, Serialize};

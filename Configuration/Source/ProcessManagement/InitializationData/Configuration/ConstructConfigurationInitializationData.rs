@@ -31,8 +31,7 @@
 /// each open folder's `.vscode/settings.json` are sent as their own
 /// `userLocal`, `workspace` and `folders` layers so `inspect` and
 /// resource-scoped reads see the real scope of a value.
-pub(crate) async fn Fn(Environment:&MountainEnvironment) -> Value {
-
+pub(crate) async fn Fn(Environment: &MountainEnvironment) -> Value {
 	let Merged =
 		Environment.ApplicationState.Configuration.GetGlobalConfiguration();
 
@@ -53,7 +52,7 @@ pub(crate) async fn Fn(Environment:&MountainEnvironment) -> Value {
 		.await
 		.unwrap_or_else(|_| Value::Object(serde_json::Map::new()));
 
-	let mut Folders:Vec<(Value, Value)> = Vec::new();
+	let mut Folders: Vec<(Value, Value)> = Vec::new();
 
 	for Folder in Environment.ApplicationState.Workspace.GetWorkSpaceFolders() {
 		let Ok(Root) = Folder.URI.to_file_path() else {
@@ -75,7 +74,6 @@ pub(crate) async fn Fn(Environment:&MountainEnvironment) -> Value {
 			crate::VSCode::base::common::uri::URI::file::Fn(
 				Root.to_string_lossy().into_owned(),
 			),
-
 			Settings,
 		));
 	}
@@ -86,20 +84,11 @@ pub(crate) async fn Fn(Environment:&MountainEnvironment) -> Value {
 		);
 
 	super::BuildConfigurationInitData::ConfigurationData(
-		&Merged,
-
-		&User,
-
-		&Workspace,
-
-		&Folders,
-
-		&Scopes,
+		&Merged, &User, &Workspace, &Folders, &Scopes,
 	)
 }
 
 use serde_json::Value;
-
 use tauri::Manager;
 
 use crate::Environment::{

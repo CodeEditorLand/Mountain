@@ -1,7 +1,6 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Documents::ProvideMappedEditsImpl: leaf
 
 impl MountainEnvironment {
-
 	/// Provides mapped edits for `CodeBlocks` in the document at
 	/// `DocumentURI`.
 	///
@@ -25,16 +24,16 @@ impl MountainEnvironment {
 	pub(crate) async fn ProvideMappedEditsImpl(
 		&self,
 
-		DocumentURI:Url,
+		DocumentURI: Url,
 
-		CodeBlocks:Vec<String>,
+		CodeBlocks: Vec<String>,
 
-		ContextDTO:Value,
+		ContextDTO: Value,
 	) -> Result<Option<Value>, Error_Common::ErrorCommon> {
 		let _ = (DocumentURI, CodeBlocks, ContextDTO);
 
 		Err(Error_Common::ErrorCommon::NotImplemented {
-			FeatureName:"LanguageFeature::ProvideMappedEdits (no vanilla \
+			FeatureName: "LanguageFeature::ProvideMappedEdits (no vanilla \
 			              ExtHostLanguageFeatures.$provideMappedEdits method; \
 			              mapped edits use ExtHostCodeMapper.$mapCode with its \
 			              own handle registry)"
@@ -62,13 +61,9 @@ use Common::{
 		Registry::ContractRegistryTrait as _,
 	},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

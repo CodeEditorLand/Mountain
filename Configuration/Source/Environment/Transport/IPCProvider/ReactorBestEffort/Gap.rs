@@ -15,50 +15,48 @@
 /// One bounded gap-registry entry describing a lost notification.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Gap {
-
 	/// Whether the notification was dropped by overflow or failed delivery.
-	pub kind:super::GapKind,
+	pub kind: super::GapKind,
 
 	/// Destination sidecar identifier.
-	pub sidecar:String,
+	pub sidecar: String,
 
 	/// Notification method name.
-	pub method:String,
+	pub method: String,
 
 	/// Human-readable overflow or delivery error detail.
-	pub detail:String,
+	pub detail: String,
 
 	/// Attempts spent before the job was lost (zero for an overflow drop).
-	pub attempts:u32,
+	pub attempts: u32,
 
 	/// Monotonic per-process sequence number assigned when recorded.
-	pub sequence:u64,
+	pub sequence: u64,
 }
 
 impl Gap {
-
 	/// Build a gap entry.
 	pub fn new(
-		kind:super::GapKind,
+		kind: super::GapKind,
 
-		sidecar:&str,
+		sidecar: &str,
 
-		method:&str,
+		method: &str,
 
-		detail:impl Into<String>,
+		detail: impl Into<String>,
 
-		attempts:u32,
+		attempts: u32,
 
-		sequence:u64,
+		sequence: u64,
 	) -> Self {
 		Self {
 			kind,
 
-			sidecar:sidecar.to_string(),
+			sidecar: sidecar.to_string(),
 
-			method:method.to_string(),
+			method: method.to_string(),
 
-			detail:detail.into(),
+			detail: detail.into(),
 
 			attempts,
 

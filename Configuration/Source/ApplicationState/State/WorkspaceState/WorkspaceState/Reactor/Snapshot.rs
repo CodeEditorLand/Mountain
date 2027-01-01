@@ -6,38 +6,36 @@
 /// latest published `Arc<Struct>` and clone only the field they need.
 #[derive(Clone)]
 pub struct ReactorSnapshotRowType {
-
 	/// Currently open workspace folders.
-	pub(crate) WorkSpaceFolders:Vec<WorkSpaceFolderStateDTO>,
+	pub(crate) WorkSpaceFolders: Vec<WorkSpaceFolderStateDTO>,
 
 	/// Whether the workspace is trusted.
-	pub(crate) IsTrusted:bool,
+	pub(crate) IsTrusted: bool,
 
 	/// Path to the workspace configuration file (if any).
-	pub(crate) WorkSpaceConfigurationPath:Option<std::path::PathBuf>,
+	pub(crate) WorkSpaceConfigurationPath: Option<std::path::PathBuf>,
 
 	/// Main window presentation state.
-	pub(crate) WindowState:WindowStateDTO,
+	pub(crate) WindowState: WindowStateDTO,
 
 	/// Currently active document URI.
-	pub(crate) ActiveDocumentURI:Option<String>,
+	pub(crate) ActiveDocumentURI: Option<String>,
 }
 
 impl ReactorSnapshotRowType {
-
 	/// Empty workspace aggregate: no folders, untrusted, no configuration path,
 	/// default window state and no active document.
 	pub fn new() -> Self {
 		Self {
-			WorkSpaceFolders:Vec::new(),
+			WorkSpaceFolders: Vec::new(),
 
-			IsTrusted:false,
+			IsTrusted: false,
 
-			WorkSpaceConfigurationPath:None,
+			WorkSpaceConfigurationPath: None,
 
-			WindowState:WindowStateDTO::default(),
+			WindowState: WindowStateDTO::default(),
 
-			ActiveDocumentURI:None,
+			ActiveDocumentURI: None,
 		}
 	}
 }

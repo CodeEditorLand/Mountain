@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `HealthStatusSeverityLevelEnumType`: severity ladder `Low` < `Medium` < `High` < `Critical` (derived
-//!   `Ord`), so callers compare severities with `<` / `>`.
+//! - `HealthStatusSeverityLevelEnumType`: severity ladder `Low` < `Medium` <
+//!   `High` < `Critical` (derived `Ord`), so callers compare severities with
+//!   `<` / `>`.
 //!
 //! ## Limits
 //!

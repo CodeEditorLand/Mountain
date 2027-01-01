@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(AppHandle, Environment, Route, DirsReady)`: spawns the detached async
-//!   post-setup sequence: awaits `DirsReady`, runs the extension scan, seeds the
-//!   derived keybindings, then runs the single configuration merge, then
+//!   post-setup sequence: awaits `DirsReady`, runs the extension scan, seeds
+//!   the derived keybindings, then runs the single configuration merge, then
 //!   starts the Vine gRPC server, which hands off the Air sidecar as a detached
 //!   task, then starts the Cocoon or Grove sidecar (skipped when
 //!   `Gate::IsLandDisabled()` or the route forbids them), then advances the
@@ -15,8 +15,8 @@
 //! - `MUST` initialize the configuration once after the extension scan:
 //!   `Loading::Load::Fn` builds its default layer from the generated
 //!   `Land.ConfigurationModel/1` rows plus the scanned extensions' contributed
-//!   configuration defaults (`Runtime::ExtensionDefaults`), and the single merge
-//!   runs once before Vine and Cocoon start, so no post-scan re-merge is
+//!   configuration defaults (`Runtime::ExtensionDefaults`), and the single
+//!   merge runs once before Vine and Cocoon start, so no post-scan re-merge is
 //!   needed. Settings writes re-merge through their own update paths.
 //! - `Disable=true` skips the Cocoon and Air sidecar spawns.
 //! - `MUST NOT` preset the workspace-trust flag: the stock workbench trust flow
@@ -33,37 +33,38 @@
 
 /// Spawns the async post-setup sequence and lifecycle phase fallbacks.
 pub fn Fn(
-	PostSetupAppHandle:tauri::AppHandle,
+	PostSetupAppHandle: tauri::AppHandle,
 
-	PostSetupEnvironment:Arc<MountainEnvironment>,
+	PostSetupEnvironment: Arc<MountainEnvironment>,
 
-	PostSetupRoute:crate::Route::Record::RouteRecordRow,
+	PostSetupRoute: crate::Route::Record::RouteRecordRow,
 
-	DirsReady:tokio::task::JoinHandle<()>,
+	DirsReady: tokio::task::JoinHandle<()>,
 ) {
-
 	// -------------------------------------------------------------------------
 	// [Lifecycle] [PostSetup] Async initialization work
 	// -------------------------------------------------------------------------
-	Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-		dev_log!("lifecycle", "[Lifecycle] [PostSetup] Starting...");
+	Hosted::Execution::Spawn::Tauri(
+		Hosted::Execution::Lane::ExecutionLane::Background,
+		async move {
+			dev_log!("lifecycle", "[Lifecycle] [PostSetup] Starting...");
 
-		// Unified core: `RouteCocoon` is compiled in every flavor, so the
-		// runtime route adapter decides whether this flavor starts the Vine
-		// server. Only routes whose extension host is Cocoon or whose
-		// transport is Vine gRPC use it (the previous per-preset compile
-		// selection had the same effect).
-		let Uses_Vine_Server =
-			crate::Route::Branch::Predicate::Uses_Vine_Server::Fn(
-				&PostSetupRoute,
-			);
+			// Unified core: `RouteCocoon` is compiled in every flavor, so the
+			// runtime route adapter decides whether this flavor starts the Vine
+			// server. Only routes whose extension host is Cocoon or whose
+			// transport is Vine gRPC use it (the previous per-preset compile
+			// selection had the same effect).
+			let Uses_Vine_Server =
+				crate::Route::Branch::Predicate::Uses_Vine_Server::Fn(
+					&PostSetupRoute,
+				);
 
-		// Legacy Electron-compat routes (`Shell=Electron`,
-		// `Transport=ElectronIPC`) have no runnable renderer path: Mountain
-		// opens no window for them and Wind/Sky construct no `ElectronIPC`
-		// transport. State that explicitly instead of implying an Electron host
-		// was started.
-		if PostSetupRoute.Shell
+			// Legacy Electron-compat routes (`Shell=Electron`,
+			// `Transport=ElectronIPC`) have no runnable renderer path: Mountain
+			// opens no window for them and Wind/Sky construct no `ElectronIPC`
+			// transport. State that explicitly instead of implying an Electron
+			// host was started.
+			if PostSetupRoute.Shell
 			== crate::Route::Dimension::Shell::Enum::DimensionShell::Electron
 		{
 			dev_log!(
@@ -73,89 +74,95 @@ pub fn Fn(
 			);
 		}
 
-		#[cfg(feature = "Telemetry")]
-		let PostSetupStart = crate::IPC::DevLog::NowNano::Fn();
-
-		let AppStateForSetup = PostSetupEnvironment.ApplicationState.clone();
-
-		TraceStep!("[Lifecycle] [PostSetup] AppState cloned.");
-
-		// [Dirs] Gate on the background userdata-dir task: the first
-		// configuration merge below reads User/settings.json, whose
-		// default content is written in that task.
-		let _ = DirsReady.await;
-
-		// [Workspace] [Trust] No preset: trust starts untrusted like the stock
-		// workbench and hydrates the persisted decision or prompt answer from
-		// `WorkspaceProvider::Trust`.
-
-		// Stage 1: extension scan, then the single configuration merge. Defaults
-		// are the generated `Land.ConfigurationModel/1` rows plus the scanned
-		// extensions' contributed configuration defaults
-		// (`Runtime::ExtensionDefaults`), so the scan completes first; the merge
-		// still runs once, before Vine and Cocoon start. User / workspace / folder
-		// `settings.json` overrides and the memory layer land here in scope
-		// precedence order.
-		{
-			// [Extensions] [ScanPaths]
 			#[cfg(feature = "Telemetry")]
-			let ExtScanStart = crate::IPC::DevLog::NowNano::Fn();
+			let PostSetupStart = crate::IPC::DevLog::NowNano::Fn();
 
-			#[cfg(not(feature = "ReactorRegistry"))]
-			let _ = ScanPathConfigureFn(&AppStateForSetup);
+			let AppStateForSetup =
+				PostSetupEnvironment.ApplicationState.clone();
 
-			#[cfg(feature = "ReactorRegistry")]
-			let _ = ScanPathConfigureFn(&AppStateForSetup).await;
+			TraceStep!("[Lifecycle] [PostSetup] AppState cloned.");
 
-			// [Extensions] [Scan]
-			let _ =
-				ExtensionPopulateFn(PostSetupAppHandle.clone(), &AppStateForSetup)
-					.await;
+			// [Dirs] Gate on the background userdata-dir task: the first
+			// configuration merge below reads User/settings.json, whose
+			// default content is written in that task.
+			let _ = DirsReady.await;
 
-			otel_span!(
+			// [Workspace] [Trust] No preset: trust starts untrusted like the
+			// stock workbench and hydrates the persisted decision or prompt
+			// answer from `WorkspaceProvider::Trust`.
+
+			// Stage 1: extension scan, then the single configuration merge.
+			// Defaults are the generated `Land.ConfigurationModel/1` rows plus
+			// the scanned extensions' contributed configuration defaults
+			// (`Runtime::ExtensionDefaults`), so the scan completes first; the
+			// merge still runs once, before Vine and Cocoon start. User /
+			// workspace / folder `settings.json` overrides and the memory layer
+			// land here in scope precedence order.
+			{
+				// [Extensions] [ScanPaths]
+				#[cfg(feature = "Telemetry")]
+				let ExtScanStart = crate::IPC::DevLog::NowNano::Fn();
+
+				#[cfg(not(feature = "ReactorRegistry"))]
+				let _ = ScanPathConfigureFn(&AppStateForSetup);
+
+				#[cfg(feature = "ReactorRegistry")]
+				let _ = ScanPathConfigureFn(&AppStateForSetup).await;
+
+				// [Extensions] [Scan]
+				let _ = ExtensionPopulateFn(
+					PostSetupAppHandle.clone(),
+					&AppStateForSetup,
+				)
+				.await;
+
+				otel_span!(
 				Common::Generated::TelemetrySchema::Event::LifecycleExtensionsScan.ID(),
 
 				ExtScanStart
 			);
-		}
+			}
 
-		// [Keybinding] [Seed] Fold the derived built-in extension and source
-		// keybindings from the generated contribution registry into the keybinding
-		// state once, after the extension scan completed, so every keybinding-state
-		// reader sees the derived built-ins at startup.
-		let _ = crate::Command::Keybinding::RegisterExtensionKeybindings::Seed(
-			&AppStateForSetup.Feature.Keybindings,
-		)
-		.await;
+			// [Keybinding] [Seed] Fold the derived built-in extension and
+			// source keybindings from the generated contribution registry into
+			// the keybinding state once, after the extension scan completed, so
+			// every keybinding-state reader sees the derived built-ins at
+			// startup.
+			let _ =
+				crate::Command::Keybinding::RegisterExtensionKeybindings::Seed(
+					&AppStateForSetup.Feature.Keybindings,
+				)
+				.await;
 
-		// [Config] - the single startup merge. Defaults are the generated
-		// `Land.ConfigurationModel/1` rows plus the scanned extensions'
-		// contributed configuration defaults (`Runtime::ExtensionDefaults`).
-		#[cfg(feature = "Telemetry")]
-		let ConfigStart = crate::IPC::DevLog::NowNano::Fn();
+			// [Config] - the single startup merge. Defaults are the generated
+			// `Land.ConfigurationModel/1` rows plus the scanned extensions'
+			// contributed configuration defaults
+			// (`Runtime::ExtensionDefaults`).
+			#[cfg(feature = "Telemetry")]
+			let ConfigStart = crate::IPC::DevLog::NowNano::Fn();
 
-		let _ = ConfigurationInitializeFn(&PostSetupEnvironment).await;
+			let _ = ConfigurationInitializeFn(&PostSetupEnvironment).await;
 
-		otel_span!(
+			otel_span!(
 			Common::Generated::TelemetrySchema::Event::LifecycleConfigurationInitialize.ID(),
 
 			ConfigStart
 		);
 
-		// Stage 2: Vine gRPC server start. The configuration merge completed
-		// in stage 1 after the extension scan, so there is no post-scan
-		// configuration re-merge. Vine only binds its listeners and needs neither
-		// configuration nor scan. As soon as Vine is listening, the Air
-		// sidecar is handed off as a detached task: Air needs only Vine, so it
-		// starts while Cocoon runs and is never a barrier that delays Cocoon.
-		// [Vine] [gRPC]
-		#[cfg(feature = "RouteCocoon")]
-		{
-			if Uses_Vine_Server {
-				#[cfg(feature = "Telemetry")]
-				let VineStart = crate::IPC::DevLog::NowNano::Fn();
+			// Stage 2: Vine gRPC server start. The configuration merge
+			// completed in stage 1 after the extension scan, so there is no
+			// post-scan configuration re-merge. Vine only binds its listeners
+			// and needs neither configuration nor scan. As soon as Vine is
+			// listening, the Air sidecar is handed off as a detached task: Air
+			// needs only Vine, so it starts while Cocoon runs and is never a
+			// barrier that delays Cocoon. [Vine] [gRPC]
+			#[cfg(feature = "RouteCocoon")]
+			{
+				if Uses_Vine_Server {
+					#[cfg(feature = "Telemetry")]
+					let VineStart = crate::IPC::DevLog::NowNano::Fn();
 
-				let _ = VineStartFn(
+					let _ = VineStartFn(
 					PostSetupAppHandle.clone(),
 
 					Common::Generated::Endpoint::MountaingRPC_DefaultAddress
@@ -166,79 +173,90 @@ pub fn Fn(
 				)
 				.await;
 
-				otel_span!(
+					otel_span!(
 					Common::Generated::TelemetrySchema::Event::LifecycleVineStart.ID(),
 
 					VineStart
 				);
-			} else {
+				} else {
+					dev_log!(
+						"lifecycle",
+						"[Vine] [gRPC] skipped (route does not use the Vine server)"
+					);
+				}
+			}
+
+			#[cfg(not(feature = "RouteCocoon"))]
+			{
+				let _ = &PostSetupAppHandle;
+
+				let _ = Uses_Vine_Server;
+
 				dev_log!(
 					"lifecycle",
-
-					"[Vine] [gRPC] skipped (route does not use the Vine server)"
+					"[Vine] [gRPC] skipped (RouteCocoon feature off)"
 				);
 			}
-		}
 
-		#[cfg(not(feature = "RouteCocoon"))]
-		{
-			let _ = &PostSetupAppHandle;
+			// [Air] [Sidecar] - daemon for updates / downloads / signing /
+			// indexing / system monitoring. Air connects through the Vine
+			// pool just started above and has no dependency on the
+			// configuration merge or the extension scan. Spawn it as a
+			// detached task so it starts without joining the Cocoon start
+			// barrier. AirStart returns Ok(()) even on spawn failure (graceful
+			// degradation - the workbench works without Air, just without those
+			// background capabilities). Skipped under `Disable=true` for parity
+			// with Cocoon.
+			if Gate::IsLandDisabled() {
+				dev_log!(
+					"grpc",
+					"[Air] [Start] Disable=true: Air spawn SKIPPED"
+				);
+			} else {
+				let AirAppHandle = PostSetupAppHandle.clone();
 
-			let _ = Uses_Vine_Server;
+				let AirEnvironment = PostSetupEnvironment.clone();
 
-			dev_log!(
-				"lifecycle",
+				Hosted::Execution::Spawn::Tauri(
+					Hosted::Execution::Lane::ExecutionLane::Background,
+					async move {
+						#[cfg(feature = "Telemetry")]
+						let AirStartT0 = crate::IPC::DevLog::NowNano::Fn();
 
-				"[Vine] [gRPC] skipped (RouteCocoon feature off)"
-			);
-		}
+						let _ =
+							AirStartFn(&AirAppHandle, &AirEnvironment).await;
 
-		// [Air] [Sidecar] - daemon for updates / downloads / signing /
-		// indexing / system monitoring. Air connects through the Vine
-		// pool just started above and has no dependency on the
-		// configuration merge or the extension scan. Spawn it as a
-		// detached task so it starts without joining the Cocoon start
-		// barrier. AirStart returns Ok(()) even on spawn failure (graceful
-		// degradation - the workbench works without Air, just without those
-		// background capabilities). Skipped under `Disable=true` for parity
-		// with Cocoon.
-		if Gate::IsLandDisabled() {
-			dev_log!("grpc", "[Air] [Start] Disable=true: Air spawn SKIPPED");
-		} else {
-			let AirAppHandle = PostSetupAppHandle.clone();
-
-			let AirEnvironment = PostSetupEnvironment.clone();
-
-			Hosted::Execution::Spawn::Tauri(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-				#[cfg(feature = "Telemetry")]
-				let AirStartT0 = crate::IPC::DevLog::NowNano::Fn();
-
-				let _ = AirStartFn(&AirAppHandle, &AirEnvironment).await;
-
-				otel_span!(
+						otel_span!(
 					Common::Generated::TelemetrySchema::Event::LifecycleAirStart.ID(),
 
 					AirStartT0
 				);
-			});
-		}
+					},
+				);
+			}
 
-		// Stage 3: Cocoon. It connects to the Vine pool started in stage 2 and
-		// consumes the finished extension scan plus the merged configuration
-		// from stage 1 for its init payload, so it starts only after both
-		// stages have completed.
-		//
-		// [Cocoon] [Sidecar] - skipped when Disable=true so the
-		// workbench loads without an extension host. Useful for
-		// bisecting whether typing-input regressions originate in
-		// Cocoon's gRPC handlers or upstream / Tauri / WKWebView.
-		// [Grove] [Sidecar] - similar for Grove WASM extension host.
-		let Spawns_Cocoon = crate::Route::Branch::Predicate::Spawns_Cocoon::Fn(&PostSetupRoute);
+			// Stage 3: Cocoon. It connects to the Vine pool started in stage 2
+			// and consumes the finished extension scan plus the merged
+			// configuration from stage 1 for its init payload, so it starts
+			// only after both stages have completed.
+			//
+			// [Cocoon] [Sidecar] - skipped when Disable=true so the
+			// workbench loads without an extension host. Useful for
+			// bisecting whether typing-input regressions originate in
+			// Cocoon's gRPC handlers or upstream / Tauri / WKWebView.
+			// [Grove] [Sidecar] - similar for Grove WASM extension host.
+			let Spawns_Cocoon =
+				crate::Route::Branch::Predicate::Spawns_Cocoon::Fn(
+					&PostSetupRoute,
+				);
 
-		let Spawns_Grove = crate::Route::Branch::Predicate::Spawns_Grove::Fn(&PostSetupRoute);
+			let Spawns_Grove =
+				crate::Route::Branch::Predicate::Spawns_Grove::Fn(
+					&PostSetupRoute,
+				);
 
-		if !Spawns_Cocoon && !Spawns_Grove {
-			if !crate::Route::Branch::Predicate::Extension_Host_Available::Fn(
+			if !Spawns_Cocoon && !Spawns_Grove {
+				if !crate::Route::Branch::Predicate::Extension_Host_Available::Fn(
 				&PostSetupRoute,
 			) {
 				dev_log!(
@@ -258,67 +276,67 @@ pub fn Fn(
 				);
 			}
 
-			dev_log!(
-				"cocoon",
-
-				"[Route] ExtensionHost={}: extension host spawn SKIPPED",
-
-				crate::Route::Dimension::ExtensionHost::As_Str::Fn(
-					PostSetupRoute.ExtensionHost
-				)
-			);
-		} else if Gate::IsLandDisabled() {
-			dev_log!(
-				"cocoon",
-
-				"[Cocoon] [Start] Disable=true: extension host spawn SKIPPED \
+				dev_log!(
+					"cocoon",
+					"[Route] ExtensionHost={}: extension host spawn SKIPPED",
+					crate::Route::Dimension::ExtensionHost::As_Str::Fn(
+						PostSetupRoute.ExtensionHost
+					)
+				);
+			} else if Gate::IsLandDisabled() {
+				dev_log!(
+					"cocoon",
+					"[Cocoon] [Start] Disable=true: extension host spawn SKIPPED \
 				 (workbench will run without extensions)"
-			);
-		} else if Spawns_Grove {
-			#[cfg(feature = "Telemetry")]
-			let GroveStart = crate::IPC::DevLog::NowNano::Fn();
+				);
+			} else if Spawns_Grove {
+				#[cfg(feature = "Telemetry")]
+				let GroveStart = crate::IPC::DevLog::NowNano::Fn();
 
-			let _ = GroveStartFn(&PostSetupAppHandle, &PostSetupEnvironment).await;
+				let _ =
+					GroveStartFn(&PostSetupAppHandle, &PostSetupEnvironment)
+						.await;
 
-			otel_span!(
+				otel_span!(
 				Common::Generated::TelemetrySchema::Event::LifecycleGroveStart
 					.ID(),
 
 				GroveStart
 			);
-		} else {
-			#[cfg(feature = "Telemetry")]
-			let CocoonStart = crate::IPC::DevLog::NowNano::Fn();
+			} else {
+				#[cfg(feature = "Telemetry")]
+				let CocoonStart = crate::IPC::DevLog::NowNano::Fn();
 
-			let _ =
-				CocoonStartFn(&PostSetupAppHandle, &PostSetupEnvironment).await;
+				let _ =
+					CocoonStartFn(&PostSetupAppHandle, &PostSetupEnvironment)
+						.await;
 
-			otel_span!(
+				otel_span!(
 				Common::Generated::TelemetrySchema::Event::LifecycleCocoonStart
 					.ID(),
 
 				CocoonStart
 			);
-		}
+			}
 
-		// [Lifecycle] [Phase] Advance Starting → Ready now that the gRPC
-		// server + Cocoon sidecar + extension scan have all finished. Wind's
-		// `TauriChannel("lifecycle").listen("onDidChangePhase")` subscribers
-		// fire so long-running services can start pulling.
-		#[cfg(not(feature = "ReactorLifecycle"))]
-		AppStateForSetup
-			.Feature
-			.Lifecycle
-			.AdvanceAndBroadcast(2, &PostSetupAppHandle);
+			// [Lifecycle] [Phase] Advance Starting → Ready now that the gRPC
+			// server + Cocoon sidecar + extension scan have all finished.
+			// Wind's `TauriChannel("lifecycle").listen("onDidChangePhase")`
+			// subscribers fire so long-running services can start pulling.
+			#[cfg(not(feature = "ReactorLifecycle"))]
+			AppStateForSetup
+				.Feature
+				.Lifecycle
+				.AdvanceAndBroadcast(2, &PostSetupAppHandle);
 
-		#[cfg(feature = "ReactorLifecycle")]
-		AppStateForSetup
-			.Feature
-			.Lifecycle
-			.AdvanceAndBroadcast(2, &PostSetupAppHandle)
-			.await;
+			#[cfg(feature = "ReactorLifecycle")]
+			AppStateForSetup
+				.Feature
+				.Lifecycle
+				.AdvanceAndBroadcast(2, &PostSetupAppHandle)
+				.await;
 
-		crate::otel_event!(
+			crate::otel_event!(
 			Common::Generated::TelemetrySchema::Event::MountainLifecyclePhase.ID(),
 
 			&[
@@ -336,54 +354,55 @@ pub fn Fn(
 			]
 		);
 
-		// Schedule a background transition to Restored (3), then Eventually
-		// (4). Sky/Wind are the authoritative signal - they call
-		// `lifecycle:advancePhase` over Tauri IPC when the workbench is
-		// truly interactive (`Restored`) and when late-binding extensions
-		// should stop blocking (`Eventually`). `AdvanceAndBroadcast`
-		// rejects backwards/same-phase advances, so the timers below are pure
-		// fallbacks: if Sky has already driven the phase, these become no-ops
-		// and log nothing visible.
-		//
-		// The windows are deliberately generous - a debug-electron cold
-		// boot with 98 extensions has been observed to finish its
-		// `$activateByEvent("*")` burst at ~3.5 s on an M4 mini and
-		// noticeably later on older hardware. The previous 2 s / 5 s
-		// timings ran the risk of flipping Restored while the burst was
-		// still in flight, which prematurely unblocked services gated on
-		// "the editor is interactive". 8 s / 15 s keeps a safety margin
-		// without visibly delaying late-binding extensions that legitimately
-		// need Eventually to fire.
-		let LifecycleStateClone = AppStateForSetup.Feature.Lifecycle.clone();
+			// Schedule a background transition to Restored (3), then Eventually
+			// (4). Sky/Wind are the authoritative signal - they call
+			// `lifecycle:advancePhase` over Tauri IPC when the workbench is
+			// truly interactive (`Restored`) and when late-binding extensions
+			// should stop blocking (`Eventually`). `AdvanceAndBroadcast`
+			// rejects backwards/same-phase advances, so the timers below are
+			// pure fallbacks: if Sky has already driven the phase, these become
+			// no-ops and log nothing visible.
+			//
+			// The windows are deliberately generous - a debug-electron cold
+			// boot with 98 extensions has been observed to finish its
+			// `$activateByEvent("*")` burst at ~3.5 s on an M4 mini and
+			// noticeably later on older hardware. The previous 2 s / 5 s
+			// timings ran the risk of flipping Restored while the burst was
+			// still in flight, which prematurely unblocked services gated on
+			// "the editor is interactive". 8 s / 15 s keeps a safety margin
+			// without visibly delaying late-binding extensions that
+			// legitimately need Eventually to fire.
+			let LifecycleStateClone =
+				AppStateForSetup.Feature.Lifecycle.clone();
 
-		let AppHandleForPhase = PostSetupAppHandle.clone();
+			let AppHandleForPhase = PostSetupAppHandle.clone();
 
-		let _ = Hosted::Execution::Spawn::Owned(
-			Hosted::Execution::Lane::ExecutionLane::Background,
-
-			async move {
-				tokio::time::sleep(tokio::time::Duration::from_millis(8_000))
+			let _ = Hosted::Execution::Spawn::Owned(
+				Hosted::Execution::Lane::ExecutionLane::Background,
+				async move {
+					tokio::time::sleep(tokio::time::Duration::from_millis(
+						8_000,
+					))
 					.await;
 
-				if LifecycleStateClone.GetPhase() < 3 {
-					dev_log!(
-						"lifecycle",
-
-						"[Lifecycle] [Fallback] Sky did not advance to Restored \
+					if LifecycleStateClone.GetPhase() < 3 {
+						dev_log!(
+							"lifecycle",
+							"[Lifecycle] [Fallback] Sky did not advance to Restored \
 					 within 8s; Mountain auto-advancing (current phase={})",
-						LifecycleStateClone.GetPhase()
-					);
+							LifecycleStateClone.GetPhase()
+						);
 
-					#[cfg(not(feature = "ReactorLifecycle"))]
-					LifecycleStateClone
-						.AdvanceAndBroadcast(3, &AppHandleForPhase);
+						#[cfg(not(feature = "ReactorLifecycle"))]
+						LifecycleStateClone
+							.AdvanceAndBroadcast(3, &AppHandleForPhase);
 
-					#[cfg(feature = "ReactorLifecycle")]
-					LifecycleStateClone
-						.AdvanceAndBroadcast(3, &AppHandleForPhase)
-						.await;
+						#[cfg(feature = "ReactorLifecycle")]
+						LifecycleStateClone
+							.AdvanceAndBroadcast(3, &AppHandleForPhase)
+							.await;
 
-					crate::otel_event!(
+						crate::otel_event!(
 					Common::Generated::TelemetrySchema::Event::MountainLifecyclePhase.ID(),
 
 					&[
@@ -400,31 +419,32 @@ pub fn Fn(
 						)
 					]
 				);
-				}
+					}
 
-				tokio::time::sleep(tokio::time::Duration::from_millis(15_000))
+					tokio::time::sleep(tokio::time::Duration::from_millis(
+						15_000,
+					))
 					.await;
 
-				if LifecycleStateClone.GetPhase() < 4 {
-					dev_log!(
-						"lifecycle",
-
-						"[Lifecycle] [Fallback] Sky did not advance to Eventually \
+					if LifecycleStateClone.GetPhase() < 4 {
+						dev_log!(
+							"lifecycle",
+							"[Lifecycle] [Fallback] Sky did not advance to Eventually \
 					 within 23s total; Mountain auto-advancing (current \
 					 phase={})",
-						LifecycleStateClone.GetPhase()
-					);
+							LifecycleStateClone.GetPhase()
+						);
 
-					#[cfg(not(feature = "ReactorLifecycle"))]
-					LifecycleStateClone
-						.AdvanceAndBroadcast(4, &AppHandleForPhase);
+						#[cfg(not(feature = "ReactorLifecycle"))]
+						LifecycleStateClone
+							.AdvanceAndBroadcast(4, &AppHandleForPhase);
 
-					#[cfg(feature = "ReactorLifecycle")]
-					LifecycleStateClone
-						.AdvanceAndBroadcast(4, &AppHandleForPhase)
-						.await;
+						#[cfg(feature = "ReactorLifecycle")]
+						LifecycleStateClone
+							.AdvanceAndBroadcast(4, &AppHandleForPhase)
+							.await;
 
-					crate::otel_event!(
+						crate::otel_event!(
 					Common::Generated::TelemetrySchema::Event::MountainLifecyclePhase.ID(),
 
 					&[
@@ -441,25 +461,25 @@ pub fn Fn(
 						)
 					]
 				);
-				}
-			},
-		);
+					}
+				},
+			);
 
-		// Hidden-until-ready safety reveal lives in `Window` right after
-		// `WindowBuild` (scheduled before post-setup), so a slow
-		// post-setup never delays or loses it.
-		otel_span!(
+			// Hidden-until-ready safety reveal lives in `Window` right after
+			// `WindowBuild` (scheduled before post-setup), so a slow
+			// post-setup never delays or loses it.
+			otel_span!(
 			Common::Generated::TelemetrySchema::Event::LifecyclePostSetupComplete.ID(),
 
 			PostSetupStart
 		);
 
-		dev_log!(
-			"lifecycle",
-
-			"[Lifecycle] [PostSetup] Complete. System ready."
-		);
-	});
+			dev_log!(
+				"lifecycle",
+				"[Lifecycle] [PostSetup] Complete. System ready."
+			);
+		},
+	);
 }
 
 #[cfg(test)]
@@ -477,15 +497,13 @@ use crate::{
 		Service::{
 			AirStart::Start::Fn as AirStartFn,
 			CocoonStart::Fn as CocoonStartFn,
-			GroveStart::Fn as GroveStartFn,
 			ConfigurationInitialize::Fn as ConfigurationInitializeFn,
+			GroveStart::Fn as GroveStartFn,
 		},
 	},
 	Environment::MountainEnvironment::MountainEnvironment,
 	dev_log,
 };
-
 #[cfg(feature = "RouteCocoon")]
 use crate::Binary::Service::VineStart::Fn as VineStartFn;
-
 use super::super::Support::Gate;

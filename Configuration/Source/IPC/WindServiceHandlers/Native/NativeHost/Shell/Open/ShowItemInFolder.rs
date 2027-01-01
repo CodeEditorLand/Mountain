@@ -26,11 +26,10 @@
 /// Returns `Err` for a missing, non-string or nonexistent path, or when the
 /// platform command fails to spawn or exits unsuccessfully.
 pub async fn Fn(
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	let path_str = Arguments
 		.get(0)
 		.ok_or("Missing file path".to_string())?
@@ -48,10 +47,8 @@ pub async fn Fn(
 		let result = Hosted::Process::Run::Block(
 			&Hosted::Process::Specification::New("open").With_Arguments([
 				String::from("-R"),
-
 				path.to_string_lossy().to_string(),
 			]),
-
 			&Hosted::Process::Cancellation::New(),
 		)
 		.map_err(|Error| {
@@ -60,7 +57,6 @@ pub async fn Fn(
 
 		M!(Guard(
 			result.Success,
-
 			format!("Failed to show item in folder: {}", result.Stderr.Text())
 		));
 	}
@@ -70,10 +66,8 @@ pub async fn Fn(
 		let result = Hosted::Process::Run::Block(
 			&Hosted::Process::Specification::New("explorer").With_Arguments([
 				String::from("/select,"),
-
 				path.to_string_lossy().to_string(),
 			]),
-
 			&Hosted::Process::Cancellation::New(),
 		)
 		.map_err(|Error| {
@@ -82,7 +76,6 @@ pub async fn Fn(
 
 		M!(Guard(
 			result.Success,
-
 			format!("Failed to show item in folder: {}", result.Stderr.Text())
 		));
 	}
@@ -98,7 +91,6 @@ pub async fn Fn(
 			match Hosted::Process::Run::Block(
 				&Hosted::Process::Specification::New(*manager)
 					.With_Arguments([path.to_string_lossy().to_string()]),
-
 				&Hosted::Process::Cancellation::New(),
 			) {
 				Ok(output) if output.Success => {
@@ -119,10 +111,8 @@ pub async fn Fn(
 
 		M!(Guard(
 			last_error.is_empty(),
-
 			format!(
 				"Failed to show item in folder with any file manager: {}",
-
 				last_error
 			)
 		));

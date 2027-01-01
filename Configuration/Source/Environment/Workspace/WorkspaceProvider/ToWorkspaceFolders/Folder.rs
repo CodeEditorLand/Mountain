@@ -4,22 +4,21 @@
 /// configured raw entry that produced it.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ToWorkspaceFoldersFolder {
-
 	/// The resolved folder URI.
-	pub URI:Url,
+	pub URI: Url,
 
 	/// The display name: the configured non-empty `name`, otherwise the URI
 	/// basename or its authority.
-	pub Name:String,
+	pub Name: String,
 
 	/// The zero-based position in the resolved folder list.
-	pub Index:usize,
+	pub Index: usize,
 
 	/// The configured raw `path` string when this entry was a raw file folder.
-	pub RawPath:Option<String>,
+	pub RawPath: Option<String>,
 
 	/// The configured raw `uri` string when this entry was a raw URI folder.
-	pub RawURI:Option<String>,
+	pub RawURI: Option<String>,
 }
 
 use url::Url;

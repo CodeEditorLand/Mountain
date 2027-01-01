@@ -2,9 +2,8 @@
 
 #[cfg(not(feature = "ReactorDiagnostics"))]
 impl MarkerState {
-
 	/// Removes a custom document by its ID.
-	pub fn RemoveCustomDocument(&self, id:&str) {
+	pub fn RemoveCustomDocument(&self, id: &str) {
 		self.ActiveCustomDocuments.remove(id);
 
 		dev_log!("extensions", "[MarkerState] Custom document removed: {}", id);
@@ -13,7 +12,6 @@ impl MarkerState {
 
 #[cfg(feature = "ReactorDiagnostics")]
 impl MarkerState {
-
 	/// Removes a custom document by its ID.
 	///
 	/// # Reactor mode
@@ -21,7 +19,7 @@ impl MarkerState {
 	/// Under `ReactorDiagnostics` this is an `async fn`: it awaits the typed
 	/// `RemoveCustomDocument` command's reply after the new snapshot is
 	/// published.
-	pub async fn RemoveCustomDocument(&self, id:&str) {
+	pub async fn RemoveCustomDocument(&self, id: &str) {
 		self.Handle.RemoveCustomDocument(id).await;
 
 		dev_log!("extensions", "[MarkerState] Custom document removed: {}", id);
@@ -29,10 +27,9 @@ impl MarkerState {
 }
 
 use std::sync::{
-		Arc,
-		atomic::{AtomicU32, Ordering as AtomicOrdering},
-	};
-
+	Arc,
+	atomic::{AtomicU32, Ordering as AtomicOrdering},
+};
 
 use crate::{
 	ApplicationState::{

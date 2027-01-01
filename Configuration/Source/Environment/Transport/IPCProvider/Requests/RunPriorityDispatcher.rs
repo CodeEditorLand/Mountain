@@ -1,8 +1,7 @@
 //! # LibraryMountain::Environment::Transport::IPCProvider::Requests::RunPriorityDispatcher: leaf
 
 /// Grants priority waiters for one sidecar an owned permit in priority order.
-pub(crate) async fn Fn(SideCarIdentifier:String) {
-
+pub(crate) async fn Fn(SideCarIdentifier: String) {
 	loop {
 		let (Index, Permits) = {
 			let mut Guard = match PriorityTable().lock() {
@@ -71,20 +70,20 @@ pub(crate) async fn Fn(SideCarIdentifier:String) {
 }
 
 use std::sync::{
-		Arc,
-		Mutex,
-		OnceLock,
-		atomic::{AtomicU64, Ordering},
-	};
+	Arc,
+	Mutex,
+	OnceLock,
+	atomic::{AtomicU64, Ordering},
+};
 
-use Common::{Error::Common as Error_Common, IPC, IPC::Provider::IPCProviderTrait as _};
-
+use Common::{
+	Error::Common as Error_Common,
+	IPC,
+	IPC::Provider::IPCProviderTrait as _,
+};
 use async_trait::async_trait;
-
 use serde_json::Value;
-
 use tokio::sync::{OwnedSemaphorePermit, Semaphore, oneshot, watch};
-
 use Vine::Client;
 
 use super::super::super::{
@@ -92,6 +91,4 @@ use super::super::super::{
 	Queue,
 	State::PriorityTable::Fn as PriorityTable,
 };
-
 use crate::dev_log;
-

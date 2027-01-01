@@ -1,8 +1,7 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::ManualSync::Stop: fn
 
 /// `manualSync/stop`.
-pub fn Fn(Id:&str) -> Result<serde_json::Value, String> {
-
+pub fn Fn(Id: &str) -> Result<serde_json::Value, String> {
 	let mut Guard = super::super::State::Shared::Fn().lock();
 
 	let Position = Guard

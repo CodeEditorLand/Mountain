@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Matches::Fn(&str) -> bool`: true for the methods generated
-//!   `EffectClaims::Claimed_Exact("Clipboard", MethodName)` accepts (`Clipboard.Read`,
-//!   `Clipboard.Write` and the MainThread clipboard methods `readText` and
-//!   `writeText`); the list is derived, not hand-listed here.
+//!   `EffectClaims::Claimed_Exact("Clipboard", MethodName)` accepts
+//!   (`Clipboard.Read`, `Clipboard.Write` and the MainThread clipboard methods
+//!   `readText` and `writeText`); the list is derived, not hand-listed here.
 //! - `CreateEffect::Fn<R:Runtime>(&str, Value) -> Option<Result<MappedEffect,
 //!   String>>`: builds the read or write effect.
 //! - Both directions MUST run `arboard` inside `spawn_blocking` so a

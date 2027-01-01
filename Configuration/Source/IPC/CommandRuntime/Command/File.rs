@@ -26,42 +26,41 @@
 /// A decoded typed file command.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Enum {
-
 	/// `file:readFile` - read a whole file.
-	ReadFile { path:String },
+	ReadFile { path: String },
 
 	/// `file:stat` - stat a path without following symlinks.
-	Stat { path:String },
+	Stat { path: String },
 
 	/// `file:readdir` - list a directory as `[name, fileType]` pairs.
-	ReadDir { path:String },
+	ReadDir { path: String },
 
 	/// `file:exists` - probe whether a path exists.
-	Exists { path:String },
+	Exists { path: String },
 
 	/// `file:realpath` - canonicalize a path into a `file` URI payload.
-	Realpath { path:String },
+	Realpath { path: String },
 
 	/// `file:writeFile` - write content bytes and return post-write metadata.
-	WriteFile { path:String, content:Vec<u8>, external:Option<String> },
+	WriteFile { path: String, content: Vec<u8>, external: Option<String> },
 
 	/// `file:delete` - delete a file or directory, optionally recursively.
-	Delete { path:String, recursive:bool },
+	Delete { path: String, recursive: bool },
 
 	/// `file:rename` - rename a path and return a typed null acknowledgement.
-	Rename { source:String, target:String },
+	Rename { source: String, target: String },
 
 	/// `file:move` - alias of `file:rename` used by the original dispatcher.
-	Move { source:String, target:String },
+	Move { source: String, target: String },
 
 	/// `file:mkdir` - create a directory tree.
-	Mkdir { path:String },
+	Mkdir { path: String },
 
 	/// `file:copy` - copy a file to a target, creating its parent directory.
-	Copy { source:String, target:String },
+	Copy { source: String, target: String },
 
 	/// `file:cloneFile` - alias of `file:copy` used by the original dispatcher.
-	CloneFile { source:String, target:String },
+	CloneFile { source: String, target: String },
 }
 
 pub mod Descriptor;

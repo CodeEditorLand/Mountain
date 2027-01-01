@@ -1,21 +1,20 @@
 impl MessageTypeIPCResponse {
-
 	/// Build a failure response for `CorrelationID` with `Error` text.
 	pub fn Error(
-		CorrelationID:impl Into<String>,
+		CorrelationID: impl Into<String>,
 
-		Error:impl Into<String>,
+		Error: impl Into<String>,
 	) -> Self {
 		Self {
-			CorrelationID:CorrelationID.into(),
+			CorrelationID: CorrelationID.into(),
 
-			Data:serde_json::Value::Null,
+			Data: serde_json::Value::Null,
 
-			Error:Some(Error.into()),
+			Error: Some(Error.into()),
 
-			Success:false,
+			Success: false,
 
-			Timestamp:chrono::Utc::now().timestamp_millis() as u64,
+			Timestamp: chrono::Utc::now().timestamp_millis() as u64,
 		}
 	}
 }

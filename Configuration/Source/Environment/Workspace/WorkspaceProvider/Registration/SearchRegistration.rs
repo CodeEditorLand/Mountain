@@ -5,9 +5,8 @@
 pub(crate) fn Fn(
 	Registry:&crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::CoreRegistryRowType,
 
-	Scheme:&str,
+	Scheme: &str,
 ) -> Option<(u64, String)> {
-
 	let Entry = Registry.Get(Scheme)?;
 
 	let SideCar = Entry
@@ -60,4 +59,3 @@ use crate::{
 	VSCode::workbench::api::common::extHostTypeConverters::GlobPattern::to::ExtractRelativeBase,
 	dev_log,
 };
-

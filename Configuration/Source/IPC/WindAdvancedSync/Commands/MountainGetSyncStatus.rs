@@ -5,9 +5,8 @@
 /// is absent.
 #[tauri::command]
 pub async fn mountain_get_sync_status(
-	app_handle:tauri::AppHandle,
+	app_handle: tauri::AppHandle,
 ) -> Result<SyncStatus, String> {
-
 	dev_log!("lifecycle", "Tauri command: get_sync_status");
 
 	match app_handle.try_state::<Arc<WindAdvancedSync>>() {
@@ -19,12 +18,13 @@ pub async fn mountain_get_sync_status(
 	}
 }
 
-use std::{sync::{Arc, Mutex}, time::{Duration, SystemTime}};
+use std::{
+	sync::{Arc, Mutex},
+	time::{Duration, SystemTime},
+};
 
 use serde::{Deserialize, Serialize};
-
 use tokio::time::interval;
-
 use tauri::Manager;
 
 use crate::{
@@ -38,4 +38,3 @@ use crate::{
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
-

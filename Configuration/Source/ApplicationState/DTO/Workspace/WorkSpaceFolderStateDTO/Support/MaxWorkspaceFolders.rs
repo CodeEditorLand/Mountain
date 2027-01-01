@@ -1,10 +1,8 @@
 //! # LibraryMountain::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::Support::MaxWorkspaceFolders: MaxWorkspaceFolders
 
 /// Maximum number of folders in a workspace
-pub(crate) const Const:usize = 100;
+pub(crate) const Const: usize = 100;
 
 use serde::{Deserialize, Serialize};
-
 use url::Url;
-
 use Common::Utility::URLSerializationHelper;

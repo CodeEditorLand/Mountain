@@ -13,17 +13,16 @@
 /// bounded best-effort proactor and returns a non-accepted outcome as the
 /// `IPCError` propagated by `?` below.
 pub(crate) async fn Fn(
-	Environment:&MountainEnvironment,
+	Environment: &MountainEnvironment,
 
-	TerminalID:u64,
+	TerminalID: u64,
 
-	LinkID:u64,
+	LinkID: u64,
 ) -> Result<(), Error_Common::ErrorCommon> {
-
 	if !HasTerminalLinkProvider(Environment) {
 		return Err(Error_Common::ErrorCommon::InvalidArgument {
-			ArgumentName:"TerminalLinkProvider".into(),
-			Reason:"no terminal link provider is registered".into(),
+			ArgumentName: "TerminalLinkProvider".into(),
+			Reason: "no terminal link provider is registered".into(),
 		});
 	}
 
@@ -32,15 +31,14 @@ pub(crate) async fn Fn(
 	MarkTerminalProviderPhase(&Key, "Requested");
 
 	{
-		let Eliminated:Arc<dyn IPC::Provider::IPCProviderTrait> = Environment.Require();
+		let Eliminated: Arc<dyn IPC::Provider::IPCProviderTrait> =
+			Environment.Require();
 
 		Eliminated
 	}
 	.SendNotificationToSideCar(
 		"cocoon-main".to_string(),
-
 		"$activateLink".to_string(),
-
 		json!([TerminalID, LinkID]),
 	)
 	.await?;
@@ -65,11 +63,8 @@ use Common::{
 	LanguageFeature::DTO::ProviderType,
 	Services::Surface::Terminal::Provider::TerminalProviderTrait as _,
 };
-
 use async_trait::async_trait;
-
 use parking_lot::Mutex;
-
 use portable_pty::{
 	CommandBuilder,
 	MasterPty,
@@ -77,11 +72,8 @@ use portable_pty::{
 	PtySize,
 	PtySystem,
 };
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use tokio::sync::mpsc as TokioMPSC;
 
 use super::super::{
@@ -97,7 +89,6 @@ use super::super::{
 	},
 	Providers::HasTerminalLinkProvider::Fn as HasTerminalLinkProvider,
 };
-
 use crate::{
 	ApplicationState::DTO::{
 		Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,

@@ -2,11 +2,10 @@
 
 /// Dispatches one `product:*` command, or `None` when unknown.
 pub(crate) fn Fn(
-	Command:&str,
+	Command: &str,
 
-	_Arguments:&[Value],
+	_Arguments: &[Value],
 ) -> Option<Result<Value, String>> {
-
 	match Command {
 		"product:getProductConfiguration" => {
 			Some(Ok(super::Product_Configuration::Fn()))

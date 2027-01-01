@@ -2,9 +2,8 @@
 
 /// Reads a handle-shaped value (string or number) into its string form.
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Files::FileWatcher) fn Fn(
-	Value:&Value,
+	Value: &Value,
 ) -> String {
-
 	match Value {
 		Value::String(S) => S.clone(),
 

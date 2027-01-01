@@ -2,28 +2,25 @@
 
 #[async_trait]
 impl CustomEditor::ContractCustomEditor for MountainEnvironment {
-
 	/// Registers a custom editor provider for `ViewType`.
 	async fn RegisterCustomEditorProvider(
 		&self,
 
-		ViewType:String,
+		ViewType: String,
 
-		_Options:Value,
+		_Options: Value,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		dev_log!(
 			"extensions",
-
 			"[CustomEditorProvider] Registering provider for view type: {}",
-
 			ViewType
 		);
 
 		// Validate ViewType is non-empty
 		if ViewType.is_empty() {
 			return Err(Error_Common::ErrorCommon::InvalidArgument {
-				ArgumentName:"ViewType".to_string(),
-				Reason:"ViewType cannot be empty".to_string(),
+				ArgumentName: "ViewType".to_string(),
+				Reason: "ViewType cannot be empty".to_string(),
 			});
 		}
 
@@ -41,13 +38,10 @@ impl CustomEditor::ContractCustomEditor for MountainEnvironment {
 
 		dev_log!(
 			"extensions",
-
 			"[CustomEditorProvider] {} provider registered: viewType={} \
 			 sidecar={}",
 			if IsNew { "New" } else { "Updated" },
-
 			ViewType,
-
 			SidecarID
 		);
 
@@ -58,13 +52,11 @@ impl CustomEditor::ContractCustomEditor for MountainEnvironment {
 	async fn UnregisterCustomEditorProvider(
 		&self,
 
-		ViewType:String,
+		ViewType: String,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		dev_log!(
 			"extensions",
-
 			"[CustomEditorProvider] Unregistering provider for view type: {}",
-
 			ViewType
 		);
 
@@ -76,9 +68,7 @@ impl CustomEditor::ContractCustomEditor for MountainEnvironment {
 			if let Some(Handle) = &State.Handle {
 				EmitSky(
 					&self.ApplicationHandle,
-
 					"sky://webview/dispose",
-
 					json!({ "handle": Handle }),
 				);
 			}
@@ -86,14 +76,12 @@ impl CustomEditor::ContractCustomEditor for MountainEnvironment {
 			#[cfg(not(feature = "ReactorDiagnostics"))]
 			self.RemoveCustomEditorDocumentMirror(
 				&State.ViewType,
-
 				&State.Resource,
 			);
 
 			#[cfg(feature = "ReactorDiagnostics")]
 			self.RemoveCustomEditorDocumentMirror(
 				&State.ViewType,
-
 				&State.Resource,
 			)
 			.await;
@@ -101,11 +89,9 @@ impl CustomEditor::ContractCustomEditor for MountainEnvironment {
 
 		dev_log!(
 			"extensions",
-
 			"[CustomEditorProvider] Provider unregistered: viewType={} \
 			 (was_present={})",
 			ViewType,
-
 			Removed
 		);
 
@@ -116,17 +102,15 @@ impl CustomEditor::ContractCustomEditor for MountainEnvironment {
 	async fn OnSaveCustomDocument(
 		&self,
 
-		ViewType:String,
+		ViewType: String,
 
-		ResourceURI:Url,
+		ResourceURI: Url,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		dev_log!(
 			"extensions",
-
 			"[CustomEditorProvider] OnSaveCustomDocument called for '{}' at \
 			 '{}'",
 			ViewType,
-
 			ResourceURI
 		);
 
@@ -143,11 +127,9 @@ impl CustomEditor::ContractCustomEditor for MountainEnvironment {
 			Ok(_) => {
 				dev_log!(
 					"extensions",
-
 					"[CustomEditorProvider] OnSaveCustomDocument completed \
 					 for '{}' at '{}'",
 					ViewType,
-
 					ResourceURI
 				);
 
@@ -157,13 +139,10 @@ impl CustomEditor::ContractCustomEditor for MountainEnvironment {
 			Err(Error) => {
 				dev_log!(
 					"extensions",
-
 					"warn: [CustomEditorProvider] OnSaveCustomDocument failed \
 					 for '{}' at '{}': {:?}",
 					ViewType,
-
 					ResourceURI,
-
 					Error
 				);
 
@@ -177,19 +156,17 @@ impl CustomEditor::ContractCustomEditor for MountainEnvironment {
 	async fn ResolveCustomEditor(
 		&self,
 
-		ViewType:String,
+		ViewType: String,
 
-		ResourceURI:Url,
+		ResourceURI: Url,
 
-		WebviewPanelHandle:String,
+		WebviewPanelHandle: String,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		dev_log!(
 			"extensions",
-
 			"[CustomEditorProvider] Resolving custom editor for '{}' on \
 			 resource '{}'",
 			ViewType,
-
 			ResourceURI
 		);
 
@@ -197,18 +174,14 @@ impl CustomEditor::ContractCustomEditor for MountainEnvironment {
 		// registered for this view type.
 		self.ResolveCustomEditorDetailed(
 			ViewType,
-
 			ResourceURI,
-
 			WebviewPanelHandle,
-
 			json!({
 				"active": false,
 				"contentOptions": {},
 				"options": {},
 				"title": "",
 			}),
-
 			0,
 		)
 		.await
@@ -225,13 +198,9 @@ use Common::{
 	IPC,
 	IPC::{DTO::Target, Provider::IPCProviderTrait as _},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
-
 use url::Url;
 
 use super::super::{
@@ -246,7 +215,6 @@ use super::super::{
 	},
 	State::GetRegistry::Fn as GetRegistry,
 };
-
 use crate::{
 	ApplicationState::DTO::Document::CustomDocumentStateDTO::DocumentCustomDocumentStateDTO as CustomDocumentStateDTO,
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,

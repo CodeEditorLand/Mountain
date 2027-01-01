@@ -11,10 +11,9 @@
 
 /// The lockfile currently owned by this process.
 pub(crate) struct StateOwned {
+	pub(crate) Path: PathBuf,
 
-	pub(crate) Path:PathBuf,
-
-	pub(crate) Token:String,
+	pub(crate) Token: String,
 }
 
 use std::path::PathBuf;

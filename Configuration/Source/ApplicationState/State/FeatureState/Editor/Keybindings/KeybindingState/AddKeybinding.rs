@@ -2,26 +2,25 @@
 
 #[cfg(not(feature = "ReactorKeybindings"))]
 impl KeybindingsKeybindingStateRow {
-
 	/// Register a dynamic keybinding (replaces any existing entry for the same
 	/// command).
 	pub fn AddKeybinding(
 		&self,
 
-		CommandID:String,
+		CommandID: String,
 
-		Keybinding:String,
+		Keybinding: String,
 
-		When:Option<String>,
+		When: Option<String>,
 	) {
 		let mut Guard = self.Inner.lock();
 
 		Guard.Entries.retain(|E| E.CommandID != CommandID);
 
 		Guard.Entries.push(KeybindingEntry {
-			CommandID:CommandID.clone(),
+			CommandID: CommandID.clone(),
 			Keybinding,
-			Source:None,
+			Source: None,
 			When,
 		});
 
@@ -29,9 +28,7 @@ impl KeybindingsKeybindingStateRow {
 
 		dev_log!(
 			"keybinding",
-
 			"[KeybindingState] Keybinding added for: {}",
-
 			CommandID
 		);
 	}
@@ -39,7 +36,6 @@ impl KeybindingsKeybindingStateRow {
 
 #[cfg(feature = "ReactorKeybindings")]
 impl KeybindingsKeybindingStateRow {
-
 	/// Register a dynamic keybinding (replaces any existing entry for the same
 	/// command).
 	///
@@ -52,19 +48,17 @@ impl KeybindingsKeybindingStateRow {
 	pub async fn AddKeybinding(
 		&self,
 
-		CommandID:String,
+		CommandID: String,
 
-		Keybinding:String,
+		Keybinding: String,
 
-		When:Option<String>,
+		When: Option<String>,
 	) {
 		self.Handle.AddKeybinding(CommandID.clone(), Keybinding, When).await;
 
 		dev_log!(
 			"keybinding",
-
 			"[KeybindingState] Keybinding added for: {}",
-
 			CommandID
 		);
 	}

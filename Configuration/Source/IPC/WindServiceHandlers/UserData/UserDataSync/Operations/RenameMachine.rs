@@ -1,19 +1,19 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::Operations::RenameMachine: fn
 
 /// `userDataSyncMachines:renameMachine`.
-pub fn Fn(Arguments:&[serde_json::Value]) -> Result<serde_json::Value, String> {
-
+pub fn Fn(
+	Arguments: &[serde_json::Value],
+) -> Result<serde_json::Value, String> {
 	let _Store = super::super::State::RequireStore::Fn("renameMachine")?;
 
-	let Id = Arguments
-		.first()
-		.and_then(serde_json::Value::as_str)
-		.ok_or_else(|| String::from("renameMachine expects the machine id at index 0"))?;
+	let Id = Arguments.first().and_then(serde_json::Value::as_str).ok_or_else(
+		|| String::from("renameMachine expects the machine id at index 0"),
+	)?;
 
-	let Name = Arguments
-		.get(1)
-		.and_then(serde_json::Value::as_str)
-		.ok_or_else(|| String::from("renameMachine expects the name at index 1"))?;
+	let Name =
+		Arguments.get(1).and_then(serde_json::Value::as_str).ok_or_else(
+			|| String::from("renameMachine expects the name at index 1"),
+		)?;
 
 	if Name.trim().is_empty() {
 		return Err(String::from(

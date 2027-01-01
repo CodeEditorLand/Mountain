@@ -5,11 +5,11 @@
 //! - `OptionsMapNamedFields`: named `ITextQueryBuilderOptions` fields map to
 //!   Mountain `TextSearchOptions` and the `folder` URI components become one
 //!   `folders` root.
-//! - `OptionsMapPositionalShape`: `[query, folder, options, requestId]` maps the
-//!   folder and options from their positional slots.
+//! - `OptionsMapPositionalShape`: `[query, folder, options, requestId]` maps
+//!   the folder and options from their positional slots.
 //! - `ResultMapsRangesAndContext`: a `FileMatch` becomes a `URIComponents`
-//!   resource with 1-based match ranges, a single-line preview range and 1-based
-//!   context rows.
+//!   resource with 1-based match ranges, a single-line preview range and
+//!   1-based context rows.
 
 use serde_json::json;
 
@@ -17,7 +17,6 @@ use super::{TextSearchOptionsOf, TextSearchResultOf};
 
 #[test]
 fn OptionsMapNamedFields() {
-
 	let Params = json!({
 		"folder": { "authority": "", "path": "/work", "scheme": "file" },
 		"options": {
@@ -56,7 +55,6 @@ fn OptionsMapNamedFields() {
 
 #[test]
 fn OptionsMapPositionalShape() {
-
 	let Params = json!([
 		{ "pattern": "x" },
 
@@ -76,7 +74,6 @@ fn OptionsMapPositionalShape() {
 
 #[test]
 fn ResultMapsRangesAndContext() {
-
 	let Matches = json!([{
 		"matches": [{
 			"columns": [{ "end": 4, "start": 1 }],
@@ -108,13 +105,25 @@ fn ResultMapsRangesAndContext() {
 
 	assert_eq!(Results[1]["previewText"], json!("xfoo"));
 
-	assert_eq!(Results[1]["rangeLocations"][0]["source"]["startLineNumber"], json!(3));
+	assert_eq!(
+		Results[1]["rangeLocations"][0]["source"]["startLineNumber"],
+		json!(3)
+	);
 
-	assert_eq!(Results[1]["rangeLocations"][0]["source"]["startColumn"], json!(2));
+	assert_eq!(
+		Results[1]["rangeLocations"][0]["source"]["startColumn"],
+		json!(2)
+	);
 
-	assert_eq!(Results[1]["rangeLocations"][0]["source"]["endColumn"], json!(5));
+	assert_eq!(
+		Results[1]["rangeLocations"][0]["source"]["endColumn"],
+		json!(5)
+	);
 
-	assert_eq!(Results[1]["rangeLocations"][0]["preview"]["startLineNumber"], json!(1));
+	assert_eq!(
+		Results[1]["rangeLocations"][0]["preview"]["startLineNumber"],
+		json!(1)
+	);
 
 	assert_eq!(Results[2]["text"], json!("after"));
 

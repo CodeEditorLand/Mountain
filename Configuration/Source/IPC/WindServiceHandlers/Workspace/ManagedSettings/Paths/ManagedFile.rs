@@ -2,7 +2,6 @@
 
 /// The platform's well-known managed-settings file path.
 pub fn Fn() -> PathBuf {
-
 	#[cfg(target_os = "macos")]
 	{
 		PathBuf::from(crate::Constants::ManagedSettingsMacOS)

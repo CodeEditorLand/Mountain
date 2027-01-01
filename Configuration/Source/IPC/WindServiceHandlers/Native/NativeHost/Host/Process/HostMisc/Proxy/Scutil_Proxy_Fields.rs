@@ -3,9 +3,8 @@
 /// Parses `scutil --proxy` output into `Key -> Value` rows
 /// (`HTTPEnable : 1` -> `("HTTPEnable", "1")`).
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn(
-	Text:&str,
+	Text: &str,
 ) -> BBTreeMap<String, String> {
-
 	let mut Fields = BBTreeMap::new();
 
 	for Line in Text.lines() {

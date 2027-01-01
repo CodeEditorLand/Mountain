@@ -1,5 +1,4 @@
 impl ServerTauriIPCServer {
-
 	/// Validates permissions for the message's channel, then dispatches it.
 	///
 	/// # Errors
@@ -7,7 +6,7 @@ impl ServerTauriIPCServer {
 	pub async fn MessageWithPermissions(
 		&self,
 
-		Message:TauriIPCMessage,
+		Message: TauriIPCMessage,
 	) -> Result<(), String> {
 		let context = self.CreateSecurityContext(&Message);
 
@@ -17,7 +16,6 @@ impl ServerTauriIPCServer {
 		self.permission_manager
 			.ValidatePermission(
 				&Message.channel.replace("mountain_", ""),
-
 				&context,
 			)
 			.await?;

@@ -5,7 +5,8 @@
 //! - `Try::Fn::<S>(wire, arguments)` is `TryWithPlan::Fn::<S>(wire, arguments,
 //!   Plan::Current::Fn::<S>())`.
 //! - `TryWithPlan::Fn::<S>(wire, arguments, plan)` is
-//!   `TryWithContext::Fn::<S>(wire, arguments, plan, &ExecutionContext::Struct::Detached())`.
+//!   `TryWithContext::Fn::<S>(wire, arguments, plan,
+//!   &ExecutionContext::Struct::Detached())`.
 //! - `TryWithContext::Fn::<S>(wire, arguments, plan, context)` looks up the
 //!   descriptor in slice `S`'s table and consults
 //!   `plan.resolve(descriptor.capability)` before decoding or executing:

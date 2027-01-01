@@ -21,21 +21,18 @@
 ///
 /// Always returns `Ok`; emit failures are ignored.
 pub async fn Fn(
-	ApplicationHandle:AppHandle,
+	ApplicationHandle: AppHandle,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	let ChannelName = ArgString(&Arguments, 0);
 
 	let Line = format!("{}\n", ArgString(&Arguments, 1));
 
 	let _ = crate::IPC::SkyEmit::LogSkyEmit(
 		&ApplicationHandle,
-
 		SkyEvent::Enum::OutputAppend.AsStr(),
-
-		OutputAppendDTO { channel:ChannelName, value:Line },
+		OutputAppendDTO { channel: ChannelName, value: Line },
 	);
 
 	Store::Foundation::Discard::Ack::Fn(

@@ -19,9 +19,8 @@
 /// Returns an error if the statistics cannot be collected or serialised.
 #[tauri::command]
 pub async fn MountainGetPerformanceStats(
-	app_handle:AppHandle,
+	app_handle: AppHandle,
 ) -> Result<Value, String> {
-
 	let stats =
 		crate::IPC::AdvancedFeatures::Performance::mountain_get_performance_stats(app_handle)
 			.await?;
@@ -30,5 +29,4 @@ pub async fn MountainGetPerformanceStats(
 }
 
 use serde_json::{Value, to_value};
-
 use tauri::AppHandle;

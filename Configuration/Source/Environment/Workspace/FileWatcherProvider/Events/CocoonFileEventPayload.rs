@@ -7,15 +7,14 @@
 /// stay in the payload as the legacy-compatible alias fields and `session` is
 /// included only for `fs-event-<session>` watchers.
 pub(crate) fn Fn(
-	Handle:&str,
+	Handle: &str,
 
-	Kind:&Common::FileSystem::Watcher::EventKind::WatcherEventKindEnum,
+	Kind: &Common::FileSystem::Watcher::EventKind::WatcherEventKindEnum,
 
-	Path:&std::path::Path,
+	Path: &std::path::Path,
 
-	IncludeSession:bool,
+	IncludeSession: bool,
 ) -> serde_json::Value {
-
 	let URI = FileURIOf(Path);
 
 	let (Created, Changed, Deleted) = match Kind {
@@ -50,7 +49,11 @@ pub(crate) fn Fn(
 	Payload
 }
 
-use std::{path::PathBuf, sync::{Arc, Mutex}, time::{Duration, Instant}};
+use std::{
+	path::PathBuf,
+	sync::{Arc, Mutex},
+	time::{Duration, Instant},
+};
 
 use Common::{
 	Environment::Requires::EnvironmentRequires as _,
@@ -59,13 +62,9 @@ use Common::{
 	IPC,
 	IPC::{Provider::IPCProviderTrait as _, SkyEvent},
 };
-
 use async_trait::async_trait;
-
 use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};
-
 use serde_json::json;
-
 use tokio::sync::mpsc as TokioMPSC;
 
 use super::{
@@ -75,5 +74,4 @@ use super::{
 	},
 	FileURIOf::Fn as FileURIOf,
 };
-
 use crate::dev_log;

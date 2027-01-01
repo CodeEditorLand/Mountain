@@ -28,25 +28,23 @@
 
 /// Returns the platform idle time in milliseconds, or `0` where unsupported.
 pub fn Fn() -> Result<Value, String> {
-
 	#[cfg(target_os = "macos")]
 	{
 		unsafe extern "C" {
 			fn CGEventSourceSecondsSinceLastEventType(
-				eventSourceState:i32,
+				eventSourceState: i32,
 
-				eventType:u32,
+				eventType: u32,
 			) -> c_double;
 		}
 
-		const kCGEventSourceStateHIDSystemState:i32 = 1;
+		const kCGEventSourceStateHIDSystemState: i32 = 1;
 
 		let Idle = unsafe {
 			let Key = CGEventSourceSecondsSinceLastEventType(
 				kCGEventSourceStateHIDSystemState,
-
 				{
-					let Eliminated:u32 = 10;
+					let Eliminated: u32 = 10;
 
 					Eliminated
 				},
@@ -54,9 +52,8 @@ pub fn Fn() -> Result<Value, String> {
 
 			Key.min(CGEventSourceSecondsSinceLastEventType(
 				kCGEventSourceStateHIDSystemState,
-
 				{
-					let Eliminated:u32 = 1;
+					let Eliminated: u32 = 1;
 
 					Eliminated
 				},
@@ -72,14 +69,14 @@ pub fn Fn() -> Result<Value, String> {
 	{
 		#[repr(C)]
 		struct LastInputInfo {
-			cb_size:u32,
+			cb_size: u32,
 
-			dw_time:u32,
+			dw_time: u32,
 		}
 
 		#[link(name = "user32")]
 		unsafe extern "system" {
-			fn GetLastInputInfo(plii:*mut LastInputInfo) -> i32;
+			fn GetLastInputInfo(plii: *mut LastInputInfo) -> i32;
 		}
 
 		#[link(name = "kernel32")]
@@ -88,9 +85,9 @@ pub fn Fn() -> Result<Value, String> {
 		}
 
 		let mut Info = LastInputInfo {
-			cb_size:std::mem::size_of::<LastInputInfo>() as u32,
+			cb_size: std::mem::size_of::<LastInputInfo>() as u32,
 
-			dw_time:0,
+			dw_time: 0,
 		};
 
 		let Succeeded = unsafe { GetLastInputInfo(&mut Info) };
@@ -155,22 +152,24 @@ mod X11 {
 	/// `XScreenSaverInfo` from `<X11/extensions/scrnsaver.h>`.
 	#[repr(C)]
 	pub(super) struct ScreenSaverInfo {
-		pub window:c_ulong,
+		pub window: c_ulong,
 
-		pub state:c_int,
+		pub state: c_int,
 
-		pub kind:c_int,
+		pub kind: c_int,
 
-		pub til_or_since:c_ulong,
+		pub til_or_since: c_ulong,
 
-		pub idle:c_ulong,
+		pub idle: c_ulong,
 
-		pub event_mask:c_ulong,
+		pub event_mask: c_ulong,
 	}
 
-	type OpenDisplayFunction = unsafe extern "C" fn(*const c_char) -> *mut c_void;
+	type OpenDisplayFunction =
+		unsafe extern "C" fn(*const c_char) -> *mut c_void;
 
-	type DefaultRootWindowFunction = unsafe extern "C" fn(*mut c_void) -> c_ulong;
+	type DefaultRootWindowFunction =
+		unsafe extern "C" fn(*mut c_void) -> c_ulong;
 
 	type AllocInfoFunction = unsafe extern "C" fn() -> *mut ScreenSaverInfo;
 
@@ -186,15 +185,15 @@ mod X11 {
 
 	#[link(name = "dl")]
 	unsafe extern "C" {
-		fn dlopen(filename:*const c_char, flag:c_int) -> *mut c_void;
+		fn dlopen(filename: *const c_char, flag: c_int) -> *mut c_void;
 
-		fn dlsym(handle:*mut c_void, symbol:*const c_char) -> *mut c_void;
+		fn dlsym(handle: *mut c_void, symbol: *const c_char) -> *mut c_void;
 
-		fn dlclose(handle:*mut c_void) -> c_int;
+		fn dlclose(handle: *mut c_void) -> c_int;
 	}
 
 	pub(super) fn Idle_Ms() -> Option<u64> {
-		const RTLD_LAZY:c_int = 1;
+		const RTLD_LAZY: c_int = 1;
 
 		unsafe {
 			let X11 = dlopen(c"libX11.so.6".as_ptr(), RTLD_LAZY);
@@ -226,25 +225,25 @@ mod X11 {
 	/// # Safety
 	///
 	/// `X11` and `Xss` must be live handles returned by `dlopen`.
-	unsafe fn Probe(X11:*mut c_void, Xss:*mut c_void) -> Option<u64> {
+	unsafe fn Probe(X11: *mut c_void, Xss: *mut c_void) -> Option<u64> {
 		unsafe {
-			let Open:Option<OpenDisplayFunction> =
+			let Open: Option<OpenDisplayFunction> =
 				std::mem::transmute(dlsym(X11, c"XOpenDisplay".as_ptr()));
 
-			let Root:Option<DefaultRootWindowFunction> =
+			let Root: Option<DefaultRootWindowFunction> =
 				std::mem::transmute(dlsym(X11, c"XDefaultRootWindow".as_ptr()));
 
-			let Alloc:Option<AllocInfoFunction> = std::mem::transmute(dlsym(
+			let Alloc: Option<AllocInfoFunction> = std::mem::transmute(dlsym(
 				Xss,
 				c"XScreenSaverAllocInfo".as_ptr(),
 			));
 
-			let Query:Option<QueryInfoFunction> = std::mem::transmute(dlsym(
+			let Query: Option<QueryInfoFunction> = std::mem::transmute(dlsym(
 				Xss,
 				c"XScreenSaverQueryInfo".as_ptr(),
 			));
 
-			let Close:Option<CloseDisplayFunction> =
+			let Close: Option<CloseDisplayFunction> =
 				std::mem::transmute(dlsym(X11, c"XCloseDisplay".as_ptr()));
 
 			let (
@@ -255,7 +254,7 @@ mod X11 {
 				Some(Close),
 				Some(Free),
 			) = (Open, Root, Alloc, Query, Close, {
-				let Eliminated:Option<FreeFunction> =
+				let Eliminated: Option<FreeFunction> =
 					std::mem::transmute(dlsym(X11, c"XFree".as_ptr()));
 				Eliminated
 			})

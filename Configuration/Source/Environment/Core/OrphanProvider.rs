@@ -5,20 +5,22 @@
 //! - Implements the four Common contracts that previously had zero host
 //!   implementers: `Decoration::ContractDecoration`, `URIHandler::SurfaceURIHandler`, `Progress::WorkbenchProgress`
 //!   and `Common::Services::Surface::Terminal::ShellIntegration::TerminalShellIntegrationTrait`.
-//! - `Decoration::ContractDecoration`: registration and unregistration store the ext-host
-//!   provider handle in `Extension.ProviderRegistration.LanguageProviders` as a
-//!   `FileDecoration` provider (the same registry the
-//!   `registerDecorationProvider` boundary uses), and `ProvideFileDecoration`
-//!   delegates to `LanguageFeature::Registry::ContractRegistryTrait::ProvideFileDecoration` so
-//!   the `$provideFileDecoration` reverse call reaches the matching provider.
-//! - `URIHandler::SurfaceURIHandler`: URI handlers and external URI openers are stored in
-//!   `Feature.MainThread.Services.URIOpeners` (`uriHandler:<handle>` and the
-//!   opener id; openers are the unified multi-opener registry consulted by
-//!   `NativeHost/OpenExternal`, which evaluates `ExtHostURIOpeners.$canOpenUri`
-//!   before opening); `RegisterURIHandler` mints a host handle with
-//!   `ApplicationState::GetNextProviderHandle` and stores the caller's provider
-//!   handle beside it. `OpenExternal` and `AsExternalURI` delegate to
-//!   `Environment::Values::EnvironmentValues`.
+//! - `Decoration::ContractDecoration`: registration and unregistration store
+//!   the ext-host provider handle in
+//!   `Extension.ProviderRegistration.LanguageProviders` as a `FileDecoration`
+//!   provider (the same registry the `registerDecorationProvider` boundary
+//!   uses), and `ProvideFileDecoration` delegates to
+//!   `LanguageFeature::Registry::ContractRegistryTrait::ProvideFileDecoration`
+//!   so the `$provideFileDecoration` reverse call reaches the matching
+//!   provider.
+//! - `URIHandler::SurfaceURIHandler`: URI handlers and external URI openers are
+//!   stored in `Feature.MainThread.Services.URIOpeners` (`uriHandler:<handle>`
+//!   and the opener id; openers are the unified multi-opener registry consulted
+//!   by `NativeHost/OpenExternal`, which evaluates
+//!   `ExtHostURIOpeners.$canOpenUri` before opening); `RegisterURIHandler`
+//!   mints a host handle with `ApplicationState::GetNextProviderHandle` and
+//!   stores the caller's provider handle beside it. `OpenExternal` and
+//!   `AsExternalURI` delegate to `Environment::Values::EnvironmentValues`.
 //! - `Progress::WorkbenchProgress`: progress reports live in
 //!   `ApplicationState.Feature.MainThread.Services.ProgressReports` keyed by a
 //!   monotonic handle minted from `Services.NextProgressID` and are mirrored to

@@ -2,17 +2,15 @@
 
 #[async_trait]
 impl Reader::ContractReader for MountainEnvironment {
-
 	/// Reads the full contents of a file at the given path.
 	async fn ReadFile(
 		&self,
 
-		path:&PathBuf,
+		path: &PathBuf,
 	) -> Result<Vec<u8>, Error_Common::ErrorCommon> {
 		if let Some(Scheme) = SchemeOfPath(path) {
 			return Bridge::ReadFile::Fn(
 				&RequireRegistration(&Scheme, "Path")?,
-
 				ResourceOfPath(path),
 			)
 			.await
@@ -27,7 +25,7 @@ impl Reader::ContractReader for MountainEnvironment {
 	async fn StatFile(
 		&self,
 
-		path:&PathBuf,
+		path: &PathBuf,
 	) -> Result<Stat::DTOStat, Error_Common::ErrorCommon> {
 		if let Some(Scheme) = SchemeOfPath(path) {
 			let Registration = RequireRegistration(&Scheme, "Path")?;
@@ -47,8 +45,9 @@ impl Reader::ContractReader for MountainEnvironment {
 	async fn ReadDirectory(
 		&self,
 
-		path:&PathBuf,
-	) -> Result<Vec<(String, Type::ContractDTOEnum)>, Error_Common::ErrorCommon> {
+		path: &PathBuf,
+	) -> Result<Vec<(String, Type::ContractDTOEnum)>, Error_Common::ErrorCommon>
+	{
 		if let Some(Scheme) = SchemeOfPath(path) {
 			let Registration = RequireRegistration(&Scheme, "Path")?;
 
@@ -57,7 +56,7 @@ impl Reader::ContractReader for MountainEnvironment {
 					.await
 					.map_err(BridgeFailure)?;
 
-			let mut Mapped:Vec<(String, Type::ContractDTOEnum)> = Entries
+			let mut Mapped: Vec<(String, Type::ContractDTOEnum)> = Entries
 				.into_iter()
 				.map(|(Name, Bits)| (Name, Bridge::TypeFromBits::Fn(Bits)))
 				.collect();
@@ -82,11 +81,8 @@ use Common::{
 		Writer,
 	},
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use url::Url;
 
 use super::super::{

@@ -10,15 +10,14 @@
 
 /// Builds the VS Code `IProcessDetails` object for one active terminal.
 pub(crate) fn Fn(
-	Terminal:&TerminalStateDTO,
+	Terminal: &TerminalStateDTO,
 
-	IsOrphan:bool,
+	IsOrphan: bool,
 
-	WorkspaceID:&str,
+	WorkspaceID: &str,
 
-	WorkspaceName:&str,
+	WorkspaceName: &str,
 ) -> Value {
-
 	let Title = if Terminal.Title.is_empty() {
 		Terminal.Name.clone()
 	} else {

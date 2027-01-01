@@ -26,16 +26,15 @@
 //!   before decode.
 
 /// Attempts descriptor-backed dispatch for `Wire` under `Plan` and `Context`.
-pub async fn Fn<S:Slice::Trait>(
-	Wire:&str,
+pub async fn Fn<S: Slice::Trait>(
+	Wire: &str,
 
-	Arguments:&[Value],
+	Arguments: &[Value],
 
-	Plan:&Reactor::Capability::Plan,
+	Plan: &Reactor::Capability::Plan,
 
-	Context:&super::super::ExecutionContext::Struct,
+	Context: &super::super::ExecutionContext::Struct,
 ) -> Option<Result<Value, String>> {
-
 	let Descriptor = S::Selector.Find(Wire)?;
 
 	match Plan.resolve(Descriptor.capability) {
@@ -49,7 +48,6 @@ pub async fn Fn<S:Slice::Trait>(
 					Some(
 						super::super::Runtime::Dispatch::Fn(
 							Command,
-
 							Context.clone(),
 						)
 						.await,
@@ -65,9 +63,7 @@ pub async fn Fn<S:Slice::Trait>(
 		Some(Route::Unavailable) => {
 			Some(Err(format!(
 				"{}: capability {} unavailable in the current reactor plan",
-
 				Descriptor.wire,
-
 				Descriptor.capability.as_str()
 			)))
 		},
@@ -75,9 +71,7 @@ pub async fn Fn<S:Slice::Trait>(
 		Some(Route::Degraded) => {
 			Some(Err(format!(
 				"{}: degraded fallback for capability {} is not registered",
-
 				Descriptor.wire,
-
 				Descriptor.capability.as_str()
 			)))
 		},
@@ -87,7 +81,6 @@ pub async fn Fn<S:Slice::Trait>(
 }
 
 use serde_json::Value;
-
 use Reactor::Capability::Route;
 
 use super::super::Slice;

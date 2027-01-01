@@ -16,4 +16,4 @@ use std::str::FromStr;
 use Common::IPC::Channel::Enum as Channel;
 
 /// Return the Common channel for a known wire, or `None`.
-pub fn Fn(command:&str) -> Option<Channel> { Channel::from_str(command).ok() }
+pub fn Fn(command: &str) -> Option<Channel> { Channel::from_str(command).ok() }

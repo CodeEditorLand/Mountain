@@ -18,9 +18,9 @@ mod Test {
 		Fn as ClearSyncKeys,
 	};
 
-	static TestLock:Mutex<()> = Mutex::new(());
+	static TestLock: Mutex<()> = Mutex::new(());
 
-	fn RegistryKey(IsGlobalScope:bool, ExtensionID:&str) -> String {
+	fn RegistryKey(IsGlobalScope: bool, ExtensionID: &str) -> String {
 		super::super::SyncRegistryKey::Fn(IsGlobalScope, ExtensionID)
 	}
 
@@ -32,13 +32,11 @@ mod Test {
 
 		SyncKeys().Insert(
 			RegistryKey(true, GlobalExtension),
-
 			vec!["test-clear-sync-keys:one".to_string()],
 		);
 
 		SyncKeys().Insert(
 			RegistryKey(false, "test-clear-sync-keys.workspace"),
-
 			vec!["test-clear-sync-keys:two".to_string()],
 		);
 
@@ -59,7 +57,6 @@ mod Test {
 		// A reattached host registers its own keys after the reset.
 		SyncKeys().Insert(
 			RegistryKey(true, GlobalExtension),
-
 			vec!["test-clear-sync-keys:three".to_string()],
 		);
 

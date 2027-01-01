@@ -14,4 +14,10 @@
 //! - Projection only; descriptor derivation lives in
 //!   `DeriveTransport::Transport::Project::SurfaceDescriptor`.
 
-pub use crate::Surface::Projection::EffectClaims::{All, Claimed, Claimed_Exact, Domain, Matches};
+pub use crate::Surface::Projection::EffectClaims::{
+	All,
+	Claimed,
+	Claimed_Exact,
+	Domain,
+	Matches,
+};

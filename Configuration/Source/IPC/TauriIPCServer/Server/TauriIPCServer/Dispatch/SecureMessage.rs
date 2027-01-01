@@ -1,5 +1,4 @@
 impl ServerTauriIPCServer {
-
 	/// Deserialises an encrypted message, decrypts it on a fresh
 	/// `SecureMessageChannel` and dispatches it.
 	///
@@ -15,18 +14,17 @@ impl ServerTauriIPCServer {
 	pub async fn SecureMessage(
 		&self,
 
-		encrypted_data:serde_json::Value,
+		encrypted_data: serde_json::Value,
 	) -> Result<(), String> {
 		Hosted::Boundary::Check::Fn(
 			&encrypted_data,
-
 			&Hosted::Boundary::Limit::Default(),
 		)
 		.map_err(|Error| {
 			format!("Failed to deserialize encrypted Message: {Error}")
 		})?;
 
-		let encrypted_message:EncryptedMessage =
+		let encrypted_message: EncryptedMessage =
 			Deserialize::deserialize(encrypted_data).map_err(|Error| {
 				format!("Failed to deserialize encrypted Message: {Error}")
 			})?;

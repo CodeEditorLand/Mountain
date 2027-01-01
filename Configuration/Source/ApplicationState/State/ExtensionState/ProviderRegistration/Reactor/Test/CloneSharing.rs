@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	// Clones are valid outside a runtime and share the same empty snapshot.
 	let State = ProviderRegistration::default();
 
@@ -10,7 +9,6 @@ fn Fn() {
 
 	assert!(std::sync::Arc::ptr_eq(
 		&State.LanguageProviders.Snapshot(),
-
 		&Clone.LanguageProviders.Snapshot()
 	));
 
@@ -32,7 +30,6 @@ fn Fn() {
 
 		assert!(std::sync::Arc::ptr_eq(
 			&State.LanguageProviders.Snapshot(),
-
 			&Clone.LanguageProviders.Snapshot()
 		));
 
@@ -72,7 +69,6 @@ fn Fn() {
 }
 
 use Common::LanguageFeature::DTO::ProviderType;
-
 use serde_json::json;
 
 use crate::ApplicationState::{
@@ -80,19 +76,18 @@ use crate::ApplicationState::{
 	State::ExtensionState::ProviderRegistration::ExtensionStateProviderRegistrationRow as ProviderRegistration,
 };
 
-fn Provider(Handle:u32, Language:&str) -> ProviderRegistrationDTO {
-
+fn Provider(Handle: u32, Language: &str) -> ProviderRegistrationDTO {
 	ProviderRegistrationDTO {
-		ExtensionIdentifier:json!("ext.one"),
+		ExtensionIdentifier: json!("ext.one"),
 
 		Handle,
 
-		Options:None,
+		Options: None,
 
-		ProviderType:ProviderType::DTOProviderType::Hover,
+		ProviderType: ProviderType::DTOProviderType::Hover,
 
-		Selector:json!([{ "language": Language }]),
+		Selector: json!([{ "language": Language }]),
 
-		SideCarIdentifier:"cocoon-main".to_string(),
+		SideCarIdentifier: "cocoon-main".to_string(),
 	}
 }

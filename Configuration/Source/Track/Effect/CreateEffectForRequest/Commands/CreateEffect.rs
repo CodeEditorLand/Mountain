@@ -27,12 +27,11 @@
 /// The effect resolves to `Err(String)` when execution fails with an error
 /// other than `CommandNotFound`, when the Cocoon forward fails, or when
 /// `GetAllCommands` fails.
-pub fn Fn<R:Runtime>(
-	MethodName:&str,
+pub fn Fn<R: Runtime>(
+	MethodName: &str,
 
-	Parameters:Value,
+	Parameters: Value,
 ) -> Option<Result<MappedEffect, String>> {
-
 	match MethodName {
 		"executeCommand" => {
 			effect!(run_time, {
@@ -41,9 +40,7 @@ pub fn Fn<R:Runtime>(
 
 				super::Invocation::ExecuteCommandOrForward::Fn(
 					&run_time,
-
 					Invocation,
-
 					"executeCommand",
 				)
 				.await
@@ -64,9 +61,7 @@ pub fn Fn<R:Runtime>(
 				let ExecResult =
 					super::Invocation::ExecuteCommandOrForward::Fn(
 						&run_time,
-
 						Invocation,
-
 						"Command.Execute",
 					)
 					.await;
@@ -83,16 +78,17 @@ pub fn Fn<R:Runtime>(
 				// Off by default because every executeCommand from the
 				// extension host adds an extra Vine notification roundtrip.
 				// Flip `TierCommandEventBroadcast=On` to enable. This is a
-				// build-only input (`Hosted::Environment::Registry::Scope::Baked`)
-				// baked into the generated environment snapshot; the runtime
-				// environment wins over the baked value, and the decision is
-				// cached once per process: this arm is entered for every
-				// extension-host `Command.Execute`.
-				static BroadcastEnabled:std::sync::LazyLock<bool> =
+				// build-only input
+				// (`Hosted::Environment::Registry::Scope::Baked`) baked into
+				// the generated environment snapshot; the runtime environment
+				// wins over the baked value, and the decision is cached once
+				// per process: this arm is entered for every extension-host
+				// `Command.Execute`.
+				static BroadcastEnabled: std::sync::LazyLock<bool> =
 					std::sync::LazyLock::new(|| {
-						crate::LandFixTier::Baked.Resolve("TierCommandEventBroadcast")
+						crate::LandFixTier::Baked
+							.Resolve("TierCommandEventBroadcast")
 							.as_deref()
-
 							== Some("On")
 					});
 
@@ -115,9 +111,7 @@ pub fn Fn<R:Runtime>(
 					{
 						match Vine::Client::Dispatch::SendNotification::Fn(
 							"cocoon-main".to_string(),
-
 							"$acceptCommandExecuted".to_string(),
-
 							json!({
 							"command": BroadcastID,
 							"arguments": [BroadcastArgs],
@@ -130,9 +124,7 @@ pub fn Fn<R:Runtime>(
 							Err(Error) => {
 								crate::dev_log!(
 									"ipc",
-
 									"warn: [SkyEmit] Cocoon notification failed: {:?}",
-
 									Error
 								);
 							},
@@ -146,7 +138,7 @@ pub fn Fn<R:Runtime>(
 
 		"Command.GetAll" | "getCommands" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Executor::CommandExecutor> =
+				let provider: Arc<dyn Executor::CommandExecutor> =
 					run_time.Environment.Require();
 
 				M!(provider
@@ -162,7 +154,7 @@ pub fn Fn<R:Runtime>(
 		// registration to Sky so the workbench palette sees it.
 		"registerCommand" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Executor::CommandExecutor> =
+				let provider: Arc<dyn Executor::CommandExecutor> =
 					run_time.Environment.Require();
 
 				let Entries = super::Registration::RegisteredCommandIDsOf::Fn(
@@ -182,7 +174,6 @@ pub fn Fn<R:Runtime>(
 
 					super::Registration::EmitRegisteredCommand::Fn(
 						&run_time.Environment.ApplicationHandle,
-
 						&CommandID,
 					);
 				}
@@ -198,7 +189,7 @@ pub fn Fn<R:Runtime>(
 		// MainThreadCommandsShape.$unregisterCommand.
 		"unregisterCommand" => {
 			effect!(run_time, {
-				let provider:Arc<dyn Executor::CommandExecutor> =
+				let provider: Arc<dyn Executor::CommandExecutor> =
 					run_time.Environment.Require();
 
 				let CommandID = match &Parameters {
@@ -235,7 +226,6 @@ pub fn Fn<R:Runtime>(
 
 					super::Registration::EmitUnregisteredCommand::Fn(
 						&run_time.Environment.ApplicationHandle,
-
 						&CommandID,
 					);
 				}
@@ -271,35 +261,34 @@ pub fn Fn<R:Runtime>(
 				// `initializeExtensionStorage` behind it and failed TS/JS
 				// activation at the 5 s relay timeout. Spawn the activation
 				// request and answer immediately.
-				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-					match Vine::Client::Dispatch::SendRequest::Fn(
-						"cocoon-main",
-
-						"$activateByEvent".to_string(),
-
-						json!({
-							"activationEvent": format!("onCommand:{}", CommandID),
-						}),
-
-						30_000,
-					)
-					.await
-					{
-						Err(Error) => {
-							dev_log!(
-								"commands",
-
-								"warn: [fireCommandActivationEvent] \
+				Hosted::Execution::Spawn::Owned(
+					Hosted::Execution::Lane::ExecutionLane::Background,
+					async move {
+						match Vine::Client::Dispatch::SendRequest::Fn(
+							"cocoon-main",
+							"$activateByEvent".to_string(),
+							json!({
+								"activationEvent": format!("onCommand:{}", CommandID),
+							}),
+							30_000,
+						)
+						.await
+						{
+							Err(Error) => {
+								dev_log!(
+									"commands",
+									"warn: [fireCommandActivationEvent] \
 								 activation failed for '{}': {}",
-								CommandID,
+									CommandID,
+									Error
+								);
+							},
 
-								Error
-							);
-						},
-
-						Ok(_) => {},
-					}
-				}).expect("Hosted::Execution spawn requires a Tokio runtime");
+							Ok(_) => {},
+						}
+					},
+				)
+				.expect("Hosted::Execution spawn requires a Tokio runtime");
 
 				Store::Foundation::Discard::Ack::Fn(
 					Store::Foundation::Discard::Reason::DiscardReasonRow::New(
@@ -321,7 +310,6 @@ mod Test {
 			super::super::Registration::RegisteredCommandIDsOf::Fn(&json!({
 				"commands": [{ "id": "a" }, { "commandID": "b" }],
 			})),
-
 			vec!["a".to_string(), "b".to_string()]
 		);
 
@@ -329,7 +317,6 @@ mod Test {
 			super::super::Registration::RegisteredCommandIDsOf::Fn(
 				&json!([{ "id": "only" }])
 			),
-
 			vec!["only".to_string()]
 		);
 
@@ -337,7 +324,6 @@ mod Test {
 			super::super::Registration::RegisteredCommandIDsOf::Fn(&json!([
 				"x", "y"
 			])),
-
 			vec!["x".to_string(), "y".to_string()]
 		);
 
@@ -358,9 +344,7 @@ use Common::{
 	Command::{Executor, Executor::CommandExecutor as _},
 	Environment::Requires::EnvironmentRequires as _,
 };
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Runtime};
 
 use crate::{

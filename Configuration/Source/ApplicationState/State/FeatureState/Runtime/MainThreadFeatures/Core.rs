@@ -3,13 +3,14 @@
 //! ## Contract
 //!
 //! - Declares IDCounter, Registry, State and the reusable `Reactor` mechanism.
-//! - All six MainThread families use `Registry::CoreRegistryRowType` / `IDCounter::CoreIDCounterRow`:
-//!   the unchanged mutex/atomic implementation in the default build, and the
-//!   reactor handles under `ReactorMainThread`.
+//! - All six MainThread families use `Registry::CoreRegistryRowType` /
+//!   `IDCounter::CoreIDCounterRow`: the unchanged mutex/atomic implementation
+//!   in the default build, and the reactor handles under `ReactorMainThread`.
 //! - `SharedRegistry` / `SharedIDCounter`: explicit opt-in aliases for the
 //!   unchanged mutex/atomic `Legacy` implementations. In the default build they
-//!   alias `Registry::CoreRegistryRowType` / `IDCounter::CoreIDCounterRow`; under `ReactorMainThread`
-//!   they always name `Legacy`, for callers that deliberately stay synchronous.
+//!   alias `Registry::CoreRegistryRowType` / `IDCounter::CoreIDCounterRow`;
+//!   under `ReactorMainThread` they always name `Legacy`, for callers that
+//!   deliberately stay synchronous.
 //!
 //! ## Limits
 //!

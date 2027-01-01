@@ -14,13 +14,12 @@
 /// transport failure keeps the direct `IPCError` text. With the feature off
 /// the original `SendRequestToSideCar` call is unchanged.
 pub(crate) async fn Fn(
-	Environment:&MountainEnvironment,
+	Environment: &MountainEnvironment,
 
-	Method:&str,
+	Method: &str,
 
-	Parameters:Value,
+	Parameters: Value,
 ) -> Result<Value, Error_Common::ErrorCommon> {
-
 	#[cfg(feature = "ReactorProviders")]
 	{
 		let _ = Environment;
@@ -39,16 +38,14 @@ pub(crate) async fn Fn(
 
 	#[cfg(not(feature = "ReactorProviders"))]
 	{
-		let Provider:Arc<dyn IPC::Provider::IPCProviderTrait> = Environment.Require();
+		let Provider: Arc<dyn IPC::Provider::IPCProviderTrait> =
+			Environment.Require();
 
 		Provider
 			.SendRequestToSideCar(
 				"cocoon-main".to_string(),
-
 				Method.to_string(),
-
 				Parameters,
-
 				30_000,
 			)
 			.await
@@ -68,11 +65,8 @@ use Common::{
 	LanguageFeature::DTO::ProviderType,
 	Services::Surface::Terminal::Provider::TerminalProviderTrait as _,
 };
-
 use async_trait::async_trait;
-
 use parking_lot::Mutex;
-
 use portable_pty::{
 	CommandBuilder,
 	MasterPty,
@@ -80,18 +74,14 @@ use portable_pty::{
 	PtySize,
 	PtySystem,
 };
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use tokio::sync::mpsc as TokioMPSC;
 
 use super::super::super::super::super::super::{
 	MountainEnvironment::MountainEnvironment,
 	Utility,
 };
-
 use crate::{
 	ApplicationState::DTO::{
 		Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,

@@ -28,8 +28,7 @@
 /// # Errors
 ///
 /// Never returns `Err`; an unknown operation id is a logged no-op.
-pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-
+pub async fn Fn(Arguments: Vec<Value>) -> Result<Value, String> {
 	let OperationID = M!(Arguments
 		.get(0)
 		.and_then(|V| V.as_str())
@@ -96,9 +95,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 			None => {
 				dev_log!(
 					"git",
-
 					"[Git] cancel op={} pid=<unknown>",
-
 					OperationID
 				);
 			},
@@ -106,14 +103,15 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	}
 
 	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::DiscardReasonRow::New("Git:HandleCancel"),
+		Store::Foundation::Discard::Reason::DiscardReasonRow::New(
+			"Git:HandleCancel",
+		),
 	)
 }
 
 /// Terminates one spawned git PID (SIGTERM on Unix, `taskkill /T /F` on
 /// Windows), ignoring kill-command failures like the legacy handler did.
-fn KillPID(PID:u32) {
-
+fn KillPID(PID: u32) {
 	#[cfg(unix)]
 	{
 		// swallow-policy: justified: cancel teardown terminates the git worker
@@ -121,7 +119,6 @@ fn KillPID(PID:u32) {
 		let _ = Hosted::Process::Run::Block(
 			&Hosted::Process::Specification::New("kill")
 				.With_Arguments([String::from("-TERM"), PID.to_string()]),
-
 			&Hosted::Process::Cancellation::New(),
 		);
 	}
@@ -133,14 +130,10 @@ fn KillPID(PID:u32) {
 		let _ = Hosted::Process::Run::Block(
 			&Hosted::Process::Specification::New("taskkill").With_Arguments([
 				String::from("/PID"),
-
 				PID.to_string(),
-
 				String::from("/T"),
-
 				String::from("/F"),
 			]),
-
 			&Hosted::Process::Cancellation::New(),
 		);
 	}
@@ -155,5 +148,4 @@ use serde_json::Value;
 
 #[cfg(not(feature = "ReactorGitProcess"))]
 use crate::IPC::WindServiceHandlers::SourceControl::Git::Shared::TakePID::Fn as TakePID;
-
 use crate::dev_log;

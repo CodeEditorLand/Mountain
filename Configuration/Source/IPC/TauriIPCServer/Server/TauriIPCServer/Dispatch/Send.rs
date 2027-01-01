@@ -1,5 +1,4 @@
 impl ServerTauriIPCServer {
-
 	/// Sends `data` on `channel`, queueing it while the connection is down.
 	///
 	/// # Errors
@@ -8,9 +7,9 @@ impl ServerTauriIPCServer {
 	pub async fn send(
 		&self,
 
-		channel:&str,
+		channel: &str,
 
-		data:serde_json::Value,
+		data: serde_json::Value,
 	) -> Result<(), String> {
 		SendMessage::Fn(self, channel, data).await
 	}

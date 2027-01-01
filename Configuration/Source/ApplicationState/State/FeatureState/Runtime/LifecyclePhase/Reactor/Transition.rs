@@ -8,10 +8,9 @@ use crate::ApplicationState::State::FeatureState::Runtime::LifecyclePhase::Phase
 /// requested phase produces no `Transition`.
 #[derive(Clone, Copy)]
 pub struct Transition {
-
 	/// Phase held immediately before the advance.
-	pub Previous:Phase,
+	pub Previous: Phase,
 
 	/// Phase held after the advance.
-	pub Current:Phase,
+	pub Current: Phase,
 }

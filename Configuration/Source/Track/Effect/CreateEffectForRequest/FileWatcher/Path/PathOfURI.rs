@@ -3,9 +3,8 @@
 /// Extracts the path component of a URI string (or returns the text itself
 /// when it carries no `scheme://authority`).
 pub(in crate::Track::Effect::CreateEffectForRequest::Domains::Files::FileWatcher) fn Fn(
-	Text:&str,
+	Text: &str,
 ) -> String {
-
 	match Text.find("://") {
 		Some(Index) => {
 			let AfterAuthority = &Text[Index + 3..];

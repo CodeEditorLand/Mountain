@@ -21,11 +21,10 @@
 /// Returns an error string when the path argument is missing or not a string,
 /// or when the file cannot be read as UTF-8 text.
 pub async fn Fn(
-	_runtime:Arc<ApplicationRunTime>,
+	_runtime: Arc<ApplicationRunTime>,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	let Path = M!(
 		Arguments
 			|> First

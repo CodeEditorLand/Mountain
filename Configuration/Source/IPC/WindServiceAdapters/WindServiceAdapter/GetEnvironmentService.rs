@@ -1,5 +1,4 @@
 impl WindServiceAdaptersWindServiceAdapter {
-
 	/// Builds the Wind environment service.
 	///
 	/// Returns `Ok` unconditionally.
@@ -8,7 +7,6 @@ impl WindServiceAdaptersWindServiceAdapter {
 	) -> Result<WindEnvironmentService, String> {
 		dev_log!(
 			"ipc",
-
 			"[WindServiceAdapters] Getting Wind environment service"
 		);
 

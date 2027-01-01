@@ -21,20 +21,17 @@
 ///
 /// Returns `Some(Err)` when the matched handler returns an error string.
 pub(crate) async fn route(
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	command:&str,
+	command: &str,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Option<Result<Value, String>> {
-
 	match command {
 		Store::Foundation::Vocabulary::IPC::Label_Get_URI => {
 			dev_log!(
 				"label",
-
 				"{}",
-
 				Store::Foundation::Vocabulary::IPC::Label_Get_URI
 			);
 
@@ -44,9 +41,7 @@ pub(crate) async fn route(
 		Store::Foundation::Vocabulary::IPC::Label_Get_Workspace => {
 			dev_log!(
 				"label",
-
 				"{}",
-
 				Store::Foundation::Vocabulary::IPC::Label_Get_Workspace
 			);
 
@@ -56,9 +51,7 @@ pub(crate) async fn route(
 		Store::Foundation::Vocabulary::IPC::Label_Get_Base => {
 			dev_log!(
 				"label",
-
 				"{}",
-
 				Store::Foundation::Vocabulary::IPC::Label_Get_Base
 			);
 

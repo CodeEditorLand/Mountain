@@ -28,9 +28,8 @@
 ///
 /// Panics when no `Arc<ApplicationRunTime>` was managed into Tauri state.
 pub async fn GetUserKeybindings(
-	ApplicationHandle:AppHandle<Wry>,
+	ApplicationHandle: AppHandle<Wry>,
 ) -> Result<Value, String> {
-
 	dev_log!("keybinding", "getting user keybindings for UI");
 
 	let ConfigDirectory = crate::IPC::WindServiceHandlers::Shared::Utilities::Path::UserdataDir::ResolveConfiguration::Fn(&ApplicationHandle)
@@ -81,9 +80,10 @@ use Common::{
 	Effect::RunTime::EffectRunTime as _,
 	FileSystem::ReadFile::Fn as ReadFile,
 };
-
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Manager, Wry, command};
 
-use crate::{RunTime::ApplicationRunTime::RunTimeApplicationRunTime as Runtime, dev_log};
+use crate::{
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as Runtime,
+	dev_log,
+};

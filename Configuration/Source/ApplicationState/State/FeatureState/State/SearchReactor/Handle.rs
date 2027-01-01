@@ -6,9 +6,7 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
-
 use Hosted::Time::Cancellation;
-
 use tokio::{
 	sync::{Mutex as AsyncMutex, OnceCell, oneshot},
 	task::AbortHandle,
@@ -22,7 +20,7 @@ use super::{
 };
 
 /// Bounded capacity of the search actor's command mailbox.
-pub(super) const CommandCapacity:usize = 64;
+pub(super) const CommandCapacity: usize = 64;
 
 /// Cheaply cloneable handle to the in-flight search reactor.
 ///
@@ -31,49 +29,47 @@ pub(super) const CommandCapacity:usize = 64;
 /// writers await the actor's reply after the new snapshot is published.
 #[derive(Clone)]
 pub struct Handle {
-
 	/// Latest immutable snapshot of the search auxiliary state.
-	Snapshot:Latest<Arc<Snapshot>>,
+	Snapshot: Latest<Arc<Snapshot>>,
 
 	/// Handle to the lazily started actor. Shared across clones through `Arc`
 	/// so concurrent first writes initialize it exactly once.
-	Actor:Arc<OnceCell<ReactorHandle<Command>>>,
+	Actor: Arc<OnceCell<ReactorHandle<Command>>>,
 
 	/// Async gate that orders write commands issued through this handle (and
 	/// its clones). Never taken by readers.
-	WriteGate:Arc<AsyncMutex<()>>,
+	WriteGate: Arc<AsyncMutex<()>>,
 }
 
 impl Handle {
-
 	/// Creates a handle whose snapshot has empty maps and the next search id
 	/// set to 1.
 	///
 	/// Does not spawn a task, so it is safe to call outside a Tokio runtime
-	/// (for example from `FeatureState::State::FeatureStateStateRow::default()` in
-	/// synchronous tests). The actor starts lazily on the first async write.
+	/// (for example from `FeatureState::State::FeatureStateStateRow::default()`
+	/// in synchronous tests). The actor starts lazily on the first async write.
 	pub fn new() -> Self {
 		Self {
-			Snapshot:Latest::new(Arc::new(Snapshot {
-				ActiveSearches:Default::default(),
+			Snapshot: Latest::new(Arc::new(Snapshot {
+				ActiveSearches: Default::default(),
 
-				SearchCancellationFlags:Default::default(),
+				SearchCancellationFlags: Default::default(),
 
-				SearchIDCounter:1,
+				SearchIDCounter: 1,
 			})),
 
-			Actor:Arc::new(OnceCell::new()),
+			Actor: Arc::new(OnceCell::new()),
 
-			WriteGate:Arc::new(AsyncMutex::new(())),
+			WriteGate: Arc::new(AsyncMutex::new(())),
 		}
 	}
 
 	/// Runs `Access` with the latest immutable snapshot.
-	pub fn Read<R>(&self, Access:impl FnOnce(&Snapshot) -> R) -> R {
+	pub fn Read<R>(&self, Access: impl FnOnce(&Snapshot) -> R) -> R {
 		let Current = self.Snapshot.borrow();
 
 		Access({
-			let Eliminated:&Snapshot = &**Current;
+			let Eliminated: &Snapshot = &**Current;
 
 			Eliminated
 		})
@@ -89,12 +85,12 @@ impl Handle {
 	/// Returns the cooperative cancellation scope registered for `id`, when
 	/// one is present. The walker polls the returned handle; the actor keeps
 	/// owning the map entry and cancels the same scope on `Cancel`.
-	pub fn CancellationFlag(&self, id:u64) -> Option<Cancellation> {
+	pub fn CancellationFlag(&self, id: u64) -> Option<Cancellation> {
 		self.Read(|Snapshot| Snapshot.SearchCancellationFlags.get(&id).cloned())
 	}
 
 	/// Whether an active task abort handle is registered for `id`.
-	pub fn HasActive(&self, id:u64) -> bool {
+	pub fn HasActive(&self, id: u64) -> bool {
 		self.Read(|Snapshot| Snapshot.ActiveSearches.contains_key(&id))
 	}
 
@@ -114,7 +110,7 @@ impl Handle {
 
 	/// Publishes the cooperative cancellation flag for `id` through the owning
 	/// actor.
-	pub async fn RegisterFlag(&self, id:u64, flag:Cancellation) {
+	pub async fn RegisterFlag(&self, id: u64, flag: Cancellation) {
 		let _ = self
 			.Dispatch(|reply| Command::RegisterFlag { id, flag, reply })
 			.await;
@@ -122,7 +118,7 @@ impl Handle {
 
 	/// Records the abort handle of the search task for `id` through the owning
 	/// actor.
-	pub async fn RegisterActive(&self, id:u64, handle:AbortHandle) {
+	pub async fn RegisterActive(&self, id: u64, handle: AbortHandle) {
 		let _ = self
 			.Dispatch(|reply| Command::RegisterActive { id, handle, reply })
 			.await;
@@ -130,13 +126,13 @@ impl Handle {
 
 	/// Removes the abort handle and the cancellation flag of `id` through the
 	/// owning actor.
-	pub async fn Finish(&self, id:u64) {
+	pub async fn Finish(&self, id: u64) {
 		let _ = self.Dispatch(|reply| Command::Finish { id, reply }).await;
 	}
 
 	/// Flips the cooperative cancellation flag and aborts the active task for
 	/// `id` through the owning actor.
-	pub async fn Cancel(&self, id:u64) -> CancelOutcome {
+	pub async fn Cancel(&self, id: u64) -> CancelOutcome {
 		self.Dispatch(|reply| Command::Cancel { id, reply })
 			.await
 			.unwrap_or_default()
@@ -150,7 +146,7 @@ impl Handle {
 	async fn Dispatch<R>(
 		&self,
 
-		Build:impl FnOnce(oneshot::Sender<R>) -> Command,
+		Build: impl FnOnce(oneshot::Sender<R>) -> Command,
 	) -> Option<R>
 	where
 		R: Send + 'static, {
@@ -163,7 +159,6 @@ impl Handle {
 		if Actor.send(Build(Reply)).await.is_err() {
 			dev_log!(
 				"search",
-
 				"warn: [SearchReactor] search reactor is not accepting commands; \
 				 write skipped"
 			);
@@ -186,10 +181,8 @@ impl Handle {
 
 					let (Actor, _Task) = spawn(
 						SearchReactor::new(Initial, self.Snapshot.clone()),
-
 						CommandCapacity,
-
-						|_Event:()| {},
+						|_Event: ()| {},
 					);
 
 					Actor

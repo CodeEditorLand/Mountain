@@ -2,7 +2,6 @@
 
 #[async_trait]
 impl Workspace::EditApplier::WorkspaceEditApplier for MountainEnvironment {
-
 	/// Applies a workspace edit. Two-tier behaviour:
 	///
 	///   1. Emit `sky://editor/applyEdits` per URI so the workbench's
@@ -26,11 +25,10 @@ impl Workspace::EditApplier::WorkspaceEditApplier for MountainEnvironment {
 	async fn ApplyWorkSpaceEdit(
 		&self,
 
-		Edit:RuntimeDTO,
+		Edit: RuntimeDTO,
 	) -> Result<bool, Error_Common::ErrorCommon> {
 		dev_log!(
 			"workspaces",
-
 			"[WorkSpaceEditApplier] Applying workspace edit"
 		);
 
@@ -53,7 +51,6 @@ impl Workspace::EditApplier::WorkspaceEditApplier for MountainEnvironment {
 			if URIString.is_empty() {
 				dev_log!(
 					"workspaces",
-
 					"warn: [WorkSpaceEditApplier] empty URI in edit; skipping"
 				);
 
@@ -63,9 +60,7 @@ impl Workspace::EditApplier::WorkspaceEditApplier for MountainEnvironment {
 			// Tier 1: workbench-open document → emit Sky event.
 			let _ = crate::IPC::SkyEmit::LogSkyEmit(
 				&self.ApplicationHandle,
-
 				"sky://editor/applyEdits",
-
 				serde_json::json!({
 					"edits": TextEdits,
 					"uri": URIString,
@@ -78,9 +73,7 @@ impl Workspace::EditApplier::WorkspaceEditApplier for MountainEnvironment {
 			// kinds, so the dual-tier apply is not counted as one kind twice.
 			Common::Effect::Ledger::Record(
 				Common::Effect::Ledger::Kind::WorkspaceEdit,
-
 				&URIString,
-
 				&URIString,
 			);
 
@@ -99,11 +92,9 @@ impl Workspace::EditApplier::WorkspaceEditApplier for MountainEnvironment {
 
 						dev_log!(
 							"workspaces",
-
 							"warn: [WorkSpaceEditApplier] on-disk apply \
 							 failed for {}: {}",
 							URIString,
-
 							Error
 						);
 					},
@@ -161,4 +152,3 @@ use crate::{
 };
 
 use super::super::Operations::ApplyEditsToDisk::Fn as ApplyEditsToDisk;
-

@@ -20,24 +20,26 @@
 
 /// Fires `workspaceContains:` activation events matched by the workspace
 /// folders to the Cocoon sidecar.
-pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
-
+pub(crate) async fn Fn(
+	SideCarID: &str,
+	Environment: &Arc<MountainEnvironment>,
+) {
 	// Collect every `workspaceContains:<pattern>` activation event from the
 	// scanned extension registry, match each against the workspace folders
 	// with a walk bounded by depth 3 and 4096 entries per folder, and fire
 	// matches via `$activateByEvent`.
 
-	let (WorkSpaceFolders, Patterns):(Vec<std::path::PathBuf>, Vec<String>) = {
+	let (WorkSpaceFolders, Patterns): (Vec<std::path::PathBuf>, Vec<String>) = {
 		let AppState = &Environment.ApplicationState;
 
-		let Folders:Vec<std::path::PathBuf> = AppState
+		let Folders: Vec<std::path::PathBuf> = AppState
 			.Workspace
 			.GetWorkSpaceFolders()
 			.iter()
 			.filter_map(|Folder| Folder.URI.to_file_path().ok())
 			.collect::<Vec<_>>();
 
-		let mut Patterns:bbtree::unsync::BBTreeSet<String> =
+		let mut Patterns: bbtree::unsync::BBTreeSet<String> =
 			bbtree::unsync::BBTreeSet::new();
 
 		let _ = AppState
@@ -64,7 +66,7 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 				std::ops::ControlFlow::Continue(())
 			});
 
-		let Patterns:Vec<String> = Patterns.into_iter().collect();
+		let Patterns: Vec<String> = Patterns.into_iter().collect();
 
 		(Folders, Patterns)
 	};
@@ -72,17 +74,14 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 	if !WorkSpaceFolders.is_empty() && !Patterns.is_empty() {
 		let Matched = super::FindMatchingWorkSpaceContainsPatterns::Fn(
 			&WorkSpaceFolders,
-
 			&Patterns,
 		);
 
 		dev_log!(
 			"exthost",
-
 			"[CocoonManagement] workspaceContains scan: {} pattern(s) matched \
 			 across {} folder(s)",
 			Matched.len(),
-
 			WorkSpaceFolders.len()
 		);
 
@@ -91,11 +90,8 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 
 			match Vine::Client::Dispatch::SendRequest::Fn(
 				SideCarID,
-
 				"$activateByEvent".to_string(),
-
 				serde_json::json!({ "activationEvent": Event }),
-
 				30_000,
 			)
 			.await
@@ -103,11 +99,9 @@ pub(crate) async fn Fn(SideCarID:&str, Environment:&Arc<MountainEnvironment>) {
 				Err(Error) => {
 					dev_log!(
 						"cocoon",
-
 						"warn: [CocoonManagement] $activateByEvent({}) \
 						 failed: {}",
 						Event,
-
 						Error
 					);
 				},

@@ -24,15 +24,14 @@
 /// Does not currently return `Err`.
 #[tauri::command]
 pub async fn RenderDevLog(
-	Tag:Option<String>,
+	Tag: Option<String>,
 
-	Message:Option<String>,
+	Message: Option<String>,
 
-	tag:Option<String>,
+	tag: Option<String>,
 
-	message:Option<String>,
+	message: Option<String>,
 ) -> Result<(), String> {
-
 	let ResolvedTag = M!(Tag.or(tag) |> Default);
 
 	let ResolvedMessage = M!(Message.or(message) |> Default);
@@ -41,7 +40,7 @@ pub async fn RenderDevLog(
 		return Ok(());
 	}
 
-	let TagRef:&str = &ResolvedTag;
+	let TagRef: &str = &ResolvedTag;
 
 	dev_log!(TagRef, "[RenderDevLog] {}", ResolvedMessage);
 

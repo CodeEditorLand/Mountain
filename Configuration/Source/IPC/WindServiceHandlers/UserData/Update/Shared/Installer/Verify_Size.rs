@@ -6,8 +6,7 @@
 /// A declared size of `0` means the feed omitted the size; any non-empty
 /// download is then accepted here and left to the optional `.sha256` sidecar
 /// check in `Verify_Installer`.
-pub fn Fn(Actual:u64, Declared:u64) -> bool {
-
+pub fn Fn(Actual: u64, Declared: u64) -> bool {
 	Declared == 0 || Actual == Declared
 }
 

@@ -3,63 +3,62 @@
 /// Notebook registries: documents, editors, kernels, executions and
 /// serializers.
 pub struct FeaturesNotebookState {
-
 	/// Document URI key -> `{ uri, viewType, cells, version, dirty }`.
-	pub Documents:Registry,
+	pub Documents: Registry,
 
 	/// Editor id -> `{ id, uri, viewType, selections, visibleRanges, ... }`.
-	pub Editors:Registry,
+	pub Editors: Registry,
 
 	/// Kernel handle -> kernel data.
-	pub Kernels:Registry,
+	pub Kernels: Registry,
 
 	/// Detection-task handle -> `{ handle, viewType }`.
-	pub KernelDetectionTasks:Registry,
+	pub KernelDetectionTasks: Registry,
 
 	/// Source-action-provider handle -> `{ handle, viewType }`.
-	pub KernelSourceActionProviders:Registry,
+	pub KernelSourceActionProviders: Registry,
 
 	/// Source-action-provider event handle -> change counter.
-	pub KernelSourceActions:Registry,
+	pub KernelSourceActions: Registry,
 
 	/// Cell-execution handle -> execution state and updates.
-	pub Executions:Registry,
+	pub Executions: Registry,
 
 	/// Notebook-execution handle -> execution state.
-	pub NotebookExecutions:Registry,
+	pub NotebookExecutions: Registry,
 
 	/// Variable request id -> array of received variables.
-	pub Variables:Registry,
+	pub Variables: Registry,
 
 	/// Serializer handle -> `{ handle, viewType, options, ... }`.
-	pub Serializers:Registry,
+	pub Serializers: Registry,
 
 	/// Status-bar provider handle -> `{ handle, eventHandle, notebookType }`.
-	pub CellStatusBarProviders:Registry,
+	pub CellStatusBarProviders: Registry,
 
 	/// Cell-status-bar event handle -> change counter.
-	pub CellStatusBarEvents:Registry,
+	pub CellStatusBarEvents: Registry,
 
 	/// Kernel handle -> array of posted messages.
-	pub KernelMessages:Registry,
+	pub KernelMessages: Registry,
 
 	/// Renderer handle -> array of posted messages.
-	pub RendererMessages:Registry,
+	pub RendererMessages: Registry,
 
 	/// Monotonic notebook-editor id counter.
-	pub NextEditorID:IDCounter,
+	pub NextEditorID: IDCounter,
 
 	/// Monotonic untitled-notebook id counter.
-	pub NextDocumentID:IDCounter,
+	pub NextDocumentID: IDCounter,
 
 	/// Controller id -> `{ controllerID, notebookType, label }`.
-	pub Controllers:Registry,
+	pub Controllers: Registry,
 
 	/// Renderer id -> renderer registration.
-	pub Renderers:Registry,
+	pub Renderers: Registry,
 
 	/// Monotonic renderer-messaging handle counter.
-	pub NextMessagingID:IDCounter,
+	pub NextMessagingID: IDCounter,
 
 	/// Typed provider-registration broker: one owner per notebook provider
 	/// key.
@@ -72,7 +71,6 @@ pub mod ImplDefault;
 /// Notebook-state reactor tests (only compiled under `ReactorMainThread`).
 #[cfg(feature = "ReactorMainThread")]
 pub mod Reactor;
-
 
 use std::sync::atomic::AtomicU64;
 

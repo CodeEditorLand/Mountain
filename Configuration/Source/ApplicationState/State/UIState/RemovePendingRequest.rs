@@ -2,18 +2,15 @@
 
 #[cfg(not(feature = "ReactorUIState"))]
 impl StateUIState {
-
 	/// Removes a pending user interface request by its ID.
 	pub fn RemovePendingRequest(
 		&self,
 
-		id:&str,
+		id: &str,
 	) -> Option<
 		tokio::sync::oneshot::Sender<
 			Result<serde_json::Value, Error_Common::ErrorCommon>,
-
 		>,
-
 	> {
 		let mut guard = self.PendingUserInterfaceRequest.lock();
 
@@ -25,7 +22,6 @@ impl StateUIState {
 
 #[cfg(feature = "ReactorUIState")]
 impl StateUIState {
-
 	/// Removes a pending user interface request by its ID.
 	///
 	/// # Reactor mode
@@ -37,13 +33,11 @@ impl StateUIState {
 	pub async fn RemovePendingRequest(
 		&self,
 
-		id:&str,
+		id: &str,
 	) -> Option<
 		tokio::sync::oneshot::Sender<
 			Result<serde_json::Value, Error_Common::ErrorCommon>,
-
 		>,
-
 	> {
 		dev_log!("window", "[UIState] Pending UI request removed: {}", id);
 
@@ -56,8 +50,6 @@ use std::sync::Arc;
 
 #[cfg(not(feature = "ReactorUIState"))]
 use parking_lot::Mutex;
-
 use Common::Error::Common as Error_Common;
 
 use crate::{ApplicationState::State::UIState::StateUIState, dev_log};
-

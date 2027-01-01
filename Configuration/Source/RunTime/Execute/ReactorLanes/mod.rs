@@ -22,10 +22,11 @@
 //! - Lane priority is admission ordering only: a lane gates how many awaiting
 //!   tasks of that class may run at once. Tokio schedules all continuations;
 //!   this module is not a work-stealing scheduler and never reorders polls.
-//! - This directory is a thin Mountain adapter: `Lane::ReactorLanesLaneEnum` maps Echo and
-//!   Common priorities to `Hosted::Execution::Lane::ReactorLanesLaneEnum`; `Capacity`,
-//!   `Handle`, `Global` and `Submit` delegate to the one owner, and callers
-//!   import `Hosted::Execution::{InLane, Metrics}` directly.
+//! - This directory is a thin Mountain adapter: `Lane::ReactorLanesLaneEnum`
+//!   maps Echo and Common priorities to
+//!   `Hosted::Execution::Lane::ReactorLanesLaneEnum`; `Capacity`, `Handle`,
+//!   `Global` and `Submit` delegate to the one owner, and callers import
+//!   `Hosted::Execution::{InLane, Metrics}` directly.
 //!
 //! ## Limits
 //!

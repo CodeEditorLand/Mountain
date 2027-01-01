@@ -1,13 +1,12 @@
 //! # LibraryMountain::Environment::Runtime::TestProvider::Methods::Test::SerializeTestRun: leaf
 
 impl MountainEnvironment {
-
 	/// Builds the vanilla `ISerializedTestResults` shape from the real stored
 	/// run record and test-item registry so the extension host's
 	/// `$publishTestResults` sees actual results, including the stored
 	/// per-task/per-test messages, per-task output buffers and per-task
 	/// `hasCoverage` flags.
-	pub(crate) fn SerializeTestRun(&self, RunID:&str, Run:&Value) -> Value {
+	pub(crate) fn SerializeTestRun(&self, RunID: &str, Run: &Value) -> Value {
 		let State = &self.ApplicationState.Feature.MainThread.Testing;
 
 		let ControllerID = Run
@@ -18,7 +17,7 @@ impl MountainEnvironment {
 
 		let ResultsMap = Run.get("results").and_then(Value::as_object);
 
-		let mut TaskIDs:Vec<String> = Vec::new();
+		let mut TaskIDs: Vec<String> = Vec::new();
 
 		if let Some(Tasks) = Run.get("tasks").and_then(Value::as_object) {
 			for (Key, Task) in Tasks {
@@ -57,14 +56,12 @@ impl MountainEnvironment {
 		// Per-task coverage: `$appendCoverage(runId, taskId, coverage)` stores
 		// `{ coverage, taskId }` entries; a task has coverage when at least one
 		// stored entry names it (vanilla `hasCoverage: !!t.coverage.get()`).
-		let mut CoveredTasks:BBTreeSet<String> =
-			BBTreeSet::new();
+		let mut CoveredTasks: BBTreeSet<String> = BBTreeSet::new();
 
 		if let Some(Entries) = State
 			.Coverage
 			.Get(RunID)
 			.and_then(|Coverage| Coverage.as_array().cloned())
-
 		{
 			for Entry in &Entries {
 				let TaskID =
@@ -79,14 +76,12 @@ impl MountainEnvironment {
 
 		// Real output buffers per task from `$appendOutputToRun` /
 		// `applyTestRunUpdates` output entries.
-		let mut OutputIndex:BBTreeMap<String, Vec<Value>> =
-			BBTreeMap::new();
+		let mut OutputIndex: BBTreeMap<String, Vec<Value>> = BBTreeMap::new();
 
 		if let Some(Entries) = State
 			.Outputs
 			.Get(RunID)
 			.and_then(|Outputs| Outputs.as_array().cloned())
-
 		{
 			for Entry in Entries {
 				let TaskID =
@@ -109,18 +104,13 @@ impl MountainEnvironment {
 
 		// Real per-test messages per task from `$appendTestMessagesInRun` /
 		// `applyTestRunUpdates` message entries, keyed by `(taskId, testID)`.
-		let mut MessageIndex:BBTreeMap<
-			(String, String),
-
-			Vec<Value>,
-
-		> = BBTreeMap::new();
+		let mut MessageIndex: BBTreeMap<(String, String), Vec<Value>> =
+			BBTreeMap::new();
 
 		if let Some(Entries) = State
 			.Messages
 			.Get(RunID)
 			.and_then(|Messages| Messages.as_array().cloned())
-
 		{
 			for Entry in Entries {
 				let TaskID =
@@ -138,7 +128,6 @@ impl MountainEnvironment {
 
 				let Some(List) =
 					Entry.get("messages").and_then(Value::as_array)
-
 				else {
 					continue;
 				};
@@ -176,7 +165,7 @@ impl MountainEnvironment {
 			}
 		}
 
-		let Tasks:Vec<Value> = TaskIDs
+		let Tasks: Vec<Value> = TaskIDs
 			.iter()
 			.map(|TaskID| {
 				let Stored = Run
@@ -201,7 +190,7 @@ impl MountainEnvironment {
 			})
 			.collect();
 
-		let mut Items:Vec<Value> = Vec::new();
+		let mut Items: Vec<Value> = Vec::new();
 
 		if let Some(Map) = ResultsMap {
 			for (TestID, Result) in Map {
@@ -215,7 +204,7 @@ impl MountainEnvironment {
 					.unwrap_or("run")
 					.to_string();
 
-				let TaskStates:Vec<Value> = TaskIDs
+				let TaskStates: Vec<Value> = TaskIDs
 					.iter()
 					.map(|TaskID| {
 						let TaskMessages = MessageIndex
@@ -365,12 +354,10 @@ use Common::{
 	Testing,
 	Testing::QualityTesting as _,
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use super::super::super::{
 	super::super::MountainEnvironment::{
@@ -379,10 +366,7 @@ use super::super::super::{
 	},
 	Helpers::TaskIDOf::Fn as TaskIDOf,
 };
-
 use crate::{
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
-
-use bbtree::unsync::{BBTreeMap, BBTreeSet};

@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Command::Executor::CommandExecutor` for `MountainEnvironment`: looks a command id
-//!   up in the registry and dispatches to a native Rust handler, a sidecar
-//!   proxy via Vine (`$ExecuteContributedCommand`, 30 s), or a UI relay where
-//!   `Capability/CommandRelay` is composed.
+//! - `Command::Executor::CommandExecutor` for `MountainEnvironment`: looks a
+//!   command id up in the registry and dispatches to a native Rust handler, a
+//!   sidecar proxy via Vine (`$ExecuteContributedCommand`, 30 s), or a UI relay
+//!   where `Capability/CommandRelay` is composed.
 //! - `ExecuteCommand(<ID>, <Argument>) -> Result<Value, Error_Common::Enum>`:
 //!   returns the native handler result, the awaited UI result for relay and
 //!   typed `AwaitedRenderer` rows, the extension-host result for `ExtHostProxy`
@@ -21,21 +21,21 @@
 //!   its element so single-argument native handlers keep their scalar shape.
 //!   Parameter validation inspects the first array element.
 //! - A registry miss looks up the generated dispatch row
-//!   (`Command::Registry::Contribution_Command_Of(ID)`): `Native`/`Relay` routes
-//!   that this composition did not register refuse with a typed
+//!   (`Command::Registry::Contribution_Command_Of(ID)`): `Native`/`Relay`
+//!   routes that this composition did not register refuse with a typed
 //!   `CommandExecution`; `AwaitedRenderer` runs through the awaited UI relay
 //!   (`CommandRelay::ExecuteAwait`, compiled only under
 //!   `Capability/CommandRelay`) and returns the renderer reply verbatim;
 //!   `ForwardRenderer` forwards fire-and-forget to Sky's `ICommandService` over
-//!   `sky://command/execute`; `ExtHostProxy` activates the contributing extension
-//!   (for `Source=Extension` rows) and proxies `$ExecuteContributedCommand` to
-//!   Cocoon; `Disabled` refuses with the typed `Reason`; `Discard` is the only
-//!   typed no-op and carries a reason. No view, telemetry, activation-race or
-//!   prefix allowlist exists in this owner.
+//!   `sky://command/execute`; `ExtHostProxy` activates the contributing
+//!   extension (for `Source=Extension` rows) and proxies
+//!   `$ExecuteContributedCommand` to Cocoon; `Disabled` refuses with the typed
+//!   `Reason`; `Discard` is the only typed no-op and carries a reason. No view,
+//!   telemetry, activation-race or prefix allowlist exists in this owner.
 //! - An id with no dispatch row is forwarded to the stock renderer through the
-//!   awaited UI relay so the stock `CommandsRegistry` returns its real result or
-//!   command-not-found error (1:1 stock behavior); without `Capability/CommandRelay`
-//!   it refuses with `CommandNotFound`.
+//!   awaited UI relay so the stock `CommandsRegistry` returns its real result
+//!   or command-not-found error (1:1 stock behavior); without
+//!   `Capability/CommandRelay` it refuses with `CommandNotFound`.
 //!
 //! ## Limits
 //!
@@ -47,8 +47,9 @@
 //! - Relay commands wait for Sky's `ResolveUIRequest` reply (up to 300 s); a
 //!   missing renderer listener surfaces as `CommandExecution`.
 //!
-//! Cohesive mechanism: CommandHandler, its Clone impl, the Executor::CommandExecutor
-//! impl and the generated dispatch rows share one dispatch path.
+//! Cohesive mechanism: CommandHandler, its Clone impl, the
+//! Executor::CommandExecutor impl and the generated dispatch rows share one
+//! dispatch path.
 
 pub mod Contract;
 

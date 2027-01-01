@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `DiagnosticsDiagnostics`: maps owner to resource URI to `Vec<MarkerDataDTO>`.
+//! - `DiagnosticsDiagnostics`: maps owner to resource URI to
+//!   `Vec<MarkerDataDTO>`.
 //! - `GetAll`/`GetByOwner`/`GetByOwnerAndResource`: return cloned maps or
 //!   vectors; a missing owner or resource yields an empty value.
 //! - `SetByOwner`/`SetByOwnerAndResource`: replace an owner's map or one
@@ -17,18 +18,14 @@
 /// Diagnostic errors state containing markers by owner and resource.
 #[derive(Clone)]
 pub struct DiagnosticsDiagnostics {
-
 	/// Diagnostics map organized by owner and resource URI.
 	/// Structure: owner -> resource URI -> list of markers
 	#[cfg(not(feature = "ReactorDiagnostics"))]
 	pub DiagnosticsMap: Arc<
 		BBTreeMap<
 			String,
-
 			bbtree::unsync::BBTreeMap<String, Vec<MarkerDataDTO>>,
-
 		>,
-
 	>,
 
 	/// Diagnostics map organized by owner and resource URI.
@@ -36,7 +33,7 @@ pub struct DiagnosticsDiagnostics {
 	/// `ReactorDiagnostics` mode: handle to the typed diagnostics reactor,
 	/// which owns the map after start and publishes immutable snapshots.
 	#[cfg(feature = "ReactorDiagnostics")]
-	pub DiagnosticsMap:Reactor::Handle::Handle,
+	pub DiagnosticsMap: Reactor::Handle::Handle,
 
 	/// Typed provider-registration broker: one owner per diagnostics owner id.
 	pub Registrations:
@@ -68,7 +65,6 @@ pub mod Reactor;
 use std::sync::Arc;
 
 use bbtree::BBTreeMap;
-
 use Common::Contract::Diagnostic::DTO::MarkerData::DTOMarkerData as MarkerDataDTO;
 
 use crate::dev_log;

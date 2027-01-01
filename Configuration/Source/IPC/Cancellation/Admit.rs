@@ -2,11 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&AppHandle, Option<&str>, &str) -> Admission::StateAdmission`: pre-dispatch
-//!   gate; refuses when the id is already tombstoned by a `Cancel` that beat
-//!   the request (the cancel-before-start race). Otherwise registers the
-//!   request and returns its token, so the dispatch task can stop at its first
-//!   boundary and the envelope can bind to the handler's internal id later.
+//! - `Fn(&AppHandle, Option<&str>, &str) -> Admission::StateAdmission`:
+//!   pre-dispatch gate; refuses when the id is already tombstoned by a `Cancel`
+//!   that beat the request (the cancel-before-start race). Otherwise registers
+//!   the request and returns its token, so the dispatch task can stop at its
+//!   first boundary and the envelope can bind to the handler's internal id
+//!   later.
 //!
 //! ## Limits
 //!
@@ -27,47 +28,44 @@
 /// returns its token, so the dispatch task can stop at its first boundary and
 /// the envelope can bind to the handler's internal id later.
 pub fn Fn(
-	ApplicationHandle:&AppHandle,
+	ApplicationHandle: &AppHandle,
 
-	CorrelationID:Option<&str>,
+	CorrelationID: Option<&str>,
 
-	Command:&str,
+	Command: &str,
 ) -> Admission::StateAdmission {
-
 	let ID =
 		M!(Let_Some(CorrelationID.filter(|ID| !ID.trim().is_empty()), ID, {
 			return Admission::StateAdmission {
-				CorrelationID:None,
+				CorrelationID: None,
 
-				Token:None,
+				Token: None,
 
-				Scope:None,
+				Scope: None,
 
-				Count:None,
+				Count: None,
 
-				Refused:false,
+				Refused: false,
 			};
 		}));
 
 	let Server = M!(Let_Some(
 		ApplicationHandle.try_state::<TauriIPCServer>(),
-
 		Server,
-
 		{
 			// The server is registered before the first invoke in a live
 			// app; a miss here means the command ran outside that path.
 			// Degrade to uncorrelated rather than failing the call.
 			return Admission::StateAdmission {
-				CorrelationID:Some(ID.to_string()),
+				CorrelationID: Some(ID.to_string()),
 
-				Token:None,
+				Token: None,
 
-				Scope:None,
+				Scope: None,
 
-				Count:None,
+				Count: None,
 
-				Refused:false,
+				Refused: false,
 			};
 		}
 	));
@@ -80,24 +78,22 @@ pub fn Fn(
 			if Guard.contains(&(Channel.clone(), ID.to_string())) {
 				dev_log!(
 					"ipc",
-
 					"[Cancellation] refused {} - correlation id {} was \
 					 cancelled before dispatch",
 					Command,
-
 					ID
 				);
 
 				return Admission::StateAdmission {
-					CorrelationID:Some(ID.to_string()),
+					CorrelationID: Some(ID.to_string()),
 
-					Count:None,
+					Count: None,
 
-					Refused:true,
+					Refused: true,
 
-					Scope:None,
+					Scope: None,
 
-					Token:None,
+					Token: None,
 				};
 			}
 		},
@@ -105,11 +101,9 @@ pub fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"ipc",
-
 				"warn: [Cancellation] cancel registry poisoned ({}) - \
 				 admitting {} without a cancel-before-start check",
 				Error,
-
 				Command
 			);
 		},
@@ -132,11 +126,8 @@ pub fn Fn(
 		{
 			let Report = super::State::Eviction::Evict(
 				&Registry,
-
 				&Server.inflight_count,
-
 				InflightLimit::Const,
-
 				AdmittedAt,
 			);
 
@@ -146,14 +137,11 @@ pub fn Fn(
 
 				dev_log!(
 					"ipc",
-
 					"warn: [Cancellation] in-flight registry reached {} entries \
 					 - evicted {} stale and {} oldest live entries (new request \
 					 keeps its token)",
 					InflightLimit::Const,
-
 					Report.StaleEvicted.len(),
-
 					Report.LiveEvicted.len()
 				);
 			}
@@ -163,13 +151,12 @@ pub fn Fn(
 		{
 			dev_log!(
 				"ipc",
-
 				"warn: [Cancellation] in-flight registry reached {} entries - \
 			 clearing to stay bounded",
 				InflightLimit::Const
 			);
 
-			let mut Keys:Vec<String> = Vec::new();
+			let mut Keys: Vec<String> = Vec::new();
 
 			// swallow-policy: justified: in-memory map scan cannot fail; the
 			// scan result is informational
@@ -191,13 +178,13 @@ pub fn Fn(
 	let DiagnosticChannel = Channel.clone();
 
 	let Entry = InFlight::StateInFlight {
-		Bound:Arc::new(Mutex::new(Target::Enum::Unbound)),
+		Bound: Arc::new(Mutex::new(Target::Enum::Unbound)),
 
-		Cancelled:Token.clone(),
+		Cancelled: Token.clone(),
 
 		Channel,
 
-		Command:Command.to_string(),
+		Command: Command.to_string(),
 
 		Sequence,
 
@@ -223,11 +210,8 @@ pub fn Fn(
 				// the replaced request's lost cancel binding is recorded.
 				Diagnostics.RecordReplaced(
 					ID,
-
 					Command,
-
 					&DiagnosticChannel,
-
 					&Replaced.Command,
 				);
 
@@ -237,11 +221,8 @@ pub fn Fn(
 			Err(_) => {
 				Diagnostics.RecordDegraded(
 					ID,
-
 					Command,
-
 					&DiagnosticChannel,
-
 					"in-flight table insert failed; request admitted without \
 					 cancel binding",
 				);
@@ -264,28 +245,28 @@ pub fn Fn(
 
 	if !Registered {
 		return Admission::StateAdmission {
-			CorrelationID:Some(ID.to_string()),
+			CorrelationID: Some(ID.to_string()),
 
-			Token:None,
+			Token: None,
 
-			Scope:None,
+			Scope: None,
 
-			Count:None,
+			Count: None,
 
-			Refused:false,
+			Refused: false,
 		};
 	}
 
 	Admission::StateAdmission {
-		CorrelationID:Some(ID.to_string()),
+		CorrelationID: Some(ID.to_string()),
 
-		Count:Some(Server.inflight_count.clone()),
+		Count: Some(Server.inflight_count.clone()),
 
-		Refused:false,
+		Refused: false,
 
-		Scope:Some((ID.to_string(), Registry)),
+		Scope: Some((ID.to_string(), Registry)),
 
-		Token:Some(Token),
+		Token: Some(Token),
 	}
 }
 
@@ -296,11 +277,9 @@ use std::sync::{
 };
 
 use Hosted::Time::Cancellation;
-
 use tauri::{AppHandle, Manager};
 
 use super::State::{Admission, ChannelOf, InFlight, InflightLimit, Target};
-
 use crate::{
 	IPC::TauriIPCServer::Server::TauriIPCServer::ServerTauriIPCServer as TauriIPCServer,
 	dev_log,
@@ -308,4 +287,4 @@ use crate::{
 
 /// Monotonic admission order used to pick the oldest live entries at the
 /// ceiling under `ReactorBestEffort`.
-static NEXT_SEQUENCE:AtomicU64 = AtomicU64::new(0);
+static NEXT_SEQUENCE: AtomicU64 = AtomicU64::new(0);

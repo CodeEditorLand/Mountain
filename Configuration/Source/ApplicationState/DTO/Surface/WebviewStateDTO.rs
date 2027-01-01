@@ -22,20 +22,19 @@
 #[derive(Serialize, Deserialize, Debug, Clone)]
 #[serde(rename_all = "camelCase")]
 pub struct SurfaceWebviewStateDTO {
-
 	/// A unique UUID handle for this Webview instance.
-	pub Handle:String,
+	pub Handle: String,
 
 	/// The view type of this Webview panel, as defined by the extension.
 	#[serde(skip_serializing_if = "String::is_empty")]
-	pub ViewType:String,
+	pub ViewType: String,
 
 	/// The current title of the Webview panel.
 	#[serde(skip_serializing_if = "String::is_empty")]
-	pub Title:String,
+	pub Title: String,
 
 	/// The content and security options for the Webview's content.
-	pub ContentOptions:DTO::WebviewDTORow,
+	pub ContentOptions: DTO::WebviewDTORow,
 
 	/// The options controlling the behavior of the Webview panel itself.
 	// DTO: WebviewPanelOptionsDTO
@@ -43,21 +42,21 @@ pub struct SurfaceWebviewStateDTO {
 
 	/// The identifier of the sidecar process that owns this Webview.
 	#[serde(skip_serializing_if = "String::is_empty")]
-	pub SideCarIdentifier:String,
+	pub SideCarIdentifier: String,
 
 	/// The identifier of the extension that owns this Webview.
 	#[serde(skip_serializing_if = "String::is_empty")]
-	pub ExtensionIdentifier:String,
+	pub ExtensionIdentifier: String,
 
 	/// A flag indicating if the Webview panel currently has focus.
-	pub IsActive:bool,
+	pub IsActive: bool,
 
 	/// A flag indicating if the Webview panel is currently visible in the UI.
-	pub IsVisible:bool,
+	pub IsVisible: bool,
 
 	/// A flag indicating the extension's content has reported `WebviewReady`.
 	#[serde(default)]
-	pub Ready:bool,
+	pub Ready: bool,
 
 	/// The last HTML set for this Webview panel; re-served on reveal so a
 	/// restored panel paints its content without waiting for the extension.
@@ -67,7 +66,7 @@ pub struct SurfaceWebviewStateDTO {
 		rename = "html",
 		alias = "hTML"
 	)]
-	pub HTML:String,
+	pub HTML: String,
 }
 
 mod Support;

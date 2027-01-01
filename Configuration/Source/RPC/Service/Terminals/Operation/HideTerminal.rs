@@ -1,7 +1,6 @@
 //! # LibraryMountain::RPC::Service::Terminals::HideTerminal: hide a terminal
 
 impl ServiceTerminalsRow {
-
 	/// Hides a terminal through the attached provider.
 	///
 	/// # Errors
@@ -10,7 +9,7 @@ impl ServiceTerminalsRow {
 	pub async fn HideTerminal(
 		&self,
 
-		TerminalID:u64,
+		TerminalID: u64,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		match &self.Provider {
 			Some(Provider) => Provider.HideTerminal(TerminalID).await,

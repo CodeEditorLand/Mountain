@@ -24,20 +24,22 @@
 //! - The `environment` block carries the CLI launch flags:
 //!   `extensionDevelopmentLocationURI` from the repeatable
 //!   `--extensionDevelopmentPath` occurrence list (one URI per path, empty when
-//!   unset), `extensionTestsLocationURI` from `--ExtensionTestsPath` (`null` when
-//!   unset), and `isExtensionDevelopmentDebug` when an extension-host inspector
-//!   binding (`--InspectExtensions` / `--InspectBreakExtensions`) was requested.
-//!   Upstream `IEnvironment` has no `extensionDevelopmentKind`,
+//!   unset), `extensionTestsLocationURI` from `--ExtensionTestsPath` (`null`
+//!   when unset), and `isExtensionDevelopmentDebug` when an extension-host
+//!   inspector binding (`--InspectExtensions` / `--InspectBreakExtensions`) was
+//!   requested. Upstream `IEnvironment` has no `extensionDevelopmentKind`,
 //!   `extensionEnvironment` or `debugId` field; the stock workbench reads those
-//!   from its own argv, so they are not part of the extension-host init payload.
+//!   from its own argv, so they are not part of the extension-host init
+//!   payload.
 //! - The `remote` block mirrors upstream's local extension host init data
 //!   (`localProcessExtensionHost.ts`): `authority` is
-//!   `Environment::Workspace::RemoteAuthority::Authority` (`null` when no remote
-//!   authority is configured), `connectionData` is `null` and `isRemote` is
-//!   `false` because Cocoon is the local UI extension host. The stock extension
-//!   host derives `vscode.env.remoteName` (`getRemoteName(authority)`) and
-//!   `vscode.env.remoteAuthority` from `remote.authority`; Mountain supplies
-//!   the authority only and does not reimplement the env namespace in Rust.
+//!   `Environment::Workspace::RemoteAuthority::Authority` (`null` when no
+//!   remote authority is configured), `connectionData` is `null` and `isRemote`
+//!   is `false` because Cocoon is the local UI extension host. The stock
+//!   extension host derives `vscode.env.remoteName`
+//!   (`getRemoteName(authority)`) and `vscode.env.remoteAuthority` from
+//!   `remote.authority`; Mountain supplies the authority only and does not
+//!   reimplement the env namespace in Rust.
 //! - `MUST` reuse one session ID and one cached machine ID across both
 //!   payloads.
 //! - `MUST` derive `logsLocation`, `environment.globalStorageHome` and
@@ -76,12 +78,10 @@
 /// directory or a directory URL cannot be resolved, and propagates extension
 /// or workspace provider errors.
 pub async fn Fn(
-	Environment:&MountainEnvironment,
+	Environment: &MountainEnvironment,
 ) -> Result<Value, Error_Common::ErrorCommon> {
-
 	dev_log!(
 		"cocoon",
-
 		"[InitializationData] Constructing IExtensionHostInitData for Cocoon."
 	);
 
@@ -89,8 +89,9 @@ pub async fn Fn(
 
 	let ApplicationHandle = &Environment.ApplicationHandle;
 
-	let ExtensionManagementProvider:Arc<dyn ExtensionManagement::ContractExtensionManagement> =
-		Environment.Require();
+	let ExtensionManagementProvider: Arc<
+		dyn ExtensionManagement::ContractExtensionManagement,
+	> = Environment.Require();
 
 	let ExtensionsDTO = ExtensionManagementProvider.GetExtensions().await?;
 
@@ -101,7 +102,7 @@ pub async fn Fn(
 		Environment,
 	);
 
-	let ExtensionsDTO:Vec<Value> = ExtensionsDTO
+	let ExtensionsDTO: Vec<Value> = ExtensionsDTO
 		.into_iter()
 		.filter(|Each| {
 			let ID = Each
@@ -124,7 +125,7 @@ pub async fn Fn(
 	// `contributionRows.activationEvents` is the declared + implicit union
 	// (including `onTerminalProfile:*`, `onCommand:*`, ...), so Cocoon never
 	// re-derives activation events from raw `contributes`.
-	let ActivationEvents:Value = {
+	let ActivationEvents: Value = {
 		let mut Map = serde_json::Map::new();
 
 		for Each in &ExtensionsDTO {
@@ -140,7 +141,6 @@ pub async fn Fn(
 
 			Map.insert(
 				Identifier.to_lowercase(),
-
 				Value::Array(
 					Each.get("contributionRows")
 						.and_then(|Rows| Rows.get("activationEvents"))
@@ -158,7 +158,7 @@ pub async fn Fn(
 		Value::Object(Map)
 	};
 
-	let MyExtensions:Vec<Value> = ExtensionsDTO
+	let MyExtensions: Vec<Value> = ExtensionsDTO
 		.iter()
 		.filter_map(|Each| Each.get("identifier").cloned())
 		.map(|Identifier| {
@@ -177,8 +177,9 @@ pub async fn Fn(
 
 	crate::ExtensionManagement::Enablement::Delta::Remember::Fn(Environment);
 
-	let WorkspaceProvider:Arc<dyn Workspace::Provider::WorkspaceProviderTrait> =
-		Environment.Require();
+	let WorkspaceProvider: Arc<
+		dyn Workspace::Provider::WorkspaceProviderTrait,
+	> = Environment.Require();
 
 	let WorkSpaceName = WorkspaceProvider
 		.GetWorkSpaceName()
@@ -203,7 +204,7 @@ pub async fn Fn(
 		// inline so extensions that read `workspaceFolders` synchronously in
 		// their `activate()` (vscode.git, eamodio.gitlens, typescript) see
 		// the real folders.
-		let FoldersWire:Vec<Value> = Guard
+		let FoldersWire: Vec<Value> = Guard
 			.iter()
 			.map(|Folder| {
 				json!({
@@ -223,11 +224,8 @@ pub async fn Fn(
 
 		dev_log!(
 			"cocoon",
-
 			"[InitializationData] FoldersWire count={} sample0={}",
-
 			FolderCount,
-
 			FoldersWire
 				.first()
 				.map(|F| F.to_string())
@@ -286,7 +284,7 @@ pub async fn Fn(
 		})
 		.ok_or_else(|| {
 			Error_Common::ErrorCommon::ConfigurationLoad {
-				Description:"Could not resolve AppRoot from resource_dir, \
+				Description: "Could not resolve AppRoot from resource_dir, \
 				             ../Resources, or ../../../Sky/Target"
 					.to_string(),
 			}
@@ -370,7 +368,7 @@ pub async fn Fn(
 	// inspector binding marks the host as development-debug.
 	let LaunchOverridesRef = crate::CLI::LaunchOverrides::Get();
 
-	let ExtensionDevelopmentLocations:Vec<Value> = LaunchOverridesRef
+	let ExtensionDevelopmentLocations: Vec<Value> = LaunchOverridesRef
 		.ExtensionDevelopmentPath
 		.iter()
 		.map(|Path| {
@@ -380,7 +378,7 @@ pub async fn Fn(
 		})
 		.collect();
 
-	let ExtensionTestsLocation:Value = LaunchOverridesRef
+	let ExtensionTestsLocation: Value = LaunchOverridesRef
 		.ExtensionTestsPath
 		.as_ref()
 		.map(|Path| {
@@ -390,7 +388,8 @@ pub async fn Fn(
 		})
 		.unwrap_or(Value::Null);
 
-	let IsExtensionDevelopmentDebug = LaunchOverridesRef.InspectExtensions.is_some();
+	let IsExtensionDevelopmentDebug =
+		LaunchOverridesRef.InspectExtensions.is_some();
 
 	Ok(json!({
 
@@ -515,7 +514,6 @@ pub async fn Fn(
 /// except Off and Info: a debug build's Rust `Debug` (4) would reach the ext
 /// host as `Warning`, suppressing extension Info/Debug/Trace logs.
 fn ExtHostLogLevel() -> i32 {
-
 	match log::max_level() {
 		log::LevelFilter::Off => 0,
 
@@ -534,7 +532,10 @@ fn ExtHostLogLevel() -> i32 {
 use std::sync::Arc;
 
 use Common::{
-	Environment::{Requires::EnvironmentRequires as _, Values::EnvironmentValues as _},
+	Environment::{
+		Requires::EnvironmentRequires as _,
+		Values::EnvironmentValues as _,
+	},
 	Error::Common as Error_Common,
 	ExtensionManagement,
 	ExtensionManagement::ContractExtensionManagement as _,
@@ -542,9 +543,7 @@ use Common::{
 	Workspace,
 	Workspace::Provider::WorkspaceProviderTrait as _,
 };
-
 use serde_json::{Value, json};
-
 use tauri::Manager;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

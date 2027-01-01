@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	let Runtime = tokio::runtime::Builder::new_current_thread()
 		.enable_all()
 		.build()
@@ -28,7 +27,6 @@ fn Fn() {
 
 				std::ops::ControlFlow::Continue(())
 			}),
-
 			None
 		);
 
@@ -47,7 +45,6 @@ fn Fn() {
 
 				std::ops::ControlFlow::Continue(())
 			}),
-
 			Some(9)
 		);
 
@@ -55,12 +52,12 @@ fn Fn() {
 
 		// `range_cloned` honours range bounds, keeps ascending order and hands
 		// out detached clones.
-		let Keys:Vec<u64> =
+		let Keys: Vec<u64> =
 			Handle.range_cloned::<u64, _>(5u64..).map(|(Key, _)| Key).collect();
 
 		assert_eq!(Keys, vec![5, 9]);
 
-		let Detached:Vec<(u64, ProviderRegistrationDTO)> =
+		let Detached: Vec<(u64, ProviderRegistrationDTO)> =
 			Handle.range_cloned::<u64, _>(..).collect();
 
 		assert_eq!(Detached.len(), 3);
@@ -71,14 +68,12 @@ fn Fn() {
 
 		assert_eq!(
 			State.GetProvider(5).map(|P| P.Selector),
-
 			Some(json!([{ "language": "go" }]))
 		);
 
 		// `read` and `contains_key` behave like `BBTreeMap`.
 		assert_eq!(
 			Handle.read(&5u64, |Stored, Provider| (*Stored, Provider.Handle)),
-
 			Some((5, 5))
 		);
 
@@ -100,14 +95,12 @@ fn Fn() {
 
 		assert!(std::sync::Arc::ptr_eq(
 			&Handle.Snapshot(),
-
 			&State.LanguageProviders.Snapshot()
 		));
 	});
 }
 
 use Common::LanguageFeature::DTO::ProviderType;
-
 use serde_json::json;
 
 use crate::ApplicationState::{
@@ -115,19 +108,18 @@ use crate::ApplicationState::{
 	State::ExtensionState::ProviderRegistration::ExtensionStateProviderRegistrationRow as ProviderRegistration,
 };
 
-fn Provider(Handle:u32, Language:&str) -> ProviderRegistrationDTO {
-
+fn Provider(Handle: u32, Language: &str) -> ProviderRegistrationDTO {
 	ProviderRegistrationDTO {
-		ExtensionIdentifier:json!("ext.one"),
+		ExtensionIdentifier: json!("ext.one"),
 
 		Handle,
 
-		Options:None,
+		Options: None,
 
-		ProviderType:ProviderType::DTOProviderType::Hover,
+		ProviderType: ProviderType::DTOProviderType::Hover,
 
-		Selector:json!([{ "language": Language }]),
+		Selector: json!([{ "language": Language }]),
 
-		SideCarIdentifier:"cocoon-main".to_string(),
+		SideCarIdentifier: "cocoon-main".to_string(),
 	}
 }

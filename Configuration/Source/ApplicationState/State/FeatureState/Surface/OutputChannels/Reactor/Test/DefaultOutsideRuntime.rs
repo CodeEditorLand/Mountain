@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	// `default()` must be valid outside a Tokio runtime: the handle starts
 	// with an empty snapshot and spawns nothing.
 	let State = OutputChannels::default();

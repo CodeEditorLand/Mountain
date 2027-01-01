@@ -2,8 +2,7 @@
 
 /// Quote one value for a POSIX shell word (single quotes, `'` escaped).
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Shell::Install::InstallShellCommand) fn Fn(
-	Value:&str,
+	Value: &str,
 ) -> String {
-
 	format!("'{}'", Value.replace('\'', "'\\''"))
 }

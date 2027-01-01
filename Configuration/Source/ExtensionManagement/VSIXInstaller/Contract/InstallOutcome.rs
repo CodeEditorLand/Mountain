@@ -3,18 +3,17 @@
 /// Everything an IPC handler needs after a successful install.
 #[derive(Debug)]
 pub struct ContractInstallOutcome {
-
 	/// `<publisher>.<name>` - the canonical identifier string.
-	pub Identifier:String,
+	pub Identifier: String,
 
 	/// Semver string from the manifest.
-	pub Version:String,
+	pub Version: String,
 
 	/// Extracted target directory on disk.
-	pub InstalledAt:PathBuf,
+	pub InstalledAt: PathBuf,
 
 	/// Fully-populated DTO, ready to `AddOrUpdate` in ScannedExtensions.
-	pub Description:ExtensionDescriptionStateDTO,
+	pub Description: ExtensionDescriptionStateDTO,
 }
 
 use std::{
@@ -26,9 +25,7 @@ use std::{
 };
 
 use serde_json::Value;
-
 use zip::ZipArchive;
-
 use Common::Probe::VSIX::{ManifestEntry, PayloadPrefix};
 
 use crate::{

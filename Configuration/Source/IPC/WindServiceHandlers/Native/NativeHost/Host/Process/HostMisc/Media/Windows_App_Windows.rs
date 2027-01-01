@@ -4,9 +4,7 @@
 /// PowerShell; `None` when the script fails.
 #[cfg(windows)]
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn()
-
 -> Option<Vec<Value>> {
-
 	let OwnPID = std::process::id();
 
 	// The script returns one row per visible titled top-level window in
@@ -23,7 +21,6 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostM
 			&Hosted::Process::Specification::New("powershell").With_Arguments(
 				["-NoProfile", "-NonInteractive", "-Command", Script.as_str()],
 			),
-
 			&Hosted::Process::Cancellation::New(),
 		)
 		.ok()?;
@@ -38,7 +35,7 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostM
 		return Some(Vec::new());
 	}
 
-	let Parsed:Value = serde_json::from_str(&Text).ok()?;
+	let Parsed: Value = serde_json::from_str(&Text).ok()?;
 
 	let Rows = match Parsed {
 		Value::Array(Rows) => Rows,
@@ -48,7 +45,7 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostM
 		_ => return None,
 	};
 
-	let mut Windows:Vec<Value> = Vec::new();
+	let mut Windows: Vec<Value> = Vec::new();
 
 	for Row in Rows {
 		let SourceID = Row
@@ -67,7 +64,6 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostM
 		});
 
 		if let Some(Bounds) = Row.get("bounds").filter(|Each| Each.is_object())
-
 		{
 			Entry["bounds"] = Bounds.clone();
 		}
@@ -91,4 +87,3 @@ use serde_json::{Value, json};
 use tauri::{AppHandle, Manager};
 
 use crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::{ ArgBool::Fn as ArgBool, ArgString::Fn as ArgString };
-

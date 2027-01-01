@@ -1,6 +1,5 @@
 /// One decoded `MountainChannelFrame` invoke request.
 pub enum Request {
-
 	/// Legacy single-frame `{ frame: number[] }` wire.
 	Single(Vec<u8>),
 
@@ -14,11 +13,10 @@ pub enum Request {
 ///
 /// Returns a string error when both or neither are supplied.
 pub fn Resolve(
-	Frame:Option<Vec<u8>>,
+	Frame: Option<Vec<u8>>,
 
-	Batch:Option<String>,
+	Batch: Option<String>,
 ) -> Result<Request, String> {
-
 	match (Frame, Batch) {
 		(Some(Frame), None) => Ok(Request::Single(Frame)),
 
@@ -48,13 +46,12 @@ pub fn Resolve(
 /// returned as `PromiseError` frames.
 #[tauri::command]
 pub async fn MountainChannelFrame(
-	App:AppHandle,
+	App: AppHandle,
 
-	frame:Option<Vec<u8>>,
+	frame: Option<Vec<u8>>,
 
-	batch:Option<String>,
+	batch: Option<String>,
 ) -> Result<ChannelReply, String> {
-
 	let Shared = App
 		.try_state::<Shared>()
 		.ok_or_else(|| "Channel server not initialized".to_string())?
@@ -67,7 +64,7 @@ pub async fn MountainChannelFrame(
 		Request::Single(Frame) => {
 			let Reply = ProcessFrame::Fn(&Shared, &Transport, &Frame).await?;
 
-			Ok(ChannelReply { frame:Reply, batch:None })
+			Ok(ChannelReply { frame: Reply, batch: None })
 		},
 
 		Request::Batch(Encoded) => {
@@ -76,7 +73,7 @@ pub async fn MountainChannelFrame(
 
 			let Encoded_Replies = FrameBatch::Encode(&Replies)?;
 
-			Ok(ChannelReply { frame:None, batch:Some(Encoded_Replies) })
+			Ok(ChannelReply { frame: None, batch: Some(Encoded_Replies) })
 		},
 	}
 }

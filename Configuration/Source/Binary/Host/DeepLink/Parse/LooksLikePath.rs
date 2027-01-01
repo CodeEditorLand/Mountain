@@ -12,8 +12,7 @@
 /// Whether `Token` looks like a filesystem path even when it does not exist
 /// yet (contains a separator, starts with `.` / `~`, has a drive prefix or an
 /// extension, or exists on disk).
-pub(in super::super) fn Fn(Token:&str) -> bool {
-
+pub(in super::super) fn Fn(Token: &str) -> bool {
 	if Token.is_empty() {
 		return false;
 	}

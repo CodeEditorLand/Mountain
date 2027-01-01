@@ -2,10 +2,9 @@
 
 #[cfg(not(feature = "ReactorKeybindings"))]
 impl KeybindingsKeybindingStateRow {
-
 	/// Remove every dynamic keybinding registered by a source. Returns the
 	/// number of entries removed so callers can report it.
-	pub fn RemoveKeybindingsBySource(&self, Source:&str) -> usize {
+	pub fn RemoveKeybindingsBySource(&self, Source: &str) -> usize {
 		let mut Guard = self.Inner.lock();
 
 		let Before = Guard.Entries.len();
@@ -20,11 +19,8 @@ impl KeybindingsKeybindingStateRow {
 
 		dev_log!(
 			"keybinding",
-
 			"[KeybindingState] {} keybinding(s) removed for source: {}",
-
 			Removed,
-
 			Source
 		);
 
@@ -34,7 +30,6 @@ impl KeybindingsKeybindingStateRow {
 
 #[cfg(feature = "ReactorKeybindings")]
 impl KeybindingsKeybindingStateRow {
-
 	/// Remove every dynamic keybinding registered by a source. Returns the
 	/// number of entries removed so callers can report it.
 	///
@@ -45,16 +40,13 @@ impl KeybindingsKeybindingStateRow {
 	/// awaits the reply carrying the removed count after the new immutable
 	/// snapshot is published. The default-mode signature is the synchronous
 	/// locked mutation.
-	pub async fn RemoveKeybindingsBySource(&self, Source:&str) -> usize {
+	pub async fn RemoveKeybindingsBySource(&self, Source: &str) -> usize {
 		let Removed = self.Handle.RemoveKeybindingsBySource(Source).await;
 
 		dev_log!(
 			"keybinding",
-
 			"[KeybindingState] {} keybinding(s) removed for source: {}",
-
 			Removed,
-
 			Source
 		);
 

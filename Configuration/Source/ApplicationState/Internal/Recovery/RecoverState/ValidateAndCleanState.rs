@@ -14,8 +14,10 @@
 
 /// Retains only the entries of `<StateData>` whose value satisfies
 /// `<Validator>`.
-pub fn Fn<T>(StateData:&mut BBTreeMap<String, T>, Validator:impl Fn(&T) -> bool) {
-
+pub fn Fn<T>(
+	StateData: &mut BBTreeMap<String, T>,
+	Validator: impl Fn(&T) -> bool,
+) {
 	let OriginalLen = StateData.len();
 
 	*StateData = std::mem::take(StateData)
@@ -28,17 +30,14 @@ pub fn Fn<T>(StateData:&mut BBTreeMap<String, T>, Validator:impl Fn(&T) -> bool)
 	if RemovedCount > 0 {
 		dev_log!(
 			"lifecycle",
-
 			"warn: [RecoverState] Removed {} invalid state entries ({} \
 			 remaining)",
 			RemovedCount,
-
 			StateData.len()
 		);
 	}
 }
 
+use bbtree::unsync::BBTreeMap;
 
 use crate::dev_log;
-
-use bbtree::unsync::BBTreeMap;

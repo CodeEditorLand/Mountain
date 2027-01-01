@@ -28,11 +28,10 @@
 /// Returns `Err(String)` when a path or content argument is missing, the
 /// content value cannot be decoded into bytes, or `Writer::WriteFile` fails.
 pub async fn Fn(
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	let path = Arguments
 		.get(0)
 		.ok_or("Missing file path".to_string())?
@@ -46,13 +45,14 @@ pub async fn Fn(
 	let content_len = content_bytes.len();
 
 	{
-		let Eliminated:Arc<dyn Writer::ContractWriter> = RunTime.Environment.Require();
+		let Eliminated: Arc<dyn Writer::ContractWriter> =
+			RunTime.Environment.Require();
 
 		Eliminated
 	}
 	.WriteFile(&PathBuf::from(path), content_bytes, true, true)
 	.await
-	.map_err(|e:Error_Common::ErrorCommon| {
+	.map_err(|e: Error_Common::ErrorCommon| {
 		format!("Failed to write binary file: {}", e)
 	})?;
 
@@ -72,7 +72,6 @@ use Common::{
 	Error::Common as Error_Common,
 	FileSystem::Writer,
 };
-
 use serde_json::Value;
 
 use crate::{

@@ -16,7 +16,7 @@
 
 /// Append `Line` to the session log if the sink is open; no-op without
 /// `DevLog`.
-pub fn Fn(_Line:&str) {}
+pub fn Fn(_Line: &str) {}
 
 #[path = "WriteToFileStub/Empty.rs"]
 pub mod Empty;

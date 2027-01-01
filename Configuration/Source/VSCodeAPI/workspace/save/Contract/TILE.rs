@@ -1,4 +1,4 @@
 //! # VSCodeAPI::workspace::save::Contract::TILE: tile constant
 
 /// Tile id.
-pub const Const:&str = "Mountain/VSCodeAPI/workspace/save";
+pub const Const: &str = "Mountain/VSCodeAPI/workspace/save";

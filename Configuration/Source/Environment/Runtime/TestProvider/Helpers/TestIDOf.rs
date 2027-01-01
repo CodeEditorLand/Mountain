@@ -1,8 +1,7 @@
 //! # LibraryMountain::Environment::Runtime::TestProvider::Helpers::TestIDOf: leaf
 
 /// Reads a test id from an item or result record.
-pub(crate) fn Fn(Record:&Value, Fallback:&str) -> String {
-
+pub(crate) fn Fn(Record: &Value, Fallback: &str) -> String {
 	for Key in
 		["id", "ID", "extId", "extID", "testId", "testID", "TestIdentifier"]
 	{
@@ -50,11 +49,8 @@ use Common::{
 	Testing,
 	Testing::QualityTesting as _,
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
 
 use crate::{

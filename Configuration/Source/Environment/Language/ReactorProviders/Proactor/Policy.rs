@@ -4,43 +4,45 @@ use std::time::Duration;
 
 use Reactor::Operation::AttemptPolicy;
 
-use super::{Config::Configuration, Outcome::ProviderError, State::ProviderFailure};
+use super::{
+	Config::Configuration,
+	Outcome::ProviderError,
+	State::ProviderFailure,
+};
 
-/// Attempt policy adapting `Configuration` to `Reactor::Operation::AttemptPolicy`.
+/// Attempt policy adapting `Configuration` to
+/// `Reactor::Operation::AttemptPolicy`.
 #[derive(Clone, Debug)]
 pub(crate) struct Policy {
-
 	/// Total attempt bound.
-	max_attempts:u32,
+	max_attempts: u32,
 
 	/// Fixed backoff between attempts.
-	backoff:Duration,
+	backoff: Duration,
 
 	/// Whether exhausted retries settle as `Degraded`.
-	best_effort:bool,
+	best_effort: bool,
 }
 
 impl Policy {
-
 	/// Build the policy from proactor configuration.
-	pub(crate) fn From_Config(config:&Configuration) -> Self {
+	pub(crate) fn From_Config(config: &Configuration) -> Self {
 		Self {
-			max_attempts:config.max_attempts.max(1),
+			max_attempts: config.max_attempts.max(1),
 
-			backoff:config.backoff,
+			backoff: config.backoff,
 
-			best_effort:config.best_effort,
+			best_effort: config.best_effort,
 		}
 	}
 }
 
 impl AttemptPolicy<ProviderError> for Policy {
-
 	fn max_attempts(&self) -> u32 { self.max_attempts }
 
 	fn backoff(&self) -> Duration { self.backoff }
 
-	fn should_retry(&self, error:&ProviderError) -> bool {
+	fn should_retry(&self, error: &ProviderError) -> bool {
 		error.Is_Retryable()
 	}
 
@@ -48,12 +50,11 @@ impl AttemptPolicy<ProviderError> for Policy {
 }
 
 impl AttemptPolicy<ProviderFailure> for Policy {
-
 	fn max_attempts(&self) -> u32 { self.max_attempts }
 
 	fn backoff(&self) -> Duration { self.backoff }
 
-	fn should_retry(&self, failure:&ProviderFailure) -> bool {
+	fn should_retry(&self, failure: &ProviderFailure) -> bool {
 		failure.error.Is_Retryable()
 	}
 

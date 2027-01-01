@@ -2,8 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - Declares `HealthSeverityLevelEnum`: severity rating attached to a `HealthIssue::HealthHealthIssueRow`:
-//!   `Low`, `Medium`, `High` or `Critical`.
+//! - Declares `HealthSeverityLevelEnum`: severity rating attached to a
+//!   `HealthIssue::HealthHealthIssueRow`: `Low`, `Medium`, `High` or
+//!   `Critical`.
 //!
 //! ## Limits
 //!
@@ -13,7 +14,6 @@
 /// Severity rating attached to a health-check finding.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum HealthSeverityLevelEnum {
-
 	/// Lowest severity rating.
 	Low,
 

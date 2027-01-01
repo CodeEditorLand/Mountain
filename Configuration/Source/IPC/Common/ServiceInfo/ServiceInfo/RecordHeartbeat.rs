@@ -1,5 +1,4 @@
 impl ServiceInfoServiceInfo {
-
 	/// Record a heartbeat; while `Running`, update `Uptime` from `StateSince`.
 	pub fn RecordHeartbeat(&mut self) {
 		let Now = self.Clock.Uptime();

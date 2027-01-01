@@ -2,8 +2,7 @@
 
 /// Reads the controller handle out of a `controllerHandle:threadHandle`
 /// registry key.
-pub(crate) fn Fn(Key:&str) -> String {
-
+pub(crate) fn Fn(Key: &str) -> String {
 	Key.split(':').next().unwrap_or("").to_string()
 }
 

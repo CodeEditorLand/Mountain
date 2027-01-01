@@ -1,7 +1,6 @@
 //! # LibraryMountain::RPC::Service::Terminals::SendTextToTerminal: send text to a terminal
 
 impl ServiceTerminalsRow {
-
 	/// Sends text to a terminal through the attached provider.
 	///
 	/// # Errors
@@ -10,9 +9,9 @@ impl ServiceTerminalsRow {
 	pub async fn SendTextToTerminal(
 		&self,
 
-		TerminalID:u64,
+		TerminalID: u64,
 
-		Text:String,
+		Text: String,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		match &self.Provider {
 			Some(Provider) => {

@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::ClearWorkSpaceMemento: ClearWorkSpaceMemento
 
 impl StateConfigurationState {
-
 	/// Clears workspace memento storage.
 	///
 	/// Default mode empties the shared concurrent map in place.
@@ -15,7 +14,6 @@ impl StateConfigurationState {
 
 		dev_log!(
 			"config",
-
 			"[ConfigurationState] Workspace memento storage cleared"
 		);
 	}
@@ -27,7 +25,6 @@ impl StateConfigurationState {
 
 		dev_log!(
 			"config",
-
 			"[ConfigurationState] Workspace memento storage cleared"
 		);
 	}

@@ -2,11 +2,10 @@
 
 /// Merges option fields into a session snapshot, mirroring camelCase aliases.
 pub(crate) fn Fn(
-	Target:&mut serde_json::Map<String, Value>,
+	Target: &mut serde_json::Map<String, Value>,
 
-	Source:&serde_json::Map<String, Value>,
+	Source: &serde_json::Map<String, Value>,
 ) {
-
 	for (Name, Value_) in Source {
 		if Name == "id" || Name == "sessionId" {
 			continue;
@@ -32,20 +31,15 @@ pub(crate) fn Fn(
 	}
 }
 
-
 use Common::{
 	Configuration::{DTO::Overrides, Provider::ConfigurationProvider as _},
 	Error::Common as Error_Common,
 	IPC::SkyEvent,
 	Window,
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use url::Url;
 
 use super::super::super::super::MountainEnvironment::{

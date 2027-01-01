@@ -1,16 +1,15 @@
 //! # LibraryMountain::ApplicationState::DTO::Workspace::MergedConfigurationStateDTO::SetValueRecursive: SetValueRecursive
 
 impl WorkspaceMergedConfigurationStateDTO {
-
 	/// Recursively navigates and sets values in nested structure.
 	pub(crate) fn SetValueRecursive(
-		Data:&mut Value,
+		Data: &mut Value,
 
-		Keys:&[&str],
+		Keys: &[&str],
 
-		Index:usize,
+		Index: usize,
 
-		Value:Value,
+		Value: Value,
 	) {
 		if !Data.is_object() {
 			// A scalar/array intermediate node cannot hold a child key;
@@ -46,7 +45,6 @@ impl WorkspaceMergedConfigurationStateDTO {
 }
 
 use serde::{Deserialize, Serialize};
-
 use serde_json::Value;
 
 use crate::{

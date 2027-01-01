@@ -6,13 +6,10 @@ use ::Reactor::{
 	Actor::{Outbox, Reactor},
 	Latest,
 };
-
 use bbtree::BBTreeMap;
-
 use serde_json::Value;
 
 use super::{Command::Command, TasksSnapshot::TasksSnapshot};
-
 use crate::ApplicationState::State::FeatureState::Runtime::Tasks::{
 	MaxRetainedDefinitions::Const as MaxRetainedDefinitions,
 	MaxRetainedExecutions::Const as MaxRetainedExecutions,
@@ -28,47 +25,45 @@ use crate::ApplicationState::State::FeatureState::Runtime::Tasks::{
 /// `Arc<TasksSnapshot>` and only then replies. Readers borrow that snapshot and
 /// never observe a mutation in progress.
 pub struct TasksReactor {
-
 	/// Executions owned by this actor.
-	ActiveExecutions:Arc<BBTreeMap<u64, Value>>,
+	ActiveExecutions: Arc<BBTreeMap<u64, Value>>,
 
 	/// Task definitions owned by this actor.
-	TaskDefinitions:Arc<BBTreeMap<u64, Value>>,
+	TaskDefinitions: Arc<BBTreeMap<u64, Value>>,
 
 	/// Registered task providers owned by this actor.
-	TaskProviders:Arc<BBTreeMap<u64, Value>>,
+	TaskProviders: Arc<BBTreeMap<u64, Value>>,
 
 	/// Canonical task signatures owned by this actor.
-	TaskSignatures:Arc<BBTreeMap<String, u64>>,
+	TaskSignatures: Arc<BBTreeMap<String, u64>>,
 
 	/// Next run-ID owned by this actor.
-	NextExecutionID:u64,
+	NextExecutionID: u64,
 
 	/// Latest-value cell shared with the handle's snapshot readers.
-	Snapshot:Latest<Arc<TasksSnapshot>>,
+	Snapshot: Latest<Arc<TasksSnapshot>>,
 }
 
 impl TasksReactor {
-
 	/// Creates a reactor seeded from `Initial` and publishing snapshots to
 	/// `Snapshot`.
 	///
 	/// The run-ID counter starts at 1, matching the default registry.
 	pub fn new(
-		Initial:Arc<TasksSnapshot>,
+		Initial: Arc<TasksSnapshot>,
 
-		Snapshot:Latest<Arc<TasksSnapshot>>,
+		Snapshot: Latest<Arc<TasksSnapshot>>,
 	) -> Self {
 		Self {
-			ActiveExecutions:Arc::clone(&Initial.ActiveExecutions),
+			ActiveExecutions: Arc::clone(&Initial.ActiveExecutions),
 
-			TaskDefinitions:Arc::clone(&Initial.TaskDefinitions),
+			TaskDefinitions: Arc::clone(&Initial.TaskDefinitions),
 
-			TaskProviders:Arc::clone(&Initial.TaskProviders),
+			TaskProviders: Arc::clone(&Initial.TaskProviders),
 
-			TaskSignatures:Arc::clone(&Initial.TaskSignatures),
+			TaskSignatures: Arc::clone(&Initial.TaskSignatures),
 
-			NextExecutionID:1,
+			NextExecutionID: 1,
 
 			Snapshot,
 		}
@@ -76,7 +71,7 @@ impl TasksReactor {
 
 	/// Copies the current executions into a fresh map.
 	fn CopyActiveExecutions(
-		Source:&BBTreeMap<u64, Value>,
+		Source: &BBTreeMap<u64, Value>,
 	) -> BBTreeMap<u64, Value> {
 		let mut Copy = BBTreeMap::new();
 
@@ -89,7 +84,7 @@ impl TasksReactor {
 
 	/// Copies the current task definitions into a fresh map.
 	fn CopyTaskDefinitions(
-		Source:&BBTreeMap<u64, Value>,
+		Source: &BBTreeMap<u64, Value>,
 	) -> BBTreeMap<u64, Value> {
 		let mut Copy = BBTreeMap::new();
 
@@ -102,7 +97,7 @@ impl TasksReactor {
 
 	/// Copies the current task providers into a fresh map.
 	fn CopyTaskProviders(
-		Source:&BBTreeMap<u64, Value>,
+		Source: &BBTreeMap<u64, Value>,
 	) -> BBTreeMap<u64, Value> {
 		let mut Copy = BBTreeMap::new();
 
@@ -115,7 +110,7 @@ impl TasksReactor {
 
 	/// Copies the current task signatures into a fresh map.
 	fn CopyTaskSignatures(
-		Source:&BBTreeMap<String, u64>,
+		Source: &BBTreeMap<String, u64>,
 	) -> BBTreeMap<String, u64> {
 		let mut Copy = BBTreeMap::new();
 
@@ -129,20 +124,20 @@ impl TasksReactor {
 	/// Publishes a new immutable snapshot of the actor-owned read state.
 	fn Publish(&self) {
 		self.Snapshot.publish(Arc::new(TasksSnapshot {
-			ActiveExecutions:Arc::clone(&self.ActiveExecutions),
+			ActiveExecutions: Arc::clone(&self.ActiveExecutions),
 
-			TaskDefinitions:Arc::clone(&self.TaskDefinitions),
+			TaskDefinitions: Arc::clone(&self.TaskDefinitions),
 
-			TaskProviders:Arc::clone(&self.TaskProviders),
+			TaskProviders: Arc::clone(&self.TaskProviders),
 
-			TaskSignatures:Arc::clone(&self.TaskSignatures),
+			TaskSignatures: Arc::clone(&self.TaskSignatures),
 		}));
 	}
 
 	/// Evicts the oldest non-active task definitions beyond
 	/// `MaxRetainedDefinitions` from `NextDefinitions`.
-	fn PruneDefinitions(&self, NextDefinitions:&mut BBTreeMap<u64, Value>) {
-		let IDs:Vec<u64> = NextDefinitions
+	fn PruneDefinitions(&self, NextDefinitions: &mut BBTreeMap<u64, Value>) {
+		let IDs: Vec<u64> = NextDefinitions
 			.range_cloned::<u64, _>(..)
 			.map(|(ID, _)| ID)
 			.collect();
@@ -164,7 +159,6 @@ impl TasksReactor {
 					Entry.get("state").and_then(Value::as_str) != Some("ended")
 				})
 				.unwrap_or(false)
-
 			{
 				let _ = NextDefinitions.remove(&ID);
 
@@ -175,12 +169,15 @@ impl TasksReactor {
 }
 
 impl Reactor for TasksReactor {
-
 	type Command = Command;
 
 	type Event = ();
 
-	fn handle(&mut self, command:Self::Command, _out:&mut Outbox<Self::Event>) {
+	fn handle(
+		&mut self,
+		command: Self::Command,
+		_out: &mut Outbox<Self::Event>,
+	) {
 		match command {
 			Command::NextID { reply } => {
 				let Current = self.NextExecutionID;
@@ -232,20 +229,17 @@ impl Reactor for TasksReactor {
 						if let Some(Object) = Entry.as_object_mut() {
 							Object.insert(
 								"state".to_string(),
-
 								serde_json::json!("ended"),
 							);
 
 							Object.insert(
 								"endedAt".to_string(),
-
 								serde_json::json!(EndedAt),
 							);
 
 							if let Some(Code) = exit_code {
 								Object.insert(
 									"exitCode".to_string(),
-
 									serde_json::json!(Code),
 								);
 							}
@@ -256,7 +250,6 @@ impl Reactor for TasksReactor {
 				if !Changed {
 					let _ = NextActive.insert(
 						id,
-
 						serde_json::json!({
 							"endedAt": EndedAt,
 							"exitCode": exit_code,
@@ -266,11 +259,10 @@ impl Reactor for TasksReactor {
 					);
 				}
 
-				let Ended:Vec<u64> = NextActive
+				let Ended: Vec<u64> = NextActive
 					.range_cloned::<u64, _>(..)
 					.filter(|(_, Entry)| {
 						Entry.get("state").and_then(Value::as_str)
-
 							== Some("ended")
 					})
 					.map(|(ID, _)| ID)
@@ -306,7 +298,6 @@ impl Reactor for TasksReactor {
 					if let Some(Object) = Entry.as_object_mut() {
 						Object.insert(
 							"state".to_string(),
-
 							serde_json::json!(state),
 						);
 					}
@@ -340,7 +331,6 @@ impl Reactor for TasksReactor {
 
 				let _ = NextProviders.insert(
 					u64::from(handle),
-
 					serde_json::json!({
 						"handle": handle,
 						"type": task_type,
@@ -373,7 +363,7 @@ impl Reactor for TasksReactor {
 
 				let _ = NextSignatures.insert(signature, id);
 
-				let Keys:Vec<String> = NextSignatures
+				let Keys: Vec<String> = NextSignatures
 					.range_cloned::<String, _>(..)
 					.map(|(Signature, _)| Signature)
 					.collect();
@@ -394,12 +384,11 @@ impl Reactor for TasksReactor {
 			},
 
 			Command::PruneEndedExecutions { reply } => {
-				let Ended:Vec<u64> = self
+				let Ended: Vec<u64> = self
 					.ActiveExecutions
 					.range_cloned::<u64, _>(..)
 					.filter(|(_, Entry)| {
 						Entry.get("state").and_then(Value::as_str)
-
 							== Some("ended")
 					})
 					.map(|(ID, _)| ID)
@@ -431,7 +420,7 @@ impl Reactor for TasksReactor {
 			},
 
 			Command::PruneTaskDefinitions { reply } => {
-				let IDs:Vec<u64> = self
+				let IDs: Vec<u64> = self
 					.TaskDefinitions
 					.range_cloned::<u64, _>(..)
 					.map(|(ID, _)| ID)

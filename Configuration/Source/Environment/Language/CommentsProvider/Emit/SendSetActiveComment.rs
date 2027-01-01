@@ -15,13 +15,12 @@
 ///
 /// Returns the transport error text when the extension host is unavailable.
 pub async fn Fn(
-	Environment:&MountainEnvironment,
+	Environment: &MountainEnvironment,
 
-	ControllerHandle:u32,
+	ControllerHandle: u32,
 
-	CommentInfo:Value,
+	CommentInfo: Value,
 ) -> Result<(), String> {
-
 	let Some(_RunTime) = RuntimeOf::Fn(Environment) else {
 		return Err(
 			"ApplicationRunTime is not managed; cannot reach ExtHostComments"
@@ -48,11 +47,8 @@ pub async fn Fn(
 	{
 		Vine::Client::Dispatch::SendRequest::Fn(
 			"cocoon-main",
-
 			"ExtHostComments$setActiveComment".to_string(),
-
 			json!([ControllerHandle, CommentInfo]),
-
 			5000,
 		)
 		.await

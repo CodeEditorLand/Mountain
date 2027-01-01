@@ -15,29 +15,22 @@
 //!   and is not reported to the caller.
 
 /// Refresh a tree view through `sky://tree-view/refresh`.
-pub fn Fn(Params:Value, Environment:&MountainEnvironment) {
-
+pub fn Fn(Params: Value, Environment: &MountainEnvironment) {
 	if let Err(Error) = Environment.ApplicationHandle.emit_to(
 		"main",
-
 		"sky://tree-view/refresh",
-
 		&Params,
 	) {
 		crate::dev_log!(
 			"sky-emit",
-
 			"[SkyEmit] fail target=main channel={} error={}",
-
 			"sky://tree-view/refresh",
-
 			Error
 		);
 	}
 }
 
 use serde_json::Value;
-
 use tauri::Emitter;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

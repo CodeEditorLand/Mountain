@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `MountainVinegRPCServiceVineIPCProvider`: thin IPC provider that bridges Vine notifications to the gRPC
-//!   client by implementing the shared
+//! - `MountainVinegRPCServiceVineIPCProvider`: thin IPC provider that bridges
+//!   Vine notifications to the gRPC client by implementing the shared
 //!   `Common::Workbench::IPC::Provider::IPCProviderTrait` (the only IPC
 //!   provider trait; Vine's former local seam is deleted).
 //!

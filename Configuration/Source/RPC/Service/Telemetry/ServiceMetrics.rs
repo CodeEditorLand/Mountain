@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `TelemetryServiceMetricsRow`: serializable per-service metric snapshot carrying `name`,
-//!   `count` and `sum`.
+//! - `TelemetryServiceMetricsRow`: serializable per-service metric snapshot
+//!   carrying `name`, `count` and `sum`.
 //! - `MUST` round-trip through `serde` unchanged: every field is serialized.
 //!
 //! ## Limits
@@ -14,15 +14,14 @@
 /// Service metric snapshot: captures a named metric with count and sum.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct TelemetryServiceMetricsRow {
-
 	/// Metric name.
-	pub name:String,
+	pub name: String,
 
 	/// Number of observations in the snapshot.
-	pub count:u64,
+	pub count: u64,
 
 	/// Sum of the observed values.
-	pub sum:f64,
+	pub sum: f64,
 }
 
 use serde::{Deserialize, Serialize};

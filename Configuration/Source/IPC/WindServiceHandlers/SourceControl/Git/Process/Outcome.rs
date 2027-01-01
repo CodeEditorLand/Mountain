@@ -28,13 +28,12 @@ use tokio::sync::oneshot;
 
 /// Admission result for one `git` invocation.
 pub enum BeginOutcome {
-
 	/// Admitted with a unique token, a per-invocation generation and the
 	/// cancellation receiver the worker selects on.
-	Admitted { Token:u64, Generation:u64, Cancel:oneshot::Receiver<()> },
+	Admitted { Token: u64, Generation: u64, Cancel: oneshot::Receiver<()> },
 
 	/// Cancelled while still queued; the process never started.
-	Cancelled { Queued:bool },
+	Cancelled { Queued: bool },
 
 	/// Refused because the actor was shut down.
 	Closed,
@@ -44,13 +43,12 @@ pub enum BeginOutcome {
 
 	/// Refused because every concurrency slot was busy and the bounded queue
 	/// was full.
-	Overloaded { MaxInFlight:usize, MaxQueue:usize },
+	Overloaded { MaxInFlight: usize, MaxQueue: usize },
 }
 
 /// Result of registering a spawned PID with the actor.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum StartedOutcome {
-
 	/// PID recorded; the invocation is running.
 	Recorded,
 
@@ -66,10 +64,9 @@ pub enum StartedOutcome {
 /// Terminal report sent by the worker that ran the subprocess.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum WorkerOutcome {
-
 	/// The child exited with `ExitCode` (exit codes are reported verbatim;
 	/// non-zero exits are not actor failures).
-	Exited { ExitCode:i32 },
+	Exited { ExitCode: i32 },
 
 	/// The invocation exceeded its deadline; the child was killed on drop.
 	TimedOut,
@@ -87,9 +84,8 @@ pub enum WorkerOutcome {
 /// Classification the actor applied to a settled invocation.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TerminalOutcome {
-
 	/// The child exited with `ExitCode`.
-	Finished { ExitCode:i32 },
+	Finished { ExitCode: i32 },
 
 	/// The invocation exceeded its deadline.
 	TimedOut,
@@ -107,44 +103,41 @@ pub enum TerminalOutcome {
 /// Result of reporting one worker completion to the actor.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CompleteOutcome {
-
 	/// The completion matched a tracked token and generation and settled it.
-	Applied { Token:u64, Generation:u64, Terminal:TerminalOutcome },
+	Applied { Token: u64, Generation: u64, Terminal: TerminalOutcome },
 
 	/// The token was already settled, abandoned or unknown, or the generation
 	/// did not match; nothing was applied.
-	Stale { Token:u64, Generation:u64 },
+	Stale { Token: u64, Generation: u64 },
 }
 
 /// Result of cancelling every tracked invocation that shares a wire operation
 /// id.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CancelOutcome {
-
 	/// Tracked invocations that matched the id (queued, running or already
 	/// cancelling).
-	pub Matched:usize,
+	pub Matched: usize,
 
 	/// PIDs the caller must terminate (Unix `SIGTERM` / Windows `taskkill`).
-	pub PIDs:Vec<u32>,
+	pub PIDs: Vec<u32>,
 
 	/// Queued invocations removed before they started.
-	pub QueuedCancelled:usize,
+	pub QueuedCancelled: usize,
 
 	/// Running invocations that were already marked cancelling.
-	pub AlreadyCancelling:usize,
+	pub AlreadyCancelling: usize,
 }
 
 /// Result of cancelling one actor token.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CancelTokenOutcome {
-
 	/// The token was settled as cancelling (or removed when it was still
 	/// queued). `PID` is the child to terminate when one was already recorded.
-	Cancelled { Queued:bool, PID:Option<u32> },
+	Cancelled { Queued: bool, PID: Option<u32> },
 
 	/// The invocation was already marked cancelling.
-	AlreadyCancelling { PID:Option<u32> },
+	AlreadyCancelling { PID: Option<u32> },
 
 	/// No tracked invocation has this token.
 	Unknown,
@@ -153,10 +146,9 @@ pub enum CancelTokenOutcome {
 /// Result of closing the actor to new invocations.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ShutdownOutcome {
-
 	/// The actor signalled `Cancelled` running invocations and closed `Queued`
 	/// queued invocations; further `Begin` commands are refused.
-	Closed { Cancelled:usize, Queued:usize },
+	Closed { Cancelled: usize, Queued: usize },
 
 	/// The actor had already been shut down.
 	AlreadyClosed,

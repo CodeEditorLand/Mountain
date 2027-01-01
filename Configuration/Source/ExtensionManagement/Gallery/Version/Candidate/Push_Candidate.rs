@@ -2,17 +2,14 @@
 
 /// Adds one version row to `Out` when its version string is safe.
 pub(in crate::ExtensionManagement::Gallery) fn Fn(
-	Out:&mut Vec<Version_Candidate::CandidateVersion_Candidate>,
+	Out: &mut Vec<Version_Candidate::CandidateVersion_Candidate>,
 
-	Version:&str,
+	Version: &str,
 
-	Row:&Value,
+	Row: &Value,
 ) {
-
 	if Version.is_empty()
-
 		|| !Hosted::ExtensionCompatibility::Is_Safe_Registry_Segment(Version)
-
 	{
 		return;
 	}
@@ -49,7 +46,7 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 	let (Signature, Translations) = Version_Assets::Fn(Row);
 
 	Out.push(Version_Candidate::CandidateVersion_Candidate {
-		Version:Version.to_string(),
+		Version: Version.to_string(),
 		TargetPlatform,
 		Download,
 		Engines,

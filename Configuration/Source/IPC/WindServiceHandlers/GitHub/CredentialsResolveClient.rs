@@ -2,11 +2,10 @@
 
 /// Resolves one GitHub authorization context into client endpoints and grant.
 pub async fn Fn(
-	Arguments:&[Value],
+	Arguments: &[Value],
 
-	Environment:&MountainEnvironment,
+	Environment: &MountainEnvironment,
 ) -> Result<Value, String> {
-
 	super::Service::ResolveClientWire(Arguments, Environment).await
 }
 

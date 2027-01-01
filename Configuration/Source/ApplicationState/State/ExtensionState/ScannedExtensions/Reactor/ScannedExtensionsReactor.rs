@@ -7,7 +7,10 @@ use ::Reactor::{
 	Latest,
 };
 
-use super::{Command::Command, Snapshot::ReactorSnapshotTypeType as SnapshotMap};
+use super::{
+	Command::Command,
+	Snapshot::ReactorSnapshotTypeType as SnapshotMap,
+};
 
 /// Typed reactor that solely owns the scanned-extension table.
 ///
@@ -16,24 +19,22 @@ use super::{Command::Command, Snapshot::ReactorSnapshotTypeType as SnapshotMap};
 /// a new immutable snapshot through `Reactor::Latest`, then replies so a writer
 /// that awaits the reply can immediately observe it.
 pub struct ScannedExtensionsReactor {
-
 	/// The scanned-extension table owned by this actor, keyed by identifier.
-	Extensions:SnapshotMap,
+	Extensions: SnapshotMap,
 
 	/// Latest-value cell shared with the handle's snapshot readers.
-	Snapshot:Latest<Arc<SnapshotMap>>,
+	Snapshot: Latest<Arc<SnapshotMap>>,
 }
 
 impl ScannedExtensionsReactor {
-
 	/// Creates a reactor owning the extensions of `Initial` and publishing
 	/// snapshots to `Snapshot`.
 	pub fn new(
-		Initial:Arc<SnapshotMap>,
+		Initial: Arc<SnapshotMap>,
 
-		Snapshot:Latest<Arc<SnapshotMap>>,
+		Snapshot: Latest<Arc<SnapshotMap>>,
 	) -> Self {
-		Self { Extensions:(*Initial).clone(), Snapshot }
+		Self { Extensions: (*Initial).clone(), Snapshot }
 	}
 
 	/// Publishes a fresh immutable snapshot of the owned table.
@@ -43,12 +44,15 @@ impl ScannedExtensionsReactor {
 }
 
 impl Reactor for ScannedExtensionsReactor {
-
 	type Command = Command;
 
 	type Event = ();
 
-	fn handle(&mut self, command:Self::Command, _out:&mut Outbox<Self::Event>) {
+	fn handle(
+		&mut self,
+		command: Self::Command,
+		_out: &mut Outbox<Self::Event>,
+	) {
 		match command {
 			Command::AddOrUpdate { identifier, extension, reply } => {
 				let _ = self.Extensions.insert(identifier, Arc::new(extension));

@@ -16,20 +16,21 @@ use super::{Command::Command, Snapshot::ReactorSnapshotRowType as Snapshot};
 /// a new immutable snapshot through `Reactor::Latest`, then replies so a
 /// writer that awaits the reply can immediately observe it.
 pub struct WebviewsReactor {
-
 	/// The webview tables owned by this actor.
-	Tables:Snapshot,
+	Tables: Snapshot,
 
 	/// Latest-value cell shared with the handle's snapshot readers.
-	Snapshot:Latest<Arc<Snapshot>>,
+	Snapshot: Latest<Arc<Snapshot>>,
 }
 
 impl WebviewsReactor {
-
 	/// Creates a reactor owning the tables of `Initial` and publishing
 	/// snapshots to `Snapshot`.
-	pub fn new(Initial:Arc<Snapshot>, Snapshot:Latest<Arc<Snapshot>>) -> Self {
-		Self { Tables:(*Initial).clone(), Snapshot }
+	pub fn new(
+		Initial: Arc<Snapshot>,
+		Snapshot: Latest<Arc<Snapshot>>,
+	) -> Self {
+		Self { Tables: (*Initial).clone(), Snapshot }
 	}
 
 	/// Publishes a fresh immutable snapshot of the owned tables.
@@ -37,12 +38,15 @@ impl WebviewsReactor {
 }
 
 impl Reactor for WebviewsReactor {
-
 	type Command = Command;
 
 	type Event = ();
 
-	fn handle(&mut self, command:Self::Command, _out:&mut Outbox<Self::Event>) {
+	fn handle(
+		&mut self,
+		command: Self::Command,
+		_out: &mut Outbox<Self::Event>,
+	) {
 		match command {
 			Command::AddOrUpdate { id, webview, reply } => {
 				let _ =

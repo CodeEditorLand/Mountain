@@ -6,9 +6,7 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
-
 use Common::StatusBar::DTO::StatusBarDTORow as StatusBarDTO;
-
 use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
 
 use super::{
@@ -16,11 +14,10 @@ use super::{
 	MarkersReactor::MarkersReactor,
 	Snapshot::Snapshot,
 };
-
 use crate::ApplicationState::DTO::Document::CustomDocumentStateDTO::DocumentCustomDocumentStateDTO as CustomDocumentStateDTO;
 
 /// Bounded capacity of the markers actor's command mailbox.
-pub(super) const CommandCapacity:usize = 64;
+pub(super) const CommandCapacity: usize = 64;
 
 /// Cheaply cloneable handle to the markers reactor.
 ///
@@ -30,21 +27,19 @@ pub(super) const CommandCapacity:usize = 64;
 /// immutable `Arc<Snapshot>`.
 #[derive(Clone)]
 pub struct Handle {
-
 	/// Latest immutable snapshot of the marker state.
-	Snapshot:Latest<Arc<Snapshot>>,
+	Snapshot: Latest<Arc<Snapshot>>,
 
 	/// Handle to the lazily started actor. Shared across clones through `Arc`
 	/// so concurrent first writes initialize it exactly once.
-	Actor:Arc<OnceCell<ReactorHandle<Command>>>,
+	Actor: Arc<OnceCell<ReactorHandle<Command>>>,
 
 	/// Async gate that orders write commands issued through this handle (and
 	/// its clones). Never taken by readers.
-	WriteGate:Arc<AsyncMutex<()>>,
+	WriteGate: Arc<AsyncMutex<()>>,
 }
 
 impl Handle {
-
 	/// Creates a handle whose snapshot is empty marker state.
 	///
 	/// Does not spawn a task, so it is safe to call outside a Tokio runtime
@@ -52,14 +47,14 @@ impl Handle {
 	/// actor starts lazily on the first async write.
 	pub fn new() -> Self {
 		Self {
-			Snapshot:Latest::new(Arc::new(Snapshot {
-				ActiveCustomDocuments:Default::default(),
-				ActiveStatusBarItems:Default::default(),
+			Snapshot: Latest::new(Arc::new(Snapshot {
+				ActiveCustomDocuments: Default::default(),
+				ActiveStatusBarItems: Default::default(),
 			})),
 
-			Actor:Arc::new(OnceCell::new()),
+			Actor: Arc::new(OnceCell::new()),
 
-			WriteGate:Arc::new(AsyncMutex::new(())),
+			WriteGate: Arc::new(AsyncMutex::new(())),
 		}
 	}
 
@@ -67,11 +62,11 @@ impl Handle {
 	///
 	/// No mutex is taken and the state is not cloned; the closure borrows the
 	/// snapshot directly for its duration.
-	pub fn Read<R>(&self, Access:impl FnOnce(&Snapshot) -> R) -> R {
+	pub fn Read<R>(&self, Access: impl FnOnce(&Snapshot) -> R) -> R {
 		let Current = self.Snapshot.borrow();
 
 		Access({
-			let Eliminated:&Snapshot = &**Current;
+			let Eliminated: &Snapshot = &**Current;
 
 			Eliminated
 		})
@@ -88,9 +83,9 @@ impl Handle {
 	pub async fn AddOrUpdateCustomDocument(
 		&self,
 
-		id:String,
+		id: String,
 
-		document:CustomDocumentStateDTO,
+		document: CustomDocumentStateDTO,
 	) {
 		let _ = self
 			.Dispatch(|reply| {
@@ -100,16 +95,20 @@ impl Handle {
 	}
 
 	/// Removes a custom document by ID through the owning actor.
-	pub async fn RemoveCustomDocument(&self, id:&str) {
+	pub async fn RemoveCustomDocument(&self, id: &str) {
 		let _ = self
 			.Dispatch(|reply| {
-				Command::RemoveCustomDocument { id:id.to_string(), reply }
+				Command::RemoveCustomDocument { id: id.to_string(), reply }
 			})
 			.await;
 	}
 
 	/// Inserts or replaces a status bar item through the owning actor.
-	pub async fn AddOrUpdateStatusBarItem(&self, id:String, item:StatusBarDTO) {
+	pub async fn AddOrUpdateStatusBarItem(
+		&self,
+		id: String,
+		item: StatusBarDTO,
+	) {
 		let _ = self
 			.Dispatch(|reply| {
 				Command::AddOrUpdateStatusBarItem { id, item, reply }
@@ -118,10 +117,10 @@ impl Handle {
 	}
 
 	/// Removes a status bar item by ID through the owning actor.
-	pub async fn RemoveStatusBarItem(&self, id:&str) {
+	pub async fn RemoveStatusBarItem(&self, id: &str) {
 		let _ = self
 			.Dispatch(|reply| {
-				Command::RemoveStatusBarItem { id:id.to_string(), reply }
+				Command::RemoveStatusBarItem { id: id.to_string(), reply }
 			})
 			.await;
 	}
@@ -134,7 +133,7 @@ impl Handle {
 	async fn Dispatch<R>(
 		&self,
 
-		Build:impl FnOnce(oneshot::Sender<R>) -> Command,
+		Build: impl FnOnce(oneshot::Sender<R>) -> Command,
 	) -> Option<R>
 	where
 		R: Send + 'static, {
@@ -148,7 +147,7 @@ impl Handle {
 	async fn SendOrdered<R>(
 		&self,
 
-		Build:impl FnOnce(oneshot::Sender<R>) -> Command,
+		Build: impl FnOnce(oneshot::Sender<R>) -> Command,
 	) -> Option<R>
 	where
 		R: Send + 'static, {
@@ -159,7 +158,6 @@ impl Handle {
 		if Actor.send(Build(Reply)).await.is_err() {
 			dev_log!(
 				"extensions",
-
 				"warn: [MarkerState] Markers reactor is not accepting commands; \
 				 write skipped"
 			);
@@ -182,10 +180,8 @@ impl Handle {
 
 					let (Actor, _Task) = spawn(
 						MarkersReactor::new(Initial, self.Snapshot.clone()),
-
 						CommandCapacity,
-
-						|_Event:()| {},
+						|_Event: ()| {},
 					);
 
 					Actor

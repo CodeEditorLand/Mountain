@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(<ApplicationHandle>) -> ResolvedNode::ContractResolvedNode`: returns the cached
-//!   resolution while `CachedIsUsable::Fn` holds (the binary still exists, or
-//!   the resolution is the bare `node` PATH fallback), otherwise runs
-//!   `ResolveUncached::Fn` again, queries the version, logs
+//! - `Fn::Fn(<ApplicationHandle>) -> ResolvedNode::ContractResolvedNode`:
+//!   returns the cached resolution while `CachedIsUsable::Fn` holds (the binary
+//!   still exists, or the resolution is the bare `node` PATH fallback),
+//!   otherwise runs `ResolveUncached::Fn` again, queries the version, logs
 //!   path/source/version, runs `CheckMinMajor`, and caches the first result in
 //!   `Resolved::Const`.
 //! - `MUST` store the first resolution in `Resolved::Const` for the process

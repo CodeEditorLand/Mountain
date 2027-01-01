@@ -43,66 +43,63 @@
 /// Parsed query filter for `GetAllDiagnostics`.
 #[derive(Debug, Clone, Default)]
 pub(crate) struct Spec {
-
 	/// Canonical resource URI key, when `uri` (or the legacy string form) is
 	/// given.
-	pub URIKey:Option<String>,
+	pub URIKey: Option<String>,
 
 	/// Maximum marker severity kept (8 Error, 4 Warning, 2 Information,
 	/// 1 Hint).
-	pub SeverityCap:Option<u32>,
+	pub SeverityCap: Option<u32>,
 
 	/// Owners to include.
-	pub Owners:Option<Vec<String>>,
+	pub Owners: Option<Vec<String>>,
 
 	/// Exact marker sources to include.
-	pub Sources:Option<Vec<String>>,
+	pub Sources: Option<Vec<String>>,
 
 	/// Normalized marker codes to include.
-	pub Codes:Option<Vec<String>>,
+	pub Codes: Option<Vec<String>>,
 
 	/// Marker tags to include (any-of).
-	pub Tags:Option<Vec<u32>>,
+	pub Tags: Option<Vec<u32>>,
 
 	/// URI schemes to include (case-insensitive).
-	pub Schemes:Option<Vec<String>>,
+	pub Schemes: Option<Vec<String>>,
 
 	/// URI authorities to include (exact).
-	pub Authorities:Option<Vec<String>>,
+	pub Authorities: Option<Vec<String>>,
 
 	/// Workspace folder URI prefixes to include.
-	pub WorkspaceFolders:Option<Vec<String>>,
+	pub WorkspaceFolders: Option<Vec<String>>,
 
 	/// Resolved suppression rules.
-	pub Suppression:Vec<super::Suppression::Rule::SuppressionRuleRow>,
+	pub Suppression: Vec<super::Suppression::Rule::SuppressionRuleRow>,
 
 	/// True when the filter asked for suppression (`suppress: false` is still
 	/// active, with zero rules).
-	pub SuppressionActive:bool,
+	pub SuppressionActive: bool,
 
 	/// History read options when the filter requests history.
-	pub History:Option<HistoryQuery>,
+	pub History: Option<HistoryQuery>,
 
 	/// Export format when the filter requests an export.
-	pub Export:Option<super::Export::Format>,
+	pub Export: Option<super::Export::Format>,
 }
 
 /// History read options carried by the `history` filter key.
 #[derive(Debug, Clone, Default)]
 pub(crate) struct HistoryQuery {
-
 	/// Maximum entries returned (provider default 50, capped at 500).
-	pub Limit:Option<usize>,
+	pub Limit: Option<usize>,
 
 	/// Only entries with `sequence >= sinceSequence`.
-	pub SinceSequence:Option<u64>,
+	pub SinceSequence: Option<u64>,
 }
 
 impl Spec {
-
 	/// Parses `Filter` into a `Spec`.
 	pub(crate) fn Parse(
-		Filter:Option<&Value>,
+		Filter: Option<&Value>,
 	) -> Result<Spec, Error_Common::ErrorCommon> {
 		let mut Spec = Spec::default();
 
@@ -148,7 +145,6 @@ impl Spec {
 
 		if let Some(SuppressValue) =
 			Map.get("suppress").or_else(|| Map.get("applySuppression"))
-
 		{
 			Spec.Suppression = super::Suppression::RulesOf(SuppressValue)?;
 
@@ -171,11 +167,11 @@ impl Spec {
 	pub(crate) fn MarkerMatches(
 		&self,
 
-		Owner:&str,
+		Owner: &str,
 
-		URI:&str,
+		URI: &str,
 
-		Marker:&MarkerDataDTO,
+		Marker: &MarkerDataDTO,
 	) -> bool {
 		if let Some(Cap) = self.SeverityCap {
 			if Marker.Severity > Cap {
@@ -186,7 +182,6 @@ impl Spec {
 		if let Some(Sources) = &self.Sources {
 			match Marker.Source.as_deref() {
 				Some(Source)
-
 					if Sources.iter().any(|Each| Each.as_str() == Source) => {},
 
 				_ => return false,
@@ -196,7 +191,6 @@ impl Spec {
 		if let Some(Codes) = &self.Codes {
 			let Some(Actual) =
 				Marker.Code.as_ref().and_then(super::Suppression::CodeOf)
-
 			else {
 				return false;
 			};
@@ -214,7 +208,6 @@ impl Spec {
 					MarkerTags.iter().any(|Tag| Tags.contains(Tag))
 				})
 				.unwrap_or(false)
-
 			{
 				return false;
 			}
@@ -231,11 +224,11 @@ impl Spec {
 	pub(crate) fn IsSuppressed(
 		&self,
 
-		Owner:&str,
+		Owner: &str,
 
-		URI:&str,
+		URI: &str,
 
-		Marker:&MarkerDataDTO,
+		Marker: &MarkerDataDTO,
 	) -> bool {
 		if !self.SuppressionActive {
 			return false;
@@ -246,7 +239,7 @@ impl Spec {
 
 	/// True when the owner/resource passes the owner, URI, scheme, authority
 	/// and workspace-folder scoping.
-	pub(crate) fn URIMatches(&self, Owner:&str, URI:&str) -> bool {
+	pub(crate) fn URIMatches(&self, Owner: &str, URI: &str) -> bool {
 		if let Some(Owners) = &self.Owners {
 			if !Owners.iter().any(|Each| Each.as_str() == Owner) {
 				return false;
@@ -265,7 +258,6 @@ impl Spec {
 			if !Schemes
 				.iter()
 				.any(|Each| Scheme.eq_ignore_ascii_case(Each.as_str()))
-
 			{
 				return false;
 			}
@@ -290,24 +282,19 @@ impl Spec {
 	/// active, so resources whose markers are all filtered out are omitted.
 	pub(crate) fn DropsEmptyResources(&self) -> bool {
 		self.Sources.is_some()
-
 			|| self.Codes.is_some()
-
 			|| self.Tags.is_some()
-
 			|| !self.Suppression.is_empty()
 	}
 }
 
-fn URIKeyOf(URIValue:&Value) -> Result<String, Error_Common::ErrorCommon> {
-
+fn URIKeyOf(URIValue: &Value) -> Result<String, Error_Common::ErrorCommon> {
 	crate::VSCode::base::common::uri::URI::from::Fn(URIValue)
 		.map(|URL| URL.to_string())
 }
 
-fn StringList(Raw:Option<&Value>) -> Option<Vec<String>> {
-
-	let mut List:Vec<String> = Vec::new();
+fn StringList(Raw: Option<&Value>) -> Option<Vec<String>> {
+	let mut List: Vec<String> = Vec::new();
 
 	match Raw? {
 		Value::String(Text) => List.push(Text.clone()),
@@ -330,11 +317,10 @@ fn StringList(Raw:Option<&Value>) -> Option<Vec<String>> {
 	}
 }
 
-fn CodeList(Raw:Option<&Value>) -> Option<Vec<String>> {
-
+fn CodeList(Raw: Option<&Value>) -> Option<Vec<String>> {
 	let Raw = Raw?;
 
-	let mut List:Vec<String> = Vec::new();
+	let mut List: Vec<String> = Vec::new();
 
 	match Raw {
 		Value::Array(Items) => {
@@ -359,11 +345,10 @@ fn CodeList(Raw:Option<&Value>) -> Option<Vec<String>> {
 	}
 }
 
-fn TagList(Raw:Option<&Value>) -> Option<Vec<u32>> {
-
+fn TagList(Raw: Option<&Value>) -> Option<Vec<u32>> {
 	let Raw = Raw?;
 
-	let mut List:Vec<u32> = Vec::new();
+	let mut List: Vec<u32> = Vec::new();
 
 	match Raw {
 		Value::Array(Items) => {
@@ -389,9 +374,8 @@ fn TagList(Raw:Option<&Value>) -> Option<Vec<u32>> {
 }
 
 fn HistoryQueryOf(
-	Raw:&Value,
+	Raw: &Value,
 ) -> Result<Option<HistoryQuery>, Error_Common::ErrorCommon> {
-
 	match Raw {
 		Value::Null => Ok(None),
 
@@ -404,7 +388,7 @@ fn HistoryQueryOf(
 				Map.get("sinceSequence").and_then(Value::as_u64);
 
 			Ok(Some(HistoryQuery {
-				Limit:Map
+				Limit: Map
 					.get("limit")
 					.and_then(Value::as_u64)
 					.map(|Each| Each as usize),
@@ -414,9 +398,9 @@ fn HistoryQueryOf(
 
 		Other => {
 			Err(Error_Common::ErrorCommon::InvalidArgument {
-				ArgumentName:"history".to_string(),
+				ArgumentName: "history".to_string(),
 
-				Reason:format!(
+				Reason: format!(
 					"Expected a boolean or {{ limit?, sinceSequence? }} object, \
 				 got: {}",
 					Other
@@ -426,8 +410,7 @@ fn HistoryQueryOf(
 	}
 }
 
-fn SplitURI(URI:&str) -> (&str, &str) {
-
+fn SplitURI(URI: &str) -> (&str, &str) {
 	let (Scheme, Rest) = match URI.split_once(':') {
 		Some((Scheme, Rest)) => (Scheme, Rest),
 
@@ -442,7 +425,6 @@ fn SplitURI(URI:&str) -> (&str, &str) {
 
 	(
 		Scheme,
-
 		match Rest.find(|Character| {
 			Character == '/' || Character == '?' || Character == '#'
 		}) {
@@ -453,8 +435,7 @@ fn SplitURI(URI:&str) -> (&str, &str) {
 	)
 }
 
-fn URIUnder(URI:&str, Base:&str) -> bool {
-
+fn URIUnder(URI: &str, Base: &str) -> bool {
 	if Base.is_empty() {
 		return true;
 	}
@@ -468,16 +449,12 @@ fn URIUnder(URI:&str, Base:&str) -> bool {
 	};
 
 	Base.ends_with('/')
-
 		|| Rest.starts_with('/')
-
 		|| Rest.starts_with('?')
-
 		|| Rest.starts_with('#')
 }
 
 use serde_json::Value;
-
 use Common::{
 	Contract::Diagnostic::DTO::MarkerData::DTOMarkerData as MarkerDataDTO,
 	Error::Common as Error_Common,

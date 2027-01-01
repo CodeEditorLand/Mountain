@@ -2,8 +2,7 @@
 
 /// Finishes a session with the empty transcript, matching the upstream
 /// unavailable implementation; no session exists to finish.
-pub fn Fn(_Arguments:&[Value]) -> Result<Value, String> {
-
+pub fn Fn(_Arguments: &[Value]) -> Result<Value, String> {
 	Ok(Value::String(String::new()))
 }
 

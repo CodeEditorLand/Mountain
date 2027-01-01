@@ -18,15 +18,16 @@
 /// Flips the shared always-on-top flag and returns the new value.
 ///
 /// Always returns `Ok` with the new boolean.
-pub fn Fn(ApplicationHandle:&AppHandle, command:&str) -> Result<Value, String> {
-
+pub fn Fn(
+	ApplicationHandle: &AppHandle,
+	command: &str,
+) -> Result<Value, String> {
 	dev_log!("window", "{}", command);
 
 	crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Info::HostProbe::Toggle_Always_On_Top::Fn(ApplicationHandle)
 }
 
 use serde_json::Value;
-
 use tauri::AppHandle;
 
 use crate::dev_log;

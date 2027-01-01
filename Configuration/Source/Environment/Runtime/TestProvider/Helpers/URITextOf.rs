@@ -1,15 +1,13 @@
 //! # LibraryMountain::Environment::Runtime::TestProvider::Helpers::URITextOf: leaf
 
 /// Extracts a URI string from a string, `{ external }`, or URI components.
-pub(crate) fn Fn(Value:&Value) -> Option<String> {
-
+pub(crate) fn Fn(Value: &Value) -> Option<String> {
 	match Value {
 		Value::String(Text) if !Text.is_empty() => Some(Text.clone()),
 
 		Value::Object(Object) => {
 			if let Some(External) =
 				Object.get("external").and_then(Value::as_str)
-
 			{
 				if !External.is_empty() {
 					return Some(External.to_string());
@@ -49,11 +47,8 @@ use Common::{
 	Testing,
 	Testing::QualityTesting as _,
 };
-
 use async_trait::async_trait;
-
 use serde_json::{Value, json};
-
 use tauri::{Emitter, Manager};
 
 use crate::{

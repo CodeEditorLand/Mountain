@@ -2,11 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `ConnectionState::ConnectionStatusConnectionState`: `Connected`, `Connecting`, `Disconnected`,
-//!   `Failed`, `Closing`, `Closed`.
-//! - `CommonConnectionStatus`: connection state snapshot with `state`, attempt count, uptime,
-//!   last error and monotonic-uptime timestamps skipped by serde; the
-//!   timestamps are uptime readings from the injected `Hosted::Time::Clock`.
+//! - `ConnectionState::ConnectionStatusConnectionState`: `Connected`,
+//!   `Connecting`, `Disconnected`, `Failed`, `Closing`, `Closed`.
+//! - `CommonConnectionStatus`: connection state snapshot with `state`, attempt
+//!   count, uptime, last error and monotonic-uptime timestamps skipped by
+//!   serde; the timestamps are uptime readings from the injected
+//!   `Hosted::Time::Clock`.
 //! - `UpdateState(&mut Self, ConnectionState, Option<String>)`: on a state
 //!   change, accumulates uptime when leaving `Connected`, stamps the matching
 //!   timestamp, resets `state_since` and stores `last_error`.
@@ -45,41 +46,39 @@ mod Test;
 /// Comprehensive connection status tracking
 #[derive(Clone, Serialize)]
 pub struct CommonConnectionStatus {
-
 	/// Current connection state
-	pub state:ConnectionState::ConnectionStatusConnectionState,
+	pub state: ConnectionState::ConnectionStatusConnectionState,
 
 	/// Monotonic uptime when the connection entered its current state
 	/// (skipped for serialization as it is a process-local reading)
 	#[serde(skip)]
-	pub state_since:Duration,
+	pub state_since: Duration,
 
 	/// Count of connection attempts
-	pub connection_attempts:u32,
+	pub connection_attempts: u32,
 
 	/// Monotonic uptime of the last successful connection (skipped for
 	/// serialization)
 	#[serde(skip)]
-	pub last_connected:Option<Duration>,
+	pub last_connected: Option<Duration>,
 
 	/// Monotonic uptime of the last disconnection (skipped for serialization)
 	#[serde(skip)]
-	pub last_disconnected:Option<Duration>,
+	pub last_disconnected: Option<Duration>,
 
 	/// Total uptime duration
-	pub total_uptime:Duration,
+	pub total_uptime: Duration,
 
 	/// Reason for last disconnection (if any)
-	pub last_error:Option<String>,
+	pub last_error: Option<String>,
 
 	/// Injected monotonic clock for state and connection timestamps.
 	#[serde(skip)]
-	Clock:Arc<dyn Hosted::Time::Clock>,
+	Clock: Arc<dyn Hosted::Time::Clock>,
 }
 
 impl std::fmt::Debug for CommonConnectionStatus {
-
-	fn fmt(&self, Formatter:&mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+	fn fmt(&self, Formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
 		Formatter
 			.debug_struct("Struct")
 			.field("state", &self.state)

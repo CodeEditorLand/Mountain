@@ -6,9 +6,9 @@
 //!   `<home>/<ProductDataFolderName>/run/<identifier>.single-instance.json`
 //!   (`ProductDataFolderName` and `identifier` come from the generated
 //!   environment / Tauri config tables; fallback `.fiddee`).
-//! - `Read::Fn(<Path>) -> Result<Record::LockRecordRow, ReadFailure::LockReadFailure>`: parses
-//!   the JSON record `{ pid, port, token }`, distinguishing `Missing` from
-//!   `Malformed`.
+//! - `Read::Fn(<Path>) -> Result<Record::LockRecordRow,
+//!   ReadFailure::LockReadFailure>`: parses the JSON record `{ pid, port, token
+//!   }`, distinguishing `Missing` from `Malformed`.
 //! - `Publish::Fn(<Path>, <Record>) -> Result<bool, String>`: publishes the
 //!   record exclusively and atomically (temp file + hard link, with a
 //!   `create_new` fallback). `Ok(true)` means this process created the
@@ -59,5 +59,4 @@ pub mod IO;
 pub mod Ownership;
 
 pub use IO::*;
-
 pub use Ownership::*;

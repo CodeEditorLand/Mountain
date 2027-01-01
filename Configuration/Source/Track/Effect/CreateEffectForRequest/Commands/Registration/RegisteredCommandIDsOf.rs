@@ -15,8 +15,7 @@
 /// first element of an array when it is an object) carrying `commands:
 /// [{ id | commandID }]` or a single `id`/`commandID`, or a positional string
 /// list.
-pub(crate) fn Fn(Parameters:&Value) -> Vec<String> {
-
+pub(crate) fn Fn(Parameters: &Value) -> Vec<String> {
 	let Object = match Parameters {
 		Value::Array(Items) => {
 			match Items.first() {

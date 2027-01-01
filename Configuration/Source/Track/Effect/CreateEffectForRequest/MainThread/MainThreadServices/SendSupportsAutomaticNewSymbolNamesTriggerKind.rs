@@ -7,21 +7,17 @@
 ///
 /// Returns the transport error text when the extension host is unavailable.
 pub async fn Fn(
-	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment: &crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	Handle:u32,
+	Handle: u32,
 ) -> Result<Value, String> {
-
 	let _ = Environment;
 
 	Vine::Client::Dispatch::SendRequest::Fn(
 		"cocoon-main",
-
 		"ExtHostLanguageFeatures$supportsAutomaticNewSymbolNamesTriggerKind"
 			.to_string(),
-
 		json!([Handle]),
-
 		5000,
 	)
 	.await

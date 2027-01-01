@@ -11,9 +11,8 @@
 
 /// Removes registrations whose `Last_Seen` is older than `ServiceTTLMs`.
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(
-	Services:&mut BBTreeMap<String, Registered::LifecycleRegistered>,
+	Services: &mut BBTreeMap<String, Registered::LifecycleRegistered>,
 ) {
-
 	let Now = Hosted::Time::Now_Millis::Fn();
 
 	*Services = std::mem::take(Services)
@@ -24,10 +23,9 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Grove) fn Fn(
 		.collect();
 }
 
+use bbtree::unsync::BBTreeMap;
 
 use crate::IPC::WindServiceHandlers::ExtensionManagement::Grove::{
 	Contract::ServiceTTLMs,
 	Lifecycle::Registered,
 };
-
-use bbtree::unsync::BBTreeMap;

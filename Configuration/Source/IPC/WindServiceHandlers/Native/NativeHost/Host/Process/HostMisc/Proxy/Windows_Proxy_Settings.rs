@@ -43,41 +43,38 @@
 //!   Credential Manager); they are returned to the native-host caller in
 //!   `platform` config and never in `Entries`.
 
-
 use serde_json::{Value, json};
 
 /// IE/WinINET per-user proxy settings.
 #[derive(Clone, Debug, Default)]
 pub(crate) struct Settings {
-
 	/// Whether the static proxy is enabled (`ProxyEnable != 0`).
-	pub ProxyEnable:bool,
+	pub ProxyEnable: bool,
 
 	/// Raw `ProxyServer` value.
-	pub ProxyServer:String,
+	pub ProxyServer: String,
 
 	/// Raw `ProxyOverride` bypass list.
-	pub ProxyOverride:String,
+	pub ProxyOverride: String,
 
 	/// Configured PAC URL (`AutoConfigURL`), empty when unset.
-	pub AutoConfigURL:String,
+	pub AutoConfigURL: String,
 
 	/// Whether automatic proxy discovery (`AutoDetect`) was requested.
-	pub AutoDetect:bool,
+	pub AutoDetect: bool,
 }
 
 /// Builds `Settings` from parsed registry rows.
 pub(crate) fn Settings_From_Rows(
-	Rows:&BBTreeMap<String, (String, String)>,
+	Rows: &BBTreeMap<String, (String, String)>,
 ) -> Settings {
-
-	let Text = |Name:&str| {
+	let Text = |Name: &str| {
 		Rows.get(Name)
 			.map(|(_, Data)| Data.trim().to_string())
 			.unwrap_or_default()
 	};
 
-	let Flag = |Name:&str| {
+	let Flag = |Name: &str| {
 		match Rows.get(Name) {
 			Some((Type, Data)) => {
 				let Data = Data.trim();
@@ -89,9 +86,7 @@ pub(crate) fn Settings_From_Rows(
 						.unwrap_or(Data);
 
 					!Hex.is_empty()
-
 						&& Hex.chars().all(|C| C.is_ascii_hexdigit())
-
 						&& u64::from_str_radix(Hex, 16).unwrap_or(0) != 0
 				} else {
 					Hosted::Text::Truthy::Fn(Data)
@@ -103,33 +98,31 @@ pub(crate) fn Settings_From_Rows(
 	};
 
 	Settings {
-		AutoConfigURL:Text("AutoConfigURL"),
+		AutoConfigURL: Text("AutoConfigURL"),
 
-		AutoDetect:Flag("AutoDetect"),
+		AutoDetect: Flag("AutoDetect"),
 
-		ProxyEnable:Flag("ProxyEnable"),
+		ProxyEnable: Flag("ProxyEnable"),
 
-		ProxyOverride:Text("ProxyOverride"),
+		ProxyOverride: Text("ProxyOverride"),
 
-		ProxyServer:Text("ProxyServer"),
+		ProxyServer: Text("ProxyServer"),
 	}
 }
 
 /// Credentials embedded in one `ProxyServer` endpoint (`user:pass@host:port`).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct Credentials {
-
 	/// Percent-decoded user name.
-	pub Username:String,
+	pub Username: String,
 
 	/// Percent-decoded password (empty when the userinfo had no `:`).
-	pub Password:String,
+	pub Password: String,
 }
 
 /// How a configured `AutoConfigURL` is addressed.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(crate) enum Pac_URL_Kind {
-
 	/// No `AutoConfigURL` is configured.
 	Unset,
 
@@ -147,8 +140,7 @@ pub(crate) enum Pac_URL_Kind {
 }
 
 /// Classifies a configured `AutoConfigURL` without fetching or evaluating it.
-pub(crate) fn Pac_Kind(Url:&str) -> Pac_URL_Kind {
-
+pub(crate) fn Pac_Kind(Url: &str) -> Pac_URL_Kind {
 	let Url = Url.trim();
 
 	if Url.is_empty() {
@@ -177,11 +169,10 @@ pub(crate) fn Pac_Kind(Url:&str) -> Pac_URL_Kind {
 
 	if Kind != Pac_URL_Kind::File {
 		if Rest
-			.split(|C:char| C == '/' || C == '?' || C == '#')
+			.split(|C: char| C == '/' || C == '?' || C == '#')
 			.next()
 			.unwrap_or("")
 			.is_empty()
-
 		{
 			return Pac_URL_Kind::Invalid;
 		}
@@ -191,8 +182,7 @@ pub(crate) fn Pac_Kind(Url:&str) -> Pac_URL_Kind {
 }
 
 /// Stable string name for a PAC URL classification.
-fn Pac_Kind_Name(Kind:Pac_URL_Kind) -> &'static str {
-
+fn Pac_Kind_Name(Kind: Pac_URL_Kind) -> &'static str {
 	match Kind {
 		Pac_URL_Kind::Unset => "none",
 
@@ -207,11 +197,10 @@ fn Pac_Kind_Name(Kind:Pac_URL_Kind) -> &'static str {
 }
 
 /// Decodes `%XX` escapes in a userinfo component.
-fn Percent_Decode(Text:&str) -> String {
-
+fn Percent_Decode(Text: &str) -> String {
 	let Bytes = Text.as_bytes();
 
-	let mut Decoded:Vec<u8> = Vec::with_capacity(Bytes.len());
+	let mut Decoded: Vec<u8> = Vec::with_capacity(Bytes.len());
 
 	let mut Index = 0usize;
 
@@ -241,8 +230,7 @@ fn Percent_Decode(Text:&str) -> String {
 /// Splits `[scheme://][user[:pass]@]host:port[/path]` into credentials and the
 /// normalized endpoint without userinfo (`http://` dropped, `https://` kept to
 /// signal TLS to the proxy).
-fn Endpoint_Parts(Endpoint:&str) -> (Option<Credentials>, String) {
-
+fn Endpoint_Parts(Endpoint: &str) -> (Option<Credentials>, String) {
 	let Endpoint = Endpoint.trim().trim_end_matches('/');
 
 	let (Scheme_Prefix, Rest) =
@@ -259,7 +247,7 @@ fn Endpoint_Parts(Endpoint:&str) -> (Option<Credentials>, String) {
 		};
 
 	let (Authority, Tail) =
-		match Rest.find(|C:char| C == '/' || C == '?' || C == '#') {
+		match Rest.find(|C: char| C == '/' || C == '?' || C == '#') {
 			Some(Index) => (&Rest[..Index], &Rest[Index..]),
 
 			None => (Rest, ""),
@@ -277,24 +265,22 @@ fn Endpoint_Parts(Endpoint:&str) -> (Option<Credentials>, String) {
 				Userinfo.split_once(':').unwrap_or((Userinfo, ""));
 
 			Credentials {
-				Username:Percent_Decode(Username),
+				Username: Percent_Decode(Username),
 
-				Password:Percent_Decode(Password),
+				Password: Percent_Decode(Password),
 			}
 		}),
-
 		format!("{Scheme_Prefix}{Host_Port}{Tail}"),
 	)
 }
 
 /// Normalizes one endpoint and drops any embedded credentials.
-fn Normalize_Endpoint(Endpoint:&str) -> String { Endpoint_Parts(Endpoint).1 }
+fn Normalize_Endpoint(Endpoint: &str) -> String { Endpoint_Parts(Endpoint).1 }
 
 /// Parses a `ProxyServer` value into endpoints and embedded credentials.
 fn Parse_Server_Parts(
-	Server:&str,
+	Server: &str,
 ) -> (BBTreeMap<String, String>, BBTreeMap<String, Credentials>) {
-
 	let mut Map = BBTreeMap::new();
 
 	let mut Credentials = BBTreeMap::new();
@@ -348,27 +334,24 @@ fn Parse_Server_Parts(
 
 /// Parses a `ProxyServer` value into a scheme -> endpoint map (credentials
 /// stripped).
-pub(crate) fn Parse_Proxy_Server(Server:&str) -> BBTreeMap<String, String> {
-
+pub(crate) fn Parse_Proxy_Server(Server: &str) -> BBTreeMap<String, String> {
 	Parse_Server_Parts(Server).0
 }
 
 /// Parses the credentials embedded in a `ProxyServer` value per scheme key.
 pub(crate) fn Parse_Proxy_Credentials(
-	Server:&str,
+	Server: &str,
 ) -> BBTreeMap<String, Credentials> {
-
 	Parse_Server_Parts(Server).1
 }
 
 /// Chooses the endpoint for `Scheme` from a parsed `ProxyServer` map.
 fn Select_Endpoint(
-	Map:&BBTreeMap<String, String>,
+	Map: &BBTreeMap<String, String>,
 
-	Scheme:&str,
+	Scheme: &str,
 ) -> Option<(&'static str, String)> {
-
-	let Order:&[&'static str] = if matches!(Scheme, "https" | "wss") {
+	let Order: &[&'static str] = if matches!(Scheme, "https" | "wss") {
 		&["https", "http", "all", "socks"]
 	} else {
 		&["http", "all", "socks", "https"]
@@ -386,8 +369,7 @@ fn Select_Endpoint(
 }
 
 /// Splits an endpoint (`[https://]host:port`) into host and port.
-fn Split_Host_Port(Endpoint:&str) -> (String, u16) {
-
+fn Split_Host_Port(Endpoint: &str) -> (String, u16) {
 	let Without_Scheme = Endpoint
 		.strip_prefix("https://")
 		.or_else(|| Endpoint.strip_prefix("socks5://"))
@@ -404,7 +386,6 @@ fn Split_Host_Port(Endpoint:&str) -> (String, u16) {
 		if let Some((Host, After)) = Rest.split_once(']') {
 			return (
 				Host.to_string(),
-
 				After
 					.strip_prefix(':')
 					.and_then(|P| P.parse::<u16>().ok())
@@ -428,13 +409,12 @@ fn Split_Host_Port(Endpoint:&str) -> (String, u16) {
 
 /// Resolves `Url` from `Settings` (and `Env` first) into proxy entries.
 pub(crate) fn Entries(
-	Settings:&Settings,
+	Settings: &Settings,
 
-	Env:&BBTreeMap<String, String>,
+	Env: &BBTreeMap<String, String>,
 
-	Url:&str,
+	Url: &str,
 ) -> Vec<Value> {
-
 	// A `NO_PROXY` match excludes the URL from every proxy source, including
 	// the static registry proxy below; `Env_Proxy::Fn` answers `"DIRECT"` both
 	// for a bypass and for "no environment proxy", so test the bypass first.
@@ -476,11 +456,10 @@ pub(crate) fn Entries(
 }
 
 /// Builds the native-host proxy config shape from `Settings`.
-pub(crate) fn Config(Settings:&Settings) -> Value {
-
+pub(crate) fn Config(Settings: &Settings) -> Value {
 	let (Map, Credentials) = Parse_Server_Parts(&Settings.ProxyServer);
 
-	let Endpoint = |Key:&str| -> Value {
+	let Endpoint = |Key: &str| -> Value {
 		let Selected = Map
 			.get(Key)
 			.map(|Endpoint| (Key, Endpoint))
@@ -488,7 +467,6 @@ pub(crate) fn Config(Settings:&Settings) -> Value {
 
 		match Selected {
 			Some((Selected_Key, Endpoint))
-
 				if Settings.ProxyEnable && !Endpoint.is_empty() =>
 			{
 				let (Host, Port) = Split_Host_Port(Endpoint);
@@ -500,13 +478,11 @@ pub(crate) fn Config(Settings:&Settings) -> Value {
 					if let Some(Object) = Entry.as_object_mut() {
 						Object.insert(
 							String::from("username"),
-
 							json!(Creds.Username),
 						);
 
 						Object.insert(
 							String::from("password"),
-
 							json!(Creds.Password),
 						);
 					}
@@ -576,7 +552,9 @@ mod Test {
 		Settings_From_Rows,
 	};
 
-	fn Rows(Pairs:&[(&str, &str, &str)]) -> BBTreeMap<String, (String, String)> {
+	fn Rows(
+		Pairs: &[(&str, &str, &str)],
+	) -> BBTreeMap<String, (String, String)> {
 		Pairs
 			.iter()
 			.map(|(Name, Type, Data)| {
@@ -585,17 +563,17 @@ mod Test {
 			.collect()
 	}
 
-	fn Settings_Of(Server:&str, Override:&str) -> Settings {
+	fn Settings_Of(Server: &str, Override: &str) -> Settings {
 		Settings {
-			AutoConfigURL:String::new(),
+			AutoConfigURL: String::new(),
 
-			AutoDetect:false,
+			AutoDetect: false,
 
-			ProxyEnable:true,
+			ProxyEnable: true,
 
-			ProxyOverride:Override.to_string(),
+			ProxyOverride: Override.to_string(),
 
-			ProxyServer:Server.to_string(),
+			ProxyServer: Server.to_string(),
 		}
 	}
 
@@ -603,13 +581,9 @@ mod Test {
 	fn Reads_Registry_Rows() {
 		let Settings = Settings_From_Rows(&Rows(&[
 			("ProxyEnable", "DWORD", "0x1"),
-
 			("ProxyServer", "SZ", "http=10.0.0.1:3128;https=10.0.0.2:8443"),
-
 			("ProxyOverride", "SZ", "<local>;*.internal"),
-
 			("AutoConfigURL", "SZ", "http://wpad/proxy.pac"),
-
 			("AutoDetect", "DWORD", "0x1"),
 		]));
 
@@ -619,7 +593,6 @@ mod Test {
 
 		assert_eq!(
 			Settings.ProxyServer,
-
 			"http=10.0.0.1:3128;https=10.0.0.2:8443"
 		);
 
@@ -631,15 +604,12 @@ mod Test {
 		assert_eq!(
 			Entries(
 				&Settings {
-					ProxyEnable:false,
+					ProxyEnable: false,
 					..Settings_Of("10.0.0.1:3128", "")
 				},
-
 				&BBTreeMap::new(),
-
 				"https://example.com"
 			),
-
 			vec![serde_json::json!({ "kind": "DIRECT" })]
 		);
 	}
@@ -651,7 +621,6 @@ mod Test {
 
 		assert_eq!(
 			Entries(&Settings, &BBTreeMap::new(), "http://example.com"),
-
 			vec!(
 				serde_json::json!({ "host": "10.0.0.1:3128", "kind": "PROXY" })
 			)
@@ -659,7 +628,6 @@ mod Test {
 
 		assert_eq!(
 			Entries(&Settings, &BBTreeMap::new(), "https://example.com"),
-
 			vec!(
 				serde_json::json!({ "host": "10.0.0.2:8443", "kind": "PROXY" })
 			)
@@ -672,7 +640,6 @@ mod Test {
 
 		assert_eq!(
 			Entries(&Settings, &BBTreeMap::new(), "https://example.com"),
-
 			vec!(
 				serde_json::json!({ "host": "10.0.0.1:3128", "kind": "PROXY" })
 			)
@@ -680,7 +647,6 @@ mod Test {
 
 		assert_eq!(
 			Entries(&Settings, &BBTreeMap::new(), "http://example.com"),
-
 			vec!(
 				serde_json::json!({ "host": "10.0.0.1:3128", "kind": "PROXY" })
 			)
@@ -694,25 +660,21 @@ mod Test {
 
 		assert_eq!(
 			Entries(&Settings, &BBTreeMap::new(), "http://intranet/"),
-
 			vec!(serde_json::json!({ "kind": "DIRECT" }))
 		);
 
 		assert_eq!(
 			Entries(&Settings, &BBTreeMap::new(), "https://api.internal"),
-
 			vec!(serde_json::json!({ "kind": "DIRECT" }))
 		);
 
 		assert_eq!(
 			Entries(&Settings, &BBTreeMap::new(), "https://example.org"),
-
 			vec!(serde_json::json!({ "kind": "DIRECT" }))
 		);
 
 		assert_eq!(
 			Entries(&Settings, &BBTreeMap::new(), "https://public.example.com"),
-
 			vec!(
 				serde_json::json!({ "host": "10.0.0.1:3128", "kind": "PROXY" })
 			)
@@ -721,7 +683,7 @@ mod Test {
 
 	#[test]
 	fn Environment_Proxy_Takes_Precedence_Over_Registry() {
-		let Env:BBTreeMap<String, String> =
+		let Env: BBTreeMap<String, String> =
 			[("HTTPS_PROXY".to_string(), "http://env.proxy:8888".to_string())]
 				.into_iter()
 				.collect();
@@ -729,12 +691,9 @@ mod Test {
 		assert_eq!(
 			Entries(
 				&Settings_Of("10.0.0.1:3128", ""),
-
 				&Env,
-
 				"https://example.com"
 			),
-
 			vec!(
 				serde_json::json!({ "host": "env.proxy:8888", "kind": "PROXY" })
 			)
@@ -746,12 +705,9 @@ mod Test {
 		assert_eq!(
 			Entries(
 				&Settings_Of("socks=127.0.0.1:1080", ""),
-
 				&BBTreeMap::new(),
-
 				"https://example.com"
 			),
-
 			vec!(
 				serde_json::json!({ "host": "127.0.0.1:1080", "kind": "SOCKS" })
 			)
@@ -764,7 +720,6 @@ mod Test {
 			Parse_Proxy_Server("http://10.0.0.1:3128/")
 				.get("all")
 				.map(String::as_str),
-
 			Some("10.0.0.1:3128")
 		);
 
@@ -775,7 +730,6 @@ mod Test {
 
 		assert_eq!(
 			List.get("https").map(String::as_str),
-
 			Some("10.0.0.2:8443")
 		);
 	}
@@ -783,9 +737,9 @@ mod Test {
 	#[test]
 	fn Config_Reports_Endpoints_And_Pac() {
 		let Settings = Settings {
-			AutoConfigURL:String::from("http://wpad.example/proxy.pac"),
+			AutoConfigURL: String::from("http://wpad.example/proxy.pac"),
 
-			AutoDetect:true,
+			AutoDetect: true,
 
 			..Settings_Of("http=10.0.0.1:3128;https=10.0.0.2:8443", "<local>")
 		};
@@ -813,13 +767,11 @@ mod Test {
 	fn ProxyServer_Credentials_Are_Stripped_From_Entries_And_Reported() {
 		let Settings = Settings_Of(
 			"http=user%40corp:p%3Ass@10.0.0.1:3128;https=10.0.0.2:8443",
-
 			"",
 		);
 
 		assert_eq!(
 			Entries(&Settings, &BBTreeMap::new(), "http://example.com"),
-
 			vec!(
 				serde_json::json!({ "host": "10.0.0.1:3128", "kind": "PROXY" })
 			)
@@ -827,7 +779,6 @@ mod Test {
 
 		assert_eq!(
 			Entries(&Settings, &BBTreeMap::new(), "https://example.com"),
-
 			vec!(
 				serde_json::json!({ "host": "10.0.0.2:8443", "kind": "PROXY" })
 			)
@@ -845,7 +796,6 @@ mod Test {
 			Parse_Proxy_Server("http=user:pass@10.0.0.1:3128")
 				.get("http")
 				.map(String::as_str),
-
 			Some("10.0.0.1:3128")
 		);
 	}
@@ -856,7 +806,6 @@ mod Test {
 
 		assert_eq!(
 			Entries(&Settings, &BBTreeMap::new(), "https://example.com"),
-
 			vec!(
 				serde_json::json!({ "host": "10.0.0.1:3128", "kind": "PROXY" })
 			)
@@ -877,9 +826,8 @@ mod Test {
 	fn No_Proxy_Environment_Bypasses_Registry_Proxy() {
 		let Settings = Settings_Of("10.0.0.1:3128", "");
 
-		let Env:BBTreeMap<String, String> = [
+		let Env: BBTreeMap<String, String> = [
 			("HTTPS_PROXY".to_string(), "http://env.proxy:8888".to_string()),
-
 			("NO_PROXY".to_string(), "internal.example".to_string()),
 		]
 		.into_iter()
@@ -887,13 +835,11 @@ mod Test {
 
 		assert_eq!(
 			Entries(&Settings, &Env, "https://api.internal.example"),
-
 			vec!(serde_json::json!({ "kind": "DIRECT" }))
 		);
 
 		assert_eq!(
 			Entries(&Settings, &Env, "https://example.com"),
-
 			vec!(
 				serde_json::json!({ "host": "env.proxy:8888", "kind": "PROXY" })
 			)
@@ -906,13 +852,11 @@ mod Test {
 
 		assert_eq!(
 			Pac_Kind("http://wpad.example/proxy.pac"),
-
 			Pac_URL_Kind::HTTP
 		);
 
 		assert_eq!(
 			Pac_Kind("HTTPS://wpad.example/proxy.pac"),
-
 			Pac_URL_Kind::HTTPS
 		);
 
@@ -925,9 +869,9 @@ mod Test {
 		assert_eq!(Pac_Kind("http://wpad/a b.pac"), Pac_URL_Kind::Invalid);
 
 		let Settings = Settings {
-			AutoConfigURL:String::from("http://wpad.example/proxy.pac"),
+			AutoConfigURL: String::from("http://wpad.example/proxy.pac"),
 
-			AutoDetect:true,
+			AutoDetect: true,
 
 			..Settings_Of("", "")
 		};
@@ -952,10 +896,9 @@ mod Test {
 
 		assert_eq!(
 			Config(&Settings {
-				AutoConfigURL:String::from("ftp://wpad/proxy.pac"),
+				AutoConfigURL: String::from("ftp://wpad/proxy.pac"),
 				..Settings
 			})["configuredPac"]["kind"],
-
 			"invalid"
 		);
 	}

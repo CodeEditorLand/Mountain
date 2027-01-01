@@ -4,12 +4,9 @@
 /// removed; the active install, other extensions and fresh leftovers stay.
 #[test]
 fn sweeps_only_stale_matching_siblings() {
-
 	let Root = std::env::temp_dir().join(format!(
 		"land-vsix-sweep-{}-{}",
-
 		std::process::id(),
-
 		std::time::SystemTime::now()
 			.duration_since(std::time::UNIX_EPOCH)
 			.map(|Each| Each.as_nanos())
@@ -30,13 +27,9 @@ fn sweeps_only_stale_matching_siblings() {
 
 	for Directory in [
 		&StaleBackup,
-
 		&StaleStaging,
-
 		&FreshSibling,
-
 		&OtherExtension,
-
 		&ActiveInstall,
 	] {
 		std::fs::create_dir_all(Directory).expect("create test directory");

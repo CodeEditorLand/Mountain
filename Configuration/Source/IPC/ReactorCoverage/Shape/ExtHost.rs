@@ -18,11 +18,11 @@
 /// Tier capabilities served by the extension host, derived from the generated
 /// FeatureCore service-plan policy and the Common Route::Tier prefix table.
 pub fn Tier_Capabilities() -> Vec<&'static str> {
-
-	let mut Out:Vec<&'static str> = Vec::new();
+	let mut Out: Vec<&'static str> = Vec::new();
 
 	for Row in crate::Generated_FeatureCore_ServicePlan::Rows() {
-		let Ext_Host = Row.Host == crate::Generated_FeatureCore_ServicePlan::HOST_EXTERNAL
+		let Ext_Host = Row.Host
+			== crate::Generated_FeatureCore_ServicePlan::HOST_EXTERNAL
 			|| Row.Host == crate::Generated_FeatureCore_ServicePlan::HOST_STOCK
 			|| Row.TierDefault == "Node";
 
@@ -43,8 +43,7 @@ pub fn Tier_Capabilities() -> Vec<&'static str> {
 }
 
 /// Whether a Tier row marks `namespace` as ext-host owned.
-pub fn Namespace(namespace:&str) -> bool {
-
+pub fn Namespace(namespace: &str) -> bool {
 	let Capabilities = Tier_Capabilities();
 
 	Common::IPC::Channel::Route::Tier.iter().any(|&(prefix, capability)| {

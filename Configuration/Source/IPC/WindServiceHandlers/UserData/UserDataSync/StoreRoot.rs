@@ -2,13 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn() -> PathBuf`: the Land sync store directory. `LAND_SYNC_STORE_URL`,
-//!   when set and non-empty, names the root: a `file:` URL is accepted as a
-//!   directory root and a scheme-less value is a path; an `http(s):` value is
-//!   refused by `StoreRecord::Open::Fn` because Mountain has no HTTP store
-//!   server. Without the variable the root is `<FiddeeRoot>/sync/store`.
-//! - `Scheme::Const: &str` is the store URL scheme Land product.json
-//!   advertises (`fiddee://sync-store`) so the desktop workbench
+//! - `Fn::Fn() -> PathBuf`: the Land sync store directory.
+//!   `LAND_SYNC_STORE_URL`, when set and non-empty, names the root: a `file:`
+//!   URL is accepted as a directory root and a scheme-less value is a path; an
+//!   `http(s):` value is refused by `StoreRecord::Open::Fn` because Mountain
+//!   has no HTTP store server. Without the variable the root is
+//!   `<FiddeeRoot>/sync/store`.
+//! - `Scheme::Const: &str` is the store URL scheme Land product.json advertises
+//!   (`fiddee://sync-store`) so the desktop workbench
 //!   `configurationSync.store.url` resolves to this store.
 //! - `Schema::Const: &str` is the `Hosted::Persistence` schema of the store
 //!   record (`land-sync-store`); `LocalSchema::Const` is the schema of the

@@ -13,11 +13,10 @@
 /// `targetUri` cannot be opened, or the platform opener cannot be spawned or
 /// exits unsuccessfully (Linux records only spawn errors).
 pub async fn Fn(
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	// Accept both a plain URI string and the object shape
 	// `{ uri: "..." }` that some VS Code callers emit.
 	let url_str = match Arguments.first() {
@@ -43,19 +42,13 @@ pub async fn Fn(
 	// refused; external-open, product deep-link and custom extension/fallback
 	// schemes proceed.
 	if url_scheme.is_empty()
-
 		|| !url_str.contains(':')
-
 		|| !Common::URI::Scheme::Capability::OpenExternal(&url_scheme)
-
 	{
 		dev_log!(
 			"lifecycle",
-
 			"warn: [OpenExternal] blocked scheme '{}' for uri '{}'",
-
 			url_scheme,
-
 			url_str
 		);
 
@@ -67,25 +60,17 @@ pub async fn Fn(
 	if !Candidates.is_empty() {
 		RecordAttempt::Fn(
 			&RunTime,
-
 			url_str,
-
 			&url_scheme,
-
 			"CandidateListed",
-
 			&Candidates,
-
 			&[],
-
 			None,
-
 			None,
-
 			None,
 		);
 
-		let mut Evaluations:Vec<OpenerEvaluation::ContractOpenerEvaluation> =
+		let mut Evaluations: Vec<OpenerEvaluation::ContractOpenerEvaluation> =
 			Vec::with_capacity(Candidates.len());
 
 		for Candidate in &Candidates {
@@ -94,11 +79,8 @@ pub async fn Fn(
 			if let Some(Error) = &Evaluation.Error {
 				dev_log!(
 					"lifecycle",
-
 					"openExternal: canOpenUri failed for opener '{}': {}",
-
 					Candidate.OpenerID,
-
 					Error
 				);
 			}
@@ -110,36 +92,23 @@ pub async fn Fn(
 
 		RecordAttempt::Fn(
 			&RunTime,
-
 			url_str,
-
 			&url_scheme,
-
 			"CanOpenEvaluated",
-
 			&Candidates,
-
 			&Evaluations,
-
 			Chosen.as_ref(),
-
 			None,
-
 			None,
 		);
 
 		if let Some(Chosen) = Chosen {
 			dev_log!(
 				"lifecycle",
-
 				"openExternal: scheme '{}' chose opener '{}' (ext {}, priority {})",
-
 				url_scheme,
-
 				Chosen.OpenerID,
-
 				Chosen.ExtensionID,
-
 				Chosen.Priority
 			);
 
@@ -148,32 +117,22 @@ pub async fn Fn(
 
 				if !matches!(
 					TargetScheme.as_str(),
-
 					"http" | "https" | "command"
 				) {
 					let Error = format!(
 						"opener '{}' returned unsupported targetUri scheme '{}'",
-
 						Chosen.OpenerID, TargetScheme
 					);
 
 					RecordAttempt::Fn(
 						&RunTime,
-
 						url_str,
-
 						&url_scheme,
-
 						"OpenFailed",
-
 						&Candidates,
-
 						&Evaluations,
-
 						Some(&Chosen),
-
 						Some(TargetURI),
-
 						Some(&Error),
 					);
 
@@ -211,21 +170,13 @@ pub async fn Fn(
 
 				RecordAttempt::Fn(
 					&RunTime,
-
 					url_str,
-
 					&url_scheme,
-
 					"Opened",
-
 					&Candidates,
-
 					&Evaluations,
-
 					Some(&Chosen),
-
 					Some(TargetURI),
-
 					None,
 				);
 
@@ -234,9 +185,7 @@ pub async fn Fn(
 
 			let Reply = Vine::Client::Dispatch::SendRequest::Fn(
 				"cocoon-main",
-
 				"ExtHostUriOpeners$openUri".to_string(),
-
 				json!({
 					"context": {
 						"resolvedUri": url_str,
@@ -245,7 +194,6 @@ pub async fn Fn(
 					},
 					"id": Chosen.OpenerID.clone(),
 				}),
-
 				URIOpenerTimeoutMs::Const,
 			)
 			.await;
@@ -254,21 +202,13 @@ pub async fn Fn(
 				Ok(_) => {
 					RecordAttempt::Fn(
 						&RunTime,
-
 						url_str,
-
 						&url_scheme,
-
 						"Opened",
-
 						&Candidates,
-
 						&Evaluations,
-
 						Some(&Chosen),
-
 						None,
-
 						None,
 					);
 
@@ -278,7 +218,6 @@ pub async fn Fn(
 				Err(Error) => {
 					let Message = format!(
 						"opener '{}' failed: {}",
-
 						Chosen.OpenerID, Error
 					);
 
@@ -286,21 +225,13 @@ pub async fn Fn(
 
 					RecordAttempt::Fn(
 						&RunTime,
-
 						url_str,
-
 						&url_scheme,
-
 						"OpenFailed",
-
 						&Candidates,
-
 						&Evaluations,
-
 						Some(&Chosen),
-
 						None,
-
 						Some(&Message),
 					);
 
@@ -334,7 +265,6 @@ pub async fn Fn(
 		let _ = crate::MainThreadWrite!(
 			(&RunTime.Environment.ApplicationState.Feature.MainThread.Services)
 				.URIOpenAttempts,
-
 			UpdateEntry(url_str, |Object| {
 				Object.insert("at".to_string(), json!(NowMillis::Fn()));
 
@@ -360,7 +290,6 @@ use super::super::{
 	Opener::{ChooseOpener, EvaluateOpener, OpenerCandidatesOf},
 	URI::{NowMillis, SchemeOf},
 };
-
 use crate::{
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,

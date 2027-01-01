@@ -1,8 +1,7 @@
 //! # Providers::AsExternalURI::Tunnel::WithAuthority: URI authority rewriter
 
 /// Rewrites the parsed URI's host and port to the tunnel's local address.
-pub fn Fn(Parsed:&Url, Host:&str, Port:u16) -> Option<Url> {
-
+pub fn Fn(Parsed: &Url, Host: &str, Port: u16) -> Option<Url> {
 	let mut Resolved = Parsed.clone();
 
 	Resolved

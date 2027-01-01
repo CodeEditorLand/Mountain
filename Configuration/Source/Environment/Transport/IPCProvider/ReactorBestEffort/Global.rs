@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Shared()` MUST lazily initialize one `Proactor<VineTransport>` per
-//!   process in a `OnceLock`, configured by `Configuration::from_env()`, and return
-//!   the same `Arc` on every call.
+//!   process in a `OnceLock`, configured by `Configuration::from_env()`, and
+//!   return the same `Arc` on every call.
 //! - Initialization MUST NOT require a Tokio runtime; only the worker spawned
 //!   by a submission needs the runtime current at that submission.
 //!
@@ -21,8 +21,7 @@ use super::{Configuration, Proactor, VineTransport};
 
 /// The process-wide best-effort notification proactor.
 pub fn Shared() -> &'static Arc<Proactor<VineTransport>> {
-
-	static SHARED:OnceLock<Arc<Proactor<VineTransport>>> = OnceLock::new();
+	static SHARED: OnceLock<Arc<Proactor<VineTransport>>> = OnceLock::new();
 
 	SHARED.get_or_init(|| {
 		Proactor::new(Arc::new(VineTransport), Configuration::from_env())

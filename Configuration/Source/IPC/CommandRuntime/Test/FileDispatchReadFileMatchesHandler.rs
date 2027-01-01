@@ -2,7 +2,6 @@
 
 #[test]
 fn Fn() {
-
 	super::Support::Run(async {
 		use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
 
@@ -18,7 +17,7 @@ fn Fn() {
 
 		let File = Dir.join("payload.bin");
 
-		let Bytes:Vec<u8> = vec![0, 1, 2, 3, 250, 251, 252, b'h', b'i'];
+		let Bytes: Vec<u8> = vec![0, 1, 2, 3, 250, 251, 252, b'h', b'i'];
 
 		std::fs::write(&File, &Bytes).unwrap();
 
@@ -30,7 +29,6 @@ fn Fn() {
 
 		let Fast = Dispatch::Try::Fn::<Slice::File>(
 			Store::Foundation::Vocabulary::IPC::File_Read_File,
-
 			&Arguments,
 		)
 		.await;
@@ -47,7 +45,6 @@ fn Fn() {
 					.expect("buffer string")
 			)
 			.unwrap(),
-
 			Bytes
 		);
 
@@ -59,13 +56,11 @@ fn Fn() {
 		assert_eq!(
 			Dispatch::Try::Fn::<Slice::File>(
 				Store::Foundation::Vocabulary::IPC::File_Read_File,
-
 				&URIArguments,
 			)
 			.await
 			.unwrap()
 			.unwrap(),
-
 			Value
 		);
 
@@ -73,11 +68,9 @@ fn Fn() {
 		assert_eq!(
 			Dispatch::Try::Fn::<Slice::File>(
 				Store::Foundation::Vocabulary::IPC::File_Read_File,
-
 				&[]
 			)
 			.await,
-
 			Some(Err("Missing file path".to_string()))
 		);
 
@@ -91,7 +84,6 @@ fn Fn() {
 
 		let FastMissing = Dispatch::Try::Fn::<Slice::File>(
 			Store::Foundation::Vocabulary::IPC::File_Read_File,
-
 			&MissingArgs,
 		)
 		.await;

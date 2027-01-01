@@ -22,21 +22,17 @@
 
 /// Attempts descriptor-backed dispatch for `Wire` under `Plan` in detached
 /// mode.
-pub async fn Fn<S:Slice::Trait>(
-	Wire:&str,
+pub async fn Fn<S: Slice::Trait>(
+	Wire: &str,
 
-	Arguments:&[Value],
+	Arguments: &[Value],
 
-	Plan:&Reactor::Capability::Plan,
+	Plan: &Reactor::Capability::Plan,
 ) -> Option<Result<Value, String>> {
-
 	super::TryWithContext::Fn::<S>(
 		Wire,
-
 		Arguments,
-
 		Plan,
-
 		&super::super::ExecutionContext::Struct::Detached(),
 	)
 	.await

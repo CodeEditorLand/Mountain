@@ -1,5 +1,4 @@
 impl ServerTauriIPCServer {
-
 	/// Returns up to `limit` audit events, newest first.
 	///
 	/// # Errors
@@ -8,7 +7,7 @@ impl ServerTauriIPCServer {
 	pub async fn GetSecurityAuditLog(
 		&self,
 
-		limit:usize,
+		limit: usize,
 	) -> Result<Vec<SecurityEvent>, String> {
 		Ok(self.permission_manager.GetAuditLog(limit).await)
 	}

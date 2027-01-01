@@ -47,13 +47,11 @@ mod Test {
 				"query": "windowId=1",
 				"fragment": "L3",
 			})),
-
 			Some("vscode://file/tmp/a.rs?windowId=1#L3".to_string())
 		);
 
 		assert_eq!(
 			Create_URI(&json!("https://example.com/")),
-
 			Some("https://example.com/".to_string())
 		);
 
@@ -66,7 +64,6 @@ mod Test {
 			Route("urlHandler:open", &[json!("")])
 				.expect("open arm")
 				.expect("open ok"),
-
 			json!(false)
 		);
 
@@ -74,7 +71,6 @@ mod Test {
 			Route("urlHandler:open", &[json!("file:///etc/passwd")])
 				.expect("open arm")
 				.expect("open ok"),
-
 			json!(false)
 		);
 
@@ -82,7 +78,6 @@ mod Test {
 			Route("urlHandler:open", &[json!("sky://event/x")])
 				.expect("open arm")
 				.expect("open ok"),
-
 			json!(false)
 		);
 
@@ -90,7 +85,6 @@ mod Test {
 			Route("urlHandler:open", &[json!("tauri://localhost")])
 				.expect("open arm")
 				.expect("open ok"),
-
 			json!(false)
 		);
 

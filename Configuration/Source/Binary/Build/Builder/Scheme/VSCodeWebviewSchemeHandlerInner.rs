@@ -27,12 +27,11 @@
 //!   separate `exists()`/`is_file()` stat pair runs before `read`.
 
 /// Resolves one `vscode-webview://` request to a `pre/` shell asset response.
-pub(crate) fn Fn<R:tauri::Runtime>(
-	AppHandle:&tauri::AppHandle<R>,
+pub(crate) fn Fn<R: tauri::Runtime>(
+	AppHandle: &tauri::AppHandle<R>,
 
-	Request:&tauri::http::request::Request<Vec<u8>>,
+	Request: &tauri::http::request::Request<Vec<u8>>,
 ) -> Response<Vec<u8>> {
-
 	let URI = Request.uri().to_string();
 
 	dev_log!("scheme-assets", "[LandFix:VSCodeWebview] Request: {}", URI);
@@ -45,7 +44,6 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 		M!(Take_Some_Or(URI.strip_prefix("vscode-webview://"), Rest, {
 			return BuildErrorResponse::Fn(
 				400,
-
 				"vscode-webview scheme without prefix",
 			);
 		}));
@@ -56,7 +54,6 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 		None => {
 			return BuildErrorResponse::Fn(
 				400,
-
 				"vscode-webview URI missing path component",
 			);
 		},
@@ -65,8 +62,8 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 	let PathPlusQuery = &After[PathStart..];
 
 	// Trim the querystring + fragment - filesystem doesn't care.
-	let CleanPath:&str = PathPlusQuery
-		.split_once(|C:char| C == '?' || C == '#')
+	let CleanPath: &str = PathPlusQuery
+		.split_once(|C: char| C == '?' || C == '#')
 		.map(|(Path, _)| Path)
 		.unwrap_or(PathPlusQuery);
 
@@ -76,24 +73,19 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 	if CleanPath.is_empty() || CleanPath.contains("..") {
 		return BuildErrorResponse::Fn(
 			404,
-
 			"vscode-webview path empty or traversal",
 		);
 	}
 
 	let ResolvedPath = format!(
 		"Static/Application/vs/workbench/contrib/webview/browser/pre/{}",
-
 		CleanPath
 	);
 
 	dev_log!(
 		"scheme-assets",
-
 		"[LandFix:VSCodeWebview] resolve {} -> {}",
-
 		CleanPath,
-
 		ResolvedPath
 	);
 
@@ -107,7 +99,7 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 	// decompressed bytes turns the repeat cost from a brotli decompression
 	// into one copy into the response body. A live dev session bypasses the
 	// cache (`Dev_Active::Fn`) so fresh files are read.
-	let Embedded:Option<std::sync::Arc<[u8]>> =
+	let Embedded: Option<std::sync::Arc<[u8]>> =
 		match super::Embedded_Cache::Get(&ResolvedPath) {
 			Some(Cached) => Some(Cached),
 
@@ -115,16 +107,14 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 				match AppHandle.asset_resolver().get(ResolvedPath.clone()) {
 					Some(Asset) => {
 						if super::VSCodeFileSchemeHandlerInner::Dev_Active::Fn()
-
 						{
 							Some(std::sync::Arc::<[u8]>::from(Asset.bytes))
 						} else {
-							let Shared:std::sync::Arc<[u8]> =
+							let Shared: std::sync::Arc<[u8]> =
 								std::sync::Arc::from(Asset.bytes);
 
 							super::Embedded_Cache::Insert(
 								&ResolvedPath,
-
 								Shared.clone(),
 							);
 
@@ -142,13 +132,9 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 
 		dev_log!(
 			"scheme-assets",
-
 			"[LandFix:VSCodeWebview] serve embedded {} ({}, {} bytes)",
-
 			ResolvedPath,
-
 			MIME,
-
 			Bytes.len()
 		);
 
@@ -235,11 +221,8 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 
 	dev_log!(
 		"lifecycle",
-
 		"warn: [LandFix:VSCodeWebview] Not found: {} (resolved: {})",
-
 		URI,
-
 		ResolvedPath
 	);
 
@@ -249,5 +232,4 @@ pub(crate) fn Fn<R:tauri::Runtime>(
 use tauri::http::response::{Builder, Response};
 
 use super::{super::State::Response::BuildErrorResponse, MIMEFromExtension};
-
 use crate::dev_log;

@@ -12,16 +12,15 @@
 /// Returns `Err` when `scutil` fails or this host is neither macOS nor
 /// Windows.
 pub fn Fn() -> Result<Value, String> {
-
 	#[cfg(target_os = "macos")]
 	{
 		let Output = super::Scutil_Proxy_Output::Fn()?;
 
 		let Fields = super::Scutil_Proxy_Fields::Fn(&Output);
 
-		let Flag = |Key:&str| Fields.get(Key).is_some_and(|Each| Each == "1");
+		let Flag = |Key: &str| Fields.get(Key).is_some_and(|Each| Each == "1");
 
-		let Endpoint = |Host_Key:&str, Port_Key:&str, Enable_Key:&str| {
+		let Endpoint = |Host_Key: &str, Port_Key: &str, Enable_Key: &str| {
 			match Flag(Enable_Key) {
 				true => {
 					json!({
@@ -84,4 +83,3 @@ use serde_json::{Value, json};
 use tauri::{AppHandle, Manager};
 
 use crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::{ ArgBool::Fn as ArgBool, ArgString::Fn as ArgString };
-

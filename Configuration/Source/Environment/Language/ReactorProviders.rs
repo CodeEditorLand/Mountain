@@ -32,13 +32,14 @@
 //!   feature off those paths keep their original implementation unchanged.
 //! - The opt-in hooks in `Protocols` route `AuthenticationProvider`'s
 //!   `ExtHostAuthentication$*` requests, the language-model helpers'
-//!   reverse-request protocol wires (`CollectChatModelIDs`), `CommentsProvider`'s request senders and
-//!   the `MainThreadLanguageModels` AI settings-search `$startSearch` fan-out
-//!   through `Invoke_Protocol` / `Invoke_Protocol_Within`; with the feature off
-//!   those callers keep their original `ProxyCocoon` / `SendRequest` paths.
-//!   Fire-and-forget provider notifications stay off the request proactor; with
-//!   `ReactorBestEffort` compiled they are submitted verbatim to the bounded
-//!   best-effort notification proactor and non-accepted outcomes are logged.
+//!   reverse-request protocol wires (`CollectChatModelIDs`),
+//!   `CommentsProvider`'s request senders and the `MainThreadLanguageModels` AI
+//!   settings-search `$startSearch` fan-out through `Invoke_Protocol` /
+//!   `Invoke_Protocol_Within`; with the feature off those callers keep their
+//!   original `ProxyCocoon` / `SendRequest` paths. Fire-and-forget provider
+//!   notifications stay off the request proactor; with `ReactorBestEffort`
+//!   compiled they are submitted verbatim to the bounded best-effort
+//!   notification proactor and non-accepted outcomes are logged.
 //! - A missing provider or extension host is either delegated to the existing
 //!   provider path (`Fallback::Legacy`/`Degraded`) or returned as a structured
 //!   `ProviderGap` error (`Fallback::Unavailable`); no path turns it into a

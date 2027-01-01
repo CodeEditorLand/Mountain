@@ -18,8 +18,7 @@
 
 /// Recomputes the aggregate sync counters and stamps `last_sync_time`.
 #[cfg(not(feature = "ReactorWindSync"))]
-pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
-
+pub(crate) async fn Fn(Sync: &WindAdvancedSync) {
 	let mut sync = M!(Locked(Sync.document_sync));
 
 	sync.sync_status.total_documents = sync.synchronized_documents.len() as u32;
@@ -49,8 +48,7 @@ pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
 /// document-sync reactor and awaits the reply sent after the new snapshot is
 /// published.
 #[cfg(feature = "ReactorWindSync")]
-pub(crate) async fn Fn(Sync:&WindAdvancedSync) {
-
+pub(crate) async fn Fn(Sync: &WindAdvancedSync) {
 	Sync.document_sync.UpdateSyncStatus().await;
 }
 

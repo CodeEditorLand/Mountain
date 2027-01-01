@@ -2,11 +2,10 @@
 
 /// Stores `Server` under its id and returns the stored object.
 pub(super) fn Fn(
-	Guard:&mut Registry::MCPRegistryRow,
+	Guard: &mut Registry::MCPRegistryRow,
 
-	Server:Value,
+	Server: Value,
 ) -> Result<Value, String> {
-
 	let Value::Object(mut Object) = Server else {
 		return Err("install: server must be an object".to_string());
 	};

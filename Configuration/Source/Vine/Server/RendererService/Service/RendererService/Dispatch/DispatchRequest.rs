@@ -17,15 +17,14 @@
 //!   invoked.
 
 impl ServiceRendererService {
-
 	/// Runs one validated request through the shared renderer dispatch seam
 	/// and maps its outcome to a `GenericResponse`.
 	pub(in super::super::super::super) async fn Dispatch_Request(
 		&self,
 
-		Connection:&Arc<RendererConnection::ContractRendererConnection>,
+		Connection: &Arc<RendererConnection::ContractRendererConnection>,
 
-		RequestData:GenericRequest,
+		RequestData: GenericRequest,
 	) -> GenericResponse {
 		let RequestIdentifier = RequestData.request_identifier;
 
@@ -34,11 +33,8 @@ impl ServiceRendererService {
 		if let Err(Message) = ValidateMethod::Fn(&MethodName) {
 			dev_log!(
 				"grpc",
-
 				"warn: [RendererService] Request [ID: {}] validation failed: {}",
-
 				RequestIdentifier,
-
 				Message
 			);
 
@@ -49,11 +45,8 @@ impl ServiceRendererService {
 
 			return ErrorResponse::Fn(
 				RequestIdentifier,
-
 				-32602,
-
 				Message,
-
 				ErrorData,
 			);
 		}
@@ -61,11 +54,8 @@ impl ServiceRendererService {
 		if let Err(Message) = ValidateParameter::Fn(&RequestData.parameter) {
 			dev_log!(
 				"grpc",
-
 				"warn: [RendererService] Request [ID: {}] validation failed: {}",
-
 				RequestIdentifier,
-
 				Message
 			);
 
@@ -76,28 +66,22 @@ impl ServiceRendererService {
 
 			return ErrorResponse::Fn(
 				RequestIdentifier,
-
 				-32602,
-
 				Message,
-
 				ErrorData,
 			);
 		}
 
 		let ParametersValue = match ParseParameters::Fn(&RequestData.parameter)
-
 		{
 			Ok(Parsed) => Parsed,
 
 			Err(Message) => {
 				dev_log!(
 					"grpc",
-
 					"error: [RendererService] Failed to deserialize parameters \
 					 for method '{}': {}",
 					MethodName,
-
 					Message
 				);
 
@@ -108,15 +92,11 @@ impl ServiceRendererService {
 
 				return ErrorResponse::Fn(
 					RequestIdentifier,
-
 					-32700,
-
 					format!(
 						"Failed to deserialize parameters for method '{}': {}",
-
 						MethodName, Message
 					),
-
 					ErrorData,
 				);
 			},
@@ -126,15 +106,13 @@ impl ServiceRendererService {
 
 		let DispatchFuture = DispatchRendererMethod::Fn(
 			{
-				let Eliminated:&dyn RendererTransport = self.Transport.as_ref();
+				let Eliminated: &dyn RendererTransport =
+					self.Transport.as_ref();
 
 				Eliminated
 			},
-
 			MethodName.clone(),
-
 			ParametersValue,
-
 			None,
 		);
 
@@ -181,11 +159,8 @@ impl ServiceRendererService {
 			Err(ErrorString) => {
 				dev_log!(
 					"grpc",
-
 					"error: [RendererService] Request [ID: {}] failed: {}",
-
 					RequestIdentifier,
-
 					ErrorString
 				);
 
@@ -196,11 +171,8 @@ impl ServiceRendererService {
 
 				ErrorResponse::Fn(
 					RequestIdentifier,
-
 					-32000,
-
 					ErrorString,
-
 					ErrorData,
 				)
 			},
@@ -211,7 +183,6 @@ impl ServiceRendererService {
 use std::sync::Arc;
 
 use serde_json::json;
-
 use Vine::Generated::{GenericRequest, GenericResponse};
 
 use super::super::{
@@ -227,7 +198,6 @@ use super::super::{
 	},
 	ServiceRendererService,
 };
-
 use crate::{
 	Transport::RendererAdapter::{
 		Contract::RendererTransport::ContractRendererTransport as RendererTransport,

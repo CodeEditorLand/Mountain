@@ -37,58 +37,44 @@
 /// Every Cargo feature this build reports on, in the generated report order
 /// (`Maintain FeatureCore` → `Generated_FeatureCore::REPORT_ORDER`). The order
 /// preserves the legacy `state.features=` wire order; no hand-maintained list.
-pub(in crate::Binary::Host::DebugREPL) const Features:&[&str] =
+pub(in crate::Binary::Host::DebugREPL) const Features: &[&str] =
 	crate::Generated_FeatureCore::REPORT_ORDER;
 
 /// Whether the named Cargo feature was compiled into this build, from the
 /// generated `FeatureCore` gate map.
-pub(in crate::Binary::Host::DebugREPL) fn Compiled(Name:&str) -> bool {
-
+pub(in crate::Binary::Host::DebugREPL) fn Compiled(Name: &str) -> bool {
 	crate::Generated_FeatureCore::Compiled(Name)
 }
 
 /// Runtime environment flags reported by `gates` (fixed allow-list).
-const EnvFlags:&[&str] = &[
+const EnvFlags: &[&str] = &[
 	"DebugREPL",
-
 	"DebugREPLPort",
-
 	"CdpPort",
-
 	"ResearchPreview",
-
 	"Trace",
-
 	Common::Domain::Route::Environment::Route,
-
 	Common::Domain::Route::Environment::Profile,
-
 	Common::Domain::Route::Environment::Shell,
-
 	Common::Domain::Route::Environment::Workbench,
-
 	"DebugServer",
-
 	"Inspect",
-
 	"Disable",
-
 	"TierShim",
-
 	"LandTrustAllPermissions",
 ];
 
 /// The compiled Cargo features among the declared list.
 pub fn Names() -> Vec<&'static str> {
-
 	Features.iter().copied().filter(|Name| Compiled(Name)).collect()
 }
 
 /// The requested route preset (`LandRoute`), sanitised for the `state` line.
 pub fn Route() -> String {
-
-	let Raw =
-		Hosted::Environment::Read::String(Common::Domain::Route::Environment::Route).unwrap_or_default();
+	let Raw = Hosted::Environment::Read::String(
+		Common::Domain::Route::Environment::Route,
+	)
+	.unwrap_or_default();
 
 	let Trimmed = Raw.trim();
 
@@ -109,18 +95,16 @@ pub fn Route() -> String {
 
 /// Answers the `gates` / `features` form.
 pub fn Fn() -> String {
-
-	let CompiledMap:serde_json::Map<String, Value> = Features
+	let CompiledMap: serde_json::Map<String, Value> = Features
 		.iter()
 		.map(|Name| (Name.to_string(), Value::Bool(Compiled(Name))))
 		.collect();
 
-	let RuntimeMap:serde_json::Map<String, Value> = EnvFlags
+	let RuntimeMap: serde_json::Map<String, Value> = EnvFlags
 		.iter()
 		.map(|Name| {
 			(
 				Name.to_string(),
-
 				match Hosted::Environment::Read::String(Name) {
 					Some(Value) => Value::String(Value),
 

@@ -5,9 +5,8 @@
 /// # Errors
 ///
 /// Returns `Invalid_Args:<message>` when `Args` is not valid JSON.
-pub fn Fn(Args:&str) -> Result<String, String> {
-
-	let Parsed:Value = serde_json::from_str(Args)
+pub fn Fn(Args: &str) -> Result<String, String> {
+	let Parsed: Value = serde_json::from_str(Args)
 		.map_err(|Error| format!("Invalid_Args:{}", Error))?;
 
 	Ok(json!({

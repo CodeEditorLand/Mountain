@@ -5,15 +5,13 @@
 /// scoped: warn and return `None` so the caller degrades rather than poisoning
 /// a shared entry.
 pub(in crate::IPC::TauriIPCServer::ReceiveMessage) fn Fn(
-	Channel:&str,
+	Channel: &str,
 
-	ID:&str,
+	ID: &str,
 ) -> Option<(String, String)> {
-
 	if Channel.trim().is_empty() {
 		dev_log!(
 			"ipc",
-
 			"warn: [TauriIPCServer] registry key has no channel - degrading \
 			 without session scope"
 		);
@@ -23,7 +21,6 @@ pub(in crate::IPC::TauriIPCServer::ReceiveMessage) fn Fn(
 
 	Some((Channel.to_string(), ID.to_string()))
 }
-
 
 use tauri::Manager;
 

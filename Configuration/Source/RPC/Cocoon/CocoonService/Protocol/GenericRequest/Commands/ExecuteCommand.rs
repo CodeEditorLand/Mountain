@@ -28,13 +28,12 @@
 
 /// Execute a registered command by `commandID` and wrap its value in `result`.
 pub async fn Fn(
-	RequestID:u64,
+	RequestID: u64,
 
-	Params:Value,
+	Params: Value,
 
-	Environment:&MountainEnvironment,
+	Environment: &MountainEnvironment,
 ) -> Response<GenericResponse> {
-
 	let MainThreadShape = Params.is_array();
 
 	let Params_JSON =
@@ -42,14 +41,13 @@ pub async fn Fn(
 
 	let Instruction = crate::Tile::Layer::Dispatch::Fn(
 		crate::VSCodeAPI::commands::executeCommand::Contract::SURFACE::Const,
-
 		&Params_JSON,
 	)
 	.unwrap_or_else(|_| "{}".to_string());
 
 	let Limit = Hosted::Boundary::Limit::Default();
 
-	let Parsed:Value = Hosted::Boundary::Decode::Fn(&Instruction, &Limit)
+	let Parsed: Value = Hosted::Boundary::Decode::Fn(&Instruction, &Limit)
 		.unwrap_or(Value::Null);
 
 	let CommandID = M!(Owned(Parsed, "command", ""));
@@ -69,7 +67,6 @@ pub async fn Fn(
 				false => {
 					super::super::FileSystem::Ok::Fn(
 						RequestID,
-
 						&json!({ "result": V }),
 					)
 				},
@@ -79,9 +76,7 @@ pub async fn Fn(
 		Err(Error) => {
 			super::super::FileSystem::Err::Fn(
 				RequestID,
-
 				-32000,
-
 				Error.to_string(),
 			)
 		},
@@ -89,11 +84,8 @@ pub async fn Fn(
 }
 
 use serde_json::{Value, json};
-
 use tonic::Response;
-
 use Common::Command::{Executor, Executor::CommandExecutor as _};
-
 use Vine::Generated::GenericResponse;
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;

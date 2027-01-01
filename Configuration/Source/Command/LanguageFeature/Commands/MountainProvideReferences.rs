@@ -22,39 +22,31 @@
 ///
 /// Propagates the error string from `ProvideReferencesImpl`.
 pub async fn MountainProvideReferences(
-	application_handle:AppHandle<Wry>,
+	application_handle: AppHandle<Wry>,
 
-	uri:String,
+	uri: String,
 
-	position:Value,
+	position: Value,
 
-	context:Value,
+	context: Value,
 ) -> Result<Value, String> {
-
 	dev_log!(
 		"commands",
-
 		"[Language Feature] Providing references for: {} at {:?}",
-
 		uri,
-
 		position
 	);
 
 	References::ProvideReferencesImpl(
 		application_handle,
-
 		uri,
-
 		position,
-
 		context,
 	)
 	.await
 }
 
 use serde_json::Value;
-
 use tauri::{AppHandle, Wry, command};
 
 use crate::{Command::LanguageFeature::Providers::References, dev_log};

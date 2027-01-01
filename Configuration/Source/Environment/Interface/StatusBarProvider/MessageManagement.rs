@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Set::Fn(<Env>, <MessageID>, <Text>) -> Result<(), Common::ErrorCommon>` emits
-//!   `StatusBarSetMessage` with `{ id, text }`.
+//! - `Set::Fn(<Env>, <MessageID>, <Text>) -> Result<(), Common::ErrorCommon>`
+//!   emits `StatusBarSetMessage` with `{ id, text }`.
 //! - `Dispose::Fn(<Env>, <MessageID>) -> Result<(), Common::ErrorCommon>` emits
 //!   `StatusBarDisposeMessage` with `{ id }`.
 //! - `MUST` emit through `IPC::SkyEmit::LogSkyEmit` (main-targeted status-bar

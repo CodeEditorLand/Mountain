@@ -1,4 +1,4 @@
 //! # VSCodeAPI::window::withProgress::Contract::TILE: tile constant
 
 /// Tile id.
-pub const Const:&str = "Mountain/VSCodeAPI/window/withProgress";
+pub const Const: &str = "Mountain/VSCodeAPI/window/withProgress";

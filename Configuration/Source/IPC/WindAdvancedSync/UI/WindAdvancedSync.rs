@@ -19,8 +19,7 @@ pub mod Reactor;
 /// typed commands.
 #[derive(Clone)]
 pub struct UIWindAdvancedSync {
-
-	pub(in crate::IPC::WindAdvancedSync) runtime:Arc<ApplicationRunTime>,
+	pub(in crate::IPC::WindAdvancedSync) runtime: Arc<ApplicationRunTime>,
 
 	#[cfg(not(feature = "ReactorWindSync"))]
 	pub(in crate::IPC::WindAdvancedSync) document_sync:
@@ -55,12 +54,13 @@ pub struct UIWindAdvancedSync {
 		Reactor::PerformanceStats::Handle::Handle,
 }
 
-use std::{sync::{Arc, Mutex}, time::{Duration, SystemTime}};
+use std::{
+	sync::{Arc, Mutex},
+	time::{Duration, SystemTime},
+};
 
 use serde::{Deserialize, Serialize};
-
 use tokio::time::interval;
-
 use tauri::Manager;
 
 use crate::{
@@ -97,4 +97,3 @@ use crate::{
 	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
 	dev_log,
 };
-

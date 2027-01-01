@@ -1,8 +1,7 @@
 //! # CreateEffectForRequest::MainThread::Families::MainThreadLanguageModels::Values::ArrayOf: array payload reader
 
 /// Extracts an array from a bare array or a `{ value: [...] }` envelope.
-pub(in super::super) fn Fn(Raw:&Value) -> Vec<Value> {
-
+pub(in super::super) fn Fn(Raw: &Value) -> Vec<Value> {
 	Raw.get("value")
 		.and_then(Value::as_array)
 		.cloned()

@@ -23,20 +23,17 @@
 ///
 /// Returns an error string when Cocoon fails to relaunch after the kill.
 pub async fn Fn(
-	ApplicationHandle:tauri::AppHandle,
+	ApplicationHandle: tauri::AppHandle,
 
-	RunTime:Arc<ApplicationRunTime>,
+	RunTime: Arc<ApplicationRunTime>,
 
-	Arguments:Vec<Value>,
+	Arguments: Vec<Value>,
 ) -> Result<Value, String> {
-
 	let HostID = ArgString(&Arguments, 0);
 
 	dev_log!(
 		"exthost",
-
 		"extensionHostStarter:kill host={} - restarting Cocoon",
-
 		match HostID.is_empty() {
 			true => "-",
 

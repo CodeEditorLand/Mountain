@@ -1,7 +1,6 @@
 //! # LibraryMountain::ApplicationState::State::ApplicationState::GetNextProviderHandle: GetNextProviderHandle
 
 impl StateApplicationState {
-
 	/// Gets the next available unique identifier for a provider registration.
 	///
 	/// Default mode only: delegates to the synchronous extension-state wrapper.
@@ -29,7 +28,6 @@ impl StateApplicationState {
 use std::sync::Arc;
 
 use parking_lot::{Mutex, RwLock};
-
 use Common::Error::Common as Error_Common;
 
 use crate::{

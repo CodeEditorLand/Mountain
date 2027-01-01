@@ -11,4 +11,4 @@
 //!   bypasses an exhausted budget once.
 
 /// Restart-attempt ceiling for the supervisor's crash-loop budget.
-pub(crate) const Const:u32 = 5;
+pub(crate) const Const: u32 = 5;

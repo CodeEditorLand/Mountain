@@ -2,9 +2,8 @@
 
 #[cfg(not(feature = "ReactorKeybindings"))]
 impl KeybindingsKeybindingStateRow {
-
 	/// Remove all dynamic keybindings for a command.
-	pub fn RemoveKeybinding(&self, CommandID:&str) {
+	pub fn RemoveKeybinding(&self, CommandID: &str) {
 		let mut Guard = self.Inner.lock();
 
 		let Before = Guard.Entries.len();
@@ -17,9 +16,7 @@ impl KeybindingsKeybindingStateRow {
 
 		dev_log!(
 			"keybinding",
-
 			"[KeybindingState] Keybinding removed for: {}",
-
 			CommandID
 		);
 	}
@@ -27,7 +24,6 @@ impl KeybindingsKeybindingStateRow {
 
 #[cfg(feature = "ReactorKeybindings")]
 impl KeybindingsKeybindingStateRow {
-
 	/// Remove all dynamic keybindings for a command.
 	///
 	/// # Reactor mode
@@ -36,14 +32,12 @@ impl KeybindingsKeybindingStateRow {
 	/// `RemoveKeybinding` command to the owning keybinding reactor and awaits
 	/// the reply sent after the new immutable snapshot is published. The
 	/// default-mode signature is the synchronous locked mutation.
-	pub async fn RemoveKeybinding(&self, CommandID:&str) {
+	pub async fn RemoveKeybinding(&self, CommandID: &str) {
 		self.Handle.RemoveKeybinding(CommandID).await;
 
 		dev_log!(
 			"keybinding",
-
 			"[KeybindingState] Keybinding removed for: {}",
-
 			CommandID
 		);
 	}

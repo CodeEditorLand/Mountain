@@ -1,10 +1,8 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataProfiles::Registry::New: construct the profile registry
 
 impl UserDataProfilesRegistryRow {
-
 	/// Creates the registry seeded with the built-in `default` profile.
 	pub(in crate::IPC::WindServiceHandlers::UserData::UserDataProfiles) fn New()
-
 	-> Self {
 		let mut Profiles = BBTreeMap::new();
 
@@ -13,11 +11,11 @@ impl UserDataProfilesRegistryRow {
 		Self {
 			Profiles,
 
-			Order:vec!["default".to_string()],
+			Order: vec!["default".to_string()],
 
-			Workspace_Profiles:BBTreeMap::new(),
+			Workspace_Profiles: BBTreeMap::new(),
 
-			Transient:Vec::new(),
+			Transient: Vec::new(),
 		}
 	}
 }

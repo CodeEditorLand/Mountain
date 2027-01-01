@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Port>, <Token>, <Args>) -> Result<(), SendFailure::ForwardSendFailure>`: connects
-//!   to `127.0.0.1:<Port>` with a 750 ms timeout, writes one JSON line `{ args,
-//!   token }`, and awaits a `{ "ok": true }` reply; maps failures to `Stale` or
-//!   `Busy` as documented.
+//! - `Fn(<Port>, <Token>, <Args>) -> Result<(),
+//!   SendFailure::ForwardSendFailure>`: connects to `127.0.0.1:<Port>` with a
+//!   750 ms timeout, writes one JSON line `{ args, token }`, and awaits a `{
+//!   "ok": true }` reply; maps failures to `Stale` or `Busy` as documented.
 //! - `Fn_With_Wait(<Port>, <Token>, <Args>, <WaitMarker>) -> Result<(),
 //!   SendFailure::Enum>`: `Fn` plus the optional `waitMarker` path the primary
 //!   deletes when the opened window closes; `None` sends the same `{ args,
@@ -16,23 +16,21 @@
 //! - Loopback only; bounded read/write timeouts; non-Unicode args are lossy.
 
 /// Sends forwarded arguments to the primary and waits for its acknowledgement.
-pub fn Fn(Port:u16, Token:&str, Args:&[String]) -> Result<(), SendFailure> {
-
+pub fn Fn(Port: u16, Token: &str, Args: &[String]) -> Result<(), SendFailure> {
 	Fn_With_Wait(Port, Token, Args, None)
 }
 
 /// Sends forwarded arguments plus the optional `--Wait` marker the primary
 /// deletes when the opened window closes.
 pub fn Fn_With_Wait(
-	Port:u16,
+	Port: u16,
 
-	Token:&str,
+	Token: &str,
 
-	Args:&[String],
+	Args: &[String],
 
-	WaitMarker:Option<&std::path::Path>,
+	WaitMarker: Option<&std::path::Path>,
 ) -> Result<(), SendFailure> {
-
 	let Addr = SocketAddr::from(([127, 0, 0, 1], Port));
 
 	let mut Stream =
@@ -48,11 +46,13 @@ pub fn Fn_With_Wait(
 		.map_err(|_| SendFailure::Busy)?;
 
 	let Request = match WaitMarker {
-		Some(Marker) => json!({
-			"args": Args,
-			"token": Token,
-			"waitMarker": Marker.to_string_lossy(),
-		}),
+		Some(Marker) => {
+			json!({
+				"args": Args,
+				"token": Token,
+				"waitMarker": Marker.to_string_lossy(),
+			})
+		},
 
 		None => json!({ "args": Args, "token": Token }),
 	};
@@ -77,11 +77,9 @@ pub fn Fn_With_Wait(
 		Ok(_) => {
 			match Hosted::Boundary::Decode::Fn(
 				Response.trim(),
-
 				&Hosted::Boundary::Limit::Default(),
 			) {
 				Ok(Value)
-
 					if M!(Value |> Key("ok") |> Flagged) == Some(true) =>
 				{
 					Ok(())

@@ -20,9 +20,9 @@
 //!
 //! ## Limits
 //!
-//! - Pure projection of the authored rows; no second hand table and no
-//!   dispatch behaviour. The generated `CommandWire`/`HandlerRegistry`
-//!   projections consume the same authored/derived rows.
+//! - Pure projection of the authored rows; no second hand table and no dispatch
+//!   behaviour. The generated `CommandWire`/`HandlerRegistry` projections
+//!   consume the same authored/derived rows.
 
 /// Typed Body of one command descriptor Container row.
 pub mod CommandBody {
@@ -30,28 +30,28 @@ pub mod CommandBody {
 	#[derive(Debug, Clone, PartialEq, Eq, Default)]
 	pub struct Struct {
 		/// Wire method string.
-		pub Wire:String,
+		pub Wire: String,
 
 		/// Stable capability id.
-		pub Capability:String,
+		pub Capability: String,
 
 		/// Existing handler or router target.
-		pub Target:String,
+		pub Target: String,
 
 		/// Human-readable result layout.
-		pub Result_Layout:String,
+		pub Result_Layout: String,
 
 		/// Runtime context label.
-		pub Context:String,
+		pub Context: String,
 
 		/// Observable routing contract label.
-		pub Contract:String,
+		pub Contract: String,
 
 		/// Compiling feature gate label.
-		pub Feature_Gate:String,
+		pub Feature_Gate: String,
 
 		/// Declared arguments in decode order.
-		pub Args:Vec<String>,
+		pub Args: Vec<String>,
 	}
 }
 
@@ -60,7 +60,6 @@ pub mod CommandBody {
 pub struct CommandDescriptorSubject;
 
 impl Common::Notice::Kind for CommandDescriptorSubject {
-
 	type Body = CommandBody::Struct;
 
 	type Status = Common::Notice::NoticeStatus::Enum;
@@ -93,64 +92,60 @@ impl Common::Notice::Kind for CommandDescriptorSubject {
 
 	type Facets = Vec<Common::Notice::FacetRow::Struct>;
 
-	const Name:&'static str = "CommandDescriptor";
+	const Name: &'static str = "CommandDescriptor";
 }
 
 /// One command descriptor Container row: `Notice<CommandDescriptorSubject>`.
-pub type CommandDescriptorNotice = Common::Notice::Notice<CommandDescriptorSubject>;
+pub type CommandDescriptorNotice =
+	Common::Notice::Notice<CommandDescriptorSubject>;
 
 /// The generator provenance stamped on every projected row.
-pub const Provenance:&str = "Mountain.CommandDescriptor";
+pub const Provenance: &str = "Mountain.CommandDescriptor";
 
 /// The Context label of one authored context.
-pub fn Context_Label(Context:super::Context::CommandDescriptorContext) -> &'static str {
-
+pub fn Context_Label(
+	Context: super::Context::CommandDescriptorContext,
+) -> &'static str {
 	match Context {
 		super::Context::CommandDescriptorContext::Detached => "Detached",
 
 		super::Context::CommandDescriptorContext::Runtime => "Runtime",
 
-		super::Context::CommandDescriptorContext::ApplicationHandle => "ApplicationHandle",
+		super::Context::CommandDescriptorContext::ApplicationHandle => {
+			"ApplicationHandle"
+		},
 
-		super::Context::CommandDescriptorContext::RuntimeAndHandle => "RuntimeAndHandle",
+		super::Context::CommandDescriptorContext::RuntimeAndHandle => {
+			"RuntimeAndHandle"
+		},
 	}
 }
 
 /// The Contract label of one authored routing contract.
-pub fn Contract_Label(Contract:&Reactor::Routing::Contract) -> String {
-
+pub fn Contract_Label(Contract: &Reactor::Routing::Contract) -> String {
 	format!(
 		"kind={:?};ordered={};cancellable={};mutating={};idempotent={}",
-
 		Contract.kind,
-
 		Contract.ordered,
-
 		Contract.cancellable,
-
 		Contract.mutating,
-
 		Contract.idempotent
 	)
 }
 
-fn Arg_Text(Arg:&super::ArgSpec::ArgumentSpec) -> String {
-
+fn Arg_Text(Arg: &super::ArgSpec::ArgumentSpec) -> String {
 	format!(
 		"{}:{}",
-
 		Arg.name,
-
 		if Arg.required { "required" } else { "optional" }
 	)
 }
 
 fn Row_Notice(
-	Source:&super::Row::CommandDescriptorRow,
+	Source: &super::Row::CommandDescriptorRow,
 
-	Feature_Gate:&'static str,
+	Feature_Gate: &'static str,
 ) -> CommandDescriptorNotice {
-
 	let Wire = Source.channel.AsStr().to_string();
 
 	let NoticeID = format!("CommandDescriptor:{Wire}");
@@ -160,140 +155,123 @@ fn Row_Notice(
 	let Contract = Contract_Label(&Source.contract);
 
 	let Body = CommandBody::Struct {
-		Wire:Wire.clone(),
+		Wire: Wire.clone(),
 
-		Capability:Source.capability.to_string(),
+		Capability: Source.capability.to_string(),
 
-		Target:Source.target.to_string(),
+		Target: Source.target.to_string(),
 
-		Result_Layout:Source.result_layout.to_string(),
+		Result_Layout: Source.result_layout.to_string(),
 
-		Context:Context.to_string(),
+		Context: Context.to_string(),
 
-		Contract:Contract.clone(),
+		Contract: Contract.clone(),
 
-		Feature_Gate:Feature_Gate.to_string(),
+		Feature_Gate: Feature_Gate.to_string(),
 
-		Args:Source.args.iter().map(Arg_Text).collect(),
+		Args: Source.args.iter().map(Arg_Text).collect(),
 	};
 
 	let Facets = vec![
 		Common::Notice::FacetRow::Struct {
-			ID:format!("{NoticeID}/Metadata"),
+			ID: format!("{NoticeID}/Metadata"),
 
-			Facet:Common::Notice::NoticeFacet::Enum::Metadata,
+			Facet: Common::Notice::NoticeFacet::Enum::Metadata,
 
-			Subject:NoticeID.clone(),
+			Subject: NoticeID.clone(),
 
-			Name:String::from("Contract"),
+			Name: String::from("Contract"),
 
-			Value:Contract,
+			Value: Contract,
 
-			Source:String::from("CommandDescriptor"),
+			Source: String::from("CommandDescriptor"),
 
-			Provenance:String::from(Provenance),
+			Provenance: String::from(Provenance),
 
-			Weight:1,
+			Weight: 1,
 		},
-
 		Common::Notice::FacetRow::Struct {
-			ID:format!("{NoticeID}/Session"),
+			ID: format!("{NoticeID}/Session"),
 
-			Facet:Common::Notice::NoticeFacet::Enum::Session,
+			Facet: Common::Notice::NoticeFacet::Enum::Session,
 
-			Subject:NoticeID.clone(),
+			Subject: NoticeID.clone(),
 
-			Name:String::from("Context"),
+			Name: String::from("Context"),
 
-			Value:Context.to_string(),
+			Value: Context.to_string(),
 
-			Source:String::from("CommandDescriptor"),
+			Source: String::from("CommandDescriptor"),
 
-			Provenance:String::from(Provenance),
+			Provenance: String::from(Provenance),
 
-			Weight:1,
+			Weight: 1,
 		},
-
 		Common::Notice::FacetRow::Struct {
-			ID:format!("{NoticeID}/Feature"),
+			ID: format!("{NoticeID}/Feature"),
 
-			Facet:Common::Notice::NoticeFacet::Enum::Feature,
+			Facet: Common::Notice::NoticeFacet::Enum::Feature,
 
-			Subject:NoticeID.clone(),
+			Subject: NoticeID.clone(),
 
-			Name:String::from("FeatureGate"),
+			Name: String::from("FeatureGate"),
 
-			Value:Feature_Gate.to_string(),
+			Value: Feature_Gate.to_string(),
 
-			Source:String::from("CommandDescriptor"),
+			Source: String::from("CommandDescriptor"),
 
-			Provenance:String::from(Provenance),
+			Provenance: String::from(Provenance),
 
-			Weight:1,
+			Weight: 1,
 		},
 	];
 
 	CommandDescriptorNotice::From_Parts(
 		NoticeID,
-
 		Body,
-
 		Common::Notice::NoticeStatus::Enum::Declared,
-
 		String::from("CommandDescriptor"),
-
 		Common::Notice::RuleFields::default(),
-
 		Common::Notice::OriginFields {
-			Generator:String::from(Provenance),
+			Generator: String::from(Provenance),
 
-			Upstream_Version:String::from("command-descriptor/1"),
+			Upstream_Version: String::from("command-descriptor/1"),
 
-			Upstream_Digest:String::new(),
+			Upstream_Digest: String::new(),
 
-			Certificate:String::new(),
+			Certificate: String::new(),
 
-			Source:String::from("Element/Mountain/Configuration/Source/IPC/CommandDescriptor"),
+			Source: String::from(
+				"Element/Mountain/Configuration/Source/IPC/CommandDescriptor",
+			),
 		},
-
 		Common::Notice::ContainerMeasure::default(),
-
 		Common::Notice::ContextFields {
-			Session:String::new(),
+			Session: String::new(),
 
-			Window:String::new(),
+			Window: String::new(),
 
-			Profile:Feature_Gate.to_string(),
+			Profile: Feature_Gate.to_string(),
 
-			Variant:String::new(),
+			Variant: String::new(),
 
-			Scope:Context.to_string(),
+			Scope: Context.to_string(),
 		},
-
 		Common::Notice::LinkFields::default(),
-
 		Common::Notice::AbilityFields::default(),
-
 		Common::Notice::ViewFields::default(),
-
 		Common::Notice::StoreFields::default(),
-
 		Common::Notice::LayoutFields::default(),
-
 		Common::Notice::WireFields::default(),
-
 		Common::Notice::ShapeFields::default(),
-
 		Common::Notice::Channel::default(),
-
 		Facets,
 	)
 }
 
 /// Every authored command descriptor as one canonical Container row.
 pub fn Rows() -> Vec<CommandDescriptorNotice> {
-
-	let mut Out:Vec<CommandDescriptorNotice> = Vec::new();
+	let mut Out: Vec<CommandDescriptorNotice> = Vec::new();
 
 	for Source in super::FileRows::ROWS {
 		Out.push(Row_Notice(Source, "ReactorCommands"));
@@ -308,15 +286,12 @@ pub fn Rows() -> Vec<CommandDescriptorNotice> {
 
 /// Every `Provides` Link from a command row to its capability identity.
 pub fn Provides_Links() -> Vec<Common::Notice::Link<Common::Notice::Provides>> {
-
 	Rows()
 		.iter()
 		.map(|Row| {
 			Common::Notice::Link::<Common::Notice::Provides>::New(
 				Row.NoticeID.clone(),
-
 				format!("Capability:{}", Row.Body.Capability),
-
 				String::from("capability"),
 			)
 		})
@@ -324,16 +299,14 @@ pub fn Provides_Links() -> Vec<Common::Notice::Link<Common::Notice::Provides>> {
 }
 
 /// Every `Implements` Link from a command row to its handler target identity.
-pub fn Implements_Links() -> Vec<Common::Notice::Link<Common::Notice::Implements>> {
-
+pub fn Implements_Links()
+-> Vec<Common::Notice::Link<Common::Notice::Implements>> {
 	Rows()
 		.iter()
 		.map(|Row| {
 			Common::Notice::Link::<Common::Notice::Implements>::New(
 				Row.NoticeID.clone(),
-
 				format!("Handler:{}", Row.Body.Target),
-
 				String::from("target"),
 			)
 		})
@@ -342,15 +315,12 @@ pub fn Implements_Links() -> Vec<Common::Notice::Link<Common::Notice::Implements
 
 /// Every `Routes` Link from a command row to its channel wire identity.
 pub fn Routes_Links() -> Vec<Common::Notice::Link<Common::Notice::Routes>> {
-
 	Rows()
 		.iter()
 		.map(|Row| {
 			Common::Notice::Link::<Common::Notice::Routes>::New(
 				Row.NoticeID.clone(),
-
 				format!("Channel:{}", Row.Body.Wire),
-
 				String::from("wire"),
 			)
 		})
@@ -359,25 +329,36 @@ pub fn Routes_Links() -> Vec<Common::Notice::Link<Common::Notice::Routes>> {
 
 /// The canonical Container graph over the authored command descriptors.
 pub fn ContainerGraph() -> Common::Notice::ContainerGraph {
+	let mut Containers: Vec<Common::Notice::ContainerRef> = Vec::new();
 
-	let mut Containers:Vec<Common::Notice::ContainerRef> = Vec::new();
+	let mut Links: Vec<Common::Notice::LinkRow> = Vec::new();
 
-	let mut Links:Vec<Common::Notice::LinkRow> = Vec::new();
+	let mut Seen: Vec<String> = Vec::new();
 
-	let mut Seen:Vec<String> = Vec::new();
+	let mut Push =
+		|ID: String,
+		 Tag: &str,
+		 Seen: &mut Vec<String>,
+		 Containers: &mut Vec<Common::Notice::ContainerRef>| {
+			if Seen.contains(&ID) {
+				return;
+			}
 
-	let mut Push = |ID:String, Tag:&str, Seen:&mut Vec<String>, Containers:&mut Vec<Common::Notice::ContainerRef>| {
-		if Seen.contains(&ID) {
-			return;
-		}
+			Seen.push(ID.clone());
 
-		Seen.push(ID.clone());
-
-		Containers.push(Common::Notice::ContainerRef::Resolved(ID, Tag.to_string()));
-	};
+			Containers.push(Common::Notice::ContainerRef::Resolved(
+				ID,
+				Tag.to_string(),
+			));
+		};
 
 	for Row in Rows() {
-		Push(Row.NoticeID.clone(), "CommandDescriptor", &mut Seen, &mut Containers);
+		Push(
+			Row.NoticeID.clone(),
+			"CommandDescriptor",
+			&mut Seen,
+			&mut Containers,
+		);
 
 		let Capability = format!("Capability:{}", Row.Body.Capability);
 
@@ -392,99 +373,101 @@ pub fn ContainerGraph() -> Common::Notice::ContainerGraph {
 		Push(Channel.clone(), "Channel", &mut Seen, &mut Containers);
 
 		Links.push(Common::Notice::LinkRow {
-			From:Row.NoticeID.clone(),
+			From: Row.NoticeID.clone(),
 
-			To:Capability,
+			To: Capability,
 
-			Relation:Common::Notice::RelationKind::Enum::Provides,
+			Relation: Common::Notice::RelationKind::Enum::Provides,
 
-			Label:String::from("capability"),
+			Label: String::from("capability"),
 		});
 
 		Links.push(Common::Notice::LinkRow {
-			From:Row.NoticeID.clone(),
+			From: Row.NoticeID.clone(),
 
-			To:Target,
+			To: Target,
 
-			Relation:Common::Notice::RelationKind::Enum::Implements,
+			Relation: Common::Notice::RelationKind::Enum::Implements,
 
-			Label:String::from("target"),
+			Label: String::from("target"),
 		});
 
 		Links.push(Common::Notice::LinkRow {
-			From:Row.NoticeID.clone(),
+			From: Row.NoticeID.clone(),
 
-			To:Channel,
+			To: Channel,
 
-			Relation:Common::Notice::RelationKind::Enum::Routes,
+			Relation: Common::Notice::RelationKind::Enum::Routes,
 
-			Label:String::from("wire"),
+			Label: String::from("wire"),
 		});
 	}
 
 	Common::Notice::ContainerGraph { Containers, Links }
 }
 
-/// The canonical TypeRegistry view over the CommandDescriptor kind and its Links.
+/// The canonical TypeRegistry view over the CommandDescriptor kind and its
+/// Links.
 pub fn TypeRegistry() -> Common::Notice::TypeRegistry {
-
 	let Type_ID = String::from("TypeDescriptor:CommandDescriptor");
 
-	let Field = |Name:&str, Type:&str| Common::Notice::TypeField {
-		Name:Name.to_string(),
+	let Field = |Name: &str, Type: &str| {
+		Common::Notice::TypeField {
+			Name: Name.to_string(),
 
-		Type:Type.to_string(),
+			Type: Type.to_string(),
 
-		Role:Common::Notice::TypeRole::Enum::Subject,
+			Role: Common::Notice::TypeRole::Enum::Subject,
 
-		Required:true,
+			Required: true,
 
-		Cardinality:1,
+			Cardinality: 1,
 
-		Facet:Common::Notice::NoticeFacet::Enum::Metadata,
+			Facet: Common::Notice::NoticeFacet::Enum::Metadata,
+		}
 	};
 
-	let Slot = |Slot:Common::Notice::Slot::Enum, Type:&str, Facet:Common::Notice::NoticeFacet::Enum| {
+	let Slot = |Slot: Common::Notice::Slot::Enum,
+	            Type: &str,
+	            Facet: Common::Notice::NoticeFacet::Enum| {
 		Common::Notice::SlotDescriptor {
 			Slot,
 
-			Type:Type.to_string(),
+			Type: Type.to_string(),
 
-			Required:true,
+			Required: true,
 
-			Cardinality:1,
+			Cardinality: 1,
 
 			Facet,
 		}
 	};
 
-	let Relation = |Target:&str, Relation:Common::Notice::RelationKind::Enum, Label:&str| {
+	let Relation = |Target: &str,
+	                Relation: Common::Notice::RelationKind::Enum,
+	                Label: &str| {
 		Common::Notice::TypeRelationRow::Struct {
-			Source:Type_ID.clone(),
+			Source: Type_ID.clone(),
 
-			Target:Target.to_string(),
+			Target: Target.to_string(),
 
 			Relation,
 
-			Label:Label.to_string(),
+			Label: Label.to_string(),
 
-			Role:Common::Notice::TypeRole::Enum::Container,
+			Role: Common::Notice::TypeRole::Enum::Container,
 
-			Cardinality:0,
+			Cardinality: 0,
 
-			Required:false,
+			Required: false,
 		}
 	};
 
 	let mut Descriptor = Common::Notice::TypeDescriptor::New(
 		Type_ID.clone(),
-
 		String::from("CommandDescriptor"),
-
 		Common::Notice::TypeFamily::Enum::Structure,
-
 		Common::Notice::TypeCategory::Enum::Schema,
-
 		Common::Notice::MetaType::Enum::Structure,
 	)
 	.With_Role(Common::Notice::TypeRole::Enum::Container)
@@ -498,17 +481,47 @@ pub fn TypeRegistry() -> Common::Notice::TypeRegistry {
 	.With_Field(Field("Contract", "Text"))
 	.With_Field(Field("Feature_Gate", "Text"))
 	.With_Field(Field("Args", "TextList"))
-	.With_Slot(Slot(Common::Notice::Slot::Enum::Identity, "NoticeID", Common::Notice::NoticeFacet::Enum::Identity))
-	.With_Slot(Slot(Common::Notice::Slot::Enum::Body, "CommandBody", Common::Notice::NoticeFacet::Enum::Metadata))
-	.With_Slot(Slot(Common::Notice::Slot::Enum::Context, "ContextFields", Common::Notice::NoticeFacet::Enum::Session))
-	.With_Slot(Slot(Common::Notice::Slot::Enum::Facets, "Facets", Common::Notice::NoticeFacet::Enum::Facets))
-	.With_Relation(Relation("TypeDescriptor:Capability", Common::Notice::RelationKind::Enum::Provides, "capability"))
-	.With_Relation(Relation("TypeDescriptor:Handler", Common::Notice::RelationKind::Enum::Implements, "target"))
-	.With_Relation(Relation("TypeDescriptor:Channel", Common::Notice::RelationKind::Enum::Routes, "wire"));
+	.With_Slot(Slot(
+		Common::Notice::Slot::Enum::Identity,
+		"NoticeID",
+		Common::Notice::NoticeFacet::Enum::Identity,
+	))
+	.With_Slot(Slot(
+		Common::Notice::Slot::Enum::Body,
+		"CommandBody",
+		Common::Notice::NoticeFacet::Enum::Metadata,
+	))
+	.With_Slot(Slot(
+		Common::Notice::Slot::Enum::Context,
+		"ContextFields",
+		Common::Notice::NoticeFacet::Enum::Session,
+	))
+	.With_Slot(Slot(
+		Common::Notice::Slot::Enum::Facets,
+		"Facets",
+		Common::Notice::NoticeFacet::Enum::Facets,
+	))
+	.With_Relation(Relation(
+		"TypeDescriptor:Capability",
+		Common::Notice::RelationKind::Enum::Provides,
+		"capability",
+	))
+	.With_Relation(Relation(
+		"TypeDescriptor:Handler",
+		Common::Notice::RelationKind::Enum::Implements,
+		"target",
+	))
+	.With_Relation(Relation(
+		"TypeDescriptor:Channel",
+		Common::Notice::RelationKind::Enum::Routes,
+		"wire",
+	));
 
 	Descriptor.Body.Module = String::from("Mountain.IPC.CommandDescriptor");
 
-	Descriptor.Body.Source = String::from("Element/Mountain/Configuration/Source/IPC/CommandDescriptor");
+	Descriptor.Body.Source = String::from(
+		"Element/Mountain/Configuration/Source/IPC/CommandDescriptor",
+	);
 
 	let mut Registry = Common::Notice::TypeRegistry::New();
 
@@ -516,4 +529,3 @@ pub fn TypeRegistry() -> Common::Notice::TypeRegistry {
 
 	Registry
 }
-

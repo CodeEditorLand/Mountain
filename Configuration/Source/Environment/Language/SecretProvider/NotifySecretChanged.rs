@@ -12,8 +12,7 @@
 /// (counted/retried delivery); a non-accepted outcome is logged with its
 /// bounded detail and kind. Otherwise the direct `SendNotification` route is
 /// kept and a transport failure is logged and swallowed as before.
-pub(crate) async fn Fn(ExtensionIdentifier:&str, Key:&str) {
-
+pub(crate) async fn Fn(ExtensionIdentifier: &str, Key: &str) {
 	let Payload = json!({
 		"extensionId": ExtensionIdentifier,
 

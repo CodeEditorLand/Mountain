@@ -2,16 +2,15 @@
 
 #[derive(Serialize, Clone)]
 /// Wire envelope pairing a UI request id with its payload.
-pub(crate) struct TypesUserInterfaceRequest<TPayload:Serialize + Clone> {
-
+pub(crate) struct TypesUserInterfaceRequest<TPayload: Serialize + Clone> {
 	/// UUID of this request.
-	pub RequestIdentifier:String,
+	pub RequestIdentifier: String,
 
 	/// Typed origin stamp (`Common::IPC::Origin::Origin::AsStr`).
-	pub Origin:&'static str,
+	pub Origin: &'static str,
 
 	/// Event payload sent with the request.
-	pub Payload:TPayload,
+	pub Payload: TPayload,
 }
 
 use std::path::PathBuf;
@@ -31,22 +30,15 @@ use Common::{
 		Provider,
 	},
 };
-
 use async_trait::async_trait;
-
 use serde::Serialize;
-
 use serde_json::{Value, json};
-
 use tauri::Emitter;
-
 use tauri_plugin_dialog::{DialogExt, FilePath};
-
 use tokio::time::{Duration, timeout};
 
 use super::super::super::super::{
 	MountainEnvironment::MountainEnvironment,
 	Utility,
 };
-
 use crate::dev_log;

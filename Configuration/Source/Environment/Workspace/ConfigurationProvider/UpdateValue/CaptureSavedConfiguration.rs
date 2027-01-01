@@ -23,11 +23,10 @@
 
 /// Captures the previous user settings text when the target is `settings.json`.
 pub(crate) async fn Fn(
-	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment: &crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	TargetArgument:&Value,
+	TargetArgument: &Value,
 ) -> Option<String> {
-
 	let TargetPath = crate::IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn(
 		TargetArgument,
 	)
@@ -42,13 +41,12 @@ pub(crate) async fn Fn(
 
 /// Classifies whether a mutating file wire targets the user `settings.json`.
 pub(crate) fn WireAffectsSavedConfiguration(
-	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment: &crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	Wire:&str,
+	Wire: &str,
 
-	Arguments:&[Value],
+	Arguments: &[Value],
 ) -> bool {
-
 	Arguments
 		.get(match Wire {
 			"file:write" | "file:writeFile" => 0usize,
@@ -62,11 +60,10 @@ pub(crate) fn WireAffectsSavedConfiguration(
 
 /// Whether `TargetArgument` resolves to the user `settings.json`.
 fn MatchesSettingsTarget(
-	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment: &crate::Environment::MountainEnvironment::MountainEnvironment,
 
-	TargetArgument:&Value,
+	TargetArgument: &Value,
 ) -> bool {
-
 	let Ok(TargetPath) = crate::IPC::WindServiceHandlers::Shared::Utilities::Path::PathExtraction::Fn::Fn(
 		TargetArgument,
 	) else {
@@ -82,9 +79,8 @@ fn MatchesSettingsTarget(
 
 /// The user `settings.json` path under the profile configuration root.
 fn SettingsPathOf(
-	Environment:&crate::Environment::MountainEnvironment::MountainEnvironment,
+	Environment: &crate::Environment::MountainEnvironment::MountainEnvironment,
 ) -> Option<std::path::PathBuf> {
-
 	crate::IPC::WindServiceHandlers::Shared::Utilities::Path::UserdataDir::ResolveConfiguration::Fn(
 		&Environment.ApplicationHandle,
 	)
@@ -93,9 +89,8 @@ fn SettingsPathOf(
 }
 
 /// Case-insensitive on Windows; exact elsewhere.
-fn SamePath(Left:&str, Right:&std::path::Path) -> bool {
-
-	let Normalize = |Text:&str| {
+fn SamePath(Left: &str, Right: &std::path::Path) -> bool {
+	let Normalize = |Text: &str| {
 		let Slashed = Text.replace('\\', "/");
 
 		#[cfg(target_os = "windows")]

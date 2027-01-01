@@ -1,6 +1,5 @@
 /// Converts a vanilla `arg` body into `mountain_ipc_invoke` arguments.
-pub(in crate::IPC::ChannelServer::Registry) fn Fn(Arg:&Value) -> Vec<Value> {
-
+pub(in crate::IPC::ChannelServer::Registry) fn Fn(Arg: &Value) -> Vec<Value> {
 	match Arg {
 		Value::Null => Vec::new(),
 

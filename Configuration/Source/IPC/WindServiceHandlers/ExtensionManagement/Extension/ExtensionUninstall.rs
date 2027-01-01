@@ -30,13 +30,12 @@
 /// Returns an error string when the blocking uninstall task fails to join or
 /// `VSIXInstaller::UninstallExtension` fails.
 pub async fn Fn(
-	ApplicationHandle:AppHandle,
+	ApplicationHandle: AppHandle,
 
-	Runtime:Arc<ApplicationRunTime>,
+	Runtime: Arc<ApplicationRunTime>,
 
-	Args:Vec<Value>,
+	Args: Vec<Value>,
 ) -> Result<Value, String> {
-
 	let OTelStart = crate::IPC::DevLog::NowNano::Fn();
 
 	let Identifier = match Args.first().and_then(|Each| {
@@ -76,7 +75,6 @@ pub async fn Fn(
 				.GetAll()
 				.into_iter()
 				.find(|(Key, _)| Key.eq_ignore_ascii_case(&Identifier))
-
 			{
 				Some((Key, Description)) => (Key, Some(Description)),
 
@@ -95,11 +93,15 @@ pub async fn Fn(
 		Some(Directory) => {
 			let DirectoryForBlocking = Directory.clone();
 
-			Hosted::Execution::Spawn::Blocking(Hosted::Execution::Lane::ExecutionLane::Background, move || {
-				VSIXInstaller::Install::UninstallExtension::Fn(
-					&DirectoryForBlocking,
-				)
-			}).await
+			Hosted::Execution::Spawn::Blocking(
+				Hosted::Execution::Lane::ExecutionLane::Background,
+				move || {
+					VSIXInstaller::Install::UninstallExtension::Fn(
+						&DirectoryForBlocking,
+					)
+				},
+			)
+			.await
 			.await
 			.map_err(|Error| {
 				format!("extensions:uninstall join error: {}", Error)
@@ -171,9 +173,7 @@ pub async fn Fn(
 	if !RemovedDescriptor.is_null() {
 		NotifyCocoonDeltaExtensions(
 			Vec::new(),
-
 			vec![RemovedDescriptor],
-
 			Runtime.Environment.KnownLanguageIDs(),
 		);
 	}
@@ -202,9 +202,7 @@ pub async fn Fn(
 		Err(Error) => {
 			dev_log!(
 				"extensions",
-
 				"warn: failed to emit sky://extensions/uninstalled: {}",
-
 				Error
 			);
 		},

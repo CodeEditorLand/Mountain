@@ -1,4 +1,4 @@
 //! # VSCodeAPI::languages::setLanguageConfiguration::Contract::TILE: tile constant
 
 /// Tile id.
-pub const Const:&str = "Mountain/VSCodeAPI/languages/setLanguageConfiguration";
+pub const Const: &str = "Mountain/VSCodeAPI/languages/setLanguageConfiguration";

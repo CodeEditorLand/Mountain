@@ -11,12 +11,10 @@
 
 /// Whether single-instance is explicitly disabled in the process environment.
 pub(super) fn Fn() -> bool {
-
 	match Hosted::Environment::Read::String("MountainSingleInstance") {
 		Some(Value) => {
 			matches!(
 				Value.trim().to_ascii_lowercase().as_str(),
-
 				"0" | "off" | "false" | "disabled" | "no"
 			)
 		},

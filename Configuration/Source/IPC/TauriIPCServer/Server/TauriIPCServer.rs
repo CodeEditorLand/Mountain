@@ -22,9 +22,8 @@ pub(in crate::IPC::TauriIPCServer) type MessageQueue =
 /// Mountain-side IPC server stored in Tauri app state.
 #[derive(Clone)]
 pub struct ServerTauriIPCServer {
-
 	/// Tauri app handle used to emit events to Wind.
-	pub(in crate::IPC::TauriIPCServer) app_handle:AppHandle,
+	pub(in crate::IPC::TauriIPCServer) app_handle: AppHandle,
 
 	/// Channel name to registered listener callbacks.
 	pub(in crate::IPC::TauriIPCServer) listeners:
@@ -32,11 +31,11 @@ pub struct ServerTauriIPCServer {
 
 	/// Whether the server currently reports a connection to Wind. Atomic so
 	/// the per-message status check in `SendMessage` does not take a lock.
-	pub(in crate::IPC::TauriIPCServer) is_connected:Arc<AtomicBool>,
+	pub(in crate::IPC::TauriIPCServer) is_connected: Arc<AtomicBool>,
 
 	/// Messages queued while the connection is down, in the bounded
 	/// drop-oldest FIFO [`MessageQueue`] (`Reactor::Ring`).
-	pub(in crate::IPC::TauriIPCServer) message_queue:Arc<Mutex<MessageQueue>>,
+	pub(in crate::IPC::TauriIPCServer) message_queue: Arc<Mutex<MessageQueue>>,
 
 	/// Per-server cancel tombstones, keyed by (channel, correlation id), so a
 	/// caller-supplied id collision in one channel cannot suppress a
@@ -60,12 +59,12 @@ pub struct ServerTauriIPCServer {
 	/// Number of entries in `inflight_registry`. The sync `bbtree::BBTreeMap`
 	/// has no `len()`, and scanning the tree on every correlated request was
 	/// O(in-flight).
-	pub(crate) inflight_count:Arc<std::sync::atomic::AtomicUsize>,
+	pub(crate) inflight_count: Arc<std::sync::atomic::AtomicUsize>,
 
 	/// One permission table for the server's lifetime. Constructing and
 	/// seeding a fresh `PermissionManager` on every envelope allocated ~30
 	/// strings per message.
-	pub(crate) permission_manager:Arc<PermissionManager>,
+	pub(crate) permission_manager: Arc<PermissionManager>,
 }
 
 use std::{
@@ -79,21 +78,15 @@ use std::{
 };
 
 use base64::{Engine, engine::general_purpose};
-
 use bbtree::BBTreeMap;
-
 use flate2::{Compression, read::GzDecoder, write::GzEncoder};
-
 use ring::{
 	aead::{self, AES_256_GCM, LessSafeKey, UnboundKey},
 	hmac,
 	rand::{SecureRandom, SystemRandom},
 };
-
 use serde::{Deserialize, Serialize};
-
 use tauri::{AppHandle, Emitter, Manager};
-
 use tokio::{
 	sync::{Mutex as AsyncMutex, RwLock, Semaphore},
 	time::timeout,

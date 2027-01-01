@@ -3,18 +3,16 @@
 /// Whether `Title`/`Body` were handed to a native notification mechanism.
 #[cfg(any(target_os = "macos", windows, target_os = "linux"))]
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn(
-	Title:&str,
+	Title: &str,
 
-	Body:&str,
+	Body: &str,
 ) -> bool {
-
 	#[cfg(target_os = "macos")]
 	{
 		let Script = match Body.is_empty() {
 			true => {
 				format!(
 					"display notification \"\" with title \"{}\"",
-
 					super::super::Platform::AppleScript_Escape::Fn(Title)
 				)
 			},
@@ -22,9 +20,7 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostM
 			false => {
 				format!(
 					"display notification \"{}\" with title \"{}\"",
-
 					super::super::Platform::AppleScript_Escape::Fn(Body),
-
 					super::super::Platform::AppleScript_Escape::Fn(Title)
 				)
 			},
@@ -33,7 +29,6 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostM
 		Hosted::Process::Run::Block(
 			&Hosted::Process::Specification::New("osascript")
 				.With_Arguments(["-e", Script.as_str()]),
-
 			&Hosted::Process::Cancellation::New(),
 		)
 		.is_ok()
@@ -57,4 +52,3 @@ use serde_json::{Value, json};
 use tauri::{AppHandle, Manager};
 
 use crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::{ ArgBool::Fn as ArgBool, ArgString::Fn as ArgString };
-

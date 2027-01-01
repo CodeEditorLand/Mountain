@@ -2,12 +2,11 @@
 
 #[cfg(feature = "ReactorTerminalState")]
 impl TerminalsTerminalState {
-
 	/// Sets an existing terminal's shell type through the registry reactor.
 	///
 	/// Returns `true` when the terminal existed and the snapshot was published;
 	/// an absent id is ignored and returns `false`.
-	pub async fn UpdateShellType(&self, id:u64, shell_type:String) -> bool {
+	pub async fn UpdateShellType(&self, id: u64, shell_type: String) -> bool {
 		self.Reactor.UpdateShellType(id, Some(shell_type)).await
 	}
 }

@@ -2,7 +2,6 @@
 
 #[async_trait]
 impl Common::FileSystem::Watcher::ContractWatcher for MountainEnvironment {
-
 	/// Registers a watcher for `Root`, deduplicating matching registrations.
 	///
 	/// # Errors
@@ -12,13 +11,13 @@ impl Common::FileSystem::Watcher::ContractWatcher for MountainEnvironment {
 	async fn RegisterWatcher(
 		&self,
 
-		Handle:String,
+		Handle: String,
 
-		Root:PathBuf,
+		Root: PathBuf,
 
-		IsRecursive:bool,
+		IsRecursive: bool,
 
-		Pattern:Option<String>,
+		Pattern: Option<String>,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		let state = WatcherState::Get(self);
 
@@ -29,11 +28,9 @@ impl Common::FileSystem::Watcher::ContractWatcher for MountainEnvironment {
 				.lock()
 				.map(|Guard| Guard.contains_key(&Handle))
 				.unwrap_or(false)
-
 			{
 				dev_log!(
 					"filewatcher",
-
 					"[FileWatcherProvider] handle={} already registered; \
 					 skipping duplicate",
 					Handle
@@ -52,7 +49,7 @@ impl Common::FileSystem::Watcher::ContractWatcher for MountainEnvironment {
 		// `**/package.json` registered twice each within ~50ms). Aliasing
 		// avoids the duplicate notify::Watcher / kqueue subscription tree
 		// while still fanning events to every aliased handle.
-		let DedupKeyValue:DedupKey =
+		let DedupKeyValue: DedupKey =
 			(Root.clone(), IsRecursive, Pattern.clone());
 
 		{
@@ -70,7 +67,6 @@ impl Common::FileSystem::Watcher::ContractWatcher for MountainEnvironment {
 						None => {
 							let _ = Guard.insert(
 								PrimaryHandle.clone(),
-
 								vec![Handle.clone()],
 							);
 						},
@@ -85,15 +81,11 @@ impl Common::FileSystem::Watcher::ContractWatcher for MountainEnvironment {
 
 				dev_log!(
 					"filewatcher",
-
 					"[FileWatcherProvider] dedup hit; handle={} aliased \
 					 to primary={} root={} pattern={:?}",
 					Handle,
-
 					PrimaryHandle,
-
 					Root.display(),
-
 					Pattern
 				);
 
@@ -111,11 +103,9 @@ impl Common::FileSystem::Watcher::ContractWatcher for MountainEnvironment {
 		if !Root.exists() {
 			dev_log!(
 				"filewatcher",
-
 				"[FileWatcherProvider] watch path absent (deferred) handle={} \
 				 root={}",
 				Handle,
-
 				Root.display()
 			);
 
@@ -142,7 +132,7 @@ impl Common::FileSystem::Watcher::ContractWatcher for MountainEnvironment {
 		let Clock = state.Clock;
 
 		let mut watcher = notify::recommended_watcher(
-			move |event_result:notify::Result<notify::Event>| {
+			move |event_result: notify::Result<notify::Event>| {
 				let Ok(event) = event_result else { return };
 
 				let kind = M!(Let_Some(MapEventKind(&event.kind), kind, {
@@ -159,7 +149,7 @@ impl Common::FileSystem::Watcher::ContractWatcher for MountainEnvironment {
 				// default segment table and matcher are owned by
 				// `Hosted::Watch::Ignore`; `FileWatcherIgnore.rs` only resolves
 				// the `WatchIgnore` override hook.
-				let matched_paths:Vec<PathBuf> = event
+				let matched_paths: Vec<PathBuf> = event
 					.paths
 					.into_iter()
 					.filter(|path| {
@@ -188,7 +178,7 @@ impl Common::FileSystem::Watcher::ContractWatcher for MountainEnvironment {
 
 				// Debounce per (handle, path, kind). Lock is uncontested for
 				// single-path events; bursts from FSEvents coalesce cleanly.
-				let mut final_paths:Vec<PathBuf> =
+				let mut final_paths: Vec<PathBuf> =
 					Vec::with_capacity(matched_paths.len());
 
 				let Ok(mut Guard) = entries.lock() else {
@@ -213,9 +203,7 @@ impl Common::FileSystem::Watcher::ContractWatcher for MountainEnvironment {
 
 					if match entry.LastSeen.get(&key) {
 						Some(previous)
-
 							if now.saturating_sub(*previous)
-
 								< DebounceWindow =>
 						{
 							false
@@ -236,9 +224,9 @@ impl Common::FileSystem::Watcher::ContractWatcher for MountainEnvironment {
 				for path in final_paths {
 					let _ = sender.try_send(
 						Common::FileSystem::Watcher::Event::WatcherEventRow {
-							Handle:handle_for_callback.clone(),
-							Kind:kind,
-							Path:path,
+							Handle: handle_for_callback.clone(),
+							Kind: kind,
+							Path: path,
 						},
 					);
 				}
@@ -246,7 +234,7 @@ impl Common::FileSystem::Watcher::ContractWatcher for MountainEnvironment {
 		)
 		.map_err(|error| {
 			Error_Common::ErrorCommon::Unknown {
-				Description:format!("FileWatcher create failed: {}", error),
+				Description: format!("FileWatcher create failed: {}", error),
 			}
 		})?;
 
@@ -262,7 +250,6 @@ impl Common::FileSystem::Watcher::ContractWatcher for MountainEnvironment {
 		// appears, just like in stock VS Code.
 		let WatchResult = watcher.watch(
 			&Root,
-
 			if IsRecursive {
 				RecursiveMode::Recursive
 			} else {
@@ -277,11 +264,10 @@ impl Common::FileSystem::Watcher::ContractWatcher for MountainEnvironment {
 				if let Ok(mut Guard) = state.Entries.lock() {
 					let _ = Guard.insert(
 						Handle.clone(),
-
 						WatcherEntry {
-							LastSeen:BBTreeMap::new(),
-							Root:Root.clone(),
-							Watcher:watcher,
+							LastSeen: BBTreeMap::new(),
+							Root: Root.clone(),
+							Watcher: watcher,
 						},
 					);
 				}
@@ -297,15 +283,11 @@ impl Common::FileSystem::Watcher::ContractWatcher for MountainEnvironment {
 
 				dev_log!(
 					"filewatcher",
-
 					"[FileWatcherProvider] Registered watcher handle={} \
 					 root={} recursive={} pattern={:?}",
 					Handle,
-
 					Root.display(),
-
 					IsRecursive,
-
 					Pattern
 				);
 
@@ -316,27 +298,18 @@ impl Common::FileSystem::Watcher::ContractWatcher for MountainEnvironment {
 				let ErrorString = error.to_string().to_lowercase();
 
 				if ErrorString.contains("no path was found")
-
 					|| ErrorString.contains("no such file or directory")
-
 					|| ErrorString.contains("entity not found")
-
 					|| ErrorString.contains("path not found")
-
 					|| ErrorString.contains("os error 2")
-
 					|| !Root.exists()
-
 				{
 					dev_log!(
 						"filewatcher",
-
 						"[FileWatcherProvider] watch path absent (deferred) \
 						 handle={} root={} err={}",
 						Handle,
-
 						Root.display(),
-
 						error
 					);
 
@@ -350,26 +323,19 @@ impl Common::FileSystem::Watcher::ContractWatcher for MountainEnvironment {
 
 					DeferWatcher(
 						self,
-
 						&state,
-
 						Handle.clone(),
-
 						Root.clone(),
-
 						IsRecursive,
-
 						Pattern.clone(),
 					);
 
 					return Ok(());
 				} else {
 					return Err(Error_Common::ErrorCommon::Unknown {
-						Description:format!(
+						Description: format!(
 							"FileWatcher watch failed for {}: {}",
-
 							Root.display(),
-
 							error
 						),
 					});
@@ -382,7 +348,7 @@ impl Common::FileSystem::Watcher::ContractWatcher for MountainEnvironment {
 	async fn UnregisterWatcher(
 		&self,
 
-		Handle:String,
+		Handle: String,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		let state = WatcherState::Get(self);
 
@@ -396,9 +362,7 @@ impl Common::FileSystem::Watcher::ContractWatcher for MountainEnvironment {
 			if Guard.remove(&Handle).is_some() {
 				dev_log!(
 					"filewatcher",
-
 					"[FileWatcherProvider] Unregistered deferred handle={}",
-
 					Handle
 				);
 
@@ -415,7 +379,6 @@ impl Common::FileSystem::Watcher::ContractWatcher for MountainEnvironment {
 			.lock()
 			.ok()
 			.and_then(|mut Guard| Guard.remove(&Handle))
-
 		{
 			Some(PrimaryHandle) => {
 				if let Ok(mut Guard) = state.Aliases.lock() {
@@ -437,11 +400,9 @@ impl Common::FileSystem::Watcher::ContractWatcher for MountainEnvironment {
 
 				dev_log!(
 					"filewatcher",
-
 					"[FileWatcherProvider] Unregistered alias handle={} \
 					 primary={}",
 					Handle,
-
 					PrimaryHandle
 				);
 
@@ -474,11 +435,9 @@ impl Common::FileSystem::Watcher::ContractWatcher for MountainEnvironment {
 			if !AliasList.is_empty() {
 				Hosted::Diagnostic_Log!(
 					Hosted::Diagnostic::Code::MountainFileWatcherWarning,
-
 					"[FileWatcherProvider] primary handle={} unregistered with \
 					 {} aliases; disposing aliases",
 					Handle,
-
 					AliasList.len()
 				);
 			}
@@ -493,9 +452,7 @@ impl Common::FileSystem::Watcher::ContractWatcher for MountainEnvironment {
 
 			dev_log!(
 				"filewatcher",
-
 				"[FileWatcherProvider] Unregistered watcher handle={}",
-
 				Handle
 			);
 		} else {
@@ -503,9 +460,7 @@ impl Common::FileSystem::Watcher::ContractWatcher for MountainEnvironment {
 			// drop is explicit in the log instead of silent.
 			Hosted::Diagnostic_Log!(
 				Hosted::Diagnostic::Code::MountainFileWatcherWarning,
-
 				"[FileWatcherProvider] UnregisterWatcher: unknown handle={}",
-
 				Handle
 			);
 		}
@@ -514,7 +469,7 @@ impl Common::FileSystem::Watcher::ContractWatcher for MountainEnvironment {
 		// future registration for the same triple opens a fresh OS
 		// watcher rather than aliasing to a removed handle.
 		if let Ok(mut Guard) = state.DedupIndex.lock() {
-			let Keys:Vec<DedupKey> = Guard
+			let Keys: Vec<DedupKey> = Guard
 				.iter()
 				.filter(|(_, PrimaryHandle)| *PrimaryHandle == &Handle)
 				.map(|(Key, _)| Key.clone())
@@ -529,7 +484,11 @@ impl Common::FileSystem::Watcher::ContractWatcher for MountainEnvironment {
 	}
 }
 
-use std::{path::PathBuf, sync::{Arc, Mutex}, time::{Duration, Instant}};
+use std::{
+	path::PathBuf,
+	sync::{Arc, Mutex},
+	time::{Duration, Instant},
+};
 
 use Common::{
 	Environment::Requires::EnvironmentRequires as _,
@@ -538,14 +497,11 @@ use Common::{
 	IPC,
 	IPC::{Provider::IPCProviderTrait as _, SkyEvent},
 };
-
 use async_trait::async_trait;
-
 use notify::{EventKind, RecommendedWatcher, RecursiveMode, Watcher};
-
 use serde_json::json;
-
 use tokio::sync::mpsc as TokioMPSC;
+use bbtree::unsync::BBTreeMap;
 
 use super::super::{
 	super::super::MountainEnvironment::MountainEnvironment,
@@ -567,7 +523,4 @@ use super::super::{
 		},
 	},
 };
-
 use crate::dev_log;
-
-use bbtree::unsync::BBTreeMap;

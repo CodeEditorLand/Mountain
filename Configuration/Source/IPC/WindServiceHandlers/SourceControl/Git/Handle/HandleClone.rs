@@ -22,8 +22,7 @@
 ///
 /// Returns an error string when `cloneURL` or `targetPath` is empty, when
 /// `git` cannot run, or when `git clone` exits non-zero.
-pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
-
+pub async fn Fn(Arguments: Vec<Value>) -> Result<Value, String> {
 	let OperationID = ArgString(&Arguments, 0);
 
 	let CloneURL = ArgString(&Arguments, 1);
@@ -34,7 +33,7 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 		return Err("git:clone requires cloneURL and targetPath".to_string());
 	}
 
-	let mut Argv:Vec<String> = vec!["clone".to_string()];
+	let mut Argv: Vec<String> = vec!["clone".to_string()];
 
 	match Arguments.get(3).and_then(Value::as_str).map(str::to_string) {
 		Some(Ref) => {
@@ -59,7 +58,9 @@ pub async fn Fn(Arguments:Vec<Value>) -> Result<Value, String> {
 	}
 
 	Store::Foundation::Discard::Ack::Fn(
-		Store::Foundation::Discard::Reason::DiscardReasonRow::New("Git:HandleClone"),
+		Store::Foundation::Discard::Reason::DiscardReasonRow::New(
+			"Git:HandleClone",
+		),
 	)
 }
 

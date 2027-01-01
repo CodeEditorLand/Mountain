@@ -8,19 +8,18 @@
 /// `Append` 2, `Prepend` 3). Empty collections are omitted so the extension
 /// host is not seeded with no-op entries.
 pub fn Fn() -> Value {
-
-	let Snapshot:Vec<(String, ExtensionCollection)> =
+	let Snapshot: Vec<(String, ExtensionCollection)> =
 		Get().range_cloned::<String, _>(..).collect();
 
 	Value::Array({
-		let Eliminated:Vec<Value> = Snapshot
+		let Eliminated: Vec<Value> = Snapshot
 			.into_iter()
 			.filter_map(|(ExtensionID, Collection)| {
 				if Collection.Mutators.is_empty() {
 					return None;
 				}
 
-				let Mutators:Vec<Value> = Collection
+				let Mutators: Vec<Value> = Collection
 					.Mutators
 					.values()
 					.map(|Mut| {

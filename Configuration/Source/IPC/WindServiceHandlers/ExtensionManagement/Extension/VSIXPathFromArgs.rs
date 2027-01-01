@@ -14,8 +14,7 @@
 //! - Non-`file` URL schemes pass through unchanged as path text.
 
 /// Returns the VSIX path named by `Args[0]`, or `None` when absent.
-pub fn Fn(Args:&[Value]) -> Option<PathBuf> {
-
+pub fn Fn(Args: &[Value]) -> Option<PathBuf> {
 	let Raw = Args.first()?;
 
 	let RawString = M!(Raw

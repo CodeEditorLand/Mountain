@@ -4,10 +4,8 @@
 /// merges metadata; a missing or malformed manifest is empty.
 #[test]
 fn profile_membership_manifest_round_trip() {
-
 	let Root = std::env::temp_dir().join(format!(
 		"land-profile-members-{}",
-
 		Hosted::Identity::UUID::Mint_Simple()
 	));
 
@@ -17,7 +15,6 @@ fn profile_membership_manifest_round_trip() {
 
 	let Location = serde_json::Value::String(format!(
 		"file:///{}/dbaeumer.vscode-eslint-3.0.34",
-
 		Root.to_string_lossy().replace('\\', "/")
 	));
 
@@ -27,13 +24,9 @@ fn profile_membership_manifest_round_trip() {
 
 	let Entries = Members::Add(
 		&Path,
-
 		"dbaeumer.vscode-eslint",
-
 		"3.0.34",
-
 		&Location,
-
 		Some(&Metadata),
 	);
 
@@ -44,13 +37,9 @@ fn profile_membership_manifest_round_trip() {
 	// Adding a newer version replaces the same-id entry instead of stacking it.
 	let Entries = Members::Add(
 		&Path,
-
 		"dbaeumer.vscode-eslint",
-
 		"3.0.35",
-
 		&Location,
-
 		None,
 	);
 

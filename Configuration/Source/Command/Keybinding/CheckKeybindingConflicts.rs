@@ -28,16 +28,16 @@
 ///
 /// Panics when no `Arc<ApplicationRunTime>` was managed into Tauri state.
 pub async fn CheckKeybindingConflicts(
-	ApplicationHandle:AppHandle<Wry>,
+	ApplicationHandle: AppHandle<Wry>,
 
-	Keybinding:String,
+	Keybinding: String,
 ) -> Result<Value, String> {
-
 	dev_log!("keybinding", "checking conflicts for keybinding: {}", Keybinding);
 
 	let RunTime = ApplicationHandle.state::<Arc<Runtime>>().inner().clone();
 
-	let Provider:Arc<dyn Keybinding::WorkbenchKeybinding> = RunTime.Environment.Require();
+	let Provider: Arc<dyn Keybinding::WorkbenchKeybinding> =
+		RunTime.Environment.Require();
 
 	let Rules = M!(Provider
 		.GetResolvedKeybinding()
@@ -46,7 +46,7 @@ pub async fn CheckKeybindingConflicts(
 
 	let Normalized = deserialize::Key::NormalizeKeyExpression::Fn(&Keybinding);
 
-	let Conflicts:Vec<Value> = M!(Rules
+	let Conflicts: Vec<Value> = M!(Rules
 		|> Arrayed
 		|> Map(|All| {
 			All.iter()
@@ -81,9 +81,7 @@ use Common::{
 	Keybinding,
 	Keybinding::WorkbenchKeybinding as _,
 };
-
 use serde_json::{Value, json};
-
 use tauri::{AppHandle, Manager, Wry, command};
 
 use crate::{

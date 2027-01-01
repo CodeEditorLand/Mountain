@@ -19,8 +19,7 @@
 /// key, index 2 extension identifier).
 ///
 /// Missing fields fall back to `""` and `"unknown"`.
-pub(in super::super) fn Fn(Parameters:&Value) -> (String, String) {
-
+pub(in super::super) fn Fn(Parameters: &Value) -> (String, String) {
 	match Parameters.as_object() {
 		Some(Object) => {
 			let Key = M!(Object |> Key("key") |> Texted |> Or("") |> Genic);

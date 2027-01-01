@@ -34,29 +34,26 @@
 
 /// Bounded selector retaining at most `Capacity` distinct `resource` keys.
 pub(crate) struct HelpersSearchTopK<V> {
-
 	/// Retained values keyed by resource, ordered lexicographically.
-	Entries:BBTreeMap<String, Retained<V>>,
+	Entries: BBTreeMap<String, Retained<V>>,
 
 	/// Maximum number of retained entries (`offset + max_results`).
-	Capacity:usize,
+	Capacity: usize,
 }
 
 /// One retained value and whether a progress tick already claimed it.
 struct Retained<V> {
-
 	/// The retained value (file matches).
-	Value:V,
+	Value: V,
 
 	/// `true` once `TakeProgress` returned this value.
-	Claimed:bool,
+	Claimed: bool,
 }
 
 impl<V> HelpersSearchTopK<V> {
-
 	/// Create an empty selector bounded to `Capacity` distinct keys.
-	pub(crate) fn WithCapacity(Capacity:usize) -> Self {
-		Self { Capacity, Entries:BBTreeMap::new() }
+	pub(crate) fn WithCapacity(Capacity: usize) -> Self {
+		Self { Capacity, Entries: BBTreeMap::new() }
 	}
 
 	/// Number of entries currently retained.
@@ -73,11 +70,11 @@ impl<V> HelpersSearchTopK<V> {
 	pub(crate) fn Offer<F>(
 		&mut self,
 
-		Key:String,
+		Key: String,
 
-		Value:V,
+		Value: V,
 
-		Merge:F,
+		Merge: F,
 	) -> Option<(String, V)>
 	where
 		F: FnOnce(&mut V, V), {
@@ -104,12 +101,12 @@ impl<V> HelpersSearchTopK<V> {
 				return None;
 			};
 
-			self.Entries.insert(Key, Retained { Claimed:false, Value });
+			self.Entries.insert(Key, Retained { Claimed: false, Value });
 
 			return Some((EvictedKey, Evicted.Value));
 		}
 
-		self.Entries.insert(Key, Retained { Claimed:false, Value });
+		self.Entries.insert(Key, Retained { Claimed: false, Value });
 
 		None
 	}
@@ -150,8 +147,7 @@ impl<V> HelpersSearchTopK<V> {
 /// regardless of `offset`; otherwise `offset + max_results` saturates at
 /// `usize::MAX` so an overflowing request keeps everything it saw (matching
 /// the default full-collect path's final `skip(offset).take(max_results)`).
-pub(crate) fn PageCapacity(Offset:usize, MaxResults:usize) -> usize {
-
+pub(crate) fn PageCapacity(Offset: usize, MaxResults: usize) -> usize {
 	if MaxResults == 0 { 0 } else { Offset.saturating_add(MaxResults) }
 }
 

@@ -17,11 +17,11 @@
 //! - MUST run Host::SingleInstance::Startup::Claim::Fn before Parse::Run::Fn.
 //! - A `--Wait` launch that forwards to an existing primary becomes
 //!   `ClaimOutcome::Secondary_Wait(markers)`: the launcher waits on the markers
-//!   (`SingleInstance::Wait::Wait`) before returning, so its process lives until
-//!   the opened window closes (upstream `--wait`). A `--Wait` launch that lands
-//!   in this primary process creates its own marker (`SingleInstance::Wait::
-//!   Create_Marker`) and starts the close watcher (`Start_Primary`), so the
-//!   primary exits once the marker is deleted.
+//!   (`SingleInstance::Wait::Wait`) before returning, so its process lives
+//!   until the opened window closes (upstream `--wait`). A `--Wait` launch that
+//!   lands in this primary process creates its own marker
+//!   (`SingleInstance::Wait:: Create_Marker`) and starts the close watcher
+//!   (`Start_Primary`), so the primary exits once the marker is deleted.
 //! - Under `ReactorRuntime`, `Parse::Run::Fn` registers Mountain's Tokio handle
 //!   with `tauri::async_runtime::set` immediately after building the runtime
 //!   and before any Tauri builder, plugin or async-runtime use. The first Tauri
@@ -47,7 +47,6 @@
 /// the event loop with startup timing, deferred diagnostics and graceful
 /// shutdown.
 pub fn Fn() {
-
 	// Record the wall-clock start time (ms since UNIX epoch) for boot
 	// duration tracking. Stored before any other work so the measurement
 	// covers the full startup path including env loading.
@@ -122,9 +121,7 @@ pub fn Fn() {
 	Hosted::Execution::Runtime::Block_On_Owned(&Runtime, async move {
 		let Some(Prepared) = super::State::Prepare::Fn(
 			Boot.InitialFolders,
-
 			Boot.WorkSpaceConfigurationPath,
-
 			Boot.Route,
 		)
 		.await

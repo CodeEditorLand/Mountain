@@ -4,15 +4,13 @@
 /// `content.trust.model.key` bridge first, then Mountain's own
 /// `workspace.trust.<workspaceIdentifier>` decision. `None` when neither store
 /// holds one.
-pub(crate) async fn Fn(Environment:&MountainEnvironment) -> Option<bool> {
-
+pub(crate) async fn Fn(Environment: &MountainEnvironment) -> Option<bool> {
 	if let Some(Trusted) = ReadWorkspaceTrustBridge(Environment).await {
 		return Some(Trusted);
 	}
 
 	LoadPersistedWorkspaceTrust(Environment).await
 }
-
 
 use std::{path::PathBuf, sync::{
 		Arc,

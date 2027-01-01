@@ -4,8 +4,7 @@
 ///
 /// Default mode only: synchronous lookup under the process-global mutex.
 #[cfg(not(feature = "ReactorExtensionMetadata"))]
-pub fn Fn(ID:&str) -> Option<Value> {
-
+pub fn Fn(ID: &str) -> Option<Value> {
 	Store().lock().read(ID, |_, Stored| Stored.clone())
 }
 
@@ -17,12 +16,11 @@ pub fn Fn(ID:&str) -> Option<Value> {
 /// latest immutable snapshot from the process-global handle without a mutex or
 /// an actor round-trip.
 #[cfg(feature = "ReactorExtensionMetadata")]
-pub fn Fn(ID:&str) -> Option<Value> { Store().Get(ID) }
+pub fn Fn(ID: &str) -> Option<Value> { Store().Get(ID) }
 
 use std::sync::OnceLock;
 
 use parking_lot::Mutex;
-
 use serde_json::{Map, Value, json};
 
 use crate::ApplicationState::State::FeatureState::ExtensionMetadata::Store::Fn as Store;

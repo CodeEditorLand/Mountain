@@ -25,20 +25,16 @@
 /// `position` cannot be deserialised, the provider returns an error, or the
 /// result cannot be serialised.
 pub(in crate::Command::LanguageFeature) async fn ProvideDefinitionImpl(
-	application_handle:AppHandle<Wry>,
+	application_handle: AppHandle<Wry>,
 
-	uri:String,
+	uri: String,
 
-	position:Value,
+	position: Value,
 ) -> Result<Value, String> {
-
 	dev_log!(
 		"commands",
-
 		"[Language Feature] Providing definition for: {} at {:?}",
-
 		uri,
-
 		position
 	);
 
@@ -46,7 +42,7 @@ pub(in crate::Command::LanguageFeature) async fn ProvideDefinitionImpl(
 
 	let document_uri = Url::parse(&uri).map_err(|error| error.to_string())?;
 
-	let position_dto:Position::DTOPosition = M!(serde_json::from_value(position.clone()) |> Context("Failed to parse position"))?;
+	let position_dto: Position::DTOPosition = M!(serde_json::from_value(position.clone()) |> Context("Failed to parse position"))?;
 
 	InvokeProvider(application_handle, |provider| {
 		async move {
@@ -62,11 +58,8 @@ use Common::{
 	Error::Common as Error_Common,
 	LanguageFeature::{DTO::Position, Registry},
 };
-
 use serde_json::Value;
-
 use tauri::{AppHandle, Wry};
-
 use url::Url;
 
 use crate::{
