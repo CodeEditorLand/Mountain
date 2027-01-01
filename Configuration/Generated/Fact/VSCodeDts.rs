@@ -13,7 +13,7 @@ pub struct Entry {
 }
 
 /// Exported top-level namespace declarations.
-pub const Namespaces:usize = 15;
+pub const Namespaces:usize = 16;
 
 /// Exported top-level non-namespace declarations.
 pub const Declarations:usize = 515;
@@ -236,6 +236,8 @@ const STRINGS:&[&'static str] = &[
 	"getExtension",
 	"all",
 	"onDidChange",
+	"comments",
+	"createCommentController",
 	"authentication",
 	"getSession",
 	"getAccounts",
@@ -275,8 +277,8 @@ const SURFACE_NAMESPACE:&[u16] = &[
 	142, 142, 142, 142, 142, 142, 142, 142, 142, 142, 142, 142, 142, 142, 142, 142,
 	142, 142, 142, 142, 142, 142, 142, 142, 142, 142, 142, 142, 142, 142, 142, 183,
 	183, 183, 187, 187, 190, 190, 190, 190, 190, 190, 190, 190, 190, 190, 190, 190,
-	190, 190, 190, 190, 190, 190, 209, 209, 209, 213, 213, 213, 213, 213, 213, 218,
-	218, 218, 218, 218, 222, 224, 226, 226, 226, 226, 226, 226, 226,
+	190, 190, 190, 190, 190, 190, 209, 209, 209, 213, 215, 215, 215, 215, 215, 215,
+	220, 220, 220, 220, 220, 224, 226, 228, 228, 228, 228, 228, 228, 228,
 ];
 
 /// Packed vscode API column SURFACE_NAME.
@@ -295,20 +297,20 @@ const SURFACE_NAME:&[u16] = &[
 	153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168,
 	169, 170, 171, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 184,
 	185, 186, 188, 189, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202,
-	203, 204, 205, 206, 207, 208, 210, 211, 212, 214, 214, 214, 215, 216, 217, 219,
-	219, 219, 220, 221, 223, 225, 227, 228, 229, 230, 231, 232, 233,
+	203, 204, 205, 206, 207, 208, 210, 211, 212, 214, 216, 216, 216, 217, 218, 219,
+	221, 221, 221, 222, 223, 225, 227, 229, 230, 231, 232, 233, 234, 235,
 ];
 
 const fn Text(Pool:&[&'static str], Column:&[u16], Index:usize) -> &'static str {
 	Pool[Column[Index] as usize]
 }
 
-const fn Build_Surface() -> [Entry; 253] {
-	let mut Out:[Entry; 253] = [Entry { Namespace:"", Name:"" }; 253];
+const fn Build_Surface() -> [Entry; 254] {
+	let mut Out:[Entry; 254] = [Entry { Namespace:"", Name:"" }; 254];
 
 	let mut Index = 0usize;
 
-	while Index < 253 {
+	while Index < 254 {
 		Out[Index] = Entry {
 			Namespace:Text(STRINGS, SURFACE_NAMESPACE, Index),
 			Name:Text(STRINGS, SURFACE_NAME, Index),
