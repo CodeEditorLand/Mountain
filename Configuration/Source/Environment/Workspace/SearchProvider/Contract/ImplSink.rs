@@ -51,27 +51,40 @@ impl Sink for PerFileSink {
 		// the data was correct.
 		let LineNumber = Mat.line_number().unwrap_or(1);
 
-		// Build a byte→char map ONCE per line so every column lookup
-		// is O(log n) (binary search) instead of O(n) (the previous
-		// `char_indices().position()` per call). On lines with many
-		// matches this collapses the per-line work from quadratic to
-		// linear, which is the difference between a 6 s search and a
-		// minutes-long hang on workspaces that contain match-dense
-		// minified bundles.
-		let mut CharBoundaries:Vec<usize> =
+		// VS Code measures columns in UTF-16 code units: one BMP scalar is
+		// one code unit, one non-BMP scalar is a surrogate pair (two code
+		// units), so scalar-offset columns would shift highlights on
+		// non-BMP lines. Build a byte→UTF-16-code-unit map ONCE per line so
+		// every column lookup is O(log n) (binary search) instead of O(n)
+		// per call; on match-dense minified lines that collapses the
+		// per-line work from quadratic to linear.
+		let mut ByteBoundaries:Vec<usize> =
 			Vec::with_capacity(Preview.len() / 2 + 1);
 
-		for (B, _) in Preview.char_indices() {
-			CharBoundaries.push(B);
+		let mut CodeUnitOffsets:Vec<u64> =
+			Vec::with_capacity(Preview.len() / 2 + 1);
+
+		let mut Units = 0u64;
+
+		for (B, Ch) in Preview.char_indices() {
+			ByteBoundaries.push(B);
+
+			CodeUnitOffsets.push(Units);
+
+			Units += Ch.len_utf16() as u64;
 		}
 
-		CharBoundaries.push(Preview.len()); // Sentinel for end-of-string.
+		ByteBoundaries.push(Preview.len()); // Sentinel for end-of-string.
+
+		CodeUnitOffsets.push(Units);
 
 		let ByteToChar = |Byte:usize| -> u64 {
-			match CharBoundaries.binary_search(&Byte) {
-				Ok(Index) => Index as u64,
+			match ByteBoundaries.binary_search(&Byte) {
+				Ok(Index) => CodeUnitOffsets[Index],
 
-				Err(Index) => Index as u64,
+				Err(Index) => {
+					CodeUnitOffsets.get(Index).copied().unwrap_or(Units)
+				},
 			}
 		};
 

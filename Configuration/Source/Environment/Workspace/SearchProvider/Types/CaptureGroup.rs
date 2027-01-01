@@ -8,10 +8,12 @@ pub(crate) struct TypesCaptureGroupRowType {
 	/// `columns`).
 	pub(crate) index:usize,
 
-	/// 0-based UTF-8 character offset where the group starts.
+	/// 0-based UTF-16 code-unit offset where the group starts (code units
+	/// of the serialized `preview`, same unit as `columns`).
 	pub(crate) start:u64,
 
-	/// 0-based UTF-8 character offset where the group ends.
+	/// 0-based UTF-16 code-unit offset where the group ends (code units
+	/// of the serialized `preview`, same unit as `columns`).
 	pub(crate) end:u64,
 }
 

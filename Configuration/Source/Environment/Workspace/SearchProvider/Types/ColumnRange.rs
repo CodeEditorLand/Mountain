@@ -2,11 +2,12 @@
 
 /// Per-match column range within the preview line.
 ///
-/// `start` and `end` are 0-based UTF-8 character offsets, NOT byte
-/// offsets - VS Code's renderer measures columns in code units, so
-/// pre-converting bytes→chars here keeps the workbench from
-/// mis-highlighting multi-byte UTF-8 lines (the search panel underlines
-/// the wrong substring otherwise).
+/// `start` and `end` are 0-based UTF-16 code-unit offsets measured over
+/// the serialized `preview` string - the same unit VS Code's renderer
+/// uses for `ISearchRange` columns. Pre-converting bytes to UTF-16 code
+/// units in the sink keeps the workbench from mis-highlighting multi-byte
+/// UTF-8 and non-BMP (surrogate-pair) lines: one BMP character counts as
+/// one code unit, one non-BMP character as two.
 ///
 /// VS Code's `ISearchRange` is 1-based for line numbers but 0-based
 /// for columns; the SkyBridge consumer adds the +1 line offset there.
