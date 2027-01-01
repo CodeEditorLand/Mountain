@@ -617,3 +617,722 @@ pub(crate) async fn GetTokenWire(
 		Err(Error) => Ok(ErrorResponse(&Error)),
 	}
 }
+
+/// Executes one `github:request` message (`[envelope, bodyText]`).
+pub(crate) async fn Request(Arguments:&[Value]) -> Result<Value, String> {
+	let Message = Arguments
+		.first()
+		.ok_or_else(|| String::from("github:request: missing request message"))?;
+
+	let Envelope = Message
+		.get(0)
+		.ok_or_else(|| String::from("github:request: missing request envelope"))?;
+
+	let ClientID = FieldText(Envelope, "clientId")
+		.filter(|Each| !Each.is_empty())
+		.map(str::to_string)
+		.ok_or_else(|| String::from("github:request: missing clientId"))?;
+
+	let Target = FieldText(Envelope, "target").unwrap_or_default().to_string();
+
+	let Payload = Envelope
+		.get("request")
+		.cloned()
+		.ok_or_else(|| String::from("github:request: missing request"))?;
+
+	let RequestID = FieldText(Envelope, "requestId").map(str::to_string);
+
+	let BodyText = Message.get(1).and_then(Value::as_str);
+
+	let PendingKey = RequestID
+		.as_ref()
+		.map(|Each| format!("{ClientID}|{Each}"));
+
+	let Flag = Arc::new(AtomicBool::new(false));
+
+	if let Some(Key) = &PendingKey {
+		let mut Guard = Locked();
+
+		if Guard.Pending.contains_key(Key) {
+			return Ok(RequestErrorResponse(
+				"GitHub request is already in progress",
+				"validation",
+			));
+		}
+
+		Guard.Pending.insert(Key.clone(), Flag.clone());
+	}
+
+	let Outcome = Execute(&ClientID, &Target, &Payload, BodyText, &Flag).await;
+
+	if let Some(Key) = &PendingKey {
+		let mut Guard = Locked();
+
+		if Guard
+			.Pending
+			.get(Key)
+			.map(|Existing| Arc::ptr_eq(Existing, &Flag))
+			.unwrap_or(false)
+		{
+			Guard.Pending.remove(Key);
+		}
+	}
+
+	Ok(Outcome)
+}
+
+/// Dispatches one GitHub API request for the lease named by `ClientID`.
+async fn Execute(
+	ClientID:&str,
+
+	Target:&str,
+
+	Request:&Value,
+
+	BodyText:Option<&str>,
+
+	Flag:&Arc<AtomicBool>,
+) -> Value {
+	if Flag.load(Ordering::Relaxed) {
+		return CancelledResponse();
+	}
+
+	let Lease = { Locked().Leases.get(ClientID).cloned() };
+
+	let Some(Lease) = Lease else {
+		return RequestErrorResponse(
+			"GitHub client lease is not available for this connection",
+			"authorization",
+		);
+	};
+
+	let Method = FieldText(Request, "method")
+		.unwrap_or("GET")
+		.to_ascii_uppercase();
+
+	if !matches!(Method.as_str(), "HEAD" | "GET" | "POST" | "PUT" | "PATCH" | "DELETE") {
+		return RequestErrorResponse("Unsupported GitHub request method", "validation");
+	}
+
+	let Read = Method == "GET" || Method == "HEAD";
+
+	if BodyText.is_some() && Read {
+		return RequestErrorResponse(
+			"GitHub request body must be serialized JSON on a non-read operation",
+			"validation",
+		);
+	}
+
+	let Path = FieldText(Request, "path").unwrap_or_default();
+
+	let Authentication = FieldText(Request, "authentication");
+
+	let ResponseBody = FieldText(Request, "responseBody");
+
+	if FieldText(Request, "redirect") == Some("manual") {
+		return RequestErrorResponse(
+			"GitHub manual redirects are not supported by the Land host",
+			"validation",
+		);
+	}
+
+	let Deadline = Request
+		.get("options")
+		.and_then(|Each| Each.get("deadline"))
+		.and_then(Value::as_f64);
+
+	match Target {
+		"rawContent" => {
+			if Method != "GET" || ResponseBody != Some("text") {
+				return RequestErrorResponse(
+					"GitHub raw content only supports text downloads",
+					"validation",
+				);
+			}
+
+			if Authentication == Some("required") {
+				return RequestErrorResponse(
+					"GitHub raw content downloads must be anonymous",
+					"authentication",
+				);
+			}
+
+			let Some(RawBase) = &Lease.RawBaseUri else {
+				return RequestErrorResponse(
+					"The requested API endpoint is not configured for this client",
+					"validation",
+				);
+			};
+
+			let Some(Url) = RawContentUrl(RawBase, Path) else {
+				return RequestErrorResponse(
+					"GitHub raw content requires an immutable commit path",
+					"validation",
+				);
+			};
+
+			RootSend(
+				Ship {
+					Url,
+
+					Method,
+
+					Token:None,
+
+					Accept:None,
+
+					Body:None,
+
+					Deadline,
+
+					OmitBody:false,
+
+					ApiBase:None,
+				},
+				Flag,
+			)
+			.await
+		},
+
+		"graphql" => {
+			if Method != "POST"
+				|| Path != "/"
+				|| (ResponseBody.is_some() && ResponseBody != Some("json"))
+				|| BodyText.map(str::is_empty).unwrap_or(true)
+			{
+				return RequestErrorResponse(
+					"GitHub GraphQL requires a JSON POST to its fixed endpoint",
+					"validation",
+				);
+			}
+
+			if Lease.Authorization.is_none() {
+				return RequestErrorResponse(
+					"GitHub GraphQL requests require an authenticated client",
+					"authentication",
+				);
+			}
+
+			RootSend(
+				Ship {
+					Url:Lease.GraphQlUri.clone(),
+
+					Method,
+
+					Token:Some(Lease.Token.clone()),
+
+					Accept:Some(String::from("application/json")),
+
+					Body:BodyText.map(str::to_string),
+
+					Deadline,
+
+					OmitBody:false,
+
+					ApiBase:None,
+				},
+				Flag,
+			)
+			.await
+		},
+
+		"rest" => {
+			let Token = match &Lease.Authorization {
+				Some(_) => Some(Lease.Token.clone()),
+
+				None => {
+					if !Read || Authentication == Some("required") {
+						return RequestErrorResponse(
+							"GitHub authentication is required",
+							"authentication",
+						);
+					}
+
+					None
+				}
+			};
+
+			let Url = match ReadUrl(&Lease.ApiBaseUri, Path) {
+				Ok(Url) => Url,
+
+				Err(Message) => return RequestErrorResponse(Message, "validation"),
+			};
+
+			let Accept = FieldText(Request, "accept")
+				.unwrap_or("application/vnd.github+json")
+				.to_string();
+
+			RootSend(
+				Ship {
+					Url,
+
+					Method,
+
+					Token,
+
+					Accept:Some(Accept),
+
+					Body:BodyText.map(str::to_string),
+
+					Deadline,
+
+					OmitBody:ResponseBody == Some("none"),
+
+					ApiBase:Some(Lease.ApiBaseUri.clone()),
+				},
+				Flag,
+			)
+			.await
+		},
+
+		_ => RequestErrorResponse(
+			"The requested API endpoint is not configured for this client",
+			"validation",
+		),
+	}
+}
+
+/// Sends one GitHub request and serializes status, body and metadata.
+async fn RootSend(Settings:Ship, Flag:&Arc<AtomicBool>) -> Value {
+	let Response = match Ship(&Settings, Flag).await {
+		Ok(Response) => Response,
+
+		Err(Response) => return Response,
+	};
+
+	let Status = Response.status().as_u16();
+
+	let RequestID = Response
+		.headers()
+		.get("x-github-request-id")
+		.and_then(|Each| Each.to_str().ok())
+		.and_then(ValidRequestID);
+
+	let ServerDate = Response
+		.headers()
+		.get(reqwest::header::DATE)
+		.and_then(|Each| Each.to_str().ok())
+		.map(str::to_string);
+
+	let RetryAfter = Response
+		.headers()
+		.get(reqwest::header::RETRY_AFTER)
+		.and_then(|Each| Each.to_str().ok())
+		.and_then(|Each| Each.trim().parse::<u64>().ok());
+
+	let NextPath = Settings.ApiBase.as_deref().map(|Base| {
+		NextPagePath(
+			Base,
+
+			&Settings.Url,
+
+			Response
+				.headers()
+				.get(reqwest::header::LINK)
+				.and_then(|Each| Each.to_str().ok()),
+		)
+	});
+
+	let Body = match Settings.OmitBody {
+		true => None,
+
+		false => match Response.text().await {
+			Ok(Text) => Some(Text),
+
+			Err(Error) => return RequestErrorResponse(&Error.to_string(), "network"),
+		},
+	};
+
+	if Flag.load(Ordering::Relaxed) {
+		return CancelledResponse();
+	}
+
+	let mut Metadata = serde_json::Map::new();
+
+	if let Some(Each) = RequestID {
+		Metadata.insert(String::from("requestId"), json!(Each));
+	}
+
+	if let Some(Each) = ServerDate {
+		Metadata.insert(String::from("serverDate"), json!(Each));
+	}
+
+	if let Some(Each) = RetryAfter {
+		Metadata.insert(String::from("retryAfterSeconds"), json!(Each));
+	}
+
+	if let Some(Each) = NextPath {
+		match Each {
+			Some(Path) => {
+				Metadata.insert(String::from("nextPath"), json!(Path));
+			},
+
+			None => {
+				Metadata.insert(String::from("nextPath"), Value::Null);
+			},
+		}
+	}
+
+	let mut Success = serde_json::Map::new();
+
+	Success.insert(String::from("type"), json!("success"));
+
+	Success.insert(String::from("status"), json!(Status));
+
+	if !Metadata.is_empty() {
+		Success.insert(String::from("metadata"), Value::Object(Metadata));
+	}
+
+	json!([Value::Object(Success), Body])
+}
+
+/// Sends one HTTP request with the shared outbound client and serialized failures.
+async fn Ship(Settings:&Ship, Flag:&Arc<AtomicBool>) -> Result<reqwest::Response, Value> {
+	if Flag.load(Ordering::Relaxed) {
+		return Err(CancelledResponse());
+	}
+
+	let Client = crate::ExtensionManagement::Gallery::Transport::Client::Fn()
+		.map_err(|Error| RequestErrorResponse(&Error, "network"))?;
+
+	let Method = match Settings.Method.as_str() {
+		"HEAD" => reqwest::Method::HEAD,
+
+		"POST" => reqwest::Method::POST,
+
+		"PUT" => reqwest::Method::PUT,
+
+		"PATCH" => reqwest::Method::PATCH,
+
+		"DELETE" => reqwest::Method::DELETE,
+
+		_ => reqwest::Method::GET,
+	};
+
+	let mut Builder = Client.request(Method, &Settings.Url);
+
+	if let Some(Accept) = &Settings.Accept {
+		Builder = Builder.header(reqwest::header::ACCEPT, Accept);
+	}
+
+	if let Some(Token) = &Settings.Token {
+		Builder = Builder.header(reqwest::header::AUTHORIZATION, format!("Bearer {Token}"));
+	}
+
+	if let Some(Body) = &Settings.Body {
+		Builder = Builder
+			.header(reqwest::header::CONTENT_TYPE, "application/json")
+			.body(Body.clone());
+	}
+
+	if let Some(Deadline) = Settings.Deadline {
+		let Now = std::time::SystemTime::now()
+			.duration_since(std::time::UNIX_EPOCH)
+			.map(|Each| Each.as_millis() as f64)
+			.unwrap_or(0.0);
+
+		let Remaining = Deadline - Now;
+
+		if Remaining <= 0.0 {
+			return Err(TimeoutResponse(false));
+		}
+
+		Builder = Builder.timeout(std::time::Duration::from_millis(
+			Remaining as u64 + 1,
+		));
+	}
+
+	match Builder.send().await {
+		Ok(Response) => Ok(Response),
+
+		Err(Error) => match Error.is_timeout() {
+			true => Err(TimeoutResponse(true)),
+
+			false => Err(RequestErrorResponse(&Error.to_string(), "network")),
+		},
+	}
+}
+
+/// Whether a request path carries a forbidden character.
+fn PathUnsafe(Path:&str) -> bool {
+	Path.chars().any(|Each| matches!(Each, '\\' | '\r' | '\n' | '#'))
+}
+
+/// Resolves one REST read URL, refusing a path that escapes the API endpoint.
+fn ReadUrl(ApiBase:&str, Path:&str) -> Result<String, &'static str> {
+	if !Path.starts_with('/') || Path.starts_with("//") || PathUnsafe(Path) {
+		return Err("GitHub reads require an API-relative path");
+	}
+
+	let Base = Url::parse(ApiBase).map_err(|_| "Invalid GitHub read API endpoint")?;
+
+	let Joined = Url::parse(&format!("{ApiBase}{Path}"))
+		.map_err(|_| "GitHub reads require an API-relative path")?;
+
+	if Joined.scheme() != Base.scheme()
+		|| Joined.host_str() != Base.host_str()
+		|| Joined.port_or_known_default() != Base.port_or_known_default()
+	{
+		return Err("GitHub read escaped its API endpoint");
+	}
+
+	let Prefix = format!("{}/", Base.path().trim_end_matches('/'));
+
+	if !Joined.path().starts_with(&Prefix)
+		|| !Joined.username().is_empty()
+		|| Joined.password().is_some()
+		|| Joined.fragment().is_some()
+	{
+		return Err("GitHub read escaped its API endpoint");
+	}
+
+	Ok(Joined.to_string())
+}
+
+/// Resolves one raw-content URL for an immutable commit path.
+fn RawContentUrl(RawBase:&str, Path:&str) -> Option<String> {
+	if !Path.starts_with('/')
+		|| Path.starts_with("//")
+		|| PathUnsafe(Path)
+		|| Path.contains('?')
+	{
+		return None;
+	}
+
+	let Segments:Vec<&str> = Path[1..].split('/').collect();
+
+	if Segments.len() < 4 {
+		return None;
+	}
+
+	let Commit = Segments[2];
+
+	if !(Commit.len() == 40 || Commit.len() == 64) {
+		return None;
+	}
+
+	if !Commit
+		.chars()
+		.all(|Each| Each.is_ascii_digit() || matches!(Each, 'a'..='f'))
+	{
+		return None;
+	}
+
+	Some(format!("{RawBase}{Path}"))
+}
+
+/// Accepts one GitHub request identifier in the upstream header format.
+fn ValidRequestID(Value:&str) -> Option<String> {
+	if Value.len() > 128 {
+		return None;
+	}
+
+	let Parts:Vec<&str> = Value.split(':').collect();
+
+	if Parts.len() != 5 {
+		return None;
+	}
+
+	for Part in &Parts {
+		if Part.is_empty()
+			|| Part.len() > 16
+			|| !Part.chars().all(|Each| Each.is_ascii_hexdigit())
+		{
+			return None;
+		}
+	}
+
+	Some(Value.to_string())
+}
+
+/// Reads `rel="next"` from a Link header value.
+fn NextLinkOf(Link:&str) -> Option<String> {
+	for Part in Link.split(',') {
+		let Trimmed = Part.trim();
+
+		let Some(Close) = Trimmed.strip_prefix('<') else {
+			continue;
+		};
+
+		let Some((Url, Rest)) = Close.split_once('>') else {
+			continue;
+		};
+
+		let Rel = Rest.split(';').find_map(|Each| {
+			let Each = Each.trim();
+
+			let Value = Each.strip_prefix("rel=")?;
+
+			Some(Value.trim_matches('"').trim_matches('\'').to_string())
+		});
+
+		let Some(Rel) = Rel else {
+			continue;
+		};
+
+		if Rel.split_whitespace().any(|Each| Each == "next") {
+			return Some(Url.to_string());
+		}
+	}
+
+	None
+}
+
+/// Resolves the API-relative next page path from a Link header.
+fn NextPagePath(ApiBase:&str, _ResponseUrl:&str, Link:Option<&str>) -> Option<Option<String>> {
+	let Link = Link?;
+
+	let Some(Next) = NextLinkOf(Link) else {
+		return match Link.to_ascii_lowercase().contains("next") {
+			true => Some(None),
+
+			false => None,
+		};
+	};
+
+	let Base = Url::parse(ApiBase).ok()?;
+
+	let Target = Url::parse(&Next).or_else(|_| Base.join(&Next)).ok()?;
+
+	let Prefix = format!("{}/", Base.path().trim_end_matches('/'));
+
+	let Escapes = Target.scheme() != Base.scheme()
+		|| Target.host_str() != Base.host_str()
+		|| Target.port_or_known_default() != Base.port_or_known_default()
+		|| !Target.path().starts_with(&Prefix)
+		|| !Target.username().is_empty()
+		|| Target.password().is_some()
+		|| Target.fragment().is_some()
+		|| PathUnsafe(&Next);
+
+	if Escapes {
+		return Some(None);
+	}
+
+	let Tail = &Target.path()[Prefix.len()..];
+
+	let Query = Target
+		.query()
+		.map(|Each| format!("?{Each}"))
+		.unwrap_or_default();
+
+	Some(Some(format!("/{Tail}{Query}")))
+}
+
+#[cfg(test)]
+mod Test {
+	use super::{
+		DeriveEndpoints, NextLinkOf, NextPagePath, RawContentUrl, ScopesMatch, ValidRequestID,
+	};
+
+	#[test]
+	fn Endpoints_Follow_The_Enterprise_Rules() {
+		let (Api, GraphQl, Raw) = DeriveEndpoints(None).expect("defaults");
+
+		assert_eq!(Api, "https://api.github.com");
+
+		assert_eq!(GraphQl, "https://api.github.com/graphql");
+
+		assert!(Raw.is_some());
+
+		let (Api, GraphQl, Raw) = DeriveEndpoints(Some("https://acme.ghe.com")).expect("cloud");
+
+		assert_eq!(Api, "https://api.acme.ghe.com");
+
+		assert_eq!(GraphQl, "https://api.acme.ghe.com/graphql");
+
+		assert!(Raw.is_none());
+
+		let (Api, GraphQl, _) = DeriveEndpoints(Some("https://ghe.example.com")).expect("on-prem");
+
+		assert_eq!(Api, "https://ghe.example.com/api/v3");
+
+		assert_eq!(GraphQl, "https://ghe.example.com/api/graphql");
+	}
+
+	#[test]
+	fn Raw_Content_Requires_An_Immutable_Commit_Path() {
+		let Commit = "0123456789abcdef0123456789abcdef01234567";
+
+		assert_eq!(
+			RawContentUrl("https://raw.githubusercontent.com", &format!("/o/r/{Commit}/a.txt")),
+			Some(format!("https://raw.githubusercontent.com/o/r/{Commit}/a.txt"))
+		);
+
+		assert!(RawContentUrl("https://raw.githubusercontent.com", "/o/r/main/a.txt").is_none());
+
+		assert!(RawContentUrl("https://raw.githubusercontent.com", "/o/r/abc/a.txt").is_none());
+	}
+
+	#[test]
+	fn Link_Parsing_Reads_Next_Page_Path() {
+		let Link = "<https://api.github.com/repositories/1/issues?page=2>; rel=\"next\", <https://api.github.com/repositories/1/issues?page=5>; rel=\"last\"";
+
+		assert_eq!(
+			NextLinkOf(Link).as_deref(),
+			Some("https://api.github.com/repositories/1/issues?page=2")
+		);
+
+		assert_eq!(
+			NextPagePath(
+				"https://api.github.com",
+
+				"https://api.github.com/repositories/1/issues",
+
+				Some(Link)
+			),
+			Some(Some(String::from("/repositories/1/issues?page=2")))
+		);
+
+		assert_eq!(
+			NextPagePath(
+				"https://api.github.com",
+
+				"https://api.github.com/repositories/1/issues",
+
+				Some("<https://evil.example/next>; rel=\"next\"")
+			),
+			Some(None)
+		);
+
+		assert_eq!(
+			NextPagePath(
+				"https://api.github.com",
+
+				"https://api.github.com/repositories/1/issues",
+
+				None
+			),
+			None
+		);
+	}
+
+	#[test]
+	fn Request_ID_Validation_Matches_The_Header_Format() {
+		assert_eq!(
+			ValidRequestID("1234ABCD:1:2:3:4"),
+			Some(String::from("1234ABCD:1:2:3:4"))
+		);
+
+		assert!(ValidRequestID("1234:1:2").is_none());
+
+		assert!(ValidRequestID("zz:1:2:3:4").is_none());
+	}
+
+	#[test]
+	fn Scopes_Match_Case_Insensitively() {
+		assert!(ScopesMatch(&[String::from("repo")], &[String::from("REPO")]));
+
+		assert!(!ScopesMatch(&[String::from("repo")], &[String::from("gist")]));
+	}
+}
+
+use std::sync::{Arc, Mutex, MutexGuard, OnceLock, atomic::{AtomicBool, Ordering}};
+
+use bbtree::unsync::BBTreeMap;
+use serde_json::{Value, json};
+use url::Url;
+
+use Common::Authentication::ContractAuthentication as _;
+
+use crate::Environment::MountainEnvironment::MountainEnvironment;

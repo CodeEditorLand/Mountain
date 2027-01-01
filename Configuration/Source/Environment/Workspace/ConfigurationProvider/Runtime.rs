@@ -57,6 +57,8 @@ pub mod ChangedKeys;
 
 pub mod Defaults;
 
+pub mod ExtensionDefaults;
+
 pub mod Get;
 
 pub mod Inspect;

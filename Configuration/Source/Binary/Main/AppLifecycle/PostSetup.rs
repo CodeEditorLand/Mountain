@@ -86,53 +86,35 @@ pub fn Fn(
 		// workbench and hydrates the persisted decision or prompt answer from
 		// `WorkspaceProvider::Trust`.
 
-		// Stage 1: the single configuration merge ∥ extension scan.
-		// Independent - the merge reads settings.json files while the scan
-		// walks extension directories into `ScannedExtensions`.
-		tokio::join!(
-			async {
-				// [Config] - the single startup merge. Defaults come from
-				// the generated `Land.ConfigurationModel/1` tables
-				// (`Runtime::Defaults`), never from `ScannedExtensions`, so
-				// the concurrent extension scan cannot change the merged
-				// tree. User / workspace / folder `settings.json` overrides
-				// and the memory layer land here in scope precedence order.
-				#[cfg(feature = "Telemetry")]
-				let ConfigStart = crate::IPC::DevLog::NowNano::Fn();
+		// Stage 1: extension scan, then the single configuration merge. Defaults
+		// are the generated `Land.ConfigurationModel/1` rows plus the scanned
+		// extensions' contributed configuration defaults
+		// (`Runtime::ExtensionDefaults`), so the scan completes first; the merge
+		// still runs once, before Vine and Cocoon start. User / workspace / folder
+		// `settings.json` overrides and the memory layer land here in scope
+		// precedence order.
+		{
+			// [Extensions] [ScanPaths]
+			#[cfg(feature = "Telemetry")]
+			let ExtScanStart = crate::IPC::DevLog::NowNano::Fn();
 
-				let _ = ConfigurationInitializeFn(&PostSetupEnvironment).await;
+			#[cfg(not(feature = "ReactorRegistry"))]
+			let _ = ScanPathConfigureFn(&AppStateForSetup);
 
-				otel_span!(
-					Common::Generated::TelemetrySchema::Event::LifecycleConfigurationInitialize.ID(),
+			#[cfg(feature = "ReactorRegistry")]
+			let _ = ScanPathConfigureFn(&AppStateForSetup).await;
 
-					ConfigStart
-				);
-			},
-			async {
-				// [Extensions] [ScanPaths]
-				#[cfg(feature = "Telemetry")]
-				let ExtScanStart = crate::IPC::DevLog::NowNano::Fn();
+			// [Extensions] [Scan]
+			let _ =
+				ExtensionPopulateFn(PostSetupAppHandle.clone(), &AppStateForSetup)
+					.await;
 
-				#[cfg(not(feature = "ReactorRegistry"))]
-				let _ = ScanPathConfigureFn(&AppStateForSetup);
-
-				#[cfg(feature = "ReactorRegistry")]
-				let _ = ScanPathConfigureFn(&AppStateForSetup).await;
-
-				// [Extensions] [Scan]
-				let _ = ExtensionPopulateFn(
-					PostSetupAppHandle.clone(),
-					&AppStateForSetup,
-				)
-				.await;
-
-				otel_span!(
-					Common::Generated::TelemetrySchema::Event::LifecycleExtensionsScan.ID(),
+			otel_span!(
+				Common::Generated::TelemetrySchema::Event::LifecycleExtensionsScan.ID(),
 
 				ExtScanStart
-				);
-			}
-		);
+			);
+		}
 
 		// [Keybinding] [Seed] Fold the derived built-in extension and source
 		// keybindings from the generated contribution registry into the keybinding
@@ -144,10 +126,8 @@ pub fn Fn(
 		.await;
 
 		// Stage 2: Vine gRPC server start. The configuration merge completed
-		// in stage 1 and the extension scan does not feed it (defaults come
-		// from the generated typed configuration model, not
-		// `ScannedExtensions`), so there is no post-scan configuration
-		// re-merge. Vine only binds its listeners and needs neither
+		// in stage 1 after the extension scan, so there is no post-scan
+		// configuration re-merge. Vine only binds its listeners and needs neither
 		// configuration nor scan. As soon as Vine is listening, the Air
 		// sidecar is handed off as a detached task: Air needs only Vine, so it
 		// starts while Cocoon runs and is never a barrier that delays Cocoon.

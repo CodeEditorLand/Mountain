@@ -3,10 +3,11 @@
 /// Loads and merges all configuration files into the effective configuration
 /// stored in `ApplicationState`.
 ///
-/// Defaults come from `Runtime::Defaults::Fn` (the generated
-/// `Land.ConfigurationModel/1` tables); the layer cascade and override
-/// precedence (`Default < User < Workspace < WorkspaceFolder < Memory`) come
-/// from `Runtime::Layers`.
+/// Defaults come from `Runtime::ExtensionDefaults::Fn`, which folds the scanned
+/// extensions' `contributes.configuration` / `configurationDefaults` rows onto
+/// the generated `Land.ConfigurationModel/1` default tree; the layer cascade
+/// and override precedence (`Default < User < Workspace < WorkspaceFolder <
+/// Memory`) come from `Runtime::Layers`.
 ///
 /// # Errors
 ///
@@ -20,7 +21,7 @@ pub async fn Fn(
 		 configurations..."
 	);
 
-	let default_config = super::super::super::Runtime::Defaults::Fn()?;
+	let default_config = super::super::super::Runtime::ExtensionDefaults::Fn(Environment)?;
 
 	let user_settings_path = crate::IPC::WindServiceHandlers::Shared::Utilities::Path::UserdataDir::ResolveConfiguration::Fn(
 		&Environment.ApplicationHandle,
