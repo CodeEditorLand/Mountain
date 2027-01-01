@@ -12,6 +12,7 @@
 /// never overrides the provider's own default.
 pub(crate) fn Fn(
 	Environment: &MountainEnvironment,
+
 	Text: &str,
 ) -> Option<bool> {
 	let Uris = WorkspaceTrustWorkspaceUris(Environment);

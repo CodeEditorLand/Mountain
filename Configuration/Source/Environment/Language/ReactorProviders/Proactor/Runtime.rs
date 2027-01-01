@@ -660,6 +660,7 @@ impl Runtime {
 	/// Record and return a missing-provider gap without applying fallback.
 	pub fn ReportMissingProvider(
 		&self,
+
 		kind: ProviderType::DTOProviderType,
 	) -> Outcome {
 		self.Gap(

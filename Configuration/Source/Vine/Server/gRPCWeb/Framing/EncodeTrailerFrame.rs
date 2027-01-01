@@ -14,6 +14,7 @@
 /// trailers-only status when the body ends without trailers).
 pub(crate) fn Fn(
 	Headers: &HeaderMap,
+
 	Fallback: Option<(u16, String)>,
 ) -> Bytes {
 	let Status = Headers

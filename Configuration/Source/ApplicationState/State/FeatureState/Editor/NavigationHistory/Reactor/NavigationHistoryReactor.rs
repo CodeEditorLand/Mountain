@@ -29,6 +29,7 @@ impl NavigationHistoryReactor {
 	/// `Snapshot`.
 	pub fn new(
 		Initial: Arc<Snapshot>,
+
 		Snapshot: Latest<Arc<Snapshot>>,
 	) -> Self {
 		Self { State: Initial, Snapshot }
@@ -52,7 +53,9 @@ impl Reactor for NavigationHistoryReactor {
 
 	fn handle(
 		&mut self,
+
 		command: Self::Command,
+
 		_out: &mut Outbox<Self::Event>,
 	) {
 		match command {

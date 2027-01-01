@@ -293,6 +293,7 @@ pub fn StyleOf(Scope: Scope) -> Style {
 		Scope::Italic => {
 			Style {
 				Foreground: FOREGROUND_DEFAULT,
+
 				FontStyle: FONT_STYLE_ITALIC,
 			}
 		},
@@ -308,6 +309,7 @@ pub fn StyleOf(Scope: Scope) -> Style {
 		Scope::Link => {
 			Style {
 				Foreground: FOREGROUND_LINK,
+
 				FontStyle: FONT_STYLE_UNDERLINE,
 			}
 		},
@@ -315,6 +317,7 @@ pub fn StyleOf(Scope: Scope) -> Style {
 		Scope::Quote => {
 			Style {
 				Foreground: FOREGROUND_COMMENT,
+
 				FontStyle: FONT_STYLE_ITALIC,
 			}
 		},

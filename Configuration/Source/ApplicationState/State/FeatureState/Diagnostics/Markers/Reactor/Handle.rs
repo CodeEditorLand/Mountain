@@ -106,7 +106,9 @@ impl Handle {
 	/// Inserts or replaces a status bar item through the owning actor.
 	pub async fn AddOrUpdateStatusBarItem(
 		&self,
+
 		id: String,
+
 		item: StatusBarDTO,
 	) {
 		let _ = self

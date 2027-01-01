@@ -4,6 +4,7 @@
 pub(in crate::FactTable) const Const: &[ShapesConstant_Row] = &[
 	ShapesConstant_Row {
 		Name: "Identifier",
+
 		Value: crate::Tables::TauriConfig::Identifier,
 	},
 	ShapesConstant_Row {
@@ -13,6 +14,7 @@ pub(in crate::FactTable) const Const: &[ShapesConstant_Row] = &[
 	},
 	ShapesConstant_Row {
 		Name: "Version",
+
 		Value: crate::Tables::TauriConfig::Version,
 	},
 	ShapesConstant_Row {

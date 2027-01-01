@@ -6,6 +6,7 @@
 /// used only by the synchronous telemetry-level helpers.
 pub(crate) fn Fn(
 	Environment: &MountainEnvironment,
+
 	Key: &str,
 ) -> Option<Value> {
 	let Global =

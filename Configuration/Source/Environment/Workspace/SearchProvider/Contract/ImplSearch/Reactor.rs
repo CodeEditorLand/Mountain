@@ -654,7 +654,9 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 /// collection lock.
 fn EmitProgress(
 	Handle: &tauri::AppHandle,
+
 	ClientID: &str,
+
 	Batch: Vec<FileMatch>,
 ) {
 	if Batch.is_empty() {

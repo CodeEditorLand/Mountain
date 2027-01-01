@@ -64,6 +64,7 @@ impl Enum {
 	/// Binary-searches this slice's descriptor table for `Wire`.
 	pub fn Find(
 		self,
+
 		Wire: &str,
 	) -> Option<&'static CommandDescriptor::Struct> {
 		let Descriptors = self.Descriptors();

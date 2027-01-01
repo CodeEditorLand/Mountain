@@ -835,8 +835,11 @@ pub mod Diagnostics {
 		/// Count one emit error and record an `EmitFailed` gap.
 		pub fn RecordEmitFailed(
 			&self,
+
 			Command: &str,
+
 			Channel: &str,
+
 			Error: &str,
 		) {
 			let mut State = self.Lock();

@@ -74,7 +74,7 @@ interoperate:
 | [**Cocoon**][Cocoon] 🦋     | Node.js/TypeScript | **PascalCase**                     |
 | [**Wind**][Wind] 🍃         | TypeScript/React   | **PascalCase**                     |
 | [**Common**][Common] 🧑🏻‍🏭     | Rust (shared)      | **PascalCase**                     |
-| **[`Vine`][Vine] 🌿 gRPC**    | Protocol Buffers   | **PascalCase** services and fields |
+| **[`Vine`][Vine] 🌿 gRPC**  | Protocol Buffers   | **PascalCase** services and fields |
 
 Using PascalCase across the components eliminates cognitive overhead during
 cross-language development and keeps gRPC contracts type-safe.
@@ -492,7 +492,8 @@ Rust in Mountain/Cocoon/Wind
 
 ## Further Reading 📚
 
-- [README][README] - [`Mountain`][Mountain] ⛰️ documentation index and source map
+- [README][README] - [`Mountain`][Mountain] ⛰️ documentation index and source
+  map
 - [Architecture][Architecture] - System architecture and lifecycle
 - [Deep Dive][DeepDive] - Module-level implementation details
 - [Common Crate Documentation](https://github.com/CodeEditorLand/Common)

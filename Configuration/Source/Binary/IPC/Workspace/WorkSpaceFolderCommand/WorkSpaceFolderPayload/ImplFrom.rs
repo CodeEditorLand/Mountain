@@ -15,7 +15,9 @@ impl From<&WorkSpaceFolderStateDTO>
 	fn from(DTO: &WorkSpaceFolderStateDTO) -> Self {
 		Self {
 			Index: DTO.Index,
+
 			Name: DTO.Name.clone(),
+
 			URI: DTO.URI.to_string(),
 		}
 	}

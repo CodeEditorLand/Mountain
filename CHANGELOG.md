@@ -1,9 +1,9 @@
 # Changelog - [`Mountain`][Mountain] ⛰️
 
-[`Mountain`][Mountain] ⛰️ is the native Rust backend that hosts our Tauri app, the
-gRPC server we expose to [`Cocoon`][Cocoon] 🦋, and the runtime that owns every
-workbench service routed through Rust. This file records what we built in our
-voice, version by version. Format adapted from
+[`Mountain`][Mountain] ⛰️ is the native Rust backend that hosts our Tauri app,
+the gRPC server we expose to [`Cocoon`][Cocoon] 🦋, and the runtime that owns
+every workbench service routed through Rust. This file records what we built in
+our voice, version by version. Format adapted from
 [Keep a Changelog](https://keepachangelog.com/).
 
 ## [v2.2] - Bundled-Electron Profile: Correctness Pass
@@ -49,8 +49,8 @@ rejections per workspace session** to **zero**.
   renderer-bridge install we drain tree-view registrations, SCM providers,
   extension-registered commands, active terminals + their per-PTY ring buffer,
   and re-emit each on its canonical channel. Closes the boot-window event-race
-  that silently dropped startup events between [`Mountain`][Mountain] ⛰️ emit and
-  renderer listen.
+  that silently dropped startup events between [`Mountain`][Mountain] ⛰️ emit
+  and renderer listen.
 - **64 KB per-terminal ring buffer** in `Environment/TerminalProvider.rs`. PTY
   reader appends every chunk to the buffer before emitting; replay drains it on
   listener install so the shell's first prompt + zsh MOTD reach xterm even when
@@ -69,9 +69,9 @@ rejections per workspace session** to **zero**.
 ## [v2.1] - Full Workbench Lift, Search End-to-End, SCM/Debug/Custom-Editor
 
 We brought the bundled VS Code workbench up in our Tauri webview end-to-end.
-[`Mountain`][Mountain] ⛰️ compiles clean, [`Cocoon`][Cocoon] 🦋 attaches over gRPC,
-all 113 of our test extensions scan, the workbench renders, and we kept chasing
-gaps until search, SCM, debug, and custom editors all worked.
+[`Mountain`][Mountain] ⛰️ compiles clean, [`Cocoon`][Cocoon] 🦋 attaches over
+gRPC, all 113 of our test extensions scan, the workbench renders, and we kept
+chasing gaps until search, SCM, debug, and custom editors all worked.
 
 ### Added
 
@@ -116,8 +116,8 @@ gaps until search, SCM, debug, and custom editors all worked.
   marker. Exposes `FromFilePath`, `FromURL`, `StampMidURI`, `Normalize`.
 - **Local VSIX installer** (`Environment/VsixInstaller.rs`). Two-pass extraction
   reads the manifest before writing, includes zip-slip protection, unpacks into
-  `~/.land/extensions`, then notifies [`Cocoon`][Cocoon] 🦋 via `$deltaExtensions`
-  for hot activation without a workbench reload.
+  `~/.land/extensions`, then notifies [`Cocoon`][Cocoon] 🦋 via
+  `$deltaExtensions` for hot activation without a workbench reload.
 - **`extensions:getManifest` IPC handler**. Reads `extension/package.json`
   straight from a `.vsix` archive without disk extraction so the
   Install-from-VSIX preview dialog works.
@@ -141,7 +141,8 @@ gaps until search, SCM, debug, and custom editors all worked.
 - **Atomic shutdown guard** in `Binary/Main/Entry.rs`. Tauri re-delivers
   `ExitRequested { code: Some(0) }` after `app_handle.exit(0)`
     - without the guard the shutdown task ran twice, tried to SIGKILL an
-      already-dead [`Cocoon`][Cocoon] 🦋, and logged spurious tcp-connect errors.
+      already-dead [`Cocoon`][Cocoon] 🦋, and logged spurious tcp-connect
+      errors.
 - **Pre-boot zombie sweep** (`SweepStaleCocoon`). TCP-probes port 50052 and
   SIGTERMs/SIGKILLs a stale [`Cocoon`][Cocoon] 🦋 process so successive boots
   don't fail with `EADDRINUSE`. Paired with post-shutdown `HardKillCocoon`.

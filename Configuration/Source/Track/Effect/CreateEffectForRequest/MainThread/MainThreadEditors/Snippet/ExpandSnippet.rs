@@ -6,6 +6,7 @@
 /// literally.
 pub fn Fn(
 	Snippet: &str,
+
 	Context: &SnippetContext::MainThreadEditorsSnippetContext,
 ) -> String {
 	let Chars: Vec<char> = Snippet.chars().collect();

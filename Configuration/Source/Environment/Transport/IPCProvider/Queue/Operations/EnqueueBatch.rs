@@ -5,6 +5,7 @@
 /// the queue depth after the push.
 pub fn Fn(
 	SideCarIdentifier: &str,
+
 	Notifications: Vec<(String, Value)>,
 ) -> usize {
 	let (Depth, ShouldFlush) = match State().lock() {

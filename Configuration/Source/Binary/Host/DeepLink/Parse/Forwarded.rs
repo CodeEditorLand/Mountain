@@ -181,7 +181,9 @@ pub fn Fn(Args: &[String]) -> Vec<Target> {
 /// Returns the next argv token as a value and counts it as consumed.
 fn NextValue(
 	Args: &[String],
+
 	Index: usize,
+
 	Consumed: &mut usize,
 ) -> Option<String> {
 	let Value = Args.get(Index + 1).cloned();
@@ -196,8 +198,11 @@ fn NextValue(
 /// Returns up to `Count` following argv tokens and counts them as consumed.
 fn NextValues(
 	Args: &[String],
+
 	Index: usize,
+
 	Count: usize,
+
 	Consumed: &mut usize,
 ) -> Vec<String> {
 	let Values: Vec<String> =

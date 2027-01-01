@@ -7,6 +7,7 @@ impl StateConfigurationState {
 	/// the latest immutable snapshot without taking a lock.
 	pub fn GetGlobalMementoValue(
 		&self,
+
 		key: &str,
 	) -> Option<serde_json::Value> {
 		#[cfg(not(feature = "ReactorMementos"))]

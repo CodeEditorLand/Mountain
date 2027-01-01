@@ -270,7 +270,9 @@ fn ProbeLinux() -> bool {
 #[cfg(target_os = "linux")]
 fn RunLinuxProbe<F>(
 	Program: &str,
+
 	Arguments: &[&str],
+
 	Parse: F,
 ) -> Option<bool>
 where

@@ -323,6 +323,7 @@ impl Catalog {
 	/// Look up one provider kind descriptor.
 	pub fn descriptor(
 		&self,
+
 		kind: ProviderType::DTOProviderType,
 	) -> Option<&Descriptor> {
 		self.descriptors.iter().find(|descriptor| descriptor.kind == kind)

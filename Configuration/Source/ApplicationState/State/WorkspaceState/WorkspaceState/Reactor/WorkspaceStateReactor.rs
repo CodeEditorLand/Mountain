@@ -35,6 +35,7 @@ impl WorkspaceStateReactor {
 	/// `Snapshot`.
 	pub fn new(
 		Initial: Arc<Snapshot>,
+
 		Snapshot: Latest<Arc<Snapshot>>,
 	) -> Self {
 		Self { State: Initial, Snapshot }
@@ -58,7 +59,9 @@ impl Reactor for WorkspaceStateReactor {
 
 	fn handle(
 		&mut self,
+
 		command: Self::Command,
+
 		_out: &mut Outbox<Self::Event>,
 	) {
 		match command {

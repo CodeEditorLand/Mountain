@@ -4,7 +4,9 @@
 /// values and wraps the result in an expiry envelope when requested.
 pub(crate) async fn Fn(
 	Key: &str,
+
 	Value: &Value,
+
 	ExpiresAt: Option<u64>,
 ) -> Value {
 	let Sealed = SealStorageValueRef(Key, Value).await;

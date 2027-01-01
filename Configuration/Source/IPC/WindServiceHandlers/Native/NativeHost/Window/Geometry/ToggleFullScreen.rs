@@ -19,6 +19,7 @@
 /// Always returns `Ok(Value::Null)`.
 pub fn Fn(
 	ApplicationHandle: &AppHandle,
+
 	command: &str,
 ) -> Result<Value, String> {
 	dev_log!("window", "{}", command);

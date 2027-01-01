@@ -48,8 +48,11 @@ pub async fn Fn(_Arguments: Vec<Value>) -> Result<Value, String> {
 		unsafe extern "system" {
 			fn keybd_event(
 				bVk: u8,
+
 				bScan: u8,
+
 				dwFlags: u32,
+
 				dwExtraInfo: usize,
 			);
 		}

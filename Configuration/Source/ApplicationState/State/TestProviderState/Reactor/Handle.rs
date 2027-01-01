@@ -120,6 +120,7 @@ impl Handle {
 	/// Returns the active run for `RunIdentifier`, if present.
 	pub fn Run(
 		&self,
+
 		RunIdentifier: &str,
 	) -> Option<TestRun::TestProviderTestRun> {
 		self.Snapshot.borrow().ActiveRuns.get(RunIdentifier).cloned()
@@ -175,7 +176,9 @@ impl Handle {
 	/// Inserts or replaces an active test run through the owning actor.
 	pub async fn InsertRun(
 		&self,
+
 		RunIdentifier: String,
+
 		Run: TestRun::TestProviderTestRun,
 	) {
 		let _ = self

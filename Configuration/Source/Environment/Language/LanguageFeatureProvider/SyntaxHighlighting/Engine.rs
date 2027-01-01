@@ -41,6 +41,7 @@ use super::{
 /// Highlights `Source` for the VS Code language id `LanguageID`.
 pub fn Fn(
 	Source: &str,
+
 	LanguageID: &str,
 ) -> SyntaxHighlighting::DTOSyntaxHighlighting {
 	if Source.len() > MAX_SOURCE_BYTES {
@@ -59,6 +60,7 @@ pub fn Fn(
 
 	SyntaxHighlighting::DTOSyntaxHighlighting {
 		ColorMap: Theme::ColorMapOf(),
+
 		Tokens,
 	}
 }
@@ -124,6 +126,7 @@ fn DefaultResult(Source: &str) -> SyntaxHighlighting::DTOSyntaxHighlighting {
 
 	SyntaxHighlighting::DTOSyntaxHighlighting {
 		ColorMap: Theme::ColorMapOf(),
+
 		Tokens,
 	}
 }

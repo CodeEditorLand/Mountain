@@ -337,8 +337,11 @@ pub fn ContainerGraph() -> Common::Notice::ContainerGraph {
 
 	let mut Push =
 		|ID: String,
+
 		 Tag: &str,
+
 		 Seen: &mut Vec<String>,
+
 		 Containers: &mut Vec<Common::Notice::ContainerRef>| {
 			if Seen.contains(&ID) {
 				return;
@@ -428,7 +431,9 @@ pub fn TypeRegistry() -> Common::Notice::TypeRegistry {
 	};
 
 	let Slot = |Slot: Common::Notice::Slot::Enum,
+
 	            Type: &str,
+
 	            Facet: Common::Notice::NoticeFacet::Enum| {
 		Common::Notice::SlotDescriptor {
 			Slot,
@@ -444,7 +449,9 @@ pub fn TypeRegistry() -> Common::Notice::TypeRegistry {
 	};
 
 	let Relation = |Target: &str,
+
 	                Relation: Common::Notice::RelationKind::Enum,
+
 	                Label: &str| {
 		Common::Notice::TypeRelationRow::Struct {
 			Source: Type_ID.clone(),

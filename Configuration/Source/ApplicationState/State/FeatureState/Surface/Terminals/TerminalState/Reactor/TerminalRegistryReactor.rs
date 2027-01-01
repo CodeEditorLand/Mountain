@@ -47,6 +47,7 @@ impl TerminalRegistryReactor {
 	/// publishing snapshots to `Snapshot`.
 	pub fn new(
 		Initial: Arc<Snapshot>,
+
 		Snapshot: Latest<Arc<Snapshot>>,
 	) -> Self {
 		Self {
@@ -83,7 +84,9 @@ impl Reactor for TerminalRegistryReactor {
 
 	fn handle(
 		&mut self,
+
 		command: Self::Command,
+
 		_out: &mut Outbox<Self::Event>,
 	) {
 		match command {

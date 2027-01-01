@@ -3,6 +3,7 @@
 /// Builds the quota error for a refused write.
 pub(crate) fn Fn(
 	ArgumentName: &str,
+
 	Reason: String,
 ) -> Error_Common::ErrorCommon {
 	Error_Common::ErrorCommon::InvalidArgument {

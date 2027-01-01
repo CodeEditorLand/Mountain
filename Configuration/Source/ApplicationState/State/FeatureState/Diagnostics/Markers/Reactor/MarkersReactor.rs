@@ -28,6 +28,7 @@ impl MarkersReactor {
 	/// `Snapshot`.
 	pub fn new(
 		Initial: Arc<Snapshot>,
+
 		Snapshot: Latest<Arc<Snapshot>>,
 	) -> Self {
 		Self { State: (*Initial).clone(), Snapshot }
@@ -44,7 +45,9 @@ impl Reactor for MarkersReactor {
 
 	fn handle(
 		&mut self,
+
 		command: Self::Command,
+
 		_out: &mut Outbox<Self::Event>,
 	) {
 		match command {

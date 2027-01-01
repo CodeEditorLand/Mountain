@@ -154,7 +154,9 @@ impl ReactorActor for ReplayShard {
 
 	fn handle(
 		&mut self,
+
 		command: Self::Command,
+
 		_out: &mut Outbox<Self::Event>,
 	) {
 		self.apply(command);

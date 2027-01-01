@@ -105,6 +105,7 @@ pub(crate) async fn AllActors() -> Vec<ReactorHandle<LockCommand>> {
 /// so a dropped guard never loses its cleanup command.
 pub(crate) fn SendSync<C: Send + 'static>(
 	Handle: &ReactorHandle<C>,
+
 	Command: C,
 ) {
 	match Handle.try_send(Command) {

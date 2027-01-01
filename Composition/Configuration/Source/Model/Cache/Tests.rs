@@ -199,6 +199,7 @@ fn Record_Path(Context: &Reactor::Context, Stage: &str) -> Option<PathBuf> {
 /// The decoded record of one stage in the fixture cache, when recorded.
 fn Read_Record(
 	Context: &Reactor::Context,
+
 	Stage: &str,
 ) -> Option<Reactor::Record> {
 	let Manager = Reactor::Manager_For(Context);

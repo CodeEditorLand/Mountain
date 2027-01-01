@@ -67,6 +67,7 @@ pub enum MnemonicMode {
 /// Formats one menu item label and its native accelerator.
 pub fn Menu(
 	Label: &str,
+
 	Binding: Option<&MenubarKeybinding>,
 ) -> (String, Option<String>) {
 	let Base = Mnemonic(Label);

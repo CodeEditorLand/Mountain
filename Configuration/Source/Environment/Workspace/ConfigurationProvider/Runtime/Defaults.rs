@@ -109,6 +109,7 @@ pub(crate) fn ResolveProperty(
 /// Decodes one canonical JSON text carried by the generated model.
 pub(crate) fn Decode(
 	Key: &str,
+
 	Text: &str,
 ) -> Result<Value, Error_Common::ErrorCommon> {
 	serde_json::from_str(Text).map_err(|Why| {

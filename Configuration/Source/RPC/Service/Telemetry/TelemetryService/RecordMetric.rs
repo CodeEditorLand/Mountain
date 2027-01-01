@@ -10,6 +10,7 @@ impl TelemetryTelemetryService {
 	/// without it only the local `telemetry` dev-log line is written.
 	pub fn RecordMetric(
 		&self,
+
 		Metric: &ServiceMetrics::TelemetryServiceMetricsRow,
 	) {
 		let Count = Metric.count.to_string();

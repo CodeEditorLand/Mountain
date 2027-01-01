@@ -78,6 +78,7 @@ impl Struct {
 	/// Whether this context carries the handles required by `Need`.
 	pub fn Satisfies(
 		&self,
+
 		Need: crate::IPC::CommandDescriptor::Context::CommandDescriptorContext,
 	) -> bool {
 		match Need {

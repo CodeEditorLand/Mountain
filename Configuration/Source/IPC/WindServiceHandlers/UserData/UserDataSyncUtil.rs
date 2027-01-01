@@ -60,6 +60,7 @@ pub const DefaultIgnoredSettings: [&str; 24] = [
 /// Dispatches one `userDataSyncUtil:*` command, or `None` when unknown.
 pub fn Route(
 	Command: &str,
+
 	Arguments: &[Value],
 ) -> Option<Result<Value, String>> {
 	match Command {

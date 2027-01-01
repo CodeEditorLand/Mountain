@@ -85,6 +85,7 @@ impl Sink {
 	/// source not covered because the token budget was reached.
 	pub fn Finish(
 		mut self,
+
 		Source: &str,
 	) -> Vec<Token::SyntaxHighlightingToken> {
 		let Total = Source.encode_utf16().count() as u64;

@@ -297,6 +297,7 @@ impl Common::Environment::Values::EnvironmentValues for MountainEnvironment {
 	/// opening a tunnel on demand when a remote loopback URI has none.
 	async fn AsExternalURI(
 		&self,
+
 		URI: Url,
 	) -> Result<Url, Error_Common::ErrorCommon> {
 		match crate::RPC::CocoonService::Protocol::GenericRequest::Providers::AsExternalURI::Resolution::ResolveWithTunnel::Fn(

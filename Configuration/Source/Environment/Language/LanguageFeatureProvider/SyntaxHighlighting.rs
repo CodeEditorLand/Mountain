@@ -25,8 +25,7 @@
 //!   emission stops at `Limits::MAX_TOKENS` and the remaining source becomes
 //!   one default-foreground tail token; template interpolation recursion is
 //!   capped at `Limits::MAX_TEMPLATE_NESTING`.
-//! - `MUST NOT` change the
-//!   `SyntaxHighlighting::DTOSyntaxHighlighting`/
+//! - `MUST NOT` change the `SyntaxHighlighting::DTOSyntaxHighlighting`/
 //!   `Token::SyntaxHighlightingToken` wire shape or font-style bit values.
 //!
 //! ## Limits

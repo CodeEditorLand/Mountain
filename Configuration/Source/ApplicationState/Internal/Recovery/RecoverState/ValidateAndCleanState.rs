@@ -16,6 +16,7 @@
 /// `<Validator>`.
 pub fn Fn<T>(
 	StateData: &mut BBTreeMap<String, T>,
+
 	Validator: impl Fn(&T) -> bool,
 ) {
 	let OriginalLen = StateData.len();

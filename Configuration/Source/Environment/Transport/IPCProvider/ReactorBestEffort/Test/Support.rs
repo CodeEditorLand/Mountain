@@ -172,7 +172,9 @@ pub fn job(sidecar: &str, method: &str) -> Job {
 /// Build a test config with zero retry backoff.
 pub fn config(
 	capacity: usize,
+
 	gap_capacity: usize,
+
 	max_attempts: u32,
 ) -> Configuration {
 	Configuration::new(capacity, gap_capacity, RetryPolicy::new(max_attempts))

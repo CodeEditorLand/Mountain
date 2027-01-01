@@ -116,6 +116,7 @@ impl URIHandler::SurfaceURIHandler for MountainEnvironment {
 	/// Resolves `URI` through the host's environment values implementation.
 	async fn AsExternalURI(
 		&self,
+
 		URI: Url,
 	) -> Result<Url, Error_Common::ErrorCommon> {
 		<MountainEnvironment as Common::Environment::Values::EnvironmentValues>::AsExternalURI(

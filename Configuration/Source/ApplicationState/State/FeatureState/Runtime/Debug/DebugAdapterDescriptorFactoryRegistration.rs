@@ -35,6 +35,7 @@ pub type DebugDebugAdapterDescriptorFactoryRegistration =
 /// Builds one debug adapter descriptor factory registration row.
 pub fn New(
 	FactoryHandle: u32,
+
 	SideCarIdentifier: String,
 ) -> DebugDebugAdapterDescriptorFactoryRegistration {
 	DebugDebugAdapterDescriptorFactoryRegistration::From_Body(

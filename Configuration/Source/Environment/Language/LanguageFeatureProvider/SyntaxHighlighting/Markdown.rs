@@ -202,8 +202,11 @@ pub fn Fn(Source: &str, Sink: &mut Sink) {
 /// Emits the line terminator (if any) as default text.
 fn PushNewline(
 	Source: &str,
+
 	Sink: &mut Sink,
+
 	ContentEnd: usize,
+
 	FullEnd: usize,
 ) {
 	if FullEnd > ContentEnd {

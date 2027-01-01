@@ -256,9 +256,9 @@ The router:
 
 ### Ports 🔌
 
-| Endpoint                 | Default           | Source                                                                                |
-| :----------------------- | :---------------- | :------------------------------------------------------------------------------------ |
-| MountainService          | `127.0.0.1:50051` | `Configuration/Source/Binary/Main/AppLifecycle/PostSetup.rs` passes `127.0.0.1:50051` |
+| Endpoint                   | Default           | Source                                                                                |
+| :------------------------- | :---------------- | :------------------------------------------------------------------------------------ |
+| MountainService            | `127.0.0.1:50051` | `Configuration/Source/Binary/Main/AppLifecycle/PostSetup.rs` passes `127.0.0.1:50051` |
 | [`Cocoon`][Cocoon] 🦋 gRPC | `127.0.0.1:50052` | `Configuration/Source/ProcessManagement/CocoonManagement/Contract/CocoongRPCPort.rs`  |
 | [`Air`][Air] 🪁 gRPC       | `[::1]:50053`     | `Vine::Policy::Endpoint::AirAddress`                                                  |
 
@@ -286,17 +286,17 @@ subscribes to notifications.
 
 ### Launch Sequence 🚀
 
-| Step              | Module                                                                                                                | Notes                                                                                                                                   |
-| :---------------- | :-------------------------------------------------------------------------------------------------------------------- | :-------------------------------------------------------------------------------------------------------------------------------------- |
+| Step              | Module                                                                                                                | Notes                                                                                                                                     |
+| :---------------- | :-------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------- |
 | Resolve entry     | `Configuration/Source/ProcessManagement/CocoonManagement/Launch/ResolveBootstrapScript.rs`                            | Probes resources, executable-relative and cwd-relative paths for [`Cocoon`][Cocoon] 🦋's `Target/Bootstrap/Implementation/Cocoon/Main.js` |
-| Build init data   | `Configuration/Source/ProcessManagement/InitializationData/ExtensionHost/ConstructExtensionHostInitializationData.rs` | Writes `CocoonInitData.json` under the application data directory                                                                       |
-| Build environment | `Configuration/Source/ProcessManagement/CocoonManagement/Launch/BuildCocoonEnvironment.rs`                            | Builds the child environment map                                                                                                        |
-| Spawn Node        | `Configuration/Source/ProcessManagement/CocoonManagement/Launch/LaunchAndManageCocoonSideCar.rs`                      | `tokio::process::Command` with the resolved Node binary and piped IO                                                                    |
-| Forward IO        | `Configuration/Source/ProcessManagement/CocoonManagement/Launch/ForwardCocoonLogs.rs`                                 | Classifies and forwards correlated Cocoon stdout/stderr records into the dev log                                                        |
-| Connect           | `Configuration/Source/Vine/Client/Connection/ConnectToSideCar.rs`                                                     | Connects as `cocoon-main` to `http://127.0.0.1:50052`                                                                                   |
-| Monitor           | `Configuration/Source/ProcessManagement/CocoonManagement/Health/MonitorCocoonHealthTask`                              | Polls health and schedules restarts                                                                                                     |
-| Restart           | `Configuration/Source/ProcessManagement/CocoonManagement/Launch/SpawnRestartHandler.rs`                               | Sleeps the backoff delay then respawns                                                                                                  |
-| Shutdown          | `Configuration/Source/ProcessManagement/CocoonManagement/Lifecycle`                                                   | Suppresses restart, hard-kills the child and clears extension registries                                                                |
+| Build init data   | `Configuration/Source/ProcessManagement/InitializationData/ExtensionHost/ConstructExtensionHostInitializationData.rs` | Writes `CocoonInitData.json` under the application data directory                                                                         |
+| Build environment | `Configuration/Source/ProcessManagement/CocoonManagement/Launch/BuildCocoonEnvironment.rs`                            | Builds the child environment map                                                                                                          |
+| Spawn Node        | `Configuration/Source/ProcessManagement/CocoonManagement/Launch/LaunchAndManageCocoonSideCar.rs`                      | `tokio::process::Command` with the resolved Node binary and piped IO                                                                      |
+| Forward IO        | `Configuration/Source/ProcessManagement/CocoonManagement/Launch/ForwardCocoonLogs.rs`                                 | Classifies and forwards correlated Cocoon stdout/stderr records into the dev log                                                          |
+| Connect           | `Configuration/Source/Vine/Client/Connection/ConnectToSideCar.rs`                                                     | Connects as `cocoon-main` to `http://127.0.0.1:50052`                                                                                     |
+| Monitor           | `Configuration/Source/ProcessManagement/CocoonManagement/Health/MonitorCocoonHealthTask`                              | Polls health and schedules restarts                                                                                                       |
+| Restart           | `Configuration/Source/ProcessManagement/CocoonManagement/Launch/SpawnRestartHandler.rs`                               | Sleeps the backoff delay then respawns                                                                                                    |
+| Shutdown          | `Configuration/Source/ProcessManagement/CocoonManagement/Lifecycle`                                                   | Suppresses restart, hard-kills the child and clears extension registries                                                                  |
 
 ### [`Cocoon`][Cocoon] 🦋 Runtime Model 🧵
 
@@ -310,40 +310,40 @@ and serves its own gRPC server on the [`Cocoon`][Cocoon] 🦋 port.
 `CocoonInitData.json` and passes its path in `LAND_INIT_DATA_FILE`. The child
 environment map includes:
 
-| Variable                        | Purpose                                                                   |
-| :------------------------------ | :------------------------------------------------------------------------ |
-| `VSCODE_PIPE_LOGGING`           | Enables pipe logging for the extension host                               |
-| `VSCODE_VERBOSE_LOGGING`        | Enables verbose extension-host logging                                    |
-| `VSCODE_PARENT_PID`             | Parent process id for extension-host shutdown semantics                   |
+| Variable                        | Purpose                                                                     |
+| :------------------------------ | :-------------------------------------------------------------------------- |
+| `VSCODE_PIPE_LOGGING`           | Enables pipe logging for the extension host                                 |
+| `VSCODE_VERBOSE_LOGGING`        | Enables verbose extension-host logging                                      |
+| `VSCODE_PARENT_PID`             | Parent process id for extension-host shutdown semantics                     |
 | `CocoonSessionID`               | Shares [`Mountain`][Mountain] ⛰️'s session identity with the extension host |
-| `LAND_EXTHOST_SOCKET`           | Deterministic named pipe or Unix socket path for extension-host IPC       |
-| `LAND_EXTHOST_TRANSPORT`        | Pinned to `Pipe`                                                          |
-| `MOUNTAIN_GRPC_PORT`            | [`Mountain`][Mountain] ⛰️'s [`Vine`][Vine] 🌿 port                            |
+| `LAND_EXTHOST_SOCKET`           | Deterministic named pipe or Unix socket path for extension-host IPC         |
+| `LAND_EXTHOST_TRANSPORT`        | Pinned to `Pipe`                                                            |
+| `MOUNTAIN_GRPC_PORT`            | [`Mountain`][Mountain] ⛰️'s [`Vine`][Vine] 🌿 port                          |
 | `COCOON_GRPC_PORT`              | [`Cocoon`][Cocoon] 🦋's own gRPC port                                       |
 | `VINE_AUTH_TOKEN`               | Per-session shared secret for [`Vine`][Vine] 🌿 authentication              |
-| `COCOON_WS_PORT`                | Optional WebSocket port when `TierWebSocket` is not `Disabled`            |
-| `COCOON_WS_SECRET`              | Optional WebSocket shared secret                                          |
-| `PATH`, `HOME`                  | Host paths forwarded to the child                                         |
-| `Product*`, `Tier*`, `Network*` | Forwarded configuration and tier prefixes                                 |
-| `NODE_ENV`, `TAURI_ENV_DEBUG`   | Node and Tauri environment hints                                          |
+| `COCOON_WS_PORT`                | Optional WebSocket port when `TierWebSocket` is not `Disabled`              |
+| `COCOON_WS_SECRET`              | Optional WebSocket shared secret                                            |
+| `PATH`, `HOME`                  | Host paths forwarded to the child                                           |
+| `Product*`, `Tier*`, `Network*` | Forwarded configuration and tier prefixes                                   |
+| `NODE_ENV`, `TAURI_ENV_DEBUG`   | Node and Tauri environment hints                                            |
 
 ### Health and Restart ❤️
 
-| Constant                          | Value    | Meaning                                            |
-| :-------------------------------- | :------- | :------------------------------------------------- |
-| `HealthCheckIntervalSeconds`      | `5`      | Interval between [`Cocoon`][Cocoon] 🦋 health polls  |
-| `gRPCConnectBudgetMilliseconds`   | `30_000` | Total Mountain-to-Cocoon gRPC connect budget       |
-| `gRPCConnectInitialMilliseconds`  | `200`    | Initial connect retry delay                        |
-| `gRPCConnectMaxDelayMilliseconds` | `2_000`  | Maximum connect retry delay                        |
-| `HandshakeTimeoutMilliseconds`    | `60_000` | Timeout constant for extension-host initialization |
-| `MaxRestartAttempts`              | `5`      | Crash-loop restart ceiling                         |
-| `RestartWindowSeconds`            | `300`    | Quiet window after which the restart budget resets |
+| Constant                          | Value    | Meaning                                             |
+| :-------------------------------- | :------- | :-------------------------------------------------- |
+| `HealthCheckIntervalSeconds`      | `5`      | Interval between [`Cocoon`][Cocoon] 🦋 health polls |
+| `gRPCConnectBudgetMilliseconds`   | `30_000` | Total Mountain-to-Cocoon gRPC connect budget        |
+| `gRPCConnectInitialMilliseconds`  | `200`    | Initial connect retry delay                         |
+| `gRPCConnectMaxDelayMilliseconds` | `2_000`  | Maximum connect retry delay                         |
+| `HandshakeTimeoutMilliseconds`    | `60_000` | Timeout constant for extension-host initialization  |
+| `MaxRestartAttempts`              | `5`      | Crash-loop restart ceiling                          |
+| `RestartWindowSeconds`            | `300`    | Quiet window after which the restart budget resets  |
 
 The health monitor records crash exits, applies backoff and asks the restart
 handler to respawn the sidecar. Deliberate shutdown and close suppress restart;
 a reload request clears the suppression and requests one budget-bypassing
-restart. `SweepStaleCocoon` probes the [`Cocoon`][Cocoon] 🦋 port and terminates a
-stale listener before a fresh launch.
+restart. `SweepStaleCocoon` probes the [`Cocoon`][Cocoon] 🦋 port and terminates
+a stale listener before a fresh launch.
 
 ### Post-Connect Pushes 📤
 
@@ -379,12 +379,12 @@ Failure is non-fatal: the workbench continues without [`Air`][Air] 🪁.
 `Configuration/Source/ProcessManagement/InitializationData` builds the startup
 payloads:
 
-| Builder                               | Module                                                                                                                | Consumer                                  |
-| :------------------------------------ | :-------------------------------------------------------------------------------------------------------------------- | :---------------------------------------- |
+| Builder                               | Module                                                                                                                | Consumer                                    |
+| :------------------------------------ | :-------------------------------------------------------------------------------------------------------------------- | :------------------------------------------ |
 | `ISandboxConfiguration`               | `Configuration/Source/ProcessManagement/InitializationData/Sandbox/ConstructSandboxConfiguration.rs`                  | [`Sky`][Sky] 🌌 workbench frontend          |
 | `IExtensionHostInitData`              | `Configuration/Source/ProcessManagement/InitializationData/ExtensionHost/ConstructExtensionHostInitializationData.rs` | [`Cocoon`][Cocoon] 🦋 extension host        |
 | `IConfigurationInitData`              | `Configuration/Source/ProcessManagement/InitializationData/Configuration/ConstructConfigurationInitializationData.rs` | [`Cocoon`][Cocoon] 🦋 configuration service |
-| Session, machine and install identity | `Configuration/Source/ProcessManagement/InitializationData/Identity`                                                  | Both payloads                             |
+| Session, machine and install identity | `Configuration/Source/ProcessManagement/InitializationData/Identity`                                                  | Both payloads                               |
 
 `ConstructSandboxConfiguration` builds the `ISandboxConfiguration` payload from
 the application handle and state: host paths, platform and architecture mapping,
@@ -469,7 +469,7 @@ Configuration/Source/IPC/WindServiceHandlers/Shared/Encryption/Key/Dispatch/Fn.r
 
 | Directory                                                           | Responsibility                                                                                                                                                                                                                                     |
 | :------------------------------------------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Configuration/Source/IPC/WindServiceHandlers/Dispatch/`            | Shared argument, checksum, command and [`Sky`][Sky] 🌌 dispatch helpers                                                                                                                                                                              |
+| `Configuration/Source/IPC/WindServiceHandlers/Dispatch/`            | Shared argument, checksum, command and [`Sky`][Sky] 🌌 dispatch helpers                                                                                                                                                                            |
 | `Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/`       | Invoke, model, tab, test and tier dispatch matching                                                                                                                                                                                                |
 | `Configuration/Source/IPC/WindServiceHandlers/Editor/`              | Configuration, model, output, search, storage, tree view, UI, webview, workbench and workspace handlers                                                                                                                                            |
 | `Configuration/Source/IPC/WindServiceHandlers/Entry/`               | `MountainIPCInvoke`, `MountainIPCInvokeCorrelated` and `RegisterWindIPCHandlers`                                                                                                                                                                   |
@@ -760,7 +760,8 @@ there.
 
 ## Related Documentation 📚
 
-- [README][README] - [`Mountain`][Mountain] ⛰️ documentation index and source map
+- [README][README] - [`Mountain`][Mountain] ⛰️ documentation index and source
+  map
 - [Architecture][Architecture] - System architecture and lifecycle
 - [Naming Conventions][NamingConventions] - Naming rules and source layout
 - [Common][CommonArchitecture] 🧑🏻‍🏭 - Abstract trait definitions

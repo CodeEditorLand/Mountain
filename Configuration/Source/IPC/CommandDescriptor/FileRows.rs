@@ -112,6 +112,7 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 
 				source: ArgSource::ArgumentSource::Field {
 					index: 1,
+
 					key: "recursive",
 				},
 

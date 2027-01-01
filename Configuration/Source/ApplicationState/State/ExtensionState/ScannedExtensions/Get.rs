@@ -4,6 +4,7 @@ impl ExtensionStateScannedExtensionsRow {
 	/// Gets an extension by its identifier.
 	pub fn Get(
 		&self,
+
 		identifier: &str,
 	) -> Option<ExtensionDescriptionStateDTO> {
 		self.ScannedExtensions

@@ -166,6 +166,7 @@ fn Expected_Path(Source: ArgSource::ArgumentSource) -> Vec<String> {
 /// `None` when the manual decoder accepts (coerces) the value.
 fn Expected_Manual_Error(
 	Spec: &ArgSpec::ArgumentSpec,
+
 	Bad: &Value,
 ) -> Option<String> {
 	match Spec.kind {
@@ -195,6 +196,7 @@ fn Expected_Manual_Error(
 /// `String` slot, or `None` for a row decoded by the descriptor-driven match.
 fn Remaining_Manual_Error(
 	Wire: &str,
+
 	Spec: &ArgSpec::ArgumentSpec,
 ) -> Option<String> {
 	let ArgSource::ArgumentSource::Positional(Position) = Spec.source else {

@@ -24,6 +24,7 @@
 /// Maximizes the main window and emits the maximize-changed event.
 pub fn Fn(
 	ApplicationHandle: &AppHandle,
+
 	command: &str,
 ) -> Result<Value, String> {
 	dev_log!("window", "{}", command);

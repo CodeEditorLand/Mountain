@@ -317,7 +317,9 @@ impl Reactor for NotificationProgressActor {
 
 	fn handle(
 		&mut self,
+
 		command: Self::Command,
+
 		out: &mut Outbox<Self::Event>,
 	) {
 		match command {

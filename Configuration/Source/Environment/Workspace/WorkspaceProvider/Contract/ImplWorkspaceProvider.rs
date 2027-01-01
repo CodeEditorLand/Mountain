@@ -779,6 +779,7 @@ impl Workspace::Provider::WorkspaceProviderTrait for MountainEnvironment {
 	/// fails.
 	async fn OpenFile(
 		&self,
+
 		path: PathBuf,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		dev_log!(

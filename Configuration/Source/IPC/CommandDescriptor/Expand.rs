@@ -40,6 +40,7 @@ use super::{ArgSpec, CancelPolicy, CommandDescriptor, Lane, ResultKind, Row};
 /// fixed policy.
 pub const fn Row_Of(
 	Source: &Row::CommandDescriptorRow,
+
 	Feature_Gate: &'static str,
 ) -> CommandDescriptor::CommandDescriptor {
 	CommandDescriptor::CommandDescriptor {
@@ -79,6 +80,7 @@ pub const fn Row_Of(
 /// `file:writeFile` -> `file.write`.
 pub const fn Capability_Valid_File(
 	Channel: Common::IPC::Channel::Enum,
+
 	Capability: &str,
 ) -> bool {
 	match Channel {
@@ -102,6 +104,7 @@ pub const fn Capability_Valid_File(
 /// `Channel`.
 pub const fn Capability_Valid_Domain(
 	Channel: Common::IPC::Channel::Enum,
+
 	Capability: &str,
 ) -> bool {
 	Validate::Capability_Valid(Channel, Capability)
@@ -119,6 +122,7 @@ pub const fn Capability_Valid_Domain(
 ///   argument specs.
 pub const fn Valid(
 	Rows: &[Row::CommandDescriptorRow],
+
 	File_Slice: bool,
 ) -> bool {
 	if Rows.len() == 0 {

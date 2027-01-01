@@ -7,6 +7,7 @@
 /// sidecar.
 pub(crate) fn Fn(
 	WasTrusted: bool,
+
 	Trusted: bool,
 ) -> Vec<(String, serde_json::Value)> {
 	let mut Rows: Vec<(String, serde_json::Value)> = Vec::new();

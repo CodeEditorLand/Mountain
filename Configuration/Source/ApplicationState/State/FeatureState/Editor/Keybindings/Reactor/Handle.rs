@@ -138,6 +138,7 @@ impl Handle {
 	/// commands).
 	pub(crate) async fn RemoveKeybindingsBySource(
 		&self,
+
 		Source: &str,
 	) -> usize {
 		let Source = Source.to_owned();

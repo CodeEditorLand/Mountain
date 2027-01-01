@@ -107,8 +107,11 @@ pub async fn Fn(Arguments: Vec<Value>) -> Result<Value, String> {
 		// the synchronous cleanup command to the owning actor.
 		let mut Pending = Guard::ContractGuardRow {
 			ExtensionID,
+
 			RequestID,
+
 			Actor,
+
 			Armed: true,
 		};
 

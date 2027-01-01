@@ -66,7 +66,9 @@ impl Layers {
 	/// already merged base (the read path: global base + folder + memory).
 	pub(crate) fn Overlay(
 		Base: &Value,
+
 		Folder: &Value,
+
 		Memory: &Value,
 	) -> Value {
 		let mut Merged = match Base {

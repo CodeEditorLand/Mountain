@@ -111,6 +111,7 @@ async fn Apply(ApplicationHandle: AppHandle, State: Arc<MenuState>) {
 /// `set_menu` fails; the scheduling flag is cleared so a later update retries.
 pub fn Fn(
 	ApplicationHandle: &AppHandle,
+
 	State: &Arc<MenuState>,
 ) -> Result<bool, String> {
 	let (Generation, _Window_ID, Data, Native_Tabs) = State.Snapshot();

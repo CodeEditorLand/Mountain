@@ -263,7 +263,9 @@ fn Expected_Set(Base: &std::path::Path) -> BBTreeSet<String> {
 /// Add the destination(s) one source path maps to under `Prefix`.
 fn Add(
 	Expected: &mut BBTreeSet<String>,
+
 	Source: &std::path::Path,
+
 	Prefix: &str,
 ) {
 	let Ok(Meta) = std::fs::symlink_metadata(Source) else {

@@ -48,6 +48,7 @@ pub type DebugDebugConfigurationProviderRegistration =
 /// capability flags.
 pub fn New(
 	ProviderHandle: u32,
+
 	SideCarIdentifier: String,
 ) -> DebugDebugConfigurationProviderRegistration {
 	DebugDebugConfigurationProviderRegistration::From_Body(

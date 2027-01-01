@@ -104,6 +104,7 @@ impl Progress::WorkbenchProgress for MountainEnvironment {
 	/// Removes the stored progress report and closes it in Sky.
 	async fn EndProgress(
 		&self,
+
 		Handle: u32,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		let Removed = crate::MainThreadWrite!(

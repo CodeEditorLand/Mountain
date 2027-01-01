@@ -50,6 +50,7 @@
 /// without the native menu owner.
 pub fn Fn(
 	ApplicationHandle: &AppHandle,
+
 	Arguments: &[Value],
 ) -> Result<(), String> {
 	let (Window_Value, Payload, Options) = match Arguments {

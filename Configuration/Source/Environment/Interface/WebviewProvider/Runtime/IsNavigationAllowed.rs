@@ -5,7 +5,9 @@
 /// custom protocols.
 pub(crate) fn Fn(
 	Webviews: &WebviewState,
+
 	Handle: &str,
+
 	URL: &url::Url,
 ) -> bool {
 	let CustomProtocols = Webviews

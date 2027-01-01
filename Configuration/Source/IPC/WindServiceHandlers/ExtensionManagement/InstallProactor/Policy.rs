@@ -43,6 +43,7 @@ impl Policy {
 	pub(crate) fn From_Config(config: &Configuration) -> Self {
 		Self {
 			max_attempts: config.max_attempts.max(1),
+
 			backoff: config.backoff,
 		}
 	}

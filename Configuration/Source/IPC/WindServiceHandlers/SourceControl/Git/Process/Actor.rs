@@ -350,8 +350,11 @@ impl GitProcessActor {
 	/// took ownership, releasing its slot.
 	fn Abandon(
 		&mut self,
+
 		Token: u64,
+
 		Generation: u64,
+
 		out: &mut Outbox<Event>,
 	) {
 		self.Entries.remove(&Token);
@@ -521,7 +524,9 @@ impl Reactor for GitProcessActor {
 
 	fn handle(
 		&mut self,
+
 		command: Self::Command,
+
 		out: &mut Outbox<Self::Event>,
 	) {
 		match command {

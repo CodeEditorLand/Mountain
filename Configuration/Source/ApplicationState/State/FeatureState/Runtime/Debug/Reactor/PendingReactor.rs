@@ -41,7 +41,9 @@ impl PendingReactor {
 	) -> Self {
 		Self {
 			Pending: BBTreeMap::new(),
+
 			NextSeq: Initial.NextDAPSeq,
+
 			Snapshot,
 		}
 	}
@@ -66,7 +68,9 @@ impl Reactor for PendingReactor {
 
 	fn handle(
 		&mut self,
+
 		command: Self::Command,
+
 		_out: &mut Outbox<Self::Event>,
 	) {
 		match command {

@@ -49,7 +49,9 @@ impl Reactor for WorkingCopyReactor {
 
 	fn handle(
 		&mut self,
+
 		command: Self::Command,
+
 		_out: &mut Outbox<Self::Event>,
 	) {
 		match command {

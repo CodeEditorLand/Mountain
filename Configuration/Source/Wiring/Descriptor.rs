@@ -122,38 +122,52 @@ pub const NAME_GATE: &str = "Surface_Generated";
 pub const NODES: &[NodeFields] = &[
 	NodeFields {
 		ID: "Tile",
+
 		Kind: NodeKind::Enum::Invocation,
+
 		Name: NAME_TILE,
 	},
 	NodeFields {
 		ID: "Family",
+
 		Kind: NodeKind::Enum::Operation,
+
 		Name: NAME_FAMILY,
 	},
 	NodeFields {
 		ID: "Dispatcher",
+
 		Kind: NodeKind::Enum::Operation,
+
 		Name: NAME_DISPATCH,
 	},
 	NodeFields { ID: "Gaps", Kind: NodeKind::Enum::Binding, Name: NAME_GAPS },
 	NodeFields {
 		ID: "Handlers",
+
 		Kind: NodeKind::Enum::Binding,
+
 		Name: NAME_HANDLERS,
 	},
 	NodeFields {
 		ID: "Methods",
+
 		Kind: NodeKind::Enum::Binding,
+
 		Name: NAME_METHODS,
 	},
 	NodeFields {
 		ID: "Dispatch",
+
 		Kind: NodeKind::Enum::Binding,
+
 		Name: NAME_DISPATCH_TABLE,
 	},
 	NodeFields {
 		ID: "Contract",
+
 		Kind: NodeKind::Enum::Capability,
+
 		Name: NAME_CONTRACT,
 	},
 	NodeFields { ID: "Gate", Kind: NodeKind::Enum::Guard, Name: NAME_GATE },
@@ -164,64 +178,88 @@ pub const EDGES: &[EdgeFields] = &[
 	EdgeFields { From: NAME_TILE, To: NAME_FAMILY, Kind: EdgeKind::Enum::Uses },
 	EdgeFields {
 		From: NAME_FAMILY,
+
 		To: NAME_DISPATCH,
+
 		Kind: EdgeKind::Enum::Uses,
 	},
 	EdgeFields {
 		From: NAME_TILE,
+
 		To: NAME_CONTRACT,
+
 		Kind: EdgeKind::Enum::Binds,
 	},
 	EdgeFields {
 		From: NAME_DISPATCH,
+
 		To: NAME_GAPS,
+
 		Kind: EdgeKind::Enum::Requires,
 	},
 	EdgeFields {
 		From: NAME_DISPATCH,
+
 		To: NAME_HANDLERS,
+
 		Kind: EdgeKind::Enum::Requires,
 	},
 	EdgeFields {
 		From: NAME_DISPATCH,
+
 		To: NAME_METHODS,
+
 		Kind: EdgeKind::Enum::Requires,
 	},
 	EdgeFields {
 		From: NAME_DISPATCH,
+
 		To: NAME_DISPATCH_TABLE,
+
 		Kind: EdgeKind::Enum::Requires,
 	},
 	EdgeFields { From: NAME_GATE, To: NAME_TILE, Kind: EdgeKind::Enum::Guards },
 	EdgeFields {
 		From: NAME_GATE,
+
 		To: NAME_FAMILY,
+
 		Kind: EdgeKind::Enum::Guards,
 	},
 	EdgeFields {
 		From: NAME_GATE,
+
 		To: NAME_DISPATCH,
+
 		Kind: EdgeKind::Enum::Guards,
 	},
 	EdgeFields { From: NAME_GATE, To: NAME_GAPS, Kind: EdgeKind::Enum::Guards },
 	EdgeFields {
 		From: NAME_GATE,
+
 		To: NAME_HANDLERS,
+
 		Kind: EdgeKind::Enum::Guards,
 	},
 	EdgeFields {
 		From: NAME_GATE,
+
 		To: NAME_METHODS,
+
 		Kind: EdgeKind::Enum::Guards,
 	},
 	EdgeFields {
 		From: NAME_GATE,
+
 		To: NAME_DISPATCH_TABLE,
+
 		Kind: EdgeKind::Enum::Guards,
 	},
 	EdgeFields {
 		From: NAME_GATE,
+
 		To: NAME_CONTRACT,
+
 		Kind: EdgeKind::Enum::Guards,
 	},
 ];

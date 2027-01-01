@@ -268,7 +268,9 @@ impl Drop for Trace {
 /// Time one stage when tracing is enabled; otherwise run it directly.
 fn Timed<T>(
 	Trace: &mut Trace,
+
 	Name: &'static str,
+
 	Run: impl FnOnce() -> T,
 ) -> T {
 	if !Trace.Enabled {

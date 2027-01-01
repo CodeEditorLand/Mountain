@@ -463,6 +463,7 @@ fn Column<'a>(
 
 fn Text_Column(
 	Row: &Store::Derived::Row::DerivedRowType,
+
 	Name: &str,
 ) -> String {
 	match Column(Row, Name) {
@@ -476,6 +477,7 @@ fn Text_Column(
 
 fn Unsigned_Column(
 	Row: &Store::Derived::Row::DerivedRowType,
+
 	Name: &str,
 ) -> u64 {
 	match Column(Row, Name) {
@@ -499,6 +501,7 @@ fn Flag_Column(Row: &Store::Derived::Row::DerivedRowType, Name: &str) -> bool {
 
 fn List_Column(
 	Row: &Store::Derived::Row::DerivedRowType,
+
 	Name: &str,
 ) -> Vec<String> {
 	match Column(Row, Name) {

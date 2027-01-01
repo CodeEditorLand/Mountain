@@ -27,7 +27,9 @@ impl Failure {
 	/// Build a failure record from a command, static reason and error length.
 	pub fn New(
 		command: String,
+
 		reason: &'static str,
+
 		error_bytes: usize,
 	) -> Self {
 		Self { command, reason, error_bytes }

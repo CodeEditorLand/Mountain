@@ -129,7 +129,9 @@ impl Configuration {
 	/// Return a copy with a bounded outer prepare attempt policy.
 	pub fn With_Attempts(
 		mut self,
+
 		max_attempts: u32,
+
 		backoff: Duration,
 	) -> Self {
 		self.max_attempts = max_attempts;

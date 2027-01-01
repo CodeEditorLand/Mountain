@@ -10,6 +10,7 @@
 /// when the digests differ.
 pub fn Fn(
 	Path: &Path,
+
 	Expected: &str,
 ) -> Result<(), InstallError::ContractInstallError> {
 	let Expected = Expected.trim();

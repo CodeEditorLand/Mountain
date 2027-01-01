@@ -341,7 +341,9 @@ fn FindUntil(Source: &str, From: usize, Needle: &str) -> Option<usize> {
 /// already-lowercase `Needle` at or after `From`.
 fn FindIgnoreASCIICase(
 	Source: &str,
+
 	From: usize,
+
 	Needle: &str,
 ) -> Option<usize> {
 	Source

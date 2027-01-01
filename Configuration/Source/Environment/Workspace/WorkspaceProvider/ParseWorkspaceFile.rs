@@ -35,6 +35,7 @@ pub struct WorkspaceProviderParseWorkspaceFile {
 /// Parses one `.code-workspace` document and resolves its folders.
 pub fn Fn(
 	Contents: &str,
+
 	ConfigurationPath: &Path,
 ) -> Option<WorkspaceProviderParseWorkspaceFile> {
 	let Document: Value = serde_json::from_str(Contents).ok()?;

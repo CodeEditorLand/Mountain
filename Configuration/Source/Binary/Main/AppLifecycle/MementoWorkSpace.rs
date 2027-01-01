@@ -330,6 +330,7 @@ pub fn Boot(
 /// handle when its actor has not started yet.
 async fn Install(
 	app_state: &ApplicationState,
+
 	Loaded: BBTreeMap<String, Value>,
 ) {
 	#[cfg(not(feature = "ReactorMementos"))]

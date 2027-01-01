@@ -55,7 +55,9 @@ pub fn Fn(ApplicationHandle: &AppHandle, Event: &MenuEvent) {
 	match Invocation {
 		MenuInvocationRow::Command {
 			ID,
+
 			Native_Tabs_Role,
+
 			User_Settings_Label: _,
 		} => {
 			if let Some(Role) = Native_Tabs_Role {
@@ -149,6 +151,7 @@ fn Relay_Command(_ApplicationHandle: &AppHandle, ID: &str, _Args: Value) {
 /// command relayed right after applies the tab action.
 fn Apply_Native_Tabs_Role(
 	ApplicationHandle: &AppHandle,
+
 	Role: Native_Tabs_Role,
 ) {
 	dev_log!(

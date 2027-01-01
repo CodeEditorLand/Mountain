@@ -298,6 +298,7 @@ pub fn Fn(Method: &str, Params: Value, Service: &CocoonCocoonService) -> bool {
 #[cfg(feature = "ReactorTasks")]
 pub(crate) async fn RegisterTaskProvider(
 	Params: Value,
+
 	Service: &CocoonCocoonService,
 ) {
 	let TaskType = M!(Params |> Key("type") |> Texted |> Or("") |> Genic);

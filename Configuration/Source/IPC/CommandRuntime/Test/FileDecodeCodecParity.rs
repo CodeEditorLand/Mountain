@@ -157,6 +157,7 @@ fn Paths(Command: &Command::File::Enum) -> Vec<String> {
 /// `None` when the manual decoder accepts (coerces) the value.
 fn Expected_Invalid_Error(
 	Spec: &ArgSpec::ArgumentSpec,
+
 	Bad: &Value,
 ) -> Option<String> {
 	match Spec.kind {

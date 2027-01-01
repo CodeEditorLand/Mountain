@@ -11,6 +11,7 @@ impl StateConfigurationState {
 	#[cfg(not(feature = "ReactorMementos"))]
 	pub fn SetGlobalMemento(
 		&self,
+
 		storage: BBTreeMap<String, serde_json::Value>,
 	) {
 		let Count = storage.len();

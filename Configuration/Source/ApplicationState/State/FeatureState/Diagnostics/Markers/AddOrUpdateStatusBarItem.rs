@@ -21,7 +21,9 @@ impl MarkerState {
 	/// published.
 	pub async fn AddOrUpdateStatusBarItem(
 		&self,
+
 		id: String,
+
 		item: StatusBarDTORow,
 	) {
 		self.Handle.AddOrUpdateStatusBarItem(id, item).await;

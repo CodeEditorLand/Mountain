@@ -21,7 +21,9 @@
 /// Lists the installed user extension lines.
 pub fn Fn(
 	Root: &Path,
+
 	ShowVersions: bool,
+
 	Category: Option<&str>,
 ) -> Result<Vec<String>, String> {
 	let Rows = super::Scan::Fn(Root);

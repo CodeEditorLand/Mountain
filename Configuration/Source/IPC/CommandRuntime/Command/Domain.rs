@@ -51,6 +51,7 @@ pub enum Enum {
 	/// one key plus optional overrides.
 	ConfigurationInspect {
 		key: serde_json::Value,
+
 		overrides: serde_json::Value,
 	},
 
@@ -141,7 +142,9 @@ pub enum Enum {
 	/// existing dynamic entry for the same command) and return `null`.
 	KeybindingAdd {
 		command_id: String,
+
 		keybinding: String,
+
 		when: Option<String>,
 	},
 

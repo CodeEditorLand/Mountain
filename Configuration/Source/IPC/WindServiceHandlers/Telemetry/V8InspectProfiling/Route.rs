@@ -3,6 +3,7 @@
 /// Dispatches one `v8InspectProfiling:*` command, or `None` when unknown.
 pub fn Fn(
 	Command: &str,
+
 	_Arguments: &[Value],
 ) -> Option<Result<Value, String>> {
 	match Command {

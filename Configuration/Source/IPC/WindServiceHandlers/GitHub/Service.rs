@@ -421,6 +421,7 @@ fn PolicyValidate(Request: &Value) -> Result<(), GatewayError> {
 /// credentialed target is `authorization`.
 fn ManualRedirectTarget(
 	Location: Option<&str>,
+
 	RequestUrl: &str,
 ) -> Result<String, (String, &'static str)> {
 	let Some(Location) = Location.filter(|Each| !Each.trim().is_empty()) else {
@@ -463,6 +464,7 @@ fn ManualRedirectTarget(
 /// `None` so the caller answers `responseTooLarge` instead of a truncated body.
 async fn BoundedBody(
 	Response: reqwest::Response,
+
 	Maximum: u64,
 ) -> Result<Option<String>, String> {
 	let mut Buffer: Vec<u8> = Vec::new();
@@ -495,8 +497,11 @@ async fn BoundedBody(
 /// `x-ratelimit-remaining: 0` with the `x-ratelimit-reset` epoch second.
 fn RateLimitCooldown(
 	RetryAfterSeconds: Option<u64>,
+
 	Remaining: Option<&str>,
+
 	Reset: Option<&str>,
+
 	NowMs: f64,
 ) -> Option<f64> {
 	if let Some(Seconds) = RetryAfterSeconds {
@@ -1516,6 +1521,7 @@ async fn RootSend(Settings: Ship, Flag: &Arc<AtomicBool>) -> Value {
 /// failures.
 async fn Ship(
 	Settings: &Ship,
+
 	Flag: &Arc<AtomicBool>,
 ) -> Result<reqwest::Response, Value> {
 	if Flag.load(Ordering::Relaxed) {
@@ -1722,7 +1728,9 @@ fn NextLinkOf(Link: &str) -> Option<String> {
 /// Resolves the API-relative next page path from a Link header.
 fn NextPagePath(
 	ApiBase: &str,
+
 	_ResponseUrl: &str,
+
 	Link: Option<&str>,
 ) -> Option<Option<String>> {
 	let Link = Link?;

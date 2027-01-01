@@ -20,7 +20,9 @@
 /// Registers a language feature provider with the Cocoon service.
 pub fn Fn(
 	Params: Value,
+
 	Service: &CocoonCocoonService,
+
 	ProvType: ProviderType::DTOProviderType,
 ) {
 	let Options = match &Params {

@@ -29,6 +29,7 @@
 /// cache.
 pub(crate) async fn Fn(
 	SideCarID: &str,
+
 	Environment: &Arc<MountainEnvironment>,
 ) {
 	const PanelStateKey: &str = "__webview_panel_state__";

@@ -8,6 +8,7 @@ impl SurfaceTreeViewStateDTO {
 	/// Returns an error when `Description` exceeds 512 bytes.
 	pub fn SetDescription(
 		&mut self,
+
 		Description: String,
 	) -> Result<(), String> {
 		if Description.len() > MaxDescriptionLength {

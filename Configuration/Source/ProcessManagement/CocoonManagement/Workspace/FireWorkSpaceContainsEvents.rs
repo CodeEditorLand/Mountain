@@ -22,6 +22,7 @@
 /// folders to the Cocoon sidecar.
 pub(crate) async fn Fn(
 	SideCarID: &str,
+
 	Environment: &Arc<MountainEnvironment>,
 ) {
 	// Collect every `workspaceContains:<pattern>` activation event from the

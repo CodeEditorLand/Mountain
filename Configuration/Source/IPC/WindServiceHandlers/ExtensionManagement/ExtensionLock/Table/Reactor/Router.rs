@@ -91,7 +91,9 @@ impl ReactorActor for RouterReactor {
 
 	fn handle(
 		&mut self,
+
 		Command: Self::Command,
+
 		_Out: &mut Outbox<Self::Event>,
 	) {
 		self.Apply(Command);

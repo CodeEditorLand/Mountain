@@ -94,8 +94,8 @@ at `Configuration/Source/Main.rs`. The source tree lives under
   [`Rest`][Rest] ⛱️; the Child, Worker and Stdio hosting variants remain
   available for opt-in configurations. On the default path it self-handshakes
   over `RPCProtocol` (`Ready` -> `IExtensionHostInitData` -> `Initialized`).
-  [`Mountain`][Mountain] ⛰️ connects as `cocoon-main` to `127.0.0.1:50052` with a
-  30-second connect budget, then pushes the telemetry level, language ids,
+  [`Mountain`][Mountain] ⛰️ connects as `cocoon-main` to `127.0.0.1:50052` with
+  a 30-second connect budget, then pushes the telemetry level, language ids,
   default terminal profile and status-bar entries across the handshake window. A
   health monitor polls every 5 seconds and restarts on crash within a budget of
   5 attempts per 300 seconds.
@@ -106,8 +106,8 @@ at `Configuration/Source/Main.rs`. The source tree lives under
   carries `Pipe`, `Emit`, `Capture`, `Trace` and `Record`; the checked-in file
   sets `Pipe=http://127.0.0.1:4318`, `Emit=false`, `Capture=false`, `Trace=`
   (empty) and `Record=0`. Code fallback defaults are `Emit=true`, `Capture=true`
-  and `Trace=all`. `Record` gates [`Mountain`][Mountain] ⛰️'s session dev-log file
-  sink, not an OTLP payload mirror. Build constants live under
+  and `Trace=all`. `Record` gates [`Mountain`][Mountain] ⛰️'s session dev-log
+  file sink, not an OTLP payload mirror. Build constants live under
   `Configuration/Source/Binary/Build/Support/Telemetry`; emission lives in
   `Diagnostics`, `Configuration/Source/IPC/DevLog/EmitOTLPSpan.rs` and
   `Configuration/Source/RPC/Service/Telemetry`; span timestamps are Unix-epoch
@@ -165,7 +165,7 @@ at `Configuration/Source/Main.rs`. The source tree lives under
 | `Configuration/Source/Surface.rs`               | Derived-table store and walker over `Configuration/Generated/Rest/`                                                                                                                                   |
 | `Configuration/Source/Tile.rs`                  | Manual tile registry and evidence checks                                                                                                                                                              |
 | `Configuration/Source/TileSet.rs`               | Surface layer rows and precedence lookup                                                                                                                                                              |
-| `Configuration/Source/FactTable.rs`             | Generic row sets over generated [`Rest`][Rest] ⛱️ tables                                                                                                                                                |
+| `Configuration/Source/FactTable.rs`             | Generic row sets over generated [`Rest`][Rest] ⛱️ tables                                                                                                                                              |
 | `Configuration/Source/Path.rs`                  | Surface path roots and manual source/tile-id mapping                                                                                                                                                  |
 | `Configuration/Source/Relay.rs`                 | Generic `Passthrough` relay tile                                                                                                                                                                      |
 | `Configuration/Source/Wiring.rs`                | Mountain-local `$executeCommand` wiring graph declaration                                                                                                                                             |
@@ -221,11 +221,11 @@ at `Configuration/Source/Main.rs`. The source tree lives under
 
 ## Documentation Index 📚
 
-| Document                                  | Contents                                                                                                                                                                                                                |
-| :---------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Architecture.md][Architecture]           | Overview, lifecycle, module map, state, providers, Tauri commands, [`Vine`][Vine] 🌿, sidecars, IPC, telemetry, extension management and shim compatibility                                                               |
+| Document                                  | Contents                                                                                                                                                                                                                      |
+| :---------------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Architecture.md][Architecture]           | Overview, lifecycle, module map, state, providers, Tauri commands, [`Vine`][Vine] 🌿, sidecars, IPC, telemetry, extension management and shim compatibility                                                                   |
 | [DeepDive.md][DeepDive]                   | Runtime and dispatch, state persistence, [`Vine`][Vine] 🌿 details, [`Cocoon`][Cocoon] 🦋 and [`Air`][Air] 🪁, initialization data, IPC handlers, encryption, extension cache, telemetry, security and development guidelines |
-| [NamingConventions.md][NamingConventions] | PascalCase patterns, leaf item names, provider and DTO naming, handler naming, module layout, exceptions and checks                                                                                                     |
+| [NamingConventions.md][NamingConventions] | PascalCase patterns, leaf item names, provider and DTO naming, handler naming, module layout, exceptions and checks                                                                                                           |
 
 ---
 

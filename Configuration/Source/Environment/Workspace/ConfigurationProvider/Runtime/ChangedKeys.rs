@@ -41,7 +41,9 @@ fn Flatten(Value_: &Value) -> BBTreeMap<String, String> {
 /// Inserts every leaf of `Value_` under its dotted path.
 fn FlattenInto(
 	Value_: &Value,
+
 	Prefix: &str,
+
 	Out: &mut BBTreeMap<String, String>,
 ) {
 	match Value_ {

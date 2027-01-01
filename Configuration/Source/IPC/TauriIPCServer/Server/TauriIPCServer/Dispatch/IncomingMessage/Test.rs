@@ -35,7 +35,9 @@ mod SharedPayload {
 
 	fn register(
 		listeners: &Listeners,
+
 		channel: &str,
+
 		callback: ListenerCallback,
 	) {
 		let _ = listeners.update_or_insert(
@@ -426,7 +428,9 @@ mod DefaultPath {
 
 	fn register(
 		listeners: &Listeners,
+
 		channel: &str,
+
 		callback: ListenerCallback,
 	) {
 		let _ = listeners.update_or_insert(

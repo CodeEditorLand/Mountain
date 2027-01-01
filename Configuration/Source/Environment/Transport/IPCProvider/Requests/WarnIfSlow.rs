@@ -3,7 +3,9 @@
 /// Logs a slow-request warning when `ElapsedMilliseconds` is at least 250.
 pub(crate) fn Fn(
 	SideCarIdentifier: &str,
+
 	Method: &str,
+
 	ElapsedMilliseconds: u64,
 ) {
 	if ElapsedMilliseconds >= 250 {

@@ -14,7 +14,9 @@
 /// issued from the parent `AuthenticationProvider.rs` and are not touched here.
 pub(crate) async fn Fn(
 	ProviderID: &str,
+
 	Added: Vec<Value>,
+
 	Removed: Vec<Value>,
 ) {
 	let Payload = json!({

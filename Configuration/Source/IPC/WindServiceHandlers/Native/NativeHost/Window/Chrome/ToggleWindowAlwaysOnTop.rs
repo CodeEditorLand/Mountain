@@ -20,6 +20,7 @@
 /// Always returns `Ok` with the new boolean.
 pub fn Fn(
 	ApplicationHandle: &AppHandle,
+
 	command: &str,
 ) -> Result<Value, String> {
 	dev_log!("window", "{}", command);

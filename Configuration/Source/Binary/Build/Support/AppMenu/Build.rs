@@ -547,9 +547,13 @@ fn Build_Item(
 
 		MenubarItem::Recent {
 			ID,
+
 			Label: Menu_Label,
+
 			URI,
+
 			Remote_Authority,
+
 			Enabled,
 		} => {
 			*Sequence += 1;

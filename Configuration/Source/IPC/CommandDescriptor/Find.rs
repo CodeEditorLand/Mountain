@@ -31,6 +31,7 @@ pub fn Fn(Wire: &str) -> Option<&'static CommandDescriptor::CommandDescriptor> {
 /// Binary-searches one sorted descriptor slice by wire.
 fn Find_In(
 	Descriptors: &'static [CommandDescriptor::CommandDescriptor],
+
 	Wire: &str,
 ) -> Option<&'static CommandDescriptor::CommandDescriptor> {
 	Descriptors

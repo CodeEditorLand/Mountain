@@ -3,6 +3,7 @@
 /// Dispatches one `keyboardLayout:*` command, or `None` for an unknown command.
 pub fn Fn(
 	Command: &str,
+
 	_Arguments: &[Value],
 ) -> Option<Result<Value, String>> {
 	if Command == "keyboardLayout:setWaylandKeymapDefault" {

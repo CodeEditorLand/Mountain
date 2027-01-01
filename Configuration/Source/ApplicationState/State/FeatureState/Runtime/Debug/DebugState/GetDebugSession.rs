@@ -5,6 +5,7 @@ impl DebugDebugStateRow {
 	/// Resolves an active session by id, returning a clone of the entry.
 	pub fn GetDebugSession(
 		&self,
+
 		SessionID: &str,
 	) -> Option<DebugSessionEntry> {
 		self.DebugSessions.read(SessionID, |_, Session| Session.clone())
@@ -16,6 +17,7 @@ impl DebugDebugStateRow {
 	/// Resolves an active session by id, returning a clone of the entry.
 	pub fn GetDebugSession(
 		&self,
+
 		SessionID: &str,
 	) -> Option<DebugSessionEntry> {
 		self.Sessions

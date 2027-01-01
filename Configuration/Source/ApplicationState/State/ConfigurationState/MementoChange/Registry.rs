@@ -507,8 +507,11 @@ impl MementoChangeRegistryRow {
 	/// `Kind: ClearAll` is published when the scope had entries.
 	pub fn RecordClearAll(
 		&self,
+
 		Scope: Scope,
+
 		External: bool,
+
 		HadEntries: bool,
 	) {
 		if self.ClearTargets(Scope) {

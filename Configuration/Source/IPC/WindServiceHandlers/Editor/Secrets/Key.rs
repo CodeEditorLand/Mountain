@@ -24,6 +24,7 @@ pub(crate) fn Extension(ExtensionIdentifier: &str, Key: &str) -> String {
 /// `ExtensionIdentifier`.
 pub(crate) fn ExtensionKeys(
 	Keys: Vec<String>,
+
 	ExtensionIdentifier: &str,
 ) -> Vec<String> {
 	Keys.into_iter()

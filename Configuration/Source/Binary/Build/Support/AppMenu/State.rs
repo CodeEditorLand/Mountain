@@ -123,6 +123,7 @@ impl MenuState {
 	/// `ApplicationState`, or `Cache::None` when no state is managed.
 	pub fn Set_ApplicationState(
 		&self,
+
 		ApplicationState: Option<Arc<ApplicationState>>,
 	) {
 		let mut Inner =
@@ -302,6 +303,7 @@ impl Cache {
 	/// Reads the stored template JSON.
 	fn Load(
 		&self,
+
 		ApplicationState: Option<&Arc<ApplicationState>>,
 	) -> Option<Value> {
 		match self {
@@ -316,7 +318,9 @@ impl Cache {
 	/// Stores the template JSON; a no-op without a cache.
 	fn Store(
 		&self,
+
 		ApplicationState: Option<&Arc<ApplicationState>>,
+
 		Value: Value,
 	) {
 		match self {

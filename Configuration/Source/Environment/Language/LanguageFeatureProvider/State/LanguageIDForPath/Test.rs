@@ -33,7 +33,9 @@ fn Extension(
 #[cfg(feature = "ReactorExtensionState")]
 async fn Add(
 	State: &ScannedExtensions,
+
 	ID: &str,
+
 	Languages: serde_json::Value,
 ) {
 	State.AddOrUpdate(ID.to_string(), Extension(ID, Languages)).await;
@@ -43,7 +45,9 @@ async fn Add(
 #[cfg(not(feature = "ReactorExtensionState"))]
 async fn Add(
 	State: &ScannedExtensions,
+
 	ID: &str,
+
 	Languages: serde_json::Value,
 ) {
 	State.AddOrUpdate(ID.to_string(), Extension(ID, Languages));

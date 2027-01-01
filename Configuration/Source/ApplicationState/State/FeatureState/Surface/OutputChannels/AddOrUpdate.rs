@@ -19,7 +19,9 @@ impl SurfaceOutputChannels {
 	#[cfg(feature = "ReactorOutput")]
 	pub async fn AddOrUpdate(
 		&self,
+
 		id: String,
+
 		channel: OutputChannelStateDTO,
 	) {
 		self.OutputChannels.AddOrUpdate(id, channel).await;

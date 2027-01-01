@@ -24,6 +24,7 @@ pub fn Payload(CommandIdentifier: &str) -> Value {
 /// Mirrors one unregistered command identifier to the renderer workbench.
 pub fn Fn<R: Runtime>(
 	ApplicationHandle: &AppHandle<R>,
+
 	CommandIdentifier: &str,
 ) {
 	if CommandIdentifier.is_empty() {

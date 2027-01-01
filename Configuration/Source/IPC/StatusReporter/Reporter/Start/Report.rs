@@ -23,6 +23,7 @@
 /// Never returns `Err`; the `Result` matches the Tauri command call shape.
 pub(crate) async fn Fn(
 	Reporter: &StatusReporterReporter,
+
 	Interval: u64,
 ) -> Result<(), String> {
 	dev_log!(

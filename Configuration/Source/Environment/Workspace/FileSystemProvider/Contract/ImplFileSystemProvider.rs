@@ -80,6 +80,7 @@ impl FileSystem::Provider::ContractProviderTrait for MountainEnvironment {
 	/// Reads the resource at `URI`, bridging non-`file` schemes.
 	async fn ReadFile(
 		&self,
+
 		URI: Url,
 	) -> Result<Vec<u8>, Error_Common::ErrorCommon> {
 		if URI.scheme() == "file" {
@@ -138,6 +139,7 @@ impl FileSystem::Provider::ContractProviderTrait for MountainEnvironment {
 	/// Returns metadata for `URI`, bridging non-`file` schemes.
 	async fn Stat(
 		&self,
+
 		URI: Url,
 	) -> Result<Stat::DTOStat, Error_Common::ErrorCommon> {
 		if URI.scheme() == "file" {
@@ -185,6 +187,7 @@ impl FileSystem::Provider::ContractProviderTrait for MountainEnvironment {
 	/// Creates the directory at `URI`, creating ancestors.
 	async fn CreateDirectory(
 		&self,
+
 		URI: Url,
 	) -> Result<(), Error_Common::ErrorCommon> {
 		if URI.scheme() == "file" {
