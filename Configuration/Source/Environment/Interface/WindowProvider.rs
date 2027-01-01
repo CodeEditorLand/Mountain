@@ -103,6 +103,12 @@
 //!   nothing; editor, tab, theme and terminal events are delivered out-of-band
 //!   through `sky://window/*`/`sky://terminal/*` channels and Cocoon `$accept*`
 //!   notifications.
+//! - Share registration is bookkeeping only: `MainThreadShare` and the ext-host
+//!   `$provideShare` callback are owned by the stock workbench on the native
+//!   route, Rest's telemetry-consent rewrite forces
+//!   `workbench.experimental.share.enabled` off, and no Land share channel or
+//!   Sky flow calls a provider; `RegisterShareProvider`/`GetShareProviders`
+//!   never issue a reverse `$provideShare` call.
 
 #[async_trait]
 impl Window::SurfaceWindow for MountainEnvironment {

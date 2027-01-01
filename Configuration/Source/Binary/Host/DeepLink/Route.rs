@@ -17,6 +17,11 @@
 //!     emits `sky://command/execute` for `workbench.action.url.openUrl` with
 //!     `[uri]`; the workbench's URL service dispatches to registered extension
 //!     URI handlers (`ExtHostURLs` / `registerUriHandler`).
+//!   - `Target::Goto` emits `_workbench.open` with the file URI components and
+//!     a selection for the requested line/character; `Target::Diff` emits
+//!     `_workbench.diff` for the two files; `Target::Merge` emits
+//!     `_open.mergeEditor` with the four merge paths; `Target::Command` emits
+//!     the workbench command identifier with its JSON arguments.
 //! - Under `ReactorWorkspaceState` `Fn` is an `async fn` because a directory
 //!   target awaits the workspace reactor write through `EmitDirectory`; the
 //!   default mode signature is synchronous.
@@ -56,6 +61,18 @@ pub mod EmitCommand;
 /// Emit one `sky://` event on the `main` webview.
 pub mod EmitEvent;
 
+/// Emit a goto target as `_workbench.open` with a line/character selection.
+pub mod EmitGoto;
+
+/// Emit a diff target as `_workbench.diff`.
+pub mod EmitDiff;
+
+/// Emit a merge target as `_open.mergeEditor`.
+pub mod EmitMerge;
+
+/// Emit a CLI workbench command invocation.
+pub mod EmitInvocation;
+
 /// Routes one target to the workbench over existing `sky://` channels and
 /// workspace state.
 #[cfg(not(feature = "ReactorWorkspaceState"))]
@@ -70,6 +87,14 @@ pub fn Fn(
 		Target::Path(Path) => EmitPath::Fn(AppHandle, AppState, Path),
 
 		Target::URI(URI) => EmitURI::Fn(AppHandle, AppState, URI),
+
+		Target::Goto(Row) => EmitGoto::Fn(AppHandle, Row),
+
+		Target::Diff(Paths) => EmitDiff::Fn(AppHandle, Paths),
+
+		Target::Merge(Paths) => EmitMerge::Fn(AppHandle, Paths),
+
+		Target::Command(Row) => EmitInvocation::Fn(AppHandle, Row),
 	}
 }
 
@@ -90,6 +115,14 @@ pub async fn Fn(
 		Target::Path(Path) => EmitPath::Fn(AppHandle, AppState, Path).await,
 
 		Target::URI(URI) => EmitURI::Fn(AppHandle, AppState, URI).await,
+
+		Target::Goto(Row) => EmitGoto::Fn(AppHandle, Row),
+
+		Target::Diff(Paths) => EmitDiff::Fn(AppHandle, Paths),
+
+		Target::Merge(Paths) => EmitMerge::Fn(AppHandle, Paths),
+
+		Target::Command(Row) => EmitInvocation::Fn(AppHandle, Row),
 	}
 }
 

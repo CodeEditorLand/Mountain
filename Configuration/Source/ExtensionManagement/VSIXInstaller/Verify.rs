@@ -39,8 +39,10 @@
 //! - Only CMS `SignedData` with one `SignerInfo`, RSA PKCS#1 v1.5 and
 //!   SHA-256/384/512 is verified; ECDSA, RSA-PSS, SHA-1 and multi-signer
 //!   structures are refused as `SignatureUnsupported`.
-//! - The signature archive is taken from the caller; this module does not fetch
-//!   it from the gallery or match it to a registry-published digest.
+//! - The signature archive is taken from the caller; `Gallery::API::Download`
+//!   fetches a registry-published archive and calls this owner, but the
+//!   archive is not matched to a registry-published digest and the trust model
+//!   stays integrity-only plus the operator leaf-certificate pin.
 
 /// Compares a VSIX file's SHA-256 with an expected digest.
 pub mod Verify_SHA256;

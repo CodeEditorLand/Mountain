@@ -20,13 +20,13 @@
 //!   earlier type.
 //! - Does not notify Sky of the registration; the fetch/execute reverse routes
 //!   read the registry directly.
-//! - No direct Mountain sender calls the ext-host task callbacks
-//!   `$resolveTask`, `$resolveVariables`, `$findExecutable` or
-//!   `$jsonTasksSupported`: provider tasks are resolved through Cocoon's
-//!   `ExtHostTask.$resolveTask` inside the execute-task route, and the
-//!   workbench's own `MainThreadTask` calls the variable/executable helpers
-//!   over the renderer/ext-host RPC. Mountain's local task resolver does not
-//!   use them.
+//! - No Mountain sender calls the ext-host task callbacks `$resolveTask`,
+//!   `$resolveVariables`, `$findExecutable` or `$jsonTasksSupported`: the
+//!   stock workbench `MainThreadTask` owns them on the native raw path, Sky's
+//!   non-native task bridge sends `$resolveVariables`/`$findExecutable`
+//!   through Cocoon's dynamic `cocoon:request` bridge, and Mountain's
+//!   `tasks:*` wire family is forwarded to the Node tier with no native task
+//!   resolver. Provider registration here feeds the handle bookkeeping only.
 
 mod HandleOf;
 

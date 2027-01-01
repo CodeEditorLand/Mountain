@@ -9,7 +9,8 @@
 //!
 //! ## Limits
 //!
-//! - Does not spawn an extension host; spawning happens in `InitializeCocoon`.
+//! - Does not spawn an extension host; spawning happens in `InitializeCocoon`
+//!   (startup, or `extensionHostStarter:start` when no Cocoon PID exists).
 //! - Never returns `Err` and ignores `_Arguments`.
 //!
 //! Schema index: this file declares its children and holds no definition of its

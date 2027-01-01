@@ -28,7 +28,12 @@
 //!   a request for each activation event the extension's scanned manifest
 //!   declares (`*` only when none is declared or the extension is unknown), so
 //!   unrelated extensions sharing an activation event are not activated in the
-//!   normal path.
+//!   normal path. A declared-event fallback that delivered at least one event
+//!   answers the discard ack and records `Activating`; when the exact request
+//!   failed and the fallback failed or only synthesized `*`, the channel
+//!   answers an `Err` naming the extension, the `$activate` cause and the
+//!   fallback failure (or the unattributable wildcard delivery) instead of
+//!   hiding the failure.
 //! - `extensions:updateMetadata(<local>, <metadata>, ...)` merges the metadata
 //!   object into the process-local `FeatureState::ExtensionMetadata` store
 //!   keyed by the local extension id and answers the local envelope overlaid
@@ -46,14 +51,19 @@
 //!   the only argument, and forwards sort, filter and platform options to
 //!   `Gallery::Search_With`. A `category:<value>` (or quoted
 //!   `category:"<value>"`) term in the text is extracted into the category
-//!   filter and removed from the free-text query.
+//!   filter and removed from the free-text query; `tag:<value>` terms filter
+//!   the page by the extension detail tags and `featured` is refused by the
+//!   gallery owner because Open VSX has no featured set.
 //! - Every `extensions:search`/`:query`/`:getExtensions`/`:download` argument
 //!   object is also read for `productVersion` (string or `{ version }`),
-//!   `preRelease`/`includePreRelease` and `compatible` through
+//!   `preRelease`/`includePreRelease`, `compatible`, `exclude` (identifiers
+//!   removed from a search page), `source` (diagnostic request source) and
+//!   `verifySignature`/`donotVerifySignature` through
 //!   `Gallery::Query_Options::From_Args`, and the resulting options are passed
 //!   to `Gallery::Search_With_Options`/`Query_With_Options`/
 //!   `Query_Latest_Options`/`Download_With_Options` so `engines.vscode`
-//!   compatibility and pre-release selection can be evaluated.
+//!   compatibility, pre-release selection, exclusions and download signature
+//!   verification can be evaluated.
 //! - `extensions:query`/`extensions:getExtensions` accept an optional options
 //!   object in argument 2 whose `targetPlatform` selects the platform asset
 //!   through `Gallery::Query_With`/`Query_Latest`; an absent value selects the
@@ -62,8 +72,12 @@
 //! - `extensions:download` and `extensions:installFromGallery` pass the
 //!   extension envelope's `properties.targetPlatform` (or top-level
 //!   `targetPlatform`), or `extensions:download`'s third string argument, to
-//!   `Gallery::Download_With` so a platform-specific extension gets its
-//!   matching asset.
+//!   `Gallery::Download_With_Options` so a platform-specific extension gets its
+//!   matching asset. A registry-published signature archive (`.sigzip`) is
+//!   verified against the downloaded VSIX before it is cached; a true
+//!   `donotVerifySignature` boolean in a later argument or the options object
+//!   turns that check off. A failed signature check fails the download and
+//!   removes the staged VSIX.
 //! - `extensions:resetPinnedStateForAllUserExtensions(<pinned>)` writes the
 //!   given `pinned` boolean into the metadata store for every scanned user
 //!   extension (built-ins are skipped).
@@ -88,6 +102,19 @@
 //!   profile location into the target location and answers one
 //!   `ILocalExtension`-shaped envelope per copied or already-present extension;
 //!   a missing/invalid location answers `[]` and a copy failure is an error.
+//! - `extensions:getRecommendations` answers the product-configured
+//!   recommendation identifiers as a JSON array of strings
+//!   (`ProductRecommendations::Fn`); `[]` when the product names none.
+//! - `extensions:getConfigBasedTips` / `:getImportantExecutableBasedTips` /
+//!   `:getOtherExecutableBasedTips` route into the one
+//!   `ExtensionTipsService::Route` owner, which reads the product's
+//!   `configBasedExtensionTips`/`exeBasedExtensionTips` and answers the
+//!   workbench tip rows (empty lists when the product configures none).
+//! - `extensions:getCoreTranslation(<extension>, <languageId>)` looks up the
+//!   locale's `Microsoft.VisualStudio.Code.Translation.<LOCALE>` asset on the
+//!   extension's gallery row and answers the parsed translation JSON, or
+//!   `null` when the extension, asset, fetch or parse is unavailable; a
+//!   missing identifier or language id is a parameter error.
 //!
 //! ## Limits
 //!
@@ -105,21 +132,21 @@
 //!   base entry.
 //! - The `getInstalled` overlay merges top-level fields only; nested metadata
 //!   objects replace the envelope field whole.
-//! - `extensions:activate` still returns `null` even when both the exact
-//!   `$activate` request and the `$activateByEvent` fallback fail; the failure
-//!   is recorded as `Failed` with `error` in
-//!   `Feature.MainThread.Services.Extensions` and logged, not surfaced on the
-//!   channel. The event fallback can activate another extension that shares a
-//!   declared activation event; when the fallback had to synthesize `*` (no
-//!   declared events or unknown extension) it does not overwrite the recorded
-//!   `Failed` state with `Activating`, because no targeted extension is known
-//!   to be activated.
-//! - Several workbench channels have no backing feed or profile scope and
-//!   refuse with an explicit `Err` naming the missing backend instead of
-//!   returning an empty result: `getUninstalled` (no cross-profile registry),
-//!   `getRecommendations` (no registry feed), the tips channels (no tips
-//!   provider) and `getCoreTranslation` (language-pack translation assets are
-//!   resolved by the gallery substitute, not this channel).
+//! - `extensions:activate` records `Failed` with `error` in
+//!   `Feature.MainThread.Services.Extensions` for an exact `$activate`
+//!   failure. The declared-event fallback can activate another extension that
+//!   shares an activation event; its asynchronous activation result is not
+//!   awaited, so a delivered declared-event fallback records `Activating` and
+//!   answers the ack. A synthesized `*` fallback never overwrites the recorded
+//!   `Failed` state and its delivery is reported as an unconfirmed activation
+//!   error.
+//! - `getUninstalled` still refuses with an explicit `Err`: the legacy channel
+//!   reads a cross-profile uninstalled registry, and no profile or
+//!   uninstalled-extension record is modelled (uninstall drops the scanner
+//!   entry and metadata). The remaining periphery channels are implemented from
+//!   modelled sources; with no product recommendations/tips data they answer
+//!   `[]` (the truthful empty answer, like upstream), and `getCoreTranslation`
+//!   answers `null` when no translation asset exists.
 //!   `installExtensionsFromProfile` copies directories only: it does not
 //!   read/write per-profile persisted metadata and returns `[]` when the source
 //!   location is not a directory.

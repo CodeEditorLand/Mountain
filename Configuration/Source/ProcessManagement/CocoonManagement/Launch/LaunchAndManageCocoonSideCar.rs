@@ -244,7 +244,25 @@ pub(crate) async fn Fn(
 	let mut Command =
 		Hosted::Process::Specification::New(&ResolvedNodeBinary.Path);
 
-	Command.Arguments = vec![ScriptPath.display().to_string()];
+	let mut Arguments:Vec<String> = Vec::new();
+
+	// `--InspectExtensions` / `--InspectBreakExtensions` become Node's
+	// `--inspect[=host:port]` / `--inspect-brk[=host:port]` argument in front
+	// of the Cocoon bootstrap script, so the extension host publishes its
+	// inspector on the requested port (and pauses when `Break` was asked).
+	if let Some(Inspect) = crate::CLI::LaunchOverrides::Get().InspectExtensions.as_ref() {
+		let Flag = match Inspect.Break {
+			true => "--inspect-brk",
+
+			false => "--inspect",
+		};
+
+		Arguments.push(format!("{Flag}=127.0.0.1:{}", Inspect.Port));
+	}
+
+	Arguments.push(ScriptPath.display().to_string());
+
+	Command.Arguments = Arguments;
 
 	Command.ClearEnvironment = true;
 

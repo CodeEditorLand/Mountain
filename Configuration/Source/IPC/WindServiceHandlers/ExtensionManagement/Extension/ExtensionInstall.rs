@@ -27,8 +27,10 @@
 //!
 //! - Gallery downloads come from the registry through
 //!   `Gallery::Download_With_Options`, which verifies a published SHA-256 when
-//!   the registry metadata carries one and leaves the cached VSIX under
-//!   `<FiddeeRoot>/cache/extensions/`. An install argument object carrying a
+//!   the registry metadata carries one, verifies a registry-published signature
+//!   archive against the staged VSIX unless the options carry
+//!   `donotVerifySignature: true`/`verifySignature: false`, and leaves the
+//!   cached VSIX under `<FiddeeRoot>/cache/extensions/`. An install argument object carrying a
 //!   `sha256`/`checksum`/`hash` digest is verified against the local VSIX with
 //!   `VSIXInstaller::Verify_SHA256` before extraction.
 //! - Signature verification is opt-in and caller-supplied. An install argument
@@ -61,8 +63,9 @@
 //!   returned description carry it.
 //! - Emit failures are logged and do not fail the install.
 //!
-//! - Signature verification is caller-supplied: the `.signature.zip` is not
-//!   fetched from the gallery and not matched to a registry-published digest.
+//! - An explicitly supplied `.signature.zip` is caller-supplied and is not
+//!   matched to a registry-published digest; a gallery download also fetches
+//!   and verifies the registry-published archive for integrity (see `Gallery`).
 //!   `Verify_Signature_Archive::Fn` proves the package matches a manifest
 //!   signed by the embedded key; `requireTrusted` additionally requires the
 //!   signer certificate to be inside its validity window and its SHA-256 to

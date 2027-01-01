@@ -168,7 +168,7 @@ mod Test {
 		};
 
 		let (Important, Other) =
-			super::Executable_Based_Tips::Rows_With(&Tips, &Present);
+			super::Executable_Based_Tips::Rows_With(&Tips, Present);
 
 		assert_eq!(Important.len(), 1);
 

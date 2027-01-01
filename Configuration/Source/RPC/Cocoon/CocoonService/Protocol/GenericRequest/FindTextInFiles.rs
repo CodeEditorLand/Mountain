@@ -65,6 +65,9 @@ mod TextSearchResultOf;
 /// Sends the per-file `$handleTextSearchResult` notifications.
 mod SendTextSearchResults;
 
+#[cfg(test)]
+mod Test;
+
 /// Runs the text search and answers the generic request.
 ///
 /// # Errors

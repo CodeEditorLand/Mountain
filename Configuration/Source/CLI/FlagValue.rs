@@ -6,6 +6,8 @@
 //!   tokens belong to it: `None` (boolean, unknown or inline `=` form), `Fixed(N)`
 //!   (exactly N following tokens) or `Optional` (one following token when it is
 //!   not another flag or the `Open` verb).
+//! - `Name(<Token>) -> String`: the lowercased, separator-free flag name every
+//!   spelling (`--Goto`, `--goto`, `--user-data-dir`, `--userDataDir`) resolves to.
 //! - `PathMode(<Token>) -> Enum`: whether following values are filesystem paths
 //!   the forwarded argv must absolutise (`Path`), goto specs (`Goto`), VSIX paths
 //!   that look like files (`VSIX`) or left untouched (`Leave`).
@@ -100,6 +102,9 @@ pub fn PathMode(Token:&str) -> CLIFlagPathEnum {
 	}
 }
 
+/// Lowercased, separator-free flag name every spelling of one flag resolves to.
+pub fn Name(Token:&str) -> String { Normalize(Token) }
+
 /// Lowercases a flag token and drops its leading dashes and `-`/`_` separators.
 fn Normalize(Token:&str) -> String {
 	let Trimmed = Token.trim_start_matches('-');
@@ -115,4 +120,51 @@ fn Normalize(Token:&str) -> String {
 	}
 
 	Normalized
+}
+
+#[cfg(test)]
+mod tests {
+	use super::*;
+
+	#[test]
+	fn value_arity_matches_every_declared_flag_spelling() {
+		assert_eq!(Kind("--Goto"), CLIFlagValueEnum::Fixed(1));
+
+		assert_eq!(Kind("--goto"), CLIFlagValueEnum::Fixed(1));
+
+		assert_eq!(Kind("-g"), CLIFlagValueEnum::Fixed(1));
+
+		assert_eq!(Kind("--user-data-dir"), CLIFlagValueEnum::Fixed(1));
+
+		assert_eq!(Kind("--Diff"), CLIFlagValueEnum::Fixed(2));
+
+		assert_eq!(Kind("-d"), CLIFlagValueEnum::Fixed(2));
+
+		assert_eq!(Kind("--Merge"), CLIFlagValueEnum::Fixed(4));
+
+		assert_eq!(Kind("--install-extension"), CLIFlagValueEnum::Fixed(1));
+
+		assert_eq!(Kind("--InspectExtensions"), CLIFlagValueEnum::Optional);
+
+		assert_eq!(Kind("--inspect-brk-extensions"), CLIFlagValueEnum::Optional);
+
+		assert_eq!(Kind("--Wait"), CLIFlagValueEnum::None);
+
+		assert_eq!(Kind("--goto=spec"), CLIFlagValueEnum::None);
+	}
+
+	#[test]
+	fn path_mode_separates_paths_goto_vsix_and_ids() {
+		assert_eq!(PathMode("--Goto"), CLIFlagPathEnum::Goto);
+
+		assert_eq!(PathMode("--user-data-dir"), CLIFlagPathEnum::Path);
+
+		assert_eq!(PathMode("--Diff"), CLIFlagPathEnum::Path);
+
+		assert_eq!(PathMode("--InstallExtension"), CLIFlagPathEnum::VSIX);
+
+		assert_eq!(PathMode("--Command"), CLIFlagPathEnum::Leave);
+
+		assert_eq!(PathMode("--CommandArgument"), CLIFlagPathEnum::Leave);
+	}
 }

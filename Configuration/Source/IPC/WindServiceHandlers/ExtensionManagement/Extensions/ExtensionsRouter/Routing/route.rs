@@ -1481,10 +1481,9 @@ pub(crate) async fn Fn(
 				Some(crate::IPC::WindServiceHandlers::ExtensionManagement::Extension::ExtensionZIP::Fn::Fn(&Extension))
 			},
 
-			// No tips provider: refuse explicitly rather than answering an
-			// empty list. The product-driven tips owner supplies the modelled
-			// sources (config and executable tips); with no product tips data it
-			// answers empty lists, exactly like upstream.
+			// The product-driven tips owner supplies the modelled sources
+			// (config and executable tips); with no product tips data it answers
+			// empty lists, exactly like upstream.
 			"extensions:getConfigBasedTips"
 			| "extensions:getImportantExecutableBasedTips"
 			| "extensions:getOtherExecutableBasedTips" => {

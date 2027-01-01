@@ -10,6 +10,9 @@
 /// `Require_Trusted::Fn` when `requireTrusted` is true); verification requested
 /// without a usable archive runs the single-path `Verify_Signature::Fn`, which
 /// refuses with `SignatureArchiveRequired`.
+/// A gallery download additionally verifies a registry-published signature
+/// archive inside `Gallery::API::Download_With_Options` (unless the options
+/// turn that check off) before this plan runs.
 ///
 /// Opt-in proactor path: with `ReactorExtensionState` compiled and
 /// `LAND_EXTENSION_INSTALL_PROACTOR` enabled, a request that names a local

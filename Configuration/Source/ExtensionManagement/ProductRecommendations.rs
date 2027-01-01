@@ -8,7 +8,7 @@
 //!   object), sorted by key. With no `extensionRecommendations` object it
 //!   answers `[]`; the product configures no recommendations, which is the
 //!   truthful answer rather than an invented list.
-//! - `Ids::Fn(Recommendations) -> Vec<String>`: the pure key extraction.
+//! - `Ids(<Recommendations>) -> Vec<String>`: the pure key extraction.
 //! - `MUST` read the product through `ProductDocument::Fn`, the one product
 //!   document reader.
 //!

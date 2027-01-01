@@ -21,6 +21,12 @@
 //!   extension API `env.isNewAppInstall` surface: vanilla computes that value
 //!   from `telemetryInfo.firstSessionDate` (the fixed `FirstSessionDate` seed),
 //!   so the `VSCodeAPI/env/isNewAppInstall` tile is `false`.
+//! - The `environment` block carries the CLI launch flags:
+//!   `extensionDevelopmentLocationURI` from `--extensionDevelopmentPath`
+//!   (empty when unset), `extensionTestsLocationURI` from `--ExtensionTestsPath`
+//!   (`null` when unset), and `isExtensionDevelopmentDebug` when an
+//!   extension-host inspector binding (`--InspectExtensions` /
+//!   `--InspectBreakExtensions`) was requested.
 //! - `MUST` reuse one session ID and one cached machine ID across both
 //!   payloads.
 //! - `MUST` derive `logsLocation`, `environment.globalStorageHome` and
@@ -340,6 +346,34 @@ pub async fn Fn(
 	let IsNewAppInstall =
 		super::super::Identity::IsNewAppInstallAt::Fn(&AppData);
 
+	// CLI launch flags the extension host reads from its init data: a
+	// `--extensionDevelopmentPath` makes the dev extension a development
+	// location, `--ExtensionTestsPath` names the test runner entry, and an
+	// inspector binding marks the host as development-debug.
+	let LaunchOverridesRef = crate::CLI::LaunchOverrides::Get();
+
+	let ExtensionDevelopmentLocations:Vec<Value> = LaunchOverridesRef
+		.ExtensionDevelopmentPath
+		.as_ref()
+		.map(|Path| {
+			vec![crate::VSCode::base::common::uri::URI::file::Fn(
+				Path.to_string_lossy(),
+			)]
+		})
+		.unwrap_or_default();
+
+	let ExtensionTestsLocation:Value = LaunchOverridesRef
+		.ExtensionTestsPath
+		.as_ref()
+		.map(|Path| {
+			crate::VSCode::base::common::uri::URI::file::Fn(
+				Path.to_string_lossy(),
+			)
+		})
+		.unwrap_or(Value::Null);
+
+	let IsExtensionDevelopmentDebug = LaunchOverridesRef.InspectExtensions.is_some();
+
 	Ok(json!({
 
 		// Cocoon's `Drive` calls `$startExtensionHost` itself; a true value
@@ -371,15 +405,15 @@ pub async fn Fn(
 
 			"appUriScheme": crate::Environment::MountainEnvironment::EnvironmentProvider::Identity::ResolveURIScheme::Fn(),
 
-			"extensionDevelopmentLocationURI": [],
+			"extensionDevelopmentLocationURI": ExtensionDevelopmentLocations,
 
 			"extensionLogLevel": [["info", "Default"]],
 
-			"extensionTestsLocationURI": Value::Null,
+			"extensionTestsLocationURI": ExtensionTestsLocation,
 
 			"globalStorageHome": DirectoryURL(&AppData.join(Storage::GlobalStorageDir::Const))?,
 
-			"isExtensionDevelopmentDebug": false,
+			"isExtensionDevelopmentDebug": IsExtensionDevelopmentDebug,
 
 			"isExtensionTelemetryLoggingOnly": true,
 

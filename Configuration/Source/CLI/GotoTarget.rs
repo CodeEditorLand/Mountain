@@ -181,4 +181,53 @@ fn Split(Spec:&str) -> Result<(String, Option<u32>, Option<u32>), String> {
 	))
 }
 
+#[cfg(test)]
+mod tests {
+	use super::*;
+
+	#[test]
+	fn splits_file_line_and_character() {
+		assert_eq!(
+			Split("C:\\foo\\bar:33:34").unwrap(),
+			(String::from("C:\\foo\\bar"), Some(33), Some(34))
+		);
+
+		assert_eq!(
+			Split("/foo/bar:33").unwrap(),
+			(String::from("/foo/bar"), Some(33), None)
+		);
+
+		assert_eq!(
+			Split("C:\\foo\\bar").unwrap(),
+			(String::from("C:\\foo\\bar"), None, None)
+		);
+	}
+
+	#[test]
+	fn refuses_a_malformed_position_or_colon_path() {
+		assert!(Split("foo:abb").is_err());
+
+		assert!(Split("foo:10:5:6").is_err());
+
+		assert!(Parse("").is_err());
+
+		assert!(Parse(":10").is_err());
+	}
+
+	#[test]
+	fn zero_position_is_absent_and_paths_absolutise() {
+		let Target = Parse("relative-file:0").unwrap();
+
+		assert!(Target.Path.is_absolute());
+
+		assert!(Target.Path.ends_with("relative-file"));
+
+		assert_eq!(Target.Line, None);
+
+		let Absolutized = Absolutize("relative-file:33", Some(Path::new("base")));
+
+		assert!(Absolutized.ends_with("relative-file:33"));
+	}
+}
+
 use std::path::{Path, PathBuf};

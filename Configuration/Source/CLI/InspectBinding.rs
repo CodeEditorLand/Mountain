@@ -65,3 +65,35 @@ pub fn Parse(
 
 	Ok(Some(CLIInspectBindingRow { Port, Break }))
 }
+
+#[cfg(test)]
+mod tests {
+	use super::*;
+
+	#[test]
+	fn absent_pair_is_none_and_empty_uses_default_port() {
+		assert_eq!(Parse(None, None).unwrap(), None);
+
+		assert_eq!(
+			Parse(Some(""), None).unwrap(),
+			Some(CLIInspectBindingRow { Port:DEFAULT_PORT, Break:false })
+		);
+	}
+
+	#[test]
+	fn break_flag_wins_and_bad_ports_refuse() {
+		assert_eq!(
+			Parse(Some("9333"), Some("")).unwrap(),
+			Some(CLIInspectBindingRow { Port:DEFAULT_PORT, Break:true })
+		);
+
+		assert_eq!(
+			Parse(None, Some("9333")).unwrap(),
+			Some(CLIInspectBindingRow { Port:9333, Break:true })
+		);
+
+		assert!(Parse(Some("not-a-port"), None).is_err());
+
+		assert!(Parse(Some("0"), None).is_err());
+	}
+}

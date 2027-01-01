@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - Schema index: declares `Scanner`, `Enablement`, `VSIXInstaller` and
-//!   `Gallery`, plus the `ProductDocument` owner every product-document
-//!   reader uses; holds no definition of its own.
+//! - Schema index: declares `Scanner`, `Enablement`, `VSIXInstaller`,
+//!   `Gallery`, `ProductDocument` (the one product-document reader) and
+//!   `ProductRecommendations` (product-configured recommendation ids); holds
+//!   no definition of its own.
 //!
 //! ## Limits
 //!
@@ -32,3 +33,6 @@ pub mod ProductDocument;
 
 /// Product-configured extension recommendation identifiers.
 pub mod ProductRecommendations;
+
+/// Headless extension management for the Mountain `Extension` CLI verb.
+pub mod CLI;

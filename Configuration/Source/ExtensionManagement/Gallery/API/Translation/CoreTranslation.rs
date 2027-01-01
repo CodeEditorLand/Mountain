@@ -7,7 +7,7 @@
 ///
 /// Returns an error string for a failed identifier query (for example an unsafe
 /// requested version) or a non-HTTP translation asset URL.
-pub(in crate::ExtensionManagement::Gallery) async fn Fn(
+pub async fn Fn(
 	Identifier:&str,
 
 	Version:&str,

@@ -6,15 +6,19 @@
 //!   file) or `URI(String)` (any `scheme://...` token, including `file://`).
 //! - `Split::Fn(<Argv>) -> Outcome::Struct`: walks the full argv (`Argv[0]` is
 //!   the program name). It keeps the program name, the `Open` verb, every flag
-//!   and the values of `--Folder` / `-F` / `--Workspace` in `CLIArgs` for clap,
-//!   and extracts positional URI/path-shaped tokens into `Targets`. Tokens that
+//!   and every flag's value tokens (per `CLI::FlagValue::Kind`: `--Folder`,
+//!   `--user-data-dir`, `--Goto`, `--Diff`, `--Merge`, `--Command`,
+//!   `--ExtensionTestsPath`, ...) in `CLIArgs` for clap, and extracts positional
+//!   URI/path-shaped tokens into `Targets`. Tokens that
 //!   are neither flags nor path-shaped stay in `CLIArgs` so clap still reports
 //!   an unknown verb.
 //! - `Forwarded::Fn(<Args>) -> Vec<Target::Enum>`: parses argv forwarded by a
 //!   second instance (`Args` excludes the program name). Flags and `Open` are
 //!   dropped; values of `--Folder` / `-F` / `--Workspace` are extracted as
 //!   targets too, so `Mountain Open --Folder <dir>` forwarded to a running
-//!   primary opens that folder.
+//!   primary opens that folder; `--Goto`, `--Diff`, `--Merge` and `--Command`
+//!   become their typed targets and every other flag's value tokens are
+//!   consumed instead of being misread as paths.
 //! - `Absolutize::Fn(<Args>) -> Vec<String>`: converts relative path arguments
 //!   to absolute paths against the current working directory before forwarding,
 //!   leaving URIs and flags untouched.

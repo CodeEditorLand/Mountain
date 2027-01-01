@@ -403,24 +403,14 @@ pub fn Fn() -> Option<super::Outcome::ParseOutcomeRowType> {
 				}
 			}
 
-				true
-			});
-
-			crate::Binary::Host::SingleInstance::Deliver::Submit::Fn(Targets);
+					true
+				});
 
 			let Parsed = <crate::CLI::Root::CLIRootRow as clap::Parser>::parse_from(
 				Split.CLIArgs,
 			);
 
-			let (
-				InitialFolders,
-				WorkSpaceConfigurationPath,
-				UserDataDir,
-				ExtensionsDir,
-				ExtensionDevelopmentPath,
-				Locale,
-				DisableExtensions,
-			) = match match crate::CLI::Run::Fn(Parsed.Verb) {
+			let Outcome = match crate::CLI::Run::Fn(Parsed.Verb) {
 				Ok(Each) => Each,
 
 				Err(Cause) => {
@@ -430,30 +420,89 @@ pub fn Fn() -> Option<super::Outcome::ParseOutcomeRowType> {
 
 					std::process::exit(1);
 				},
-			} {
-				crate::CLI::Run::Outcome::RunOutcomeEnum::Launch {
-					Folder,
-					Workspace,
-					UserDataDir,
-					ExtensionsDir,
-					ExtensionDevelopmentPath,
-					Locale,
-					DisableExtensions,
-				} => {
-					(
-						Folder,
-						Workspace,
-						UserDataDir,
-						ExtensionsDir,
-						ExtensionDevelopmentPath,
-						Locale,
-						DisableExtensions,
-					)
+			};
+
+			let Launch = match Outcome {
+				crate::CLI::Run::Outcome::RunOutcomeEnum::Launch(Launch) => Launch,
+
+				crate::CLI::Run::Outcome::RunOutcomeEnum::Extension(Extension) => {
+					// Headless extension management: publish the profile roots the
+					// operation acts on, run the operation, then exit without
+					// building the Tauri app, state or window.
+					crate::CLI::LaunchOverrides::Set(
+						crate::CLI::LaunchOverrides::CLILaunchOverrides {
+							UserDataDir:Extension.UserDataDir.clone(),
+
+							ExtensionsDir:Extension.ExtensionsDir.clone(),
+
+							..crate::CLI::LaunchOverrides::CLILaunchOverrides::default()
+						},
+					);
+
+					let Result =
+						crate::ExtensionManagement::CLI::Run::Fn(&Extension).await;
+
+					crate::Binary::Host::SingleInstance::Lock::Release::Fn();
+
+					match Result {
+						Ok(()) => std::process::exit(0),
+
+						Err(Cause) => {
+							eprintln!("Error: {}", Cause);
+
+							std::process::exit(1);
+						},
+					}
 				},
 			};
 
+			// Queue the launch targets parsed from flags after the positional
+			// targets the argv split already extracted (goto/diff/merge/command).
+			for Goto in &Launch.Goto {
+				Targets.push(
+					crate::Binary::Host::DeepLink::Parse::Target::Enum::Goto(
+						Goto.clone(),
+					),
+				);
+			}
+
+			if !Launch.Diff.is_empty() {
+				Targets.push(
+					crate::Binary::Host::DeepLink::Parse::Target::Enum::Diff(
+						Launch.Diff.clone(),
+					),
+				);
+			}
+
+			if !Launch.Merge.is_empty() {
+				Targets.push(
+					crate::Binary::Host::DeepLink::Parse::Target::Enum::Merge(
+						Launch.Merge.clone(),
+					),
+				);
+			}
+
+			for Command in &Launch.Commands {
+				Targets.push(
+					crate::Binary::Host::DeepLink::Parse::Target::Enum::Command(
+						Command.clone(),
+					),
+				);
+			}
+
+			crate::Binary::Host::SingleInstance::Deliver::Submit::Fn(Targets);
+
+			if Launch.Wait {
+				dev_log!(
+					"lifecycle",
+					"[Boot] [CLI] --Wait accepted: this launch process stays alive \
+					 until the window closes; per-file close waiting for forwarded \
+					 launches is not tracked"
+				);
+			}
+
 			let WorkSpaceConfigurationPath =
-				WorkSpaceConfigurationPath.or(PositionalWorkspace);
+				Launch.Workspace.or(PositionalWorkspace);
 
 			// Publish the parsed launch overrides before state building or
 			// Tauri setup resolves any profile/extension/locale path.
@@ -461,11 +510,23 @@ pub fn Fn() -> Option<super::Outcome::ParseOutcomeRowType> {
 			// to the existing environment keys in each consumer.
 			crate::CLI::LaunchOverrides::Set(
 				crate::CLI::LaunchOverrides::CLILaunchOverrides {
-					UserDataDir,
-					ExtensionsDir,
-					ExtensionDevelopmentPath,
-					Locale,
-					DisableExtensions,
+					UserDataDir:Launch.UserDataDir,
+
+					ExtensionsDir:Launch.ExtensionsDir,
+
+					ExtensionDevelopmentPath:Launch.ExtensionDevelopmentPath,
+
+					ExtensionTestsPath:Launch.ExtensionTestsPath,
+
+					Locale:Launch.Locale,
+
+					DisableExtensions:Launch.DisableExtensions,
+
+					DisableExtension:Launch.DisableExtension,
+
+					EnableProposedAPI:Launch.EnableProposedAPI,
+
+					InspectExtensions:Launch.InspectExtensions,
 				},
 			);
 
@@ -505,7 +566,7 @@ pub fn Fn() -> Option<super::Outcome::ParseOutcomeRowType> {
 				crate::Route::Branch::Path::Runtime_Path::Fn(&Route)
 			);
 
-			(InitialFolders, WorkSpaceConfigurationPath, Route)
+			(Launch.Folder, WorkSpaceConfigurationPath, Route)
 		});
 
 	Some(super::Outcome::ParseOutcomeRowType {

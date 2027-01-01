@@ -31,95 +31,98 @@ pub(super) fn Fn(Params:&Value) -> Value {
 		Options = json!({});
 	}
 
-	if let Some(Folder) = Params.get("folder").or_else(|| Params.get(1)) {
-		if let Some(URI) = FolderURIOf(Folder) {
-			if let Value::Object(Object) = &mut Options {
+	if let Some(Object) = Options.as_object_mut() {
+		if let Some(Folder) = Params.get("folder").or_else(|| Params.get(1)) {
+			if let Some(URI) = FolderURIOf(Folder) {
 				Object.insert("folders".to_string(), json!([URI]));
 			}
 		}
-	}
 
-	let Value::Object(Object) = &mut Options else {
-		return Options;
-	};
+		if let Some(IncludePattern) = Object.get("includePattern").cloned() {
+			let List:Vec<String> = match IncludePattern {
+				Value::String(Text) => vec![Text],
 
-	if let Some(IncludePattern) = Object.get("includePattern").cloned() {
-		let List:Vec<String> = match IncludePattern {
-			Value::String(Text) => vec![Text],
+				Value::Array(Items) => Items
+					.into_iter()
+					.filter_map(|Item| match Item {
+						Value::String(Text) => Some(Text),
 
-			Value::Array(Items) => Items
-				.into_iter()
-				.filter_map(|Item| match Item {
-					Value::String(Text) => Some(Text),
+						_ => None,
+					})
+					.collect(),
 
-					_ => None,
-				})
-				.collect(),
+				_ => Vec::new(),
+			};
 
-			_ => Vec::new(),
-		};
-
-		if !List.is_empty() {
-			Object.insert("include".to_string(), json!(List));
+			if !List.is_empty() {
+				Object.insert("include".to_string(), json!(List));
+			}
 		}
-	}
 
-	if let Some(ExcludePattern) = Object.get("excludePattern").cloned() {
-		let List:Vec<String> = match ExcludePattern {
-			Value::String(Text) => vec![Text],
+		if let Some(ExcludePattern) = Object.get("excludePattern").cloned() {
+			let List:Vec<String> = match ExcludePattern {
+				Value::String(Text) => vec![Text],
 
-			Value::Array(Items) => Items
-				.iter()
-				.filter_map(|Item| {
-					Item.get("pattern")
-						.and_then(Value::as_str)
-						.or_else(|| Item.as_str())
-						.map(str::to_string)
-				})
-				.collect(),
+				Value::Array(Items) => Items
+					.iter()
+					.flat_map(|Item| {
+						match Item.get("pattern").unwrap_or(Item) {
+							Value::String(Text) => vec![Text.clone()],
 
-			_ => Vec::new(),
-		};
+							Value::Array(Values) => Values
+								.iter()
+								.filter_map(Value::as_str)
+								.map(str::to_string)
+								.collect(),
 
-		if !List.is_empty() {
-			Object.insert("exclude".to_string(), json!(List));
+							_ => Vec::new(),
+						}
+					})
+					.collect(),
+
+				_ => Vec::new(),
+			};
+
+			if !List.is_empty() {
+				Object.insert("exclude".to_string(), json!(List));
+			}
 		}
-	}
 
-	if let Some(Raw) = Object.get("ignoreSymlinks").and_then(Value::as_bool) {
-		Object.insert("followSymlinks".to_string(), json!(!Raw));
-	}
+		if let Some(Raw) = Object.get("ignoreSymlinks").and_then(Value::as_bool) {
+			Object.insert("followSymlinks".to_string(), json!(!Raw));
+		}
 
-	if let Some(Raw) =
-		Object.get("disregardIgnoreFiles").and_then(Value::as_bool)
-	{
-		Object.insert("useIgnoreFiles".to_string(), json!(!Raw));
-	}
+		if let Some(Raw) =
+			Object.get("disregardIgnoreFiles").and_then(Value::as_bool)
+		{
+			Object.insert("useIgnoreFiles".to_string(), json!(!Raw));
+		}
 
-	if let Some(Raw) = Object
-		.get("disregardGlobalIgnoreFiles")
-		.and_then(Value::as_bool)
-	{
-		Object.insert("useGlobalIgnoreFiles".to_string(), json!(!Raw));
-	}
+		if let Some(Raw) = Object
+			.get("disregardGlobalIgnoreFiles")
+			.and_then(Value::as_bool)
+		{
+			Object.insert("useGlobalIgnoreFiles".to_string(), json!(!Raw));
+		}
 
-	if let Some(Raw) = Object
-		.get("disregardParentIgnoreFiles")
-		.and_then(Value::as_bool)
-	{
-		Object.insert("useParentIgnoreFiles".to_string(), json!(!Raw));
-	}
+		if let Some(Raw) = Object
+			.get("disregardParentIgnoreFiles")
+			.and_then(Value::as_bool)
+		{
+			Object.insert("useParentIgnoreFiles".to_string(), json!(!Raw));
+		}
 
-	if let Some(Max) = Object.get("maxResults").and_then(Value::as_u64) {
-		Object.insert("maxResults".to_string(), json!(Max));
-	}
+		if let Some(Max) = Object.get("maxResults").and_then(Value::as_u64) {
+			Object.insert("maxResults".to_string(), json!(Max));
+		}
 
-	if let Some(Context) =
-		Object.get("surroundingContext").and_then(Value::as_u64)
-	{
-		Object.insert("beforeContext".to_string(), json!(Context));
+		if let Some(Context) =
+			Object.get("surroundingContext").and_then(Value::as_u64)
+		{
+			Object.insert("beforeContext".to_string(), json!(Context));
 
-		Object.insert("afterContext".to_string(), json!(Context));
+			Object.insert("afterContext".to_string(), json!(Context));
+		}
 	}
 
 	Options

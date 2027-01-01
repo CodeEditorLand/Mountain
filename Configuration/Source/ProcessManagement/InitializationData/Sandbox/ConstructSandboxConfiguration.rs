@@ -13,6 +13,10 @@
 //!   resolution `GetEnvironmentPaths` serializes for Wind and
 //!   `ConstructExtensionHostInitializationData` carries as `landEnvironment`
 //!   for Cocoon) instead of resolving each path separately.
+//! - `MUST` project the launch-scoped `--DisableExtension` and
+//!   `--EnableProposedAPI` identifier lists as top-level `disable-extension` /
+//!   `enable-proposed-api` arrays (Wind forwards them into the workbench
+//!   window configuration as argv for this launch only; empty when unset).
 //! - Refuses unresolvable host directories, paths or URLs by returning
 //!   `Error_Common::Enum::ConfigurationLoad` (mechanism: `Result` and `?`).
 //! - Refuses a workspace-identifier error from `ApplicationState` by
@@ -217,7 +221,9 @@ pub async fn Fn(
 		.into_iter()
 		.collect::<BBTreeMap<_, _>>();
 
-	if crate::CLI::LaunchOverrides::Get().DisableExtensions {
+	let LaunchOverrides = crate::CLI::LaunchOverrides::Get();
+
+	if LaunchOverrides.DisableExtensions {
 		UserEnvironment
 			.insert("DisableExtensions".to_string(), "1".to_string());
 	}
@@ -333,6 +339,13 @@ pub async fn Fn(
 		"sqmId": "",
 		"tmpDir": TmpDir.to_string_lossy(),
 		"userDataDir": AppDataDir.to_string_lossy(),
+		// Per-extension launch grants: Wind forwards them as the workbench's
+		// `disable-extension` / `enable-proposed-api` window-configuration
+		// arrays for this launch only (never persisted). Empty when unset.
+		"disable-extension": LaunchOverrides.DisableExtension.clone(),
+
+		"enable-proposed-api": LaunchOverrides.EnableProposedAPI.clone(),
+
 		"userEnv": UserEnvironment,
 		"versions": Versions,
 		// During rapid startup/restart the "main" webview window may not

@@ -42,10 +42,13 @@
 //!   requested page. Cancellation and `timeout_ms` still bound the walk.
 //! - Progressive progress events are emitted only when `clientID` is present
 //!   and non-empty.
-//! - `TextSearch` returns results to Sky and does not drive the ext-host
-//!   `$handleTextSearchResult` callback: Mountain has no streaming
-//!   `$startTextSearch` request/response session, so the callback is only
-//!   reached through the workbench's own `MainThreadWorkspace` proxy path.
+//! - `TextSearch` returns the complete `FileMatch[]` result; the streaming
+//!   ext-host `$handleTextSearchResult` callback is sent by the
+//!   `findTextInFiles` generic-request handler
+//!   (`RPC/Cocoon/CocoonService/Protocol/GenericRequest/FindTextInFiles`),
+//!   which serves the Relay wire of
+//!   `MainThreadWorkspaceShape.$startTextSearch` and converts each returned
+//!   `FileMatch` into one per-file `{ requestId, result }` notification.
 //! - `PruneSearchProviders(<Environment>, <Handle>, <Scheme>)`: removes the
 //!   search-provider registrations owned by `Handle` (and any file/text row
 //!   registered under a non-empty `Scheme`) from

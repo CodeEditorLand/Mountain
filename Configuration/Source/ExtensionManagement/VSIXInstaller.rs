@@ -69,9 +69,11 @@
 //!   placeholders in the manifest. `Verify_SHA256::Fn` is a hook the install
 //!   callers run when gallery metadata or an install request carries a digest;
 //!   `InstallVSIX::Fn` does not know the expected digest.
-//! - Signature verification is integrity-only and caller-supplied: the detached
-//!   `.signature.zip` archive is not fetched from the gallery and not matched
-//!   to a registry-published digest. The CMS signature and manifest digests are
+//! - Signature verification is integrity-only; the install path verifies a
+//!   caller-supplied detached `.signature.zip` archive, and
+//!   `Gallery::API::Download` fetches a registry-published archive and runs the
+//!   same verification (the archive is not matched to a registry-published
+//!   digest). The CMS signature and manifest digests are
 //!   verified, but no trust anchor, certificate-chain, revocation, timestamp or
 //!   Microsoft root policy exists in this crate, so a successful
 //!   `Verify_Signature_Archive::Fn` proves the package matches a manifest

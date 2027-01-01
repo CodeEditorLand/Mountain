@@ -29,8 +29,11 @@
 //!   `Require_Trusted::Fn` upgrades it to `TrustedAnchor` for an exact
 //!   configured leaf-certificate pin. Signer identity from `Fn` alone is
 //!   "whoever owns the embedded key", not "a trusted publisher".
-//! - The signature archive is caller-supplied; it is not fetched from the
-//!   gallery and not matched to a registry-published digest or signature URL.
+//! - The signature archive is taken from the caller; `Gallery::API::Download`
+//!   now fetches a registry-published archive and calls this owner, but the
+//!   archive itself is not matched to a registry-published digest, and trust
+//!   still never leaves the integrity-only/operator-pin model above (no
+//!   certificate chain, revocation, timestamp or Microsoft root policy).
 //! - The whole VSIX is read into memory for hashing (as gallery download
 //!   already does); signature archive entries are capped as above.
 

@@ -12,7 +12,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement) fn Fn(
 		.unwrap_or(Value::Null);
 
 	let (Important_Rows, Other_Rows) =
-		Rows_With(&Tips, &Executable_Present);
+		Rows_With(&Tips, Executable_Present);
 
 	let mut Selected = match Important {
 		true => Important_Rows,
@@ -36,7 +36,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement) fn Fn(
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement) fn Rows_With(
 	Tips:&Value,
 
-	Present:&dyn Fn(&str, Option<&str>) -> bool,
+	Exists:fn(&str, Option<&str>) -> bool,
 ) -> (Vec<Value>, Vec<Value>) {
 	let Some(Entries) = Tips.as_object() else {
 		return (Vec::new(), Vec::new());
@@ -66,7 +66,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement) fn Rows_With(
 			.map(str::trim)
 			.filter(|Each| !Each.is_empty());
 
-		if !Present(Exe_Name, Windows_Path) {
+		if !Exists(Exe_Name, Windows_Path) {
 			continue;
 		}
 

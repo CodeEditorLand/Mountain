@@ -1,7 +1,10 @@
 //! # LibraryMountain::ExtensionManagement::Gallery::API::Download::Download_With_Options: Download_With_Options
 
 /// Platform-aware download with pre-release and `engines.vscode`
-/// compatibility filters. See `Download`. The cache write is staged through a
+/// compatibility filters. See `Download`. A registry-published signature
+/// archive is fetched and verified against the staged VSIX (when
+/// `Options.VerifySignature` is true and the selected metadata names one)
+/// before the cache write commits. The cache write is staged through a
 /// hidden sibling temp file; when replacing an existing cache file fails on
 /// the direct rename (Windows), the previous file is moved to a hidden backup
 /// and restored if the new file cannot be renamed into place.
@@ -10,7 +13,8 @@
 ///
 /// Same as `Download`, plus a checksum mismatch error when the registry
 /// publishes a SHA-256 for the selected version and the downloaded bytes do
-/// not match it.
+/// not match it, and a signature archive fetch/stage/verification error when
+/// the registry publishes a signature archive that cannot be verified.
 pub async fn Fn(
 	Identifier:&str,
 

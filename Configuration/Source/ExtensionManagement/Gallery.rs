@@ -17,6 +17,13 @@
 //!   so the host/requested platform build comes first (it is not sent as the
 //!   registry's `targetPlatform` filter, which drops universal-only
 //!   extensions). `Title`/`PublisherName` are sorted client-side on the page.
+//! - `Search_With_Options::Fn` extracts `category:`, `tag:` and `featured`
+//!   terms from the free-text query (`Options::Search_Filters`); a `tag:`
+//!   filter keeps only entries whose detail tags name every requested tag,
+//!   `featured` is refused (the Open VSX registry has no featured set),
+//!   `Options.Exclude` removes listed identifiers from the page and
+//!   `Options.Source` is logged as the request source. A caller-supplied
+//!   `Category` wins over an extracted one.
 //! - `Search_With_Options::Fn(..., <Options>)`, `Query_With_Options::Fn(<IDs>,
 //!   <Version>, <TargetPlatform>, <Options>)`, `Query_Latest_Options::Fn` and
 //!   `Download_With_Options::Fn`: the same calls with
@@ -28,8 +35,9 @@
 //!   primary version falls back to the newest compatible version named by
 //!   `allVersions`. `Options::Query_Options::Struct::From_Args` reads the
 //!   options from argument objects (`productVersion`,
-//!   `preRelease`/`includePreRelease`, `compatible`, including an extension
-//!   envelope's `properties`).
+//!   `preRelease`/`includePreRelease`, `compatible`, `exclude`, `source` and
+//!   `verifySignature`/`donotVerifySignature`, including an extension
+//!   envelope's `properties` for the version-selection fields).
 //! - Engine-range and version policy live in the one
 //!   `Hosted::ExtensionCompatibility` owner: `Is_Engine_Compatible`,
 //!   `Engine_Range_Allows`, their `_At` product-date forms, `Is_PreRelease`,
@@ -57,10 +65,25 @@
 //!   metadata, selects the platform-specific asset from the registry's
 //!   `downloads` map (falling back to the universal `files.download`), writes
 //!   the VSIX atomically under `<FiddeeRoot>/cache/extensions/` and returns a
-//!   `file://` URI component.
+//!   `file://` URI component. When `Options.VerifySignature` is true (the
+//!   default) and the selected metadata names a signature archive
+//!   (`files.signature`, `files["Microsoft.VisualStudio.Services.VsixSignature"]`
+//!   or top-level `signature`), the archive is fetched, staged beside the VSIX
+//!   and checked with `VSIXInstaller::Verify::Verify_Signature_Archive::Fn`
+//!   before the VSIX becomes the cache entry; a failed fetch or check fails the
+//!   download and removes the staged VSIX. An unsigned package stays acceptable
+//!   (logged), mirroring the upstream downloader's `NotSigned` status.
+//!   `verifySignature: false` or `donotVerifySignature: true` in the options
+//!   skips the check.
 //! - A published SHA-256 digest (`sha256`/`checksum`/`hash` at the top level,
 //!   under `files`, or under `properties`) is verified against the downloaded
 //!   bytes before the cache file is written; a mismatch fails the download.
+//! - `API::Translation::CoreTranslation::Fn(<Identifier>, <Version>,
+//!   <TargetPlatform>, <Language>, <Options>) -> Result<Option<Value>, String>`:
+//!   reads the locale's `Microsoft.VisualStudio.Code.Translation.<LOCALE>` file
+//!   asset from the identifier's gallery row and answers its parsed JSON, or
+//!   `None` when the row, asset, fetch or parse is unavailable. A non-HTTP
+//!   translation URL is refused.
 //! - `ControlManifest::Fn() -> Value`: returns the empty control-manifest
 //!   shape.
 //! - Refuses an empty id, an unsafe identifier/version/platform segment (`/`,
@@ -74,13 +97,13 @@
 //!   than returning an error.
 //! - `Search::Fn` drops entries missing `namespace` or `name`.
 //! - `Download::Fn` verifies a published SHA-256 digest when the metadata
-//!   carries one, but neither fetches nor verifies the VSIX signature archive
-//!   (`Microsoft.VisualStudio.Services.VsixSignature`); the signature asset URL
-//!   propagated on version rows is only the registry's published location. A
-//!   caller that holds the detached `.signature.zip` can run
-//!   `VSIXInstaller::Verify::Verify_Signature_Archive::Fn`, which verifies the
-//!   CMS/PKCS#7 signature and manifest digests but not signer trust. The write
-//!   is staged through a hidden sibling temporary file so a failed fetch,
+//!   carries one and verifies a registry-published signature archive when one
+//!   is named, through `VSIXInstaller::Verify::Verify_Signature_Archive::Fn`,
+//!   which verifies the CMS/PKCS#7 signature and manifest digests but not
+//!   signer trust (no certificate chain, revocation or timestamp policy; trust
+//!   remains the install `requireTrusted` operator-pin decision). A package
+//!   without a published digest or signature archive stays unverified (logged).
+//!   The write is staged through a hidden sibling temporary file so a failed fetch,
 //!   checksum or write leaves the previous cache file intact; when the direct
 //!   rename fails (Windows refuses to rename onto an existing file) the
 //!   previous cache file is moved aside to a hidden backup, the new file is
@@ -100,9 +123,15 @@
 //!   naming the platform.
 //! - `Options::Query_Options::Struct` defaults to `IncludePreRelease = true`
 //!   and `Compatible = false` so callers that do not pass options keep the
-//!   legacy latest-version behaviour. Rest's gallery substitute forwards
-//!   `productVersion`, `preRelease`/`includePreRelease`, `compatible` and
-//!   (single-id) `version` for the filters to take effect end to end.
+//!   legacy latest-version behaviour, and to `VerifySignature = true`,
+//!   `Exclude = []` and `Source = ""`. Rest's gallery substitute forwards
+//!   `productVersion`, `preRelease`/`includePreRelease`, `compatible`,
+//!   `exclude`, `source` and (single-id) `version` for the filters to take
+//!   effect end to end.
+//! - A `tag:` filter costs one detail read per surviving page entry (Open VSX
+//!   search entries carry no tags), and both tag and `exclude` filtering happen
+//!   client-side after the registry page, so the reported `total` stays the
+//!   registry total and a page can return fewer rows than requested.
 
 /// Shared HTTP client, version-body fetch and unique temp names.
 pub mod Transport;

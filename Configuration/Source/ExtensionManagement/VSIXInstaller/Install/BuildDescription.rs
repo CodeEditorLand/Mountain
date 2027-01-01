@@ -5,7 +5,7 @@
 /// `ExtensionDescriptionStateDTO::ProjectManifest`, stamping
 /// `ExtensionLocation`, `IsBuiltin = false`, and the install metadata from
 /// `__metadata` (`targetPlatform`, `installedTimestamp`).
-pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
+pub(crate) fn Fn(
 	InstalledAt:&Path,
 ) -> Result<ExtensionDescriptionStateDTO, InstallError::ContractInstallError> {
 	let ManifestPath = InstalledAt.join("package.json");

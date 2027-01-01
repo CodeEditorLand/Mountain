@@ -28,3 +28,6 @@ mod SelectsPlatformAssetThenUniversalFallback;
 
 #[cfg(test)]
 mod CarriesPreReleaseFlags;
+
+#[cfg(test)]
+mod ExtractsSearchFilters;

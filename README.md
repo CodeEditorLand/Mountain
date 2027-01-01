@@ -964,6 +964,41 @@ when no bundle exists).
 cargo run --release -p Mountain
 ```
 
+### CLI 📟
+
+`Configuration/Source/CLI/` owns the parser (`Root`, `Verb`, `Run`,
+`Version`); the default verb is `Open`.
+
+```bash
+# Launch with a folder, a workspace file and a VS Code-compatible profile root
+cargo run -p Mountain -- Open --Folder . --user-data-dir /tmp/profile
+
+# Open a file at a position, compare two files, merge three files, run a command
+cargo run -p Mountain -- Open --Goto src/main.rs:12:5
+cargo run -p Mountain -- Open --Diff old.ts new.ts
+cargo run -p Mountain -- Open --Merge mine.ts theirs.ts base.ts out.ts
+cargo run -p Mountain -- Open --Command workbench.action.closeAllEditors
+
+# Extension-host development, test and inspector flags
+cargo run -p Mountain -- Open --extensionDevelopmentPath ./ext --ExtensionTestsPath ./ext/out/test.js
+cargo run -p Mountain -- Open --InspectExtensions 5870 --DisableExtension vscode.git --EnableProposedAPI acme.tool
+
+# Headless extension management (exits without opening a window)
+cargo run -p Mountain -- Extension --ListExtensions --ShowVersions
+cargo run -p Mountain -- Extension --InstallExtension acme.tool@1.2.3 --PreRelease --Force
+cargo run -p Mountain -- Extension --InstallExtension ./acme.tool.vsix
+cargo run -p Mountain -- Extension --UninstallExtension acme.tool
+cargo run -p Mountain -- Extension --UpdateExtensions
+```
+
+Every long flag carries a lowercase VS Code-compatible alias (`--Goto`/`--goto`,
+`--Diff`/`--diff`, `--NewWindow`/`--new-window`, `--InstallExtension`/
+`--install-extension`, ...). `--Remote`, `--Status`, `--Profile`, `--NewWindow`
+and the `Tunnel` verb are refused with a typed error because this host has no
+remote, standalone status, user-data profile or multi-window owner;
+`--ReuseWindow` is the default single-instance behaviour and `--Wait` keeps the
+launch process alive until the window closes.
+
 ### Route (build organization) 🧭
 
 [Mountain][Mountain] ⛰️ resolves one **Route record** at boot
