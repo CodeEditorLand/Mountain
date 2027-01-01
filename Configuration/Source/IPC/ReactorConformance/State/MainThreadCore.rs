@@ -44,9 +44,9 @@ pub fn Fn() -> Suite {
 
 		let Family = "MainThreadCore";
 
-		let Registry_Surface = "MainThreadCore::Registry";
+		let Registry_Endpoint = "MainThreadCore::Registry";
 
-		let Counter_Surface = "MainThreadCore::IDCounter";
+		let Counter_Endpoint = "MainThreadCore::IDCounter";
 
 		Suite::new(
 			"State::MainThreadCore",
@@ -54,7 +54,7 @@ pub fn Fn() -> Suite {
 			vec![
 				Verify(
 					"registry-full-crud-vocabulary",
-					Registry_Surface,
+					Registry_Endpoint,
 					Family,
 					|| {
 						let State = Registry::default();
@@ -66,7 +66,7 @@ pub fn Fn() -> Suite {
 				),
 				Verify(
 					"snapshot-reads-reflect-writes-and-stay-immutable",
-					Registry_Surface,
+					Registry_Endpoint,
 					Family,
 					|| {
 						let State = Registry::default();
@@ -184,7 +184,7 @@ pub fn Fn() -> Suite {
 				),
 				Verify(
 					"cloned-handles-share-actor-and-snapshot",
-					Registry_Surface,
+					Registry_Endpoint,
 					Family,
 					|| {
 						let State = Registry::default();
@@ -226,7 +226,7 @@ pub fn Fn() -> Suite {
 				),
 				Verify(
 					"concurrent-writers-retain-every-update",
-					Registry_Surface,
+					Registry_Endpoint,
 					Family,
 					|| {
 						let State = Registry::default();
@@ -238,7 +238,7 @@ pub fn Fn() -> Suite {
 				),
 				Verify(
 					"detached-writes-apply-in-call-order",
-					Registry_Surface,
+					Registry_Endpoint,
 					Family,
 					|| {
 						Run(async {
@@ -300,7 +300,7 @@ pub fn Fn() -> Suite {
 				),
 				Verify(
 					"counter-mints-from-configured-start-and-default-zero",
-					Counter_Surface,
+					Counter_Endpoint,
 					Family,
 					|| {
 						Run(async {
@@ -348,7 +348,7 @@ pub fn Fn() -> Suite {
 				),
 				Verify(
 					"concurrent-counter-mints-are-unique-and-contiguous",
-					Counter_Surface,
+					Counter_Endpoint,
 					Family,
 					|| {
 						Run(async {

@@ -9,6 +9,8 @@
 //! - `Expected_SHA256::Fn`: published SHA-256 digest from metadata.
 //! - `SHA256_Hex::Fn`: lowercase hex SHA-256 of bytes.
 //! - `Published_SHA256::Fn`: published digest inline or from `files.sha256`.
+//! - `Verify_Signature::Fn`: fetches and verifies a registry-published
+//!   signature archive against the staged VSIX.
 //!
 //! ## Limits
 //!
@@ -34,3 +36,6 @@ pub mod SHA256_Hex;
 
 /// Published digest inline or fetched from the registry's digest URL.
 pub mod Published_SHA256;
+
+/// Fetches and verifies a registry-published signature archive.
+pub mod Verify_Signature;

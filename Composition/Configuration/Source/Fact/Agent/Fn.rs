@@ -6,9 +6,8 @@
 //!   `Configuration/Generated/Rest/AgentDirectories.rs` from the typed
 //!   `Store::Upstream::PromptLocation` rows of `At` (`Target/Knowledge.redb`)
 //!   as one shared `STRINGS` pool plus packed `u16`/`bool` columns and a
-//!   `const fn Build_Rows` builder; the public `Row`, `Rows`, `Enabled`,
-//!   `Creatable` and `Benign` declarations are pretty-printed through
-//!   `Hosted::Code::Pretty`.
+//!   `const fn Build_Rows` builder; the whole module is built as `quote!`
+//!   tokens and printed through `Hosted::Code::Pretty`.
 //! - `MUST` keep the fact rows followed by
 //!   `Common::Agent::Directory::Table::Extras`, deriving `Create`, `Toggle` and
 //!   `Benign` through the shared `Common::Agent::Directory` policy.
@@ -17,9 +16,8 @@
 //!
 //! - Does not write the file; `EmitAgentDirectories` owns the path and write.
 //! - The leading file comments are passed as the header string, not as tokens.
-//! - The public declarations are pretty-printed; the compact table text is
-//!   emitted deterministically after them so the row pool never depends on
-//!   prettyplease reflow.
+//! - The table block and the public declarations are formatted together by
+//!   `prettyplease`; no part of the module is assembled as text.
 
 /// Render the generated module from the typed store rows.
 ///
@@ -115,85 +113,112 @@ pub(crate) fn Fn(At:&Path) -> Result<String, String> {
 		Create.push(Each.1);
 	}
 
-	let mut Text = Hosted::Code::Pretty::Fn(
-		quote! {
-			#[derive(Clone, Copy, Debug)]
-			pub struct Row {
-				pub Path: &'static str,
-				pub Create: bool,
-				pub Benign: &'static str,
-				pub Toggle: &'static str,
-				pub Origin: &'static str,
+	let Strings:Vec<&str> = Pool.iter().map(String::as_str).collect();
+
+	let Path_Column:Vec<Literal> = Paths
+		.iter()
+		.map(|Each| Literal::u16_unsuffixed(*Each))
+		.collect();
+
+	let Benign_Column:Vec<Literal> = Benign
+		.iter()
+		.map(|Each| Literal::u16_unsuffixed(*Each))
+		.collect();
+
+	let Toggle_Column:Vec<Literal> = Toggle
+		.iter()
+		.map(|Each| Literal::u16_unsuffixed(*Each))
+		.collect();
+
+	let Origin_Column:Vec<Literal> = Origin
+		.iter()
+		.map(|Each| Literal::u16_unsuffixed(*Each))
+		.collect();
+
+	let Count = Literal::usize_unsuffixed(Entries.len());
+
+	let Tokens = quote! {
+		#[derive(Clone, Copy, Debug)]
+		pub struct Row {
+			pub Path: &'static str,
+			pub Create: bool,
+			pub Benign: &'static str,
+			pub Toggle: &'static str,
+			pub Origin: &'static str,
+		}
+
+		pub const Rows:&[Row] = &Build_Rows();
+
+		/// Whether one row is switched on (the one toggle parser).
+		pub fn Enabled(Row: &Row) -> bool {
+			Common::Agent::Directory::Policy::Enabled::Fn(Row.Toggle)
+		}
+
+		/// The startup directories: enabled rows with `Create`.
+		pub fn Creatable() -> Vec<&'static Row> {
+			Rows.iter().filter(|Row| Row.Create && Enabled(Row)).collect()
+		}
+
+		/// The benign-`ENOENT` substrings of the agent family.
+		pub fn Benign() -> impl Iterator<Item = &'static str> {
+			Rows.iter().map(|Row| Row.Benign).filter(|Each| !Each.is_empty())
+		}
+
+		/// Shared agent directory string pool.
+		const STRINGS: &[&str] = &[#(#Strings),*];
+
+		/// Packed column ROW_PATH in row order.
+		const ROW_PATH: &[u16] = &[#(#Path_Column),*];
+
+		/// Packed column ROW_BENIGN in row order.
+		const ROW_BENIGN: &[u16] = &[#(#Benign_Column),*];
+
+		/// Packed column ROW_TOGGLE in row order.
+		const ROW_TOGGLE: &[u16] = &[#(#Toggle_Column),*];
+
+		/// Packed column ROW_ORIGIN in row order.
+		const ROW_ORIGIN: &[u16] = &[#(#Origin_Column),*];
+
+		/// Packed column ROW_CREATE in row order.
+		const ROW_CREATE: &[bool] = &[#(#Create),*];
+
+		const fn Text(Pool: &[&'static str], Column: &[u16], Index: usize) -> &'static str {
+			Pool[Column[Index] as usize]
+		}
+
+		const fn Build_Rows() -> [Row; #Count] {
+			let mut Built: [Row; #Count] = [Row {
+				Path: "",
+				Create: false,
+				Benign: "",
+				Toggle: "",
+				Origin: "",
+			}; #Count];
+
+			let mut Index = 0usize;
+
+			while Index < #Count {
+				Built[Index] = Row {
+					Path: Text(STRINGS, ROW_PATH, Index),
+					Create: ROW_CREATE[Index],
+					Benign: Text(STRINGS, ROW_BENIGN, Index),
+					Toggle: Text(STRINGS, ROW_TOGGLE, Index),
+					Origin: Text(STRINGS, ROW_ORIGIN, Index),
+				};
+
+				Index += 1;
 			}
 
-			pub const Rows:&[Row] = &Build_Rows();
+			Built
+		}
+	};
 
-			/// Whether one row is switched on (the one toggle parser).
-			pub fn Enabled(Row: &Row) -> bool {
-				Common::Agent::Directory::Policy::Enabled::Fn(Row.Toggle)
-			}
-
-			/// The startup directories: enabled rows with `Create`.
-			pub fn Creatable() -> Vec<&'static Row> {
-				Rows.iter().filter(|Row| Row.Create && Enabled(Row)).collect()
-			}
-
-			/// The benign-`ENOENT` substrings of the agent family.
-			pub fn Benign() -> impl Iterator<Item = &'static str> {
-				Rows.iter().map(|Row| Row.Benign).filter(|Each| !Each.is_empty())
-			}
-		},
+	Ok(Hosted::Code::Pretty::Fn(
+		Tokens,
 		"// Agent and prompt directories derived by Maintain Build Mountain from \
 		 Rest's\n// promptLocations fact and Common::Agent::Directory policy.\n",
-	);
-
-	let Count = Entries.len();
-
-	let _ = write!(
-		Text,
-		"\n/// Shared agent directory string pool.\nconst STRINGS: &[&str] = &[\n"
-	);
-
-	for Value in &Pool {
-		let _ = writeln!(Text, "\t{},", Quote(Value));
-	}
-
-	Text.push_str("];\n\n");
-
-	for (Name, Values) in [
-		("ROW_PATH", &Paths),
-		("ROW_BENIGN", &Benign),
-		("ROW_TOGGLE", &Toggle),
-		("ROW_ORIGIN", &Origin),
-	] {
-		let _ = write!(
-			Text,
-			"/// Packed column {Name} in row order.\nconst {Name}: &[u16] = &[\n"
-		);
-
-		Push_Column(&mut Text, Values);
-
-		Text.push_str("];\n\n");
-	}
-
-	Text.push_str("/// Packed column ROW_CREATE in row order.\nconst ROW_CREATE: &[bool] = &[\n");
-
-	Push_Column(&mut Text, &Create);
-
-	Text.push_str("];\n\n");
-
-	Text.push_str("const fn Text(Pool: &[&'static str], Column: &[u16], Index: usize) -> &'static str {\n\tPool[Column[Index] as usize]\n}\n\n");
-
-	let _ = write!(
-		Text,
-		"const fn Build_Rows() -> [Row; {Count}] {{\n\tlet mut Built: [Row; {Count}] = [Row {{\n\t\tPath: \"\",\n\t\tCreate: false,\n\t\tBenign: \"\",\n\t\tToggle: \"\",\n\t\tOrigin: \"\",\n\t}}; {Count}];\n\n\tlet mut Index = 0usize;\n\n\twhile Index < {Count} {{\n\t\tBuilt[Index] = Row {{\n\t\t\tPath: Text(STRINGS, ROW_PATH, Index),\n\t\t\tCreate: ROW_CREATE[Index],\n\t\t\tBenign: Text(STRINGS, ROW_BENIGN, Index),\n\t\t\tToggle: Text(STRINGS, ROW_TOGGLE, Index),\n\t\t\tOrigin: Text(STRINGS, ROW_ORIGIN, Index),\n\t\t}};\n\n\t\tIndex += 1;\n\t}}\n\n\tBuilt\n}}\n"
-	);
-
-	Ok(Text)
+	))
 }
-
-/// Quote one string as a Rust string literal.
-fn Quote(Text:&str) -> String { format!("{Text:?}") }
 
 /// Intern one string into the shared pool and return its `u16` index.
 fn Intern(Pool:&mut Vec<String>, Text:&str) -> u16 {
@@ -206,18 +231,11 @@ fn Intern(Pool:&mut Vec<String>, Text:&str) -> u16 {
 	(Pool.len() - 1) as u16
 }
 
-/// Append one packed column, sixteen values per line.
-fn Push_Column<T:std::fmt::Display>(Text:&mut String, Values:&[T]) {
-	for Chunk in Values.chunks(16) {
-		let Line:Vec<String> = Chunk.iter().map(|Each| Each.to_string()).collect();
-
-		let _ = writeln!(Text, "\t{},", Line.join(", "));
-	}
-}
-
 use std::{
 	fmt::Write as _,
 	path::Path,
 };
+
+use proc_macro2::Literal;
 
 use quote::quote;

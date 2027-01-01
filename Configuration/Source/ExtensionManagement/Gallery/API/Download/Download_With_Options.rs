@@ -348,6 +348,46 @@ pub async fn Fn(
 		));
 	}
 
+	// A registry-published MSIX signature archive (`.sigzip`) is verified
+	// against the staged VSIX before it becomes the cache entry. Mirror the
+	// upstream downloader: an unsigned package stays acceptable (logged), a
+	// signed package whose archive fails to fetch or verify is refused and its
+	// staged VSIX is removed. Signer trust is not asserted here; the report is
+	// integrity-only and trust remains the install `requireTrusted` policy.
+	let (Signature_URL, _) =
+		crate::ExtensionManagement::Gallery::Version::Candidate::Version_Assets::Fn(
+			&Meta,
+		);
+
+	if Options.VerifySignature {
+		if Signature_URL.is_empty() {
+			dev_log!(
+				"extensions",
+				"warn: gallery: no published signature archive for `{Identifier}` \
+				 v{Resolved}; the downloaded VSIX is not signature-verified"
+			);
+		} else if let Err(Why) = super::Verify_Signature::Fn(
+			&Temp,
+			&Signature_URL,
+			&Directory,
+			&FileName,
+			Identifier,
+			&Resolved,
+		)
+		.await
+		{
+			let _ = tokio::fs::remove_file(&Temp).await;
+
+			return Err(Why);
+		}
+	} else {
+		dev_log!(
+			"extensions",
+			"gallery: signature verification skipped by the caller for \
+			 `{Identifier}` v{Resolved}"
+		);
+	}
+
 	if let Err(First) = tokio::fs::rename(&Temp, &Target).await {
 		// Windows refuses to rename onto an existing file; replace the cache
 		// file once. Move the previous file to a hidden sibling backup first

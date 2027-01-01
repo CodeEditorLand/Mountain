@@ -60,9 +60,9 @@ pub fn Fn() -> Suite {
 
 	let Comparisons = "VSCode::WhenClauses::Comparisons";
 
-	let Serialize_Surface = "VSCode::WhenClauses::Serialize";
+	let Serialize_Endpoint = "VSCode::WhenClauses::Serialize";
 
-	let Negate_Surface = "VSCode::WhenClauses::Negate";
+	let Negate_Endpoint = "VSCode::WhenClauses::Negate";
 
 	let mut Checks:Vec<Check> = Vec::new();
 
@@ -391,7 +391,7 @@ pub fn Fn() -> Suite {
 	// contextkey.ts `ContextKeyAndExpr`/`ContextKeyOrExpr` normalization.
 	Checks.push(Verify(
 		"serialize-folds-constants-and-duplicates",
-		Serialize_Surface,
+		Serialize_Endpoint,
 		Family,
 		|| {
 			for (Source, Expected) in [
@@ -423,7 +423,7 @@ pub fn Fn() -> Suite {
 	// :257-276 (`issue #106524` distributing AND normalizes).
 	Checks.push(Verify(
 		"serialize-distributes-or-over-and",
-		Serialize_Surface,
+		Serialize_Endpoint,
 		Family,
 		|| {
 			for (Source, Expected) in [
@@ -456,7 +456,7 @@ pub fn Fn() -> Suite {
 	// :881-883 and `ContextKeyInExpr.serialize` at :968-970).
 	Checks.push(Verify(
 		"serialize-leaf-syntax",
-		Serialize_Surface,
+		Serialize_Endpoint,
 		Family,
 		|| {
 			for (Source, Expected) in [
@@ -497,7 +497,7 @@ pub fn Fn() -> Suite {
 	Checks.push(Verify(
 		"negate-de-morgan-and-constants",
 
-		Negate_Surface,
+		Negate_Endpoint,
 
 		Family,
 
@@ -534,7 +534,7 @@ pub fn Fn() -> Suite {
 	// contextkey.ts:893-898, :980-985, :1504-1509.
 	Checks.push(Verify(
 		"negate-leaf-operators",
-		Negate_Surface,
+		Negate_Endpoint,
 		Family,
 		|| {
 			for (Source, Expected) in [

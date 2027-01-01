@@ -7,7 +7,7 @@ fn Fn() {
 	let Current_Certificates:Vec<Certificate> = Current_Report.certificates();
 
 	let Expected_Exact:Vec<String> =
-		crate::IPC::ReactorConformance::Report::ExactSurfaces::Fn();
+		crate::IPC::ReactorConformance::Report::ExactEndpoints::Fn();
 
 	let Rows =
 		crate::IPC::ReactorConformance::Report::Export::Rows(Current_Report);
@@ -64,7 +64,7 @@ fn Fn() {
 
 	assert!(!Certificate_Rows.is_empty());
 
-	assert_eq!(Unsigned_Column(Summary, "SchemaVersion"), 1);
+	assert_eq!(Unsigned_Column(Summary, "SchemaVersion"), 2);
 
 	assert_eq!(
 		Text_Column(Summary, "Generator"),
@@ -108,8 +108,8 @@ fn Fn() {
 	let mut Sorted_Certificates = Current_Certificates.clone();
 
 	Sorted_Certificates.sort_by(|Left, Right| {
-		Left.surface
-			.cmp(&Right.surface)
+		Left.endpoint
+			.cmp(&Right.endpoint)
 			.then_with(|| Left.family.cmp(&Right.family))
 	});
 
@@ -120,7 +120,7 @@ fn Fn() {
 	for (Row, Certificate) in
 		Certificate_Rows.iter().zip(Sorted_Certificates.iter())
 	{
-		assert_eq!(Text_Column(Row, "Surface"), Certificate.surface);
+		assert_eq!(Text_Column(Row, "Endpoint"), Certificate.endpoint);
 
 		assert_eq!(Text_Column(Row, "Family"), Certificate.family);
 
@@ -152,7 +152,7 @@ fn Fn() {
 			Exact_Certificates += 1;
 		}
 
-		Pairs.push((Certificate.surface.clone(), Certificate.family.clone()));
+		Pairs.push((Certificate.endpoint.clone(), Certificate.family.clone()));
 	}
 
 	let mut Sorted_Pairs = Pairs.clone();
@@ -161,42 +161,42 @@ fn Fn() {
 
 	assert_eq!(
 		Pairs, Sorted_Pairs,
-		"certificates must be sorted by surface then family"
+		"certificates must be sorted by endpoint then family"
 	);
 
-	// One canonical group per (surface, family), ASCII case-insensitive: no
-	// two certificate rows may differ only in surface or family letter case.
+	// One canonical group per (endpoint, family), ASCII case-insensitive: no
+	// two certificate rows may differ only in endpoint or family letter case.
 	let Folded_Pairs:BBTreeSet<(String, String)> = Pairs
 		.iter()
-		.map(|(Surface, Family)| {
-			(Surface.to_ascii_lowercase(), Family.to_ascii_lowercase())
+		.map(|(Endpoint, Family)| {
+			(Endpoint.to_ascii_lowercase(), Family.to_ascii_lowercase())
 		})
 		.collect();
 
 	assert_eq!(
 		Folded_Pairs.len(),
 		Pairs.len(),
-		"certificates must have one canonical group per ASCII case-insensitive (surface, family)"
+		"certificates must have one canonical group per ASCII case-insensitive (endpoint, family)"
 	);
 
-	// Exact surfaces are exactly the actual Exact surfaces, sorted unique.
-	let Exact_Surfaces:Vec<String> = List_Column(Summary, "ExactSurfaces");
+	// Exact endpoints are exactly the actual Exact endpoints, sorted unique.
+	let Exact_Endpoints:Vec<String> = List_Column(Summary, "ExactEndpoints");
 
-	assert_eq!(Exact_Surfaces, Expected_Exact);
+	assert_eq!(Exact_Endpoints, Expected_Exact);
 
-	let Unique_Surfaces:BBTreeSet<&String> = Exact_Surfaces.iter().collect();
+	let Unique_Endpoints:BBTreeSet<&String> = Exact_Endpoints.iter().collect();
 
 	assert_eq!(
-		Unique_Surfaces.len(),
-		Exact_Surfaces.len(),
-		"exactSurfaces must be unique"
+		Unique_Endpoints.len(),
+		Exact_Endpoints.len(),
+		"exactEndpoints must be unique"
 	);
 
-	let mut Sorted_Surfaces = Exact_Surfaces.clone();
+	let mut Sorted_Endpoints = Exact_Endpoints.clone();
 
-	Sorted_Surfaces.sort();
+	Sorted_Endpoints.sort();
 
-	assert_eq!(Exact_Surfaces, Sorted_Surfaces, "exactSurfaces must be sorted");
+	assert_eq!(Exact_Endpoints, Sorted_Endpoints, "exactEndpoints must be sorted");
 
 	// Families are the sorted unique families of the actual certificates.
 	let Families:Vec<String> = List_Column(Summary, "Families");
@@ -237,10 +237,10 @@ fn Fn() {
 			);
 
 			assert!(
-				Exact_Surfaces.iter().any(|Surface| {
-					Surface.starts_with(&format!("{Required}::"))
+				Exact_Endpoints.iter().any(|Endpoint| {
+					Endpoint.starts_with(&format!("{Required}::"))
 				}),
-				"expected exact surfaces must include {Required}"
+				"expected exact endpoints must include {Required}"
 			);
 		}
 	}
@@ -257,7 +257,7 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		Unsigned_Column(Summary, "ExactSurfaceCount"),
+		Unsigned_Column(Summary, "ExactEndpointCount"),
 		Expected_Exact.len() as u64
 	);
 
@@ -266,16 +266,16 @@ fn Fn() {
 		Expected_Families.len() as u64
 	);
 
-	// Every exact surface has at least one exact behavioural certificate.
-	for Surface in &Exact_Surfaces {
+	// Every exact endpoint has at least one exact behavioural certificate.
+	for Endpoint in &Exact_Endpoints {
 		let Matching:Vec<&Certificate> = Current_Certificates
 			.iter()
-			.filter(|Certificate| Certificate.surface == *Surface)
+			.filter(|Certificate| Certificate.endpoint == *Endpoint)
 			.collect();
 
 		assert!(
 			!Matching.is_empty(),
-			"exact surface {Surface} has no certificate"
+			"exact endpoint {Endpoint} has no certificate"
 		);
 
 		assert!(
@@ -284,25 +284,25 @@ fn Fn() {
 					&& Certificate.oracle == OracleKind::Behavioural
 					&& Certificate.fidelity() == Fidelity::Exact
 			}),
-			"exact surface {Surface} must have an exact behavioural certificate"
+			"exact endpoint {Endpoint} must have an exact behavioural certificate"
 		);
 	}
 
 	// Only behavioural, fully passing certificates are exported as exact, and
-	// every exact certificate's surface is listed in exactSurfaces.
+	// every exact certificate's endpoint is listed in exactEndpoints.
 	for Certificate in &Current_Certificates {
 		if Certificate.is_exact() {
 			assert_eq!(Certificate.oracle, OracleKind::Behavioural);
 
 			assert_eq!(Certificate.fidelity(), Fidelity::Exact);
 
-			assert!(Exact_Surfaces.contains(&Certificate.surface));
+			assert!(Exact_Endpoints.contains(&Certificate.endpoint));
 		}
 	}
 
-	// Structural certificates are never exported as exact; a surface that also
+	// Structural certificates are never exported as exact; an endpoint that also
 	// has an exact behavioural certificate (for example a descriptor wire) may
-	// still be listed in exactSurfaces because of that behavioural evidence.
+	// still be listed in exactEndpoints because of that behavioural evidence.
 	for Certificate in Current_Certificates
 		.iter()
 		.filter(|Certificate| Certificate.oracle == OracleKind::Structural)
@@ -314,7 +314,7 @@ fn Fn() {
 		let Row = Certificate_Rows
 			.iter()
 			.find(|Row| {
-				Text_Column(Row, "Surface") == Certificate.surface
+				Text_Column(Row, "Endpoint") == Certificate.endpoint
 					&& Text_Column(Row, "Family") == Certificate.family
 			})
 			.expect("structural certificate row");
@@ -341,7 +341,7 @@ fn Fn() {
 
 	assert_eq!(Unsigned_Column(Empty_Summary, "CertificateCount"), 0);
 
-	assert_eq!(Unsigned_Column(Empty_Summary, "ExactSurfaceCount"), 0);
+	assert_eq!(Unsigned_Column(Empty_Summary, "ExactEndpointCount"), 0);
 
 	assert_eq!(Unsigned_Column(Empty_Summary, "FamilyCount"), 0);
 
@@ -349,7 +349,7 @@ fn Fn() {
 
 	assert_eq!(Text_Column(Empty_Summary, "Fidelity"), "Unverified");
 
-	assert!(List_Column(Empty_Summary, "ExactSurfaces").is_empty());
+	assert!(List_Column(Empty_Summary, "ExactEndpoints").is_empty());
 
 	assert!(List_Column(Empty_Summary, "Families").is_empty());
 

@@ -26,3 +26,11 @@ pub mod LaunchOverrides;
 pub mod Verb;
 
 pub mod Version;
+
+pub mod GotoTarget;
+
+pub mod InspectBinding;
+
+pub mod CommandInvocation;
+
+pub mod FlagValue;

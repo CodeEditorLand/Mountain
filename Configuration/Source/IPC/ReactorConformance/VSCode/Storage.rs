@@ -44,9 +44,9 @@ pub fn Fn() -> Suite {
 		};
 		use super::Check::Fn as Verify;
 
-		let Get_Surface = "VSCode::Storage::Memento.Get";
+		let Get_Endpoint = "VSCode::Storage::Memento.Get";
 
-		let Set_Surface = "VSCode::Storage::Memento.Set";
+		let Set_Endpoint = "VSCode::Storage::Memento.Set";
 
 		let mut Checks:Vec<Check> = Vec::new();
 
@@ -54,7 +54,7 @@ pub fn Fn() -> Suite {
 		// getBoolean/getObject return the supplied default when absent).
 		Checks.push(Verify(
 			"missing-key-falls-back-to-default",
-			Get_Surface,
+			Get_Endpoint,
 			Family,
 			|| {
 				let State = ConfigurationState::default();
@@ -95,7 +95,7 @@ pub fn Fn() -> Suite {
 		// and an empty string is a stored value, not an absent key).
 		Checks.push(Verify(
 			"string-roundtrip-including-empty",
-			Set_Surface,
+			Set_Endpoint,
 			Family,
 			|| {
 				let State = ConfigurationState::default();
@@ -132,7 +132,7 @@ pub fn Fn() -> Suite {
 		// including 0 and false, round-trip without truthiness coercion).
 		Checks.push(Verify(
 			"number-and-boolean-preserved",
-			Set_Surface,
+			Set_Endpoint,
 			Family,
 			|| {
 				let State = ConfigurationState::default();
@@ -165,7 +165,7 @@ pub fn Fn() -> Suite {
 		// arrays and nested objects round-trip as structured values).
 		Checks.push(Verify(
 			"object-and-array-preserved",
-			Set_Surface,
+			Set_Endpoint,
 			Family,
 			|| {
 				let State = ConfigurationState::default();
@@ -198,7 +198,7 @@ pub fn Fn() -> Suite {
 		// not touch the other).
 		Checks.push(Verify(
 			"global-and-workspace-scopes-are-independent",
-			Get_Surface,
+			Get_Endpoint,
 			Family,
 			|| {
 				let State = ConfigurationState::default();

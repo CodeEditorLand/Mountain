@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::ReactorConformance::Test::StateCertifies: state-reactor behavioural suites certify their surfaces
+//! # LibraryMountain::IPC::ReactorConformance::Test::StateCertifies: state-reactor behavioural suites certify their endpoints
 
 
 use Reactor::{
@@ -16,7 +16,7 @@ fn Fn() {
 
 	assert!(Families.len() >= 6, "expected at least six state families");
 
-	let mut All_Surfaces:BBTreeSet<String> = BBTreeSet::new();
+	let mut All_Endpoints:BBTreeSet<String> = BBTreeSet::new();
 
 	let mut Total_Checks = 0usize;
 
@@ -70,34 +70,34 @@ fn Fn() {
 				Suite.len()
 			);
 
-			let Surfaces:BBTreeSet<&str> = Suite
+			let Endpoints:BBTreeSet<&str> = Suite
 				.checks()
 				.iter()
-				.map(|Check| Check.surface.as_str())
+				.map(|Check| Check.endpoint.as_str())
 				.collect();
 
 			assert!(
-				Surfaces.len() >= 2,
-				"{Family} covers only {} surfaces",
-				Surfaces.len()
+				Endpoints.len() >= 2,
+				"{Family} covers only {} endpoints",
+				Endpoints.len()
 			);
 
-			for Surface in &Surfaces {
+			for Endpoint in &Endpoints {
 				assert!(
-					Surface.starts_with(&format!("{Family}::")),
-					"{Family} surface {Surface} is not namespaced by family"
+					Endpoint.starts_with(&format!("{Family}::")),
+					"{Family} endpoint {Endpoint} is not namespaced by family"
 				);
 
 				assert!(
-					All_Surfaces.insert((*Surface).to_string()),
-					"surface {Surface} is shared between state suites"
+					All_Endpoints.insert((*Endpoint).to_string()),
+					"endpoint {Endpoint} is shared between state suites"
 				);
 			}
 
 			for Check in Suite.checks() {
 				assert!(
-					Check.name.starts_with(&format!("{}/", Check.surface)),
-					"{Family} check {} is not namespaced by surface",
+					Check.name.starts_with(&format!("{}/", Check.endpoint)),
+					"{Family} check {} is not namespaced by endpoint",
 					Check.name
 				);
 			}
@@ -123,9 +123,9 @@ fn Fn() {
 			assert!(Suite.checks()[0].is_unsupported());
 
 			assert_eq!(
-				Suite.checks()[0].surface,
+				Suite.checks()[0].endpoint,
 				format!("reactor:{Family}"),
-				"{Family} Unsupported check must use the reactor fallback surface"
+				"{Family} Unsupported check must use the reactor fallback endpoint"
 			);
 		}
 	}
@@ -179,25 +179,25 @@ fn Fn() {
 		);
 
 		assert!(
-			All_Surfaces.len() >= 100,
-			"expected at least 100 state surfaces, got {}",
-			All_Surfaces.len()
+			All_Endpoints.len() >= 100,
+			"expected at least 100 state endpoints, got {}",
+			All_Endpoints.len()
 		);
 	}
 
-	// State surfaces never collide with descriptor wires.
+	// State endpoints never collide with descriptor wires.
 	#[cfg(feature = "ReactorCommands")]
 	{
 		for Descriptor in crate::IPC::CommandDescriptor::All::File::Fn() {
 			assert!(
-				!All_Surfaces.contains(Descriptor.wire),
-				"state surface collides with descriptor wire {}",
+				!All_Endpoints.contains(Descriptor.wire),
+				"state endpoint collides with descriptor wire {}",
 				Descriptor.wire
 			);
 		}
 	}
 
-	// A fresh report certifies exactly the surfaces of certifying behavioural
+	// A fresh report certifies exactly the endpoints of certifying behavioural
 	// suites; unsupported state families stay Unverified.
 	let Report = crate::IPC::ReactorConformance::Report::Fn();
 
@@ -205,20 +205,20 @@ fn Fn() {
 		if Suite.certifies() {
 			for Check in Suite.checks() {
 				assert_eq!(
-					Report.fidelity_for(&Check.surface),
+					Report.fidelity_for(&Check.endpoint),
 					Fidelity::Exact,
-					"surface {} from passing suite {} must be Exact",
-					Check.surface,
+					"endpoint {} from passing suite {} must be Exact",
+					Check.endpoint,
 					Suite.name
 				);
 			}
 		} else {
 			for Check in Suite.checks() {
 				assert_eq!(
-					Report.fidelity_for(&Check.surface),
+					Report.fidelity_for(&Check.endpoint),
 					Fidelity::Unverified,
-					"surface {} from unsupported suite {} must stay Unverified",
-					Check.surface,
+					"endpoint {} from unsupported suite {} must stay Unverified",
+					Check.endpoint,
 					Suite.name
 				);
 			}

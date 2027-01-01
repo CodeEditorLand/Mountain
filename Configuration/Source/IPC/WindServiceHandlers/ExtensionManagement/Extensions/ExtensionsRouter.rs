@@ -141,7 +141,8 @@ mod Test {
 	/// A `category:` term moves out of the free-text query.
 	#[test]
 	fn extracts_category_filter_from_search_text() {
-		let (Query, Category) = Extract_Category("category:themes git");
+		let (Query, Category) =
+			Search_Filters::Extract_Category("category:themes git");
 
 		assert_eq!(Query, "git");
 
@@ -213,7 +214,6 @@ mod Test {
 			Version_From_Args::Fn as Version_From_Args,
 		},
 		Query::{
-			Extract_Category::Fn as Extract_Category,
 			Looks_Like_Platform::Fn as Looks_Like_Platform,
 			Platform_Target::Fn as Platform_Target,
 			Search_Arguments::Fn as Search_Arguments,
@@ -221,4 +221,6 @@ mod Test {
 		},
 		Routing::route::Fn as route,
 	};
+
+	use crate::ExtensionManagement::Gallery::Options::Search_Filters;
 }

@@ -1,11 +1,13 @@
-//! # LibraryMountain::IPC::ReactorSchema::EffectClaim: descriptors from effect claims
+//! # LibraryMountain::IPC::ReactorSchema::EffectClaim: descriptors projected from canonical EffectClaims rows
 //!
 //! ## Contract
 //!
-//! - Every row of the projected `EffectClaims::All()` rows is registered under
-//!   id = `Method`; an absent id becomes plane `Unknown`, mechanism
-//!   `EffectClaim`, namespace = `Domain`, name = `Method`, no signature, the
-//!   conservative unknown contract, empty provider and source
+//! - Every row of the canonical `EffectClaims::All()` projection (itself
+//!   projected from the canonical generated `SurfaceDescriptor` rows of kind
+//!   `Effect`) is projected through the single
+//!   `super::Projection::From_SurfaceDescriptor` owner: id = `Method`, plane
+//!   `Unknown`, mechanism `EffectClaim`, namespace = `Domain`, name = `Method`,
+//!   no signature, the conservative unknown contract, empty provider and source
 //!   `effectClaims.json`, with no capability or fallback.
 //! - IDs already registered by an earlier source keep that descriptor
 //!   unchanged; duplicate effect-claim methods keep the first row.
@@ -18,15 +20,15 @@
 //! - The claim `Kind` and `Known` columns are routing evidence handled by
 //!   `ReactorParity`; the schema plane only records surface identity here.
 
-
-use Reactor::Schema::{Descriptor, Mechanism, Plane};
+use Reactor::Schema::Descriptor;
 
 use super::{
-	Merge::{Merge, Unknown_Contract},
+	Merge::Merge,
+	Projection::From_SurfaceDescriptor,
 	Provenance::{Provenance as ProvenanceMap, Sources},
 };
 
-/// Register every generated effect claim row into `Into` (first id wins) and
+/// Register every canonical effect claim row into `Into` (first id wins) and
 /// record its routing provenance.
 pub fn Collect(
 	Into:&mut BBTreeMap<String, Descriptor>,
@@ -47,22 +49,9 @@ pub fn Collect(
 			None,
 		);
 
-		Merge(
-			Into,
-			Descriptor {
-				id:Method.to_string(),
-				plane:Plane::Unknown,
-				mechanism:Mechanism::EffectClaim,
-				namespace:Domain.to_string(),
-				name:Method.to_string(),
-				signature:None,
-				contract:Unknown_Contract(),
-				capability:None,
-				fallback:None,
-				provider:String::new(),
-				source:"effectClaims.json".to_string(),
-			},
-		);
+		if let Some(Descriptor) = From_SurfaceDescriptor(Row) {
+			Merge(Into, Descriptor);
+		}
 	}
 }
 

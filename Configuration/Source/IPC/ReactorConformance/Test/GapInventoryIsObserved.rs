@@ -5,16 +5,16 @@
 //! - `VSCode::GapSuites()` returns the four diagnostic suites in fixed order:
 //!   `VSCode::FileSystemGaps`, `VSCode::ConfigurationGaps`,
 //!   `VSCode::WorkspaceGaps` and `VSCode::StorageGaps`.
-//! - The Filesystem gap inventory keeps its seven entries and surfaces and
+//! - The Filesystem gap inventory keeps its seven entries and endpoints and
 //!   re-emits the real `VSCode::FileSystem` oracle checks, so every entry
 //!   passes exactly when the corresponding URI parse/file check passes.
-//! - The Configuration gap inventory keeps its three entries and surfaces and
+//! - The Configuration gap inventory keeps its three entries and endpoints and
 //!   re-emits the real `VSCode::Configuration` oracle checks, so every entry
 //!   passes exactly when the corresponding configuration helper check passes.
-//! - The Workspace gap inventory keeps its two entries and surfaces and
+//! - The Workspace gap inventory keeps its two entries and endpoints and
 //!   re-emits the real `VSCode::Workspace` oracle checks, so both entries pass
 //!   exactly when the real checks pass.
-//! - The Storage gap inventory keeps its three entries and surfaces and
+//! - The Storage gap inventory keeps its three entries and endpoints and
 //!   re-emits the real `VSCode::Storage` oracle checks: `Passed` when
 //!   `ReactorMementos` is compiled, `Unsupported` (never a silent `Passed`)
 //!   when the memento reactor feature is absent.
@@ -28,7 +28,7 @@
 
 use Reactor::Conformance::Suite;
 
-/// Check names and surfaces of the Filesystem gap inventory, in fixed order.
+/// Check names and endpoints of the Filesystem gap inventory, in fixed order.
 const FILESYSTEM:[(&str, &str); 7] = [
 	(
 		"VSCode::FileSystem::URI.percentDecode/malformed-utf8-escape-preserved",
@@ -60,7 +60,7 @@ const FILESYSTEM:[(&str, &str); 7] = [
 	),
 ];
 
-/// Check names and surfaces of the Configuration gap inventory, in fixed order.
+/// Check names and endpoints of the Configuration gap inventory, in fixed order.
 const CONFIGURATION:[(&str, &str); 3] = [
 	(
 		"VSCode::Configuration::NormalizeSettingsTree/null-intermediate-ignores-dotted-child",
@@ -76,7 +76,7 @@ const CONFIGURATION:[(&str, &str); 3] = [
 	),
 ];
 
-/// Check names and surfaces of the Workspace gap inventory, in fixed order.
+/// Check names and endpoints of the Workspace gap inventory, in fixed order.
 const WORKSPACE:[(&str, &str); 2] = [
 	(
 		"VSCode::Workspace::toWorkspaceFolders/relative-resolution-and-dedupe",
@@ -88,7 +88,7 @@ const WORKSPACE:[(&str, &str); 2] = [
 	),
 ];
 
-/// Check names and surfaces of the Storage gap inventory, in fixed order.
+/// Check names and endpoints of the Storage gap inventory, in fixed order.
 const STORAGE:[(&str, &str); 3] = [
 	(
 		"VSCode::Storage::StorageService/target-filtered-keys",
@@ -104,16 +104,16 @@ const STORAGE:[(&str, &str); 3] = [
 	),
 ];
 
-/// Assert one delegated gap suite preserves its entries and surfaces.
+/// Assert one delegated gap suite preserves its entries and endpoints.
 fn Assert_Entries(Suite:&Suite, Expected:&[(&str, &str)], Family:&str) {
 	assert_eq!(Suite.family, Family);
 
 	assert_eq!(Suite.len(), Expected.len());
 
-	for (Check, (Name, Surface)) in Suite.checks().iter().zip(Expected.iter()) {
+	for (Check, (Name, Endpoint)) in Suite.checks().iter().zip(Expected.iter()) {
 		assert_eq!(Check.name, *Name);
 
-		assert_eq!(Check.surface, *Surface);
+		assert_eq!(Check.endpoint, *Endpoint);
 
 		assert_eq!(Check.family, Family);
 	}

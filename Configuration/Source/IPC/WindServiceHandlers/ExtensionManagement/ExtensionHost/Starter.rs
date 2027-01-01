@@ -15,7 +15,7 @@ pub mod StarterGetExitInfo;
 #[path = "StarterKill.rs"]
 pub mod StarterKill;
 
-/// `extensionHostStarter:start` - report Cocoon's PID.
+/// `extensionHostStarter:start` - ensure the Cocoon host runs and report its PID.
 #[path = "StarterStart.rs"]
 pub mod StarterStart;
 

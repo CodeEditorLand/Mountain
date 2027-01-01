@@ -47,18 +47,18 @@ fn Fn() {
 
 		assert!(Filesystem.certifies());
 
-		let Descriptor_Surfaces:BBTreeSet<&str> =
+		let Descriptor_Endpoints:BBTreeSet<&str> =
 			Descriptors.iter().map(|Descriptor| Descriptor.wire).collect();
 
-		assert_eq!(Descriptor_Surfaces.len(), Descriptors.len());
+		assert_eq!(Descriptor_Endpoints.len(), Descriptors.len());
 
-		let Covered_Surfaces:BBTreeSet<&str> = Filesystem
+		let Covered_Endpoints:BBTreeSet<&str> = Filesystem
 			.checks()
 			.iter()
-			.map(|Check| Check.surface.as_str())
+			.map(|Check| Check.endpoint.as_str())
 			.collect();
 
-		assert_eq!(Covered_Surfaces, Descriptor_Surfaces);
+		assert_eq!(Covered_Endpoints, Descriptor_Endpoints);
 
 		assert!(
 			Filesystem
@@ -71,17 +71,17 @@ fn Fn() {
 			Filesystem
 				.checks()
 				.iter()
-				.filter(|Check| Check.surface == Wire)
+				.filter(|Check| Check.endpoint == Wire)
 				.count()
 		};
 
 		let mut Total = 0usize;
 
-		for Wire in &Descriptor_Surfaces {
+		for Wire in &Descriptor_Endpoints {
 			let Wire_Checks:Vec<&Check> = Filesystem
 				.checks()
 				.iter()
-				.filter(|Check| Check.surface == *Wire)
+				.filter(|Check| Check.endpoint == *Wire)
 				.collect();
 
 			assert!(
@@ -119,7 +119,7 @@ fn Fn() {
 			Filesystem
 				.checks()
 				.iter()
-				.any(|Check| Check.surface == Wire && Check.name == Name)
+				.any(|Check| Check.endpoint == Wire && Check.name == Name)
 		};
 
 		for (Wire, Name) in [
@@ -203,7 +203,7 @@ fn Fn() {
 				][..],
 			),
 		] {
-			if !Descriptor_Surfaces.contains(Wire) {
+			if !Descriptor_Endpoints.contains(Wire) {
 				continue;
 			}
 

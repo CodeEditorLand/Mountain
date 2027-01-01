@@ -130,19 +130,19 @@ mod Active {
 		},
 	};
 
-	const Descriptors_Surface:&str = "DomainCommands::Descriptors";
+	const Descriptors_Endpoint:&str = "DomainCommands::Descriptors";
 
-	const Plan_Surface:&str = "DomainCommands::Plan";
+	const Plan_Endpoint:&str = "DomainCommands::Plan";
 
-	const Decode_Surface:&str = "DomainCommands::Decode";
+	const Decode_Endpoint:&str = "DomainCommands::Decode";
 
-	const Detached_Surface:&str = "DomainCommands::DetachedDispatch";
+	const Detached_Endpoint:&str = "DomainCommands::DetachedDispatch";
 
-	const Context_Surface:&str = "DomainCommands::ContextGate";
+	const Context_Endpoint:&str = "DomainCommands::ContextGate";
 
-	const Routing_Surface:&str = "DomainCommands::PlanRouting";
+	const Routing_Endpoint:&str = "DomainCommands::PlanRouting";
 
-	const Proactor_Surface:&str = "DomainCommands::Proactor";
+	const Proactor_Endpoint:&str = "DomainCommands::Proactor";
 
 	/// A valid minimal value for one declared argument kind.
 	fn Valid(Spec:&ArgSpec::ArgumentSpec) -> Value {
@@ -281,7 +281,7 @@ mod Active {
 		vec![
 			Verify(
 				"metadata-complete",
-				Descriptors_Surface,
+				Descriptors_Endpoint,
 				super::Family,
 				|| {
 					let Descriptors = All::Fn();
@@ -353,7 +353,7 @@ mod Active {
 			),
 			Verify(
 				"wire-order-and-channel-lane",
-				Descriptors_Surface,
+				Descriptors_Endpoint,
 				super::Family,
 				|| {
 					let Descriptors = All::Fn();
@@ -408,7 +408,7 @@ mod Active {
 		vec![
 			Verify(
 				"available-covers-descriptors",
-				Plan_Surface,
+				Plan_Endpoint,
 				super::Family,
 				|| {
 					let Descriptors = All::Fn();
@@ -446,7 +446,7 @@ mod Active {
 			),
 			Verify(
 				"requirements-match-descriptors",
-				Plan_Surface,
+				Plan_Endpoint,
 				super::Family,
 				|| {
 					let Descriptors = All::Fn();
@@ -478,7 +478,7 @@ mod Active {
 			),
 			Verify(
 				"current-stable-and-native",
-				Plan_Surface,
+				Plan_Endpoint,
 				super::Family,
 				|| {
 					let Descriptors = All::Fn();
@@ -512,7 +512,7 @@ mod Active {
 					}
 				},
 			),
-			Verify("coverage-consistent", Plan_Surface, super::Family, || {
+			Verify("coverage-consistent", Plan_Endpoint, super::Family, || {
 				let Current = CommandPlan::Current::Fn::<Slice::Domain>();
 
 				let Coverage = Current.coverage();
@@ -611,7 +611,7 @@ mod Active {
 	/// Decode shape checks that never execute a handler.
 	fn Decode_Checks() -> Vec<Conformance_Check> {
 		vec![
-			Verify("valid-args-decode", Decode_Surface, super::Family, || {
+			Verify("valid-args-decode", Decode_Endpoint, super::Family, || {
 				for Descriptor in All::Fn() {
 					let Wire = Descriptor.wire;
 
@@ -667,7 +667,7 @@ mod Active {
 			}),
 			Verify(
 				"malformed-args-structured",
-				Decode_Surface,
+				Decode_Endpoint,
 				super::Family,
 				|| {
 					for Descriptor in All::Fn() {
@@ -699,7 +699,7 @@ mod Active {
 					}
 				},
 			),
-			Verify("unknown-wire-none", Decode_Surface, super::Family, || {
+			Verify("unknown-wire-none", Decode_Endpoint, super::Family, || {
 				for Wire in [
 					"file:readFile",
 					"bogus:wire",
@@ -723,7 +723,7 @@ mod Active {
 	/// Detached-row dispatch and acknowledgement checks.
 	fn Detached_Checks() -> Vec<Conformance_Check> {
 		vec![
-			Verify("dispatch-parity", Detached_Surface, super::Family, || {
+			Verify("dispatch-parity", Detached_Endpoint, super::Family, || {
 				let Cases:Vec<(&'static str, Vec<Value>, &'static str)> =
 					All::Fn()
 						.iter()
@@ -835,7 +835,7 @@ mod Active {
 			}),
 			Verify(
 				"malformed-args-structured-error",
-				Detached_Surface,
+				Detached_Endpoint,
 				super::Family,
 				|| {
 					let Cases:Vec<(&'static str, Vec<Value>, String)> =
@@ -914,7 +914,7 @@ mod Active {
 		vec![
 			Verify(
 				"detached-satisfaction-matrix",
-				Context_Surface,
+				Context_Endpoint,
 				super::Family,
 				|| {
 					let Detached = ExecutionContext::Struct::Detached();
@@ -947,7 +947,7 @@ mod Active {
 			),
 			Verify(
 				"runtime-rows-fall-through",
-				Context_Surface,
+				Context_Endpoint,
 				super::Family,
 				|| {
 					let Cases:Vec<(
@@ -1080,7 +1080,7 @@ mod Active {
 		vec![
 			Verify(
 				"legacy-fallthrough",
-				Routing_Surface,
+				Routing_Endpoint,
 				super::Family,
 				|| {
 					Shared_Run(async {
@@ -1189,7 +1189,7 @@ mod Active {
 			),
 			Verify(
 				"unavailable-structured-error",
-				Routing_Surface,
+				Routing_Endpoint,
 				super::Family,
 				|| {
 					Shared_Run(async {
@@ -1295,7 +1295,7 @@ mod Active {
 			),
 			Verify(
 				"degraded-structured-error",
-				Routing_Surface,
+				Routing_Endpoint,
 				super::Family,
 				|| {
 					Shared_Run(async {
@@ -1400,7 +1400,7 @@ mod Active {
 			),
 			Verify(
 				"unknown-wire-falls-through",
-				Routing_Surface,
+				Routing_Endpoint,
 				super::Family,
 				|| {
 					let Detached = ExecutionContext::Struct::Detached();
@@ -1459,7 +1459,7 @@ mod Active {
 		vec![
 			Verify(
 				"completion-reply-and-event",
-				Proactor_Surface,
+				Proactor_Endpoint,
 				super::Family,
 				|| {
 					Shared_Run(async {
@@ -1523,7 +1523,7 @@ mod Active {
 			),
 			Verify(
 				"fifo-completion-order",
-				Proactor_Surface,
+				Proactor_Endpoint,
 				super::Family,
 				|| {
 					Shared_Run(async {
@@ -1626,7 +1626,7 @@ mod Active {
 			),
 			Verify(
 				"concurrent-reply-isolation",
-				Proactor_Surface,
+				Proactor_Endpoint,
 				super::Family,
 				|| {
 					Shared_Run(async {
@@ -1743,7 +1743,7 @@ mod Active {
 			),
 			Verify(
 				"detached-dispatch-completion-parity",
-				Proactor_Surface,
+				Proactor_Endpoint,
 				super::Family,
 				|| {
 					Shared_Run(async {

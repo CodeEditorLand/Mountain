@@ -38,11 +38,11 @@ fn Fn() {
 		}
 
 		// Behavioural state-reactor suites legitimately earn Exact for
-		// surfaces outside the routing catalog, so ExactSurfaces may be a
+		// endpoints outside the routing catalog, so ExactEndpoints may be a
 		// superset of the descriptor-backed catalog surfaces. Every
 		// descriptor surface must still be certified, and the per-entry loop
 		// above keeps every non-descriptor catalog surface Unverified.
-		let Exact = crate::IPC::ReactorConformance::Report::ExactSurfaces::Fn();
+		let Exact = crate::IPC::ReactorConformance::Report::ExactEndpoints::Fn();
 
 		let Exact_Set:BBTreeSet<&str> =
 			Exact.iter().map(String::as_str).collect();

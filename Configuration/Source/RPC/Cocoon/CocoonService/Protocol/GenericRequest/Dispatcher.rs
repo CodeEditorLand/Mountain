@@ -9,6 +9,12 @@
 //!   `match` arm to the owning atom.
 //! - `MUST` route aliases to the same `Route` variant as their canonical method
 //!   name.
+//! - Routes `findTextInFiles` (the Relay wire for
+//!   `MainThreadWorkspaceShape.$startTextSearch`, plus the legacy
+//!   `$findTextInFiles` alias) to `FindTextInFiles::Fn`, which runs the text
+//!   search and, when the payload carries `requestId` (and/or `folder`), is the
+//!   Mountain sender for `ExtHostWorkspace$handleTextSearchResult` and answers
+//!   the `ITextSearchComplete` shape instead of `{ matches }`.
 //! - `MUST` try the explicit `Routes` table first; an explicit route always
 //!   wins over the fallback.
 //! - Falls back for a method outside `Routes` through `Passthrough::Fn`, which
@@ -432,54 +438,10 @@ pub async fn Fn(
 		},
 
 		DispatcherRoute::FindTextInFiles => {
-			use Common::{Search, Search::WorkbenchSearch as _};
-
-			// VS Code's `workspace.findTextInFiles` takes a
-			// `TextSearchQuery` in field `pattern` (or passed flat
-			// at the top level). Accept both shapes.
-
-			match Environment
-				.TextSearch(
-					match M!(Params |> Key("pattern") |> Clone) {
-				Some(V) if V.is_object() => V,
-
-				Some(V) if V.is_string() => {
-					json!({
-						"isCaseSensitive": M!(Params |> Key("isCaseSensitive") |> Flagged |> Or(false)),
-						"isRegExp": M!(Params |> Key("isRegExp") |> Flagged |> Or(false)),
-						"isWordMatch": M!(Params |> Key("isWordMatch") |> Flagged |> Or(false)),
-						"pattern": V.as_str().unwrap_or(""),
-					})
-				},
-
-				_ => Params.clone(),
-			},
-
-					M!(Params |> Key("options") |> Clone |> Null),
-				)
-				.await
-			{
-				Ok(Matches) => {
-					FileSystem::Ok::Fn(
-						RequestID,
-
-						&json!({ "matches": Matches }),
-					)
-				},
-
-				Err(Error) => {
-					FileSystem::Err::Fn(
-						RequestID,
-
-						-32000,
-
-						format!("findTextInFiles: {}", Error),
-					)
-				},
-			}
+			FindTextInFiles::Fn(RequestID, Params, Environment).await
 		},
 
-		// These method names come from Cocoon's language provider when the
+// These method names come from Cocoon's language provider when the
 		// user triggers F12 / Go to References / Call Hierarchy. They use
 		// the generic JSON request channel instead of typed proto methods
 		// because `PrepareCallHierarchy` was never added to Vine.proto.
@@ -785,6 +747,7 @@ use Vine::Generated::{GenericRequest as GenericRequestMsg, GenericResponse};
 use super::{
 	Commands,
 	FileSystem,
+	FindTextInFiles,
 	Languages,
 	Passthrough,
 	Providers,

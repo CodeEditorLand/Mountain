@@ -3,8 +3,9 @@
 //! ## Contract
 //!
 //! - Declares `Search` (search endpoints), `Query` (identifier queries),
-//!   `Download` (VSIX download and checksum) and `Manifest` (control manifest
-//!   and clock).
+//!   `Download` (VSIX download, checksum and signature verification),
+//!   `Manifest` (control manifest and clock) and `Translation`
+//!   (core-translation asset lookup).
 //!
 //! ## Limits
 //!
@@ -21,3 +22,6 @@ pub mod Download;
 
 /// Control manifest and clock.
 pub mod Manifest;
+
+/// Core-translation asset lookup.
+pub mod Translation;

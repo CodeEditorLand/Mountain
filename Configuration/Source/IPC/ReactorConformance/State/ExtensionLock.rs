@@ -41,7 +41,7 @@ pub fn Fn() -> Suite {
 
 		let Family = "ExtensionLock";
 
-		let AcquireSurface = "ExtensionLock::Acquire";
+		let AcquireEndpoint = "ExtensionLock::Acquire";
 
 		let Unique = || {
 			static NEXT:AtomicU64 = AtomicU64::new(0);
@@ -63,7 +63,7 @@ pub fn Fn() -> Suite {
 			vec![
 				Verify(
 					"first-acquire-succeeds-and-release-frees",
-					AcquireSurface,
+					AcquireEndpoint,
 					Family,
 					|| {
 						let Extension = Unique();
@@ -98,7 +98,7 @@ pub fn Fn() -> Suite {
 				),
 				Verify(
 					"second-acquire-waits-until-release",
-					AcquireSurface,
+					AcquireEndpoint,
 					Family,
 					|| {
 						let Extension = Unique();
@@ -176,7 +176,7 @@ pub fn Fn() -> Suite {
 				),
 				Verify(
 					"missing-arguments-return-parameter-errors",
-					AcquireSurface,
+					AcquireEndpoint,
 					Family,
 					|| {
 						Run(async {

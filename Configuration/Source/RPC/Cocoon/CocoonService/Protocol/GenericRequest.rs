@@ -3,13 +3,15 @@
 //! ## Contract
 //!
 //! - Declares `Commands`, `Dispatcher`, `FileSystem`, `Languages`,
-//!   `Parameters`, `Passthrough`, `Providers` and `WindowDialogs`.
+//!   `FindTextInFiles`, `Parameters`, `Passthrough`, `Providers` and
+//!   `WindowDialogs`.
 //!
 //! ## Limits
 //!
 //! - Nothing at this level: declaration file; `Commands`, `Dispatcher`,
-//!   `FileSystem`, `Languages`, `Parameters`, `Passthrough`, `Providers` and
-//!   `WindowDialogs` own request handling. Secret storage is owned by the one
+//!   `FileSystem`, `FindTextInFiles`, `Languages`, `Parameters`, `Passthrough`,
+//!   `Providers` and `WindowDialogs` own request handling. Secret storage is
+//!   owned by the one
 //!   `secrets:workbench` channel (`WindServiceHandlers/Editor/Secrets`), not
 //!   by a GenericRequest route.
 //!
@@ -20,6 +22,9 @@ pub mod Commands;
 pub mod Dispatcher;
 
 pub mod FileSystem;
+
+/// Workspace text-search handler for the Relay `findTextInFiles` wire.
+pub mod FindTextInFiles;
 
 /// MainThread language tokenization handlers forwarded to Sky.
 pub mod Languages;

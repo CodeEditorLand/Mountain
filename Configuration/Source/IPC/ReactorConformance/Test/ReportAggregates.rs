@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::ReactorConformance::Test::ReportAggregates: certificates aggregate per surface and family, and only behavioural checks earn Exact
+//! # LibraryMountain::IPC::ReactorConformance::Test::ReportAggregates: certificates aggregate per endpoint and family, and only behavioural checks earn Exact
 
 
 use Reactor::{
@@ -141,13 +141,13 @@ fn Fn() {
 
 	for Pair in Certificates.windows(2) {
 		assert!(
-			(Pair[0].surface < Pair[1].surface
-				|| (Pair[0].surface == Pair[1].surface
+			(Pair[0].endpoint < Pair[1].endpoint
+				|| (Pair[0].endpoint == Pair[1].endpoint
 					&& Pair[0].family < Pair[1].family)),
 			"certificates out of order: ({}, {}) then ({}, {})",
-			Pair[0].surface,
+			Pair[0].endpoint,
 			Pair[0].family,
-			Pair[1].surface,
+			Pair[1].endpoint,
 			Pair[1].family
 		);
 	}
@@ -156,7 +156,7 @@ fn Fn() {
 		.iter()
 		.map(|Certificate| {
 			(
-				Certificate.surface.to_ascii_lowercase(),
+				Certificate.endpoint.to_ascii_lowercase(),
 				Certificate.family.to_ascii_lowercase(),
 			)
 		})
@@ -165,7 +165,7 @@ fn Fn() {
 	assert_eq!(
 		Folded_Pairs.len(),
 		Certificates.len(),
-		"one canonical certificate per ASCII case-insensitive (surface, family) group"
+		"one canonical certificate per ASCII case-insensitive (endpoint, family) group"
 	);
 
 	assert_eq!(First.certificates(), Certificates);
@@ -240,7 +240,7 @@ fn Fn() {
 
 	assert!(First.certificates_for_family("Missing").is_empty());
 
-	// Expected exact surfaces: every surface of every certifying behavioural
+	// Expected exact endpoints: every endpoint of every certifying behavioural
 	// suite (descriptor wires with a passing oracle and passing state suites).
 	let mut Expected:Vec<String> = First
 		.suites()
@@ -250,7 +250,7 @@ fn Fn() {
 			Suite
 				.checks()
 				.iter()
-				.map(|Check| Check.surface.clone())
+				.map(|Check| Check.endpoint.clone())
 				.collect::<Vec<_>>()
 		})
 		.collect::<BBTreeSet<_>>()
@@ -287,7 +287,7 @@ fn Fn() {
 				Expected
 					.iter()
 					.any(|Surface| Surface.starts_with(&format!("{Family}::"))),
-				"expected exact surfaces must include {Family}"
+				"expected exact endpoints must include {Family}"
 			);
 		}
 	}
@@ -328,7 +328,7 @@ fn Fn() {
 				assert_eq!(Certificate.unsupported, 0);
 
 				assert_eq!(
-					First.fidelity_for(&Certificate.surface),
+					First.fidelity_for(&Certificate.endpoint),
 					Fidelity::Exact
 				);
 			} else {
@@ -339,7 +339,7 @@ fn Fn() {
 				assert_eq!(Certificate.fidelity(), Fidelity::Unverified);
 
 				assert_eq!(
-					First.fidelity_for(&Certificate.surface),
+					First.fidelity_for(&Certificate.endpoint),
 					Fidelity::Unverified
 				);
 			}
@@ -364,22 +364,22 @@ fn Fn() {
 				Suite.len()
 			);
 
-			let Surfaces:BBTreeSet<&str> = Suite
+			let Endpoints:BBTreeSet<&str> = Suite
 				.checks()
 				.iter()
-				.map(|Check| Check.surface.as_str())
+				.map(|Check| Check.endpoint.as_str())
 				.collect();
 
 			assert!(
-				Surfaces.len() >= 3,
-				"{Family} covers only {} surfaces",
-				Surfaces.len()
+				Endpoints.len() >= 3,
+				"{Family} covers only {} endpoints",
+				Endpoints.len()
 			);
 
-			for Surface in &Surfaces {
+			for Endpoint in &Endpoints {
 				assert!(
-					Surface.starts_with(&format!("{Family}::")),
-					"{Family} surface {Surface} is not namespaced by family"
+					Endpoint.starts_with(&format!("{Family}::")),
+					"{Family} endpoint {Endpoint} is not namespaced by family"
 				);
 			}
 		}
@@ -412,9 +412,9 @@ fn Fn() {
 			assert_eq!(Certificate.oracle, OracleKind::Behavioural);
 
 			assert!(
-				Wires.contains(Certificate.surface.as_str()),
-				"unexpected behavioural certificate surface {}",
-				Certificate.surface
+				Wires.contains(Certificate.endpoint.as_str()),
+				"unexpected behavioural certificate endpoint {}",
+				Certificate.endpoint
 			);
 
 			assert_eq!(Certificate.failed, 0);
@@ -434,24 +434,24 @@ fn Fn() {
 			assert_eq!(Certificate.fidelity(), Fidelity::Exact);
 
 			assert_eq!(
-				First.fidelity_for(&Certificate.surface),
+				First.fidelity_for(&Certificate.endpoint),
 				Fidelity::Exact
 			);
 
 			assert_eq!(
-				First.fidelity_for(Certificate.surface.as_str()),
+				First.fidelity_for(Certificate.endpoint.as_str()),
 				Fidelity::Exact
 			);
 		}
 
 		// Every descriptor wire has both a behavioural FileSystem certificate
 		// and a structural Routing certificate; only the behavioural one is
-		// exact at family level, while the surface as a whole is Exact.
+		// exact at family level, while the endpoint as a whole is Exact.
 		for Wire in &Wires {
 			let Behavioural = Certificates
 				.iter()
 				.find(|Certificate| {
-					Certificate.surface == *Wire
+					Certificate.endpoint == *Wire
 						&& Certificate.family == "FileSystem"
 				})
 				.expect("descriptor behavioural certificate");
@@ -463,7 +463,7 @@ fn Fn() {
 			let Routing_Certificate = Certificates
 				.iter()
 				.find(|Certificate| {
-					Certificate.surface == *Wire
+					Certificate.endpoint == *Wire
 						&& Certificate.family == "Routing"
 				})
 				.expect("descriptor routing certificate");
@@ -512,7 +512,7 @@ fn Fn() {
 			assert_eq!(Certificate.passed, Certificate.checks);
 
 			assert_eq!(
-				First.fidelity_for(&Certificate.surface),
+				First.fidelity_for(&Certificate.endpoint),
 				Fidelity::Exact
 			);
 		} else {
@@ -523,18 +523,18 @@ fn Fn() {
 			assert_eq!(Certificate.fidelity(), Fidelity::Unverified);
 
 			assert_eq!(
-				First.fidelity_for(&Certificate.surface),
+				First.fidelity_for(&Certificate.endpoint),
 				Fidelity::Unverified
 			);
 		}
 	}
 
-	// Exact surfaces are exactly the surfaces of certifying behavioural suites.
-	let Exact = crate::IPC::ReactorConformance::Report::ExactSurfaces::Fn();
+	// Exact endpoints are exactly the endpoints of certifying behavioural suites.
+	let Exact = crate::IPC::ReactorConformance::Report::ExactEndpoints::Fn();
 
 	assert_eq!(Exact, Expected);
 
-	// Generated non-behavioural surfaces never become Exact from routing
+	// Generated non-behavioural endpoints never become Exact from routing
 	// structural checks.
 	#[cfg(feature = "ReactorParity")]
 	{
@@ -557,20 +557,20 @@ fn Fn() {
 			assert_eq!(
 				First.fidelity_for(Entry.surface),
 				Fidelity::Unverified,
-				"non-behavioural surface {} must stay Unverified",
+				"non-behavioural endpoint {} must stay Unverified",
 				Entry.surface
 			);
 
 			let Surface_Certificates:Vec<_> = Certificates
 				.iter()
 				.filter(|Certificate| {
-					Certificate.surface.eq_ignore_ascii_case(Entry.surface)
+					Certificate.endpoint.eq_ignore_ascii_case(Entry.surface)
 				})
 				.collect();
 
 			assert!(
 				!Surface_Certificates.is_empty(),
-				"catalog surface {} has no routing certificate",
+				"catalog endpoint {} has no routing certificate",
 				Entry.surface
 			);
 
@@ -607,7 +607,7 @@ fn Fn() {
 				assert_eq!(
 					First.fidelity_for(Method.Surface),
 					Fidelity::Unverified,
-					"generated RPC method surface {} must stay Unverified",
+					"generated RPC method endpoint {} must stay Unverified",
 					Method.Surface
 				);
 			}
@@ -622,7 +622,7 @@ fn Fn() {
 				assert_eq!(
 					First.fidelity_for(Handler.Surface),
 					Fidelity::Unverified,
-					"generated RPC handler surface {} must stay Unverified",
+					"generated RPC handler endpoint {} must stay Unverified",
 					Handler.Surface
 				);
 			}
@@ -637,12 +637,12 @@ fn Fn() {
 				assert_eq!(
 					First.fidelity_for(Dispatch.Surface),
 					Fidelity::Unverified,
-					"generated RPC dispatch surface {} must stay Unverified",
+					"generated RPC dispatch endpoint {} must stay Unverified",
 					Dispatch.Surface
 				);
 			}
 
-			assert!(RPC_Checked > 0, "no generated RPC surfaces were checked");
+			assert!(RPC_Checked > 0, "no generated RPC endpoints were checked");
 		}
 	}
 

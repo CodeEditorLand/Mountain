@@ -97,13 +97,13 @@ mod Active {
 
 	const Family:&str = "Providers";
 
-	const Catalog_Surface:&str = "Providers::Catalog";
+	const Catalog_Endpoint:&str = "Providers::Catalog";
 
-	const Kind_Surface:&str = "Providers::KindProactor";
+	const Kind_Endpoint:&str = "Providers::KindProactor";
 
-	const Protocol_Surface:&str = "Providers::ProtocolProactor";
+	const Protocol_Endpoint:&str = "Providers::ProtocolProactor";
 
-	const Shared_Surface:&str = "Providers::SharedRuntime";
+	const Shared_Endpoint:&str = "Providers::SharedRuntime";
 
 	/// Builds one provider-kind invocation for a derived method.
 	fn Kind_Invocation(Kind:ProviderType::DTOProviderType, Method:&str) -> Invocation {
@@ -217,7 +217,7 @@ mod Active {
 			"Providers::CatalogAndProactor",
 			Family,
 			vec![
-				Verify("catalog-counts", Catalog_Surface, Family, || {
+				Verify("catalog-counts", Catalog_Endpoint, Family, || {
 					let Catalog = Catalog::Current();
 
 					assert!(std::ptr::eq(Catalog, Catalog::Current()));
@@ -278,7 +278,7 @@ mod Active {
 				}),
 				Verify(
 					"catalog-structural-gaps",
-					Catalog_Surface,
+					Catalog_Endpoint,
 					Family,
 					|| {
 						let Summary = Catalog::Current().summary();
@@ -433,7 +433,7 @@ mod Active {
 				),
 				Verify(
 					"catalog-kind-mappings",
-					Catalog_Surface,
+					Catalog_Endpoint,
 					Family,
 					|| {
 						let Catalog = Catalog::Current();
@@ -886,7 +886,7 @@ mod Active {
 				),
 				Verify(
 					"catalog-plan-coverage",
-					Catalog_Surface,
+					Catalog_Endpoint,
 					Family,
 					|| {
 						let Catalog = Catalog::Current();
@@ -964,7 +964,7 @@ mod Active {
 				),
 				Verify(
 					"catalog-protocol-mappings",
-					Catalog_Surface,
+					Catalog_Endpoint,
 					Family,
 					|| {
 						let Catalog = Catalog::Current();
@@ -1341,7 +1341,7 @@ mod Active {
 				),
 				Verify(
 					"kind-admission-and-delivery",
-					Kind_Surface,
+					Kind_Endpoint,
 					Family,
 					|| {
 						Shared_Run(async {
@@ -1526,7 +1526,7 @@ mod Active {
 				),
 				Verify(
 					"kind-admission-gaps-are-structured",
-					Kind_Surface,
+					Kind_Endpoint,
 					Family,
 					|| {
 						Shared_Run(async {
@@ -1720,7 +1720,7 @@ mod Active {
 				),
 				Verify(
 					"kind-overload-rejects-and-recovers",
-					Kind_Surface,
+					Kind_Endpoint,
 					Family,
 					|| {
 						Shared_Run(async {
@@ -1854,7 +1854,7 @@ mod Active {
 				),
 				Verify(
 					"kind-timeout-cancels-provider-future",
-					Kind_Surface,
+					Kind_Endpoint,
 					Family,
 					|| {
 						Shared_Run(async {
@@ -1955,7 +1955,7 @@ mod Active {
 				),
 				Verify(
 					"kind-cancel-by-key-and-drop",
-					Kind_Surface,
+					Kind_Endpoint,
 					Family,
 					|| {
 						Shared_Run(async {

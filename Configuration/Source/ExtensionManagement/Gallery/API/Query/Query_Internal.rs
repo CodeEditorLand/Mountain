@@ -27,6 +27,13 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 	let Preferred =
 		Hosted::ExtensionCompatibility::Preferred_Platform(TargetPlatform);
 
+	dev_log!(
+		"extensions",
+		"gallery: query {} identifier(s) source='{}'",
+		IDs.len(),
+		Options.Source
+	);
+
 	for ID in IDs {
 		let Trimmed = ID.trim();
 

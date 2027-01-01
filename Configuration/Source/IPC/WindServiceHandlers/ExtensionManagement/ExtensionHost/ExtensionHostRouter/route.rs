@@ -25,7 +25,16 @@ pub(crate) async fn Fn(
 			Store::Foundation::Vocabulary::IPC::Extension_Host_Starter_Start => {
 				dev_log!("exthost", "{}", Store::Foundation::Vocabulary::IPC::Extension_Host_Starter_Start);
 
-				Some(ExtensionHostStarterStart(Arguments).await)
+				Some(
+					ExtensionHostStarterStart(
+						ApplicationHandle.clone(),
+
+						RunTime.clone(),
+
+						Arguments,
+					)
+					.await,
+				)
 			},
 
 			Store::Foundation::Vocabulary::IPC::Extension_Host_Starter_Kill => {

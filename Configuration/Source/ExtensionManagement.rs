@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - Schema index: declares `Scanner`, `Enablement`, `VSIXInstaller` and
-//!   `Gallery`; holds no definition of its own.
+//!   `Gallery`, plus the `ProductDocument` owner every product-document
+//!   reader uses; holds no definition of its own.
 //!
 //! ## Limits
 //!
@@ -25,3 +26,9 @@ pub mod VSIXInstaller;
 
 /// Open VSX gallery client: search, query, download and control manifest.
 pub mod Gallery;
+
+/// The one reader of the application root's `product.json`.
+pub mod ProductDocument;
+
+/// Product-configured extension recommendation identifiers.
+pub mod ProductRecommendations;

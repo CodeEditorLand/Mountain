@@ -74,15 +74,15 @@ mod Active {
 
 	const Family:&str = "RPC";
 
-	const Classification_Surface:&str = "RPC::Classification";
+	const Classification_Endpoint:&str = "RPC::Classification";
 
-	const Request_Surface:&str = "RPC::Request";
+	const Request_Endpoint:&str = "RPC::Request";
 
-	const Notification_Surface:&str = "RPC::Notification";
+	const Notification_Endpoint:&str = "RPC::Notification";
 
-	const Observe_Surface:&str = "RPC::Observe";
+	const Observe_Endpoint:&str = "RPC::Observe";
 
-	const GapRing_Surface:&str = "RPC::GapRing";
+	const GapRing_Endpoint:&str = "RPC::GapRing";
 
 	/// Returns a process-unique method name so concurrent report runs never
 	/// share per-method ledger or gap statistics.
@@ -173,7 +173,7 @@ mod Active {
 			vec![
 				Verify(
 					"explicit-route-and-handler-win",
-					Classification_Surface,
+					Classification_Endpoint,
 					Family,
 					|| {
 						let Routed = Classify::Request("fs.readFile", true);
@@ -241,7 +241,7 @@ mod Active {
 				),
 				Verify(
 					"facts-classify-by-precedence",
-					Classification_Surface,
+					Classification_Endpoint,
 					Family,
 					|| {
 						let Unknown_Name = Unique("unknown");
@@ -395,7 +395,7 @@ mod Active {
 				),
 				Verify(
 					"request-finish-rewrites-silent-success",
-					Request_Surface,
+					Request_Endpoint,
 					Family,
 					|| {
 						// Unknown null success becomes a structured -32601 and
@@ -516,7 +516,7 @@ mod Active {
 				),
 				Verify(
 					"request-preserves-existing-errors-and-successes",
-					Request_Surface,
+					Request_Endpoint,
 					Family,
 					|| {
 						// Existing -32601 error frames are preserved exactly
@@ -717,7 +717,7 @@ mod Active {
 				),
 				Verify(
 					"request-finish-result-and-failure-frame",
-					Request_Surface,
+					Request_Endpoint,
 					Family,
 					|| {
 						// `FinishResult` applies `Finish` to an `Ok` response.
@@ -811,7 +811,7 @@ mod Active {
 				),
 				Verify(
 					"notification-outcomes-and-state-changing",
-					Notification_Surface,
+					Notification_Endpoint,
 					Family,
 					|| {
 						// Handled delivery records Delivered and no gap.
@@ -1053,7 +1053,7 @@ mod Active {
 				),
 				Verify(
 					"observe-local-registry-routes-and-gaps",
-					Observe_Surface,
+					Observe_Endpoint,
 					Family,
 					|| {
 						let Registry = Registry::New(8, 8);
@@ -1494,7 +1494,7 @@ mod Active {
 				),
 				Verify(
 					"observe-bounded-gap-ring-and-caps",
-					GapRing_Surface,
+					GapRing_Endpoint,
 					Family,
 					|| {
 						let Registry = Registry::New(4, 3);
@@ -1707,7 +1707,7 @@ mod Active {
 				),
 				Verify(
 					"shared-registry-tracks-unique-methods",
-					Observe_Surface,
+					Observe_Endpoint,
 					Family,
 					|| {
 						assert!(std::ptr::eq(

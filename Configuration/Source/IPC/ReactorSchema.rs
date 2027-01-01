@@ -2,19 +2,25 @@
 //!
 //! ## Contract
 //!
-//! - `Canonical::Build()` compiles one `Reactor::Schema::Schema` from every
-//!   embedded fact source, in this precedence order (first descriptor per id
-//!   wins; later duplicates are discarded without changing the kept row):
-//!   1. `vscode-api.json` rows (embedded Rest fact): id = `Key`, plane and
-//!      mechanism from the row labels, namespace = text before the first `.`,
-//!      name = text after the last `.`, signature = `Signature::Parse` of the
-//!      row `Signature`, contract `Event` when the return kind is `Event` or
-//!      the name starts with `onDid`, otherwise `Request` (cancellable),
-//!      provider = `Provider`, source = `Source`, no capability or fallback.
-//!   2. `vscode-dts.json` `surface` pairs (embedded Rest fact): id =
-//!      `namespace.name`, plane `RendererExtHost`, mechanism `VSCodeAPI`, no
-//!      signature, contract `Event` when the name starts with `onDid`,
-//!      otherwise the conservative unknown contract, source `vscode.d.ts`.
+//! - `Canonical::Build()` compiles one `Reactor::Schema::Schema` from the
+//!   canonical generated `SurfaceDescriptor` row projection, the embedded
+//!   Rest signature facts and the compiled descriptor tables, in this
+//!   precedence order (first descriptor per id wins; later duplicates are
+//!   discarded without changing the kept row):
+//!   1. Canonical `SurfaceDescriptor` family `VSCodeAPI` rows (Maintain
+//!      `DeriveTransport`/`CodegenTransport` projection): id = `namespace.name`
+//!      (overload index suffix removed), plane `RendererExtHost`, mechanism
+//!      `VSCodeAPI`, no signature, contract `Event` when the name starts with
+//!      `onDid`, otherwise the conservative unknown contract, source
+//!      `vscode.d.ts`.
+//!   2. Typed `vscode-api.json` signature rows (embedded Rest fact): enrichment
+//!      of the canonical dts endpoints with id = `Key`, plane and mechanism from
+//!      the row labels, namespace = text before the first `.`, name = text
+//!      after the last `.`, signature = `Signature::Parse` of the row
+//!      `Signature`, contract `Event` when the return kind is `Event` or the
+//!      name starts with `onDid`, otherwise `Request` (cancellable), provider =
+//!      `Provider`, source = `Source`, no capability or fallback; an API key the
+//!      canonical dts rows do not cover is inserted with the same routing fields.
 //!   3. `EffectClaims::All()` (projected from the canonical SurfaceDescriptor Effect rows): id = `Method`; absent ids
 //!      become plane `Unknown`, mechanism `EffectClaim`, namespace = `Domain`,
 //!      name = `Method`, conservative unknown contract, source
@@ -46,13 +52,14 @@
 //!      `result_layout` (return kind classified from that layout), contract/
 //!      capability/fallback copied verbatim from the descriptor, empty provider
 //!      and source `CommandDescriptor::Domain`.
-//!   7. `Generated_Transport::Entries()` reverse rows (always compiled): id =
-//!      manifest row `ID` (`Reverse/<Key>/<Request|Notification>`), plane
-//!      `ExtHostRPC`, mechanism `ExtHostRPC`, namespace = row `Shape.Name`,
-//!      name = row `Handler.Wire`, no signature, contract `Request` for
-//!      `/Request` rows and `Notification` for `/Notification` rows (the
-//!      conservative unknown contract otherwise), provider = row `Proxy.ID`,
-//!      source `Generated_Transport::Manifest`.
+//!   7. Canonical `SurfaceDescriptor` family `Reverse` rows (always compiled):
+//!      id = `<Shape>/<Member>` (`Reverse/<Key>/<Request|Notification>`),
+//!      plane `ExtHostRPC`, mechanism `ExtHostRPC`, namespace = row `Request`,
+//!      name = handler wire from the row `TypeSignature`, no signature,
+//!      contract `Request` for `/Request` rows and `Notification` for
+//!      `/Notification` rows (the conservative unknown contract otherwise),
+//!      provider = row `Handle` when present, source
+//!      `Generated_Transport_SurfaceDescriptor`.
 //! - `Canonical::Current()` builds once per process behind `OnceLock`;
 //!   `Canonical::summary()` and `Canonical::find(id)` delegate to it.
 //! - `Canonical::Provenance()` returns the routing fact provenance compiled in
@@ -67,8 +74,10 @@
 //!   already reachable through the default dispatcher, not inbound generated
 //!   surfaces, so `ReactorParity::Catalog` and its counts stay unchanged when
 //!   `ReactorDomainCommands` is enabled.
-//! - `MUST NOT` hand-maintain a method list: every descriptor comes from an
-//!   embedded Rest fact, a generated table or a compiled descriptor.
+//! - `MUST NOT` hand-maintain a method list: every descriptor comes from a
+//!   canonical `SurfaceDescriptor` row projection, an embedded Rest signature
+//!   fact, a generated table or a compiled descriptor. The projected sources
+//!   share the single `Projection::From_SurfaceDescriptor` owner.
 //!
 //! ## Limits
 //!
@@ -104,6 +113,8 @@
 pub mod Canonical;
 
 pub mod Merge;
+
+pub mod Projection;
 
 pub mod Provenance;
 

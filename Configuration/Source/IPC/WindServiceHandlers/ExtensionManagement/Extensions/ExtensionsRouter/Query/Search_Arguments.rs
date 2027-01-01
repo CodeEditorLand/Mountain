@@ -41,7 +41,10 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Extensi
 			.unwrap_or("")
 			.to_string();
 
-		let (Query, Extracted_Category) = super::Extract_Category::Fn(&Query);
+		let (Query, Extracted_Category) =
+			crate::ExtensionManagement::Gallery::Options::Search_Filters::Extract_Category(
+				&Query,
+			);
 
 		let Category = match Category.trim().is_empty() {
 			true => Extracted_Category.unwrap_or_default(),
@@ -127,7 +130,10 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Extensi
 		false => (Category, TargetPlatform),
 	};
 
-	let (Query, Extracted_Category) = super::Extract_Category::Fn(&Query);
+	let (Query, Extracted_Category) =
+		crate::ExtensionManagement::Gallery::Options::Search_Filters::Extract_Category(
+			&Query,
+		);
 
 	let Category = match Category.trim().is_empty() {
 		true => Extracted_Category.unwrap_or_default(),

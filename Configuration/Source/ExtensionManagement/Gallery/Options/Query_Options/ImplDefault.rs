@@ -10,6 +10,12 @@ impl Default for OptionsQuery_Options {
 			IncludePreRelease:true,
 
 			Compatible:false,
+
+			Exclude:Vec::new(),
+
+			Source:String::new(),
+
+			VerifySignature:true,
 		}
 	}
 }

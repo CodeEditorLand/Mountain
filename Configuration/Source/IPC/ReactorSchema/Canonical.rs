@@ -3,11 +3,18 @@
 //! ## Contract
 //!
 //! - `Build()` MUST register every source in the root precedence order
-//!   (`VSCodeAPI`, `VSCodeDts`, `EffectClaim`, then `RPC` under
-//!   `Surface_Generated`, `Descriptors` under `ReactorCommands`,
-//!   `DomainDescriptors` under `ReactorDomainCommands` and `Reverse` last) into
-//!   one id-keyed map and return `Schema::new` over its values, which sorts by
-//!   id and keeps one descriptor per id.
+//!   (`VSCodeDts` canonical surface base, `VSCodeAPI` typed signature
+//!   enrichment, `EffectClaim`, then `RPC` under `Surface_Generated`,
+//!   `Descriptors` under `ReactorCommands`, `DomainDescriptors` under
+//!   `ReactorDomainCommands` and `Reverse` last) into one id-keyed map and
+//!   return `Schema::new` over its values, which sorts by id and keeps one
+//!   descriptor per id.
+//! - The `VSCodeDts`, `EffectClaim` and `Reverse` sources are projections of
+//!   the canonical generated `SurfaceDescriptor` rows through the single
+//!   `super::Projection::From_SurfaceDescriptor` owner; `VSCodeAPI` enriches the
+//!   canonical dts endpoints with typed signatures and inserts the typed keys
+//!   the canonical dts projection does not cover. There is no hand-maintained
+//!   descriptor table in this plane.
 //! - The same compilation pass records routing fact provenance for every
 //!   `EffectClaim`, `RPC` and `Descriptors` row, including rows whose id is
 //!   already owned by an earlier schema source. `Reverse` rows record no
@@ -53,9 +60,9 @@ impl Canonical {
 
 		let mut Provenance = ProvenanceMap::new();
 
-		super::VSCodeAPI::Collect(&mut Entries);
-
 		super::VSCodeDts::Collect(&mut Entries);
+
+		super::VSCodeAPI::Enrich(&mut Entries);
 
 		super::EffectClaim::Collect(&mut Entries, &mut Provenance);
 

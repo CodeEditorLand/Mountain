@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn()` returns `Report::Current().certificates()`: one certificate per
-//!   `(surface, family)` sorted by surface then family.
+//!   `(endpoint, family)` sorted by endpoint then family.
 //!
 //! ## Limits
 //!

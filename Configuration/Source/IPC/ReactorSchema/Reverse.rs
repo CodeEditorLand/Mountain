@@ -1,10 +1,10 @@
-//! # LibraryMountain::IPC::ReactorSchema::Reverse: descriptors from SurfaceDescriptor reverse rows
+//! # LibraryMountain::IPC::ReactorSchema::Reverse: descriptors projected from canonical reverse SurfaceDescriptor rows
 //!
 //! ## Contract
 //!
-//! - Every `Reverse` family row of
-//!   `crate::Generated_Transport_SurfaceDescriptor::By_Family("Reverse")` is
-//!   registered under id = `<Shape>/<Member>`
+//! - Every `Reverse` family row of the canonical generated
+//!   `SurfaceDescriptor` projection is projected through the single
+//!   `super::Projection::From_SurfaceDescriptor` owner: id = `<Shape>/<Member>`
 //!   (`Reverse/<Key>/<Request|Notification>`), plane `ExtHostRPC`, mechanism
 //!   `ExtHostRPC`, namespace = row `Request` (`Shape.Name`), name = the
 //!   handler wire extracted from the row `TypeSignature`, no signature, no
@@ -36,42 +36,22 @@
 
 use Reactor::{
 	Routing::Contract,
-	Schema::{Descriptor, Mechanism, Plane},
+	Schema::Descriptor,
 };
 
-use super::Merge::{Merge, Unknown_Contract};
+use super::{
+	Merge::Merge,
+	Projection::From_SurfaceDescriptor,
+};
 
-/// Register every generated reverse SurfaceDescriptor row into `Into` (first id wins).
+/// Register every canonical reverse SurfaceDescriptor row into `Into` (first id wins).
 pub fn Collect(Into:&mut BBTreeMap<String, Descriptor>) {
 	for Row in
 		crate::Generated_Transport_SurfaceDescriptor::By_Family("Reverse")
 	{
-		let ID = format!("{}/{}", Row.Body.Shape, Row.Body.Member);
-
-		let Contract = Contract_Of(&ID);
-
-		let Provider = match Row.Body.Handle.as_str() {
-			"None" | "" => String::new(),
-
-			Value => Value.to_string(),
-		};
-
-		Merge(
-			Into,
-			Descriptor {
-				id:ID.clone(),
-				plane:Plane::ExtHostRPC,
-				mechanism:Mechanism::ExtHostRPC,
-				namespace:Row.Body.Request.clone(),
-				name:Wire_Of(&Row),
-				signature:None,
-				contract:Contract,
-				capability:None,
-				fallback:None,
-				provider:Provider,
-				source:"Generated_Transport_SurfaceDescriptor".to_string(),
-			},
-		);
+		if let Some(Descriptor) = From_SurfaceDescriptor(&Row) {
+			Merge(Into, Descriptor);
+		}
 	}
 }
 
@@ -95,7 +75,7 @@ pub fn Contract_Of(ID:&str) -> Contract {
 	} else if ID.ends_with("/Notification") {
 		Contract::Notification()
 	} else {
-		Unknown_Contract()
+		super::Merge::Unknown_Contract()
 	}
 }
 

@@ -87,7 +87,7 @@
 pub const Write_Environment:&str = "LAND_CONFORMANCE_WRITE";
 
 /// Manifest schema version recorded in the summary row.
-pub const Schema_Version:u32 = 1;
+pub const Schema_Version:u32 = 2;
 
 /// Stable producer name recorded in the summary row and row provenance.
 pub const Generator:&str = "Mountain::IPC::ReactorConformance::Report::Export";

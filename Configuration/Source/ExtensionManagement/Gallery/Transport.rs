@@ -9,6 +9,7 @@
 //! - `Select_Compatible_Body::Fn`: selects the newest accepted version body.
 //! - `Send_With_Retry::Fn`: bounded retry for gallery GET requests.
 //! - `Registry_Version_Rows::Fn`: paged full version history lookup.
+//! - `Detail_Tags::Fn`: one extension's lowercase detail tags.
 //!
 //! ## Limits
 //!
@@ -34,3 +35,6 @@ pub mod Send_With_Retry;
 
 /// Finds an accepted version row in the paged registry history.
 pub mod Registry_Version_Rows;
+
+/// One extension's lowercase detail tags.
+pub mod Detail_Tags;

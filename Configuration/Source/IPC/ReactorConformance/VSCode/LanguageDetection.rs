@@ -39,7 +39,7 @@ use super::Check::Fn as Verify;
 pub fn Fn() -> Suite {
 	let Family = "VSCode::LanguageDetection";
 
-	let Surface = "VSCode::LanguageDetection::getLanguageId";
+	let Endpoint = "VSCode::LanguageDetection::getLanguageId";
 
 	let mut Checks:Vec<Check> = Vec::new();
 
@@ -57,7 +57,7 @@ pub fn Fn() -> Suite {
 	// `extensions/shellscript/package.json`:29-58 (.sh).
 	Checks.push(Verify(
 		"built-in-extension-associations",
-		Surface,
+		Endpoint,
 		Family,
 		|| {
 			for (Path, Expected) in [
@@ -102,7 +102,7 @@ pub fn Fn() -> Suite {
 	// association is registered).
 	Checks.push(Verify(
 		"built-in-filename-and-longest-suffix-associations",
-		Surface,
+		Endpoint,
 		Family,
 		|| {
 			for (Path, Expected) in [
@@ -129,7 +129,7 @@ pub fn Fn() -> Suite {
 	// substitutes `plaintext` for an `unknown` guess).
 	Checks.push(Verify(
 		"case-normalized-and-unknown-associations",
-		Surface,
+		Endpoint,
 		Family,
 		|| {
 			for (Path, Expected) in [
@@ -155,7 +155,7 @@ pub fn Fn() -> Suite {
 	// Land's built-in lexer recognizes.
 	Checks.push(Verify(
 		"built-in-filename-pattern-and-supplemental-associations",
-		Surface,
+		Endpoint,
 		Family,
 		|| {
 			for (Path, Expected) in [
@@ -189,7 +189,7 @@ pub fn Fn() -> Suite {
 	// filename patterns).
 	Checks.push(Verify(
 		"generated-language-association-tables",
-		Surface,
+		Endpoint,
 		Family,
 		|| {
 			use crate::Generated_Fact_LanguageAssociations as Tables;

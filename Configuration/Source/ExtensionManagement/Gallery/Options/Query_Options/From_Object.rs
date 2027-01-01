@@ -80,6 +80,56 @@ impl OptionsQuery_Options {
 			Out.IncludePreRelease = PreRelease;
 		}
 
+		if let Some(Exclude) = Object
+			.get("exclude")
+			.or_else(|| {
+				Properties.and_then(|Properties| Properties.get("exclude"))
+			})
+			.and_then(Value::as_array)
+		{
+			Out.Exclude = Exclude
+				.iter()
+				.filter_map(|Each| {
+					Each.as_str().map(str::trim).or_else(|| {
+						Each.get("id").and_then(Value::as_str)
+					})
+					.or_else(|| {
+						Each.get("identifier")
+							.and_then(|Identifier| Identifier.get("id"))
+							.and_then(Value::as_str)
+					})
+				})
+				.map(str::to_string)
+				.filter(|Each| !Each.is_empty())
+				.collect();
+		}
+
+		if let Some(Source) = Object
+			.get("source")
+			.and_then(Value::as_str)
+			.or_else(|| {
+				Properties
+					.and_then(|Properties| Properties.get("source"))
+					.and_then(Value::as_str)
+			})
+			.map(str::trim)
+			.filter(|Text| !Text.is_empty())
+		{
+			Out.Source = Source.to_string();
+		}
+
+		for Key in ["verifySignature", "VerifySignature"] {
+			if let Some(Verify) = Object.get(Key).and_then(Value::as_bool) {
+				Out.VerifySignature = Verify;
+			}
+		}
+
+		for Key in ["donotVerifySignature", "doNotVerifySignature"] {
+			if Object.get(Key).and_then(Value::as_bool) == Some(true) {
+				Out.VerifySignature = false;
+			}
+		}
+
 		Out
 	}
 }

@@ -23,11 +23,30 @@ pub async fn Fn(
 
 	Options:&Query_Options::OptionsQuery_Options,
 ) -> Result<Value, String> {
+	let Parsed = Search_Filters::Extract(Query);
+
+	let Text = Parsed.Text.as_str();
+
+	let Effective_Category = match Category.trim().is_empty() {
+		true => Parsed.Categories.first().cloned().unwrap_or_default(),
+
+		false => Category.trim().to_string(),
+	};
+
+	// Open VSX exposes no featured curation, so a `featured` request cannot be
+	// answered truthfully; refuse it instead of searching the literal word.
+	if Parsed.Featured {
+		return Err(String::from(
+			"gallery: the `featured` filter is marketplace-only; the Open VSX \
+			 registry has no featured set to search",
+		));
+	}
+
 	// A blank query is the workbench's default Marketplace view, not a
 	// "nothing to search" sentinel: ask the registry for the most-installed
 	// extensions unless the caller named a sort.
 	let (Effective_SortBy, mut Effective_SortOrder) = match (
-		Query.trim().is_empty() && SortBy.trim().is_empty(),
+		Text.trim().is_empty() && SortBy.trim().is_empty(),
 		SortOrder.trim().is_empty(),
 	) {
 		(true, true) => ("downloadCount", "desc"),
@@ -64,7 +83,7 @@ pub async fn Fn(
 		let mut Pairs = Endpoint.query_pairs_mut();
 
 		Pairs
-			.append_pair("query", Query)
+			.append_pair("query", Text)
 			.append_pair("offset", &Offset.to_string())
 			.append_pair("size", &Size.to_string())
 			.append_pair("includeAllVersions", "true");
@@ -77,10 +96,20 @@ pub async fn Fn(
 			Pairs.append_pair("sortOrder", Order);
 		}
 
-		if !Category.trim().is_empty() {
-			Pairs.append_pair("category", Category.trim());
+		if !Effective_Category.trim().is_empty() {
+			Pairs.append_pair("category", Effective_Category.trim());
 		}
 	}
+
+	dev_log!(
+		"extensions",
+		"gallery: search '{}' offset={} size={} category='{}' source='{}'",
+		Text,
+		Offset,
+		Size,
+		Effective_Category,
+		Options.Source
+	);
 
 	let Response = Send_With_Retry::Fn(Endpoint.as_str())
 		.await
@@ -103,10 +132,59 @@ pub async fn Fn(
 	let Preferred =
 		Hosted::ExtensionCompatibility::Preferred_Platform(TargetPlatform);
 
+	let Excluded:Vec<String> =
+		Options.Exclude.iter().map(|Each| Each.to_lowercase()).collect();
+
 	let mut Gallery:Vec<Value> = Entries
 		.iter()
+		.filter(|Entry| {
+			if Excluded.is_empty() {
+				return true;
+			}
+
+			let ID = format!(
+				"{}.{}",
+				Entry
+					.get("namespace")
+					.and_then(Value::as_str)
+					.unwrap_or(""),
+				Entry.get("name").and_then(Value::as_str).unwrap_or("")
+			);
+
+			!Excluded.iter().any(|Each| Each.eq_ignore_ascii_case(&ID))
+		})
 		.filter_map(|Entry| To_Extension::Fn(Entry, &Preferred, Options))
 		.collect();
+
+	// Open VSX search entries carry no tags; a `tag:` filter reads the
+	// extension's detail row and keeps entries that name every requested tag.
+	if !Parsed.Tags.is_empty() {
+		let mut Kept:Vec<Value> = Vec::new();
+
+		for Each in Gallery {
+			let ID = Each
+				.get("identifier")
+				.and_then(|Identifier| Identifier.get("id"))
+				.and_then(Value::as_str)
+				.unwrap_or("");
+
+			let Some((Namespace, Name)) = ID.split_once('.') else {
+				continue;
+			};
+
+			let Some(Tags) = Detail_Tags::Fn(Namespace, Name).await else {
+				continue;
+			};
+
+			if Parsed.Tags.iter().all(|Wanted| {
+				Tags.iter().any(|Tag| Tag.eq_ignore_ascii_case(Wanted))
+			}) {
+				Kept.push(Each);
+			}
+		}
+
+		Gallery = Kept;
+	}
 
 	if let Some(Key) = Client_Sort_Key::Fn(Effective_SortBy) {
 		let Descending = !matches!(
@@ -146,14 +224,17 @@ use std::{
 
 use serde_json::{Map, Value, json};
 
-use crate::ExtensionManagement::Gallery::{
-	Options::Query_Options,
-	Sort::{
-		Client_Sort_Key,
-		Normalize_SortBy,
-		Normalize_SortOrder,
-		Sort_Value,
+use crate::{
+	dev_log,
+	ExtensionManagement::Gallery::{
+		Options::{Query_Options, Search_Filters},
+		Sort::{
+			Client_Sort_Key,
+			Normalize_SortBy,
+			Normalize_SortOrder,
+			Sort_Value,
+		},
+		Transport::{Detail_Tags, Send_With_Retry},
+		Version::Shape::To_Extension,
 	},
-	Transport::Send_With_Retry,
-	Version::Shape::To_Extension,
 };

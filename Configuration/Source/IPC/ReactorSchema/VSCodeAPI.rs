@@ -1,32 +1,36 @@
-//! # LibraryMountain::IPC::ReactorSchema::VSCodeAPI: descriptors from the typed API rows
+//! # LibraryMountain::IPC::ReactorSchema::VSCodeAPI: typed signature enrichment over the canonical dts projection
 //!
 //! ## Contract
 //!
-//! - Every typed `VSCodeAPI` projection row with a non-empty `Key` becomes a
-//!   descriptor with id = `Key`, plane and mechanism from the row
-//!   `Plane`/`Mechanism` labels, namespace = text before the first `.`, name =
-//!   text after the last `.`, signature = `Signature::Parse(Signature)`.
-//! - The contract is `Contract::Event()` when the parsed return kind is `Event`
-//!   or the name starts with `onDid`, otherwise
+//! - `Enrich` runs after the canonical `VSCodeDts` projection and updates the
+//!   routing fields of each endpoint with the typed `VSCodeAPI` signature row:
+//!   id = `Key`, plane and mechanism from the row `Plane`/`Mechanism` labels,
+//!   namespace = text before the first `.`, name = text after the last `.`,
+//!   signature = `Signature::Parse(Signature)`.
+//! - The contract is `Contract::Event()` when the parsed return kind is
+//!   `Event` or the name starts with `onDid`, otherwise
 //!   `Contract::Request().cancellable(true)`.
 //! - Provider and source are the row `Provider` and `Source` strings verbatim;
 //!   capability and fallback stay `None`.
+//! - A typed API key without a canonical dts surface row (for example an API
+//!   member the canonical projection does not cover) is inserted with the same
+//!   routing fields instead of being discarded.
 //!
 //! ## Limits
 //!
+//! - Routing signature enrichment only: surface identity, kind and dts
+//!   membership stay owned by the canonical `SurfaceDescriptor` projection.
 //! - Mutability is not inferred from the method name, so non-event rows keep
 //!   the conservative request contract.
-
 
 use Reactor::{
 	Routing::Contract,
 	Schema::{Descriptor, Mechanism, Plane, ReturnKind, Signature},
 };
 
-use super::Merge::Merge;
-
-/// Register every typed API row into `Into` (first id wins).
-pub fn Collect(Into:&mut BBTreeMap<String, Descriptor>) {
+/// Enrich the canonical dts descriptors with typed API signatures and insert
+/// API keys the canonical dts projection does not cover.
+pub fn Enrich(Into:&mut BBTreeMap<String, Descriptor>) {
 	for Row in crate::Generated_Fact_VSCodeAPI::Rows {
 		let Key = Row.Key;
 
@@ -46,22 +50,27 @@ pub fn Collect(Into:&mut BBTreeMap<String, Descriptor>) {
 			Contract::Request().cancellable(true)
 		};
 
-		Merge(
-			Into,
-			Descriptor {
-				id:Key.to_string(),
-				plane:Plane::From_Label(Row.Plane),
-				mechanism:Mechanism::From_Label(Row.Mechanism),
-				namespace:Namespace,
-				name:Name,
-				signature:Some(Signature),
-				contract:Contract,
-				capability:None,
-				fallback:None,
-				provider:Row.Provider.to_string(),
-				source:Row.Source.to_string(),
+		let Descriptor = Descriptor {
+			id:Key.to_string(),
+			plane:Plane::From_Label(Row.Plane),
+			mechanism:Mechanism::From_Label(Row.Mechanism),
+			namespace:Namespace,
+			name:Name,
+			signature:Some(Signature),
+			contract:Contract,
+			capability:None,
+			fallback:None,
+			provider:Row.Provider.to_string(),
+			source:Row.Source.to_string(),
+		};
+
+		match Into.get_mut(Key) {
+			Some(Existing) => *Existing = Descriptor,
+
+			None => {
+				Into.insert(Key.to_string(), Descriptor);
 			},
-		);
+		}
 	}
 }
 

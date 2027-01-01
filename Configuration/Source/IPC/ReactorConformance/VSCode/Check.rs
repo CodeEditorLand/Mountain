@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Name, Surface, Family, Body)` runs `Body`; a normal return records
+//! - `Fn(Name, Endpoint, Family, Body)` runs `Body`; a normal return records
 //!   `Passed`, a panic records `Failed` with the panic message.
-//! - The check name is `"{Surface}/{Name}"`, the surface is `Surface` and the
+//! - The check name is `"{Endpoint}/{Name}"`, the endpoint is `Endpoint` and the
 //!   family is `Family`.
-//! - `Windows_Only(Name, Surface, Family, Body)` behaves like `Fn` on Windows
+//! - `Windows_Only(Name, Endpoint, Family, Body)` behaves like `Fn` on Windows
 //!   and records one `Unsupported` check on other platforms.
 //!
 //! ## Limits
@@ -23,21 +23,21 @@ use Reactor::Conformance::Check as Conformance_Check;
 pub fn Fn(
 	Name:&str,
 
-	Surface:&str,
+	Endpoint:&str,
 
 	Family:&str,
 
 	Body:impl FnOnce(),
 ) -> Conformance_Check {
-	let Check_Name = format!("{Surface}/{Name}");
+	let Check_Name = format!("{Endpoint}/{Name}");
 
 	match std::panic::catch_unwind(std::panic::AssertUnwindSafe(Body)) {
-		Ok(()) => Conformance_Check::Passed(Check_Name, Surface, Family),
+		Ok(()) => Conformance_Check::Passed(Check_Name, Endpoint, Family),
 
 		Err(Payload) => {
 			Conformance_Check::Failed(
 				Check_Name,
-				Surface,
+				Endpoint,
 				Family,
 				if let Some(Text) = Payload.downcast_ref::<&str>() {
 					(*Text).to_string()
@@ -57,18 +57,18 @@ pub fn Fn(
 pub fn Windows_Only(
 	Name:&str,
 
-	Surface:&str,
+	Endpoint:&str,
 
 	Family:&str,
 
 	Body:impl FnOnce(),
 ) -> Conformance_Check {
 	if cfg!(windows) {
-		Fn(Name, Surface, Family, Body)
+		Fn(Name, Endpoint, Family, Body)
 	} else {
 		Conformance_Check::Unsupported(
-			format!("{Surface}/{Name}"),
-			Surface,
+			format!("{Endpoint}/{Name}"),
+			Endpoint,
 			Family,
 			"VS Code Windows path-spelling oracle is not applicable on this platform",
 		)

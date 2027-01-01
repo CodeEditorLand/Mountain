@@ -42,9 +42,9 @@ pub fn Fn() -> Suite {
 
 		let Family = "Mementos";
 
-		let Global_Surface = "Mementos::GlobalMemento";
+		let Global_Endpoint = "Mementos::GlobalMemento";
 
-		let Snapshot_Surface = "Mementos::Snapshot";
+		let Snapshot_Endpoint = "Mementos::Snapshot";
 
 		Suite::new(
 			"State::Mementos",
@@ -52,7 +52,7 @@ pub fn Fn() -> Suite {
 			vec![
 				Verify(
 					"global-and-workspace-scopes-are-independent",
-					Global_Surface,
+					Global_Endpoint,
 					Family,
 					|| {
 						let State = ConfigurationState::default();
@@ -222,7 +222,7 @@ pub fn Fn() -> Suite {
 				),
 				Verify(
 					"global-set-get-replace-all-and-clear-parity",
-					Global_Surface,
+					Global_Endpoint,
 					Family,
 					|| {
 						let State = ConfigurationState::default();
@@ -512,7 +512,7 @@ pub fn Fn() -> Suite {
 				),
 				Verify(
 					"snapshot-reads-reflect-writes-and-stay-immutable",
-					Snapshot_Surface,
+					Snapshot_Endpoint,
 					Family,
 					|| {
 						let State = ConfigurationState::default();
@@ -653,7 +653,7 @@ pub fn Fn() -> Suite {
 				),
 				Verify(
 					"boot-seeding-and-running-handle-replacement",
-					Snapshot_Surface,
+					Snapshot_Endpoint,
 					Family,
 					|| {
 						Run(async {
@@ -741,7 +741,7 @@ pub fn Fn() -> Suite {
 				),
 				Verify(
 					"concurrent-writes-keep-every-key",
-					Global_Surface,
+					Global_Endpoint,
 					Family,
 					|| {
 						let State = ConfigurationState::default();

@@ -4,11 +4,14 @@
 //!
 //! - `Struct` carries the optional VS Code-compatible launch overrides:
 //!   `UserDataDir` (`--user-data-dir`), `ExtensionsDir` (`--extensions-dir`),
-//!   `ExtensionDevelopmentPath` (`--extensionDevelopmentPath`), `Locale`
-//!   (`--locale`) and `DisableExtensions` (`--disable-extensions`).
+//!   `ExtensionDevelopmentPath` (`--extensionDevelopmentPath`),
+//!   `ExtensionTestsPath` (`--ExtensionTestsPath`), `Locale` (`--locale`),
+//!   `DisableExtensions` (`--disable-extensions`), `DisableExtension`
+//!   (`--DisableExtension`), `EnableProposedAPI` (`--EnableProposedAPI`) and
+//!   `InspectExtensions` (`--InspectExtensions` / `--InspectBreakExtensions`).
 //! - `Set(Struct)` stores the first parsed value in a `OnceLock`; `Get()`
-//!   returns the stored value or an all-`None`/`false` default when the boot
-//!   path has not published any override.
+//!   returns the stored value or an all-`None`/`false`/empty default when the
+//!   boot path has not published any override.
 //! - `MUST` keep the first write so a later caller cannot replace the launch
 //!   options chosen at boot (mechanism: `OnceLock::set`).
 //!
@@ -20,6 +23,10 @@
 //! - Environment-only launches leave every field unset; consumers read their
 //!   existing environment keys (`USER_DATA_PATH`, `Lodge`, `Probe`, `VSLANG`,
 //!   `DisableExtensions`) directly.
+//! - `DisableExtension` and `EnableProposedAPI` are launch-scoped (not
+//!   persisted), matching VS Code's `--disable-extension` /
+//!   `--enable-proposed-api`; the disable list is appended beside the
+//!   `DisableExtensions` switch in the sandbox configuration's `userEnv`.
 
 /// The launch overrides chosen on the command line.
 #[derive(Debug, Clone, Default)]
@@ -34,12 +41,28 @@ pub struct CLILaunchOverrides {
 	/// equivalent).
 	pub ExtensionDevelopmentPath:Option<std::path::PathBuf>,
 
+	/// `--ExtensionTestsPath`: extension-test runner path handed to the
+	/// extension host's `extensionTestsLocationURI`.
+	pub ExtensionTestsPath:Option<std::path::PathBuf>,
+
 	/// `--locale`: explicit UI locale overriding the environment chain.
 	pub Locale:Option<String>,
 
 	/// `--disable-extensions`: request the workbench to disable every
 	/// non-builtin extension for this launch.
 	pub DisableExtensions:bool,
+
+	/// `--DisableExtension`: individual extensions disabled for this launch
+	/// only (never persisted).
+	pub DisableExtension:Vec<String>,
+
+	/// `--EnableProposedAPI`: extensions allowed to use proposed APIs for this
+	/// launch only (never persisted).
+	pub EnableProposedAPI:Vec<String>,
+
+	/// `--InspectExtensions` / `--InspectBreakExtensions`: Node inspector
+	/// binding for the extension-host process.
+	pub InspectExtensions:Option<crate::CLI::InspectBinding::CLIInspectBindingRow>,
 }
 
 /// Stores the first parsed launch override set for this process.

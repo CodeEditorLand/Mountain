@@ -87,7 +87,7 @@ fn Fn() {
 
 				assert!(Check.is_passed(), "{Wire}/{Suffix} must pass");
 
-				assert_eq!(Check.surface, Wire);
+				assert_eq!(Check.endpoint, Wire);
 
 				assert_eq!(Check.family, "Routing");
 			}
@@ -104,7 +104,7 @@ fn Fn() {
 
 			assert!(Check.is_passed(), "{Surface} determinism check must pass");
 
-			assert_eq!(Check.surface, *Surface);
+			assert_eq!(Check.endpoint, *Surface);
 		}
 
 		// Every explicit catalog gap resolves to a structured gap.
@@ -116,7 +116,7 @@ fn Fn() {
 				"{Surface} explicit-gap check must pass"
 			);
 
-			assert_eq!(Check.surface, Surface);
+			assert_eq!(Check.endpoint, Surface);
 		}
 
 		// Structural checks alone never grant Exact, not even for a
@@ -137,14 +137,14 @@ fn Fn() {
 		assert_eq!(
 			Certificates.len(),
 			Folded_Surfaces.len(),
-			"one canonical certificate per ASCII case-insensitive (surface, family) group"
+			"one canonical certificate per ASCII case-insensitive (endpoint, family) group"
 		);
 
 		let Folded_Certificates:BBTreeSet<(String, String)> = Certificates
 			.iter()
 			.map(|Certificate| {
 				(
-					Certificate.surface.to_ascii_lowercase(),
+					Certificate.endpoint.to_ascii_lowercase(),
 					Certificate.family.to_ascii_lowercase(),
 				)
 			})
@@ -172,10 +172,10 @@ fn Fn() {
 			assert_eq!(Certificate.fidelity(), Fidelity::Unverified);
 
 			assert_eq!(
-				Structural_Only.fidelity_for(&Certificate.surface),
+				Structural_Only.fidelity_for(&Certificate.endpoint),
 				Fidelity::Unverified,
-				"structural-only surface {} must stay Unverified",
-				Certificate.surface
+				"structural-only endpoint {} must stay Unverified",
+				Certificate.endpoint
 			);
 		}
 
@@ -193,17 +193,17 @@ fn Fn() {
 					.collect();
 
 			for Certificate in Certificates {
-				if Descriptor_Surfaces.contains(Certificate.surface.as_str()) {
+				if Descriptor_Surfaces.contains(Certificate.endpoint.as_str()) {
 					assert_eq!(
-						Behavioural_Only.fidelity_for(&Certificate.surface),
+						Behavioural_Only.fidelity_for(&Certificate.endpoint),
 						Fidelity::Exact
 					);
 				} else {
 					assert_eq!(
-						Behavioural_Only.fidelity_for(&Certificate.surface),
+						Behavioural_Only.fidelity_for(&Certificate.endpoint),
 						Fidelity::Unverified,
-						"non-descriptor surface {} must stay Unverified without a behavioural suite",
-						Certificate.surface
+						"non-descriptor endpoint {} must stay Unverified without a behavioural suite",
+						Certificate.endpoint
 					);
 				}
 			}

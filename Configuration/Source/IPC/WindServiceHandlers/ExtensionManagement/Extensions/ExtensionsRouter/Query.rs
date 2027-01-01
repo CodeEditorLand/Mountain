@@ -2,7 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - MUST declare the children listed below; each child owns one query helper.
+//! - MUST declare the children listed below; each child owns one query helper
+//!   (`category:` extraction lives in
+//!   `ExtensionManagement::Gallery::Options::Search_Filters`, shared with the
+//!   gallery search).
 //!
 //! ## Limits
 //!
@@ -10,8 +13,6 @@
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
-
-pub mod Extract_Category;
 
 pub mod Search_Arguments;
 

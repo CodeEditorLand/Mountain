@@ -109,6 +109,8 @@ pub(crate) async fn Fn(
 
 						let mut DeliveredEvents:Vec<String> = Vec::new();
 
+						let mut Fallback_Failures:Vec<String> = Vec::new();
+
 						for Event in Events {
 							dev_log!(
 								"extensions",
@@ -149,8 +151,46 @@ pub(crate) async fn Fn(
 
 										Error
 									);
+
+									Fallback_Failures
+										.push(format!("{Event}: {Error}"));
 								},
 							}
+						}
+
+						// The failure is not swallowed: an exact `$activate`
+						// rejection is only recovered when the declared-event
+						// fallback delivered at least one event for a known
+						// extension. A wildcard-only fallback (unknown extension or
+						// no declared events) cannot confirm this extension, and a
+						// fallback with no delivered event failed outright.
+						if SynthesizedWildcard || DeliveredEvents.is_empty() {
+							let Details = match SynthesizedWildcard {
+								true => String::from(
+									"; only the synthesized `*` activation event \
+									 was delivered, so the requested extension's \
+									 activation is unconfirmed",
+								),
+
+								false => match Fallback_Failures.last() {
+									Some(Last) => {
+										format!(
+											"; $activateByEvent fallback failed: \
+											 {Last}"
+										)
+									},
+
+									None => String::from(
+										"; $activateByEvent fallback delivered no \
+										 activation event",
+									),
+								},
+							};
+
+							return Some(Err(format!(
+								"extensions:activate {ExtensionID}: $activate failed: \
+								 {Error}{Details}"
+							)));
 						}
 
 						if !DeliveredEvents.is_empty() && !SynthesizedWildcard {
@@ -316,10 +356,14 @@ pub(crate) async fn Fn(
 			},
 
 			Store::Foundation::Vocabulary::IPC::Extensions_Get_Uninstalled => {
-				dev_log!("extensions", "{} (refused: no cross-profile registry)", command);
+				dev_log!(
+					"extensions",
+					"{} (refused: no uninstalled-extension record)",
+					command
+				);
 
 				Some(Err(String::from(
-					"extensions:getUninstalled is not supported by this host: no cross-profile extension registry is modelled",
+					"extensions:getUninstalled is not supported by this host: semantics of the legacy channel is a cross-profile uninstalled registry, and no profile or uninstalled-extension record is modelled (uninstall drops the scanner entry and the metadata record)",
 				)))
 			},
 
@@ -404,15 +448,11 @@ pub(crate) async fn Fn(
 			Store::Foundation::Vocabulary::IPC::Extensions_Get_Recommendations => {
 				dev_log!(
 					"extensions",
-
-					"{} (refused: no registry recommendation feed)",
-
+					"{} (product-configured recommendations)",
 					command
 				);
 
-				Some(Err(String::from(
-					"extensions:getRecommendations is not supported by this host: no registry recommendation feed",
-				)))
+				Some(crate::ExtensionManagement::ProductRecommendations::Fn())
 			},
 
 			Store::Foundation::Vocabulary::IPC::Extensions_Search => {
@@ -485,17 +525,76 @@ pub(crate) async fn Fn(
 			},
 
 			Store::Foundation::Vocabulary::IPC::Extensions_Get_Core_Translation => {
+				let Extension = Arguments.first().cloned().unwrap_or(Value::Null);
+
+				let Identifier =
+					super::super::Identity::ID_From_Value::Fn(&Extension)
+						.unwrap_or_default();
+
+				if Identifier.is_empty() {
+					return Some(Err(String::from(
+						"extensions:getCoreTranslation requires an extension \
+						 identifier",
+					)));
+				}
+
+				let Language = Arguments
+					.get(1)
+					.and_then(Value::as_str)
+					.unwrap_or("")
+					.trim()
+					.to_string();
+
+				if Language.is_empty() {
+					return Some(Err(String::from(
+						"extensions:getCoreTranslation requires a language id \
+						 in argument 1",
+					)));
+				}
+
+				let Version = Extension
+					.get("version")
+					.and_then(Value::as_str)
+					.unwrap_or("")
+					.to_string();
+
+				let TargetPlatform = Extension
+					.get("properties")
+					.and_then(|Properties| {
+						Properties.get("targetPlatform")
+					})
+					.or_else(|| Extension.get("targetPlatform"))
+					.and_then(Value::as_str)
+					.unwrap_or("")
+					.to_string();
+
+				let Options =
+					crate::ExtensionManagement::Gallery::Options::Query_Options::OptionsQuery_Options::From_Args(
+						&Arguments,
+					);
+
 				dev_log!(
 					"extensions",
-
-					"{} (refused: translation assets are read by the gallery substitute)",
-
-					command
+					"extensions:getCoreTranslation {} locale={}",
+					Identifier,
+					Language
 				);
 
-				Some(Err(String::from(
-					"extensions:getCoreTranslation is not supported by this host: language-pack translation assets are resolved by the gallery substitute",
-				)))
+				match crate::ExtensionManagement::Gallery::API::Translation::CoreTranslation::Fn(
+					&Identifier,
+					&Version,
+					&TargetPlatform,
+					&Language,
+					&Options,
+				)
+				.await
+				{
+					Ok(Some(Body)) => Some(Ok(Body)),
+
+					Ok(None) => Some(Ok(Value::Null)),
+
+					Err(Why) => Some(Err(Why)),
+				}
 			},
 
 			// The workbench bridge forwards every write to VS Code's
@@ -601,10 +700,24 @@ pub(crate) async fn Fn(
 					.unwrap_or("")
 					.to_string();
 
-				let Options =
+				let mut Options =
 					crate::ExtensionManagement::Gallery::Options::Query_Options::OptionsQuery_Options::From_Args(
 						&Arguments,
 					);
+
+				// The workbench's `download(extension, operation,
+				// donotVerifySignature)` passes the skip flag as a bare third
+				// boolean; the gallery substitute passes the target platform
+				// there instead. A true boolean in a later slot turns signature
+				// verification off.
+				if Arguments
+					.iter()
+					.skip(2)
+					.filter_map(Value::as_bool)
+					.any(|Skip| Skip)
+				{
+					Options.VerifySignature = false;
+				}
 
 				dev_log!(
 					"extensions",
@@ -1369,21 +1482,32 @@ pub(crate) async fn Fn(
 			},
 
 			// No tips provider: refuse explicitly rather than answering an
-			// empty list.
+			// empty list. The product-driven tips owner supplies the modelled
+			// sources (config and executable tips); with no product tips data it
+			// answers empty lists, exactly like upstream.
 			"extensions:getConfigBasedTips"
 			| "extensions:getImportantExecutableBasedTips"
 			| "extensions:getOtherExecutableBasedTips" => {
 				dev_log!(
 					"extensions",
 
-					"{} (refused: no tips provider)",
+					"{} (product extension tips)",
 
 					command
 				);
 
-				Some(Err(format!(
-					"{command} is not supported by this host: no extension tips provider"
-				)))
+				Some(
+					crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionTipsService::Route(
+						command,
+						&Arguments,
+					)
+					.unwrap_or_else(|| {
+						Err(format!(
+							"{command} is not supported by this host: unknown \
+							 extension tips method"
+						))
+					}),
+				)
 			},
 
 			// Copy the requested extensions from one profile's extension

@@ -2,19 +2,10 @@
 
 /// The `extensionsGallery` object from the application root's `product.json`
 /// (the file the workbench loads as its product configuration; the source copy
-/// lives at `Sky/Public/product.json`).
+/// lives at `Sky/Public/product.json`), read through the one
+/// `ExtensionManagement::ProductDocument` owner.
 pub(super) fn Fn() -> Option<Value> {
-	let Root =
-		crate::IPC::WindServiceHandlers::Shared::Utilities::Path::ApplicationRoot::Get::Fn()?;
-
-	let Text = std::fs::read_to_string(
-		std::path::Path::new(&Root).join("product.json"),
-	)
-	.ok()?;
-
-	let Parsed:Value = serde_json::from_str(&Text).ok()?;
-
-	Parsed.get("extensionsGallery").cloned()
+	crate::ExtensionManagement::ProductDocument::Gallery()
 }
 
 use std::sync::{Mutex, OnceLock};

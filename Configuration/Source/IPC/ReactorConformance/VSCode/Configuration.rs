@@ -73,7 +73,7 @@ pub fn Fn() -> Suite {
 
 	let Overrides = "VSCode::Configuration::OverrideIdentifiers";
 
-	let Model_Surface = "VSCode::Configuration::ConfigurationModelOf";
+	let Model_Endpoint = "VSCode::Configuration::ConfigurationModelOf";
 
 	let mut Checks:Vec<Check> = Vec::new();
 
@@ -358,7 +358,7 @@ pub fn Fn() -> Suite {
 	// ------------------------------------------------------------------
 
 	// Oracle: configurationModels.test.ts:34-40.
-	Checks.push(Verify("single-override-model", Model_Surface, Family, || {
+	Checks.push(Verify("single-override-model", Model_Endpoint, Family, || {
 		let Model = ConfigurationModelOf::Fn(&json!({ "[x]": { "a":1 } }));
 
 		assert_eq!(Model["contents"]["[x]"], json!({ "a":1 }));
@@ -378,7 +378,7 @@ pub fn Fn() -> Suite {
 	// Oracle: configurationModels.test.ts:42-48.
 	Checks.push(Verify(
 		"multi-identifier-override-model",
-		Model_Surface,
+		Model_Endpoint,
 		Family,
 		|| {
 			assert_eq!(
@@ -397,7 +397,7 @@ pub fn Fn() -> Suite {
 	// flattened leaf keys).
 	Checks.push(Verify(
 		"nests-dotted-keys-and-derives-leaf-keys",
-		Model_Surface,
+		Model_Endpoint,
 		Family,
 		|| {
 			let Model = ConfigurationModelOf::Fn(&json!({
@@ -444,7 +444,7 @@ pub fn Fn() -> Suite {
 	// keys and contents alongside base dotted settings).
 	Checks.push(Verify(
 		"language-override-model-keys-and-contents",
-		Model_Surface,
+		Model_Endpoint,
 		Family,
 		|| {
 			let Model = ConfigurationModelOf::Fn(&json!({

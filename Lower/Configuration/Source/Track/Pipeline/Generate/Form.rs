@@ -1,44 +1,46 @@
 //! # Track::Pipeline::Generate::Form: one predicate as a Rust value.
 
-/// One predicate as a compact Rust value expression.
-pub(crate) fn Fn(Value:&Predicate) -> String {
-	let Path = "crate::Track::Predicate::Enum";
-
+/// One predicate as a compact Rust value expression token tree.
+pub(crate) fn Fn(Value:&Predicate) -> TokenStream {
 	match Value {
 		Predicate::Exact(Text) => {
-			format!("{Path}::Exact(String::from({}))", Rust_Str(Text))
+			quote! { crate::Track::Predicate::Enum::Exact(String::from(#Text)) }
 		},
 
 		Predicate::Prefix(Text) => {
-			format!("{Path}::Prefix(String::from({}))", Rust_Str(Text))
+			quote! { crate::Track::Predicate::Enum::Prefix(String::from(#Text)) }
 		},
 
 		Predicate::Suffix(Text) => {
-			format!("{Path}::Suffix(String::from({}))", Rust_Str(Text))
+			quote! { crate::Track::Predicate::Enum::Suffix(String::from(#Text)) }
 		},
 
 		Predicate::All(Each) => {
-			let Each:Vec<String> = Each.iter().map(Fn).collect();
+			let Each:Vec<TokenStream> = Each.iter().map(Fn).collect();
 
-			format!("{Path}::All(vec![{}])", Each.join(","))
+			quote! { crate::Track::Predicate::Enum::All(vec![#(#Each),*]) }
 		},
 
 		Predicate::Any(Each) => {
-			let Each:Vec<String> = Each.iter().map(Fn).collect();
+			let Each:Vec<TokenStream> = Each.iter().map(Fn).collect();
 
-			format!("{Path}::Any(vec![{}])", Each.join(","))
+			quote! { crate::Track::Predicate::Enum::Any(vec![#(#Each),*]) }
 		},
 
 		Predicate::Not(One) => {
-			format!("{Path}::Not(Box::new({}))", Fn(One))
+			let One = Fn(One);
+
+			quote! { crate::Track::Predicate::Enum::Not(Box::new(#One)) }
 		},
 
 		Predicate::Unsupported(Text) => {
-			format!("{Path}::Unsupported(String::from({}))", Rust_Str(Text))
+			quote! { crate::Track::Predicate::Enum::Unsupported(String::from(#Text)) }
 		},
 	}
 }
 
-fn Rust_Str(Text:&str) -> String { format!("{Text:?}") }
+use proc_macro2::TokenStream;
+
+use quote::quote;
 
 use crate::Track::Predicate::Enum::TrackPredicateType as Predicate;

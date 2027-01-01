@@ -18,6 +18,19 @@ pub struct OptionsQuery_Options {
 
 	/// Whether `engines.vscode` must accept `ProductVersion`.
 	pub Compatible:bool,
+
+	/// Extension identifiers excluded from search results
+	/// (`IQueryOptions.exclude`).
+	pub Exclude:Vec<String>,
+
+	/// Telemetry/request source of the gallery call (`IQueryOptions.source`);
+	/// carried for diagnostics, not a search filter.
+	pub Source:String,
+
+	/// Whether a VSIX download verifies a registry-published signature archive.
+	/// Defaults to `true`; `verifySignature: false` or
+	/// `donotVerifySignature: true` in the options turns it off.
+	pub VerifySignature:bool,
 }
 
 pub mod ImplDefault;
