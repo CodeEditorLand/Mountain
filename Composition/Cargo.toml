@@ -22,6 +22,11 @@ workspace = true
 name = "MountainComposition"
 path = "Configuration/Source/Library.rs"
 
+[features]
+# Opt-in asset materialization proactor (`Tauri::Asset_Proactor`), off by
+# default; the synchronous materialization loop stays the default path.
+Reactor = []
+
 [dependencies]
 # --- Workspace crates ---
 Cache = { workspace = true }

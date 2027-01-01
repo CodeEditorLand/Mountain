@@ -11,29 +11,4 @@ pub(crate) fn Fn(
 	Materialize_Static_Application_At(&LandRoot.join("Element/Mountain"))
 }
 
-use std::{
-	fs::read_to_string,
-	path::{Path, PathBuf},
-};
-
-use serde::Serialize;
-use serde_json::Value;
-use Compositional::Build::Build::BuildBuild as Build;
-
-use self::Fn as Prepare_Frontend;
-use crate::{
-	Pipeline::{
-		Emit_Route_Features::Fn as Emit_Route_Features,
-		Generated::Fn as Generated,
-		Out::Fn as Out,
-		Require_Fact::Fn as Require_Fact,
-		Run::Fn as Run,
-		SourceGeneratedRoot::Const as SourceGeneratedRoot,
-	},
-	Tauri::{
-		Configure_Tauri::Fn as Configure_Tauri,
-		Copy_Or_Replace::Fn as Copy_Or_Replace,
-		Ensure_Extensions_Manifest::Fn as Ensure_Extensions_Manifest,
-		Materialize_Static_Application_At::Fn as Materialize_Static_Application_At,
-	},
-};
+use crate::Tauri::Materialize_Static_Application_At::Fn as Materialize_Static_Application_At;

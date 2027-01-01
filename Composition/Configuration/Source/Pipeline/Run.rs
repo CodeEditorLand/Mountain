@@ -282,7 +282,6 @@ fn Timed<T>(Trace:&mut Trace, Name:&'static str, Run:impl FnOnce() -> T) -> T {
 
 use std::{
 	fmt::Write as _,
-	path::{Path, PathBuf},
 	sync::Arc,
 	time::Duration,
 };
@@ -310,19 +309,11 @@ use crate::{
 			VerifyProtocolAuthority::Fn as VerifyProtocolAuthority,
 		},
 	},
-	Pipeline::{
-		Emit_Route_Features::Fn as Emit_Route_Features,
-		Generated::Fn as Generated,
-		Out::Fn as Out,
-		Prepare_Frontend::Fn as Prepare_Frontend,
-		Require_Fact::Fn as Require_Fact,
-		SourceGeneratedRoot::Const as SourceGeneratedRoot,
-	},
+	Pipeline::Emit_Route_Features::Fn as Emit_Route_Features,
 	Registry::{
 		SettleExpandedRegistries::Fn as SettleExpandedRegistries,
 		SettleRegistries::Fn as SettleRegistries,
 	},
-	Tauri,
 	Tauri::{
 		Configure_Tauri::Fn as Configure_Tauri,
 		Ensure_Extensions_Manifest::Fn as Ensure_Extensions_Manifest,

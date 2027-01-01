@@ -136,30 +136,3 @@ pub(crate) fn Sources(
 ) -> Vec<(std::path::PathBuf, String)> {
 	Common::Bundle::ResourceTable::Collect::Frontend_Sources(Base)
 }
-
-use std::{
-	fs::read_to_string,
-	path::{Path, PathBuf},
-};
-
-use serde::Serialize;
-use serde_json::Value;
-use Compositional::Build::Build::BuildBuild as Build;
-
-use self::Fn as Materialize_Static_Application_At;
-use crate::{
-	Pipeline::{
-		Emit_Route_Features::Fn as Emit_Route_Features,
-		Generated::Fn as Generated,
-		Out::Fn as Out,
-		Require_Fact::Fn as Require_Fact,
-		Run::Fn as Run,
-		SourceGeneratedRoot::Const as SourceGeneratedRoot,
-	},
-	Tauri::{
-		Configure_Tauri::Fn as Configure_Tauri,
-		Copy_Or_Replace::Fn as Copy_Or_Replace,
-		Ensure_Extensions_Manifest::Fn as Ensure_Extensions_Manifest,
-		Prepare_Frontend::Fn as Prepare_Frontend,
-	},
-};

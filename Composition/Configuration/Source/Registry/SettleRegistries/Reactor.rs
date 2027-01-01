@@ -799,21 +799,23 @@ pub(crate) fn Decode_Record(Envelope:&Hosted::Cache::Entry::Entry) -> Option<Rec
 		return None;
 	}
 
-	let mut Seen:bbtree::unsync::BBTreeSet<(u8, &str)> =
-		bbtree::unsync::BBTreeSet::new();
+	{
+		let mut Seen:bbtree::unsync::BBTreeSet<(u8, &str)> =
+			bbtree::unsync::BBTreeSet::new();
 
-	for Each in &Record.Outputs {
-		let Kind = match Each.Place {
-			Place::Generated => 0u8,
+		for Each in &Record.Outputs {
+			let Kind = match Each.Place {
+				Place::Generated => 0u8,
 
-			Place::Expanded => 1u8,
-		};
+				Place::Expanded => 1u8,
+			};
 
-		if !Valid_Name(&Each.Name)
-			|| !Hosted::Digest::Is_Canonical::Fn(&Each.Digest)
-			|| !Seen.insert((Kind, Each.Name.as_str()))
-		{
-			return None;
+			if !Valid_Name(&Each.Name)
+				|| !Hosted::Digest::Is_Canonical::Fn(&Each.Digest)
+				|| !Seen.insert((Kind, Each.Name.as_str()))
+			{
+				return None;
+			}
 		}
 	}
 

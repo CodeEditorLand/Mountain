@@ -16,16 +16,14 @@
 pub(crate) fn Fn() {
 	let Rows = Common::Bundle::ResourceTable::Collect::From_Host("Tauri").Rows;
 
-	let Row = M!(Let_Some(
-		Rows.iter().find(|Each| Each.Destination == "extensions.manifest.json"),
-		Row,
-		{
-			panic!(
-				"no Tauri Host_Entry places extensions.manifest.json in the \
-				 compiled-in host facts"
-			);
-		}
-	));
+	let Some(Row) =
+		Rows.iter().find(|Each| Each.Destination == "extensions.manifest.json")
+	else {
+		panic!(
+			"no Tauri Host_Entry places extensions.manifest.json in the \
+			 compiled-in host facts"
+		);
+	};
 
 	let Manifest = std::path::PathBuf::from(
 		Common::Bundle::ResourceKey::Fn(&Row.Source),
@@ -40,30 +38,3 @@ pub(crate) fn Fn() {
 		);
 	}
 }
-
-use std::{
-	fs::read_to_string,
-	path::{Path, PathBuf},
-};
-
-use serde::Serialize;
-use serde_json::Value;
-use Compositional::Build::Build::BuildBuild as Build;
-
-use self::Fn as Ensure_Extensions_Manifest;
-use crate::{
-	Pipeline::{
-		Emit_Route_Features::Fn as Emit_Route_Features,
-		Generated::Fn as Generated,
-		Out::Fn as Out,
-		Require_Fact::Fn as Require_Fact,
-		Run::Fn as Run,
-		SourceGeneratedRoot::Const as SourceGeneratedRoot,
-	},
-	Tauri::{
-		Configure_Tauri::Fn as Configure_Tauri,
-		Copy_Or_Replace::Fn as Copy_Or_Replace,
-		Materialize_Static_Application_At::Fn as Materialize_Static_Application_At,
-		Prepare_Frontend::Fn as Prepare_Frontend,
-	},
-};
