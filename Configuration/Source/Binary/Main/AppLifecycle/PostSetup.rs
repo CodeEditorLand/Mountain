@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(AppHandle, Environment, Route, DirsReady)`: spawns the detached async
-//!   post-setup sequence: awaits `DirsReady`, runs the single configuration
-//!   merge in parallel with extension scan, then
+//!   post-setup sequence: awaits `DirsReady`, runs the extension scan, seeds the
+//!   derived keybindings, then runs the single configuration merge, then
 //!   starts the Vine gRPC server, which hands off the Air sidecar as a detached
 //!   task, then starts the Cocoon or Grove sidecar (skipped when
 //!   `Gate::IsLandDisabled()` or the route forbids them), then advances the
@@ -12,11 +12,12 @@
 //!   fallbacks. All extension hosts (`CocoonNode`, `CocoonInProcess`,
 //!   `GroveWASM`, `WebWorker`, `ServerNode`, `None`) now have runnable launch
 //!   paths in Mountain.
-//! - `MUST` initialize the configuration once: `Loading::Load::Fn` builds its
-//!   default layer from the generated `Land.ConfigurationModel/1` rows and
-//!   never reads `ScannedExtensions`, so the extension scan cannot change the
-//!   merged tree and a post-scan re-merge would only recompute the same layers.
-//!   Settings writes re-merge through their own update paths.
+//! - `MUST` initialize the configuration once after the extension scan:
+//!   `Loading::Load::Fn` builds its default layer from the generated
+//!   `Land.ConfigurationModel/1` rows plus the scanned extensions' contributed
+//!   configuration defaults (`Runtime::ExtensionDefaults`), and the single merge
+//!   runs once before Vine and Cocoon start, so no post-scan re-merge is
+//!   needed. Settings writes re-merge through their own update paths.
 //! - `Disable=true` skips the Cocoon and Air sidecar spawns.
 //! - `MUST NOT` preset the workspace-trust flag: the stock workbench trust flow
 //!   owns the decision, Mountain's trust state starts untrusted and hydrates

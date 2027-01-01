@@ -3,12 +3,14 @@
 //! ## Contract
 //!
 //! - `Configuration_Merges_Once_Before_Vine_And_Cocoon_Start`: pins the single
-//!   startup configuration merge, its ordering before Vine and Cocoon start,
-//!   and the absence of the retired post-scan re-merge span.
+//!   startup configuration merge after the extension scan, its ordering before
+//!   Vine and Cocoon start, and the absence of the retired post-scan re-merge
+//!   span.
 
 /// The configuration merge must run exactly once, before Vine starts, and no
-/// post-scan re-merge span may be emitted: `Loading::Load::Fn` reads defaults
-/// from the generated model and never from `ScannedExtensions`.
+/// post-scan re-merge span may be emitted: `Loading::Load::Fn` folds the
+/// scanned extensions' contributed defaults into the generated default layer
+/// during the one merge after the extension scan.
 #[test]
 fn Configuration_Merges_Once_Before_Vine_And_Cocoon_Start() {
 	let Source = include_str!("../PostSetup.rs");
