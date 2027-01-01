@@ -129,10 +129,19 @@ pub fn Fn(
 				otel_span!(
 					Common::Generated::TelemetrySchema::Event::LifecycleExtensionsScan.ID(),
 
-					ExtScanStart
+				ExtScanStart
 				);
 			}
 		);
+
+		// [Keybinding] [Seed] Fold the derived built-in extension and source
+		// keybindings from the generated contribution registry into the keybinding
+		// state once, after the extension scan completed, so every keybinding-state
+		// reader sees the derived built-ins at startup.
+		let _ = crate::Command::Keybinding::RegisterExtensionKeybindings::Seed(
+			&AppStateForSetup.Feature.Keybindings,
+		)
+		.await;
 
 		// Stage 2: Vine gRPC server start. The configuration merge completed
 		// in stage 1 and the extension scan does not feed it (defaults come

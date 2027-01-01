@@ -100,6 +100,63 @@ pub async fn RegisterExtensionKeybindings(
 	Ok(json!({ "registered": Registered, "skipped": Skipped, "success": true }))
 }
 
+/// Seeds the keybinding state once per process with the derived built-in
+/// keybinding rows (`CONTRIBUTION_KEYBINDINGS` from the generated contribution
+/// registry: built-in extension manifest keybindings and source keybindings).
+/// Every row is registered with its manifest owner as the source, or `builtin`
+/// for a source-scanned row, so the state readers see the complete derived
+/// set at startup without waiting for an extension host to re-register it.
+/// Returns the number of rows seeded (`0` when the seed already ran).
+pub async fn Seed(
+	Keybindings:&crate::ApplicationState::State::FeatureState::Editor::Keybindings::KeybindingState::KeybindingsKeybindingStateRow,
+) -> usize {
+	if Seeded.swap(true, std::sync::atomic::Ordering::AcqRel) {
+		return 0;
+	}
+
+	let mut Count = 0usize;
+
+	for Row in crate::Command::Registry::CONTRIBUTION_KEYBINDINGS {
+		let Source = match Row.Owner.is_empty() {
+			true => String::from("builtin"),
+
+			false => Row.Owner.to_string(),
+		};
+
+		let When = match Row.When.is_empty() {
+			true => None,
+
+			false => Some(Row.When.to_string()),
+		};
+
+		#[cfg(not(feature = "ReactorKeybindings"))]
+		Keybindings.AddKeybindingFromSource(
+			Row.Command.to_string(),
+			Row.Key.to_string(),
+			When,
+			Source,
+		);
+
+		#[cfg(feature = "ReactorKeybindings")]
+		Keybindings
+			.AddKeybindingFromSource(
+				Row.Command.to_string(),
+				Row.Key.to_string(),
+				When,
+				Source,
+			)
+			.await;
+
+		Count += 1;
+	}
+
+	Count
+}
+
+/// Whether the derived built-in keybinding seed already ran in this process.
+static Seeded:std::sync::atomic::AtomicBool =
+	std::sync::atomic::AtomicBool::new(false);
+
 use std::sync::Arc;
 
 use serde_json::{Value, json};
