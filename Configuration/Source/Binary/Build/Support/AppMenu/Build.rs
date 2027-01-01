@@ -5,6 +5,11 @@
 //! - `Fn(<AppHandle>, <MenubarData>) -> Result<(Menu, BBTreeMap<String, MenuInvocationRow>), String>`:
 //!   builds the whole application menu from the workbench template and returns
 //!   the item-id to invocation table the click handler reads.
+//! - `With_Options(<AppHandle>, <MenubarData>, <Options>)` is the one builder: `Fn`
+//!   is `With_Options` with the default options. `Options::Native_Tabs` is the
+//!   upstream `currentEnableNativeTabs` flag: on macOS `window.nativeTabs` is
+//!   true and the Window submenu then draws the five native tab rows;
+//!   Windows/Linux never draw them (upstream returns false off macOS).
 //! - Layout follows upstream `vs/platform/menubar/electron-main/menubar.ts`:
 //!   macOS draws the application submenu (About Land, Preferences submenu when the
 //!   template has it, Services, Hide Land / Hide Others / Show All, Quit Land),
@@ -12,6 +17,17 @@
 //!   submenu (Minimize, Zoom, Always on Top, Switch Window, Bring All to Front)
 //!   and Help; Windows/Linux draw File, Edit, Selection, View, Go, Run, Terminal
 //!   and Help from the template, in upstream's order, and no Window menu.
+//! - The Window submenu keeps upstream's row order: Minimize, Zoom, Always on
+//!   Top, separator, Switch Window, the native tabs rows (separator, New Tab,
+//!   Show Previous Tab, Show Next Tab, Move Tab to New Window, Merge All
+//!   Windows) only when the native-tabs flag is set (macOS `window.nativeTabs`),
+//!   separator, Bring All to Front. The native tabs rows carry the upstream
+//!   `workbench.action.{newWindowTab,showPreviousWindowTab,showNextWindowTab,
+//!   moveWindowTabToNewWindow,mergeAllWindowTabs}` command ids and record a
+//!   `MenuInvocationRow::Command` row each, like the upstream
+//!   `createMenuItem`/`createRoleMenuItem` rows do; the native tabs role item
+//!   commands are recorded with a `Native_Tabs_Role` marker so the click
+//!   handler can tell a role item that needs the OS window tab role.
 //! - Actions become menu items, checkbox items when `checked` is true; the
 //!   label goes through `MenubarData::Label::Menu` (mnemonics and the non-native
 //!   `[binding]` suffix) and the accelerator through
@@ -24,6 +40,9 @@
 //! - `MUST NOT` add native browser items or a native Undo/Redo role: the
 //!   workbench template carries the undo/redo entries and their clicks relay the
 //!   workbench commands, so the stock editor keeps the history.
+//! - `With_Options` also reads the platform name labels `Label::Mnemonic_Mode`
+//!   in literal mode (`Hide Land`, `Hide Others`, `Show All`, `Quit Land`,
+//!   `Bring All to Front`): upstream localizes them without a mnemonic marker.
 //! - Refuses a menu with no rows and any Tauri menu construction failure with
 //!   `Err(String)` naming the menu or item.
 //!
@@ -32,17 +51,40 @@
 //! - The Window submenu's native tabs items (`window.nativeTabs`) need the
 //!   workbench configuration service and are not built here; the template does
 //!   not carry them.
+//! - The source of the native-tabs flag is the caller's
+//!   `Build::Options::Native_Tabs`: `Update::Fn` keeps the renderer's
+//!   `window.nativeTabs` preference, default false on every platform except
+//!   where the renderer reports it; the build never reads configuration itself.
 //! - An accelerator `muda` cannot parse is replaced by the `[binding]` label
 //!   suffix in `Label::Menu` instead of dropping the shortcut text.
 //! - The application menu title is the Land product name; update-menu state rows
 //!   (Check for Updates) are not synthesized host-side, the template's update
 //!   commands drive them.
 
+/// The build options that are not part of the renderer template.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct Options {
+	/// macOS `window.nativeTabs`: draw the five native tab rows in the Window
+	/// submenu (upstream `currentEnableNativeTabs`).
+	pub Native_Tabs:bool,
+}
+
 /// Builds the application menu from one typed template.
 pub fn Fn(
 	ApplicationHandle:&AppHandle,
 
 	Data:&MenubarData,
+) -> Result<(Menu, BBTreeMap<String, MenuInvocationRow>), String> {
+	With_Options(ApplicationHandle, Data, Options::default())
+}
+
+/// Builds the application menu from one typed template and its options.
+pub fn With_Options(
+	ApplicationHandle:&AppHandle,
+
+	Data:&MenubarData,
+
+	Options:&Options,
 ) -> Result<(Menu, BBTreeMap<String, MenuInvocationRow>), String> {
 	let mut Sequence:usize = 0;
 
@@ -76,6 +118,7 @@ pub fn Fn(
 		Top.push(NativeItem::Submenu(Build_Window_Menu(
 			ApplicationHandle,
 			Data,
+			Options,
 			&mut Sequence,
 			&mut Invocations,
 		)?));
@@ -174,18 +217,29 @@ fn Build_Application_Menu(
 
 	Items.push(NativeItem::Predefined(Separator(ApplicationHandle)?));
 
+	// Upstream `IMenubarNativeMenuItem` labels are localized without a
+	// mnemonic marker: literal labels through the mnemonic mode owner.
 	Items.push(NativeItem::Predefined(
-		PredefinedMenuItem::hide(ApplicationHandle, Some("Hide Land"))
+		PredefinedMenuItem::hide(
+			ApplicationHandle,
+			Some(Label::Mnemonic_Mode(MnemonicMode::Literal, "Hide Land").as_str()),
+		)
 			.map_err(|Error| format!("menubar: hide item: {Error}"))?,
 	));
 
 	Items.push(NativeItem::Predefined(
-		PredefinedMenuItem::hide_others(ApplicationHandle, None)
+		PredefinedMenuItem::hide_others(
+			ApplicationHandle,
+			Some(Label::Mnemonic_Mode(MnemonicMode::Literal, "Hide Others").as_str()),
+		)
 			.map_err(|Error| format!("menubar: hide others item: {Error}"))?,
 	));
 
 	Items.push(NativeItem::Predefined(
-		PredefinedMenuItem::show_all(ApplicationHandle, None)
+		PredefinedMenuItem::show_all(
+			ApplicationHandle,
+			Some(Label::Mnemonic_Mode(MnemonicMode::Literal, "Show All").as_str()),
+		)
 			.map_err(|Error| format!("menubar: show all item: {Error}"))?,
 	));
 
@@ -210,6 +264,8 @@ fn Build_Window_Menu(
 	ApplicationHandle:&AppHandle,
 
 	Data:&MenubarData,
+
+	Options:&Options,
 
 	Sequence:&mut usize,
 
@@ -249,21 +305,140 @@ fn Build_Window_Menu(
 		ApplicationHandle,
 		Data,
 		"workbench.action.switchWindow",
-		"Switch Window...",
+		"Switch &&Window...",
 		false,
 		true,
 		Sequence,
 		Invocations,
 	)?);
 
+	if Options.Native_Tabs {
+		Items.push(NativeItem::Predefined(Separator(ApplicationHandle)?));
+
+		Items.push(Build_Native_Tabs_Role(
+			ApplicationHandle,
+			Data,
+			"workbench.action.newWindowTab",
+			"New Tab",
+			None,
+			Sequence,
+			Invocations,
+		)?);
+
+		Items.push(Build_Native_Tabs_Role(
+			ApplicationHandle,
+			Data,
+			"workbench.action.showPreviousWindowTab",
+			"Show Previous Tab",
+			Some("selectPreviousTab"),
+			Sequence,
+			Invocations,
+		)?);
+
+		Items.push(Build_Native_Tabs_Role(
+			ApplicationHandle,
+			Data,
+			"workbench.action.showNextWindowTab",
+			"Show Next Tab",
+			Some("selectNextTab"),
+			Sequence,
+			Invocations,
+		)?);
+
+		Items.push(Build_Native_Tabs_Role(
+			ApplicationHandle,
+			Data,
+			"workbench.action.moveWindowTabToNewWindow",
+			"Move Tab to New Window",
+			Some("moveTabToNewWindow"),
+			Sequence,
+			Invocations,
+		)?);
+
+		Items.push(Build_Native_Tabs_Role(
+			ApplicationHandle,
+			Data,
+			"workbench.action.mergeAllWindowTabs",
+			"Merge All Windows",
+			Some("mergeAllWindows"),
+			Sequence,
+			Invocations,
+		)?);
+	}
+
 	Items.push(NativeItem::Predefined(Separator(ApplicationHandle)?));
 
 	Items.push(NativeItem::Predefined(
-		PredefinedMenuItem::bring_all_to_front(ApplicationHandle, None)
+		PredefinedMenuItem::bring_all_to_front(
+			ApplicationHandle,
+			Some(Label::Mnemonic_Mode(MnemonicMode::Literal, "Bring All to Front").as_str()),
+		)
 			.map_err(|Error| format!("menubar: bring all to front item: {Error}"))?,
 	));
 
 	Submenu_Of(ApplicationHandle, "Window", &Items)
+}
+
+/// Builds one native Window tab row: a workbench command with the upstream
+/// native tab role recorded when the row has one.
+fn Build_Native_Tabs_Role(
+	ApplicationHandle:&AppHandle,
+
+	Data:&MenubarData,
+
+	Command_ID:&str,
+
+	Menu_Label:&str,
+
+	Native_Tabs_Role:Option<&str>,
+
+	Sequence:&mut usize,
+
+	Invocations:&mut BBTreeMap<String, MenuInvocationRow>,
+) -> Result<NativeItem, String> {
+	let Binding = Data.Keybindings.get(Command_ID);
+
+	let (Text, Accelerator) = Label::Menu(Menu_Label, Binding);
+
+	*Sequence += 1;
+
+	let Item_ID = format!("menubar:{}:{}", *Sequence, Command_ID);
+
+	let Native_Tabs_Role = match Native_Tabs_Role {
+		Some(Role) => Some(match Role {
+			"selectPreviousTab" => NativeTabsRole::Select_Previous_Tab,
+
+			"selectNextTab" => NativeTabsRole::Select_Next_Tab,
+
+			"moveTabToNewWindow" => NativeTabsRole::Move_Tab_To_New_Window,
+
+			"mergeAllWindows" => NativeTabsRole::Merge_All_Windows,
+
+			_ => return Err(format!("menubar: unknown native tab role `{Role}`")),
+		}),
+
+		None => None,
+	};
+
+	Invocations.insert(
+		Item_ID.clone(),
+		MenuInvocationRow::Command {
+			ID:Command_ID.to_owned(),
+			Native_Tabs_Role,
+			User_Settings_Label:Binding.and_then(|Each| Each.User_Settings_Label.clone()),
+		},
+	);
+
+	let Built = MenuItem::with_id(
+		ApplicationHandle,
+		Item_ID,
+		Text,
+		true,
+		Accelerator.as_deref(),
+	)
+	.map_err(|Error| format!("menubar: native tab item `{Command_ID}`: {Error}"))?;
+
+	Ok(NativeItem::Text(Built))
 }
 
 /// Builds one named top-level or nested submenu from its template rows.
@@ -417,6 +592,7 @@ fn Build_Action(
 		Item_ID.clone(),
 		MenuInvocationRow::Command {
 			ID: Command_ID.to_owned(),
+			Native_Tabs_Role: None,
 			User_Settings_Label: Binding.and_then(|Each| Each.User_Settings_Label.clone()),
 		},
 	);
@@ -475,4 +651,7 @@ use tauri::menu::{
 use tauri::{AppHandle, Manager, Wry};
 
 use super::MenubarData::{Label, MenubarData, MenubarItem};
+use super::MenubarData::Label::MnemonicMode;
 use super::State::Invocation::MenuInvocationRow;
+use super::State::Invocation::NativeTabsRole;
+use super::State::Invocation::Native_Tabs_Role;

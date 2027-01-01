@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Connection(&self, ChannelID) -> Option<Arc<RendererConnection::Struct>>`:
+//! - `Connection(&self, ChannelID) -> Option<Arc<RendererConnection::ContractRendererConnection>>`:
 //!   returns the connection registered under `ChannelID`.
 //!
 //! ## Limits

@@ -5,13 +5,16 @@
 //! - `Enum`: the closed set of Mountain verbs, one variant per command spelling
 //!   (`Open`, `Extension`, `Tunnel`).
 //! - `Open` is the launch verb and carries the VS Code-compatible launch flags:
-//!   folders/workspace, profile roots, development/test extension paths, locale,
-//!   extension disabling/proposed-API grants, goto/diff/merge targets, wait and
-//!   window targeting, a post-restore workbench command, extension-host inspector
-//!   bindings, and the `--Remote` / `--Status` / `--Profile` flags that the
-//!   dispatcher refuses: the CLI does not model remote window launch (remote
-//!   workbenches run through the Remote route with the remote authority from
-//!   `VSCODE_REMOTE_NAME`), process status, or user-data profiles.
+//!   folders/workspace, profile roots, development/test extension paths (the
+//!   development path repeatable, with `--extensionDevelopmentKind`,
+//!   `--extensionEnvironment` and `--debugId`), locale, extension
+//!   disabling/proposed-API grants, goto/diff/merge targets, wait and window
+//!   targeting, a post-restore workbench command, the extension-host and
+//!   ptyhost/agenthost/sharedprocess inspector bindings, and the `--Remote` /
+//!   `--Status` / `--Profile` flags that `CLI::Capability::Open` refuses: the
+//!   CLI does not model remote window launch (remote workbenches run through
+//!   the Remote route with the remote authority from `VSCODE_REMOTE_NAME`),
+//!   process status, or user-data profiles.
 //! - `Extension` dispatches headless extension management: `--ListExtensions`
 //!   (`--ShowVersions`, `--Category`), `--InstallExtension` (`--PreRelease`,
 //!   `--Force`), `--UninstallExtension` (`--Force`) and `--UpdateExtensions`;
@@ -24,7 +27,11 @@
 //!   attributes; no `rename_all`).
 //! - Every long flag carries one lowercase alias so the VS Code spelling of the
 //!   same flag parses (`--Goto`/`--goto`, `--NewWindow`/`--new-window`,
-//!   `--InstallExtension`/`--install-extension`).
+//!   `--InstallExtension`/`--install-extension`). Flags whose declared spelling
+//!   is already the upstream camelCase spelling (`--extensionDevelopmentPath`,
+//!   `--extensionDevelopmentKind`, `--extensionEnvironment`, `--debugId`) parse
+//!   under exactly that upstream spelling; the ptyhost/agenthost/sharedprocess
+//!   inspect pairs use the upstream lowercase hyphenated spelling.
 //! - `MUST` match this enum exhaustively in `CLI::Run::Fn` (mechanism: `match`
 //!   without a wildcard).
 //! - Refuses a lowercase or derived command spelling when clap parses the
@@ -66,9 +73,26 @@ pub enum CLIVerbEnum {
 		#[arg(long = "extensions-dir", alias = "extensionsDir")]
 		ExtensionsDir:Option<PathBuf>,
 
-		/// VS Code-compatible development extension directory
+		/// VS Code-compatible development extension directory; repeatable (VS
+		/// Code `--extensionDevelopmentPath` is `string[]`)
 		#[arg(long = "extensionDevelopmentPath")]
-		ExtensionDevelopmentPath:Option<PathBuf>,
+		ExtensionDevelopmentPath:Vec<PathBuf>,
+
+		/// Extension kind per development extension path (VS Code
+		/// `--extensionDevelopmentKind`: `ui`, `workspace` or `web`);
+		/// repeatable
+		#[arg(long = "extensionDevelopmentKind", value_name = "KIND")]
+		ExtensionDevelopmentKind:Vec<String>,
+
+		/// JSON-stringified `Record<string, string>` passed to the extension-host
+		/// debug environment (VS Code `--extensionEnvironment`)
+		#[arg(long = "extensionEnvironment", value_name = "JSON")]
+		ExtensionEnvironment:Option<String>,
+
+		/// Debug identifier passed beside the extension-host inspector binding
+		/// (VS Code `--debugId`)
+		#[arg(long = "debugId", value_name = "ID")]
+		DebugId:Option<String>,
 
 		/// Extension-test runner path handed to the extension host
 		#[arg(long = "ExtensionTestsPath", alias = "extensionTestsPath")]
@@ -154,6 +178,34 @@ pub enum CLIVerbEnum {
 		/// `--inspect-brk-extensions`)
 		#[arg(long = "InspectBreakExtensions", alias = "inspect-brk-extensions", num_args = 0..=1, default_missing_value = "5870", value_name = "PORT")]
 		InspectBreakExtensions:Option<String>,
+
+		/// Inspect the pty host on a TCP port (VS Code `--inspect-ptyhost`)
+		#[arg(long = "inspect-ptyhost", num_args = 0..=1, default_missing_value = "5877", value_name = "PORT")]
+		InspectPtyHost:Option<String>,
+
+		/// Inspect the pty host and pause on start (VS Code
+		/// `--inspect-brk-ptyhost`)
+		#[arg(long = "inspect-brk-ptyhost", num_args = 0..=1, default_missing_value = "5877", value_name = "PORT")]
+		InspectBreakPtyHost:Option<String>,
+
+		/// Inspect the agent host on a TCP port (VS Code `--inspect-agenthost`)
+		#[arg(long = "inspect-agenthost", num_args = 0..=1, default_missing_value = "5878", value_name = "PORT")]
+		InspectAgentHost:Option<String>,
+
+		/// Inspect the agent host and pause on start (VS Code
+		/// `--inspect-brk-agenthost`)
+		#[arg(long = "inspect-brk-agenthost", num_args = 0..=1, default_missing_value = "5878", value_name = "PORT")]
+		InspectBreakAgentHost:Option<String>,
+
+		/// Inspect the shared process on a TCP port (VS Code
+		/// `--inspect-sharedprocess`)
+		#[arg(long = "inspect-sharedprocess", num_args = 0..=1, default_missing_value = "5879", value_name = "PORT")]
+		InspectSharedProcess:Option<String>,
+
+		/// Inspect the shared process and pause on start (VS Code
+		/// `--inspect-brk-sharedprocess`)
+		#[arg(long = "inspect-brk-sharedprocess", num_args = 0..=1, default_missing_value = "5879", value_name = "PORT")]
+		InspectBreakSharedProcess:Option<String>,
 	},
 
 	/// Manage installed extensions: list, install, uninstall or update

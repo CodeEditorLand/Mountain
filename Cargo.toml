@@ -233,6 +233,9 @@ ReactorNotificationProgress = []
 # deadline. Promoted into `ReactorBackend`.
 ReactorGitProcess = []
 ReactorBuild = []
+# `ReactorBackend` also forwards the build-script leaf's `Reactor` feature
+# (`MountainComposition/Reactor`) so -reactor profiles compile
+# `Tauri::Asset_Proactor`; base profiles keep the synchronous loop.
 ReactorBackend = [
 	"ReactorTerminal",
 	"ReactorConfiguration",
@@ -278,6 +281,7 @@ ReactorBackend = [
 	"ReactorNotificationProgress",
 	"ReactorGitProcess",
 	"ReactorBuild",
+	"MountainComposition/Reactor",
 ]
 
 # Maintain's generated surface tree (`Configuration/Generated/Surface/`, written

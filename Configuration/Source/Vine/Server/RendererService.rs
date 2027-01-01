@@ -2,14 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Service::RendererService::Struct` implements the
+//! - `Service::RendererService::ServiceRendererService` implements the
 //!   `Vine::Generated::renderer_service_server::RendererService` trait: `call`,
 //!   `notify`, `cancel`, `open_stream` and `watch`, reusing the generic
 //!   `GenericRequest` / `GenericResponse` / `GenericNotification` /
 //!   `CancelOperationRequest` / `Envelope` messages.
-//! - `Service::RendererService::Struct::Create(<AppHandle>) -> Self` builds the
+//! - `Service::RendererService::ServiceRendererService::Create(<AppHandle>) -> Self` builds the
 //!   service around one
-//!   `Transport::RendererAdapter::Transport::gRPCRendererTransport::Struct`
+//!   `Transport::RendererAdapter::Transport::gRPCRendererTransport::TransportgRPCRendererTransport`
 //!   (dispatch handle plus emitter) and one per-connection registry keyed by
 //!   `ChannelID`: connection `0` is the unary connection used by `call` /
 //!   `notify` / `cancel`; `open_stream` and `watch` each allocate a fresh
@@ -28,10 +28,10 @@
 //! - Mountain emits reach attached streams through
 //!   `Transport::RendererAdapter::Operations::Emit::Fn`: the first attached
 //!   stream attaches the service's emitter to the shared
-//!   `Transport::gRPCRendererTransport::Struct` and installs it in the renderer
+//!   `Transport::gRPCRendererTransport::TransportgRPCRendererTransport` and installs it in the renderer
 //!   port; the last detached stream detaches it and restores
-//!   `Transport::TauriRendererTransport::Struct`. While no stream is attached
-//!   `Transport::gRPCRendererTransport::Struct::Emit` refuses, so the Tauri
+//!   `Transport::TauriRendererTransport::TransportTauriRendererTransport`. While no stream is attached
+//!   `Transport::gRPCRendererTransport::TransportgRPCRendererTransport::Emit` refuses, so the Tauri
 //!   emit path is unchanged.
 //! - `MUST` validate each request before dispatch: non-empty method name of at
 //!   most 128 bytes and a parameter payload of at most 4 MB.

@@ -46,7 +46,7 @@ impl Handle {
 	/// Creates a handle whose snapshot is at the `Starting` phase.
 	///
 	/// Does not spawn a task, so it is safe to call outside a Tokio runtime
-	/// (for example from `LifecyclePhase::Struct::default()` in synchronous
+	/// (for example from `LifecyclePhase::RuntimeLifecyclePhaseRow::default()` in synchronous
 	/// tests). The actor starts lazily on the first async write.
 	pub fn new() -> Self {
 		Self {

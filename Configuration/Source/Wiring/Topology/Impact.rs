@@ -10,7 +10,7 @@
 pub fn Fn(Graph:&Connective, Target:&Node) -> Vec<Node> {
 	let mut Seen = Vec::new();
 
-	if !Graph.Has(Target) {
+	if !Connective_Has(Graph, Target) {
 		return Seen;
 	}
 
@@ -23,11 +23,11 @@ pub fn Fn(Graph:&Connective, Target:&Node) -> Vec<Node> {
 
 		Index += 1;
 
-		for Each in &Graph.Connections {
-			let (Dependent, Dependency) = if Each.Edge == Edge::Guards {
-				(&Each.To, &Each.From)
+		for Each in &Graph.Body.Connections {
+			let (Dependent, Dependency) = if Each.Body.Edge == Edge::Guards {
+				(&Each.Body.To, &Each.Body.From)
 			} else {
-				(&Each.From, &Each.To)
+				(&Each.Body.From, &Each.Body.To)
 			};
 
 			if Dependency != &Current {
@@ -40,7 +40,7 @@ pub fn Fn(Graph:&Connective, Target:&Node) -> Vec<Node> {
 		}
 	}
 
-	Seen.sort_by_key(Node::Key);
+	Seen.sort_by_key(Node_Key);
 
 	Seen.dedup();
 
@@ -48,6 +48,9 @@ pub fn Fn(Graph:&Connective, Target:&Node) -> Vec<Node> {
 }
 
 use Compositional::Graph::{
-	Structure::Connective::StructureConnective as Connective,
-	Vocabulary::{Edge::VocabularyEdge as Edge, Node::VocabularyNode as Node},
+	Structure::Connective::{Has::Fn as Connective_Has, Struct as Connective},
+	Vocabulary::{
+		Edge::VocabularyEdge as Edge,
+		Node::{Key::Fn as Node_Key, Struct as Node},
+	},
 };

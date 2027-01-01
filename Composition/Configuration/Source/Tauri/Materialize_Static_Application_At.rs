@@ -24,12 +24,13 @@
 ///
 /// # Opt-in proactor
 ///
-/// When this build has the `Reactor` Cargo feature and `LAND_REACTOR_ASSETS`
-/// is truthy, the same plan/copy/embed stages run through
+/// When this build has the `Reactor` Cargo feature (forwarded by
+/// `Element/Mountain`'s `ReactorBackend` umbrella in -reactor profiles) and
+/// `LAND_REACTOR_ASSETS` is truthy, the same plan/copy/embed stages run through
 /// `Asset_Proactor::Materialize_Sync` (a current-thread proactor session).
 /// Inside an existing Tokio runtime, or when the runtime cannot be built, the
 /// synchronous loop below runs instead. With the feature or the env gate off
-/// (the build-script default) the synchronous loop runs unchanged.
+/// (the base-profile build-script default) the synchronous loop runs unchanged.
 /// The synchronous loop records one `Maintain.Asset` `Hosted::Stage` row with
 /// wall, CPU and peak working set for the Asset workload; telemetry is
 /// best-effort observation and never changes the returned result.

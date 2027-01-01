@@ -28,7 +28,7 @@
 //!   the actor owns the map, the walkers poll the scope handle they read from
 //!   the snapshot.
 //! - Only compiled with `ReactorSearch`; the default mode keeps the three raw
-//!   fields on `FeatureState::State::Struct`.
+//!   fields on `FeatureState::State::FeatureStateStateRow`.
 
 pub mod CancelOutcome;
 

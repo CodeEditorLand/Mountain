@@ -6,7 +6,7 @@
 //!   listeners (filtered by optional scope), storage-target metadata sidecars
 //!   for both scopes, and persistence flush hooks.
 //! - `SubscribeValue` / `SubscribeTarget` / `RegisterFlushHook` return a
-//!   `Subscription::Struct` guard; dropping it unsubscribes.
+//!   `Subscription::MementoChangeSubscription` guard; dropping it unsubscribes.
 //! - `Publish` snapshots matching callbacks under the listener read lock and
 //!   invokes them after releasing it, so callbacks may read state or
 //!   subscribe/unsubscribe without deadlocking.

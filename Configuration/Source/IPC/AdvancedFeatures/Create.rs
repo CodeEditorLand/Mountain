@@ -4,7 +4,7 @@
 //!
 //! - `mountain_create_collaboration_session(<AppHandle>, <SessionID>,
 //!   <Permissions>) -> Result<(), String>`: creates a fresh
-//!   `CollaborationSession::Struct` with the requested permissions on the
+//!   `CollaborationSession::AdvancedFeaturesCollaborationSession` with the requested permissions on the
 //!   `Features` aggregator.
 //! - Refuses a missing `Features` state with the error `"AdvancedFeatures not
 //!   found in application state"` (mechanism: `match` on `try_state`).

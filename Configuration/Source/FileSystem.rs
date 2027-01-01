@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Struct::Struct` (native read-only tree-view provider) implements
+//! - `Struct::MountainFileSystem` (native read-only tree-view provider) implements
 //!   `Common::Environment::Trait` and `Common::TreeView::Provider::Trait`.
-//! - `Struct::New::Fn(<AppHandle>) -> Struct::Struct`: builds the provider.
+//! - `Struct::New::Fn(<AppHandle>) -> Struct::MountainFileSystem`: builds the provider.
 //! - `GetChildren(<ViewIdentifier>, <ElementHandle>) -> Result<Vec<Value>,
 //!   Error_Common::Enum>`: with `None` returns workspace-folder roots as
 //!   directory items; with `Some(handle)` parses a file URI and reads that

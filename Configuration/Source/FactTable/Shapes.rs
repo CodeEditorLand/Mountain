@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Constant_Row::Struct`: one name/value row of a const-only generated Rest
+//! - `Constant_Row::ShapesConstant_Row`: one name/value row of a const-only generated Rest
 //!   table.
-//! - `Lifecycle_Row::Struct`: one lifecycle phase row of the const-only
+//! - `Lifecycle_Row::ShapesLifecycle_Row`: one lifecycle phase row of the const-only
 //!   generated `Lifecycle` table.
 //!
 //! ## Limits

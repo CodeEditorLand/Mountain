@@ -24,7 +24,7 @@ fn Fn() {
 		.collect();
 
 	let Wiring_Nodes:BBTreeSet<String> =
-		Wiring::Topology::Nodes::Fn().iter().map(Node::Key).collect();
+		Wiring::Topology::Nodes::Fn().iter().map(Node::Key::Fn).collect();
 
 	assert_eq!(
 		Manifest_Nodes, Wiring_Nodes,
@@ -50,11 +50,8 @@ fn Fn() {
 }
 
 use Compositional::Graph::{
-	Structure::{
-		Connection::StructureConnection as Connection,
-		Connective::StructureConnective as Connective,
-	},
-	Vocabulary::{Edge::VocabularyEdge as Edge, Node::VocabularyNode as Node},
+	Structure::{Connection, Connective},
+	Vocabulary::{Edge::VocabularyEdge as Edge, Node},
 };
 use Composite::Structure::Atlas::Atlas::AtlasAtlas as Atlas;
 use LibraryMountain::{

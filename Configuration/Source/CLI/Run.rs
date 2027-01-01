@@ -2,13 +2,22 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Verb: Option<Enum>) -> Result<Outcome::Enum, String>`: dispatch each
+//! - `Fn(Verb: Option<Enum>) -> Result<Outcome::RunOutcomeEnum, String>`: dispatch each
 //!   parsed verb to the launch or extension-management outcome; `None` dispatches
 //!   the declared default `Open` verb with no folders and no flags.
-//! - `Open` refuses the flags no owner models yet with a typed error:
-//!   `--NewWindow` (one main window per instance), `--Remote` (no remote
-//!   development/tunnel authority), `--Status` (no standalone status owner) and
-//!   `--Profile` (user-data profiles are not modelled; use `--user-data-dir`).
+//! - `Open` refuses the flags no owner models yet with the typed rows in
+//!   `CLI::Capability::Open` (`--NewWindow`, `--Remote`, `--Status`, `--Profile`);
+//!   the refusal text comes from `CLI::Capability::Definitions`, so the flag,
+//!   reason and owner are data rather than inline strings in the match arm.
+//! - `Open` projects `--Wait`: a launch that lands in this process is measured
+//!   by the primary's close marker (`Binary::Host::SingleInstance::Wait`); the
+//!   per-file close wait for a launch forwarded to the running instance is the
+//!   typed `CLI::Capability::Unsupported` row (`Wait_Forwarded`).
+//! - `Open` projects the upstream extension-development and extension-host
+//!   debug flags (`--extensionDevelopmentPath` repeatable,
+//!   `--extensionDevelopmentKind`, `--extensionEnvironment`, `--debugId`, and the
+//!   ptyhost/agenthost/sharedprocess inspect pairs) into the launch row; the
+//!   extension-host init data and Cocoon launch consume them.
 //! - `Open` parses every `--Goto` spec through `CLI::GotoTarget::Parse`, resolves
 //!   `--Diff` / `--Merge` paths against the CWD, validates each
 //!   `--CommandArgument` as JSON, and refuses `--CommandArgument` without
@@ -16,9 +25,9 @@
 //! - `Extension` requires exactly one operation flag (`--ListExtensions`,
 //!   `--InstallExtension`, `--UninstallExtension` or `--UpdateExtensions`) and
 //!   refuses `--ShowVersions`/`--Category` on a non-list operation.
-//! - `Tunnel` is refused with a typed error: tunnel forwarding is withheld and
-//!   no tunnel backend exists.
-//! - `MUST` cover every `CLI::Verb::Enum` variant with a named arm (mechanism:
+//! - `Tunnel` is refused with the typed `CLI::Capability::Tunnel` row: tunnel
+//!   forwarding is withheld and no tunnel backend exists.
+//! - `MUST` cover every `CLI::Verb::CLIVerbEnum` variant with a named arm (mechanism:
 //!   exhaustive `match`).
 //!
 //! ## Limits
@@ -26,10 +35,12 @@
 //! - Does not resolve the folders, run the extension operations or start the
 //!   editor; the boot path (`Binary::Main::Entry`) and
 //!   `ExtensionManagement::CLI` do.
-//! - `--Wait` and `--ReuseWindow` are accepted launch flags; see
-//!   `CLI::Verb` for their documented window semantics.
+//! - `--ReuseWindow` is accepted as the documented single-instance default; see
+//!   `CLI::Verb`. `--Wait` close tracking is implemented by the primary's wait
+//!   marker (`Binary::Host::SingleInstance::Wait::Start_Primary`), not by this
+//!   dispatcher.
 //!
-//! Because: an exhaustive `match` over `CLI::Verb::Enum` means a new verb
+//! Because: an exhaustive `match` over `CLI::Verb::CLIVerbEnum` means a new verb
 //! cannot be parsed and then silently ignored.
 
 pub mod Outcome;
@@ -54,6 +65,9 @@ pub fn Fn(Verb:Option<CLIVerbEnum>) -> Result<Outcome::RunOutcomeEnum, String> {
 			UserDataDir,
 			ExtensionsDir,
 			ExtensionDevelopmentPath,
+			ExtensionDevelopmentKind,
+			ExtensionEnvironment,
+			DebugId,
 			ExtensionTestsPath,
 			Locale,
 			DisableExtensions,
@@ -72,29 +86,20 @@ pub fn Fn(Verb:Option<CLIVerbEnum>) -> Result<Outcome::RunOutcomeEnum, String> {
 			Profile,
 			InspectExtensions,
 			InspectBreakExtensions,
+			InspectPtyHost,
+			InspectBreakPtyHost,
+			InspectAgentHost,
+			InspectBreakAgentHost,
+			InspectSharedProcess,
+			InspectBreakSharedProcess,
 		} => {
-			if NewWindow {
-				return Err(String::from(
-					"--NewWindow is not supported: this host opens one main window per instance; start another instance with its own --user-data-dir instead"
-				));
-			}
-
-			if Remote.is_some() {
-				return Err(String::from(
-					"--Remote is not supported: the desktop CLI does not open a remote window; remote workbenches run through the Remote route (LandRemoteURL) with the remote authority from VSCODE_REMOTE_NAME, and tunnel-forwarding is withheld"
-				));
-			}
-
-			if Status {
-				return Err(String::from(
-					"--Status is not supported: process usage and diagnostics are served by the running app's IPC status commands; no standalone status owner exists yet"
-				));
-			}
-
-			if Profile.is_some() {
-				return Err(String::from(
-					"--Profile is not supported: user-data profiles are not modelled; use --user-data-dir for an isolated profile root"
-				));
+			if let Some(Refused) = crate::CLI::Capability::Open(
+				NewWindow,
+				Remote.as_deref(),
+				Status,
+				Profile.as_deref(),
+			) {
+				return Err(Refused);
 			}
 
 			if !CommandArgument.is_empty() && Command.is_empty() {
@@ -155,12 +160,31 @@ pub fn Fn(Verb:Option<CLIVerbEnum>) -> Result<Outcome::RunOutcomeEnum, String> {
 				InspectBreakExtensions.as_deref(),
 			)?;
 
+			let InspectPtyHost = crate::CLI::InspectBinding::Parse_Process(
+				crate::CLI::InspectBinding::ProcessInspectKind::PtyHost,
+				InspectPtyHost.as_deref(),
+				InspectBreakPtyHost.as_deref(),
+			)?;
+
+			let InspectAgentHost = crate::CLI::InspectBinding::Parse_Process(
+				crate::CLI::InspectBinding::ProcessInspectKind::AgentHost,
+				InspectAgentHost.as_deref(),
+				InspectBreakAgentHost.as_deref(),
+			)?;
+
+			let InspectSharedProcess = crate::CLI::InspectBinding::Parse_Process(
+				crate::CLI::InspectBinding::ProcessInspectKind::SharedProcess,
+				InspectSharedProcess.as_deref(),
+				InspectBreakSharedProcess.as_deref(),
+			)?;
+
 			Ok(Outcome::RunOutcomeEnum::Launch(Outcome::CLILaunchOutcomeRow {
 				Folder,
 				Workspace,
 				UserDataDir,
 				ExtensionsDir,
 				ExtensionDevelopmentPath,
+				ExtensionDevelopmentKind,
 				ExtensionTestsPath,
 				Locale,
 				DisableExtensions,
@@ -172,6 +196,11 @@ pub fn Fn(Verb:Option<CLIVerbEnum>) -> Result<Outcome::RunOutcomeEnum, String> {
 				Wait,
 				Commands,
 				InspectExtensions:Inspect,
+				InspectPtyHost,
+				InspectAgentHost,
+				InspectSharedProcess,
+				DebugId,
+				ExtensionEnvironment,
 			}))
 		},
 
@@ -220,8 +249,8 @@ pub fn Fn(Verb:Option<CLIVerbEnum>) -> Result<Outcome::RunOutcomeEnum, String> {
 			))
 		},
 
-		CLIVerbEnum::Tunnel => Err(String::from(
-			"Tunnel is not supported: tunnel forwarding is withheld in this build (no code-tunnel CLI or GitHub session backend)"
+		CLIVerbEnum::Tunnel => Err(crate::CLI::Capability::Refusal(
+			crate::CLI::Capability::Capability::Tunnel,
 		)),
 	}
 }

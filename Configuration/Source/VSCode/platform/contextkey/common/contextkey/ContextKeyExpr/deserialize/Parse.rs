@@ -8,9 +8,9 @@
 //!   Code's `ContextKeyExpr.deserialize` (constants folded, `And`/`Or`
 //!   flattened/sorted/deduplicated, `Or` distributed out of `And`, `Not` pushed
 //!   to leaves).
-//! - `Tokenize::Fn(<Source>) -> Result<Vec<Contract::Token::Enum>, String>`:
+//! - `Tokenize::Fn(<Source>) -> Result<Vec<Contract::Token::ContractTokenEnum>, String>`:
 //!   tokenizes the clause; regex literals are only valid after `=~`.
-//! - `Parser::Struct`: recursive-descent parser over the token stream; its
+//! - `Parser::ParseParser`: recursive-descent parser over the token stream; its
 //!   methods live under `Parser`.
 //! - Refuses malformed input with `Err(String)`.
 //!

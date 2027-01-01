@@ -17,13 +17,18 @@
 //! - Persists `source`, `installedTimestamp` and (when requested) `preRelease`
 //!   through `Enablement::Metadata::Record::Merge_Profile`, leaving any existing
 //!   pinned/pre-release metadata it does not name untouched.
+//! - After a successful install removes any other-version directory of the same
+//!   identifier left under `Root` (`CleanupOlderVersions::Fn`), so the user
+//!   extensions root keeps one directory per identifier like upstream's
+//!   `.obsolete` cleanup.
 //! - Refuses a failed install by returning the joined failing specs after
 //!   attempting all of them (mechanism: `Result`).
 //!
 //! ## Limits
 //!
-//! - Does not fetch or verify a detached VSIX signature archive and does not
-//!   remove an older version directory left beside a new install.
+//! - A local `.vsix` install verifies a detached `.signature.zip` when one sits
+//!   beside the VSIX (`VerifySiblingSignatureArchive`); no archive is fetched
+//!   from a registry for a local VSIX.
 //! - A relative `.vsix` spec resolves against the current working directory.
 
 /// Installs the extension specs under the user extensions root.
@@ -132,6 +137,8 @@ fn InstallLocal(
 		));
 	}
 
+	VerifySiblingSignatureArchive(VSIXPath)?;
+
 	let Outcome =
 		crate::ExtensionManagement::VSIXInstaller::Install::InstallVSIX_WithPlatform::Fn(
 			VSIXPath, Root, None,
@@ -141,6 +148,8 @@ fn InstallLocal(
 		})?;
 
 	PersistMetadata(&Outcome.Identifier, false, false);
+
+	CleanupOlderVersions(Root, &Outcome.Identifier, &Outcome.InstalledAt);
 
 	Ok(format!(
 		"Extension '{}' v{} was successfully installed.",
@@ -227,6 +236,8 @@ async fn InstallGallery(
 
 	PersistMetadata(&Outcome.Identifier, true, WantsPreRelease);
 
+	CleanupOlderVersions(Root, &Outcome.Identifier, &Outcome.InstalledAt);
+
 	Ok(format!(
 		"Extension '{}' v{} was successfully installed.",
 		Outcome.Identifier, Outcome.Version
@@ -282,6 +293,105 @@ fn PersistMetadata(Identifier:&str, IsGallery:bool, PreRelease:bool) {
 	);
 }
 
+/// Verifies the detached VSIX signature archive that sits beside `VSIXPath`
+/// when one exists (`<vsix>.signature.zip`, or `<vsix stem>.signature.zip`),
+/// through `VSIXInstaller::Verify::Verify_Signature_Archive::Fn` (integrity:
+/// CMS signature over `.signature.manifest` plus every package entry digest).
+/// A missing archive leaves the install unverified like upstream's local VSIX
+/// install; a present archive that fails verification refuses the install.
+///
+/// # Errors
+///
+/// Returns a refusal naming the archive and cause when verification fails.
+fn VerifySiblingSignatureArchive(VSIXPath:&Path) -> Result<(), String> {
+	let Candidates:Vec<PathBuf> = {
+		let mut List:Vec<PathBuf> = Vec::new();
+
+		if let Some(Name) = VSIXPath.file_name() {
+			List.push(VSIXPath.with_file_name(format!(
+				"{}.signature.zip",
+				Name.to_string_lossy()
+			)));
+		}
+
+		if let Some(Stem) = VSIXPath.file_stem() {
+			List.push(VSIXPath.with_file_name(format!(
+				"{}.signature.zip",
+				Stem.to_string_lossy()
+			)));
+		}
+
+		List
+	};
+
+	let Some(Archive) = Candidates.into_iter().find(|Each| Each.exists()) else {
+		return Ok(());
+	};
+
+	let Report = crate::ExtensionManagement::VSIXInstaller::Verify::Verify_Signature_Archive::Fn(
+		VSIXPath,
+		&Archive,
+	)
+	.map_err(|Error| {
+		format!(
+			"Signature archive {} failed verification for {}: {}",
+			Archive.display(),
+			VSIXPath.display(),
+			Error
+		)
+	})?;
+
+	dev_log!(
+		"extensions",
+		"[ExtensionCLI] verified signature integrity for {}: entries={} trust={:?}",
+		VSIXPath.display(),
+		Report.VerifiedEntries,
+		Report.Trust
+	);
+
+	Ok(())
+}
+
+/// Removes every other-version directory of `Identifier` under `Root` once the
+/// new install directory `Keep` is in place. Best effort: a removal failure is
+/// logged, never propagated, so a successful install still reports success.
+fn CleanupOlderVersions(Root:&Path, Identifier:&str, Keep:&Path) {
+	let KeepName = Keep.file_name().map(|Name| Name.to_string_lossy().into_owned());
+
+	for Row in super::Scan::Fn(Root) {
+		if !Row.ID.eq_ignore_ascii_case(Identifier) {
+			continue;
+		}
+
+		if Some(Row.Directory.file_name().map(|Name| Name.to_string_lossy().into_owned())) == Some(KeepName.clone()) {
+			continue;
+		}
+
+		match crate::ExtensionManagement::VSIXInstaller::Install::UninstallExtension::Fn(
+			&Row.Directory,
+		) {
+			Ok(()) => {
+				dev_log!(
+					"extensions",
+					"[ExtensionCLI] removed older version {} of {}",
+					Row.Version,
+					Row.ID
+				);
+			},
+
+			Err(Error) => {
+				dev_log!(
+					"extensions",
+					"warn: [ExtensionCLI] could not remove older version {} of {}: {}",
+					Row.Version,
+					Row.ID,
+					Error
+				);
+			},
+		}
+	}
+}
+
 /// Resolves a relative path against the current working directory.
 fn AbsolutePath(Raw:&str) -> PathBuf {
 	let Path = PathBuf::from(Raw);
@@ -298,3 +408,5 @@ fn AbsolutePath(Raw:&str) -> PathBuf {
 use std::{cmp::Ordering, path::{Path, PathBuf}};
 
 use serde_json::{Map, Value, json};
+
+use crate::dev_log;

@@ -2,12 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `Decide::Fn(&str) -> (SwallowAction::Enum, RedirectTarget::Enum)`: checks
+//! - `Decide::Fn(&str) -> (SwallowAction::SwallowMapSwallowAction, RedirectTarget::SwallowMapRedirectTarget)`: checks
 //!   the generated `SwallowPolicy` rows of
 //!   `Generated_Transport_SurfaceDescriptor` in order; the first prefix match wins.
 //! - `ShouldSwallow::Fn(&str) -> bool`: true for `Swallow` and `Discard`.
 //! - `ShouldPassthrough::Fn(&str) -> bool`: true only for `Passthrough`.
-//! - `GetRedirectTarget::Fn(&str) -> RedirectTarget::Enum`: returns the rule's
+//! - `GetRedirectTarget::Fn(&str) -> RedirectTarget::SwallowMapRedirectTarget`: returns the rule's
 //!   target only for `Swallow` and `Mixed`; otherwise `None`.
 //! - `MUST` default an unmatched method to `(Passthrough, None)`.
 //! - Refuses to report a redirect for a passthrough or discard method

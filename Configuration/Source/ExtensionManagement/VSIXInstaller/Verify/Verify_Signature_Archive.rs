@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<VSIXPath>, <SignatureArchivePath>) -> Result<SignatureReport::Struct,
-//!   InstallError::Enum>`: verifies a signed VSIX using the detached
+//! - `Fn(<VSIXPath>, <SignatureArchivePath>) -> Result<SignatureReport::ContractSignatureReport,
+//!   InstallError::ContractInstallError>`: verifies a signed VSIX using the detached
 //!   `.signature.zip` archive Microsoft's `vsce-sign` produces. The archive
 //!   must hold `.signature.manifest` and `.signature.p7s` at its root. Steps,
 //!   in order:
@@ -15,8 +15,12 @@
 //!   4. check the package size/SHA-256, every listed entry's size/SHA-256 and
 //!      full entry coverage (`Signature_Package::Fn`).
 //!   Returns the signer subject/issuer, certificate validity flag, manifest
-//!   and package SHA-256 hex, verified entry count, and
-//!   `Trust::IntegrityOnlyUntrusted`.
+//!   and package SHA-256 hex, verified entry count, `Trust::IntegrityOnlyUntrusted`
+//!   and a `TrustEvaluation` that records every check beyond integrity as a
+//!   `TrustCheck::NotEvaluated` gap: the chain is `NoRootData` (no trust store
+//!   is modelled) or `ChainUnavailable` (the SignedData embeds no issuer
+//!   certificate whose subject names the signer's issuer), revocation and
+//!   timestamp are `NotModelled`. No gap is ever reported as a pass.
 //! - `Require_Trusted::Fn`: the strict variant that accepts the report only
 //!   when the signer certificate's SHA-256 matches an operator-configured pin
 //!   (`Trusted_Signer_SHA256`) and the certificate is inside its validity
@@ -25,10 +29,14 @@
 //! ## Limits
 //!
 //! - No certificate chain, revocation, timestamp or Microsoft root policy is
-//!   evaluated; `Fn` always reports `IntegrityOnlyUntrusted`, and only
-//!   `Require_Trusted::Fn` upgrades it to `TrustedAnchor` for an exact
-//!   configured leaf-certificate pin. Signer identity from `Fn` alone is
-//!   "whoever owns the embedded key", not "a trusted publisher".
+//!   evaluated; `Fn` always reports `IntegrityOnlyUntrusted` with every
+//!   beyond-integrity check recorded as a `TrustCheck::NotEvaluated` gap
+//!   (`TrustGap::NoRootData`/`ChainUnavailable` for the chain, `NotModelled`
+//!   for revocation and timestamp), and only `Require_Trusted::Fn` upgrades
+//!   it to `TrustedAnchor` for an exact configured leaf-certificate pin, which
+//!   is a pin over the leaf certificate only (the `Evaluation` stays
+//!   `Not_Evaluated()`). Signer identity from `Fn` alone is "whoever owns the
+//!   embedded key", not "a trusted publisher".
 //! - The signature archive is taken from the caller; `Gallery::API::Download`
 //!   now fetches a registry-published archive and calls this owner, but the
 //!   archive itself is not matched to a registry-published digest, and trust
@@ -184,6 +192,28 @@ pub fn Fn(
 
 	let VerifiedEntries = Signature_Package::Fn(&Manifest, &PackageBytes)?;
 
+	// Every check beyond cryptographic integrity is recorded as a gap this
+	// build cannot evaluate: the chain has no root data to anchor against
+	// (or no issuer certificate to build from), and revocation and timestamp
+	// are not modelled. A gap is never reported as a pass.
+	let ChainGap = match Signer.IssuerCertificateEmbedded {
+		true => SignatureReport::TrustGap::NoRootData,
+
+		false => SignatureReport::TrustGap::ChainUnavailable,
+	};
+
+	let Evaluation = SignatureReport::TrustEvaluation {
+		Chain:SignatureReport::TrustCheck::NotEvaluated(ChainGap),
+
+		Revocation:SignatureReport::TrustCheck::NotEvaluated(
+			SignatureReport::TrustGap::NotModelled,
+		),
+
+		Timestamp:SignatureReport::TrustCheck::NotEvaluated(
+			SignatureReport::TrustGap::NotModelled,
+		),
+	};
+
 	Ok(SignatureReport::ContractSignatureReport {
 		SignerSubject:Signer.Subject,
 
@@ -200,6 +230,8 @@ pub fn Fn(
 		VerifiedEntries,
 
 		Trust:SignatureReport::Trust::IntegrityOnlyUntrusted,
+
+		Evaluation,
 	})
 }
 

@@ -4,7 +4,7 @@
 //!
 //! - `Struct` records one test run: `RunIdentifier`, `ControllerIdentifier`,
 //!   `Status`, `StartedAt` and `Results` keyed by test identifier; it is stored
-//!   in `TestProviderState::Struct::ActiveRuns`.
+//!   in `TestProviderState::StateTestProviderState::ActiveRuns`.
 //!
 //! ## Limits
 //!
@@ -15,7 +15,7 @@
 ///
 /// Tracks the run identifier, owning controller, current status, start
 /// time, and per-test results. Stored in
-/// `TestProviderState::Struct::ActiveRuns` for the run duration.
+/// `TestProviderState::StateTestProviderState::ActiveRuns` for the run duration.
 #[derive(Debug, Clone)]
 pub struct TestProviderTestRun {
 	/// Unique identifier for this test run.

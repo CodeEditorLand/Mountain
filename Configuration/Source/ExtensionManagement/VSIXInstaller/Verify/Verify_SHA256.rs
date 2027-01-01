@@ -5,8 +5,8 @@
 ///
 /// # Errors
 ///
-/// Returns `InstallError::Enum::FilesystemIO` when the file cannot be read and
-/// `InstallError::Enum::ChecksumMismatch` when the digests differ.
+/// Returns `InstallError::ContractInstallError::FilesystemIO` when the file cannot be read and
+/// `InstallError::ContractInstallError::ChecksumMismatch` when the digests differ.
 pub fn Fn(Path:&Path, Expected:&str) -> Result<(), InstallError::ContractInstallError> {
 	let Expected = Expected.trim();
 

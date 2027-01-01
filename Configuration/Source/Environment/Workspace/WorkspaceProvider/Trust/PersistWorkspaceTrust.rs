@@ -29,6 +29,31 @@ pub(crate) async fn Fn(Environment:&MountainEnvironment, Trusted:bool) {
 			);
 		},
 	}
+
+	// Forward the provider-initiated decision to the stock renderer's trust
+	// list so the workbench reads the same answer on its next hydrate.
+	if let Ok(Identifier) = Environment.ApplicationState.GetWorkSpaceIdentifier() {
+		let Changed = match WorkspaceTrustBridgeState().lock() {
+			Ok(mut Guard) => {
+				let Changed = Guard
+					.as_ref()
+					.map(|(Known, Value)| *Known != Identifier || *Value != Trusted)
+					.unwrap_or(true);
+
+				if Changed {
+					*Guard = Some((Identifier, Trusted));
+				}
+
+				Changed
+			},
+
+			Err(_) => false,
+		};
+
+		if Changed {
+			PublishWorkspaceTrustBridge(Environment, Trusted).await;
+		}
+	}
 }
 
 use std::{path::PathBuf, sync::{
@@ -72,5 +97,7 @@ use crate::{
 	dev_log,
 };
 
+use super::PublishWorkspaceTrustBridge::Fn as PublishWorkspaceTrustBridge;
+use super::WorkspaceTrustBridgeState::Fn as WorkspaceTrustBridgeState;
 use super::WorkspaceTrustStorageKey::Fn as WorkspaceTrustStorageKey;
 

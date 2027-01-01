@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Reactor::Command: Command
 //!
 //! Typed writes accepted by one MainThread registry actor. Each variant
-//! mirrors one method of the default `Core::Registry::Struct` surface and
+//! mirrors one method of the default `Core::Registry::CoreRegistryRowType` surface and
 //! carries a one-shot reply completed after the new snapshot is published.
 
 use serde_json::Value;

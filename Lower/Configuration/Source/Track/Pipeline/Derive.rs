@@ -2,7 +2,7 @@
 
 //! ## Contract
 //!
-//! - `Fn(Root) -> Result<Record::Struct, Vec<String>>`: reads the dispatcher,
+//! - `Fn(Root) -> Result<Record::ModelRecordRow, Vec<String>>`: reads the dispatcher,
 //!   walks the `Try!`/`TryDeclining!` chain, reads each domain's
 //!   `<Name>/Matches.rs` and `<Name>/CreateEffect.rs` (plus
 //!   `<Name>/Declining.rs` when it exists), and returns the domains, findings,

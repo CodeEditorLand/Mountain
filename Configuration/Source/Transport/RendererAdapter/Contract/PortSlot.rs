@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> &'static RwLock<Option<Arc<dyn RendererTransport::Trait>>>`: the
+//! - `Fn() -> &'static RwLock<Option<Arc<dyn RendererTransport::ContractRendererTransport>>>`: the
 //!   process-wide port slot, initialized on first use.
 //!
 //! ## Limits

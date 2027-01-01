@@ -8,6 +8,13 @@
 //! - Emits the six vanilla scopes (`defaults`, `policy`, `application`,
 //!   `userLocal`, `userRemote`, `workspace`), `folders` pairs and
 //!   `configurationScopes`.
+//! - `configurationScopes` is the upstream `getScopes` projection of the
+//!   scanned extensions' declared `contributes.configuration` scopes
+//!   (`Runtime::ExtensionProperties::ConfigurationScopes`): `[key, scope]`
+//!   pairs plus the upstream `launch`/`task` resource-scoped keys, which the
+//!   extension host reads to apply the window/resource scope warnings and
+//!   language-override handling. `ConfigurationData` overloads the
+//!   configuration-free base form.
 //!
 //! ## Limits
 //!
@@ -23,6 +30,22 @@ pub(crate) fn Fn(
 	Workspace:&Value,
 
 	Folders:&[(Value, Value)],
+) -> Value {
+	ConfigurationData(Merged, User, Workspace, Folders, &[])
+}
+
+/// Builds the vanilla `IConfigurationInitData` payload with the
+/// `configurationScopes` extension-scope projection.
+pub(crate) fn ConfigurationData(
+	Merged:&Value,
+
+	User:&Value,
+
+	Workspace:&Value,
+
+	Folders:&[(Value, Value)],
+
+	Configuration_Scopes:&[(String, String)],
 ) -> Value {
 	let Empty = || json!({ "contents": {}, "keys": [], "overrides": [] });
 
@@ -40,7 +63,10 @@ pub(crate) fn Fn(
 
 	json!({
 		"application": Empty(),
-		"configurationScopes": [],
+		"configurationScopes": Configuration_Scopes
+			.iter()
+			.map(|(Key, Scope)| json!([Key, Scope]))
+			.collect::<Vec<_>>(),
 		"defaults": crate::Environment::ConfigurationProvider::Runtime::ModelOf::Fn(Merged),
 		"folders": FoldersWire,
 		"policy": Empty(),

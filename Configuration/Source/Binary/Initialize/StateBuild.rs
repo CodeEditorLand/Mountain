@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Build::Fn(<Environment>) -> Result<ApplicationState, String>`: builds
-//!   state with `StateBuildConfig::Struct::default()`.
+//!   state with `StateBuildConfig::StateBuildConfiguration::default()`.
 //! - `BuildWithConfig::Fn(<Environment>, <Config>) -> Result<ApplicationState,
 //!   String>`: optionally validates capabilities, creates
 //!   `ApplicationState::default()` and emits `Telemetry` spans when that
@@ -16,7 +16,7 @@
 //! - Strict-mode validation never fails: `ValidateCapabilities::Fn` logs probe
 //!   failures and returns `Ok(())` on every path, so the `Err` arm in
 //!   `BuildWithConfig::Fn` is unreachable.
-//! - `StateBuildConfig::Struct::enable_snapshots` is not read by
+//! - `StateBuildConfig::StateBuildConfiguration::enable_snapshots` is not read by
 //!   `BuildWithConfig::Fn`.
 //! - `Cohesive mechanism:` `Build`, `BuildWithConfig`, `BuildMinimal`,
 //!   `StateBuildConfig` and `ValidateCapabilities` share the state-build

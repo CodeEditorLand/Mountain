@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> &'static Mutex<BBTreeMap<String, Registered::Struct>>`:
+//! - `Fn() -> &'static Mutex<BBTreeMap<String, Registered::LifecycleRegistered>>`:
 //!   process-wide Grove service registry keyed by `service_id`.
 //!
 //! ## Limits

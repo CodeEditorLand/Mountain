@@ -4,7 +4,7 @@
 //!
 //! - `Struct`: typed per-connection session controller owning the connection,
 //!   the bounded outbound sender, the concurrency semaphore, the shared
-//!   `Admission::Struct` table, the shutdown token and the spawned `JoinSet`.
+//!   `Admission::SessionAdmissionRow` table, the shutdown token and the spawned `JoinSet`.
 //! - `Run(Service, Connection, Inbound)`: reads `Envelope` frames until the
 //!   inbound stream ends or the outbound sink closes. `Request` frames are
 //!   admitted inline (token registered before the task is spawned), then

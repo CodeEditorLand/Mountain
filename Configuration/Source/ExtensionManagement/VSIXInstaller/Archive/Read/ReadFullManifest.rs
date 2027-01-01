@@ -12,8 +12,8 @@
 ///
 /// # Errors
 ///
-/// Returns `InstallError::Enum::ArchiveRead` when the archive cannot be opened
-/// and `InstallError::Enum::ManifestMissing` when the manifest is absent,
+/// Returns `InstallError::ContractInstallError::ArchiveRead` when the archive cannot be opened
+/// and `InstallError::ContractInstallError::ManifestMissing` when the manifest is absent,
 /// unreadable or not valid JSON.
 pub fn Fn(VSIXPath:&Path) -> Result<Value, InstallError::ContractInstallError> {
 	let mut Archive =

@@ -513,7 +513,7 @@ fn AppendResolvedPaths(ScanPathsGuard:&mut Vec<PathBuf>) -> Vec<PathBuf> {
 	// broken dev extension doesn't persist into the user's profile.
 	let ProbeOverride = crate::CLI::LaunchOverrides::Get()
 		.ExtensionDevelopmentPath
-		.as_ref()
+		.first()
 		.map(|Path| Path.to_string_lossy().into_owned())
 		.or_else(|| {
 			Hosted::Environment::Read::String(

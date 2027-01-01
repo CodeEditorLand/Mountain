@@ -30,8 +30,8 @@
 //! - Under `Surface_Generated`, `ResolveFeature` maps a `ProviderType` to its
 //!   generated VS Code surface via `Generated::ILanguageFeaturesService` and
 //!   resolves the row through
-//!   `TileSet::Query::Find::Fn::<TileSet::Generated::Struct>` (or
-//!   `TileSet::Query::Find::Fn::<TileSet::Override::Struct>` first under
+//!   `TileSet::Query::Find::Fn::<TileSet::Generated::TileSetGenerated>` (or
+//!   `TileSet::Query::Find::Fn::<TileSet::Override::TileSetOverride>` first under
 //!   `Surface_Override`). `Native` dispatches through
 //!   `Surface::Projection::Contract::Registry::Native`; `Handle` composes
 //!   `Tile::Layer::Handle::Fn` with `TileSet::First::Fn` (Override before

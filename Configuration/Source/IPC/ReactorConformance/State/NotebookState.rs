@@ -23,7 +23,7 @@
 //!   mutex/atomic implementation is not compared in process.
 //! - The remaining 12 registries are covered by the `AllRegistries` smoke check
 //!   rather than the full command vocabulary; they share the same
-//!   `Core::Registry::Struct` handle type.
+//!   `Core::Registry::CoreRegistryRowType` handle type.
 
 use Reactor::Conformance::Suite;
 

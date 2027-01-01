@@ -27,13 +27,13 @@
 //! - `Search_With_Options::Fn(..., <Options>)`, `Query_With_Options::Fn(<IDs>,
 //!   <Version>, <TargetPlatform>, <Options>)`, `Query_Latest_Options::Fn` and
 //!   `Download_With_Options::Fn`: the same calls with
-//!   `Options::Query_Options::Struct` (`ProductVersion`, `IncludePreRelease`,
+//!   `Options::Query_Options::OptionsQuery_Options` (`ProductVersion`, `IncludePreRelease`,
 //!   `Compatible`). When `IncludePreRelease` is false, pre-release rows are
 //!   dropped before the newest version is chosen; when `Compatible` and
 //!   `ProductVersion` are set, `engines.vscode` is evaluated with
 //!   `Hosted::ExtensionCompatibility::Is_Engine_Compatible` and an incompatible
 //!   primary version falls back to the newest compatible version named by
-//!   `allVersions`. `Options::Query_Options::Struct::From_Args` reads the
+//!   `allVersions`. `Options::Query_Options::OptionsQuery_Options::From_Args` reads the
 //!   options from argument objects (`productVersion`,
 //!   `preRelease`/`includePreRelease`, `compatible`, `exclude`, `source` and
 //!   `verifySignature`/`donotVerifySignature`, including an extension
@@ -121,7 +121,7 @@
 //! - `TargetPlatform` defaults to the host platform when omitted, so a
 //!   platform-specific extension gets its matching build without the caller
 //!   naming the platform.
-//! - `Options::Query_Options::Struct` defaults to `IncludePreRelease = true`
+//! - `Options::Query_Options::OptionsQuery_Options` defaults to `IncludePreRelease = true`
 //!   and `Compatible = false` so callers that do not pass options keep the
 //!   legacy latest-version behaviour, and to `VerifySignature = true`,
 //!   `Exclude = []` and `Source = ""`. Rest's gallery substitute forwards

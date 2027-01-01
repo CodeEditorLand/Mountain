@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(Source) -> Result<Vec<Step::Struct>, Vec<String>>`: every `Try!`
+//! - `Fn::Fn(Source) -> Result<Vec<Step::ModelStepRow>, Vec<String>>`: every `Try!`
 //!   and `TryDeclining!` invocation in the dispatcher's `Fn`, in source order,
 //!   with its decline flag.
 //! - `MUST` descend into top-level `if` and block bodies, so a step guarded by

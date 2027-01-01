@@ -2,16 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `Contract::RendererTransport::Trait`: the seam between Mountain's
+//! - `Contract::RendererTransport::ContractRendererTransport`: the seam between Mountain's
 //!   handlers/emitters and the renderer link. `Application_Handle` returns the
 //!   Tauri `AppHandle` that owns the managed runtime; `Emit(Channel, Payload)`
 //!   is the one event sink.
-//! - `Transport::TauriRendererTransport::Struct`: wraps an `AppHandle`; `Emit`
+//! - `Transport::TauriRendererTransport::TransportTauriRendererTransport`: wraps an `AppHandle`; `Emit`
 //!   forwards through `AppHandle::emit` (current behavior) and
 //!   `Application_Handle` returns the wrapped handle.
-//! - `Transport::gRPCRendererTransport::Struct` (`RouteCocoon`): transport for
+//! - `Transport::gRPCRendererTransport::TransportgRPCRendererTransport` (`RouteCocoon`): transport for
 //!   `Vine.RendererService`; it carries the host `AppHandle` so dispatch is
-//!   shared, `Attach(Contract::gRPCEmitter::Type)` installs the emitter while a
+//!   shared, `Attach(Contract::gRPCEmitter::ContractgRPCEmitter)` installs the emitter while a
 //!   renderer stream is open, `Detach()` clears it, and `Emit` refuses until a
 //!   stream is attached. The `VinegRPC`/`VinegRPCWeb` routes select the
 //!   renderer gRPC client that opens the stream.
@@ -33,7 +33,7 @@
 //!   `Value` tree, and a `Value` payload is forwarded without a deep clone
 //!   (`IntoPayload` specializes at compile time).
 //! - `Operations::Bind::Fn(Handle)`: lazily installs a
-//!   `Transport::TauriRendererTransport::Struct` from a Wry `AppHandle` when
+//!   `Transport::TauriRendererTransport::TransportTauriRendererTransport` from a Wry `AppHandle` when
 //!   the port is unset; an explicit `Operations::Install::Fn` is never
 //!   replaced.
 //! - `MUST NOT` duplicate dispatch: `MountainIPCInvoke`,
@@ -47,10 +47,10 @@
 //! - Handlers still resolve the managed runtime through the Tauri `AppHandle`;
 //!   the seam removes the handle from dispatch/channel call signatures, not
 //!   from the handler layer.
-//! - `Transport::gRPCRendererTransport::Struct::Emit` refuses until
+//! - `Transport::gRPCRendererTransport::TransportgRPCRendererTransport::Emit` refuses until
 //!   `RendererService` attaches its stream; before that the Tauri emit path is
 //!   unchanged.
-//! - A `Transport::TauriRendererTransport::Struct` installed with
+//! - A `Transport::TauriRendererTransport::TransportTauriRendererTransport` installed with
 //!   `Operations::Bind::Fn` broadcasts through that handle's `AppHandle::emit`,
 //!   which is app-wide, so every window still receives the event.
 //! - `Operations::EmitOn::Fn` emits directly through the supplied Tauri handle

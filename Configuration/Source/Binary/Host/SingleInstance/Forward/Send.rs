@@ -2,10 +2,14 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Port>, <Token>, <Args>) -> Result<(), SendFailure::Enum>`: connects
+//! - `Fn(<Port>, <Token>, <Args>) -> Result<(), SendFailure::ForwardSendFailure>`: connects
 //!   to `127.0.0.1:<Port>` with a 750 ms timeout, writes one JSON line `{ args,
 //!   token }`, and awaits a `{ "ok": true }` reply; maps failures to `Stale` or
 //!   `Busy` as documented.
+//! - `Fn_With_Wait(<Port>, <Token>, <Args>, <WaitMarker>) -> Result<(),
+//!   SendFailure::Enum>`: `Fn` plus the optional `waitMarker` path the primary
+//!   deletes when the opened window closes; `None` sends the same `{ args,
+//!   token }` line.
 //!
 //! ## Limits
 //!
@@ -13,6 +17,17 @@
 
 /// Sends forwarded arguments to the primary and waits for its acknowledgement.
 pub fn Fn(Port:u16, Token:&str, Args:&[String]) -> Result<(), SendFailure> {
+	Fn_With_Wait(Port, Token, Args, None)
+}
+
+/// Sends forwarded arguments plus the optional `--Wait` marker the primary
+/// deletes when the opened window closes.
+pub fn Fn_With_Wait(
+	Port:u16,
+	Token:&str,
+	Args:&[String],
+	WaitMarker:Option<&std::path::Path>,
+) -> Result<(), SendFailure> {
 	let Addr = SocketAddr::from(([127, 0, 0, 1], Port));
 
 	let mut Stream =
@@ -27,10 +42,18 @@ pub fn Fn(Port:u16, Token:&str, Args:&[String]) -> Result<(), SendFailure> {
 		.set_write_timeout(Some(Duration::from_millis(1_000)))
 		.map_err(|_| SendFailure::Busy)?;
 
+	let Request = match WaitMarker {
+		Some(Marker) => json!({
+			"args": Args,
+			"token": Token,
+			"waitMarker": Marker.to_string_lossy(),
+		}),
+
+		None => json!({ "args": Args, "token": Token }),
+	};
+
 	Stream
-		.write_all(
-			format!("{}\n", json!({ "args": Args, "token": Token })).as_bytes(),
-		)
+		.write_all(format!("{}\n", Request).as_bytes())
 		.map_err(|_| SendFailure::Stale)?;
 
 	Stream.flush().map_err(|_| SendFailure::Stale)?;

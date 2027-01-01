@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(&Struct) -> Result<ServiceRegistry, String>`: awaits the registry read
-//!   lock and returns a copy of the `ServiceRegistry::Struct` that
+//!   lock and returns a copy of the `ServiceRegistry::HealthServiceRegistryRow` that
 //!   `Reporter::Discover::Service` last wrote.
 //!
 //! ## Limits

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `ReactorMainThread` mode: `EditorState::Struct` fields `Tabs`, `Groups`,
+//! - `ReactorMainThread` mode: `EditorState::FeaturesEditorState` fields `Tabs`, `Groups`,
 //!   `Insets`, `DecorationTypes`, `TextEditors` and `DiffInformation` are
 //!   independent `Core::Reactor::Handle::Handle` actors, and `NextTabID`,
 //!   `NextInsetID` and `NextGroupID` are independent

@@ -443,27 +443,34 @@ writes into `Configuration/Generated/Rest/`.
 - **Parity Gates.**
 
     The `ProviderLookup` suite verifies ProviderLookup resolution against the
-    committed generated and override surface tables and the generated feature
-    map, including native handlers and overrides. The generated `Surfaces.rs`
-    has 403 rows (28 `Native` / 375 `Passthrough`, all `State: ProductTile`, 0
-    candidate rows); the authored override table has 195 rows (108 `Discard` /
-    46 `Native` / 41 `Relay`) and wins over the generated rows. 195 of the 196
-    generated `VSCodeAPI` `Passthrough` rows are covered by the override table
-    (108 `Discard` / 46 `Native` / 41 `Relay`), leaving
-    `VSCodeAPI/env/openExternal` as generated `Passthrough`. Generated `RPC.rs`
-    matches [`Vine`][Vine] 🌿's generated `RPC.rs`. [Mountain][Mountain] ⛰️
-    gates cover `RPC_Route_Gate`, `RPC_Dispatch`, `ProviderLookup` and
-    `Boundary`.
+    canonical `SurfaceDescriptor` `Surface` family rows and the generated
+    feature map. Every `VSCodeAPI/<namespace>/<member>` surface is classified by
+    `DeriveTransport::Transport::Project::ExtensionAPI` from the typed
+    `ExtensionAPI/Policy.rs` rows and the manual-tile contracts: 221 classified
+    members are 47 `Native` (manual tiles with a `Resolve` effect), 3 `Relay`
+    (manual tiles with a `Relay` effect: `workspace/applyEdit`,
+    `workspace/openTextDocument`, `workspace/saveAll`), 170 `Discard` with typed
+    `StockExtHost:*` reasons (events, registrations, factories, plain members)
+    and 1 explicit `Passthrough` (`VSCodeAPI/env/openExternal`,
+    `HostBoundary:OpenExternal`). `SurfaceRows::Ensure` emits `Generated/`
+    rows (one per typed surface, `Provider` `Passthrough`, state `ProductTile`)
+    and `Override/` rows (state `ProductTile`, row kind `Override`, typed
+    `Reason` and `Evidence`); no `SurfaceNative` replay row is fabricated. The
+    `Override` rows win over the generated rows. Generated `RPC.rs` matches
+    [`Vine`][Vine] 🌿's generated `RPC.rs`. [Mountain][Mountain] ⛰️ gates cover
+    `RPC_Route_Gate`, `RPC_Dispatch`, `ProviderLookup` and `Boundary`.
 
 - **Path Scheme and Surface Walker.**
 
     `Common::Surface::Path` owns the surface path roots and the manual
     `Configuration/Source/` and `Configuration/Generated/Rest/` table paths;
     `Common::Surface::Identity` owns the surface id grammar. Surface rows
-    resolve from the manual tiles and the generated and override row tables
-    (`Configuration/Generated/Surface/Surfaces.rs`,
-    `Configuration/Override/Surface/Surfaces.rs`), not per-surface generated or
-    override files. [Mountain][Mountain] ⛰️'s `Configuration/Source/Path.rs`
+    resolve from the manual tiles and the canonical
+    `Generated_Transport_SurfaceDescriptor` projection
+    (`Configuration/Generated/Transport/SurfaceDescriptor.rs`, written by
+    `Maintain Codegen Transport`), which carries every `Generated/` and
+    `Override/` surface row, not per-surface generated or override files.
+    [Mountain][Mountain] ⛰️'s `Configuration/Source/Path.rs`
     delegates to both while keeping its public constants and extractors.
     `Configuration/Source/Surface.rs` is the forward pass over
     `Configuration/Generated/Rest/<Name>.rs`. Each file is a store (an

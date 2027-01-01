@@ -3,7 +3,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(Root, Relative) -> Result<Vec<Struct::Struct>, Vec<String>>`:
+//! - `Fn::Fn(Root, Relative) -> Result<Vec<Struct::SourceLiteral>, Vec<String>>`:
 //!   parses `<Root>/<Relative>` when it is a file, or every `.rs` file under it
 //!   recursively in sorted path order when it is a directory, and returns every
 //!   literal token in source order with its file, line, owning function, kind

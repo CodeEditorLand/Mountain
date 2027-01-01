@@ -29,7 +29,10 @@ fn Fn() {
 		assert_eq!(Row.Body.Match.as_str(), "exact", "match for {}", Row.Body.Member.as_str());
 
 		assert!(
-			matches!(Row.Body.Provider.as_str(), "Discard" | "Native" | "Relay"),
+			matches!(
+				Row.Body.Provider.as_str(),
+				"Discard" | "Native" | "Relay" | "Passthrough"
+			),
 			"provider for {} is {}",
 			Row.Body.Member.as_str(),
 			Row.Body.Provider.as_str()
@@ -104,22 +107,26 @@ fn Fn() {
 		);
 	}
 
-	// The provider families partition the override table: every row is
-	// classified, each family is represented, and no row falls through.
+	// The provider families partition the override table: every classified
+	// row carries one typed provider, and no row falls through.
 	let Discard = Rows.iter().filter(|Row| Row.Body.Provider.as_str() == "Discard").count();
 
 	let Native = Rows.iter().filter(|Row| Row.Body.Provider.as_str() == "Native").count();
 
 	let Relay = Rows.iter().filter(|Row| Row.Body.Provider.as_str() == "Relay").count();
 
+	let Passthrough = Rows.iter().filter(|Row| Row.Body.Provider.as_str() == "Passthrough").count();
+
 	assert!(Discard > 0 && Native > 0 && Relay > 0);
 
-	assert_eq!(Discard + Native + Relay, Rows.len());
+	assert_eq!(Discard, 170, "typed StockExtHost Discard rows");
 
-	assert_eq!(
-		Rows.iter().filter(|Row| Row.Body.Provider.as_str() == "Passthrough").count(),
-		0
-	);
+	assert_eq!(Native + Relay, 51, "manual tile bindings");
+
+	assert_eq!(Passthrough, 1, "one explicit host-boundary Passthrough row");
+
+	assert_eq!(Discard + Native + Relay + Passthrough, Rows.len());
+
 
 	#[cfg(feature = "Surface_Override")]
 	assert_eq!(

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> Option<Outcome::Struct>`: runs the pre-runtime boot prelude,
+//! - `Fn() -> Option<Outcome::ParseOutcomeRowType>`: runs the pre-runtime boot prelude,
 //!   builds the Tokio runtime, splits argv into clap arguments and deep-link
 //!   targets, queues targets for readiness-gated delivery, parses the CLI verb
 //!   and resolves the Route record.
@@ -492,13 +492,32 @@ pub fn Fn() -> Option<super::Outcome::ParseOutcomeRowType> {
 
 			crate::Binary::Host::SingleInstance::Deliver::Submit::Fn(Targets);
 
+			// Upstream `--wait`: the launch stays alive until its marker file is
+			// deleted. A launch that lands in this process (the primary) creates
+			// its own marker and the close watcher (`SingleInstance::Wait::
+			// Start_Primary`) exits the process once the marker disappears; a
+			// launch forwarded to a running primary already waited in
+			// `Boot::Fn` on `Secondary_Wait` before this parse runs.
 			if Launch.Wait {
-				dev_log!(
-					"lifecycle",
-					"[Boot] [CLI] --Wait accepted: this launch process stays alive \
-					 until the window closes; per-file close waiting for forwarded \
-					 launches is not tracked"
-				);
+				match crate::Binary::Host::SingleInstance::Wait::Create_Marker() {
+					Some(Marker) => {
+						crate::Binary::Host::SingleInstance::Wait::Start_Primary(&Marker);
+
+						dev_log!(
+							"lifecycle",
+							"[Boot] [CLI] --Wait marker={} watches the window close",
+							Marker.display()
+						);
+					},
+
+					None => {
+						dev_log!(
+							"lifecycle",
+							"warn: [Boot] [CLI] --Wait marker could not be created; \
+							 the launcher does not wait for the window close"
+						);
+					},
+				}
 			}
 
 			let WorkSpaceConfigurationPath =
@@ -516,6 +535,8 @@ pub fn Fn() -> Option<super::Outcome::ParseOutcomeRowType> {
 
 					ExtensionDevelopmentPath:Launch.ExtensionDevelopmentPath,
 
+					ExtensionDevelopmentKind:Launch.ExtensionDevelopmentKind,
+
 					ExtensionTestsPath:Launch.ExtensionTestsPath,
 
 					Locale:Launch.Locale,
@@ -527,6 +548,16 @@ pub fn Fn() -> Option<super::Outcome::ParseOutcomeRowType> {
 					EnableProposedAPI:Launch.EnableProposedAPI,
 
 					InspectExtensions:Launch.InspectExtensions,
+
+					InspectPtyHost:Launch.InspectPtyHost,
+
+					InspectAgentHost:Launch.InspectAgentHost,
+
+					InspectSharedProcess:Launch.InspectSharedProcess,
+
+					DebugId:Launch.DebugId,
+
+					ExtensionEnvironment:Launch.ExtensionEnvironment,
 				},
 			);
 

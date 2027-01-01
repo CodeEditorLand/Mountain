@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `UpdateConfigurationValueAndNotify::Fn(&ApplicationRunTime,
-//!   ConfigurationRequest::Struct, &str) -> Result<Value, String>`: updates a
+//!   ConfigurationRequest::RequestConfigurationRequest, &str) -> Result<Value, String>`: updates a
 //!   configuration value through the provider; the provider itself emits
 //!   `sky://configuration/changed` and sends Cocoon the full configuration
 //!   snapshot plus change once per successful write.

@@ -69,6 +69,29 @@ fn verifies_signed_fixture_and_reports_tampering() {
 
 	assert_eq!(Report.Trust, SignatureReport::Trust::IntegrityOnlyUntrusted);
 
+	// The fixture signer is a throwaway self-signed certificate: it is its own
+	// root candidate (chain material present) but no trust-root data anchors
+	// it, and revocation and timestamp are not modelled. Every
+	// beyond-integrity check is an explicit gap, never a pass.
+	assert_eq!(
+		Report.Evaluation,
+		SignatureReport::TrustEvaluation {
+			Chain: SignatureReport::TrustCheck::NotEvaluated(
+				SignatureReport::TrustGap::NoRootData
+			),
+			Revocation: SignatureReport::TrustCheck::NotEvaluated(
+				SignatureReport::TrustGap::NotModelled
+			),
+			Timestamp: SignatureReport::TrustCheck::NotEvaluated(
+				SignatureReport::TrustGap::NotModelled
+			),
+		}
+	);
+
+	assert!(!Report.Evaluation.Is_Fully_Anchored());
+
+	assert_eq!(Report.Evaluation.Gaps().len(), 3);
+
 	assert_eq!(Report.CertificateSHA256.len(), 64);
 
 	assert!(
@@ -127,6 +150,12 @@ fn verifies_signed_fixture_and_reports_tampering() {
 	assert_eq!(Anchored.Trust, SignatureReport::Trust::TrustedAnchor);
 
 	assert_eq!(Anchored.CertificateSHA256, Report.CertificateSHA256);
+
+	// The pin anchors the leaf certificate only: the evaluation keeps its
+	// not-evaluated gaps and the pin never reports them as passed.
+	assert_eq!(Anchored.Evaluation, Report.Evaluation);
+
+	assert!(!Anchored.Evaluation.Is_Fully_Anchored());
 
 	// Any change to the package breaks the manifest package digest.
 	let mut Tampered = Vsix.clone();

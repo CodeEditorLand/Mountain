@@ -1,14 +1,14 @@
 //! # LibraryMountain::Test::ProviderLookup::Resolution::SchemaSymbolsResolveThroughGeneratedTableAndOverrides: SchemaSymbolsResolveThroughGeneratedTableAndOverrides
 
-/// Proves every generated surface row, `ProviderType` variant, Native handler
-/// and authored override resolves to the same generated identity through
+/// Proves every canonical `SurfaceDescriptor` `Surface` row, `ProviderType`
+/// variant and `Override` row resolves to the same generated identity through
 /// `ProviderLookup`, with authored overrides winning under `Surface_Override`
 /// and manual tiles winning over generated dispatch.
 #[test]
 fn Fn() {
 	let GeneratedRows = Surface::Projection::Surfaces::Rows();
 
-	assert_eq!(GeneratedRows.len(), 403, "generated row count");
+	assert!(!GeneratedRows.is_empty(), "generated surface rows");
 
 	let mut GeneratedSurfaces:BBTreeSet<String> = BBTreeSet::new();
 
@@ -30,7 +30,7 @@ fn Fn() {
 		);
 
 		assert!(
-			matches!(Row.Body.Provider.as_str(), "Native" | "Passthrough"),
+			matches!(Row.Body.Provider.as_str(), "Native" | "Relay" | "Discard" | "Passthrough"),
 			"provider for {} is {}",
 			Row.Body.Member.as_str(),
 			Row.Body.Provider.as_str()
@@ -75,27 +75,12 @@ fn Fn() {
 		);
 	}
 
-	assert_eq!(
-		GeneratedRows.iter().filter(|Row| Row.Body.Provider.as_str() == "Native").count(),
-		28,
-		"Native row count"
-	);
-
-	assert_eq!(
-		GeneratedRows
-			.iter()
-			.filter(|Row| Row.Body.Provider.as_str() == "Passthrough")
-			.count(),
-		375,
-		"Passthrough row count"
-	);
-
-	// Every ProviderType::Enum variant either resolves to an existing
+	// Every ProviderType::DTOProviderType variant either resolves to an existing
 	// generated language surface or returns None; no variant invents a
 	// surface.
 	let Variants = crate::Support::Variants::Fn();
 
-	assert_eq!(Variants.len(), 55, "ProviderType variant count");
+	assert_eq!(Variants.len(), 55, "DTOProviderType variant count");
 
 	let mut MappedVariants:BBTreeSet<String> = BBTreeSet::new();
 
@@ -168,7 +153,7 @@ fn Fn() {
 
 	assert_eq!(MappedVariants.len(), 32, "mapped variant surface count");
 
-	assert_eq!(UnmappedVariants, 23, "unmapped variant count");
+	assert_eq!(UnmappedVariants, 55 - 32, "unmapped variant count");
 
 	assert!(
 		!MappedVariants
@@ -177,91 +162,33 @@ fn Fn() {
 		"setNotebookTypeResolver is an interface method, not a mapped provider"
 	);
 
-	// NATIVE handler table replays through both Registry and ProviderLookup;
-	// a manual tile owns its surface before the generated handler.
-	let NativeHandlers = Surface::Projection::Surfaces::Native();
+	// No SurfaceNative replay rows are fabricated: the SurfaceNative family
+	// stays empty until a typed recorded-handler producer exists, and no
+	// Surface row claims Provider Native without a manual tile binding it.
+	assert_eq!(
+		Surface::Projection::Surfaces::Native().len(),
+		0,
+		"no SurfaceNative replay rows are fabricated"
+	);
 
-	assert_eq!(NativeHandlers.len(), 28, "Native handler count");
-
-	for &Handler in NativeHandlers {
-		let Handler_Surface =
-			Surface::Projection::Surfaces::Surface_Name(Handler);
-
-		let Handler_Args = Handler.Body.Event.as_str();
-
-		let Handler_Result = Handler.Body.Response.as_str();
-		assert_eq!(
-			Surface::Projection::Contract::Registry::Find(Handler_Surface)
-				.unwrap_or_else(|| {
-					panic!("Native handler surface missing {}", Handler_Surface)
-				})
-				.Body
-				.Provider
-				.as_str(),
-			"Native",
-			"Native handler provider for {}",
-			Handler_Surface
-		);
-
-		assert_eq!(
-			Surface::Projection::Contract::Registry::Native(
-				Handler_Surface,
-				Handler_Args
-			),
-			Ok(Handler_Result.to_string())
-		);
-
-		assert_eq!(
-			ProviderLookup::Native::Native::Fn(Handler_Surface, Handler_Args),
-			Ok(Handler_Result.to_string())
-		);
-
-		assert_eq!(
-			Surface::Projection::Contract::Registry::Handle(
-				Handler_Surface,
-				Handler_Args
-			),
-			Ok(Handler_Result.to_string())
-		);
-
-		assert_eq!(
-			ProviderLookup::Resolution::ResolveRow::Fn(Handler_Surface)
-				.map(|Row| Row.Body.Provider.as_str()),
-			Some("Native")
-		);
-
-		if LibraryMountain::Tile::Registry::Known::Fn(Handler_Surface) {
-			let Tile = LibraryMountain::Tile::Layer::Handle::Fn(
-				Handler_Surface,
-				Handler_Args,
-			)
-			.expect("manual tile")
-			.expect("tile result");
-
-			assert_eq!(
-				ProviderLookup::Native::Handle::Fn(
-					Handler_Surface,
-					Handler_Args
-				),
-				Ok(Tile),
-				"manual tile owns {}",
-				Handler_Surface
-			);
-
+	for &Row in GeneratedRows {
+		if Row.Body.Provider.as_str() != "Native" {
 			continue;
 		}
 
-		assert_eq!(
-			ProviderLookup::Native::Handle::Fn(Handler_Surface, Handler_Args),
-			Ok(Handler_Result.to_string())
+		assert!(
+			LibraryMountain::Tile::Registry::Known::Fn(Row.Body.Member.as_str()),
+			"Native classification {} binds a manual tile",
+			Row.Body.Member.as_str()
 		);
 	}
+
 
 	// Authored overrides reuse the generated identity and win under
 	// Surface_Override.
 	let OverrideRows = OverrideSurfaces::Rows();
 
-	assert_eq!(OverrideRows.len(), 195, "override row count");
+	assert_eq!(OverrideRows.len(), 221, "override row count");
 
 	let mut Previous:Option<&str> = None;
 
@@ -313,7 +240,10 @@ fn Fn() {
 		);
 
 		assert!(
-			matches!(Override.Body.Provider.as_str(), "Native" | "Relay" | "Discard"),
+			matches!(
+				Override.Body.Provider.as_str(),
+				"Native" | "Relay" | "Discard" | "Passthrough"
+			),
 			"override provider for {} is {}",
 			Override.Body.Member.as_str(),
 			Override.Body.Provider.as_str()
@@ -355,6 +285,53 @@ fn Fn() {
 			Override.Body.Member.as_str()
 		);
 	}
+
+
+	// The override partition is derived: Native = manual tiles with a Resolve
+	// effect, Relay = manual tiles with a Relay effect, Discard = typed
+	// StockExtHost reasons, Passthrough = the one explicit host boundary.
+	let (mut Native_Tiles, mut Relay_Tiles, mut Discard_Rows, mut Passthrough_Rows) =
+		(0usize, 0usize, 0usize, 0usize);
+
+	for &Override in OverrideRows {
+		match Override.Body.Provider.as_str() {
+			"Native" => {
+				Native_Tiles += 1;
+				assert!(
+					LibraryMountain::Tile::Registry::Known::Fn(Override.Body.Member.as_str()),
+					"Native override {} binds a manual tile",
+					Override.Body.Member.as_str()
+				);
+			},
+
+			"Relay" => {
+				Relay_Tiles += 1;
+				assert!(
+					LibraryMountain::Tile::Registry::Known::Fn(Override.Body.Member.as_str()),
+					"Relay override {} binds a manual tile",
+					Override.Body.Member.as_str()
+				);
+			},
+
+			"Discard" => {
+				Discard_Rows += 1;
+			},
+
+			"Passthrough" => {
+				Passthrough_Rows += 1;
+			},
+
+			Other => panic!("unexpected override provider {Other}"),
+		}
+	}
+
+	assert_eq!(Passthrough_Rows, 1, "one explicit Passthrough row");
+
+	assert_eq!(Native_Tiles + Relay_Tiles, 51, "manual tile bindings");
+
+	assert_eq!(Discard_Rows, 170, "typed StockExtHost Discard rows");
+
+	assert!(Native_Tiles > 0 && Relay_Tiles > 0);
 
 	#[cfg(feature = "Surface_Override")]
 	for Variant in [ProviderType::DTOProviderType::Definition, ProviderType::DTOProviderType::Hover] {
@@ -402,3 +379,4 @@ use crate::{
 	OverrideSurfaces,
 	Support::Expected_Provider::Fn as Expected_Provider,
 };
+

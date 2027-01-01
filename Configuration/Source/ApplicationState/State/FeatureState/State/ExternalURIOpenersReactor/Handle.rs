@@ -54,7 +54,7 @@ impl Handle {
 	/// Creates a handle whose snapshot is an empty opener mirror.
 	///
 	/// Does not spawn a task, so it is safe to call outside a Tokio runtime
-	/// (for example from `FeatureState::State::Struct::default()` in
+	/// (for example from `FeatureState::State::FeatureStateStateRow::default()` in
 	/// synchronous tests). The actor starts lazily on the first async write.
 	pub fn new() -> Self {
 		Self {

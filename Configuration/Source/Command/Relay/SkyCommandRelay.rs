@@ -4,7 +4,7 @@
 //!
 //! - `Struct` holds the application handle used to resolve the `main` webview
 //!   per call; `Struct::New(ApplicationHandle)` builds it.
-//! - `Struct` implements `CommandRelay::Trait`: resolves the `main` webview
+//! - `Struct` implements `CommandRelay::RelayCommandRelay`: resolves the `main` webview
 //!   window per call and emits `sky://command/execute` with `{ args, id }` for
 //!   `Execute`, or `{ RequestIdentifier, Payload: { args, id } }` for
 //!   `ExecuteAwait` through
@@ -20,7 +20,7 @@
 /// Relay constructor.
 pub mod New;
 
-/// `CommandRelay::Trait` implementation.
+/// `CommandRelay::RelayCommandRelay` implementation.
 pub mod ImplCommandRelay;
 
 /// Relay for a composition that carries a Sky workbench.

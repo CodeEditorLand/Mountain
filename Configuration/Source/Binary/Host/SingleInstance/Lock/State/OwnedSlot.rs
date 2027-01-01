@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> &'static Mutex<Option<Owned::Struct>>`: returns the
+//! - `Fn() -> &'static Mutex<Option<Owned::StateOwned>>`: returns the
 //!   owned-lockfile slot, initializing it on first use.
 //!
 //! ## Limits

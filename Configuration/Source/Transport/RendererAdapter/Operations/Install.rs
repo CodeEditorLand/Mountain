@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Transport:Arc<dyn RendererTransport::Trait>)`: installs `Transport` as
+//! - `Fn(Transport:Arc<dyn RendererTransport::ContractRendererTransport>)`: installs `Transport` as
 //!   the active renderer transport.
 //!
 //! ## Limits

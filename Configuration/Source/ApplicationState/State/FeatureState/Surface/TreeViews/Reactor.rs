@@ -4,7 +4,7 @@
 //!
 //! - `Command::Command`: the typed write commands accepted by the tree views
 //!   actor. `AddOrUpdate`, `Remove`, `Clear` and `SetVisible` mirror the
-//!   methods of the same name on `TreeViews::Struct`; `Update` carries a
+//!   methods of the same name on `TreeViews::SurfaceTreeViews`; `Update` carries a
 //!   caller-supplied mutation that mirrors `BBTreeMap::update` (runs only on an
 //!   existing entry). Every command carries a one-shot reply that completes
 //!   after the new snapshot has been published.

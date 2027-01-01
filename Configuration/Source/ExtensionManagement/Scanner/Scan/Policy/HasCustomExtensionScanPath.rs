@@ -44,7 +44,7 @@ pub(crate) fn Fn() -> bool {
 
 	Detect(
 		Overrides.ExtensionsDir.is_some(),
-		Overrides.ExtensionDevelopmentPath.is_some(),
+		!Overrides.ExtensionDevelopmentPath.is_empty(),
 		Hosted::Environment::Read::String(
 			ExtensionScan::Environment::LodgeEnvKey::Const,
 		)

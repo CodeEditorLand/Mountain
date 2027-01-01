@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(Explicit: Vec<PathBuf>, Workspace: Option<PathBuf>) ->
-//!   Outcome::Struct`: resolves the boot workspace in precedence order: an
+//!   Outcome::CLIParseOutcomeRow`: resolves the boot workspace in precedence order: an
 //!   explicit `--Workspace` file (or a `.code-workspace` path passed through
 //!   `--Folder`), explicit `--Folder` values, `Open` env entries
 //!   (platform-separated; `.code-workspace` files enter workspace mode,

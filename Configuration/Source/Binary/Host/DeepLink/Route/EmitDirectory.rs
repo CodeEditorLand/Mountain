@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(<AppHandle>, <ApplicationState>, <Path>) -> Result<(), String>`:
-//!   builds a `WorkSpaceFolderStateDTO::Struct` for the directory and replaces
+//!   builds a `WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType` for the directory and replaces
 //!   the workspace folder set through `UpdateWorkSpaceFoldersAndBroadcast::Fn`.
 //!   Under `ReactorWorkspaceState` it is an `async fn` because that broadcast
 //!   awaits the workspace reactor write; the default mode signature is

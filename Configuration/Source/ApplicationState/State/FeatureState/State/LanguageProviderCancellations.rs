@@ -15,7 +15,7 @@
 //!   asynchronous typed writes (`Register`, `Take`).
 //! - `Default` never spawns a task: the handle starts with an empty snapshot
 //!   and lazily starts its actor on the first async write, so
-//!   `FeatureState::State::Struct::default()` stays valid outside a Tokio
+//!   `FeatureState::State::FeatureStateStateRow::default()` stays valid outside a Tokio
 //!   runtime.
 //!
 //! ## Limits

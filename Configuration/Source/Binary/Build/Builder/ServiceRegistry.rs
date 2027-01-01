@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `LocalService::Struct`: registered service record with name, HTTP port,
+//! - `LocalService::ServiceRegistryLocalService`: registered service record with name, HTTP port,
 //!   optional TLS port, TLS flag and optional health-check path;
 //!   `LocalService::GetPort::Fn()` returns the TLS port or `port + 1000` when
 //!   TLS is enabled.
-//! - `ServiceRegistry::Struct`: thread-safe `Arc<BBTreeMap<...>>` map with
+//! - `ServiceRegistry::ServiceRegistryServiceRegistry`: thread-safe `Arc<BBTreeMap<...>>` map with
 //!   optional certificate manager; `ServiceRegistry::new::Fn`,
 //!   `ServiceRegistry::RegisterWithOptions::Fn`, `ServiceRegistry::lookup::Fn`,
 //!   `ServiceRegistry::AllServices::Fn`, `ServiceRegistry::HealthCheck::Fn`,

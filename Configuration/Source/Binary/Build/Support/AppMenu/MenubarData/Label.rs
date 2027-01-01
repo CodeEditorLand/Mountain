@@ -6,6 +6,11 @@
 //!   (`vs/base/common/labels.ts:418-424`): on macOS removes `(&&X)` and `&&` and
 //!   keeps `&`; on Windows/Linux turns `&&` into `&` and `&` into `&&` (the
 //!   native mnemonic escape).
+//! - `Mnemonic_Mode(Mode, Label)` applies one explicit `MnemonicMode`;
+//!   `Mnemonic` uses the running platform's mode (`Strip` on macOS, `Escape`
+//!   elsewhere). `MnemonicMode::Literal` keeps upstream's `IMenubarNativeMenuItem`
+//!   labels verbatim (`Hide Land`, `Quit Land`, `Bring All to Front`): upstream
+//!   localizes them without a mnemonic marker, so no escape rewrites their text.
 //! - `Menu(Label, Binding) -> (String, Option<String>)`: formats one menu item
 //!   label and its native accelerator: a native binding with a translatable
 //!   accelerator keeps the label and returns the accelerator; otherwise the
@@ -22,11 +27,40 @@
 
 /// Applies upstream `mnemonicMenuLabel` for the running platform.
 pub fn Mnemonic(Label:&str) -> String {
-	match cfg!(target_os = "macos") {
-		true => Strip_Mnemonics(Label),
-
-		false => Escape_Mnemonics(Label),
+	#[cfg(target_os = "macos")]
+	{
+		Strip_Mnemonics(Label)
 	}
+
+	#[cfg(not(target_os = "macos"))]
+	{
+		Escape_Mnemonics(Label)
+	}
+}
+
+/// Applies upstream `mnemonicMenuLabel` in one mnemonic mode.
+pub fn Mnemonic_Mode(Mode:MnemonicMode, Label:&str) -> String {
+	match Mode {
+		MnemonicMode::Escape => Escape_Mnemonics(Label),
+
+		MnemonicMode::Strip => Strip_Mnemonics(Label),
+
+		MnemonicMode::Literal => Label.to_owned(),
+	}
+}
+
+/// One mnemonic formatting choice: strip (macOS), escape (Windows/Linux) or
+/// literal (the upstream native item labels without a mnemonic marker).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum MnemonicMode {
+	/// Remove macOS mnemonics.
+	Strip,
+
+	/// Turn `&` into the Windows/Linux mnemonic escape.
+	Escape,
+
+	/// Keep a label verbatim.
+	Literal,
 }
 
 /// Formats one menu item label and its native accelerator.

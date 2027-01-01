@@ -2,10 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Arc<ApplicationState>, Option<&Arc<dyn CommandRelay::Trait>>)`:
+//! - `Fn(&Arc<ApplicationState>, Option<&Arc<dyn CommandRelay::RelayCommandRelay>>)`:
 //!   inserts every workbench-internal `_workbench.*` command id whose generated
 //!   dispatch row is `Relay` (handler key `Relay`) into the command registry as
-//!   `CommandHandler::Enum::Relay`.
+//!   `CommandHandler::TypesCommandHandler::Relay`.
 //! - `MUST` register nothing when `Relay` is `None`: absence stays absence.
 //!
 //! ## Reactor mode

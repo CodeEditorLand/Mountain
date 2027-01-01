@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<LockPath>) -> Result<Record::Struct, ReadFailure::Enum>`: reads and
+//! - `Fn(<LockPath>) -> Result<Record::LockRecordRow, ReadFailure::LockReadFailure>`: reads and
 //!   parses the JSON record; `NotFound` maps to `Missing`, any other read error
 //!   or parse failure maps to `Malformed`.
 //!

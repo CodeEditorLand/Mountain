@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<ApplicationHandle>) -> ResolvedNode::Struct`: probes in order
+//! - `Fn(<ApplicationHandle>) -> ResolvedNode::ContractResolvedNode`: probes in order
 //!   `TryOverride`, `TryShipped`, `TryFnm`, `TryVolta`, `TryAsdf`, `TryNvm`,
 //!   `TryHomebrew` and returns the first `Some`.
 //! - Refuses an unresolved chain by returning bare `node` with
-//!   `NodeSource::Enum::Path` and logging the fallback (mechanism: fallthrough
+//!   `NodeSource::ContractNodeSource::Path` and logging the fallback (mechanism: fallthrough
 //!   after the `match` arms).
 //!
 //! ## Limits

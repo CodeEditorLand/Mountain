@@ -6,7 +6,7 @@
 //!   `Spawns_Grove::Fn`, `Extension_Host_Available::Fn`, `Uses_gRPC_Renderer::Fn`,
 //!   `Uses_Vine_Server::Fn`, `Uses_Shims::Fn`, `Uses_Localhost::Fn`,
 //!   `Opens_Window::Fn` and `Uses_Channel_Server::Fn`: pure predicates over
-//!   `Route::Record::Struct`. They are the runtime adapters for the unified
+//!   `Route::Record::RouteRecordRow`. They are the runtime adapters for the unified
 //!   `FeatureCore` capabilities. `Extension_Host_Available` is true for
 //!   all extension hosts including `GroveWASM`, which now launches the
 //!   Grove WASM extension host via the `ExtensionHostGrove` feature. `Spawns_Grove` is true for `GroveWASM` routes.

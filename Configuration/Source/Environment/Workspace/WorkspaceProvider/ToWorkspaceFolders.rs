@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<ConfiguredFolders>, <WorkspaceConfigFile>) -> Vec<Folder::Struct>`:
+//! - `Fn(<ConfiguredFolders>, <WorkspaceConfigFile>) -> Vec<Folder::ToWorkspaceFoldersFolder>`:
 //!   adapts VS Code `toWorkspaceFolders`
 //!   (`vs/platform/workspaces/common/workspaces.ts:198-234`).
 //! - Entries shaped `{ "path": <string>, "name"?: <string> }` resolve `path`

@@ -1,6 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extension::ExtensionInstall::Signature_Error_Message: map signature InstallError variants to actionable IPC error strings
 
-/// Formats a signature-verification `InstallError::Enum` as the `Err(String)`
+/// Formats a signature-verification `InstallError::ContractInstallError` as the `Err(String)`
 /// the `extensions:install` handler returns.
 ///
 /// Every signature variant keeps its `Display` detail and adds an actionable

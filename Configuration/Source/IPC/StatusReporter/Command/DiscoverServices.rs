@@ -5,7 +5,7 @@
 //! - `mountain_discover_services(app_handle) ->` `Result<Vec<ServiceInfo>,
 //!   String>`: hands the `Reporter` in app state to
 //!   `Reporter::Discover::Service::Fn` and returns the measured
-//!   `ServiceInfo::Struct` list.
+//!   `ServiceInfo::HealthServiceInfoRow` list.
 //! - Refuses when `Reporter` is absent from app state (mechanism: `match` on
 //!   `try_state` returns `Err("StatusReporter not found in application
 //!   state")`).

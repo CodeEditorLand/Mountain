@@ -34,26 +34,56 @@
 //!   (`https://api.<host>`, `.../graphql`), otherwise enterprise
 //!   (`https://<host>/api/v3`, `https://<host>/api/graphql`).
 //! - `MUST` serialize failures in the upstream GitHub wire error shape
-//!   (`request`, `timeout` with `requestDispatched`, `cancelled`) so the stock
-//!   renderer provider deserializes them unchanged.
+//!   (`request` with optional status code, status text, GraphQL errors and
+//!   response metadata, `timeout` with `requestDispatched`, `rateLimit` with
+//!   `retryAfterMs`, `cancelled`) so the stock renderer provider
+//!   deserializes them unchanged.
 //! - `MUST` reuse the shared outbound HTTP client
-//!   (`ExtensionManagement::Gallery::Transport::Client`); no second client.
+//!   (`ExtensionManagement::Gallery::Transport::Client`); a `redirect: 'manual'`
+//!   request uses that owner's `NoRedirect` client, built from the same shared
+//!   builder configuration.
+//! - `MUST` answer a `redirect: 'manual'` request without following the
+//!   redirect: when the response is one of 301/302/307/308 its text slot is the
+//!   validated `Location` target (an https URL without credentials), a missing
+//!   `Location` or invalid target is a `malformedResponse` error and a
+//!   non-https or credentialed target is an `authorization` error. A GraphQL
+//!   request never accepts `manual` and only accepts the `application/json`
+//!   content type (mechanism: the target guard in `Execute`).
+//! - `MUST` answer a raw-content download with the upstream 1 MiB byte limit:
+//!   a larger body is a `responseTooLarge` error instead of a truncated or
+//!   complete body (mechanism: `BoundedBody`).
+//! - `MUST` decode a GraphQL response `errors` array: a non-empty array
+//!   answers a `request` error carrying the `graphQLErrors`, the status code
+//!   and the response metadata, with the kind chosen like the stock
+//!   `getGraphQLErrorKind` (mechanism: `GraphQLErrorsOf`/`GraphQLErrorKind`).
+//! - `MUST` answer the upstream `{ type: 'rateLimit', retryAfterMs }` tuple
+//!   when the server-directed cooldown (`Retry-After` or an exhausted
+//!   `x-ratelimit-remaining: 0` with `x-ratelimit-reset`) cannot fit the
+//!   remaining caller deadline budget (mechanism: `RateLimitCooldown`).
 //!
 //! ## Limits
 //!
 //! - Leases and pending cancellation flags are process-wide; there is no
 //!   per-connection isolation because Mountain has no shared-process connection
 //!   context. A lease is keyed by the caller's `clientId`.
-//! - Manual redirects (`redirect: 'manual'`), request priority/cache/retry
-//!   policy, and server-side GraphQL error decoding are not modelled; a manual
-//!   redirect answers a typed `validation` error and the others are ignored.
-//! - Raw-content downloads are GET-only and read the response text without the
-//!   upstream byte cap; cancellation is checked before dispatch and after the
-//!   response arrives, not mid-request.
+//! - Request `options.priority`/`options.noCache` and the `policy` fields
+//!   (`retry`, `credential`, `sensitive`, `rateLimitResource`) are validated
+//!   against the upstream closed values and otherwise ignored: the host has no
+//!   request scheduler, no in-flight coalescing queue and no ETag response
+//!   cache, and it never retries a request (`PolicyValidate`).
 //! - `missionControl` and `connectors` endpoints are not configured; a request
 //!   for them answers a typed `validation` error.
+//! - Cancellation is checked before dispatch and after the response arrives,
+//!   not mid-request.
 //! - `GetTokenWire` answers `null` when the session is absent instead of
-//!   prompting; the credential broker never opens an interactive flow.
+//!   prompting; the credential broker never opens an interactive flow, and a
+//!   lease keeps the token resolved at acquisition time (no token refresh).
+//! - Lease events (`onDidInvalidate`, `onDidChangeCredentials`) are not pushed:
+//!   the Mountain channel dispatcher has no server-to-renderer event channel
+//!   for these wires.
+//! - A non-ok REST response answers the success tuple with its status and body;
+//!   the stock renderer rejects an unexpected status itself instead of the host
+//!   throwing a `request` error with status code and body.
 
 /// One stored GitHub client lease.
 #[derive(Clone)]
@@ -131,6 +161,15 @@ struct Ship {
 	OmitBody:bool,
 
 	ApiBase:Option<String>,
+
+	/// Whether the shared client follows redirects for this request.
+	FollowRedirects:bool,
+
+	/// The upstream raw-content byte limit, when the response is size capped.
+	MaxBytes:Option<u64>,
+
+	/// Whether the response is a GraphQL document whose `errors` array is decoded.
+	GraphQL:bool,
 }
 
 /// The process-wide GitHub service state.
@@ -175,6 +214,293 @@ fn TimeoutResponse(RequestDispatched:bool) -> Value {
 		{ "type": "error", "error": { "type": "timeout", "requestDispatched": RequestDispatched } },
 		null
 	])
+}
+
+/// Formats the upstream serialized rate-limit response tuple.
+fn RateLimitResponse(RetryAfterMs:f64) -> Value {
+	json!([
+		{ "type": "error", "error": { "type": "rateLimit", "retryAfterMs": RetryAfterMs } },
+		null
+	])
+}
+
+/// The upstream byte limit for one raw-content download (1 MiB).
+const RawContentByteLimit:u64 = 1024 * 1024;
+
+/// The closed upstream GraphQL request priority values.
+const PRIORITIES:&[&str] = &[
+	"mutationReconciliation",
+	"mutation",
+	"interactive",
+	"mergeGate",
+	"visible",
+	"background",
+	"enrichment",
+];
+
+/// Formats one `request` error tuple carrying a status code, status text,
+/// GraphQL error list and response metadata when present.
+fn RequestFailureResponse(
+	Message:&str,
+
+	Kind:&str,
+
+	StatusCode:Option<u16>,
+
+	StatusText:Option<&str>,
+
+	GraphQLErrors:Option<&Value>,
+
+	ResponseMetadata:Option<&Value>,
+) -> Value {
+	let mut Error = serde_json::Map::new();
+
+	Error.insert(String::from("type"), json!("request"));
+
+	Error.insert(String::from("message"), json!(Message));
+
+	Error.insert(String::from("kind"), json!(Kind));
+
+	if let Some(StatusCode) = StatusCode {
+		Error.insert(String::from("statusCode"), json!(StatusCode));
+	}
+
+	if let Some(StatusText) = StatusText {
+		Error.insert(String::from("statusText"), json!(StatusText));
+	}
+
+	if let Some(GraphQLErrors) = GraphQLErrors {
+		Error.insert(String::from("graphQLErrors"), GraphQLErrors.clone());
+	}
+
+	if let Some(ResponseMetadata) = ResponseMetadata {
+		Error.insert(
+			String::from("responseMetadata"),
+			ResponseMetadata.clone(),
+		);
+	}
+
+	json!([{ "type": "error", "error": Value::Object(Error) }, null])
+}
+
+/// Chooses the request error kind of a GraphQL error list like the stock
+/// `getGraphQLErrorKind`: rate-limit types, authorization types, not-found
+/// types, validation types and schema codes map to their kinds, else `server`.
+fn GraphQLErrorKind(Errors:&[Value]) -> &'static str {
+	let Types:Vec<String> = Errors
+		.iter()
+		.filter_map(|Each| FieldText(Each, "type"))
+		.map(|Each| Each.to_ascii_uppercase())
+		.collect();
+
+	let Codes:Vec<String> = Errors
+		.iter()
+		.filter_map(|Each| {
+			Each
+				.get("extensions")
+				.and_then(|Extensions| FieldText(Extensions, "code"))
+		})
+		.map(|Each| Each.to_ascii_uppercase())
+		.collect();
+
+	let Has = |Wanted:&str| Types.iter().any(|Each| Each == Wanted);
+
+	if Has("RATE_LIMIT") || Has("RATE_LIMITED") {
+		return "rateLimit";
+	}
+
+	if Has("FORBIDDEN") || Has("UNAUTHORIZED") {
+		return "authorization";
+	}
+
+	if Types.iter().any(|Each| Each.contains("NOT_FOUND")) {
+		return "notFound";
+	}
+
+	if Types.iter().any(|Each| Each.contains("VALIDATION")) {
+		return "schema";
+	}
+
+	if Codes.iter().any(|Each| {
+		matches!(
+			Each.as_str(),
+			"UNDEFINEDFIELD" | "ARGUMENTNOTACCEPTED" | "VARIABLEMISMATCH"
+		)
+	}) {
+		return "schema";
+	}
+
+	"server"
+}
+
+/// Reads the non-empty `errors` array of a GraphQL response body, with the
+/// upstream `GitHub GraphQL request failed: ...` message and the chosen kind.
+fn GraphQLErrorsOf(Body:&str) -> Option<(String, &'static str, Value)> {
+	let Ok(Parsed) = serde_json::from_str::<Value>(Body) else {
+		return None;
+	};
+
+	let Errors:Vec<Value> = Parsed
+		.get("errors")?
+		.as_array()?
+		.iter()
+		.filter(|Each| Each.is_object())
+		.cloned()
+		.collect();
+
+	if Errors.is_empty() {
+		return None;
+	}
+
+	let Summary = Errors
+		.iter()
+		.map(|Each| {
+			FieldText(Each, "message")
+				.or_else(|| FieldText(Each, "type"))
+				.unwrap_or("unknown error")
+		})
+		.collect::<Vec<&str>>()
+		.join("; ");
+
+	Some((
+		format!("GitHub GraphQL request failed: {Summary}"),
+		GraphQLErrorKind(&Errors),
+		Value::Array(Errors),
+	))
+}
+
+/// Validates the request `options` and `policy` fields against the upstream
+/// closed values; the host has no scheduler, cache or retry, so nothing else
+/// depends on them.
+fn PolicyValidate(Request:&Value) -> Result<(), GatewayError> {
+	let Invalid = |Message:String| GatewayError {
+		Message,
+
+		Kind:"validation",
+	};
+
+	if let Some(Options) = Request.get("options").filter(|Each| !Each.is_null()) {
+		if let Some(Priority) = FieldText(Options, "priority") {
+			if !PRIORITIES.contains(&Priority) {
+				return Err(Invalid(String::from(
+					"GitHub request priority is not a supported scheduling lane",
+				)));
+			}
+		}
+	}
+
+	if let Some(Policy) = Request.get("policy").filter(|Each| !Each.is_null()) {
+		if let Some(Retry) = Policy.get("retry") {
+			if Retry != &json!(false) && !Retry.is_null() {
+				return Err(Invalid(String::from(
+					"GitHub request retry policy only accepts false",
+				)));
+			}
+		}
+
+		if let Some(Resource) = Policy.get("rateLimitResource").filter(|Each| !Each.is_null()) {
+			if Resource != &json!("agents:sandbox") {
+				return Err(Invalid(String::from(
+					"GitHub request rate-limit resource is not supported",
+				)));
+			}
+		}
+	}
+
+	Ok(())
+}
+
+/// Resolves one `redirect: 'manual'` Location header against the request URL;
+/// a missing header or an invalid target is `malformedResponse`, a non-https or
+/// credentialed target is `authorization`.
+fn ManualRedirectTarget(Location:Option<&str>, RequestUrl:&str) -> Result<String, (String, &'static str)> {
+	let Some(Location) = Location.filter(|Each| !Each.trim().is_empty()) else {
+		return Err((
+			String::from("GitHub API redirect was missing a Location header"),
+			"malformedResponse",
+		));
+	};
+
+	let Base = Url::parse(RequestUrl).map_err(|_| {
+		(
+			String::from("GitHub API redirect used an invalid target"),
+			"malformedResponse",
+		)
+	})?;
+
+	let Target = Url::parse(Location)
+		.or_else(|_| Base.join(Location))
+		.map_err(|_| {
+			(
+				String::from("GitHub API redirect used an invalid target"),
+				"malformedResponse",
+			)
+		})?;
+
+	if Target.scheme() != "https"
+		|| !Target.username().is_empty()
+		|| Target.password().is_some()
+	{
+		return Err((
+			String::from("GitHub API redirect used an unsafe target"),
+			"authorization",
+		));
+	}
+
+	Ok(Target.to_string())
+}
+
+/// Reads a response body up to `Maximum` bytes; a larger body is reported as
+/// `None` so the caller answers `responseTooLarge` instead of a truncated body.
+async fn BoundedBody(Response:reqwest::Response, Maximum:u64) -> Result<Option<String>, String> {
+	let mut Buffer:Vec<u8> = Vec::new();
+
+	let mut Response = Response;
+
+	loop {
+		match Response.chunk().await {
+			Ok(Some(Chunk)) => {
+				if Buffer.len() as u64 + Chunk.len() as u64 > Maximum {
+					return Ok(None);
+				}
+
+				Buffer.extend_from_slice(&Chunk);
+			},
+
+			Ok(None) => break,
+
+			Err(Error) => return Err(Error.to_string()),
+		}
+	}
+
+	String::from_utf8(Buffer)
+		.map(Some)
+		.map_err(|_| String::from("GitHub response body is not valid UTF-8"))
+}
+
+/// Computes the server-directed cooldown in milliseconds from the rate-limit
+/// headers, when the response names one: `Retry-After` seconds, or an exhausted
+/// `x-ratelimit-remaining: 0` with the `x-ratelimit-reset` epoch second.
+fn RateLimitCooldown(RetryAfterSeconds:Option<u64>, Remaining:Option<&str>, Reset:Option<&str>, NowMs:f64) -> Option<f64> {
+	if let Some(Seconds) = RetryAfterSeconds {
+		return Some(Seconds as f64 * 1000.0);
+	}
+
+	if Remaining.map(|Each| Each.trim()) == Some("0") {
+		let ResetSeconds = Reset?.trim().parse::<f64>().ok()?;
+
+		return Some((ResetSeconds * 1000.0 - NowMs).max(0.0));
+	}
+
+	None
+}
+
+/// The current Unix time in milliseconds.
+fn NowMilliseconds() -> f64 {
+	std::time::SystemTime::now()
+		.duration_since(std::time::UNIX_EPOCH)
+		.map(|Each| Each.as_millis() as f64)
+		.unwrap_or(0.0)
 }
 
 /// Returns the string field `Key` of a JSON object, when present and a string.
@@ -729,11 +1055,10 @@ async fn Execute(
 
 	let ResponseBody = FieldText(Request, "responseBody");
 
-	if FieldText(Request, "redirect") == Some("manual") {
-		return RequestErrorResponse(
-			"GitHub manual redirects are not supported by the Land host",
-			"validation",
-		);
+	let Manual = FieldText(Request, "redirect") == Some("manual");
+
+	if let Err(Error) = PolicyValidate(Request) {
+		return ErrorResponse(&Error);
 	}
 
 	let Deadline = Request
@@ -743,7 +1068,7 @@ async fn Execute(
 
 	match Target {
 		"rawContent" => {
-			if Method != "GET" || ResponseBody != Some("text") {
+			if Method != "GET" || ResponseBody != Some("text") || Manual {
 				return RequestErrorResponse(
 					"GitHub raw content only supports text downloads",
 					"validation",
@@ -788,6 +1113,12 @@ async fn Execute(
 					OmitBody:false,
 
 					ApiBase:None,
+
+					FollowRedirects:true,
+
+					MaxBytes:Some(RawContentByteLimit),
+
+					GraphQL:false,
 				},
 				Flag,
 			)
@@ -795,8 +1126,13 @@ async fn Execute(
 		},
 
 		"graphql" => {
+			let AcceptInvalid = FieldText(Request, "accept")
+				.is_some_and(|Each| Each != "application/json");
+
 			if Method != "POST"
 				|| Path != "/"
+				|| Manual
+				|| AcceptInvalid
 				|| (ResponseBody.is_some() && ResponseBody != Some("json"))
 				|| BodyText.map(str::is_empty).unwrap_or(true)
 			{
@@ -830,6 +1166,12 @@ async fn Execute(
 					OmitBody:false,
 
 					ApiBase:None,
+
+					FollowRedirects:true,
+
+					MaxBytes:None,
+
+					GraphQL:true,
 				},
 				Flag,
 			)
@@ -876,9 +1218,15 @@ async fn Execute(
 
 					Deadline,
 
-					OmitBody:ResponseBody == Some("none"),
+					OmitBody:ResponseBody == Some("none") || Manual,
 
 					ApiBase:Some(Lease.ApiBaseUri.clone()),
+
+					FollowRedirects:!Manual,
+
+					MaxBytes:None,
+
+					GraphQL:false,
 				},
 				Flag,
 			)
@@ -920,6 +1268,18 @@ async fn RootSend(Settings:Ship, Flag:&Arc<AtomicBool>) -> Value {
 		.and_then(|Each| Each.to_str().ok())
 		.and_then(|Each| Each.trim().parse::<u64>().ok());
 
+	let Remaining = Response
+		.headers()
+		.get("x-ratelimit-remaining")
+		.and_then(|Each| Each.to_str().ok())
+		.map(str::to_string);
+
+	let Reset = Response
+		.headers()
+		.get("x-ratelimit-reset")
+		.and_then(|Each| Each.to_str().ok())
+		.map(str::to_string);
+
 	let NextPath = Settings.ApiBase.as_deref().map(|Base| {
 		NextPagePath(
 			Base,
@@ -933,18 +1293,116 @@ async fn RootSend(Settings:Ship, Flag:&Arc<AtomicBool>) -> Value {
 		)
 	});
 
+	let Now = NowMilliseconds();
+
+	if !Settings.FollowRedirects && matches!(Status, 301 | 302 | 307 | 308) {
+		let Location = Response
+			.headers()
+			.get(reqwest::header::LOCATION)
+			.and_then(|Each| Each.to_str().ok())
+			.map(str::to_string);
+
+		return match ManualRedirectTarget(Location.as_deref(), &Settings.Url) {
+			Ok(Target) => {
+				if Flag.load(Ordering::Relaxed) {
+					return CancelledResponse();
+				}
+
+				let mut Success = serde_json::Map::new();
+
+				Success.insert(String::from("type"), json!("success"));
+
+				Success.insert(String::from("status"), json!(Status));
+
+				json!([Value::Object(Success), json!(Target)])
+			},
+
+			Err((Message, Kind)) => RequestFailureResponse(
+				&Message,
+				Kind,
+				Some(Status),
+				None,
+				None,
+				None,
+			),
+		};
+	}
+
 	let Body = match Settings.OmitBody {
 		true => None,
 
-		false => match Response.text().await {
-			Ok(Text) => Some(Text),
+		false => match Settings.MaxBytes {
+			Some(Maximum) => match BoundedBody(Response, Maximum).await {
+				Ok(Some(Text)) => Some(Text),
 
-			Err(Error) => return RequestErrorResponse(&Error.to_string(), "network"),
+				Ok(None) => {
+					return RequestFailureResponse(
+						"GitHub repository file exceeded its byte limit.",
+						"responseTooLarge",
+						None,
+						None,
+						None,
+						None,
+					);
+				},
+
+				Err(Message) => return RequestErrorResponse(&Message, "network"),
+			},
+
+			None => match Response.text().await {
+				Ok(Text) => Some(Text),
+
+				Err(Error) => return RequestErrorResponse(&Error.to_string(), "network"),
+			},
 		},
 	};
 
 	if Flag.load(Ordering::Relaxed) {
 		return CancelledResponse();
+	}
+
+	let mut ResponseMetadata = serde_json::Map::new();
+
+	if let Some(Each) = &RequestID {
+		ResponseMetadata.insert(String::from("requestId"), json!(Each));
+	}
+
+	if let Some(Each) = &ServerDate {
+		ResponseMetadata.insert(String::from("serverDate"), json!(Each));
+	}
+
+	if let Some(Each) = RetryAfter {
+		ResponseMetadata.insert(String::from("retryAfterSeconds"), json!(Each));
+	}
+
+	if let Some(Body) = &Body {
+		if Settings.GraphQL {
+			if let Some((Message, Kind, Errors)) = GraphQLErrorsOf(Body) {
+				let Metadata = match ResponseMetadata.is_empty() {
+					true => None,
+
+					false => Some(Value::Object(ResponseMetadata.clone())),
+				};
+
+				return RequestFailureResponse(
+					&Message,
+					Kind,
+					Some(Status),
+					None,
+					Some(&Errors),
+					Metadata.as_ref(),
+				);
+			}
+		}
+	}
+
+	if let (Some(Deadline), Some(Cooldown)) = (
+		Settings.Deadline,
+		RateLimitCooldown(RetryAfter, Remaining.as_deref(), Reset.as_deref(), Now),
+	) {
+		if Cooldown > 0.0 && Deadline - Now < Cooldown {
+			return RateLimitResponse(Cooldown);
+		}
 	}
 
 	let mut Metadata = serde_json::Map::new();
@@ -992,8 +1450,12 @@ async fn Ship(Settings:&Ship, Flag:&Arc<AtomicBool>) -> Result<reqwest::Response
 		return Err(CancelledResponse());
 	}
 
-	let Client = crate::ExtensionManagement::Gallery::Transport::Client::Fn()
-		.map_err(|Error| RequestErrorResponse(&Error, "network"))?;
+	let Client = match Settings.FollowRedirects {
+		true => crate::ExtensionManagement::Gallery::Transport::Client::Fn(),
+
+		false => crate::ExtensionManagement::Gallery::Transport::Client::NoRedirect(),
+	}
+	.map_err(|Error| RequestErrorResponse(&Error, "network"))?;
 
 	let Method = match Settings.Method.as_str() {
 		"HEAD" => reqwest::Method::HEAD,
@@ -1222,8 +1684,12 @@ fn NextPagePath(ApiBase:&str, _ResponseUrl:&str, Link:Option<&str>) -> Option<Op
 #[cfg(test)]
 mod Test {
 	use super::{
-		DeriveEndpoints, NextLinkOf, NextPagePath, RawContentUrl, ScopesMatch, ValidRequestID,
+		DeriveEndpoints, GraphQLErrorKind, GraphQLErrorsOf, ManualRedirectTarget, NextLinkOf,
+		NextPagePath, PolicyValidate, RateLimitCooldown, RawContentUrl, ScopesMatch,
+		ValidRequestID,
 	};
+
+	use serde_json::json;
 
 	#[test]
 	fn Endpoints_Follow_The_Enterprise_Rules() {
@@ -1324,6 +1790,147 @@ mod Test {
 		assert!(ScopesMatch(&[String::from("repo")], &[String::from("REPO")]));
 
 		assert!(!ScopesMatch(&[String::from("repo")], &[String::from("gist")]));
+	}
+
+	#[test]
+	fn GraphQL_Errors_Decode_With_The_Stock_Kinds() {
+		assert_eq!(
+			GraphQLErrorKind(&[json!({ "type": "RATE_LIMITED" })]),
+			"rateLimit"
+		);
+
+		assert_eq!(
+			GraphQLErrorKind(&[json!({ "type": "FORBIDDEN" })]),
+			"authorization"
+		);
+
+		assert_eq!(
+			GraphQLErrorKind(&[json!({ "type": "NOT_FOUND" })]),
+			"notFound"
+		);
+
+		assert_eq!(
+			GraphQLErrorKind(&[json!({ "extensions": { "code": "VARIABLEMISMATCH" } })]),
+			"schema"
+		);
+
+		assert_eq!(GraphQLErrorKind(&[json!({ "message": "boom" })]), "server");
+
+		let Body = json!({
+			"data": null,
+			"errors": [{ "message": "first", "type": "FORBIDDEN" }, { "message": "second" }],
+		})
+		.to_string();
+
+		let (Message, Kind, Errors) = GraphQLErrorsOf(&Body).expect("errors decoded");
+
+		assert_eq!(Kind, "authorization");
+
+		assert_eq!(Message, "GitHub GraphQL request failed: first; second");
+
+		assert_eq!(Errors.as_array().map(Vec::len), Some(2));
+
+		assert!(GraphQLErrorsOf(&json!({ "data": { "x": 1 } }).to_string()).is_none());
+
+		assert!(GraphQLErrorsOf("not json").is_none());
+	}
+
+	#[test]
+	fn Request_Policy_Accepts_Only_The_Upstream_Values() {
+		assert!(PolicyValidate(&json!({ "method": "GET", "path": "/" })).is_ok());
+
+		assert!(
+			PolicyValidate(&json!({
+				"options": { "priority": "interactive", "noCache": true },
+				"policy": { "retry": false, "rateLimitResource": "agents:sandbox" },
+			}))
+			.is_ok()
+		);
+
+		assert!(
+			PolicyValidate(&json!({ "options": { "priority": "later" } }))
+				.expect_err("unknown priority")
+				.Kind
+				== "validation"
+		);
+
+		assert!(
+			PolicyValidate(&json!({ "policy": { "retry": true } }))
+				.expect_err("retry true")
+				.Kind
+				== "validation"
+		);
+
+		assert!(
+			PolicyValidate(&json!({ "policy": { "rateLimitResource": "other" } }))
+				.expect_err("unknown resource")
+				.Kind
+				== "validation"
+		);
+	}
+
+	#[test]
+	fn Manual_Redirect_Target_Is_Validated() {
+		let Request = "https://api.github.com/repos/o/r/zipball";
+
+		assert_eq!(
+			ManualRedirectTarget(
+				Some("https://codeload.github.com/o/r/zip/refs/heads/main"),
+				Request
+			),
+			Ok(String::from("https://codeload.github.com/o/r/zip/refs/heads/main"))
+		);
+
+		assert_eq!(
+			ManualRedirectTarget(Some("/repositories/1/zipball"), Request),
+			Ok(String::from("https://api.github.com/repositories/1/zipball"))
+		);
+
+		assert_eq!(
+			ManualRedirectTarget(None, Request).expect_err("missing location").1,
+			"malformedResponse"
+		);
+
+		assert_eq!(
+			ManualRedirectTarget(Some("http://codeload.github.com/x"), Request)
+				.expect_err("plain http")
+				.1,
+			"authorization"
+		);
+
+		assert_eq!(
+			ManualRedirectTarget(Some("https://user:pass@codeload.github.com/x"), Request)
+				.expect_err("credentials")
+				.1,
+			"authorization"
+		);
+
+		assert_eq!(
+			ManualRedirectTarget(Some("https://codeload.github.com/x y"), Request)
+				.expect_err("invalid target")
+				.1,
+			"malformedResponse"
+		);
+	}
+
+	#[test]
+	fn Rate_Limit_Cooldown_Reads_Retry_After_And_Reset() {
+		assert_eq!(
+			RateLimitCooldown(Some(30), None, None, 0.0),
+			Some(30000.0)
+		);
+
+		assert_eq!(
+			RateLimitCooldown(None, Some("0"), Some("2000"), 1_000_000.0),
+			Some(1_000_000.0)
+		);
+
+		assert_eq!(
+			RateLimitCooldown(None, Some("5"), Some("2000"), 1_000_000.0),
+			None
+		);
+
+		assert_eq!(RateLimitCooldown(None, Some("0"), None, 0.0), None);
 	}
 }
 

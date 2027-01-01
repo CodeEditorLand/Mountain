@@ -101,109 +101,22 @@ impl Workspace::Provider::WorkspaceProviderTrait for MountainEnvironment {
 
 	/// Checks if the current workspace is trusted.
 	///
-	/// Hydrates an explicit persisted decision from global storage (key
-	/// `workspace.trust.<workspaceIdentifier>`) before answering, so a
-	/// persisted denial overrides the default trust flag.
+	/// Hydrates an explicit persisted decision through
+	/// `Trust::ApplyWorkspaceTrustBridge` before answering: the stock renderer's
+	/// `content.trust.model.key` list first, then Mountain's
+	/// `workspace.trust.<workspaceIdentifier>` key. A persisted denial overrides
+	/// the default trust flag; a hydrated change also sounds the extension-host
+	/// trust notifications.
 	///
 	/// # Errors
 	///
 	/// Currently never returns `Err`.
 	async fn IsWorkSpaceTrusted(&self) -> Result<bool, Error_Common::ErrorCommon> {
-		let Current = self.ApplicationState.Workspace.GetTrustStatus();
-
-		match LoadPersistedWorkspaceTrust(self).await {
-			Some(Persisted) => {
-				if Persisted != Current {
-					#[cfg(not(feature = "ReactorWorkspaceState"))]
-					self.ApplicationState.Workspace.SetTrustStatus(Persisted);
-
-					#[cfg(feature = "ReactorWorkspaceState")]
-					self.ApplicationState
-						.Workspace
-						.SetTrustStatus(Persisted)
-						.await;
-
-					if Persisted {
-						#[cfg(feature = "ReactorBestEffort")]
-						{
-							crate::IPC::WindServiceHandlers::Shared::Utilities::ReactorNotify::Notify(
-								"cocoon-main",
-
-								&("$onDidGrantWorkspaceTrust".to_string()),
-
-								serde_json::json!({}),
-							);
-						}
-
-						#[cfg(not(feature = "ReactorBestEffort"))]
-						{
-							match Vine::Client::Dispatch::SendNotification::Fn(
-								"cocoon-main".to_string(),
-
-								"$onDidGrantWorkspaceTrust".to_string(),
-
-								serde_json::json!({}),
-							)
-							.await
-							{
-								Ok(()) => {},
-
-								Err(Error) => {
-									crate::dev_log!(
-										"ipc",
-
-										"warn: [SkyEmit] Cocoon notification failed: {:?}",
-
-										Error
-									);
-								},
-							}
-						}
-					}
-
-					#[cfg(feature = "ReactorBestEffort")]
-					{
-						crate::IPC::WindServiceHandlers::Shared::Utilities::ReactorNotify::Notify(
-							"cocoon-main",
-
-							&("$onDidChangeWorkspaceTrustedFolders".to_string()),
-
-							serde_json::json!({ "trusted": Persisted }),
-						);
-					}
-
-					#[cfg(not(feature = "ReactorBestEffort"))]
-					{
-						match Vine::Client::Dispatch::SendNotification::Fn(
-							"cocoon-main".to_string(),
-
-							"$onDidChangeWorkspaceTrustedFolders"
-							.to_string(),
-
-							serde_json::json!({ "trusted": Persisted }),
-						)
-						.await
-						{
-							Ok(()) => {},
-
-							Err(Error) => {
-								crate::dev_log!(
-									"ipc",
-
-									"warn: [SkyEmit] Cocoon notification failed: {:?}",
-
-									Error
-								);
-							},
-						}
-					}
-				}
-
-				Ok(Persisted)
-			},
-
-			None => Ok(Current),
+		if let Some(Persisted) = ApplyWorkspaceTrustBridge(self).await {
+			return Ok(Persisted);
 		}
+
+		Ok(self.ApplicationState.Workspace.GetTrustStatus())
 	}
 
 	/// Prompts the user to trust the current workspace.
@@ -212,9 +125,11 @@ impl Workspace::Provider::WorkspaceProviderTrait for MountainEnvironment {
 	/// trusted. Otherwise shows a message with the caller's `message` and
 	/// `buttons` (VS Code `WorkspaceTrustRequestOptions` shape; each button
 	/// keeps its `label` and optional `type`), stores the answer in
-	/// `WorkspaceState`, persists it to global storage, emits
+	/// `WorkspaceState`, persists it to global storage and mirrors it into the
+	/// renderer's trust list (`PersistWorkspaceTrust`), emits
 	/// `sky://workspace/trustChanged` and returns it. An explicit persisted
-	/// decision is hydrated before the already-trusted check.
+	/// decision is hydrated before the already-trusted check through
+	/// `Trust::ApplyWorkspaceTrustBridge`.
 	///
 	/// # Errors
 	///
@@ -225,88 +140,13 @@ impl Workspace::Provider::WorkspaceProviderTrait for MountainEnvironment {
 
 		Options:Option<Value>,
 	) -> Result<bool, Error_Common::ErrorCommon> {
-		// An explicit persisted decision overrides the default trust flag
-		// (for example the desktop app's boot-time `true`). Without one, keep
-		// the in-memory value.
-		let BeforeHydration = self.ApplicationState.Workspace.GetTrustStatus();
-
-		if let Some(Persisted) = LoadPersistedWorkspaceTrust(self).await {
-			if Persisted != BeforeHydration {
-				#[cfg(not(feature = "ReactorWorkspaceState"))]
-				self.ApplicationState.Workspace.SetTrustStatus(Persisted);
-
-				#[cfg(feature = "ReactorWorkspaceState")]
-				self.ApplicationState.Workspace.SetTrustStatus(Persisted).await;
-
-				if Persisted {
-					#[cfg(feature = "ReactorBestEffort")]
-					{
-						crate::IPC::WindServiceHandlers::Shared::Utilities::ReactorNotify::Notify(
-							"cocoon-main",
-
-							&("$onDidGrantWorkspaceTrust".to_string()),
-
-							serde_json::json!({}),
-						);
-					}
-
-					#[cfg(not(feature = "ReactorBestEffort"))]
-					{
-						match Vine::Client::Dispatch::SendNotification::Fn(
-							"cocoon-main".to_string(),
-
-							"$onDidGrantWorkspaceTrust".to_string(),
-
-							serde_json::json!({}),
-						)
-						.await
-						{
-							Ok(()) => {},
-
-							Err(Error) => {
-								crate::dev_log!(
-									"ipc",
-
-									"warn: [SkyEmit] Cocoon notification failed: {:?}",
-
-									Error
-								);
-							},
-						}
-					}
-				}
-
-				#[cfg(feature = "ReactorBestEffort")]
-				{
-					crate::IPC::WindServiceHandlers::Shared::Utilities::ReactorNotify::Notify(
-						"cocoon-main",
-
-						&("$onDidChangeWorkspaceTrustedFolders".to_string()),
-
-						serde_json::json!({ "trusted": Persisted }),
-					);
-				}
-
-				#[cfg(not(feature = "ReactorBestEffort"))]
-				{
-					match Vine::Client::Dispatch::SendNotification::Fn(
-						"cocoon-main".to_string(),
-						"$onDidChangeWorkspaceTrustedFolders".to_string(),
-						serde_json::json!({ "trusted": Persisted }),
-					)
-					.await
-					{
-						Ok(()) => {},
-
-						Err(Error) => {
-							crate::dev_log!(
-								"ipc",
-								"warn: [SkyEmit] Cocoon notification failed: {:?}",
-								Error
-							);
-						},
-					}
-				}
+		// An explicit persisted decision (the stock renderer's
+		// `content.trust.model.key` list first, then Mountain's
+		// `workspace.trust.<workspaceIdentifier>`) overrides the default trust
+		// flag. Without one, keep the in-memory value.
+		if let Some(Persisted) = ApplyWorkspaceTrustBridge(self).await {
+			if Persisted {
+				return Ok(true);
 			}
 		}
 
@@ -423,77 +263,30 @@ impl Workspace::Provider::WorkspaceProviderTrait for MountainEnvironment {
 			serde_json::json!({ "trusted": Trusted }),
 		);
 
-		if Trusted != WasTrusted {
-			// Mirror the transition to the extension host.
-			// `$onDidGrantWorkspaceTrust` fires only when trust is granted
-			// (false -> true); `$onDidChangeWorkspaceTrustedFolders` fires on
-			// every trust change.
-			if Trusted {
-				#[cfg(feature = "ReactorBestEffort")]
-				{
-					crate::IPC::WindServiceHandlers::Shared::Utilities::ReactorNotify::Notify(
-						"cocoon-main",
+		// Mirror the transition to the extension host through the shared trust
+		// notification owner: `$onDidGrantWorkspaceTrust` fires only when trust
+		// is granted (false -> true); `$onDidChangeWorkspaceTrustedFolders`
+		// fires on every trust change.
+		for (Method, Payload) in NotifyWorkspaceTrustTransition(WasTrusted, Trusted) {
+			match Vine::Client::Dispatch::SendNotification::Fn(
+				"cocoon-main".to_string(),
+				Method,
+				Payload,
+			)
+			.await
+			{
+				Ok(()) => {},
 
-						&("$onDidGrantWorkspaceTrust".to_string()),
-
-						serde_json::json!({}),
+				Err(Error) => {
+					crate::dev_log!(
+						"ipc",
+						"warn: [SkyEmit] Cocoon notification failed: {:?}",
+						Error
 					);
-				}
-
-				#[cfg(not(feature = "ReactorBestEffort"))]
-				{
-					match Vine::Client::Dispatch::SendNotification::Fn(
-						"cocoon-main".to_string(),
-						"$onDidGrantWorkspaceTrust".to_string(),
-						serde_json::json!({}),
-					)
-					.await
-					{
-						Ok(()) => {},
-
-						Err(Error) => {
-							crate::dev_log!(
-								"ipc",
-								"warn: [SkyEmit] Cocoon notification failed: {:?}",
-								Error
-							);
-						},
-					}
-				}
-			}
-
-			#[cfg(feature = "ReactorBestEffort")]
-			{
-				crate::IPC::WindServiceHandlers::Shared::Utilities::ReactorNotify::Notify(
-					"cocoon-main",
-
-					&("$onDidChangeWorkspaceTrustedFolders".to_string()),
-
-					serde_json::json!({ "trusted": Trusted }),
-				);
-			}
-
-			#[cfg(not(feature = "ReactorBestEffort"))]
-			{
-				match Vine::Client::Dispatch::SendNotification::Fn(
-					"cocoon-main".to_string(),
-					"$onDidChangeWorkspaceTrustedFolders".to_string(),
-					serde_json::json!({ "trusted": Trusted }),
-				)
-				.await
-				{
-					Ok(()) => {},
-
-					Err(Error) => {
-						crate::dev_log!(
-							"ipc",
-							"warn: [SkyEmit] Cocoon notification failed: {:?}",
-							Error
-						);
-					},
-				}
+				},
 			}
 		}
+
 
 		dev_log!(
 			"workspaces",
@@ -2507,9 +2300,11 @@ use super::super::Registration::URIStartsWithFolder::Fn as URIStartsWithFolder;
 
 use super::super::Cache::FindFilesInFlight::Fn as FindFilesInFlight;
 
-use super::super::Trust::LoadPersistedWorkspaceTrust::Fn as LoadPersistedWorkspaceTrust;
-
 use super::super::Trust::PersistWorkspaceTrust::Fn as PersistWorkspaceTrust;
+
+use super::super::Trust::ApplyWorkspaceTrustBridge::Fn as ApplyWorkspaceTrustBridge;
+
+use super::super::Trust::NotifyWorkspaceTrustTransition::Fn as NotifyWorkspaceTrustTransition;
 
 use super::super::Documents::WorkspaceDocumentText::Fn as WorkspaceDocumentText;
 

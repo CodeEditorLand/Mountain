@@ -25,7 +25,9 @@ path = "Configuration/Source/Library.rs"
 [features]
 # Opt-in asset materialization proactor (`Tauri::Asset_Proactor`), off by
 # default; the synchronous materialization loop stays the default path.
-Reactor = []
+# `Element/Mountain`'s `ReactorBackend` forwards to this feature so the
+# -reactor profiles compile the proactor while base profiles stay synchronous.
+Reactor = ["dep:Reactor"]
 
 [dependencies]
 # --- Workspace crates ---
@@ -39,7 +41,7 @@ Generator = { workspace = true }
 Hosted = { workspace = true }
 Identity = { workspace = true }
 Lower = { workspace = true }
-Reactor = { workspace = true }
+Reactor = { workspace = true, optional = true }
 Runtime = { workspace = true }
 Store = { workspace = true }
 
@@ -49,4 +51,6 @@ proc-macro2 = { workspace = true }
 quote = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
-tokio = { workspace = true, features = ["sync"] }
+# Tokio channels for the gated proactor, plus `macros`/`rt` for its
+# `#[tokio::test]` sessions and `tokio::task` handles.
+tokio = { workspace = true, features = ["macros", "rt", "sync"] }

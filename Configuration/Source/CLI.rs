@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - Declares the parser (`Root`, `Verb`, `Run`, `Version`) and the
-//!   process-level `LaunchOverrides` slot the boot path fills from parsed
-//!   flags.
+//! - Declares the parser (`Root`, `Verb`, `Run`, `Version`), the typed
+//!   disabled-capability rows (`Capability`), and the process-level
+//!   `LaunchOverrides` slot the boot path fills from parsed flags.
 //! - `MUST` write out every command and long flag explicitly; the parser is the
 //!   single definition of the command surface.
 //! - `MUST NOT` re-export a child: a caller names the leaf (`CLI::Run::Fn`)
@@ -34,3 +34,5 @@ pub mod InspectBinding;
 pub mod CommandInvocation;
 
 pub mod FlagValue;
+
+pub mod Capability;

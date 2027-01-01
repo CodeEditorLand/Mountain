@@ -8,7 +8,7 @@ fn Fn() {
 
 	assert_eq!(
 		Wiring::Topology::Impact::Fn(&Graph, &Wiring::Node::Gate::Fn()).len(),
-		Graph.Nodes.len(),
+		Graph.Body.Nodes.len(),
 		"the guard impacts every node"
 	);
 
@@ -26,7 +26,7 @@ fn Fn() {
 		assert!(
 			Table_Impact.contains(&Expected),
 			"`{}` depends on the dispatch table",
-			Expected.Key()
+			Node::Key::Fn(&Expected)
 		);
 	}
 
@@ -48,7 +48,7 @@ fn Fn() {
 	assert!(Tile_Impact.contains(&Wiring::Node::Tile::Fn()));
 
 	let Sorted = {
-		let mut Keys:Vec<String> = Tile_Impact.iter().map(Node::Key).collect();
+		let mut Keys:Vec<String> = Tile_Impact.iter().map(Node::Key::Fn).collect();
 
 		Keys.sort();
 
@@ -56,7 +56,7 @@ fn Fn() {
 	};
 
 	assert_eq!(
-		Tile_Impact.iter().map(Node::Key).collect::<Vec<String>>(),
+		Tile_Impact.iter().map(Node::Key::Fn).collect::<Vec<String>>(),
 		Sorted,
 		"impact is sorted by canonical key"
 	);
@@ -64,7 +64,7 @@ fn Fn() {
 	assert!(
 		Wiring::Topology::Impact::Fn(
 			&Graph,
-			&Node::Operation("Mountain.RPC.Missing".to_string())
+			&Node::From_Kind::Fn("operation", "Mountain.RPC.Missing").expect("operation node")
 		)
 		.is_empty(),
 		"an absent node has no impact"
@@ -72,11 +72,8 @@ fn Fn() {
 }
 
 use Compositional::Graph::{
-	Structure::{
-		Connection::StructureConnection as Connection,
-		Connective::StructureConnective as Connective,
-	},
-	Vocabulary::{Edge::VocabularyEdge as Edge, Node::VocabularyNode as Node},
+	Structure::{Connection, Connective},
+	Vocabulary::{Edge::VocabularyEdge as Edge, Node},
 };
 use Composite::Structure::Atlas::Atlas::AtlasAtlas as Atlas;
 use LibraryMountain::{

@@ -6,8 +6,10 @@
 //!   verifies `token`, converts `args` through
 //!   `DeepLink::Parse::Forwarded::Fn`, queues targets through
 //!   `Deliver::Submit::Fn`, requests focus through `Deliver::RequestFocus::Fn`,
-//!   and replies `{ "ok": true }`; an invalid token or malformed line replies
-//!   `{ "ok": false }`.
+//!   records the optional `--Wait` marker path through
+//!   `Wait::Track_Forwarded::Fn` (the primary deletes it once the window is
+//!   restored and the targets emitted), and replies `{ "ok": true }`; an
+//!   invalid token or malformed line replies `{ "ok": false }`.
 //!
 //! ## Limits
 //!
@@ -74,6 +76,18 @@ pub(super) fn Fn(mut Stream:TcpStream, TokenValue:&str) {
 	let Targets = crate::Binary::Host::DeepLink::Parse::Forwarded::Fn(&Args);
 
 	let Count = Targets.len();
+
+	if let Ok(Value) = &Parsed {
+		if let Some(Marker) = Value
+			.get("waitMarker")
+			.and_then(serde_json::Value::as_str)
+			.filter(|Each| !Each.is_empty())
+		{
+			crate::Binary::Host::SingleInstance::Wait::Track_Forwarded(
+				std::path::PathBuf::from(Marker),
+			);
+		}
+	}
 
 	crate::Binary::Host::SingleInstance::Deliver::Submit::Fn(Targets);
 

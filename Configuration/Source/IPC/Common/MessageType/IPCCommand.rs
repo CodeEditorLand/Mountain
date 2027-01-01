@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Enum::Enum`: command kind, `Request` (default, skipped on the wire) or
+//! - `Enum::MessageTypeIPCCommandEnum`: command kind, `Request` (default, skipped on the wire) or
 //!   `Cancel { CorrelationID }` targeting the in-flight request by its existing
 //!   id.
 //! - `Struct`: command request envelope with `Command`, positional `Args`,
@@ -50,7 +50,7 @@ pub struct MessageTypeIPCCommandRow {
 	/// Cancellation variant. Absent (default `Request`) on the wire for a
 	/// normal request; `Cancel { CorrelationID }` targets an in-flight
 	/// request by its existing correlation id.
-	#[serde(default, skip_serializing_if = "Enum::Enum::IsRequest")]
+	#[serde(default, skip_serializing_if = "Enum::MessageTypeIPCCommandEnum::IsRequest")]
 	pub Kind:Enum::MessageTypeIPCCommandEnum,
 }
 

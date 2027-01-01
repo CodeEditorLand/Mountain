@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&str) -> RedirectTarget::Enum`: returns the rule's target only for
+//! - `Fn(&str) -> RedirectTarget::SwallowMapRedirectTarget`: returns the rule's target only for
 //!   `Swallow` and `Mixed`; otherwise `None`.
 //! - Refuses to report a redirect for a passthrough or discard method
 //!   (mechanism: `match` on the action).

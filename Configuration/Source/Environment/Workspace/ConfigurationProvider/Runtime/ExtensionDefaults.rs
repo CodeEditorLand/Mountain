@@ -10,9 +10,9 @@
 /// Extensions apply in identifier order; a later extension's default for the
 /// same dotted key wins. `configuration` may be a node or an array of nodes;
 /// only properties carrying a `default` seed a default value. Property metadata
-/// (description/type/enum) stays with the generated `Land.ConfigurationModel/1`
-/// for built-ins and the extension's declared `contributes` for ext-host
-/// consumers.
+/// (description/type/enum/scope) for extension keys lives in the sibling
+/// `Runtime::ExtensionProperties` registry; built-in rows stay in the generated
+/// `Land.ConfigurationModel/1`.
 ///
 /// # Errors
 ///

@@ -2,15 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - `CommandRelay::Trait` declares `Execute(&self, ID, Args) -> Result<(),
+//! - `CommandRelay::RelayCommandRelay` declares `Execute(&self, ID, Args) -> Result<(),
 //!   String>` (fire-and-forget) and `ExecuteAwait(&self, ID, Args) ->
 //!   Result<Value, String>` (request/reply): both hand a command id and JSON
 //!   arguments to whichever surface owns it; implementors own the transport and
 //!   callers own the id.
-//! - `SkyCommandRelay::Struct::New(ApplicationHandle) ->
-//!   SkyCommandRelay::Struct`: builds the relay over the composition's
+//! - `SkyCommandRelay::RelaySkyCommandRelay::New(ApplicationHandle) ->
+//!   SkyCommandRelay::RelaySkyCommandRelay`: builds the relay over the composition's
 //!   application handle.
-//! - `SkyCommandRelay::Struct` implements `CommandRelay::Trait`: resolves the
+//! - `SkyCommandRelay::RelaySkyCommandRelay` implements `CommandRelay::RelayCommandRelay`: resolves the
 //!   `main` webview window per call and emits `sky://command/execute` with `{
 //!   args, id }` for `Execute`, or `{ RequestIdentifier, Payload: { args, id }
 //!   }` for `ExecuteAwait` through

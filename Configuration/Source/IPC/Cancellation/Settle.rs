@@ -8,7 +8,7 @@
 //!
 //! ## Limits
 //!
-//! - No-op when `Admission::Struct::Scope` is `None`.
+//! - No-op when `Admission::StateAdmission::Scope` is `None`.
 
 /// Remove the request from the in-flight table once the handler returned. Safe
 /// to call after [`super::Consume::Fn`] already removed it.

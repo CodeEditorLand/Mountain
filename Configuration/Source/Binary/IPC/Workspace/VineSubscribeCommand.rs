@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `VineSubscribeNotifications::vine_subscribe_notifications(Channel<NotificationFramePayload::Struct>) ->
+//! - `VineSubscribeNotifications::vine_subscribe_notifications(Channel<NotificationFramePayload::VineSubscribeCommandNotificationFramePayload>) ->
 //!   Result<usize, String>`: returns a fresh broadcast subscription, spawns a
 //!   drain task onto the Tauri channel and returns the post-subscribe
 //!   subscriber count.

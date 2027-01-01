@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `ProviderWatch::Struct`: one provider-scheme watch started through the ext
+//! - `ProviderWatch::ProviderProviderWatch`: one provider-scheme watch started through the ext
 //!   host's `$watch` (`Session`, `NumericSession`, `Handle`, `Scheme`,
 //!   `Correlated`, `RootURI`).
 //! - `ProviderWatches::Static` / `ProviderWatchMap::Fn`: process-wide table
-//!   mapping the ext-host session key to its `ProviderWatch::Struct`.
+//!   mapping the ext-host session key to its `ProviderWatch::ProviderProviderWatch`.
 //! - `SessionKey::Fn(f64) -> String`: canonical `{:016x}` bit-pattern key.
 //! - `NextProviderWatchSession::Static`: monotonic numeric session handed to
 //!   `Bridge::Watch::Watch::Fn`.

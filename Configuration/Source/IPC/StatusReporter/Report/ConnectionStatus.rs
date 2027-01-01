@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Declares the connectivity slice of `IPCStatusReport::Struct`:
+//! - Declares the connectivity slice of `IPCStatusReport::ReportIPCStatusReport`:
 //!   `is_connected`, `last_heartbeat` and `connection_duration`.
 //!
 //! ## Limits

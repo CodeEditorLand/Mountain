@@ -8,7 +8,7 @@
 //!   (`(false, false)` elsewhere).
 //! - Windows-only children: `PendingSuspend::Static` and
 //!   `PendingResume::Static` atomic flags, `Callback::Fn` system callback and
-//!   `SubscribeParameters::Struct` registration payload.
+//!   `SubscribeParameters::PowerNotifySubscribeParameters` registration payload.
 //!
 //! ## Limits
 //!

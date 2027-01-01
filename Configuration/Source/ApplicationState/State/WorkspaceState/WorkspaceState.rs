@@ -28,7 +28,7 @@
 //! - Two storage modes share the same public read surface:
 //!   - Default (`not(feature = "ReactorWorkspaceState")`): the folder list,
 //!     configuration path, window state and active document URI live behind one
-//!     `Arc<Mutex<Workspace::Struct>>`; the trust flag is a standalone
+//!     `Arc<Mutex<Workspace::WorkspaceStateWorkspace>>`; the trust flag is a standalone
 //!     `AtomicBool` and orders with nothing. Every reader and writer is
 //!     synchronous.
 //!   - `ReactorWorkspaceState`: the whole workspace aggregate (folders, trust,
@@ -36,7 +36,7 @@
 //!     typed `Reactor::WorkspaceStateReactor::WorkspaceStateReactor`, reached
 //!     through a cheaply cloneable `Reactor::Handle::Handle`. There is no
 //!     `Arc<Mutex<Workspace>>` in this path. Reads stay synchronous and borrow
-//!     the latest immutable `Arc<Reactor::Snapshot::Struct>` published to
+//!     the latest immutable `Arc<Reactor::Snapshot::ReactorSnapshotRowType>` published to
 //!     `Reactor::Latest` with no lock; writes are typed commands sent to the
 //!     owning actor, which replaces its owned aggregate, publishes a new
 //!     snapshot and then replies. `Default` never spawns a task: the actor

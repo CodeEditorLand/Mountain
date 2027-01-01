@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> Option<Arc<dyn RendererTransport::Trait>>`: the active renderer
+//! - `Fn() -> Option<Arc<dyn RendererTransport::ContractRendererTransport>>`: the active renderer
 //!   transport, when one is installed.
 //!
 //! ## Limits

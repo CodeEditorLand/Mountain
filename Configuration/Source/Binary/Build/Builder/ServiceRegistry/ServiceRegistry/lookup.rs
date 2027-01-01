@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `lookup(<Name>) -> Option<LocalService::Struct>`: returns a clone of the
+//! - `lookup(<Name>) -> Option<LocalService::ServiceRegistryLocalService>`: returns a clone of the
 //!   registered service, or `None` when unknown.
 //!
 //! ## Limits
@@ -15,7 +15,7 @@ impl ServiceRegistryServiceRegistry {
 	/// # Examples
 	///
 	/// ```rust
-	/// # use LibraryMountain::Binary::Build::Builder::ServiceRegistry::ServiceRegistry::Struct as ServiceRegistry;
+	/// # use LibraryMountain::Binary::Build::Builder::ServiceRegistry::ServiceRegistry::ServiceRegistryServiceRegistry as ServiceRegistry;
 	/// # let registry = ServiceRegistry::new();
 	/// let service = registry.lookup("code.editor.land");
 	/// if let Some(svc) = service {

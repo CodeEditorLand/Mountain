@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `ReactorMainThread` mode: `TestingState::Struct` fields `Controllers`,
+//! - `ReactorMainThread` mode: `TestingState::TestingTestingState` fields `Controllers`,
 //!   `Items`, `Runs`, `Profiles`, `RunConfigs`, `Outputs`, `Coverage`,
 //!   `Messages`, `Diffs`, `Retired` and `DiffSubscribers` are independent
 //!   `Core::Reactor::Handle::Handle` actors, and `NextRunID` is an independent

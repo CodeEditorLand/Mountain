@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Arc<ApplicationRunTime>, CommandInvocation::Struct, &str) ->
+//! - `Fn(&Arc<ApplicationRunTime>, CommandInvocation::CommandsCommandInvocation, &str) ->
 //!   Result<Value, String>`: executes one command through Mountain's executor
 //!   and forwards to Cocoon's `ExtHostCommands` only when the executor reports
 //!   `CommandNotFound`.

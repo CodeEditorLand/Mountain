@@ -4,7 +4,7 @@
 //!
 //! - `Struct` records one test controller: `ControllerIdentifier`, `Label`,
 //!   `SideCarIdentifier`, `IsActive` and `SupportedTestTypes`, and is stored in
-//!   `TestProviderState::Struct::Controllers` keyed by `ControllerIdentifier`.
+//!   `TestProviderState::StateTestProviderState::Controllers` keyed by `ControllerIdentifier`.
 //!
 //! ## Limits
 //!

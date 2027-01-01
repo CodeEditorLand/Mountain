@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Value) -> CommandInvocation::Struct`: extracts the command invocation
+//! - `Fn(&Value) -> CommandInvocation::CommandsCommandInvocation`: extracts the command invocation
 //!   from `Parameters` through the shared `VSCodeAPI/commands/executeCommand`
 //!   tile.
 //!

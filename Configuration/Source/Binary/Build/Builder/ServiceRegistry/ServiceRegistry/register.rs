@@ -15,7 +15,7 @@ impl ServiceRegistryServiceRegistry {
 	/// # Examples
 	///
 	/// ```rust
-	/// # use LibraryMountain::Binary::Build::Builder::ServiceRegistry::ServiceRegistry::Struct as ServiceRegistry;
+	/// # use LibraryMountain::Binary::Build::Builder::ServiceRegistry::ServiceRegistry::ServiceRegistryServiceRegistry as ServiceRegistry;
 	/// # let registry = ServiceRegistry::new();
 	/// registry.register(
 	/// 	"code.editor.land".to_string(),

@@ -6,7 +6,7 @@
 //!   `AddKeybinding`, `AddKeybindingFromSource`, `RemoveKeybinding`,
 //!   `RemoveKeybindingsBySource` (reply carries the removed count) and
 //!   `SetResolvedCache`.
-//! - `Snapshot::Struct`: immutable snapshot of the aggregate: the entry list in
+//! - `Snapshot::ReactorSnapshotRowType`: immutable snapshot of the aggregate: the entry list in
 //!   insertion order, the monotonic revision and the optional resolved cache.
 //! - `KeybindingsReactor::KeybindingsReactor`: typed `Reactor::Actor::Reactor`
 //!   that solely owns the keybinding aggregate after start. Its initial state

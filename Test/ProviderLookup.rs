@@ -5,27 +5,31 @@
 //! - `OverrideAndNativeResolution`: asserts
 //!   `ProviderLookup::Resolution::ResolveSurface`/`ResolveFeature` map a
 //!   `ProviderType` through the generated feature map, prefer the authored
-//!   `Override::Surfaces` row under `Surface_Override` (the registration row is
-//!   `Discard`, so it acknowledges without relaying), replay a `Native` row
-//!   through `Surface::Projection::Contract::Registry::Native`/`Handle` and the
-//!   `ProviderLookup` wrappers, and return `None` for an unmapped variant.
+//!   `SurfaceDescriptor` `Override` row under `Surface_Override` (the
+//!   registration row is `Discard`, so it acknowledges without relaying),
+//!   proves a `Native` effective classification is a manual Mountain tile
+//!   with no fabricated `SurfaceNative` replay row (`Handle` dispatches the
+//!   manual tile), and return `None` for an unmapped variant.
 //! - `Relay_Override_Dispatches_Through_Relay`: asserts a `Relay` override
 //!   dispatches through the generic Cocoon relay.
 //! - `SchemaSymbolsResolveThroughGeneratedTableAndOverrides`: asserts every
-//!   generated row resolves through `ProviderLookup::Resolution::ResolveRow` to
-//!   its generated identity, every `ProviderType` variant either resolves
-//!   through the generated feature map to a generated language surface (32
-//!   mapped) or returns `None` (23 unmapped, including
-//!   `setNotebookTypeResolver`), every `Native` handler replays through
-//!   `Registry` and `ProviderLookup::Native` with manual tiles winning, and
-//!   every authored override row reuses the generated tile/match over a
-//!   generated `Passthrough` row and wins under `Surface_Override` (195
-//!   authored overrides: 108 `Discard`, 46 `Native`, 41 `Relay`).
+//!   canonical `SurfaceDescriptor` `Surface` family row resolves through
+//!   `ProviderLookup::Resolution::ResolveRow` to its canonical identity, every
+//!   `ProviderType` variant either resolves through the generated feature map
+//!   to a generated language surface (32 mapped) or returns `None` (23
+//!   unmapped, including `setNotebookTypeResolver`), a `Native` classification
+//!   is a manual tile that `ProviderLookup::Native::Handle` dispatches (no
+//!   `SurfaceNative` replay rows exist), and every `Override` row reuses the
+//!   generated tile/match over a generated `Passthrough` row and wins under
+//!   `Surface_Override` (221 classified `VSCodeAPI` members: 47 `Native`, 3
+//!   `Relay`, 170 `Discard` with typed `StockExtHost:*` reasons, 1 explicit
+//!   `Passthrough` `VSCodeAPI/env/openExternal`).
 //!
 //! ## Limits
 //!
-//! - Reads only the committed generated surface table, override table and
-//!   generated feature map; read-only, no receipt or file is written.
+//! - Reads only the canonical `SurfaceDescriptor` projection (generated and
+//!   override rows) and the generated feature map; read-only, no receipt or
+//!   file is written.
 //! - Requires `Surface_Generated`; the default feature set enables it.
 //! - Override precedence itself is asserted only under `Surface_Override`; the
 //!   default feature set enables it.

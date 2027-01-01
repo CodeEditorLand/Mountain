@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `MountainWorkSpaceListFolders(State<Arc<ApplicationState>>) ->
-//!   Result<Vec<WorkSpaceFolderPayload::Struct>, String>`: returns the current
+//!   Result<Vec<WorkSpaceFolderPayload::WorkSpaceFolderCommandWorkSpaceFolderPayloadRowType>, String>`: returns the current
 //!   folder set without mutating state.
 //!
 //! ## Limits

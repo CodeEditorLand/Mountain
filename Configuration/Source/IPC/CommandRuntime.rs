@@ -23,7 +23,7 @@
 //!   slice inside the one owner.
 //! - `ExecutionContext::Struct` carries the optional application runtime and
 //!   Tauri handle shared by both slices; `Satisfies` checks a descriptor's
-//!   `Context::Enum` need. `Slice::Enum::Admits` keeps the file slice's
+//!   `Context::CommandDescriptorContext` need. `Slice::Enum::Admits` keeps the file slice's
 //!   detached fallback and the domain slice's strict context gate.
 //! - `Proactor` is one bounded (256) completion proactor; every
 //!   descriptor-backed command completes through it.

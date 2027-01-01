@@ -12,7 +12,7 @@
 //!   frames through the `MountainChannelFrame` Tauri event `{ frame: number[]
 //!   }` in arrival order.
 //! - `Dispatch::Command::MountainChannelFrame(App, frame: Option<Vec<u8>>,
-//!   batch: Option<String>) -> Result<Contract::ChannelReply::Struct, String>`:
+//!   batch: Option<String>) -> Result<Contract::ChannelReply::ContractChannelReply, String>`:
 //!   requires exactly one of `frame` and `batch`; the single-frame path feeds
 //!   one raw frame into the managed `Server` state machine
 //!   (`Server/Server.rs`), executes the matching handler (`Registry/Call.rs` /
@@ -26,7 +26,7 @@
 //!   transport's `Emit` sink.
 //! - `Dispatch::EmitFrame::Fn(Transport, Frame)`: the channel server's single
 //!   push site; it never names `tauri::Emitter`.
-//! - `Contract::NewState::Fn() -> Contract::Shared::Type`: the managed
+//! - `Contract::NewState::Fn() -> Contract::Shared::ContractShared`: the managed
 //!   `Arc<Mutex<Server>>` state; `Entry` manages it at boot when the route uses
 //!   the channel server (`Route::Branch::Predicate::Uses_Channel_Server::Fn`).
 //! - `MUST` refuse unknown channels (`Unknown channel: <name>`), unknown

@@ -192,33 +192,32 @@ pub fn Node_Of(Name:&str) -> Option<NodeRow> {
 }
 
 /// Projects one canonical node row to the shared Compositional graph node vocabulary.
-pub fn Vocabulary_Node(Row:&NodeRow) -> Compositional::Graph::Vocabulary::Node::VocabularyNode {
-	use Compositional::Graph::Vocabulary::Node::VocabularyNode as Node;
+pub fn Vocabulary_Node(Row:&NodeRow) -> Compositional::Graph::Vocabulary::Node::Struct {
+	let Kind = match Row.Body.Kind {
+		NodeKind::Enum::Invocation => "invocation",
 
-	let Name = Row.Body.Name.to_string();
+		NodeKind::Enum::Operation => "operation",
 
-	match Row.Body.Kind {
-		NodeKind::Enum::Invocation => Node::Invocation(Name),
+		NodeKind::Enum::Binding => "binding",
 
-		NodeKind::Enum::Operation => Node::Operation(Name),
+		NodeKind::Enum::Capability => "capability",
 
-		NodeKind::Enum::Binding => Node::Binding(Name),
+		NodeKind::Enum::Guard => "guard",
+	};
 
-		NodeKind::Enum::Capability => Node::Capability(Name),
-
-		NodeKind::Enum::Guard => Node::Guard(Name),
-	}
+	Compositional::Graph::Vocabulary::Node::From_Kind::Fn(Kind, Row.Body.Name)
+		.expect("wiring node kind")
 }
 
 /// Projects every canonical node row to the shared Compositional graph vocabulary.
-pub fn Vocabulary_Nodes() -> Vec<Compositional::Graph::Vocabulary::Node::VocabularyNode> {
+pub fn Vocabulary_Nodes() -> Vec<Compositional::Graph::Vocabulary::Node::Struct> {
 	Nodes().iter().map(Vocabulary_Node).collect()
 }
 
 /// Projects one canonical edge row to the shared Compositional graph connection row.
 pub fn Vocabulary_Connection(
 	Row:&EdgeRow,
-) -> Option<Compositional::Graph::Structure::Connection::StructureConnection> {
+) -> Option<Compositional::Graph::Structure::Connection::Struct> {
 	use Compositional::Graph::Vocabulary::Edge::VocabularyEdge as Edge;
 
 	let From = Node_Of(Row.Body.From)?;
@@ -235,7 +234,7 @@ pub fn Vocabulary_Connection(
 		EdgeKind::Enum::Guards => Edge::Guards,
 	};
 
-	Some(Compositional::Graph::Structure::Connection::StructureConnection::New(
+	Some(Compositional::Graph::Structure::Connection::New::Fn(
 		Vocabulary_Node(&From),
 		Kind,
 		Vocabulary_Node(&To),
@@ -243,7 +242,7 @@ pub fn Vocabulary_Connection(
 }
 
 /// Projects every canonical edge row to the shared Compositional graph vocabulary.
-pub fn Vocabulary_Connections() -> Vec<Compositional::Graph::Structure::Connection::StructureConnection> {
+pub fn Vocabulary_Connections() -> Vec<Compositional::Graph::Structure::Connection::Struct> {
 	Edges().iter().filter_map(Vocabulary_Connection).collect()
 }
 

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> Option<ResolvedNode::Struct>`: tries the `Nvm` row of
+//! - `Fn() -> Option<ResolvedNode::ContractResolvedNode>`: tries the `Nvm` row of
 //!   `Common::Probe::ToolInstall` (`NVM_BIN/<node>`), then walks the
 //!   `NvmVersions` row (`$NVM_DIR` or `$HOME/.nvm`, then `versions/node`) and
 //!   resolves nvm's `alias/default` chain (`default` -> another alias such as

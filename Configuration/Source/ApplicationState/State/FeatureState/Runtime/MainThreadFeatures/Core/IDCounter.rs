@@ -18,7 +18,7 @@
 #[cfg(not(feature = "ReactorMainThread"))]
 pub type CoreIDCounterRow = Legacy;
 
-/// `ReactorMainThread` mode: `Core::IDCounter::Struct` is the counter handle.
+/// `ReactorMainThread` mode: `Core::IDCounter::CoreIDCounterRow` is the counter handle.
 #[cfg(feature = "ReactorMainThread")]
 pub type CoreIDCounterRow =
 	crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Reactor::IDCounterHandle::Handle;
@@ -44,4 +44,3 @@ use std::sync::atomic::{AtomicU64, Ordering as AtomicOrdering};
 
 use parking_lot::Mutex;
 use serde_json::{Value, json};
-

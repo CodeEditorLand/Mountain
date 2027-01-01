@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> Option<ResolvedNode::Struct>`: checks the `Homebrew` rows of
+//! - `Fn() -> Option<ResolvedNode::ContractResolvedNode>`: checks the `Homebrew` rows of
 //!   `Common::Probe::ToolInstall` (`/opt/homebrew/bin`, `/usr/local/bin`,
 //!   `/home/linuxbrew/.linuxbrew/bin`) in order and returns the first existing
 //!   `<dir>/<node>` with `NodeSource::Homebrew`.

@@ -25,7 +25,7 @@
 //! - In-memory only; entries survive until replaced, unregistered by opener id,
 //!   or cleared on Cocoon reconnect.
 //! - Only compiled with `ReactorMainThread`; the default mode keeps the shared
-//!   `Arc<BBTreeMap<String, ExternalURIOpenerRegistration::Struct>>` field.
+//!   `Arc<BBTreeMap<String, ExternalURIOpenerRegistration::StateExternalURIOpenerRegistration>>` field.
 
 pub mod Command;
 

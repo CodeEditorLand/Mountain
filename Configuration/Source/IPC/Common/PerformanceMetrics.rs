@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - Declares two observation primitives: `PerformanceMetrics::Struct`
+//! - Declares two observation primitives: `PerformanceMetrics::PerformanceMetricsPerformanceMetrics`
 //!   (point-in-time snapshot of throughput, latency, success rate, compression,
-//!   pool and host resources) and `ThroughputMetrics::Struct` (directional
+//!   pool and host resources) and `ThroughputMetrics::PerformanceMetricsThroughputMetrics` (directional
 //!   counters pinned to a `StartTime` for rate calculations).
 //!
 //! ## Limits

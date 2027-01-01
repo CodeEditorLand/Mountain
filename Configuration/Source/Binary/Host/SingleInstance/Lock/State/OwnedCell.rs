@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Static`: `OnceLock<Mutex<Option<Owned::Struct>>>` process-wide slot.
+//! - `Static`: `OnceLock<Mutex<Option<Owned::StateOwned>>>` process-wide slot.
 //!
 //! ## Limits
 //!

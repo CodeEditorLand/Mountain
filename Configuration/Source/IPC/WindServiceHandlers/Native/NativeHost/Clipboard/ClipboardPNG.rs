@@ -23,7 +23,7 @@
 //! Because: `arboard` hands back raw RGBA8 and the workbench's `readImage`
 //! expects PNG bytes; the workspace has no PNG crate.
 //!
-//! Implementation detail: `Chunk::Fn`, `Chunk_View::Struct`, `Read_Chunks::Fn`
+//! Implementation detail: `Chunk::Fn`, `Chunk_View::ClipboardPNGChunk_View`, `Read_Chunks::Fn`
 //! and `Paeth::Fn` are private helpers used only by `Fn::Fn` and `Decode::Fn`.
 //!
 //! Schema index: this file declares its children and holds no definition of its

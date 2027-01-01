@@ -15,6 +15,11 @@
 //! - `Unwired_Features_Are_Documented`: declared features that gate no code
 //!   must be exactly the documented allowlist below (so a new empty feature
 //!   fails the gate until it either gates code or is documented here).
+//! - `Composition_Reactor_Feature_Is_Forwarded`: `ReactorBackend` forwards
+//!   `MountainComposition/Reactor`, the leaf declares `Reactor =
+//!   ["dep:Reactor"]` with the optional `Reactor` dependency and the
+//!   `macros`/`rt`/`sync` tokio features its `#[tokio::test]` sessions need,
+//!   and `Tauri::Asset_Proactor` stays behind the `Reactor` cfg.
 //! - `RendererService_Is_Gated_Mounted_And_Generic`: the generic
 //!   `RendererService` proto block declares exactly the five generic RPCs, the
 //!   Mountain protocol copy is byte-identical to Vine's, the implementation

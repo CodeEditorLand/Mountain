@@ -43,7 +43,7 @@ impl CommandRegistryHandle {
 	/// Creates a handle whose snapshot is an empty command map.
 	///
 	/// Does not spawn a task, so it is safe to call outside a Tokio runtime
-	/// (for example from `ExtensionRegistry::Struct::default()` in synchronous
+	/// (for example from `ExtensionRegistry::ExtensionStateExtensionRegistryRow::default()` in synchronous
 	/// tests). The actor starts lazily on the first async write.
 	pub fn new() -> Self {
 		Self {

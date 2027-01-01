@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `InstallVSIX::Fn(<VSIXPath>, <InstallRoot>) ->
-//!   Result<InstallOutcome::Struct, InstallError::Enum>`: reads
+//!   Result<InstallOutcome::ContractInstallOutcome, InstallError::ContractInstallError>`: reads
 //!   `extension/package.json` facts, installs the `extension/` payload under
 //!   `<InstallRoot>/<publisher>.<name>-<version>`, reuses a valid existing
 //!   install (healing executable bits) or replaces an unreadable one, sets
@@ -18,17 +18,17 @@
 //!   returned description; `universal`/`undefined`/absent keep the plain
 //!   directory.
 //! - `Verify_SHA256::Fn(<Path>, <ExpectedHex>) -> Result<(),
-//!   InstallError::Enum>`: compares the SHA-256 of a VSIX file against an
+//!   InstallError::ContractInstallError>`: compares the SHA-256 of a VSIX file against an
 //!   expected digest and fails with `ChecksumMismatch` when they differ; an
 //!   empty expected digest is a no-op.
-//! - `Verify_Signature::Fn(<Path>) -> Result<(), InstallError::Enum>`: the
+//! - `Verify_Signature::Fn(<Path>) -> Result<(), InstallError::ContractInstallError>`: the
 //!   single-path entry point. VSIX signatures are detached: the
 //!   `.signature.manifest` and `.signature.p7s` live in a separate
 //!   `.signature.zip` archive, so an existing path is refused with
 //!   `SignatureArchiveRequired` (a named, actionable error, never a silent
 //!   pass) and a missing path is `SourceMissing`.
 //! - `Verify_Signature_Archive::Fn(<VSIXPath>, <SignatureArchivePath>) ->
-//!   Result<SignatureReport::Struct, InstallError::Enum>`: verifies the
+//!   Result<SignatureReport::ContractSignatureReport, InstallError::ContractInstallError>`: verifies the
 //!   Microsoft VSIX signing scheme end to end for integrity: reads
 //!   `.signature.manifest` and `.signature.p7s` from the archive, verifies the
 //!   CMS/PKCS#7 RSA signature over the manifest bytes against an embedded
@@ -38,17 +38,17 @@
 //!   signature, package mismatch, missing/tampered/unlisted entry and
 //!   unsupported CMS algorithm. `Require_Trusted::Fn` converts an
 //!   integrity-only report into `SignatureUntrusted`.
-//! - `UninstallExtension::Fn(<InstallDir>) -> Result<(), InstallError::Enum>`:
+//! - `UninstallExtension::Fn(<InstallDir>) -> Result<(), InstallError::ContractInstallError>`:
 //!   recursively deletes the install directory (or removes a corrupt
 //!   regular-file install slot); `Ok` when already absent.
-//! - `ReadFullManifest::Fn(<VSIXPath>) -> Result<Value, InstallError::Enum>`:
+//! - `ReadFullManifest::Fn(<VSIXPath>) -> Result<Value, InstallError::ContractInstallError>`:
 //!   reads and parses `extension/package.json` without extracting or resolving
 //!   NLS.
 //! - `HealExecutableBits::Fn(<InstalledAt>)` (Unix): promotes executable bits
 //!   on files matching the bin-segment or executable-magic heuristic, skipping
 //!   `node_modules`; errors are swallowed.
 //! - `BuildDescription::Fn(<InstalledAt>) ->
-//!   Result<ExtensionDescriptionStateDTO, InstallError::Enum>`: reads the
+//!   Result<ExtensionDescriptionStateDTO, InstallError::ContractInstallError>`: reads the
 //!   installed `package.json`, projects it through the shared
 //!   `Hosted::ExtensionManifest::Parse` snapshot and
 //!   `ExtensionDescriptionStateDTO::ProjectManifest`, stamps the canonical
@@ -56,7 +56,7 @@
 //!   `TargetPlatform`/`InstalledTimestamp` install metadata from `__metadata`,
 //!   and maps an unreadable or unparseable `package.json` to
 //!   `ManifestMissing`.
-//! - Refuses a missing source with `InstallError::Enum::SourceMissing`,
+//! - Refuses a missing source with `InstallError::ContractInstallError::SourceMissing`,
 //!   archive, manifest or field failures with `ArchiveRead`/`ManifestMissing`/
 //!   `ManifestFieldMissing`, an unsafe publisher/name/version field with
 //!   `ManifestFieldInvalid`, IO failures with `FilesystemIO` (mechanism:

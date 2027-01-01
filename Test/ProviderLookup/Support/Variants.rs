@@ -1,6 +1,6 @@
 //! # LibraryMountain::Test::ProviderLookup::Support::Variants: every `ProviderType` variant
 
-/// Every `ProviderType::Enum` variant in discriminant order.
+/// Every `ProviderType::DTOProviderType` variant in discriminant order.
 pub fn Fn() -> &'static [ProviderType::DTOProviderType] {
 	&[
 		ProviderType::DTOProviderType::Completion,

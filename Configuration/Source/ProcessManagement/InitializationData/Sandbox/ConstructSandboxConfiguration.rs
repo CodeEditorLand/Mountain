@@ -17,13 +17,17 @@
 //!   `--EnableProposedAPI` identifier lists as top-level `disable-extension` /
 //!   `enable-proposed-api` arrays (Wind forwards them into the workbench
 //!   window configuration as argv for this launch only; empty when unset).
-//! - `MUST` project the launch-scoped `--extensionDevelopmentPath` and
-//!   `--ExtensionTestsPath` values as top-level `extensionDevelopmentPath`
-//!   (`string[]`, `null` when unset) and `extensionTestsPath` (`string`,
+//! - `MUST` project the launch-scoped `--extensionDevelopmentPath`,
+//!   `--extensionDevelopmentKind`, `--extensionTestsPath`, `--extensionEnvironment`
+//!   and `--debugId` values as top-level `extensionDevelopmentPath`
+//!   (`string[]`, `null` when unset), `extensionDevelopmentKind` (`string[]`,
+//!   `null` when unset), `extensionTestsPath` (`string`, `null` when unset),
+//!   `extensionEnvironment` (`string`, `null` when unset) and `debugId` (`string`,
 //!   `null` when unset) window-configuration args matching upstream
 //!   `NativeParsedArgs`; Wind forwards them so the stock workbench's
-//!   `NativeWorkbenchEnvironmentService` reads `isExtensionDevelopment` and
-//!   `extensionTestsLocationURI` and runs the extension test runner.
+//!   `NativeWorkbenchEnvironmentService` reads `isExtensionDevelopment`,
+//!   `extensionDevelopmentKind`, `extensionTestsLocationURI` and the
+//!   extension-host debug parameters and runs the extension test runner.
 //! - Refuses unresolvable host directories, paths or URLs by returning
 //!   `Error_Common::Enum::ConfigurationLoad` (mechanism: `Result` and `?`).
 //! - Refuses a workspace-identifier error from `ApplicationState` by
@@ -356,15 +360,50 @@ pub async fn Fn(
 		// Extension development/test launch args: upstream NativeParsedArgs
 		// spells the development path as `string[]` and the tests path as a
 		// string; `null` when unset so `isExtensionDevelopment` stays false.
-		"extensionDevelopmentPath": LaunchOverrides
-			.ExtensionDevelopmentPath
-			.as_ref()
-			.map(|Path| vec![Path.to_string_lossy().into_owned()]),
+		// `--extensionDevelopmentPath` is repeatable, so the list is projected
+		// whole; `--extensionDevelopmentKind` carries one kind per path.
+		"extensionDevelopmentPath": match LaunchOverrides.ExtensionDevelopmentPath.is_empty() {
+			true => Value::Null,
+
+			false => Value::Array(
+				LaunchOverrides
+					.ExtensionDevelopmentPath
+					.iter()
+					.map(|Path| Value::String(Path.to_string_lossy().into_owned()))
+					.collect(),
+			),
+		},
+
+		"extensionDevelopmentKind": match LaunchOverrides.ExtensionDevelopmentKind.is_empty() {
+			true => Value::Null,
+
+			false => Value::Array(
+				LaunchOverrides
+					.ExtensionDevelopmentKind
+					.iter()
+					.map(|Kind| Value::String(Kind.clone()))
+					.collect(),
+			),
+		},
 
 		"extensionTestsPath": LaunchOverrides
 			.ExtensionTestsPath
 			.as_ref()
 			.map(|Path| Path.to_string_lossy().into_owned()),
+
+		// Upstream `--extensionEnvironment` and `--debugId`: the extension-host
+		// debug environment map and identifier, projected as the raw values Wind
+		// forwards to the workbench window configuration (`NativeWorkbench
+		// EnvironmentService` reads them through `args`). `null` when unset.
+		"extensionEnvironment": LaunchOverrides
+			.ExtensionEnvironment
+			.as_ref()
+			.map(|Text| Value::String(Text.clone())),
+
+		"debugId": LaunchOverrides
+			.DebugId
+			.as_ref()
+			.map(|Text| Value::String(Text.clone())),
 
 		"userEnv": UserEnvironment,
 		"versions": Versions,

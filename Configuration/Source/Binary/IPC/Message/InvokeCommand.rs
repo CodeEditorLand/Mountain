@@ -6,7 +6,7 @@
 //!   Result<Value, String>`: accepts a method name, params and an optional
 //!   correlation id from Wind and delegates to the transport-neutral
 //!   `Transport::RendererAdapter::DispatchRendererMethod::Fn` through a
-//!   `TauriRendererTransport::Struct` wrapping `app_handle`; array params pass
+//!   `TauriRendererTransport::TransportTauriRendererTransport` wrapping `app_handle`; array params pass
 //!   through, other values wrap in a one-element array.
 //! - `MUST NOT` place the correlation id inside the positional `params` array
 //!   (mechanism: passed as a separate argument).

@@ -3,8 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn(MountainRoot) -> Result<Summary, String>`: builds the input from the
-//!   compiled `Generated::RPC` and `Generated::Index::Surfaces` tables, scans
-//!   every `*.rs` under `Configuration/Source`, and evaluates the gate.
+//!   compiled `Generated::RPC` table and the canonical `SurfaceDescriptor`
+//!   `Surface` family rows (`Surface::Projection::Surfaces::Rows`), scans every
+//!   `*.rs` under `Configuration/Source`, and evaluates the gate.
 //!
 //! ## Limits
 //!
@@ -13,7 +14,6 @@
 use std::path::Path;
 
 use crate::Generated::{
-	Index::Surfaces::SURFACES,
 	RPC::{DISPATCH, DISPATCH_COUNT, GAPS, GAP_COUNT},
 };
 
@@ -50,6 +50,8 @@ pub fn Fn(MountainRoot:&Path) -> Result<Summary::ContractSummaryRow, String> {
 
 	let Scan = Scan_Tree::Fn(&Configuration.join("Source"))?;
 
+	let Surfaces = crate::Surface::Projection::Surfaces::Rows();
+
 	let Input = Input::ContractInputRow {
 		Dispatch:DISPATCH,
 
@@ -57,7 +59,7 @@ pub fn Fn(MountainRoot:&Path) -> Result<Summary::ContractSummaryRow, String> {
 
 		Gaps:GAPS,
 
-		Surfaces:SURFACES,
+		Surfaces,
 
 		Silent:Scan.Silent,
 	};

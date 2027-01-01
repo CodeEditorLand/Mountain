@@ -4,8 +4,8 @@
 #[test]
 fn Fn() {
 	let File = syn::parse_file(
-		"pub const Const:&[(&str, ProviderType::Enum)] = &[(\"b\", \
-		 ProviderType::Enum::Rename), (\"a\", ProviderType::Enum::Hover)];",
+		"pub const Const:&[(&str, ProviderType::DTOProviderType)] = &[(\"b\", \
+		 ProviderType::DTOProviderType::Rename), (\"a\", ProviderType::DTOProviderType::Hover)];",
 	)
 	.expect("the fixture must parse");
 

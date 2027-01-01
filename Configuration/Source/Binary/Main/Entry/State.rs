@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Prepare::Fn(InitialFolders, Route) -> Option<Prepared::Struct>`: hydrates
+//! - `Prepare::Fn(InitialFolders, Route) -> Option<Prepared::StatePrepared>`: hydrates
 //!   telemetry env, initializes the Mountain telemetry tier, builds
 //!   `ApplicationState::default()`, seeds workspace folders from the CLI
 //!   folders, creates the shared state Arc and Echo scheduler, selects the

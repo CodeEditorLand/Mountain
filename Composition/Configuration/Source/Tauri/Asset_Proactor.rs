@@ -67,7 +67,8 @@
 //!   Events mirror transitions through the actor `Outbox`: `Planned`,
 //!   `Started`, `Coalesced`, `File_Settled`, `Stage_Started`, `Settled`,
 //!   `Stale`, `Rejected`, `Invalidated`, `Shutdown`.
-//! - Opt-in: the module exists only behind the `Reactor` Cargo feature and
+//! - Opt-in: the module exists only behind the `Reactor` Cargo feature (forwarded
+//!   by `Element/Mountain`'s `ReactorBackend` umbrella in -reactor profiles) and
 //!   `Materialize_Static_Application_At::Fn` routes through it only when
 //!   `LAND_REACTOR_ASSETS` is truthy (`1`/`true`/`on`/`yes`/`enabled`) and the
 //!   caller is not already inside a Tokio runtime. Off by default, so the

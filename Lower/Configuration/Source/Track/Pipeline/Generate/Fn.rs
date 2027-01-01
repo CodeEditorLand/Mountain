@@ -118,7 +118,7 @@ pub fn Fn(Model:&Record::ModelRecordRow) -> Result<String, String> {
 
 			let Kind = Hosted::Code::Ident::Fn(&Each.Provider);
 
-			quote! { #Wire => Some(ProviderType::Enum::#Kind), }
+			quote! { #Wire => Some(ProviderType::DTOProviderType::#Kind), }
 		})
 		.collect();
 
@@ -277,7 +277,7 @@ pub fn Fn(Model:&Record::ModelRecordRow) -> Result<String, String> {
 		}
 
 		/// The provider kind one wire name registers.
-		pub fn Provider(MethodName:&str) -> Option<ProviderType::Enum> {
+		pub fn Provider(MethodName:&str) -> Option<ProviderType::DTOProviderType> {
 			match MethodName {
 				#(#Providers)*
 				_ => None,

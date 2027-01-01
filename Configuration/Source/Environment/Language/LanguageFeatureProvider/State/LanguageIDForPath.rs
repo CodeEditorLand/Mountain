@@ -17,6 +17,10 @@
 //!   extension ties and duplicate exact filenames keep the last association in
 //!   that order (VS Code: the last registered association wins); an exact
 //!   filename from any registration wins over every pattern or extension.
+//!   The scanned contribution lists are offered through the one shared
+//!   `getLanguageId::Resolve::Offer_Contribution` (extensions, filenames,
+//!   filenamePatterns per contribution), the same owner that feeds the
+//!   generated tables, so both registration sources share one matcher.
 //! - Languages contributed by an installed extension are therefore recognized
 //!   without a static table, and the association data stays owned by the
 //!   generated projection plus the extension manifests.
@@ -37,6 +41,7 @@ use serde_json::Value;
 
 use crate::VSCode::workbench::services::languageDetection::browser::languageDetectionWorkerServiceImpl::LanguageDetectionService::getLanguageId::Resolve::{
 	Offer_Builtin,
+	Offer_Contribution,
 	Selection,
 };
 
@@ -88,33 +93,40 @@ fn Offer_Scanned(
 				continue;
 			};
 
-			if let Some(Filenames) =
-				Entry.get("filenames").and_then(Value::as_array)
-			{
-				for Name in Filenames.iter().filter_map(Value::as_str) {
-					Selection.Offer_Filename(Name, ID);
-				}
-			}
+			let Extensions = String_List(Entry, "extensions");
 
-			if let Some(Patterns) =
-				Entry.get("filenamePatterns").and_then(Value::as_array)
-			{
-				for Pattern in Patterns.iter().filter_map(Value::as_str) {
-					Selection.Offer_Pattern(Pattern, ID);
-				}
-			}
+			let Filenames = String_List(Entry, "filenames");
 
-			if let Some(Extensions) =
-				Entry.get("extensions").and_then(Value::as_array)
-			{
-				for Extension in Extensions.iter().filter_map(Value::as_str) {
-					Selection.Offer_Extension(Extension, ID);
-				}
-			}
+			let Patterns = String_List(Entry, "filenamePatterns");
+
+			Offer_Contribution(
+				Selection,
+				ID,
+				&Extensions,
+				&Filenames,
+				&Patterns,
+			);
 		}
 
 		ControlFlow::Continue(())
 	});
+}
+
+/// The string entries of `Field` on one `contributes.languages[]` value, in
+/// manifest declaration order; a missing or non-array field yields an empty
+/// list.
+fn String_List(Value_:&Value, Field:&str) -> Vec<String> {
+	Value_
+		.get(Field)
+		.and_then(Value::as_array)
+		.map(|Items| {
+			Items
+				.iter()
+				.filter_map(Value::as_str)
+				.map(str::to_string)
+				.collect()
+		})
+		.unwrap_or_default()
 }
 
 #[cfg(test)]

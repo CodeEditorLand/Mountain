@@ -15,6 +15,8 @@ use super::super::Contract::{
 	Summary,
 };
 
+use crate::Generated::RPC::GAPS as RECORDED_GAPS;
+
 /// Evaluates the route gate over `Input` using `Lookup`.
 pub fn Fn<L:Lookup>(Input:&Input, Lookup:&L) -> Summary::ContractSummaryRow {
 	let mut Summary =
@@ -41,6 +43,8 @@ pub fn Fn<L:Lookup>(Input:&Input, Lookup:&L) -> Summary::ContractSummaryRow {
 
 	Summary.Gap_Total = Input.Gaps.len();
 
+	Summary.Gap_Recorded = RECORDED_GAPS.len();
+
 	for (Surface, Shape) in EXPECTED_GAPS {
 		let Found = Input.Gaps.iter().find(|Row| {
 			Row.Surface == Surface
@@ -56,7 +60,7 @@ pub fn Fn<L:Lookup>(Input:&Input, Lookup:&L) -> Summary::ContractSummaryRow {
 	}
 
 	for Row in Input.Surfaces {
-		if Row.Provider != "Passthrough" {
+		if Row.Body.Provider != "Passthrough" {
 			continue;
 		}
 

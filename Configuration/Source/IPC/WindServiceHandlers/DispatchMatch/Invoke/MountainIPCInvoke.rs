@@ -1850,6 +1850,17 @@ pub async fn Fn(
 				LocalTranscriptionCancel::Fn(&Arguments)
 			},
 
+			// Out-of-box model endpoint channel: the typed `Chat/ModelEndpoint`
+			// contract over the configured OpenAI-compatible endpoint; an
+			// unconfigured endpoint answers the honest unavailable state.
+			Store::Foundation::Vocabulary::IPC::Language_Model_Endpoint_Describe => {
+				LanguageModelEndpointDescribe::Fn(&Arguments)
+			},
+
+			Store::Foundation::Vocabulary::IPC::Language_Model_Endpoint_Complete => {
+				LanguageModelEndpointComplete::Fn(&Arguments).await
+			},
+
 			// Policy channel: empty policy registry.
 			command if command.starts_with("policy:") => {
 				Policy::Route(&command, &Arguments).unwrap_or_else(|| {
@@ -5212,6 +5223,11 @@ use crate::IPC::WindServiceHandlers::LocalTranscription::{
 	PushAudio as LocalTranscriptionPushAudio,
 	Start as LocalTranscriptionStart,
 	Stop as LocalTranscriptionStop,
+};
+
+use crate::IPC::WindServiceHandlers::LanguageModelEndpoint::{
+	Complete as LanguageModelEndpointComplete,
+	Describe as LanguageModelEndpointDescribe,
 };
 
 use crate::{

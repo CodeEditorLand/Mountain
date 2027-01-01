@@ -20,3 +20,6 @@ pub mod Reactor_Modules_Are_Declared_Behind_Their_Features;
 
 #[path = "Features/Reactor_Features_Have_A_NonReactor_Fallback_Or_Are_Additive.rs"]
 pub mod Reactor_Features_Have_A_NonReactor_Fallback_Or_Are_Additive;
+
+#[path = "Features/Composition_Reactor_Feature_Is_Forwarded.rs"]
+pub mod Composition_Reactor_Feature_Is_Forwarded;

@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - Declares one health-check finding carried in
-//!   `HealthMonitor::Struct::issues_detected`: `issue_type`, `severity`,
+//!   `HealthMonitor::HealthHealthMonitorRow::issues_detected`: `issue_type`, `severity`,
 //!   `description`, `detected_at` and `resolved_at`.
 //!
 //! ## Limits

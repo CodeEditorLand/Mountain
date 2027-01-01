@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Declares the anomaly discriminator for `HealthIssue::Struct`:
+//! - Declares the anomaly discriminator for `HealthIssue::HealthHealthIssueRow`:
 //!   `HighLatency`, `MemoryPressure`, `ConnectionLoss`, `QueueOverflow`,
 //!   `SecurityViolation` and `PerformanceDegradation`.
 //!

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - Declares per-channel message counters inside `IPCStatusReport::Struct`:
+//! - Declares per-channel message counters inside `IPCStatusReport::ReportIPCStatusReport`:
 //!   `channel`, `message_count`, `last_message_time` and
 //!   `average_processing_time_ms`.
 //!

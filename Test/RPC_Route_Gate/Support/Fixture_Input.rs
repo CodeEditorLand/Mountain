@@ -26,7 +26,6 @@ use std::path::{Path, PathBuf};
 use serde_json::{Value, json};
 use LibraryMountain::{
 	Generated::{
-		Index::Surfaces::{Row as Surface_Row, SURFACES},
 		RPC::{Dispatch as Dispatch_Row, Gap},
 	},
 	RPC::Gate::{
@@ -47,3 +46,5 @@ use crate::Support::{
 	Gap_Fn::Fn as Gap_Fn,
 	Surface_Fn::Fn as Surface_Fn,
 };
+
+use Common::Notice::SurfaceDescriptor as Surface_Row;

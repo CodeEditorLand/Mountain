@@ -33,10 +33,12 @@
 //!   `User/globalStorage/storage.json` exists, and that `telemetryInfo` uses
 //!   the fixed 2024-01-01 `firstSessionDate` seed.
 //! - `Authored_Overrides_Classify_Notifications_As_Discard_And_Tiles_As_Native`:
-//!   proves the override table is sorted, marks `onDid*`/`onWill*`/`register*`
-//!   surfaces `Discard`, marks the manual-tile instruction surfaces `Native`,
-//!   marks the manual-tile relay surfaces and the Cocoon-relayed surfaces
-//!   `Relay`, and carries no `Passthrough` rows.
+//!   proves the 221 classified `Override` rows are sorted, marks
+//!   `onDid*`/`onWill*`/`register*` surfaces `Discard` (`StockExtHost:*` typed
+//!   reasons, 170 rows), marks the manual-tile Resolve surfaces `Native` (47
+//!   rows), marks the manual-tile Relay surfaces `Relay` (3 rows), carries the
+//!   one explicit `Passthrough` row (`VSCodeAPI/env/openExternal`), and that
+//!   the four families partition the table.
 //!
 //! ## Limits
 //!

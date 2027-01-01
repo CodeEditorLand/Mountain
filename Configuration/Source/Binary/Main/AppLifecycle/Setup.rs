@@ -78,6 +78,13 @@ pub fn Fn(
 		&Route,
 	);
 
+	// Watch the stock renderer's `content.trust.model.key` write so a trust
+	// decision taken in the workbench hydrates into `WorkspaceState` and
+	// global storage (and notifies the extension host) while the app runs.
+	crate::Environment::Workspace::WorkspaceProvider::Trust::WatchWorkspaceTrustBridge::Fn(
+		Environment.clone(),
+	);
+
 	super::PostSetup::Fn(app_handle_for_setup, Environment, Route, DirsReady);
 
 	Ok(())

@@ -18,6 +18,10 @@
 //!   (splitting multi-identifier `[a][b]` blocks) for which any layer defines a
 //!   language-specific value for the key; it is `None` when no such value
 //!   exists.
+//! - The `Default` layer is the generated `Land.ConfigurationModel/1` default
+//!   tree overlaid with the scanned extensions' `contributes.configuration`
+//!   defaults (`Runtime::ExtensionDefaults::Fn`), so `Inspect` sees the same
+//!   extension-contributed default the startup merge sends.
 //! - Layer load errors propagate as `Error_Common::Enum` (mechanism: `?`).
 //!
 //! ## Limits
@@ -56,7 +60,7 @@ pub(crate) async fn InspectConfigurationValue(
 	// Read each configuration layer individually. `Runtime::Inspect` normalizes
 	// every layer, so flat dotted keys and nested keys resolve the same.
 	let layers = super::Runtime::Layers::Layers {
-		Default:super::Runtime::Defaults::Fn()?,
+		Default:super::Runtime::ExtensionDefaults::Fn(Environment)?,
 
 		User:super::Loading::ReadAndParseConfigurationFile(
 			Environment,

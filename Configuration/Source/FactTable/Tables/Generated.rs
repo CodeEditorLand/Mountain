@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Freezes::Struct`: marker for the `Table!`-generated `Surface::Freezes`
+//! - `Freezes::GeneratedFreezes`: marker for the `Table!`-generated `Surface::Freezes`
 //!   table.
-//! - `Commands::Struct`, `Environment::Struct` and `Terminals::Struct`: markers
+//! - `Commands::GeneratedCommands`, `Environment::GeneratedEnvironment` and `Terminals::GeneratedTerminalsRow`: markers
 //!   for the other compiled `Generated/Rest` tables that expose a row slice
 //!   (`Command::Registry::ALL`, `LandFixTier::ALL`,
 //!   `Binary::Shutdown::Exit::TERMINALS`).

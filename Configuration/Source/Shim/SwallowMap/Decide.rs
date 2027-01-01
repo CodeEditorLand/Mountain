@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&str) -> (SwallowAction::Enum, RedirectTarget::Enum)`: checks the
+//! - `Fn(&str) -> (SwallowAction::SwallowMapSwallowAction, RedirectTarget::SwallowMapRedirectTarget)`: checks the
 //!   generated `SwallowPolicy` rows of
 //!   `Generated_Transport_SurfaceDescriptor` in order (Shape `Swallow`, Member =
 //!   pattern, Guard = `SWALLOW:<Owner>` / `DISCARD:<Owner>`); the first prefix

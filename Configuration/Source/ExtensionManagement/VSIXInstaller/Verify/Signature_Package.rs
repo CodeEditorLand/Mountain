@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Manifest>, <PackageBytes>) -> Result<usize, InstallError::Enum>`:
+//! - `Fn(<Manifest>, <PackageBytes>) -> Result<usize, InstallError::ContractInstallError>`:
 //!   checks a VSIX byte image against a parsed `.signature.manifest`:
 //!   1. the package size and SHA-256 equal `package.size` /
 //!      `package.digests.sha256`;

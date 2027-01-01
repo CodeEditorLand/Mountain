@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Outcome::Struct { Value, Changes }`: the JSON result plus the storage
+//! - `Outcome::StorageChannelOutcomeRow { Value, Changes }`: the JSON result plus the storage
 //!   changes (`(key, Some(value))` for a write, `(key, None)` for a delete) the
 //!   caller publishes as `onDidChangeStorage`.
 //! - `Call::Fn(Transport: &dyn RendererTransport, Command: &str, Arg: &Value)

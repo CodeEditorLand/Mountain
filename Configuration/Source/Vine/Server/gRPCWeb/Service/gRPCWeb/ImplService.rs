@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Service<Request<B>>`: `OPTIONS` answers `204` with CORS; binary gRPC-Web
-//!   is rewritten to gRPC and the response wrapped with `gRPCWebBody::Struct`;
+//!   is rewritten to gRPC and the response wrapped with `gRPCWebBody::ServicegRPCWebBody`;
 //!   `application/grpc-web-text` is refused with `415`; non-Web requests pass
 //!   through with CORS headers when an `Origin` is present.
 //!

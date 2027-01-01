@@ -12,7 +12,7 @@
 //!   emits `sky://lifecycle/phaseChanged` with label, phase and previous.
 //! - Two storage modes share the same public read surface:
 //!   - Default (`not(feature = "ReactorLifecycle")`): the current phase lives
-//!     behind an `Arc<Mutex<Phase::Type>>` and `PhaseNotify` is an
+//!     behind an `Arc<Mutex<Phase::LifecyclePhasePhaseType>>` and `PhaseNotify` is an
 //!     `Arc<Notify>`; every method is synchronous.
 //!   - `ReactorLifecycle`: the current phase is owned by one typed
 //!     `Reactor::LifecycleReactor::LifecycleReactor` reached through a cheaply
@@ -23,7 +23,7 @@
 //!     commands sent to the owning actor, which advances its owned phase,
 //!     publishes a new snapshot, wakes `PhaseNotify` waiters and only then
 //!     replies. `Default` never spawns a task: the actor starts lazily on the
-//!     first async write, so `LifecyclePhase::Struct::default()` is valid
+//!     first async write, so `LifecyclePhase::RuntimeLifecyclePhaseRow::default()` is valid
 //!     outside a Tokio runtime. `PhaseNotify` stays the same shared
 //!     `Arc<Notify>` handle in both modes.
 //!

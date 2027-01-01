@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `ReactorMainThread` mode: every `NotebookState::Struct` registry field is
+//! - `ReactorMainThread` mode: every `NotebookState::FeaturesNotebookState` registry field is
 //!   an independent `Core::Reactor::Handle::Handle` actor, and every counter
 //!   field is an independent `Core::Reactor::IDCounterHandle::Handle` actor.
 //!   Each starts empty (or at 1 for counters) without spawning outside a Tokio

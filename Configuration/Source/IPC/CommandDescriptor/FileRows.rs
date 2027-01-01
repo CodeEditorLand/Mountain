@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `ROWS` MUST hold one `Row::Struct` per descriptor-backed file command in strict ascending
+//! - `ROWS` MUST hold one `Row::CommandDescriptorRow` per descriptor-backed file command in strict ascending
 //!   wire order (the order of `Channel::AsStr()`), so `All::File::Fn()` emits the table
 //!   `Find::Fn` binary-searches.
 //! - A row authors only the irreducible per-command policy: the Common channel variant,
@@ -10,7 +10,7 @@
 //!   and routing contract. `wire`, `lane`, `result`, `feature_gate`, `fallback` and `cancel`
 //!   are derived from `Common::IPC::Channel` and the slice gate by `Expand::Row_Of`.
 //! - `MUST NOT` be reordered or edited to add a derived column; add the policy to
-//!   `Row::Struct`/`Expand` instead.
+//!   `Row::CommandDescriptorRow`/`Expand` instead.
 //!
 //! ## Limits
 //!

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Trait::Trait`: `const NAME`, `type Row` and `rows() -> &'static
+//! - `Trait::FactTableContract`: `const NAME`, `type Row` and `rows() -> &'static
 //!   [Self::Row]`.
 //! - `Rows::Fn::<Table>()`, `Walk::Fn::<Table>(Visit)`, `Find::Fn::<Table>(Key,
 //!   Key_Of)`, `Contains::Fn::<Table>(Key, Key_Of)` and `Count::Fn::<Table>()`:

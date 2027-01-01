@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Owned::Struct`: the lockfile path and token currently owned by this
+//! - `Owned::StateOwned`: the lockfile path and token currently owned by this
 //!   process.
 //! - `OwnedCell::Static`: `OnceLock<Mutex<Option<Owned>>>` process-wide slot.
 //! - `OwnedSlot::Fn()`: returns the owned-lockfile slot, initializing it on

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Argv>) -> Outcome::Struct`: keeps the program name, the `Open` verb,
+//! - `Fn(<Argv>) -> Outcome::ParseOutcomeRowType`: keeps the program name, the `Open` verb,
 //!   every flag and every flag value in `CLIArgs`; extracts positional
 //!   URI/path-shaped tokens into `Targets`; tokens after `--` are classified as
 //!   targets; unknown bare words stay in `CLIArgs`.

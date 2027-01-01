@@ -9,7 +9,7 @@
 //!   `.signature.zip` archive), so a bare path is refused with
 //!   `SignatureArchiveRequired` instead of a silent pass.
 //! - `Verify_Signature_Archive::Fn(<VSIXPath>, <SignatureArchivePath>) ->
-//!   Result<SignatureReport::Struct, InstallError::Enum>`: verifies the
+//!   Result<SignatureReport::ContractSignatureReport, InstallError::ContractInstallError>`: verifies the
 //!   Microsoft VSIX signing scheme: reads `.signature.manifest` and
 //!   `.signature.p7s` from the archive, verifies the CMS/PKCS#7 RSA signature
 //!   over the manifest bytes against an embedded signer certificate, then
@@ -33,9 +33,13 @@
 //!   revocation, timestamp or Microsoft root policy check exists in this crate.
 //!   It proves the manifest was signed by the key in the embedded certificate
 //!   and that the package matches the manifest; the report says so through
-//!   `SignatureReport::Trust::IntegrityOnlyUntrusted`. Trust requires an
-//!   explicit leaf-certificate SHA-256 pin through `Require_Trusted::Fn`
-//!   (`Trusted_Signer_SHA256`); with no pin configured it stays fail-closed.
+//!   `SignatureReport::Trust::IntegrityOnlyUntrusted` and a
+//!   `SignatureReport::TrustEvaluation` whose chain, revocation and timestamp
+//!   checks are `TrustCheck::NotEvaluated` gaps (`TrustGap::NoRootData` or
+//!   `ChainUnavailable` for the chain, `TrustGap::NotModelled` for revocation
+//!   and timestamp). Trust requires an explicit leaf-certificate SHA-256 pin
+//!   through `Require_Trusted::Fn` (`Trusted_Signer_SHA256`); with no pin
+//!   configured it stays fail-closed.
 //! - Only CMS `SignedData` with one `SignerInfo`, RSA PKCS#1 v1.5 and
 //!   SHA-256/384/512 is verified; ECDSA, RSA-PSS, SHA-1 and multi-signer
 //!   structures are refused as `SignatureUnsupported`.

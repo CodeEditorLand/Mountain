@@ -4,7 +4,7 @@
 //!
 //! - `Fn(&Struct) -> Result<(), String>`: reads the server's connection stats
 //!   and the report history, computes the seven performance figures and
-//!   overwrites every field of the cached `PerformanceMetrics::Struct`,
+//!   overwrites every field of the cached `PerformanceMetrics::ReportPerformanceMetricsRow`,
 //!   stamping `last_update`.
 //! - Refuses a reporter without an attached IPC server (mechanism: `ok_or`
 //!   returns `Err("IPC Server not set")`).

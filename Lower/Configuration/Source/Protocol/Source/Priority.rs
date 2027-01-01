@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(Root) -> Result<Vec<Struct::Struct>, Vec<String>>`: reads
+//! - `Fn::Fn(Root) -> Result<Vec<Struct::SourcePriorityRow>, Vec<String>>`: reads
 //!   `ResolveMethodPriority.rs` under `Root`, finds its `Fn`, and pairs each
 //!   string literal of every arm in the outer `match` with the lane the arm
 //!   body returns.

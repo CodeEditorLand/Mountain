@@ -1,6 +1,6 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extension::ExtensionInstall::Install_Error_Message: map an InstallError to the IPC error string
 
-/// Formats an `InstallError::Enum` returned by the install step as the
+/// Formats an `InstallError::ContractInstallError` returned by the install step as the
 /// `Err(String)` the `extensions:install` handler returns.
 ///
 /// Every new signature variant is routed through `Signature_Error_Message::Fn`

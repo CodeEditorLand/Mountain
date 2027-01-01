@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Admit::Fn(&AppHandle, Option<&str>, &str) -> State::Admission::Struct`:
+//! - `Admit::Fn(&AppHandle, Option<&str>, &str) -> State::Admission::StateAdmission`:
 //!   pre-dispatch gate; registers a correlated request and returns its token,
 //!   scope and count.
 //! - `IsCancelled::Fn(&Option<Hosted::Time::Cancellation>) -> bool`: reads the
@@ -17,12 +17,12 @@
 //! - `Consume::Fn(&AppHandle, &str, &str) -> bool`: removes the in-flight
 //!   entry, cancels its scope handle and fires the bound cancel verb; returns
 //!   whether an entry was in flight.
-//! - `Settle::Fn(&State::Admission::Struct)`: removes the entry and decrements
+//! - `Settle::Fn(&State::Admission::StateAdmission)`: removes the entry and decrements
 //!   the server's in-flight count; safe after `Consume::Fn`.
 //! - `MUST NOT` abort a handler: cancellation lands at the next cooperative
 //!   boundary (`Consume::Fn` only cancels the scope and calls the family verb).
 //! - Refuses a correlation id already tombstoned by an earlier `Cancel` with
-//!   `State::Admission::Struct { Refused: true }` (mechanism: `match` on the
+//!   `State::Admission::StateAdmission { Refused: true }` (mechanism: `match` on the
 //!   cancel registry).
 //! - `MUST` bound the in-flight table at `State::InflightLimit::Const`;
 //!   overflow clears the table with a warning (mechanism: count check in

@@ -9,13 +9,13 @@
 //!   readings.
 //! - `Register(Service)`: inserts by `Service.Name` (replacing an existing
 //!   entry) and stamps `LastDiscovery`.
-//! - `Unregister(Name) -> Option<ServiceInfo::Struct>`: removes the entry,
+//! - `Unregister(Name) -> Option<ServiceInfo::ServiceInfoServiceInfo>`: removes the entry,
 //!   stamps `LastDiscovery` only when a service was removed, and returns it.
 //! - `Get(Name)` / `GetMut(Name)`: look up by name, `None` when absent.
 //! - `ShouldDiscover() -> bool`: `true` once the injected clock's uptime since
 //!   `LastDiscovery` reaches `DiscoveryInterval`.
 //! - `HealthyServices()` / `UnhealthyServices()`: partition values by
-//!   `ServiceInfo::Struct::IsHealthy`.
+//!   `ServiceInfo::ServiceInfoServiceInfo::IsHealthy`.
 //! - `MarkDiscovery()`: resets `LastDiscovery` to now.
 //! - `Default`: builds with a 60 s discovery interval.
 //!
@@ -52,7 +52,7 @@ mod Test;
 /// Registered services keyed by name plus the discovery schedule.
 #[derive(Clone)]
 pub struct ServiceInfoServiceRegistryRow {
-	/// Services keyed by `ServiceInfo::Struct::Name`.
+	/// Services keyed by `ServiceInfo::ServiceInfoServiceInfo::Name`.
 	pub Services:BBTreeMap<String, ServiceInfo::ServiceInfoServiceInfo>,
 
 	/// Monotonic uptime of the last registration, removal or explicit mark.

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Source) -> Result<Vec<Token::Enum>, String>`: tokenizes a when-clause
+//! - `Fn(Source) -> Result<Vec<Token::ContractTokenEnum>, String>`: tokenizes a when-clause
 //!   source string following VS Code's context-key scanner (`scanner.ts`):
 //!   - whitespace includes `\u{00A0}` (NoBreakSpace);
 //!   - `==`/`===` and `!=`/`!==` are the same operators;

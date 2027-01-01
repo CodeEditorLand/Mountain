@@ -5,7 +5,7 @@
 //! - `Fn(Verb: Option<Enum>) -> Result<(), String>`: dispatch each parsed verb
 //!   to the helper that owns it; `None` is refused because `Observe` needs
 //!   `--MountainRoot` and `--Out`.
-//! - `MUST` cover every `CLI::Verb::Enum` variant with a named arm (mechanism:
+//! - `MUST` cover every `CLI::Verb::CLIVerbEnum` variant with a named arm (mechanism:
 //!   exhaustive `match`).
 //! - `MUST NOT` write on a derivation error: the model is derived before the
 //!   file is opened (mechanism: `?` before `std::fs::write`).
@@ -16,7 +16,7 @@
 //!
 //! - Does not create parent directories and does not write atomically.
 //!
-//! Because: an exhaustive `match` over `CLI::Verb::Enum` means a new verb
+//! Because: an exhaustive `match` over `CLI::Verb::CLIVerbEnum` means a new verb
 //! cannot be parsed and then silently ignored.
 //!
 //! Implementation detail: `RunObserve` is a private helper used by the

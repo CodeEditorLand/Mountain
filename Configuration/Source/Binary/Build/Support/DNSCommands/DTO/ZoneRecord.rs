@@ -12,7 +12,7 @@
 //! - Does not validate the record type or payload format; callers supply the
 //!   values.
 
-/// Single DNS zone record returned inside `ZoneInfo::Struct`.
+/// Single DNS zone record returned inside `ZoneInfo::DTOZoneInfo`.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct DTOZoneRecord {
 	/// Record owner name, e.g. `editor.land.`.

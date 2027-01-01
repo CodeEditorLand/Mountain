@@ -1,7 +1,7 @@
 //! # LibraryMountain::Test::ProviderLookup::Resolution::OverrideAndNativeResolution: OverrideAndNativeResolution
 
-/// Asserts ProviderType resolution, override-first precedence and Native
-/// replay.
+/// Asserts ProviderType resolution, override-first precedence and the Native
+/// effective classification of a manual-tile surface.
 #[test]
 fn Fn() {
 	let Surface = ProviderLookup::Resolution::ResolveSurface::Fn(
@@ -51,63 +51,42 @@ fn Fn() {
 		None
 	);
 
+	// A Native effective classification is a manual Mountain tile with a
+	// Resolve effect bound to the VSCodeAPI member; no SurfaceNative replay
+	// row is fabricated.
+	#[cfg(feature = "Surface_Override")]
+	{
+		let NativeSurface = "VSCodeAPI/commands/executeCommand";
+
+		assert_eq!(
+			ProviderLookup::Resolution::ResolveRow::Fn(NativeSurface)
+				.map(|Row| Row.Body.Provider.as_str()),
+			Some("Native")
+		);
+
+		assert!(
+			LibraryMountain::Tile::Registry::Known::Fn(NativeSurface),
+			"Native classification is bound to a manual tile"
+		);
+
+		assert_eq!(
+			Surface::Projection::Surfaces::Native().len(),
+			0,
+			"no SurfaceNative replay rows are fabricated"
+		);
+
+		let Handled = ProviderLookup::Native::Handle::Fn(NativeSurface, "[]")
+			.expect("manual tile handles a Native surface");
+
+		assert!(!Handled.is_empty(), "a manual tile answers the Native surface");
+	}
+
 	#[cfg(feature = "Surface_Override")]
 	assert_eq!(
 		ProviderLookup::Native::Handle::Fn(Surface, "[]")
 			.expect("discard override"),
 		"",
 		"Discard override acknowledges without relaying"
-	);
-
-	// Native rows replay their recorded handler through both the generated
-	// registry and the ProviderLookup wrappers.
-	let (NativeSurface, NativeArgs, NativeResult) =
-		Surface::Projection::Surfaces::Rows()
-			.iter()
-			.copied()
-			.find(|Row| Row.Body.Provider == "Native")
-			.and_then(|Row| {
-				Surface::Projection::Surfaces::Native()
-					.iter()
-					.copied()
-					.find(|Handler| {
-						Surface::Projection::Surfaces::Surface_Name(Handler)
-							== Row.Body.Member.as_str()
-					})
-					.map(|Handler| {
-						(
-							Row.Body.Member.as_str(),
-							Handler.Body.Event.as_str(),
-							Handler.Body.Response.as_str(),
-						)
-					})
-			})
-			.expect("a Native row with a recorded handler");
-
-	assert_eq!(
-		Surface::Projection::Contract::Registry::Native(NativeSurface, NativeArgs),
-		Ok(NativeResult.to_string())
-	);
-
-	assert_eq!(
-		ProviderLookup::Native::Native::Fn(NativeSurface, NativeArgs),
-		Ok(NativeResult.to_string())
-	);
-
-	assert_eq!(
-		Surface::Projection::Contract::Registry::Handle(NativeSurface, NativeArgs),
-		Ok(NativeResult.to_string())
-	);
-
-	assert_eq!(
-		ProviderLookup::Native::Handle::Fn(NativeSurface, NativeArgs),
-		Ok(NativeResult.to_string())
-	);
-
-	assert_eq!(
-		ProviderLookup::Resolution::ResolveRow::Fn(NativeSurface)
-			.map(|Row| Row.Body.Provider.as_str()),
-		Some("Native")
 	);
 
 	// A feature-mapped language surface is not Native, so feature-level

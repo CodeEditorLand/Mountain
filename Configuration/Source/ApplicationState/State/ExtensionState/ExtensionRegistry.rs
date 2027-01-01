@@ -31,7 +31,7 @@
 //!     `Reactor::Latest` after every state write.
 //! - `Default` never spawns a task: both handles start with empty snapshots and
 //!   lazily start their actor on the first async write, so
-//!   `ExtensionRegistry::Struct::default()` is valid outside a Tokio runtime.
+//!   `ExtensionRegistry::ExtensionStateExtensionRegistryRow::default()` is valid outside a Tokio runtime.
 //!
 //! ## Reactor-mode signature changes
 //!

@@ -9,16 +9,17 @@
 //!   product crates.
 //! - `Current_Tree_Reports_Boundary_State`: proves the live Mountain tree has
 //!   no forbidden references, research files, forbidden dependencies or local
-//!   classification ledgers, `Silent == 0`, 403 generated rows (0 candidate
-//!   rows; every Maintain Codegen Surface row is a `ProductTile` with a
-//!   declared provider and tile: 28 `Native` and 375 `Passthrough`), `Passed()`
-//!   is true and `Check()` returns the exact detail.
+//!   classification ledgers, `Silent == 0`, every canonical `SurfaceDescriptor`
+//!   `Surface` family row with a declared provider (`Native`, `Relay`,
+//!   `Discard` or `Passthrough`) and tile, 0 candidate rows, `Passed()` is true
+//!   and `Check()` returns the exact detail.
 //!
 //! ## Limits
 //!
-//! - The live test asserts the documented current state (403 generated rows, 0
-//!   candidate rows, 28 Native / 375 Passthrough) against the compiled Maintain
-//!   Codegen Surface table; no Water route partition or switch ledger is read.
+//! - The live test asserts the documented current state (classified
+//!   `SurfaceDescriptor` rows across the four provider families, 0 candidate
+//!   rows) against the canonical `SurfaceDescriptor` projection; no Water route
+//!   partition or switch ledger is read.
 //! - Requires `Surface_Generated`; compiled out of the default feature set.
 
 #![cfg(feature = "Surface_Generated")]

@@ -72,7 +72,13 @@ fn Fn() {
 		.cloned()
 		.collect();
 
-	let Missing:Vec<&String> = Expected.difference(&Member_Set).collect();
+	let Feature_Members:BBTreeSet<String> = Member_Set
+		.iter()
+		.filter(|Name| !Name.contains('/'))
+		.cloned()
+		.collect();
+
+	let Missing:Vec<&String> = Expected.difference(&Feature_Members).collect();
 
 	assert!(
 		Missing.is_empty(),
@@ -80,11 +86,14 @@ fn Fn() {
 		Missing
 	);
 
-	let Unknown:Vec<&String> = Member_Set.difference(&Expected).collect();
+	// Dependency forwarding entries (`Crate/Feature`) are checked by
+	// `Composition_Reactor_Feature_Is_Forwarded`; this assertion covers the
+	// declared Reactor* feature members only.
+	let Unknown:Vec<&String> = Feature_Members.difference(&Expected).collect();
 
 	assert!(
 		Unknown.is_empty(),
-		"ReactorBackend lists undeclared or non-Reactor members: {:?}",
+		"ReactorBackend lists undeclared or non-Reactor feature members: {:?}",
 		Unknown
 	);
 

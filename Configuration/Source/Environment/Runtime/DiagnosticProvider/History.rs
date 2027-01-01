@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Entry::Struct`: one recorded post-update snapshot for an owner/resource
+//! - `Entry::HistoryEntryRowType`: one recorded post-update snapshot for an owner/resource
 //!   pair: `sequence` (monotonic, starts at 1), `timestampMillis`, `owner`,
 //!   `uri`, `markers` (the full marker DTOs after the update, empty for a
 //!   clear), `truncated` and `kind` (`"set"` or `"clear"`). Serialized
@@ -14,7 +14,7 @@
 //! - `Record(&mut State, Owner, URI, Markers, Truncated, Kind, TimestampMillis)
 //!   -> u64`: appends one entry, enforces both bounds and returns the assigned
 //!   sequence.
-//! - `Query(&State, Owners, URI, SinceSequence, Limit) -> Vec<Entry::Struct>`:
+//! - `Query(&State, Owners, URI, SinceSequence, Limit) -> Vec<Entry::HistoryEntryRowType>`:
 //!   returns matching entries newest-first, at most `Limit` (`0` yields none).
 //! - `StoreRecord` / `StoreQuery` / `StoreClear`: process-wide history used by
 //!   the provider. `SetDiagnostics` records every changed URI,
@@ -22,7 +22,7 @@
 //!   `DisposeDiagnosticCollection` records the disposed owner's prior URIs.
 //! - History is read back through the `GetAllDiagnostics` filter key `history`
 //!   (`true` or `{ limit?, sinceSequence? }`), scoped by the same `owner` and
-//!   `uri` filter keys; the response is `{ count, history: [Entry::Struct...]
+//!   `uri` filter keys; the response is `{ count, history: [Entry::HistoryEntryRowType...]
 //!   }`.
 //!
 //! ## Limits

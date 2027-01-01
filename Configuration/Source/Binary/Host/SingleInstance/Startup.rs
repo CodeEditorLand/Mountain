@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Claim::Fn() -> ClaimOutcome::Enum`: runs before CLI parsing and before
+//! - `Claim::Fn() -> ClaimOutcome::StartupClaimOutcome`: runs before CLI parsing and before
 //!   the Tokio runtime exists.
-//!   - `Primary(Guard::Struct)`: bound a loopback listener, published the
+//!   - `Primary(Guard::LockGuard)`: bound a loopback listener, published the
 //!     lockfile atomically, started the accept thread (`Listen::Start::Fn`) and
 //!     returned the guard that releases the lockfile on drop.
 //!   - `Secondary`: an existing primary accepted the forwarded argv over the
@@ -19,12 +19,12 @@
 //!   `fiddee://` and `vscode://`-style URIs reach the primary's parser.
 //! - `MUST` remove a stale lockfile only when the recorded PID is not alive
 //!   (`Lock::ProcessAlive::Fn`) or the loopback handshake proves the recorded
-//!   primary is gone (`SendFailure::Enum::Stale`), and only if the record is
+//!   primary is gone (`SendFailure::ForwardSendFailure::Stale`), and only if the record is
 //!   still the one that was read (`Lock::RemoveIfMatches::Fn`).
 //! - `MUST` preserve genuine secondary forwarding: when the recorded PID is
 //!   alive and the handshake succeeds, exit as `Secondary`.
 //! - Refuses a duplicate launch when the recorded PID is alive but slow to
-//!   acknowledge (`SendFailure::Enum::Busy`): re-probe PID liveness and exit as
+//!   acknowledge (`SendFailure::ForwardSendFailure::Busy`): re-probe PID liveness and exit as
 //!   `Secondary` without replacing the lockfile only while it is still alive.
 //!   If the PID died while waiting, recover the stale lockfile (remove/retry/
 //!   claim primary) instead of exiting during boot.

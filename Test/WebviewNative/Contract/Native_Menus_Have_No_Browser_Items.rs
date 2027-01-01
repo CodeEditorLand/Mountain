@@ -34,6 +34,7 @@ fn Fn() {
 		"Binary/Build/Support/AppMenu/MenubarData/Accelerator.rs",
 		"Binary/Build/Support/AppMenu/MenubarData/Label.rs",
 		"Binary/Build/Support/AppMenu/MenubarData/Parse.rs",
+		"Binary/Build/Support/AppMenu/MenubarData/Value.rs",
 		"Binary/Build/Support/AppMenu/SetAppMenu.rs",
 		"Binary/Build/Support/AppMenu/State.rs",
 		"Binary/Build/Support/AppMenu/State/Invocation.rs",

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<ApplicationHandle>) -> Option<ResolvedNode::Struct>`: tries the
+//! - `Fn(<ApplicationHandle>) -> Option<ResolvedNode::ContractResolvedNode>`: tries the
 //!   `Shipped` resource row of `Common::Probe::ToolInstall` (`Node/bin/node`,
 //!   `Node/node.exe` on Windows), then the same relative path beside the
 //!   executable, then the `ExecutableRelative` sidecar (`node`/`node.exe`),

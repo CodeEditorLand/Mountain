@@ -12,7 +12,7 @@
 //!
 //! - Nothing at this level: declaration file; `Table` fills the rows from
 //!   `REGISTRATION` and `Generate` lowers them into the lookup.
-//! - Does not validate that `Provider` names an existing `ProviderType::Enum`
+//! - Does not validate that `Provider` names an existing `ProviderType::DTOProviderType`
 //!   variant or that `Realization` names an existing helper: both are plain
 //!   `String` fields.
 

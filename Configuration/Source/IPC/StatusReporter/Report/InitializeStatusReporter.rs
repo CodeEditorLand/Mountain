@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `InitializeStatusReporter(&AppHandle, Arc<ApplicationRunTime>) ->
-//!   Result<(), String>`: builds `Reporter::Struct::Fn(runtime)` and registers
+//!   Result<(), String>`: builds `Reporter::StatusReporterReporter::Fn(runtime)` and registers
 //!   a cloned handle in app state so the `mountain_*` commands can
-//!   `try_state::<Reporter::Struct>()`.
+//!   `try_state::<Reporter::StatusReporterReporter>()`.
 //! - `MUST` share one set of `Arc`-backed fields between both handles
 //!   (mechanism: `Reporter::Clone::Fn` clones each `Arc`).
 //!

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Manual_Layer_Mirrors_Tile_Table`: asserts `TileSet::Manual::Struct` rows
+//! - `Manual_Layer_Mirrors_Tile_Table`: asserts `TileSet::Manual::TileSetManual` rows
 //!   mirror `Tile::Registry::Tiles::Const` (same length and values), every
 //!   manual surface is found and an unknown surface is `None`.
 //! - `Generated_And_RPC_Layers_Mirror_Their_Tables`: asserts the `Generated`

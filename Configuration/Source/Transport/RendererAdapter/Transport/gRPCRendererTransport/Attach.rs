@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Attach(gRPCEmitter::Type)`: attaches the emitter that fans events to the
+//! - `Attach(gRPCEmitter::ContractgRPCEmitter)`: attaches the emitter that fans events to the
 //!   open renderer streams.
 //!
 //! ## Limits

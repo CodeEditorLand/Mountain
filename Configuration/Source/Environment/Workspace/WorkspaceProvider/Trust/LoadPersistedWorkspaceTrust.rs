@@ -1,7 +1,10 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Trust::LoadPersistedWorkspaceTrust: leaf
 
-/// Reads the persisted trust decision for the current workspace, if one was
-/// stored. Storage failures are logged and treated as "no decision".
+/// Reads the persisted trust decision for the current workspace from
+/// Mountain's own `workspace.trust.<workspaceIdentifier>` key, if one was
+/// stored. `MergeWorkspaceTrustBridge` consults the stock renderer's
+/// `content.trust.model.key` list (`ReadWorkspaceTrustBridge`) before this
+/// key. Storage failures are logged and treated as "no decision".
 pub(crate) async fn Fn(Environment:&MountainEnvironment) -> Option<bool> {
 	let Key = WorkspaceTrustStorageKey(Environment)?;
 

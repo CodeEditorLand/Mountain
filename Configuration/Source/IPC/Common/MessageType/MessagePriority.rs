@@ -13,7 +13,7 @@
 
 pub mod ImplDefault;
 
-/// Priority carried by an `IPCMessage::Struct` or `IPCCommand::Struct`.
+/// Priority carried by an `IPCMessage::MessageTypeIPCMessage` or `IPCCommand::MessageTypeIPCCommandRow`.
 #[derive(
 	Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize,
 )]

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&ResolvedNode::Struct) -> bool`: whether a cached resolution can still
+//! - `Fn(&ResolvedNode::ContractResolvedNode) -> bool`: whether a cached resolution can still
 //!   be used. A filesystem probe result is usable while its binary exists; the
 //!   bare `node` PATH fallback is always usable because the OS resolves it at
 //!   spawn time.

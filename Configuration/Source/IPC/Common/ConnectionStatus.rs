@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `ConnectionState::Enum`: `Connected`, `Connecting`, `Disconnected`,
+//! - `ConnectionState::ConnectionStatusConnectionState`: `Connected`, `Connecting`, `Disconnected`,
 //!   `Failed`, `Closing`, `Closed`.
 //! - `Struct`: connection state snapshot with `state`, attempt count, uptime,
 //!   last error and monotonic-uptime timestamps skipped by serde; the

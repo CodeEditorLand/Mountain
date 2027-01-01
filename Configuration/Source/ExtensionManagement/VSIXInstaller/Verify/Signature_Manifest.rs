@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Bytes>) -> Result<Struct, InstallError::Enum>`: parses the JSON
+//! - `Fn(<Bytes>) -> Result<Struct, InstallError::ContractInstallError>`: parses the JSON
 //!   document Microsoft's `vsce-sign generatemanifest` writes: `{ "package": {
 //!   "size": u64, "digests": { "sha256": base64 } }, "entries": { "<base64
 //!   UTF-8 archive path>": { "size": u64, "digests": { "sha256": base64 } } }
@@ -86,7 +86,7 @@ fn Digest_Hex(
 ///
 /// # Errors
 ///
-/// Returns `InstallError::Enum::SignatureManifestInvalid` for empty or
+/// Returns `InstallError::ContractInstallError::SignatureManifestInvalid` for empty or
 /// oversized input, non-JSON, a missing `package`/`entries` object, a missing
 /// or non-integer `size`, a missing/non-base64/wrong-length SHA-256 digest, a
 /// non-base64 or non-UTF-8 entry key, a duplicate decoded path, or an empty

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Table::Type`: domain name to the ordered `(method, kind)` rows that
+//! - `Table::ClaimsTable`: domain name to the ordered `(method, kind)` rows that
 //!   domain claims; the rows themselves come from the canonical
 //!   `Store::Upstream::EffectClaim` store read by `Track::Pipeline::Derive`.
 //!

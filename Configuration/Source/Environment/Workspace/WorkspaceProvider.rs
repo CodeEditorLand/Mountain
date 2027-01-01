@@ -22,9 +22,17 @@
 //!   effect path (`Workspace.RequestWorkspaceTrust`, `Workspace.IsResourceTrusted`,
 //!   `isResourceTrusted`) and starts untrusted, like the stock workbench.
 //! - `IsWorkSpaceTrusted` and `RequestWorkSpaceTrust` hydrate an explicit
-//!   persisted decision for the current workspace from global storage (key
-//!   `workspace.trust.<workspaceIdentifier>`) before answering; a persisted
+//!   persisted decision for the current workspace through
+//!   `WorkspaceProvider::Trust::ApplyWorkspaceTrustBridge` (the stock renderer's
+//!   `content.trust.model.key` list first, then Mountain's
+//!   `workspace.trust.<workspaceIdentifier>` key) before answering; a persisted
 //!   `false` overrides the default trust flag.
+//! - `PersistWorkspaceTrust` writes `workspace.trust.<id>` and mirrors the
+//!   decision into the renderer's `content.trust.model.key` list
+//!   (`PublishWorkspaceTrustBridge`). `WatchWorkspaceTrustBridge` (installed in
+//!   the Tauri setup hook) listens to `sky://storage/changed` for that key and
+//!   mirrors a decision taken in the stock dialog into `WorkspaceState`,
+//!   global storage and the extension-host trust notifications.
 //! - `RequestWorkSpaceTrust` returns `Ok(true)` immediately when the workspace
 //!   is already trusted; otherwise it prompts through
 //!   `UserInterface::Provider::Trait::ShowMessage` with the caller's `message`
@@ -139,10 +147,14 @@
 //! - Hydration happens when a workspace-trust provider method runs, not eagerly
 //!   at boot; before the first call, readers of
 //!   `WorkspaceState::GetTrustStatus` see the default flag (untrusted).
-//! - The stock renderer persists its grant under `content.trust.model.key`;
-//!   this owner reads its own `workspace.trust.<workspaceIdentifier>` key, so a
-//!   grant made only through the stock trust dialog is not yet mirrored here
-//!   until the shared trust-persistence bridge exists (follow-up).
+//! - The stock renderer persists its grant under `content.trust.model.key`
+//!   (`IWorkspaceTrustInfo` `uriTrustInfo` entries, URI components shape); this
+//!   owner mirrors that list into `WorkspaceState` through
+//!   `WatchWorkspaceTrustBridge` and its own `workspace.trust.<id>` decision into
+//!   the list through `PublishWorkspaceTrustBridge`. URI matching is
+//!   case-insensitive and only on the current workspace folder/configuration
+//!   URIs; trust of parent folders recorded by the stock dialog is honoured
+//!   through the parent-prefix rule.
 //! - `GetWorkSpaceFolderInfo` matches by URI path boundary (a trailing `/`
 //!   after the folder URI, case-insensitive on Windows), not by resolving `..`
 //!   segments or comparing filesystem canonical paths.

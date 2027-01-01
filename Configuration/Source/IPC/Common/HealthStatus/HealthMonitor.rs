@@ -4,16 +4,16 @@
 //!
 //! - `Struct`: aggregate health monitor holding `HealthScore` (0-100), `Issues`
 //!   paired with their severity, `RecoveryAttempts` and `LastCheck`.
-//! - `AddIssue(&mut Self, HealthIssue::Enum)`: records the issue (duplicates
+//! - `AddIssue(&mut Self, HealthIssue::HealthStatusHealthIssue)`: records the issue (duplicates
 //!   allowed) and recalculates the score.
-//! - `RemoveIssue(&mut Self, &HealthIssue::Enum)`: removes every equal issue
+//! - `RemoveIssue(&mut Self, &HealthIssue::HealthStatusHealthIssue)`: removes every equal issue
 //!   and recalculates; removing an absent issue is a no-op.
 //! - `ClearIssues(&mut Self)`: empties the list, resets the score to 100 and
 //!   stamps `LastCheck`.
 //! - `Recalculate`: starts at 100 and subtracts Low=5, Medium=15, High=25,
 //!   Critical=40 per recorded issue, clamped to 0-100.
 //! - `IsHealthy() -> bool`: score >= 70; `IsCritical() -> bool`: score < 50.
-//! - `IssuesBySeverity(SeverityLevel::Enum) -> Vec<&HealthIssue::Enum>`:
+//! - `IssuesBySeverity(SeverityLevel::HealthStatusSeverityLevelEnumType) -> Vec<&HealthIssue::HealthStatusHealthIssue>`:
 //!   returns the issues at that level in insertion order.
 //! - `IncrementRecoveryAttempts(&mut Self)`: increments `RecoveryAttempts`.
 //!

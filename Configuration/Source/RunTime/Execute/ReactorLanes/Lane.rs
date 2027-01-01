@@ -6,7 +6,7 @@
 //!   lanes; `Interactive` carries direct user-facing work, `Normal` carries
 //!   standard effect and IPC work, `Background` carries deferrable work.
 //! - `Class` maps each Mountain lane to the one owner
-//!   `Hosted::Execution::Lane::Enum`; the owner's registry, semaphores and
+//!   `Hosted::Execution::Lane::ReactorLanesLaneEnum`; the owner's registry, semaphores and
 //!   counters are shared, not copied.
 //! - `From<Echo::Task::Priority::Enum>` and
 //!   `From<Common::IPC::Channel::Priority::Enum>` map `High -> Interactive`,

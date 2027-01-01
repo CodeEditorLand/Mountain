@@ -1,8 +1,8 @@
-//! # LibraryMountain::IPC::ChannelServer::Server::Struct: the R5 channel server state machine
+//! # LibraryMountain::IPC::ChannelServer::Server::ServerServer: the R5 channel server state machine
 //!
 //! ## Contract
 //!
-//! - `Server::Struct::new()`: fresh connection state (no context yet).
+//! - `Server::ServerServer::new()`: fresh connection state (no context yet).
 //! - `Begin(Frame: &[u8]) -> Result<Begin, String>`: consumes one raw frame:
 //!   - the first frame is the client `ctx`; it stores the context and returns
 //!     `Begin::Reply(Encode_Initialize())`;

@@ -23,7 +23,7 @@ pub(super) const CommandCapacity:usize = 64;
 /// Clones share the latest-value snapshot, the lazily started actor handle and
 /// the async write-ordering gate. The diagnostics map is never behind a
 /// blocking mutex: the actor owns the map once started and readers borrow the
-/// latest immutable `Arc<Snapshot::Type>` snapshot.
+/// latest immutable `Arc<Snapshot::ReactorSnapshotTypeType>` snapshot.
 #[derive(Clone)]
 pub struct Handle {
 	/// Latest immutable snapshot of the diagnostics map.

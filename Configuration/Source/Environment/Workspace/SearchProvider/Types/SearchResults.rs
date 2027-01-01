@@ -9,7 +9,7 @@
 /// never move because `Files` only grows during a search.
 ///
 /// `ReactorSearch`: the shared state is a bounded top-K selector
-/// (`SearchTopK::Struct<FileMatch>`) keyed by `resource`. It retains only the
+/// (`SearchTopK::HelpersSearchTopK<FileMatch>`) keyed by `resource`. It retains only the
 /// lexicographically smallest `offset + max_results` distinct files, merges
 /// duplicate resources by appending matches in completion order exactly like
 /// the default path, and keeps a claimed flag per retained file as the

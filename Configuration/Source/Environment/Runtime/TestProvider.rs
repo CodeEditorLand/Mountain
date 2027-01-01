@@ -119,7 +119,7 @@
 //!   controller entry is marked `refreshStatus: "unsupported"` and the payload
 //!   carries `status: "unsupported"` plus a reason; a failed reverse call emits
 //!   `status: "failed"` and returns `IPCError`.
-//! - `GetTestRuns() -> Result<Vec<Testing::DTO::Run::TestRun::Struct>,
+//! - `GetTestRuns() -> Result<Vec<Testing::DTO::Run::TestRun::TestProviderTestRun>,
 //!   Error_Common::Enum>`: maps the numeric `test-run-<N>` runs from
 //!   `Feature.MainThread.Testing.Runs` to `TestRun` DTOs.
 //! - `OnDidChangeTestItems` / `OnDidCreateTestRun` / `OnDidEndTestRun` /

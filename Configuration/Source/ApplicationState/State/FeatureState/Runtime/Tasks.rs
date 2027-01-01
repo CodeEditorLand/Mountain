@@ -21,7 +21,7 @@
 //!     by the caller.
 //! - `Default` never spawns a task: in reactor mode the handle starts with an
 //!   empty snapshot and lazily starts its actor on the first async write, so
-//!   `Tasks::Struct::default()` is valid outside a Tokio runtime.
+//!   `Tasks::RuntimeTasksRow::default()` is valid outside a Tokio runtime.
 //! - `NextID() -> u64`: returns the current counter value and increments it.
 //! - `Insert(<ID>, <Definition>) -> ()`: stores or replaces the definition for
 //!   `<ID>`.

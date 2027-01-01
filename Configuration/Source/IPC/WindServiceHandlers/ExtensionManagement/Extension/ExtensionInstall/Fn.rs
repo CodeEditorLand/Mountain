@@ -378,15 +378,20 @@ pub(crate) async fn Prepare_Install(
 			)
 			.map_err(|Error| Signature_Error_Message(&Error))?;
 
+			// Every check beyond integrity is a typed gap recorded on the
+			// report; the log names them so the reader never mistakes the
+			// integrity-only result for anchored trust.
 			dev_log!(
 				"extensions",
 				"extensions:install signature integrity verified \
 				 (untrusted signer): signer='{}' issuer='{}' \
-				 certificateValid={} entries={} archive={}",
+				 certificateValid={} entries={} notEvaluated='{}' \
+				 archive={}",
 				Report.SignerSubject,
 				Report.SignerIssuer,
 				Report.SignerCertificateValid,
 				Report.VerifiedEntries,
+				Report.Evaluation.Gaps().join(", "),
 				SignatureArchivePath.display()
 			);
 		},
@@ -403,16 +408,19 @@ pub(crate) async fn Prepare_Install(
 			// `Require_Trusted` accepted the signer only because its
 			// certificate is valid and its SHA-256 matched a configured pin
 			// (`LAND_EXTENSION_TRUST_ANCHOR_SHA256` or the product document's
-			// `extensionsGallery.trustedSignerSHA256`).
+			// `extensionsGallery.trustedSignerSHA256`); the pin anchors the leaf
+			// certificate only, so the report's evaluation still names every
+			// check it could not evaluate.
 			dev_log!(
 				"extensions",
-				"extensions:install trusted signature verified: \
-				 signer='{}' issuer='{}' certificateSHA256={} entries={} \
-				 archive={}",
+				"extensions:install trusted signature verified (leaf pin \
+				 only): signer='{}' issuer='{}' certificateSHA256={} \
+				 entries={} notEvaluated='{}' archive={}",
 				Report.SignerSubject,
 				Report.SignerIssuer,
 				Report.CertificateSHA256,
 				Report.VerifiedEntries,
+				Report.Evaluation.Gaps().join(", "),
 				SignatureArchivePath.display()
 			);
 		},

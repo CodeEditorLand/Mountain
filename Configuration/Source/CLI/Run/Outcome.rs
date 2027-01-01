@@ -7,9 +7,12 @@
 //!   `Extension(CLIExtensionOutcomeRow)` - a headless extension-management
 //!   operation that exits without opening a window.
 //! - `CLILaunchOutcomeRow` carries the explicit folders and workspace file, the
-//!   launch overrides, the typed goto targets, the two-value diff paths, the
-//!   four-value merge paths, the wait flag, the post-restore command invocations
-//!   and the extension-host inspector binding.
+//!   launch overrides (including the repeatable `--extensionDevelopmentPath`
+//!   list, `--extensionDevelopmentKind`, `--extensionEnvironment`, `--debugId`
+//!   and the ptyhost/agenthost/sharedprocess inspect bindings), the typed goto
+//!   targets, the two-value diff paths, the four-value merge paths, the wait
+//!   flag, the post-restore command invocations and the extension-host inspector
+//!   binding.
 //! - `CLIExtensionOutcomeRow` carries one management action (`ListExtensions`,
 //!   `InstallExtension`, `UninstallExtension` or `UpdateExtensions`) with its
 //!   option flags and the profile roots the operation acts on.
@@ -41,8 +44,14 @@ pub struct CLILaunchOutcomeRow {
 	/// User-scope extensions root passed with `--extensions-dir`.
 	pub ExtensionsDir:Option<std::path::PathBuf>,
 
-	/// Development extensions root passed with `--extensionDevelopmentPath`.
-	pub ExtensionDevelopmentPath:Option<std::path::PathBuf>,
+	/// Development extension roots passed with `--extensionDevelopmentPath`;
+	/// one element per occurrence in argv order.
+	pub ExtensionDevelopmentPath:Vec<std::path::PathBuf>,
+
+	/// Extension-kind override passed with `--extensionDevelopmentKind`; one
+	/// element per occurrence, kept in raw upstream spelling (the consumer maps
+	/// `ui`/`workspace`/`web`, any other value to `workspace`).
+	pub ExtensionDevelopmentKind:Vec<String>,
 
 	/// Extension-test runner path passed with `--ExtensionTestsPath`.
 	pub ExtensionTestsPath:Option<std::path::PathBuf>,
@@ -78,6 +87,25 @@ pub struct CLILaunchOutcomeRow {
 	/// Extension-host inspector binding (`--InspectExtensions` /
 	/// `--InspectBreakExtensions`).
 	pub InspectExtensions:Option<crate::CLI::InspectBinding::CLIInspectBindingRow>,
+
+	/// Pty host inspector binding (`--inspect-ptyhost` /
+	/// `--inspect-brk-ptyhost`).
+	pub InspectPtyHost:Option<crate::CLI::InspectBinding::CLIInspectBindingRow>,
+
+	/// Agent host inspector binding (`--inspect-agenthost` /
+	/// `--inspect-brk-agenthost`).
+	pub InspectAgentHost:Option<crate::CLI::InspectBinding::CLIInspectBindingRow>,
+
+	/// Shared process inspector binding (`--inspect-sharedprocess` /
+	/// `--inspect-brk-sharedprocess`).
+	pub InspectSharedProcess:Option<crate::CLI::InspectBinding::CLIInspectBindingRow>,
+
+	/// Upstream `IExtensionHostDebugParams.debugId` (`--debugId`).
+	pub DebugId:Option<String>,
+
+	/// Upstream extension-host debug environment (`--extensionEnvironment`), as
+	/// the raw JSON-stringified string map; the consumer parses it.
+	pub ExtensionEnvironment:Option<String>,
 }
 
 /// What one parsed `Extension` verb asks the headless manager to do.

@@ -24,7 +24,7 @@
 //! - `ReactorExtensionState`: `LanguageProviders` is a cheaply cloneable
 //!   `Reactor::Handle::Handle`. `Reactor::ProviderRegistrationReactor` solely
 //!   owns the table once started and publishes an immutable
-//!   `Arc<Reactor::Snapshot::Type>` through `Reactor::Latest` after every
+//!   `Arc<Reactor::Snapshot::ReactorSnapshotTypeType>` through `Reactor::Latest` after every
 //!   write. Reads borrow the latest snapshot with no mutex and go through the
 //!   handle's `BBTreeMap`-compatible `read`/`scan`/`range_cloned`/
 //!   `contains_key` facade, so read getters and read-only callers keep their
@@ -32,7 +32,7 @@
 //!   `Reactor::Command::Command`s sent through the handle's async write gate.
 //! - `Default` never spawns a task: a reactor-mode handle starts with an empty
 //!   snapshot and lazily starts its actor on the first write, so
-//!   `ProviderRegistration::Struct::default()` is valid outside a Tokio
+//!   `ProviderRegistration::ExtensionStateProviderRegistrationRow::default()` is valid outside a Tokio
 //!   runtime.
 //!
 //! ## Reactor-mode signature changes

@@ -4,7 +4,7 @@
 //!
 //! - `Sources::Const`: the two files, by realisation name.
 //! - `Subject::Const`: the function each realisation's policy is read from.
-//! - `Fn::Fn(Root) -> Result<Vec<Realization::Struct>, Vec<String>>`: reads
+//! - `Fn::Fn(Root) -> Result<Vec<Realization::DelegationRealization>, Vec<String>>`: reads
 //!   each file in `Sources::Const`, collects the path segments named in its
 //!   `Subject::Const` function (or the whole file when `Subject::Const` names
 //!   none), and classifies its link policy, authority check and representation.

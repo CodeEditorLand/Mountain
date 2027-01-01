@@ -66,6 +66,15 @@ pub fn Fn(Payload:&Value) -> Result<MenubarData, String> {
 	Ok(MenubarData { Menus, Keybindings })
 }
 
+/// Parses one `IMenubarData` JSON payload with a `<Label>` prefix on the
+/// refusal messages.
+///
+/// Used by the persistent cache restore, where a stale or corrupted stored
+/// template is reported as a restore refusal instead of a malformed wire.
+pub fn Labeled(Label:&str, Payload:&Value) -> Result<MenubarData, String> {
+	Fn(Payload).map_err(|Message| Message.replacen("menubar:updateMenubar", Label, 1))
+}
+
 /// Parses one `{ items }` menu row.
 fn Parse_Menu(Menu_ID:&str, Raw:&Value) -> Result<MenubarMenu, String> {
 	let Items = Raw

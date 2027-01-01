@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `MountainVinegRPCService::Struct` implements the `MountainService` gRPC
+//! - `MountainVinegRPCService::MountainVinegRPCServiceMountainVinegRPCService` implements the `MountainService` gRPC
 //!   trait: `process_cocoon_request` (request-response, JSON parameters
 //!   dispatched through `Track::SideCarRequest::Fn`),
 //!   `send_cocoon_notification` (fire-and-forget, dispatches by method name)
@@ -17,7 +17,7 @@
 //!   notifications reach the same providers and Sky channels as their request
 //!   counterparts. Only methods no domain claims are logged as `notif-drop` and
 //!   emitted as `cocoon:<method>`.
-//! - `MountainVinegRPCService::Struct::Create(<ApplicationHandle>, <RunTime>)
+//! - `MountainVinegRPCService::MountainVinegRPCServiceMountainVinegRPCService::Create(<ApplicationHandle>, <RunTime>)
 //!   -> Self` builds the service and installs its request handler on
 //!   `Vine::Multiplexer::Multiplexer::Struct::InstallRequestHandler`.
 //! - `RegisterLanguageProvider(Handle, TypeName, Payload) -> bool` maps every

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(<ApplicationHandle>) -> ResolvedNode::Struct`: returns the cached
+//! - `Fn::Fn(<ApplicationHandle>) -> ResolvedNode::ContractResolvedNode`: returns the cached
 //!   resolution while `CachedIsUsable::Fn` holds (the binary still exists, or
 //!   the resolution is the bare `node` PATH fallback), otherwise runs
 //!   `ResolveUncached::Fn` again, queries the version, logs

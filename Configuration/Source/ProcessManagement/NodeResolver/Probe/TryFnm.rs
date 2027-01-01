@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> Option<ResolvedNode::Struct>`: tries the `Fnm` rows of
+//! - `Fn() -> Option<ResolvedNode::ContractResolvedNode>`: tries the `Fnm` rows of
 //!   `Common::Probe::ToolInstall` in order - `FNM_MULTISHELL_PATH/bin/<node>`,
 //!   then `$HOME/.local/share/fnm/current/bin/<node>` and
 //!   `$HOME/Library/Caches/fnm_multishells/current/bin/<node>` - returning the

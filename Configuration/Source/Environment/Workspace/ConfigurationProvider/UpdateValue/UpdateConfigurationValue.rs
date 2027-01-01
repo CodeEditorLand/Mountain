@@ -40,11 +40,13 @@ pub(crate) async fn Fn(
 
 	let mut LanguageOverride = RequestedLanguage.clone();
 
-	if let Err(Issue) = super::super::Runtime::Validate::Value(&key, &value) {
+	if let Err(Issue) =
+		super::super::Runtime::Validate::ValueFor(Environment, &key, &value)
+	{
 		dev_log!(
 			"config",
 			"warn: [ConfigurationProvider] Configuration value for '{}' does \
-			 not match the generated model: {}",
+			 not match the declared model: {}",
 			key,
 			Issue
 		);

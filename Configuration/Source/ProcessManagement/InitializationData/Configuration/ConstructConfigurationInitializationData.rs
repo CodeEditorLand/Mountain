@@ -78,7 +78,18 @@ pub(crate) async fn Fn(Environment:&MountainEnvironment) -> Value {
 		));
 	}
 
-	super::BuildConfigurationInitData::Fn(&Merged, &User, &Workspace, &Folders)
+	let Scopes =
+		crate::Environment::Workspace::ConfigurationProvider::Runtime::ExtensionProperties::ConfigurationScopes(
+			Environment,
+		);
+
+	super::BuildConfigurationInitData::ConfigurationData(
+		&Merged,
+		&User,
+		&Workspace,
+		&Folders,
+		&Scopes,
+	)
 }
 
 use serde_json::Value;

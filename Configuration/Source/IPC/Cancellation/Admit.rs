@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&AppHandle, Option<&str>, &str) -> Admission::Struct`: pre-dispatch
+//! - `Fn(&AppHandle, Option<&str>, &str) -> Admission::StateAdmission`: pre-dispatch
 //!   gate; refuses when the id is already tombstoned by a `Cancel` that beat
 //!   the request (the cancel-before-start race). Otherwise registers the
 //!   request and returns its token, so the dispatch task can stop at its first

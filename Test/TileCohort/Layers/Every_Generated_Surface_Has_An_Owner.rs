@@ -7,17 +7,32 @@ fn Fn() {
 	for &Row in LibraryMountain::Surface::Projection::Surfaces::Rows() {
 		let Surface = Row.Body.Member.as_str();
 
-		assert!(
-			(LibraryMountain::Tile::Registry::Known::Fn(Surface)
-				|| Surface
-					.starts_with(LibraryMountain::RPC::Family::PREFIX::Const)
-				|| LibraryMountain::Relay::Handle::Fn(Surface, "[]")
-					.is_some())
-				|| Row.Body.Provider == "Native",
-			"{} ({}) has no tile owner",
-			Surface,
-			Row.Body.Provider
-		);
+		// Every row has an owner: a manual tile (Native / Relay), the RPC
+		// family, the Relay passthrough fallback, or a typed Disabled decision
+		// (`Discard` with a `StockExtHost:*` reason).
+		let Owned = match Row.Body.Provider.as_str() {
+			"Native" | "Relay" => {
+				assert!(
+					LibraryMountain::Tile::Registry::Known::Fn(Surface),
+					"{} ({}) has a manual tile owner",
+					Surface,
+					Row.Body.Provider
+				);
+				true
+			},
+
+			"Discard" => true,
+
+			_ => {
+				LibraryMountain::Tile::Registry::Known::Fn(Surface)
+					|| Surface
+						.starts_with(LibraryMountain::RPC::Family::PREFIX::Const)
+					|| LibraryMountain::Relay::Handle::Fn(Surface, "[]")
+						.is_some()
+			},
+		};
+
+		assert!(Owned, "{} ({}) has no tile owner", Surface, Row.Body.Provider);
 
 		if let Err(Error) = LibraryMountain::Environment::LanguageFeatureProvider::ProviderLookup::Native::Handle::Fn(
 			Surface,

@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `InitializeAdvancedFeatures(&AppHandle, Arc<ApplicationRunTime>) ->
-//!   Result<(), String>`: constructs `Features::Struct`, manages a clone in
+//!   Result<(), String>`: constructs `Features::AdvancedFeaturesFeatures`, manages a clone in
 //!   Tauri state and spawns a task that calls `StartMonitoring`.
 //! - Always returns `Ok(())`; no `Err` is constructed (mechanism: the only
 //!   return statement is `Ok(())`).

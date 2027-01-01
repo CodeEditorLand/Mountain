@@ -4,16 +4,16 @@
 //!
 //! - `Contract::Trait::Trait`: `const NAME`, `type Row` and `rows() -> &'static
 //!   [Self::Row]`.
-//! - `Tables::Rest::AgentDirectories::Struct`,
-//!   `Tables::Rest::Constants::Struct`, `Tables::Rest::TauriConfig::Struct` and
-//!   `Tables::Rest::Lifecycle::Struct`: marker types implementing
+//! - `Tables::Rest::AgentDirectories::RestAgentDirectories`,
+//!   `Tables::Rest::Constants::RestConstants`, `Tables::Rest::TauriConfig::TauriConfiguration` and
+//!   `Tables::Rest::Lifecycle::RestLifecycle`: marker types implementing
 //!   `Contract::Trait::Trait` for the four direct Rest-fact tables re-exported
 //!   from `Tables`.
-//! - `Tables::Generated::Freezes::Struct`: marker for the `Table!`-generated
+//! - `Tables::Generated::Freezes::GeneratedFreezes`: marker for the `Table!`-generated
 //!   `Surface::Freezes` table.
-//! - `Tables::Generated::Commands::Struct`,
-//!   `Tables::Generated::Environment::Struct` and
-//!   `Tables::Generated::Terminals::Struct`: markers for the other compiled
+//! - `Tables::Generated::Commands::GeneratedCommands`,
+//!   `Tables::Generated::Environment::GeneratedEnvironment` and
+//!   `Tables::Generated::Terminals::GeneratedTerminalsRow`: markers for the other compiled
 //!   `Generated/Rest` tables that expose a row slice (`Command::Registry::ALL`,
 //!   `LandFixTier::ALL`, `Binary::Shutdown::Exit::TERMINALS`).
 //! - `Contract::Rows::Fn::<Table>()`, `Contract::Walk::Fn::<Table>(Visit)`,

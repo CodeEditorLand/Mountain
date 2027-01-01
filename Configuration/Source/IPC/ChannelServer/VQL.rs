@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Model::Value::Enum`: the VQL data model of
+//! - `Model::Value::ModelValueEnum`: the VQL data model of
 //!   `vs/base/parts/ipc/common/ipc.js`: `Undefined` (0), `String` (1), `Buffer`
 //!   (2), `VSBuffer` (3), `Array` (4), `Object` (5, JSON text) and `Int` (6,
 //!   unsigned varint).

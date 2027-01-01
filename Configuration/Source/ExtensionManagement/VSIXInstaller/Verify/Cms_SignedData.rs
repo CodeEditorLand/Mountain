@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(<SignatureBytes>, <SignedBytes>) -> Result<Signer,
-//!   InstallError::Enum>`: parses a DER-encoded CMS `ContentInfo` carrying
+//!   InstallError::ContractInstallError>`: parses a DER-encoded CMS `ContentInfo` carrying
 //!   `SignedData`, requires a detached signature over `SignedBytes` (or an
 //!   embedded `eContent` equal to `SignedBytes`), checks the `messageDigest`
 //!   signed attribute against the hash of `SignedBytes`, and verifies the
@@ -38,6 +38,13 @@ pub struct Signer {
 
 	/// Lowercase hex SHA-256 of the signer certificate's DER bytes.
 	pub CertificateSHA256:String,
+
+	/// Whether chain material is available: the signer is self-issued (its own
+	/// subject names its issuer) or the SignedData embeds a certificate whose
+	/// subject distinguished name equals the signer's issuer distinguished
+	/// name. `false` means no issuer certificate accompanies the signer, so a
+	/// chain cannot even be attempted.
+	pub IssuerCertificateEmbedded:bool,
 }
 
 /// One parsed DER tag-length-value.
@@ -119,11 +126,11 @@ fn Read_Tlv<'a>(Input:&'a [u8]) -> Result<(Tlv<'a>, &'a [u8]), String> {
 ///
 /// # Errors
 ///
-/// Returns `InstallError::Enum::SignatureInvalid` for malformed DER/CMS, a
+/// Returns `InstallError::ContractInstallError::SignatureInvalid` for malformed DER/CMS, a
 /// wrong content type, an embedded content mismatch, a missing or wrong
 /// `messageDigest`/`contentType` signed attribute, a signature that does not
 /// verify under any embedded certificate, or a trailing-bytes/overflow shape.
-/// Returns `InstallError::Enum::SignatureUnsupported` for multiple signers or
+/// Returns `InstallError::ContractInstallError::SignatureUnsupported` for multiple signers or
 /// a digest/signature algorithm other than RSA PKCS#1 v1.5 with
 /// SHA-256/384/512.
 pub fn Fn(
@@ -523,7 +530,12 @@ pub fn Fn(
 
 	let mut Cursor = Certificates;
 
-	let mut Found:Option<Signer> = None;
+	// Every parsable embedded certificate: its subject/issuer names and DER
+	// bytes. The signer is the one whose public key verifies the signature;
+	// `IssuerCertificateEmbedded` reports whether any other embedded
+	// certificate names the signer's issuer as its subject (chain material).
+	let mut Parsed:Vec<(String, String, &[u8], x509_parser::certificate::X509Certificate<'_>)> =
+		Vec::new();
 
 	while !Cursor.is_empty() {
 		let (Choice, Rest) = Read_Tlv(Cursor).map_err(Invalid)?;
@@ -544,6 +556,17 @@ pub fn Fn(
 			continue;
 		}
 
+		Parsed.push((
+			Certificate.subject().to_string(),
+			Certificate.issuer().to_string(),
+			Choice.Raw,
+			Certificate,
+		));
+	}
+
+	let mut Found:Option<Signer> = None;
+
+	for (Subject, Issuer, Raw, Certificate) in &Parsed {
 		let Verified =
 			ring::signature::UnparsedPublicKey::new(SignatureAlgorithm, {
 				let Eliminated:&[u8] =
@@ -555,14 +578,25 @@ pub fn Fn(
 			.is_ok();
 
 		if Verified {
-			Found = Some(Signer {
-				Subject:Certificate.subject().to_string(),
+			// Chain material is available when the signer is self-issued (it is
+			// its own root candidate) or another embedded certificate names the
+			// signer's issuer as its subject. Either way the root still has to be
+			// anchored in trust-root data this build does not model.
+			let IssuerCertificateEmbedded = Subject == Issuer
+				|| Parsed.iter().any(|(OtherSubject, _, OtherRaw, _)| {
+					OtherSubject == Issuer && OtherRaw != Raw
+				});
 
-				Issuer:Certificate.issuer().to_string(),
+			Found = Some(Signer {
+				Subject:Subject.clone(),
+
+				Issuer:Issuer.clone(),
 
 				CertificateValid:Certificate.validity().is_valid(),
 
-				CertificateSHA256:Hosted::Digest::Bytes::Fn(Choice.Raw),
+				CertificateSHA256:Hosted::Digest::Bytes::Fn(Raw),
+
+				IssuerCertificateEmbedded,
 			});
 
 			break;

@@ -4,7 +4,7 @@
 //!
 //! - `Fn(&Struct) -> Result<(), String>`: scores connection state (25 points),
 //!   queue depth above 100 (15 points) and average latency above 100 ms (20
-//!   points) into `HealthMonitor::Struct`, clamps the stored score at zero, and
+//!   points) into `HealthMonitor::HealthHealthMonitorRow`, clamps the stored score at zero, and
 //!   raises `ipc-health-alert` when the unclamped score is below
 //!   `Reporter::Alert::Threshold::Const`.
 //! - `MUST` release the health-monitor guard before calling

@@ -15,7 +15,7 @@
 //!   `match Each.Declining`).
 //! - Refuses to call an unreadable claim reachable: an earlier `Unknown`
 //!   predicate that does not decline yields `Unresolved`, not omission
-//!   (mechanism: `match` on `Evaluation::Type`).
+//!   (mechanism: `match` on `Evaluation::PredicateEvaluation`).
 //! - `MUST` report only non-reachable answers: an empty list means no shadowing
 //!   was found, never that every arm was proven reachable (mechanism: `Fn`
 //!   pushes only on `Some` from `Earlier`).

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Struct`: thread-safe `Arc<BBTreeMap<...>>` map of `LocalService::Struct`
+//! - `Struct`: thread-safe `Arc<BBTreeMap<...>>` map of `LocalService::ServiceRegistryLocalService`
 //!   with an optional certificate manager; methods live in the child leaves
 //!   (`new`, `WithTLS`, `register`, `RegisterWithOptions`, `lookup`,
 //!   `AllServices`, `HealthCheck`, `unregister`, `GetTLSConfig`, `UsesTLS`,

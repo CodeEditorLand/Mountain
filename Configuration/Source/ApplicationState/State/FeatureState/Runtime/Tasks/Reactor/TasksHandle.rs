@@ -38,7 +38,7 @@ impl TasksHandle {
 	/// Creates a handle whose snapshot has empty maps.
 	///
 	/// Does not spawn a task, so it is safe to call outside a Tokio runtime
-	/// (for example from `Tasks::Struct::default()` in synchronous tests). The
+	/// (for example from `Tasks::RuntimeTasksRow::default()` in synchronous tests). The
 	/// actor starts lazily on the first async write.
 	pub fn new() -> Self {
 		Self {

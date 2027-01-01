@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `impl CommandRelay::Trait for Struct`: resolves the `main` webview window
+//! - `impl CommandRelay::RelayCommandRelay for Struct`: resolves the `main` webview window
 //!   per call and emits `sky://command/execute` with `{ args, id }` for
 //!   `Execute`, or `{ RequestIdentifier, Payload: { args, id } }` for
 //!   `ExecuteAwait` through

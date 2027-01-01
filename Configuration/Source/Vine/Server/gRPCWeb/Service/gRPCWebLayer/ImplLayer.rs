@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Layer<S>::layer(Inner)`: wraps `Inner` in `gRPCWeb::Struct`.
+//! - `Layer<S>::layer(Inner)`: wraps `Inner` in `gRPCWeb::ServicegRPCWeb`.
 //!
 //! ## Limits
 //!

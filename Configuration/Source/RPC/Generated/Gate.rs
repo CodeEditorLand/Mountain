@@ -6,12 +6,12 @@
 //!   `ExpectedGaps`, `Summary`, `Lookup`, `Input`), `Verification` (`Evaluate`
 //!   and the private `Generated_Lookup`), `Scanning` (`Rust_Files`,
 //!   `Scan_Tree`) and `Reporting` (`Report`, `Check`).
-//! - `Contract::Summary::Struct`: route-gate report with `Dispatch_Total`,
+//! - `Contract::Summary::ContractSummaryRow`: route-gate report with `Dispatch_Total`,
 //!   `Dispatch_Resolved`, `Dispatch_Unresolved`, `Gap_Total`, `Gap_Expected`,
 //!   `Gap_Missing`, `Passthrough_Total` and `Silent`; `Passed` and `Detail` live in
 //!   `Contract::Summary::Passed::Fn` and `Contract::Summary::Detail::Fn`.
-//! - `Contract::Lookup::Trait`: resolution port over a generated table set; the
-//!   production `Verification::Generated_Lookup::Struct` resolves dispatch rows
+//! - `Contract::Lookup::ContractLookup`: resolution port over a generated table set; the
+//!   production `Verification::Generated_Lookup::VerificationGenerated_Lookup` resolves dispatch rows
 //!   through `Find_Dispatch`, `Dispatch_Method`, `Dispatch::Resolve::Fn` and
 //!   `Dispatch::Resolve_Method::Fn`, and gap rows through `Find_Gap`,
 //!   `Gap_Shape`, `Gap_Known` and the same adapter.
@@ -19,11 +19,11 @@
 //!   dispatch row that resolves, checks the three explicit gap shapes
 //!   (`MainThreadInteractiveShape`, `MainThreadMeteredConnectionShape`,
 //!   `MainThreadThemingShape`), counts every `Provider: "Passthrough"` row of
-//!   the compiled Maintain Codegen Surface table, and records the silent-null
-//!   scan.
+//!   the canonical `SurfaceDescriptor` `Surface` family rows, records the
+//!   `Generated::RPC::GAPS` count and records the silent-null scan.
 //! - `Reporting::Report::Fn(MountainRoot) -> Result<Summary, String>`: builds
-//!   the input from the compiled `Generated::RPC` and
-//!   `Generated::Index::Surfaces` tables, scans every `*.rs` under
+//!   the input from the compiled `Generated::RPC` table and
+//!   `Surface::Projection::Surfaces::Rows()`, scans every `*.rs` under
 //!   `Configuration/Source` with
 //!   `Store::Foundation::Discard::Scan_Source::Fn`, and evaluates the gate.
 //! - `Reporting::Check::Fn(MountainRoot) -> Result<String, String>`:

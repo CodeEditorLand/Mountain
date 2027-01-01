@@ -78,7 +78,7 @@
 //!   `ReactorMementos` modes. Events carry scope, key (`None` for clear-all),
 //!   target metadata, external flag, old/new values and kind. Subscribers
 //!   filter by scope and optional key and receive a
-//!   `MementoChange::Subscription::Struct` guard that unsubscribes on drop.
+//!   `MementoChange::Subscription::MementoChangeSubscription` guard that unsubscribes on drop.
 //!   Same-value writes emit no value event, clearing a missing key emits no
 //!   event, whole-map replacement emits per-key `Set`/`Clear` events for keys
 //!   whose presence or value changed, and clear-all emits one event with `Key:
@@ -136,6 +136,10 @@
 //!   disk paths. The boot/shutdown owner wires persistence (`MementoStore` over
 //!   `Hosted::Persistence`, including queued StorageProvider snapshots) through
 //!   `RegisterMementoFlushHook`.
+//! - `Last_Known_Menubar_Data::Key`/`Last_Known_Menubar_Data::Value` are the one
+//!   owner of the cached menubar template memento value; the keys are global,
+//!   read through `GetGlobalMementoValue`/written through
+//!   `SetGlobalMementoValue` (default mode synchronous, `ReactorMementos` async).
 //! - Listener callbacks run synchronously on the mutating thread after the
 //!   write; a slow callback delays the writer that published the event.
 //!
@@ -321,6 +325,10 @@ pub mod StoreImmediatelyMementoValue;
 pub mod StoreImmediatelyGlobalMementoValue;
 
 pub mod StoreImmediatelyWorkSpaceMementoValue;
+
+/// The `lastKnownMenubarData` global memento key that caches the native menu
+/// template (upstream `Menubar.lastKnownMenubarStorageKey`).
+pub mod Last_Known_Menubar_Data;
 
 /// Per-scope typed configuration reactors (only compiled under
 /// `ReactorConfiguration`).

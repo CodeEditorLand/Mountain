@@ -107,9 +107,15 @@ async fn Apply(ApplicationHandle:AppHandle, State:Arc<MenuState>) {
 /// Returns a message when the template has no rows, Tauri refuses a menu row or
 /// `set_menu` fails; the scheduling flag is cleared so a later update retries.
 pub fn Fn(ApplicationHandle:&AppHandle, State:&Arc<MenuState>) -> Result<bool, String> {
-	let (Generation, _Window_ID, Data) = State.Snapshot();
+	let (Generation, _Window_ID, Data, Native_Tabs) = State.Snapshot();
 
-	let (Built, Invocations) = match super::Build::Fn(ApplicationHandle, &Data) {
+	let Options = super::Build::Options { Native_Tabs };
+
+	let (Built, Invocations) = match super::Build::With_Options(
+		ApplicationHandle,
+		&Data,
+		&Options,
+	) {
 		Ok(Built) => Built,
 
 		Err(Error) => {

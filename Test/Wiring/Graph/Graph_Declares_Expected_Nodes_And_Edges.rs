@@ -7,19 +7,17 @@ fn Fn() {
 		.expect("the wiring graph folds and validates");
 
 	for Expected in [
-		Node::Invocation(Wiring::Constants::Tile::Tile::Const.to_string()),
-		Node::Operation(Wiring::Constants::Graph::Family::Const.to_string()),
-		Node::Operation(Wiring::Constants::Graph::Dispatch::Const.to_string()),
-		Node::Binding(Wiring::Constants::Graph::Gaps::Const.to_string()),
-		Node::Binding(Wiring::Constants::Graph::Handlers::Const.to_string()),
-		Node::Binding(Wiring::Constants::Graph::Methods::Const.to_string()),
-		Node::Binding(
-			Wiring::Constants::Graph::Dispatch_Table::Const.to_string(),
-		),
-		Node::Capability(Wiring::Constants::Graph::Contract::Const.to_string()),
-		Node::Guard(Wiring::Constants::Graph::Gate::Const.to_string()),
+		Node::From_Kind::Fn("invocation", &(Wiring::Constants::Tile::Tile::Const.to_string())).expect("invocation node"),
+		Node::From_Kind::Fn("operation", &(Wiring::Constants::Graph::Family::Const.to_string())).expect("operation node"),
+		Node::From_Kind::Fn("operation", &(Wiring::Constants::Graph::Dispatch::Const.to_string())).expect("operation node"),
+		Node::From_Kind::Fn("binding", &(Wiring::Constants::Graph::Gaps::Const.to_string())).expect("binding node"),
+		Node::From_Kind::Fn("binding", &(Wiring::Constants::Graph::Handlers::Const.to_string())).expect("binding node"),
+		Node::From_Kind::Fn("binding", &(Wiring::Constants::Graph::Methods::Const.to_string())).expect("binding node"),
+		Node::From_Kind::Fn("binding", &(Wiring::Constants::Graph::Dispatch_Table::Const.to_string())).expect("binding node"),
+		Node::From_Kind::Fn("capability", &(Wiring::Constants::Graph::Contract::Const.to_string())).expect("capability node"),
+		Node::From_Kind::Fn("guard", &(Wiring::Constants::Graph::Gate::Const.to_string())).expect("guard node"),
 	] {
-		assert!(Graph.Has(&Expected), "node `{}` is present", Expected.Key());
+		assert!(Connective::Has::Fn(&Graph, &Expected), "node `{}` is present", Node::Key::Fn(&Expected));
 	}
 
 	Assert_Edge(
@@ -70,11 +68,8 @@ fn Fn() {
 }
 
 use Compositional::Graph::{
-	Structure::{
-		Connection::StructureConnection as Connection,
-		Connective::StructureConnective as Connective,
-	},
-	Vocabulary::{Edge::VocabularyEdge as Edge, Node::VocabularyNode as Node},
+	Structure::{Connection, Connective},
+	Vocabulary::{Edge::VocabularyEdge as Edge, Node},
 };
 use Composite::Structure::Atlas::Atlas::AtlasAtlas as Atlas;
 use LibraryMountain::{

@@ -22,11 +22,14 @@
 //!   from `telemetryInfo.firstSessionDate` (the fixed `FirstSessionDate` seed),
 //!   so the `VSCodeAPI/env/isNewAppInstall` tile is `false`.
 //! - The `environment` block carries the CLI launch flags:
-//!   `extensionDevelopmentLocationURI` from `--extensionDevelopmentPath`
-//!   (empty when unset), `extensionTestsLocationURI` from `--ExtensionTestsPath`
-//!   (`null` when unset), and `isExtensionDevelopmentDebug` when an
-//!   extension-host inspector binding (`--InspectExtensions` /
-//!   `--InspectBreakExtensions`) was requested.
+//!   `extensionDevelopmentLocationURI` from the repeatable
+//!   `--extensionDevelopmentPath` occurrence list (one URI per path, empty when
+//!   unset), `extensionTestsLocationURI` from `--ExtensionTestsPath` (`null` when
+//!   unset), and `isExtensionDevelopmentDebug` when an extension-host inspector
+//!   binding (`--InspectExtensions` / `--InspectBreakExtensions`) was requested.
+//!   Upstream `IEnvironment` has no `extensionDevelopmentKind`,
+//!   `extensionEnvironment` or `debugId` field; the stock workbench reads those
+//!   from its own argv, so they are not part of the extension-host init payload.
 //! - The `remote` block mirrors upstream's local extension host init data
 //!   (`localProcessExtensionHost.ts`): `authority` is
 //!   `Environment::Workspace::RemoteAuthority::Authority` (`null` when no remote
@@ -362,13 +365,13 @@ pub async fn Fn(
 
 	let ExtensionDevelopmentLocations:Vec<Value> = LaunchOverridesRef
 		.ExtensionDevelopmentPath
-		.as_ref()
+		.iter()
 		.map(|Path| {
-			vec![crate::VSCode::base::common::uri::URI::file::Fn(
+			crate::VSCode::base::common::uri::URI::file::Fn(
 				Path.to_string_lossy(),
-			)]
+			)
 		})
-		.unwrap_or_default();
+		.collect();
 
 	let ExtensionTestsLocation:Value = LaunchOverridesRef
 		.ExtensionTestsPath

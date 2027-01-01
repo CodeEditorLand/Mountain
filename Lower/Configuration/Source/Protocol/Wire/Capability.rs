@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(<Editor>, <Provider>) -> Result<Vec<Struct::Struct>,
+//! - `Fn::Fn(<Editor>, <Provider>) -> Result<Vec<Struct::WireCapability>,
 //!   Vec<String>>`: reads `Surface::Const` under `<Editor>` and returns one row
 //!   per registration with its wire name, kind, upstream method and `path:line`
 //!   evidence.

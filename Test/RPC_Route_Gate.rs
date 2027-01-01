@@ -11,18 +11,19 @@
 //!   shape fails with the shape surface recorded.
 //! - `Route_Gate_Fails_On_Silent_Null`: proves `Silent != 0` fails.
 //! - `Current_Generated_Artifacts_Pass_The_Route_Gate`: proves the production
-//!   gate passes over the checked-in Maintain Codegen Protocol and Surface
-//!   tables (565/565 dispatch rows resolved, 3/3 explicit gap shapes, 375
-//!   `Passthrough` rows, `Silent == 0`) and `Check` returns the `Report`
-//!   detail.
+//!   gate passes over the compiled `Generated::RPC` table and the canonical
+//!   `SurfaceDescriptor` `Surface` family rows (every dispatch row resolved,
+//!   every expected gap shape explicit, every recorded gap reported, the
+//!   `Passthrough` count equal to the canonical family count, `Silent == 0`)
+//!   and `Check` returns the `Report` detail.
 //! - `MUST` fail when the route gate silently accepts unresolved dispatch,
 //!   missing gap shapes or silent nulls (mechanism: `assert!`/`assert_eq!`).
 //!
 //! ## Limits
 //!
 //! - Fixture tests use synthetic rows; the production tests read the compiled
-//!   `Configuration/Generated/Surface/RPC.rs` and `Surfaces.rs` tables written
-//!   by Maintain Codegen Protocol and Maintain Codegen Surface.
+//!   `Generated::RPC` rows and `Surface::Projection::Surfaces::Rows()`, the
+//!   canonical `SurfaceDescriptor` projection.
 //! - Requires `Surface_Generated`; compiled out of the default feature set.
 
 #![cfg(feature = "Surface_Generated")]

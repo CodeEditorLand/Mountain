@@ -79,7 +79,7 @@
 //! Cohesive mechanism: `Invoke::MountainIPCInvoke::Fn` is one dispatch
 //! mechanism sharing the routing table and scheduler with
 //! `Invoke::ForwardToCocoon`'s `forward_to_cocoon!` macro (imported with
-//! `#[macro_use]`), the tier consts, `Tier::Routing::RouteTier::Enum`,
+//! `#[macro_use]`), the tier consts, `Tier::Routing::RouteTier::RoutingRouteTier`,
 //! `Tier::Routing::RouteTiers::Const`, `Tier::Routing::ResolveRouteTier::Fn`,
 //! `Tier::Routing::FamilyRoutesToNode::Fn`, the Sky model-change parsers, the Sky
 //! tab mirror helpers, `Invoke::LoggerMessage::Fn` and

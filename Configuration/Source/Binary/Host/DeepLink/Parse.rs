@@ -4,7 +4,7 @@
 //!
 //! - `Target::Enum`: either `Path(PathBuf)` (a file, directory or workspace
 //!   file) or `URI(String)` (any `scheme://...` token, including `file://`).
-//! - `Split::Fn(<Argv>) -> Outcome::Struct`: walks the full argv (`Argv[0]` is
+//! - `Split::Fn(<Argv>) -> Outcome::ParseOutcomeRowType`: walks the full argv (`Argv[0]` is
 //!   the program name). It keeps the program name, the `Open` verb, every flag
 //!   and every flag's value tokens (per `CLI::FlagValue::Kind`: `--Folder`,
 //!   `--user-data-dir`, `--Goto`, `--Diff`, `--Merge`, `--Command`,

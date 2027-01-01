@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(&Predicate::Enum, &str) -> Evaluation::Enum`: delegates to
+//! - `Fn(&Predicate::TrackPredicateEnum, &str) -> Evaluation::TrackEvaluation`: delegates to
 //!   `Hosted::Predicate::Evaluate::Fn`.
 //! - `MUST` answer `Unknown` for `Unsupported` for every method.
 //!

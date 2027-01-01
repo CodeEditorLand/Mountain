@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - With `ReactorMainThread`, exercises the reusable `Core::Registry::Struct`
+//! - With `ReactorMainThread`, exercises the reusable `Core::Registry::CoreRegistryRowType`
 //!   handle (backed by `RegistryReactor`/`Handle`) and the reusable
-//!   `Core::IDCounter::Struct` handle (backed by `IDCounterReactor`/handle)
+//!   `Core::IDCounter::CoreIDCounterRow` handle (backed by `IDCounterReactor`/handle)
 //!   directly: full CRUD vocabulary, snapshot immutability and shared-entry
 //!   `Arc` reuse, cloned-handle sharing, concurrent writers, detached bridge
 //!   ordering and counter minting.

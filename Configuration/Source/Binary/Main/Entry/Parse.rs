@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Run::Fn() -> Option<Outcome::Struct>`: runs the pre-runtime boot prelude,
+//! - `Run::Fn() -> Option<Outcome::ParseOutcomeRowType>`: runs the pre-runtime boot prelude,
 //!   builds the Tokio runtime, splits argv into clap arguments and deep-link
 //!   targets, queues the targets for readiness-gated delivery, parses the CLI
 //!   verb and resolves the `Route` record.

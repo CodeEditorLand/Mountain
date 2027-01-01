@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `unregister(<Name>) -> Option<LocalService::Struct>`: removes and returns
+//! - `unregister(<Name>) -> Option<LocalService::ServiceRegistryLocalService>`: removes and returns
 //!   the service, or `None` when it was not registered.
 //!
 //! ## Limits

@@ -4,4 +4,4 @@
 /// `Row<WiringEdgeKind>` rows.
 pub fn Fn() -> Vec<Connection> { crate::Wiring::Descriptor::Vocabulary_Connections() }
 
-use Compositional::Graph::Structure::Connection::StructureConnection as Connection;
+use Compositional::Graph::Structure::Connection::Struct as Connection;

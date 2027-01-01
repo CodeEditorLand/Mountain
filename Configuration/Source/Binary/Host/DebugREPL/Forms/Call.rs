@@ -6,9 +6,9 @@
 //!   `{"form":"call","method":"...","params":<json>,"timeout_ms":N,
 //!   "correlation_id":"..."}`.
 //! - `MUST` dispatch through the same transport-neutral path as
-//!   `MountainIPCInvoke`: a `TauriRendererTransport::Struct` wrapping the
+//!   `MountainIPCInvoke`: a `TauriRendererTransport::TransportTauriRendererTransport` wrapping the
 //!   captured `AppHandle`, then `DispatchRendererMethod::Fn` (mechanism:
-//!   `TauriRendererTransport::Struct::New` + `DispatchRendererMethod::Fn`).
+//!   `TauriRendererTransport::TransportTauriRendererTransport::New` + `DispatchRendererMethod::Fn`).
 //! - Runs the async dispatch on `tauri::async_runtime::spawn` off the REPL
 //!   client thread and waits on a channel for at most `timeout_ms` (default
 //!   30000). Success is `ok {"method","result"}`; a handler error is `err

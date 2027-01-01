@@ -25,7 +25,7 @@
 //! - Does not store or actually unlisten; `RemoveWebviewMessageListenerImpl`
 //!   relies on window destruction to drop listeners.
 //! - Does not await notification delivery; each event spawns a task.
-//! - The `WebviewMessage` envelope here duplicates `WebviewMessage::Struct`,
+//! - The `WebviewMessage` envelope here duplicates `WebviewMessage::TypesWebviewMessage`,
 //!   and `WebviewMessageContext` duplicates the private struct in
 //!   `WebviewProvider.rs`.
 //! - Buffers are forwarded as received (base64 strings, byte arrays or `{

@@ -6,7 +6,7 @@
 fn Fn() {
 	assert!(
 		TableError(
-			"pub const Const:&[(&str, ProviderType::Enum)] = &[(\"a\", \
+			"pub const Const:&[(&str, ProviderType::DTOProviderType)] = &[(\"a\", \
 			 other())];"
 		)
 		.contains("does not name a provider kind")
@@ -14,22 +14,22 @@ fn Fn() {
 
 	assert!(
 		TableError(
-			"pub const Const:&[(&str, ProviderType::Enum)] = &[(wire, \
-			 ProviderType::Enum::Hover)];"
+			"pub const Const:&[(&str, ProviderType::DTOProviderType)] = &[(wire, \
+			 ProviderType::DTOProviderType::Hover)];"
 		)
 		.contains("not a string")
 	);
 
 	assert!(
 		TableError(
-			"pub const Const:&[(&str, ProviderType::Enum)] = &[(\"a\", \
+			"pub const Const:&[(&str, ProviderType::DTOProviderType)] = &[(\"a\", \
 			 ProviderType::Hover)];"
 		)
 		.contains("does not name a provider kind")
 	);
 
 	assert!(
-		TableError("pub const Const:&[(&str, ProviderType::Enum)] = &[];")
+		TableError("pub const Const:&[(&str, ProviderType::DTOProviderType)] = &[];")
 			.contains("declares no row")
 	);
 

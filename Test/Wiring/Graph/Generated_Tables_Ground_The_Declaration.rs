@@ -91,11 +91,8 @@ fn Fn() {
 }
 
 use Compositional::Graph::{
-	Structure::{
-		Connection::StructureConnection as Connection,
-		Connective::StructureConnective as Connective,
-	},
-	Vocabulary::{Edge::VocabularyEdge as Edge, Node::VocabularyNode as Node},
+	Structure::{Connection, Connective},
+	Vocabulary::{Edge::VocabularyEdge as Edge, Node},
 };
 use Composite::Structure::Atlas::Atlas::AtlasAtlas as Atlas;
 use LibraryMountain::{

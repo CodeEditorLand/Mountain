@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Row_Of` is a `const fn` that projects one authored `Row::Struct` into the typed
+//! - `Row_Of` is a `const fn` that projects one authored `Row::CommandDescriptorRow` into the typed
 //!   `CommandDescriptor::Struct` the IPC plane reads. `wire` is derived from
 //!   `channel.AsStr()`, `lane` from `Lane::From_Priority(channel.Priority())`, `result` is
 //!   always `ResultKind::JSON`, `cancel` is always `CancelPolicy::None` and `fallback` is

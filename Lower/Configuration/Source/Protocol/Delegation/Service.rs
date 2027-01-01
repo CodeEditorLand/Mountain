@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(Root) -> Result<Vec<Delegate::Struct>, Vec<String>>`: reads
+//! - `Fn::Fn(Root) -> Result<Vec<Delegate::DelegationDelegate>, Vec<String>>`: reads
 //!   `RPC/Cocoon/CocoonService/Method/ImplCocoonService.rs`, finds the `impl
 //!   CocoonService` block, and returns one row per method with its request
 //!   type, response type, delegation shape and written call.

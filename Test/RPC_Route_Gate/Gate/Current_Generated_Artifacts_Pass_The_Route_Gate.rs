@@ -2,8 +2,8 @@
 
 /// Proves the checked-in Maintain Codegen Protocol and Surface tables pass the
 /// route gate: every dispatch row resolves (resolved == total), every expected
-/// gap shape is explicit, the Maintain surface table declares the same
-/// `Passthrough` rows the gate counted, and `Silent == 0`.
+/// gap shape is explicit, the canonical `SurfaceDescriptor` `Surface` family
+/// declares the same `Passthrough` rows the gate counted, and `Silent == 0`.
 #[test]
 fn Fn() {
 	let Root = Path::new(env!("CARGO_MANIFEST_DIR"));
@@ -26,12 +26,21 @@ fn Fn() {
 
 	assert!(Summary.Gap_Missing.is_empty(), "{Summary:?}");
 
+	assert_eq!(
+		Summary.Gap_Recorded,
+		Summary.Gap_Total,
+		"every recorded RPC gap row is reported"
+	);
+
 	assert!(Summary.Passthrough_Total > 0, "Passthrough rows");
 
 	assert_eq!(
 		Summary.Passthrough_Total,
-		SURFACES.iter().filter(|Row| Row.Provider == "Passthrough").count(),
-		"Passthrough rows match the Maintain Codegen Surface table"
+		LibraryMountain::Surface::Projection::Surfaces::Rows()
+			.iter()
+			.filter(|Row| Row.Body.Provider == "Passthrough")
+			.count(),
+		"Passthrough rows match the canonical SurfaceDescriptor Surface family "
 	);
 
 	assert_eq!(Summary.Silent, 0, "silent nulls in Configuration/Source");
@@ -77,7 +86,6 @@ use std::path::{Path, PathBuf};
 use serde_json::{Value, json};
 use LibraryMountain::{
 	Generated::{
-		Index::Surfaces::{Row as Surface_Row, SURFACES},
 		RPC::{Dispatch as Dispatch_Row, Gap},
 	},
 	RPC::Gate::{

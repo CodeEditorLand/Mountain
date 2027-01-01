@@ -27,6 +27,7 @@
 //!   `Workspace` (workbench workspace channels), `ExtensionManagement`
 //!   (extension and language channels), `GitHub` (GitHub service and
 //!   credential channels), `LocalTranscription` (local transcription channel),
+//!   `LanguageModelEndpoint` (the out-of-box model-endpoint channel),
 //!   `UserData` (user-data and update channels), `Telemetry` (telemetry and
 //!   diagnostics channels) and `SourceControl` (source-control and debug
 //!   channels), plus the
@@ -56,6 +57,8 @@ pub mod ExtensionManagement;
 pub mod GitHub;
 
 pub mod LocalTranscription;
+
+pub mod LanguageModelEndpoint;
 
 pub mod UserData;
 

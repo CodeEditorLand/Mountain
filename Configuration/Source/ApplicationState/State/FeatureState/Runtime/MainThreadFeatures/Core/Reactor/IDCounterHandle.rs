@@ -34,7 +34,7 @@ pub struct Handle {
 
 impl Default for Handle {
 	/// A default counter starts at zero, matching the default
-	/// `Core::IDCounter::Struct` (`AtomicU64::default()`).
+	/// `Core::IDCounter::CoreIDCounterRow` (`AtomicU64::default()`).
 	fn default() -> Self { Self::new(0) }
 }
 

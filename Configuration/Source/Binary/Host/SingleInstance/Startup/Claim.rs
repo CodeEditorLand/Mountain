@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> ClaimOutcome::Enum`: returns `Bypass` when disabled or given a
+//! - `Fn() -> ClaimOutcome::StartupClaimOutcome`: returns `Bypass` when disabled or given a
 //!   query flag; resolves the lockfile path; binds a loopback listener; then up
 //!   to six attempts: when a lockfile exists, removes it as stale (only if the
 //!   record still matches) when the recorded PID is dead, or forwards argv to
@@ -10,7 +10,7 @@
 //!   `Busy` while the PID is still alive after re-probing; a `Busy` handshake
 //!   whose PID has since died is recovered as stale), removes a stale lockfile
 //!   on `Stale`, or publishes a new record and starts the accept loop
-//!   (`Primary(Guard::Struct)`); removes a malformed lockfile after three
+//!   (`Primary(Guard::LockGuard)`); removes a malformed lockfile after three
 //!   attempts; returns `Bypass` when binding, publishing, accept-thread startup
 //!   or retries fail.
 //!
@@ -73,6 +73,14 @@ pub fn Fn() -> ClaimOutcome {
 
 	let ForwardArgs = Parse::Absolutize::Fn(&Args);
 
+	// Upstream `--wait`: the launcher creates a temporary marker file and the
+	// primary deletes it when the opened window closes (`whenDeleted`). A
+	// forwarded launch needs the marker path in the request so the primary
+	// knows which file to delete.
+	let WaitRequested = crate::Binary::Host::SingleInstance::Wait::Requests_Wait(
+		&ForwardArgs,
+	);
+
 	for Attempt in 0..6 {
 		match Lock::Read::Fn(&LockPath) {
 			Ok(Existing) => {
@@ -92,10 +100,17 @@ pub fn Fn() -> ClaimOutcome {
 
 					Lock::RemoveIfMatches::Fn(&LockPath, &Existing);
 				} else {
-					match Forward::Send::Fn(
+					let WaitMarker = match WaitRequested {
+						true => crate::Binary::Host::SingleInstance::Wait::Create_Marker(),
+
+						false => None,
+					};
+
+					match Forward::Send::Fn_With_Wait(
 						Existing.port,
 						&Existing.token,
 						&ForwardArgs,
+						WaitMarker.as_deref(),
 					) {
 						Ok(()) => {
 							dev_log!(
@@ -106,10 +121,20 @@ pub fn Fn() -> ClaimOutcome {
 								Existing.port
 							);
 
-							return ClaimOutcome::Secondary;
+							return match WaitMarker {
+								Some(Marker) => {
+									ClaimOutcome::Secondary_Wait(Existing.port, vec![Marker])
+								},
+
+								None => ClaimOutcome::Secondary,
+							};
 						},
 
 						Err(SendFailure::Busy) => {
+							if let Some(Marker) = &WaitMarker {
+								crate::Binary::Host::SingleInstance::Wait::Delete_Marker(Marker);
+							}
+
 							// Re-probe after the wait: the primary may have
 							// exited while this process awaited its
 							// acknowledgement. `Busy` is only authoritative
@@ -149,6 +174,10 @@ pub fn Fn() -> ClaimOutcome {
 						},
 
 						Err(SendFailure::Stale) => {
+							if let Some(Marker) = &WaitMarker {
+								crate::Binary::Host::SingleInstance::Wait::Delete_Marker(Marker);
+							}
+
 							dev_log!(
 								"lifecycle",
 								"warn: [SingleInstance] Removing stale lockfile \

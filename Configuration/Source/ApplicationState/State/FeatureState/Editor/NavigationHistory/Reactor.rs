@@ -4,7 +4,7 @@
 //!
 //! - `Command::Command`: typed writes accepted by the navigation-history
 //!   reactor: `Push`, `GoBack`, `GoForward` and `Clear`.
-//! - `Snapshot::Struct`: immutable snapshot of the aggregate: the URI stack
+//! - `Snapshot::ReactorSnapshotRowType`: immutable snapshot of the aggregate: the URI stack
 //!   oldest first and the active cursor index.
 //! - `NavigationHistoryReactor::NavigationHistoryReactor`: typed
 //!   `Reactor::Actor::Reactor` that solely owns the navigation history after

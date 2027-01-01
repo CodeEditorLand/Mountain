@@ -6,15 +6,15 @@ fn Fn() {
 	let Graph = Wiring::Topology::Graph::Fn()
 		.expect("the wiring graph folds and validates");
 
-	assert!(Graph.Validate().is_ok(), "graph endpoints validate");
+	assert!(Connective::Validate::Fn(&Graph).is_ok(), "graph endpoints validate");
 
-	assert!(Graph.Check_Digest(), "graph digest matches its text");
+	assert!(Connective::Check_Digest::Fn(&Graph), "graph digest matches its text");
 
-	assert_eq!(Graph.Nodes.len(), 9, "declared node count");
+	assert_eq!(Graph.Body.Nodes.len(), 9, "declared node count");
 
-	assert_eq!(Graph.Connections.len(), 15, "declared edge count");
+	assert_eq!(Graph.Body.Connections.len(), 15, "declared edge count");
 
-	let Roots = Graph.Roots();
+	let Roots = Connective::Roots::Fn(&Graph);
 
 	assert_eq!(Roots.len(), 1, "one root");
 
@@ -24,7 +24,7 @@ fn Fn() {
 		"the Surface_Generated guard is the only root"
 	);
 
-	let Leaves = Graph.Leaves();
+	let Leaves = Connective::Leaves::Fn(&Graph);
 
 	assert_eq!(Leaves.len(), 5, "five leaves");
 
@@ -38,17 +38,14 @@ fn Fn() {
 		assert!(
 			Leaves.iter().any(|Each| *Each == &Table),
 			"`{}` is a leaf",
-			Table.Key()
+			Node::Key::Fn(&Table)
 		);
 	}
 }
 
 use Compositional::Graph::{
-	Structure::{
-		Connection::StructureConnection as Connection,
-		Connective::StructureConnective as Connective,
-	},
-	Vocabulary::{Edge::VocabularyEdge as Edge, Node::VocabularyNode as Node},
+	Structure::{Connection, Connective},
+	Vocabulary::{Edge::VocabularyEdge as Edge, Node},
 };
 use Composite::Structure::Atlas::Atlas::AtlasAtlas as Atlas;
 use LibraryMountain::{

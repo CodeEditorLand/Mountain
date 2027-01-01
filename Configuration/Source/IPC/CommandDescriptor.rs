@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - One owner for every descriptor-backed IPC command, file and non-file: `Row::Struct` is
+//! - One owner for every descriptor-backed IPC command, file and non-file: `Row::CommandDescriptorRow` is
 //!   the authored source row, `Expand` projects it at compile time into
 //!   `CommandDescriptor::Struct`, `All::File::Fn()` and `All::Domain::Fn()` expose the two
 //!   feature-gated slices in strict ascending wire order, and `Find::Fn(wire)` binary-searches

@@ -16,7 +16,7 @@
 //!   each compose a per-aggregate reactor handle
 //!   (`ProviderRegistration::Reactor` / `ScannedExtensions::Reactor`). Their
 //!   `Default` impls spawn nothing and lazily start their actor on the first
-//!   write, so `State::Struct::default()` stays valid outside a Tokio runtime.
+//!   write, so `State::ExtensionStateStateRow::default()` stays valid outside a Tokio runtime.
 //! - `ScanReady` and the scan-generation behaviour around it are unchanged in
 //!   both modes: the scanner still notifies `ScanReady` after installing the
 //!   scanned map and bumping the generation.

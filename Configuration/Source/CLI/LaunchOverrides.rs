@@ -4,11 +4,15 @@
 //!
 //! - `Struct` carries the optional VS Code-compatible launch overrides:
 //!   `UserDataDir` (`--user-data-dir`), `ExtensionsDir` (`--extensions-dir`),
-//!   `ExtensionDevelopmentPath` (`--extensionDevelopmentPath`),
+//!   `ExtensionDevelopmentPath` (`--extensionDevelopmentPath`, repeatable),
+//!   `ExtensionDevelopmentKind` (`--extensionDevelopmentKind`, repeatable),
 //!   `ExtensionTestsPath` (`--ExtensionTestsPath`), `Locale` (`--locale`),
 //!   `DisableExtensions` (`--disable-extensions`), `DisableExtension`
-//!   (`--DisableExtension`), `EnableProposedAPI` (`--EnableProposedAPI`) and
-//!   `InspectExtensions` (`--InspectExtensions` / `--InspectBreakExtensions`).
+//!   (`--DisableExtension`), `EnableProposedAPI` (`--EnableProposedAPI`),
+//!   `InspectExtensions` (`--InspectExtensions` / `--InspectBreakExtensions`),
+//!   `InspectPtyHost`, `InspectAgentHost`, `InspectSharedProcess` (their
+//!   upstream inspect pairs), `DebugId` (`--debugId`) and `ExtensionEnvironment`
+//!   (`--extensionEnvironment`, a JSON-stringified string map).
 //! - `Set(Struct)` stores the first parsed value in a `OnceLock`; `Get()`
 //!   returns the stored value or an all-`None`/`false`/empty default when the
 //!   boot path has not published any override.
@@ -23,6 +27,12 @@
 //! - Environment-only launches leave every field unset; consumers read their
 //!   existing environment keys (`USER_DATA_PATH`, `Lodge`, `Probe`, `VSLANG`,
 //!   `DisableExtensions`) directly.
+//! - `ExtensionDevelopmentKind` is not normalized here; consumers use the
+//!   upstream map (`ui`/`workspace`/`web`, any other value `workspace`).
+//! - `InspectPtyHost`, `InspectAgentHost` and `InspectSharedProcess` bind the
+//!   upstream ptyhost/agenthost/sharedprocess inspect pairs; no Mountain launch
+//!   owner spawns those child processes yet, so the bindings are carried for a
+//!   consumer that does.
 //! - `DisableExtension` and `EnableProposedAPI` are launch-scoped (not
 //!   persisted), matching VS Code's `--disable-extension` /
 //!   `--enable-proposed-api`; the disable list is appended beside the
@@ -37,9 +47,15 @@ pub struct CLILaunchOverrides {
 	/// `--extensions-dir`: user-scope extension root (`Lodge` equivalent).
 	pub ExtensionsDir:Option<std::path::PathBuf>,
 
-	/// `--extensionDevelopmentPath`: development extension root (`Probe`
-	/// equivalent).
-	pub ExtensionDevelopmentPath:Option<std::path::PathBuf>,
+	/// `--extensionDevelopmentPath`: development extension roots (`Probe`
+	/// equivalent); one element per occurrence, in argv order.
+	pub ExtensionDevelopmentPath:Vec<std::path::PathBuf>,
+
+	/// `--extensionDevelopmentKind`: upstream `ExtensionKind` per
+	/// `--extensionDevelopmentPath` occurrence (`ui`, `workspace` or `web`; any
+	/// other value resolves to `workspace`, matching upstream
+	/// `AbstractNativeEnvironmentService.extensionDevelopmentKind`).
+	pub ExtensionDevelopmentKind:Vec<String>,
 
 	/// `--ExtensionTestsPath`: extension-test runner path handed to the
 	/// extension host's `extensionTestsLocationURI`.
@@ -63,6 +79,27 @@ pub struct CLILaunchOverrides {
 	/// `--InspectExtensions` / `--InspectBreakExtensions`: Node inspector
 	/// binding for the extension-host process.
 	pub InspectExtensions:Option<crate::CLI::InspectBinding::CLIInspectBindingRow>,
+
+	/// `--inspect-ptyhost` / `--inspect-brk-ptyhost`: Node inspector binding
+	/// for the shared terminal pty host.
+	pub InspectPtyHost:Option<crate::CLI::InspectBinding::CLIInspectBindingRow>,
+
+	/// `--inspect-agenthost` / `--inspect-brk-agenthost`: Node inspector
+	/// binding for the agent host child process.
+	pub InspectAgentHost:Option<crate::CLI::InspectBinding::CLIInspectBindingRow>,
+
+	/// `--inspect-sharedprocess` / `--inspect-brk-sharedprocess`: Node
+	/// inspector binding for the shared process.
+	pub InspectSharedProcess:Option<crate::CLI::InspectBinding::CLIInspectBindingRow>,
+
+	/// `--debugId`: upstream `IExtensionHostDebugParams.debugId`, passed through
+	/// beside the extension-host inspector binding.
+	pub DebugId:Option<String>,
+
+	/// `--extensionEnvironment`: upstream JSON-stringified
+	/// `Record<string, string>` passed to the extension-host debug environment.
+	/// Kept as the raw text; the consumer parses it.
+	pub ExtensionEnvironment:Option<String>,
 }
 
 /// Stores the first parsed launch override set for this process.

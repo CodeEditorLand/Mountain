@@ -50,7 +50,7 @@ impl Handle {
 	/// Creates a handle whose snapshot is an empty provider table.
 	///
 	/// Does not spawn a task, so it is safe to call outside a Tokio runtime
-	/// (for example from `ProviderRegistration::Struct::default()` in
+	/// (for example from `ProviderRegistration::ExtensionStateProviderRegistrationRow::default()` in
 	/// synchronous tests). The actor starts lazily on the first async write.
 	pub fn new() -> Self {
 		Self {

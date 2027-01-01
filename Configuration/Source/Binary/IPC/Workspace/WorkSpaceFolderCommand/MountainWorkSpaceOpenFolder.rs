@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `MountainWorkSpaceOpenFolder(AppHandle, State<Arc<ApplicationState>>,
-//!   Vec<String>) -> Result<Vec<WorkSpaceFolderPayload::Struct>, String>`:
+//!   Vec<String>) -> Result<Vec<WorkSpaceFolderPayload::WorkSpaceFolderCommandWorkSpaceFolderPayloadRowType>, String>`:
 //!   validates each path, replaces the folder set, broadcasts the change and
 //!   returns the new list.
 //! - Refuses an empty path list, a malformed `file:` URL, a non-directory path

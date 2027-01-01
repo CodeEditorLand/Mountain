@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> Option<ResolvedNode::Struct>`: resolves the `Volta` row of
+//! - `Fn() -> Option<ResolvedNode::ContractResolvedNode>`: resolves the `Volta` row of
 //!   `Common::Probe::ToolInstall` (`VOLTA_HOME` or `$HOME/.volta`, then `bin`)
 //!   and returns `<home>/bin/<node>` with `NodeSource::Volta` when the shim
 //!   exists.

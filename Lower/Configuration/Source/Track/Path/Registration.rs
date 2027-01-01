@@ -4,7 +4,7 @@
 //!
 //! - `Const`: the generated language-feature surface file that owns the legacy
 //!   snake-case provider registration table (`Const: &[(&str,
-//!   ProviderType::Enum)]`), written by `Maintain Codegen
+//!   ProviderType::DTOProviderType)]`), written by `Maintain Codegen
 //!   LanguageFeatureSurface` from upstream VS Code facts and the owned legacy
 //!   wire policy; `LanguageFeatures/Registration.rs` re-exports the same table.
 //!

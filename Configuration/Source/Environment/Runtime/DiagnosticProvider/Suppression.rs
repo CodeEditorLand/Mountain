@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Rule::Struct`: one suppression rule matched against `(owner, resource
+//! - `Rule::SuppressionRuleRow`: one suppression rule matched against `(owner, resource
 //!   URI, marker)`. Every configured field must match (logical AND): `owner`
 //!   (exact owner string), `source` (exact `marker.source`), `code` (normalized
 //!   diagnostic code, see `CodeOf`), `severity` (exact numeric marker severity:
@@ -10,7 +10,7 @@
 //!   prefix match when the pattern ends with `*`) and `tag` (the marker carries
 //!   the tag). An empty rule matches nothing, so a blank rule can never
 //!   suppress every diagnostic.
-//! - `RulesOf(&Value) -> Result<Vec<Rule::Struct>, Error_Common::Enum>`:
+//! - `RulesOf(&Value) -> Result<Vec<Rule::SuppressionRuleRow>, Error_Common::Enum>`:
 //!   resolves the `suppress` / `applySuppression` filter value: `true` uses the
 //!   registered rules, `false`/`null` yields none, an object is one inline rule
 //!   and an array is inline rules. Any other JSON shape is refused with

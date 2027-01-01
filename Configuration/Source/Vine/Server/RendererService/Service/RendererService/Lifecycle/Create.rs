@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Create(<AppHandle>) -> Self`: builds the service with the unary
-//!   connection registered and a fresh `gRPCRendererTransport::Struct`.
+//!   connection registered and a fresh `gRPCRendererTransport::TransportgRPCRendererTransport`.
 //!
 //! ## Limits
 //!

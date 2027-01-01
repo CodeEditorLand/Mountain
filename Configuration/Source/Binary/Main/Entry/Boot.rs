@@ -15,6 +15,13 @@
 //!   timestamp; no new telemetry schema row is introduced.
 //! - MUST install the panic hook before building the Tokio runtime.
 //! - MUST run Host::SingleInstance::Startup::Claim::Fn before Parse::Run::Fn.
+//! - A `--Wait` launch that forwards to an existing primary becomes
+//!   `ClaimOutcome::Secondary_Wait(markers)`: the launcher waits on the markers
+//!   (`SingleInstance::Wait::Wait`) before returning, so its process lives until
+//!   the opened window closes (upstream `--wait`). A `--Wait` launch that lands
+//!   in this primary process creates its own marker (`SingleInstance::Wait::
+//!   Create_Marker`) and starts the close watcher (`Start_Primary`), so the
+//!   primary exits once the marker is deleted.
 //! - Under `ReactorRuntime`, `Parse::Run::Fn` registers Mountain's Tokio handle
 //!   with `tauri::async_runtime::set` immediately after building the runtime
 //!   and before any Tauri builder, plugin or async-runtime use. The first Tauri
@@ -80,6 +87,17 @@ pub fn Fn() {
 		) => Some(LockGuard),
 
 		crate::Binary::Host::SingleInstance::Startup::ClaimOutcome::StartupClaimOutcome::Secondary => {
+			return;
+		},
+
+		crate::Binary::Host::SingleInstance::Startup::ClaimOutcome::StartupClaimOutcome::Secondary_Wait(
+			Port,
+			Markers,
+		) => {
+			for Marker in &Markers {
+				crate::Binary::Host::SingleInstance::Wait::Wait(Marker, Some(Port));
+			}
+
 			return;
 		},
 

@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(<LockPath>)`: removes `LockPath` only when `Read::Fn` reports
-//!   `ReadFailure::Enum::Malformed`.
+//!   `ReadFailure::LockReadFailure::Malformed`.
 //!
 //! ## Limits
 //!

@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(&Struct, &str) -> Result<Option<ServiceInfo>, String>`: looks up one
-//!   `ServiceInfo::Struct` by name in `service_registry` and returns a copy, or
+//!   `ServiceInfo::HealthServiceInfoRow` by name in `service_registry` and returns a copy, or
 //!   `None` when discovery has not recorded that name.
 //!
 //! ## Limits

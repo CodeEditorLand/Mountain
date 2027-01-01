@@ -2,28 +2,16 @@
 
 /// Asserts a connection is present in the graph.
 pub fn Fn(Graph:&Connective, From:Node, Kind:Edge, To:Node) {
-	let Expected = Connection::New(From.clone(), Kind, To.clone());
+	let Expected = Connection::New::Fn(From.clone(), Kind, To.clone());
 
 	assert!(
-		Graph.Connections.contains(&Expected),
+		Graph.Body.Connections.contains(&Expected),
 		"missing edge {}",
-		Expected.Key()
+		Connection::Key::Fn(&Expected)
 	);
 }
 
 use Compositional::Graph::{
-	Structure::{
-		Connection::StructureConnection as Connection,
-		Connective::StructureConnective as Connective,
-	},
-	Vocabulary::{Edge::VocabularyEdge as Edge, Node::VocabularyNode as Node},
+	Structure::{Connection, Connective::Struct as Connective},
+	Vocabulary::{Edge::VocabularyEdge as Edge, Node::Struct as Node},
 };
-use Composite::Structure::Atlas::Atlas::AtlasAtlas as Atlas;
-use LibraryMountain::{
-	AtlasNodes,
-	ExtHostRPC::MainThreadCommandsShape::executeCommand,
-	Generated,
-	Wiring,
-};
-
-use crate::Support::Attribute::Fn as Attribute;

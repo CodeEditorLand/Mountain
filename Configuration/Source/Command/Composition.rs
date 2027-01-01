@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Relay` (with `Capability/CommandRelay`): `Option<Arc<dyn
-//!   super::Relay::CommandRelay::Trait>>`; without the capability: `()`.
+//!   super::Relay::CommandRelay::RelayCommandRelay>>`; without the capability: `()`.
 //! - `MUST` be selected at compile time by `#[Rail::when]`/`#[Rail::unless]` so
 //!   a signature can name the seam in every composition.
 //! - No default value exists: a composition either composes the capability or

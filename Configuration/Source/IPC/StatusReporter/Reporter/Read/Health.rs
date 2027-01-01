@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(&Struct) -> Result<HealthMonitor, String>`: returns a copy of the
-//!   `HealthMonitor::Struct` that `Reporter::Check::Health` last wrote.
+//!   `HealthMonitor::HealthHealthMonitorRow` that `Reporter::Check::Health` last wrote.
 //! - Refuses a poisoned `health_monitor` lock (mechanism: `map_err` returns
 //!   `Err`).
 //!

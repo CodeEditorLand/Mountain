@@ -6,15 +6,15 @@
 //!   snippet text until `Terminator`, honoring backslash escapes and (for `}`)
 //!   one level of nested braces; returns the text and the index after the
 //!   terminator.
-//! - `ExpandSnippetVariable::Fn(&str, &SnippetContext::Struct) ->
+//! - `ExpandSnippetVariable::Fn(&str, &SnippetContext::MainThreadEditorsSnippetContext) ->
 //!   Option<String>`: expands a snippet variable by name, or `None` when the
 //!   variable is not known or its context is unavailable.
-//! - `ExpandSnippetBraced::Fn(&[char], usize, &SnippetContext::Struct) ->
+//! - `ExpandSnippetBraced::Fn(&[char], usize, &SnippetContext::MainThreadEditorsSnippetContext) ->
 //!   (String, usize)`: expands the braced body of `${...}` starting after the
 //!   opening brace. Choices honor backslash-escaped commas/pipes; transforms
 //!   `${name/regex/format/options}` run through `ReadTransform::Fn` and
 //!   `TransformSnippet::Fn` on the variable's value.
-//! - `ExpandSnippet::Fn(&str, &SnippetContext::Struct) -> String`: expands a
+//! - `ExpandSnippet::Fn(&str, &SnippetContext::MainThreadEditorsSnippetContext) -> String`: expands a
 //!   snippet string into plain text. Placeholders become their default text,
 //!   choices their first option (with escaped `,`/`|`/`\` honored), known
 //!   variables their value, variable transforms applied to that value, and

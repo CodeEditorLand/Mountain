@@ -20,9 +20,10 @@
 //!   `PersistWorkspaceTrust` require a full `MountainEnvironment` with a Tauri
 //!   `AppHandle` and are not exercised here.
 //! - Mountain's per-workspace storage key prefix `workspace.trust.` is
-//!   Mountain-specific; VS Code stores trust state under
-//!   `content.trust.model.key` (`workspaceTrust.ts:43`). Neither key format is
-//!   asserted.
+//!   Mountain-specific; the stock renderer stores trust state under
+//!   `content.trust.model.key` (`workspaceTrust.ts:43`), which
+//!   `WatchWorkspaceTrustBridge` / `PublishWorkspaceTrustBridge` mirror into the
+//!   `workspace.trust.` keys. Neither key format is asserted here.
 //! - Mountain's fresh state is fixed untrusted rather than derived from VS
 //!   Code's `security.workspace.trust.emptyWindow` setting. The initial check
 //!   uses VS Code's untrusted empty-workspace expectation only for the

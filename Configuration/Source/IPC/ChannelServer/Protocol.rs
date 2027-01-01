@@ -6,7 +6,7 @@
 //!   102, `EventDispose` 103 (from `vs/base/parts/ipc/common/ipc.js`).
 //! - `Shape::ResponseType`: `Initialize` 200, `PromiseSuccess` 201,
 //!   `PromiseError` 202, `PromiseErrorObj` 203, `EventFire` 204.
-//! - `Shape::Frame::Enum` classification of one raw frame:
+//! - `Shape::Frame::ShapeFrame` classification of one raw frame:
 //!   - `Frame::Context(Value)`: the first frame of a connection (the client
 //!     `ctx`, serialized directly, e.g. `"renderer"`).
 //!   - `Frame::Request { Type, ID, Channel, Name, Arg }`: `Promise` (100) or

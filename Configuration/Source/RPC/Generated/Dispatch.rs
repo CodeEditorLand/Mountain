@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Outcome::Enum`: result of classifying one RPC surface against the
+//! - `Outcome::DispatchOutcomeEnum`: result of classifying one RPC surface against the
 //!   generated tables: `Handler { Handler, Dispatch }` (a shape handler row
 //!   serves the surface, plus the method dispatch row when present), `Gap` (an
 //!   explicit generated gap row) or `Discard` (no generated row matches;

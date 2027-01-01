@@ -11,7 +11,7 @@
 //!   declaration (mechanism: `Derive` matches on `(Step.Declining, Declares)`).
 //! - `MUST` preserve step order: the sequence is a list, not a set, because
 //!   precedence is the semantics (mechanism: `Order` returns
-//!   `Vec<Step::Struct>` in source order).
+//!   `Vec<Step::ModelStepRow>` in source order).
 //!
 //! ## Limits
 //!

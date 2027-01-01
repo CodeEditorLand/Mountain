@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `RegisterWithOptions(<Name>, <Port>, <TLSPort>, <UseTLS>,
-//!   <HealthCheckPath>)`: builds a `LocalService::Struct` and stores it under
+//!   <HealthCheckPath>)`: builds a `LocalService::ServiceRegistryLocalService` and stores it under
 //!   `Name`; an existing registration with the same name is overwritten; logs
 //!   when TLS is requested without a certificate manager.
 //!
@@ -19,7 +19,7 @@ impl ServiceRegistryServiceRegistry {
 	/// # Examples
 	///
 	/// ```rust
-	/// # use LibraryMountain::Binary::Build::Builder::ServiceRegistry::ServiceRegistry::Struct as ServiceRegistry;
+	/// # use LibraryMountain::Binary::Build::Builder::ServiceRegistry::ServiceRegistry::ServiceRegistryServiceRegistry as ServiceRegistry;
 	/// # let registry = ServiceRegistry::new();
 	/// // Register with TLS enabled
 	/// registry.RegisterWithOptions(

@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Struct`: production lookup backed by the compiled generated tables and
-//!   the `RPC::Dispatch` adapter; implements `Lookup::Trait`.
+//!   the `RPC::Dispatch` adapter; implements `Lookup::ContractLookup`.
 //!
 //! ## Limits
 //!

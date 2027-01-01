@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Const`: the single `Mutex<Record::Struct>` slot `dev_log!` locks; holds
+//! - `Const`: the single `Mutex<Record::DedupStateRecordRow>` slot `dev_log!` locks; holds
 //!   the last logged key and its repeat count.
 //! - `MUST` keep only the most recent key so identical consecutive lines
 //!   collapse to one line plus a `(xN)` tail when the key changes or

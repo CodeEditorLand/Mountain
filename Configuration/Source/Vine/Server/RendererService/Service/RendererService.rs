@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Struct`: generic renderer gRPC service mounted on Mountain's Vine server;
-//!   holds the host handle, shared `gRPCRendererTransport::Struct`, per-channel
+//!   holds the host handle, shared `gRPCRendererTransport::TransportgRPCRendererTransport`, per-channel
 //!   connection registry, stream counter and attach/detach lock.
 //!
 //! ## Limits

@@ -2,17 +2,22 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(VSIXPath, SignatureArchivePath) -> Result<SignatureReport::Struct,
-//!   InstallError::Enum>`: runs `Verify_Signature_Archive::Fn` and accepts the
+//! - `Fn(VSIXPath, SignatureArchivePath) -> Result<SignatureReport::ContractSignatureReport,
+//!   InstallError::ContractInstallError>`: runs `Verify_Signature_Archive::Fn` and accepts the
 //!   report only when the signer certificate is inside its validity window and
 //!   its SHA-256 (`SignatureReport::CertificateSHA256`) exactly matches one of
 //!   the configured pins (`Trusted_Signer_SHA256::Collect`: the
 //!   `LAND_EXTENSION_TRUST_ANCHOR_SHA256` environment variable plus the
 //!   authored product document's `extensionsGallery.trustedSignerSHA256`). On a
-//!   match it answers the report with `Trust::TrustedAnchor`; with no pins
-//!   configured, an expired certificate or an unlisted certificate it refuses
-//!   with `InstallError::Enum::SignatureUntrusted` naming the signer, the
-//!   certificate SHA-256 and the number of configured pins.
+//!   match it answers the report with `Trust::TrustedAnchor` and the
+//!   `Evaluation` that `Verify_Signature_Archive::Fn` produced (every
+//!   beyond-integrity check stays a `TrustCheck::NotEvaluated` gap: the pin
+//!   anchors the leaf certificate only, it does not evaluate a chain,
+//!   revocation or timestamp); with no pins configured, an expired certificate
+//!   or an unlisted certificate it refuses with
+//!   `InstallError::ContractInstallError::SignatureUntrusted` naming the signer, the
+//!   certificate SHA-256, the number of configured pins and the checks that
+//!   were not evaluated.
 //! - `With_Anchors(VSIXPath, SignatureArchivePath, Anchors)` is the same
 //!   decision with an explicit pin list, so tests need not mutate the process
 //!   environment.
@@ -23,16 +28,17 @@
 //! ## Limits
 //!
 //! - A pin trusts exactly the certificate whose DER bytes hash to it: there is
-//!   no certificate-chain, revocation, timestamp or Microsoft-root policy. Pins
-//!   are operator configuration only and are never fetched from the gallery. An
-//!   empty pin list stays fail-closed.
+//!   no certificate-chain, revocation, timestamp or Microsoft-root policy, and
+//!   the report's `Evaluation` says so through its `NotEvaluated` gaps (never
+//!   `Passed`). Pins are operator configuration only and are never fetched
+//!   from the gallery. An empty pin list stays fail-closed.
 
 /// Strict signature check against the configured signer-certificate pins.
 ///
 /// # Errors
 ///
 /// Same errors as `Verify_Signature_Archive::Fn`, plus
-/// `InstallError::Enum::SignatureUntrusted` whenever the integrity checks pass
+/// `InstallError::ContractInstallError::SignatureUntrusted` whenever the integrity checks pass
 /// but the signer certificate is not valid or not one of the configured pins.
 pub fn Fn(
 	VSIXPath:&Path,
@@ -109,8 +115,18 @@ pub(crate) fn With_Anchors(
 		},
 	};
 
+	// The refusal names what was not evaluated so the reader knows the pin
+	// anchors the leaf certificate only; no gap is reported as a pass.
+	let Gaps = Report.Evaluation.Gaps();
+
+	let Un_Evaluated = if Gaps.is_empty() {
+		String::new()
+	} else {
+		format!("; not evaluated: {}", Gaps.join(", "))
+	};
+
 	Err(InstallError::ContractInstallError::SignatureUntrusted(format!(
-		"{}: signature integrity verified, but {Reason}; requireTrusted needs the signer certificate's SHA-256 pinned in LAND_EXTENSION_TRUST_ANCHOR_SHA256 or product.json extensionsGallery.trustedSignerSHA256",
+		"{}: signature integrity verified, but {Reason}; requireTrusted needs the signer certificate's SHA-256 pinned in LAND_EXTENSION_TRUST_ANCHOR_SHA256 or product.json extensionsGallery.trustedSignerSHA256{Un_Evaluated}",
 		VSIXPath.display()
 	)))
 }

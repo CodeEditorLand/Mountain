@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Vocabulary(Registry, Label)` runs the complete registry command
-//!   vocabulary against one real `Core::Registry::Struct` handle and asserts
+//!   vocabulary against one real `Core::Registry::CoreRegistryRowType` handle and asserts
 //!   every documented result: fresh reads, insert/replace return values,
 //!   `Update`, `UpdateEntry` coercion, shallow `Merge`, `Append`,
 //!   `AppendField`, `SetField`, `Increment`, sorted `Keys`, `Values`,

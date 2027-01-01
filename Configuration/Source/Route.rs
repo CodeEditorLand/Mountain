@@ -9,12 +9,12 @@
 //!   `None`), `Transport` (`ServerWS`, `TauriIPC`, `TauriChannel`,
 //!   `TauriEvents`, `WebSocketDirect`, `VinegRPC`, `VinegRPCWeb`,
 //!   `ElectronIPC`, `None`) and `Compile` (list of Rest/Sky flavours).
-//! - `Record::Struct` is the resolved route record: `Route` (preset name), the
+//! - `Record::RouteRecordRow` is the resolved route record: `Route` (preset name), the
 //!   four dimensions and `Compile`.
-//! - `Lookup::Preset::Fn(Name) -> Option<Record::Struct>`: the named route
+//! - `Lookup::Preset::Fn(Name) -> Option<Record::RouteRecordRow>`: the named route
 //!   presets (R1-R5, R7, R12/R20, R21/R23/R30/R31/R33/R38/R40/R43 families).
-//! - `Lookup::Profile_Route::Fn(Profile) -> Option<Record::Struct>` and
-//!   `Lookup::Overlay_Route::Fn(Overlay) -> Option<Record::Struct>`: every
+//! - `Lookup::Profile_Route::Fn(Profile) -> Option<Record::RouteRecordRow>` and
+//!   `Lookup::Overlay_Route::Fn(Overlay) -> Option<Record::RouteRecordRow>`: every
 //!   existing build profile and `.env.Land.*` overlay is preserved as a mapping
 //!   onto a preset (tier-only overlays return `None` and keep the route
 //!   unchanged); no configuration is discarded.
@@ -22,7 +22,7 @@
 //!   Overlays}::Const` are the one authored tables; Mountain keeps no parallel
 //!   literal copy. The profile and overlay lookups read those Common tables
 //!   directly; the Maintain-generated `Route.rs` mirror is retired.
-//! - `Resolution::From_Pairs::Fn(Values) -> Result<Record::Struct, String>` /
+//! - `Resolution::From_Pairs::Fn(Values) -> Result<Record::RouteRecordRow, String>` /
 //!   `Resolution::From_Env::Fn()`: start from `LandRoute` (preset) or
 //!   `LandProfile` (profile mapping), default `Sidecar`, then apply
 //!   `LandShell`, `LandWorkbench`, `LandExtensionHost`, `LandTransport`,
@@ -31,7 +31,7 @@
 //! - `Resolution::Validate::Fn(Route) -> Result<(), String>`: checks the
 //!   Route-Matrix invariants and refuses an invalid combination naming the
 //!   field.
-//! - `Resolution::Resolve::Fn() -> Result<Record::Struct, String>`: `From_Env`
+//! - `Resolution::Resolve::Fn() -> Result<Record::RouteRecordRow, String>`: `From_Env`
 //!   + `Validate`.
 //! - Branches (`Branch`): `Server_Branch` (`Workbench=Server`),
 //!   `Embedded_Branch` (`Workbench=Embedded`), `Spawns_Cocoon` (`ExtensionHost`
@@ -50,7 +50,7 @@
 //!   signature and existing `RemoteWeb`/`Server`/`Embedded`/localhost behaviour
 //!   unchanged.
 //! - `MUST NOT` duplicate the dimension spellings: every consumer reads
-//!   `Route::Record::Struct` resolved once at boot.
+//!   `Route::Record::RouteRecordRow` resolved once at boot.
 //!
 //! ## Limits
 //!

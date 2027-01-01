@@ -1,17 +1,29 @@
 //! # LibraryMountain::Test::RPC_Route_Gate::Support::Surface_Fn: shared test helper
 
-/// One synthetic surface row.
+/// One synthetic canonical surface row (`Common::Notice::SurfaceDescriptor`).
 pub fn Fn(Surface:&'static str, Provider:&'static str) -> Surface_Row {
 	Surface_Row {
-		Surface,
+		Body:Common::Surface::Descriptor::Struct {
+			Kind:Common::Surface::Kind::Enum::ExtensionAPI,
 
-		Tile:"Mountain/Test",
+			Pattern:Common::Surface::Pattern::Enum::Callback,
 
-		Match:"exact",
+			Shape:String::from("Surface"),
 
-		Provider,
+			Member:Surface.to_string(),
 
-		State:"ProductTile",
+			Tile:String::from("Mountain/Test"),
+
+			Match:String::from("exact"),
+
+			Provider:Provider.to_string(),
+
+			RowState:String::from("ProductTile"),
+
+			..Default::default()
+		},
+
+		..Default::default()
 	}
 }
 
@@ -20,7 +32,6 @@ use std::path::{Path, PathBuf};
 use serde_json::{Value, json};
 use LibraryMountain::{
 	Generated::{
-		Index::Surfaces::{Row as Surface_Row, SURFACES},
 		RPC::{Dispatch as Dispatch_Row, Gap},
 	},
 	RPC::Gate::{
@@ -41,3 +52,5 @@ use crate::Support::{
 	FixtureLookup::Struct::SupportFixtureLookup as Fixture_Lookup,
 	Gap_Fn::Fn as Gap_Fn,
 };
+
+use Common::Notice::SurfaceDescriptor as Surface_Row;

@@ -9,7 +9,7 @@
 //! - `Prefix::Fn(Channel) -> Option<&'static str>`: the Mountain prefix, or
 //!   `None` for an unregistered channel.
 //! - `Method::Fn(Channel, Command) -> Option<String>`: `"{prefix}:{command}"`.
-//! - `Call::Fn(Transport, Channel, Command, Arg) -> Result<Reply::Struct,
+//! - `Call::Fn(Transport, Channel, Command, Arg) -> Result<Reply::RegistryReplyRow,
 //!   String>`:
 //!   - `storage` -> `StorageChannel::Call::Fn` (vanilla command names,
 //!     two-scope provider), returning its `Value` plus the `onDidChangeStorage`
@@ -21,7 +21,7 @@
 //!   - unmapped channel -> `Err("Unknown channel: <channel>")`.
 //! - `Transport: &dyn RendererTransport`: the channel path carries the
 //!   transport, not a Tauri handle; `Registry` never names `tauri`.
-//! - `Reply::Struct { Value, Events }` / `Published::Struct { Channel, Event,
+//! - `Reply::RegistryReplyRow { Value, Events }` / `Published::RegistryPublished { Channel, Event,
 //!   Data }`: the JSON reply and the server-pushed channel events to publish
 //!   after it.
 //! - `HasChannel::Fn(Channel) -> bool`.

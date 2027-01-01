@@ -59,7 +59,7 @@ test("Mountain CLI parses the VS Code extension dev/test launch flags", () => {
 	const Text = Read(CliVerb);
 	assert.match(Text, /#\[arg\(long = "extensionDevelopmentPath"\)\]/u);
 	assert.match(Text, /#\[arg\(long = "ExtensionTestsPath", alias = "extensionTestsPath"\)\]/u);
-	assert.match(Text, /ExtensionDevelopmentPath:Option<PathBuf>/u);
+	assert.match(Text, /ExtensionDevelopmentPath:Vec<PathBuf>/u);
 	assert.match(Text, /ExtensionTestsPath:Option<PathBuf>/u);
 });
 
@@ -73,7 +73,8 @@ test("Cocoon init data carries both extension dev/test locations", () => {
 
 test("Sandbox configuration reports upstream NativeParsedArgs spelling", () => {
 	const Text = Read(Sandbox);
-	assert.match(Text, /"extensionDevelopmentPath": LaunchOverrides\s*\.\s*ExtensionDevelopmentPath\s*\.\s*as_ref\(\)\s*\.\s*map\(\|Path\| vec!\[/u);
+	assert.match(Text, /"extensionDevelopmentPath": match LaunchOverrides\.ExtensionDevelopmentPath\.is_empty\(\)/u);
+	assert.match(Text, /"extensionDevelopmentKind": match LaunchOverrides\.ExtensionDevelopmentKind\.is_empty\(\)/u);
 	assert.match(Text, /"extensionTestsPath": LaunchOverrides\s*\.\s*ExtensionTestsPath\s*\.\s*as_ref\(\)\s*\.\s*map\(\|Path\| Path\s*\.\s*to_string_lossy\(\)\s*\.\s*into_owned\(\)\)/u);
 });
 

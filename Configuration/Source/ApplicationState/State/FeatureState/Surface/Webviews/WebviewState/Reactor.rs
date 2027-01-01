@@ -8,7 +8,7 @@
 //!   (`RegisterViewProvider`, `UnregisterViewProvider`, `RegisterSerializer`,
 //!   `UnregisterSerializer`) and runtime commands (`SetRuntime`,
 //!   `RemoveRuntime`, `UpdateRuntime`, `MigrateRuntime`) mirror the methods of
-//!   the same name on `WebviewState::Struct`. Every command carries a one-shot
+//!   the same name on `WebviewState::WebviewsWebviewState`. Every command carries a one-shot
 //!   reply that completes after the new snapshot has been published (or after
 //!   an absent-id no-op).
 //! - `WebviewsReactor::WebviewsReactor`: typed `Reactor::Actor::Reactor` that

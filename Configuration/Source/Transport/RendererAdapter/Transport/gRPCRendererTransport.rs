@@ -7,7 +7,7 @@
 //!   dispatch is shared and an attachable emitter that refuses until a stream
 //!   attaches.
 //! - `New(<Handle>) -> Self`: wraps the host `AppHandle`.
-//! - `Attach(Contract::gRPCEmitter::Type)` / `Detach()`: install or clear the
+//! - `Attach(Contract::gRPCEmitter::ContractgRPCEmitter)` / `Detach()`: install or clear the
 //!   emitter.
 //! - `Is_Attached() -> bool`: whether a renderer stream is currently attached.
 //!

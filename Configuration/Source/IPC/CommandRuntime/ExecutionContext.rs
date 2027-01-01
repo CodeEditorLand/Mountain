@@ -10,7 +10,7 @@
 //! - `RunTime()` and `ApplicationHandle()` expose the carried handles, or
 //!   `None` in detached mode.
 //! - `Satisfies(need)` reports whether the context carries the handles a
-//!   descriptor row requires (`CommandDescriptor::Context::Enum`): `Detached` is
+//!   descriptor row requires (`CommandDescriptor::Context::CommandDescriptorContext`): `Detached` is
 //!   always satisfied, `Runtime` needs a runtime, `ApplicationHandle` needs an
 //!   application handle (no runtime), and `RuntimeAndHandle` needs both a
 //!   runtime and an application handle.

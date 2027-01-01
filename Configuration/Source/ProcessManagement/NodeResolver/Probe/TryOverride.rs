@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> Option<ResolvedNode::Struct>`: reads `Pick`, expands `~/` via
+//! - `Fn() -> Option<ResolvedNode::ContractResolvedNode>`: reads `Pick`, expands `~/` via
 //!   `ExpandHome::Fn`, and returns `Some` with `NodeSource::Override` when the
 //!   path exists.
 //! - Refuses an unset `Pick` by returning `None` (mechanism: `Option`/`?`).

@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Service::gRPCWebLayer::Struct` is the `tower::Layer` installed on the
+//! - `Service::gRPCWebLayer::ServicegRPCWebLayer` is the `tower::Layer` installed on the
 //!   Vine `tonic` router. It accepts binary gRPC-Web (`application/grpc-web` /
 //!   `application/grpc-web+proto`) over HTTP/1.1, rewrites the request to the
 //!   inner gRPC router, and converts the response back to a gRPC-Web response:

@@ -269,9 +269,10 @@
 //!   persistence helpers `WorkspaceTrustStorageKey`,
 //!   `LoadPersistedWorkspaceTrust` and `PersistWorkspaceTrust` require a full
 //!   `MountainEnvironment` with a Tauri `AppHandle` and are not exercised.
-//!   Mountain's `workspace.trust.<identifier>` storage key is Mountain-specific
-//!   and differs from VS Code's `content.trust.model.key`
-//!   (`workspaceTrust.ts:43`); neither format is asserted. The fresh state is
+//!   Mountain's `workspace.trust.<identifier>` storage key is Mountain-specific;
+//!   the stock renderer's `content.trust.model.key` (`workspaceTrust.ts:43`) is
+//!   mirrored into it by `WatchWorkspaceTrustBridge` /
+//!   `PublishWorkspaceTrustBridge`; neither format is asserted here. The fresh state is
 //!   fixed untrusted rather than derived from
 //!   `security.workspace.trust.emptyWindow`. Trust change events, transition
 //!   participants, trusted-folder lists, remote authority trust and

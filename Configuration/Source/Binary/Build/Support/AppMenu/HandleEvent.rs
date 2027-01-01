@@ -9,6 +9,14 @@
 //!   composed `Command::Relay::SkyCommandRelay` (`sky://command/execute`), the
 //!   same relay every Mountain-initiated workbench command uses; a relay error is
 //!   logged because a click has no reply channel.
+//! - A `Native_Tabs_Role` command row (the macOS native window-tab rows) first
+//!   logs its native window-tab role and then relays its workbench command.
+//!   Tauri 2 exposes no native window-tab role API, so the row behaves like the
+//!   upstream workbench fallback: the command relay that follows moves between,
+//!   detaches or merges the workbench window tabs
+//!   (`workbench.action.{showPreviousWindowTab,showNextWindowTab,
+//!   moveWindowTabToNewWindow,mergeAllWindowTabs}`), and the native tab strip
+//!   itself is outside this owner.
 //! - A recent invocation relays `_workbench.open` with the stored URI components
 //!   and upstream's active-group options `[-1, { preserveFocus: false }]` for
 //!   `openRecentFile`, and `vscode.openFolder` with `{ forceReuseWindow: true }`
@@ -22,6 +30,9 @@
 //! - Fire-and-forget: a menu click cannot await a command result.
 //! - A Tauri menu event carries only the item id, so an accelerator-triggered
 //!   click runs the command id (the row's `User_Settings_Label` is not replayed).
+//! - A native window-tab role row (`selectPreviousTab`, `selectNextTab`,
+//!   `moveTabToNewWindow`, `mergeAllWindows`) has no OS tab role call: it logs
+//!   the role and relies on its workbench command.
 //! - Opening a recent item in the only workbench window reuses that window;
 //!   remote authorities are logged and the local URI is relayed, because this
 //!   variant has no remote window host.
@@ -41,7 +52,11 @@ pub fn Fn(ApplicationHandle:&AppHandle, Event:&MenuEvent) {
 	};
 
 	match Invocation {
-		MenuInvocationRow::Command { ID, User_Settings_Label: _ } => {
+		MenuInvocationRow::Command { ID, Native_Tabs_Role, User_Settings_Label: _ } => {
+			if let Some(Role) = Native_Tabs_Role {
+				Apply_Native_Tabs_Role(ApplicationHandle, Role);
+			}
+
 			Relay_Command(ApplicationHandle, &ID, json!([]));
 		},
 
@@ -114,9 +129,21 @@ fn Relay_Command(_ApplicationHandle:&AppHandle, ID:&str, _Args:Value) {
 	);
 }
 
+/// Logs the native window-tab role of one native tab row; the row's workbench
+/// command relayed right after applies the tab action.
+fn Apply_Native_Tabs_Role(ApplicationHandle:&AppHandle, Role:Native_Tabs_Role) {
+	dev_log!(
+		"menubar",
+		"[UI] [Menu] native window tab role `{}` delegated to its workbench command",
+		Role.AsStr()
+	);
+
+	let _ = ApplicationHandle;
+}
+
 use serde_json::{Value, json};
 
 use tauri::{AppHandle, menu::MenuEvent};
 
-use super::State::Invocation::MenuInvocationRow;
+use super::State::Invocation::{MenuInvocationRow, Native_Tabs_Role};
 use crate::dev_log;

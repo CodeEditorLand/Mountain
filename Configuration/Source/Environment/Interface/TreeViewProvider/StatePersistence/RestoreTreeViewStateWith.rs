@@ -17,7 +17,7 @@
 //!
 //! ## Reactor mode
 //!
-//! - Under `ReactorSurfaceState` `Fn` takes `&TreeViews::Struct`, is `async`,
+//! - Under `ReactorSurfaceState` `Fn` takes `&TreeViews::SurfaceTreeViews`, is `async`,
 //!   and applies the same persisted fields through the tree views reactor's
 //!   typed `Update` command. The emit still runs only after the actor has
 //!   replied and published the new snapshot, so no guard is held across it.

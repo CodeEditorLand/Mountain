@@ -12,6 +12,11 @@
 //! - `Offer_Builtin`: feeds the generated typed tables
 //!   (`Generated_Fact_LanguageAssociations::{FILENAMES,FILENAME_PATTERNS,
 //!   EXTENSIONS}`) in their canonical order.
+//! - `Offer_Contribution`: feeds one `contributes.languages[]` entry
+//!   (extension runtime contributions): each `extensions`, `filenames` and
+//!   `filenamePatterns` list verbatim in manifest declaration order. One
+//!   matcher serves both the generated built-in tables and runtime scanned
+//!   extension contributions, so the tie rules are identical.
 //! - `Resolve`: exact filename wins over the longest matching filename pattern,
 //!   which wins over the longest matching extension suffix; `None` when nothing
 //!   matches (callers fall back to `"plaintext"`).
@@ -125,6 +130,38 @@ pub(crate) fn Offer_Builtin(Selection:&mut Selection) {
 
 	for Row in crate::Generated_Fact_LanguageAssociations::EXTENSIONS {
 		Selection.Offer_Extension(Row.Extension, Row.Language);
+	}
+}
+
+/// Feed one language contribution's declared associations to `Selection`.
+///
+/// `Extensions`, `Filenames` and `Filename_Patterns` are the lists of one
+/// manifest `contributes.languages[]` entry, offered in manifest order
+/// (extensions, then filenames, then filenamePatterns). Nothing is sorted or
+/// deduplicated: a later equal-length association must replace the earlier one,
+/// matching VS Code's last-registered rule. External manifest strings are
+/// filtered only for emptiness; their casing is preserved.
+pub(crate) fn Offer_Contribution(
+	Selection:&mut Selection,
+
+	Language:&str,
+
+	Extensions:&[String],
+
+	Filenames:&[String],
+
+	Filename_Patterns:&[String],
+) {
+	for Extension in Extensions {
+		Selection.Offer_Extension(Extension, Language);
+	}
+
+	for Filename in Filenames {
+		Selection.Offer_Filename(Filename, Language);
+	}
+
+	for Pattern in Filename_Patterns {
+		Selection.Offer_Pattern(Pattern, Language);
 	}
 }
 

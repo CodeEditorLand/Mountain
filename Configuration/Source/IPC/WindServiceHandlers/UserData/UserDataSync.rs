@@ -2,211 +2,195 @@
 //!
 //! ## Contract
 //!
-//! - Settings Sync is explicitly disabled in Land: `Element/Sky/Public/product.json`
-//!   sets `"configurationSync.store": null`, so the stock workbench has no
-//!   sync store and registers no sync UI, and this handler owns the disabled
-//!   channel responses. The workbench capability cell
-//!   (`Element/Sky/Source/Shell/RouteShell/Derive/WorkbenchCapabilityOf.ts`)
-//!   reports the same truthful `SettingsSync: Disabled` cell with this reason;
-//!   the stock flow is enabled at product/config/capability level, and the
-//!   missing backend pieces are the sync store and the desktop shared-process
-//!   sync engine host (follow-up: host the upstream shared-process
-//!   `IUserDataSyncService` services; do not reimplement their merge semantics).
+//! - Settings Sync is the stock workbench user-data-sync flow. The desktop
+//!   workbench registers its shared-process channel clients (`userDataSync`,
+//!   `userDataSyncAccount`, `userDataSyncStoreManagement`,
+//!   `userDataAutoSync`, `userDataSyncMachines`,
+//!   `IUserDataSyncResourceProviderService`) against the renderer loopback that
+//!   Rest's `Rewrite/Polyfill/IPCRenderer.ts` serves; Mountain answers those
+//!   channel methods here. The upstream shared-process `IUserDataSyncService`
+//!   engine runs only in the stock desktop shared process, which Land does not
+//!   host; browser and web-server variants host the engine in the renderer and
+//!   contact the store protocol directly. This handler never reimplements merge
+//!   or sync semantics (task-45: stock remains the semantic owner).
+//! - `StoreRoot`, `StoreRecord`, `State`, `LocalData`, `Operations` and
+//!   `ManualSync` own the Land sync-store backend: the store root
+//!   (`<FiddeeRoot>/sync/store` or `LAND_SYNC_STORE_URL`), the store protocol
+//!   record (`Hosted::Persistence` schema `land-sync-store`: `resources`,
+//!   `collections`, `session`, `version`), the shared-process state (store,
+//!   account, machines, operations, auto-sync), the local version record
+//!   (`<FiddeeRoot>/sync/local.json`, schema `land-sync-local`) and the manual
+//!   sync operations. The store URL is `fiddee://sync-store`
+//!   (`StoreRoot::Scheme::Const`), matching `Element/Sky/Public/product.json`
+//!   `configurationSync.store.url`.
 //! - `Route(Command, Arguments) -> Option<Result<Value, String>>`: answers the
-//!   user data sync family with the disabled no-store state:
-//!   - `userDataSync:_getInitialData` → `["uninitialized", [], null]` (the
-//!     upstream `SyncStatus.Uninitialized` state a no-store
-//!     `UserDataSyncService` reports; never `"idle"`, which would claim sync
-//!     is ready and also un-hide the welcome walkthrough's sync steps, whose
-//!     `when: syncStatus != uninitialized` guards read this status);
-//!   - `resolveContent` → `null`; `hasPreviouslySynced`/`hasLocalData` →
-//!     `false`;
+//!   user data sync family:
+//!   - `userDataSync:_getInitialData` → `["idle", [], lastSyncTime]` with a
+//!     usable store and `["uninitialized", [], null]` without one (the
+//!     upstream no-store `SyncStatus`; never `"idle"` without a store);
+//!   - `resolveContent` → stored local content or `null`;
+//!     `hasPreviouslySynced`/`hasLocalData` → booleans from the persisted
+//!     state and local record;
 //!   - `accept`/`replace`/`reset`/`resetRemote`/`resetLocal`/
 //!     `cleanUpRemoteData`/`getRemoteActivityData`/`extractActivityData`/
-//!     `createManualSyncTask`/`manualSync/*` → `Err` naming the method and
-//!     stating that Settings Sync is disabled because no sync store, account
-//!     or token is configured, so nothing was changed (mechanism: `Refuse`);
-//!   - `userDataSyncAccount:_getInitialData`/`getAccount` → `null`;
-//!     `updateAccount` → `Err`;
-//!   - `userDataSyncStoreManagement:_getInitialData` → `null`;
-//!     `getPreviousUserDataSyncStore` → `null` (no store means no previous
-//!     store); `switch` → `Err`;
-//!   - `userDataAutoSync:triggerSync` → ack `null` (upstream's
-//!     `UserDataAutoSyncService.triggerSync` returns immediately when auto-sync
-//!     is disabled or no account exists, so a provider-less host schedules
-//!     nothing and changes no state); `turnOn` → `Err`; `turnOff` → ack
-//!     `null` (upstream's disabled turn-off clears enablement and local sync
-//!     state and succeeds without a store);
-//!   - `userDataSyncMachines:getMachines` → `[]` (no machine registrations);
-//!     `addCurrentMachine`/`removeCurrentMachine`/`renameMachine`/
-//!     `setEnablements` → `Err`;
-//!   - `IUserDataSyncResourceProviderService` list getters → `[]`,
-//!     `getMachineId`/`resolveContent` → `null`;
+//!     `createManualSyncTask`/`manualSync/*` → the store-backed operations
+//!     (`Operations`/`ManualSync`); each returns `Err` naming the method when
+//!     no usable store is configured, so nothing is acknowledged as success
+//!     (mechanism: `State::RequireStore::Fn`);
+//!   - `userDataSyncAccount:_getInitialData`/`getAccount` → the persisted
+//!     account or `null`; `updateAccount` → persists or clears the account;
+//!   - `userDataSyncStoreManagement:_getInitialData`/
+//!     `getPreviousUserDataSyncStore` → `null`; `switch` → refuses when
+//!     `canSwitch` is false, accepts the store's own type otherwise;
+//!   - `userDataAutoSync:triggerSync` → the upstream disabled no-op `null` when
+//!     auto-sync is off or there is no account (no sync task is scheduled and
+//!     no status event fires), else a store-backed sync trigger;
+//!     `turnOn` → requires a usable store; `turnOff` → clears enablement,
+//!     removes the machine when an account exists and resets locally (or
+//!     remotely when `everywhere` is true);
+//!   - `userDataSyncMachines:*` → the machine registry (`[]` when none);
+//!   - `IUserDataSyncResourceProviderService` list getters → `[]` (remote
+//!     profiles come from the store `profiles` resource), `getMachineId` →
+//!     handle machine or `null`, `resolveContent` → local content or `null`;
 //!   - unknown commands under these prefixes return `None` (the dispatcher
 //!     reports `Method not found`); the non-upstream `userDataSync:pull`,
-//!     `turnOn`, `stop` and `turnOff` commands are not answered.
-//! - `MUST` report the disabled no-store state rather than inventing sync
-//!   data, accounts or machine registrations.
-//! - `MUST NOT` acknowledge a state-changing sync operation as success: a
-//!   disabled host answers `Err` so the workbench surfaces a failure instead
-//!   of showing sync as enabled, merged or reset (mechanism: `Refuse`).
-//!   `triggerSync` and `turnOff` are not state changes that claim data moved:
-//!   upstream's disabled auto-sync resolves `triggerSync` immediately and
-//!   `turnOff` clears enablement without a store.
+//!     `turnOn` and `turnOff` commands are not answered.
+//! - `MUST` report the no-store state rather than inventing sync data, accounts
+//!   or machine registrations.
+//! - `MUST NOT` acknowledge a state-changing sync operation as success without
+//!   a usable store: a store-less host answers `Err` so the workbench surfaces
+//!   a failure instead of showing sync as enabled, merged or reset
+//!   (mechanism: `State::RequireStore::Fn` -> `Err`).
 //!
 //! ## Limits
 //!
-//! - Does not contact any sync store, sign in an account, persist machines or
-//!   keep sync state. Real sync needs a host for the upstream shared-process
-//!   services (`IUserDataSyncStoreService`, `IUserDataSyncAccountService`,
-//!   `IUserDataSyncService`, `IUserDataSyncMachinesService`,
-//!   `IUserDataAutoSyncService`, `IUserDataSyncResourceProviderService`) plus
-//!   an account token; Land ships none of those and deliberately disables the
-//!   feature.
+//! - The sync engine (merge, conflicts, version resolution) is the upstream
+//!   stock engine, not reimplemented here: desktop shells have no hosted shared
+//!   process for it and browser/Node shells host it in the renderer, which
+//!   cannot reach Mountain's local-directory store protocol over HTTP yet.
+//!   The Land store backend serves the desktop shared-process channel surface;
+//!   a shell that actually syncs through the stock engine needs the store
+//!   served at its `configurationSync.store.url` (deferred transport work,
+//!   task-57 RESULT).
 //! - The upstream `userDataSync` channel's `listen` events
 //!   (`onDidChangeStatus`, `onDidChangeConflicts`, `onDidChangeLocal`,
 //!   `onDidChangeLastSyncTime`, `onSyncErrors`, `onDidResetLocal`,
-//!   `onDidResetRemote`) are not emitted: no state ever changes here.
-//! - Arguments are ignored.
+//!   `onDidResetRemote`) are not pushed on the Rest loopback (it serves
+//!   request/reply frames only): state changes are read back by the next state
+//!   read and by the workbench's own triggers.
+//! - Arguments are validated per operation; unknown extra arguments are
+//!   ignored like the upstream channel client sends them.
 
-/// Refuses a sync operation because Settings Sync is disabled in Land.
+/// Refuses a sync operation because no sync store is configured.
 pub(crate) fn Refuse(Method:&str) -> Result<Value, String> {
 	Err(format!(
-		"Settings Sync is disabled in Land: {Method} is unavailable because \
-		 no sync store, account or token is configured; nothing was changed"
+		"Settings Sync is unavailable in Land: {Method} requires a configured sync store (configurationSync.store) and account; nothing was changed"
 	))
 }
 
 /// Dispatches one user-data-sync-family command, or `None` when unknown.
-pub fn Route(
-	Command:&str,
-
-	_Arguments:&[Value],
-) -> Option<Result<Value, String>> {
+pub fn Route(Command:&str, Arguments:&[Value]) -> Option<Result<Value, String>> {
 	if Command.starts_with("userDataSync:manualSync/") {
-		return Some(Refuse(Command));
+		return Some(ManualSync::Route::Fn(Command, Arguments));
 	}
 
 	match Command {
-		"userDataSync:_getInitialData" => {
-			Some(Ok(json!(["uninitialized", [], null])))
-		},
+		"userDataSync:_getInitialData" => Some(Ok(Operations::InitialData::Fn())),
 
 		"userDataSync:resolveContent" => {
-			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
-					"UserData:ResolveContent",
-				),
-			))
+			Some(Operations::ResolveContent::Fn(Arguments))
 		},
 
-		"userDataSync:hasPreviouslySynced" | "userDataSync:hasLocalData" => {
-			Some(Ok(json!(false)))
-		},
+		"userDataSync:hasPreviouslySynced" => Some(Ok(json!(
+			Operations::HasPreviouslySynced::Fn()
+		))),
 
-		"userDataSync:accept" => Some(Refuse("accept")),
+		"userDataSync:hasLocalData" => Some(Ok(json!(
+			Operations::HasLocalData::Fn()
+		))),
 
-		"userDataSync:replace" => Some(Refuse("replace")),
+		"userDataSync:accept" => Some(Operations::Accept::Fn(Arguments)),
 
-		"userDataSync:reset" => Some(Refuse("reset")),
+		"userDataSync:replace" => Some(Operations::Replace::Fn(Arguments)),
 
-		"userDataSync:resetRemote" => Some(Refuse("resetRemote")),
+		"userDataSync:reset" => Some(Operations::Reset::Fn()),
 
-		"userDataSync:resetLocal" => Some(Refuse("resetLocal")),
+		"userDataSync:resetRemote" => Some(Operations::ResetRemote::Fn()),
+
+		"userDataSync:resetLocal" => Some(Operations::ResetLocal::Fn()),
 
 		"userDataSync:cleanUpRemoteData" => {
-			Some(Refuse("cleanUpRemoteData"))
+			Some(Operations::CleanUpRemoteData::Fn())
 		},
 
 		"userDataSync:getRemoteActivityData" => {
-			Some(Refuse("getRemoteActivityData"))
+			Some(Operations::GetRemoteActivityData::Fn(Arguments))
 		},
 
 		"userDataSync:extractActivityData" => {
-			Some(Refuse("extractActivityData"))
+			Some(Operations::ExtractActivityData::Fn(Arguments))
 		},
 
-		"userDataSync:createManualSyncTask" => {
-			Some(Refuse("createManualSyncTask"))
-		},
+		"userDataSync:createManualSyncTask" => Some(ManualSync::Create::Fn()),
 
-		"userDataSyncAccount:_getInitialData" => {
-			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
-					"UserData:AccountInitialData",
-				),
-			))
-		},
+		"userDataSync:stop" => Some(Ok(Value::Null)),
 
-		"userDataSyncAccount:getAccount" => {
-			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
-					"UserData:AccountGetAccount",
-				),
-			))
+		"userDataSyncAccount:_getInitialData" | "userDataSyncAccount:getAccount" => {
+			Some(Ok(State::AccountOf::Fn()))
 		},
 
 		"userDataSyncAccount:updateAccount" => {
-			Some(Refuse("updateAccount"))
+			Some(Operations::UpdateAccount::Fn(Arguments))
 		},
 
-		"userDataSyncStoreManagement:_getInitialData" => {
-			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
-					"UserData:StoreManagementInitialData",
-				),
-			))
-		},
+		"userDataSyncStoreManagement:_getInitialData" => Some(Ok(Value::Null)),
 
-		"userDataSyncStoreManagement:switch" => Some(Refuse("switch")),
+		"userDataSyncStoreManagement:switch" => {
+			Some(Operations::SwitchStore::Fn(Arguments))
+		},
 
 		"userDataSyncStoreManagement:getPreviousUserDataSyncStore" => {
 			Some(Ok(Value::Null))
 		},
 
 		// Upstream's `UserDataAutoSyncService.triggerSync` returns immediately
-		// when auto-sync is not enabled or no account exists (no sync task is
-		// scheduled and no status/conflict event fires). Resolve as that same
-		// disabled no-op instead of rejecting fire-and-forget workbench
-		// triggers (`userDataSyncTrigger`, focus/open events) during boot.
+		// when auto-sync is not enabled or no account exists; with a store and
+		// an account it runs one sync task against the store.
 		"userDataAutoSync:triggerSync" => {
-			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
-					"UserData:AutoSyncTrigger",
-				),
-			))
+			Some(Operations::TriggerSync::Fn(Arguments))
 		},
 
-		"userDataAutoSync:turnOn" => Some(Refuse("turnOn")),
+		"userDataAutoSync:turnOn" => Some(Operations::AutoSyncTurnOn::Fn()),
 
 		"userDataAutoSync:turnOff" => {
-			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
-					"UserData:AutoSyncTurnOff",
-				),
-			))
+			Some(Operations::AutoSyncTurnOff::Fn(Arguments))
 		},
 
-		"userDataSyncMachines:getMachines" => Some(Ok(json!([]))),
+		"userDataSyncMachines:getMachines" => {
+			Some(Ok(Operations::Machines::Fn()))
+		},
 
 		"userDataSyncMachines:addCurrentMachine" => {
-			Some(Refuse("addCurrentMachine"))
+			Some(Operations::AddCurrentMachine::Fn())
 		},
 
 		"userDataSyncMachines:removeCurrentMachine" => {
-			Some(Refuse("removeCurrentMachine"))
+			Some(Operations::RemoveCurrentMachine::Fn())
 		},
 
 		"userDataSyncMachines:renameMachine" => {
-			Some(Refuse("renameMachine"))
+			Some(Operations::RenameMachine::Fn(Arguments))
 		},
 
 		"userDataSyncMachines:setEnablements" => {
-			Some(Refuse("setEnablements"))
+			Some(Operations::SetEnablements::Fn(Arguments))
 		},
 
-		"IUserDataSyncResourceProviderService:getRemoteSyncedProfiles"
-		| "IUserDataSyncResourceProviderService:getLocalSyncedProfiles"
+		"IUserDataSyncResourceProviderService:getRemoteSyncedProfiles" => {
+			Some(Operations::RemoteSyncedProfiles::Fn())
+		},
+
+		"IUserDataSyncResourceProviderService:getLocalSyncedProfiles"
 		| "IUserDataSyncResourceProviderService:getRemoteSyncResourceHandles"
 		| "IUserDataSyncResourceProviderService:getLocalSyncResourceHandles"
 		| "IUserDataSyncResourceProviderService:getAssociatedResources"
@@ -215,29 +199,45 @@ pub fn Route(
 		},
 
 		"IUserDataSyncResourceProviderService:getMachineId" => {
-			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
-					"UserData:MachineID",
-				),
-			))
+			Some(Operations::MachineIDOf::Fn(Arguments))
 		},
 
 		"IUserDataSyncResourceProviderService:resolveContent" => {
-			Some(Store::Foundation::Discard::Ack::Fn(
-				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
-					"UserData:ResourceProviderResolveContent",
-				),
-			))
+			Some(Operations::ResolveContent::Fn(Arguments))
 		},
 
 		_ => None,
 	}
 }
 
+/// The Land sync store root.
+pub mod StoreRoot;
+
+/// The Land sync store record opener.
+pub mod StoreRecord;
+
+/// The shared-process sync state.
+pub mod State;
+
+/// The local version record.
+pub mod LocalData;
+
+/// The sync channel operations.
+pub mod Operations;
+
+/// The manual sync operations.
+pub mod ManualSync;
+
 #[cfg(test)]
 mod Test {
+	/// Without a usable store the initial state is the upstream uninitialized
+	/// state, never "idle".
 	#[test]
-	fn UserDataSync_Reports_Uninitialized_When_Disabled() {
+	fn UserDataSync_Reports_Uninitialized_When_No_Store() {
+		let Saved = std::env::var("LAND_SYNC_STORE_URL").ok();
+
+		std::env::remove_var("LAND_SYNC_STORE_URL");
+
 		assert_eq!(
 			Route("userDataSync:_getInitialData", &[])
 				.expect("initial arm")
@@ -260,22 +260,8 @@ mod Test {
 		);
 
 		assert_eq!(
-			Route("userDataSync:resolveContent", &[])
-				.expect("resolve arm")
-				.unwrap(),
-			Value::Null
-		);
-
-		assert_eq!(
 			Route("userDataSyncAccount:_getInitialData", &[])
 				.expect("account initial arm")
-				.unwrap(),
-			Value::Null
-		);
-
-		assert_eq!(
-			Route("userDataSyncAccount:getAccount", &[])
-				.expect("account arm")
 				.unwrap(),
 			Value::Null
 		);
@@ -288,55 +274,27 @@ mod Test {
 		);
 
 		assert_eq!(
-			Route(
-				"userDataSyncStoreManagement:getPreviousUserDataSyncStore",
-				&[]
-			)
-			.expect("previous store arm")
-			.unwrap(),
-			Value::Null
-		);
-
-		assert_eq!(
 			Route("userDataSyncMachines:getMachines", &[])
 				.expect("machines arm")
 				.unwrap(),
 			json!([])
 		);
 
-		assert_eq!(
-			Route(
-				"IUserDataSyncResourceProviderService:getLocalSyncedProfiles",
-				&[]
-			)
-			.expect("provider arm")
-			.unwrap(),
-			json!([])
-		);
-
-		assert_eq!(
-			Route("IUserDataSyncResourceProviderService:getMachineId", &[])
-				.expect("machine id arm")
-				.unwrap(),
-			Value::Null
-		);
-
-		assert_eq!(
-			Route("IUserDataSyncResourceProviderService:resolveContent", &[])
-				.expect("provider resolve arm")
-				.unwrap(),
-			Value::Null
-		);
-
 		assert!(Route("userDataSync:unknown", &[]).is_none());
 
-		assert!(Route("userDataSyncAccount:unknown", &[]).is_none());
+		if let Some(Saved) = Saved {
+			std::env::set_var("LAND_SYNC_STORE_URL", Saved);
+		}
 	}
 
-	/// State-changing and sync operations are refused rather than acknowledged
-	/// as success when Settings Sync is disabled.
+	/// Store operations refuse a missing store instead of acknowledging
+	/// success.
 	#[test]
-	fn UserDataSync_Refuses_Disabled_Operations() {
+	fn Store_Operations_Refuse_Without_A_Store() {
+		let Saved = std::env::var("LAND_SYNC_STORE_URL").ok();
+
+		std::env::remove_var("LAND_SYNC_STORE_URL");
+
 		for Command in [
 			"userDataSync:accept",
 			"userDataSync:replace",
@@ -367,9 +325,14 @@ mod Test {
 			});
 
 			assert!(
-				Error.contains("Settings Sync is disabled"),
-				"{Command} refusal must name the disabled feature: {Error}"
+				Error.contains("store is not configured")
+					|| Error.contains("requires a configured Land sync store"),
+				"{Command} refusal must name the missing store: {Error}"
 			);
+		}
+
+		if let Some(Saved) = Saved {
+			std::env::set_var("LAND_SYNC_STORE_URL", Saved);
 		}
 	}
 
@@ -378,6 +341,10 @@ mod Test {
 	/// sync ran or that sync was enabled.
 	#[test]
 	fn UserDataAutoSync_Disabled_Noops() {
+		let Saved = std::env::var("LAND_SYNC_STORE_URL").ok();
+
+		std::env::remove_var("LAND_SYNC_STORE_URL");
+
 		assert_eq!(
 			Route("userDataAutoSync:triggerSync", &[json!(["settingsEditor"])])
 				.expect("trigger arm")
@@ -393,8 +360,14 @@ mod Test {
 		);
 
 		assert!(
-			Route("userDataAutoSync:turnOn", &[]).expect("turnOn arm").is_err()
+			Route("userDataAutoSync:turnOn", &[])
+				.expect("turnOn arm")
+				.is_err()
 		);
+
+		if let Some(Saved) = Saved {
+			std::env::set_var("LAND_SYNC_STORE_URL", Saved);
+		}
 	}
 
 	/// The removed non-upstream commands fail loudly as unknown methods rather
@@ -404,14 +377,23 @@ mod Test {
 		for Command in [
 			"userDataSync:pull",
 			"userDataSync:turnOn",
-			"userDataSync:stop",
 			"userDataSync:turnOff",
 		] {
 			assert!(
 				Route(Command, &[]).is_none(),
-				"{Command} must not be answered by the disabled handler"
+				"{Command} must not be answered by the sync handler"
 			);
 		}
+	}
+
+	/// The store root is the Land product's advertised store URL spelling.
+	#[test]
+	fn StoreRoot_Names_The_Land_Store() {
+		assert!(StoreRoot::IsLandStore::Fn(StoreRoot::Scheme::Const));
+
+		assert!(StoreRoot::IsLandStore::Fn("FIDDEE://sync-store/"));
+
+		assert!(!StoreRoot::IsLandStore::Fn("https://example.com/sync"));
 	}
 
 	use super::*;

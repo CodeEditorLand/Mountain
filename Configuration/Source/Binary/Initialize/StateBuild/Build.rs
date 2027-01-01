@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(<Environment>) -> Result<ApplicationState, String>`: builds state with
-//!   `StateBuildConfig::Struct::default()` through `BuildWithConfig::Fn`.
+//!   `StateBuildConfig::StateBuildConfiguration::default()` through `BuildWithConfig::Fn`.
 //!
 //! ## Limits
 //!

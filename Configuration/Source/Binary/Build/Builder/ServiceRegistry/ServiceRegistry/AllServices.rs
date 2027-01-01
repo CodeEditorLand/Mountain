@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `AllServices() -> Vec<LocalService::Struct>`: returns every registered
+//! - `AllServices() -> Vec<LocalService::ServiceRegistryLocalService>`: returns every registered
 //!   service in key order.
 //!
 //! ## Limits

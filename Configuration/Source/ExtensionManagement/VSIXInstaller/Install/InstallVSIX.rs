@@ -6,7 +6,7 @@
 ///
 /// # Errors
 ///
-/// Returns `InstallError::Enum` for a missing source, archive/manifest failure,
+/// Returns `InstallError::ContractInstallError` for a missing source, archive/manifest failure,
 /// a missing manifest field, a rejected zip-slip entry or a filesystem failure.
 pub fn Fn(
 	VSIXPath:&Path,

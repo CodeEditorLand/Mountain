@@ -4,8 +4,8 @@
 #[test]
 fn Fn() {
 	let Error = TableError(
-		"pub const Const:&[(&str, ProviderType::Enum)] = &[(\"a\", \
-		 ProviderType::Enum::Hover), (\"a\", ProviderType::Enum::Rename)];",
+		"pub const Const:&[(&str, ProviderType::DTOProviderType)] = &[(\"a\", \
+		 ProviderType::DTOProviderType::Hover), (\"a\", ProviderType::DTOProviderType::Rename)];",
 	);
 
 	assert!(Error.contains("duplicate wire: a"), "unexpected error: {Error}");

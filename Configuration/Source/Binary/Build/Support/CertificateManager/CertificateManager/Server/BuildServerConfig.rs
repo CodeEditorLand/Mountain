@@ -25,7 +25,7 @@ impl CertificateManagerCertificateManager {
 	/// # Examples
 	///
 	/// ```rust,no_run
-	/// # use LibraryMountain::Binary::Build::Support::CertificateManager::CertificateManager::Struct as CertificateManager;
+	/// # use LibraryMountain::Binary::Build::Support::CertificateManager::CertificateManager::CertificateManagerCertificateManager as CertificateManager;
 	/// # async fn example() -> anyhow::Result<()> {
 	/// let mut cert_manager = CertificateManager::new("myapp").await?;
 	/// cert_manager.InitializeCA().await?;

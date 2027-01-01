@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(&Struct) -> Result<IPCStatusReport, String>`: reads the attached IPC
-//!   server and shared counters, builds one `IPCStatusReport::Struct`, appends
+//!   server and shared counters, builds one `IPCStatusReport::ReportIPCStatusReport`, appends
 //!   it to the `status_history` ring (oldest entry dropped past 100) and
 //!   returns the report.
 //! - Refuses a report without an attached IPC server (mechanism: `ok_or`

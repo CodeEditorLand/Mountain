@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(InitialFolders, WorkSpaceConfigurationPath, Route) ->
-//!   Option<Prepared::Struct>`: hydrates telemetry env, initializes the
+//!   Option<Prepared::StatePrepared>`: hydrates telemetry env, initializes the
 //!   Mountain telemetry tier, builds ApplicationState::default(), resolves the
 //!   launch workspace through `CLIParse::Fn`, seeds either the parsed
 //!   `.code-workspace` folders plus configuration path or the single-folder

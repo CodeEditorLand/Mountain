@@ -26,7 +26,7 @@ pub(super) const CommandCapacity:usize = 256;
 /// immutable snapshot.
 ///
 /// Synchronous readers (`Get`, `Contains`, `Keys`, `Values`, `Len`, `IsEmpty`)
-/// keep the default `Core::Registry::Struct` signatures. The original-named
+/// keep the default `Core::Registry::CoreRegistryRowType` signatures. The original-named
 /// writers (`Insert`, `Remove`, `Update`, `UpdateEntry`, `Merge`, `Append`,
 /// `Take`, `AppendField`, `SetField`, `Increment`, `Clear`) are `async fn`:
 /// each awaits the actor's reply after the new snapshot has been published.

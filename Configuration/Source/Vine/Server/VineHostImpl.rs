@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `TauriRendererEmitter::Struct::New(<Handle>) -> Self`: wraps a Tauri
+//! - `TauriRendererEmitter::VineHostImplTauriRendererEmitter::New(<Handle>) -> Self`: wraps a Tauri
 //!   `AppHandle`; `Emit(<Channel>, <Payload>)` forwards the event through the
 //!   renderer transport port
 //!   (`Transport::RendererAdapter::Operations::EmitOn::Fn`).

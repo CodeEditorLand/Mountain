@@ -25,6 +25,10 @@ pub struct ContractSummaryRow {
 	/// Number of generated gap rows inspected.
 	pub Gap_Total:usize,
 
+	/// Number of recorded `ExtHostRPC/*` gap surfaces the compiler knows
+	/// (`Generated::RPC::GAPS`).
+	pub Gap_Recorded:usize,
+
 	/// Number of expected explicit gap shapes.
 	pub Gap_Expected:usize,
 
@@ -32,7 +36,7 @@ pub struct ContractSummaryRow {
 	pub Gap_Missing:Vec<String>,
 
 	/// Number of `Provider: "Passthrough"` rows in
-	/// `Generated/Surface/Surfaces.rs`.
+	/// the canonical `SurfaceDescriptor` `Surface` family rows.
 	pub Passthrough_Total:usize,
 
 	/// Raw `Ok(Value::Null)` / `Ok(json!(null))` count in `DispatchMatch.rs`.

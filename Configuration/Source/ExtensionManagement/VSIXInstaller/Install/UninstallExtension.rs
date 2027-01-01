@@ -5,7 +5,7 @@
 ///
 /// # Errors
 ///
-/// Returns `InstallError::Enum::FilesystemIO` when removal fails.
+/// Returns `InstallError::ContractInstallError::FilesystemIO` when removal fails.
 pub fn Fn(InstallDir:&Path) -> Result<(), InstallError::ContractInstallError> {
 	if !InstallDir.exists() {
 		dev_log!(

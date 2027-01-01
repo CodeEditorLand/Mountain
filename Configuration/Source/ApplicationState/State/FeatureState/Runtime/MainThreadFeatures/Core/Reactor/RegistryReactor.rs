@@ -14,7 +14,7 @@ use super::{Command::Command, Snapshot::ReactorSnapshotTypeType as SnapshotMap};
 ///
 /// The registry starts as the snapshot handed over at spawn time. Afterwards
 /// this actor is the only writer: every command mutates the owned map with the
-/// same semantics as the default `Core::Registry::Struct`, publishes a new
+/// same semantics as the default `Core::Registry::CoreRegistryRowType`, publishes a new
 /// immutable snapshot through `Reactor::Latest`, then replies so a writer that
 /// awaits the reply can immediately observe it.
 pub struct RegistryReactor {

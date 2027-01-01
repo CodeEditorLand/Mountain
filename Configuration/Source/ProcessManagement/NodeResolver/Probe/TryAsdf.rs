@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> Option<ResolvedNode::Struct>`: resolves the `Asdf` row of
+//! - `Fn() -> Option<ResolvedNode::ContractResolvedNode>`: resolves the `Asdf` row of
 //!   `Common::Probe::ToolInstall` (`ASDF_DATA_DIR` or `$HOME/.asdf`, then
 //!   `shims`) and returns `<data>/shims/<node>` with `NodeSource::Asdf` when
 //!   the shim exists.

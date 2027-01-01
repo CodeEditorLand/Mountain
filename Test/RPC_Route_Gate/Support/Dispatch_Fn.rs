@@ -16,7 +16,6 @@ use std::path::{Path, PathBuf};
 use serde_json::{Value, json};
 use LibraryMountain::{
 	Generated::{
-		Index::Surfaces::{Row as Surface_Row, SURFACES},
 		RPC::{Dispatch as Dispatch_Row, Gap},
 	},
 	RPC::Gate::{

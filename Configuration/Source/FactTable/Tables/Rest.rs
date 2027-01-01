@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `AgentDirectories::Struct`, `Constants::Struct`, `TauriConfig::Struct`
-//!   and `Lifecycle::Struct`: marker types implementing
+//! - `AgentDirectories::RestAgentDirectories`, `Constants::RestConstants`, `TauriConfig::TauriConfiguration`
+//!   and `Lifecycle::RestLifecycle`: marker types implementing
 //!   `FactTable::Contract::Trait::Trait` for the four direct Rest-fact tables
 //!   re-exported from `Tables`.
 //!

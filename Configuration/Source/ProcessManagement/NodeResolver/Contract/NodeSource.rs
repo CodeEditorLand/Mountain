@@ -10,7 +10,7 @@
 //!
 //! ## Limits
 //!
-//! - Does not carry a path or version; `ResolvedNode::Struct` pairs the source
+//! - Does not carry a path or version; `ResolvedNode::ContractResolvedNode` pairs the source
 //!   with the path.
 //! - Does not enforce the preference order; `ResolveUncached` owns the probe
 //!   sequence.

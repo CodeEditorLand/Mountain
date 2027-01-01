@@ -6,7 +6,7 @@
 //!   std::error::Error>>`: read the typed `Store::Upstream::PromptLocation`
 //!   rows from `Target/Knowledge.redb` (Rest's reflection of
 //!   `promptFileLocations.ts`) into the one shared record
-//!   `Common::Agent::Directory::Type::Row::Struct`, join every row with
+//!   `Common::Agent::Directory::Type::Row::CommandDescriptorRow`, join every row with
 //!   `Common::Agent::Directory` policy and extras, and write
 //!   `Configuration/Generated/Rest/AgentDirectories.rs`.
 //! - `Fn(At:&Path) -> Result<String, String>`: render that module text from the
@@ -14,7 +14,7 @@
 //!   source.
 //! - `MUST` keep the upstream paths out of this file: only the store path and
 //!   the policy selectors are literals (mechanism: the join over
-//!   `Common::Agent::Directory::Type::Row::Struct`).
+//!   `Common::Agent::Directory::Type::Row::CommandDescriptorRow`).
 //! - `MUST` refuse a missing store or fact instead of reusing a stale generated
 //!   file (mechanism: `Require_Fact` returns `Err` and `EmitAgentDirectories`
 //!   propagates it).

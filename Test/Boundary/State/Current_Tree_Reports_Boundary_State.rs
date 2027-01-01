@@ -7,8 +7,9 @@
 //!   declared and the gate report equals the check detail.
 //! - `Generated_Rows` equals the live `Surface::Projection::Surfaces::Rows()`
 //!   table length, and the canonical Container rows declare a provider
-//!   (`Native` or `Passthrough`, both represented, partitioning the table),
-//!   the `ProductTile` row state and a non-empty tile.
+//!   (`Native`, `Relay`, `Discard` or `Passthrough`, all represented,
+//!   partitioning the table), a row state (`Override` for a classified
+//!   `VSCodeAPI` row, `ProductTile` otherwise) and a non-empty tile.
 //! - The report detail carries the generated row count and zero candidates.
 
 #[test]
@@ -46,6 +47,16 @@ fn Fn() {
 		.filter(|Row| Row.Body.Provider.as_str() == "Native")
 		.count();
 
+	let Relay = Rows
+		.iter()
+		.filter(|Row| Row.Body.Provider.as_str() == "Relay")
+		.count();
+
+	let Discard = Rows
+		.iter()
+		.filter(|Row| Row.Body.Provider.as_str() == "Discard")
+		.count();
+
 	let Passthrough = Rows
 		.iter()
 		.filter(|Row| Row.Body.Provider.as_str() == "Passthrough")
@@ -53,17 +64,23 @@ fn Fn() {
 
 	assert!(Native > 0, "Native rows");
 
+	assert!(Relay > 0, "Relay rows");
+
+	assert!(Discard > 0, "Discard rows");
+
 	assert!(Passthrough > 0, "Passthrough rows");
 
 	assert_eq!(
-		Native + Passthrough,
+		Native + Relay + Discard + Passthrough,
 		Rows.len(),
 		"every Maintain surface row declares a provider"
 	);
 
 	assert!(
-		Rows.iter().all(|Row| Row.Body.RowState.as_str() == "ProductTile"),
-		"every Maintain surface row is a ProductTile"
+		Rows.iter().all(|Row| {
+			matches!(Row.Body.RowState.as_str(), "ProductTile" | "Override")
+		}),
+		"every Maintain surface row is a ProductTile or a classified Override"
 	);
 
 	assert!(

@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Trait::Trait`: a layer of surface rows with `type Row`, `rows() ->
+//! - `Trait::MountainTileSet`: a layer of surface rows with `type Row`, `rows() ->
 //!   &'static [Self::Row]`, `surface(Row) -> &'static str` and a default
 //!   `find(Surface) -> Option<&'static Self::Row>` linear scan.
-//! - `Manual::Struct`, `RPC::Struct`, `Override::Struct` and
-//!   `Generated::Struct`: marker types implementing `Trait::Trait` for the
+//! - `Manual::TileSetManual`, `RPC::TileSetRPC`, `Override::TileSetOverride` and
+//!   `Generated::TileSetGenerated`: marker types implementing `Trait::MountainTileSet` for the
 //!   manual `Tile::Registry::Tiles::Const` layer, the generated
 //!   `Generated::RPC::HANDLERS` rows, the authored
 //!   `Surface::Projection::Surfaces::Override_Rows()` rows and the generated
@@ -14,7 +14,7 @@
 //! - `Query::Contains::Fn::<Set>(Surface)`, `Query::Find::Fn::<Set>(Surface)`
 //!   and `Query::Each::Fn::<Set>(Visit)`: generic membership, lookup and
 //!   iteration over any `TileSet`.
-//! - `Layer::Enum` / `First::Fn(Surface)` (`Surface_Generated`): the first
+//! - `Layer::TileSetLayerEnum` / `First::Fn(Surface)` (`Surface_Generated`): the first
 //!   layer that serves `Surface` in precedence order manual -> RPC family ->
 //!   Override -> Generated; `None` when no layer serves it.
 //! - `MUST` keep every layer's rows in its owning table

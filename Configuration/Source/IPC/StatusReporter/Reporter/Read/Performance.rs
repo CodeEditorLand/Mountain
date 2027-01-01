@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(&Struct) -> Result<PerformanceMetrics, String>`: returns a copy of the
-//!   `PerformanceMetrics::Struct` that `Reporter::Update::Performance` last
+//!   `PerformanceMetrics::ReportPerformanceMetricsRow` that `Reporter::Update::Performance` last
 //!   wrote.
 //! - Refuses a poisoned `performance_metrics` lock (mechanism: `map_err`
 //!   returns `Err`).

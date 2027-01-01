@@ -1,7 +1,9 @@
 //! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Trust::WorkspaceTrustStoragePrefix: leaf
 
 /// Prefix of the global-memento key that stores an explicit trust decision for
-/// one workspace; the workspace identifier is appended.
+/// one workspace; the workspace identifier is appended. The stock renderer's
+/// `content.trust.model.key` list is bridged through
+/// `WorkspaceTrustMementoKey` / `PublishWorkspaceTrustBridge`.
 pub(crate) const Const:&str = "workspace.trust.";
 
 use std::{path::PathBuf, sync::{

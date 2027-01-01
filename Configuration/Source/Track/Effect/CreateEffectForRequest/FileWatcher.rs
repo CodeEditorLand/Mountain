@@ -24,7 +24,7 @@
 //!   provider honors them when emitting events.
 //! - `Unwatch` is the handle-taking alias of `Unregister`.
 //! - `WatchStatus` MUST report live watcher state from
-//!   `Environment::FileWatcherProvider::State::Watchers::WatcherState::Struct`:
+//!   `Environment::FileWatcherProvider::State::Watchers::WatcherState::WatchersWatcherState`:
 //!   for a handle `{ handle, active, aliasOf }`, otherwise `{ count, primaries,
 //!   aliases }`.
 //! - Refuses a method outside the list with `Matches == false` and

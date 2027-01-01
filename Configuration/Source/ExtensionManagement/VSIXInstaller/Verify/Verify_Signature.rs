@@ -12,8 +12,8 @@
 ///
 /// # Errors
 ///
-/// Returns `InstallError::Enum::SourceMissing` when the path does not exist
-/// and `InstallError::Enum::SignatureArchiveRequired` for any existing path:
+/// Returns `InstallError::ContractInstallError::SourceMissing` when the path does not exist
+/// and `InstallError::ContractInstallError::SignatureArchiveRequired` for any existing path:
 /// the caller must supply the detached signature archive.
 pub fn Fn(Path:&Path) -> Result<(), InstallError::ContractInstallError> {
 	if !Path.exists() {

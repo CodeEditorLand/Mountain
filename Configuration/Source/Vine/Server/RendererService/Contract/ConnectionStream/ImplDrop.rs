@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Drop::drop`: closes the owning connection via
-//!   `RendererService::Struct::Close_Connection`.
+//!   `RendererService::ServiceRendererService::Close_Connection`.
 //!
 //! ## Limits
 //!

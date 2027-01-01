@@ -69,7 +69,7 @@ pub fn Fn(Source:&syn::File) -> Result<Vec<Provider::ModelProvider>, String> {
 
 				match Segments.as_slice() {
 					[First, Second, Third]
-						if First == "ProviderType" && Second == "Enum" =>
+						if First == "ProviderType" && Second == "DTOProviderType" =>
 					{
 						Third.clone()
 					},

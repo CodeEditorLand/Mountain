@@ -25,7 +25,7 @@
 //!     `Reactor::KeybindingsReactor::KeybindingsReactor`, reached through a
 //!     cheaply cloneable `Reactor::Handle::Handle`. There is no
 //!     `Arc<Mutex<Keybindings>>` in this path. Reads stay synchronous and
-//!     borrow the latest immutable `Arc<Reactor::Snapshot::Struct>` published
+//!     borrow the latest immutable `Arc<Reactor::Snapshot::ReactorSnapshotRowType>` published
 //!     to `Reactor::Latest` with no lock; writes are typed commands sent to the
 //!     owning actor, which mutates its owned aggregate, publishes a new
 //!     snapshot and then replies. Entry mutations and resolved-cache writes are

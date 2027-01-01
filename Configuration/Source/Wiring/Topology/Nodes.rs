@@ -4,4 +4,4 @@
 /// `Row<WiringNodeKind>` rows.
 pub fn Fn() -> Vec<Node> { crate::Wiring::Descriptor::Vocabulary_Nodes() }
 
-use Compositional::Graph::Vocabulary::Node::VocabularyNode as Node;
+use Compositional::Graph::Vocabulary::Node::Struct as Node;

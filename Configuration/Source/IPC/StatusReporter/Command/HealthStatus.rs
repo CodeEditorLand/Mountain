@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `mountain_get_health_status(app_handle) ->` `Result<HealthMonitor,
-//!   String>`: returns the current `HealthMonitor::Struct` from
+//!   String>`: returns the current `HealthMonitor::HealthHealthMonitorRow` from
 //!   `Reporter::Read::Health::Fn`.
 //! - Refuses when `Reporter` is absent from app state (mechanism: `match` on
 //!   `try_state` returns `Err("StatusReporter not found in application

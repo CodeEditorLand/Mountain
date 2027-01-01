@@ -55,27 +55,35 @@ fn Fn() {
 		.is_none()
 	);
 
-	let Handler = LibraryMountain::Surface::Projection::Surfaces::Native()
-		.iter()
-		.copied()
-		.find(|Item| {
-			LibraryMountain::Surface::Projection::Surfaces::Surface_Name(Item)
-				== "VSCodeAPI/debug/addBreakpoints"
-		})
-		.expect("native handler");
+	// A Native effective classification is a manual tile with a Resolve
+	// effect; the ProviderLookup dispatch prefers the manual tile over the
+	// generic Relay fallback.
+	#[cfg(feature = "Surface_Override")]
+	{
+		let NativeSurface = "VSCodeAPI/debug/breakpoints";
 
-	assert_eq!(
-		LibraryMountain::Environment::LanguageFeatureProvider::ProviderLookup::Native::Handle::Fn(
-			LibraryMountain::Surface::Projection::Surfaces::Surface_Name(Handler),
+		assert_eq!(
+			LibraryMountain::Environment::LanguageFeatureProvider::ProviderLookup::Resolution::ResolveRow::Fn(
+				NativeSurface
+			)
+			.map(|Row| Row.Body.Provider.as_str()),
+			Some("Native")
+		);
 
-			Handler.Body.Event.as_str(),
-		)
-		.expect("native replay"),
+		let Tile = LibraryMountain::Tile::Layer::Handle::Fn(NativeSurface, "[]")
+			.expect("manual tile")
+			.expect("tile result");
 
-		Handler.Body.Response.as_str(),
-
-		"native replay must keep precedence over Relay"
-	);
+		assert_eq!(
+			LibraryMountain::Environment::LanguageFeatureProvider::ProviderLookup::Native::Handle::Fn(
+				NativeSurface,
+				"[]"
+			)
+			.expect("manual tile handles the Native surface"),
+			Tile,
+			"the manual tile keeps precedence over Relay"
+		);
+	}
 
 	let Error =
 		LibraryMountain::Environment::LanguageFeatureProvider::ProviderLookup::Native::Handle::Fn(

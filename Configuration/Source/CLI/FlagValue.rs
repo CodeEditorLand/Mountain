@@ -65,7 +65,8 @@ pub fn Kind(Token:&str) -> CLIFlagValueEnum {
 	match Normalize(Token).as_str() {
 		"f" | "folder" | "workspace" | "userdatadir" | "extensionsdir"
 		| "extensiondevelopmentpath" | "extensiondevelopmentkind" | "locale"
-		| "extensiontestspath" | "disableextension" | "enableproposedapi"
+		| "extensiontestspath" | "extensionenvironment" | "debugid"
+		| "disableextension" | "enableproposedapi"
 		| "installextension" | "uninstallextension" | "category" | "profile"
 		| "profiles" | "remote" | "g" | "goto" | "command" | "commandargument" => {
 			CLIFlagValueEnum::Fixed(1)
@@ -75,7 +76,10 @@ pub fn Kind(Token:&str) -> CLIFlagValueEnum {
 
 		"merge" | "m" => CLIFlagValueEnum::Fixed(4),
 
-		"inspectextensions" | "inspectbreakextensions" | "inspectbrkextensions" => {
+		"inspectextensions" | "inspectbreakextensions" | "inspectbrkextensions"
+		| "inspectptyhost" | "inspectbrkptyhost" | "inspectagenthost"
+		| "inspectbrkagenthost" | "inspectsharedprocess"
+		| "inspectbrksharedprocess" => {
 			CLIFlagValueEnum::Optional
 		},
 
@@ -151,6 +155,18 @@ mod tests {
 		assert_eq!(Kind("--Wait"), CLIFlagValueEnum::None);
 
 		assert_eq!(Kind("--goto=spec"), CLIFlagValueEnum::None);
+
+		assert_eq!(Kind("--extensionDevelopmentKind"), CLIFlagValueEnum::Fixed(1));
+
+		assert_eq!(Kind("--extensionEnvironment"), CLIFlagValueEnum::Fixed(1));
+
+		assert_eq!(Kind("--debugId"), CLIFlagValueEnum::Fixed(1));
+
+		assert_eq!(Kind("--inspect-ptyhost"), CLIFlagValueEnum::Optional);
+
+		assert_eq!(Kind("--inspect-brk-agenthost"), CLIFlagValueEnum::Optional);
+
+		assert_eq!(Kind("--inspect-sharedprocess"), CLIFlagValueEnum::Optional);
 	}
 
 	#[test]

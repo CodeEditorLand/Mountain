@@ -2,22 +2,22 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(Source) -> Result<Vec<Provider::Struct>, String>`: finds the
+//! - `Fn::Fn(Source) -> Result<Vec<Provider::ModelProvider>, String>`: finds the
 //!   registration leaf's `Const` const (the `REGISTRATION` table), requires an
-//!   array (or a reference to one) of `(wire, ProviderType::Enum::<Kind>)`
+//!   array (or a reference to one) of `(wire, ProviderType::DTOProviderType::<Kind>)`
 //!   pairs, and returns the rows in source order with `Realization` set to
 //!   `CreateProviderEffect`.
 //! - `MUST` read each row structurally from the parsed file, not from text
 //!   (mechanism: `syn` expressions).
 //! - Refuses a missing `Const` const (no `REGISTRATION` table), a value that is
 //!   not an array, a row that is not a two-element tuple, a non-string wire, a
-//!   provider path other than `ProviderType::Enum::<Kind>`, a duplicate wire,
+//!   provider path other than `ProviderType::DTOProviderType::<Kind>`, a duplicate wire,
 //!   and an empty table by returning `Err` (mechanism: `Result` and `match`).
 //!
 //! ## Limits
 //!
 //! - Does not validate that the provider kind is an existing
-//!   `ProviderType::Enum` variant; it records the final path segment as
+//!   `ProviderType::DTOProviderType` variant; it records the final path segment as
 //!   written.
 //! - Does not check the const's type or visibility, and the first `Const` const
 //!   found wins.

@@ -18,6 +18,9 @@
 //!   non-native `[binding]` suffix.
 //! - `Default` is the empty template: the state before the renderer's first
 //!   `menubar:updateMenubar`.
+//! - `Value::Fn(&MenubarData) -> Value` is the inverse of `Parse::Fn`: the
+//!   template's wire JSON, used to persist the cached template in the global
+//!   memento and to restore it on the next launch without changing a field.
 //!
 //! ## Limits
 //!
@@ -119,6 +122,9 @@ pub mod Accelerator;
 
 /// Formats a menu label: mnemonics and the non-native keybinding suffix.
 pub mod Label;
+
+/// Renders the typed template back to its wire JSON for the memento cache.
+pub mod Value;
 
 use bbtree::unsync::BBTreeMap;
 use serde_json::Value;

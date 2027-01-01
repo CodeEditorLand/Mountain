@@ -4,13 +4,12 @@
 //!
 //! - `MUST` declare the user-data handlers (`UserDataProfiles`, `UserDataSync`,
 //!   `UserDataSyncUtil`) and the update handlers (`Update`, `Download`).
-//! - `UserDataSync` and `UserDataSyncUtil` own the explicit Settings Sync
-//!   disable: `Element/Sky/Public/product.json` sets
-//!   `"configurationSync.store": null` so the stock workbench registers no
-//!   sync UI, and both handlers refuse sync operations with a clear disabled
-//!   error while reporting the upstream no-store bootstrap state. Sky's
-//!   `WorkbenchCapabilityOf(Variant)` exposes the same truthful `Disabled`
-//!   capability cell per shell variant.
+//! - `UserDataSync` owns the Land sync-store backend and answers the stock
+//!   workbench shared-process channel surface (store record at
+//!   `<FiddeeRoot>/sync/store`, product `configurationSync.store.url:
+//!   fiddee://sync-store`); `UserDataSyncUtil` answers the upstream sync util
+//!   defaults. Sky's `WorkbenchCapabilityOf(Variant)` reports `SettingsSync:
+//!   Stock` per shell variant.
 //!
 //! ## Limits
 //!
