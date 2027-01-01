@@ -17,6 +17,13 @@
 //!   `--EnableProposedAPI` identifier lists as top-level `disable-extension` /
 //!   `enable-proposed-api` arrays (Wind forwards them into the workbench
 //!   window configuration as argv for this launch only; empty when unset).
+//! - `MUST` project the launch-scoped `--extensionDevelopmentPath` and
+//!   `--ExtensionTestsPath` values as top-level `extensionDevelopmentPath`
+//!   (`string[]`, `null` when unset) and `extensionTestsPath` (`string`,
+//!   `null` when unset) window-configuration args matching upstream
+//!   `NativeParsedArgs`; Wind forwards them so the stock workbench's
+//!   `NativeWorkbenchEnvironmentService` reads `isExtensionDevelopment` and
+//!   `extensionTestsLocationURI` and runs the extension test runner.
 //! - Refuses unresolvable host directories, paths or URLs by returning
 //!   `Error_Common::Enum::ConfigurationLoad` (mechanism: `Result` and `?`).
 //! - Refuses a workspace-identifier error from `ApplicationState` by
@@ -345,6 +352,19 @@ pub async fn Fn(
 		"disable-extension": LaunchOverrides.DisableExtension.clone(),
 
 		"enable-proposed-api": LaunchOverrides.EnableProposedAPI.clone(),
+
+		// Extension development/test launch args: upstream NativeParsedArgs
+		// spells the development path as `string[]` and the tests path as a
+		// string; `null` when unset so `isExtensionDevelopment` stays false.
+		"extensionDevelopmentPath": LaunchOverrides
+			.ExtensionDevelopmentPath
+			.as_ref()
+			.map(|Path| vec![Path.to_string_lossy().into_owned()]),
+
+		"extensionTestsPath": LaunchOverrides
+			.ExtensionTestsPath
+			.as_ref()
+			.map(|Path| Path.to_string_lossy().into_owned()),
 
 		"userEnv": UserEnvironment,
 		"versions": Versions,
