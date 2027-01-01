@@ -2128,3 +2128,10 @@ mod Active {
 
 							Eventually(|| Dropped.load(Ordering::SeqCst)).await;
 
+						});
+					},
+				),
+			]
+		)
+	}
+}
