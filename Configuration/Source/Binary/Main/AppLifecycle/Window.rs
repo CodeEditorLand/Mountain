@@ -5,9 +5,9 @@
 //! - `Fn(App, AppHandle, LocalhostURL, Route) -> Result<Option<WebviewWindow>,
 //!   Box<dyn Error>>`: resolves the optional route server URL, builds the main
 //!   window when the route opens one (propagating `WindowBuild` errors),
-//!   schedules the hidden-until-ready safety reveal, removes native Undo/Redo
-//!   from the menu, and installs debug-build DevTools auto-open and DebugServer
-//!   hooks.
+//!   schedules the hidden-until-ready safety reveal, installs the native
+//!   application menu owner (`AppMenu::SetAppMenu::Fn`), and installs
+//!   debug-build DevTools auto-open and DebugServer hooks.
 //! - `MUST` propagate window-build failure: `WindowBuild` errors return `Err`.
 //! - `Inspect` (`Common::Probe::Diagnostics::Disable::Variable_Inspect::Const`)
 //!   gates debug-build DevTools auto-open.
@@ -213,9 +213,11 @@ pub fn Fn(
 		});
 	}
 
-	// Remove Undo/Redo from the native macOS Edit menu so Cmd+Z routes to
-	// VS Code's Monaco keybinding handler instead of WKWebView's native
-	// text-buffer undo. No-op on Windows/Linux.
+	// Install the native application menu owner: startup menu (macOS
+	// application submenu plus clipboard Edit submenu; no startup menu on
+	// Windows/Linux) and the menu-event handler. The stock workbench's
+	// menubar:updateMenubar template then drives the full native menu and its
+	// clicks relay the workbench commands, so Cmd+Z routes to Monaco.
 	SetAppMenu::Fn(app);
 
 	// DevTools auto-open is opt-in via the PascalCase env var

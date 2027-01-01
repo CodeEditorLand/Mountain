@@ -22,7 +22,8 @@ pub mod CertificateManager;
 /// Debug-only compile-time OTLP telemetry constants and env hydration.
 pub mod Telemetry;
 
-/// macOS app menu override - removes Undo/Redo so Cmd+Z reaches Monaco.
+/// Native application menu owner: renderer-driven Tauri menubar (macOS,
+/// Windows, Linux) with menu clicks relayed to the stock workbench commands.
 pub mod AppMenu;
 
 /// Native WebView shell policy - disables browser accelerators, context menus,

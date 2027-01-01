@@ -2,12 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - Reads `TauriBuild.rs`, `AppMenu.rs`, `SetAppMenu.rs` and
+//! - Reads `TauriBuild.rs`, `AppMenu.rs`, every `AppMenu/**` menu owner file and
 //!   `InstallTraySurface.rs` and asserts none of them adds a native Print,
-//!   Reload, View Source, Inspect, Undo or Redo menu item.
+//!   Reload, View Source, Inspect, Undo or Redo menu item or role.
 //! - Asserts `TauriBuild.rs` keeps `enable_macos_default_menu(false)`, the
-//!   macOS Edit menu keeps Cut/Copy/Paste/Select All, and the tray menu keeps
-//!   only Show Land/Hide Land/Quit Land.
+//!   macOS startup Edit menu keeps Cut/Copy/Paste/Select All, and the tray menu
+//!   keeps only Show Land/Hide Land/Quit Land.
+//! - Asserts the menu owner relays workbench commands through the shared
+//!   command relay (`AppMenu::HandleEvent`), records an invocation per built
+//!   template item (`AppMenu::Build`) and maps recent entries to the stock open
+//!   commands, so the native menu never implements workbench commands itself.
 //! - Asserts `tauri.conf.json`, `tauri.conf.prod.json` and
 //!   `tauri.microsoftstore.conf.json` declare no native `menu`, so VS Code's
 //!   custom menubar owns every workbench menu.
@@ -23,7 +27,17 @@ fn Fn() {
 	for Relative in [
 		"Binary/Build/Builder/TauriBuild.rs",
 		"Binary/Build/Support/AppMenu.rs",
+		"Binary/Build/Support/AppMenu/Build.rs",
+		"Binary/Build/Support/AppMenu/HandleEvent.rs",
+		"Binary/Build/Support/AppMenu/Install.rs",
+		"Binary/Build/Support/AppMenu/MenubarData.rs",
+		"Binary/Build/Support/AppMenu/MenubarData/Accelerator.rs",
+		"Binary/Build/Support/AppMenu/MenubarData/Label.rs",
+		"Binary/Build/Support/AppMenu/MenubarData/Parse.rs",
 		"Binary/Build/Support/AppMenu/SetAppMenu.rs",
+		"Binary/Build/Support/AppMenu/State.rs",
+		"Binary/Build/Support/AppMenu/State/Invocation.rs",
+		"Binary/Build/Support/AppMenu/Update.rs",
 		"Binary/Host/Tray/EnableTray/InstallTraySurface.rs",
 	] {
 		let Text = std::fs::read_to_string(Source.join(Relative))
@@ -72,6 +86,44 @@ fn Fn() {
 		assert!(
 			SetAppMenu.contains(Role),
 			"macOS Edit menu must keep clipboard role {Role}"
+		);
+	}
+
+	let HandleEvent = std::fs::read_to_string(
+		Source.join("Binary/Build/Support/AppMenu/HandleEvent.rs"),
+	)
+	.expect("read AppMenu/HandleEvent.rs");
+
+	let HandleEvent = Code_Only(&HandleEvent);
+
+	for Marker in [
+		"Command::Relay::SkyCommandRelay",
+		"RelayCommandRelay::Execute",
+		"\"_workbench.open\"",
+		"\"vscode.openFolder\"",
+	] {
+		assert!(
+			HandleEvent.contains(Marker),
+			"AppMenu/HandleEvent.rs must relay menu clicks through {Marker}"
+		);
+	}
+
+	let Build = std::fs::read_to_string(
+		Source.join("Binary/Build/Support/AppMenu/Build.rs"),
+	)
+	.expect("read AppMenu/Build.rs");
+
+	let Build = Code_Only(&Build);
+
+	for Marker in [
+		"MenuInvocationRow::Command",
+		"MenuInvocationRow::Recent",
+		"CheckMenuItem::with_id",
+		"MenuItem::with_id",
+	] {
+		assert!(
+			Build.contains(Marker),
+			"AppMenu/Build.rs must record template invocations and build items ({Marker})"
 		);
 	}
 
