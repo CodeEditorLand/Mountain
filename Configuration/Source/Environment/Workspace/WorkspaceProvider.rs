@@ -15,6 +15,12 @@
 //!   `Ok(vec![])`, an invalid glob with `Error_Common::Enum::InvalidArgument`
 //!   (mechanism: `GlobBuilder` `Result`/`map_err`), and an `OpenFile` emit
 //!   failure with `UserInterfaceInteraction`.
+//! - Workspace trust is enabled by the stock workbench trust flow on every
+//!   shell (the workbench web configuration enables `enableWorkspaceTrust`,
+//!   no settings policy forces `security.workspace.trust.enabled` off, and boot
+//!   no longer presets trust true); this owner backs the extension-API trust
+//!   effect path (`Workspace.RequestWorkspaceTrust`, `Workspace.IsResourceTrusted`,
+//!   `isResourceTrusted`) and starts untrusted, like the stock workbench.
 //! - `IsWorkSpaceTrusted` and `RequestWorkSpaceTrust` hydrate an explicit
 //!   persisted decision for the current workspace from global storage (key
 //!   `workspace.trust.<workspaceIdentifier>`) before answering; a persisted
@@ -132,7 +138,11 @@
 //!   No workspace (`NO_WORKSPACE`) stores no decision.
 //! - Hydration happens when a workspace-trust provider method runs, not eagerly
 //!   at boot; before the first call, readers of
-//!   `WorkspaceState::GetTrustStatus` see the default flag.
+//!   `WorkspaceState::GetTrustStatus` see the default flag (untrusted).
+//! - The stock renderer persists its grant under `content.trust.model.key`;
+//!   this owner reads its own `workspace.trust.<workspaceIdentifier>` key, so a
+//!   grant made only through the stock trust dialog is not yet mirrored here
+//!   until the shared trust-persistence bridge exists (follow-up).
 //! - `GetWorkSpaceFolderInfo` matches by URI path boundary (a trailing `/`
 //!   after the folder URI, case-insensitive on Windows), not by resolving `..`
 //!   segments or comparing filesystem canonical paths.
