@@ -47,8 +47,10 @@
 //!   language value for a requested identifier and list every identifier that
 //!   defines a key. `Runtime::Update::{Apply, HasLanguageOverride,
 //!   SelectLanguage}` own the settings write and override selection.
-//! - The default tree, scoped merge precedence, language overlay, settings
-//!   write and change payloads are owned by `ConfigurationProvider::Runtime`;
+//! - The default tree (generated built-in rows plus scanned-extension
+//!   contributed defaults through `Runtime::ExtensionDefaults`), scoped merge
+//!   precedence, language overlay, settings write and change payloads are
+//!   owned by `ConfigurationProvider::Runtime`;
 //!   `Loading` owns file parsing/caching and the pure tree primitives
 //!   (`NormalizeSettingsTree`, `MergeSettingsTrees`, `MergeValues`,
 //!   `SetDottedValue`, `RemoveDottedValue`, language-block matching).

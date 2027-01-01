@@ -1,7 +1,8 @@
 //! # LibraryMountain::ExtensionManagement::Gallery::Transport::Client: Client
 
-/// The one HTTP client: one connection pool across gallery calls.
-pub(in crate::ExtensionManagement::Gallery) fn Fn()
+/// The one outbound HTTP client: one connection pool across gallery, update
+/// and GitHub service calls.
+pub(crate) fn Fn()
 -> Result<&'static reqwest::Client, String> {
 	static Shared:OnceLock<reqwest::Client> = OnceLock::new();
 

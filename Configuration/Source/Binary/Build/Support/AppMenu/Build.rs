@@ -386,21 +386,21 @@ fn Build_Action(
 		match Command_ID {
 			"editor.action.clipboardCutAction" => {
 				return Ok(NativeItem::Predefined(
-					PredefinedMenuItem::cut(ApplicationHandle, Some(&Text))
+					PredefinedMenuItem::cut(ApplicationHandle, Some(Text.as_str()))
 						.map_err(|Error| format!("menubar: cut role: {Error}"))?,
 				));
 			},
 
 			"editor.action.clipboardCopyAction" => {
 				return Ok(NativeItem::Predefined(
-					PredefinedMenuItem::copy(ApplicationHandle, Some(&Text))
+					PredefinedMenuItem::copy(ApplicationHandle, Some(Text.as_str()))
 						.map_err(|Error| format!("menubar: copy role: {Error}"))?,
 				));
 			},
 
 			"editor.action.clipboardPasteAction" => {
 				return Ok(NativeItem::Predefined(
-					PredefinedMenuItem::paste(ApplicationHandle, Some(&Text))
+					PredefinedMenuItem::paste(ApplicationHandle, Some(Text.as_str()))
 						.map_err(|Error| format!("menubar: paste role: {Error}"))?,
 				));
 			},

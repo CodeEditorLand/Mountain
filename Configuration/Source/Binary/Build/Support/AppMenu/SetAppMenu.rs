@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<App>)`: installs the native application menu owner once: manages the
-//!   shared `MenuState` on the Tauri app handle, registers the application
-//!   menu-event handler (`HandleEvent::Fn`) and sets the startup menu. On macOS
+//! - `Fn(<App>)`: installs the native application menu owner once on every
+//!   Tauri route: manages the shared `MenuState` on the Tauri app handle,
+//!   registers the application menu-event handler (`HandleEvent::Fn`) and sets
+//!   the startup menu. On macOS
 //!   the startup menu is the application submenu plus an Edit submenu with Cut,
 //!   Copy, Paste, Separator and Select All (the clipboard roles); on Windows and
 //!   Linux it removes any startup menu so the stock workbench DOM menubar owns

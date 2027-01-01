@@ -126,6 +126,20 @@ pub fn Fn(
 		)
 		.await;
 
+		// [Config] - the single startup merge. Defaults are the generated
+		// `Land.ConfigurationModel/1` rows plus the scanned extensions'
+		// contributed configuration defaults (`Runtime::ExtensionDefaults`).
+		#[cfg(feature = "Telemetry")]
+		let ConfigStart = crate::IPC::DevLog::NowNano::Fn();
+
+		let _ = ConfigurationInitializeFn(&PostSetupEnvironment).await;
+
+		otel_span!(
+			Common::Generated::TelemetrySchema::Event::LifecycleConfigurationInitialize.ID(),
+
+			ConfigStart
+		);
+
 		// Stage 2: Vine gRPC server start. The configuration merge completed
 		// in stage 1 after the extension scan, so there is no post-scan
 		// configuration re-merge. Vine only binds its listeners and needs neither

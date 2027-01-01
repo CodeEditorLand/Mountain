@@ -10,8 +10,8 @@
 //! - Arguments must be exactly `(windowId: number, menuData: object)`; the
 //!   template is parsed by `MenubarData::Parse::Fn` and the window id recorded.
 //! - Refuses malformed arguments or templates with `Err(String)`; refuses a call
-//!   in a variant where `SetAppMenu::Fn` never installed the native menu owner
-//!   (web/Node/headless routes) instead of acknowledging it silently.
+//!   on an app handle where `SetAppMenu::Fn` never installed the native menu owner
+//!   (no Tauri app setup ran) instead of acknowledging it silently.
 //! - The first update starts one debounced installer (`Install::Schedule`); later
 //!   updates only replace the stored template, so the renderer's high-frequency
 //!   calls never rebuild the OS menu more than once per debounce window, and the

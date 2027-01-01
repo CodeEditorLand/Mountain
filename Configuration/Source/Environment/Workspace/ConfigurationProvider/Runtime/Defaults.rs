@@ -4,9 +4,10 @@
 /// process and cloning it for each caller.
 ///
 /// The tree is a pure function of the compile-time generated
-/// `Land.ConfigurationModel/1` rows, so the startup configuration passes
-/// (first merge and post-scan re-merge) and every `inspect` read share one
-/// decoded tree instead of re-decoding all 1,179 property defaults and 34
+/// `Land.ConfigurationModel/1` rows, so the startup configuration merge (through
+/// `Runtime::ExtensionDefaults::Fn`, which overlays scanned extension
+/// contributions on a clone) and every `inspect` read share one decoded tree
+/// instead of re-decoding all 1,179 property defaults and 34
 /// `configurationDefaults` rows each time.
 ///
 /// # Errors

@@ -9,8 +9,8 @@
 //!   entry's `URI`; the click handler maps `openRecentFile` to `_workbench.open`
 //!   and `openRecentFolder`/`openRecentWorkspace` to `vscode.openFolder`, and runs
 //!   the command `ID` itself for any other recent id.
-//! - `MUST` carry the URI JSON verbatim so the workbench revives every URI
-//!   component.
+//! - `MUST` carry the URI JSON verbatim so the stock workbench revives every
+//!   URI component.
 //!
 //! ## Limits
 //!

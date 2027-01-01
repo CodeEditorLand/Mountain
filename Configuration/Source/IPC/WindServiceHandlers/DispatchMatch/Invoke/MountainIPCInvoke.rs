@@ -365,44 +365,13 @@ pub async fn Fn(
 					return Discard::Ack::Fn(Reason::New("Logger:VisibilityApplied"));
 				},
 
-				// Command registry notifications from Wind/Sky: the commands
-				// themselves live on the renderer/Cocoon side; Mountain records
-				// the notification and acks it.
-				Store::Foundation::Vocabulary::IPC::Commands_Register_Command
-				| Store::Foundation::Vocabulary::IPC::Commands_Unregister_Command => {
-					dev_log!("commands-verbose", "[Commands] {}", command);
-
-					return Discard::Ack::Fn(Reason::New("Commands:RegistryAck"));
-				},
-
-				Store::Foundation::Vocabulary::IPC::Commands_On_Did_Register_Command
-				| Store::Foundation::Vocabulary::IPC::Commands_On_Did_Execute_Command => {
-					return Discard::Ack::Fn(Reason::New("Commands:EventAck"));
-				},
-
-				// Configuration/workspace change notifications inbound from the
-				// renderer: acked explicitly (the renderer already owns the new
-				// value; Mountain emits its own change events when it mutates).
-				Store::Foundation::Vocabulary::IPC::Configuration_On_Did_Change => {
-					dev_log!("config-verbose", "[Configuration] onDidChange");
-
-					return Discard::Ack::Fn(Reason::New("Configuration:EventAck"));
-				},
-
-				Store::Foundation::Vocabulary::IPC::Workspaces_On_Did_Change_Workspace_Folders
-				| Store::Foundation::Vocabulary::IPC::Workspaces_On_Did_Change_Workspace_Name => {
-					dev_log!("workspaces-verbose", "[Workspaces] {}", command);
-
-					return Discard::Ack::Fn(Reason::New("Workspaces:EventAck"));
-				},
-
-				// Storage event + close Null-acks (storage:optimize and
-				// storage:isUsed excluded - they must flush pending writes and
-				// answer the caller's path query). Tier-guarded: under
-				// `TierStorage=Node` the storage backing lives in Cocoon, and
-				// `close` carries real lifecycle semantics there - fall through
-				// to the Echo path so the family gate forwards it instead of
-				// swallowing the ack.
+				// Storage event Null-acks (storage:optimize and storage:isUsed
+				// excluded - they must flush pending writes and answer the
+				// caller's path query). Tier-guarded: under `TierStorage=Node`
+				// the storage backing lives in Cocoon, so the family gate
+				// forwards the event instead of swallowing it. The command
+				// registry, configuration and workspace change notifications and
+				// `storage:close` are typed Disabled rows checked below.
 				Store::Foundation::Vocabulary::IPC::Storage_On_Did_Change_Items | Store::Foundation::Vocabulary::IPC::Storage_Log_Storage
 					if !FamilyRoutesToNode("storage") => {
 
@@ -413,13 +382,6 @@ pub async fn Fn(
 					let _ = ApplicationHandle.emit("sky://storage/changed", &Payload);
 
 					return Discard::Ack::Fn(Reason::New("Storage:EventAck"));
-				},
-
-				// `storage:close` is a client-side dispose: acknowledge without
-				// fabricating a storage-changed event.
-				Store::Foundation::Vocabulary::IPC::Storage_Close
-					if !FamilyRoutesToNode("storage") => {
-					return Discard::Ack::Fn(Reason::New("Storage:Closed"));
 				},
 
 				// Menubar: `menubar:updateMenubar` carries the workbench menu
@@ -442,6 +404,17 @@ pub async fn Fn(
 
 				Fallback: {}, // fall through to Echo dispatch for real work
 			};
+	}
+
+	// Typed Disabled IPC wires (`Common::IPC::Channel::Route::DisabledWire`):
+	// a wire in that table has no Mountain host action, so acknowledge it with
+	// the typed reason. A family whose configured tier routes to Node is
+	// excluded here so the Echo tier gate forwards it to Cocoon instead (for
+	// example `storage:close` under `TierStorage=Node`).
+	if let Some(Outcome) = DisabledWireAcknowledge(command.as_str()) {
+		if !FamilyRoutesToNode(command.split(':').next().unwrap_or(command.as_str())) {
+			return Outcome;
+		}
 	}
 
 	// Opt-in `ReactorCommands` fast path. Descriptor-backed file commands
@@ -765,14 +738,8 @@ pub async fn Fn(
 				Cocoon::Request::Fn(Arguments).await
 			},
 
-			// Electron-main channels the desktop workbench calls that have no
-			// Mountain backend: the browser-view service (no embedded browser
-			// host in Tauri) and Electron's main storage `getValue` (mapped
-			// onto the workspace storage reader).
-			"browserView:updateWindowConfiguration" => {
-				Discard::Ack::Fn(Reason::New("BrowserView:UpdateWindowConfiguration"))
-			},
-
+			// Electron's main storage `getValue` (mapped onto the workspace
+			// storage reader). The browser-view wires have typed Disabled rows.
 			// Native MCP discovery environment: VS Code's
 			// `NativeMCPDiscoveryHelper:load` feeds the discovery adapters
 			// (homedir/platform/config dirs). Returning a partial object made
@@ -794,12 +761,6 @@ pub async fn Fn(
 					"platform": Platform,
 					"homedir": { "scheme": "file", "path": Home },
 				}))
-			},
-
-			// Electron-main metered-connection flag: no browser connection in
-			// Tauri, so every setter is acknowledged as a no-op.
-			command if command.starts_with("meteredConnection:") => {
-				Discard::Ack::Fn(Reason::New("MeteredConnection:SetIsBrowserConnectionMetered"))
 			},
 
 			"storage:getValue" => {
@@ -984,12 +945,10 @@ pub async fn Fn(
 				Discard::Ack::Fn(Reason::New("Logger:Forwarded"))
 			},
 
-			Store::Foundation::Vocabulary::IPC::Logger_Flush
-			| Store::Foundation::Vocabulary::IPC::Logger_Set_Level
-			| Store::Foundation::Vocabulary::IPC::Logger_Create_Logger
-			| Store::Foundation::Vocabulary::IPC::Logger_Register_Logger
-			| Store::Foundation::Vocabulary::IPC::Logger_Deregister_Logger
-			| Store::Foundation::Vocabulary::IPC::Logger_Set_Visibility => Discard::Ack::Fn(Reason::New("Logger:StubAck")),
+			// `logger:flush`, `logger:setLevel`, `logger:createLogger`,
+			// `logger:registerLogger`, `logger:deregisterLogger` and
+			// `logger:setVisibility` are handled by the high-frequency fast
+			// path above; no ack-only fallback arm exists here.
 
 			// `logger:getLevel` - VS Code expects its LogLevel enum:
 			// Off=0, Trace=1, Debug=2, Info=3, Warning=4, Error=5 (the
@@ -1332,12 +1291,9 @@ pub async fn Fn(
 				StorageIsUsed(RunTime.clone(), Arguments).await
 			},
 
-			Store::Foundation::Vocabulary::IPC::Storage_Close => {
-				dev_log!("storage", "{}", Store::Foundation::Vocabulary::IPC::Storage_Close);
-
-				Discard::Ack::Fn(Reason::New("Storage:Closed"))
-			},
-
+			// `storage:close` is a typed Disabled row (`ClientOwnedDispose`)
+			// checked before Echo; under `TierStorage=Node` the family gate arm
+			// above forwards it to Cocoon first.
 			// Stock VS Code exposes `onDidChangeItem` / `logStorage` as
 			// channel events. Mirror the high-frequency path: emit the
 			// payload as `sky://storage/changed` so Wind's listen() bridge
@@ -1626,15 +1582,9 @@ pub async fn Fn(
 				call!(rt, "commands", CommandsGetAll)
 			},
 
-			// Register/unregister from a side-car channel perspective
-			// is a no-op: Cocoon sends `$registerCommand` via gRPC
-			// (handled elsewhere). Ack Null so the workbench side
-			// doesn't hang on a promise.
-			Store::Foundation::Vocabulary::IPC::Commands_Register_Command
-			| Store::Foundation::Vocabulary::IPC::Commands_Unregister_Command
-			| Store::Foundation::Vocabulary::IPC::Commands_On_Did_Register_Command
-			| Store::Foundation::Vocabulary::IPC::Commands_On_Did_Execute_Command => Discard::Ack::Fn(Reason::New("Commands:RegistryAck")),
-
+			// The command-registry lifecycle wires are typed Disabled rows
+			// (`RendererOwnedCommandRegistry`): the commands live on the
+			// renderer/Cocoon side and the typed Disabled check acknowledges them.
 			// Extension host commands - routed through ExtensionsRouter
 			command if command.starts_with("extensions:") => {
 				Extensions::ExtensionsRouter::Routing::route::Fn(
@@ -1827,19 +1777,77 @@ pub async fn Fn(
 				})
 			},
 
-			// Telemetry appender channels: local log forwarding only.
+			// Telemetry appender channels: local log plus consent-gated delivery
+			// through the shared telemetry owner.
 			command
 				if command.starts_with("telemetryAppender:")
 
 					|| command.starts_with("customEndpointTelemetry:") =>
 			{
-				Telemetry::Route(&command, &Arguments).unwrap_or_else(|| {
+				Telemetry::Route(&command, &Arguments, &RunTime.Environment).unwrap_or_else(|| {
 					Err(format!(
 						"Method not found: {}",
 
 						command.replacen(':', ".", 1)
 					))
 				})
+			},
+
+			// GitHub service channels: leases, credentials from the existing
+			// authentication owner and API requests over the shared outbound
+			// client.
+			Store::Foundation::Vocabulary::IPC::GitHub_Acquire_Anonymous_Client => {
+				GitHubAcquireAnonymousClient::Fn(&Arguments)
+			},
+
+			Store::Foundation::Vocabulary::IPC::GitHub_Acquire_Client => {
+				GitHubAcquireClient::Fn(&Arguments, &RunTime.Environment).await
+			},
+
+			Store::Foundation::Vocabulary::IPC::GitHub_Release_Client => {
+				GitHubReleaseClient::Fn(&Arguments)
+			},
+
+			Store::Foundation::Vocabulary::IPC::GitHub_Request => {
+				GitHubRequest::Fn(&Arguments).await
+			},
+
+			Store::Foundation::Vocabulary::IPC::GitHub_Cancel_Request => {
+				GitHubCancelRequest::Fn(&Arguments)
+			},
+
+			Store::Foundation::Vocabulary::IPC::GitHub_Credentials_Resolve_Client => {
+				GitHubCredentialsResolveClient::Fn(&Arguments, &RunTime.Environment).await
+			},
+
+			Store::Foundation::Vocabulary::IPC::GitHub_Credentials_Get_Token => {
+				GitHubCredentialsGetToken::Fn(&Arguments, &RunTime.Environment).await
+			},
+
+			// Local transcription channel: the on-device speech engine contract
+			// answers the honest unavailable state while no engine exists.
+			Store::Foundation::Vocabulary::IPC::Local_Transcription_Get_Model_Status => {
+				LocalTranscriptionGetModelStatus::Fn(&Arguments)
+			},
+
+			Store::Foundation::Vocabulary::IPC::Local_Transcription_Import_Model => {
+				LocalTranscriptionImportModel::Fn(&Arguments)
+			},
+
+			Store::Foundation::Vocabulary::IPC::Local_Transcription_Start => {
+				LocalTranscriptionStart::Fn(&Arguments)
+			},
+
+			Store::Foundation::Vocabulary::IPC::Local_Transcription_Push_Audio => {
+				LocalTranscriptionPushAudio::Fn(&Arguments)
+			},
+
+			Store::Foundation::Vocabulary::IPC::Local_Transcription_Stop => {
+				LocalTranscriptionStop::Fn(&Arguments)
+			},
+
+			Store::Foundation::Vocabulary::IPC::Local_Transcription_Cancel => {
+				LocalTranscriptionCancel::Fn(&Arguments)
 			},
 
 			// Policy channel: empty policy registry.
@@ -2780,7 +2788,8 @@ pub async fn Fn(
 			// Electron BrowserView management - not applicable under Tauri.
 			// updateKeybindings/updateTheme/updateConfiguration forward the
 			// payload to Sky so webview overlays receive live config updates.
-			// openDevTools/closeDevTools are no-ops (devtools are native).
+			// openDevTools/closeDevTools are typed Disabled rows
+			// (`NoEmbeddedBrowserView`).
 			Store::Foundation::Vocabulary::IPC::Browser_View_Update_Keybindings => {
 				use tauri::Emitter;
 
@@ -2817,10 +2826,6 @@ pub async fn Fn(
 				Discard::Ack::Fn(Reason::New("BrowserView:ConfigurationForwarded"))
 			},
 
-			Store::Foundation::Vocabulary::IPC::Browser_View_Open_Dev_Tools | Store::Foundation::Vocabulary::IPC::Browser_View_Close_Dev_Tools => {
-				Discard::Ack::Fn(Reason::New("BrowserView:DevToolsNoOp"))
-			},
-
 			Store::Foundation::Vocabulary::IPC::Browser_View_Get_Browser_Views => Ok(serde_json::json!([])),
 
 			// =====================================================================
@@ -2853,11 +2858,8 @@ pub async fn Fn(
 			},
 
 			// Internal-org and early-staging feed selection have no Land
-			// backing feed (the public GitHub release feed is the only one),
-			// so these stay documented no-op acks.
-			"update:setEarlyStagingDefault"
-			| "update:setInternalOrg" => Discard::Ack::Fn(Reason::New("Update:StubAck")),
-
+			// backing feed (the public GitHub release feed is the only one);
+			// both wires are typed Disabled rows (`NoUpdateBackingFeed`).
 			// =====================================================================
 			// Menubar
 			// =====================================================================
@@ -4592,16 +4594,9 @@ pub async fn Fn(
 				Ok(json!([]))
 			},
 
-			// SCM selection is owned by the stock renderer; acknowledge the
-			// legacy wire without keeping a Mountain mirror.
-			Store::Foundation::Vocabulary::IPC::SCM_Set_Active_Provider => {
-				let Handle = ArgU64(&Arguments, 0) as u32;
-
-				dev_log!("scm", "scm:setActiveProvider handle={}", Handle);
-
-				Discard::Ack::Fn(Reason::New("SCM:ActiveProviderSet"))
-			},
-
+			// SCM selection is owned by the stock renderer; the legacy
+			// `scm:setActiveProvider` wire is a typed Disabled row
+			// (`RendererOwnedSelection`) and Mountain keeps no provider mirror.
 			Store::Foundation::Vocabulary::IPC::SCM_Create_Source_Control => {
 				forward_to_cocoon!("scm", command, Arguments)
 			},
@@ -5137,7 +5132,6 @@ use Utilities::{
 	},
 	Wire::{
 		ChannelPriority::Fn as ResolveChannelPriority,
-		JSONValueHelpers::{ ArgBool::Fn as ArgBool, ArgBoolTrue::Fn as ArgBoolTrue, ArgF64::Fn as ArgF64, ArgI64::Fn as ArgI64, ArgStr::Fn as ArgStr, ArgString::Fn as ArgString, ArgStringOr::Fn as ArgStringOr, ArgU64::Fn as ArgU64, ArgU64Or::Fn as ArgU64Or, ArgVal::Fn as ArgVal, Fn::Fn as v_str, ReqString::Fn as ReqString },
 		MetadataEncoding::Fn as metadata_to_istat,
 	},
 };
@@ -5188,6 +5182,25 @@ use crate::IPC::WindServiceHandlers::{
 	Workspace::*,
 };
 
+use crate::IPC::WindServiceHandlers::GitHub::{
+	AcquireAnonymousClient as GitHubAcquireAnonymousClient,
+	AcquireClient as GitHubAcquireClient,
+	CancelRequest as GitHubCancelRequest,
+	CredentialsGetToken as GitHubCredentialsGetToken,
+	CredentialsResolveClient as GitHubCredentialsResolveClient,
+	ReleaseClient as GitHubReleaseClient,
+	Request as GitHubRequest,
+};
+
+use crate::IPC::WindServiceHandlers::LocalTranscription::{
+	Cancel as LocalTranscriptionCancel,
+	GetModelStatus as LocalTranscriptionGetModelStatus,
+	ImportModel as LocalTranscriptionImportModel,
+	PushAudio as LocalTranscriptionPushAudio,
+	Start as LocalTranscriptionStart,
+	Stop as LocalTranscriptionStop,
+};
+
 use crate::{
 	ApplicationState::{
 		DTO::Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO,
@@ -5201,6 +5214,8 @@ use crate::{
 };
 
 use super::super::{
+	Invoke::DisabledWire::Acknowledge as DisabledWireAcknowledge,
+
 	Invoke::LoggerMessage::Fn as LoggerMessage,
 	Model::{
 		ContentChangedIsDirty::Fn as ContentChangedIsDirty,

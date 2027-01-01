@@ -14,14 +14,17 @@
 //!   generation for one build off the lock.
 //! - `Commit(Generation, Invocations) -> bool`: publishes the built invocation
 //!   table and returns `true` when a newer generation arrived during the build
-//!   (the installer loops again); otherwise clears the scheduling flag.
+//!   (the installer re-arms once more); otherwise clears the scheduling flag.
 //! - `Fail()`: clears the scheduling flag after a failed build so the next update
 //!   retries instead of sticking scheduled.
+//! - `Arm(Delay, Wake)`: arms the shared `Hosted::Debounce::Timer` for the current
+//!   generation; the timer task calls `Wake(Generation)` after `Delay` and the
+//!   caller re-arms when another generation arrived.
 //! - `Invocation_Of(Item_ID) -> Option<MenuInvocationRow>`: the click handler
 //!   reads the invocation for one Tauri menu item id.
-//! - `Of(AppHandle) -> Option<Arc<MenuState>>`: the managed state, or `None` in a
-//!   variant that never installed a native menu (web/Node/headless routes);
-//!   `Update::Fn` refuses an update call there instead of acknowledging it.
+//! - `Of(AppHandle) -> Option<Arc<MenuState>>`: the managed state, or `None` when
+//!   the Tauri app setup never installed the native menu owner; `Update::Fn`
+//!   refuses an update call there instead of acknowledging it.
 //!
 //! ## Limits
 //!
@@ -32,7 +35,7 @@
 
 /// The shared native menu state.
 pub struct MenuState {
-	Inner:std::sync::Mutex<MenuSnapshot>,
+	Inner:Mutex<MenuSnapshot>,
 }
 
 /// The guarded state rows.
@@ -42,18 +45,20 @@ struct MenuSnapshot {
 	Generation:u64,
 	Scheduled:bool,
 	Window_ID:Option<i64>,
+	Timer:Hosted::Debounce::Timer,
 }
 
 impl MenuState {
 	/// Creates the empty state: no template, no invocation table, idle installer.
 	pub fn New() -> Self {
 		Self {
-			Inner:std::sync::Mutex::new(MenuSnapshot {
+			Inner:Mutex::new(MenuSnapshot {
 				Data:MenubarData::default(),
 				Invocations:BBTreeMap::new(),
 				Generation:0,
 				Scheduled:false,
 				Window_ID:None,
+				Timer:Hosted::Debounce::Timer::New(),
 			}),
 		}
 	}
@@ -107,6 +112,21 @@ impl MenuState {
 		}
 
 		More
+	}
+
+	/// Arms the shared debounce timer against the current generation.
+	///
+	/// Returns whether a timer task was armed; the caller clears the scheduling
+	/// flag through `Fail` when it was not.
+	pub fn Arm<Wake>(&self, Delay:std::time::Duration, Wake:Wake) -> bool
+	where
+		Wake: FnOnce(u64) + Send + 'static,
+	{
+		let mut Inner = self.Inner.lock().unwrap_or_else(PoisonError::into_inner);
+
+		let Generation = Inner.Generation;
+
+		Inner.Timer.Arm(Delay, Generation, Wake)
 	}
 
 	/// Clears the scheduling flag after a failed rebuild.

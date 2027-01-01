@@ -31,9 +31,11 @@
 //!   Edit submenu carries the clipboard roles, and the workbench template's own
 //!   edit entries relay the workbench commands so the stock editor keeps undo
 //!   history.
-//! - Web/Node/headless routes never call `SetAppMenu::Fn`, so no menu state
-//!   exists there and `Update::Fn` refuses the wire; those variants use the
-//!   stock browser workbench menubar unchanged.
+//! - The menu owner is installed at app setup on every Tauri route; routes with
+//!   no workbench window (headless/Node server) never send `menubar:updateMenubar`
+//!   and web workbench variants keep the stock browser DOM menubar. An update
+//!   call that arrives where no owner was installed is refused, not acknowledged
+//!   silently.
 //!
 //! ## Limits
 //!

@@ -51,6 +51,10 @@ pub mod Workspace;
 
 pub mod ExtensionManagement;
 
+pub mod GitHub;
+
+pub mod LocalTranscription;
+
 pub mod UserData;
 
 pub mod Telemetry;

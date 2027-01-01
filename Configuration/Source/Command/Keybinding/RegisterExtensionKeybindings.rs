@@ -9,6 +9,11 @@
 //! - Refuses a non-object/non-array payload: `Err("Keybindings must be an
 //!   object or an array of objects")` (mechanism: `match`); entries missing
 //!   `key` or `command` are skipped and counted.
+//! - `Seed(<KeybindingState>) -> usize`: once per process, folds the derived
+//!   `CONTRIBUTION_KEYBINDINGS` rows from the generated contribution registry
+//!   into the keybinding state (manifest owner as source, `builtin` for
+//!   source-scanned rows) so the state readers see the derived built-ins at
+//!   startup.
 //!
 //! ## Limits
 //!

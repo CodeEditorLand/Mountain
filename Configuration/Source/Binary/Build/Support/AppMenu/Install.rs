@@ -2,11 +2,11 @@
 //!
 //! ## Contract
 //!
-//! - `Schedule(<AppHandle>, <Arc<MenuState>>)`: spawns one background task that
-//!   waits the upstream debounce window (10 ms in
-//!   `vs/platform/menubar/electron-main/menubar.ts::doUpdateMenu`) and then runs
-//!   `Fn` on the Tauri main thread; it loops while `Fn` reports that a newer
-//!   generation arrived during the build.
+//! - `Schedule(<AppHandle>, <Arc<MenuState>>)`: arms the shared
+//!   `Hosted::Debounce::Timer` for the upstream debounce window (10 ms in
+//!   `vs/platform/menubar/electron-main/menubar.ts::doUpdateMenu`); the wake
+//!   runs `Fn` on the Tauri main thread and re-arms when another generation
+//!   arrived while the build ran.
 //! - `Fn(<AppHandle>, <Arc<MenuState>>) -> Result<bool, String>`: snapshots the
 //!   stored template, builds the Tauri menu through `Build::Fn`, installs it with
 //!   `AppHandle::set_menu` and commits the item-id invocation table; returns
@@ -16,65 +16,88 @@
 //!   installed and the next update retries.
 //! - `MUST` build and install on the Tauri main thread: Tauri menu objects bind
 //!   the event loop, so only the template copy and parsing happen off it.
+//! - `MUST NOT` block a Tokio worker while the main thread builds: the main
+//!   thread result returns through a oneshot channel awaited asynchronously.
 //!
 //! ## Limits
 //!
-//! - One in-flight installer per state and no cancellation of a running build.
-//! - A failed install is not retried until the next template update.
+//! - One debounced install per state generation and no cancellation of a running
+//!   build; a failed install is not retried until the next template update.
 
-/// Spawns the single debounced installer task for one state.
+/// Arms the debounced installer for the state's current generation.
 pub fn Schedule(ApplicationHandle:AppHandle, State:Arc<MenuState>) {
-	let _ = Hosted::Execution::Spawn::Tauri(
-		Hosted::Execution::Lane::ExecutionLane::Background,
+	Arm(&ApplicationHandle, &State);
+}
 
-		async move {
-			loop {
-				tokio::time::sleep(tokio::time::Duration::from_millis(10)).await;
+/// Arms the shared debounce timer; its wake installs on the main thread.
+fn Arm(ApplicationHandle:&AppHandle, State:&Arc<MenuState>) {
+	let Handle = ApplicationHandle.clone();
 
-				let (Sender, Receiver) = std::sync::mpsc::sync_channel::<Result<bool, String>>(1);
+	let Weak_State = Arc::downgrade(State);
 
-				let Handle = ApplicationHandle.clone();
+	let Armed = State.Arm(Debounce_Delay(), move |_Generation| {
+		let Some(State) = Weak_State.upgrade() else {
+			return;
+		};
 
-				let Worker_State = State.clone();
+		let _ = Hosted::Execution::Spawn::Tauri(
+			Hosted::Execution::Lane::ExecutionLane::Background,
 
-				match ApplicationHandle.run_on_main_thread(move || {
-					let _ = Sender.send(Fn(&Handle, &Worker_State));
-				}) {
-					Ok(()) => {},
+			Apply(Handle.clone(), State),
+		);
+	});
 
-					Err(Error) => {
-						State.Fail();
+	if !Armed {
+		State.Fail();
 
-						dev_log!(
-							"menubar",
-							"warn: native menu main-thread dispatch failed: {}",
-							Error
-						);
+		dev_log!("menubar", "warn: native menu timer could not be armed");
+	}
+}
 
-						break;
-					},
-				}
+/// The upstream debounce window before one menu rebuild.
+fn Debounce_Delay() -> std::time::Duration {
+	std::time::Duration::from_millis(10)
+}
 
-				match Receiver.recv() {
-					Ok(Ok(true)) => {},
+/// Runs one install on the main thread and re-arms when a newer template arrived.
+async fn Apply(ApplicationHandle:AppHandle, State:Arc<MenuState>) {
+	let (Sender, Receiver) = tokio::sync::oneshot::channel::<Result<bool, String>>();
 
-					Ok(Ok(false)) => break,
+	let Handle = ApplicationHandle.clone();
 
-					Ok(Err(Error)) => {
-						dev_log!("menubar", "warn: native menu rebuild failed: {}", Error);
+	let Worker_State = State.clone();
 
-						break;
-					},
+	match ApplicationHandle.run_on_main_thread(move || {
+		let _ = Sender.send(Fn(&Handle, &Worker_State));
+	}) {
+		Ok(()) => {},
 
-					Err(_) => {
-						State.Fail();
+		Err(Error) => {
+			State.Fail();
 
-						break;
-					},
-				}
-			}
+			dev_log!(
+				"menubar",
+				"warn: native menu main-thread dispatch failed: {}",
+				Error
+			);
+
+			return;
 		},
-	);
+	}
+
+	match Receiver.await {
+		Ok(Ok(true)) => Arm(&ApplicationHandle, &State),
+
+		Ok(Ok(false)) => {},
+
+		Ok(Err(Error)) => {
+			dev_log!("menubar", "warn: native menu rebuild failed: {}", Error);
+		},
+
+		Err(_) => {
+			State.Fail();
+		},
+	}
 }
 
 /// Builds and installs one menu from the current state; returns whether to rebuild.

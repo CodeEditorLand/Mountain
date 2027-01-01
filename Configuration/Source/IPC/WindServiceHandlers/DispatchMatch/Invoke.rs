@@ -10,4 +10,6 @@ pub mod MountainIPCInvoke;
 
 pub mod LoggerMessage;
 
+pub mod DisabledWire;
+
 pub mod RegisterWindIPCHandlers;
