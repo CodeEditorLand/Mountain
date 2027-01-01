@@ -3,15 +3,18 @@
 //! ## Contract
 //!
 //! - `Fn(<AppHandle>, <ApplicationState>, <Relay>) -> Result<(),
-//!   Error_Common::Enum>`: registers the local
-//!   `mountain.helloWorld`/`mountain.openFile` handlers, the native
-//!   `_workbench.pickWorkspaceFolder` picker, the route-backed command gateway
-//!   descriptors from `Command::Registry::Contribution_Gateway_Routed()`
-//!   (`ContributionRegistry.rs`, derived from Rest contribution facts and the
-//!   command vocabulary in `Knowledge.redb`). The former native explorer
-//!   tree-view provider registration (`workbench.view.explorer`) was removed as
-//!   unreachable dead scaffolding: the workbench owns its Explorer view and no
-//!   Sky/IPC route ever pulls a tree view with that id.
+//!   Error_Common::Enum>`: registers the three authored host-boundary local
+//!   handlers (`mountain.helloWorld`, `mountain.openFile`, the native
+//!   `_workbench.pickWorkspaceFolder` picker), the workbench-internal relay
+//!   rows and the route-backed dispatch rows from
+//!   `Command::Registry::Contribution_Gateway_Routed()` (`ContributionRegistry.rs`,
+//!   derived from the typed command, contribution and route facts).
+//! - Registration follows the generated dispatch class: a `Native` row binds
+//!   its handler key through the authored host-boundary table
+//!   (`Native_Handler_Of`), a `Relay` row binds the composed relay, and a row
+//!   whose capability this composition lacks or whose store state is `Refused`
+//!   is skipped. The binding gate test refuses a routed handler key with no
+//!   authored handler, so unknown keys never fall through silently.
 //! - `MUST` register the workbench-internal `_workbench.*` commands (other than
 //!   the native `_workbench.pickWorkspaceFolder`) as relay routes only where
 //!   `Capability/CommandRelay` is composed and `Relay` is `Some` (mechanism:
@@ -19,8 +22,6 @@
 //! - `MUST` skip a route whose capability this composition lacks, whose handler
 //!   is unknown or whose store state is `Refused` (mechanism:
 //!   `match`/`continue`).
-//! - `MUST` register relay-owned routes (`CloseDocument`, `OpenWalkthrough`)
-//!   only when `Relay` is `Some` (mechanism: `match` on `Relay.as_ref()`).
 //! - Always returns `Ok(())`: the body has no `Err` path.
 //!
 //! ## Reactor mode
@@ -219,25 +220,47 @@ fn LocalHandlers() -> [(&'static str, CommandHandler<Wry>); 3] {
 	]
 }
 
-/// Resolves the route-backed descriptors from the generated command gateway
-/// (`Command::Registry::Contribution_Gateway_Routed()`) into registrable
-/// handlers, skipping `Refused` routes, unknown capabilities and unknown
-/// handler keys.
+/// Authored host-boundary native route handlers keyed by the generated route
+/// handler key. These are the irreducible Rust actions (open, save, format,
+/// reload, setContext, vscode.open); route-to-handler-key, dispatch
+/// classification and the binding gate are generated from the typed rows.
+#[Rail::gated]
+fn Native_Handler_Of(Handler_Key:&str) -> Option<CommandHandler<Wry>> {
+	match Handler_Key {
+		"OpenFile" => Some(CommandHandler::Native(CommandOpenFile::Fn)),
+
+		"SaveDocument" => Some(CommandHandler::Native(CommandSaveDocument::Fn)),
+
+		"FormatDocument" => {
+			Some(CommandHandler::Native(CommandFormatDocument::Fn))
+		},
+
+		"ReloadWindow" => Some(CommandHandler::Native(CommandReloadWindow::Fn)),
+
+		"SetContext" => Some(CommandHandler::Native(CommandSetContext::Fn)),
+
+		"VSCodeOpen" => {
+			Some(CommandHandler::Native(VSCodeOpen::CommandVSCodeOpen::Fn))
+		},
+
+		_ => None,
+	}
+}
+
+/// Resolves the route-backed descriptors from the generated command dispatch
+/// rows (`Command::Registry::Contribution_Gateway_Routed()`): a `Native` row
+/// binds its handler key through `Native_Handler_Of`, a `Relay` row binds the
+/// composed relay, and `Refused` rows or rows whose capability this composition
+/// lacks are skipped. An unknown handler key is logged and refused by the
+/// binding gate test instead of falling through silently.
 #[Rail::gated]
 fn RouteHandlers(
 	Relay:&crate::Command::Composition::Relay,
 ) -> Vec<(String, CommandHandler<Wry>)> {
 	let mut Handlers = Vec::new();
 
-	// VS Code commands come from the generated command gateway descriptors
-	// (Rest contribution facts + the command vocabulary in Knowledge.redb):
-	// command -> handler key, owner, required capability. A route whose
-	// capability this composition does not provide is not registered - absence
-	// stays absence, never a fake success.
 	for Descriptor in crate::Command::Registry::Contribution_Gateway_Routed() {
 		let Command = Descriptor.ID;
-
-		let Handler = Descriptor.Handler_Key;
 
 		let Capability = Descriptor.Capability;
 
@@ -267,38 +290,37 @@ fn RouteHandlers(
 			continue;
 		}
 
-		let Handler_Enum = match Handler {
-			"OpenFile" => CommandHandler::Native(CommandOpenFile::Fn),
+		let Handler_Enum = match Descriptor.Dispatch {
+			ContributionCommandDispatch::Native => {
+				match Native_Handler_Of(Descriptor.Handler_Key) {
+					Some(Handler) => Handler,
 
-			"SaveDocument" => CommandHandler::Native(CommandSaveDocument::Fn),
+					None => {
+						dev_log!(
+							"commands",
+							"[Bootstrap] route `{}` names unknown native \
+							 handler `{}`",
+							Command,
+							Descriptor.Handler_Key
+						);
 
-			"FormatDocument" => {
-				CommandHandler::Native(CommandFormatDocument::Fn)
-			},
-
-			"ReloadWindow" => CommandHandler::Native(CommandReloadWindow::Fn),
-
-			#[Rail::when("Capability/CommandRelay")]
-			"CloseDocument" | "OpenWalkthrough" => {
-				match Relay.as_ref() {
-					Some(Relay) => CommandHandler::Relay(Arc::clone(Relay)),
-
-					None => continue,
+						continue;
+					},
 				}
 			},
 
-			"SetContext" => CommandHandler::Native(CommandSetContext::Fn),
+			ContributionCommandDispatch::Relay => match Relay.as_ref() {
+				Some(Relay) => CommandHandler::Relay(Arc::clone(Relay)),
 
-			"VSCodeOpen" => {
-				CommandHandler::Native(VSCodeOpen::CommandVSCodeOpen::Fn)
+				None => continue,
 			},
 
 			Other => {
 				dev_log!(
 					"commands",
-					"[Bootstrap] route `{}` names unknown handler `{}`",
+					"[Bootstrap] route `{}` has non-route dispatch `{}`",
 					Command,
-					Other
+					Other.As_Str()
 				);
 
 				continue;
@@ -311,6 +333,56 @@ fn RouteHandlers(
 	Handlers
 }
 
+#[cfg(test)]
+mod Test {
+	use crate::Command::Registry::{
+		Contribution_Gateway_Routed,
+		ContributionCommandDispatch,
+	};
+
+	/// Every routed native handler key binds exactly one authored host-boundary
+	/// action and every routed relay row carries the relay capability; an unknown
+	/// handler key fails this gate instead of falling through at runtime.
+	#[test]
+	fn routed_handler_keys_bind_authored_host_actions() {
+		for Descriptor in Contribution_Gateway_Routed() {
+			match Descriptor.Dispatch {
+				ContributionCommandDispatch::Native => assert!(
+					super::Native_Handler_Of(Descriptor.Handler_Key).is_some(),
+					"route {} names unknown native handler {}",
+					Descriptor.ID,
+					Descriptor.Handler_Key
+				),
+
+				ContributionCommandDispatch::Relay => assert_eq!(
+					Descriptor.Capability, "CommandRelay",
+					"relay route {} needs CommandRelay capability",
+					Descriptor.ID
+				),
+
+				Other => panic!(
+					"routed row {} has non-route dispatch {}",
+					Descriptor.ID,
+					Other.As_Str()
+				),
+			}
+		}
+	}
+
+	/// The three authored local natives remain the only non-catalog handlers;
+	/// the picker id comes from the generated id constants, never a literal.
+	#[test]
+	fn local_native_ids_use_generated_constants() {
+		let Handlers = super::LocalHandlers();
+
+		assert_eq!(Handlers.len(), 3);
+
+		assert_eq!(
+			Handlers[2].0,
+			crate::Command::Registry::ID::_workbench_pickWorkspaceFolder
+		);
+	}
+}
 use std::sync::Arc;
 
 use Common::Error::Common as Error_Common;
@@ -331,6 +403,7 @@ use super::{
 };
 use crate::{
 	ApplicationState::State::ApplicationState::StateApplicationState as ApplicationState,
+	Command::Registry::ContributionCommandDispatch,
 	Environment::CommandProvider::Types::CommandHandler::TypesCommandHandler as CommandHandler,
 	dev_log,
 };
