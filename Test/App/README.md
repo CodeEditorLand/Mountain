@@ -97,6 +97,11 @@ runs the functional smoke. The native Rust test programs (including `ReplSmoke`,
 `Element/Mountain/Test/Run.ps1` (`pnpm Test:Mountain -- -List`). The Tauri IPC
 transport behavior test needs no package: `pnpm Test:Mountain:IPC`
 (`node --test Element/Mountain/Test/App/TauriIPCTransport.test.mjs`).
+The extension dev/test launch contract (CLI flags -> LaunchOverrides -> Cocoon
+init data / sandbox window args -> Wind config -> `$extensionTestsExecute` /
+`nativeHost:exit`, plus the Rest manifest launch rows and the Maintain
+`extension-suite` scenario action) is pinned statically without a package by
+`node --test Element/Mountain/Test/App/ExtensionTestsPath.test.mjs`.
 
 ## Provenance
 
