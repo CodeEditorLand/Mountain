@@ -71,13 +71,19 @@ fn Fn() {
 	);
 
 	Contains_All(
-		&Read("../Sky/Source/Function/Sky/Bridge/InstallLanguageFeatures.ts"),
-		"Sky/InstallLanguageFeatures.ts",
-		&[
-			"previousResultId: Previous.raw",
-			"SemanticTokenRangePositions",
-			"PreviousSemanticResultOf",
-		],
+		&Read(
+			"../Sky/Source/Function/Sky/Bridge/InstallLanguageFeatures/Provider/DocumentSemanticTokensProvider.ts",
+		),
+		"Sky/InstallLanguageFeatures/Provider/DocumentSemanticTokensProvider.ts",
+		&["previousResultId: Previous.raw", "PreviousSemanticResultOf"],
+	);
+
+	Contains_All(
+		&Read(
+			"../Sky/Source/Function/Sky/Bridge/InstallLanguageFeatures/Provider/DocumentRangeSemanticTokensProvider.ts",
+		),
+		"Sky/InstallLanguageFeatures/Provider/DocumentRangeSemanticTokensProvider.ts",
+		&["SemanticTokenRangePositions"],
 	);
 
 	Contains_All(

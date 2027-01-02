@@ -122,12 +122,16 @@ fn Fn() {
 	);
 
 	Contains_All(
-		&Read("../Sky/Source/Function/Sky/Bridge/InstallLanguageFeatures.ts"),
-		"InstallLanguageFeatures.ts",
+		&Read(
+			"../Sky/Source/Function/Sky/Bridge/InstallLanguageFeatures/Function/Register/TryRegisterAll.ts",
+		),
+		"InstallLanguageFeatures/Function/Register/TryRegisterAll.ts",
 		&[
-			"const WorkspaceSymbolRegistry =",
-			"RegisterProvider(WorkspaceSymbolRegistry, WorkspaceSymbolProvider);",
-			"Registry.register(Provider);",
+			"CelServiceKey.WorkspaceSymbolProviderRegistry",
+			"const RegisterProvider = (",
+			"const Registration = Registry.register(Provider);",
+			"WorkspaceSymbolProvider,",
+			"\"workspaceSymbolProvider\",",
 		],
 	);
 

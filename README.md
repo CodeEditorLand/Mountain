@@ -309,8 +309,11 @@ writes into `Configuration/Generated/Rest/`.
     registration and emitted as `options` on `sky://webview/registerSerializer`.
     The workspace-save target is wired (`Workspace.rs` routes the `saveAs` flag
     to `sky://workspace/saveAs` and normalizes the returned URI);
-    `MainThreadEditors` emits the `sky://editor/tab-close` /
-    `sky://editor/tab-group-close` close intent;
+    `MainThreadEditors` keeps only its snippet and argument helper leaves: the
+    generated MainThread ownership gate refused every editor/tab/inset wire
+    method (the stock renderer owns the flow), so the refused
+    `closeTab`/`closeGroup` arms are gone and Mountain emits neither
+    `sky://editor/tab-close` nor `sky://editor/tab-group-close`;
     `CommentsProvider::CommentsSnapshot` answers `sky:comments:snapshot`;
     `MainThreadNotebooks` stores kernel DTOs and affinity and emits
     `sky://notebook/kernel-registered|updated|removed|affinity`;

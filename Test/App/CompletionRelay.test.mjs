@@ -138,41 +138,37 @@ test("Cocoon maps completion position, trigger context and cancellation stub", (
 });
 
 test("Sky inflates the upstream compressed suggest result DTO", () => {
-	const Sky = Read(
-		"Element/Sky/Source/Function/Sky/Bridge/InstallLanguageFeatures.ts",
+	const Normalize = Read(
+		"Element/Sky/Source/Function/Sky/Bridge/InstallLanguageFeatures/Function/Completion/NormalizeCompletions.ts",
 	);
 
-	const Start = Sky.indexOf("const NormalizeCompletions = (");
+	assert.match(Normalize, /Response\.b/);
 
-	assert.ok(Start >= 0, "NormalizeCompletions exists");
+	assert.match(Normalize, /Response\.a/);
 
-	const End = Sky.indexOf("const Uint32ArrayFrom = (", Start);
+	assert.match(Normalize, /Response\.c === true/);
 
-	const Block = Sky.slice(Start, End);
+	assert.match(Normalize, /Response\.x/);
 
-	assert.match(Block, /Response\.b/);
-
-	assert.match(Block, /Response\.a/);
-
-	assert.match(Block, /Response\.c === true/);
-
-	assert.match(Block, /Response\.x/);
-
-	assert.match(Block, /InflateCompletionItem\(/);
+	assert.match(Normalize, /InflateCompletionItem\(/);
 
 	// The completion provider forwards Monaco's trigger kind and character.
-	const ProviderStart = Sky.indexOf('"completionProvider",');
-
-	assert.ok(ProviderStart >= 0);
-
-	const ProviderBlock = Sky.slice(ProviderStart, ProviderStart + 3200);
-
-	assert.match(ProviderBlock, /triggerKind: Context\?\.triggerKind \?\? 0/);
+	const Implementations = Read(
+		"Element/Sky/Source/Function/Sky/Bridge/InstallLanguageFeatures/Value/ProviderImplementations.ts",
+	);
 
 	assert.match(
-		ProviderBlock,
-		/triggerCharacter: Context\?\.triggerCharacter/,
+		Implementations,
+		/\["completionProvider", CompletionProvider\(Runtime\)\]/,
 	);
+
+	const Provider = Read(
+		"Element/Sky/Source/Function/Sky/Bridge/InstallLanguageFeatures/Provider/CompletionProvider.ts",
+	);
+
+	assert.match(Provider, /triggerKind: Context\?\.triggerKind \?\? 0/);
+
+	assert.match(Provider, /triggerCharacter: Context\?\.triggerCharacter/);
 });
 
 // The extended runtime probe that used to live outside the repository is

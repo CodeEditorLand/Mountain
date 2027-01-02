@@ -53,18 +53,18 @@
 //!   the changed group only (driving precise `onDidChangeTabGroups`), and a
 //!   group-set or order change (or the first snapshot) emits the full
 //!   `$acceptTabsChanged` resync. Stable Sky tab ids are kept in the mirror and
-//!   reused by `closeTab`/`moveTab`. Every tab carries Sky's `input` descriptor
-//!   (`AnyInputDTO`: text, text diff, text merge, notebook, notebook diff,
-//!   custom editor, webview, terminal, interactive, chat or multi-diff, and
-//!   `kind: 0` only when the workbench input type is unknown);
+//!   reused across moves and updates. Every tab carries Sky's `input`
+//!   descriptor (`AnyInputDTO`: text, text diff, text merge, notebook, notebook
+//!   diff, custom editor, webview, terminal, interactive, chat or multi-diff,
+//!   and `kind: 0` only when the workbench input type is unknown);
 //!   `Tab::TabSnapshot` preserves it in the mirror and every `tabDTO` (full
 //!   resync and open/close/update/move operations) forwards it so Cocoon maps
-//!   it to the matching `TabInputKind`. Extension-initiated
-//!   `closeTab`/`closeGroup` (`MainThreadEditors`) remove the mirrored tabs and
-//!   emit `sky://editor/tab-close` / `sky://editor/tab-group-close` so Sky
-//!   closes the live workbench tabs/groups; the next snapshot agrees with the
-//!   mirror on success (no duplicate `$acceptTabOperation` close) or re-opens
-//!   the tab/group when the workbench vetoed the close.
+//!   it to the matching `TabInputKind`. The tab snapshot diff is the only
+//!   mirror writer: the generated MainThread ownership gate refused every
+//!   editor/tab/inset wire method (`MountainForward=false`; the stock renderer
+//!   owns the wire method), so the refused `closeTab`/`closeGroup`
+//!   (`MainThreadEditors`) arms are gone and Mountain emits neither
+//!   `sky://editor/tab-close` nor `sky://editor/tab-group-close`.
 //!
 //! ## Limits
 //!

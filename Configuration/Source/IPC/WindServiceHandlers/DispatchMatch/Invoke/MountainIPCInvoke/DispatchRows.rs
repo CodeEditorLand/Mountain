@@ -3681,11 +3681,13 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 			// only (ext-host `onDidChangeTabGroups`), and only a group-set or
 			// order change (or the first snapshot) sends the full
 			// `$acceptTabsChanged` resync. The mirror in
-			// `Feature.MainThread.Editors` keeps stable tab ids shared with
-			// `closeTab`/`closeGroup`/`moveTab`. A tab already dropped from the
-			// mirror by `closeTab`/`closeGroup` is not closed again here: a
-			// matching snapshot emits no operation, while a workbench veto
-			// (the tab still present) re-opens it with `TAB_OPEN`.
+			// `Feature.MainThread.Editors` keeps stable Sky tab ids across
+			// snapshots, moves and updates. There is no ext-host
+			// `closeTab`/`closeGroup`/`moveTab` mirror writer: the generated
+			// MainThread ownership gate refused those wire methods (the stock
+			// renderer owns the tab close flow), so this snapshot diff is the
+			// only mirror writer; a tab missing from the snapshot closes with
+			// `TAB_CLOSE`, and one that reappears opens with `TAB_OPEN`.
 			"sky:editor:tabsChanged" => {
 				let Payload = ArgVal(&Arguments, 0);
 
