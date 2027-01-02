@@ -13,7 +13,7 @@
 //! - A thin entry point only; bounds, retry and gap recording live in the
 //!   proactor.
 
-use ::Hosted::Execution::BestEffort::Outcome;
+use ::Hosted::Execution::BestEffort::Outcome::Outcome;
 use serde_json::Value;
 
 use super::{Global, Job};

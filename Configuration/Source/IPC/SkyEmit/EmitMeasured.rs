@@ -7,7 +7,7 @@
 /// and records what a real emit costs.
 ///
 /// Under `ReactorBestEffort` every call is also counted as a
-/// `Hosted::Execution::BestEffort::Outcome` (`Delivered` or `Failed`); a failed
+/// `Hosted::Execution::BestEffort::Outcome::Outcome` (`Delivered` or `Failed`); a failed
 /// emit records a bounded gap carrying the channel and error text in
 /// [`Diagnostics`]. Both the delivered trace and the delivery failure are
 /// structured diagnostic events: the trace is compile-time gated on
@@ -88,7 +88,7 @@ use crate::IPC::SkyEmit::PayloadBytes::Fn as PayloadBytes;
 pub mod Diagnostics {
 	use std::sync::{Mutex, MutexGuard, OnceLock};
 
-	use ::Hosted::Execution::BestEffort::{Metrics, Outcome};
+	use ::Hosted::Execution::BestEffort::{Metrics::Metrics, Outcome::Outcome};
 	use ::Reactor::Ring;
 
 	/// Maximum failed-emit gap entries retained by the bounded ring.

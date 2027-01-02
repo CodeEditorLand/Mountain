@@ -15,7 +15,7 @@
 
 use std::time::Duration;
 
-use ::Hosted::Execution::BestEffort::RetryPolicy;
+use ::Hosted::Execution::BestEffort::RetryPolicy::RetryPolicy;
 
 use super::super::Configuration;
 

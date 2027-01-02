@@ -15,7 +15,7 @@
 
 use std::sync::Arc;
 
-use ::Hosted::Execution::BestEffort::Outcome;
+use ::Hosted::Execution::BestEffort::Outcome::Outcome;
 
 use super::{
 	super::GapKind,

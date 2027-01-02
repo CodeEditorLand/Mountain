@@ -706,7 +706,7 @@ mod Test {
 	#[cfg(feature = "ReactorBestEffort")]
 	#[test]
 	fn notify_detail_reports_only_non_accepted_outcomes() {
-		use Hosted::Execution::BestEffort::Outcome as BestEffortOutcome;
+		use Hosted::Execution::BestEffort::Outcome::Outcome as BestEffortOutcome;
 
 		assert!(super::Notify_Detail(&BestEffortOutcome::queued(())).is_none());
 
@@ -1342,7 +1342,7 @@ pub fn Notify_Best_Effort(
 	Wire: &str,
 
 	Parameters: Value,
-) -> Hosted::Execution::BestEffort::Outcome<()> {
+) -> Hosted::Execution::BestEffort::Outcome::Outcome<()> {
 	crate::Environment::Transport::IPCProvider::ReactorBestEffort::Submit::Fn(
 		"cocoon-main".to_string(),
 		Wire.to_string(),
@@ -1354,7 +1354,7 @@ pub fn Notify_Best_Effort(
 /// `None` when the proactor accepted it (`Delivered`/`Queued`).
 #[cfg(feature = "ReactorBestEffort")]
 pub fn Notify_Detail(
-	Submitted: &Hosted::Execution::BestEffort::Outcome<()>,
+	Submitted: &Hosted::Execution::BestEffort::Outcome::Outcome<()>,
 ) -> Option<String> {
 	Hosted::Execution::Recovery::Outcome::Describe_Bounded(Submitted, 160)
 }

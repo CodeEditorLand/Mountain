@@ -25,7 +25,7 @@
 //! - Ordering is per-sidecar FIFO in the proactor lane, not global across
 //!   sidecars.
 
-use ::Hosted::Execution::BestEffort::Outcome;
+use ::Hosted::Execution::BestEffort::Outcome::Outcome;
 
 /// Maximum bytes retained for a non-accepted notification's detail text.
 pub const DETAIL_LIMIT: usize = 160;
@@ -67,7 +67,7 @@ pub fn Notify(Sidecar: &str, Method: &str, Payload: serde_json::Value) {
 
 #[cfg(test)]
 mod Test {
-	use ::Hosted::Execution::BestEffort::Outcome;
+	use ::Hosted::Execution::BestEffort::Outcome::Outcome;
 
 	use super::{DETAIL_LIMIT, Detail};
 

@@ -83,7 +83,7 @@ use crate::{
 
 #[cfg(all(test, feature = "ReactorBestEffort"))]
 mod Test {
-	use ::Hosted::Execution::BestEffort::Outcome;
+	use ::Hosted::Execution::BestEffort::Outcome::Outcome;
 	use Hosted::Execution::Recovery::Outcome::Describe;
 
 	#[test]

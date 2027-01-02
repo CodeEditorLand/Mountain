@@ -107,7 +107,7 @@ macro_rules! forward_to_cocoon {
 pub mod Accounting {
 	use std::sync::{Mutex, MutexGuard, OnceLock};
 
-	use ::Hosted::Execution::BestEffort::{Metrics, Outcome};
+	use ::Hosted::Execution::BestEffort::{Metrics::Metrics, Outcome::Outcome};
 	use ::Reactor::Ring;
 
 	/// Maximum forwarding gap entries retained by the bounded ring.
@@ -553,15 +553,15 @@ pub mod Forward {
 				) {
 				Failure::NotificationDegraded(
 					Domain, Command, match Submitted.kind() {
-					::Hosted::Execution::BestEffort::OutcomeKind::Degraded => {
+					::Hosted::Execution::BestEffort::OutcomeKind::OutcomeKind::Degraded => {
 						"CocoonNotificationDegraded"
 					},
 
-					::Hosted::Execution::BestEffort::OutcomeKind::Dropped => {
+					::Hosted::Execution::BestEffort::OutcomeKind::OutcomeKind::Dropped => {
 						"CocoonNotificationDropped"
 					},
 
-					::Hosted::Execution::BestEffort::OutcomeKind::Skipped => {
+					::Hosted::Execution::BestEffort::OutcomeKind::OutcomeKind::Skipped => {
 						"CocoonNotificationSkipped"
 					},
 

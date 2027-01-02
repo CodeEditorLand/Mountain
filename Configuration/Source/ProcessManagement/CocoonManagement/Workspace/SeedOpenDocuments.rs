@@ -89,7 +89,7 @@ use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
 
 #[cfg(all(test, feature = "ReactorBestEffort"))]
 mod Test {
-	use ::Hosted::Execution::BestEffort::Outcome;
+	use ::Hosted::Execution::BestEffort::Outcome::Outcome;
 	use Hosted::Execution::Recovery::Outcome::Describe;
 
 	#[test]

@@ -23,7 +23,7 @@ use std::{
 	},
 };
 
-use ::Hosted::Execution::BestEffort::RetryPolicy;
+use ::Hosted::Execution::BestEffort::RetryPolicy::RetryPolicy;
 use serde_json::json;
 
 use super::super::{Configuration, Job, Proactor, Transport};

@@ -21,7 +21,7 @@
 
 use std::time::Duration;
 
-use ::Hosted::Execution::BestEffort::RetryPolicy;
+use ::Hosted::Execution::BestEffort::RetryPolicy::RetryPolicy;
 
 /// Bounds and retry policy for the best-effort notification proactor.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

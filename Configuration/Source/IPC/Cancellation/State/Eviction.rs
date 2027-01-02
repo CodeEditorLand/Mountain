@@ -14,7 +14,7 @@
 //!   any entry's `Cancelled` token: an evicted live request keeps running, it
 //!   only loses its cancel binding.
 //! - `Diagnostics::RecordEviction` MUST count every evicted entry as a
-//!   `Hosted::Execution::BestEffort::Metrics::dropped` outcome, increment
+//!   `Hosted::Execution::BestEffort::Metrics::Metrics::dropped` outcome, increment
 //!   `evicted_stale` / `evicted_live`, and append a bounded `Gap` per entry
 //!   (`StaleEvicted` / `LiveEvicted`). `RecordDegraded` counts an admission
 //!   that could not be registered as `degraded` with an `AdmissionDegraded`
@@ -224,7 +224,7 @@ fn RemoveOne(
 pub mod Diagnostics {
 	use std::sync::{Mutex, MutexGuard, OnceLock};
 
-	use ::Hosted::Execution::BestEffort::{Metrics, Outcome};
+	use ::Hosted::Execution::BestEffort::{Metrics::Metrics, Outcome::Outcome};
 	use ::Reactor::Ring;
 
 	use super::{Evicted, Report};

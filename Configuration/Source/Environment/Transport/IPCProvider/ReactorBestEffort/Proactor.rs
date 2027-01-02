@@ -16,7 +16,7 @@
 //!   empty, then clear `worker_active` and remove the empty lane.
 //! - `process` MUST hand a job for a disconnected sidecar to
 //!   `Transport::enqueue_offline` (counting `queued_offline`), otherwise run
-//!   `Hosted::Execution::BestEffort::Attempt::run_with` under the configured
+//!   `Hosted::Execution::BestEffort::Attempt::Attempt::run_with` under the configured
 //!   bounded policy and `Transport::is_retryable`: success counts `delivered`,
 //!   failure counts `failed` and records a bounded `Failed` gap with the
 //!   attempts spent; both add `attempts - 1` to `retried`. It MUST NOT return
@@ -36,7 +36,7 @@
 
 use std::sync::{Arc, Mutex, MutexGuard};
 
-use ::Hosted::Execution::BestEffort::{Attempt, Outcome};
+use ::Hosted::Execution::BestEffort::{Attempt::Attempt, Outcome::Outcome};
 
 use super::{
 	BestEffortMetrics,
