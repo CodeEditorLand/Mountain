@@ -20,7 +20,7 @@
 //!   (the installer re-arms once more); otherwise clears the scheduling flag.
 //! - `Fail()`: clears the scheduling flag after a failed build so the next
 //!   update retries instead of sticking scheduled.
-//! - `Arm(Delay, Wake)`: arms the shared `Hosted::Debounce::Timer` for the
+//! - `Arm(Delay, Wake)`: arms the shared `Hosted::Debounce::Timer::Timer` for the
 //!   current generation; the timer task calls `Wake(Generation)` after `Delay`
 //!   and the caller re-arms when another generation arrived.
 //! - `Invocation_Of(Item_ID) -> Option<MenuInvocationRow>`: the click handler
@@ -76,7 +76,7 @@ struct MenuSnapshot {
 
 	Window_ID: Option<i64>,
 
-	Timer: Hosted::Debounce::Timer,
+	Timer: Hosted::Debounce::Timer::Timer,
 
 	Cache: Cache,
 
@@ -94,7 +94,7 @@ impl MenuState {
 				Generation: 0,
 				Scheduled: false,
 				Window_ID: None,
-				Timer: Hosted::Debounce::Timer::New(),
+				Timer: Hosted::Debounce::Timer::Timer::New(),
 				Cache: Cache::None,
 				Native_Tabs: false,
 			}),

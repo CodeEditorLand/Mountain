@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Schedule(<AppHandle>, <Arc<MenuState>>)`: arms the shared
-//!   `Hosted::Debounce::Timer` for the upstream debounce window (10 ms in
+//!   `Hosted::Debounce::Timer::Timer` for the upstream debounce window (10 ms in
 //!   `vs/platform/menubar/electron-main/menubar.ts::doUpdateMenu`); the wake
 //!   runs `Fn` on the Tauri main thread and re-arms when another generation
 //!   arrived while the build ran.
