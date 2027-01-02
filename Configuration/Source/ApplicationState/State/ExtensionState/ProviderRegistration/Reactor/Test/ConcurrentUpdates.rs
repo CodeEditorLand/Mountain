@@ -147,14 +147,6 @@ fn Fn() {
 	});
 }
 
-use Common::LanguageFeature::DTO::ProviderType;
-use serde_json::{Value, json};
-
-use crate::ApplicationState::{
-	DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
-	State::ExtensionState::ProviderRegistration::ExtensionStateProviderRegistrationRow as ProviderRegistration,
-};
-
 fn Provider(Handle: u32, Language: &str) -> ProviderRegistrationDTO {
 	ProviderRegistrationDTO {
 		ExtensionIdentifier: json!("ext.one"),
@@ -170,3 +162,11 @@ fn Provider(Handle: u32, Language: &str) -> ProviderRegistrationDTO {
 		SideCarIdentifier: "cocoon-main".to_string(),
 	}
 }
+
+use Common::LanguageFeature::DTO::ProviderType;
+use serde_json::{Value, json};
+
+use crate::ApplicationState::{
+	DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
+	State::ExtensionState::ProviderRegistration::ExtensionStateProviderRegistrationRow as ProviderRegistration,
+};

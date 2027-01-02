@@ -1,9 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Documents::Reactor::Command: Command
 
-use tokio::sync::oneshot;
-
-use crate::ApplicationState::DTO::Document::DocumentStateDTO::DocumentDocumentStateDTO as DocumentStateDTO;
-
 /// Typed commands accepted by the open-document reactor.
 pub enum Command {
 	/// Inserts a new document or replaces the document stored at `uri`.
@@ -34,3 +30,7 @@ pub enum Command {
 		reply: oneshot::Sender<()>,
 	},
 }
+
+use tokio::sync::oneshot;
+
+use crate::ApplicationState::DTO::Document::DocumentStateDTO::DocumentDocumentStateDTO as DocumentStateDTO;

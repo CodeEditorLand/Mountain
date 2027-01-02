@@ -1,20 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Documents::Reactor::Handle: Handle
 
-use std::{
-	borrow::Borrow,
-	ops::{ControlFlow, RangeBounds},
-	sync::Arc,
-};
-
-use ::Reactor::Actor::ReactorHandle::ReactorHandle;
-use ::Reactor::Actor::Spawn::spawn;
-use ::Reactor::Latest::Latest;
-use bbtree::BBTreeMap;
-use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
-
-use super::{Command::Command, DocumentReactor::DocumentReactor};
-use crate::ApplicationState::DTO::Document::DocumentStateDTO::DocumentDocumentStateDTO as DocumentStateDTO;
-
 /// Bounded capacity of the document actor's command mailbox.
 pub(super) const CommandCapacity: usize = 64;
 
@@ -247,4 +232,18 @@ impl Handle {
 	}
 }
 
+use std::{
+	borrow::Borrow,
+	ops::{ControlFlow, RangeBounds},
+	sync::Arc,
+};
+
+use ::Reactor::Actor::ReactorHandle::ReactorHandle;
+use ::Reactor::Actor::Spawn::spawn;
+use ::Reactor::Latest::Latest;
+use bbtree::BBTreeMap;
+use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
+
+use super::{Command::Command, DocumentReactor::DocumentReactor};
+use crate::ApplicationState::DTO::Document::DocumentStateDTO::DocumentDocumentStateDTO as DocumentStateDTO;
 use crate::dev_log;

@@ -17,19 +17,6 @@
 //!   several tables keep the first table's namespace, name, provider and
 //!   source.
 
-use Reactor::Schema::Mechanism::Mechanism;
-use Reactor::Schema::Plane::Plane;
-
-use crate::Generated::RPC;
-use super::{
-	super::{
-		Canonical::Canonical,
-		Merge::Unknown_Contract,
-		RPC::{Shape_Side, Side_Plane},
-	},
-	Support,
-};
-
 #[test]
 fn Fn() {
 	let Current = Canonical::Current();
@@ -175,4 +162,16 @@ fn Fn() {
 	);
 }
 
+use Reactor::Schema::Mechanism::Mechanism;
+use Reactor::Schema::Plane::Plane;
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
+use crate::Generated::RPC;
+use super::{
+	super::{
+		Canonical::Canonical,
+		Merge::Unknown_Contract,
+		RPC::{Shape_Side, Side_Plane},
+	},
+	Support,
+};

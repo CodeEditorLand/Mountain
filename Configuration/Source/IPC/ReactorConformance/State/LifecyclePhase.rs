@@ -16,10 +16,6 @@
 //!   wake a registered waiter and up to one second for a forward transition to
 //!   wake it, keeping timing bounds generous for slow machines.
 
-use Reactor::Conformance::Suite::Suite;
-
-use super::Unsupported;
-
 /// Builds the `LifecyclePhase` behavioural suite.
 pub fn Fn() -> Suite {
 	#[cfg(feature = "ReactorLifecycle")]
@@ -345,3 +341,7 @@ pub fn Fn() -> Suite {
 		)
 	}
 }
+
+use Reactor::Conformance::Suite::Suite;
+
+use super::Unsupported;

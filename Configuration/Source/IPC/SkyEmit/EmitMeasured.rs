@@ -73,10 +73,6 @@ where
 	}
 }
 
-use serde::Serialize;
-
-use crate::IPC::SkyEmit::PayloadBytes::Fn as PayloadBytes;
-
 /// Bounded accounting for the logged renderer emit wrapper under
 /// `ReactorBestEffort`.
 ///
@@ -280,4 +276,7 @@ pub mod Diagnostics {
 	}
 }
 
+use serde::Serialize;
 use bbtree::unsync::BBTreeMap;
+
+use crate::IPC::SkyEmit::PayloadBytes::Fn as PayloadBytes;

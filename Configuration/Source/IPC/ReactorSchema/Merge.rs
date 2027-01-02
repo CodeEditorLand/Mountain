@@ -12,10 +12,6 @@
 //! - Merging keeps the first row's signature, contract and provenance; it does
 //!   not union sources or fill fields from later rows.
 
-use Reactor::Routing::Contract::Contract;
-use Reactor::Routing::Kind::Kind;
-use Reactor::Schema::Descriptor::Descriptor;
-
 /// Conservative contract for generated surfaces whose shape is unclassified.
 pub const fn Unknown_Contract() -> Contract {
 	Contract {
@@ -36,4 +32,7 @@ pub fn Merge(Into: &mut BBTreeMap<String, Descriptor>, Descriptor: Descriptor) {
 	Into.entry(Descriptor.id.clone()).or_insert(Descriptor);
 }
 
+use Reactor::Routing::Contract::Contract;
+use Reactor::Routing::Kind::Kind;
+use Reactor::Schema::Descriptor::Descriptor;
 use bbtree::unsync::BBTreeMap;

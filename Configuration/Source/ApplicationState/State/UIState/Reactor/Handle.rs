@@ -1,17 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::UIState::Reactor::Handle: Handle
 
-use std::sync::Arc;
-
-use ::Reactor::Actor::ReactorHandle::ReactorHandle;
-use ::Reactor::Actor::Spawn::spawn;
-use ::Reactor::Latest::Latest;
-use bbtree::unsync::BBTreeSet;
-use serde_json::Value;
-use tokio::sync::{OnceCell, oneshot};
-use Common::Error::Common as Error_Common;
-
-use super::{Command::Command, UIStateReactor::UIStateReactor};
-
 /// Bounded capacity of the UIState actor's command mailbox.
 pub(super) const CommandCapacity: usize = 64;
 
@@ -163,4 +151,15 @@ impl Handle {
 	}
 }
 
+use std::sync::Arc;
+
+use ::Reactor::Actor::ReactorHandle::ReactorHandle;
+use ::Reactor::Actor::Spawn::spawn;
+use ::Reactor::Latest::Latest;
+use bbtree::unsync::BBTreeSet;
+use serde_json::Value;
+use tokio::sync::{OnceCell, oneshot};
+use Common::Error::Common as Error_Common;
+
+use super::{Command::Command, UIStateReactor::UIStateReactor};
 use crate::dev_log;

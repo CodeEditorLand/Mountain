@@ -31,9 +31,6 @@
 //! - The map is declared metadata compiled from the generated tables, not
 //!   behavioural proof.
 
-use Reactor::Capability::Capability::Capability;
-use Reactor::Routing::Contract::Contract;
-
 /// Bit flags recording which routing fact tables named one canonical id.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
 pub struct Sources(u8);
@@ -184,4 +181,6 @@ impl Provenance {
 	pub fn is_empty(&self) -> bool { self.entries.is_empty() }
 }
 
+use Reactor::Capability::Capability::Capability;
+use Reactor::Routing::Contract::Contract;
 use bbtree::unsync::BBTreeMap;

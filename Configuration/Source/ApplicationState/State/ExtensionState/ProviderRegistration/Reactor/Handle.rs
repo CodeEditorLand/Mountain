@@ -1,22 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ProviderRegistration::Reactor::Handle: Handle
 
-use std::{
-	borrow::Borrow,
-	ops::{ControlFlow, RangeBounds},
-	sync::Arc,
-};
-
-use ::Reactor::Actor::ReactorHandle::ReactorHandle;
-use ::Reactor::Actor::Spawn::spawn;
-use ::Reactor::Latest::Latest;
-use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
-
-use super::{
-	Command::Command,
-	ProviderRegistrationReactor::ProviderRegistrationReactor,
-	Snapshot::ReactorSnapshotTypeType as SnapshotMap,
-};
-
 /// Bounded capacity of the provider registration actor's command mailbox.
 pub(super) const CommandCapacity: usize = 64;
 
@@ -247,6 +230,22 @@ impl Handle {
 	}
 }
 
+use std::{
+	borrow::Borrow,
+	ops::{ControlFlow, RangeBounds},
+	sync::Arc,
+};
+
+use ::Reactor::Actor::ReactorHandle::ReactorHandle;
+use ::Reactor::Actor::Spawn::spawn;
+use ::Reactor::Latest::Latest;
+use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
+
+use super::{
+	Command::Command,
+	ProviderRegistrationReactor::ProviderRegistrationReactor,
+	Snapshot::ReactorSnapshotTypeType as SnapshotMap,
+};
 use crate::{
 	ApplicationState::DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
 	dev_log,

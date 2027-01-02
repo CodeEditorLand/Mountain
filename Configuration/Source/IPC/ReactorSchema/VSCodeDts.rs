@@ -20,10 +20,6 @@
 //! - Members without an overload signature in the typed API rows stay
 //!   signature-less here.
 
-use Reactor::Schema::Descriptor::Descriptor;
-
-use super::{Merge::Merge, Projection::From_SurfaceDescriptor};
-
 /// Register every canonical d.ts surface row into `Into` (first id wins).
 pub fn Collect(Into: &mut BBTreeMap<String, Descriptor>) {
 	for Row in
@@ -35,4 +31,7 @@ pub fn Collect(Into: &mut BBTreeMap<String, Descriptor>) {
 	}
 }
 
+use Reactor::Schema::Descriptor::Descriptor;
 use bbtree::unsync::BBTreeMap;
+
+use super::{Merge::Merge, Projection::From_SurfaceDescriptor};

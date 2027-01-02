@@ -18,10 +18,6 @@
 //! - The detached bridge is covered for insert, append, update-entry and
 //!   remove; the remaining detached variants share the same enqueue path.
 
-use Reactor::Conformance::Suite::Suite;
-
-use super::Unsupported;
-
 /// Builds the `MainThreadCore` behavioural suite.
 pub fn Fn() -> Suite {
 	#[cfg(feature = "ReactorMainThread")]
@@ -376,3 +372,7 @@ pub fn Fn() -> Suite {
 		)
 	}
 }
+
+use Reactor::Conformance::Suite::Suite;
+
+use super::Unsupported;

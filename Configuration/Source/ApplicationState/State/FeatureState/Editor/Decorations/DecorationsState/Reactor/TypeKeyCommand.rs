@@ -1,7 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Decorations::DecorationsState::Reactor::TypeKeyCommand: TypeKeyCommand
 
-use tokio::sync::oneshot;
-
 /// Typed commands accepted by the decoration type-key reactor.
 pub enum Command {
 	/// Marks `key` as registered when absent and publishes a new immutable
@@ -15,3 +13,5 @@ pub enum Command {
 		reply: oneshot::Sender<bool>,
 	},
 }
+
+use tokio::sync::oneshot;

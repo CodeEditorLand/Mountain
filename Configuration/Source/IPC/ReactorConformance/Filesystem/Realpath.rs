@@ -11,11 +11,6 @@
 //! - Canonicalization may resolve symlinks in the temp directory's ancestors;
 //!   both paths canonicalize the same input so the results agree.
 
-use Reactor::Conformance::Check::Check;
-use serde_json::json;
-
-use super::{super::Runtime::TempDirectory, Compare};
-
 /// Builds every `file:realpath` differential check.
 pub(super) async fn Cases(Dir: &TempDirectory, Wire: &str) -> Vec<Check> {
 	use crate::IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileRealpath::Fn as FileRealpath;
@@ -70,3 +65,8 @@ pub(super) async fn Cases(Dir: &TempDirectory, Wire: &str) -> Vec<Check> {
 
 	Checks
 }
+
+use Reactor::Conformance::Check::Check;
+use serde_json::json;
+
+use super::{super::Runtime::TempDirectory, Compare};

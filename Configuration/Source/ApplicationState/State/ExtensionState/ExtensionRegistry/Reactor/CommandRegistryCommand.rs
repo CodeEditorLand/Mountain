@@ -1,10 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ExtensionRegistry::Reactor::CommandRegistryCommand: CommandRegistryCommand
 
-use tauri::Wry;
-use tokio::sync::oneshot;
-
-use crate::Environment::CommandProvider::Types::CommandHandler::TypesCommandHandler as CommandHandler;
-
 /// Typed commands accepted by the command registry reactor.
 pub enum CommandRegistryCommand {
 	/// Registers or overwrites a command by name.
@@ -28,3 +23,8 @@ pub enum CommandRegistryCommand {
 		reply: oneshot::Sender<()>,
 	},
 }
+
+use tauri::Wry;
+use tokio::sync::oneshot;
+
+use crate::Environment::CommandProvider::Types::CommandHandler::TypesCommandHandler as CommandHandler;

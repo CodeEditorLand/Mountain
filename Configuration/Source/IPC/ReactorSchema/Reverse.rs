@@ -33,11 +33,6 @@
 //! - The descriptor projection is always compiled, so this source needs no
 //!   feature gate beyond `ReactorSchema` itself.
 
-use Reactor::Routing::Contract::Contract;
-use Reactor::Schema::Descriptor::Descriptor;
-
-use super::{Merge::Merge, Projection::From_SurfaceDescriptor};
-
 /// Register every canonical reverse SurfaceDescriptor row into `Into` (first id
 /// wins).
 pub fn Collect(Into: &mut BBTreeMap<String, Descriptor>) {
@@ -74,4 +69,8 @@ pub fn Contract_Of(ID: &str) -> Contract {
 	}
 }
 
+use Reactor::Routing::Contract::Contract;
+use Reactor::Schema::Descriptor::Descriptor;
 use bbtree::unsync::BBTreeMap;
+
+use super::{Merge::Merge, Projection::From_SurfaceDescriptor};

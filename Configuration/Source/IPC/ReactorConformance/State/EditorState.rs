@@ -20,10 +20,6 @@
 //! - Higher-level editor effects that compose these registries are covered by
 //!   their own suites, not here.
 
-use Reactor::Conformance::Suite::Suite;
-
-use super::Unsupported;
-
 /// Builds the `EditorState` behavioural suite.
 pub fn Fn() -> Suite {
 	#[cfg(feature = "ReactorMainThread")]
@@ -260,3 +256,7 @@ pub fn Fn() -> Suite {
 		Unsupported("State::EditorState", "EditorState", "ReactorMainThread")
 	}
 }
+
+use Reactor::Conformance::Suite::Suite;
+
+use super::Unsupported;

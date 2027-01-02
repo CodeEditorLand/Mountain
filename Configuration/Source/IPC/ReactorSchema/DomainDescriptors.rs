@@ -38,15 +38,6 @@
 //!   rule as `Reverse` transport rows).
 //! - Declared metadata is not behavioural proof.
 
-use Reactor::Schema::Descriptor::Descriptor;
-use Reactor::Schema::Mechanism::Mechanism;
-use Reactor::Schema::Param::Param;
-use Reactor::Schema::Plane::Plane;
-use Reactor::Schema::ReturnKind::ReturnKind;
-use Reactor::Schema::Signature::Signature;
-
-use super::Merge::Merge;
-
 /// Register every compiled domain command descriptor into `Into` (first id
 /// wins). Records no routing provenance.
 pub fn Collect(Into: &mut BBTreeMap<String, Descriptor>) {
@@ -152,4 +143,12 @@ pub fn Signature_Of(
 	}
 }
 
+use Reactor::Schema::Descriptor::Descriptor;
+use Reactor::Schema::Mechanism::Mechanism;
+use Reactor::Schema::Param::Param;
+use Reactor::Schema::Plane::Plane;
+use Reactor::Schema::ReturnKind::ReturnKind;
+use Reactor::Schema::Signature::Signature;
 use bbtree::unsync::BBTreeMap;
+
+use super::Merge::Merge;

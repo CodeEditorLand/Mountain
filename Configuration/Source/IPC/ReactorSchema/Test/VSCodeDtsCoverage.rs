@@ -15,15 +15,6 @@
 //!
 //! - Duplicate pairs collapse to one descriptor; metadata only.
 
-use Reactor::Routing::Contract::Contract;
-use Reactor::Schema::Mechanism::Mechanism;
-use Reactor::Schema::Plane::Plane;
-
-use super::{
-	super::{Canonical::Canonical, Merge::Unknown_Contract},
-	Support,
-};
-
 #[test]
 fn Fn() {
 	let Current = Canonical::Current();
@@ -105,4 +96,12 @@ fn Fn() {
 	assert_eq!(Current.summary().events, Support::Expected_Events());
 }
 
+use Reactor::Routing::Contract::Contract;
+use Reactor::Schema::Mechanism::Mechanism;
+use Reactor::Schema::Plane::Plane;
 use bbtree::unsync::BBTreeSet;
+
+use super::{
+	super::{Canonical::Canonical, Merge::Unknown_Contract},
+	Support,
+};

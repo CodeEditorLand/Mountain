@@ -1,18 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Decorations::DecorationsState::Reactor::TypeKeyHandle: Handle
 
-use std::sync::Arc;
-
-use ::Reactor::Actor::ReactorHandle::ReactorHandle;
-use ::Reactor::Actor::Spawn::spawn;
-use ::Reactor::Latest::Latest;
-use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
-
-use super::{
-	TypeKeyCommand::Command,
-	TypeKeyReactor::TypeKeyReactor,
-	TypeKeySnapshot::ReactorTypeKeySnapshot as SnapshotSet,
-};
-
 /// Bounded capacity of the decoration type-key actor's command mailbox.
 pub(super) const CommandCapacity: usize = 64;
 
@@ -118,4 +105,16 @@ impl Handle {
 	}
 }
 
+use std::sync::Arc;
+
+use ::Reactor::Actor::ReactorHandle::ReactorHandle;
+use ::Reactor::Actor::Spawn::spawn;
+use ::Reactor::Latest::Latest;
+use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
+
+use super::{
+	TypeKeyCommand::Command,
+	TypeKeyReactor::TypeKeyReactor,
+	TypeKeySnapshot::ReactorTypeKeySnapshot as SnapshotSet,
+};
 use crate::dev_log;

@@ -22,10 +22,6 @@
 //!   least the entries it seeded so an unrelated concurrent writer cannot make
 //!   it flaky; exact removed counts are verified on the local handle.
 
-use Reactor::Conformance::Suite::Suite;
-
-use super::Unsupported;
-
 /// Builds the `ExtensionMetadata` behavioural suite.
 pub fn Fn() -> Suite {
 	#[cfg(feature = "ReactorExtensionMetadata")]
@@ -936,3 +932,7 @@ pub fn Fn() -> Suite {
 		)
 	}
 }
+
+use Reactor::Conformance::Suite::Suite;
+
+use super::Unsupported;

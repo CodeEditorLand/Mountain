@@ -15,14 +15,6 @@
 //!
 //! - Invariants only; per-source metadata is checked by the sibling tests.
 
-use Reactor::Routing::Kind::Kind;
-use Reactor::Schema::Mechanism::Mechanism;
-use Reactor::Schema::Plane::Plane;
-use Reactor::Schema::ReturnKind::ReturnKind;
-use Reactor::Schema::SchemaSummary::SchemaSummary;
-
-use super::{super::Canonical::Canonical, Support};
-
 #[test]
 fn Build_Is_Deterministic_And_Current_Is_One_Instance() {
 	let First = Canonical::Build();
@@ -236,4 +228,11 @@ fn Summary_Agrees_With_Descriptors_And_Facts() {
 	}
 }
 
+use Reactor::Routing::Kind::Kind;
+use Reactor::Schema::Mechanism::Mechanism;
+use Reactor::Schema::Plane::Plane;
+use Reactor::Schema::ReturnKind::ReturnKind;
+use Reactor::Schema::SchemaSummary::SchemaSummary;
 use bbtree::unsync::BBTreeSet;
+
+use super::{super::Canonical::Canonical, Support};

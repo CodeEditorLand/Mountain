@@ -28,9 +28,6 @@
 //!   re-emit the real target-filtered-keys, change-events and store-immediately
 //!   checks from this suite.
 
-use Reactor::Conformance::Check::Check;
-use Reactor::Conformance::Suite::Suite;
-
 /// Builds the `VSCode::Storage` behavioural suite.
 pub fn Fn() -> Suite {
 	let Family = "VSCode::Storage";
@@ -581,3 +578,6 @@ pub fn Fn() -> Suite {
 		)
 	}
 }
+
+use Reactor::Conformance::Check::Check;
+use Reactor::Conformance::Suite::Suite;

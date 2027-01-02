@@ -1,15 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Documents::Reactor::DocumentReactor: DocumentReactor
 
-use std::{ops::ControlFlow, sync::Arc};
-
-use ::Reactor::Actor::Outbox::Outbox;
-use ::Reactor::Actor::Reactor::Reactor;
-use ::Reactor::Latest::Latest;
-use bbtree::BBTreeMap;
-
-use super::Command::Command;
-use crate::ApplicationState::DTO::Document::DocumentStateDTO::DocumentDocumentStateDTO as DocumentStateDTO;
-
 /// Typed reactor that solely owns the open-document map.
 ///
 /// The map starts as the snapshot handed over at spawn time. Afterwards this
@@ -100,3 +90,13 @@ impl Reactor for DocumentReactor {
 		}
 	}
 }
+
+use std::{ops::ControlFlow, sync::Arc};
+
+use ::Reactor::Actor::Outbox::Outbox;
+use ::Reactor::Actor::Reactor::Reactor;
+use ::Reactor::Latest::Latest;
+use bbtree::BBTreeMap;
+
+use super::Command::Command;
+use crate::ApplicationState::DTO::Document::DocumentStateDTO::DocumentDocumentStateDTO as DocumentStateDTO;

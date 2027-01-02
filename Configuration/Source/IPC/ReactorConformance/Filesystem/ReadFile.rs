@@ -11,11 +11,6 @@
 //!
 //! - Fixture bytes are small and written once per suite run.
 
-use Reactor::Conformance::Check::Check;
-use serde_json::json;
-
-use super::{super::Runtime::TempDirectory, Compare};
-
 /// Builds every `file:readFile` differential check.
 pub(super) async fn Cases(Dir: &TempDirectory, Wire: &str) -> Vec<Check> {
 	use crate::IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileReadNative::Fn as FileReadNative;
@@ -70,3 +65,8 @@ pub(super) async fn Cases(Dir: &TempDirectory, Wire: &str) -> Vec<Check> {
 
 	Checks
 }
+
+use Reactor::Conformance::Check::Check;
+use serde_json::json;
+
+use super::{super::Runtime::TempDirectory, Compare};

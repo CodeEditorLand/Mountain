@@ -12,11 +12,6 @@
 //! - The directory fixture is dedicated to this module so other fixtures cannot
 //!   change its timestamps between the two calls.
 
-use Reactor::Conformance::Check::Check;
-use serde_json::json;
-
-use super::{super::Runtime::TempDirectory, Compare};
-
 /// Builds every `file:stat` differential check.
 pub(super) async fn Cases(Dir: &TempDirectory, Wire: &str) -> Vec<Check> {
 	use crate::IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileStatNative::Fn as FileStatNative;
@@ -67,3 +62,8 @@ pub(super) async fn Cases(Dir: &TempDirectory, Wire: &str) -> Vec<Check> {
 
 	Checks
 }
+
+use Reactor::Conformance::Check::Check;
+use serde_json::json;
+
+use super::{super::Runtime::TempDirectory, Compare};

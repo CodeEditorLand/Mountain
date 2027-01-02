@@ -1,7 +1,5 @@
 //! # LibraryMountain::Binary::IPC::Workspace::WorkSpaceFolderCommand::WorkSpaceFolderPayload::Test: wire-shape tests for `WorkSpaceFolderPayload`
 
-use super::WorkSpaceFolderCommandWorkSpaceFolderPayloadRowType;
-
 /// `URI` serialises as `uri` and both the canonical and legacy spellings
 /// deserialise.
 #[test]
@@ -37,3 +35,5 @@ fn URIFieldUsesCamelCaseWireName() {
 
 	assert_eq!(Legacy.URI, Payload.URI);
 }
+
+use super::WorkSpaceFolderCommandWorkSpaceFolderPayloadRowType;

@@ -27,15 +27,6 @@
 //! - Checks pass relative paths with `/`; `Path::file_name` resolves the
 //!   basename on every platform.
 
-use std::path::Path;
-
-use Reactor::Conformance::Check::Check;
-use Reactor::Conformance::Suite::Suite;
-
-use crate::VSCode::workbench::services::languageDetection::browser::languageDetectionWorkerServiceImpl::LanguageDetectionService::getLanguageId::Fn as GetLanguageID;
-
-use super::Check::Fn as Verify;
-
 /// Builds the `VSCode::LanguageDetection` behavioural suite.
 pub fn Fn() -> Suite {
 	let Family = "VSCode::LanguageDetection";
@@ -248,3 +239,12 @@ pub fn Fn() -> Suite {
 
 	Suite::new("VSCode::LanguageDetection", Family, Checks)
 }
+
+use std::path::Path;
+
+use Reactor::Conformance::Check::Check;
+use Reactor::Conformance::Suite::Suite;
+
+use crate::VSCode::workbench::services::languageDetection::browser::languageDetectionWorkerServiceImpl::LanguageDetectionService::getLanguageId::Fn as GetLanguageID;
+
+use super::Check::Fn as Verify;

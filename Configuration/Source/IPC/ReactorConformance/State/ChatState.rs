@@ -22,10 +22,6 @@
 //!   rather than the full command vocabulary; they share the same
 //!   `Core::Registry::CoreRegistryRowType` handle type.
 
-use Reactor::Conformance::Suite::Suite;
-
-use super::Unsupported;
-
 /// Builds the `ChatState` behavioural suite.
 pub fn Fn() -> Suite {
 	#[cfg(feature = "ReactorMainThread")]
@@ -243,3 +239,7 @@ pub fn Fn() -> Suite {
 		Unsupported("State::ChatState", "ChatState", "ReactorMainThread")
 	}
 }
+
+use Reactor::Conformance::Suite::Suite;
+
+use super::Unsupported;

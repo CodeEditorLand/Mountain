@@ -15,10 +15,6 @@
 //! - Adapter handles, provider registrations and configuration resolution are
 //!   covered by the existing reactor tests and are not duplicated here.
 
-use Reactor::Conformance::Suite::Suite;
-
-use super::Unsupported;
-
 /// Builds the `Debug` behavioural suite.
 pub fn Fn() -> Suite {
 	#[cfg(feature = "ReactorDebug")]
@@ -421,3 +417,7 @@ pub fn Fn() -> Suite {
 		Unsupported("State::Debug", "Debug", "ReactorDebug")
 	}
 }
+
+use Reactor::Conformance::Suite::Suite;
+
+use super::Unsupported;

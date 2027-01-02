@@ -31,9 +31,6 @@
 //!   counts, not iteration order.
 //! - Each check uses a fresh `OutputChannels::default()` and synthetic ids.
 
-use Reactor::Conformance::Check::Check;
-use Reactor::Conformance::Suite::Suite;
-
 /// Builds the `VSCode::OutputChannels` behavioural suite.
 pub fn Fn() -> Suite {
 	let Family = "VSCode::OutputChannels";
@@ -523,3 +520,6 @@ pub fn Fn() -> Suite {
 		)
 	}
 }
+
+use Reactor::Conformance::Check::Check;
+use Reactor::Conformance::Suite::Suite;

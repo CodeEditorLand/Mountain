@@ -54,16 +54,6 @@
 //! decoration and diagnostics updates saturated the event loop and the HTTP/2
 //! Relay session behind it.
 
-use std::{
-	sync::{Arc, OnceLock},
-	time::Duration,
-};
-
-use Common::IPC::SkyEvent;
-use serde_json::{Value, json};
-use tauri::{AppHandle, Emitter, Runtime};
-use tokio::sync::mpsc::{Sender, channel, error::TrySendError};
-
 /// Pending envelopes accepted before `Submit` refuses and the caller emits
 /// inline.
 pub const Capacity: usize =
@@ -915,4 +905,13 @@ mod Tests {
 	}
 }
 
+use std::{
+	sync::{Arc, OnceLock},
+	time::Duration,
+};
+
+use Common::IPC::SkyEvent;
+use serde_json::{Value, json};
+use tauri::{AppHandle, Emitter, Runtime};
+use tokio::sync::mpsc::{Sender, channel, error::TrySendError};
 use bbtree::unsync::{BBTreeMap, BBTreeSet};

@@ -1,9 +1,5 @@
 //! # LibraryMountain::IPC::ReactorConformance::Test::FilesystemCertifies: every descriptor wire passes real filesystem checks
 
-use Reactor::Conformance::Check::Check;
-use Reactor::Conformance::OracleKind::OracleKind;
-use Reactor::Conformance::Suite::Suite;
-
 #[test]
 fn Fn() {
 	let Filesystem: Suite = crate::IPC::ReactorConformance::Filesystem::Fn();
@@ -243,4 +239,7 @@ fn Fn() {
 	}
 }
 
+use Reactor::Conformance::Check::Check;
+use Reactor::Conformance::OracleKind::OracleKind;
+use Reactor::Conformance::Suite::Suite;
 use bbtree::unsync::BBTreeSet;

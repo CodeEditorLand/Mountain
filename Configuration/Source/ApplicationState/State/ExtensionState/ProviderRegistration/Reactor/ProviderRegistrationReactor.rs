@@ -1,16 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ProviderRegistration::Reactor::ProviderRegistrationReactor: ProviderRegistrationReactor
 
-use std::sync::Arc;
-
-use ::Reactor::Actor::Outbox::Outbox;
-use ::Reactor::Actor::Reactor::Reactor;
-use ::Reactor::Latest::Latest;
-
-use super::{
-	Command::Command,
-	Snapshot::ReactorSnapshotTypeType as SnapshotMap,
-};
-
 /// Typed reactor that solely owns the language provider table.
 ///
 /// The table starts as the snapshot handed over at spawn time. Afterwards this
@@ -86,3 +75,14 @@ impl Reactor for ProviderRegistrationReactor {
 		}
 	}
 }
+
+use std::sync::Arc;
+
+use ::Reactor::Actor::Outbox::Outbox;
+use ::Reactor::Actor::Reactor::Reactor;
+use ::Reactor::Latest::Latest;
+
+use super::{
+	Command::Command,
+	Snapshot::ReactorSnapshotTypeType as SnapshotMap,
+};

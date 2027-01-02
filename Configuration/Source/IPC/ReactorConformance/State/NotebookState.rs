@@ -25,10 +25,6 @@
 //!   rather than the full command vocabulary; they share the same
 //!   `Core::Registry::CoreRegistryRowType` handle type.
 
-use Reactor::Conformance::Suite::Suite;
-
-use super::Unsupported;
-
 /// Builds the `NotebookState` behavioural suite.
 pub fn Fn() -> Suite {
 	#[cfg(feature = "ReactorMainThread")]
@@ -304,3 +300,7 @@ pub fn Fn() -> Suite {
 		)
 	}
 }
+
+use Reactor::Conformance::Suite::Suite;
+
+use super::Unsupported;

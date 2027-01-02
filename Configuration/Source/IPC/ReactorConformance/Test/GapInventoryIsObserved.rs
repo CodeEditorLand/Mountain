@@ -26,8 +26,6 @@
 //!   delegation row. This test asserts the delegated verdicts so a regression
 //!   in a real check is visible through the gap inventory as well.
 
-use Reactor::Conformance::Suite::Suite;
-
 /// Check names and endpoints of the Filesystem gap inventory, in fixed order.
 const FILESYSTEM: [(&str, &str); 7] = [
 	(
@@ -212,3 +210,5 @@ fn Fn() {
 		);
 	}
 }
+
+use Reactor::Conformance::Suite::Suite;

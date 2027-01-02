@@ -36,9 +36,6 @@
 //! - Each check uses a fresh `DebugState::default()` and synthetic ids. No
 //!   debug adapter, DAP message or sidecar is created.
 
-use Reactor::Conformance::Check::Check;
-use Reactor::Conformance::Suite::Suite;
-
 /// Builds the `VSCode::Debug` behavioural suite.
 pub fn Fn() -> Suite {
 	let Family = "VSCode::Debug";
@@ -410,3 +407,6 @@ pub fn Fn() -> Suite {
 		)
 	}
 }
+
+use Reactor::Conformance::Check::Check;
+use Reactor::Conformance::Suite::Suite;

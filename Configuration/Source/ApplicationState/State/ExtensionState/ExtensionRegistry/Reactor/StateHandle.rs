@@ -1,18 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ExtensionRegistry::Reactor::StateHandle: StateHandle
 
-use std::{path::PathBuf, sync::Arc};
-
-use ::Reactor::Actor::ReactorHandle::ReactorHandle;
-use ::Reactor::Actor::Spawn::spawn;
-use ::Reactor::Latest::Latest;
-use tokio::sync::{OnceCell, oneshot};
-
-use super::{
-	RegistrySnapshot::RegistrySnapshot,
-	StateCommand::StateCommand,
-	StateReactor::StateReactor,
-};
-
 /// Bounded capacity of the registry state actor's command mailbox.
 pub(super) const CommandCapacity: usize = 64;
 
@@ -185,6 +172,17 @@ impl StateHandle {
 	}
 }
 
+use std::{path::PathBuf, sync::Arc};
+
+use ::Reactor::Actor::ReactorHandle::ReactorHandle;
+use ::Reactor::Actor::Spawn::spawn;
+use ::Reactor::Latest::Latest;
+use tokio::sync::{OnceCell, oneshot};
 use bbtree::unsync::BBTreeMap;
 
+use super::{
+	RegistrySnapshot::RegistrySnapshot,
+	StateCommand::StateCommand,
+	StateReactor::StateReactor,
+};
 use crate::dev_log;

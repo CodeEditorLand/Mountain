@@ -16,9 +16,6 @@
 //!   execution does not change what the fast path observes (true for all
 //!   read-only cases and for error-only write cases).
 
-use Reactor::Conformance::Check::Check;
-use serde_json::Value;
-
 /// Compares one native handler outcome with the fast-path outcome.
 pub async fn Fn<F, Fut>(
 	Wire: &str,
@@ -52,3 +49,6 @@ where
 		)
 	}
 }
+
+use Reactor::Conformance::Check::Check;
+use serde_json::Value;

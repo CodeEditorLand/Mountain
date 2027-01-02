@@ -15,14 +15,6 @@
 //!
 //! - The claim `Known` column is routing evidence, not schema metadata.
 
-use Reactor::Schema::Mechanism::Mechanism;
-use Reactor::Schema::Plane::Plane;
-
-use super::{
-	super::{Canonical::Canonical, Merge::Unknown_Contract},
-	Support,
-};
-
 #[test]
 fn Generated_Rows_Match_Embedded_Fact() {
 	let Store = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -122,4 +114,11 @@ fn Fn() {
 	assert_eq!(Current.by_mechanism(Mechanism::EffectClaim).count(), New);
 }
 
+use Reactor::Schema::Mechanism::Mechanism;
+use Reactor::Schema::Plane::Plane;
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
+use super::{
+	super::{Canonical::Canonical, Merge::Unknown_Contract},
+	Support,
+};

@@ -26,25 +26,6 @@
 //!   `ReactorCodecs::DescriptorCodec`.
 
 #[cfg(feature = "ReactorDomainCommands")]
-#[cfg(feature = "ReactorDomainCommands")]
-use Reactor::Routing::Kind::Kind;
-use Reactor::Schema::Mechanism::Mechanism;
-use Reactor::Schema::Plane::Plane;
-use Reactor::Schema::ReturnKind::ReturnKind;
-use Reactor::Schema::Signature::Signature;
-
-#[cfg(feature = "ReactorDomainCommands")]
-use crate::IPC::CommandDescriptor::All::Domain as All;
-#[cfg(feature = "ReactorDomainCommands")]
-use super::{
-	super::{
-		Canonical::Canonical,
-		DomainDescriptors::{Arg_Type, Collect, Split_Wire},
-	},
-	Support,
-};
-
-#[cfg(feature = "ReactorDomainCommands")]
 #[test]
 fn Every_Live_Row_Is_Mapped() {
 	let Current = Canonical::Current();
@@ -272,4 +253,22 @@ fn Domain_Descriptors_Are_Absent_Without_Feature() {
 	assert_eq!(Current.summary().events, Support::Expected_Events());
 }
 
+#[cfg(feature = "ReactorDomainCommands")]
+#[cfg(feature = "ReactorDomainCommands")]
+use Reactor::Routing::Kind::Kind;
+use Reactor::Schema::Mechanism::Mechanism;
+use Reactor::Schema::Plane::Plane;
+use Reactor::Schema::ReturnKind::ReturnKind;
+use Reactor::Schema::Signature::Signature;
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
+#[cfg(feature = "ReactorDomainCommands")]
+use crate::IPC::CommandDescriptor::All::Domain as All;
+#[cfg(feature = "ReactorDomainCommands")]
+use super::{
+	super::{
+		Canonical::Canonical,
+		DomainDescriptors::{Arg_Type, Collect, Split_Wire},
+	},
+	Support,
+};

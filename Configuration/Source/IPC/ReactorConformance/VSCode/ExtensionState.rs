@@ -42,9 +42,6 @@
 //! - Each check uses a fresh `ExtensionRegistry::default()` and synthetic
 //!   command/extension ids.
 
-use Reactor::Conformance::Check::Check;
-use Reactor::Conformance::Suite::Suite;
-
 /// Builds the `VSCode::ExtensionState` behavioural suite.
 pub fn Fn() -> Suite {
 	let Family = "VSCode::ExtensionState";
@@ -404,4 +401,6 @@ pub fn Fn() -> Suite {
 	}
 }
 
+use Reactor::Conformance::Check::Check;
+use Reactor::Conformance::Suite::Suite;
 use bbtree::unsync::BBTreeMap;

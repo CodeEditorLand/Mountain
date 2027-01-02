@@ -30,10 +30,6 @@
 //! - Only Windows WebView2 exposes these settings through `with_webview`; macOS
 //!   WKWebView and Linux WebKitGTK get no post-build hardening here.
 
-use tauri::{WebviewWindow, Wry};
-
-use super::DevTools_Allowed;
-
 /// Applies the WebView2 settings that Tauri's window builder does not expose.
 pub fn Fn(Window: &WebviewWindow<Wry>) {
 	#[cfg(target_os = "windows")]
@@ -82,3 +78,7 @@ pub fn Fn(Window: &WebviewWindow<Wry>) {
 		let _ = (Window, DevTools_Allowed::Fn());
 	}
 }
+
+use tauri::{WebviewWindow, Wry};
+
+use super::DevTools_Allowed;

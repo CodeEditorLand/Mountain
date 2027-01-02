@@ -21,19 +21,6 @@
 //! - Manifest metadata only; no reverse dispatch is executed and payload
 //!   shapes/signatures are not parsed.
 
-use Reactor::Routing::Contract::Contract;
-use Reactor::Schema::Mechanism::Mechanism;
-use Reactor::Schema::Plane::Plane;
-
-use crate::Generated_Transport_SurfaceDescriptor;
-use super::{
-	super::{
-		Canonical::Canonical,
-		Reverse::{Contract_Of, Wire_Of},
-	},
-	Support,
-};
-
 #[test]
 fn Fn() {
 	let Current = Canonical::Current();
@@ -174,4 +161,16 @@ fn Fn() {
 	assert_eq!(Reverse_Descriptors, New);
 }
 
+use Reactor::Routing::Contract::Contract;
+use Reactor::Schema::Mechanism::Mechanism;
+use Reactor::Schema::Plane::Plane;
 use bbtree::unsync::BBTreeSet;
+
+use crate::Generated_Transport_SurfaceDescriptor;
+use super::{
+	super::{
+		Canonical::Canonical,
+		Reverse::{Contract_Of, Wire_Of},
+	},
+	Support,
+};

@@ -1,18 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::ReactorMemento::MementoReactor: MementoReactor
 
-use std::{ops::ControlFlow, sync::Arc};
-
-use ::Reactor::Actor::Outbox::Outbox;
-use ::Reactor::Actor::Reactor::Reactor;
-use ::Reactor::Latest::Latest;
-use bbtree::unsync::BBTreeMap;
-use serde_json::Value;
-
-use super::{
-	Command::Command,
-	Snapshot::ReactorMementoSnapshotType as SnapshotMap,
-};
-
 /// Typed reactor that solely owns one memento scope's map.
 ///
 /// The map starts as a copy of the snapshot handed over at spawn time.
@@ -141,3 +128,16 @@ impl Reactor for MementoReactor {
 		}
 	}
 }
+
+use std::{ops::ControlFlow, sync::Arc};
+
+use ::Reactor::Actor::Outbox::Outbox;
+use ::Reactor::Actor::Reactor::Reactor;
+use ::Reactor::Latest::Latest;
+use bbtree::unsync::BBTreeMap;
+use serde_json::Value;
+
+use super::{
+	Command::Command,
+	Snapshot::ReactorMementoSnapshotType as SnapshotMap,
+};

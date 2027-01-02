@@ -27,7 +27,7 @@ pub struct WorkSpaceFolderCommandWorkSpaceFolderPayloadRowType {
 	pub Index: usize,
 }
 
-use serde::{Deserialize, Serialize};
-
 #[cfg(test)]
 mod Test;
+
+use serde::{Deserialize, Serialize};

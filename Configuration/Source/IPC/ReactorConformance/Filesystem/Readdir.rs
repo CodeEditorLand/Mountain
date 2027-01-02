@@ -12,11 +12,6 @@
 //! - Symbolic links are not created because creating them may require elevated
 //!   privileges on Windows.
 
-use Reactor::Conformance::Check::Check;
-use serde_json::json;
-
-use super::{super::Runtime::TempDirectory, Compare};
-
 /// Builds every `file:readdir` differential check.
 pub(super) async fn Cases(Dir: &TempDirectory, Wire: &str) -> Vec<Check> {
 	use crate::IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileReaddirNative::Fn as FileReaddirNative;
@@ -63,3 +58,8 @@ pub(super) async fn Cases(Dir: &TempDirectory, Wire: &str) -> Vec<Check> {
 
 	Checks
 }
+
+use Reactor::Conformance::Check::Check;
+use serde_json::json;
+
+use super::{super::Runtime::TempDirectory, Compare};

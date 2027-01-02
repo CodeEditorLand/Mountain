@@ -30,15 +30,6 @@
 //! - The side of a `DISPATCH` or `GAPS` row is inferred from its shape prefix
 //!   because those generated row structs carry no `Side` field.
 
-use Reactor::Schema::Descriptor::Descriptor;
-use Reactor::Schema::Mechanism::Mechanism;
-use Reactor::Schema::Plane::Plane;
-
-use super::{
-	Merge::{Merge, Unknown_Contract},
-	Provenance::{Provenance as ProvenanceMap, Sources},
-};
-
 /// Register every generated RPC row into `Into` (first id wins) and record
 /// its routing provenance.
 pub fn Collect(
@@ -183,4 +174,12 @@ pub fn Shape_Side(Shape: &str) -> &'static str {
 	}
 }
 
+use Reactor::Schema::Descriptor::Descriptor;
+use Reactor::Schema::Mechanism::Mechanism;
+use Reactor::Schema::Plane::Plane;
 use bbtree::unsync::BBTreeMap;
+
+use super::{
+	Merge::{Merge, Unknown_Contract},
+	Provenance::{Provenance as ProvenanceMap, Sources},
+};

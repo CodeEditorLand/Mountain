@@ -19,11 +19,6 @@
 //! - These helpers re-read the facts; they never call the collector functions
 //!   they check against.
 
-use Reactor::Schema::ReturnKind::ReturnKind;
-use Reactor::Schema::Signature::Signature;
-
-use super::super::Merge::Unknown_Contract;
-
 /// The live typed API projection rows.
 pub fn API_Rows() -> &'static [crate::Generated_Fact_VSCodeAPI::Row] {
 	crate::Generated_Fact_VSCodeAPI::Rows
@@ -310,4 +305,8 @@ pub fn Assert_Unknown_Contract(Contract: Reactor::Routing::Contract::Contract) {
 	assert_eq!(Contract, Unknown_Contract());
 }
 
+use Reactor::Schema::ReturnKind::ReturnKind;
+use Reactor::Schema::Signature::Signature;
 use bbtree::unsync::BBTreeSet;
+
+use super::super::Merge::Unknown_Contract;

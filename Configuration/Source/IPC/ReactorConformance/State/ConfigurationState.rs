@@ -12,10 +12,6 @@
 //! - Expected values encode the documented semantics; the default non-reactor
 //!   path is compiled out under this feature and is not compared in process.
 
-use Reactor::Conformance::Suite::Suite;
-
-use super::Unsupported;
-
 /// Builds the `ConfigurationState` behavioural suite.
 pub fn Fn() -> Suite {
 	#[cfg(feature = "ReactorConfiguration")]
@@ -242,3 +238,7 @@ pub fn Fn() -> Suite {
 		)
 	}
 }
+
+use Reactor::Conformance::Suite::Suite;
+
+use super::Unsupported;

@@ -21,12 +21,6 @@
 //! - `FileWriteNative` spawns a best-effort `$acceptModelSaved` notification;
 //!   the notification is not part of this comparison.
 
-use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
-use Reactor::Conformance::Check::Check;
-use serde_json::{Value, json};
-
-use super::{super::Runtime::TempDirectory, Compare};
-
 /// Metadata keys every write result must carry.
 const Keys: [&str; 4] = ["ctime", "mtime", "size", "type"];
 
@@ -267,3 +261,9 @@ fn Metadata_Problems(
 		}
 	}
 }
+
+use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
+use Reactor::Conformance::Check::Check;
+use serde_json::{Value, json};
+
+use super::{super::Runtime::TempDirectory, Compare};

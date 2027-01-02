@@ -27,17 +27,6 @@
 //!   schema build, so freshness follows the canonical CodegenTransport
 //!   certificate with no persisted copy to drift.
 
-use Common::Notice::SurfaceDescriptor;
-use Reactor::Routing::Contract::Contract;
-use Reactor::Schema::Descriptor::Descriptor;
-use Reactor::Schema::Mechanism::Mechanism;
-use Reactor::Schema::Plane::Plane;
-
-use super::{
-	Merge::Unknown_Contract,
-	Reverse::{Contract_Of, Wire_Of},
-};
-
 /// Project one canonical `SurfaceDescriptor` Container row into its routing
 /// schema descriptor, or `None` for a family outside the routing plane.
 pub fn From_SurfaceDescriptor(Row: &SurfaceDescriptor) -> Option<Descriptor> {
@@ -130,3 +119,14 @@ pub fn Member_Name(Member: &str) -> &str {
 		None => Member,
 	}
 }
+
+use Common::Notice::SurfaceDescriptor;
+use Reactor::Routing::Contract::Contract;
+use Reactor::Schema::Descriptor::Descriptor;
+use Reactor::Schema::Mechanism::Mechanism;
+use Reactor::Schema::Plane::Plane;
+
+use super::{
+	Merge::Unknown_Contract,
+	Reverse::{Contract_Of, Wire_Of},
+};

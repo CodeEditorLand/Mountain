@@ -1,17 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::UIState::Reactor::UIStateReactor: UIStateReactor
 
-use std::sync::Arc;
-
-use ::Reactor::Actor::Outbox::Outbox;
-use ::Reactor::Actor::Reactor::Reactor;
-use ::Reactor::Latest::Latest;
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use serde_json::Value;
-use tokio::sync::oneshot;
-use Common::Error::Common as Error_Common;
-
-use super::Command::Command;
-
 /// Typed reactor that solely owns the pending UI request map.
 ///
 /// Every oneshot sender lives inside this actor after an `Add`; readers only
@@ -84,3 +72,15 @@ impl Reactor for UIStateReactor {
 		}
 	}
 }
+
+use std::sync::Arc;
+
+use ::Reactor::Actor::Outbox::Outbox;
+use ::Reactor::Actor::Reactor::Reactor;
+use ::Reactor::Latest::Latest;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use serde_json::Value;
+use tokio::sync::oneshot;
+use Common::Error::Common as Error_Common;
+
+use super::Command::Command;

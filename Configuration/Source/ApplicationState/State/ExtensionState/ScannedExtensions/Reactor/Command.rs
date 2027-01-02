@@ -1,9 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ScannedExtensions::Reactor::Command: Command
 
-use tokio::sync::oneshot;
-
-use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::ExtensionExtensionDescriptionStateDTO as ExtensionDescriptionStateDTO;
-
 /// Typed commands accepted by the scanned extensions reactor.
 pub enum Command {
 	/// Inserts or replaces the extension stored under `identifier`.
@@ -43,4 +39,7 @@ pub enum Command {
 	},
 }
 
+use tokio::sync::oneshot;
 use bbtree::unsync::BBTreeMap;
+
+use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::ExtensionExtensionDescriptionStateDTO as ExtensionDescriptionStateDTO;

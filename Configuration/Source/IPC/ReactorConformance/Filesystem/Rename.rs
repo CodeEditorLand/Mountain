@@ -11,11 +11,11 @@
 //! - Native `FileRenameNative::Fn` needs an `ApplicationRunTime`; cases encode
 //!   the documented native contract.
 
-use Reactor::Conformance::Check::Check;
-
-use super::{super::Runtime::TempDirectory, Relocate};
-
 /// Builds every `file:rename` detached-path check.
 pub(super) async fn Cases(Dir: &TempDirectory, Wire: &str) -> Vec<Check> {
 	Relocate::Rename_Cases(Dir, Wire, "rename").await
 }
+
+use Reactor::Conformance::Check::Check;
+
+use super::{super::Runtime::TempDirectory, Relocate};

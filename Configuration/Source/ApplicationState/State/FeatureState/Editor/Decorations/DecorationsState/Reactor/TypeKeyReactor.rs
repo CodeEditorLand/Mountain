@@ -1,17 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Decorations::DecorationsState::Reactor::TypeKeyReactor: TypeKeyReactor
 
-use std::sync::Arc;
-
-use ::Reactor::Actor::Outbox::Outbox;
-use ::Reactor::Actor::Reactor::Reactor;
-use ::Reactor::Latest::Latest;
-use bbtree::unsync::BBTreeSet;
-
-use super::{
-	TypeKeyCommand::Command,
-	TypeKeySnapshot::ReactorTypeKeySnapshot as SnapshotSet,
-};
-
 /// Typed reactor that solely owns the set of known decoration type keys.
 ///
 /// The set starts as the snapshot handed over at spawn time. Afterwards this
@@ -68,3 +56,15 @@ impl Reactor for TypeKeyReactor {
 		}
 	}
 }
+
+use std::sync::Arc;
+
+use ::Reactor::Actor::Outbox::Outbox;
+use ::Reactor::Actor::Reactor::Reactor;
+use ::Reactor::Latest::Latest;
+use bbtree::unsync::BBTreeSet;
+
+use super::{
+	TypeKeyCommand::Command,
+	TypeKeySnapshot::ReactorTypeKeySnapshot as SnapshotSet,
+};

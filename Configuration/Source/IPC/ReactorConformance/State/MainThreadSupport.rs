@@ -26,15 +26,6 @@
 //! - The expected values encode the documented reactor semantics; the default
 //!   synchronous mutex/atomic implementation is not compared in process.
 
-use std::sync::Arc;
-
-use serde_json::json;
-
-use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::{
-	IDCounter::CoreIDCounterRow as IDCounter,
-	Registry::CoreRegistryRowType as Registry,
-};
-
 /// Runs the complete registry command vocabulary against one registry handle.
 pub async fn Vocabulary(Registry: &Registry, Label: &str) {
 	assert!(Registry.IsEmpty(), "{Label}: fresh registry must be empty");
@@ -501,3 +492,12 @@ pub async fn ConcurrentCounter(Counter: &IDCounter, Label: &str) {
 
 	assert_eq!(Counter.Peek(), 33, "{Label}: peek after concurrent mints");
 }
+
+use std::sync::Arc;
+
+use serde_json::json;
+
+use crate::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::{
+	IDCounter::CoreIDCounterRow as IDCounter,
+	Registry::CoreRegistryRowType as Registry,
+};

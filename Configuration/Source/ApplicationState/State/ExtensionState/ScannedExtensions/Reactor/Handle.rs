@@ -1,22 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ScannedExtensions::Reactor::Handle: Handle
 
-use std::{
-	borrow::Borrow,
-	ops::{ControlFlow, RangeBounds},
-	sync::Arc,
-};
-
-use ::Reactor::Actor::ReactorHandle::ReactorHandle;
-use ::Reactor::Actor::Spawn::spawn;
-use ::Reactor::Latest::Latest;
-use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
-
-use super::{
-	Command::Command,
-	ScannedExtensionsReactor::ScannedExtensionsReactor,
-	Snapshot::ReactorSnapshotTypeType as SnapshotMap,
-};
-
 /// Bounded capacity of the scanned extensions actor's command mailbox.
 pub(super) const CommandCapacity: usize = 64;
 
@@ -262,8 +245,23 @@ impl Handle {
 	}
 }
 
+use std::{
+	borrow::Borrow,
+	ops::{ControlFlow, RangeBounds},
+	sync::Arc,
+};
+
+use ::Reactor::Actor::ReactorHandle::ReactorHandle;
+use ::Reactor::Actor::Spawn::spawn;
+use ::Reactor::Latest::Latest;
+use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
 use bbtree::unsync::BBTreeMap;
 
+use super::{
+	Command::Command,
+	ScannedExtensionsReactor::ScannedExtensionsReactor,
+	Snapshot::ReactorSnapshotTypeType as SnapshotMap,
+};
 use crate::{
 	ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::ExtensionExtensionDescriptionStateDTO as ExtensionDescriptionStateDTO,
 	dev_log,

@@ -16,10 +16,6 @@
 //! - Persistence uses a fresh temporary directory per run; the on-disk format
 //!   is the unchanged pretty-printed JSON object keyed by memento key.
 
-use Reactor::Conformance::Suite::Suite;
-
-use super::Unsupported;
-
 /// Builds the `Mementos` behavioural suite.
 pub fn Fn() -> Suite {
 	#[cfg(feature = "ReactorMementos")]
@@ -919,4 +915,7 @@ pub fn Fn() -> Suite {
 	}
 }
 
+use Reactor::Conformance::Suite::Suite;
 use bbtree::unsync::BBTreeMap;
+
+use super::Unsupported;

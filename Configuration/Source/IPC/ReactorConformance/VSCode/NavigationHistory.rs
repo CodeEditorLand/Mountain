@@ -23,9 +23,6 @@
 //!   the cited tests do.
 //! - Each check uses a fresh `NavigationHistoryState::default()`.
 
-use Reactor::Conformance::Check::Check;
-use Reactor::Conformance::Suite::Suite;
-
 /// Builds the `VSCode::NavigationHistory` behavioural suite.
 pub fn Fn() -> Suite {
 	let Family = "VSCode::NavigationHistory";
@@ -242,3 +239,6 @@ pub fn Fn() -> Suite {
 		)
 	}
 }
+
+use Reactor::Conformance::Check::Check;
+use Reactor::Conformance::Suite::Suite;

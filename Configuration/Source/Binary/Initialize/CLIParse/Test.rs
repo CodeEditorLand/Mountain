@@ -17,10 +17,6 @@
 //! - Uses a unique directory under the OS temp directory; removes it on
 //!   completion. Does not mutate process environment variables.
 
-use std::path::PathBuf;
-
-use super::{Fn, IsWorkspaceFile};
-
 fn UniqueRoot(Tag: &str) -> PathBuf {
 	let Root = std::env::temp_dir().join(format!(
 		"land-cli-parse-{}-{}",
@@ -161,3 +157,7 @@ fn Recognises_Workspace_File_Only_For_Existing_Files() {
 
 	let _ = std::fs::remove_dir_all(&Root);
 }
+
+use std::path::PathBuf;
+
+use super::{Fn, IsWorkspaceFile};

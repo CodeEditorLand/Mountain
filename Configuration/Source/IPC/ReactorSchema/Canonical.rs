@@ -35,14 +35,6 @@
 //! - A typed `VSCodeAPI` key without a canonical `SurfaceDescriptor` row fails
 //!   canonical compilation closed instead of adding a routing-only endpoint.
 
-use std::sync::OnceLock;
-
-use Reactor::Schema::Descriptor::Descriptor;
-use Reactor::Schema::Schema::Schema;
-use Reactor::Schema::SchemaSummary::SchemaSummary;
-
-use super::Provenance::Provenance as ProvenanceMap;
-
 /// Schema and routing provenance compiled together once per process.
 struct Compiled {
 	/// Canonical descriptors sorted by id.
@@ -117,4 +109,11 @@ impl Canonical {
 	}
 }
 
+use std::sync::OnceLock;
+
+use Reactor::Schema::Descriptor::Descriptor;
+use Reactor::Schema::Schema::Schema;
+use Reactor::Schema::SchemaSummary::SchemaSummary;
 use bbtree::unsync::BBTreeMap;
+
+use super::Provenance::Provenance as ProvenanceMap;

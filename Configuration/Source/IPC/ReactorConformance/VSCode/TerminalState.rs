@@ -36,9 +36,6 @@
 //! - Each check uses a fresh `TerminalState::default()` and synthetic ids. No
 //!   auto-reply rules or revived-id mappings are exercised.
 
-use Reactor::Conformance::Check::Check;
-use Reactor::Conformance::Suite::Suite;
-
 /// Builds the `VSCode::TerminalState` behavioural suite.
 pub fn Fn() -> Suite {
 	let Family = "VSCode::TerminalState";
@@ -318,3 +315,6 @@ pub fn Fn() -> Suite {
 		)
 	}
 }
+
+use Reactor::Conformance::Check::Check;
+use Reactor::Conformance::Suite::Suite;

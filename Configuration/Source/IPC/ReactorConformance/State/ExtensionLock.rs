@@ -15,10 +15,6 @@
 //!   acquired lock is released before the check ends.
 //! - Timing bounds are generous (one second) to avoid flakiness on slow CI.
 
-use Reactor::Conformance::Suite::Suite;
-
-use super::Unsupported;
-
 /// Builds the `ExtensionLock` behavioural suite.
 pub fn Fn() -> Suite {
 	#[cfg(feature = "ReactorExtensionLock")]
@@ -205,3 +201,7 @@ pub fn Fn() -> Suite {
 		)
 	}
 }
+
+use Reactor::Conformance::Suite::Suite;
+
+use super::Unsupported;

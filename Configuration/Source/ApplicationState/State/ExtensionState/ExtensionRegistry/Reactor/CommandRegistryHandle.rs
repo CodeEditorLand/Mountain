@@ -1,24 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ExtensionRegistry::Reactor::CommandRegistryHandle: CommandRegistryHandle
 
-use std::{
-	borrow::Borrow,
-	ops::{ControlFlow, RangeBounds},
-	sync::Arc,
-};
-
-use ::Reactor::Actor::ReactorHandle::ReactorHandle;
-use ::Reactor::Actor::Spawn::spawn;
-use ::Reactor::Latest::Latest;
-use bbtree::BBTreeMap;
-use tauri::Wry;
-use tokio::sync::{OnceCell, oneshot};
-
-use super::{
-	CommandRegistryCommand::CommandRegistryCommand,
-	CommandRegistryReactor::CommandRegistryReactor,
-};
-use crate::Environment::CommandProvider::Types::CommandHandler::TypesCommandHandler as CommandHandler;
-
 /// Bounded capacity of the command registry actor's command mailbox.
 pub(super) const CommandCapacity: usize = 64;
 
@@ -202,4 +183,22 @@ impl CommandRegistryHandle {
 	}
 }
 
+use std::{
+	borrow::Borrow,
+	ops::{ControlFlow, RangeBounds},
+	sync::Arc,
+};
+
+use ::Reactor::Actor::ReactorHandle::ReactorHandle;
+use ::Reactor::Actor::Spawn::spawn;
+use ::Reactor::Latest::Latest;
+use bbtree::BBTreeMap;
+use tauri::Wry;
+use tokio::sync::{OnceCell, oneshot};
+
+use super::{
+	CommandRegistryCommand::CommandRegistryCommand,
+	CommandRegistryReactor::CommandRegistryReactor,
+};
+use crate::Environment::CommandProvider::Types::CommandHandler::TypesCommandHandler as CommandHandler;
 use crate::dev_log;

@@ -1,9 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ExtensionRegistry::Reactor::StateCommand: StateCommand
 
-use std::path::PathBuf;
-
-use tokio::sync::oneshot;
-
 /// Typed commands accepted by the registry state reactor.
 pub enum StateCommand {
 	/// Replaces the whole extension scan-path vector.
@@ -58,4 +54,7 @@ pub enum StateCommand {
 	},
 }
 
+use std::path::PathBuf;
+
+use tokio::sync::oneshot;
 use bbtree::unsync::BBTreeMap;

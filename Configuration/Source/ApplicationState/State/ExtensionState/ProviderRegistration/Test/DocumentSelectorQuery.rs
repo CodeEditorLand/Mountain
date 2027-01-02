@@ -61,14 +61,6 @@ fn Fn() {
 	);
 }
 
-use Common::LanguageFeature::DTO::ProviderType;
-use serde_json::{Value, json};
-
-use crate::ApplicationState::{
-	DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
-	State::ExtensionState::ProviderRegistration::ExtensionStateProviderRegistrationRow as ProviderRegistration,
-};
-
 fn Provider(Handle: u32, Selector: Value) -> ProviderRegistrationDTO {
 	ProviderRegistrationDTO {
 		ExtensionIdentifier: json!("ext.one"),
@@ -88,3 +80,11 @@ fn Provider(Handle: u32, Selector: Value) -> ProviderRegistrationDTO {
 fn Handles(Providers: &[ProviderRegistrationDTO]) -> Vec<u32> {
 	Providers.iter().map(|Provider| Provider.Handle).collect()
 }
+
+use Common::LanguageFeature::DTO::ProviderType;
+use serde_json::{Value, json};
+
+use crate::ApplicationState::{
+	DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO,
+	State::ExtensionState::ProviderRegistration::ExtensionStateProviderRegistrationRow as ProviderRegistration,
+};

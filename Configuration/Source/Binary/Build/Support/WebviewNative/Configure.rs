@@ -15,10 +15,6 @@
 //! - `browser_accelerator_keys` and `general_autofill_enabled` are honoured
 //!   only by Wry on Windows; macOS and Linux ignore them.
 
-use tauri::{Manager, Runtime, WebviewWindowBuilder};
-
-use super::DevTools_Allowed;
-
 /// Returns the builder with native browser accelerators and zoom hotkeys off.
 pub fn Fn<'a, R: Runtime, M: Manager<R>>(
 	Builder: WebviewWindowBuilder<'a, R, M>,
@@ -29,3 +25,7 @@ pub fn Fn<'a, R: Runtime, M: Manager<R>>(
 		.general_autofill_enabled(false)
 		.devtools(DevTools_Allowed::Fn())
 }
+
+use tauri::{Manager, Runtime, WebviewWindowBuilder};
+
+use super::DevTools_Allowed;

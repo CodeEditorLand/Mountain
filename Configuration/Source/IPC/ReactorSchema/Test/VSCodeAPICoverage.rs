@@ -13,14 +13,6 @@
 //!
 //! - Metadata assertions only.
 
-use Reactor::Routing::Contract::Contract;
-use Reactor::Schema::Mechanism::Mechanism;
-use Reactor::Schema::Plane::Plane;
-use Reactor::Schema::ReturnKind::ReturnKind;
-use Reactor::Schema::Signature::Signature;
-
-use super::{super::Canonical::Canonical, Support};
-
 #[test]
 fn Fn() {
 	let Current = Canonical::Current();
@@ -145,3 +137,11 @@ fn Fn() {
 		Summary.total - Summary.with_signature
 	);
 }
+
+use Reactor::Routing::Contract::Contract;
+use Reactor::Schema::Mechanism::Mechanism;
+use Reactor::Schema::Plane::Plane;
+use Reactor::Schema::ReturnKind::ReturnKind;
+use Reactor::Schema::Signature::Signature;
+
+use super::{super::Canonical::Canonical, Support};

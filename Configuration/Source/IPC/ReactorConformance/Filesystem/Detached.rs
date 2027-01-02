@@ -19,9 +19,6 @@
 //!   encoded in each case (success value, resulting filesystem state, and
 //!   exact/prefix error strings), not a live native invocation.
 
-use Reactor::Conformance::Check::Check;
-use serde_json::Value;
-
 /// Invokes the detached fast path for `Wire`.
 pub(super) async fn Try(
 	Wire: &str,
@@ -79,6 +76,9 @@ pub(super) fn Expect_Error(
 		},
 	}
 }
+
+use Reactor::Conformance::Check::Check;
+use serde_json::Value;
 
 /// Requires `Some(Err(message))` starting with `Prefix`.
 pub(super) fn Expect_Error_Prefix(

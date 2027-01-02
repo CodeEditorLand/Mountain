@@ -35,12 +35,6 @@
 //!   coarse success/error outcomes, not every metadata field; full wire-shape
 //!   parity belongs to `FileSystem::Differential`.
 
-use Reactor::Conformance::Check::Check;
-use Reactor::Conformance::Suite::Suite;
-use serde_json::json;
-
-use super::Check::{Fn as Verify, Windows_Only};
-
 /// Builds the `VSCode::FileSystem` behavioural suite.
 pub fn Fn() -> Suite {
 	let Family = "VSCode::FileSystem";
@@ -1591,3 +1585,9 @@ fn Service_Checks() -> Vec<Check> {
 		"ReactorCommands not compiled: no file-service wires are available to exercise",
 	)]
 }
+
+use Reactor::Conformance::Check::Check;
+use Reactor::Conformance::Suite::Suite;
+use serde_json::json;
+
+use super::Check::{Fn as Verify, Windows_Only};

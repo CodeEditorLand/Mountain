@@ -1,7 +1,5 @@
 //! # LibraryMountain::IPC::ReactorConformance::Test::RuntimeTemps: temp fixtures are absolute, unique and removed on drop
 
-use crate::IPC::ReactorConformance::Runtime::{Run, TempDirectory};
-
 #[test]
 fn Fn() {
 	let Dir = TempDirectory::Fn("cleanup");
@@ -74,3 +72,5 @@ fn Fn() {
 
 	assert!(!B_Path.exists());
 }
+
+use crate::IPC::ReactorConformance::Runtime::{Run, TempDirectory};

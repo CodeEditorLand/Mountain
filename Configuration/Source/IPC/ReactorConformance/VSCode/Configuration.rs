@@ -30,28 +30,6 @@
 //!   each entry to the real check in this suite, and is excluded from the
 //!   report.
 
-use Reactor::Conformance::Check::Check;
-use Reactor::Conformance::Suite::Suite;
-use serde_json::{Map, Value, json};
-
-use crate::Environment::{
-	ConfigurationProvider::Runtime::{
-		ModelOf as ConfigurationModelOf,
-		OverrideIdentifiers,
-	},
-	Workspace::ConfigurationProvider::Loading::{
-		Language::{LanguageIdentifiersFor, LanguageValueFor},
-		Merge::{
-			MergeChanges,
-			MergeSettingsTrees,
-			MergeValues,
-			NormalizeSettingsTree,
-			RemoveDottedValue,
-		},
-	},
-};
-use super::Check::Fn as Verify;
-
 /// Converts a JSON object value into a `serde_json::Map` for the map-taking
 /// helpers.
 fn Object(Value_: Value) -> Map<String, Value> {
@@ -615,3 +593,25 @@ pub fn Fn() -> Suite {
 
 	Suite::new("VSCode::Configuration", Family, Checks)
 }
+
+use Reactor::Conformance::Check::Check;
+use Reactor::Conformance::Suite::Suite;
+use serde_json::{Map, Value, json};
+
+use crate::Environment::{
+	ConfigurationProvider::Runtime::{
+		ModelOf as ConfigurationModelOf,
+		OverrideIdentifiers,
+	},
+	Workspace::ConfigurationProvider::Loading::{
+		Language::{LanguageIdentifiersFor, LanguageValueFor},
+		Merge::{
+			MergeChanges,
+			MergeSettingsTrees,
+			MergeValues,
+			NormalizeSettingsTree,
+			RemoveDottedValue,
+		},
+	},
+};
+use super::Check::Fn as Verify;

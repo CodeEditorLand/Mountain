@@ -1,8 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::ReactorMemento::Command: Command
 
-use serde_json::Value;
-use tokio::sync::oneshot;
-
 /// Typed commands accepted by one memento scope's reactor.
 pub enum Command {
 	/// Reads the value stored under `key`.
@@ -62,4 +59,6 @@ pub enum Command {
 	},
 }
 
+use serde_json::Value;
+use tokio::sync::oneshot;
 use bbtree::unsync::BBTreeMap;

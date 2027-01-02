@@ -30,9 +30,6 @@
 //! - A new divergence needs a new real oracle check first, then a mapping row
 //!   here; the inventory intentionally has no hand-written assertions.
 
-use Reactor::Conformance::Check::Check;
-use Reactor::Conformance::Suite::Suite;
-
 /// Re-emit the verdict of one real oracle check under a gap-inventory name.
 fn From_Real(
 	Real: &Suite,
@@ -276,3 +273,6 @@ fn Storage_Gaps() -> Suite {
 		],
 	)
 }
+
+use Reactor::Conformance::Check::Check;
+use Reactor::Conformance::Suite::Suite;

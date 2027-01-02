@@ -256,9 +256,9 @@ fn LoadWorkspace(
 	}
 }
 
+#[cfg(test)]
+mod Test;
+
 use std::path::{Path, PathBuf};
 
 use crate::Environment::Workspace::WorkspaceProvider::ParseWorkspaceFile;
-
-#[cfg(test)]
-mod Test;

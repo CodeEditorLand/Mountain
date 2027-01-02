@@ -1,16 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ExtensionRegistry::Reactor::CommandRegistryReactor: CommandRegistryReactor
 
-use std::{ops::ControlFlow, sync::Arc};
-
-use ::Reactor::Actor::Outbox::Outbox;
-use ::Reactor::Actor::Reactor::Reactor;
-use ::Reactor::Latest::Latest;
-use bbtree::BBTreeMap;
-use tauri::Wry;
-
-use super::CommandRegistryCommand::CommandRegistryCommand;
-use crate::Environment::CommandProvider::Types::CommandHandler::TypesCommandHandler as CommandHandler;
-
 /// Typed reactor that solely owns the command map.
 ///
 /// `CommandHandler<Wry>` is `Clone`, so instead of mutating a shared map in
@@ -100,3 +89,14 @@ impl Reactor for CommandRegistryReactor {
 		}
 	}
 }
+
+use std::{ops::ControlFlow, sync::Arc};
+
+use ::Reactor::Actor::Outbox::Outbox;
+use ::Reactor::Actor::Reactor::Reactor;
+use ::Reactor::Latest::Latest;
+use bbtree::BBTreeMap;
+use tauri::Wry;
+
+use super::CommandRegistryCommand::CommandRegistryCommand;
+use crate::Environment::CommandProvider::Types::CommandHandler::TypesCommandHandler as CommandHandler;

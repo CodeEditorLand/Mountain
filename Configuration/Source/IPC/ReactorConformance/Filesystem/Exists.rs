@@ -12,11 +12,6 @@
 //! - I/O-error propagation (permission denied and similar) is not forced
 //!   because it is platform- and privilege-dependent.
 
-use Reactor::Conformance::Check::Check;
-use serde_json::json;
-
-use super::{super::Runtime::TempDirectory, Compare};
-
 /// Builds every `file:exists` differential check.
 pub(super) async fn Cases(Dir: &TempDirectory, Wire: &str) -> Vec<Check> {
 	use crate::IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileExistsNative::Fn as FileExistsNative;
@@ -89,3 +84,8 @@ pub(super) async fn Cases(Dir: &TempDirectory, Wire: &str) -> Vec<Check> {
 
 	Checks
 }
+
+use Reactor::Conformance::Check::Check;
+use serde_json::json;
+
+use super::{super::Runtime::TempDirectory, Compare};

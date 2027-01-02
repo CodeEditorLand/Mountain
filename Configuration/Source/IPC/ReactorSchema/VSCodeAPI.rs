@@ -28,13 +28,6 @@
 //! - Mutability is not inferred from the method name, so non-event rows keep
 //!   the conservative request contract.
 
-use Reactor::Routing::Contract::Contract;
-use Reactor::Schema::Descriptor::Descriptor;
-use Reactor::Schema::Mechanism::Mechanism;
-use Reactor::Schema::Plane::Plane;
-use Reactor::Schema::ReturnKind::ReturnKind;
-use Reactor::Schema::Signature::Signature;
-
 /// Enrich the canonical descriptors with typed API signatures. Returns an error
 /// naming every typed key that has no canonical descriptor; no API-only
 /// descriptor is inserted.
@@ -123,4 +116,10 @@ pub fn Split_Key(Key: &str) -> (String, String) {
 	)
 }
 
+use Reactor::Routing::Contract::Contract;
+use Reactor::Schema::Descriptor::Descriptor;
+use Reactor::Schema::Mechanism::Mechanism;
+use Reactor::Schema::Plane::Plane;
+use Reactor::Schema::ReturnKind::ReturnKind;
+use Reactor::Schema::Signature::Signature;
 use bbtree::unsync::BBTreeMap;

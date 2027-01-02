@@ -1,9 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ProviderRegistration::Reactor::Command: Command
 
-use tokio::sync::oneshot;
-
-use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO;
-
 /// Typed commands accepted by the provider registration reactor.
 pub enum Command {
 	/// Inserts or replaces the provider stored under `handle`.
@@ -33,3 +29,7 @@ pub enum Command {
 		reply: oneshot::Sender<usize>,
 	},
 }
+
+use tokio::sync::oneshot;
+
+use crate::ApplicationState::DTO::Extension::ProviderRegistrationDTO::ExtensionProviderRegistrationDTO as ProviderRegistrationDTO;

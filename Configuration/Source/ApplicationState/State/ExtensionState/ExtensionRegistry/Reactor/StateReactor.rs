@@ -1,13 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ExtensionRegistry::Reactor::StateReactor: StateReactor
 
-use std::{path::PathBuf, sync::Arc};
-
-use ::Reactor::Actor::Outbox::Outbox;
-use ::Reactor::Actor::Reactor::Reactor;
-use ::Reactor::Latest::Latest;
-
-use super::{RegistrySnapshot::RegistrySnapshot, StateCommand::StateCommand};
-
 /// Typed reactor that solely owns scan paths, enabled proposed APIs and the
 /// provider-handle counter.
 ///
@@ -134,4 +126,11 @@ impl Reactor for StateReactor {
 	}
 }
 
+use std::{path::PathBuf, sync::Arc};
+
+use ::Reactor::Actor::Outbox::Outbox;
+use ::Reactor::Actor::Reactor::Reactor;
+use ::Reactor::Latest::Latest;
 use bbtree::unsync::BBTreeMap;
+
+use super::{RegistrySnapshot::RegistrySnapshot, StateCommand::StateCommand};

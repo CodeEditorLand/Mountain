@@ -15,21 +15,6 @@
 //!
 //! - Synthesized metadata only; no command handler is invoked.
 
-use Reactor::Routing::Contract::Contract;
-use Reactor::Schema::Mechanism::Mechanism;
-use Reactor::Schema::Plane::Plane;
-use Reactor::Schema::ReturnKind::ReturnKind;
-use Reactor::Schema::Signature::Signature;
-
-use crate::IPC::CommandDescriptor::All::File as All;
-use super::{
-	super::{
-		Canonical::Canonical,
-		Descriptors::{Arg_Type, Contract_Of, Split_Wire},
-	},
-	Support,
-};
-
 #[test]
 fn Fn() {
 	let Current = Canonical::Current();
@@ -157,4 +142,18 @@ fn Fn() {
 	);
 }
 
+use Reactor::Routing::Contract::Contract;
+use Reactor::Schema::Mechanism::Mechanism;
+use Reactor::Schema::Plane::Plane;
+use Reactor::Schema::ReturnKind::ReturnKind;
+use Reactor::Schema::Signature::Signature;
 use bbtree::unsync::BBTreeSet;
+
+use crate::IPC::CommandDescriptor::All::File as All;
+use super::{
+	super::{
+		Canonical::Canonical,
+		Descriptors::{Arg_Type, Contract_Of, Split_Wire},
+	},
+	Support,
+};

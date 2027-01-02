@@ -1,8 +1,5 @@
 //! # LibraryMountain::IPC::ReactorConformance::Test::StateCertifies: state-reactor behavioural suites certify their endpoints
 
-use Reactor::Conformance::OracleKind::OracleKind;
-use Reactor::Conformance::Suite::Suite;
-
 #[test]
 fn Fn() {
 	let Families = crate::IPC::ReactorConformance::State::Families();
@@ -195,4 +192,6 @@ fn Fn() {
 	}
 }
 
+use Reactor::Conformance::OracleKind::OracleKind;
+use Reactor::Conformance::Suite::Suite;
 use bbtree::unsync::BBTreeSet;

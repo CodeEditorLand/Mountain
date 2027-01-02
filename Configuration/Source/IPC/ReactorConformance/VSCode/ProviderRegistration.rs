@@ -45,9 +45,6 @@
 //!   check uses a fresh `ProviderRegistration::default()` and synthetic handles
 //!   and extension ids.
 
-use Reactor::Conformance::Check::Check;
-use Reactor::Conformance::Suite::Suite;
-
 /// Builds the `VSCode::ProviderRegistration` behavioural suite.
 pub fn Fn() -> Suite {
 	let Family = "VSCode::ProviderRegistration";
@@ -661,3 +658,6 @@ pub fn Fn() -> Suite {
 		)
 	}
 }
+
+use Reactor::Conformance::Check::Check;
+use Reactor::Conformance::Suite::Suite;
