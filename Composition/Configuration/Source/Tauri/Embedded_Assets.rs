@@ -44,8 +44,10 @@
 //!
 //! ## Limits
 //!
-//! - Expected destinations mirror `Materialize_Static_Application_At`'s source
-//!   list; a new copy source added there must be added to `Expected_Set` too.
+//! - Expected destinations are derived by `Expected_Set` from the shared
+//!   `Materialize_Static_Application_At::Sources` plan, which reads
+//!   `Common::Bundle::ResourceTable::Collect::Frontend_Sources`; no separate
+//!   hand copy-source or Expected_Set path list exists.
 //! - A required embedded destination absent from the tree is a warning, not an
 //!   error: the producer (Sky/Rest/Worker build) owns its presence, and
 //!   non-workbench hosts legitimately omit it. The requirement list itself is
