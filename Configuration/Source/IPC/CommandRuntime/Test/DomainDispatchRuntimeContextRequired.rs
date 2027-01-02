@@ -86,11 +86,13 @@ fn Fn() {
 				| Wire::Local_PTY::Dispose::Const
 				| Wire::Local_PTY::Shutdown::Const => vec![json!(1)],
 
-				Wire::Working_Copy::Is_Dirty::Const | Wire::Working_Copy::Set_Dirty::Const => {
+				Wire::Working_Copy::Is_Dirty::Const
+				| Wire::Working_Copy::Set_Dirty::Const => {
 					vec![json!("file:///tmp/land/a.rs")]
 				},
 
-				Wire::Commands::Execute::Const | Wire::Commands::Execute_Command::Const => {
+				Wire::Commands::Execute::Const
+				| Wire::Commands::Execute_Command::Const => {
 					vec![json!("workbench.action.reloadWindow")]
 				},
 
@@ -100,13 +102,16 @@ fn Fn() {
 					vec![json!("land.test"), json!("ctrl+k")]
 				},
 
-				Wire::Keybinding::Remove::Const | Wire::Keybinding::Lookup::Const => {
+				Wire::Keybinding::Remove::Const
+				| Wire::Keybinding::Lookup::Const => {
 					vec![json!("land.test")]
 				},
 
 				Wire::Keybinding::Resolve::Const => vec![json!("ctrl+k")],
 
-				Wire::Decorations::Clear::Const => vec![json!("file:///tmp/land/a.rs")],
+				Wire::Decorations::Clear::Const => {
+					vec![json!("file:///tmp/land/a.rs")]
+				},
 
 				Wire::Decorations::Get_Many::Const => {
 					vec![json!(["file:///tmp/land/a.rs"])]
@@ -127,7 +132,9 @@ fn Fn() {
 					vec![json!({ "match":"x", "answer":"y" })]
 				},
 
-				Wire::Local_PTY::Refresh_Property::Const => vec![json!(1), json!(0)],
+				Wire::Local_PTY::Refresh_Property::Const => {
+					vec![json!(1), json!(0)]
+				},
 
 				_ => Vec::new(),
 			}

@@ -47,8 +47,7 @@ export default async () => {
 			.map((e) => e.id)
 			.filter(Boolean);
 		const partCounts = {};
-		for (const id of partIDs)
-			partCounts[id] = (partCounts[id] || 0) + 1;
+		for (const id of partIDs) partCounts[id] = (partCounts[id] || 0) + 1;
 		const observerRecords = Array.isArray(
 			globalThis.__landSmokeDuplicateIDRecords,
 		)
@@ -93,8 +92,7 @@ export default async () => {
 			);
 	}
 	for (const [id, count] of Object.entries(snap.partCounts || {})) {
-		if (count > 1)
-			problems.push(`workbenchPartDuplicate:${id}=${count}`);
+		if (count > 1) problems.push(`workbenchPartDuplicate:${id}=${count}`);
 	}
 	return {
 		dependsOn: [

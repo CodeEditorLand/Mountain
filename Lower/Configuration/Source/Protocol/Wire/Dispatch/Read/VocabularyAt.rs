@@ -38,9 +38,7 @@ fn Walk(Root: &Path, At: &Path, Map: &mut BBTreeMap<String, String>) {
 
 		let Segments: Vec<String> = Stem
 			.components()
-			.filter_map(|Each| {
-				Each.as_os_str().to_str().map(str::to_string)
-			})
+			.filter_map(|Each| Each.as_os_str().to_str().map(str::to_string))
 			.collect();
 
 		if Segments.len() < 2 || Segments[0] != "IPC" {

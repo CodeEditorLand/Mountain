@@ -86,8 +86,7 @@ export default async () => {
 				: null,
 			candidates,
 			chatSimpleFindWidgets: chatSimple,
-			rootSelector:
-				".editor-group-container .monaco-editor .find-widget",
+			rootSelector: ".editor-group-container .monaco-editor .find-widget",
 			visible: candidates.some((c) => c.visible),
 		};
 	});

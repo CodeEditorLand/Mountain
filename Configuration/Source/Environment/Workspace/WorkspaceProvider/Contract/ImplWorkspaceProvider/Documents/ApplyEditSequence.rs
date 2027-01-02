@@ -13,8 +13,7 @@ pub(crate) async fn Fn(
 	for Step in Steps {
 		if !Environment
 			.ApplyWorkSpaceEdit({
-				let Eliminated: RuntimeDTO =
-					serde_json::from_value(Step.Edit)?;
+				let Eliminated: RuntimeDTO = serde_json::from_value(Step.Edit)?;
 
 				Eliminated
 			})

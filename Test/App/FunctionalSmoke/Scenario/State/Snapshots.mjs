@@ -47,8 +47,7 @@ export default async () => {
 			dto: dto.ok
 				? {
 						configuration: dto.json.configuration,
-						extension_descriptions:
-							dto.json.extension_descriptions,
+						extension_descriptions: dto.json.extension_descriptions,
 						open_documents: Object.keys(
 							dto.json.open_documents || {},
 						),
@@ -83,13 +82,11 @@ export default async () => {
 			workspace: workspace.ok
 				? {
 						active_document: workspace.json.active_document,
-						configuration_path:
-							workspace.json.configuration_path,
+						configuration_path: workspace.json.configuration_path,
 						folder_count: workspace.json.folder_count,
 						folders: workspace.json.folders,
 						identifier: workspace.json.identifier,
-						open_document_count:
-							workspace.json.open_document_count,
+						open_document_count: workspace.json.open_document_count,
 						open_documents: workspace.json.open_documents,
 						trusted: workspace.json.trusted,
 						workspace_configuration_keys: Object.keys(

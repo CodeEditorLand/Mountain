@@ -74,11 +74,10 @@ impl super::super::Struct {
 	}
 }
 
-use ::Reactor::{
-	Actor::Outbox,
-	Outcome as Operation_Outcome,
-};
+use ::Reactor::{Actor::Outbox, Outcome as Operation_Outcome};
 
-use crate::Tauri::Asset_Proactor::Protocol::Event::Enum as Event;
-use crate::Tauri::Asset_Proactor::Session::Task_Result::Enum as Task_Result;
-use crate::Tauri::Asset_Proactor::Vocabulary::Record_Kind::Enum as Record_Kind;
+use crate::Tauri::Asset_Proactor::{
+	Protocol::Event::Enum as Event,
+	Session::Task_Result::Enum as Task_Result,
+	Vocabulary::Record_Kind::Enum as Record_Kind,
+};

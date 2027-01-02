@@ -93,13 +93,11 @@ pub(crate) async fn Fn(
 			);
 		}
 
-		if !IncludeMap.as_object().map(|Map| Map.is_empty()).unwrap_or(true)
-		{
+		if !IncludeMap.as_object().map(|Map| Map.is_empty()).unwrap_or(true) {
 			Object.insert("includePattern".to_string(), IncludeMap);
 		}
 
-		if !ExcludeMap.as_object().map(|Map| Map.is_empty()).unwrap_or(true)
-		{
+		if !ExcludeMap.as_object().map(|Map| Map.is_empty()).unwrap_or(true) {
 			Object.insert("excludePattern".to_string(), ExcludeMap);
 		}
 	}
@@ -122,9 +120,7 @@ pub(crate) async fn Fn(
 	.await;
 
 	match Outcome {
-		Ok(_) => {
-			Ok(TextSearchMatches(SettleSearchInvocation(Session).await))
-		},
+		Ok(_) => Ok(TextSearchMatches(SettleSearchInvocation(Session).await)),
 
 		Err(Error) => {
 			Err(Error_Common::ErrorCommon::IPCError {

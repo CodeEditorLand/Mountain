@@ -2,10 +2,7 @@
 pub fn Fn() {
 	let Descriptors = crate::IPC::CommandDescriptor::All::Domain::Fn();
 
-	assert!(
-		!Descriptors.is_empty(),
-		"the descriptor table must not be empty"
-	);
+	assert!(!Descriptors.is_empty(), "the descriptor table must not be empty");
 
 	for Descriptor in Descriptors {
 		let DescriptorWire = Descriptor.wire;
@@ -31,10 +28,7 @@ pub fn Fn() {
 		);
 
 		assert!(
-			Applies::Fn(
-				DescriptorWire,
-				EveryOtherFamilyToNode::Fn(Family)
-			),
+			Applies::Fn(DescriptorWire, EveryOtherFamilyToNode::Fn(Family)),
 			"{DescriptorWire} ({Family:?}) ignores every tier except its own"
 		);
 
@@ -46,10 +40,7 @@ pub fn Fn() {
 	}
 }
 
-use super::super::super::DomainFastPath::{
-	Applies,
-	FamilyTier,
-	FamilyTierOf,
+use super::super::{
+	super::DomainFastPath::{Applies, FamilyTier, FamilyTierOf},
+	Support::{EveryOtherFamilyToNode, Native, OnlyFamilyToNode},
 };
-
-use super::super::Support::{EveryOtherFamilyToNode, Native, OnlyFamilyToNode};

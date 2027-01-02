@@ -63,11 +63,7 @@ export default async () => {
 	const st = await editorState();
 	const disk = fs.readFileSync(readme, "utf8");
 	const viewText = await cdp.evalFn(() =>
-		[
-			...document.querySelectorAll(
-				".editor-group-container .view-lines",
-			),
-		]
+		[...document.querySelectorAll(".editor-group-container .view-lines")]
 			.map((e) => e.textContent)
 			.join("")
 			.replace(/\u00a0/g, " ")

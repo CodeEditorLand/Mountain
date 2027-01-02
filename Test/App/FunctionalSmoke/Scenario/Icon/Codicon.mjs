@@ -10,9 +10,7 @@ import repl from "../../Connection/ReplInstance.mjs";
 export default async () => {
 	const ic = await repl.snap("icons", 15000);
 	if (!ic.ok)
-		throw new Error(
-			"icons snapshot failed: " + JSON.stringify(ic.error),
-		);
+		throw new Error("icons snapshot failed: " + JSON.stringify(ic.error));
 	const i = ic.json;
 	const faces = (i.font?.faces || []).filter((f) =>
 		/codicon/i.test(f.family || ""),
@@ -40,9 +38,7 @@ export default async () => {
 					faceRules: [],
 					glyph: null,
 					links: [
-						...document.querySelectorAll(
-							'link[rel="stylesheet"]',
-						),
+						...document.querySelectorAll('link[rel="stylesheet"]'),
 					]
 						.map((l) => l.href)
 						.filter((h) => /codicon/i.test(h)),
@@ -71,15 +67,11 @@ export default async () => {
 						for (const rule of [...s.cssRules]) {
 							if (
 								rule.constructor &&
-								rule.constructor.name ===
-									"CSSFontFaceRule" &&
+								rule.constructor.name === "CSSFontFaceRule" &&
 								/codicon/i.test(rule.cssText || "")
 							) {
 								out.faceRules.push({
-									cssText: String(rule.cssText).slice(
-										0,
-										300,
-									),
+									cssText: String(rule.cssText).slice(0, 300),
 									href: s.href || null,
 								});
 								const m =
@@ -145,10 +137,7 @@ export default async () => {
 					).href;
 				out.cssURL =
 					linkCSS ||
-					out.ttfURL.replace(
-						/codicon\.ttf(\?.*)?$/i,
-						"codicon.css",
-					);
+					out.ttfURL.replace(/codicon\.ttf(\?.*)?$/i, "codicon.css");
 				async function probe(url) {
 					try {
 						const res = await Promise.race([

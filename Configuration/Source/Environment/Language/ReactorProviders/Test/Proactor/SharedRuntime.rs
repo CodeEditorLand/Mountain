@@ -4,7 +4,6 @@
 /// runtime and delivers through its proactor.
 #[test]
 fn Fn() {
-
 	let first = Runtime::Shared();
 
 	assert!(std::ptr::eq(first, Runtime::Shared()));
@@ -15,16 +14,18 @@ fn Fn() {
 		assert_eq!(
 			first
 				.Invoke(
-					KindInvocation::Fn(ProviderType::DTOProviderType::Hover, "$provideHover"),
-
+					KindInvocation::Fn(
+						ProviderType::DTOProviderType::Hover,
+						"$provideHover"
+					),
 					ImmediateInvoker::Fn(json!({ "shared":true })),
 				)
 				.await,
-
 			Outcome::Delivered(json!({ "shared":true }))
 		);
 
-		Eventually::Fn(|| first.Metrics().delivered.Value() > delivered_before).await;
+		Eventually::Fn(|| first.Metrics().delivered.Value() > delivered_before)
+			.await;
 
 		assert!(first.Metrics().delivered.Value() > delivered_before);
 	});
@@ -33,13 +34,7 @@ fn Fn() {
 use Common::LanguageFeature::DTO::ProviderType;
 use serde_json::json;
 
-use crate::Environment::Language::ReactorProviders::Proactor::{
-	Outcome::Outcome,
-	Runtime::Runtime,
-	Shared,
-};
-use crate::Environment::Language::ReactorProviders::Test::Support::{
-	Eventually,
-	ImmediateInvoker,
-	KindInvocation,
+use crate::Environment::Language::ReactorProviders::{
+	Proactor::{Outcome::Outcome, Runtime::Runtime, Shared},
+	Test::Support::{Eventually, ImmediateInvoker, KindInvocation},
 };

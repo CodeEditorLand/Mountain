@@ -19,8 +19,7 @@
 
 /// Follows nvm's `alias/default` chain and resolves the final target against
 /// the installed version directory names.
-pub(super) fn Fn(NvmDirectory:&Path, Installed:&[String]) -> Option<String> {
-
+pub(super) fn Fn(NvmDirectory: &Path, Installed: &[String]) -> Option<String> {
 	let mut Current = ReadAlias::Fn(NvmDirectory, "default")?;
 
 	for _ in 0..8 {
@@ -48,16 +47,13 @@ mod Tests {
 
 	use super::Fn;
 
-	fn TempNvmDirectory(Tag:&str) -> PathBuf {
+	fn TempNvmDirectory(Tag: &str) -> PathBuf {
 		let Unique = Hosted::Time::Now_Nanos::Fn();
 
 		let Directory = std::env::temp_dir().join(format!(
 			"mountain-trynvm-{}-{}-{}",
-
 			std::process::id(),
-
 			Tag,
-
 			Unique
 		));
 
@@ -68,7 +64,7 @@ mod Tests {
 		Directory
 	}
 
-	fn WriteAlias(NvmDirectory:&Path, Name:&str, Value:&str) {
+	fn WriteAlias(NvmDirectory: &Path, Name: &str, Value: &str) {
 		std::fs::write(NvmDirectory.join("alias").join(Name), Value)
 			.expect("alias write");
 	}
@@ -79,28 +75,20 @@ mod Tests {
 	fn DefaultAliasResolvesVersionAndFollowsAliasChain() {
 		let Root = TempNvmDirectory("default");
 
-		let Installed:Vec<String> =
+		let Installed: Vec<String> =
 			vec!["v18.19.0".to_string(), "v20.11.0".to_string()];
 
 		assert_eq!(Fn(&Root, &Installed), None);
 
 		WriteAlias(&Root, "default", "v18.19.0\n");
 
-		assert_eq!(
-			Fn(&Root, &Installed),
-
-			Some("v18.19.0".to_string())
-		);
+		assert_eq!(Fn(&Root, &Installed), Some("v18.19.0".to_string()));
 
 		WriteAlias(&Root, "default", "lts-iron");
 
 		WriteAlias(&Root, "lts-iron", "v20.11.0");
 
-		assert_eq!(
-			Fn(&Root, &Installed),
-
-			Some("v20.11.0".to_string())
-		);
+		assert_eq!(Fn(&Root, &Installed), Some("v20.11.0".to_string()));
 
 		WriteAlias(&Root, "default", "../escape");
 

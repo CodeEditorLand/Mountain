@@ -39,8 +39,7 @@ export default async () => {
 	);
 	const p = r.value || {};
 	const hasRealOutputText =
-		typeof p.output?.text === "string" &&
-		p.output.text.trim().length > 0;
+		typeof p.output?.text === "string" && p.output.text.trim().length > 0;
 	if (!wasVisible) {
 		try {
 			await repl.ui("workbench.action.closePanel", undefined, 8000);

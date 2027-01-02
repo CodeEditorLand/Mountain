@@ -50,12 +50,13 @@ pub fn Fn() {
 	));
 }
 
-use super::super::super::DomainFastPath::{
-	Applies,
-	FamilyStaysNative,
-	FamilyTier,
-	FamilyTierOf,
-	Tier,
+use super::super::{
+	super::DomainFastPath::{
+		Applies,
+		FamilyStaysNative,
+		FamilyTier,
+		FamilyTierOf,
+		Tier,
+	},
+	Support::Native,
 };
-
-use super::super::Support::Native;

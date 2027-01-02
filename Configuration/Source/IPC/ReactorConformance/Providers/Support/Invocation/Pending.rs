@@ -13,12 +13,8 @@
 
 /// Pending invoker that signals `Started`, flags its drop and never
 /// settles.
-pub fn Fn(
-	Dropped: Arc<AtomicBool>,
-
-	Started: Arc<Semaphore>,
-) -> Invoker {
-	Arc::new(move |_invocation:Invocation| -> InvokerFuture {
+pub fn Fn(Dropped: Arc<AtomicBool>, Started: Arc<Semaphore>) -> Invoker {
+	Arc::new(move |_invocation: Invocation| -> InvokerFuture {
 		let Dropped = Dropped.clone();
 
 		let Started = Started.clone();
@@ -33,20 +29,15 @@ pub fn Fn(
 	})
 }
 
-use std::sync::{
-	Arc,
-	atomic::AtomicBool,
-};
+use std::sync::{Arc, atomic::AtomicBool};
 
 use serde_json::Value;
 use tokio::sync::Semaphore;
 
-use crate::Environment::Language::ReactorProviders::Proactor::{
-	Invocation::{
-		Invocation,
-		Invoker,
-		InvokerFuture,
+use crate::{
+	Environment::Language::ReactorProviders::Proactor::{
+		Invocation::{Invocation, Invoker, InvokerFuture},
+		Outcome::ProviderError,
 	},
-	Outcome::ProviderError,
+	IPC::ReactorConformance::Providers::Support::DropFlag,
 };
-use crate::IPC::ReactorConformance::Providers::Support::DropFlag;

@@ -29,7 +29,8 @@
 //! ## Limits
 //!
 //! - No handler is executed for `Native`; the fallback only returns `None`.
-//! - The alias target is never re-dispatched through `MountainIPCInvoke::Fn::Fn`.
+//! - The alias target is never re-dispatched through
+//!   `MountainIPCInvoke::Fn::Fn`.
 //! - Delegate failures return structured errors and are recorded as gaps; only
 //!   notifications that cannot be sent because the ext-host is disconnected
 //!   receive a fast `Discard::Ack` null acknowledgement.

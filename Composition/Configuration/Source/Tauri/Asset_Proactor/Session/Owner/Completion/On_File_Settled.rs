@@ -170,19 +170,17 @@ impl super::super::Struct {
 
 use std::path::PathBuf;
 
-use ::Reactor::{
-	Actor::Outbox,
-	Outcome as Operation_Outcome,
-	RequestKey,
-};
+use ::Reactor::{Actor::Outbox, Outcome as Operation_Outcome, RequestKey};
 
-use crate::Tauri::Asset_Proactor::Outcome::{
-	File_Record::File_Record_From::Fn as File_Record_From,
-	Record::Struct as Record,
-};
-use crate::Tauri::Asset_Proactor::Protocol::Event::Enum as Event;
-use crate::Tauri::Asset_Proactor::Session::Task_Result::Enum as Task_Result;
-use crate::Tauri::Asset_Proactor::Vocabulary::{
-	File_Outcome_Kind::Enum as File_Outcome_Kind,
-	Record_Kind::Enum as Record_Kind,
+use crate::Tauri::Asset_Proactor::{
+	Outcome::{
+		File_Record::File_Record_From::Fn as File_Record_From,
+		Record::Struct as Record,
+	},
+	Protocol::Event::Enum as Event,
+	Session::Task_Result::Enum as Task_Result,
+	Vocabulary::{
+		File_Outcome_Kind::Enum as File_Outcome_Kind,
+		Record_Kind::Enum as Record_Kind,
+	},
 };

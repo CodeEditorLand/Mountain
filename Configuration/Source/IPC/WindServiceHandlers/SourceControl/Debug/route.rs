@@ -35,7 +35,9 @@ pub(crate) async fn Fn(
 				.or_else(|| Arguments.get(1).cloned())
 				.or_else(|| {
 					let LooksLikeConfig = Payload.get("type").is_some()
+
 						|| Payload.get("request").is_some()
+
 						|| Payload.get("name").is_some();
 
 					LooksLikeConfig.then(|| Payload.clone())
@@ -282,6 +284,7 @@ pub(crate) async fn Fn(
 
 			let Some(Handle) =
 				super::PayloadHandle::Fn(&Arguments, "handle", 1)
+
 			else {
 				return Some(Err(
 					"debug.registerDebugConfigurationProvider: missing handle"
@@ -310,6 +313,7 @@ pub(crate) async fn Fn(
 		"debug.unregisterDebugConfigurationProvider" => {
 			let Some(Handle) =
 				super::PayloadHandle::Fn(&Arguments, "handle", 0)
+
 			else {
 				return Some(Err(
 					"debug.unregisterDebugConfigurationProvider: missing \
@@ -347,6 +351,7 @@ pub(crate) async fn Fn(
 
 			let Some(Handle) =
 				super::PayloadHandle::Fn(&Arguments, "handle", 1)
+
 			else {
 				return Some(Err(
 					"debug.registerDebugAdapterDescriptorFactory: missing \
@@ -376,6 +381,7 @@ pub(crate) async fn Fn(
 		"debug.unregisterDebugAdapterDescriptorFactory" => {
 			let Some(Handle) =
 				super::PayloadHandle::Fn(&Arguments, "handle", 0)
+
 			else {
 				return Some(Err(
 					"debug.unregisterDebugAdapterDescriptorFactory: missing \
@@ -413,6 +419,7 @@ pub(crate) async fn Fn(
 
 			let Some(Handle) =
 				super::PayloadHandle::Fn(&Arguments, "handle", 1)
+
 			else {
 				return Some(Err(
 					"debug.registerDebugAdapterTrackerFactory: missing \
@@ -442,6 +449,7 @@ pub(crate) async fn Fn(
 		"debug.unregisterDebugAdapterTrackerFactory" => {
 			let Some(Handle) =
 				super::PayloadHandle::Fn(&Arguments, "handle", 0)
+
 			else {
 				return Some(Err(
 					"debug.unregisterDebugAdapterTrackerFactory: missing \
@@ -461,12 +469,15 @@ pub(crate) async fn Fn(
 				if Key
 					.rsplit_once(':')
 					.and_then(|(_, Tail)| Tail.parse::<u32>().ok())
+
 					== Some(Handle)
+
 				{
 					// swallow-policy: justified: MainThreadWrite Remove returns
 					// the removed factory; not a failure
 					let _ = crate::MainThreadWrite!(
 						State.DebugTrackerFactories,
+
 						Remove(&Key)
 					);
 				}

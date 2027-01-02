@@ -8,8 +8,7 @@ pub(crate) async fn Fn(
 ) -> Result<Value, Error_Common::ErrorCommon> {
 	let State = &Environment.ApplicationState.Feature.MainThread.Services;
 
-	let ID =
-		format!("tunnel-{}", crate::MainThreadNext!(State.NextTunnelID));
+	let ID = format!("tunnel-{}", crate::MainThreadNext!(State.NextTunnelID));
 
 	let mut Descriptor = match Options.clone() {
 		Value::Object(Object) => Value::Object(Object),

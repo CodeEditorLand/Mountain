@@ -72,10 +72,9 @@ async fn Fn() {
 use tokio::sync::oneshot;
 
 use super::Fixture::Fn as Fixture;
-use crate::Tauri::Asset_Proactor::Entry::Start::Fn as Start;
-use crate::Tauri::Asset_Proactor::Protocol::Command::Enum as Command;
-use crate::Tauri::Asset_Proactor::View::Options::Struct as Options;
-use crate::Tauri::Asset_Proactor::Vocabulary::{
-Mode::Enum as Mode,
-Record_Kind::Enum as Record_Kind,
+use crate::Tauri::Asset_Proactor::{
+	Entry::Start::Fn as Start,
+	Protocol::Command::Enum as Command,
+	View::Options::Struct as Options,
+	Vocabulary::{Mode::Enum as Mode, Record_Kind::Enum as Record_Kind},
 };

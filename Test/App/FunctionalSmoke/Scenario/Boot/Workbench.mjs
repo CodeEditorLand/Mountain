@@ -10,9 +10,9 @@ export default async () => {
 	if (!cdp) throw new Error("CDP unavailable");
 	const d = await cdp.evalFn(() => ({
 		href: location.href,
-		parts: [
-			...document.querySelectorAll(".monaco-workbench .part"),
-		].map((e) => e.id),
+		parts: [...document.querySelectorAll(".monaco-workbench .part")].map(
+			(e) => e.id,
+		),
 		readyState: document.readyState,
 		title: document.title,
 		workbench: !!document.querySelector(".monaco-workbench"),

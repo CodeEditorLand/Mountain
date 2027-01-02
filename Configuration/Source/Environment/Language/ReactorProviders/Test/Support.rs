@@ -3,7 +3,8 @@
 //! ## Contract
 //!
 //! - Leaves build provider invocations, the immediate fake invoker, the bounded
-//! - condition poll, the broadcast completion-event await and the drop flag guard
+//! - condition poll, the broadcast completion-event await and the drop flag
+//!   guard
 //! - shared by the catalog, protocol and proactor tests.
 //!
 //! ## Limits

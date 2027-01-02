@@ -35,8 +35,7 @@ export default async () => {
 			count: ex.json.count,
 			extensionIcons: (ex.json.extension_icons || []).length,
 			missingBuiltinIDs,
-			registeredCommandsCount: (ex.json.registered_commands || [])
-				.length,
+			registeredCommandsCount: (ex.json.registered_commands || []).length,
 			scanPaths: scan,
 			scannedIDs: ids.length,
 		},

@@ -11,7 +11,8 @@ pub(crate) async fn Fn(
 	SideCarIdentifier: String,
 ) -> Result<(), Error_Common::ErrorCommon> {
 	crate::MainThreadWrite!(
-		Environment.ApplicationState
+		Environment
+			.ApplicationState
 			.Feature
 			.MainThread
 			.Services

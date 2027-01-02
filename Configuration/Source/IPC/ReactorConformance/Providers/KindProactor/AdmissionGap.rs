@@ -11,9 +11,9 @@
 //! - `MissingProvider` is `Err` and `ReportMissingProvider` returns a
 //!   `MissingProvider` gap; eventually metrics gaps reach 6 and ledger total
 //!   and gaps reach 6 with zero delivered, failed, fallbacks, overloaded and
-//!   submitted operations; `Into_Result()` never turns a failure, gap,
-//!   timeout or cancellation into success, and `as_str` labels
-//!   `Delivered`, `TimedOut` and `Cancelled`.
+//!   submitted operations; `Into_Result()` never turns a failure, gap, timeout
+//!   or cancellation into success, and `as_str` labels `Delivered`, `TimedOut`
+//!   and `Cancelled`.
 //!
 //! ## Limits
 //!
@@ -25,37 +25,31 @@ pub fn Fn(Endpoint: &str, Family: &str) -> Conformance_Check {
 		Shared_Run(async {
 			let Calls = Arc::new(AtomicUsize::new(0));
 
-			let Counting:Invoker = {
+			let Counting: Invoker = {
 				let Calls = Calls.clone();
 
-				Arc::new(
-					move |_invocation:Invocation| -> InvokerFuture {
-						let Calls = Calls.clone();
+				Arc::new(move |_invocation: Invocation| -> InvokerFuture {
+					let Calls = Calls.clone();
 
-						Box::pin(async move {
-							Calls.fetch_add(1, Ordering::SeqCst);
+					Box::pin(async move {
+						Calls.fetch_add(1, Ordering::SeqCst);
 
-							Ok(json!("delegated"))
-						})
-					},
-				)
+						Ok(json!("delegated"))
+					})
+				})
 			};
 
 			let Unavailable = Runtime::New(
-				Configuration::default()
-					.With_Fallback(Fallback::Unavailable),
+				Configuration::default().With_Fallback(Fallback::Unavailable),
 			);
 
 			let Empty_Method =
 				Kind_Invocation::Fn(ProviderType::DTOProviderType::Hover, "");
 
 			assert_eq!(
-				Unavailable
-					.Invoke(Empty_Method, Counting.clone())
-					.await,
+				Unavailable.Invoke(Empty_Method, Counting.clone()).await,
 				Outcome::Gap(ProviderGap::InvalidRequest {
-					reason:"empty invocation method"
-						.to_string(),
+					reason: "empty invocation method".to_string(),
 				})
 			);
 
@@ -67,15 +61,13 @@ pub fn Fn(Endpoint: &str, Family: &str) -> Conformance_Check {
 			Missing_Sidecar.sidecar = String::new();
 
 			assert_eq!(
-				Unavailable
-					.Invoke(Missing_Sidecar, Counting.clone())
-					.await,
+				Unavailable.Invoke(Missing_Sidecar, Counting.clone()).await,
 				Outcome::Gap(ProviderGap::MissingExtHost {
-					kind:"Hover".to_string(),
+					kind: "Hover".to_string(),
 
-					method:"$provideHover".to_string(),
+					method: "$provideHover".to_string(),
 
-					sidecar:String::new(),
+					sidecar: String::new(),
 				})
 			);
 
@@ -85,13 +77,11 @@ pub fn Fn(Endpoint: &str, Family: &str) -> Conformance_Check {
 			);
 
 			assert_eq!(
-				Unavailable
-					.Invoke(Unknown_Method, Counting.clone())
-					.await,
+				Unavailable.Invoke(Unknown_Method, Counting.clone()).await,
 				Outcome::Gap(ProviderGap::UnknownInvocation {
-					kind:"Hover".to_string(),
+					kind: "Hover".to_string(),
 
-					method:"$provideNotHover".to_string(),
+					method: "$provideNotHover".to_string(),
 				})
 			);
 
@@ -100,9 +90,8 @@ pub fn Fn(Endpoint: &str, Family: &str) -> Conformance_Check {
 				"$provideInlineEdit",
 			);
 
-			let Unsupported_Outcome = Unavailable
-				.Invoke(Unsupported_Kind, Counting.clone())
-				.await;
+			let Unsupported_Outcome =
+				Unavailable.Invoke(Unsupported_Kind, Counting.clone()).await;
 
 			assert!(matches!(
 				Unsupported_Outcome,
@@ -132,7 +121,7 @@ pub fn Fn(Endpoint: &str, Family: &str) -> Conformance_Check {
 					ProviderType::DTOProviderType::Hover
 				),
 				Outcome::Gap(ProviderGap::MissingProvider {
-					kind:"Hover".to_string(),
+					kind: "Hover".to_string(),
 				})
 			);
 
@@ -177,7 +166,7 @@ pub fn Fn(Endpoint: &str, Family: &str) -> Conformance_Check {
 
 			assert!(
 				Outcome::Failed(ProviderError::Forward {
-					description:"downstream".to_string(),
+					description: "downstream".to_string(),
 				})
 				.Into_Result()
 				.is_err()
@@ -185,29 +174,19 @@ pub fn Fn(Endpoint: &str, Family: &str) -> Conformance_Check {
 
 			assert!(
 				Outcome::Degraded(ProviderError::Transient {
-					description:"transient".to_string(),
+					description: "transient".to_string(),
 				})
 				.Into_Result()
 				.is_err()
 			);
 
-			assert!(
-				Outcome::Gap(ProviderGap::Closed)
-					.Into_Result()
-					.is_err()
-			);
+			assert!(Outcome::Gap(ProviderGap::Closed).Into_Result().is_err());
 
-			assert_eq!(
-				Outcome::Delivered(json!(null)).as_str(),
-				"Delivered"
-			);
+			assert_eq!(Outcome::Delivered(json!(null)).as_str(), "Delivered");
 
 			assert_eq!(Outcome::TimedOut.as_str(), "TimedOut");
 
-			assert_eq!(
-				Outcome::Cancelled.as_str(),
-				"Cancelled"
-			);
+			assert_eq!(Outcome::Cancelled.as_str(), "Cancelled");
 		});
 	})
 }
@@ -218,27 +197,19 @@ use std::sync::{
 };
 
 use Common::LanguageFeature::DTO::ProviderType;
-use Reactor::Capability::Fallback;
-use Reactor::Conformance::Check as Conformance_Check;
+use Reactor::{Capability::Fallback, Conformance::Check as Conformance_Check};
 use serde_json::json;
 
-use crate::Environment::Language::ReactorProviders::Proactor::{
-	Config::Configuration,
-	Invocation::{
-		Invocation,
-		Invoker,
-		InvokerFuture,
+use crate::{
+	Environment::Language::ReactorProviders::Proactor::{
+		Config::Configuration,
+		Invocation::{Invocation, Invoker, InvokerFuture},
+		Outcome::{Outcome, ProviderError, ProviderGap},
+		Runtime::Runtime,
 	},
-	Outcome::{
-		Outcome,
-		ProviderError,
-		ProviderGap,
+	IPC::ReactorConformance::{
+		Providers::Support::{Eventually, Invocation::Kind as Kind_Invocation},
+		Runtime::Run as Shared_Run,
+		State::Check::Fn as Verify,
 	},
-	Runtime::Runtime,
 };
-use crate::IPC::ReactorConformance::Providers::Support::{
-	Eventually,
-	Invocation::Kind as Kind_Invocation,
-};
-use crate::IPC::ReactorConformance::Runtime::Run as Shared_Run;
-use crate::IPC::ReactorConformance::State::Check::Fn as Verify;

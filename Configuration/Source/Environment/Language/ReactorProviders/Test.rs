@@ -9,15 +9,15 @@
 //!   provider/ext-host structured fallback versus legacy delegation, retry
 //!   degradation and metrics.
 //! - Every test runs on the one shared Tokio runtime
-//!   (`ReactorProviders::Proactor::Shared::Get()`), never a per-test
-//!   runtime; each proactor runtime is created inside that shared runtime.
+//!   (`ReactorProviders::Proactor::Shared::Get()`), never a per-test runtime;
+//!   each proactor runtime is created inside that shared runtime.
 //!
 //! ## Limits
 //!
 //! - Tests use fake invokers only; no sidecar, Vine connection or Tauri
 //!   application is started.
-//! - The process-wide `Proactor::Runtime::Runtime::Shared()` test is
-//!   monotonic on its cumulative counters.
+//! - The process-wide `Proactor::Runtime::Runtime::Shared()` test is monotonic
+//!   on its cumulative counters.
 //!
 //! ## Hierarchy
 //!

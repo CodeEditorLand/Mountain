@@ -12,7 +12,8 @@
 //! - Tests use fake invokers only; no sidecar, Vine connection or Tauri
 //! - application is started.
 //! - Every test runs on the one shared Tokio runtime
-//! - (`ReactorProviders::Proactor::Shared::Get()`); the process-wide runtime test
+//! - (`ReactorProviders::Proactor::Shared::Get()`); the process-wide runtime
+//!   test
 //! - is monotonic on its cumulative counters.
 
 pub mod CancellationByKey;

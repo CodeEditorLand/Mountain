@@ -39,8 +39,10 @@ pub(crate) async fn Fn(
 
 	FollowSymlinks: bool,
 ) -> Result<Vec<Url>, Error_Common::ErrorCommon> {
+
 	dev_log!(
 		"workspaces",
+
 		"[WorkspaceProvider] FindFilesInWorkSpace called"
 	);
 
@@ -50,6 +52,7 @@ pub(crate) async fn Fn(
 		_ => {
 			dev_log!(
 				"workspaces",
+
 				"[FindFilesInWorkSpace] empty include pattern → []"
 			);
 
@@ -69,8 +72,11 @@ pub(crate) async fn Fn(
 	// `Path.strip_prefix(...)`.
 	dev_log!(
 		"workspaces",
+
 		"[FindFilesInWorkSpace] include={} dto_shape={}",
+
 		IncludePattern,
+
 		if IncludePatternDTO.is_string() {
 			"string"
 		} else if IncludePatternDTO.is_object() {
@@ -143,6 +149,7 @@ pub(crate) async fn Fn(
 			let BasePath = PathBuf::from(Base);
 
 			if BasePath.exists()
+
 				|| Folders.iter().any(|F| {
 					BasePath.starts_with(F) || F.starts_with(&BasePath)
 				}) {
@@ -158,6 +165,7 @@ pub(crate) async fn Fn(
 	if WalkRoots.is_empty() {
 		dev_log!(
 			"workspaces",
+
 			"[FindFilesInWorkSpace] no workspace folders → []"
 		);
 
@@ -190,7 +198,9 @@ pub(crate) async fn Fn(
 		Some(Cached) => {
 			dev_log!(
 				"workspaces",
+
 				"[FindFilesInWorkSpace] cache hit → {} match(es)",
+
 				Cached.len()
 			);
 
@@ -227,6 +237,7 @@ pub(crate) async fn Fn(
 						None => {
 							let _ = Guard.insert(
 								CacheKey.clone(),
+
 								LeaderNotify.clone(),
 							);
 
@@ -250,6 +261,7 @@ pub(crate) async fn Fn(
 		SingleFlightRole::Follower(WaitNotify) => {
 			dev_log!(
 				"workspaces",
+
 				"[FindFilesInWorkSpace] singleflight wait - leader walk \
 				 in progress for include={}",
 				IncludePattern
@@ -338,6 +350,7 @@ pub(crate) async fn Fn(
 					.lock()
 					.unwrap_or_else(Hosted::Poison::Recover::Fn)
 					.len()
+
 					>= Cap
 				{
 					return ignore::WalkState::Quit;
@@ -345,12 +358,16 @@ pub(crate) async fn Fn(
 
 				let Entry = M!(Take_Ok_Or(
 					EntryResult,
+
 					E,
+
 					_,
+
 					return ignore::WalkState::Continue
 				));
 
 				if !Entry.file_type().map(|T| T.is_file()).unwrap_or(false)
+
 				{
 					return ignore::WalkState::Continue;
 				}
@@ -380,8 +397,11 @@ pub(crate) async fn Fn(
 					Ok(FileURL) => {
 						let mut Guard = M!(Take_Ok_Or(
 							ResultsArc.lock(),
+
 							G,
+
 							_,
+
 							return ignore::WalkState::Quit
 						));
 
@@ -425,11 +445,15 @@ pub(crate) async fn Fn(
 
 	dev_log!(
 		"workspaces",
+
 		"[FindFilesInWorkSpace] returned {} match(es) include={} \
 		 exclude={:?} roots={}",
 		Final.len(),
+
 		IncludePattern,
+
 		ExcludePattern,
+
 		CacheKey.Folders.len()
 	);
 

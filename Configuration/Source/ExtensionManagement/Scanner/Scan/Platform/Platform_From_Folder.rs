@@ -11,7 +11,9 @@ pub(in crate::ExtensionManagement::Scanner) fn Fn(
 
 	Hosted::ExtensionCompatibility::TargetPlatform::Target_Platform_From_Folder::Fn(
 		FolderName,
+
 		&Identifier,
+
 		&Description.Version,
 	)
 }

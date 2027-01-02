@@ -16,9 +16,10 @@
 //! - `Tunnels` groups `OpenTunnel` and `GetTunnels`.
 //! - `Trust` groups `IsWorkSpaceTrusted`, `RequestWorkSpaceTrust` and
 //!   `IsResourceTrusted`.
-//! - `WorkspaceProviderTrait` owns the `Workspace::Provider::WorkspaceProviderTrait`
-//!   implementation for `MountainEnvironment`; each method delegates to one
-//!   nameless `Fn` leaf in the category that owns the method.
+//! - `WorkspaceProviderTrait` owns the
+//!   `Workspace::Provider::WorkspaceProviderTrait` implementation for
+//!   `MountainEnvironment`; each method delegates to one nameless `Fn` leaf in
+//!   the category that owns the method.
 //!
 //! The category modules are declared here and the trait implementation lives in
 //! `WorkspaceProviderTrait`; the path `ImplWorkspaceProvider` remains the entry

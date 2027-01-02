@@ -15,7 +15,10 @@ fn Fn() {
 				Wire::Configuration::On_Did_Change::Const,
 				&[]
 			),
-			Dispatch::Try::Fn::<Slice::Domain>(Wire::Storage::Close::Const, &[]),
+			Dispatch::Try::Fn::<Slice::Domain>(
+				Wire::Storage::Close::Const,
+				&[]
+			),
 			Dispatch::Try::Fn::<Slice::Domain>(
 				Wire::Search::On_Did_Change_Result::Const,
 				&[]

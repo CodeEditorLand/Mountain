@@ -10,4 +10,3 @@ impl super::Enum {
 		}
 	}
 }
-

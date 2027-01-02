@@ -8,273 +8,296 @@
 /// Returns `FileSystemNotFound` when the Grove binary is missing and
 /// `IPCError` when the Grove process cannot be spawned.
 pub(crate) async fn Fn(
-    ApplicationHandle: tauri::AppHandle,
+	ApplicationHandle: tauri::AppHandle,
 
-    Environment: std::sync::Arc<crate::Environment::MountainEnvironment::MountainEnvironment>,
+	Environment: std::sync::Arc<
+		crate::Environment::MountainEnvironment::MountainEnvironment,
+	>,
 ) -> Result<(), crate::Environment::Common::Error::Common::ErrorCommon> {
-    crate::Hosted::Platform::Process::Ownership::Install_Exit_Hook::Fn();
+	crate::Hosted::Platform::Process::Ownership::Install_Exit_Hook::Fn();
 
-    let GroveBinary = super::super::ResolveGroveBinary::Fn(&ApplicationHandle);
+	let GroveBinary = super::super::ResolveGroveBinary::Fn(&ApplicationHandle);
 
-    // Release the previous extension-host session scope before spawning the
-    // next generation: file-system providers, reserved subscriptions,
-    // shared-storage watches, sync keys and ext-host terminal ownership. The
-    // same phase action is ordered by `RunTime::Lifecycle`.
-    super::super::super::Lifecycle::ReleaseSessionScope::Fn();
+	// Release the previous extension-host session scope before spawning the
+	// next generation: file-system providers, reserved subscriptions,
+	// shared-storage watches, sync keys and ext-host terminal ownership. The
+	// same phase action is ordered by `RunTime::Lifecycle`.
+	super::super::super::Lifecycle::ReleaseSessionScope::Fn();
 
-    // A fresh extension host owns no language providers or provider handles
-    // yet: drop the dead host's provider registrations and handle counter
-    // before spawning.
+	// A fresh extension host owns no language providers or provider handles
+	// yet: drop the dead host's provider registrations and handle counter
+	// before spawning.
 
-    #[cfg(not(feature = "ReactorExtensionState"))]
-    let _ = Environment.ApplicationState.Extension.ProviderRegistration.Clear();
+	#[cfg(not(feature = "ReactorExtensionState"))]
+	let _ = Environment.ApplicationState.Extension.ProviderRegistration.Clear();
 
-    #[cfg(feature = "ReactorExtensionState")]
-    let _ = Environment
-        .ApplicationState
-        .Extension
-        .ProviderRegistration
-        .Clear()
-        .await;
+	#[cfg(feature = "ReactorExtensionState")]
+	let _ = Environment
+		.ApplicationState
+		.Extension
+		.ProviderRegistration
+		.Clear()
+		.await;
 
-    #[cfg(not(feature = "ReactorRegistry"))]
-    Environment.ApplicationState.Extension.Registry.ResetProviderHandle();
+	#[cfg(not(feature = "ReactorRegistry"))]
+	Environment.ApplicationState.Extension.Registry.ResetProviderHandle();
 
-    #[cfg(feature = "ReactorRegistry")]
-    Environment.ApplicationState.Extension.Registry.ResetProviderHandle().await;
+	#[cfg(feature = "ReactorRegistry")]
+	Environment.ApplicationState.Extension.Registry.ResetProviderHandle().await;
 
-    crate::dev_log!(
-        "grove",
-        "[GroveManagement] Cleared extension file-system provider registry for fresh Grove"
-    );
+	crate::dev_log!(
+		"grove",
+		"[GroveManagement] Cleared extension file-system provider registry for fresh Grove"
+	);
 
-    crate::dev_log!(
-        "grove",
-        "[GroveManagement] Cleared reserved subscription registry for fresh Grove"
-    );
+	crate::dev_log!(
+		"grove",
+		"[GroveManagement] Cleared reserved subscription registry for fresh Grove"
+	);
 
-    // Get extension scan paths
-    let ScanPaths = Environment.ApplicationState.Extension.Registry.GetExtensionScanPaths();
+	// Get extension scan paths
+	let ScanPaths =
+		Environment.ApplicationState.Extension.Registry.GetExtensionScanPaths();
 
-    let mut GroveEnvironment = super::super::BuildGroveEnvironment::Fn(&ApplicationHandle, &ScanPaths);
+	let mut GroveEnvironment =
+		super::super::BuildGroveEnvironment::Fn(&ApplicationHandle, &ScanPaths);
 
-    // Add the Grove binary path to environment
-    GroveEnvironment.insert(
-        "LAND_GROVE_BINARY".to_string(),
-        GroveBinary.Path.to_string_lossy().to_string(),
-    );
+	// Add the Grove binary path to environment
+	GroveEnvironment.insert(
+		"LAND_GROVE_BINARY".to_string(),
+		GroveBinary.Path.to_string_lossy().to_string(),
+	);
 
-    // Grove binary args: run in Host mode with gRPC
-    let mut Command = crate::Hosted::Process::Specification::New(&GroveBinary.Path);
+	// Grove binary args: run in Host mode with gRPC
+	let mut Command =
+		crate::Hosted::Process::Specification::New(&GroveBinary.Path);
 
-    Command.Arguments = vec![
+	Command.Arguments = vec![
         crate::ProcessManagement::GroveManagement::Contract::GroveHostVerb.to_string(),
+
         "--ListenAddress".to_string(),
+
         crate::ProcessManagement::GroveManagement::Contract::GroveListenAddress.to_string(),
+
         "--gRPCAddress".to_string(),
+
         format!(
             "http://127.0.0.1:{}",
+
             crate::ProcessManagement::GroveManagement::Contract::MountainGRPCPort
         ),
+
         "--Transport".to_string(),
+
         "grpc".to_string(),
+
         "--Wasi".to_string(),
+
         "--MemoryLimitMb".to_string(),
+
         "512".to_string(),
+
         "--MaxExecutionTimeMs".to_string(),
+
         "30000".to_string(),
     ];
 
-    Command.ClearEnvironment = true;
+	Command.ClearEnvironment = true;
 
-    Command.Environment = GroveEnvironment.into_iter().collect();
+	Command.Environment = GroveEnvironment.into_iter().collect();
 
-    // Piped but idle stdin
-    Command.Stdin = crate::Hosted::Process::Stdin::Piped;
+	// Piped but idle stdin
+	Command.Stdin = crate::Hosted::Process::Stdin::Piped;
 
-    Command.KillGrace = std::time::Duration::from_millis(500);
+	Command.KillGrace = std::time::Duration::from_millis(500);
 
-    // Sweep stale Grove processes holding the gRPC port before spawning
-    super::super::SweepStaleGrove::Fn(
-        crate::ProcessManagement::GroveManagement::Contract::GrovegRPCPort,
-        &GroveBinary.Path,
-        &GroveBinary.Path,
-    );
+	// Sweep stale Grove processes holding the gRPC port before spawning
+	super::super::SweepStaleGrove::Fn(
+		crate::ProcessManagement::GroveManagement::Contract::GrovegRPCPort,
+		&GroveBinary.Path,
+		&GroveBinary.Path,
+	);
 
-    let Log_Forwarder = std::sync::Arc::new(std::sync::Mutex::new(
-        super::super::ForwardGroveLogs::LaunchForwardGroveLogs::New(),
-    ));
+	let Log_Forwarder = std::sync::Arc::new(std::sync::Mutex::new(
+		super::super::ForwardGroveLogs::LaunchForwardGroveLogs::New(),
+	));
 
-    let Restart_Tx = super::super::SpawnRestartHandler::Fn(&ApplicationHandle, &Environment).await;
+	let Restart_Tx =
+		super::super::SpawnRestartHandler::Fn(&ApplicationHandle, &Environment)
+			.await;
 
-    let Event_Sink: crate::Hosted::Platform::Process::Supervisor::Event_Sink = {
-        let Log_Forwarder = std::sync::Arc::clone(&Log_Forwarder);
+	let Event_Sink: crate::Hosted::Platform::Process::Supervisor::Event_Sink = {
+		let Log_Forwarder = std::sync::Arc::clone(&Log_Forwarder);
 
-        let Restart_Tx = Restart_Tx.clone();
+		let Restart_Tx = Restart_Tx.clone();
 
-        std::sync::Arc::new(move |Event| {
-            use crate::Hosted::Platform::Process::Supervisor::Supervisor_Event;
+		std::sync::Arc::new(move |Event| {
+			use crate::{
+				Hosted::Platform::Process::Supervisor::Supervisor_Event,
+				IPC::Common::HealthStatus::HealthIssue::HealthStatusHealthIssue as HealthIssue,
+				ProcessManagement::GroveManagement::State::{
+					GroveHealth,
+					GrovePID,
+					Record_Exit,
+				},
+			};
 
-            use crate::{
-                IPC::Common::HealthStatus::HealthIssue::HealthStatusHealthIssue as HealthIssue,
-                ProcessManagement::GroveManagement::State::{
-                    GroveHealth,
-                    GrovePID,
-                    Record_Exit,
-                },
-            };
+			match Event {
+				Supervisor_Event::Spawned { PID, Lease_Attached, .. } => {
+					if Lease_Attached {
+						crate::dev_log!(
+							"grove",
+							"[GroveManagement] Grove PID {} is owned by the shared process lease",
+							PID
+						);
+					}
 
-            match Event {
-                Supervisor_Event::Spawned { PID, Lease_Attached, .. } => {
-                    if Lease_Attached {
-                        crate::dev_log!(
-                            "grove",
-                            "[GroveManagement] Grove PID {} is owned by the shared process lease",
-                            PID
-                        );
-                    }
+					GrovePID::Const
+						.store(PID, std::sync::atomic::Ordering::Relaxed);
 
-                    GrovePID::Const.store(PID, std::sync::atomic::Ordering::Relaxed);
+					crate::dev_log!(
+						"grove",
+						"[GroveManagement] Grove process spawned [PID: {}]",
+						PID
+					);
 
-                    crate::dev_log!(
-                        "grove",
-                        "[GroveManagement] Grove process spawned [PID: {}]",
-                        PID
-                    );
+					crate::dev_log!("grove", "spawned PID={}", PID);
+				},
 
-                    crate::dev_log!("grove", "spawned PID={}", PID);
-                },
+				Supervisor_Event::Lease_Failed { PID, Message, .. } => {
+					crate::dev_log!(
+						"grove",
+						"warn: [GroveManagement] failed to attach a kill-on-close lease to Grove PID {}: {}; hard kill falls back to tree termination",
+						PID,
+						Message
+					);
+				},
 
-                Supervisor_Event::Lease_Failed { PID, Message, .. } => {
-                    crate::dev_log!(
-                        "grove",
-                        "warn: [GroveManagement] failed to attach a kill-on-close lease to Grove PID {}: {}; hard kill falls back to tree termination",
-                        PID,
-                        Message
-                    );
-                },
+				Supervisor_Event::Log(Record) => {
+					Log_Forwarder
+						.lock()
+						.unwrap_or_else(|Poisoned| Poisoned.into_inner())
+						.Fn(&Record);
+				},
 
-                Supervisor_Event::Log(Record) => {
-                    Log_Forwarder
-                        .lock()
-                        .unwrap_or_else(|Poisoned| Poisoned.into_inner())
-                        .Fn(&Record);
-                },
+				Supervisor_Event::Exited { PID, ExitCode, Elapsed, .. } => {
+					Record_Exit::Fn(ExitCode, None);
 
-                Supervisor_Event::Exited { PID, ExitCode, Elapsed, .. } => {
-                    Record_Exit::Fn(ExitCode, None);
+					// The exited extension host owned every watched
+					// shared-storage extension and every registered sync key;
+					// drop them as soon as the exit is observed, before any
+					// restart is scheduled.
+					crate::Environment::Transport::StorageProvider::WatchExtensionStorage::Clear();
 
-                    // The exited extension host owned every watched
-                    // shared-storage extension and every registered sync key;
-                    // drop them as soon as the exit is observed, before any
-                    // restart is scheduled.
-                    crate::Environment::Transport::StorageProvider::WatchExtensionStorage::Clear();
+					crate::Environment::Transport::StorageProvider::Sync::ClearSyncKeys::Fn();
 
-                    crate::Environment::Transport::StorageProvider::Sync::ClearSyncKeys::Fn();
+					crate::Environment::Runtime::TerminalProvider::Extensions::ClearExtHostTerminals::Fn();
 
-                    crate::Environment::Runtime::TerminalProvider::Extensions::ClearExtHostTerminals::Fn();
+					let Exit_Code = ExitCode.unwrap_or(-1);
 
-                    let Exit_Code = ExitCode.unwrap_or(-1);
+					crate::dev_log!(
+						"grove",
+						"warn: [GroveHealth] Grove process crashed [PID: {}] [Exit Code: {}] [Uptime: {}s]",
+						PID,
+						Exit_Code,
+						Elapsed.as_secs()
+					);
 
-                    crate::dev_log!(
-                        "grove",
-                        "warn: [GroveHealth] Grove process crashed [PID: {}] [Exit Code: {}] [Uptime: {}s]",
-                        PID,
-                        Exit_Code,
-                        Elapsed.as_secs()
-                    );
+					GrovePID::Const
+						.store(0, std::sync::atomic::Ordering::Relaxed);
 
-                    GrovePID::Const.store(0, std::sync::atomic::Ordering::Relaxed);
+					let mut Health = GroveHealth::Const
+						.lock()
+						.unwrap_or_else(|Poisoned| Poisoned.into_inner());
 
-                    let mut Health = GroveHealth::Const
-                        .lock()
-                        .unwrap_or_else(|Poisoned| Poisoned.into_inner());
+					Health.AddIssue(HealthIssue::Custom(format!(
+						"ProcessCrashed (Exit code: {})",
+						Exit_Code
+					)));
 
-                    Health.AddIssue(HealthIssue::Custom(format!(
-                        "ProcessCrashed (Exit code: {})",
-                        Exit_Code
-                    )));
+					crate::dev_log!(
+						"grove",
+						"warn: [GroveHealth] Health score: {}",
+						Health.HealthScore
+					);
+				},
 
-                    crate::dev_log!(
-                        "grove",
-                        "warn: [GroveHealth] Health score: {}",
-                        Health.HealthScore
-                    );
-                },
+				Supervisor_Event::Restart_Scheduled {
+					Attempt, Delay, ..
+				} => {
+					let BackoffSecs = Delay.as_secs();
 
-                Supervisor_Event::Restart_Scheduled {
-                    Attempt, Delay, ..
-                } => {
-                    let BackoffSecs = Delay.as_secs();
+					if let Err(Error) = Restart_Tx.try_send(BackoffSecs) {
+						crate::dev_log!(
+							"grove",
+							"warn: [GroveHealth] Failed to schedule restart: {:?}",
+							Error
+						);
+					}
 
-                    if let Err(Error) = Restart_Tx.try_send(BackoffSecs) {
-                        crate::dev_log!(
-                            "grove",
-                            "warn: [GroveHealth] Failed to schedule restart: {:?}",
-                            Error
-                        );
-                    }
+					crate::dev_log!(
+						"grove",
+						"[GroveHealth] Scheduling restart attempt {} in {}s",
+						Attempt,
+						BackoffSecs
+					);
+				},
 
-                    crate::dev_log!(
-                        "grove",
-                        "[GroveHealth] Scheduling restart attempt {} in {}s",
-                        Attempt,
-                        BackoffSecs
-                    );
-                },
+				Supervisor_Event::Restart_Refused { Reason, .. } => {
+					use crate::Hosted::Platform::Process::Supervisor::Restart_Refusal;
 
-                Supervisor_Event::Restart_Refused { Reason, .. } => {
-                    use crate::Hosted::Platform::Process::Supervisor::Restart_Refusal;
+					match Reason {
+						Restart_Refusal::Suppressed => {
+							crate::dev_log!(
+								"grove",
+								"[GroveHealth] Restart suppressed for deliberate shutdown/close"
+							);
+						},
 
-                    match Reason {
-                        Restart_Refusal::Suppressed => {
-                            crate::dev_log!(
+						Restart_Refusal::Exhausted => {
+							crate::dev_log!(
                                 "grove",
-                                "[GroveHealth] Restart suppressed for deliberate shutdown/close"
-                            );
-                        },
 
-                        Restart_Refusal::Exhausted => {
-                            crate::dev_log!(
-                                "grove",
                                 "error: [GroveHealth] Max restarts ({}) reached; not restarting",
+
                                 crate::Hosted::Platform::Process::Supervisor::Runtime::Query::Snapshot::Fn("grove")
                                     .map(|Snapshot| Snapshot.Restart_Attempts)
                                     .unwrap_or(0)
                             );
-                        },
+						},
 
-                        Restart_Refusal::Policy_Never => {},
-                    }
-                },
+						Restart_Refusal::Policy_Never => {},
+					}
+				},
 
-                Supervisor_Event::Stopped { .. } => {
-                    GrovePID::Const.store(0, std::sync::atomic::Ordering::Relaxed);
-                },
+				Supervisor_Event::Stopped { .. } => {
+					GrovePID::Const
+						.store(0, std::sync::atomic::Ordering::Relaxed);
+				},
 
-                Supervisor_Event::Failed { Message, .. } => {
-                    crate::dev_log!(
-                        "grove",
-                        "warn: [GroveHealth] Error checking process status: {}",
-                        Message
-                    );
+				Supervisor_Event::Failed { Message, .. } => {
+					crate::dev_log!(
+						"grove",
+						"warn: [GroveHealth] Error checking process status: {}",
+						Message
+					);
 
-                    let mut Health = GroveHealth::Const
-                        .lock()
-                        .unwrap_or_else(|Poisoned| Poisoned.into_inner());
+					let mut Health = GroveHealth::Const
+						.lock()
+						.unwrap_or_else(|Poisoned| Poisoned.into_inner());
 
-                    Health.AddIssue(HealthIssue::Custom(format!(
-                        "ProcessCheckError: {}",
-                        Message
-                    )));
-                },
+					Health.AddIssue(HealthIssue::Custom(format!(
+						"ProcessCheckError: {}",
+						Message
+					)));
+				},
 
-                _ => {},
-            }
-        })
-    };
+				_ => {},
+			}
+		})
+	};
 
-    let Specification = crate::Hosted::Platform::Process::Supervisor::ChildSpecification::New(
+	let Specification = crate::Hosted::Platform::Process::Supervisor::ChildSpecification::New(
         "grove", Command,
     )
     .With_Shutdown_Order(20)
@@ -297,87 +320,103 @@ pub(crate) async fn Fn(
     )
     .With_Event_Sink(Event_Sink);
 
-    let Handle = match crate::Hosted::Platform::Process::Supervisor::Runtime::Start::Fn(Specification).await {
-        Ok(Handle) => Handle,
+	let Handle =
+		match crate::Hosted::Platform::Process::Supervisor::Runtime::Start::Fn(
+			Specification,
+		)
+		.await
+		{
+			Ok(Handle) => Handle,
 
-        Err(Error) => {
-            return Err(crate::Environment::Common::Error::Common::ErrorCommon::IPCError {
+			Err(Error) => {
+				return Err(crate::Environment::Common::Error::Common::ErrorCommon::IPCError {
                 Description: format!(
                     "Failed to spawn Grove with binary={} (source={}): {}. Override with PICK=/absolute/path or build Grove.",
+
                     GroveBinary.Path.display(),
+
                     GroveBinary.Source.AsLabel(),
+
                     Error
                 ),
             });
-        },
-    };
+			},
+		};
 
-    let ProcessID = Handle.PID().unwrap_or(0);
+	let ProcessID = Handle.PID().unwrap_or(0);
 
-    // The sidecar hosts the Grove WASM extension host and drives its own
-    // gRPC handshake; the client connect runs in a detached task below.
-    crate::dev_log!(
-        "grove",
-        "[GroveManagement] Grove WASM extension host shim spawned for {}; self-handshaking over gRPC",
-        crate::Relay::Target::Const.to_string()
-    );
+	// The sidecar hosts the Grove WASM extension host and drives its own
+	// gRPC handshake; the client connect runs in a detached task below.
+	crate::dev_log!(
+		"grove",
+		"[GroveManagement] Grove WASM extension host shim spawned for {}; self-handshaking over gRPC",
+		crate::Relay::Target::Const.to_string()
+	);
 
-    // Reset health monitor after a successful spawn
-    {
-        let mut Health = GroveHealth::Const
-            .lock()
-            .unwrap_or_else(|Poisoned| Poisoned.into_inner());
+	// Reset health monitor after a successful spawn
+	{
+		let mut Health = GroveHealth::Const
+			.lock()
+			.unwrap_or_else(|Poisoned| Poisoned.into_inner());
 
-        Health.ClearIssues();
+		Health.ClearIssues();
 
-        crate::dev_log!(
-            "grove",
-            "[GroveManagement] Health monitor reset to active state"
-        );
-    }
+		crate::dev_log!(
+			"grove",
+			"[GroveManagement] Health monitor reset to active state"
+		);
+	}
 
-    // Start background health monitoring. Exit detection, crash recording and
-    // restart scheduling are owned by the supervisor actor and the event sink
-    // installed above.
-    crate::Hosted::Execution::Spawn::Owned(
+	// Start background health monitoring. Exit detection, crash recording and
+	// restart scheduling are owned by the supervisor actor and the event sink
+	// installed above.
+	crate::Hosted::Execution::Spawn::Owned(
+		crate::Hosted::Execution::Lane::ExecutionLane::Background,
+		super::super::super::Health::MonitorGroveHealthTask::Fn::Fn(),
+	)
+	.expect("Hosted::Execution spawn requires a Tokio runtime");
+
+	crate::dev_log!(
+		"grove",
+		"[GroveManagement] Background health monitoring started"
+	);
+
+	// Connect the Grove gRPC client so it can communicate with the Grove host.
+	// This runs in a detached task so the caller and UI are non-blocking.
+	let GroveAddress = format!(
+		"http://127.0.0.1:{}",
+		crate::ProcessManagement::GroveManagement::Contract::GrovegRPCPort
+	);
+
+	// Capture the configured telemetry level before the spawned connect task
+	let TelemetryInit = crate::Environment::MountainEnvironment::EnvironmentProvider::Configuration::TelemetryInitPayload::Fn(&Environment);
+
+	let LanguageEnvironment = std::sync::Arc::clone(&Environment);
+
+	crate::Hosted::Execution::Spawn::Owned(
         crate::Hosted::Execution::Lane::ExecutionLane::Background,
-        super::super::super::Health::MonitorGroveHealthTask::Fn::Fn(),
-    ).expect("Hosted::Execution spawn requires a Tokio runtime");
 
-    crate::dev_log!(
-        "grove",
-        "[GroveManagement] Background health monitoring started"
-    );
-
-    // Connect the Grove gRPC client so it can communicate with the Grove host.
-    // This runs in a detached task so the caller and UI are non-blocking.
-    let GroveAddress = format!(
-        "http://127.0.0.1:{}",
-        crate::ProcessManagement::GroveManagement::Contract::GrovegRPCPort
-    );
-
-    // Capture the configured telemetry level before the spawned connect task
-    let TelemetryInit = crate::Environment::MountainEnvironment::EnvironmentProvider::Configuration::TelemetryInitPayload::Fn(&Environment);
-
-    let LanguageEnvironment = std::sync::Arc::clone(&Environment);
-
-    crate::Hosted::Execution::Spawn::Owned(
-        crate::Hosted::Execution::Lane::ExecutionLane::Background,
         async move {
             match crate::Vine::Client::Connection::ConnectToSideCar::Fn(
                 "grove-main".to_string(),
+
                 GroveAddress.clone(),
             ).await {
                 Ok(()) => {
                     crate::dev_log!("grove", "[GroveManagement] Grove gRPC connection established at {}", GroveAddress);
+
                     // Push language IDs and telemetry like Cocoon does
                     LanguageEnvironment.NotifyLanguageIDs().await;
+
                     let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
                         "grove-main".to_string(),
+
                         "ExtHostTelemetry$initializeTelemetryLevel".to_string(),
+
                         TelemetryInit,
                     ).await;
                 }
+
                 Err(Error) => {
                     crate::dev_log!("grove", "warn: [GroveManagement] Grove spawned but gRPC connect failed ({}); workbench continues in degraded mode", Error);
                 }
@@ -385,14 +424,11 @@ pub(crate) async fn Fn(
         },
     ).expect("Hosted::Execution spawn requires a Tokio runtime");
 
-    Ok(())
+	Ok(())
 }
 
 use std::{sync::Arc, time::Duration};
 
 use tauri::AppHandle;
 
-use crate::{
-    Environment::MountainEnvironment::MountainEnvironment,
-    dev_log,
-};
+use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

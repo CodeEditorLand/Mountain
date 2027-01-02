@@ -39,11 +39,7 @@ pub struct Struct {
 	pub Runtime: Option<::Reactor::MetricsSnapshot>,
 }
 
-use crate::Tauri::Asset_Proactor::Outcome::{
-	Job_Record::Struct as Job_Record,
-	Record::Struct as Record,
-};
-use crate::Tauri::Asset_Proactor::View::{
-	Counters::Struct as Counters,
-	Job_View::Struct as Job_View,
+use crate::Tauri::Asset_Proactor::{
+	Outcome::{Job_Record::Struct as Job_Record, Record::Struct as Record},
+	View::{Counters::Struct as Counters, Job_View::Struct as Job_View},
 };

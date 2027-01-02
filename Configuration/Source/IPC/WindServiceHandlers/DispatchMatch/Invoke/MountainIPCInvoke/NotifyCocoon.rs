@@ -38,8 +38,8 @@ macro_rules! NotifyCocoon {
 		#[cfg(feature = "ReactorBestEffort")]
 		{
 			crate::IPC::WindServiceHandlers::Shared::Utilities::ReactorNotify::Notify(
-				&$Sidecar, &$Method, $Payload,
-			);
+					&$Sidecar, &$Method, $Payload,
+				);
 		}
 
 		#[cfg(not(feature = "ReactorBestEffort"))]

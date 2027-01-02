@@ -12,8 +12,7 @@
 //!   then lexicographically.
 
 /// Compares two version directory names numerically, then lexicographically.
-pub(super) fn Fn(A:&str, B:&str) -> std::cmp::Ordering {
-
+pub(super) fn Fn(A: &str, B: &str) -> std::cmp::Ordering {
 	let PartsA = VersionParts::Fn(A);
 
 	let PartsB = VersionParts::Fn(B);

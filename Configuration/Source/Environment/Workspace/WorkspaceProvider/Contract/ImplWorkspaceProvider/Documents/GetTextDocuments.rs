@@ -8,9 +8,7 @@ pub(crate) async fn Fn(
 
 	Ok(Documents
 		.into_values()
-		.map(|Document| {
-			serde_json::to_value(Document).unwrap_or(Value::Null)
-		})
+		.map(|Document| serde_json::to_value(Document).unwrap_or(Value::Null))
 		.collect())
 }
 

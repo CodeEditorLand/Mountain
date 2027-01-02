@@ -4,7 +4,6 @@
 /// the canonical address or whose kind/pattern pair breaks the primitive.
 #[test]
 fn Fn() {
-
 	let mut rows = crate::Generated_Transport_SurfaceDescriptor::By_Family(
 		"LanguageFeaturesProvider",
 	);

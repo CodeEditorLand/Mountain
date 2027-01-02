@@ -31,5 +31,7 @@ use std::path::PathBuf;
 
 use tokio::sync::oneshot;
 
-use crate::Tauri::Asset_Plan::Plan;
-use crate::Tauri::Asset_Proactor::Outcome::Failure::Struct as Failure;
+use crate::Tauri::{
+	Asset_Plan::Plan,
+	Asset_Proactor::Outcome::Failure::Struct as Failure,
+};

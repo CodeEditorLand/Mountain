@@ -2,10 +2,15 @@
 pub fn Fn(Family: DomainFamilyTier) -> DomainFastPathTier {
 	DomainFastPathTier {
 		StorageToNode: Family == DomainFamilyTier::Storage,
+
 		SearchToNode: Family == DomainFamilyTier::Search,
+
 		TerminalToNode: Family == DomainFamilyTier::Terminal,
+
 		OutputToNode: Family == DomainFamilyTier::Output,
+
 		DebugToNode: Family == DomainFamilyTier::Debug,
+
 		GitToNode: Family == DomainFamilyTier::Git,
 	}
 }

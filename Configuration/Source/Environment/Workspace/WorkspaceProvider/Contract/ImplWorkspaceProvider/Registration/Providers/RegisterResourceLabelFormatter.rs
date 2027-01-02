@@ -9,7 +9,8 @@ pub(crate) async fn Fn(
 	Options: Value,
 ) -> Result<(), Error_Common::ErrorCommon> {
 	crate::MainThreadWrite!(
-		Environment.ApplicationState
+		Environment
+			.ApplicationState
 			.Feature
 			.MainThread
 			.Services

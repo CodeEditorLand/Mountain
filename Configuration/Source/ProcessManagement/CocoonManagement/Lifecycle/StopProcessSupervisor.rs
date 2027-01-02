@@ -3,8 +3,9 @@
 //! ## Contract
 //!
 //! - `Fn()`: reads the
-//!   `Hosted::Platform::Process::Supervisor::Runtime::Query::Snapshot::Fn("cocoon")` and stops the
-//!   active child through `Supervisor::Runtime::Control::Stop::Fn("cocoon")` plus a 2 s
+//!   `Hosted::Platform::Process::Supervisor::Runtime::Query::Snapshot::Fn("
+//!   cocoon")` and stops the active child through
+//!   `Supervisor::Runtime::Control::Stop::Fn("cocoon")` plus a 2 s
 //!   `Wait_Stopped` bound; an already settled child logs the historical
 //!   "already exited" line, an idle/backing-off entry cancels a pending
 //!   backoff, and the mirrored `CocoonPID` is cleared. An absent supervisor
@@ -21,7 +22,9 @@
 
 /// Stops the supervised `"cocoon"` child and clears the mirrored PID.
 pub(crate) async fn Fn() {
-	match Hosted::Platform::Process::Supervisor::Runtime::Query::Snapshot::Fn("cocoon") {
+	match Hosted::Platform::Process::Supervisor::Runtime::Query::Snapshot::Fn(
+		"cocoon",
+	) {
 		Some(Snapshot) => {
 			use Hosted::Platform::Process::Supervisor::Phase;
 
@@ -41,6 +44,7 @@ pub(crate) async fn Fn() {
 
 					let _ = tokio::time::timeout(
 						std::time::Duration::from_secs(2),
+
 						Hosted::Platform::Process::Supervisor::Runtime::Control::Wait_Stopped::Fn(
 							"cocoon",
 						),

@@ -4,7 +4,4 @@
  * @module Test/App/FunctionalSmoke/Prettier/StatusBarDOMIDs
  */
 
-export default [
-	"prettier.status",
-	"esbenp.prettier-vscode.prettier.status",
-];
+export default ["prettier.status", "esbenp.prettier-vscode.prettier.status"];

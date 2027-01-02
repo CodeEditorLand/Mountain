@@ -22,27 +22,32 @@
 //! - Cancellation is cooperative at await points; fake invokers only and no
 //!   sidecar, gRPC connection or live extension host.
 
-/// Builds the `protocol-cancel-timeout-and-completion-routing` provider conformance check.
+/// Builds the `protocol-cancel-timeout-and-completion-routing` provider
+/// conformance check.
 pub fn Fn(Endpoint: &str, Family: &str) -> Conformance_Check {
-	Verify("protocol-cancel-timeout-and-completion-routing", Endpoint, Family, || {
-		Shared_Run(async {
-			let Runtime = Runtime::New(
-				Configuration::default()
-					.With_Timeout(Duration::from_secs(5)),
-			);
+	Verify(
+		"protocol-cancel-timeout-and-completion-routing",
+		Endpoint,
+		Family,
+		|| {
+			Shared_Run(async {
+				let Runtime = Runtime::New(
+					Configuration::default()
+						.With_Timeout(Duration::from_secs(5)),
+				);
 
-			let mut Completions = Runtime.Completions();
+				let mut Completions = Runtime.Completions();
 
-			let Dropped = Arc::new(AtomicBool::new(false));
+				let Dropped = Arc::new(AtomicBool::new(false));
 
-			let Started = Arc::new(Semaphore::new(0));
+				let Started = Arc::new(Semaphore::new(0));
 
-			let Invoker:ProtocolInvoker = {
-				let Dropped = Dropped.clone();
+				let Invoker: ProtocolInvoker = {
+					let Dropped = Dropped.clone();
 
-				let Started = Started.clone();
+					let Started = Started.clone();
 
-				Arc::new(
+					Arc::new(
 					move |_invocation:ProtocolInvocation| -> InvokerFuture {
 						let Dropped = Dropped.clone();
 
@@ -60,97 +65,88 @@ pub fn Fn(Endpoint: &str, Family: &str) -> Conformance_Check {
 						})
 					},
 				)
-			};
+				};
 
-			let Pending = Runtime
-				.Submit_Protocol(
-					Protocol_Invocation::Fn(
-						"ExtHostAuthentication",
-						"$getSession",
-					),
-					Invoker,
-				)
-				.expect("protocol admitted");
+				let Pending = Runtime
+					.Submit_Protocol(
+						Protocol_Invocation::Fn(
+							"ExtHostAuthentication",
+							"$getSession",
+						),
+						Invoker,
+					)
+					.expect("protocol admitted");
 
-			let Key = Pending.Key();
+				let Key = Pending.Key();
 
-			Started
-				.acquire()
-				.await
-				.expect("invoker started")
-				.forget();
+				Started.acquire().await.expect("invoker started").forget();
 
-			assert!(Runtime.Cancel(Key).await);
+				assert!(Runtime.Cancel(Key).await);
 
-			assert_eq!(
-				Pending.Wait().await,
-				Outcome::Cancelled
-			);
+				assert_eq!(Pending.Wait().await, Outcome::Cancelled);
 
-			Eventually::Fn(|| Dropped.load(Ordering::SeqCst)).await;
+				Eventually::Fn(|| Dropped.load(Ordering::SeqCst)).await;
 
-			Eventually::Fn(|| {
+				Eventually::Fn(|| {
+					let Metrics = Runtime.Metrics();
+
+					let Ledger = Runtime.Ledger_Report();
+
+					Metrics.cancelled.Value() == 1
+						&& Metrics.operations.cancelled.Value() == 1
+						&& Ledger.total == 1
+						&& Ledger.failed == 1
+				})
+				.await;
+
+				let Event = NextEvent::Fn(&mut Completions).await;
+
+				assert_eq!(Event.outcome, Outcome::Cancelled);
+
+				assert_eq!(Event.kind, None);
+
+				assert_eq!(
+					Event.protocol.as_deref(),
+					Some("ExtHostAuthentication")
+				);
+
+				assert_eq!(Event.method, "$getSession");
+
+				assert_eq!(Event.key, Some(Key));
+
 				let Metrics = Runtime.Metrics();
 
-				let Ledger = Runtime.Ledger_Report();
+				assert_eq!(Metrics.cancelled.Value(), 1);
 
-				Metrics.cancelled.Value() == 1
-					&& Metrics.operations.cancelled.Value() == 1
-					&& Ledger.total == 1
-					&& Ledger.failed == 1
-			})
-			.await;
+				assert_eq!(Metrics.operations.cancelled.Value(), 1);
 
-			let Event = NextEvent::Fn(&mut Completions).await;
+				assert_eq!(Metrics.delivered.Value(), 0);
 
-			assert_eq!(Event.outcome, Outcome::Cancelled);
+				assert_eq!(Metrics.gaps.Value(), 0);
 
-			assert_eq!(Event.kind, None);
+				let Report = Runtime.Ledger_Report();
 
-			assert_eq!(
-				Event.protocol.as_deref(),
-				Some("ExtHostAuthentication")
-			);
+				assert_eq!(Report.total, 1);
 
-			assert_eq!(Event.method, "$getSession");
+				assert_eq!(Report.failed, 1);
 
-			assert_eq!(Event.key, Some(Key));
+				assert_eq!(Report.gaps, 0);
 
-			let Metrics = Runtime.Metrics();
+				// Protocol timeout settles `TimedOut` and routes a
+				// completion carrying the protocol key.
+				let Timed_Runtime = Runtime::New(
+					Configuration::default()
+						.With_Timeout(Duration::from_millis(80)),
+				);
 
-			assert_eq!(Metrics.cancelled.Value(), 1);
+				let mut Timed_Completions = Timed_Runtime.Completions();
 
-			assert_eq!(Metrics.operations.cancelled.Value(), 1);
+				let Timed_Dropped = Arc::new(AtomicBool::new(false));
 
-			assert_eq!(Metrics.delivered.Value(), 0);
+				let Timed_Invoker: ProtocolInvoker = {
+					let Timed_Dropped = Timed_Dropped.clone();
 
-			assert_eq!(Metrics.gaps.Value(), 0);
-
-			let Report = Runtime.Ledger_Report();
-
-			assert_eq!(Report.total, 1);
-
-			assert_eq!(Report.failed, 1);
-
-			assert_eq!(Report.gaps, 0);
-
-			// Protocol timeout settles `TimedOut` and routes a
-			// completion carrying the protocol key.
-			let Timed_Runtime = Runtime::New(
-				Configuration::default()
-					.With_Timeout(Duration::from_millis(80)),
-			);
-
-			let mut Timed_Completions =
-				Timed_Runtime.Completions();
-
-			let Timed_Dropped =
-				Arc::new(AtomicBool::new(false));
-
-			let Timed_Invoker:ProtocolInvoker = {
-				let Timed_Dropped = Timed_Dropped.clone();
-
-				Arc::new(
+					Arc::new(
 					move |_invocation:ProtocolInvocation| -> InvokerFuture {
 						let Timed_Dropped = Timed_Dropped.clone();
 
@@ -164,90 +160,82 @@ pub fn Fn(Endpoint: &str, Family: &str) -> Conformance_Check {
 						})
 					},
 				)
-			};
+				};
 
-			let Settled = Timed_Runtime
-				.Invoke_Protocol(
-					Protocol_Invocation::Fn(
-						"ExtHostComments",
-						"$provideCommentingRanges",
-					),
-					Timed_Invoker,
-				)
+				let Settled = Timed_Runtime
+					.Invoke_Protocol(
+						Protocol_Invocation::Fn(
+							"ExtHostComments",
+							"$provideCommentingRanges",
+						),
+						Timed_Invoker,
+					)
+					.await;
+
+				assert_eq!(Settled, Outcome::TimedOut);
+
+				Eventually::Fn(|| Timed_Dropped.load(Ordering::SeqCst)).await;
+
+				Eventually::Fn(|| {
+					let Metrics = Timed_Runtime.Metrics();
+
+					let Ledger = Timed_Runtime.Ledger_Report();
+
+					Metrics.timed_out.Value() == 1
+						&& Metrics.operations.timed_out.Value() == 1
+						&& Ledger.total == 1
+						&& Ledger.failed == 1
+				})
 				.await;
 
-			assert_eq!(Settled, Outcome::TimedOut);
+				let Event = NextEvent::Fn(&mut Timed_Completions).await;
 
-			Eventually::Fn(|| Timed_Dropped.load(Ordering::SeqCst))
-				.await;
+				assert_eq!(Event.outcome, Outcome::TimedOut);
 
-			Eventually::Fn(|| {
-				let Metrics = Timed_Runtime.Metrics();
+				assert_eq!(Event.kind, None);
 
-				let Ledger = Timed_Runtime.Ledger_Report();
+				assert_eq!(Event.protocol.as_deref(), Some("ExtHostComments"));
 
-				Metrics.timed_out.Value() == 1
-					&& Metrics.operations.timed_out.Value() == 1
-					&& Ledger.total == 1
-					&& Ledger.failed == 1
-			})
-			.await;
+				assert_eq!(Event.method, "$provideCommentingRanges");
 
-			let Event =
-				NextEvent::Fn(&mut Timed_Completions).await;
+				assert!(Event.key.is_some());
 
-			assert_eq!(Event.outcome, Outcome::TimedOut);
-
-			assert_eq!(Event.kind, None);
-
-			assert_eq!(
-				Event.protocol.as_deref(),
-				Some("ExtHostComments")
-			);
-
-			assert_eq!(
-				Event.method,
-				"$provideCommentingRanges"
-			);
-
-			assert!(Event.key.is_some());
-
-			assert_eq!(
-				Timed_Runtime.Metrics().operations.timed_out.Value(),
-				1
-			);
-		});
-	})
+				assert_eq!(
+					Timed_Runtime.Metrics().operations.timed_out.Value(),
+					1
+				);
+			});
+		},
+	)
 }
 
-use std::sync::{
-	Arc,
-	atomic::{AtomicBool, Ordering},
+use std::{
+	sync::{
+		Arc,
+		atomic::{AtomicBool, Ordering},
+	},
+	time::Duration,
 };
-use std::time::Duration;
 
 use Reactor::Conformance::Check as Conformance_Check;
 use serde_json::Value;
 use tokio::sync::Semaphore;
 
-use crate::Environment::Language::ReactorProviders::Proactor::{
-	Config::Configuration,
-	Invocation::{
-		InvokerFuture,
-		ProtocolInvocation,
-		ProtocolInvoker,
+use crate::{
+	Environment::Language::ReactorProviders::Proactor::{
+		Config::Configuration,
+		Invocation::{InvokerFuture, ProtocolInvocation, ProtocolInvoker},
+		Outcome::{Outcome, ProviderError},
+		Runtime::Runtime,
 	},
-	Outcome::{
-		Outcome,
-		ProviderError,
+	IPC::ReactorConformance::{
+		Providers::Support::{
+			DropFlag,
+			Eventually,
+			Invocation::Protocol as Protocol_Invocation,
+			NextEvent,
+		},
+		Runtime::Run as Shared_Run,
+		State::Check::Fn as Verify,
 	},
-	Runtime::Runtime,
 };
-use crate::IPC::ReactorConformance::Providers::Support::{
-	DropFlag,
-	Eventually,
-	NextEvent,
-	Invocation::Protocol as Protocol_Invocation,
-};
-use crate::IPC::ReactorConformance::Runtime::Run as Shared_Run;
-use crate::IPC::ReactorConformance::State::Check::Fn as Verify;

@@ -7,14 +7,16 @@
 //!
 //! ## Limits
 //!
-//! - Classification only; admission checks live in `DomainFastPath::Applies::Fn`.
+//! - Classification only; admission checks live in
+//!   `DomainFastPath::Applies::Fn`.
 
 /// The tier gate each domain family follows on the Echo dispatcher below.
 /// `Ungated` families have no `Tier*` prefix guard there, so their native
 /// arms are reached regardless of tier routing.
 #[cfg(feature = "ReactorDomainCommands")]
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke) enum Enum {
+pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke)
+enum Enum {
 	/// No `Tier*` gate on the Echo path: `configuration:`, `environment:`,
 	/// `workbench:`, `workspaces:`, `commands:`, `process:`, `workingCopy:`,
 	/// `themes:`, `window:`, `keybinding:`, `decorations:`, `notification:`,

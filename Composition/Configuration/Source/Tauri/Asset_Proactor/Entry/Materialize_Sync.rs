@@ -8,9 +8,7 @@
 /// cannot be started from inside one) or when the runtime cannot be built, so
 /// the caller falls back to the synchronous loop. Returns `Some(Outcome)`
 /// otherwise, with the same success/error contract as the synchronous loop.
-pub fn Fn(
-	Base: &Path,
-) -> Option<Result<(), Box<dyn std::error::Error>>> {
+pub fn Fn(Base: &Path) -> Option<Result<(), Box<dyn std::error::Error>>> {
 	if Hosted::Execution::Runtime::Available() {
 		return None;
 	}
@@ -34,5 +32,7 @@ pub fn Fn(
 
 use std::path::Path;
 
-use crate::Tauri::Asset_Proactor::Entry::Start::Fn as Start;
-use crate::Tauri::Asset_Proactor::View::Options::Struct as Options;
+use crate::Tauri::Asset_Proactor::{
+	Entry::Start::Fn as Start,
+	View::Options::Struct as Options,
+};

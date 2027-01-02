@@ -42,7 +42,8 @@ fn Fn() {
 
 		// Removing the capability still falls through to legacy (`None`) for a
 		// mutating wire, before any decode or filesystem work.
-		let DeleteWire = Store::Foundation::Vocabulary::IPC::File::Delete::Const;
+		let DeleteWire =
+			Store::Foundation::Vocabulary::IPC::File::Delete::Const;
 
 		let DeleteCapability = Capability::new("file.delete");
 

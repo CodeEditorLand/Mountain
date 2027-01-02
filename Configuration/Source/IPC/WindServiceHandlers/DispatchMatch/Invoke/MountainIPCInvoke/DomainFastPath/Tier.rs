@@ -16,22 +16,30 @@
 /// its Echo arm forwards the whole family to Cocoon.
 #[cfg(feature = "ReactorDomainCommands")]
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke) struct Struct {
+pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke)
+struct Struct
+{
 	/// `TierStorage` routes to Node.
-	pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke) StorageToNode: bool,
+	pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke) StorageToNode:
+		bool,
 
 	/// `TierSearch` routes to Node.
-	pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke) SearchToNode: bool,
+	pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke) SearchToNode:
+		bool,
 
 	/// `TierTerminal` routes to Node.
-	pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke) TerminalToNode: bool,
+	pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke) TerminalToNode:
+		bool,
 
 	/// `TierOutputChannel` routes to Node.
-	pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke) OutputToNode: bool,
+	pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke) OutputToNode:
+		bool,
 
 	/// `TierDebug` routes to Node.
-	pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke) DebugToNode: bool,
+	pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke) DebugToNode:
+		bool,
 
 	/// `TierSCM` routes to Node.
-	pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke) GitToNode: bool,
+	pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke) GitToNode:
+		bool,
 }

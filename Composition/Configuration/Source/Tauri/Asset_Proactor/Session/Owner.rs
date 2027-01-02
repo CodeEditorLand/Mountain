@@ -4,9 +4,11 @@
 pub(in crate::Tauri::Asset_Proactor) struct Struct {
 	pub(in crate::Tauri::Asset_Proactor) Options: Options,
 
-	pub(in crate::Tauri::Asset_Proactor) Operations: Option<Operations<Task_Result, String>>,
+	pub(in crate::Tauri::Asset_Proactor) Operations:
+		Option<Operations<Task_Result, String>>,
 
-	pub(in crate::Tauri::Asset_Proactor) Forward_Task: Option<tokio::task::JoinHandle<()>>,
+	pub(in crate::Tauri::Asset_Proactor) Forward_Task:
+		Option<tokio::task::JoinHandle<()>>,
 
 	pub(in crate::Tauri::Asset_Proactor) Actor_Slot: Actor_Slot,
 
@@ -46,32 +48,22 @@ pub mod Completion;
 
 pub mod ImplReactor;
 
-use std::{
-	collections::VecDeque,
-	sync::Arc,
-};
+use std::{collections::VecDeque, sync::Arc};
 
 use bbtree::unsync::BBTreeMap;
+use ::Reactor::{Latest, Operations, RequestKey, Ring};
 
-use ::Reactor::{
-	Latest,
-	Operations,
-	RequestKey,
-	Ring,
-};
-
-use crate::Tauri::Asset_Proactor::Outcome::{
-	Job_Record::Struct as Job_Record,
-	Record::Struct as Record,
-};
-use crate::Tauri::Asset_Proactor::Session::{
-	Actor_Slot::Type as Actor_Slot,
-	Flight::Struct as Flight,
-	Job::Struct as Job,
-	Task_Result::Enum as Task_Result,
-};
-use crate::Tauri::Asset_Proactor::View::{
-	Counters::Struct as Counters,
-	Options::Struct as Options,
-	Snapshot::Struct as Snapshot,
+use crate::Tauri::Asset_Proactor::{
+	Outcome::{Job_Record::Struct as Job_Record, Record::Struct as Record},
+	Session::{
+		Actor_Slot::Type as Actor_Slot,
+		Flight::Struct as Flight,
+		Job::Struct as Job,
+		Task_Result::Enum as Task_Result,
+	},
+	View::{
+		Counters::Struct as Counters,
+		Options::Struct as Options,
+		Snapshot::Struct as Snapshot,
+	},
 };

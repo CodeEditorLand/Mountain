@@ -39,9 +39,7 @@ export default async () => {
 				async () => cdp.evalFn(pfStatusbarContract),
 				(s) =>
 					s.exists &&
-					CORE_STATUS_IDS.every(
-						(id) => (s.idCounts[id] || 0) >= 1,
-					) &&
+					CORE_STATUS_IDS.every((id) => (s.idCounts[id] || 0) >= 1) &&
 					(!expectPrettier || s.prettierItems.length >= 1),
 				14000,
 				400,
@@ -59,12 +57,10 @@ export default async () => {
 	for (const d of s.duplicateIDs || [])
 		problems.push(`duplicateStatusbarId:${d.id}=${d.count}`);
 	const byID = {};
-	for (const it of s.items || [])
-		if (it.id && !byID[it.id]) byID[it.id] = it;
+	for (const it of s.items || []) if (it.id && !byID[it.id]) byID[it.id] = it;
 	for (const id of CORE_STATUS_IDS) {
 		const n = s.idCounts[id] || 0;
-		if (n !== 1)
-			problems.push(`coreStatusIdCount:${id}=${n}(expected 1)`);
+		if (n !== 1) problems.push(`coreStatusIdCount:${id}=${n}(expected 1)`);
 		const it = byID[id];
 		if (!it) continue;
 		if (!it.visible) problems.push(`coreStatusItemNotVisible:${id}`);
@@ -100,8 +96,7 @@ export default async () => {
 		problems.push(`problemsText=${JSON.stringify(sem.problems)}`);
 	if (!/Ln \d+, Col \d+/.test(sem.selection))
 		problems.push(`selectionText=${JSON.stringify(sem.selection)}`);
-	if (!(sem.scm0.aria || sem.scm0.text))
-		problems.push("scmStatusItem0Empty");
+	if (!(sem.scm0.aria || sem.scm0.text)) problems.push("scmStatusItem0Empty");
 	if (!(sem.scm1.aria || sem.scm1.text || sem.scm1.codicon))
 		problems.push("scmStatusItem1Empty");
 	const prettierCount = (s.prettierItems || []).length;

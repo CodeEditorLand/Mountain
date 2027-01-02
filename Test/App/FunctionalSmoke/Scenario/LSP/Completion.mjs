@@ -17,10 +17,7 @@ import pfLSPState from "../../Page/LSP/LSPState.mjs";
 import S from "../../State/Session.mjs";
 
 export default async () => {
-	await openFileViaCommand(
-		path.join(S.scratchDir, "src", "index.ts"),
-		true,
-	);
+	await openFileViaCommand(path.join(S.scratchDir, "src", "index.ts"), true);
 	const setup = await cdp.evalFn(pfSetCursor, 11, 10);
 	await sleep(300);
 	const reply = await repl.ui(

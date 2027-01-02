@@ -42,19 +42,27 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 		};
 
 	if !Primary.is_empty()
+
 		&& Hosted::ExtensionCompatibility::TargetPlatform::Is_Safe_Registry_Segment::Fn(Primary)
+
 		&& Primary_Accepted
 	{
 		Rows.push(Version_Row::Fn(
 			Primary,
+
 			Platform,
+
 			Primary_Candidate_Value
 				.as_ref()
 				.map(|Each| Each.PreRelease)
 				.unwrap_or(false),
+
 			Download,
+
 			&Primary_Engine,
+
 			&Primary_Signature,
+
 			&Primary_Translations,
 		));
 	}

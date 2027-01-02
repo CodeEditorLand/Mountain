@@ -7,7 +7,9 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 	let Version = Entry.get("version").and_then(Value::as_str)?;
 
 	if Version.is_empty()
+
 		|| !Hosted::ExtensionCompatibility::TargetPlatform::Is_Safe_Registry_Segment::Fn(Version)
+
 	{
 		return None;
 	}

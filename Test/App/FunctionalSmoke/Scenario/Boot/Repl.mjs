@@ -17,7 +17,6 @@ export default async () => {
 			"launched with DebugREPL=1 and DebugREPLPort",
 		],
 		evidence: { pong, state: st },
-		pass:
-			pong === "ok pong" && st.ready === true && st.pid === S.replPID,
+		pass: pong === "ok pong" && st.ready === true && st.pid === S.replPID,
 	};
 };

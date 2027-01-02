@@ -32,8 +32,7 @@ async fn Fn() {
 
 	let First = First_Rx.await.expect("first reply").expect("first report");
 
-	let Second =
-		Second_Rx.await.expect("second reply").expect("second report");
+	let Second = Second_Rx.await.expect("second reply").expect("second report");
 
 	assert_eq!(First, Second, "both callers share one outcome");
 
@@ -55,7 +54,9 @@ async fn Fn() {
 use tokio::sync::oneshot;
 
 use super::Fixture::Fn as Fixture;
-use crate::Tauri::Asset_Proactor::Entry::Start::Fn as Start;
-use crate::Tauri::Asset_Proactor::Protocol::Command::Enum as Command;
-use crate::Tauri::Asset_Proactor::View::Options::Struct as Options;
-use crate::Tauri::Asset_Proactor::Vocabulary::Mode::Enum as Mode;
+use crate::Tauri::Asset_Proactor::{
+	Entry::Start::Fn as Start,
+	Protocol::Command::Enum as Command,
+	View::Options::Struct as Options,
+	Vocabulary::Mode::Enum as Mode,
+};

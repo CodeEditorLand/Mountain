@@ -16,9 +16,7 @@ pub fn Fn() {
 
 use Store::Foundation::Vocabulary::IPC as Wire;
 
-use super::super::super::DomainFastPath::{
-	Applies,
-	FamilyTierOf,
+use super::super::{
+	super::DomainFastPath::{Applies, FamilyTierOf},
+	Support::TierForMask,
 };
-
-use super::super::Support::TierForMask;

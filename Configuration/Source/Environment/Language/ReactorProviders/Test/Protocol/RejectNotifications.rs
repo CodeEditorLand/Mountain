@@ -5,16 +5,15 @@
 /// never runs, even under the default `Legacy` fallback policy.
 #[test]
 fn Fn() {
-
 	Shared::Get().block_on(async {
 		let runtime = Runtime::New(Configuration::default());
 
 		let calls = Arc::new(AtomicUsize::new(0));
 
-		let invoker:ProtocolInvoker = {
+		let invoker: ProtocolInvoker = {
 			let calls = calls.clone();
 
-			Arc::new(move |_invocation:ProtocolInvocation| -> InvokerFuture {
+			Arc::new(move |_invocation: ProtocolInvocation| -> InvokerFuture {
 				let calls = calls.clone();
 
 				Box::pin(async move {
@@ -33,21 +32,19 @@ fn Fn() {
 			runtime
 				.Invoke_Protocol(
 					ProtocolInvocation {
-						protocol:"ExtHostComments".to_string(),
+						protocol: "ExtHostComments".to_string(),
 
-						method:"$deleteCommentThread".to_string(),
+						method: "$deleteCommentThread".to_string(),
 
-						sidecar:"cocoon-main".to_string(),
+						sidecar: "cocoon-main".to_string(),
 
-						arguments:json!([7]),
+						arguments: json!([7]),
 
-						request_id:None,
+						request_id: None,
 					},
-
 					invoker.clone()
 				)
 				.await,
-
 			Outcome::Gap(ProviderGap::InvalidRequest {
 				reason:
 					"protocol method $deleteCommentThread is a notification, \
@@ -62,21 +59,19 @@ fn Fn() {
 			runtime
 				.Invoke_Protocol(
 					ProtocolInvocation {
-						protocol:"ExtHostChatProvider".to_string(),
+						protocol: "ExtHostChatProvider".to_string(),
 
-						method:"$onChatModelsChange".to_string(),
+						method: "$onChatModelsChange".to_string(),
 
-						sidecar:"cocoon-main".to_string(),
+						sidecar: "cocoon-main".to_string(),
 
-						arguments:Value::Null,
+						arguments: Value::Null,
 
-						request_id:None,
+						request_id: None,
 					},
-
 					invoker
 				)
 				.await,
-
 			Outcome::Gap(ProviderGap::InvalidRequest { .. })
 		));
 
@@ -84,22 +79,17 @@ fn Fn() {
 	});
 }
 
-use std::sync::{Arc, atomic::{AtomicUsize, Ordering}};
+use std::sync::{
+	Arc,
+	atomic::{AtomicUsize, Ordering},
+};
 
 use serde_json::{Value, json};
 
 use crate::Environment::Language::ReactorProviders::Proactor::{
 	Config::Configuration,
-	Invocation::{
-		InvokerFuture,
-		ProtocolInvocation,
-		ProtocolInvoker,
-	},
-	Outcome::{
-		Outcome,
-		ProviderError,
-		ProviderGap,
-	},
+	Invocation::{InvokerFuture, ProtocolInvocation, ProtocolInvoker},
+	Outcome::{Outcome, ProviderError, ProviderGap},
 	Runtime::Runtime,
 	Shared,
 };

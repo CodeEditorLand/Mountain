@@ -3,10 +3,11 @@
 //! ## Contract
 //!
 //! - `Fn::Fn()`: loops every `Contract::HealthCheckIntervalSeconds::Const`,
-//!   reads `Hosted::Platform::Process::Supervisor::Runtime::Query::Snapshot::Fn("cocoon")` and logs
-//!   the healthy PID while the phase is `Ready`; exits when the child is gone
-//!   (`Stopped`, `Failed`, `Idle` or `Backing_Off`) because a respawn starts a
-//!   fresh monitor, so two monitors never observe the same child.
+//!   reads `Hosted::Platform::Process::Supervisor::Runtime::Query::Snapshot::Fn("
+//!   cocoon")` and logs the healthy PID while the phase is `Ready`; exits when
+//!   the child is gone (`Stopped`, `Failed`, `Idle` or `Backing_Off`) because a
+//!   respawn starts a fresh monitor, so two monitors never observe the same
+//!   child.
 //! - Crash detection, exit recording, health issues and restart scheduling are
 //!   owned by the supervisor actor and its correlated event sink: the actor
 //!   observes the child exit directly (no `try_wait` polling lag) and emits

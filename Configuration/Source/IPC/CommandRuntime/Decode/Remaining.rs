@@ -285,7 +285,9 @@ pub fn Decode(
 			})
 		},
 
-		IPC::Keybinding::Get_All::Const => Some(Command::Domain::KeybindingGetAll),
+		IPC::Keybinding::Get_All::Const => {
+			Some(Command::Domain::KeybindingGetAll)
+		},
 
 		IPC::Keybinding::Lookup::Const => {
 			Some(Command::Domain::KeybindingLookup {

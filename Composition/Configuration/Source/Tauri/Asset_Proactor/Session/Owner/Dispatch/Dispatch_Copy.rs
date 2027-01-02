@@ -2,7 +2,10 @@
 
 impl super::super::Struct {
 	/// Fill the copy lane from the round-robin job queue.
-	pub(in crate::Tauri::Asset_Proactor::Session::Owner) fn Dispatch_Copy(&mut self, out: &mut Outbox<Event>) {
+	pub(in crate::Tauri::Asset_Proactor::Session::Owner) fn Dispatch_Copy(
+		&mut self,
+		out: &mut Outbox<Event>,
+	) {
 		loop {
 			if self.Closed {
 				break;
@@ -186,17 +189,21 @@ impl super::super::Struct {
 
 use ::Reactor::Actor::Outbox;
 
-use crate::Tauri::Asset_Plan::{Copy_File, Copy_Outcome};
-use crate::Tauri::Asset_Proactor::Outcome::File_Record::Struct as File_Record;
-use crate::Tauri::Asset_Proactor::Protocol::Event::Enum as Event;
-use crate::Tauri::Asset_Proactor::Session::{
-	Flight::Struct as Flight,
-	Flight_Kind::Enum as Flight_Kind,
-	Task_Result::Enum as Task_Result,
-};
-use crate::Tauri::Asset_Proactor::Vocabulary::{
-	File_Outcome_Kind::Enum as File_Outcome_Kind,
-	Lane::Enum as Lane,
-	Phase::Enum as Phase,
-	Record_Kind::Enum as Record_Kind,
+use crate::Tauri::{
+	Asset_Plan::{Copy_File, Copy_Outcome},
+	Asset_Proactor::{
+		Outcome::File_Record::Struct as File_Record,
+		Protocol::Event::Enum as Event,
+		Session::{
+			Flight::Struct as Flight,
+			Flight_Kind::Enum as Flight_Kind,
+			Task_Result::Enum as Task_Result,
+		},
+		Vocabulary::{
+			File_Outcome_Kind::Enum as File_Outcome_Kind,
+			Lane::Enum as Lane,
+			Phase::Enum as Phase,
+			Record_Kind::Enum as Record_Kind,
+		},
+	},
 };

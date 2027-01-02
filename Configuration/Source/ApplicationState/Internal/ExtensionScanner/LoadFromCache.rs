@@ -12,9 +12,10 @@
 //! - `MUST` skip the 24-hour staleness check for bundled caches and resolve
 //!   built-in paths under `ScanPaths`.
 //! - `MUST` migrate a legacy cache row that has no `normalized` value by
-//!   parsing its raw `manifest` once through `Hosted::ExtensionManifest::Parse::Fn`
-//!   (never by deserialising raw `package.json` straight into the DTO), so old
-//!   caches remain readable while new rows stay normalized-only.
+//!   parsing its raw `manifest` once through
+//!   `Hosted::ExtensionManifest::Parse::Fn` (never by deserialising raw
+//!   `package.json` straight into the DTO), so old caches remain readable while
+//!   new rows stay normalized-only.
 //! - `MUST` skip a row whose `normalized.schema` is not
 //!   `Land.ExtensionManifest/1` unless it also carries a legacy raw manifest to
 //!   migrate, and skip a row that has neither boundary value.
@@ -294,7 +295,9 @@ pub async fn Fn(
 				if Row.get("schema").and_then(Value::as_str)
 					== Some(Hosted::ExtensionManifest::Schema::Const) =>
 			{
-				match Hosted::ExtensionManifest::Projection::ParseNormalized::Fn(Row) {
+				match Hosted::ExtensionManifest::Projection::ParseNormalized::Fn(
+					Row,
+				) {
 					Some(Parsed) => Parsed,
 
 					None => {

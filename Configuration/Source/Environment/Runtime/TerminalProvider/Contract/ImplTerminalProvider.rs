@@ -1301,7 +1301,9 @@ impl Terminal::Provider::TerminalProviderTrait for MountainEnvironment {
 						Hosted::Process::Specification::New("").KillGrace;
 
 					let _ =
-						Hosted::Platform::Process::Native::Terminate_Tree::Fn(PID, Grace);
+						Hosted::Platform::Process::Native::Terminate_Tree::Fn(
+							PID, Grace,
+						);
 				}
 
 				if let Some(Killer) = ProcessKiller {

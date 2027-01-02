@@ -6,8 +6,8 @@
 //!   its outcome.
 //! - `Abort_Job` stops a job from dispatching more files and settles it once no
 //!   copy is still in flight; the first failure recorded wins.
-//! - `Finish_Files` moves a job whose files all settled on to the embed stage or
-//!   to settlement.
+//! - `Finish_Files` moves a job whose files all settled on to the embed stage
+//!   or to settlement.
 //!
 //! ## Limits
 //!

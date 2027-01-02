@@ -71,8 +71,7 @@ export default async () => {
 			s !== "close-quote"
 		);
 	};
-	const isFile = (r) =>
-		/(?:^|\s)file-icon(?:\s|$)/.test(r.labelClass || "");
+	const isFile = (r) => /(?:^|\s)file-icon(?:\s|$)/.test(r.labelClass || "");
 	const isFolder = (r) =>
 		/(?:^|\s)folder-icon(?:\s|$)/.test(r.labelClass || "");
 	const classify = (r) => {

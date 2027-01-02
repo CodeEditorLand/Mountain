@@ -16,7 +16,8 @@
 //!   because other suites may run concurrently in the same process; fake
 //!   invoker only.
 
-/// Builds the `shared-runtime-delivers-monotonically` provider conformance check.
+/// Builds the `shared-runtime-delivers-monotonically` provider conformance
+/// check.
 pub fn Fn(Endpoint: &str, Family: &str) -> Conformance_Check {
 	Verify("shared-runtime-delivers-monotonically", Endpoint, Family, || {
 		let First = Runtime::Shared();
@@ -38,15 +39,10 @@ pub fn Fn(Endpoint: &str, Family: &str) -> Conformance_Check {
 				)
 				.await;
 
-			assert_eq!(
-				Settled,
-				Outcome::Delivered(json!({ "shared":true }))
-			);
+			assert_eq!(Settled, Outcome::Delivered(json!({ "shared":true })));
 
-			Eventually::Fn(|| {
-				First.Metrics().delivered.Value() >= Before + 1
-			})
-			.await;
+			Eventually::Fn(|| First.Metrics().delivered.Value() >= Before + 1)
+				.await;
 
 			assert!(First.Metrics().delivered.Value() >= 1);
 
@@ -59,16 +55,20 @@ use Common::LanguageFeature::DTO::ProviderType;
 use Reactor::Conformance::Check as Conformance_Check;
 use serde_json::json;
 
-use crate::Environment::Language::ReactorProviders::Proactor::{
-	Outcome::Outcome,
-	Runtime::Runtime,
-};
-use crate::IPC::ReactorConformance::Providers::Support::{
-	Eventually,
-	Invocation::{
-		Immediate as Immediate_Invoker,
-		Kind as Kind_Invocation,
+use crate::{
+	Environment::Language::ReactorProviders::Proactor::{
+		Outcome::Outcome,
+		Runtime::Runtime,
+	},
+	IPC::ReactorConformance::{
+		Providers::Support::{
+			Eventually,
+			Invocation::{
+				Immediate as Immediate_Invoker,
+				Kind as Kind_Invocation,
+			},
+		},
+		Runtime::Run as Shared_Run,
+		State::Check::Fn as Verify,
 	},
 };
-use crate::IPC::ReactorConformance::Runtime::Run as Shared_Run;
-use crate::IPC::ReactorConformance::State::Check::Fn as Verify;

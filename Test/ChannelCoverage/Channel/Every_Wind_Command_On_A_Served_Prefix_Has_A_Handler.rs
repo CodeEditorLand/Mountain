@@ -24,7 +24,8 @@ fn Fn() {
 		)
 	);
 
-	let Vocabulary_Dir = Land.join("Substrate/Store/Source/Foundation/Vocabulary");
+	let Vocabulary_Dir =
+		Land.join("Substrate/Store/Source/Foundation/Vocabulary");
 
 	let Served: BBTreeSet<&str> =
 		Registry::Channels::Const.iter().map(|Row| Row.1).collect();

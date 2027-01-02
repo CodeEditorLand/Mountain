@@ -16,7 +16,10 @@ fn Fn() {
 		};
 
 		for (WireName, ReasonText) in [
-			(Wire::Configuration::On_Did_Change::Const, "Configuration:EventAck"),
+			(
+				Wire::Configuration::On_Did_Change::Const,
+				"Configuration:EventAck",
+			),
 			(Wire::Storage::Close::Const, "Storage:Closed"),
 			(Wire::Storage::Log_Storage::Const, "Storage:EventAck"),
 			(Wire::Storage::On_Did_Change_Items::Const, "Storage:EventAck"),
@@ -56,8 +59,11 @@ fn Fn() {
 		crate::Environment::Workspace::WorkspaceProvider::Cache::ClearFindFilesCache::Fn();
 
 		assert_eq!(
-			Dispatch::Try::Fn::<Slice::Domain>(Wire::Search::Clear_Cache::Const, &[])
-				.await,
+			Dispatch::Try::Fn::<Slice::Domain>(
+				Wire::Search::Clear_Cache::Const,
+				&[]
+			)
+			.await,
 			Some(Ok(Value::Null))
 		);
 	});

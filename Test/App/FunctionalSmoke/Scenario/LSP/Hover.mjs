@@ -17,18 +17,11 @@ import pfLSPState from "../../Page/LSP/LSPState.mjs";
 import S from "../../State/Session.mjs";
 
 export default async () => {
-	await openFileViaCommand(
-		path.join(S.scratchDir, "src", "index.ts"),
-		true,
-	);
+	await openFileViaCommand(path.join(S.scratchDir, "src", "index.ts"), true);
 	// Line 11 is `\tfor (let i = 0; i < n; i++) {`; column 11 is the loop variable `i` (column 10 was whitespace).
 	const setup = await cdp.evalFn(pfSetCursor, 11, 11);
 	await sleep(300);
-	const reply = await repl.ui(
-		"editor.action.showHover",
-		undefined,
-		12000,
-	);
+	const reply = await repl.ui("editor.action.showHover", undefined, 12000);
 	const r = await poll(
 		async () => cdp.evalFn(pfLSPState),
 		(v) => v.hoverVisible,

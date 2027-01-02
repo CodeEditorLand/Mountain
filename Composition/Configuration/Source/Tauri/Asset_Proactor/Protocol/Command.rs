@@ -41,10 +41,11 @@ use std::path::PathBuf;
 use ::Reactor::Completion;
 use tokio::sync::oneshot;
 
-use crate::Tauri::Asset_Plan::Plan;
-use crate::Tauri::Asset_Proactor::Outcome::{
-	Failure::Struct as Failure,
-	Report::Struct as Report,
+use crate::Tauri::{
+	Asset_Plan::Plan,
+	Asset_Proactor::{
+		Outcome::{Failure::Struct as Failure, Report::Struct as Report},
+		Session::Task_Result::Enum as Task_Result,
+		Vocabulary::Mode::Enum as Mode,
+	},
 };
-use crate::Tauri::Asset_Proactor::Session::Task_Result::Enum as Task_Result;
-use crate::Tauri::Asset_Proactor::Vocabulary::Mode::Enum as Mode;

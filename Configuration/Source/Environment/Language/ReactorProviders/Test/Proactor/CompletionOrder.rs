@@ -3,9 +3,9 @@
 /// Completion events follow settlement order and carry the generational key.
 #[test]
 fn Fn() {
-
 	Shared::Get().block_on(async {
-		let runtime = Runtime::New(Configuration::default().With_Max_In_Flight(4));
+		let runtime =
+			Runtime::New(Configuration::default().With_Max_In_Flight(4));
 
 		let mut completions = runtime.Completions();
 
@@ -15,10 +15,10 @@ fn Fn() {
 			Arc::new(Semaphore::new(0)),
 		];
 
-		let invoker:Invoker = {
+		let invoker: Invoker = {
 			let gates = gates.clone();
 
-			Arc::new(move |invocation:Invocation| -> InvokerFuture {
+			Arc::new(move |invocation: Invocation| -> InvokerFuture {
 				let gates = gates.clone();
 
 				Box::pin(async move {
@@ -36,9 +36,11 @@ fn Fn() {
 			})
 		};
 
-		let indexed = |index:usize| {
-			let mut invocation =
-				KindInvocation::Fn(ProviderType::DTOProviderType::Hover, "$provideHover");
+		let indexed = |index: usize| {
+			let mut invocation = KindInvocation::Fn(
+				ProviderType::DTOProviderType::Hover,
+				"$provideHover",
+			);
 
 			invocation.request_id = Some(index.to_string());
 
@@ -79,7 +81,6 @@ fn Fn() {
 
 		assert_eq!(
 			events.iter().map(|event| event.key).collect::<Vec<_>>(),
-
 			vec![Some(keys[2]), Some(keys[0]), Some(keys[1])]
 		);
 
@@ -88,13 +89,11 @@ fn Fn() {
 				.iter()
 				.map(|event| event.outcome.Value().cloned())
 				.collect::<Vec<_>>(),
-
 			vec![Some(json!(2)), Some(json!(0)), Some(json!(1))]
 		);
 
 		assert!(events.iter().all(|event| {
 			event.kind == Some(ProviderType::DTOProviderType::Hover)
-
 				&& event.method == "$provideHover"
 		}));
 
@@ -122,19 +121,13 @@ use Common::LanguageFeature::DTO::ProviderType;
 use serde_json::json;
 use tokio::sync::Semaphore;
 
-use crate::Environment::Language::ReactorProviders::Proactor::{
-	Config::Configuration,
-	Invocation::{
-		Invocation,
-		Invoker,
-		InvokerFuture,
+use crate::Environment::Language::ReactorProviders::{
+	Proactor::{
+		Config::Configuration,
+		Invocation::{Invocation, Invoker, InvokerFuture},
+		Outcome::Outcome,
+		Runtime::Runtime,
+		Shared,
 	},
-	Outcome::Outcome,
-	Runtime::Runtime,
-	Shared,
-};
-use crate::Environment::Language::ReactorProviders::Test::Support::{
-	Eventually,
-	KindInvocation,
-	NextEvent,
+	Test::Support::{Eventually, KindInvocation, NextEvent},
 };

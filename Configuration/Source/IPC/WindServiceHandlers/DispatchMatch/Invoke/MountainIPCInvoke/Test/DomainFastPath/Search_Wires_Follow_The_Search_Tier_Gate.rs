@@ -1,8 +1,9 @@
 #[test]
 pub fn Fn() {
-	for SearchWire in
-		[Wire::Search::Clear_Cache::Const, Wire::Search::On_Did_Change_Result::Const]
-	{
+	for SearchWire in [
+		Wire::Search::Clear_Cache::Const,
+		Wire::Search::On_Did_Change_Result::Const,
+	] {
 		assert!(Applies::Fn(SearchWire, Native::Const));
 
 		assert!(Applies::Fn(
@@ -26,9 +27,7 @@ pub fn Fn() {
 
 use Store::Foundation::Vocabulary::IPC as Wire;
 
-use super::super::super::DomainFastPath::{
-	Applies,
-	Tier,
+use super::super::{
+	super::DomainFastPath::{Applies, Tier},
+	Support::Native,
 };
-
-use super::super::Support::Native;

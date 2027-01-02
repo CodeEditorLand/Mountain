@@ -42,9 +42,7 @@ export default async () => {
 	await sleep(500);
 	const stillAlive = leakedPIDs.filter((pid) => isPIDAlive(pid));
 	return {
-		dependsOn: [
-			"terminal dispose must terminate the spawned pty process",
-		],
+		dependsOn: ["terminal dispose must terminate the spawned pty process"],
 		evidence: {
 			forcedKilledPIDs: forced,
 			instanceBefore: ours,

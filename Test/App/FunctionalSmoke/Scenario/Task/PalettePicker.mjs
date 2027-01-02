@@ -33,9 +33,7 @@ export default async () => {
 		},
 		(v) =>
 			v.visible &&
-			v.rows.some(
-				(l) => /Scratch:/i.test(l) || /run JS tests/i.test(l),
-			),
+			v.rows.some((l) => /Scratch:/i.test(l) || /run JS tests/i.test(l)),
 		4500,
 		350,
 	);

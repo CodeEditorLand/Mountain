@@ -5,12 +5,12 @@
 //! - `Options::Struct`: bounds, lanes and deadline of one asset materialization
 //!   session. `Options::Default` is the safe programmatic default,
 //!   `Options::Normalized` clamps every bound into its documented range and
-//!   `Options::From_Env` overlays the copy-worker bound from `LAND_ASSET_WORKERS`
-//!   through the Hosted memory-aware Asset budget.
+//!   `Options::From_Env` overlays the copy-worker bound from
+//!   `LAND_ASSET_WORKERS` through the Hosted memory-aware Asset budget.
 //! - `Counters::Struct`: lifecycle counters of one session, read into an
 //!   immutable snapshot.
-//! - `Job_View::Struct`: one live job as seen through `Handle::Struct::Snapshot`
-//!   and `Handle::Struct::Subscribe`.
+//! - `Job_View::Struct`: one live job as seen through
+//!   `Handle::Struct::Snapshot` and `Handle::Struct::Subscribe`.
 //! - `Snapshot::Struct`: immutable point-in-time view published through the
 //!   `Latest` cell.
 //!

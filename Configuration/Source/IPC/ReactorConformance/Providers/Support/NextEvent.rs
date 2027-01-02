@@ -7,8 +7,8 @@
 //!
 //! ## Limits
 //!
-//! - A timeout or a closed broadcast channel panics; a lagging receiver is
-//!   not handled specially.
+//! - A timeout or a closed broadcast channel panics; a lagging receiver is not
+//!   handled specially.
 
 /// Awaits the next broadcast completion event within a generous deadline.
 pub async fn Fn(

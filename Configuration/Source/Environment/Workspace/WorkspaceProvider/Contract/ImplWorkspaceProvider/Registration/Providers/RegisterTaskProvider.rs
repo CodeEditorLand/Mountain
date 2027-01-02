@@ -13,13 +13,15 @@ pub(crate) async fn Fn(
 	let _ = SideCarIdentifier;
 
 	#[cfg(not(feature = "ReactorTasks"))]
-	Environment.ApplicationState
+	Environment
+		.ApplicationState
 		.Feature
 		.Tasks
 		.RegisterProvider(ProviderHandle, &TaskType);
 
 	#[cfg(feature = "ReactorTasks")]
-	Environment.ApplicationState
+	Environment
+		.ApplicationState
 		.Feature
 		.Tasks
 		.RegisterProvider(ProviderHandle, &TaskType)

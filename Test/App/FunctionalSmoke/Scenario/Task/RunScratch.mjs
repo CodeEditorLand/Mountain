@@ -33,9 +33,8 @@ export default async () => {
 		350,
 	);
 	const ours =
-		(inst.value || []).find(
-			(i) => !before.some((b) => b.id === i.id),
-		) || null;
+		(inst.value || []).find((i) => !before.some((b) => b.id === i.id)) ||
+		null;
 	const freshInstances = (inst.value || []).filter(
 		(i) => !before.some((b) => b.id === i.id),
 	);
@@ -63,8 +62,7 @@ export default async () => {
 				600,
 			)
 		: { ok: false, value: null };
-	const pass =
-		reply.ok && !!ours && freshInstances.length === 1 && seen.ok;
+	const pass = reply.ok && !!ours && freshInstances.length === 1 && seen.ok;
 	return {
 		dependsOn: ["task execution + task terminal + output"],
 		evidence: {

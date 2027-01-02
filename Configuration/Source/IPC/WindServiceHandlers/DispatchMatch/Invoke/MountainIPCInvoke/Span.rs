@@ -8,8 +8,8 @@
 //!
 //! ## Limits
 //!
-//! - Pure name formatting and cfg-gated span emission; dispatch and reachability
-//!   live in `Fn::Fn` and `DomainFastPath`.
+//! - Pure name formatting and cfg-gated span emission; dispatch and
+//!   reachability live in `Fn::Fn` and `DomainFastPath`.
 
 pub mod IPCSpanName;
 

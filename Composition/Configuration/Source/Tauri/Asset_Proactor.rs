@@ -35,10 +35,10 @@
 //!   most `View::Options::Struct::Stage_Workers` concurrent plan/embed
 //!   operations (default 1). On top, `Operations` is built with `Copy_Workers +
 //!   Stage_Workers` permits. At most `View::Options::Struct::Max_Jobs` jobs are
-//!   live (default 4) and a plan larger than
-//!   `View::Options::Struct::Max_Files` (default 250 000) is refused as a typed
-//!   `Failure` before anything is copied. Admission never waits: a full lane,
-//!   job bound or closed runtime is a counted, typed `Rejected` refusal.
+//!   live (default 4) and a plan larger than `View::Options::Struct::Max_Files`
+//!   (default 250 000) is refused as a typed `Failure` before anything is
+//!   copied. Admission never waits: a full lane, job bound or closed runtime is
+//!   a counted, typed `Rejected` refusal.
 //! - Incremental and atomic: each file copy is `Asset_Plan::Copy_File`, which
 //!   skips an unchanged destination (same size and modified time), replaces a
 //!   stale destination of another kind, and writes through a unique sibling
@@ -109,9 +109,9 @@
 //!
 //! - `Vocabulary`: `Mode`, `Lane`, `Phase`, `Record_Kind` and
 //!   `File_Outcome_Kind`, each a nameless closed enum with its method leaf.
-//! - `Outcome`: typed result rows (`File_Record`, `Report`, `Failure`),
-//!   bounded ledger rows (`Record`, `Job_Record`), and the `File_Record_From`
-//!   operation fold.
+//! - `Outcome`: typed result rows (`File_Record`, `Report`, `Failure`), bounded
+//!   ledger rows (`Record`, `Job_Record`), and the `File_Record_From` operation
+//!   fold.
 //! - `View`: `Options` and its `Default`/`Normalized`/`From_Env` leaves plus
 //!   `Counters`, `Job_View` and `Snapshot`.
 //! - `Protocol`: typed `Command` and transition `Event` enums.

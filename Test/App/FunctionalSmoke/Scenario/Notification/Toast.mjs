@@ -22,9 +22,7 @@ export default async () => {
 		4000,
 		200,
 	);
-	const toastCountAtShow = Array.isArray(vis.value)
-		? vis.value.length
-		: 0;
+	const toastCountAtShow = Array.isArray(vis.value) ? vis.value.length : 0;
 	const firstToast = Array.isArray(vis.value) ? vis.value[0] : null;
 	const accessible =
 		!!firstToast &&

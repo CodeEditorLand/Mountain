@@ -35,7 +35,4 @@ pub fn Fn() {
 	}
 }
 
-use super::super::super::DomainFastPath::{
-	FamilyTier,
-	FamilyTierOf,
-};
+use super::super::super::DomainFastPath::{FamilyTier, FamilyTierOf};

@@ -9,7 +9,8 @@
 //!
 //! ## Limits
 //!
-//! - These are fact-derived catalog mappings and declared metadata, not proof of
+//! - These are fact-derived catalog mappings and declared metadata, not proof
+//!   of
 //! - VS Code provider behaviour; no live extension host is involved.
 
 pub mod DescriptorsAndGaps;

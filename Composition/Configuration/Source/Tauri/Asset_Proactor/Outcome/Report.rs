@@ -45,6 +45,10 @@ pub struct Struct {
 
 pub mod Empty;
 
-use crate::Tauri::Asset_Plan::Skip as Skip_Reason;
-use crate::Tauri::Asset_Proactor::Outcome::File_Record::Struct as File_Record;
-use crate::Tauri::Asset_Proactor::Vocabulary::Mode::Enum as Mode;
+use crate::Tauri::{
+	Asset_Plan::Skip as Skip_Reason,
+	Asset_Proactor::{
+		Outcome::File_Record::Struct as File_Record,
+		Vocabulary::Mode::Enum as Mode,
+	},
+};

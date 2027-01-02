@@ -38,9 +38,7 @@ fn Collect(Root: &Path, At: &Path, Out: &mut Vec<(String, String)>) {
 
 		let Segments: Vec<String> = Stem
 			.components()
-			.filter_map(|Each| {
-				Each.as_os_str().to_str().map(str::to_string)
-			})
+			.filter_map(|Each| Each.as_os_str().to_str().map(str::to_string))
 			.collect();
 
 		if Segments.is_empty() {

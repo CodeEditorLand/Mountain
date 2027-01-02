@@ -2,7 +2,10 @@
 
 impl super::super::Struct {
 	/// Dispatch pending copy and stage work; never blocks.
-	pub(in crate::Tauri::Asset_Proactor::Session::Owner) fn Dispatch(&mut self, out: &mut Outbox<Event>) {
+	pub(in crate::Tauri::Asset_Proactor::Session::Owner) fn Dispatch(
+		&mut self,
+		out: &mut Outbox<Event>,
+	) {
 		if self.Closed {
 			return;
 		}

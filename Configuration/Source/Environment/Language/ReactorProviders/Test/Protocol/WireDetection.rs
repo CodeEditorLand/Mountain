@@ -3,10 +3,7 @@
 /// Protocol wire detection accepts only catalogued protocol/method pairs.
 #[test]
 fn Fn() {
-
-	assert!(Protocols::Is_Protocol_Wire(
-		"ExtHostAuthentication$getSession"
-	));
+	assert!(Protocols::Is_Protocol_Wire("ExtHostAuthentication$getSession"));
 
 	assert!(Protocols::Is_Protocol_Wire(
 		"ExtHostAuthentication$registerXaaAuthProvider"
@@ -24,21 +21,15 @@ fn Fn() {
 		"ExtHostLanguageModelTools$invokeTool"
 	));
 
-	assert!(Protocols::Is_Protocol_Wire(
-		"ExtHostEmbeddings$provideEmbeddings"
-	));
+	assert!(Protocols::Is_Protocol_Wire("ExtHostEmbeddings$provideEmbeddings"));
 
-	assert!(Protocols::Is_Protocol_Wire(
-		"ExtHostAiSettingsSearch$startSearch"
-	));
+	assert!(Protocols::Is_Protocol_Wire("ExtHostAiSettingsSearch$startSearch"));
 
 	assert!(!Protocols::Is_Protocol_Wire(
 		"ExtHostAuthentication$notARealMethod"
 	));
 
-	assert!(!Protocols::Is_Protocol_Wire(
-		"ExtHostNotAProtocol$getSession"
-	));
+	assert!(!Protocols::Is_Protocol_Wire("ExtHostNotAProtocol$getSession"));
 
 	assert!(!Protocols::Is_Protocol_Wire("no-dollar-sign"));
 }

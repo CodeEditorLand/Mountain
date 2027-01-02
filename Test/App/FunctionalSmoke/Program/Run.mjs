@@ -26,7 +26,8 @@ export default () => {
 		try {
 			if (cdp) cdp.close();
 		} catch {}
-		if (opts.JSON) process.stdout.write(JSON.stringify(msg, null, 2) + "\n");
+		if (opts.JSON)
+			process.stdout.write(JSON.stringify(msg, null, 2) + "\n");
 		else console.error("functional-smoke fatal: " + JSON.stringify(msg));
 		process.exit(2);
 	});

@@ -2,7 +2,11 @@
 
 impl super::super::Struct {
 	/// Record a completion that no live flight (or no live generation) owns.
-	pub(in crate::Tauri::Asset_Proactor::Session::Owner) fn Stale(&mut self, Op: RequestKey, out: &mut Outbox<Event>) {
+	pub(in crate::Tauri::Asset_Proactor::Session::Owner) fn Stale(
+		&mut self,
+		Op: RequestKey,
+		out: &mut Outbox<Event>,
+	) {
 		self.Counters.Stale += 1;
 
 		self.Record_File(Record {
@@ -33,11 +37,10 @@ impl super::super::Struct {
 
 use std::path::PathBuf;
 
-use ::Reactor::{
-	Actor::Outbox,
-	RequestKey,
-};
+use ::Reactor::{Actor::Outbox, RequestKey};
 
-use crate::Tauri::Asset_Proactor::Outcome::Record::Struct as Record;
-use crate::Tauri::Asset_Proactor::Protocol::Event::Enum as Event;
-use crate::Tauri::Asset_Proactor::Vocabulary::File_Outcome_Kind::Enum as File_Outcome_Kind;
+use crate::Tauri::Asset_Proactor::{
+	Outcome::Record::Struct as Record,
+	Protocol::Event::Enum as Event,
+	Vocabulary::File_Outcome_Kind::Enum as File_Outcome_Kind,
+};

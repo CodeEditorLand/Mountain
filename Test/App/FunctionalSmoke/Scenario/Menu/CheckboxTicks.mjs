@@ -17,9 +17,7 @@ import sleep from "../../Helper/Timing/Sleep.mjs";
 export default async () => {
 	await ensureQuickClosed();
 	const evaluateTicks = (items, menuName) => {
-		const checkboxes = items.filter(
-			(i) => i.role === "menuitemcheckbox",
-		);
+		const checkboxes = items.filter((i) => i.role === "menuitemcheckbox");
 		const plain = items.filter((i) => i.role === "menuitem");
 		const offenders = [];
 		for (const i of checkboxes) {
@@ -77,8 +75,7 @@ export default async () => {
 		const wordWrap =
 			items.find(
 				(i) =>
-					i.role === "menuitemcheckbox" &&
-					/Word Wrap/i.test(i.label),
+					i.role === "menuitemcheckbox" && /Word Wrap/i.test(i.label),
 			) || null;
 		const beforeClose = await visibleMenuState();
 		const closed = await ensureMenusClosed();
@@ -282,9 +279,7 @@ export default async () => {
 						out.config =
 							S.Configuration &&
 							typeof S.Configuration.getValue === "function"
-								? S.Configuration.getValue(
-										"editor.wordWrap",
-									)
+								? S.Configuration.getValue("editor.wordWrap")
 								: null;
 					} catch (e) {}
 					try {
@@ -295,8 +290,7 @@ export default async () => {
 							if (typeof ed.getRawOptions === "function") {
 								const raw = ed.getRawOptions() || {};
 								out.rawWordWrap = raw.wordWrap ?? null;
-								out.wrappingColumn =
-									raw.wrappingColumn ?? null;
+								out.wrappingColumn = raw.wrappingColumn ?? null;
 							}
 							const model = ed.getModel && ed.getModel();
 							if (
@@ -313,8 +307,7 @@ export default async () => {
 								out.contextKey =
 									ck.getContextKeyValue("editorWordWrap");
 							else if (typeof ck.getValue === "function")
-								out.contextKey =
-									ck.getValue("editorWordWrap");
+								out.contextKey = ck.getValue("editorWordWrap");
 							else if (typeof ck.getContext === "function")
 								out.contextKey =
 									ck.getContext("editorWordWrap");
@@ -419,9 +412,8 @@ export default async () => {
 		checkedClass: st.wordWrap?.checkedClass ?? null,
 		offenders: ev.offenders.slice(0, 8),
 		plainItems: ev.plain.length,
-		plainItemsWithVisibleTick: ev.plain.filter(
-			(i) => i.visibleTicks > 0,
-		).length,
+		plainItemsWithVisibleTick: ev.plain.filter((i) => i.visibleTicks > 0)
+			.length,
 		tickClasses: st.wordWrap?.tickClasses ?? null,
 		tickElementCount: st.wordWrap?.tickElementCount ?? null,
 		visibleTicks: st.wordWrap?.visibleTicks ?? null,
@@ -457,10 +449,8 @@ export default async () => {
 			restore: {
 				closed: stateFinal.closed,
 				finalAriaChecked: stateFinal.wordWrap?.ariaChecked ?? null,
-				finalCheckedClass:
-					stateFinal.wordWrap?.checkedClass ?? null,
-				finalVisibleTicks:
-					stateFinal.wordWrap?.visibleTicks ?? null,
+				finalCheckedClass: stateFinal.wordWrap?.checkedClass ?? null,
+				finalVisibleTicks: stateFinal.wordWrap?.visibleTicks ?? null,
 				offenders: evalFinal.offenders.slice(0, 8),
 				ok: restore.ok,
 			},

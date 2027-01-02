@@ -22,6 +22,4 @@ pub fn Fn() {
 
 use Store::Foundation::Vocabulary::IPC as Wire;
 
-use super::super::super::DomainFastPath::Applies;
-
-use super::super::Support::TierForMask;
+use super::super::{super::DomainFastPath::Applies, Support::TierForMask};

@@ -7,12 +7,11 @@
 //!
 //! ## Limits
 //!
-//! - Never fails and performs no work; it only supplies a deterministic
-//!   reply.
+//! - Never fails and performs no work; it only supplies a deterministic reply.
 
 /// Invoker returning `Value` immediately.
 pub fn Fn(Value: Value) -> Invoker {
-	Arc::new(move |_invocation:Invocation| -> InvokerFuture {
+	Arc::new(move |_invocation: Invocation| -> InvokerFuture {
 		let Value = Value.clone();
 
 		Box::pin(async move { Ok(Value) })

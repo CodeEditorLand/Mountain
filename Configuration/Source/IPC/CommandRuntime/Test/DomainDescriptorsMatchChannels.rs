@@ -248,8 +248,9 @@ fn Fn() {
 		assert!(!Descriptor.args[0].required);
 	}
 
-	let Inspect =
-		ByWire(Store::Foundation::Vocabulary::IPC::Configuration::Inspect::Const);
+	let Inspect = ByWire(
+		Store::Foundation::Vocabulary::IPC::Configuration::Inspect::Const,
+	);
 
 	assert_eq!(Inspect.args.len(), 2);
 
@@ -341,6 +342,7 @@ fn Fn() {
 
 	for Wire in [
 		Store::Foundation::Vocabulary::IPC::Workspaces::Add_Folder::Const,
+
 		Store::Foundation::Vocabulary::IPC::Workspaces::Add_Work_Space_Folders::Const,
 	] {
 		let Descriptor = ByWire(Wire);
@@ -408,7 +410,8 @@ fn Fn() {
 		assert!(Descriptor.args[0].required);
 	}
 
-	let Cancel = ByWire(Store::Foundation::Vocabulary::IPC::Search::Cancel::Const);
+	let Cancel =
+		ByWire(Store::Foundation::Vocabulary::IPC::Search::Cancel::Const);
 
 	assert_eq!(Cancel.args.len(), 1);
 
@@ -527,8 +530,9 @@ fn Fn() {
 		assert!(!Descriptor.args[0].required);
 	}
 
-	let CreateProcess =
-		ByWire(Store::Foundation::Vocabulary::IPC::Local_PTY::Create_Process::Const);
+	let CreateProcess = ByWire(
+		Store::Foundation::Vocabulary::IPC::Local_PTY::Create_Process::Const,
+	);
 
 	assert_eq!(CreateProcess.args.len(), 1);
 
@@ -591,7 +595,8 @@ fn Fn() {
 		assert!(!Descriptor.args[0].required);
 	}
 
-	let Show = ByWire(Store::Foundation::Vocabulary::IPC::Terminal::Show::Const);
+	let Show =
+		ByWire(Store::Foundation::Vocabulary::IPC::Terminal::Show::Const);
 
 	assert_eq!(Show.args.len(), 2);
 
@@ -609,7 +614,8 @@ fn Fn() {
 
 	assert!(!Show.args[1].required);
 
-	let Resize = ByWire(Store::Foundation::Vocabulary::IPC::Local_PTY::Resize::Const);
+	let Resize =
+		ByWire(Store::Foundation::Vocabulary::IPC::Local_PTY::Resize::Const);
 
 	assert_eq!(Resize.args.len(), 3);
 
@@ -659,8 +665,9 @@ fn Fn() {
 		assert!(!Descriptor.args[0].required);
 	}
 
-	let SendSignal =
-		ByWire(Store::Foundation::Vocabulary::IPC::Local_PTY::Send_Signal::Const);
+	let SendSignal = ByWire(
+		Store::Foundation::Vocabulary::IPC::Local_PTY::Send_Signal::Const,
+	);
 
 	assert_eq!(SendSignal.args.len(), 2);
 
@@ -681,8 +688,9 @@ fn Fn() {
 
 	assert!(!SendSignal.args[1].required);
 
-	let SourceURI =
-		ByWire(Store::Foundation::Vocabulary::IPC::Debug::As_Debug_Source_URI::Const);
+	let SourceURI = ByWire(
+		Store::Foundation::Vocabulary::IPC::Debug::As_Debug_Source_URI::Const,
+	);
 
 	assert_eq!(SourceURI.args.len(), 2);
 
@@ -808,8 +816,9 @@ fn Fn() {
 		assert!(!Arg.required);
 	}
 
-	let NotificationShowProgress =
-		ByWire(Store::Foundation::Vocabulary::IPC::Notification::Show_Progress::Const);
+	let NotificationShowProgress = ByWire(
+		Store::Foundation::Vocabulary::IPC::Notification::Show_Progress::Const,
+	);
 
 	assert_eq!(NotificationShowProgress.args.len(), 2);
 
@@ -921,8 +930,9 @@ fn Fn() {
 
 	// Runtime-dependent native command, debug, SCM, theme and working-copy
 	// argument shapes.
-	let DebugBreakpoints =
-		ByWire(Store::Foundation::Vocabulary::IPC::Debug::Add_Breakpoints::Const);
+	let DebugBreakpoints = ByWire(
+		Store::Foundation::Vocabulary::IPC::Debug::Add_Breakpoints::Const,
+	);
 
 	assert_eq!(DebugBreakpoints.args.len(), 1);
 
@@ -932,8 +942,9 @@ fn Fn() {
 
 	assert!(!DebugBreakpoints.args[0].required);
 
-	let DebugRemoveBreakpoints =
-		ByWire(Store::Foundation::Vocabulary::IPC::Debug::Remove_Breakpoints::Const);
+	let DebugRemoveBreakpoints = ByWire(
+		Store::Foundation::Vocabulary::IPC::Debug::Remove_Breakpoints::Const,
+	);
 
 	assert_eq!(DebugRemoveBreakpoints.args.len(), 1);
 
@@ -946,8 +957,9 @@ fn Fn() {
 
 	assert!(!DebugRemoveBreakpoints.args[0].required);
 
-	let SCMSetActiveProvider =
-		ByWire(Store::Foundation::Vocabulary::IPC::SCM::Set_Active_Provider::Const);
+	let SCMSetActiveProvider = ByWire(
+		Store::Foundation::Vocabulary::IPC::SCM::Set_Active_Provider::Const,
+	);
 
 	assert_eq!(SCMSetActiveProvider.args.len(), 1);
 
@@ -975,8 +987,9 @@ fn Fn() {
 		assert!(!Descriptor.args[0].required);
 	}
 
-	let WorkingCopySetDirty =
-		ByWire(Store::Foundation::Vocabulary::IPC::Working_Copy::Set_Dirty::Const);
+	let WorkingCopySetDirty = ByWire(
+		Store::Foundation::Vocabulary::IPC::Working_Copy::Set_Dirty::Const,
+	);
 
 	assert_eq!(WorkingCopySetDirty.args.len(), 2);
 
@@ -995,12 +1008,19 @@ fn Fn() {
 
 	for Wire in [
 		Store::Foundation::Vocabulary::IPC::Commands::Get_All::Const,
+
 		Store::Foundation::Vocabulary::IPC::Commands::Get_Commands::Const,
+
 		Store::Foundation::Vocabulary::IPC::Debug::Get_Breakpoints::Const,
+
 		Store::Foundation::Vocabulary::IPC::SCM::Get_Source_Controls::Const,
+
 		Store::Foundation::Vocabulary::IPC::Themes::Get_Active::Const,
+
 		Store::Foundation::Vocabulary::IPC::Themes::List::Const,
+
 		Store::Foundation::Vocabulary::IPC::Working_Copy::Get_All_Dirty::Const,
+
 		Store::Foundation::Vocabulary::IPC::Working_Copy::Get_Dirty_Count::Const,
 	] {
 		assert!(ByWire(Wire).args.is_empty(), "{Wire} declares no arguments");

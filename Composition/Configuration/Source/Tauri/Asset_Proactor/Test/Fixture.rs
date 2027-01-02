@@ -33,8 +33,7 @@ pub(super) fn Fn(Name: &str) -> (PathBuf, PathBuf) {
 
 	std::fs::create_dir_all(&Base).expect("base");
 
-	std::fs::write(Sky.join("index.html"), "<html>land</html>")
-		.expect("index");
+	std::fs::write(Sky.join("index.html"), "<html>land</html>").expect("index");
 
 	std::fs::write(Sky.join("assets/app.js"), "console.log('land');")
 		.expect("app");

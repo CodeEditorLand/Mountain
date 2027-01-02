@@ -50,7 +50,9 @@ pub(crate) async fn Fn(
 		Store::Foundation::Vocabulary::IPC::Configuration::Inspect::Const => {
 			dev_log!(
 				"config",
+
 				"{}",
+
 				Store::Foundation::Vocabulary::IPC::Configuration::Inspect::Const
 			);
 
@@ -58,6 +60,7 @@ pub(crate) async fn Fn(
 
 			let Inspector: Arc<
 				dyn Configuration::Inspector::ConfigurationInspector,
+
 			> = RunTime.Environment.Require();
 
 			let Overrides = Arguments
@@ -82,6 +85,7 @@ pub(crate) async fn Fn(
 						// Settings UI still gets a scope object.
 						let Fallback = ConfigurationGet(
 							RunTime.clone(),
+
 							Arguments.clone(),
 						)
 						.await
@@ -100,8 +104,11 @@ pub(crate) async fn Fn(
 					Err(Error) => {
 						dev_log!(
 							"config",
+
 							"warn: configuration:inspect error for '{}': {}",
+
 							Key,
+
 							Error
 						);
 

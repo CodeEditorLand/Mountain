@@ -2,7 +2,10 @@
 
 impl super::super::Struct {
 	/// Fill the stage lane with jobs awaiting the embed stage.
-	pub(in crate::Tauri::Asset_Proactor::Session::Owner) fn Dispatch_Stage(&mut self, out: &mut Outbox<Event>) {
+	pub(in crate::Tauri::Asset_Proactor::Session::Owner) fn Dispatch_Stage(
+		&mut self,
+		out: &mut Outbox<Event>,
+	) {
 		loop {
 			if self.Closed {
 				break;
@@ -118,15 +121,19 @@ impl super::super::Struct {
 
 use ::Reactor::Actor::Outbox;
 
-use crate::Tauri::Embedded_Assets;
-use crate::Tauri::Asset_Proactor::Protocol::Event::Enum as Event;
-use crate::Tauri::Asset_Proactor::Session::{
-	Flight::Struct as Flight,
-	Flight_Kind::Enum as Flight_Kind,
-	Task_Result::Enum as Task_Result,
-};
-use crate::Tauri::Asset_Proactor::Vocabulary::{
-	Lane::Enum as Lane,
-	Phase::Enum as Phase,
-	Record_Kind::Enum as Record_Kind,
+use crate::Tauri::{
+	Asset_Proactor::{
+		Protocol::Event::Enum as Event,
+		Session::{
+			Flight::Struct as Flight,
+			Flight_Kind::Enum as Flight_Kind,
+			Task_Result::Enum as Task_Result,
+		},
+		Vocabulary::{
+			Lane::Enum as Lane,
+			Phase::Enum as Phase,
+			Record_Kind::Enum as Record_Kind,
+		},
+	},
+	Embedded_Assets,
 };

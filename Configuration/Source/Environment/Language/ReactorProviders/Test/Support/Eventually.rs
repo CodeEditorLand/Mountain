@@ -1,8 +1,7 @@
 //! # LibraryMountain::Environment::Language::ReactorProviders::Test::Support::Eventually: Eventually
 
 /// Poll `condition` with short sleeps for a bounded number of iterations.
-pub async fn Fn(mut condition:impl FnMut() -> bool) {
-
+pub async fn Fn(mut condition: impl FnMut() -> bool) {
 	for _ in 0..2000 {
 		if condition() {
 			return;

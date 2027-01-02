@@ -5,7 +5,8 @@
 //! - Declares the fixture leaves: `Native` (the all-Mountain baseline tier
 //!   flags), `TierForMask` (tier flags selected by a family bit mask),
 //!   `OnlyFamilyToNode` (only the family gate routed to Node) and
-//!   `EveryOtherFamilyToNode` (every gate except the family gate routed to Node).
+//!   `EveryOtherFamilyToNode` (every gate except the family gate routed to
+//!   Node).
 //!
 //! ## Limits
 //!

@@ -5,7 +5,8 @@
 //! - `Fn(Transport, Method, Params, CorrelationID) -> Result<Value, String>`:
 //!   the one renderer dispatch path. Array params pass through, other values
 //!   wrap in a one-element array, and the call is executed by
-//!   `DispatchMatch::Invoke::MountainIPCInvoke::Fn::Fn` on the transport's handle.
+//!   `DispatchMatch::Invoke::MountainIPCInvoke::Fn::Fn` on the transport's
+//!   handle.
 //!
 //! ## Limits
 //!

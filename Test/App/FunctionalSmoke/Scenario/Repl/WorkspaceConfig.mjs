@@ -14,9 +14,7 @@ export default async () => {
 	const cfg = await repl.snap("config", 12000);
 	const dto = await repl.snap("dto", 10000);
 	if (!cfg.ok)
-		throw new Error(
-			"config snapshot failed: " + JSON.stringify(cfg.error),
-		);
+		throw new Error("config snapshot failed: " + JSON.stringify(cfg.error));
 	let diskKeys = [];
 	try {
 		const p = path.join(S.scratchDir, ".vscode", "settings.json");

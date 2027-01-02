@@ -130,7 +130,9 @@ pub async fn Fn(
 		.unwrap_or_default();
 
 	let Preferred =
-		Hosted::ExtensionCompatibility::TargetPlatform::Preferred_Platform::Fn(TargetPlatform);
+		Hosted::ExtensionCompatibility::TargetPlatform::Preferred_Platform::Fn(
+			TargetPlatform,
+		);
 
 	let Excluded: Vec<String> =
 		Options.Exclude.iter().map(|Each| Each.to_lowercase()).collect();

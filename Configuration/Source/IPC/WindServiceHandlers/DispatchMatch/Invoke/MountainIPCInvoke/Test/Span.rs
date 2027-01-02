@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - Declares the two `Span::IPCSpanName::Fn` tests: the shared
-//!   `land:mountain:ipc:{command}` convention and the `:error` suffix on failure
-//!   only.
+//!   `land:mountain:ipc:{command}` convention and the `:error` suffix on
+//!   failure only.
 //!
 //! ## Limits
 //!

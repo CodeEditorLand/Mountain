@@ -30,7 +30,9 @@ pub async fn Fn(
 ) -> Result<Value, String> {
 	dev_log!(
 		"devtools",
+
 		"{}",
+
 		Store::Foundation::Vocabulary::IPC::Native_Host::Toggle_Dev_Tools::Const
 	);
 

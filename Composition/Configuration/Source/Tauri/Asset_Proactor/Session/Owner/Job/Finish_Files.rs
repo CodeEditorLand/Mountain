@@ -3,7 +3,11 @@
 impl super::super::Struct {
 	/// Move a job whose files all settled on to the embed stage or to
 	/// settlement.
-	pub(in crate::Tauri::Asset_Proactor::Session::Owner) fn Finish_Files(&mut self, Job_ID: u64, out: &mut Outbox<Event>) {
+	pub(in crate::Tauri::Asset_Proactor::Session::Owner) fn Finish_Files(
+		&mut self,
+		Job_ID: u64,
+		out: &mut Outbox<Event>,
+	) {
 		let (Job_Mode, Has_Failure, In_Flight, Pending) =
 			match self.Jobs.get(&Job_ID) {
 				Some(Job) => {
@@ -42,8 +46,7 @@ impl super::super::Struct {
 
 use ::Reactor::Actor::Outbox;
 
-use crate::Tauri::Asset_Proactor::Protocol::Event::Enum as Event;
-use crate::Tauri::Asset_Proactor::Vocabulary::{
-	Mode::Enum as Mode,
-	Phase::Enum as Phase,
+use crate::Tauri::Asset_Proactor::{
+	Protocol::Event::Enum as Event,
+	Vocabulary::{Mode::Enum as Mode, Phase::Enum as Phase},
 };

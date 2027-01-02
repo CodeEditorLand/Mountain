@@ -24,9 +24,7 @@ export default async () => {
 				.map((e) => e.textContent.trim())
 				.filter(Boolean)
 				.slice(0, 25),
-			rect: b
-				? [b.left, b.top, b.width, b.height].map(Math.round)
-				: null,
+			rect: b ? [b.left, b.top, b.width, b.height].map(Math.round) : null,
 		};
 	});
 	const hasCursor = s.items.some((t) => /^Ln \d+, Col \d+/.test(t));

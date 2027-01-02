@@ -43,21 +43,14 @@ pub fn Fn() {
 
 	// `git:status` is not a Vocabulary/Channel wire and has no descriptor
 	// row, so the family prefix never admits it.
-	assert_eq!(
-		FamilyTierOf::Fn("git:status"),
-		Some(FamilyTier::Enum::Git)
-	);
+	assert_eq!(FamilyTierOf::Fn("git:status"), Some(FamilyTier::Enum::Git));
 
 	assert!(!Applies::Fn("git:status", Native::Const));
 }
 
 use Store::Foundation::Vocabulary::IPC as Wire;
 
-use super::super::super::DomainFastPath::{
-	Applies,
-	FamilyTier,
-	FamilyTierOf,
-	Tier,
+use super::super::{
+	super::DomainFastPath::{Applies, FamilyTier, FamilyTierOf, Tier},
+	Support::Native,
 };
-
-use super::super::Support::Native;

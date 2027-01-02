@@ -11,8 +11,8 @@
 ///
 /// Currently always returns `Ok`; unreadable directories and manifests whose
 /// JSON cannot be parsed are skipped with a warning, while a parsed manifest
-/// is normalised through `Hosted::ExtensionManifest::Parse::Fn`. `ReadDirectory`
-/// failures are swallowed into an empty result.
+/// is normalised through `Hosted::ExtensionManifest::Parse::Fn`.
+/// `ReadDirectory` failures are swallowed into an empty result.
 pub async fn Fn(
 	ApplicationHandle: tauri::AppHandle,
 

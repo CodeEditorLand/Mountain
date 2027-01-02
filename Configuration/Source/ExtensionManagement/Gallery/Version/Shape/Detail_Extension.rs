@@ -20,7 +20,9 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 	let Name = Meta.get("name")?.as_str()?;
 
 	if !Hosted::ExtensionCompatibility::TargetPlatform::Is_Safe_Registry_Segment::Fn(Namespace)
+
 		|| !Hosted::ExtensionCompatibility::TargetPlatform::Is_Safe_Registry_Segment::Fn(Name)
+
 	{
 		return None;
 	}

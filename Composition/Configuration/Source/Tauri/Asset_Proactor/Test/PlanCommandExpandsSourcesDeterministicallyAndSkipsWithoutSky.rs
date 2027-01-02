@@ -43,9 +43,10 @@ async fn Fn() {
 	);
 
 	assert!(
-		Ready.Files.iter().all(|Each| {
-			!Each.Destination.starts_with("Static/ignored")
-		})
+		Ready
+			.Files
+			.iter()
+			.all(|Each| { !Each.Destination.starts_with("Static/ignored") })
 	);
 
 	assert!(!Ready.Target.exists(), "planning is read-only");
@@ -61,6 +62,10 @@ async fn Fn() {
 }
 
 use super::Fixture::Fn as Fixture;
-use crate::Tauri::Asset_Proactor::Entry::Start::Fn as Start;
-use crate::Tauri::Asset_Proactor::View::Options::Struct as Options;
-use crate::Tauri::Asset_Plan::{Plan, Skip as Skip_Reason};
+use crate::Tauri::{
+	Asset_Plan::{Plan, Skip as Skip_Reason},
+	Asset_Proactor::{
+		Entry::Start::Fn as Start,
+		View::Options::Struct as Options,
+	},
+};

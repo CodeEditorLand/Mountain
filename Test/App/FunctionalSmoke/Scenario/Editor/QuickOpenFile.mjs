@@ -26,11 +26,7 @@ export default async () => {
 	await ensureMenusClosed();
 	const readme = path.join(S.scratchDir, "README.md");
 	S.trackedURIs.set(pathToFileURL(readme).href, "README.md");
-	const open = await repl.ui(
-		"workbench.action.quickOpen",
-		undefined,
-		10000,
-	);
+	const open = await repl.ui("workbench.action.quickOpen", undefined, 10000);
 	const vis = await poll(
 		() => quickState(),
 		(q) => q.visible,

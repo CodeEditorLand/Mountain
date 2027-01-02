@@ -738,9 +738,11 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 		Command::Domain::TerminalHide { terminal_id: 7 }
 	);
 
-	for WireName in
-		[Wire::Storage::Keys::Const, Wire::Process::Get_Arch::Const, Wire::Themes::List::Const]
-	{
+	for WireName in [
+		Wire::Storage::Keys::Const,
+		Wire::Process::Get_Arch::Const,
+		Wire::Themes::List::Const,
+	] {
 		Accepts(WireName, &[json!({"ignored":true}), json!(7)]);
 	}
 
@@ -865,7 +867,10 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 	);
 
 	assert_eq!(
-		Accepts(Wire::Local_PTY::Set_Terminal_Layout_Info::Const, &[json!(null)]),
+		Accepts(
+			Wire::Local_PTY::Set_Terminal_Layout_Info::Const,
+			&[json!(null)]
+		),
 		Command::Domain::LocalPTYSetTerminalLayoutInfo { payload: Value::Null }
 	);
 
@@ -947,7 +952,10 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 	);
 
 	assert_eq!(
-		Accepts(Wire::Terminal::Dispose::Const, &[json!(18446744073709551615u64)]),
+		Accepts(
+			Wire::Terminal::Dispose::Const,
+			&[json!(18446744073709551615u64)]
+		),
 		Command::Domain::TerminalDispose { terminal_id: u64::MAX }
 	);
 
@@ -967,18 +975,26 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 		);
 
 		assert_eq!(
-			Decode_Fn::<Slice::Domain>(Wire::Terminal::Dispose::Const, &[ID.clone()]),
+			Decode_Fn::<Slice::Domain>(
+				Wire::Terminal::Dispose::Const,
+				&[ID.clone()]
+			),
 			Err("terminal:dispose requires terminal_id as first argument"
 				.to_string())
 		);
 	}
 
 	assert_eq!(
-		Decode_Fn::<Slice::Domain>(Wire::Terminal::Dispose::Const, &[json!(null)]),
+		Decode_Fn::<Slice::Domain>(
+			Wire::Terminal::Dispose::Const,
+			&[json!(null)]
+		),
 		Err("Argument terminal_id must be a number".to_string())
 	);
 
-	assert!(Validate_Fn(Wire::Terminal::Dispose::Const, &[json!(null)]).is_err());
+	assert!(
+		Validate_Fn(Wire::Terminal::Dispose::Const, &[json!(null)]).is_err()
+	);
 
 	// Object-vs-positional terminal resize and createProcess vectors are
 	// carried verbatim; only their declared leading JSON slots are validated.
@@ -1167,7 +1183,10 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 	);
 
 	assert_eq!(
-		Accepts(Wire::Local_PTY::Refresh_Property::Const, &[json!(-1), json!(1.5)]),
+		Accepts(
+			Wire::Local_PTY::Refresh_Property::Const,
+			&[json!(-1), json!(1.5)]
+		),
 		Command::Domain::LocalPTYRefreshProperty {
 			terminal_id: 0,
 			property_id: 0
@@ -1183,7 +1202,10 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 	// and source/session payloads stay optional JSON slots, so every handler
 	// form passes validation while the manual decode owns the defaults.
 	assert_eq!(
-		Accepts(Wire::Local_PTY::Get_CWD::Const, &[json!(-1), json!("ignored")]),
+		Accepts(
+			Wire::Local_PTY::Get_CWD::Const,
+			&[json!(-1), json!("ignored")]
+		),
 		Command::Domain::LocalPTYGetCWD { terminal_id: 0 }
 	);
 
@@ -1218,7 +1240,10 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 			Wire::Local_PTY::Accept_Detach_Instance_Reply::Const,
 			Command::Domain::LocalPTYAcceptDetachInstanceReply,
 		),
-		(Wire::Local_PTY::Get_WSL_Path::Const, Command::Domain::LocalPTYGetWslPath),
+		(
+			Wire::Local_PTY::Get_WSL_Path::Const,
+			Command::Domain::LocalPTYGetWslPath,
+		),
 		(
 			Wire::Local_PTY::Request_Detach_Instance::Const,
 			Command::Domain::LocalPTYRequestDetachInstance,
@@ -1235,7 +1260,10 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 			Wire::Local_PTY::Set_Unicode_Version::Const,
 			Command::Domain::LocalPTYSetUnicodeVersion,
 		),
-		(Wire::Local_PTY::Shutdown_All::Const, Command::Domain::LocalPTYShutdownAll),
+		(
+			Wire::Local_PTY::Shutdown_All::Const,
+			Command::Domain::LocalPTYShutdownAll,
+		),
 	] {
 		assert_eq!(Accepts(WireName, &[]), Expected);
 
@@ -1270,7 +1298,10 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 	);
 
 	assert_eq!(
-		Accepts(Wire::Local_PTY::Revive_Terminal_Processes::Const, &[json!("states")]),
+		Accepts(
+			Wire::Local_PTY::Revive_Terminal_Processes::Const,
+			&[json!("states")]
+		),
 		Command::Domain::LocalPTYReviveTerminalProcesses {
 			arguments: vec![json!("states")],
 		}
@@ -1297,7 +1328,10 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 	);
 
 	assert_eq!(
-		Accepts(Wire::Local_PTY::Shell_Execution_Start::Const, &[json!([1, 2])]),
+		Accepts(
+			Wire::Local_PTY::Shell_Execution_Start::Const,
+			&[json!([1, 2])]
+		),
 		Command::Domain::LocalPTYShellExecutionStart { payload: json!([1, 2]) }
 	);
 
@@ -1319,7 +1353,10 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 	);
 
 	assert_eq!(
-		Accepts(Wire::Workspaces::Enter_Workspace::Const, &[json!("file:///tmp/a")]),
+		Accepts(
+			Wire::Workspaces::Enter_Workspace::Const,
+			&[json!("file:///tmp/a")]
+		),
 		Command::Domain::WorkspacesEnterWorkspace {
 			target: json!("file:///tmp/a")
 		}
@@ -1359,7 +1396,10 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 	);
 
 	assert_eq!(
-		Accepts(Wire::Workspaces::Clear_Recently_Opened::Const, &[json!("ignored")]),
+		Accepts(
+			Wire::Workspaces::Clear_Recently_Opened::Const,
+			&[json!("ignored")]
+		),
 		Command::Domain::WorkspacesClearRecentlyOpened
 	);
 }

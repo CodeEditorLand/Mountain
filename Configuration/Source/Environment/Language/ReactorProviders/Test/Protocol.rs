@@ -2,13 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - Covers protocol wire detection against the derived catalog and the protocol
-//! - path of the shared proactor: admission and invocation preservation, refusal
+//! - Covers protocol wire detection against the derived catalog and the
+//!   protocol
+//! - path of the shared proactor: admission and invocation preservation,
+//!   refusal
 //! - of catalogued notification methods and cancellation completion routing.
 //!
 //! ## Limits
 //!
-//! - Tests use fake protocol invokers only; no sidecar, Vine connection or Tauri
+//! - Tests use fake protocol invokers only; no sidecar, Vine connection or
+//!   Tauri
 //! - application is started.
 
 pub mod CancellationCompletion;

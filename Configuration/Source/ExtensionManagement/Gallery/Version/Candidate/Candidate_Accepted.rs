@@ -14,7 +14,9 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 		if let Some(Engines) = &Candidate.Engines {
 			if !Hosted::ExtensionCompatibility::Engine::Is_Engine_Compatible_At::Fn(
 				Engines,
+
 				&Options.ProductVersion,
+
 				Options.ProductDate.as_deref(),
 			) {
 				return false;

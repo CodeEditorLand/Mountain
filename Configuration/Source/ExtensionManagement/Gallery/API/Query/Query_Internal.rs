@@ -18,6 +18,7 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 	let Requested_Version = Version.trim();
 
 	if !Requested_Version.is_empty()
+
 		&& !Hosted::ExtensionCompatibility::TargetPlatform::Is_Safe_Registry_Segment::Fn(
 			Requested_Version,
 		) {
@@ -25,7 +26,9 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 	}
 
 	let Preferred =
-		Hosted::ExtensionCompatibility::TargetPlatform::Preferred_Platform::Fn(TargetPlatform);
+		Hosted::ExtensionCompatibility::TargetPlatform::Preferred_Platform::Fn(
+			TargetPlatform,
+		);
 
 	dev_log!(
 		"extensions",
@@ -50,7 +53,9 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 		};
 
 		if !Hosted::ExtensionCompatibility::TargetPlatform::Is_Safe_Registry_Segment::Fn(Publisher)
+
 			|| !Hosted::ExtensionCompatibility::TargetPlatform::Is_Safe_Registry_Segment::Fn(Name)
+
 		{
 			continue;
 		}

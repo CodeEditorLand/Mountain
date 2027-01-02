@@ -6,7 +6,8 @@
 //!   the plan, file or embed fold; a completion with no live flight or a stale
 //!   generation is recorded as stale.
 //! - `On_Plan_Settled` folds one settled plan operation into its job.
-//! - `On_File_Settled` folds one settled file copy into its job and the ledgers.
+//! - `On_File_Settled` folds one settled file copy into its job and the
+//!   ledgers.
 //! - `On_Embed_Settled` folds one settled embed stage into its job.
 //!
 //! ## Limits

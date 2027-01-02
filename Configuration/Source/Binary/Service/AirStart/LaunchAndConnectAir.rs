@@ -226,7 +226,10 @@ pub(super) async fn Fn(
 		}));
 
 	let Handle =
-		match Hosted::Platform::Process::Supervisor::Runtime::Start::Fn(Specification).await
+		match Hosted::Platform::Process::Supervisor::Runtime::Start::Fn(
+			Specification,
+		)
+		.await
 		{
 			Ok(Handle) => Handle,
 

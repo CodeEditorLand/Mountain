@@ -4,7 +4,8 @@
 //!
 //! - `Checks(Family)` builds the seven `Providers::KindProactor` behavioural
 //!   checks in report order: `kind-admission-and-delivery`,
-//!   `kind-admission-gaps-are-structured`, `kind-overload-rejects-and-recovers`,
+//!   `kind-admission-gaps-are-structured`,
+//!   `kind-overload-rejects-and-recovers`,
 //!   `kind-timeout-cancels-provider-future`, `kind-cancel-by-key-and-drop`,
 //!   `kind-retry-degrade-and-failure` and
 //!   `kind-fallback-policy-and-delegation`, on endpoint
@@ -12,8 +13,8 @@
 //! - Each check exercises a fresh `Proactor::Runtime::Runtime` with fake
 //!   invokers on the shared conformance runtime: admission and delivery,
 //!   structured pre-admission gaps, overload, timeout, cancellation,
-//!   retry/degrade policy, fallback policy, metrics, ledger and completion-event
-//!   routing.
+//!   retry/degrade policy, fallback policy, metrics, ledger and
+//!   completion-event routing.
 //!
 //! ## Limits
 //!
@@ -44,17 +45,11 @@ pub fn Checks(Family: &str) -> Vec<Conformance_Check> {
 
 	vec![
 		AdmissionAndDelivery::Fn(Endpoint, Family),
-
 		AdmissionGap::Fn(Endpoint, Family),
-
 		Overload::Fn(Endpoint, Family),
-
 		Timeout::Fn(Endpoint, Family),
-
 		Cancel::Fn(Endpoint, Family),
-
 		RetryDegrade::Fn(Endpoint, Family),
-
 		FallbackPolicy::Fn(Endpoint, Family),
 	]
 }

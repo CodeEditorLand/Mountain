@@ -36,24 +36,32 @@ fn Fn() {
 	}
 
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::Configuration::On_Did_Change::Const, &[])
-			.unwrap(),
+		Decode::Fn::Fn::<Slice::Domain>(
+			Wire::Configuration::On_Did_Change::Const,
+			&[]
+		)
+		.unwrap(),
 		Some(Command::Domain::ConfigurationOnDidChange)
 	);
 
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::Storage::Close::Const, &[]).unwrap(),
+		Decode::Fn::Fn::<Slice::Domain>(Wire::Storage::Close::Const, &[])
+			.unwrap(),
 		Some(Command::Domain::StorageClose)
 	);
 
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::Search::Clear_Cache::Const, &[]).unwrap(),
+		Decode::Fn::Fn::<Slice::Domain>(Wire::Search::Clear_Cache::Const, &[])
+			.unwrap(),
 		Some(Command::Domain::SearchClearCache)
 	);
 
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::Search::On_Did_Change_Result::Const, &[])
-			.unwrap(),
+		Decode::Fn::Fn::<Slice::Domain>(
+			Wire::Search::On_Did_Change_Result::Const,
+			&[]
+		)
+		.unwrap(),
 		Some(Command::Domain::SearchOnDidChangeResult)
 	);
 
@@ -85,12 +93,18 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::Environment::Get::Const, &[json!(42)]),
+		Decode::Fn::Fn::<Slice::Domain>(
+			Wire::Environment::Get::Const,
+			&[json!(42)]
+		),
 		Err("Argument environment key must be a string".to_string())
 	);
 
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::Environment::Get::Const, &[json!(null)]),
+		Decode::Fn::Fn::<Slice::Domain>(
+			Wire::Environment::Get::Const,
+			&[json!(null)]
+		),
 		Err("Argument environment key must be a string".to_string())
 	);
 
@@ -103,8 +117,11 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::Storage::On_Did_Change_Items::Const, &[])
-			.unwrap(),
+		Decode::Fn::Fn::<Slice::Domain>(
+			Wire::Storage::On_Did_Change_Items::Const,
+			&[]
+		)
+		.unwrap(),
 		Some(Command::Domain::StorageOnDidChangeItems { payload: Value::Null })
 	);
 
@@ -137,13 +154,17 @@ fn Fn() {
 	// Application-handle-only output rows: optional channel/text strings with
 	// the handlers' defaults.
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::Output::Create::Const, &[]).unwrap(),
+		Decode::Fn::Fn::<Slice::Domain>(Wire::Output::Create::Const, &[])
+			.unwrap(),
 		Some(Command::Domain::OutputCreate { channel: "Output".to_string() })
 	);
 
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::Output::Create::Const, &[json!("Build")])
-			.unwrap(),
+		Decode::Fn::Fn::<Slice::Domain>(
+			Wire::Output::Create::Const,
+			&[json!("Build")]
+		)
+		.unwrap(),
 		Some(Command::Domain::OutputCreate { channel: "Build".to_string() })
 	);
 
@@ -154,7 +175,9 @@ fn Fn() {
 		(Wire::Output::Dispose::Const, |channel| {
 			Command::Domain::OutputDispose { channel }
 		}),
-		(Wire::Output::Show::Const, |channel| Command::Domain::OutputShow { channel }),
+		(Wire::Output::Show::Const, |channel| {
+			Command::Domain::OutputShow { channel }
+		}),
 	];
 
 	for (WireName, Build) in OutputSingleBuilders {
@@ -199,13 +222,17 @@ fn Fn() {
 	}
 
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::Output::Create::Const, &[json!(42)]),
+		Decode::Fn::Fn::<Slice::Domain>(
+			Wire::Output::Create::Const,
+			&[json!(42)]
+		),
 		Err("Argument channel must be a string".to_string())
 	);
 
 	// Notification rows: optional strings, bool and JSON actions.
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::Notification::Show::Const, &[]).unwrap(),
+		Decode::Fn::Fn::<Slice::Domain>(Wire::Notification::Show::Const, &[])
+			.unwrap(),
 		Some(Command::Domain::NotificationShow {
 			message: String::new(),
 			severity: "info".to_string(),
@@ -246,8 +273,11 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::Notification::Show_Progress::Const, &[])
-			.unwrap(),
+		Decode::Fn::Fn::<Slice::Domain>(
+			Wire::Notification::Show_Progress::Const,
+			&[]
+		)
+		.unwrap(),
 		Some(Command::Domain::NotificationShowProgress {
 			title: String::new(),
 			cancellable: false,
@@ -317,15 +347,19 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::Notification::End_Progress::Const, &[])
-			.unwrap(),
+		Decode::Fn::Fn::<Slice::Domain>(
+			Wire::Notification::End_Progress::Const,
+			&[]
+		)
+		.unwrap(),
 		Some(Command::Domain::NotificationEndProgress { id: String::new() })
 	);
 
 	// Progress rows: optional location (default "notification"), title and
 	// cancellable flag.
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::Progress::Begin::Const, &[]).unwrap(),
+		Decode::Fn::Fn::<Slice::Domain>(Wire::Progress::Begin::Const, &[])
+			.unwrap(),
 		Some(Command::Domain::ProgressBegin {
 			location: "notification".to_string(),
 			title: String::new(),
@@ -356,13 +390,15 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::Progress::End::Const, &[]).unwrap(),
+		Decode::Fn::Fn::<Slice::Domain>(Wire::Progress::End::Const, &[])
+			.unwrap(),
 		Some(Command::Domain::ProgressEnd { id: String::new() })
 	);
 
 	// window:setTitle: optional title string (default "").
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::Window::Set_Title::Const, &[]).unwrap(),
+		Decode::Fn::Fn::<Slice::Domain>(Wire::Window::Set_Title::Const, &[])
+			.unwrap(),
 		Some(Command::Domain::WindowSetTitle { title: String::new() })
 	);
 
@@ -378,8 +414,11 @@ fn Fn() {
 	// Wave-9 localPty relay rows and workspace lifecycle/recently-opened rows
 	// decode through `Decode::Remaining` into their typed commands.
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::Local_PTY::Start::Const, &[json!(7)])
-			.unwrap(),
+		Decode::Fn::Fn::<Slice::Domain>(
+			Wire::Local_PTY::Start::Const,
+			&[json!(7)]
+		)
+		.unwrap(),
 		Some(Command::Domain::LocalPTYStart { terminal_id: 7 })
 	);
 

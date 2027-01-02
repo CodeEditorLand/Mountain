@@ -42,8 +42,7 @@ export default async () => {
 	const diagnosticsPassed =
 		results.find((x) => x.id === "lsp.diagnostics")?.status === "PASS";
 	const hasRealProblemsText =
-		typeof p.markers?.text === "string" &&
-		p.markers.text.trim().length > 0;
+		typeof p.markers?.text === "string" && p.markers.text.trim().length > 0;
 	const hasProblemRows = (p.markers?.rows ?? 0) > 0;
 	const problemsContentOk =
 		hasRealProblemsText && (!diagnosticsPassed || hasProblemRows);

@@ -85,19 +85,12 @@ impl ReactorTrait for super::Struct {
 }
 
 use ::Reactor::{
-	Actor::{
-		Outbox,
-		Reactor as ReactorTrait,
-	},
+	Actor::{Outbox, Reactor as ReactorTrait},
 	Completion,
 };
 
-use crate::Tauri::Asset_Proactor::Protocol::{
-	Command::Enum as Command,
-	Event::Enum as Event,
+use crate::Tauri::Asset_Proactor::{
+	Protocol::{Command::Enum as Command, Event::Enum as Event},
+	Session::{Slot_Lock::Fn as Slot_Lock, Start_Reply::Enum as Start_Reply},
+	Vocabulary::Record_Kind::Enum as Record_Kind,
 };
-use crate::Tauri::Asset_Proactor::Session::{
-	Slot_Lock::Fn as Slot_Lock,
-	Start_Reply::Enum as Start_Reply,
-};
-use crate::Tauri::Asset_Proactor::Vocabulary::Record_Kind::Enum as Record_Kind;

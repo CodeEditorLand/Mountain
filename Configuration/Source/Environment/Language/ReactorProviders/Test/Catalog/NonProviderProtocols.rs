@@ -7,52 +7,33 @@
 /// here.
 #[test]
 fn Fn() {
-
 	let catalog = Catalog::Current();
 
 	for (key, protocol) in [
 		(
 			"authentication.registerAuthenticationProvider",
-
 			"ExtHostAuthentication",
 		),
-
 		("debug.registerDebugConfigurationProvider", "ExtHostDebugService"),
-
 		("lm.registerLanguageModelChatProvider", "ExtHostChatProvider"),
-
 		("lm.registerMcpServerDefinitionProvider", "ExtHostMcp"),
-
 		(
 			"notebooks.registerNotebookCellStatusBarItemProvider",
-
 			"ExtHostNotebook",
 		),
-
 		("tasks.registerTaskProvider", "ExtHostTask"),
-
 		("window.registerCustomEditorProvider", "ExtHostCustomEditors"),
-
 		("window.registerTerminalLinkProvider", "ExtHostTerminalService"),
-
 		("window.registerTerminalProfileProvider", "ExtHostTerminalService"),
-
 		("window.registerTreeDataProvider", "ExtHostTreeViews"),
-
 		("window.registerWebviewViewProvider", "ExtHostWebviewViews"),
-
 		("workspace.registerFileSystemProvider", "ExtHostFileSystem"),
-
 		("workspace.registerTaskProvider", "ExtHostTask"),
-
 		(
 			"workspace.registerTextDocumentContentProvider",
-
 			"ExtHostDocumentContentProviders",
 		),
-
 		("workspace.registerTimelineProvider", "ExtHostTimeline"),
-
 		("workspace.registerWorkspaceTimelineProvider", "ExtHostTimeline"),
 	] {
 		let api = catalog.api(key).expect("registration API row");
@@ -65,7 +46,6 @@ fn Fn() {
 
 		assert!(
 			catalog.protocol(protocol).is_some(),
-
 			"{key} protocol {protocol} must be in the catalog"
 		);
 	}
@@ -74,7 +54,6 @@ fn Fn() {
 
 	assert!(
 		catalog.protocol("ExtHostAiSettingsSearch").is_some(),
-
 		"AI settings-search protocol must be retained through the provider \
 		 reverse-request allow-list"
 	);

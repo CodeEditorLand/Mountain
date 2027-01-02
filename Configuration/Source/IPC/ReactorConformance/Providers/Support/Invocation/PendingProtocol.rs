@@ -3,17 +3,17 @@
 //! ## Contract
 //!
 //! - `Fn(Dropped)` builds a `ProtocolInvoker` whose future arms a
-//!   `DropFlag::Struct` for `Dropped` and awaits `std::future::pending`, so
-//!   it never settles.
+//!   `DropFlag::Struct` for `Dropped` and awaits `std::future::pending`, so it
+//!   never settles.
 //!
 //! ## Limits
 //!
-//! - Used to observe cooperative drop; it signals no start and never
-//!   produces a value.
+//! - Used to observe cooperative drop; it signals no start and never produces a
+//!   value.
 
 /// Pending protocol invoker that flags its drop and never settles.
 pub fn Fn(Dropped: Arc<AtomicBool>) -> ProtocolInvoker {
-	Arc::new(move |_invocation:ProtocolInvocation| -> InvokerFuture {
+	Arc::new(move |_invocation: ProtocolInvocation| -> InvokerFuture {
 		let Dropped = Dropped.clone();
 
 		Box::pin(async move {
@@ -24,19 +24,14 @@ pub fn Fn(Dropped: Arc<AtomicBool>) -> ProtocolInvoker {
 	})
 }
 
-use std::sync::{
-	Arc,
-	atomic::AtomicBool,
-};
+use std::sync::{Arc, atomic::AtomicBool};
 
 use serde_json::Value;
 
-use crate::Environment::Language::ReactorProviders::Proactor::{
-	Invocation::{
-		InvokerFuture,
-		ProtocolInvocation,
-		ProtocolInvoker,
+use crate::{
+	Environment::Language::ReactorProviders::Proactor::{
+		Invocation::{InvokerFuture, ProtocolInvocation, ProtocolInvoker},
+		Outcome::ProviderError,
 	},
-	Outcome::ProviderError,
+	IPC::ReactorConformance::Providers::Support::DropFlag,
 };
-use crate::IPC::ReactorConformance::Providers::Support::DropFlag;

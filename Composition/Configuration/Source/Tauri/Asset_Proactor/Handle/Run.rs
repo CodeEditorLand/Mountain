@@ -77,12 +77,8 @@ use std::path::PathBuf;
 
 use tokio::sync::oneshot;
 
-use crate::Tauri::Asset_Proactor::Outcome::{
-	Failure::Struct as Failure,
-	Report::Struct as Report,
-};
-use crate::Tauri::Asset_Proactor::Protocol::Command::Enum as Command;
-use crate::Tauri::Asset_Proactor::Vocabulary::{
-	Mode::Enum as Mode,
-	Record_Kind::Enum as Record_Kind,
+use crate::Tauri::Asset_Proactor::{
+	Outcome::{Failure::Struct as Failure, Report::Struct as Report},
+	Protocol::Command::Enum as Command,
+	Vocabulary::{Mode::Enum as Mode, Record_Kind::Enum as Record_Kind},
 };

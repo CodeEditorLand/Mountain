@@ -3,7 +3,6 @@
 /// Provider descriptors, API rows, plan coverage and gaps derive from facts.
 #[test]
 fn Fn() {
-
 	let catalog = Catalog::Current();
 
 	assert!(std::ptr::eq(catalog, Catalog::Current()));
@@ -26,7 +25,6 @@ fn Fn() {
 
 	assert_eq!(
 		summary.apis_mapped + summary.apis_unmapped,
-
 		summary.registration_apis
 	);
 
@@ -50,7 +48,6 @@ fn Fn() {
 			.iter()
 			.filter(|gap| matches!(gap, Gap::APIWithoutProviderKind { .. }))
 			.count(),
-
 		0
 	);
 
@@ -59,23 +56,23 @@ fn Fn() {
 	assert!(summary.gap_count() > 0);
 
 	assert!(!summary.has_gap(&Gap::APIWithoutProviderKind {
-		api:"lm.registerMcpServerDefinitionProvider".to_string(),
+		api: "lm.registerMcpServerDefinitionProvider".to_string(),
 	}));
 
 	assert!(summary.has_gap(&Gap::ProviderKindWithoutInvocation {
-		kind:"InlineEdit".to_string(),
+		kind: "InlineEdit".to_string(),
 	}));
 
 	assert!(summary.has_gap(&Gap::ProviderKindWithoutInvocation {
-		kind:"MappedEdits".to_string(),
+		kind: "MappedEdits".to_string(),
 	}));
 
 	assert!(!summary.has_gap(&Gap::ProviderKindWithoutFeatureSurface {
-		kind:"WorkspaceSymbol".to_string(),
+		kind: "WorkspaceSymbol".to_string(),
 	}));
 
 	assert!(summary.has_gap(&Gap::FeatureSurfaceNotInSchema {
-		kind:"NewSymbolNames".to_string(),
+		kind: "NewSymbolNames".to_string(),
 
 		surface:
 			"VSCodeAPI/languages/registerNewSymbolNamesProvider".to_string(),
@@ -89,13 +86,11 @@ fn Fn() {
 
 	assert_eq!(
 		hover.feature_surface,
-
 		Some("VSCodeAPI/languages/registerHoverProvider")
 	);
 
 	assert_eq!(
 		hover.api_key.as_deref(),
-
 		Some("languages.registerHoverProvider")
 	);
 
@@ -107,7 +102,6 @@ fn Fn() {
 		wire.wire == "registerHoverProvider"
 			&& wire.table == "MainThreadLanguageFeaturesShape"
 			&& wire.generated_surface.as_deref()
-
 				== Some(
 					"ExtHostRPC/MainThreadLanguageFeaturesShape/\
 					 $registerHoverProvider",
@@ -122,7 +116,6 @@ fn Fn() {
 
 	assert_eq!(
 		hover.generated_invocations,
-
 		vec![
 			"ExtHostRPC/ExtHostLanguageFeaturesShape/$provideHover".to_string()
 		]
@@ -136,7 +129,6 @@ fn Fn() {
 
 	assert_eq!(
 		completion.api_key.as_deref(),
-
 		Some("languages.registerCompletionItemProvider")
 	);
 
@@ -145,16 +137,16 @@ fn Fn() {
 			.descriptor(ProviderType::DTOProviderType::SemanticTokens)
 			.expect("semantic tokens descriptor")
 			.primary_invocation,
-
 		Some("$provideDocumentSemanticTokens")
 	);
 
 	assert_eq!(
 		catalog
-			.descriptor(ProviderType::DTOProviderType::DocumentRangeSemanticTokens)
+			.descriptor(
+				ProviderType::DTOProviderType::DocumentRangeSemanticTokens
+			)
 			.expect("range semantic tokens descriptor")
 			.primary_invocation,
-
 		Some("$provideDocumentRangeSemanticTokens")
 	);
 
@@ -172,12 +164,11 @@ fn Fn() {
 
 	assert_eq!(
 		call.feature_surface,
-
 		Some("VSCodeAPI/languages/registerCallHierarchyProvider")
 	);
 
 	assert!(!call.gaps.contains(&Gap::ProviderKindWithoutFeatureSurface {
-		kind:"CallHierarchy".to_string(),
+		kind: "CallHierarchy".to_string(),
 	}));
 
 	let inline = catalog
@@ -187,19 +178,21 @@ fn Fn() {
 	assert!(inline.primary_invocation.is_none());
 
 	assert!(inline.gaps.contains(&Gap::ProviderKindWithoutInvocation {
-		kind:"InlineEdit".to_string(),
+		kind: "InlineEdit".to_string(),
 	}));
 
 	let hover_api =
 		catalog.api("languages.registerHoverProvider").expect("hover API row");
 
-	assert_eq!(hover_api.provider_kind, Some(ProviderType::DTOProviderType::Hover));
+	assert_eq!(
+		hover_api.provider_kind,
+		Some(ProviderType::DTOProviderType::Hover)
+	);
 
 	assert_eq!(hover_api.invocation_method, Some("$provideHover"));
 
 	assert_eq!(
 		hover_api.feature_surface,
-
 		Some("VSCodeAPI/languages/registerHoverProvider")
 	);
 
@@ -213,13 +206,11 @@ fn Fn() {
 
 	assert_eq!(
 		workspace_symbol.provider_kind,
-
 		Some(ProviderType::DTOProviderType::WorkspaceSymbol)
 	);
 
 	assert_eq!(
 		workspace_symbol.feature_surface,
-
 		Some("VSCodeAPI/languages/registerWorkspaceSymbolProvider")
 	);
 
@@ -238,8 +229,8 @@ fn Fn() {
 	assert_eq!(summary.capability_coverage.total, summary.provider_kinds);
 
 	assert_eq!(
-		summary.capability_coverage.available + summary.capability_coverage.missing,
-
+		summary.capability_coverage.available
+			+ summary.capability_coverage.missing,
 		summary.capability_coverage.total
 	);
 
@@ -255,7 +246,6 @@ fn Fn() {
 
 	assert_eq!(
 		summary.compatible.unverified + summary.compatible.gaps,
-
 		summary.compatible.total
 	);
 

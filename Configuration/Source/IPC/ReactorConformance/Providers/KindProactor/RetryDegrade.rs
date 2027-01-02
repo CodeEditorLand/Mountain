@@ -22,31 +22,28 @@
 pub fn Fn(Endpoint: &str, Family: &str) -> Conformance_Check {
 	Verify("kind-retry-degrade-and-failure", Endpoint, Family, || {
 		Shared_Run(async {
-			let Runtime =
-				Runtime::New(Configuration::default().With_Attempts(
-					2,
-					Duration::from_millis(1),
-					true,
-				));
+			let Runtime = Runtime::New(Configuration::default().With_Attempts(
+				2,
+				Duration::from_millis(1),
+				true,
+			));
 
 			let Attempts = Arc::new(AtomicUsize::new(0));
 
-			let Transient:Invoker = {
+			let Transient: Invoker = {
 				let Attempts = Attempts.clone();
 
-				Arc::new(
-					move |_invocation:Invocation| -> InvokerFuture {
-						let Attempts = Attempts.clone();
+				Arc::new(move |_invocation: Invocation| -> InvokerFuture {
+					let Attempts = Attempts.clone();
 
-						Box::pin(async move {
-							Attempts.fetch_add(1, Ordering::SeqCst);
+					Box::pin(async move {
+						Attempts.fetch_add(1, Ordering::SeqCst);
 
-							Err(ProviderError::Transient {
-								description:"try again".to_string(),
-							})
+						Err(ProviderError::Transient {
+							description: "try again".to_string(),
 						})
-					},
-				)
+					})
+				})
 			};
 
 			let Settled = Runtime
@@ -62,7 +59,7 @@ pub fn Fn(Endpoint: &str, Family: &str) -> Conformance_Check {
 			assert_eq!(
 				Settled,
 				Outcome::Degraded(ProviderError::Transient {
-					description:"try again".to_string(),
+					description: "try again".to_string(),
 				})
 			);
 
@@ -103,23 +100,20 @@ pub fn Fn(Endpoint: &str, Family: &str) -> Conformance_Check {
 
 			// Strict mode (not best-effort) settles `Failed`
 			// after the same retry bound.
-			let Strict =
-				Runtime::New(Configuration::default().With_Attempts(
-					2,
-					Duration::ZERO,
-					false,
-				));
+			let Strict = Runtime::New(Configuration::default().With_Attempts(
+				2,
+				Duration::ZERO,
+				false,
+			));
 
-			let Failing:Invoker = Arc::new(
-				|_invocation:Invocation| -> InvokerFuture {
+			let Failing: Invoker =
+				Arc::new(|_invocation: Invocation| -> InvokerFuture {
 					Box::pin(async move {
 						Err(ProviderError::Transient {
-							description:"still failing"
-								.to_string(),
+							description: "still failing".to_string(),
 						})
 					})
-				},
-			);
+				});
 
 			let Settled = Strict
 				.Invoke(
@@ -134,7 +128,7 @@ pub fn Fn(Endpoint: &str, Family: &str) -> Conformance_Check {
 			assert_eq!(
 				Settled,
 				Outcome::Failed(ProviderError::Transient {
-					description:"still failing".to_string(),
+					description: "still failing".to_string(),
 				})
 			);
 
@@ -153,27 +147,22 @@ pub fn Fn(Endpoint: &str, Family: &str) -> Conformance_Check {
 					false,
 				));
 
-			let Forward_Attempts =
-				Arc::new(AtomicUsize::new(0));
+			let Forward_Attempts = Arc::new(AtomicUsize::new(0));
 
-			let Forward:Invoker = {
+			let Forward: Invoker = {
 				let Forward_Attempts = Forward_Attempts.clone();
 
-				Arc::new(
-					move |_invocation:Invocation| -> InvokerFuture {
-						let Forward_Attempts = Forward_Attempts.clone();
+				Arc::new(move |_invocation: Invocation| -> InvokerFuture {
+					let Forward_Attempts = Forward_Attempts.clone();
 
-						Box::pin(async move {
-							Forward_Attempts
-								.fetch_add(1, Ordering::SeqCst);
+					Box::pin(async move {
+						Forward_Attempts.fetch_add(1, Ordering::SeqCst);
 
-							Err(ProviderError::Forward {
-								description:"ext host unreachable"
-									.to_string(),
-							})
+						Err(ProviderError::Forward {
+							description: "ext host unreachable".to_string(),
 						})
-					},
-				)
+					})
+				})
 			};
 
 			let Settled = Forward_Runtime
@@ -189,54 +178,41 @@ pub fn Fn(Endpoint: &str, Family: &str) -> Conformance_Check {
 			assert_eq!(
 				Settled,
 				Outcome::Failed(ProviderError::Forward {
-					description:"ext host unreachable"
-						.to_string(),
+					description: "ext host unreachable".to_string(),
 				})
 			);
 
-			assert_eq!(
-				Forward_Attempts.load(Ordering::SeqCst),
-				1
-			);
+			assert_eq!(Forward_Attempts.load(Ordering::SeqCst), 1);
 
-			Eventually::Fn(|| {
-				Forward_Runtime.Metrics().failed.Value() == 1
-			})
-			.await;
+			Eventually::Fn(|| Forward_Runtime.Metrics().failed.Value() == 1)
+				.await;
 
-			assert_eq!(
-				Forward_Runtime.Metrics().operations.retries.Value(),
-				0
-			);
+			assert_eq!(Forward_Runtime.Metrics().operations.retries.Value(), 0);
 		});
 	})
 }
 
-use std::sync::{
-	Arc,
-	atomic::{AtomicUsize, Ordering},
+use std::{
+	sync::{
+		Arc,
+		atomic::{AtomicUsize, Ordering},
+	},
+	time::Duration,
 };
-use std::time::Duration;
 
 use Common::LanguageFeature::DTO::ProviderType;
 use Reactor::Conformance::Check as Conformance_Check;
 
-use crate::Environment::Language::ReactorProviders::Proactor::{
-	Config::Configuration,
-	Invocation::{
-		Invocation,
-		Invoker,
-		InvokerFuture,
+use crate::{
+	Environment::Language::ReactorProviders::Proactor::{
+		Config::Configuration,
+		Invocation::{Invocation, Invoker, InvokerFuture},
+		Outcome::{Outcome, ProviderError},
+		Runtime::Runtime,
 	},
-	Outcome::{
-		Outcome,
-		ProviderError,
+	IPC::ReactorConformance::{
+		Providers::Support::{Eventually, Invocation::Kind as Kind_Invocation},
+		Runtime::Run as Shared_Run,
+		State::Check::Fn as Verify,
 	},
-	Runtime::Runtime,
 };
-use crate::IPC::ReactorConformance::Providers::Support::{
-	Eventually,
-	Invocation::Kind as Kind_Invocation,
-};
-use crate::IPC::ReactorConformance::Runtime::Run as Shared_Run;
-use crate::IPC::ReactorConformance::State::Check::Fn as Verify;

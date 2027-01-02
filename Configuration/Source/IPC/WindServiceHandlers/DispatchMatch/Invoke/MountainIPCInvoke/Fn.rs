@@ -248,9 +248,9 @@ pub async fn Fn(
 	// Cocoon notifications and will-file-operation participants. This
 	// intentionally bypasses Echo submission and cooperative cancellation
 	// registration for these commands. The outcome returned here never
-	// reaches the tail OTLP emission of `Fn`, so `Span::EmitFastPathSpan::Fn` emits the
-	// call's one OTLP span at the early return instead: only with `Telemetry`
-	// on and the command not high-frequency (the high-frequency
+	// reaches the tail OTLP emission of `Fn`, so `Span::EmitFastPathSpan::Fn`
+	// emits the call's one OTLP span at the early return instead: only with
+	// `Telemetry` on and the command not high-frequency (the high-frequency
 	// classification above already skips tracing). With the feature off this
 	// block is absent and the existing Echo path below is unchanged. Respect
 	// the existing `TierFileSystem`
@@ -318,8 +318,8 @@ pub async fn Fn(
 	// returns before the per-invocation observation token below is created:
 	// the wrapper's `Record::Invoke` sees no coverage receipt and records the
 	// outcome exactly once as native. The early-returned outcome never
-	// reaches the tail OTLP emission, so `Span::EmitFastPathSpan::Fn` emits the call's
-	// one OTLP span here with the labels projected for that same native
+	// reaches the tail OTLP emission, so `Span::EmitFastPathSpan::Fn` emits the
+	// call's one OTLP span here with the labels projected for that same native
 	// observation (`Record::SpanLabelsForOutcome`, no fallback attributes),
 	// only with `Telemetry` on and the command not high-frequency. A wire that
 	// falls through keeps the existing token/receipt/span flow unchanged.
@@ -496,19 +496,21 @@ pub async fn Fn(
 				ApplicationHandle,
 				command,
 				Arguments,
-				#[cfg(all(feature = "ReactorObservation", feature = "ReactorCoverage"))]
+				#[cfg(all(
+					feature = "ReactorObservation",
+					feature = "ReactorCoverage"
+				))]
 				DispatchObservationToken,
 			)
 			.await;
 
 			if ResultSender.send(DispatchOutcome).is_err() {
-			dev_log!(
-				"ipc",
-
-				"warn: [WindServiceHandlers] IPC result receiver dropped \
+				dev_log!(
+					"ipc",
+					"warn: [WindServiceHandlers] IPC result receiver dropped \
 				 before dispatch completed"
-			);
-		}
+				);
+			}
 		},
 	);
 
@@ -627,7 +629,9 @@ use tauri::{AppHandle, Manager};
 use Store::Foundation::Discard::{self, Reason::DiscardReasonRow as Reason};
 
 use crate::RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime;
+
 use crate::dev_log;
+
 use crate::IPC::WindServiceHandlers::Shared::Utilities::{
 	Path::UserdataDir::Ensure::Fn as ensure_userdata_dirs,
 	Wire::ChannelPriority::Fn as ResolveChannelPriority,

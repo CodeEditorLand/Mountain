@@ -126,31 +126,21 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeMap;
+use ::Reactor::{Actor::spawn, Latest, Ring, spawn_operations};
 
-use ::Reactor::{
-	Actor::spawn,
-	Latest,
-	Ring,
-	spawn_operations,
-};
-
-use crate::Tauri::Asset_Proactor::Handle::{
-	Inner::Struct as Handle_Inner,
-	Struct as Handle,
-};
-use crate::Tauri::Asset_Proactor::Protocol::{
-	Command::Enum as Command,
-	Event::Enum as Event,
-};
-use crate::Tauri::Asset_Proactor::Session::{
-	Actor_Slot::Type as Actor_Slot,
-	Forward::Struct as Forward,
-	Owner::Struct as Owner,
-	Slot_Lock::Fn as Slot_Lock,
-	Task_Result::Enum as Task_Result,
-};
-use crate::Tauri::Asset_Proactor::View::{
-	Counters::Struct as Counters,
-	Options::Struct as Options,
-	Snapshot::Struct as Snapshot,
+use crate::Tauri::Asset_Proactor::{
+	Handle::{Inner::Struct as Handle_Inner, Struct as Handle},
+	Protocol::{Command::Enum as Command, Event::Enum as Event},
+	Session::{
+		Actor_Slot::Type as Actor_Slot,
+		Forward::Struct as Forward,
+		Owner::Struct as Owner,
+		Slot_Lock::Fn as Slot_Lock,
+		Task_Result::Enum as Task_Result,
+	},
+	View::{
+		Counters::Struct as Counters,
+		Options::Struct as Options,
+		Snapshot::Struct as Snapshot,
+	},
 };

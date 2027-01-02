@@ -34,7 +34,9 @@ pub(crate) async fn route(
 		| Store::Foundation::Vocabulary::IPC::Search::Search_Text::Const => {
 			dev_log!(
 				"search",
+
 				"{}",
+
 				Store::Foundation::Vocabulary::IPC::Search::Find_In_Files::Const
 			);
 
@@ -46,7 +48,9 @@ pub(crate) async fn route(
 		| Store::Foundation::Vocabulary::IPC::Search::Search_File::Const => {
 			dev_log!(
 				"search",
+
 				"{}",
+
 				Store::Foundation::Vocabulary::IPC::Search::Find_Files::Const
 			);
 
@@ -79,6 +83,7 @@ pub(crate) async fn route(
 							.Feature
 							.ActiveSearches)
 							.remove(&SearchID)
+
 						{
 							Some(Handle) => {
 								Handle.abort();
@@ -104,7 +109,9 @@ pub(crate) async fn route(
 						true => {
 							dev_log!(
 								"search",
+
 								"search:cancel aborted id={}",
+
 								SearchID
 							);
 						},
@@ -112,7 +119,9 @@ pub(crate) async fn route(
 						false => {
 							dev_log!(
 								"search",
+
 								"search:cancel id={} not found (already done?)",
+
 								SearchID
 							);
 						},
@@ -136,7 +145,9 @@ pub(crate) async fn route(
 
 			dev_log!(
 				"search",
+
 				"{} cleared the find-files cache",
+
 				Store::Foundation::Vocabulary::IPC::Search::Clear_Cache::Const
 			);
 
@@ -150,7 +161,9 @@ pub(crate) async fn route(
 		Store::Foundation::Vocabulary::IPC::Search::On_Did_Change_Result::Const => {
 			dev_log!(
 				"search-verbose",
+
 				"{} subscription ack",
+
 				Store::Foundation::Vocabulary::IPC::Search::On_Did_Change_Result::Const
 			);
 

@@ -60,7 +60,10 @@ fn Fn() {
 		(Store::Foundation::Vocabulary::IPC::File::Rename::Const, "rename"),
 		(Store::Foundation::Vocabulary::IPC::File::Move::Const, "move"),
 		(Store::Foundation::Vocabulary::IPC::File::Copy::Const, "copy"),
-		(Store::Foundation::Vocabulary::IPC::File::Clone_File::Const, "cloneFile"),
+		(
+			Store::Foundation::Vocabulary::IPC::File::Clone_File::Const,
+			"cloneFile",
+		),
 	];
 
 	for (Wire, Label) in Two_Path {

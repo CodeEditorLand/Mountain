@@ -44,5 +44,7 @@ impl super::super::Struct {
 
 use ::Reactor::Actor::Outbox;
 
-use crate::Tauri::Asset_Proactor::Protocol::Event::Enum as Event;
-use crate::Tauri::Asset_Proactor::Vocabulary::Record_Kind::Enum as Record_Kind;
+use crate::Tauri::Asset_Proactor::{
+	Protocol::Event::Enum as Event,
+	Vocabulary::Record_Kind::Enum as Record_Kind,
+};

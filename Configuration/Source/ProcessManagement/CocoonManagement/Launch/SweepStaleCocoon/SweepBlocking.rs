@@ -3,14 +3,14 @@
 //! ## Contract
 //!
 //! - `Fn(<Port>, <NodeBinary>, <ScriptPath>)`: asks
-//!   `Hosted::Platform::Process::Sweep::Sweep_Listener::Fn` for every listener on `Port`,
-//!   verifies each against the resolved Node image basename, the bootstrap
-//!   script path in the command line and a creation time strictly older than
-//!   this Mountain process, and terminates only verified `Stale` owners through
-//!   the shared tree termination owner.
+//!   `Hosted::Platform::Process::Sweep::Sweep_Listener::Fn` for every listener
+//!   on `Port`, verifies each against the resolved Node image basename, the
+//!   bootstrap script path in the command line and a creation time strictly
+//!   older than this Mountain process, and terminates only verified `Stale`
+//!   owners through the shared tree termination owner.
 //! - `MUST` refuse to sweep when the host creation time cannot be read
-//!   (`Native::Current_Created_At::Fn() -> None`): without the creation-time bound a
-//!   listener cannot be verified as stale.
+//!   (`Native::Current_Created_At::Fn() -> None`): without the creation-time
+//!   bound a listener cannot be verified as stale.
 //! - `MUST` leave every non-stale listener running and log its verdict: self,
 //!   unverified, foreign image, foreign command line or newer than this
 //!   Mountain. There is no blind port kill.
@@ -28,7 +28,8 @@
 
 /// Sweeps a verified stale Cocoon listener on `Port` before Cocoon boots.
 pub(crate) fn Fn(Port: u16, NodeBinary: &Path, ScriptPath: &Path) {
-	let Some(Created_Before) = Hosted::Platform::Process::Native::Current_Created_At::Fn()
+	let Some(Created_Before) =
+		Hosted::Platform::Process::Native::Current_Created_At::Fn()
 	else {
 		dev_log!(
 			"cocoon",

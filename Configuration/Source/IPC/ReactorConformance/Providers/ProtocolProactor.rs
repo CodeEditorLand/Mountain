@@ -8,8 +8,8 @@
 //!   `"Providers::ProtocolProactor"` and the supplied family.
 //! - The checks exercise fresh proactor runtimes with fake protocol invokers:
 //!   admission and delivery, structured pre-admission gaps, fallback
-//!   delegation, cancellation, timeout and completion-event routing carrying the
-//!   protocol key.
+//!   delegation, cancellation, timeout and completion-event routing carrying
+//!   the protocol key.
 //!
 //! ## Limits
 //!
@@ -27,7 +27,6 @@ pub fn Checks(Family: &str) -> Vec<Conformance_Check> {
 
 	vec![
 		AdmissionDeliveryAndGaps::Fn(Endpoint, Family),
-
 		CancelTimeoutAndCompletionRouting::Fn(Endpoint, Family),
 	]
 }

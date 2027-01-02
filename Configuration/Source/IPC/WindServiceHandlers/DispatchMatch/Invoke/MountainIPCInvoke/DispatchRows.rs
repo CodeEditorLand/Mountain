@@ -6,11 +6,11 @@
 //!   Option<Result<Value, String>>`: acknowledges the high-frequency no-op
 //!   commands (logger, storage events, menubar update) without Echo scheduler
 //!   submission; `None` falls through to the main dispatch table.
-//! - `Fn(RunTime, ApplicationHandle, command, Arguments, DispatchObservationToken)
-//!   -> Result<Value, String>`: routes one decoded Wind IPC command through the
-//!   `Compositional::Trigger!` rows, with tier gates forwarding families to
-//!   Cocoon, the opt-in Reactor coverage fallback and the unknown-command
-//!   `TierIPC` deferral fallback.
+//! - `Fn(RunTime, ApplicationHandle, command, Arguments,
+//!   DispatchObservationToken) -> Result<Value, String>`: routes one decoded
+//!   Wind IPC command through the `Compositional::Trigger!` rows, with tier
+//!   gates forwarding families to Cocoon, the opt-in Reactor coverage fallback
+//!   and the unknown-command `TierIPC` deferral fallback.
 //! - Both `Trigger!` tables stay in this single file, in the original source
 //!   order, because the Maintain dispatch/ARRT extractors
 //!   (`DeriveHandler::Handler::Extract::Record::Dispatch::Pins` and
@@ -236,7 +236,9 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 	Arguments: Vec<Value>,
 
 	#[cfg(all(feature = "ReactorObservation", feature = "ReactorCoverage"))]
-	DispatchObservationToken: Arc<crate::IPC::ReactorObservation::Invocation::Token>,
+	DispatchObservationToken: Arc<
+		crate::IPC::ReactorObservation::Invocation::Token,
+	>,
 ) -> Result<Value, String> {
 	// Defined here (not at module level) so macro hygiene resolves
 	// `RunTime`, `ApplicationHandle`, and `command` from this scope.
@@ -1846,6 +1848,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 						Include
 							.filter(|Value| !Value.is_null())
 							.unwrap_or_else(|| json!("**/*")),
+
 						Exclude.unwrap_or(Value::Null),
 					],
 
@@ -3316,7 +3319,8 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 								let mut AppliedAny = false;
 
 								let mut UpdateBatches = |_:&str,
-								                         Document:&mut crate::ApplicationState::DTO::Document::DocumentStateDTO::DocumentDocumentStateDTO| {
+
+														 Document:&mut crate::ApplicationState::DTO::Document::DocumentStateDTO::DocumentDocumentStateDTO| {
 									for (BatchVersion, Changes) in &Batches {
 										let ZeroBased =
 											ToZeroBasedModelChanges(Changes);
@@ -3460,7 +3464,8 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 								// Cocoon is told comes from that state, not a
 								// literal.
 								let mut UpdateContent = |_:&str,
-								                         Document:&mut crate::ApplicationState::DTO::Document::DocumentStateDTO::DocumentDocumentStateDTO| {
+
+														 Document:&mut crate::ApplicationState::DTO::Document::DocumentStateDTO::DocumentDocumentStateDTO| {
 									Document.Version = Version;
 
 									Document.Lines.clear();

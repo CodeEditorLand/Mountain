@@ -3,10 +3,10 @@
 //! ## Contract
 //!
 //! - `Fn()`: loops every `Contract::HealthCheckIntervalSeconds::Const`, reads
-//!   `Hosted::Platform::Process::Supervisor::Runtime::Query::Snapshot::Fn("cocoon")` and logs the
-//!   healthy PID while the phase is `Ready`; exits when the child is gone
-//!   (`Stopped`, `Failed`, `Idle` or `Backing_Off`) because a respawn starts a
-//!   fresh monitor.
+//!   `Hosted::Platform::Process::Supervisor::Runtime::Query::Snapshot::Fn("
+//!   cocoon")` and logs the healthy PID while the phase is `Ready`; exits when
+//!   the child is gone (`Stopped`, `Failed`, `Idle` or `Backing_Off`) because a
+//!   respawn starts a fresh monitor.
 //!
 //! ## Limits
 //!
@@ -23,7 +23,9 @@ pub(crate) async fn Fn() {
 		.await;
 
 		let Some(Snapshot) =
-			Hosted::Platform::Process::Supervisor::Runtime::Query::Snapshot::Fn("cocoon")
+			Hosted::Platform::Process::Supervisor::Runtime::Query::Snapshot::Fn(
+				"cocoon",
+			)
 		else {
 			return;
 		};

@@ -4,7 +4,6 @@
 /// cancellation guard fires.
 #[test]
 fn Fn() {
-
 	Shared::Get().block_on(async {
 		let runtime = Runtime::New(
 			Configuration::default().With_Timeout(Duration::from_millis(80)),
@@ -14,10 +13,10 @@ fn Fn() {
 
 		let dropped = Arc::new(AtomicBool::new(false));
 
-		let invoker:Invoker = {
+		let invoker: Invoker = {
 			let dropped = dropped.clone();
 
-			Arc::new(move |_invocation:Invocation| -> InvokerFuture {
+			Arc::new(move |_invocation: Invocation| -> InvokerFuture {
 				let dropped = dropped.clone();
 
 				Box::pin(async move {
@@ -28,8 +27,10 @@ fn Fn() {
 			})
 		};
 
-		let invocation =
-			KindInvocation::Fn(ProviderType::DTOProviderType::Hover, "$provideHover");
+		let invocation = KindInvocation::Fn(
+			ProviderType::DTOProviderType::Hover,
+			"$provideHover",
+		);
 
 		let began = std::time::Instant::now();
 
@@ -63,29 +64,24 @@ fn Fn() {
 	});
 }
 
-use std::sync::{Arc, atomic::{AtomicBool, Ordering}};
-use std::time::Duration;
+use std::{
+	sync::{
+		Arc,
+		atomic::{AtomicBool, Ordering},
+	},
+	time::Duration,
+};
 
 use Common::LanguageFeature::DTO::ProviderType;
 use serde_json::Value;
 
-use crate::Environment::Language::ReactorProviders::Proactor::{
-	Config::Configuration,
-	Invocation::{
-		Invocation,
-		Invoker,
-		InvokerFuture,
+use crate::Environment::Language::ReactorProviders::{
+	Proactor::{
+		Config::Configuration,
+		Invocation::{Invocation, Invoker, InvokerFuture},
+		Outcome::{Outcome, ProviderError},
+		Runtime::Runtime,
+		Shared,
 	},
-	Outcome::{
-		Outcome,
-		ProviderError,
-	},
-	Runtime::Runtime,
-	Shared,
-};
-use crate::Environment::Language::ReactorProviders::Test::Support::{
-	DropFlag,
-	Eventually,
-	KindInvocation,
-	NextEvent,
+	Test::Support::{DropFlag, Eventually, KindInvocation, NextEvent},
 };

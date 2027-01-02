@@ -10,16 +10,13 @@ async fn Fn() {
 
 	let Sync_Tree = Tree(&Base.join("Target/frontend"));
 
-	let Sync_Manifest =
-		std::fs::read(Base.join("Target/asset-manifest.json"))
-			.expect("sync manifest");
+	let Sync_Manifest = std::fs::read(Base.join("Target/asset-manifest.json"))
+		.expect("sync manifest");
 
 	assert!(!Sync_Tree.is_empty(), "fixture produces files");
 
 	assert!(
-		Sync_Tree
-			.iter()
-			.all(|(Path, _)| !Path.starts_with("Static/ignored")),
+		Sync_Tree.iter().all(|(Path, _)| !Path.starts_with("Static/ignored")),
 		"Sky/Target/Static is excluded from the plan"
 	);
 
@@ -35,8 +32,7 @@ async fn Fn() {
 		Sink.lock().unwrap_or_else(|Each| Each.into_inner()).push(Event);
 	});
 
-	let Report =
-		Handle.Materialize(&Base).await.expect("proactor materialize");
+	let Report = Handle.Materialize(&Base).await.expect("proactor materialize");
 
 	assert_eq!(
 		Report.Copied,
@@ -85,25 +81,18 @@ async fn Fn() {
 	}));
 
 	assert!(Observed.iter().any(|Each| {
-		matches!(
-			Each,
-			Event::Settled { Outcome: Record_Kind::Completed, .. }
-		)
+		matches!(Each, Event::Settled { Outcome: Record_Kind::Completed, .. })
 	}));
 
 	// 3. The second run is fully incremental: every file is skipped and
 	// its mtime is preserved.
 	let Sample = Base.join("Target/frontend/index.html");
 
-	let Before = std::fs::metadata(&Sample)
-		.expect("meta")
-		.modified()
-		.expect("mtime");
+	let Before =
+		std::fs::metadata(&Sample).expect("meta").modified().expect("mtime");
 
-	let Second = Handle
-		.Materialize(&Base)
-		.await
-		.expect("second proactor materialize");
+	let Second =
+		Handle.Materialize(&Base).await.expect("second proactor materialize");
 
 	assert_eq!(Second.Copied, 0);
 
@@ -112,10 +101,7 @@ async fn Fn() {
 	assert_eq!(Second.Bytes_Copied, 0);
 
 	assert_eq!(
-		std::fs::metadata(&Sample)
-			.expect("meta")
-			.modified()
-			.expect("mtime"),
+		std::fs::metadata(&Sample).expect("meta").modified().expect("mtime"),
 		Before,
 		"unchanged file keeps its mtime"
 	);
@@ -150,7 +136,9 @@ async fn Fn() {
 use std::sync::{Arc, Mutex as Std_Mutex};
 
 use super::{Fixture::Fn as Fixture, Tree::Fn as Tree};
-use crate::Tauri::Asset_Proactor::Entry::Start::Fn as Start;
-use crate::Tauri::Asset_Proactor::Protocol::Event::Enum as Event;
-use crate::Tauri::Asset_Proactor::View::Options::Struct as Options;
-use crate::Tauri::Asset_Proactor::Vocabulary::Record_Kind::Enum as Record_Kind;
+use crate::Tauri::Asset_Proactor::{
+	Entry::Start::Fn as Start,
+	Protocol::Event::Enum as Event,
+	View::Options::Struct as Options,
+	Vocabulary::Record_Kind::Enum as Record_Kind,
+};

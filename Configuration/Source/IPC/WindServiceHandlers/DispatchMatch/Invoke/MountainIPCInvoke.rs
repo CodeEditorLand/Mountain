@@ -18,14 +18,14 @@
 //!   owner under `ReactorBestEffort`, else awaits the original
 //!   `SendNotification::Fn` call.
 //! - `Span::IPCSpanName::Fn` names and `Span::EmitFastPathSpan::Fn` emits the
-//!   single OTLP span of a Reactor fast-path outcome; `DomainFastPath` classifies
-//!   wires and decides descriptor-backed admission for the opt-in
+//!   single OTLP span of a Reactor fast-path outcome; `DomainFastPath`
+//!   classifies wires and decides descriptor-backed admission for the opt-in
 //!   `ReactorDomainCommands` fast path.
 //! - High-frequency commands skip invoke logging and OTLP spans. Refuses a
-//!   cancelled request with an error string, an unknown command with
-//!   `"Unknown IPC command: ..."`, and a registered channel without a dispatch
-//!   arm with `"IPC channel registered but unimplemented: ..."`, unless
-//!   `TierIPC` defers to Cocoon.
+//!   cancelled request with an error string, an unknown command with `"Unknown
+//!   IPC command: ..."`, and a registered channel without a dispatch arm with
+//!   `"IPC channel registered but unimplemented: ..."`, unless `TierIPC` defers
+//!   to Cocoon.
 //! - Test harness: `Test` proves the `Span::IPCSpanName` convention and the
 //!   `DomainFastPath` tier/admission rules; the best-effort notification detail
 //!   tests live in the shared `Shared::Utilities::ReactorNotify::Test` owner.

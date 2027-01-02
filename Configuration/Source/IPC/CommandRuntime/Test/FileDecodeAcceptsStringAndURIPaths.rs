@@ -126,9 +126,15 @@ fn Fn() {
 
 	assert!(matches!(WriteFile, Command::File::WriteFile { .. }));
 
-	assert_eq!(Exists.wire(), Store::Foundation::Vocabulary::IPC::File::Exists::Const);
+	assert_eq!(
+		Exists.wire(),
+		Store::Foundation::Vocabulary::IPC::File::Exists::Const
+	);
 
-	assert_eq!(Read.wire(), Store::Foundation::Vocabulary::IPC::File::Read_File::Const);
+	assert_eq!(
+		Read.wire(),
+		Store::Foundation::Vocabulary::IPC::File::Read_File::Const
+	);
 
 	assert_eq!(Stat.descriptor().channel, Common::IPC::Channel::Enum::FileStat);
 

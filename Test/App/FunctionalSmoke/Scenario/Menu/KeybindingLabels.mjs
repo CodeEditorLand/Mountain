@@ -18,23 +18,14 @@ export default async () => {
 		? await poll(
 				async () => (await menuDump()) || [],
 				(items) =>
-					items.length >= 5 &&
-					items.some((i) => i.label === "Undo"),
+					items.length >= 5 && items.some((i) => i.label === "Undo"),
 				2500,
 				150,
 			)
 		: { ok: false, value: [] };
 	const items = itemsPoll.value || [];
 	const closed = await ensureMenusClosed();
-	const wanted = [
-		"Undo",
-		"Redo",
-		"Cut",
-		"Copy",
-		"Paste",
-		"Find",
-		"Replace",
-	];
+	const wanted = ["Undo", "Redo", "Cut", "Copy", "Paste", "Find", "Replace"];
 	const labels = {};
 	const missing = [];
 	const mac = [];

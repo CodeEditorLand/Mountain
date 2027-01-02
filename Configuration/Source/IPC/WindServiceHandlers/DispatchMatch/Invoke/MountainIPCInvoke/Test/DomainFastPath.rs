@@ -2,12 +2,15 @@
 //!
 //! ## Contract
 //!
-//! - Declares one leaf per test over `DomainFastPath::{FamilyTierOf,FamilyStaysNative,Applies}`:
-//!   storage, search, terminal/localPty, output/debug, tasks, git tier gates,
+//! - Declares one leaf per test over
+//!   `DomainFastPath::{FamilyTierOf,FamilyStaysNative,Applies}`: storage,
+//!   search, terminal/localPty, output/debug, tasks, git tier gates,
 //!   provider-relay exclusions, ungated families, keybinding/decorations,
 //!   notification/progress, decoration read exclusion, every descriptor row,
-//!   ungated classification, forwarded SCM mutation and uncovered/unknown wires.
-//! - Each leaf owns one `#[test] pub fn Fn()`; fixtures live in `Test::Support`.
+//!   ungated classification, forwarded SCM mutation and uncovered/unknown
+//!   wires.
+//! - Each leaf owns one `#[test] pub fn Fn()`; fixtures live in
+//!   `Test::Support`.
 //!
 //! ## Limits
 //!

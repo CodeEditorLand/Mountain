@@ -6,7 +6,6 @@
 /// rows.
 #[test]
 fn Fn() {
-
 	let catalog = Catalog::Current();
 
 	let range = catalog
@@ -15,7 +14,6 @@ fn Fn() {
 
 	assert_eq!(
 		range.provider_kind,
-
 		Some(ProviderType::DTOProviderType::DocumentRangeFormatting)
 	);
 
@@ -23,19 +21,16 @@ fn Fn() {
 
 	assert_eq!(
 		range.invocation_method,
-
 		Some("$provideDocumentRangeFormattingEdits")
 	);
 
 	assert_eq!(
 		range.feature_surface,
-
 		Some("VSCodeAPI/languages/registerDocumentRangeFormattingEditProvider")
 	);
 
 	assert_eq!(
 		range.generated_surface,
-
 		Some("VSCodeAPI/languages/registerDocumentRangeFormattingEditProvider")
 	);
 
@@ -47,7 +42,6 @@ fn Fn() {
 
 	assert_eq!(
 		type_hierarchy.feature_surface,
-
 		Some("VSCodeAPI/languages/registerTypeHierarchyProvider")
 	);
 
@@ -69,13 +63,11 @@ fn Fn() {
 
 	assert_eq!(
 		mapped.generated_surface,
-
 		Some("VSCodeAPI/workspace/registerTextDocumentContentProvider")
 	);
 
 	assert_eq!(
 		mapped.protocol.as_deref(),
-
 		Some("ExtHostDocumentContentProviders")
 	);
 }

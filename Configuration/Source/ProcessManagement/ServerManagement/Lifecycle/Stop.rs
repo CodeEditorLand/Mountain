@@ -3,11 +3,12 @@
 //! ## Contract
 //!
 //! - `Fn()`: asks the shared process supervisor to stop the `"server"` child
-//!   (`Supervisor::Runtime::Control::Stop::Fn`): the active run is cancelled, the PID-scoped named
-//!   lease is released (closing the Windows kill-on-close job / terminating the
-//!   Unix process group) and `Native::Terminate_Tree::Fn` is the fallback; a
-//!   named-lease release remains as a fallback for a lease held without a live
-//!   supervisor entry; then clears the stored supervisor handle, pid and URL.
+//!   (`Supervisor::Runtime::Control::Stop::Fn`): the active run is cancelled,
+//!   the PID-scoped named lease is released (closing the Windows kill-on-close
+//!   job / terminating the Unix process group) and `Native::Terminate_Tree::Fn`
+//!   is the fallback; a named-lease release remains as a fallback for a lease
+//!   held without a live supervisor entry; then clears the stored supervisor
+//!   handle, pid and URL.
 //!
 //! ## Limits
 //!
@@ -17,9 +18,12 @@
 
 /// Stops the stored vanilla server child, if any.
 pub fn Fn() {
-	let _ = Hosted::Platform::Process::Supervisor::Runtime::Control::Stop::Fn("server");
+	let _ = Hosted::Platform::Process::Supervisor::Runtime::Control::Stop::Fn(
+		"server",
+	);
 
-	let _ = Hosted::Platform::Process::Ownership::Registry::Release::Fn("server");
+	let _ =
+		Hosted::Platform::Process::Ownership::Registry::Release::Fn("server");
 
 	let Ok(mut State) = SharedState::Const.lock() else {
 		return;

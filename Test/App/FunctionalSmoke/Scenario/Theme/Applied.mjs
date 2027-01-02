@@ -12,9 +12,6 @@ export default async () => {
 	return {
 		evidence: t,
 		pass:
-			!!t.themeClass &&
-			!!t.bg &&
-			t.bg !== "rgba(0, 0, 0, 0)" &&
-			!!t.cfg,
+			!!t.themeClass && !!t.bg && t.bg !== "rgba(0, 0, 0, 0)" && !!t.cfg,
 	};
 };

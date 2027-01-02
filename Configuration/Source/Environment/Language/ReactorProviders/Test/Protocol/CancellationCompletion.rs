@@ -4,7 +4,6 @@
 /// invoker future and routes a completion carrying the protocol key.
 #[test]
 fn Fn() {
-
 	Shared::Get().block_on(async {
 		let runtime = Runtime::New(
 			Configuration::default().With_Timeout(Duration::from_secs(5)),
@@ -17,26 +16,25 @@ fn Fn() {
 		let started = Arc::new(Semaphore::new(0));
 
 		let invocation = ProtocolInvocation {
-			protocol:"ExtHostAuthentication".to_string(),
+			protocol: "ExtHostAuthentication".to_string(),
 
-			method:"$getSession".to_string(),
+			method: "$getSession".to_string(),
 
-			sidecar:"cocoon-main".to_string(),
+			sidecar: "cocoon-main".to_string(),
 
-			arguments:json!(["github", ["read"], {}]),
+			arguments: json!(["github", ["read"], {}]),
 
-			request_id:None,
+			request_id: None,
 		};
 
 		let pending = runtime
 			.Submit_Protocol(invocation, {
-				let Eliminated:ProtocolInvoker =
-					{
-						let dropped = dropped.clone();
+				let Eliminated: ProtocolInvoker = {
+					let dropped = dropped.clone();
 
-						let started = started.clone();
+					let started = started.clone();
 
-						Arc::new(move |_invocation:ProtocolInvocation| -> InvokerFuture {
+					Arc::new(move |_invocation:ProtocolInvocation| -> InvokerFuture {
 				let dropped = dropped.clone();
 
 				let started = started.clone();
@@ -49,7 +47,7 @@ fn Fn() {
 					std::future::pending::<Result<Value, ProviderError>>().await
 				})
 			})
-					};
+				};
 
 				Eliminated
 			})
@@ -81,28 +79,24 @@ fn Fn() {
 	});
 }
 
-use std::sync::{Arc, atomic::{AtomicBool, Ordering}};
-use std::time::Duration;
+use std::{
+	sync::{
+		Arc,
+		atomic::{AtomicBool, Ordering},
+	},
+	time::Duration,
+};
 
 use serde_json::{Value, json};
 use tokio::sync::Semaphore;
 
-use crate::Environment::Language::ReactorProviders::Proactor::{
-	Config::Configuration,
-	Invocation::{
-		InvokerFuture,
-		ProtocolInvocation,
-		ProtocolInvoker,
+use crate::Environment::Language::ReactorProviders::{
+	Proactor::{
+		Config::Configuration,
+		Invocation::{InvokerFuture, ProtocolInvocation, ProtocolInvoker},
+		Outcome::{Outcome, ProviderError},
+		Runtime::Runtime,
+		Shared,
 	},
-	Outcome::{
-		Outcome,
-		ProviderError,
-	},
-	Runtime::Runtime,
-	Shared,
-};
-use crate::Environment::Language::ReactorProviders::Test::Support::{
-	DropFlag,
-	Eventually,
-	NextEvent,
+	Test::Support::{DropFlag, Eventually, NextEvent},
 };

@@ -30,8 +30,12 @@
 /// excluded here, but it has no descriptor row, so the membership check in
 /// `DomainFastPathApplies` keeps it on Echo.
 #[cfg(feature = "ReactorDomainCommands")]
-pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke) fn Fn(Wire: &str) -> Option<DomainFamilyTier> {
-	if Wire == Store::Foundation::Vocabulary::IPC::SCM::Create_Source_Control::Const {
+pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke) fn Fn(
+	Wire: &str,
+) -> Option<DomainFamilyTier> {
+	if Wire
+		== Store::Foundation::Vocabulary::IPC::SCM::Create_Source_Control::Const
+	{
 		return None;
 	}
 
@@ -55,8 +59,10 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 	// Cocoon returns no list. They have no descriptor row and stay on the Echo
 	// path at every tier.
 	if Wire == Store::Foundation::Vocabulary::IPC::Debug::Start_Debugging::Const
-		|| Wire == Store::Foundation::Vocabulary::IPC::Debug::Stop_Debugging::Const
-		|| Wire == Store::Foundation::Vocabulary::IPC::Debug::Get_Sessions::Const
+		|| Wire
+			== Store::Foundation::Vocabulary::IPC::Debug::Stop_Debugging::Const
+		|| Wire
+			== Store::Foundation::Vocabulary::IPC::Debug::Get_Sessions::Const
 	{
 		return None;
 	}

@@ -8,7 +8,6 @@
 /// to the kind.
 #[test]
 fn Fn() {
-
 	let catalog = Catalog::Current();
 
 	let decoration = catalog
@@ -25,13 +24,11 @@ fn Fn() {
 
 	assert_eq!(
 		decoration.feature_surface,
-
 		Some("VSCodeAPI/window/registerFileDecorationProvider")
 	);
 
 	assert_eq!(
 		decoration.api_key.as_deref(),
-
 		Some("window.registerFileDecorationProvider")
 	);
 
@@ -41,11 +38,10 @@ fn Fn() {
 
 	assert_eq!(
 		decoration.registration_wires,
-
 		vec![RegistrationWire {
-			wire:"registerFileDecorationProvider",
-			table:"GeneratedProviderSurface",
-			generated_surface:None,
+			wire: "registerFileDecorationProvider",
+			table: "GeneratedProviderSurface",
+			generated_surface: None,
 		}]
 	);
 
@@ -53,7 +49,10 @@ fn Fn() {
 		.api("window.registerFileDecorationProvider")
 		.expect("file decoration API row");
 
-	assert_eq!(api.provider_kind, Some(ProviderType::DTOProviderType::FileDecoration));
+	assert_eq!(
+		api.provider_kind,
+		Some(ProviderType::DTOProviderType::FileDecoration)
+	);
 
 	assert_eq!(api.protocol, None);
 
@@ -61,7 +60,6 @@ fn Fn() {
 
 	assert_eq!(
 		api.feature_surface,
-
 		Some("VSCodeAPI/window/registerFileDecorationProvider")
 	);
 
@@ -76,7 +74,6 @@ fn Fn() {
 
 	assert_eq!(
 		catalog.resolve("$provideFileDecoration", &Policy::Compatible()).route,
-
 		Some(RoutingRoute::Native)
 	);
 }

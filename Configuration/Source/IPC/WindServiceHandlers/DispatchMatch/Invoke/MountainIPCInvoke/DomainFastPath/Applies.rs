@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Fn(Wire, Tier) -> bool`: `true` when the opt-in `ReactorDomainCommands`
-//!   fast path may intercept `Wire` under the current tier routing `Tier`;
-//!   only descriptor-backed wires in the owned families with a
+//!   fast path may intercept `Wire` under the current tier routing `Tier`; only
+//!   descriptor-backed wires in the owned families with a
 //!   `CommandDescriptor::Find::Fn` row are eligible.
 //!
 //! ## Limits
@@ -51,7 +51,10 @@
 /// they relay to Cocoon on the Echo path (always for the first two; first, with
 /// a native-provider fallback only when Cocoon returns no list, for the third).
 #[cfg(feature = "ReactorDomainCommands")]
-pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke) fn Fn(Wire: &str, Tier: DomainFastPathTier) -> bool {
+pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke) fn Fn(
+	Wire: &str,
+	Tier: DomainFastPathTier,
+) -> bool {
 	let Some(Family) = DomainFamilyTierOf(Wire) else {
 		return false;
 	};

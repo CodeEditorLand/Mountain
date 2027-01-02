@@ -14,11 +14,7 @@ import sleep from "../../Helper/Timing/Sleep.mjs";
 export default async () => {
 	await ensureQuickClosed();
 	await ensureMenusClosed();
-	const open = await repl.ui(
-		"workbench.view.extensions",
-		undefined,
-		10000,
-	);
+	const open = await repl.ui("workbench.view.extensions", undefined, 10000);
 	await sleep(1200);
 	const search = await repl.ui(
 		"workbench.extensions.search",
@@ -79,9 +75,7 @@ export default async () => {
 		(v) =>
 			v.viewlet &&
 			(v.rows > 0 ||
-				/No extensions found/i.test(
-					v.emptyText + " " + v.bodySnippet,
-				)),
+				/No extensions found/i.test(v.emptyText + " " + v.bodySnippet)),
 		6000,
 		300,
 	);

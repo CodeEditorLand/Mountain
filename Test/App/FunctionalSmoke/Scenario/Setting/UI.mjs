@@ -18,9 +18,7 @@ export default async () => {
 	await ensureQuickClosed();
 	await ensureMenusClosed();
 	// Start from a fresh Settings editor so the @id filter is applied on open (a stale unfiltered editor can show "No Settings Found").
-	if (
-		await cdp.evalFn(() => !!document.querySelector(".settings-editor"))
-	) {
+	if (await cdp.evalFn(() => !!document.querySelector(".settings-editor"))) {
 		await closeSettingsEditor();
 		await sleep(300);
 	}

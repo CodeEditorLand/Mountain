@@ -130,12 +130,8 @@ impl Workspace::Provider::WorkspaceProviderTrait for MountainEnvironment {
 
 		IncludeWorkspaceFolder: bool,
 	) -> Result<String, Error_Common::ErrorCommon> {
-		super::Folders::AsRelativePath::Fn(
-			self,
-			URI,
-			IncludeWorkspaceFolder,
-		)
-		.await
+		super::Folders::AsRelativePath::Fn(self, URI, IncludeWorkspaceFolder)
+			.await
 	}
 
 	/// Reports whether `URI` is trusted. Trust is workspace-level, so this
@@ -437,8 +433,11 @@ impl Workspace::Provider::WorkspaceProviderTrait for MountainEnvironment {
 	) -> Result<(), Error_Common::ErrorCommon> {
 		super::Registration::ServiceProviders::RegisterEditSessionIdentityProvider::Fn(
 			self,
+
 			Scheme,
+
 			ProviderHandle,
+
 			SideCarIdentifier,
 		)
 		.await
@@ -456,8 +455,11 @@ impl Workspace::Provider::WorkspaceProviderTrait for MountainEnvironment {
 	) -> Result<(), Error_Common::ErrorCommon> {
 		super::Registration::ServiceProviders::RegisterPortAttributesProvider::Fn(
 			self,
+
 			PortSelector,
+
 			ProviderHandle,
+
 			SideCarIdentifier,
 		)
 		.await
@@ -492,7 +494,9 @@ impl Workspace::Provider::WorkspaceProviderTrait for MountainEnvironment {
 	) -> Result<(), Error_Common::ErrorCommon> {
 		super::Registration::ServiceProviders::RegisterWorkspaceTimelineProvider::Fn(
 			self,
+
 			ProviderHandle,
+
 			SideCarIdentifier,
 		)
 		.await
@@ -538,12 +542,8 @@ impl Workspace::Provider::WorkspaceProviderTrait for MountainEnvironment {
 		Error_Common::ErrorCommon,
 
 	>{
-		super::Folders::ResolveWorkSpaceFolder::Fn(
-			self,
-			URI,
-			Error_Common,
-		)
-		.await
+		super::Folders::ResolveWorkSpaceFolder::Fn(self, URI, Error_Common)
+			.await
 	}
 
 	/// Computes a line-level diff between the documents at `OriginalURI` and
@@ -587,12 +587,8 @@ impl Workspace::Provider::WorkspaceProviderTrait for MountainEnvironment {
 		Error_Common::ErrorCommon,
 
 	>{
-		super::Folders::GetRemoteExecServer::Fn(
-			self,
-			Authority,
-			Error_Common,
-		)
-		.await
+		super::Folders::GetRemoteExecServer::Fn(self, Authority, Error_Common)
+			.await
 	}
 
 	/// Decodes `Content` bytes into text using the requested encoding.
@@ -651,11 +647,8 @@ impl Workspace::Provider::WorkspaceProviderTrait for MountainEnvironment {
 
 		ListenerHandle: u32,
 	) -> Result<(), Error_Common::ErrorCommon> {
-		super::Subscriptions::OnWillSaveTextDocument::Fn(
-			self,
-			ListenerHandle,
-		)
-		.await
+		super::Subscriptions::OnWillSaveTextDocument::Fn(self, ListenerHandle)
+			.await
 	}
 
 	/// Subscribes to `workspace.onWillCreateFiles`.
@@ -731,11 +724,8 @@ impl Workspace::Provider::WorkspaceProviderTrait for MountainEnvironment {
 
 		ListenerHandle: u32,
 	) -> Result<(), Error_Common::ErrorCommon> {
-		super::Subscriptions::OnDidGrantWorkspaceTrust::Fn(
-			self,
-			ListenerHandle,
-		)
-		.await
+		super::Subscriptions::OnDidGrantWorkspaceTrust::Fn(self, ListenerHandle)
+			.await
 	}
 
 	/// Invokes the file-search provider registered for `Scheme`; `file` runs
@@ -751,10 +741,7 @@ impl Workspace::Provider::WorkspaceProviderTrait for MountainEnvironment {
 		Options:Common::Workspace::DTO::Search::FileSearchOptions::SearchFileSearchOptions,
 	) -> Result<Vec<Url>, Error_Common::ErrorCommon> {
 		super::Search::InvokeFileSearchProvider::Fn(
-			self,
-			Scheme,
-			Query,
-			Options,
+			self, Scheme, Query, Options,
 		)
 		.await
 	}
@@ -772,10 +759,7 @@ impl Workspace::Provider::WorkspaceProviderTrait for MountainEnvironment {
 		Options:Common::Workspace::DTO::Search::TextSearchOptions::SearchTextSearchOptions,
 	) -> Result<Value, Error_Common::ErrorCommon> {
 		super::Search::InvokeTextSearchProvider::Fn(
-			self,
-			Scheme,
-			Query,
-			Options,
+			self, Scheme, Query, Options,
 		)
 		.await
 	}

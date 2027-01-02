@@ -77,8 +77,7 @@ export default async () => {
 				chars: (st.text || "").length,
 				dirty: st.dirty,
 				tail: normText(st.text).slice(-60),
-				textMatchesBaseline:
-					normText(st.text) === normText(baseline),
+				textMatchesBaseline: normText(st.text) === normText(baseline),
 			},
 		};
 		undoPath = mono.ok

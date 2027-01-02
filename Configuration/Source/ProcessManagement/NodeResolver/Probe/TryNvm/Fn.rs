@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Fn() -> Option<ResolvedNode::ContractResolvedNode>`: tries the `Nvm` row of
-//!   `Common::Probe::ToolInstall` (`NVM_BIN/<node>`), then walks the
+//! - `Fn() -> Option<ResolvedNode::ContractResolvedNode>`: tries the `Nvm` row
+//!   of `Common::Probe::ToolInstall` (`NVM_BIN/<node>`), then walks the
 //!   `NvmVersions` row (`$NVM_DIR` or `$HOME/.nvm`, then `versions/node`) and
 //!   resolves nvm's `alias/default` chain (`default` -> another alias such as
 //!   `lts-iron` -> a version or version prefix) against the installed
@@ -29,17 +29,15 @@
 /// Returns nvm's active Node binary, the installed version selected by
 /// `alias/default`, or the highest installed version.
 pub fn Fn() -> Option<ResolvedNode::ContractResolvedNode> {
-
 	if let Some(ActiveBin) =
 		ToolInstall::Query::FirstDir::Fn(ToolInstall::Environment::Nvm::Const)
-
 	{
 		let Candidate = ActiveBin.join(NodeExecutableName::Fn());
 
 		if Candidate.exists() {
 			return Some(ResolvedNode::ContractResolvedNode {
-				Path:Candidate,
-				Source:NodeSource::ContractNodeSource::Nvm,
+				Path: Candidate,
+				Source: NodeSource::ContractNodeSource::Nvm,
 			});
 		}
 	}
@@ -50,7 +48,7 @@ pub fn Fn() -> Option<ResolvedNode::ContractResolvedNode> {
 
 	let Entries = std::fs::read_dir(&VersionsDirectory).ok()?;
 
-	let mut Installed:Vec<(String, PathBuf)> = Vec::new();
+	let mut Installed: Vec<(String, PathBuf)> = Vec::new();
 
 	for Entry in Entries.flatten() {
 		let NodePath = Entry.path().join("bin").join(NodeExecutableName::Fn());
@@ -67,7 +65,7 @@ pub fn Fn() -> Option<ResolvedNode::ContractResolvedNode> {
 		return None;
 	}
 
-	let Names:Vec<String> =
+	let Names: Vec<String> =
 		Installed.iter().map(|(Name, _)| Name.clone()).collect();
 
 	// `VersionsDirectory` is `<NVM_DIR>/versions/node`, so the alias files
@@ -87,7 +85,10 @@ pub fn Fn() -> Option<ResolvedNode::ContractResolvedNode> {
 		},
 	})
 	.map(|(_, Path)| {
-		ResolvedNode::ContractResolvedNode { Path, Source:NodeSource::ContractNodeSource::Nvm }
+		ResolvedNode::ContractResolvedNode {
+			Path,
+			Source: NodeSource::ContractNodeSource::Nvm,
+		}
 	})
 }
 

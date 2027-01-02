@@ -37,4 +37,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 	}
 }
 
-use super::{FamilyTier::Enum as DomainFamilyTier, Tier::Struct as DomainFastPathTier};
+use super::{
+	FamilyTier::Enum as DomainFamilyTier,
+	Tier::Struct as DomainFastPathTier,
+};

@@ -62,8 +62,7 @@ export default async () => {
 						push(t, src + ":byIdentifier");
 				if (Array.isArray(v.tasks))
 					v.tasks.forEach((t) => push(t, src + ":tasks"));
-				if (Array.isArray(v))
-					v.forEach((t) => push(t, src + ":array"));
+				if (Array.isArray(v)) v.forEach((t) => push(t, src + ":array"));
 				if (
 					labelOf(v) &&
 					!Array.isArray(v.set?.tasks) &&
@@ -78,9 +77,7 @@ export default async () => {
 				if (Array.isArray(v)) v.forEach((t) => push(t, k));
 				else if (v && typeof v === "object") {
 					if (Array.isArray(v.set?.tasks))
-						v.set.tasks.forEach((t) =>
-							push(t, k + ":set.tasks"),
-						);
+						v.set.tasks.forEach((t) => push(t, k + ":set.tasks"));
 					else push(v, k);
 				}
 			}
@@ -131,15 +128,11 @@ export default async () => {
 	const mapLabels = (r.tasks || []).map((t) => t.label).filter(Boolean);
 	const apiDuplicates = ((values) => [
 		...new Set(
-			values.filter(
-				(value, index) => values.indexOf(value) !== index,
-			),
+			values.filter((value, index) => values.indexOf(value) !== index),
 		),
 	])(apiLabels);
 	const labels = [...new Set([...apiLabels, ...mapLabels])];
-	const missingDiskLabels = disk.filter(
-		(label) => !labels.includes(label),
-	);
+	const missingDiskLabels = disk.filter((label) => !labels.includes(label));
 	const extraLabels = apiLabels.filter((label) => !disk.includes(label));
 	const pass =
 		!r.timedOut &&

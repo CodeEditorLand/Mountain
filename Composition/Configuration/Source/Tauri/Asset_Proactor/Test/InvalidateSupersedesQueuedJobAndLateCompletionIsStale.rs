@@ -73,9 +73,7 @@ async fn Fn() {
 	);
 
 	assert!(
-		View.Ledger
-			.iter()
-			.any(|Each| Each.Outcome == File_Outcome_Kind::Stale)
+		View.Ledger.iter().any(|Each| Each.Outcome == File_Outcome_Kind::Stale)
 	);
 
 	let _ = std::fs::remove_dir_all(&Root);
@@ -84,11 +82,13 @@ async fn Fn() {
 use tokio::sync::oneshot;
 
 use super::Fixture::Fn as Fixture;
-use crate::Tauri::Asset_Proactor::Entry::Start::Fn as Start;
-use crate::Tauri::Asset_Proactor::Protocol::Command::Enum as Command;
-use crate::Tauri::Asset_Proactor::View::Options::Struct as Options;
-use crate::Tauri::Asset_Proactor::Vocabulary::{
-File_Outcome_Kind::Enum as File_Outcome_Kind,
-Mode::Enum as Mode,
-Record_Kind::Enum as Record_Kind,
+use crate::Tauri::Asset_Proactor::{
+	Entry::Start::Fn as Start,
+	Protocol::Command::Enum as Command,
+	View::Options::Struct as Options,
+	Vocabulary::{
+		File_Outcome_Kind::Enum as File_Outcome_Kind,
+		Mode::Enum as Mode,
+		Record_Kind::Enum as Record_Kind,
+	},
 };

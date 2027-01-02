@@ -19,7 +19,8 @@ pub(crate) async fn Fn(
 		Some(Base) => PathBuf::from(Base),
 
 		None => {
-			Environment.ApplicationState
+			Environment
+				.ApplicationState
 				.Workspace
 				.GetWorkSpaceFolders()
 				.first()
@@ -27,10 +28,9 @@ pub(crate) async fn Fn(
 				.ok_or_else(|| {
 					Error_Common::ErrorCommon::InvalidArgument {
 						ArgumentName: "GlobPattern".into(),
-						Reason:
-							"CreateFileSystemWatcher requires a workspace \
+						Reason: "CreateFileSystemWatcher requires a workspace \
 				         folder or a RelativePattern base"
-								.into(),
+							.into(),
 					}
 				})?
 		},

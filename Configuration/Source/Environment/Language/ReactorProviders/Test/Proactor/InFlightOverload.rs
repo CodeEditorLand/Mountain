@@ -4,7 +4,6 @@
 /// the runtime recovers after settlement.
 #[test]
 fn Fn() {
-
 	Shared::Get().block_on(async {
 		let runtime = Runtime::New(
 			Configuration::default()
@@ -18,14 +17,14 @@ fn Fn() {
 
 		let calls = Arc::new(AtomicUsize::new(0));
 
-		let invoker:Invoker = {
+		let invoker: Invoker = {
 			let gate = gate.clone();
 
 			let started = started.clone();
 
 			let calls = calls.clone();
 
-			Arc::new(move |_invocation:Invocation| -> InvokerFuture {
+			Arc::new(move |_invocation: Invocation| -> InvokerFuture {
 				let gate = gate.clone();
 
 				let started = started.clone();
@@ -44,8 +43,10 @@ fn Fn() {
 			})
 		};
 
-		let invocation =
-			KindInvocation::Fn(ProviderType::DTOProviderType::Hover, "$provideHover");
+		let invocation = KindInvocation::Fn(
+			ProviderType::DTOProviderType::Hover,
+			"$provideHover",
+		);
 
 		let first = runtime
 			.Submit(invocation.clone(), invoker.clone())
@@ -59,8 +60,7 @@ fn Fn() {
 
 		assert_eq!(
 			rejected,
-
-			Outcome::Gap(ProviderGap::Overloaded { max_in_flight:1 })
+			Outcome::Gap(ProviderGap::Overloaded { max_in_flight: 1 })
 		);
 
 		assert_eq!(calls.load(Ordering::SeqCst), 1);
@@ -79,7 +79,6 @@ fn Fn() {
 
 		assert_eq!(
 			first.Wait().await,
-
 			Outcome::Delivered(json!({ "ok":true }))
 		);
 
@@ -107,28 +106,25 @@ fn Fn() {
 	});
 }
 
-use std::sync::{Arc, atomic::{AtomicUsize, Ordering}};
-use std::time::Duration;
+use std::{
+	sync::{
+		Arc,
+		atomic::{AtomicUsize, Ordering},
+	},
+	time::Duration,
+};
 
 use Common::LanguageFeature::DTO::ProviderType;
 use serde_json::json;
 use tokio::sync::Semaphore;
 
-use crate::Environment::Language::ReactorProviders::Proactor::{
-	Config::Configuration,
-	Invocation::{
-		Invocation,
-		Invoker,
-		InvokerFuture,
+use crate::Environment::Language::ReactorProviders::{
+	Proactor::{
+		Config::Configuration,
+		Invocation::{Invocation, Invoker, InvokerFuture},
+		Outcome::{Outcome, ProviderGap},
+		Runtime::Runtime,
+		Shared,
 	},
-	Outcome::{
-		Outcome,
-		ProviderGap,
-	},
-	Runtime::Runtime,
-	Shared,
-};
-use crate::Environment::Language::ReactorProviders::Test::Support::{
-	Eventually,
-	KindInvocation,
+	Test::Support::{Eventually, KindInvocation},
 };

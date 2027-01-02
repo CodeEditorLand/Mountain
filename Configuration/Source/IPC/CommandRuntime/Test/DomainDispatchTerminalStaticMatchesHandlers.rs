@@ -171,7 +171,10 @@ fn Fn() {
 			(Wire::Terminal::Hide::Const, vec![]),
 			(Wire::Local_PTY::Input::Const, vec![json!(1), json!("x")]),
 			(Wire::Local_PTY::Write::Const, vec![json!(1), json!("x")]),
-			(Wire::Local_PTY::Process_Binary::Const, vec![json!(1), json!("x")]),
+			(
+				Wire::Local_PTY::Process_Binary::Const,
+				vec![json!(1), json!("x")],
+			),
 			(Wire::Local_PTY::Dispose::Const, vec![json!(1)]),
 			(Wire::Local_PTY::Shutdown::Const, vec![json!(1)]),
 			(Wire::Local_PTY::Spawn::Const, vec![]),
@@ -186,9 +189,18 @@ fn Fn() {
 			(Wire::Local_PTY::Set_Active::Const, vec![json!(1)]),
 			(Wire::Local_PTY::Set_CWD::Const, vec![json!(1), json!("/tmp")]),
 			(Wire::Local_PTY::Set_Interacted::Const, vec![json!({ "id":1 })]),
-			(Wire::Local_PTY::Set_Shell_Integration_Active::Const, vec![json!(1)]),
-			(Wire::Local_PTY::Shell_Execution_End::Const, vec![json!({ "id":1 })]),
-			(Wire::Local_PTY::Shell_Execution_Start::Const, vec![json!({ "id":1 })]),
+			(
+				Wire::Local_PTY::Set_Shell_Integration_Active::Const,
+				vec![json!(1)],
+			),
+			(
+				Wire::Local_PTY::Shell_Execution_End::Const,
+				vec![json!({ "id":1 })],
+			),
+			(
+				Wire::Local_PTY::Shell_Execution_Start::Const,
+				vec![json!({ "id":1 })],
+			),
 			(Wire::Local_PTY::Start::Const, vec![json!(1)]),
 			(
 				Wire::Local_PTY::Update_Property::Const,

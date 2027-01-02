@@ -34,12 +34,18 @@ fn Manual_Decode_Behavior_Is_Unchanged_With_Or_Without_Codecs() {
 	);
 
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::Environment::Get::Const, &[json!(42)]),
+		Decode::Fn::Fn::<Slice::Domain>(
+			Wire::Environment::Get::Const,
+			&[json!(42)]
+		),
 		Err("Argument environment key must be a string".to_string())
 	);
 
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::Environment::Get::Const, &[json!(null)]),
+		Decode::Fn::Fn::<Slice::Domain>(
+			Wire::Environment::Get::Const,
+			&[json!(null)]
+		),
 		Err("Argument environment key must be a string".to_string())
 	);
 
@@ -69,7 +75,10 @@ fn Manual_Decode_Behavior_Is_Unchanged_With_Or_Without_Codecs() {
 	);
 
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::Working_Copy::Set_Dirty::Const, &[]),
+		Decode::Fn::Fn::<Slice::Domain>(
+			Wire::Working_Copy::Set_Dirty::Const,
+			&[]
+		),
 		Err("workingCopy:setDirty requires uri".to_string())
 	);
 
@@ -93,14 +102,20 @@ fn Manual_Decode_Behavior_Is_Unchanged_With_Or_Without_Codecs() {
 	);
 
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::Keybinding::Add::Const, &[json!("cmd")]),
+		Decode::Fn::Fn::<Slice::Domain>(
+			Wire::Keybinding::Add::Const,
+			&[json!("cmd")]
+		),
 		Err("keybinding:add requires keybinding".to_string())
 	);
 
 	// Literal localPty atoms and debug:asDebugSourceUri keep their handler
 	// defaults in both feature configurations.
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::Local_PTY::Get_CWD::Const, &[json!(7)]),
+		Decode::Fn::Fn::<Slice::Domain>(
+			Wire::Local_PTY::Get_CWD::Const,
+			&[json!(7)]
+		),
 		Ok(Some(Command::Domain::LocalPTYGetCWD { terminal_id: 7 }))
 	);
 
@@ -126,12 +141,18 @@ fn Manual_Decode_Behavior_Is_Unchanged_With_Or_Without_Codecs() {
 	// Wave-9 localPty relay rows and workspace lifecycle/recently-opened rows
 	// keep their handler defaults in both feature configurations.
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::Local_PTY::Start::Const, &[json!(7)]),
+		Decode::Fn::Fn::<Slice::Domain>(
+			Wire::Local_PTY::Start::Const,
+			&[json!(7)]
+		),
 		Ok(Some(Command::Domain::LocalPTYStart { terminal_id: 7 }))
 	);
 
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::Local_PTY::Set_Active::Const, &[]),
+		Decode::Fn::Fn::<Slice::Domain>(
+			Wire::Local_PTY::Set_Active::Const,
+			&[]
+		),
 		Ok(Some(Command::Domain::LocalPTYSetActive { terminal_id: None }))
 	);
 

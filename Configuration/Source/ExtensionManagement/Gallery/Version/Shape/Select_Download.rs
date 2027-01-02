@@ -8,7 +8,10 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 
 	Wanted: &str,
 ) -> Result<(String, String), String> {
-	let Preferred = Hosted::ExtensionCompatibility::TargetPlatform::Preferred_Platform::Fn(Wanted);
+	let Preferred =
+		Hosted::ExtensionCompatibility::TargetPlatform::Preferred_Platform::Fn(
+			Wanted,
+		);
 
 	if Preferred != "universal" {
 		if let Some(URL) = Meta

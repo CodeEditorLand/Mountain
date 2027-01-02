@@ -2,7 +2,11 @@
 
 impl super::super::Struct {
 	/// Remove one live job, reply to its waiters and record its outcome.
-	pub(in crate::Tauri::Asset_Proactor::Session::Owner) fn Finalize_Job(&mut self, Job_ID: u64, out: &mut Outbox<Event>) {
+	pub(in crate::Tauri::Asset_Proactor::Session::Owner) fn Finalize_Job(
+		&mut self,
+		Job_ID: u64,
+		out: &mut Outbox<Event>,
+	) {
 		let Some(Job) = self.Jobs.remove(&Job_ID) else {
 			return;
 		};
@@ -105,11 +109,13 @@ impl super::super::Struct {
 
 use ::Reactor::Actor::Outbox;
 
-use crate::Tauri::Asset_Proactor::Outcome::{
-	Failure::Struct as Failure,
-	Job_Record::Struct as Job_Record,
-	Report::Struct as Report,
+use crate::Tauri::Asset_Proactor::{
+	Outcome::{
+		Failure::Struct as Failure,
+		Job_Record::Struct as Job_Record,
+		Report::Struct as Report,
+	},
+	Protocol::Event::Enum as Event,
+	Session::Owner::Report_Of::Fn as Report_Of,
+	Vocabulary::Record_Kind::Enum as Record_Kind,
 };
-use crate::Tauri::Asset_Proactor::Protocol::Event::Enum as Event;
-use crate::Tauri::Asset_Proactor::Session::Owner::Report_Of::Fn as Report_Of;
-use crate::Tauri::Asset_Proactor::Vocabulary::Record_Kind::Enum as Record_Kind;

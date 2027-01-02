@@ -29,8 +29,7 @@ pub fn Fn(Endpoint: &str, Family: &str) -> Conformance_Check {
 
 		// Descriptors are unique by kind and expose a
 		// consistent derived shape.
-		let mut Seen_Kinds:BBTreeSet<u8> =
-			BBTreeSet::new();
+		let mut Seen_Kinds: BBTreeSet<u8> = BBTreeSet::new();
 
 		for Descriptor in Catalog.descriptors() {
 			assert!(Seen_Kinds.insert(Descriptor.kind as u8));
@@ -38,9 +37,7 @@ pub fn Fn(Endpoint: &str, Family: &str) -> Conformance_Check {
 			assert!(
 				Catalog
 					.descriptor(Descriptor.kind)
-					.is_some_and(|Found| {
-						std::ptr::eq(Found, Descriptor)
-					})
+					.is_some_and(|Found| { std::ptr::eq(Found, Descriptor) })
 			);
 
 			assert!(!Descriptor.label.is_empty());
@@ -87,25 +84,17 @@ pub fn Fn(Endpoint: &str, Family: &str) -> Conformance_Check {
 			}
 		}
 
-		#[cfg(all(
-			feature = "Surface_Generated",
-			feature = "ReactorSchema"
-		))]
+		#[cfg(all(feature = "Surface_Generated", feature = "ReactorSchema"))]
 		{
 			let Hover = Catalog
 				.descriptor(ProviderType::DTOProviderType::Hover)
 				.expect("hover descriptor");
 
-			assert_eq!(
-				Hover.primary_invocation,
-				Some("$provideHover")
-			);
+			assert_eq!(Hover.primary_invocation, Some("$provideHover"));
 
 			assert_eq!(
 				Hover.feature_surface,
-				Some(
-					"VSCodeAPI/languages/registerHoverProvider"
-				)
+				Some("VSCodeAPI/languages/registerHoverProvider")
 			);
 
 			assert_eq!(
@@ -117,27 +106,22 @@ pub fn Fn(Endpoint: &str, Family: &str) -> Conformance_Check {
 
 			assert!(Hover.gaps.is_empty());
 
-			assert!(Hover.registration_wires.iter().any(
-				|Wire| {
-					Wire.wire == "registerHoverProvider"
-						&& Wire.table
-							== "MainThreadLanguageFeaturesShape"
-						&& Wire.generated_surface.as_deref()
-							== Some(
-								"ExtHostRPC/\
+			assert!(Hover.registration_wires.iter().any(|Wire| {
+				Wire.wire == "registerHoverProvider"
+					&& Wire.table == "MainThreadLanguageFeaturesShape"
+					&& Wire.generated_surface.as_deref()
+						== Some(
+							"ExtHostRPC/\
 							 MainThreadLanguageFeaturesShape/\
 							 $registerHoverProvider",
-							)
-				}
-			));
+						)
+			}));
 
-			assert!(Hover.registration_wires.iter().any(
-				|Wire| {
-					Wire.wire == "register_hover_provider"
-						&& Wire.table == "LegacyNotification"
-						&& Wire.generated_surface.is_none()
-				}
-			));
+			assert!(Hover.registration_wires.iter().any(|Wire| {
+				Wire.wire == "register_hover_provider"
+					&& Wire.table == "LegacyNotification"
+					&& Wire.generated_surface.is_none()
+			}));
 
 			assert_eq!(
 				Hover.generated_invocations,
@@ -159,9 +143,7 @@ pub fn Fn(Endpoint: &str, Family: &str) -> Conformance_Check {
 
 			assert_eq!(
 				Completion.api_key.as_deref(),
-				Some(
-					"languages.registerCompletionItemProvider"
-				)
+				Some("languages.registerCompletionItemProvider")
 			);
 
 			let Semantic = Catalog
@@ -175,8 +157,7 @@ pub fn Fn(Endpoint: &str, Family: &str) -> Conformance_Check {
 
 			let Range = Catalog
 				.descriptor(
-					ProviderType::DTOProviderType::
-						DocumentRangeSemanticTokens,
+					ProviderType::DTOProviderType::DocumentRangeSemanticTokens,
 				)
 				.expect("range semantic tokens descriptor");
 
@@ -191,14 +172,12 @@ pub fn Fn(Endpoint: &str, Family: &str) -> Conformance_Check {
 
 			assert!(Call.primary_invocation.is_some());
 
+			assert!(Call.invocation_methods.contains(&"$prepareCallHierarchy"));
+
 			assert!(
 				Call.invocation_methods
-					.contains(&"$prepareCallHierarchy")
+					.contains(&"$provideCallHierarchyIncomingCalls")
 			);
-
-			assert!(Call.invocation_methods.contains(
-				&"$provideCallHierarchyIncomingCalls"
-			));
 
 			assert_eq!(
 				Call.feature_surface,
@@ -210,7 +189,7 @@ pub fn Fn(Endpoint: &str, Family: &str) -> Conformance_Check {
 
 			assert!(!Call.gaps.contains(
 				&Gap::ProviderKindWithoutFeatureSurface {
-					kind:"CallHierarchy".to_string(),
+					kind: "CallHierarchy".to_string(),
 				}
 			));
 
@@ -236,7 +215,7 @@ pub fn Fn(Endpoint: &str, Family: &str) -> Conformance_Check {
 
 			assert!(Inline.gaps.contains(
 				&Gap::ProviderKindWithoutInvocation {
-					kind:"InlineEdit".to_string(),
+					kind: "InlineEdit".to_string(),
 				}
 			));
 
@@ -248,7 +227,7 @@ pub fn Fn(Endpoint: &str, Family: &str) -> Conformance_Check {
 
 			assert!(Mapped.gaps.contains(
 				&Gap::ProviderKindWithoutInvocation {
-					kind:"MappedEdits".to_string(),
+					kind: "MappedEdits".to_string(),
 				}
 			));
 
@@ -282,16 +261,11 @@ pub fn Fn(Endpoint: &str, Family: &str) -> Conformance_Check {
 				Some(ProviderType::DTOProviderType::Hover)
 			);
 
-			assert_eq!(
-				Hover_API.invocation_method,
-				Some("$provideHover")
-			);
+			assert_eq!(Hover_API.invocation_method, Some("$provideHover"));
 
 			assert_eq!(
 				Hover_API.feature_surface,
-				Some(
-					"VSCodeAPI/languages/registerHoverProvider"
-				)
+				Some("VSCodeAPI/languages/registerHoverProvider")
 			);
 
 			assert!(Hover_API.gaps.is_empty());
@@ -299,9 +273,7 @@ pub fn Fn(Endpoint: &str, Family: &str) -> Conformance_Check {
 			assert_eq!(Hover_API.source, "vscode-api");
 
 			let Workspace_Symbol = Catalog
-				.api(
-					"languages.registerWorkspaceSymbolProvider",
-				)
+				.api("languages.registerWorkspaceSymbolProvider")
 				.expect("workspace symbol API row");
 
 			assert_eq!(
@@ -325,10 +297,7 @@ pub fn Fn(Endpoint: &str, Family: &str) -> Conformance_Check {
 
 			assert_eq!(MCP.provider_kind, None);
 
-			assert_eq!(
-				MCP.protocol.as_deref(),
-				Some("ExtHostMcp")
-			);
+			assert_eq!(MCP.protocol.as_deref(), Some("ExtHostMcp"));
 
 			assert!(MCP.gaps.is_empty());
 
@@ -341,9 +310,7 @@ pub fn Fn(Endpoint: &str, Family: &str) -> Conformance_Check {
 
 			assert_eq!(
 				Range_Formatting.provider_kind,
-				Some(
-					ProviderType::DTOProviderType::DocumentRangeFormatting
-				)
+				Some(ProviderType::DTOProviderType::DocumentRangeFormatting)
 			);
 
 			assert_eq!(Range_Formatting.protocol, None);
@@ -373,7 +340,7 @@ pub fn Fn(Endpoint: &str, Family: &str) -> Conformance_Check {
 
 			// Every API row maps to exactly one kind or one
 			// protocol, with unique sorted keys.
-			let mut API_Keys:Vec<&str> = Vec::new();
+			let mut API_Keys: Vec<&str> = Vec::new();
 
 			let mut Kind_Mapped = 0usize;
 
@@ -382,14 +349,10 @@ pub fn Fn(Endpoint: &str, Family: &str) -> Conformance_Check {
 			for API in Catalog.apis() {
 				API_Keys.push(API.key.as_str());
 
-				assert_eq!(
-					API.key,
-					format!("{}.{}", API.namespace, API.name)
-				);
+				assert_eq!(API.key, format!("{}.{}", API.namespace, API.name));
 
 				assert!(
-					API.provider_kind.is_some()
-						^ API.protocol.is_some(),
+					API.provider_kind.is_some() ^ API.protocol.is_some(),
 					"{} must map to exactly one provider kind or \
 					 protocol",
 					API.key
@@ -410,10 +373,7 @@ pub fn Fn(Endpoint: &str, Family: &str) -> Conformance_Check {
 						.descriptor(Kind)
 						.expect("mapped kind descriptor");
 
-					assert_eq!(
-						API.feature_surface,
-						Descriptor.feature_surface
-					);
+					assert_eq!(API.feature_surface, Descriptor.feature_surface);
 
 					assert_eq!(
 						API.invocation_method,
@@ -441,9 +401,7 @@ pub fn Fn(Endpoint: &str, Family: &str) -> Conformance_Check {
 			assert_eq!(Kind_Mapped + Protocol_Mapped, 49);
 
 			assert!(
-				API_Keys
-					.windows(2)
-					.all(|Pair| Pair[0] < Pair[1]),
+				API_Keys.windows(2).all(|Pair| Pair[0] < Pair[1]),
 				"API rows must be sorted by unique key"
 			);
 
@@ -452,9 +410,7 @@ pub fn Fn(Endpoint: &str, Family: &str) -> Conformance_Check {
 				Catalog
 					.descriptors()
 					.iter()
-					.filter(|Descriptor| {
-						Descriptor.has_invocation()
-					})
+					.filter(|Descriptor| { Descriptor.has_invocation() })
 					.count()
 			);
 
@@ -476,6 +432,10 @@ use bbtree::unsync::BBTreeSet;
 use Common::LanguageFeature::DTO::ProviderType;
 use Reactor::Conformance::Check as Conformance_Check;
 
-use crate::Environment::Language::ReactorProviders::Providers::Catalog::Catalog;
-use crate::Environment::Language::ReactorProviders::Providers::Gap::Gap;
-use crate::IPC::ReactorConformance::State::Check::Fn as Verify;
+use crate::{
+	Environment::Language::ReactorProviders::Providers::{
+		Catalog::Catalog,
+		Gap::Gap,
+	},
+	IPC::ReactorConformance::State::Check::Fn as Verify,
+};

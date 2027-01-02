@@ -2,9 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(command, OutcomeOk) -> String`: the shared `land:mountain:ipc:{command}`
-//!   convention with an `:error` suffix on failure; only the wire method name
-//!   enters the name, never arguments or error text.
+//! - `Fn(command, OutcomeOk) -> String`: the shared
+//!   `land:mountain:ipc:{command}` convention with an `:error` suffix on
+//!   failure; only the wire method name enters the name, never arguments or
+//!   error text.
 //!
 //! ## Limits
 //!
@@ -18,6 +19,9 @@
 /// emission of `Fn`; the tail builds the same name. Only the wire method name
 /// enters the name - arguments and error text never do.
 #[cfg(any(feature = "Telemetry", test))]
-pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke) fn Fn(command: &str, OutcomeOk: bool) -> String {
+pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke) fn Fn(
+	command: &str,
+	OutcomeOk: bool,
+) -> String {
 	Common::Generated::TelemetrySchema::IPCSpanName(command, !OutcomeOk)
 }

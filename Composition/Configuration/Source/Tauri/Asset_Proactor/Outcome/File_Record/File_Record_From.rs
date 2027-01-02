@@ -63,11 +63,12 @@ pub(in crate::Tauri::Asset_Proactor) fn Fn(
 	}
 }
 
-use std::path::PathBuf;
-use std::time::Duration;
+use std::{path::PathBuf, time::Duration};
 
 use ::Reactor::Outcome as Operation_Outcome;
 
 use super::Struct as File_Record;
-use crate::Tauri::Asset_Proactor::Session::Task_Result::Enum as Task_Result;
-use crate::Tauri::Asset_Proactor::Vocabulary::File_Outcome_Kind::Enum as File_Outcome_Kind;
+use crate::Tauri::Asset_Proactor::{
+	Session::Task_Result::Enum as Task_Result,
+	Vocabulary::File_Outcome_Kind::Enum as File_Outcome_Kind,
+};

@@ -43,7 +43,9 @@ pub(crate) async fn Fn(
 			Some(
 				super::super::Asset::Asset_Text::Fn(
 					Arguments,
+
 					"getReadme",
+
 					"README.md",
 				)
 				.await,
@@ -54,7 +56,9 @@ pub(crate) async fn Fn(
 			Some(
 				super::super::Asset::Asset_Text::Fn(
 					Arguments,
+
 					"getChangelog",
+
 					"CHANGELOG.md",
 				)
 				.await,

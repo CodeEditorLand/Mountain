@@ -50,9 +50,7 @@ pub(crate) async fn Fn(
 		.and_then(|Each| Each.get("message"))
 		.and_then(Value::as_str)
 		.filter(|Text| !Text.is_empty())
-		.unwrap_or(
-			"Do you trust the authors of the files in this workspace?",
-		)
+		.unwrap_or("Do you trust the authors of the files in this workspace?")
 		.to_string();
 
 	// VS Code `WorkspaceTrustRequestOptions.buttons`: `[{label, type}]`
@@ -77,10 +75,8 @@ pub(crate) async fn Fn(
 
 			let mut Action = serde_json::Map::new();
 
-			Action.insert(
-				"title".to_string(),
-				Value::String(Label.to_string()),
-			);
+			Action
+				.insert("title".to_string(), Value::String(Label.to_string()));
 
 			if let Some(Kind) = Button.get("type") {
 				Action.insert("type".to_string(), Kind.clone());
@@ -148,8 +144,7 @@ pub(crate) async fn Fn(
 	// notification owner: `$onDidGrantWorkspaceTrust` fires only when trust
 	// is granted (false -> true); `$onDidChangeWorkspaceTrustedFolders`
 	// fires on every trust change.
-	for (Method, Payload) in
-		NotifyWorkspaceTrustTransition(WasTrusted, Trusted)
+	for (Method, Payload) in NotifyWorkspaceTrustTransition(WasTrusted, Trusted)
 	{
 		match Vine::Client::Dispatch::SendNotification::Fn(
 			"cocoon-main".to_string(),

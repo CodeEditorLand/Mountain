@@ -76,9 +76,7 @@ export default async () => {
 	const problems = [];
 	if (!first.servicePresent) problems.push("scmServiceMissing");
 	if (!(first.repositoryCount === 1))
-		problems.push(
-			`repositoryCount=${first.repositoryCount}(expected 1)`,
-		);
+		problems.push(`repositoryCount=${first.repositoryCount}(expected 1)`);
 	if (!(first.providerCount === 1))
 		problems.push(`providerCount=${first.providerCount}(expected 1)`);
 	if (!(first.contextProviderCount === 1))
@@ -86,13 +84,9 @@ export default async () => {
 			`scm.providerCountContext=${first.contextProviderCount}(expected 1)`,
 		);
 	if (!(ids.length === 1))
-		problems.push(
-			`distinctProviderIDs=${ids.length}(${ids.join(",")})`,
-		);
+		problems.push(`distinctProviderIDs=${ids.length}(${ids.join(",")})`);
 	if (!(roots.length === 1))
-		problems.push(
-			`distinctRootURIs=${roots.length}(${roots.join(",")})`,
-		);
+		problems.push(`distinctRootURIs=${roots.length}(${roots.join(",")})`);
 	if (!(first.providerIDs || []).every((id) => id !== null))
 		problems.push("providerIDMissing");
 	if (!(first.rootUris || []).every((u) => u))
@@ -162,9 +156,8 @@ export default async () => {
 			.filter((id) => /^scm\d+$/i.test(id));
 		return {
 			ids,
-			providerRows: document.querySelectorAll(
-				".scm-view .scm-provider",
-			).length,
+			providerRows: document.querySelectorAll(".scm-view .scm-provider")
+				.length,
 		};
 	});
 	const orphanDomHandles = domHandles.ids.filter(

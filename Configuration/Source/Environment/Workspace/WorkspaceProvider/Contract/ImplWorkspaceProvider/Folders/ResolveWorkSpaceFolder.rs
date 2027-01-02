@@ -4,20 +4,22 @@
 pub(crate) async fn Fn(
 	Environment: &MountainEnvironment,
 
-	URI:Url,
+	URI: Url,
 ) -> Result<
-	Option<Common::Workspace::DTO::Folder::WorkspaceFolder::FolderWorkspaceFolder>,
-
+	Option<
+		Common::Workspace::DTO::Folder::WorkspaceFolder::FolderWorkspaceFolder,
+	>,
 	Error_Common::ErrorCommon,
-
->{
-	Ok(Environment.GetWorkSpaceFolderInfo(URI).await?.map(|(URI, Name, Index)| {
-		Common::Workspace::DTO::Folder::WorkspaceFolder::FolderWorkspaceFolder {
+> {
+	Ok(Environment.GetWorkSpaceFolderInfo(URI).await?.map(
+		|(URI, Name, Index)| {
+			Common::Workspace::DTO::Folder::WorkspaceFolder::FolderWorkspaceFolder {
 			Index,
 			Name,
 			URI,
 		}
-	}))
+		},
+	))
 }
 
 use std::{path::PathBuf, sync::{

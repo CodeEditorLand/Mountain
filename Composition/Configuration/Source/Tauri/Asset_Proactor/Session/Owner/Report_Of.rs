@@ -35,5 +35,7 @@ pub(super) fn Fn(Job: &Job) -> Report {
 	}
 }
 
-use crate::Tauri::Asset_Proactor::Outcome::Report::Struct as Report;
-use crate::Tauri::Asset_Proactor::Session::Job::Struct as Job;
+use crate::Tauri::Asset_Proactor::{
+	Outcome::Report::Struct as Report,
+	Session::Job::Struct as Job,
+};

@@ -92,8 +92,7 @@ impl super::super::Struct {
 
 use std::sync::Arc;
 
-use crate::Tauri::Asset_Proactor::View::{
-	Job_View::Struct as Job_View,
-	Snapshot::Struct as Snapshot,
+use crate::Tauri::Asset_Proactor::{
+	View::{Job_View::Struct as Job_View, Snapshot::Struct as Snapshot},
+	Vocabulary::Lane::Enum as Lane,
 };
-use crate::Tauri::Asset_Proactor::Vocabulary::Lane::Enum as Lane;

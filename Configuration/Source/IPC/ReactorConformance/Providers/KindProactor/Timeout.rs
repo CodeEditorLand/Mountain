@@ -15,7 +15,8 @@
 //! - Uses a fake pending invoker and a system clock bound only; no sidecar or
 //!   extension host is involved.
 
-/// Builds the `kind-timeout-cancels-provider-future` provider conformance check.
+/// Builds the `kind-timeout-cancels-provider-future` provider conformance
+/// check.
 pub fn Fn(Endpoint: &str, Family: &str) -> Conformance_Check {
 	Verify("kind-timeout-cancels-provider-future", Endpoint, Family, || {
 		Shared_Run(async {
@@ -28,23 +29,19 @@ pub fn Fn(Endpoint: &str, Family: &str) -> Conformance_Check {
 
 			let Dropped = Arc::new(AtomicBool::new(false));
 
-			let Invoker:Invoker = {
+			let Invoker: Invoker = {
 				let Dropped = Dropped.clone();
 
-				Arc::new(
-					move |_invocation:Invocation| -> InvokerFuture {
-						let Dropped = Dropped.clone();
+				Arc::new(move |_invocation: Invocation| -> InvokerFuture {
+					let Dropped = Dropped.clone();
 
-						Box::pin(async move {
-							let _Guard = DropFlag::Struct(Dropped);
+					Box::pin(async move {
+						let _Guard = DropFlag::Struct(Dropped);
 
-							std::future::pending::<
-								Result<Value, ProviderError>,
-							>()
+						std::future::pending::<Result<Value, ProviderError>>()
 							.await
-						})
-					},
-				)
+					})
+				})
 			};
 
 			let Clock = Hosted::Time::System_Clock::New();
@@ -63,7 +60,9 @@ pub fn Fn(Endpoint: &str, Family: &str) -> Conformance_Check {
 
 			assert_eq!(Settled, Outcome::TimedOut);
 
-			assert!(Clock.Uptime().saturating_sub(Began) < Duration::from_secs(2));
+			assert!(
+				Clock.Uptime().saturating_sub(Began) < Duration::from_secs(2)
+			);
 
 			Eventually::Fn(|| Dropped.load(Ordering::SeqCst)).await;
 
@@ -83,10 +82,7 @@ pub fn Fn(Endpoint: &str, Family: &str) -> Conformance_Check {
 
 			assert_eq!(Event.outcome, Outcome::TimedOut);
 
-			assert_eq!(
-				Event.kind,
-				Some(ProviderType::DTOProviderType::Hover)
-			);
+			assert_eq!(Event.kind, Some(ProviderType::DTOProviderType::Hover));
 
 			assert_eq!(Event.protocol, None);
 
@@ -115,34 +111,33 @@ pub fn Fn(Endpoint: &str, Family: &str) -> Conformance_Check {
 	})
 }
 
-use std::sync::{
-	Arc,
-	atomic::{AtomicBool, Ordering},
+use std::{
+	sync::{
+		Arc,
+		atomic::{AtomicBool, Ordering},
+	},
+	time::Duration,
 };
-use std::time::Duration;
 
 use Common::LanguageFeature::DTO::ProviderType;
 use Reactor::Conformance::Check as Conformance_Check;
 use serde_json::Value;
 
-use crate::Environment::Language::ReactorProviders::Proactor::{
-	Config::Configuration,
-	Invocation::{
-		Invocation,
-		Invoker,
-		InvokerFuture,
+use crate::{
+	Environment::Language::ReactorProviders::Proactor::{
+		Config::Configuration,
+		Invocation::{Invocation, Invoker, InvokerFuture},
+		Outcome::{Outcome, ProviderError},
+		Runtime::Runtime,
 	},
-	Outcome::{
-		Outcome,
-		ProviderError,
+	IPC::ReactorConformance::{
+		Providers::Support::{
+			DropFlag,
+			Eventually,
+			Invocation::Kind as Kind_Invocation,
+			NextEvent,
+		},
+		Runtime::Run as Shared_Run,
+		State::Check::Fn as Verify,
 	},
-	Runtime::Runtime,
 };
-use crate::IPC::ReactorConformance::Providers::Support::{
-	DropFlag,
-	Eventually,
-	NextEvent,
-	Invocation::Kind as Kind_Invocation,
-};
-use crate::IPC::ReactorConformance::Runtime::Run as Shared_Run;
-use crate::IPC::ReactorConformance::State::Check::Fn as Verify;

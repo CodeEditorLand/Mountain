@@ -12,8 +12,8 @@
 //!   (`ReleaseSessionScope::Fn`, the shared `Hosted::SessionScope` owners),
 //!   `Start` (`InitializeCocoon::Fn`, which re-enables restarts and spawns
 //!   through the supervisor), `Readiness`
-//!   (`Hosted::Platform::Process::Supervisor::Runtime::Query::Handle::Fn`
-//!   for `"cocoon"` and `Runtime::Handle::Wait_Ready` when the child is
+//!   (`Hosted::Platform::Process::Supervisor::Runtime::Query::Handle::Fn` for
+//!   `"cocoon"` and `Runtime::Handle::Wait_Ready` when the child is
 //!   `Starting`), and `Restore`.
 //! - A start failure fails the `Start` phase and returns the underlying
 //!   `InitializeCocoon` error; a readiness failure fails the `Readiness` phase
@@ -103,7 +103,9 @@ impl ApplicationRunTime {
 
 /// Waits for the started Cocoon generation to satisfy supervisor readiness.
 async fn Wait_Ready() -> Result<(), String> {
-	match Hosted::Platform::Process::Supervisor::Runtime::Query::Snapshot::Fn("cocoon") {
+	match Hosted::Platform::Process::Supervisor::Runtime::Query::Snapshot::Fn(
+		"cocoon",
+	) {
 		Some(Snapshot) => {
 			match Snapshot.Phase {
 				Hosted::Platform::Process::Supervisor::Phase::Ready => Ok(()),
@@ -116,6 +118,7 @@ async fn Wait_Ready() -> Result<(), String> {
 							Handle.Wait_Ready().await.map_err(|Failure| {
 								format!(
 									"readiness timeout {:?}: {}",
+
 									Failure.Timeout, Failure.Last_Error
 								)
 							})

@@ -70,9 +70,7 @@ pub fn Fn() -> Suite {
 	{
 		super::State::Unsupported(
 			"Providers::CatalogAndProactor",
-
 			"Providers",
-
 			"ReactorProviders",
 		)
 	}

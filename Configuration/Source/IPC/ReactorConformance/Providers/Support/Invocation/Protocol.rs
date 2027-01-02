@@ -7,21 +7,21 @@
 //!
 //! ## Limits
 //!
-//! - Fixed fixture values only; checks override request ids and arguments
-//!   where needed.
+//! - Fixed fixture values only; checks override request ids and arguments where
+//!   needed.
 
 /// Builds one protocol invocation for a catalogued protocol/method pair.
 pub fn Fn(Protocol: &str, Method: &str) -> ProtocolInvocation {
 	ProtocolInvocation {
-		protocol:Protocol.to_string(),
+		protocol: Protocol.to_string(),
 
-		method:Method.to_string(),
+		method: Method.to_string(),
 
-		sidecar:"cocoon-main".to_string(),
+		sidecar: "cocoon-main".to_string(),
 
-		arguments:json!(["github"]),
+		arguments: json!(["github"]),
 
-		request_id:None,
+		request_id: None,
 	}
 }
 

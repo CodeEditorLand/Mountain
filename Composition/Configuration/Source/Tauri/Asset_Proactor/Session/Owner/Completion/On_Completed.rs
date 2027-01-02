@@ -116,16 +116,14 @@ impl super::super::Struct {
 	}
 }
 
-use ::Reactor::{
-	Actor::Outbox,
-	Outcome as Operation_Outcome,
-	RequestKey,
-};
+use ::Reactor::{Actor::Outbox, Outcome as Operation_Outcome, RequestKey};
 
-use crate::Tauri::Asset_Proactor::Outcome::Failure::Struct as Failure;
-use crate::Tauri::Asset_Proactor::Protocol::Event::Enum as Event;
-use crate::Tauri::Asset_Proactor::Session::{
-	Flight_Kind::Enum as Flight_Kind,
-	Task_Result::Enum as Task_Result,
+use crate::Tauri::Asset_Proactor::{
+	Outcome::Failure::Struct as Failure,
+	Protocol::Event::Enum as Event,
+	Session::{
+		Flight_Kind::Enum as Flight_Kind,
+		Task_Result::Enum as Task_Result,
+	},
+	Vocabulary::Record_Kind::Enum as Record_Kind,
 };
-use crate::Tauri::Asset_Proactor::Vocabulary::Record_Kind::Enum as Record_Kind;

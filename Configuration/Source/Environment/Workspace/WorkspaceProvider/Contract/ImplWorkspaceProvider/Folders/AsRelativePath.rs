@@ -23,16 +23,12 @@ pub(crate) async fn Fn(
 						},
 
 						Err(_) => {
-							Hosted::Path::Slash::Fn(
-								&FilePath.to_string_lossy(),
-							)
+							Hosted::Path::Slash::Fn(&FilePath.to_string_lossy())
 						},
 					}
 				},
 
-				Err(_) => {
-					Hosted::Path::Slash::Fn(&FilePath.to_string_lossy())
-				},
+				Err(_) => Hosted::Path::Slash::Fn(&FilePath.to_string_lossy()),
 			}
 		},
 

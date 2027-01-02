@@ -23,8 +23,11 @@ fn Fn() {
 
 		// Missing key matches the existing handler's error string.
 		assert_eq!(
-			Dispatch::Try::Fn::<Slice::Domain>(Wire::Environment::Get::Const, &[])
-				.await,
+			Dispatch::Try::Fn::<Slice::Domain>(
+				Wire::Environment::Get::Const,
+				&[]
+			)
+			.await,
 			Some(Err("Missing environment key".to_string()))
 		);
 

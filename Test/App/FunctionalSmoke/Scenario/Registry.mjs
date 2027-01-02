@@ -6,54 +6,54 @@
 
 import BootRepl from "./Boot/Repl.mjs";
 import BootWorkbench from "./Boot/Workbench.mjs";
-import StateSnapshots from "./State/Snapshots.mjs";
-import WorkspaceSnapshot from "./Workspace/Snapshot.mjs";
-import WorkspaceFiles from "./Workspace/Files.mjs";
 import CommandCatalog from "./Command/Catalog.mjs";
-import ReplCommandsSnapshot from "./Repl/CommandsSnapshot.mjs";
-import ReplWorkspaceConfig from "./Repl/WorkspaceConfig.mjs";
+import CommandPaletteOpenAndExecute from "./Command/PaletteOpenAndExecute.mjs";
+import ConsoleErrors from "./Console/Errors.mjs";
+import DialogNativeAlert from "./Dialog/NativeAlert.mjs";
+import EditorCommandOpenFile from "./Editor/CommandOpenFile.mjs";
+import EditorExplorerOpenFile from "./Editor/ExplorerOpenFile.mjs";
+import EditorKeyboardInput from "./Editor/KeyboardInput.mjs";
+import EditorQuickOpenFile from "./Editor/QuickOpenFile.mjs";
+import EditorTypingUndoAndSave from "./Editor/TypingUndoAndSave.mjs";
 import ExtensionBuiltinCount from "./Extension/BuiltinCount.mjs";
 import ExtensionUserDiscovery from "./Extension/UserDiscovery.mjs";
 import ExtensionViewBuiltin from "./Extension/ViewBuiltin.mjs";
+import HarnessPackageBinding from "./Harness/PackageBinding.mjs";
 import IconCodicon from "./Icon/Codicon.mjs";
 import IconFileIcons from "./Icon/FileIcons.mjs";
-import ThemeApplied from "./Theme/Applied.mjs";
-import ThemeSwitch from "./Theme/Switch.mjs";
-import KeybindingLabels from "./Keybinding/Labels.mjs";
-import KeybindingCtrlShiftP from "./Keybinding/CtrlShiftP.mjs";
-import KeybindingCtrlP from "./Keybinding/CtrlP.mjs";
 import KeybindingCtrlF from "./Keybinding/CtrlF.mjs";
-import MenuCheckboxTicks from "./Menu/CheckboxTicks.mjs";
-import MenuKeybindingLabels from "./Menu/KeybindingLabels.mjs";
-import EditorExplorerOpenFile from "./Editor/ExplorerOpenFile.mjs";
-import EditorQuickOpenFile from "./Editor/QuickOpenFile.mjs";
-import EditorCommandOpenFile from "./Editor/CommandOpenFile.mjs";
-import EditorKeyboardInput from "./Editor/KeyboardInput.mjs";
-import EditorTypingUndoAndSave from "./Editor/TypingUndoAndSave.mjs";
-import CommandPaletteOpenAndExecute from "./Command/PaletteOpenAndExecute.mjs";
-import SettingUI from "./Setting/UI.mjs";
-import ReplUISettingsResult from "./Repl/UISettingsResult.mjs";
-import LSPLanguageIDs from "./LSP/LanguageIDs.mjs";
-import LSPHover from "./LSP/Hover.mjs";
+import KeybindingCtrlP from "./Keybinding/CtrlP.mjs";
+import KeybindingCtrlShiftP from "./Keybinding/CtrlShiftP.mjs";
+import KeybindingLabels from "./Keybinding/Labels.mjs";
 import LSPCompletion from "./LSP/Completion.mjs";
 import LSPDiagnostics from "./LSP/Diagnostics.mjs";
-import SearchView from "./Search/View.mjs";
-import SCMProviderUniqueness from "./SCM/ProviderUniqueness.mjs";
+import LSPHover from "./LSP/Hover.mjs";
+import LSPLanguageIDs from "./LSP/LanguageIDs.mjs";
+import MenuCheckboxTicks from "./Menu/CheckboxTicks.mjs";
+import MenuKeybindingLabels from "./Menu/KeybindingLabels.mjs";
+import NotificationToast from "./Notification/Toast.mjs";
+import ReplCommandsSnapshot from "./Repl/CommandsSnapshot.mjs";
+import ReplUISettingsResult from "./Repl/UISettingsResult.mjs";
+import ReplWorkspaceConfig from "./Repl/WorkspaceConfig.mjs";
 import SCMChangesTree from "./SCM/ChangesTree.mjs";
-import TerminalCreateOutput from "./Terminal/CreateOutput.mjs";
-import TerminalKillReaps from "./Terminal/KillReaps.mjs";
+import SCMProviderUniqueness from "./SCM/ProviderUniqueness.mjs";
+import SearchView from "./Search/View.mjs";
+import SettingUI from "./Setting/UI.mjs";
+import StateSnapshots from "./State/Snapshots.mjs";
 import TaskList from "./Task/List.mjs";
 import TaskPalettePicker from "./Task/PalettePicker.mjs";
 import TaskRunScratch from "./Task/RunScratch.mjs";
-import NotificationToast from "./Notification/Toast.mjs";
+import TerminalCreateOutput from "./Terminal/CreateOutput.mjs";
+import TerminalKillReaps from "./Terminal/KillReaps.mjs";
+import ThemeApplied from "./Theme/Applied.mjs";
+import ThemeSwitch from "./Theme/Switch.mjs";
 import ViewOutput from "./View/Output.mjs";
 import ViewProblems from "./View/Problems.mjs";
 import ViewStatusBar from "./View/StatusBar.mjs";
 import ViewStatusBarContract from "./View/StatusBarContract.mjs";
 import ViewUniqueIDs from "./View/UniqueIDs.mjs";
-import DialogNativeAlert from "./Dialog/NativeAlert.mjs";
-import HarnessPackageBinding from "./Harness/PackageBinding.mjs";
-import ConsoleErrors from "./Console/Errors.mjs";
+import WorkspaceFiles from "./Workspace/Files.mjs";
+import WorkspaceSnapshot from "./Workspace/Snapshot.mjs";
 
 export default [
 	{
@@ -108,7 +108,10 @@ export default [
 	{
 		area: "repl",
 		id: "repl.workspace-config",
-		meta: { owner: "Mountain DebugREPL Snapshot/Configuration.rs", quick: true },
+		meta: {
+			owner: "Mountain DebugREPL Snapshot/Configuration.rs",
+			quick: true,
+		},
 		run: ReplWorkspaceConfig,
 		title: "REPL `config` exposes workspace settings from scratch/.vscode/settings.json",
 	},
@@ -164,7 +167,10 @@ export default [
 	{
 		area: "keybindings",
 		id: "keybindings.labels",
-		meta: { owner: "keybinding platform / default keybindings", quick: true },
+		meta: {
+			owner: "keybinding platform / default keybindings",
+			quick: true,
+		},
 		run: KeybindingLabels,
 		title: "Windows keybinding labels resolve for core commands (Ctrl+P/F/S/Z etc.)",
 	},
@@ -199,7 +205,10 @@ export default [
 	{
 		area: "menus",
 		id: "menu.keybinding-labels",
-		meta: { owner: "keybinding platform / default keybindings", quick: true },
+		meta: {
+			owner: "keybinding platform / default keybindings",
+			quick: true,
+		},
 		run: MenuKeybindingLabels,
 		title: "Edit menu shows non-empty Windows keybinding labels (no macOS symbols)",
 	},
@@ -227,7 +236,9 @@ export default [
 	{
 		area: "editor",
 		id: "editor.keyboard-input",
-		meta: { owner: "Sky/Rest editor input (EditContext) / Rest Configure::EditContext" },
+		meta: {
+			owner: "Sky/Rest editor input (EditContext) / Rest Configure::EditContext",
+		},
 		run: EditorKeyboardInput,
 		title: "Real CDP keyboard input (EditContext or text area) updates the editor model",
 	},
@@ -381,7 +392,9 @@ export default [
 	{
 		area: "views",
 		id: "dom.unique-ids",
-		meta: { owner: "workbench DOM / status bar / SCM / extension view contributions" },
+		meta: {
+			owner: "workbench DOM / status bar / SCM / extension view contributions",
+		},
 		run: ViewUniqueIDs,
 		title: "Every DOM id under .monaco-workbench is unique (including ids observed during the suite) and workbench parts appear once",
 	},

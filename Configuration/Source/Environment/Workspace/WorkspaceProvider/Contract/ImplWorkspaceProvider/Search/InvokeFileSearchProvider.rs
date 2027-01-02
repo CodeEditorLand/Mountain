@@ -76,13 +76,11 @@ pub(crate) async fn Fn(
 			Object.insert("cacheKey".to_string(), json!(CacheKey));
 		}
 
-		if !IncludeMap.as_object().map(|Map| Map.is_empty()).unwrap_or(true)
-		{
+		if !IncludeMap.as_object().map(|Map| Map.is_empty()).unwrap_or(true) {
 			Object.insert("includePattern".to_string(), IncludeMap);
 		}
 
-		if !ExcludeMap.as_object().map(|Map| Map.is_empty()).unwrap_or(true)
-		{
+		if !ExcludeMap.as_object().map(|Map| Map.is_empty()).unwrap_or(true) {
 			Object.insert("excludePattern".to_string(), ExcludeMap);
 		}
 	}

@@ -2,7 +2,10 @@
 
 impl super::super::Struct {
 	/// Append one row to the bounded per-file outcome ledger.
-	pub(in crate::Tauri::Asset_Proactor::Session::Owner) fn Record_File(&mut self, Record: Record) {
+	pub(in crate::Tauri::Asset_Proactor::Session::Owner) fn Record_File(
+		&mut self,
+		Record: Record,
+	) {
 		let _ = self.Ledger.push(Record);
 	}
 }

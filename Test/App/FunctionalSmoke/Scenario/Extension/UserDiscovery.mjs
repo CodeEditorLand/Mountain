@@ -21,8 +21,7 @@ export default async () => {
 	const listed = (ex.json.scan_paths || []).some((p) =>
 		((a, b) => {
 			return (
-				path.resolve(a).toLowerCase() ===
-				path.resolve(b).toLowerCase()
+				path.resolve(a).toLowerCase() === path.resolve(b).toLowerCase()
 			);
 		})(p, userDir),
 	);

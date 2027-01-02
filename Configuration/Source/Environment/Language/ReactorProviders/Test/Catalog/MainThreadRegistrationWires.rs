@@ -5,10 +5,9 @@
 /// upstream names differ from their provider kind labels.
 #[test]
 fn Fn() {
-
 	let catalog = Catalog::Current();
 
-	let mut wires:Vec<&str> = Vec::new();
+	let mut wires: Vec<&str> = Vec::new();
 
 	for descriptor in catalog.descriptors() {
 		for wire in &descriptor.registration_wires {
@@ -28,42 +27,46 @@ fn Fn() {
 
 	// Every generated camelCase registration wire is attached to exactly one
 	// provider kind: no wire is duplicated across descriptors.
-	assert_eq!(Sorted.len(), wires.len(), "duplicate main-thread registration wire");
+	assert_eq!(
+		Sorted.len(),
+		wires.len(),
+		"duplicate main-thread registration wire"
+	);
 
 	for (kind, wire) in [
-		(ProviderType::DTOProviderType::CodeAction, "registerCodeActionSupport"),
-
+		(
+			ProviderType::DTOProviderType::CodeAction,
+			"registerCodeActionSupport",
+		),
 		(ProviderType::DTOProviderType::Color, "registerDocumentColorProvider"),
-
-		(ProviderType::DTOProviderType::Completion, "registerCompletionsProvider"),
-
+		(
+			ProviderType::DTOProviderType::Completion,
+			"registerCompletionsProvider",
+		),
 		(
 			ProviderType::DTOProviderType::DocumentDropEdit,
-
 			"registerDocumentOnDropEditProvider",
 		),
-
 		(
 			ProviderType::DTOProviderType::DocumentFormatting,
-
 			"registerDocumentFormattingSupport",
 		),
-
-		(ProviderType::DTOProviderType::DocumentPasteEdit, "registerPasteEditProvider"),
-
+		(
+			ProviderType::DTOProviderType::DocumentPasteEdit,
+			"registerPasteEditProvider",
+		),
 		(
 			ProviderType::DTOProviderType::DocumentRangeSemanticTokens,
-
 			"registerDocumentRangeSemanticTokensProvider",
 		),
-
 		(
 			ProviderType::DTOProviderType::InlineCompletion,
-
 			"registerInlineCompletionsSupport",
 		),
-
-		(ProviderType::DTOProviderType::WorkspaceSymbol, "registerNavigateTypeSupport"),
+		(
+			ProviderType::DTOProviderType::WorkspaceSymbol,
+			"registerNavigateTypeSupport",
+		),
 	] {
 		assert!(
 			catalog
@@ -75,7 +78,6 @@ fn Fn() {
 					entry.wire == wire
 						&& entry.table == "MainThreadLanguageFeaturesShape"
 				}),
-
 			"{kind:?} must own {wire}"
 		);
 	}

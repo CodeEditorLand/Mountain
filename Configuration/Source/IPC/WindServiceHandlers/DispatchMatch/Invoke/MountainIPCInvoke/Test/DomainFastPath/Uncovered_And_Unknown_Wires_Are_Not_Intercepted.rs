@@ -43,6 +43,4 @@ pub fn Fn() {
 
 use Store::Foundation::Vocabulary::IPC as Wire;
 
-use super::super::super::DomainFastPath::Applies;
-
-use super::super::Support::Native;
+use super::super::{super::DomainFastPath::Applies, Support::Native};

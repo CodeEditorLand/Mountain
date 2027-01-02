@@ -4,7 +4,6 @@
 /// `Container<SurfaceKind>` rows and their measurement.
 #[test]
 fn Fn() {
-
 	let catalog = Catalog::Current();
 
 	let providers = crate::Generated_Transport_SurfaceDescriptor::By_Family(
@@ -36,7 +35,6 @@ fn Fn() {
 
 	assert_eq!(
 		hover.Body.Pattern,
-
 		Common::Surface::Pattern::Enum::ProviderRegistration
 	);
 
@@ -54,17 +52,15 @@ fn Fn() {
 
 	assert_eq!(
 		hover.Body.Verification,
-
 		Common::Surface::State::Verification::Enum::Static
 	);
 
 	assert!(hover.Body.TypeSignature.contains("$provideHover"));
 
-	let expected_tier = crate::Generated_FeatureCore_ServicePlan::Find(
-		"LanguageFeatures",
-	)
-	.map(|row| row.TierDefault.to_string())
-	.unwrap_or_else(|| String::from("Mountain"));
+	let expected_tier =
+		crate::Generated_FeatureCore_ServicePlan::Find("LanguageFeatures")
+			.map(|row| row.TierDefault.to_string())
+			.unwrap_or_else(|| String::from("Mountain"));
 
 	assert_eq!(hover.Body.Tier, expected_tier);
 
@@ -75,14 +71,12 @@ fn Fn() {
 	for descriptor in catalog.descriptors() {
 		assert!(
 			providers.iter().any(|row| row.Body.Member == descriptor.label),
-
 			"generated Provider row for {}",
-
 			descriptor.label
 		);
 	}
 
-	let bodies:Vec<Common::Surface::Descriptor::Struct> =
+	let bodies: Vec<Common::Surface::Descriptor::Struct> =
 		rows.iter().map(|row| row.Body.clone()).collect();
 
 	let measured = Common::Surface::Measurement::Struct::Count(&bodies);

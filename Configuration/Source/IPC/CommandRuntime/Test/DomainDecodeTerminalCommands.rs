@@ -48,7 +48,10 @@ fn Fn() {
 		(Wire::Local_PTY::Serialize_Terminal_State::Const, Vec::new()),
 		(Wire::Local_PTY::Set_Next_Command_ID::Const, Vec::new()),
 		(Wire::Local_PTY::Set_Parent_Window::Const, Vec::new()),
-		(Wire::Local_PTY::Set_Terminal_Layout_Info::Const, vec![json!({ "tabs":[] })]),
+		(
+			Wire::Local_PTY::Set_Terminal_Layout_Info::Const,
+			vec![json!({ "tabs":[] })],
+		),
 		(Wire::Local_PTY::Set_Unicode_Version::Const, Vec::new()),
 		(Wire::Local_PTY::Shutdown::Const, vec![json!(7)]),
 		(Wire::Local_PTY::Shutdown_All::Const, Vec::new()),
@@ -57,13 +60,19 @@ fn Fn() {
 		(Wire::Local_PTY::Update_Title::Const, Vec::new()),
 		(Wire::Local_PTY::Write::Const, vec![json!(7), json!("exit\r")]),
 		(Wire::Local_PTY::Free_Port_Kill_Process::Const, vec![json!(3000)]),
-		(Wire::Local_PTY::Revive_Terminal_Processes::Const, vec![json!([{ "id":7 }])]),
+		(
+			Wire::Local_PTY::Revive_Terminal_Processes::Const,
+			vec![json!([{ "id":7 }])],
+		),
 		(Wire::Local_PTY::Set_Active::Const, vec![json!(7)]),
 		(Wire::Local_PTY::Set_CWD::Const, vec![json!(7), json!("/tmp/land")]),
 		(Wire::Local_PTY::Set_Interacted::Const, vec![json!({ "id":7 })]),
 		(Wire::Local_PTY::Set_Shell_Integration_Active::Const, vec![json!(7)]),
 		(Wire::Local_PTY::Shell_Execution_End::Const, vec![json!({ "id":7 })]),
-		(Wire::Local_PTY::Shell_Execution_Start::Const, vec![json!({ "id":7 })]),
+		(
+			Wire::Local_PTY::Shell_Execution_Start::Const,
+			vec![json!({ "id":7 })],
+		),
 		(Wire::Local_PTY::Start::Const, vec![json!(7)]),
 		(
 			Wire::Local_PTY::Update_Property::Const,
@@ -101,7 +110,10 @@ fn Fn() {
 			Wire::Local_PTY::Acknowledge_Data_Event::Const,
 			Command::Domain::LocalPTYAcknowledgeDataEvent,
 		),
-		(Wire::Local_PTY::Get_Backend_OS::Const, Command::Domain::LocalPTYGetBackendOS),
+		(
+			Wire::Local_PTY::Get_Backend_OS::Const,
+			Command::Domain::LocalPTYGetBackendOS,
+		),
 		(
 			Wire::Local_PTY::Get_Default_System_Shell::Const,
 			Command::Domain::LocalPTYGetDefaultSystemShell,
@@ -110,13 +122,22 @@ fn Fn() {
 			Wire::Local_PTY::Get_Environment::Const,
 			Command::Domain::LocalPTYGetEnvironment,
 		),
-		(Wire::Local_PTY::Get_Latency::Const, Command::Domain::LocalPTYGetLatency),
+		(
+			Wire::Local_PTY::Get_Latency::Const,
+			Command::Domain::LocalPTYGetLatency,
+		),
 		(
 			Wire::Local_PTY::Get_Performance_Marks::Const,
 			Command::Domain::LocalPTYGetPerformanceMarks,
 		),
-		(Wire::Local_PTY::Get_Profiles::Const, Command::Domain::LocalPTYGetProfiles),
-		(Wire::Local_PTY::Get_WSL_Path::Const, Command::Domain::LocalPTYGetWslPath),
+		(
+			Wire::Local_PTY::Get_Profiles::Const,
+			Command::Domain::LocalPTYGetProfiles,
+		),
+		(
+			Wire::Local_PTY::Get_WSL_Path::Const,
+			Command::Domain::LocalPTYGetWslPath,
+		),
 		(
 			Wire::Local_PTY::Orphan_Question_Reply::Const,
 			Command::Domain::LocalPTYOrphanQuestionReply,
@@ -141,15 +162,36 @@ fn Fn() {
 			Wire::Local_PTY::Set_Unicode_Version::Const,
 			Command::Domain::LocalPTYSetUnicodeVersion,
 		),
-		(Wire::Local_PTY::Shutdown_All::Const, Command::Domain::LocalPTYShutdownAll),
-		(Wire::Local_PTY::Update_Icon::Const, Command::Domain::LocalPTYUpdateIcon),
-		(Wire::Local_PTY::Update_Title::Const, Command::Domain::LocalPTYUpdateTitle),
+		(
+			Wire::Local_PTY::Shutdown_All::Const,
+			Command::Domain::LocalPTYShutdownAll,
+		),
+		(
+			Wire::Local_PTY::Update_Icon::Const,
+			Command::Domain::LocalPTYUpdateIcon,
+		),
+		(
+			Wire::Local_PTY::Update_Title::Const,
+			Command::Domain::LocalPTYUpdateTitle,
+		),
 		(Wire::Process::Get_Arch::Const, Command::Domain::ProcessGetArch),
-		(Wire::Process::Get_CPU_Info::Const, Command::Domain::ProcessGetCPUInfo),
-		(Wire::Process::Get_Exec_Path::Const, Command::Domain::ProcessGetExecPath),
-		(Wire::Process::Get_Memory_Info::Const, Command::Domain::ProcessGetMemoryInfo),
+		(
+			Wire::Process::Get_CPU_Info::Const,
+			Command::Domain::ProcessGetCPUInfo,
+		),
+		(
+			Wire::Process::Get_Exec_Path::Const,
+			Command::Domain::ProcessGetExecPath,
+		),
+		(
+			Wire::Process::Get_Memory_Info::Const,
+			Command::Domain::ProcessGetMemoryInfo,
+		),
 		(Wire::Process::Get_PID::Const, Command::Domain::ProcessGetPID),
-		(Wire::Process::Get_Platform::Const, Command::Domain::ProcessGetPlatform),
+		(
+			Wire::Process::Get_Platform::Const,
+			Command::Domain::ProcessGetPlatform,
+		),
 		(
 			Wire::Window::Get_Active_Window_Count::Const,
 			Command::Domain::WindowGetActiveWindowCount,
@@ -316,7 +358,10 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::Terminal::Show::Const, &[json!("7")]),
+		Decode::Fn::Fn::<Slice::Domain>(
+			Wire::Terminal::Show::Const,
+			&[json!("7")]
+		),
 		Err("Argument terminal_id must be a number".to_string())
 	);
 
@@ -337,7 +382,10 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::Terminal::Hide::Const, &[json!("7")]),
+		Decode::Fn::Fn::<Slice::Domain>(
+			Wire::Terminal::Hide::Const,
+			&[json!("7")]
+		),
 		Err("Argument terminal_id must be a number".to_string())
 	);
 
@@ -399,7 +447,10 @@ fn Fn() {
 		json!({ "activeGroup":0, "tabs":[ { "id":1, "isActive":true } ] });
 
 	assert_eq!(
-		DecodeOk(Wire::Local_PTY::Set_Terminal_Layout_Info::Const, &[Layout.clone()]),
+		DecodeOk(
+			Wire::Local_PTY::Set_Terminal_Layout_Info::Const,
+			&[Layout.clone()]
+		),
 		Command::Domain::LocalPTYSetTerminalLayoutInfo {
 			payload: Layout.clone()
 		}
@@ -433,7 +484,10 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		DecodeOk(Wire::Local_PTY::Get_Initial_CWD::Const, &[json!(7), json!("extra")]),
+		DecodeOk(
+			Wire::Local_PTY::Get_Initial_CWD::Const,
+			&[json!(7), json!("extra")]
+		),
 		Command::Domain::LocalPTYGetInitialCWD { terminal_id: 7 }
 	);
 
@@ -443,7 +497,10 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		DecodeOk(Wire::Local_PTY::Send_Signal::Const, &[json!(7), json!("SIGINT")]),
+		DecodeOk(
+			Wire::Local_PTY::Send_Signal::Const,
+			&[json!(7), json!("SIGINT")]
+		),
 		Command::Domain::LocalPTYSendSignal {
 			terminal_id: 7,
 			signal: "SIGINT".to_string(),
@@ -489,7 +546,10 @@ fn Fn() {
 		);
 
 		assert_eq!(
-			DecodeOk(Wire::Local_PTY::Free_Port_Kill_Process::Const, &Arguments),
+			DecodeOk(
+				Wire::Local_PTY::Free_Port_Kill_Process::Const,
+				&Arguments
+			),
 			Command::Domain::LocalPTYFreePortKillProcess { port: Expected }
 		);
 	}
@@ -534,7 +594,10 @@ fn Fn() {
 		(vec![json!(7)], 7),
 	] {
 		assert_eq!(
-			DecodeOk(Wire::Local_PTY::Set_Shell_Integration_Active::Const, &Arguments),
+			DecodeOk(
+				Wire::Local_PTY::Set_Shell_Integration_Active::Const,
+				&Arguments
+			),
 			Command::Domain::LocalPTYSetShellIntegrationActive {
 				terminal_id: Expected,
 			}
@@ -570,7 +633,10 @@ fn Fn() {
 			Wire::Local_PTY::Shell_Execution_Start::Const,
 			json!({ "commandLine":"ls", "id":7 }),
 		),
-		(Wire::Local_PTY::Shell_Execution_End::Const, json!({ "exitCode":0, "id":7 })),
+		(
+			Wire::Local_PTY::Shell_Execution_End::Const,
+			json!({ "exitCode":0, "id":7 }),
+		),
 	] {
 		assert_eq!(
 			DecodeOk(WireName, &[]),

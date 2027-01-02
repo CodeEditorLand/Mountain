@@ -346,7 +346,8 @@ fn hydrates_normalized_rows_without_raw_manifest() {
 
 	let Parsed = Hosted::ExtensionManifest::Parse::Fn("acme.normalized", &Raw);
 
-	let Normalized = Hosted::ExtensionManifest::Projection::Normalized::Fn(&Parsed);
+	let Normalized =
+		Hosted::ExtensionManifest::Projection::Normalized::Fn(&Parsed);
 
 	assert!(
 		Normalized.get("manifest").is_none(),

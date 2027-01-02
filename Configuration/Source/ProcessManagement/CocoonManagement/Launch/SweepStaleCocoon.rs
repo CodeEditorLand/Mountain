@@ -3,12 +3,12 @@
 //! ## Contract
 //!
 //! - `Fn(<Port>, <NodeBinary>, <ScriptPath>)`: asks the shared
-//!   `Hosted::Platform::Process::Sweep::Sweep_Listener::Fn` owner for the listeners on
-//!   `Port` and terminates only owners whose image basename matches the
-//!   resolved Node binary, whose command line contains the resolved bootstrap
-//!   script path, and whose creation time is strictly older than this Mountain
-//!   process. Every other listener is reported with its verdict and left
-//!   running: there is no blind port kill and no `lsof`/`kill` shell-out.
+//!   `Hosted::Platform::Process::Sweep::Sweep_Listener::Fn` owner for the
+//!   listeners on `Port` and terminates only owners whose image basename
+//!   matches the resolved Node binary, whose command line contains the resolved
+//!   bootstrap script path, and whose creation time is strictly older than this
+//!   Mountain process. Every other listener is reported with its verdict and
+//!   left running: there is no blind port kill and no `lsof`/`kill` shell-out.
 //! - `MUST` skip any resolved PID equal to Mountain's own process id (the
 //!   shared classifier returns `SelfProcess`).
 //! - `MUST` run the blocking sweep under `block_in_place` on a multi-thread

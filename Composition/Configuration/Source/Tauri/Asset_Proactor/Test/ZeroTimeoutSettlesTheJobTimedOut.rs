@@ -32,6 +32,8 @@ async fn Fn() {
 use std::time::Duration;
 
 use super::Fixture::Fn as Fixture;
-use crate::Tauri::Asset_Proactor::Entry::Start::Fn as Start;
-use crate::Tauri::Asset_Proactor::View::Options::Struct as Options;
-use crate::Tauri::Asset_Proactor::Vocabulary::Record_Kind::Enum as Record_Kind;
+use crate::Tauri::Asset_Proactor::{
+	Entry::Start::Fn as Start,
+	View::Options::Struct as Options,
+	Vocabulary::Record_Kind::Enum as Record_Kind,
+};

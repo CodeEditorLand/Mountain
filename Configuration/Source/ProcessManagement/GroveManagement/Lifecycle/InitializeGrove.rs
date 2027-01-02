@@ -16,7 +16,8 @@
 ///
 /// Skips with `Ok(())` when `Spawn` is `0` or `false`, and when the
 /// `ExtensionHostGrove` feature is off; otherwise delegates to
-/// `LaunchAndManageGroveSideCar::Fn::Fn`. Grove hosts native/Rust/WASM extensions.
+/// `LaunchAndManageGroveSideCar::Fn::Fn`. Grove hosts native/Rust/WASM
+/// extensions.
 ///
 /// # Errors
 ///

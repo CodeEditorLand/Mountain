@@ -6,7 +6,8 @@
 //!   carries the actor command port and the published view shared by clones.
 //! - `Snapshot` returns the newest published session snapshot (lock-free, never
 //!   awaits); `Subscribe` observes every newly published snapshot;
-//!   `IsClosed::is_closed` reports whether the command port refuses new requests.
+//!   `IsClosed::is_closed` reports whether the command port refuses new
+//!   requests.
 //! - `Plan` computes the pure plan for `Base` without writing anything; `Run`
 //!   runs one job in an explicit `Vocabulary::Mode::Enum` and awaits its typed
 //!   report; `Materialize` runs `Run(Base,
@@ -19,7 +20,8 @@
 //! ## Limits
 //!
 //! - `Submit` does not retain finished reports: detached jobs are observed
-//!   through `Snapshot`, `Subscribe`, the event sink and the bounded job ledger.
+//!   through `Snapshot`, `Subscribe`, the event sink and the bounded job
+//!   ledger.
 //! - `Snapshot` and `is_closed` need no runtime; `Entry::Start::Fn` requires a
 //!   Tokio runtime context.
 

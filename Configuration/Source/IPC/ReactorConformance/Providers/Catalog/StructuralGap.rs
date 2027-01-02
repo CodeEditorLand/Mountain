@@ -7,10 +7,9 @@
 //! - With `Surface_Generated` and `ReactorSchema` compiled, also requires 7
 //!   distinct gaps: no API gap, `InlineEdit` and `MappedEdits` without an
 //!   invocation and without a feature surface, and 3 schema gaps including
-//!   `NewSymbolNames` on
-//!   `VSCodeAPI/languages/registerNewSymbolNamesProvider`; `has_gap` resolves
-//!   the MCP API, `InlineEdit`, `MappedEdits` and `NewSymbolNames` cases
-//!   exactly.
+//!   `NewSymbolNames` on `VSCodeAPI/languages/registerNewSymbolNamesProvider`;
+//!   `has_gap` resolves the MCP API, `InlineEdit`, `MappedEdits` and
+//!   `NewSymbolNames` cases exactly.
 //!
 //! ## Limits
 //!
@@ -25,36 +24,26 @@ pub fn Fn(Endpoint: &str, Family: &str) -> Conformance_Check {
 		assert_eq!(Summary.gap_count(), Summary.gaps.len());
 
 		assert!(
-			Summary
-				.gaps
-				.windows(2)
-				.all(|Pair| Pair[0] <= Pair[1]),
+			Summary.gaps.windows(2).all(|Pair| Pair[0] <= Pair[1]),
 			"catalog gaps must be sorted"
 		);
 
-		#[cfg(all(
-			feature = "Surface_Generated",
-			feature = "ReactorSchema"
-		))]
+		#[cfg(all(feature = "Surface_Generated", feature = "ReactorSchema"))]
 		{
 			assert_eq!(Summary.gap_count(), 7);
 
 			assert!(
-				Summary
-					.gaps
-					.windows(2)
-					.all(|Pair| Pair[0] < Pair[1]),
+				Summary.gaps.windows(2).all(|Pair| Pair[0] < Pair[1]),
 				"catalog gaps must be distinct"
 			);
 
 			let mut API_Gaps = 0usize;
 
-			let mut Missing_Invocation:Vec<String> = Vec::new();
+			let mut Missing_Invocation: Vec<String> = Vec::new();
 
-			let mut Missing_Feature:Vec<String> = Vec::new();
+			let mut Missing_Feature: Vec<String> = Vec::new();
 
-			let mut Schema_Gaps:Vec<(String, String)> =
-				Vec::new();
+			let mut Schema_Gaps: Vec<(String, String)> = Vec::new();
 
 			for Gap in &Summary.gaps {
 				match Gap {
@@ -62,56 +51,35 @@ pub fn Fn(Endpoint: &str, Family: &str) -> Conformance_Check {
 						API_Gaps += 1;
 					},
 
-					Gap::ProviderKindWithoutInvocation {
-						kind,
-					} => {
+					Gap::ProviderKindWithoutInvocation { kind } => {
 						Missing_Invocation.push(kind.clone());
 					},
 
-					Gap::ProviderKindWithoutFeatureSurface {
-						kind,
-					} => {
+					Gap::ProviderKindWithoutFeatureSurface { kind } => {
 						Missing_Feature.push(kind.clone());
 					},
 
-					Gap::FeatureSurfaceNotInSchema {
-						kind,
-						surface,
-					} => {
-						Schema_Gaps
-							.push((kind.clone(), surface.clone()));
+					Gap::FeatureSurfaceNotInSchema { kind, surface } => {
+						Schema_Gaps.push((kind.clone(), surface.clone()));
 					},
 
 					Gap::InvocationNotListedInRPC { .. }
-					| Gap::RegistrationWireNotListedInRPC {
-						..
-					} => {
-						panic!(
-							"unexpected catalog gap {Gap:?}"
-						);
+					| Gap::RegistrationWireNotListedInRPC { .. } => {
+						panic!("unexpected catalog gap {Gap:?}");
 					},
 				}
 			}
 
-			assert_eq!(
-				API_Gaps, 0,
-				"every API maps to a provider"
-			);
+			assert_eq!(API_Gaps, 0, "every API maps to a provider");
 
 			assert_eq!(
 				Missing_Invocation,
-				vec![
-					"InlineEdit".to_string(),
-					"MappedEdits".to_string()
-				]
+				vec!["InlineEdit".to_string(), "MappedEdits".to_string()]
 			);
 
 			assert_eq!(
 				Missing_Feature,
-				vec![
-					"InlineEdit".to_string(),
-					"MappedEdits".to_string()
-				]
+				vec!["InlineEdit".to_string(), "MappedEdits".to_string()]
 			);
 
 			assert_eq!(Schema_Gaps.len(), 3);
@@ -135,37 +103,26 @@ pub fn Fn(Endpoint: &str, Family: &str) -> Conformance_Check {
 				);
 			}
 
-			assert!(
-				!Summary
-					.has_gap(&Gap::APIWithoutProviderKind {
-					api:
-						"lm.registerMcpServerDefinitionProvider"
-							.to_string(),
-				})
-			);
+			assert!(!Summary.has_gap(&Gap::APIWithoutProviderKind {
+				api: "lm.registerMcpServerDefinitionProvider".to_string(),
+			}));
 
-			assert!(Summary.has_gap(
-				&Gap::ProviderKindWithoutInvocation {
-					kind:"InlineEdit".to_string(),
-				}
-			));
+			assert!(Summary.has_gap(&Gap::ProviderKindWithoutInvocation {
+				kind: "InlineEdit".to_string(),
+			}));
 
-			assert!(Summary.has_gap(
-				&Gap::ProviderKindWithoutFeatureSurface {
-					kind:"MappedEdits".to_string(),
-				}
-			));
+			assert!(Summary.has_gap(&Gap::ProviderKindWithoutFeatureSurface {
+				kind: "MappedEdits".to_string(),
+			}));
 
 			assert!(
-				Summary.has_gap(
-					&Gap::FeatureSurfaceNotInSchema {
-						kind:"NewSymbolNames".to_string(),
+				Summary.has_gap(&Gap::FeatureSurfaceNotInSchema {
+					kind: "NewSymbolNames".to_string(),
 
-						surface:"VSCodeAPI/languages/\
+					surface: "VSCodeAPI/languages/\
 							registerNewSymbolNamesProvider"
-							.to_string(),
-					}
-				)
+						.to_string(),
+				})
 			);
 		}
 	})
@@ -173,6 +130,10 @@ pub fn Fn(Endpoint: &str, Family: &str) -> Conformance_Check {
 
 use Reactor::Conformance::Check as Conformance_Check;
 
-use crate::Environment::Language::ReactorProviders::Providers::Catalog::Catalog;
-use crate::Environment::Language::ReactorProviders::Providers::Gap::Gap;
-use crate::IPC::ReactorConformance::State::Check::Fn as Verify;
+use crate::{
+	Environment::Language::ReactorProviders::Providers::{
+		Catalog::Catalog,
+		Gap::Gap,
+	},
+	IPC::ReactorConformance::State::Check::Fn as Verify,
+};

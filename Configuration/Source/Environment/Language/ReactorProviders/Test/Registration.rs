@@ -2,8 +2,10 @@
 //!
 //! ## Contract
 //!
-//! - Covers the snake-case provider registration wires derived from the generated
-//! - `SurfaceDescriptor` Provider rows: every derived wire maps back to its kind
+//! - Covers the snake-case provider registration wires derived from the
+//!   generated
+//! - `SurfaceDescriptor` Provider rows: every derived wire maps back to its
+//!   kind
 //! - and unknown wires are refused.
 //!
 //! ## Limits

@@ -5,8 +5,8 @@
 //! - `Fn(ApplicationHandle: AppHandle, Environment: Arc<MountainEnvironment>)
 //!   -> Result<(), Error_Common::Enum>`: resolves the bundle, sweeps stale
 //!   Cocoon processes against the resolved Node image and bootstrap script
-//!   through `Hosted::Platform::Process::Sweep::Sweep_Listener::Fn`, spawns the sidecar
-//!   through the shared `Hosted::Platform::Process::Supervisor` with a
+//!   through `Hosted::Platform::Process::Sweep::Sweep_Listener::Fn`, spawns the
+//!   sidecar through the shared `Hosted::Platform::Process::Supervisor` with a
 //!   declarative `ChildSpecification` named `"cocoon"` (owned lease, shutdown
 //!   order 20, `Immediate` readiness, bounded exponential restart policy 1 s →
 //!   16 s with `MaxRestartAttempts` and `RestartWindowSeconds`, correlated
@@ -488,7 +488,10 @@ pub(crate) async fn Fn(
 		.With_Event_Sink(Event_Sink);
 
 	let Handle =
-		match Hosted::Platform::Process::Supervisor::Runtime::Start::Fn(Specification).await
+		match Hosted::Platform::Process::Supervisor::Runtime::Start::Fn(
+			Specification,
+		)
+		.await
 		{
 			Ok(Handle) => Handle,
 

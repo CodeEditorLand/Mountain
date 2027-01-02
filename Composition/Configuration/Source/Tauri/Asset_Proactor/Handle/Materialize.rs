@@ -19,8 +19,7 @@ impl super::Struct {
 
 use std::path::PathBuf;
 
-use crate::Tauri::Asset_Proactor::Outcome::{
-	Failure::Struct as Failure,
-	Report::Struct as Report,
+use crate::Tauri::Asset_Proactor::{
+	Outcome::{Failure::Struct as Failure, Report::Struct as Report},
+	Vocabulary::Mode::Enum as Mode,
 };
-use crate::Tauri::Asset_Proactor::Vocabulary::Mode::Enum as Mode;

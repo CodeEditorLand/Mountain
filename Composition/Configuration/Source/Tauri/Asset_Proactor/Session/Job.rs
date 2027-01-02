@@ -51,24 +51,22 @@ pub(super) struct Struct {
 	pub(super) Waiters: Vec<oneshot::Sender<Result<Report, Failure>>>,
 }
 
-use std::{
-	collections::VecDeque,
-	path::PathBuf,
-};
+use std::{collections::VecDeque, path::PathBuf};
 
 use tokio::sync::oneshot;
 
-use crate::Tauri::Asset_Plan::{
-	File as Planned_File,
-	Skip as Skip_Reason,
-};
-use crate::Tauri::Asset_Proactor::Outcome::{
-	Failure::Struct as Failure,
-	File_Record::Struct as File_Record,
-	Report::Struct as Report,
-};
-use crate::Tauri::Asset_Proactor::Vocabulary::{
-	Mode::Enum as Mode,
-	Phase::Enum as Phase,
-	Record_Kind::Enum as Record_Kind,
+use crate::Tauri::{
+	Asset_Plan::{File as Planned_File, Skip as Skip_Reason},
+	Asset_Proactor::{
+		Outcome::{
+			Failure::Struct as Failure,
+			File_Record::Struct as File_Record,
+			Report::Struct as Report,
+		},
+		Vocabulary::{
+			Mode::Enum as Mode,
+			Phase::Enum as Phase,
+			Record_Kind::Enum as Record_Kind,
+		},
+	},
 };

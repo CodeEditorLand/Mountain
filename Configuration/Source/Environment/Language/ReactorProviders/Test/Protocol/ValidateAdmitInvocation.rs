@@ -5,7 +5,6 @@
 /// invoker for a structural gap under `Unavailable`.
 #[test]
 fn Fn() {
-
 	Shared::Get().block_on(async {
 		let runtime = Runtime::New(Configuration::default());
 
@@ -13,12 +12,12 @@ fn Fn() {
 
 		let calls = Arc::new(AtomicUsize::new(0));
 
-		let invoker:ProtocolInvoker = {
+		let invoker: ProtocolInvoker = {
 			let seen = seen.clone();
 
 			let calls = calls.clone();
 
-			Arc::new(move |invocation:ProtocolInvocation| -> InvokerFuture {
+			Arc::new(move |invocation: ProtocolInvocation| -> InvokerFuture {
 				let seen = seen.clone();
 
 				let calls = calls.clone();
@@ -37,21 +36,19 @@ fn Fn() {
 			runtime
 				.Invoke_Protocol(
 					ProtocolInvocation {
-						protocol:"ExtHostAuthentication".to_string(),
+						protocol: "ExtHostAuthentication".to_string(),
 
-						method:"$getAccounts".to_string(),
+						method: "$getAccounts".to_string(),
 
-						sidecar:"cocoon-main".to_string(),
+						sidecar: "cocoon-main".to_string(),
 
-						arguments:json!(["github"]),
+						arguments: json!(["github"]),
 
-						request_id:Some("req-auth-1".to_string()),
+						request_id: Some("req-auth-1".to_string()),
 					},
-
 					invoker.clone()
 				)
 				.await,
-
 			Outcome::Delivered(json!({ "accounts":[] }))
 		);
 
@@ -83,25 +80,23 @@ fn Fn() {
 			unavailable
 				.Invoke_Protocol(
 					ProtocolInvocation {
-						protocol:"ExtHostAuthentication".to_string(),
+						protocol: "ExtHostAuthentication".to_string(),
 
-						method:"$notAProtocolMethod".to_string(),
+						method: "$notAProtocolMethod".to_string(),
 
-						sidecar:"cocoon-main".to_string(),
+						sidecar: "cocoon-main".to_string(),
 
-						arguments:json!([]),
+						arguments: json!([]),
 
-						request_id:None,
+						request_id: None,
 					},
-
 					invoker.clone()
 				)
 				.await,
-
 			Outcome::Gap(ProviderGap::UnknownInvocation {
-				kind:"ExtHostAuthentication".to_string(),
+				kind: "ExtHostAuthentication".to_string(),
 
-				method:"$notAProtocolMethod".to_string(),
+				method: "$notAProtocolMethod".to_string(),
 			})
 		);
 
@@ -109,25 +104,23 @@ fn Fn() {
 			unavailable
 				.Invoke_Protocol(
 					ProtocolInvocation {
-						protocol:"ExtHostNotAProtocol".to_string(),
+						protocol: "ExtHostNotAProtocol".to_string(),
 
-						method:"$getSession".to_string(),
+						method: "$getSession".to_string(),
 
-						sidecar:"cocoon-main".to_string(),
+						sidecar: "cocoon-main".to_string(),
 
-						arguments:json!([]),
+						arguments: json!([]),
 
-						request_id:None,
+						request_id: None,
 					},
-
 					invoker.clone()
 				)
 				.await,
-
 			Outcome::Gap(ProviderGap::Unsupported {
-				kind:"ExtHostNotAProtocol".to_string(),
+				kind: "ExtHostNotAProtocol".to_string(),
 
-				reason:"protocol is not in the derived protocol catalog"
+				reason: "protocol is not in the derived protocol catalog"
 					.to_string(),
 			})
 		);
@@ -136,27 +129,25 @@ fn Fn() {
 			unavailable
 				.Invoke_Protocol(
 					ProtocolInvocation {
-						protocol:"ExtHostAuthentication".to_string(),
+						protocol: "ExtHostAuthentication".to_string(),
 
-						method:"$getAccounts".to_string(),
+						method: "$getAccounts".to_string(),
 
-						sidecar:String::new(),
+						sidecar: String::new(),
 
-						arguments:json!([]),
+						arguments: json!([]),
 
-						request_id:None,
+						request_id: None,
 					},
-
 					invoker.clone()
 				)
 				.await,
-
 			Outcome::Gap(ProviderGap::MissingExtHost {
-				kind:"ExtHostAuthentication".to_string(),
+				kind: "ExtHostAuthentication".to_string(),
 
-				method:"$getAccounts".to_string(),
+				method: "$getAccounts".to_string(),
 
-				sidecar:String::new(),
+				sidecar: String::new(),
 			})
 		);
 
@@ -164,22 +155,19 @@ fn Fn() {
 	});
 }
 
-use std::sync::{Arc, Mutex, atomic::{AtomicUsize, Ordering}};
+use std::sync::{
+	Arc,
+	Mutex,
+	atomic::{AtomicUsize, Ordering},
+};
 
 use Reactor::Capability::Fallback;
 use serde_json::json;
 
 use crate::Environment::Language::ReactorProviders::Proactor::{
 	Config::Configuration,
-	Invocation::{
-		InvokerFuture,
-		ProtocolInvocation,
-		ProtocolInvoker,
-	},
-	Outcome::{
-		Outcome,
-		ProviderGap,
-	},
+	Invocation::{InvokerFuture, ProtocolInvocation, ProtocolInvoker},
+	Outcome::{Outcome, ProviderGap},
 	Runtime::Runtime,
 	Shared,
 };

@@ -11,7 +11,12 @@ pub(crate) async fn Fn(
 	SideCarIdentifier: String,
 ) -> Result<(), Error_Common::ErrorCommon> {
 	crate::MainThreadWrite!(
-		Environment.ApplicationState.Feature.MainThread.Services.TimelineProviders,
+		Environment
+			.ApplicationState
+			.Feature
+			.MainThread
+			.Services
+			.TimelineProviders,
 		Insert(
 			Scheme.clone(),
 			json!({

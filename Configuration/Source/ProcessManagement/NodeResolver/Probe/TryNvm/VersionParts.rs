@@ -12,15 +12,14 @@
 //!   `CompareVersions::Fn` zero-pads the shorter side.
 
 /// Numeric `major.minor.patch` components of a version directory name.
-pub(super) fn Fn(Version:&str) -> Vec<u64> {
-
+pub(super) fn Fn(Version: &str) -> Vec<u64> {
 	Version
 		.trim()
 		.trim_start_matches('v')
 		.split('.')
 		.map(|Part| {
 			{
-				let Eliminated:String = Part
+				let Eliminated: String = Part
 					.chars()
 					.take_while(|Character| Character.is_ascii_digit())
 					.collect();

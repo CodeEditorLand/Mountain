@@ -31,10 +31,9 @@
 //!   `IncludePreRelease`, `Compatible`). When `IncludePreRelease` is false,
 //!   pre-release rows are dropped before the newest version is chosen; when
 //!   `Compatible` and `ProductVersion` are set, `engines.vscode` is evaluated
-//!   with
-//!   `Hosted::ExtensionCompatibility::Engine::Is_Engine_Compatible::Fn` and an
-//!   incompatible primary version falls back to the newest compatible version
-//!   named by `allVersions`.
+//!   with `Hosted::ExtensionCompatibility::Engine::Is_Engine_Compatible::Fn`
+//!   and an incompatible primary version falls back to the newest compatible
+//!   version named by `allVersions`.
 //!   `Options::Query_Options::OptionsQuery_Options::From_Args` reads the
 //!   options from argument objects (`productVersion`,
 //!   `preRelease`/`includePreRelease`, `compatible`, `exclude`, `source` and

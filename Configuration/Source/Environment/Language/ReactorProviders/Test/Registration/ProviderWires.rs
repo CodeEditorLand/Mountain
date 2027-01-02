@@ -5,7 +5,6 @@
 /// to its kind, and unknown wires are refused.
 #[test]
 fn Fn() {
-
 	use crate::Track::Effect::CreateEffectForRequest::LanguageFeatures::Registration;
 
 	let rows = crate::Generated_Transport_SurfaceDescriptor::By_Family(
@@ -17,8 +16,8 @@ fn Fn() {
 	for row in &rows {
 		let wire = format!(
 			"register_{}_provider",
-
-			row.Body.Member
+			row.Body
+				.Member
 				.chars()
 				.flat_map(|ch| {
 					if ch.is_ascii_uppercase() {

@@ -216,7 +216,11 @@ fn Fn() {
 
 		// The default entry point still uses the assembled current plan.
 		assert_eq!(
-			Dispatch::Try::Fn::<Slice::Domain>(Wire::Storage::Close::Const, &[]).await,
+			Dispatch::Try::Fn::<Slice::Domain>(
+				Wire::Storage::Close::Const,
+				&[]
+			)
+			.await,
 			Some(Ok(Value::Null))
 		);
 	});

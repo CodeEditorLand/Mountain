@@ -2,17 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Endpoint, Family)` builds the `"kind-admission-and-delivery"` check:
-//!   a fresh runtime with default `Configuration` admits a hover invocation,
-//!   runs the fake invoker once and delivers its JSON reply; the recorded
-//!   invocation carries the kind, method, sidecar, handle 7 and JSON
-//!   arguments.
-//! - Metrics and ledger report one delivered operation
-//!   (`operations.completed == 1`, `operations.active == 0`, ledger total 1,
-//!   delivered 1, zero failed/degraded/gaps/overloaded/closed/fallbacks),
-//!   `In_Flight() == 0`, `Max_In_Flight() == 16` and default config
-//!   `max_in_flight == 16`; the `$provideHover` endpoint has one observation,
-//!   one delivery, zero failures/degraded/gaps and `Fidelity::Unverified`.
+//! - `Fn(Endpoint, Family)` builds the `"kind-admission-and-delivery"` check: a
+//!   fresh runtime with default `Configuration` admits a hover invocation, runs
+//!   the fake invoker once and delivers its JSON reply; the recorded invocation
+//!   carries the kind, method, sidecar, handle 7 and JSON arguments.
+//! - Metrics and ledger report one delivered operation (`operations.completed
+//!   == 1`, `operations.active == 0`, ledger total 1, delivered 1, zero
+//!   failed/degraded/gaps/overloaded/closed/fallbacks), `In_Flight() == 0`,
+//!   `Max_In_Flight() == 16` and default config `max_in_flight == 16`; the
+//!   `$provideHover` endpoint has one observation, one delivery, zero
+//!   failures/degraded/gaps and `Fidelity::Unverified`.
 //! - A real JSON `null` reply is `Outcome::Delivered(Value::Null)`,
 //!   `Is_Delivered()`, `Into_Result()` is `Ok(Value::Null)` and raises the
 //!   delivered counter to 2.
@@ -32,27 +31,27 @@ pub fn Fn(Endpoint: &str, Family: &str) -> Conformance_Check {
 
 			let Calls = Arc::new(AtomicUsize::new(0));
 
-			let Invoker:Invoker = {
+			let Invoker: Invoker = {
 				let Seen = Seen.clone();
 
 				let Calls = Calls.clone();
 
-				Arc::new(
-					move |Invocation:Invocation| -> InvokerFuture {
-						let Seen = Seen.clone();
+				Arc::new(move |Invocation: Invocation| -> InvokerFuture {
+					let Seen = Seen.clone();
 
-						let Calls = Calls.clone();
+					let Calls = Calls.clone();
 
-						Box::pin(async move {
-							Calls.fetch_add(1, Ordering::SeqCst);
+					Box::pin(async move {
+						Calls.fetch_add(1, Ordering::SeqCst);
 
-							*Seen.lock().unwrap_or_else(Hosted::Poison::Recover::Fn) =
-								Some(Invocation);
+						*Seen
+							.lock()
+							.unwrap_or_else(Hosted::Poison::Recover::Fn) =
+							Some(Invocation);
 
-							Ok(json!({ "hover":[] }))
-						})
-					},
-				)
+						Ok(json!({ "hover":[] }))
+					})
+				})
 			};
 
 			let Request = Kind_Invocation::Fn(
@@ -60,14 +59,10 @@ pub fn Fn(Endpoint: &str, Family: &str) -> Conformance_Check {
 				"$provideHover",
 			);
 
-			let Settled = Runtime
-				.Invoke(Request.clone(), Invoker.clone())
-				.await;
+			let Settled =
+				Runtime.Invoke(Request.clone(), Invoker.clone()).await;
 
-			assert_eq!(
-				Settled,
-				Outcome::Delivered(json!({ "hover":[] }))
-			);
+			assert_eq!(Settled, Outcome::Delivered(json!({ "hover":[] })));
 
 			assert_eq!(Calls.load(Ordering::SeqCst), 1);
 
@@ -79,10 +74,7 @@ pub fn Fn(Endpoint: &str, Family: &str) -> Conformance_Check {
 
 			assert_eq!(Recorded, Request);
 
-			assert_eq!(
-				Recorded.kind,
-				ProviderType::DTOProviderType::Hover
-			);
+			assert_eq!(Recorded.kind, ProviderType::DTOProviderType::Hover);
 
 			assert_eq!(Recorded.method, "$provideHover");
 
@@ -92,10 +84,7 @@ pub fn Fn(Endpoint: &str, Family: &str) -> Conformance_Check {
 
 			assert_eq!(
 				Recorded.arguments,
-				vec![
-					json!(7),
-					json!("file:///workspace/main.rs")
-				]
+				vec![json!(7), json!("file:///workspace/main.rs")]
 			);
 
 			Eventually::Fn(|| {
@@ -172,10 +161,7 @@ pub fn Fn(Endpoint: &str, Family: &str) -> Conformance_Check {
 
 			assert_eq!(Stats.gaps, 0);
 
-			assert_eq!(
-				Stats.best_fidelity,
-				Fidelity::Unverified
-			);
+			assert_eq!(Stats.best_fidelity, Fidelity::Unverified);
 
 			// A real JSON null reply is Delivered, not a gap.
 			let Null_Settled = Runtime
@@ -188,20 +174,13 @@ pub fn Fn(Endpoint: &str, Family: &str) -> Conformance_Check {
 				)
 				.await;
 
-			assert_eq!(
-				Null_Settled,
-				Outcome::Delivered(Value::Null)
-			);
+			assert_eq!(Null_Settled, Outcome::Delivered(Value::Null));
 
 			assert!(Null_Settled.Is_Delivered());
 
-			assert!(matches!(
-				Null_Settled.Into_Result(),
-				Ok(Value::Null)
-			));
+			assert!(matches!(Null_Settled.Into_Result(), Ok(Value::Null)));
 
-			Eventually::Fn(|| Runtime.Metrics().delivered.Value() == 2)
-				.await;
+			Eventually::Fn(|| Runtime.Metrics().delivered.Value() == 2).await;
 		});
 	})
 }
@@ -213,26 +192,25 @@ use std::sync::{
 };
 
 use Common::LanguageFeature::DTO::ProviderType;
-use Reactor::Conformance::Check as Conformance_Check;
-use Reactor::Routing::Fidelity;
+use Reactor::{Conformance::Check as Conformance_Check, Routing::Fidelity};
 use serde_json::{Value, json};
 
-use crate::Environment::Language::ReactorProviders::Proactor::{
-	Config::Configuration,
-	Invocation::{
-		Invocation,
-		Invoker,
-		InvokerFuture,
+use crate::{
+	Environment::Language::ReactorProviders::Proactor::{
+		Config::Configuration,
+		Invocation::{Invocation, Invoker, InvokerFuture},
+		Outcome::Outcome,
+		Runtime::Runtime,
 	},
-	Outcome::Outcome,
-	Runtime::Runtime,
-};
-use crate::IPC::ReactorConformance::Providers::Support::{
-	Eventually,
-	Invocation::{
-		Immediate as Immediate_Invoker,
-		Kind as Kind_Invocation,
+	IPC::ReactorConformance::{
+		Providers::Support::{
+			Eventually,
+			Invocation::{
+				Immediate as Immediate_Invoker,
+				Kind as Kind_Invocation,
+			},
+		},
+		Runtime::Run as Shared_Run,
+		State::Check::Fn as Verify,
 	},
 };
-use crate::IPC::ReactorConformance::Runtime::Run as Shared_Run;
-use crate::IPC::ReactorConformance::State::Check::Fn as Verify;

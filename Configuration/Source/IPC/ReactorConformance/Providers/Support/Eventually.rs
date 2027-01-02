@@ -8,8 +8,8 @@
 //! ## Limits
 //!
 //! - The wait is bounded by iteration count, not a wall-clock deadline; a
-//!   never-holding condition panics with
-//!   `"condition did not hold within the bounded wait"`.
+//!   never-holding condition panics with `"condition did not hold within the
+//!   bounded wait"`.
 
 /// Poll `Condition` with short sleeps for a bounded number of iterations.
 pub async fn Fn(mut Condition: impl FnMut() -> bool) {

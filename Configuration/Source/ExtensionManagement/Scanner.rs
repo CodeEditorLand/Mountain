@@ -9,10 +9,11 @@
 //!   bundles for covered built-ins, installed `package.nls.json` overlaid with
 //!   `package.nls.<locale>.json` for the current display locale(s) otherwise),
 //!   projects every manifest-derived DTO field from one
-//!   `Hosted::ExtensionManifest::Parse::Fn` snapshot (never deserialising the raw
-//!   manifest into the DTO again), stamps `ExtensionLocation` and `Identifier`,
-//!   sets `IsBuiltin = !Scan::Directory::IsUserExtensionScanPath::Fn`, persists
-//!   `TargetPlatform` from the manifest's `__metadata.targetPlatform` or the
+//!   `Hosted::ExtensionManifest::Parse::Fn` snapshot (never deserialising the
+//!   raw manifest into the DTO again), stamps `ExtensionLocation` and
+//!   `Identifier`, sets `IsBuiltin =
+//!   !Scan::Directory::IsUserExtensionScanPath::Fn`, persists `TargetPlatform`
+//!   from the manifest's `__metadata.targetPlatform` or the
 //!   `<id>-<version>-<platform>` folder suffix, overlays persisted extension
 //!   metadata from the caller's one per-pass snapshot (`pinned`, `preRelease`,
 //!   ...), heals user-path executable bits on Unix, and skips denied/test-only
@@ -26,10 +27,10 @@
 //!   `Hosted::ExtensionCompatibility::Version::Compare_Version::Fn`).
 //! - Refuses a missing directory, stat/read failure or unparseable manifest
 //!   JSON by skipping with a warning (mechanism: `Result`/`match`); a parsed
-//!   manifest is normalised through `Hosted::ExtensionManifest::Parse::Fn`, whose
-//!   lenient fallbacks own field-shape tolerance. Configuration defaults are
-//!   not collected here: the single generated `Land.ConfigurationModel/1` model
-//!   owns them.
+//!   manifest is normalised through `Hosted::ExtensionManifest::Parse::Fn`,
+//!   whose lenient fallbacks own field-shape tolerance. Configuration defaults
+//!   are not collected here: the single generated `Land.ConfigurationModel/1`
+//!   model owns them.
 //!
 //! ## Limits
 //!

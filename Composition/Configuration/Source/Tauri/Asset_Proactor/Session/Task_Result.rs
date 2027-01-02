@@ -10,5 +10,7 @@ pub(in crate::Tauri::Asset_Proactor) enum Enum {
 	Embedded(crate::Tauri::Embedded_Assets::Summary),
 }
 
-use crate::Tauri::Asset_Plan::Plan;
-use crate::Tauri::Asset_Proactor::Outcome::File_Record::Struct as File_Record;
+use crate::Tauri::{
+	Asset_Plan::Plan,
+	Asset_Proactor::Outcome::File_Record::Struct as File_Record,
+};

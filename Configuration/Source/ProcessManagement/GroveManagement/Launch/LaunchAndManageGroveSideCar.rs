@@ -2,9 +2,9 @@
 //!
 //! ## Contract
 //!
-//! - `Fn::Fn(ApplicationHandle: AppHandle, Environment: Arc<MountainEnvironment>)
-//!   -> Result<(), Error_Common::Enum>`: resolves the binary, sweeps stale
-//!   Grove processes against the resolved binary through
+//! - `Fn::Fn(ApplicationHandle: AppHandle, Environment:
+//!   Arc<MountainEnvironment>) -> Result<(), Error_Common::Enum>`: resolves the
+//!   binary, sweeps stale Grove processes against the resolved binary through
 //!   `Hosted::Platform::Process::Sweep::Sweep_Listener::Fn`, spawns the sidecar
 //!   through the shared `Hosted::Platform::Process::Supervisor` with a
 //!   declarative `ChildSpecification` named `"grove"` (owned lease, shutdown
@@ -48,11 +48,12 @@
 //! - Spawns a detached task that calls the Grove gRPC client connection,
 //!   letting the client own the retry/backoff loop until Grove binds; a failure
 //!   is logged as degraded via `dev_log`. Once connected, the task pushes the
-//!   real language registry through `LanguageFeatureProvider::NotifyLanguageIDs`
-//!   (`$acceptLanguageIds`) so the ext host's `vscode.languages.getLanguages()`
-//!   is not empty; because the gRPC listener accepts before the vanilla ext host
-//!   handshake installs the reverse bridge, the idempotent push is repeated across
-//!   a short handshake window.
+//!   real language registry through
+//!   `LanguageFeatureProvider::NotifyLanguageIDs` (`$acceptLanguageIds`) so the
+//!   ext host's `vscode.languages.getLanguages()` is not empty; because the
+//!   gRPC listener accepts before the vanilla ext host handshake installs the
+//!   reverse bridge, the idempotent push is repeated across a short handshake
+//!   window.
 //! - Refuses a missing binary with `FileSystemNotFound` and spawn failures with
 //!   `IPCError` naming the resolved binary path and source (mechanism:
 //!   `Result`/`map_err`).
@@ -62,14 +63,15 @@
 //! - Does not await the Grove gRPC connection or send the legacy init
 //!   handshake; the sidecar self-handshakes over its protocol.
 //! - Does not gate the connect on the route record; the caller
-//!   (`InitializeGrove` / the `ExtensionHostGrove` feature) owns whether
-//!   Grove runs.
+//!   (`InitializeGrove` / the `ExtensionHostGrove` feature) owns whether Grove
+//!   runs.
 //! - Does not await the health monitor task or guarantee restarts on failure;
 //!   the supervisor's restart policy and the restart handler own respawn. A
 //!   respawn rebuilds the full specification through this function so the
 //!   environment, init data file and stale sweep are refreshed every attempt.
 //!
-//! Schema index: this file declares its children and holds no definition of its own.
+//! Schema index: this file declares its children and holds no definition of its
+//! own.
 
 /// Launches the Grove sidecar, forwards its IO and starts health monitoring
 /// and restart wiring.

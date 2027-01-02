@@ -62,19 +62,14 @@ export default async () => {
 	const untrackedPath = path.join(S.scratchDir, untrackedName);
 	const stagedPath = path.join(S.scratchDir, stagedName);
 	try {
-		fs.writeFileSync(
-			untrackedPath,
-			`LAND_SMOKE_SCM_${STAMP}\n`,
-			"utf8",
-		);
+		fs.writeFileSync(untrackedPath, `LAND_SMOKE_SCM_${STAMP}\n`, "utf8");
 		fs.writeFileSync(
 			stagedPath,
 			`LAND_SMOKE_SCM_STAGED_${STAMP}\n`,
 			"utf8",
 		);
 		const add = runGit(["add", "--", stagedName]);
-		if (add.status !== 0)
-			throw new Error("git add failed: " + add.stderr);
+		if (add.status !== 0) throw new Error("git add failed: " + add.stderr);
 		const gt0 = (() => {
 			const r = runGit([
 				"status",
@@ -198,9 +193,7 @@ export default async () => {
 		};
 		const classifyDomState = (row) => {
 			const name = row.name || "";
-			let identity = [row.tooltip, row.aria]
-				.filter(Boolean)
-				.join(" ");
+			let identity = [row.tooltip, row.aria].filter(Boolean).join(" ");
 			if (name) identity = identity.split(name).join(" ");
 			if (/Untracked/i.test(identity)) return "untracked";
 			if (
@@ -266,15 +259,11 @@ export default async () => {
 		}
 		let editorOpened = false;
 		if (uRow) {
-			S.trackedURIs.set(
-				pathToFileURL(untrackedPath).href,
-				untrackedName,
-			);
+			S.trackedURIs.set(pathToFileURL(untrackedPath).href, untrackedName);
 			await clickAt(uRow.labelX, uRow.labelY);
 			const opened = await waitForActiveFile(untrackedPath, 7000);
 			editorOpened = opened.ok;
-			if (!opened.ok)
-				problems.push(`openEditorFailed:${untrackedName}`);
+			if (!opened.ok) problems.push(`openEditorFailed:${untrackedName}`);
 		}
 		let stageAction = null;
 		let stageMoved = false;
@@ -283,8 +272,7 @@ export default async () => {
 			const stageBtn = (uRow.actions || []).find(
 				(a) => a.visible && /^Stage Changes$/i.test(a.label),
 			);
-			if (!stageBtn)
-				problems.push("stageActionMissingOnUntrackedRow");
+			if (!stageBtn) problems.push("stageActionMissingOnUntrackedRow");
 			else {
 				stageAction = stageBtn;
 				await clickAt(stageBtn.x, stageBtn.y);
@@ -309,9 +297,7 @@ export default async () => {
 						v.cached.includes(untrackedName) &&
 						!!v.row &&
 						/Index Added|Index Modified|Added|Staged/i.test(
-							(v.row.tooltip || "") +
-								" " +
-								(v.row.aria || ""),
+							(v.row.tooltip || "") + " " + (v.row.aria || ""),
 						) &&
 						!/Untracked/i.test(v.row.tooltip || ""),
 					12000,
@@ -321,8 +307,7 @@ export default async () => {
 				cachedAfterStage = staged.value?.cached || [];
 				if (!stageMoved)
 					problems.push("stageActionDidNotMoveRowOrIndex");
-				tree =
-					staged.value?.dom || (await cdp.evalFn(pfSCMTreeState));
+				tree = staged.value?.dom || (await cdp.evalFn(pfSCMTreeState));
 			}
 		}
 		let unstageMoved = null;
@@ -330,8 +315,7 @@ export default async () => {
 			const unstageBtn = (
 				rowFor(tree, untrackedName)?.actions || []
 			).find((a) => a.visible && /^Unstage Changes$/i.test(a.label));
-			if (!unstageBtn)
-				problems.push("unstageActionMissingOnStagedRow");
+			if (!unstageBtn) problems.push("unstageActionMissingOnStagedRow");
 			else {
 				await clickAt(unstageBtn.x, unstageBtn.y);
 				unstageMoved = (

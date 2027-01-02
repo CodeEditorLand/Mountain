@@ -23,7 +23,8 @@ pub(crate) fn Fn(
 		.and_then(|Name| Name.to_str())
 		.unwrap_or("unknown");
 
-	let Parsed = Hosted::ExtensionManifest::Parse::Fn(EntryName, &ManifestValue);
+	let Parsed =
+		Hosted::ExtensionManifest::Parse::Fn(EntryName, &ManifestValue);
 
 	let mut Description =
 		ExtensionDescriptionStateDTO::ProjectManifest(&Parsed);

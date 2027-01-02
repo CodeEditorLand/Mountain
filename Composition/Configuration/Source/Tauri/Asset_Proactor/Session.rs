@@ -10,9 +10,9 @@
 //! - `Job::Struct`: one admitted materialization job owned by the session.
 //! - `Start_Reply::Enum` and `Start_Reply::Refuse::Fn`: the reply shape of one
 //!   admission request.
-//! - `Forward::Struct` and `Forward::ImplProactor`: the `Reactor::Actor::Proactor`
-//!   that forwards `Operations` completions into the session actor's bounded
-//!   mailbox.
+//! - `Forward::Struct` and `Forward::ImplProactor`: the
+//!   `Reactor::Actor::Proactor` that forwards `Operations` completions into the
+//!   session actor's bounded mailbox.
 //! - `Actor_Slot::Type` and `Slot_Lock::Fn`: the shared actor-handle slot and
 //!   its poison-tolerant lock used by startup and shutdown.
 //! - `Owner::Struct`: the single owner of asset materialization session state;

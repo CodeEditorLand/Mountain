@@ -19,5 +19,7 @@ pub mod ImplDisplay;
 
 pub mod ImplError;
 
-use crate::Tauri::Asset_Proactor::Outcome::Report::Struct as Report;
-use crate::Tauri::Asset_Proactor::Vocabulary::Record_Kind::Enum as Record_Kind;
+use crate::Tauri::Asset_Proactor::{
+	Outcome::Report::Struct as Report,
+	Vocabulary::Record_Kind::Enum as Record_Kind,
+};

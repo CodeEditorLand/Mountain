@@ -6,8 +6,7 @@ async fn Fn() {
 
 	let Stale = Base.join("Target/frontend/stale-from-earlier.txt");
 
-	std::fs::create_dir_all(Stale.parent().expect("parent"))
-		.expect("target");
+	std::fs::create_dir_all(Stale.parent().expect("parent")).expect("target");
 
 	std::fs::write(&Stale, "stale").expect("stale file");
 
@@ -17,10 +16,7 @@ async fn Fn() {
 
 	assert_eq!(Report.Failed, 0);
 
-	assert!(
-		Report.Embedded.is_none(),
-		"Copy mode never runs the embed stage"
-	);
+	assert!(Report.Embedded.is_none(), "Copy mode never runs the embed stage");
 
 	assert!(Report.Copied > 0);
 
@@ -35,6 +31,8 @@ async fn Fn() {
 }
 
 use super::Fixture::Fn as Fixture;
-use crate::Tauri::Asset_Proactor::Entry::Start::Fn as Start;
-use crate::Tauri::Asset_Proactor::View::Options::Struct as Options;
-use crate::Tauri::Asset_Proactor::Vocabulary::Mode::Enum as Mode;
+use crate::Tauri::Asset_Proactor::{
+	Entry::Start::Fn as Start,
+	View::Options::Struct as Options,
+	Vocabulary::Mode::Enum as Mode,
+};

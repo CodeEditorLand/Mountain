@@ -17,10 +17,7 @@ pub(crate) async fn Fn(
 
 	let Bytes: Vec<u8> = match Encoding.as_deref() {
 		Some("utf16le") | Some("utf-16le") => {
-			Content
-				.encode_utf16()
-				.flat_map(|Unit| Unit.to_le_bytes())
-				.collect()
+			Content.encode_utf16().flat_map(|Unit| Unit.to_le_bytes()).collect()
 		},
 
 		Some("latin1") | Some("iso8859-1") | Some("iso-8859-1") => {

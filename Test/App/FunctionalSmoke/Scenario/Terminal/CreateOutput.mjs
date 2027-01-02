@@ -34,8 +34,7 @@ export default async () => {
 		15000,
 		350,
 	);
-	const ours =
-		(inst.value || []).find((i) => !beforeIDs.has(i.id)) || null;
+	const ours = (inst.value || []).find((i) => !beforeIDs.has(i.id)) || null;
 	if (ours) {
 		S.createdTerminalIDs.add(ours.id);
 		if (ours.pid) S.createdTerminalPIDs.add(ours.pid);
@@ -64,8 +63,7 @@ export default async () => {
 					return {
 						buffer: buf.buffer,
 						dom,
-						hasExecutedOutput:
-							markerEvidence.executedOutputSeen,
+						hasExecutedOutput: markerEvidence.executedOutputSeen,
 						markerEvidence,
 					};
 				},

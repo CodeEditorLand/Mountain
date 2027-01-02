@@ -6,10 +6,8 @@ pub(crate) async fn Fn(
 	Environment: &MountainEnvironment,
 ) -> Result<
 	Vec<Common::Workspace::DTO::Folder::WorkspaceFolder::FolderWorkspaceFolder>,
-
 	Error_Common::ErrorCommon,
-
->{
+> {
 	Ok(Environment
 		.ApplicationState
 		.Workspace

@@ -4,12 +4,17 @@
 #[test]
 fn compares_versions_in_semver_order() {
 	assert_eq!(
-		Hosted::ExtensionCompatibility::Version::Compare_Version::Fn("1.10.0", "1.9.0"),
+		Hosted::ExtensionCompatibility::Version::Compare_Version::Fn(
+			"1.10.0", "1.9.0"
+		),
 		Ordering::Greater
 	);
 
 	assert_eq!(
-		Hosted::ExtensionCompatibility::Version::Compare_Version::Fn("2.0.0", "2.0.0-beta"),
+		Hosted::ExtensionCompatibility::Version::Compare_Version::Fn(
+			"2.0.0",
+			"2.0.0-beta"
+		),
 		Ordering::Greater
 	);
 
@@ -22,7 +27,9 @@ fn compares_versions_in_semver_order() {
 	);
 
 	assert_eq!(
-		Hosted::ExtensionCompatibility::Version::Compare_Version::Fn("1.0.0", "1.0.0"),
+		Hosted::ExtensionCompatibility::Version::Compare_Version::Fn(
+			"1.0.0", "1.0.0"
+		),
 		Ordering::Equal
 	);
 }

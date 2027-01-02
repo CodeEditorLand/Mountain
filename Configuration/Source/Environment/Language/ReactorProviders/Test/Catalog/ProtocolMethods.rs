@@ -4,7 +4,6 @@
 /// validate against.
 #[test]
 fn Fn() {
-
 	let catalog = Catalog::Current();
 
 	let authentication = catalog
@@ -15,21 +14,13 @@ fn Fn() {
 
 	for method in [
 		"$getSession",
-
 		"$getAccounts",
-
 		"$getSessions",
-
 		"$createSession",
-
 		"$removeSession",
-
 		"$getSessionsFromChallenges",
-
 		"$createSessionFromChallenges",
-
 		"$registerDynamicAuthProvider",
-
 		"$registerXaaAuthProvider",
 	] {
 		assert!(authentication.has_method(method), "missing {method}");
@@ -53,7 +44,6 @@ fn Fn() {
 			.protocol("ExtHostComments")
 			.expect("comments protocol")
 			.wire("$provideCommentingRanges"),
-
 		Some("ExtHostComments$provideCommentingRanges")
 	);
 
@@ -103,14 +93,14 @@ fn Fn() {
 
 	assert!(start_search.request);
 
-	assert!(Protocols::Is_Protocol_Wire(
-		"ExtHostAiSettingsSearch$startSearch"
-	));
+	assert!(Protocols::Is_Protocol_Wire("ExtHostAiSettingsSearch$startSearch"));
 
 	assert!(!Protocols::Is_Protocol_Notification(
 		"ExtHostAiSettingsSearch$startSearch"
 	));
 }
 
-use crate::Environment::Language::ReactorProviders::Protocols;
-use crate::Environment::Language::ReactorProviders::Providers::Catalog::Catalog;
+use crate::Environment::Language::ReactorProviders::{
+	Protocols,
+	Providers::Catalog::Catalog,
+};

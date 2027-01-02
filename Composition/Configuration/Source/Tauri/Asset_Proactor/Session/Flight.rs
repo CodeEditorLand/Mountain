@@ -11,5 +11,7 @@ pub(super) struct Struct {
 
 pub mod Job;
 
-use crate::Tauri::Asset_Proactor::Session::Flight_Kind::Enum as Flight_Kind;
-use crate::Tauri::Asset_Proactor::Vocabulary::Lane::Enum as Lane;
+use crate::Tauri::Asset_Proactor::{
+	Session::Flight_Kind::Enum as Flight_Kind,
+	Vocabulary::Lane::Enum as Lane,
+};

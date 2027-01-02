@@ -4,29 +4,26 @@
 /// for a best-effort policy, with retry/degrade counters and ledger entries.
 #[test]
 fn Fn() {
-
 	Shared::Get().block_on(async {
 		let runtime = Runtime::New(Configuration::default().With_Attempts(
 			2,
-
 			Duration::from_millis(1),
-
 			true,
 		));
 
 		let attempts = Arc::new(AtomicUsize::new(0));
 
-		let transient:Invoker = {
+		let transient: Invoker = {
 			let attempts = attempts.clone();
 
-			Arc::new(move |_invocation:Invocation| -> InvokerFuture {
+			Arc::new(move |_invocation: Invocation| -> InvokerFuture {
 				let attempts = attempts.clone();
 
 				Box::pin(async move {
 					attempts.fetch_add(1, Ordering::SeqCst);
 
 					Err(ProviderError::Transient {
-						description:"try again".to_string(),
+						description: "try again".to_string(),
 					})
 				})
 			})
@@ -35,14 +32,15 @@ fn Fn() {
 		assert_eq!(
 			runtime
 				.Invoke(
-					KindInvocation::Fn(ProviderType::DTOProviderType::Hover, "$provideHover"),
-
+					KindInvocation::Fn(
+						ProviderType::DTOProviderType::Hover,
+						"$provideHover"
+					),
 					transient,
 				)
 				.await,
-
 			Outcome::Degraded(ProviderError::Transient {
-				description:"try again".to_string(),
+				description: "try again".to_string(),
 			})
 		);
 
@@ -68,17 +66,15 @@ fn Fn() {
 
 		let strict = Runtime::New(Configuration::default().With_Attempts(
 			2,
-
 			Duration::ZERO,
-
 			false,
 		));
 
-		let failing:Invoker =
-			Arc::new(|_invocation:Invocation| -> InvokerFuture {
+		let failing: Invoker =
+			Arc::new(|_invocation: Invocation| -> InvokerFuture {
 				Box::pin(async move {
 					Err(ProviderError::Transient {
-						description:"still failing".to_string(),
+						description: "still failing".to_string(),
 					})
 				})
 			});
@@ -86,14 +82,15 @@ fn Fn() {
 		assert_eq!(
 			strict
 				.Invoke(
-					KindInvocation::Fn(ProviderType::DTOProviderType::Hover, "$provideHover"),
-
+					KindInvocation::Fn(
+						ProviderType::DTOProviderType::Hover,
+						"$provideHover"
+					),
 					failing,
 				)
 				.await,
-
 			Outcome::Failed(ProviderError::Transient {
-				description:"still failing".to_string(),
+				description: "still failing".to_string(),
 			})
 		);
 
@@ -103,26 +100,23 @@ fn Fn() {
 	});
 }
 
-use std::sync::{Arc, atomic::{AtomicUsize, Ordering}};
-use std::time::Duration;
+use std::{
+	sync::{
+		Arc,
+		atomic::{AtomicUsize, Ordering},
+	},
+	time::Duration,
+};
 
 use Common::LanguageFeature::DTO::ProviderType;
 
-use crate::Environment::Language::ReactorProviders::Proactor::{
-	Config::Configuration,
-	Invocation::{
-		Invocation,
-		Invoker,
-		InvokerFuture,
+use crate::Environment::Language::ReactorProviders::{
+	Proactor::{
+		Config::Configuration,
+		Invocation::{Invocation, Invoker, InvokerFuture},
+		Outcome::{Outcome, ProviderError},
+		Runtime::Runtime,
+		Shared,
 	},
-	Outcome::{
-		Outcome,
-		ProviderError,
-	},
-	Runtime::Runtime,
-	Shared,
-};
-use crate::Environment::Language::ReactorProviders::Test::Support::{
-	Eventually,
-	KindInvocation,
+	Test::Support::{Eventually, KindInvocation},
 };

@@ -13,13 +13,17 @@ fn manifest_projection_matches_raw_deserialization() {
 	for Case in Cases {
 		let mut Resolved = Case.Manifest.clone();
 
-		let NLS = Hosted::ExtensionManifest::Localization::Messages::Fn(&json!({
-			"command.title": "Demo Command",
-			"description": "Resolved built-in description",
-			"displayName": "Demo Built-in",
-		}));
+		let NLS =
+			Hosted::ExtensionManifest::Localization::Messages::Fn(&json!({
+				"command.title": "Demo Command",
+				"description": "Resolved built-in description",
+				"displayName": "Demo Built-in",
+			}));
 
-		Hosted::ExtensionManifest::Localization::Resolve::Fn(&mut Resolved, &NLS);
+		Hosted::ExtensionManifest::Localization::Resolve::Fn(
+			&mut Resolved,
+			&NLS,
+		);
 
 		let mut Projected = Describe(
 			&Case.EntryName,

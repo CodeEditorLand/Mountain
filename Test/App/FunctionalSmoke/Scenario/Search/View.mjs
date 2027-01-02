@@ -81,9 +81,8 @@ export default async () => {
 			rowTexts: (s.rowTexts || []).slice(0, 6),
 			rows: s.rows,
 			summary:
-				(s.viewText || "").match(
-					/\d+ results? in \d+ files?/i,
-				)?.[0] || null,
+				(s.viewText || "").match(/\d+ results? in \d+ files?/i)?.[0] ||
+				null,
 			typedOk: typed.ok,
 		},
 		pass,

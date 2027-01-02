@@ -145,8 +145,11 @@ pub fn Fn() -> Suite {
 					Unknown => {
 						Checks.push(Check::Gap(
 							format!("{Unknown}/no-differential-oracle"),
+
 							Unknown,
+
 							"FileSystem",
+
 							"no differential oracle is registered for this descriptor wire",
 						));
 					},

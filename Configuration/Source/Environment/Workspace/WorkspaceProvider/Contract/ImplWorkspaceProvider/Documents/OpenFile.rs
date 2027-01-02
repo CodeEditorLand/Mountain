@@ -29,7 +29,8 @@ pub(crate) async fn Fn(
 		path
 	);
 
-	Environment.ApplicationHandle
+	Environment
+		.ApplicationHandle
 		.emit(
 			"sky://editor/openDocument",
 			serde_json::json!({

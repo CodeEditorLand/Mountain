@@ -6,8 +6,8 @@
 //!   `<NvmDirectory>/alias/<Name>` and returns its trimmed target; an empty
 //!   target yields `None`.
 //! - Refuses empty names, backslashes, `..` segments and absolute paths so an
-//!   alias value cannot read outside `<NVM_DIR>/alias/` (mechanism:
-//!   `is_empty`, `starts_with('/')`, `contains('\\')` and `contains("..")`).
+//!   alias value cannot read outside `<NVM_DIR>/alias/` (mechanism: `is_empty`,
+//!   `starts_with('/')`, `contains('\\')` and `contains("..")`).
 //! - Refuses a missing alias file with `None` (mechanism: `Option`/`?`).
 //!
 //! ## Limits
@@ -19,18 +19,13 @@
 ///
 /// Refuses empty names, backslashes, `..` segments and absolute paths so an
 /// alias value cannot read outside `<NVM_DIR>/alias/`.
-pub(super) fn Fn(NvmDirectory:&Path, Name:&str) -> Option<String> {
-
+pub(super) fn Fn(NvmDirectory: &Path, Name: &str) -> Option<String> {
 	let Trimmed = Name.trim();
 
 	if Trimmed.is_empty()
-
 		|| Trimmed.starts_with('/')
-
 		|| Trimmed.contains('\\')
-
 		|| Trimmed.contains("..")
-
 	{
 		return None;
 	}

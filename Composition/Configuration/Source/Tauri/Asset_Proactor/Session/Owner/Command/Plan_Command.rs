@@ -121,16 +121,20 @@ use std::path::PathBuf;
 use ::Reactor::Actor::Outbox;
 use tokio::sync::oneshot;
 
-use crate::Tauri::Asset_Plan::Plan;
-use crate::Tauri::Asset_Proactor::Outcome::Failure::Struct as Failure;
-use crate::Tauri::Asset_Proactor::Protocol::Event::Enum as Event;
-use crate::Tauri::Asset_Proactor::Session::{
-	Flight::Struct as Flight,
-	Flight_Kind::Enum as Flight_Kind,
-	Task_Result::Enum as Task_Result,
-};
-use crate::Tauri::Asset_Proactor::Vocabulary::{
-	Lane::Enum as Lane,
-	Mode::Enum as Mode,
-	Record_Kind::Enum as Record_Kind,
+use crate::Tauri::{
+	Asset_Plan::Plan,
+	Asset_Proactor::{
+		Outcome::Failure::Struct as Failure,
+		Protocol::Event::Enum as Event,
+		Session::{
+			Flight::Struct as Flight,
+			Flight_Kind::Enum as Flight_Kind,
+			Task_Result::Enum as Task_Result,
+		},
+		Vocabulary::{
+			Lane::Enum as Lane,
+			Mode::Enum as Mode,
+			Record_Kind::Enum as Record_Kind,
+		},
+	},
 };

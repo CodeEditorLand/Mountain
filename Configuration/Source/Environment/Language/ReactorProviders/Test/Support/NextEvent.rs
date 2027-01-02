@@ -2,9 +2,8 @@
 
 /// Await the next broadcast completion event within a generous deadline.
 pub async fn Fn(
-	receiver:&mut broadcast::Receiver<CompletionEvent>,
+	receiver: &mut broadcast::Receiver<CompletionEvent>,
 ) -> CompletionEvent {
-
 	tokio::time::timeout(Duration::from_secs(5), receiver.recv())
 		.await
 		.expect("completion event within deadline")

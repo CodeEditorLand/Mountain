@@ -21,8 +21,8 @@
 //!   `ApplicationState::Internal::Persistence::MementoStore::Flush_All`) for
 //!   `Save_Persistence`, `Hosted::Platform::Process::Supervisor::Runtime::{
 //!   Control::Stop::Fn, Control::Stop_All::Fn, Handle::Wait_Ready}` for the
-//!   process-supervisor stop and readiness
-//!   phases, `Hosted::SessionScope` owners through
+//!   process-supervisor stop and readiness phases, `Hosted::SessionScope`
+//!   owners through
 //!   `ProcessManagement::CocoonManagement::Lifecycle::{StopProcessSupervisor,
 //!   ReleaseSessionScope}` for the session release phase, and the existing
 //!   `InitializeCocoon`/`LaunchAndManageCocoonSideCar` start owner.

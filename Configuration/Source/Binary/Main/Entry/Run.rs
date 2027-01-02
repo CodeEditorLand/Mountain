@@ -10,14 +10,15 @@
 //!   `MainThreadServices::NotifyWillShutdown::Fn` before stopping the runtime,
 //!   and starts graceful shutdown on `RunEvent::ExitRequested`; after the
 //!   runtime and scheduler stop it stops every supervised child in declared
-//!   shutdown order through `Hosted::Platform::Process::Supervisor::Runtime::Control::Stop_All::Fn`
+//!   shutdown order through
+//!   `Hosted::Platform::Process::Supervisor::Runtime::Control::Stop_All::Fn`
 //!   (Air -> Cocoon -> server), then releases any remaining owned lease through
 //!   `Hosted::Platform::Process::Ownership::Registry::Release_All::Fn` before
 //!   `Shutdown::Exit::Fn`. `RunEvent::Exit` is the non-graceful fallback and
 //!   also releases every owned lease; the shared panic hook installed by
-//!   `Hosted::Platform::Process::Ownership::Install_Exit_Hook::Fn` releases them
-//!   before a panic unwinds or aborts. Logs the final exit line when the loop
-//!   returns.
+//!   `Hosted::Platform::Process::Ownership::Install_Exit_Hook::Fn` releases
+//!   them before a panic unwinds or aborts. Logs the final exit line when the
+//!   loop returns.
 //! - `MUST` run shutdown at most once (mechanism: `ShuttingDown` `AtomicBool`
 //!   swap).
 //! - `MUST` emit the startup timing and run the deferred startup diagnostics

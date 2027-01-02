@@ -9,7 +9,9 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 	Row: &Value,
 ) {
 	if Version.is_empty()
+
 		|| !Hosted::ExtensionCompatibility::TargetPlatform::Is_Safe_Registry_Segment::Fn(Version)
+
 	{
 		return;
 	}

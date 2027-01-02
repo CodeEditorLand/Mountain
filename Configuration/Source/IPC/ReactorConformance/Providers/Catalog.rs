@@ -37,13 +37,9 @@ pub fn Checks(Family: &str) -> Vec<Conformance_Check> {
 
 	vec![
 		Count::Fn(Endpoint, Family),
-
 		StructuralGap::Fn(Endpoint, Family),
-
 		KindMapping::Fn(Endpoint, Family),
-
 		PlanCoverage::Fn(Endpoint, Family),
-
 		ProtocolMapping::Fn(Endpoint, Family),
 	]
 }

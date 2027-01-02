@@ -19,10 +19,12 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 		.then_with(|| {
 			Hosted::ExtensionCompatibility::TargetPlatform::Platform_Rank::Fn(
 				Left_Platform,
+
 				Preferred,
 			)
 			.cmp(&Hosted::ExtensionCompatibility::TargetPlatform::Platform_Rank::Fn(
 				Right_Platform,
+
 				Preferred,
 			))
 		})
