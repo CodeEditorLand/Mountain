@@ -269,7 +269,7 @@ fn sync_cleanup_reaches_full_mailbox() {
 		.expect("build current-thread runtime");
 
 	Runtime.block_on(async {
-		use ::Reactor::Actor::spawn;
+		use ::Reactor::Actor::Spawn::spawn;
 
 		use super::Runtime::SendSync;
 

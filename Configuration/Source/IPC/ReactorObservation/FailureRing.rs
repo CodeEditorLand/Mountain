@@ -16,7 +16,7 @@
 
 use std::sync::{Mutex, MutexGuard};
 
-use Reactor::Ring;
+use Reactor::Ring::Ring;
 
 use super::Failure::Failure;
 

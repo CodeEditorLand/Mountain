@@ -20,7 +20,7 @@
 //! - `UpdateName` and `FromPath` are not asserted; the checks cover naming and
 //!   identity on `New` and the raw name extractor.
 
-use Reactor::Conformance::Suite;
+use Reactor::Conformance::Suite::Suite;
 use url::Url;
 
 use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO;
@@ -34,7 +34,7 @@ pub fn Fn() -> Suite {
 
 	let Identity = "VSCode::WorkspaceFolders::Identity";
 
-	let mut Checks: Vec<Reactor::Conformance::Check> = Vec::new();
+	let mut Checks: Vec<Reactor::Conformance::Check::Check> = Vec::new();
 
 	// Oracle: workspace.ts:516-518 (`toWorkspaceFolder` derives the folder name
 	// from `basenameOrAuthority(resource)`) and workspace.test.ts:135-143 (the

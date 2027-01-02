@@ -11,7 +11,7 @@
 //! - Native `FileRenameNative::Fn` needs an `ApplicationRunTime`; cases encode
 //!   the documented native contract.
 
-use Reactor::Conformance::Check;
+use Reactor::Conformance::Check::Check;
 
 use super::{super::Runtime::TempDirectory, Relocate};
 

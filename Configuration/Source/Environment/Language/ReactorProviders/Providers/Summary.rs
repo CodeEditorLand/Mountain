@@ -21,10 +21,9 @@
 //! - Counts are declared fact coverage, not runtime behaviour; generated routes
 //!   remain `Fidelity::Unverified` and therefore never count as strict parity.
 
-use Reactor::{
-	Capability::Coverage,
-	Routing::{PlanReport, Policy},
-};
+use Reactor::Capability::Coverage::Coverage;
+use Reactor::Routing::PlanReport::PlanReport;
+use Reactor::Routing::Policy::Policy;
 
 use super::{Catalog::Catalog, Gap::Gap};
 

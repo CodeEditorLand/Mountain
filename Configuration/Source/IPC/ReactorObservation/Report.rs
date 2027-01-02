@@ -17,7 +17,8 @@
 //! - Snapshot copies the retained endpoints and failures; bounded by 256
 //!   endpoints, 64 failures and 64 discard gap entries.
 
-use Reactor::{Coverage::GapEntry, Routing::EndpointStats};
+use Reactor::Coverage::GapEntry::GapEntry;
+use Reactor::Routing::EndpointStats::EndpointStats;
 
 use super::Failure::Failure;
 

@@ -11,7 +11,7 @@
 //!
 //! - Fixture bytes are small and written once per suite run.
 
-use Reactor::Conformance::Check;
+use Reactor::Conformance::Check::Check;
 use serde_json::json;
 
 use super::{super::Runtime::TempDirectory, Compare};

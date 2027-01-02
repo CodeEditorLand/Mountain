@@ -116,7 +116,9 @@ impl super::super::Struct {
 	}
 }
 
-use ::Reactor::{Actor::Outbox, Outcome as Operation_Outcome, RequestKey};
+use ::Reactor::Actor::Outbox::Outbox;
+use ::Reactor::Operation::Outcome::Outcome as Operation_Outcome;
+use ::Reactor::RequestSlab::RequestKey;
 
 use crate::Tauri::Asset_Proactor::{
 	Outcome::Failure::Struct as Failure,

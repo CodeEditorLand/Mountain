@@ -14,7 +14,7 @@
 //! - PTY output appends, start replay and actual process spawning are not
 //!   exercised because they require a live terminal provider.
 
-use Reactor::Conformance::Suite;
+use Reactor::Conformance::Suite::Suite;
 
 use super::Unsupported;
 

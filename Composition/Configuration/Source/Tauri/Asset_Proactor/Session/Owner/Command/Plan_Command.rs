@@ -118,7 +118,7 @@ impl super::super::Struct {
 
 use std::path::PathBuf;
 
-use ::Reactor::Actor::Outbox;
+use ::Reactor::Actor::Outbox::Outbox;
 use tokio::sync::oneshot;
 
 use crate::Tauri::{

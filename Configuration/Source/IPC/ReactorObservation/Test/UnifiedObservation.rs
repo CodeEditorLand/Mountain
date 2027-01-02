@@ -54,7 +54,7 @@ async fn SimulateNative(Command: &str) {
 async fn SimulateFallback(
 	Command: &str,
 
-	Decision: Reactor::Coverage::Decision,
+	Decision: Reactor::Coverage::Decision::Decision,
 
 	Succeeded: bool,
 ) {
@@ -120,9 +120,9 @@ async fn NativeOnlyCommandRecordedOnce() {
 	let Attributes =
 		Record::SpanAttributes(Command).expect("native attributes retained");
 
-	assert_eq!(Attributes.route, Reactor::Routing::Route::Native);
+	assert_eq!(Attributes.route, Reactor::Routing::Route::Route::Native);
 
-	assert_eq!(Attributes.result, Reactor::Routing::ResultKind::Delivered);
+	assert_eq!(Attributes.result, Reactor::Routing::ResultKind::ResultKind::Delivered);
 
 	assert!(!Attributes.notification);
 
@@ -136,10 +136,10 @@ async fn NativeOnlyCommandRecordedOnce() {
 #[cfg(feature = "ReactorCoverage")]
 #[tokio::test]
 async fn FallbackDiscardRecordedOnceWithFallbackRoute() {
-	use Reactor::{
-		Coverage::Decision,
-		Routing::{Fidelity, ResultKind, Route},
-	};
+	use Reactor::Coverage::Decision::Decision;
+	use Reactor::Routing::Fidelity::Fidelity;
+	use Reactor::Routing::ResultKind::ResultKind;
+	use Reactor::Routing::Route::Route;
 
 	let _Guard = Serial();
 
@@ -196,10 +196,10 @@ async fn FallbackDiscardRecordedOnceWithFallbackRoute() {
 #[cfg(feature = "ReactorCoverage")]
 #[tokio::test]
 async fn FallbackAliasFailureRecordedOnce() {
-	use Reactor::{
-		Coverage::Decision,
-		Routing::{Fidelity, ResultKind, Route},
-	};
+	use Reactor::Coverage::Decision::Decision;
+	use Reactor::Routing::Fidelity::Fidelity;
+	use Reactor::Routing::ResultKind::ResultKind;
+	use Reactor::Routing::Route::Route;
 
 	let _Guard = Serial();
 
@@ -254,10 +254,10 @@ async fn FallbackAliasFailureRecordedOnce() {
 #[cfg(feature = "ReactorCoverage")]
 #[tokio::test]
 async fn UnavailableGapRecordedOnce() {
-	use Reactor::{
-		Coverage::Decision,
-		Routing::{Fidelity, ResultKind, Route},
-	};
+	use Reactor::Coverage::Decision::Decision;
+	use Reactor::Routing::Fidelity::Fidelity;
+	use Reactor::Routing::ResultKind::ResultKind;
+	use Reactor::Routing::Route::Route;
 
 	let _Guard = Serial();
 
@@ -342,7 +342,7 @@ async fn ConcurrentCallsAreRecordedOnce() {
 							if Fallback {
 								Record::Fallback(
 									&OwnedCommand,
-									Reactor::Coverage::Decision::DiscardAck,
+									Reactor::Coverage::Decision::Decision::DiscardAck,
 									false,
 									true,
 								);

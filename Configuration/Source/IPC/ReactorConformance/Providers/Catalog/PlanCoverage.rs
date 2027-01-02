@@ -79,10 +79,9 @@ pub fn Fn(Endpoint: &str, Family: &str) -> Conformance_Check {
 	})
 }
 
-use Reactor::{
-	Conformance::Check as Conformance_Check,
-	Routing::{Policy, Route as RoutingRoute},
-};
+use Reactor::Conformance::Check::Check as Conformance_Check;
+use Reactor::Routing::Policy::Policy;
+use Reactor::Routing::Route::Route as RoutingRoute;
 
 use crate::{
 	Environment::Language::ReactorProviders::Providers::Catalog::Catalog,

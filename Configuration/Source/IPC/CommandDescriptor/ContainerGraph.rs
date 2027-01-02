@@ -122,7 +122,7 @@ pub fn Context_Label(
 }
 
 /// The Contract label of one authored routing contract.
-pub fn Contract_Label(Contract: &Reactor::Routing::Contract) -> String {
+pub fn Contract_Label(Contract: &Reactor::Routing::Contract::Contract) -> String {
 	format!(
 		"kind={:?};ordered={};cancellable={};mutating={};idempotent={}",
 		Contract.kind,

@@ -22,7 +22,7 @@
 //!   least the entries it seeded so an unrelated concurrent writer cannot make
 //!   it flaky; exact removed counts are verified on the local handle.
 
-use Reactor::Conformance::Suite;
+use Reactor::Conformance::Suite::Suite;
 
 use super::Unsupported;
 

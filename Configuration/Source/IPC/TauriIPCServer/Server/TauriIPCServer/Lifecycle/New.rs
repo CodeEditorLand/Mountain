@@ -8,7 +8,7 @@ impl ServerTauriIPCServer {
 		dev_log!("ipc", "[TauriIPCServer] Initializing Mountain IPC Server");
 
 		let message_queue =
-			Arc::new(Mutex::new(Reactor::Ring::new(MaxQueuedMessages::Const)));
+			Arc::new(Mutex::new(Reactor::Ring::Ring::new(MaxQueuedMessages::Const)));
 
 		Self {
 			app_handle,

@@ -757,7 +757,7 @@ pub mod Degradation {
 	};
 
 	use ::Hosted::Execution::BestEffort::{Metrics::Metrics, Outcome::Outcome};
-	use ::Reactor::Ring;
+	use ::Reactor::Ring::Ring;
 
 	/// Maximum gap entries retained by the bounded ring.
 	pub const GAP_CAPACITY: usize = 64;

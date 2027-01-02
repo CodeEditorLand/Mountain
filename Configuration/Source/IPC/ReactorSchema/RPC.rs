@@ -30,7 +30,9 @@
 //! - The side of a `DISPATCH` or `GAPS` row is inferred from its shape prefix
 //!   because those generated row structs carry no `Side` field.
 
-use Reactor::Schema::{Descriptor, Mechanism, Plane};
+use Reactor::Schema::Descriptor::Descriptor;
+use Reactor::Schema::Mechanism::Mechanism;
+use Reactor::Schema::Plane::Plane;
 
 use super::{
 	Merge::{Merge, Unknown_Contract},

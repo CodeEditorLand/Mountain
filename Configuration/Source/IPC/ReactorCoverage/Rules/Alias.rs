@@ -13,7 +13,9 @@
 //! - The rule classifies as `Alias(prefix)`; `Dispatch::Alias` decides whether
 //!   the target can be delegated or returns a structured error.
 
-use Reactor::Coverage::{Confidence, Decision, Rule};
+use Reactor::Coverage::Confidence::Confidence;
+use Reactor::Coverage::Decision::Decision;
+use Reactor::Coverage::Rule::Rule;
 
 /// Build the alias rules from the Common Route::Alias table.
 pub fn Fn() -> Vec<Rule> {

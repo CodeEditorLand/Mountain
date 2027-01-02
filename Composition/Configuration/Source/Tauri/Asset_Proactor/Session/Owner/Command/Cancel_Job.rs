@@ -82,7 +82,8 @@ impl super::super::Struct {
 	}
 }
 
-use ::Reactor::{Actor::Outbox, RequestKey};
+use ::Reactor::Actor::Outbox::Outbox;
+use ::Reactor::RequestSlab::RequestKey;
 use tokio::sync::oneshot;
 
 use crate::Tauri::Asset_Proactor::{

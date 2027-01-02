@@ -3,7 +3,8 @@
 #[test]
 fn Fn() {
 	super::Support::Run(async {
-		use Reactor::Capability::{Capability, Route};
+		use Reactor::Capability::Capability::Capability;
+		use Reactor::Capability::Route::Route;
 		use serde_json::{Value, json};
 		use Store::Foundation::Vocabulary::IPC as Wire;
 
@@ -1254,7 +1255,7 @@ fn Fn() {
 
 			assert_eq!(
 				Descriptor.fallback,
-				Reactor::Capability::Fallback::Legacy
+				Reactor::Capability::Fallback::Fallback::Legacy
 			);
 		}
 

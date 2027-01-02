@@ -38,14 +38,12 @@
 //!   rule as `Reverse` transport rows).
 //! - Declared metadata is not behavioural proof.
 
-use Reactor::Schema::{
-	Descriptor,
-	Mechanism,
-	Param,
-	Plane,
-	ReturnKind,
-	Signature,
-};
+use Reactor::Schema::Descriptor::Descriptor;
+use Reactor::Schema::Mechanism::Mechanism;
+use Reactor::Schema::Param::Param;
+use Reactor::Schema::Plane::Plane;
+use Reactor::Schema::ReturnKind::ReturnKind;
+use Reactor::Schema::Signature::Signature;
 
 use super::Merge::Merge;
 

@@ -243,7 +243,8 @@ use std::sync::{
 	atomic::{AtomicUsize, Ordering},
 };
 
-use Reactor::{Capability::Fallback, Conformance::Check as Conformance_Check};
+use Reactor::Capability::Fallback::Fallback;
+use Reactor::Conformance::Check::Check as Conformance_Check;
 use serde_json::json;
 
 use crate::{

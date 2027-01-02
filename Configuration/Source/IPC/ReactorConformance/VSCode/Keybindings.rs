@@ -29,7 +29,8 @@
 //!   only re-registers the same command from the same source, where both agree.
 //! - Each check uses a fresh `KeybindingState::default()`.
 
-use Reactor::Conformance::{Check, Suite};
+use Reactor::Conformance::Check::Check;
+use Reactor::Conformance::Suite::Suite;
 
 /// Builds the `VSCode::Keybindings` behavioural suite.
 pub fn Fn() -> Suite {

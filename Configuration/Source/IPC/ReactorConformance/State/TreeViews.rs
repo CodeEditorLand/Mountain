@@ -14,7 +14,7 @@
 //! - Each check uses a fresh `TreeViews::default()` handle and check-specific
 //!   view identifiers, so no state is shared between checks.
 
-use Reactor::Conformance::Suite;
+use Reactor::Conformance::Suite::Suite;
 
 use super::Unsupported;
 

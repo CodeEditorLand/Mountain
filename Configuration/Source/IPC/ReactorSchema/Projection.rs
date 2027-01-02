@@ -28,10 +28,10 @@
 //!   certificate with no persisted copy to drift.
 
 use Common::Notice::SurfaceDescriptor;
-use Reactor::{
-	Routing::Contract,
-	Schema::{Descriptor, Mechanism, Plane},
-};
+use Reactor::Routing::Contract::Contract;
+use Reactor::Schema::Descriptor::Descriptor;
+use Reactor::Schema::Mechanism::Mechanism;
+use Reactor::Schema::Plane::Plane;
 
 use super::{
 	Merge::Unknown_Contract,

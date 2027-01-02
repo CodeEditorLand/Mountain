@@ -42,10 +42,9 @@ use std::{
 	time::Duration,
 };
 
-use ::Reactor::{
-	Actor::{ReactorHandle, spawn},
-	Latest,
-};
+use ::Reactor::Actor::ReactorHandle::ReactorHandle;
+use ::Reactor::Actor::Spawn::spawn;
+use ::Reactor::Latest::Latest;
 use tokio::sync::{OnceCell, oneshot};
 
 use super::{

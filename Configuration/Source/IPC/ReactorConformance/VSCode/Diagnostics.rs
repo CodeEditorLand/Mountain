@@ -27,7 +27,8 @@
 //! - Each check uses a fresh `DiagnosticsState::default()`; no state leaks
 //!   between checks.
 
-use Reactor::Conformance::{Check, Suite};
+use Reactor::Conformance::Check::Check;
+use Reactor::Conformance::Suite::Suite;
 
 /// Builds the `VSCode::Diagnostics` behavioural suite.
 pub fn Fn() -> Suite {

@@ -16,9 +16,8 @@ impl ProactorTrait for super::Struct {
 	}
 }
 
-use ::Reactor::{
-	Actor::{Outbox, Proactor as ProactorTrait},
-	Completion,
-};
+use ::Reactor::Actor::Outbox::Outbox;
+use ::Reactor::Actor::Proactor::Proactor as ProactorTrait;
+use ::Reactor::Operation::Completion::Completion;
 
 use crate::Tauri::Asset_Proactor::Session::Task_Result::Enum as Task_Result;

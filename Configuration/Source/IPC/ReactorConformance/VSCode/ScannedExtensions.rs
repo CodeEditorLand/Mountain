@@ -33,7 +33,8 @@
 //! - Each check uses a fresh `ScannedExtensions::default()` and synthetic
 //!   extension identifiers, so no state leaks between checks.
 
-use Reactor::Conformance::{Check, Suite};
+use Reactor::Conformance::Check::Check;
+use Reactor::Conformance::Suite::Suite;
 
 /// Builds the `VSCode::ScannedExtensions` behavioural suite.
 pub fn Fn() -> Suite {

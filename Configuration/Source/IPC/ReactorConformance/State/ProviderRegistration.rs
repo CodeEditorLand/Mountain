@@ -21,7 +21,7 @@
 //!   fields; `MatchesSelector` behaviour beyond language selection is not
 //!   re-tested here.
 
-use Reactor::Conformance::Suite;
+use Reactor::Conformance::Suite::Suite;
 
 use super::Unsupported;
 

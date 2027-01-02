@@ -18,7 +18,7 @@
 //!   descriptors and their compiled provenance; `Catalog` owns ordering and
 //!   lookup.
 
-use Reactor::Routing::Candidate;
+use Reactor::Routing::Candidate::Candidate;
 
 /// One merged endpoint row of the parity catalog.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -34,7 +34,7 @@ pub struct Entry {
 	pub sources: super::Source::Source,
 
 	/// Observable contract; descriptor contracts win over conservative ones.
-	pub contract: Reactor::Routing::Contract,
+	pub contract: Reactor::Routing::Contract::Contract,
 
 	/// Candidate routes in priority order, deduplicated by
 	/// `(route, implementation, capability)`.

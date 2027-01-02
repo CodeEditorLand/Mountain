@@ -355,7 +355,7 @@ mod WorkspaceFolders;
 
 mod WorkspaceTrust;
 
-use Reactor::Conformance::Suite;
+use Reactor::Conformance::Suite::Suite;
 
 /// Builds the twenty-four VS Code-derived parity suites in fixed report order.
 pub fn Suites() -> Vec<Suite> {

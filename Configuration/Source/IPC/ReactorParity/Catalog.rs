@@ -57,20 +57,16 @@
 
 use std::sync::OnceLock;
 
-use Reactor::{
-	Capability::CapabilitySet,
-	Routing::{
-		Candidate,
-		Contract,
-		Decision,
-		Endpoint,
-		Fidelity,
-		Kind,
-		Plan,
-		Policy,
-		Route,
-	},
-};
+use Reactor::Capability::CapabilitySet::CapabilitySet;
+use Reactor::Routing::Candidate::Candidate;
+use Reactor::Routing::Contract::Contract;
+use Reactor::Routing::Decision::Decision;
+use Reactor::Routing::Endpoint::Endpoint;
+use Reactor::Routing::Fidelity::Fidelity;
+use Reactor::Routing::Kind::Kind;
+use Reactor::Routing::Plan::Plan;
+use Reactor::Routing::Policy::Policy;
+use Reactor::Routing::Route::Route;
 
 use super::{Entry::Entry, Source::Source, Summary::Summary};
 

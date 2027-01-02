@@ -38,7 +38,7 @@ pub enum Enum {
 
 use std::path::PathBuf;
 
-use ::Reactor::Completion;
+use ::Reactor::Operation::Completion::Completion;
 use tokio::sync::oneshot;
 
 use crate::Tauri::{

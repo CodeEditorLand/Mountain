@@ -14,7 +14,7 @@
 //! - The retention check intentionally inserts `MaxRetainedExecutions + 2`
 //!   finished executions to observe the oldest-ended eviction boundary.
 
-use Reactor::Conformance::Suite;
+use Reactor::Conformance::Suite::Suite;
 
 use super::Unsupported;
 

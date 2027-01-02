@@ -20,7 +20,7 @@ fn Fn() {
 	use std::str::FromStr;
 
 	use Common::IPC::Channel::Enum as Channel;
-	use Reactor::Routing::Contract;
+	use Reactor::Routing::Contract::Contract;
 
 	use crate::IPC::CommandDescriptor::{
 		All::Domain as All,
@@ -81,7 +81,7 @@ fn Fn() {
 
 		assert_eq!(
 			Descriptor.capability,
-			Reactor::Capability::Capability::new(Source.capability)
+			Reactor::Capability::Capability::Capability::new(Source.capability)
 		);
 
 		// Derived wire and lane agree with the canonical channel table.
@@ -123,7 +123,7 @@ fn Fn() {
 
 		assert_eq!(Descriptor.feature_gate, Some("ReactorDomainCommands"));
 
-		assert_eq!(Descriptor.fallback, Reactor::Capability::Fallback::Legacy);
+		assert_eq!(Descriptor.fallback, Reactor::Capability::Fallback::Fallback::Legacy);
 
 		// The capability id is the wire with `:` spelled as `.`, i.e.
 		// `<namespace>.<verb>`; both the canonical policy and the direct

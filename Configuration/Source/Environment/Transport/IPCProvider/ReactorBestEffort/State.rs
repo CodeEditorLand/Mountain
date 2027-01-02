@@ -13,7 +13,7 @@
 //!
 //! - Internal state only; all access is serialized by the proactor's mutex.
 
-use ::Reactor::Ring;
+use ::Reactor::Ring::Ring;
 
 use super::{Configuration, Gap, GapKind, Lane::Lane};
 

@@ -468,10 +468,10 @@ mod Test {
 
 	/// Per-method statistics from a ledger report, or zeroed defaults.
 	fn Stats(
-		report: &Reactor::Routing::ObservationReport,
+		report: &Reactor::Routing::ObservationReport::ObservationReport,
 
 		method: &str,
-	) -> Reactor::Routing::EndpointStats {
+	) -> Reactor::Routing::EndpointStats::EndpointStats {
 		report
 			.endpoints
 			.iter()

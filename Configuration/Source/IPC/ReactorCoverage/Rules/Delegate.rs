@@ -25,7 +25,9 @@
 //!   `Model`, `TreeView`, `NativeHost`, `OutputChannel`, `Encryption`) are not
 //!   delegated by this table.
 
-use Reactor::Coverage::{Confidence, Decision, Rule};
+use Reactor::Coverage::Confidence::Confidence;
+use Reactor::Coverage::Decision::Decision;
+use Reactor::Coverage::Rule::Rule;
 
 use crate::IPC::ReactorCoverage::{Protocol, Shape};
 

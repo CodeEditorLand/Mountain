@@ -2,7 +2,8 @@
 
 #[test]
 fn Fn() {
-	use Reactor::Capability::{Capability, Route};
+	use Reactor::Capability::Capability::Capability;
+	use Reactor::Capability::Route::Route;
 
 	use super::super::Plan as CommandPlan;
 	use crate::IPC::CommandDescriptor::All::Domain as All;
@@ -44,7 +45,7 @@ fn Fn() {
 
 		assert_eq!(Requirement.fallback, Descriptor.fallback);
 
-		assert_eq!(Descriptor.fallback, Reactor::Capability::Fallback::Legacy);
+		assert_eq!(Descriptor.fallback, Reactor::Capability::Fallback::Fallback::Legacy);
 
 		assert!(Available.contains(Descriptor.capability));
 

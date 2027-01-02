@@ -18,7 +18,8 @@
 //!
 //! - Snapshots are in-process copies; they never reset or mutate the ledgers.
 
-use Reactor::{Coverage::GapEntry, Routing::ObservationReport};
+use Reactor::Coverage::GapEntry::GapEntry;
+use Reactor::Routing::ObservationReport::ObservationReport;
 
 /// Typed body of one inbound RPC diagnostics snapshot row.
 #[derive(Clone, Debug, PartialEq, Eq)]

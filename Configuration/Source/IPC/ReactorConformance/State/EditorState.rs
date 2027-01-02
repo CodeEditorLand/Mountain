@@ -20,7 +20,7 @@
 //! - Higher-level editor effects that compose these registries are covered by
 //!   their own suites, not here.
 
-use Reactor::Conformance::Suite;
+use Reactor::Conformance::Suite::Suite;
 
 use super::Unsupported;
 

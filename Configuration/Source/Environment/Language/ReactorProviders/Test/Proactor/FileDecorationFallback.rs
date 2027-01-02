@@ -80,7 +80,7 @@ use std::sync::{
 };
 
 use Common::LanguageFeature::DTO::ProviderType;
-use Reactor::Capability::Fallback;
+use Reactor::Capability::Fallback::Fallback;
 use serde_json::json;
 
 use crate::Environment::Language::ReactorProviders::{

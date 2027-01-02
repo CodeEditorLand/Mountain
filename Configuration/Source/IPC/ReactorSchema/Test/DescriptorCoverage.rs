@@ -15,10 +15,11 @@
 //!
 //! - Synthesized metadata only; no command handler is invoked.
 
-use Reactor::{
-	Routing::Contract,
-	Schema::{Mechanism, Plane, ReturnKind, Signature},
-};
+use Reactor::Routing::Contract::Contract;
+use Reactor::Schema::Mechanism::Mechanism;
+use Reactor::Schema::Plane::Plane;
+use Reactor::Schema::ReturnKind::ReturnKind;
+use Reactor::Schema::Signature::Signature;
 
 use crate::IPC::CommandDescriptor::All::File as All;
 use super::{

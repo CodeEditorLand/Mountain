@@ -25,7 +25,7 @@
 //!
 //! - No handler is executed and no production decoder is invoked.
 
-use Reactor::Codec::Shape;
+use Reactor::Codec::Shape::Shape;
 use serde_json::{Map, Value, json};
 
 use crate::IPC::{

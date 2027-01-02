@@ -239,7 +239,7 @@ impl super::super::Struct {
 
 use std::{collections::VecDeque, path::PathBuf};
 
-use ::Reactor::Actor::Outbox;
+use ::Reactor::Actor::Outbox::Outbox;
 
 use crate::Tauri::{
 	Asset_Plan::Plan,

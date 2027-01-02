@@ -26,7 +26,8 @@
 
 use std::sync::OnceLock;
 
-use ::Reactor::Actor::{ReactorHandle, spawn};
+use ::Reactor::Actor::ReactorHandle::ReactorHandle;
+use ::Reactor::Actor::Spawn::spawn;
 use tokio::sync::oneshot;
 
 use super::{

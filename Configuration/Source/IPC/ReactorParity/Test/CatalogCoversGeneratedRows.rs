@@ -1,6 +1,9 @@
 //! # LibraryMountain::IPC::ReactorParity::Test::CatalogCoversGeneratedRows: every generated row is a catalog endpoint with its provenance
 
-use Reactor::Routing::{Contract, Fidelity, Kind, Route};
+use Reactor::Routing::Contract::Contract;
+use Reactor::Routing::Fidelity::Fidelity;
+use Reactor::Routing::Kind::Kind;
+use Reactor::Routing::Route::Route;
 
 use super::{
 	super::{Cases, Catalog::Catalog, Source::Source},

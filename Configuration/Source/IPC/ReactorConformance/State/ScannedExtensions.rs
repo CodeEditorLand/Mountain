@@ -18,7 +18,7 @@
 //! - Each check uses a fresh `ScannedExtensions` handle and check-specific
 //!   identifiers; no process-global table is shared.
 
-use Reactor::Conformance::Suite;
+use Reactor::Conformance::Suite::Suite;
 
 use super::Unsupported;
 

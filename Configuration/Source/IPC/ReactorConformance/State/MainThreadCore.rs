@@ -18,7 +18,7 @@
 //! - The detached bridge is covered for insert, append, update-entry and
 //!   remove; the remaining detached variants share the same enqueue path.
 
-use Reactor::Conformance::Suite;
+use Reactor::Conformance::Suite::Suite;
 
 use super::Unsupported;
 

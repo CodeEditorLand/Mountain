@@ -22,7 +22,9 @@
 //! - Swallow `Discard` rows are explicit provider policy and apply regardless
 //!   of the notification heuristic.
 
-use Reactor::Coverage::{Decision, Flags, Rule};
+use Reactor::Coverage::Decision::Decision;
+use Reactor::Coverage::Flags::Flags;
+use Reactor::Coverage::Rule::Rule;
 
 /// Build the explicit discard rules.
 pub fn Fn() -> Vec<Rule> {

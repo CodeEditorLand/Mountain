@@ -17,7 +17,8 @@
 //! - The summary is a snapshot of declared routes and availability, not of
 //!   runtime observations.
 
-use Reactor::Routing::{PlanReport, Policy};
+use Reactor::Routing::PlanReport::PlanReport;
+use Reactor::Routing::Policy::Policy;
 
 use super::{Catalog::Catalog, Source::Source};
 

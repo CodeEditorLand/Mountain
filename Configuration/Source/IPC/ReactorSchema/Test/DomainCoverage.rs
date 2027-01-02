@@ -27,10 +27,11 @@
 
 #[cfg(feature = "ReactorDomainCommands")]
 #[cfg(feature = "ReactorDomainCommands")]
-use Reactor::{
-	Routing::Kind,
-	Schema::{Mechanism, Plane, ReturnKind, Signature},
-};
+use Reactor::Routing::Kind::Kind;
+use Reactor::Schema::Mechanism::Mechanism;
+use Reactor::Schema::Plane::Plane;
+use Reactor::Schema::ReturnKind::ReturnKind;
+use Reactor::Schema::Signature::Signature;
 
 #[cfg(feature = "ReactorDomainCommands")]
 use crate::IPC::CommandDescriptor::All::Domain as All;
@@ -197,7 +198,8 @@ fn Every_Live_Row_Is_Mapped() {
 #[cfg(feature = "ReactorDomainCommands")]
 #[test]
 fn Existing_IDs_Are_Not_Overwritten() {
-	use Reactor::{Routing::Contract, Schema::Descriptor};
+	use Reactor::Routing::Contract::Contract;
+	use Reactor::Schema::Descriptor::Descriptor;
 
 	let Rows = All::Fn();
 
@@ -242,7 +244,7 @@ fn Existing_IDs_Are_Not_Overwritten() {
 #[cfg(not(feature = "ReactorDomainCommands"))]
 #[test]
 fn Domain_Descriptors_Are_Absent_Without_Feature() {
-	use Reactor::Schema::Mechanism;
+	use Reactor::Schema::Mechanism::Mechanism;
 
 	use super::{super::Canonical::Canonical, Support};
 

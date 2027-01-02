@@ -12,7 +12,8 @@ fn Fn() {
 	super::Support::Run(async {
 		use serde_json::json;
 		use tokio::sync::{mpsc, oneshot};
-		use Reactor::Actor::{ProactorHandle, spawn_proactor};
+		use Reactor::Actor::ProactorHandle::ProactorHandle;
+		use Reactor::Actor::Spawn_Proactor::spawn_proactor;
 
 		use super::super::Proactor::{Completion, Event, Struct as Proactor};
 

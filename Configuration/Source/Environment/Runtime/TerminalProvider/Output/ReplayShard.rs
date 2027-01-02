@@ -8,10 +8,9 @@
 //! shard command instead of under a shared map lock.
 
 use bbtree::unsync::BBTreeMap;
-use ::Reactor::{
-	Actor::{Outbox, Reactor as ReactorActor},
-	ByteRing,
-};
+use ::Reactor::Actor::Outbox::Outbox;
+use ::Reactor::Actor::Reactor::Reactor as ReactorActor;
+use ::Reactor::ByteRing::ByteRing;
 use tokio::sync::oneshot;
 
 /// Per-terminal replay state owned by a shard.

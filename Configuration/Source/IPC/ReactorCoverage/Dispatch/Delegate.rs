@@ -23,7 +23,8 @@
 //!   `Dispatch::Notification`); requests never silently return `null`.
 
 use serde_json::Value;
-use Reactor::Coverage::{Decision, Flags};
+use Reactor::Coverage::Decision::Decision;
+use Reactor::Coverage::Flags::Flags;
 
 use crate::IPC::ReactorCoverage::Gap;
 

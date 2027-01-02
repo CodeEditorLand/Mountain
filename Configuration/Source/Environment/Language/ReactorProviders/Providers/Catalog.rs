@@ -76,16 +76,18 @@ use std::sync::OnceLock;
 
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 use Common::LanguageFeature::DTO::ProviderType;
-use Reactor::{
-	Capability::{
-		Capability,
-		CapabilitySet,
-		Fallback,
-		Plan as CapabilityPlan,
-		Requirement,
-	},
-	Routing::{Candidate, Contract, Endpoint, Fidelity, Plan, Policy, Route},
-};
+use Reactor::Capability::Capability::Capability;
+use Reactor::Capability::CapabilitySet::CapabilitySet;
+use Reactor::Capability::Fallback::Fallback;
+use Reactor::Capability::Plan::Plan as CapabilityPlan;
+use Reactor::Capability::Requirement::Requirement;
+use Reactor::Routing::Candidate::Candidate;
+use Reactor::Routing::Contract::Contract;
+use Reactor::Routing::Endpoint::Endpoint;
+use Reactor::Routing::Fidelity::Fidelity;
+use Reactor::Routing::Plan::Plan;
+use Reactor::Routing::Policy::Policy;
+use Reactor::Routing::Route::Route;
 
 use super::{
 	APIDescriptor::APIDescriptor,
@@ -378,7 +380,7 @@ impl Catalog {
 		surface: &str,
 
 		policy: &Policy,
-	) -> Reactor::Routing::Decision {
+	) -> Reactor::Routing::Decision::Decision {
 		self.plan.resolve(surface, &self.available, policy)
 	}
 }

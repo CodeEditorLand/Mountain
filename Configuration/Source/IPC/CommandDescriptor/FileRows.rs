@@ -22,7 +22,7 @@
 //!   the capability naming policy are const-evaluated by `Expand::Valid`; the
 //!   runtime behavior of the named handlers is not proven here.
 
-use Reactor::Routing::Contract;
+use Reactor::Routing::Contract::Contract;
 
 use super::{ArgKind, ArgSource, ArgSpec, Context, Row};
 

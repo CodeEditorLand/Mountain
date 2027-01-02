@@ -12,7 +12,7 @@
 //! - The directory fixture is dedicated to this module so other fixtures cannot
 //!   change its timestamps between the two calls.
 
-use Reactor::Conformance::Check;
+use Reactor::Conformance::Check::Check;
 use serde_json::json;
 
 use super::{super::Runtime::TempDirectory, Compare};

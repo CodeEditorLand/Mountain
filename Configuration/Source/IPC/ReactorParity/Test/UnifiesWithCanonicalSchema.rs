@@ -19,7 +19,7 @@
 //!   builds); a standalone `ReactorParity` build uses the gated table-direct
 //!   fallback and does not compile this test.
 
-use Reactor::Schema::Mechanism;
+use Reactor::Schema::Mechanism::Mechanism;
 
 use crate::IPC::ReactorSchema::{
 	Canonical::Canonical,
@@ -104,7 +104,7 @@ fn Fn() {
 
 			assert_eq!(Entry.candidates[0].capability, Descriptor.capability);
 		} else {
-			assert_eq!(Entry.contract.kind, Reactor::Routing::Kind::Unknown);
+			assert_eq!(Entry.contract.kind, Reactor::Routing::Kind::Kind::Unknown);
 		}
 
 		if Entry.sources.contains(Source::RPCGap) {

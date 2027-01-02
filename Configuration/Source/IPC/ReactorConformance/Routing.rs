@@ -37,7 +37,8 @@
 //! - Capability removal clones the catalog's availability set; it does not
 //!   mutate process-wide state.
 
-use Reactor::Conformance::{Check, Suite};
+use Reactor::Conformance::Check::Check;
+use Reactor::Conformance::Suite::Suite;
 
 /// Builds the structural routing conformance suite.
 pub fn Fn() -> Suite {
@@ -65,7 +66,9 @@ pub fn Fn() -> Suite {
 /// Builds every structural routing check from the live generated tables.
 #[cfg(feature = "ReactorParity")]
 fn Build_Checks() -> Vec<Check> {
-	use Reactor::Routing::{Fidelity, Policy, Route};
+	use Reactor::Routing::Fidelity::Fidelity;
+	use Reactor::Routing::Policy::Policy;
+	use Reactor::Routing::Route::Route;
 
 	use crate::IPC::ReactorParity::{Cases, Catalog::Catalog};
 

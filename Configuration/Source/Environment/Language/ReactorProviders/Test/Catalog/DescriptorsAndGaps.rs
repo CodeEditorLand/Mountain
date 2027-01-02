@@ -261,7 +261,8 @@ fn Fn() {
 }
 
 use Common::LanguageFeature::DTO::ProviderType;
-use Reactor::Routing::{Policy, Route as RoutingRoute};
+use Reactor::Routing::Policy::Policy;
+use Reactor::Routing::Route::Route as RoutingRoute;
 
 use crate::Environment::Language::ReactorProviders::Providers::{
 	Catalog::Catalog,

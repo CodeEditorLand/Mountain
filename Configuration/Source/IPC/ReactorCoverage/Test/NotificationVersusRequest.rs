@@ -15,7 +15,8 @@
 //!
 //! - Heuristic tests only; no network or sidecar is involved.
 
-use Reactor::Coverage::{Decision, Flags};
+use Reactor::Coverage::Decision::Decision;
+use Reactor::Coverage::Flags::Flags;
 
 use crate::IPC::Notification;
 

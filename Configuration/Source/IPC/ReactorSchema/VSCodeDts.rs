@@ -20,7 +20,7 @@
 //! - Members without an overload signature in the typed API rows stay
 //!   signature-less here.
 
-use Reactor::Schema::Descriptor;
+use Reactor::Schema::Descriptor::Descriptor;
 
 use super::{Merge::Merge, Projection::From_SurfaceDescriptor};
 

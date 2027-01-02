@@ -1,6 +1,7 @@
 //! # LibraryMountain::IPC::ReactorParity::Test::UnknownEndpoint: an unlisted method resolves to the UnlistedEndpoint gap
 
-use Reactor::Routing::{Fidelity, Policy};
+use Reactor::Routing::Fidelity::Fidelity;
+use Reactor::Routing::Policy::Policy;
 
 use super::super::{Cases, Catalog::Catalog};
 

@@ -3,7 +3,8 @@
 #[test]
 fn Fn() {
 	super::Support::Run(async {
-		use Reactor::Actor::{Outbox, Proactor};
+		use Reactor::Actor::Outbox::Outbox;
+		use Reactor::Actor::Proactor::Proactor;
 		use serde_json::{Value, json};
 		use tokio::sync::oneshot;
 

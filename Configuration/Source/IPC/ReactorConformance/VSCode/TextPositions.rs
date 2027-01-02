@@ -25,7 +25,8 @@
 //!   `Position` is one-based and subtracts one in `getOffset`, so the expected
 //!   offsets are unchanged.
 
-use Reactor::Conformance::{Check, Suite};
+use Reactor::Conformance::Check::Check;
+use Reactor::Conformance::Suite::Suite;
 
 use crate::VSCode::editor::common::core::text::positionToOffsetImpl::PositionOffsetTransformer::getOffset::{
 	ComputeLineOffsets::Fn as ComputeLineOffsets,

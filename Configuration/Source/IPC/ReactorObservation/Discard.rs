@@ -27,7 +27,9 @@ use std::{
 	sync::{Mutex, MutexGuard, OnceLock},
 };
 
-use Reactor::Coverage::{Decision, GapEntry, GapRing};
+use Reactor::Coverage::Decision::Decision;
+use Reactor::Coverage::GapEntry::GapEntry;
+use Reactor::Coverage::GapRing::GapRing;
 
 /// Maximum distinct explicitly discarded commands retained by the ring.
 pub const CAPACITY: usize = 64;

@@ -33,7 +33,8 @@
 //! - An absent clause is enabled and an unparseable clause is disabled; only
 //!   the upstream expression cases are asserted here.
 
-use Reactor::Conformance::{Check, Suite};
+use Reactor::Conformance::Check::Check;
+use Reactor::Conformance::Suite::Suite;
 
 use serde_json::{Value, json};
 

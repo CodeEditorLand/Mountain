@@ -119,7 +119,7 @@ impl super::super::Struct {
 	}
 }
 
-use ::Reactor::Actor::Outbox;
+use ::Reactor::Actor::Outbox::Outbox;
 
 use crate::Tauri::{
 	Asset_Proactor::{

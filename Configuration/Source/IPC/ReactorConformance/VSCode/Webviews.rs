@@ -50,7 +50,8 @@
 //! - Each check uses a fresh `WebviewState::default()` and its own panel
 //!   handles and registration keys.
 
-use Reactor::Conformance::{Check, Suite};
+use Reactor::Conformance::Check::Check;
+use Reactor::Conformance::Suite::Suite;
 
 /// Builds the `VSCode::Webviews` behavioural suite.
 pub fn Fn() -> Suite {

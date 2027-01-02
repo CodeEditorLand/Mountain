@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Language::ReactorProviders::Proactor::Event: one routed completion
 
 use Common::LanguageFeature::DTO::ProviderType;
-use Reactor::RequestKey;
+use Reactor::RequestSlab::RequestKey;
 
 use super::Outcome::Outcome;
 

@@ -21,10 +21,9 @@
 //! - Manifest metadata only; no reverse dispatch is executed and payload
 //!   shapes/signatures are not parsed.
 
-use Reactor::{
-	Routing::Contract,
-	Schema::{Mechanism, Plane},
-};
+use Reactor::Routing::Contract::Contract;
+use Reactor::Schema::Mechanism::Mechanism;
+use Reactor::Schema::Plane::Plane;
 
 use crate::Generated_Transport_SurfaceDescriptor;
 use super::{

@@ -31,7 +31,8 @@
 //! - The map is declared metadata compiled from the generated tables, not
 //!   behavioural proof.
 
-use Reactor::{Capability::Capability, Routing::Contract};
+use Reactor::Capability::Capability::Capability;
+use Reactor::Routing::Contract::Contract;
 
 /// Bit flags recording which routing fact tables named one canonical id.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]

@@ -34,7 +34,8 @@
 //! - Fixtures live under a unique `Runtime::TempDirectory` removed when the
 //!   suite finishes; cases never depend on the current working directory.
 
-use Reactor::Conformance::{Check, Suite};
+use Reactor::Conformance::Check::Check;
+use Reactor::Conformance::Suite::Suite;
 
 #[cfg(feature = "ReactorCommands")]
 mod Compare;

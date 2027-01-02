@@ -24,7 +24,8 @@
 //!   GetWorkspaceScope}`; `VSCode::WorkspaceGaps` is kept as an excluded
 //!   diagnostics suite whose entries re-emit these real checks' verdicts.
 
-use Reactor::Conformance::{Check, Suite};
+use Reactor::Conformance::Check::Check;
+use Reactor::Conformance::Suite::Suite;
 use serde_json::json;
 use url::Url;
 

@@ -32,7 +32,9 @@
 //! - These rules only classify; `Dispatch::Fallback` returns `None` for
 //!   `Native` so the existing dispatcher logic continues.
 
-use Reactor::Coverage::{Decision, Flags, Rule};
+use Reactor::Coverage::Decision::Decision;
+use Reactor::Coverage::Flags::Flags;
+use Reactor::Coverage::Rule::Rule;
 
 use crate::IPC::ReactorCoverage::Protocol;
 

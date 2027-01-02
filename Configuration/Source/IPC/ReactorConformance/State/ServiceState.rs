@@ -27,7 +27,7 @@
 //!   rather than the full command vocabulary; they share the same
 //!   `Core::Registry::CoreRegistryRowType` handle type.
 
-use Reactor::Conformance::Suite;
+use Reactor::Conformance::Suite::Suite;
 
 use super::Unsupported;
 

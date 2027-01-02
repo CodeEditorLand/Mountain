@@ -161,7 +161,7 @@ use std::sync::{
 	atomic::{AtomicUsize, Ordering},
 };
 
-use Reactor::Capability::Fallback;
+use Reactor::Capability::Fallback::Fallback;
 use serde_json::json;
 
 use crate::Environment::Language::ReactorProviders::Proactor::{

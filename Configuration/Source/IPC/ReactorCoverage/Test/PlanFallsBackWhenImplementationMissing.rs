@@ -18,7 +18,11 @@
 //!
 //! - Pure plan/report checks; no dispatch is executed.
 
-use Reactor::Coverage::{Confidence, CoveragePlan, Decision, Flags, Policy};
+use Reactor::Coverage::Confidence::Confidence;
+use Reactor::Coverage::CoveragePlan::CoveragePlan;
+use Reactor::Coverage::Decision::Decision;
+use Reactor::Coverage::Flags::Flags;
+use Reactor::Coverage::Policy::Policy;
 
 use crate::IPC::ReactorCoverage::{Plan, Rules, Shape};
 

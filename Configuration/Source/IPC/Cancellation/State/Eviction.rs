@@ -225,7 +225,7 @@ pub mod Diagnostics {
 	use std::sync::{Mutex, MutexGuard, OnceLock};
 
 	use ::Hosted::Execution::BestEffort::{Metrics::Metrics, Outcome::Outcome};
-	use ::Reactor::Ring;
+	use ::Reactor::Ring::Ring;
 
 	use super::{Evicted, Report};
 

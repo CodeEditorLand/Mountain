@@ -19,7 +19,8 @@
 //! - These helpers re-read the facts; they never call the collector functions
 //!   they check against.
 
-use Reactor::Schema::{ReturnKind, Signature};
+use Reactor::Schema::ReturnKind::ReturnKind;
+use Reactor::Schema::Signature::Signature;
 
 use super::super::Merge::Unknown_Contract;
 
@@ -271,7 +272,7 @@ pub fn Expected_Events() -> usize {
 		let Earlier = Earlier_Than_Domain();
 
 		for Command in crate::IPC::CommandDescriptor::All::Domain::Fn() {
-			if Command.contract.kind == Reactor::Routing::Kind::Event
+			if Command.contract.kind == Reactor::Routing::Kind::Kind::Event
 				&& !Earlier.contains(Command.wire)
 			{
 				Events += 1;
@@ -287,9 +288,9 @@ pub fn Expected_Events() -> usize {
 pub fn Expected_Capability_Count() -> usize { New_Descriptor_Wires().len() }
 
 /// The conservative unknown contract, restated independently of the builder.
-pub fn Expected_Unknown_Contract() -> Reactor::Routing::Contract {
-	Reactor::Routing::Contract {
-		kind: Reactor::Routing::Kind::Unknown,
+pub fn Expected_Unknown_Contract() -> Reactor::Routing::Contract::Contract {
+	Reactor::Routing::Contract::Contract {
+		kind: Reactor::Routing::Kind::Kind::Unknown,
 
 		ordered: true,
 
@@ -303,7 +304,7 @@ pub fn Expected_Unknown_Contract() -> Reactor::Routing::Contract {
 
 /// Assert the builder's conservative contract equals the independent
 /// expectation.
-pub fn Assert_Unknown_Contract(Contract: Reactor::Routing::Contract) {
+pub fn Assert_Unknown_Contract(Contract: Reactor::Routing::Contract::Contract) {
 	assert_eq!(Contract, Expected_Unknown_Contract());
 
 	assert_eq!(Contract, Unknown_Contract());

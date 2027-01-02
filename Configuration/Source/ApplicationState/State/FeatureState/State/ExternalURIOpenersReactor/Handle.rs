@@ -6,10 +6,9 @@ use std::{
 	sync::Arc,
 };
 
-use ::Reactor::{
-	Actor::{ReactorHandle, spawn},
-	Latest,
-};
+use ::Reactor::Actor::ReactorHandle::ReactorHandle;
+use ::Reactor::Actor::Spawn::spawn;
+use ::Reactor::Latest::Latest;
 
 use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
 

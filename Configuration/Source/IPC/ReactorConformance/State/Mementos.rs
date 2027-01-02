@@ -16,7 +16,7 @@
 //! - Persistence uses a fresh temporary directory per run; the on-disk format
 //!   is the unchanged pretty-printed JSON object keyed by memento key.
 
-use Reactor::Conformance::Suite;
+use Reactor::Conformance::Suite::Suite;
 
 use super::Unsupported;
 

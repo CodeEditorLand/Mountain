@@ -19,7 +19,7 @@ mod Test;
 /// `pop_front` drains oldest-first, and `push_front` restores a failed message
 /// at the front.
 pub(in crate::IPC::TauriIPCServer) type MessageQueue =
-	Reactor::Ring<TauriIPCMessage>;
+	Reactor::Ring::Ring<TauriIPCMessage>;
 
 /// Mountain-side IPC server stored in Tauri app state.
 #[derive(Clone)]

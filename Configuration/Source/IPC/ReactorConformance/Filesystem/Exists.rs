@@ -12,7 +12,7 @@
 //! - I/O-error propagation (permission denied and similar) is not forced
 //!   because it is platform- and privilege-dependent.
 
-use Reactor::Conformance::Check;
+use Reactor::Conformance::Check::Check;
 use serde_json::json;
 
 use super::{super::Runtime::TempDirectory, Compare};

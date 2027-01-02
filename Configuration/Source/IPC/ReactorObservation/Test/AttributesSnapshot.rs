@@ -14,7 +14,8 @@
 //!
 //! - Serialized with the other module tests; uses unique synthetic commands.
 
-use Reactor::Routing::{ResultKind, Route};
+use Reactor::Routing::ResultKind::ResultKind;
+use Reactor::Routing::Route::Route;
 
 use super::Serial;
 use crate::IPC::ReactorObservation::{Record, Snapshot};

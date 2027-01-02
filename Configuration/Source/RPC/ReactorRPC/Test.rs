@@ -58,10 +58,10 @@ use super::{
 
 /// Per-method statistics from a ledger report, or zeroed defaults.
 fn Stats(
-	report: &Reactor::Routing::ObservationReport,
+	report: &Reactor::Routing::ObservationReport::ObservationReport,
 
 	method: &str,
-) -> Reactor::Routing::EndpointStats {
+) -> Reactor::Routing::EndpointStats::EndpointStats {
 	report
 		.endpoints
 		.iter()
@@ -409,7 +409,7 @@ fn UnknownNotificationIsDegradedAndCounted() {
 
 	assert_eq!(entry.reason, "unknown-notification");
 
-	assert_eq!(entry.route, Reactor::Coverage::Decision::DiscardAck);
+	assert_eq!(entry.route, Reactor::Coverage::Decision::Decision::DiscardAck);
 }
 
 #[test]
@@ -523,7 +523,7 @@ fn GeneratedGapNotificationIsAcknowledgedAsGap() {
 
 	assert_eq!(entry.reason, "generated-gap");
 
-	assert_eq!(entry.route, Reactor::Coverage::Decision::Unavailable);
+	assert_eq!(entry.route, Reactor::Coverage::Decision::Decision::Unavailable);
 }
 
 #[test]

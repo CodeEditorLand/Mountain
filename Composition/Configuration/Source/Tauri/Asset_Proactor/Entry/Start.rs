@@ -126,7 +126,10 @@ use std::{
 };
 
 use bbtree::unsync::BBTreeMap;
-use ::Reactor::{Actor::spawn, Latest, Ring, spawn_operations};
+use ::Reactor::Actor::Spawn::spawn;
+use ::Reactor::Latest::Latest;
+use ::Reactor::Ring::Ring;
+use ::Reactor::Operation::Spawn_Operations::spawn_operations;
 
 use crate::Tauri::Asset_Proactor::{
 	Handle::{Inner::Struct as Handle_Inner, Struct as Handle},

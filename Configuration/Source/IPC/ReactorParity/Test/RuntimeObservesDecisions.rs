@@ -1,6 +1,7 @@
 //! # LibraryMountain::IPC::ReactorParity::Test::RuntimeObservesDecisions: health, fidelity and bounded observations
 
-use Reactor::{Coverage::Decision, Routing::Fidelity};
+use Reactor::Coverage::Decision::Decision;
+use Reactor::Routing::Fidelity::Fidelity;
 
 use super::super::Runtime;
 

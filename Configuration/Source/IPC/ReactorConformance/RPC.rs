@@ -33,7 +33,7 @@
 //!   shared cumulative totals are only checked with monotonic bounds because
 //!   several suites may run concurrently in one process.
 
-use Reactor::Conformance::Suite;
+use Reactor::Conformance::Suite::Suite;
 
 /// Builds the `RPC` behavioural suite.
 pub fn Fn() -> Suite {
@@ -52,10 +52,10 @@ pub fn Fn() -> Suite {
 mod Active {
 	use std::sync::atomic::{AtomicU64, Ordering};
 
-	use Reactor::{
-		Conformance::Suite,
-		Routing::{EndpointStats, Fidelity, ObservationReport},
-	};
+	use Reactor::Conformance::Suite::Suite;
+	use Reactor::Routing::EndpointStats::EndpointStats;
+	use Reactor::Routing::Fidelity::Fidelity;
+	use Reactor::Routing::ObservationReport::ObservationReport;
 	use serde_json::{Value, json};
 	use tonic::{Code, Response, Status};
 	use Vine::Generated::{Empty, GenericResponse, RPCError};
@@ -450,7 +450,7 @@ mod Active {
 
 						assert_eq!(
 							Entry.route,
-							Reactor::Coverage::Decision::Unavailable
+							Reactor::Coverage::Decision::Decision::Unavailable
 						);
 
 						assert_eq!(Entry.count, 1);
@@ -577,7 +577,7 @@ mod Active {
 
 						assert_eq!(
 							Entry.route,
-							Reactor::Coverage::Decision::Unavailable
+							Reactor::Coverage::Decision::Decision::Unavailable
 						);
 
 						// Existing -32000 error frames are preserved exactly
@@ -910,7 +910,7 @@ mod Active {
 
 						assert_eq!(
 							Entry.route,
-							Reactor::Coverage::Decision::DiscardAck
+							Reactor::Coverage::Decision::Decision::DiscardAck
 						);
 
 						assert_eq!(Entry.count, 1);
@@ -1063,7 +1063,7 @@ mod Active {
 
 								assert_eq!(
 									Entry.route,
-									Reactor::Coverage::Decision::Unavailable
+									Reactor::Coverage::Decision::Decision::Unavailable
 								);
 							}
 						}
@@ -1276,7 +1276,7 @@ mod Active {
 
 						assert_eq!(
 							Unknown_Entry.route,
-							Reactor::Coverage::Decision::Unavailable
+							Reactor::Coverage::Decision::Decision::Unavailable
 						);
 
 						let Gap_Entry = Snapshot
@@ -1290,7 +1290,7 @@ mod Active {
 
 						assert_eq!(
 							Gap_Entry.route,
-							Reactor::Coverage::Decision::Unavailable
+							Reactor::Coverage::Decision::Decision::Unavailable
 						);
 
 						// Notification outcomes.
@@ -1492,7 +1492,7 @@ mod Active {
 
 						assert_eq!(
 							Unknown_Entry.route,
-							Reactor::Coverage::Decision::DiscardAck
+							Reactor::Coverage::Decision::Decision::DiscardAck
 						);
 
 						let Gap_Entry = Snapshot
@@ -1508,7 +1508,7 @@ mod Active {
 
 						assert_eq!(
 							Gap_Entry.route,
-							Reactor::Coverage::Decision::Unavailable
+							Reactor::Coverage::Decision::Decision::Unavailable
 						);
 
 						// Snapshotting does not mutate the local registries.

@@ -18,10 +18,9 @@ use std::{
 	time::Duration,
 };
 
-use ::Reactor::{
-	Actor::{Outbox, Reactor},
-	Latest,
-};
+use ::Reactor::Actor::Outbox::Outbox;
+use ::Reactor::Actor::Reactor::Reactor;
+use ::Reactor::Latest::Latest;
 use serde_json::{Value, json};
 use tokio::sync::oneshot;
 

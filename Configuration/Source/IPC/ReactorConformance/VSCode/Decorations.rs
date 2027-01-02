@@ -28,7 +28,8 @@
 //! - Each check uses a fresh `DecorationsState::default()` and its own URIs or
 //!   type keys.
 
-use Reactor::Conformance::{Check, Suite};
+use Reactor::Conformance::Check::Check;
+use Reactor::Conformance::Suite::Suite;
 
 /// Builds the `VSCode::Decorations` behavioural suite.
 pub fn Fn() -> Suite {

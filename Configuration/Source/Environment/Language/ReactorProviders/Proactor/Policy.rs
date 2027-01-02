@@ -2,7 +2,7 @@
 
 use std::time::Duration;
 
-use Reactor::Operation::AttemptPolicy;
+use Reactor::Operation::AttemptPolicy::AttemptPolicy;
 
 use super::{
 	Config::Configuration,

@@ -14,7 +14,8 @@
 //! - Synthetic methods only; canonical methods are covered by the sibling
 //!   suites.
 
-use Reactor::{Codec::Shape, Schema::ReturnKind};
+use Reactor::Codec::Shape::Shape;
+use Reactor::Schema::ReturnKind::ReturnKind;
 use serde_json::{Map, Value, json};
 
 use super::super::{CallCodec, MethodCodec, ParamCodec};

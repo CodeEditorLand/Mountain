@@ -32,7 +32,8 @@ pub fn Fn() -> &'static ProactorHandle<Completion::Struct> {
 
 use std::sync::OnceLock;
 
-use Reactor::Actor::{ProactorHandle, spawn_proactor};
+use Reactor::Actor::ProactorHandle::ProactorHandle;
+use Reactor::Actor::Spawn_Proactor::spawn_proactor;
 
 use super::{
 	super::Proactor::{self, Completion, Event},

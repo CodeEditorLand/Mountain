@@ -12,7 +12,7 @@
 //!
 //! - Internal state only; callers hold the proactor state lock around it.
 
-use ::Reactor::Ring;
+use ::Reactor::Ring::Ring;
 
 use super::Job;
 

@@ -29,10 +29,13 @@
 
 use std::sync::OnceLock;
 
-use Reactor::{
-	Coverage::{Decision, GapRing},
-	Routing::{Fidelity, Ledger, Observation, ResultKind, Route},
-};
+use Reactor::Coverage::Decision::Decision;
+use Reactor::Coverage::GapRing::GapRing;
+use Reactor::Routing::Fidelity::Fidelity;
+use Reactor::Routing::Ledger::Ledger;
+use Reactor::Routing::Observation::Observation;
+use Reactor::Routing::ResultKind::ResultKind;
+use Reactor::Routing::Route::Route;
 
 use super::{
 	Capacity,

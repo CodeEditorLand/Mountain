@@ -51,7 +51,10 @@ pub mod ImplReactor;
 use std::{collections::VecDeque, sync::Arc};
 
 use bbtree::unsync::BBTreeMap;
-use ::Reactor::{Latest, Operations, RequestKey, Ring};
+use ::Reactor::Latest::Latest;
+use ::Reactor::Operation::Operations::Operations;
+use ::Reactor::RequestSlab::RequestKey;
+use ::Reactor::Ring::Ring;
 
 use crate::Tauri::Asset_Proactor::{
 	Outcome::{Job_Record::Struct as Job_Record, Record::Struct as Record},

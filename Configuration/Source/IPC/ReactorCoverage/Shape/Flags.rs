@@ -13,7 +13,7 @@
 //! - Derived only from the method string and the read-only Common/EffectClaims
 //!   tables; arguments are never inspected.
 
-use Reactor::Coverage::Flags;
+use Reactor::Coverage::Flags::Flags;
 use Common::IPC::Channel::Priority::ChannelPriorityEnum as Lane;
 
 /// Build the metadata flags for `command`.

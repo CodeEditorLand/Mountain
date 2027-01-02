@@ -217,7 +217,7 @@ use std::{
 	time::Duration,
 };
 
-use Reactor::Conformance::Check as Conformance_Check;
+use Reactor::Conformance::Check::Check as Conformance_Check;
 use serde_json::Value;
 use tokio::sync::Semaphore;
 

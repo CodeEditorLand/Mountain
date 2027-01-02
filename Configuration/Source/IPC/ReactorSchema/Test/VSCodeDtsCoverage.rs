@@ -15,10 +15,9 @@
 //!
 //! - Duplicate pairs collapse to one descriptor; metadata only.
 
-use Reactor::{
-	Routing::Contract,
-	Schema::{Mechanism, Plane},
-};
+use Reactor::Routing::Contract::Contract;
+use Reactor::Schema::Mechanism::Mechanism;
+use Reactor::Schema::Plane::Plane;
 
 use super::{
 	super::{Canonical::Canonical, Merge::Unknown_Contract},

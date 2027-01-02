@@ -26,7 +26,7 @@
 
 use std::sync::{Mutex, MutexGuard, OnceLock};
 
-use Reactor::Ring;
+use Reactor::Ring::Ring;
 
 use super::SpanAttributes::SpanAttributes;
 

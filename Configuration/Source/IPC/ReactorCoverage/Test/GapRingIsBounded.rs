@@ -18,7 +18,8 @@
 //! - Uses the process-wide ring; assertions on the shared total are monotonic
 //!   so parallel tests cannot make them flaky.
 
-use Reactor::Coverage::{Decision, GapRing};
+use Reactor::Coverage::Decision::Decision;
+use Reactor::Coverage::GapRing::GapRing;
 
 use crate::IPC::ReactorCoverage::{Dispatch, Gap, Plan, Shape};
 

@@ -179,7 +179,8 @@ fn Projection_Refuses_Families_Outside_The_Routing_Plane() {
 	assert_eq!(Member_Name("plain"), "plain");
 }
 
-use Reactor::Schema::{Mechanism, Plane};
+use Reactor::Schema::Mechanism::Mechanism;
+use Reactor::Schema::Plane::Plane;
 use bbtree::unsync::{BBTreeMap, BBTreeSet};
 
 use crate::Generated_Transport_SurfaceDescriptor;

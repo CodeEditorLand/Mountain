@@ -35,7 +35,8 @@
 //!   coarse success/error outcomes, not every metadata field; full wire-shape
 //!   parity belongs to `FileSystem::Differential`.
 
-use Reactor::Conformance::{Check, Suite};
+use Reactor::Conformance::Check::Check;
+use Reactor::Conformance::Suite::Suite;
 use serde_json::json;
 
 use super::Check::{Fn as Verify, Windows_Only};

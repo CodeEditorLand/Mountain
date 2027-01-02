@@ -16,10 +16,13 @@
 //! - Synthetic descriptors only; canonical descriptors are covered under the
 //!   `ReactorSchema` feature by the sibling suite.
 
-use Reactor::{
-	Routing::Contract,
-	Schema::{Descriptor, Mechanism, Plane, ReturnKind, Schema, Signature},
-};
+use Reactor::Routing::Contract::Contract;
+use Reactor::Schema::Descriptor::Descriptor;
+use Reactor::Schema::Mechanism::Mechanism;
+use Reactor::Schema::Plane::Plane;
+use Reactor::Schema::ReturnKind::ReturnKind;
+use Reactor::Schema::Schema::Schema;
+use Reactor::Schema::Signature::Signature;
 use serde_json::json;
 
 use super::{super::Codecs, Support};
@@ -118,7 +121,7 @@ fn From_Schema_Derives_Methods_From_Signatures() {
 
 	assert_eq!(Echo.params[0].name, "text");
 
-	assert_eq!(Echo.params[0].shape, Reactor::Codec::Shape::String);
+	assert_eq!(Echo.params[0].shape, Reactor::Codec::Shape::Shape::String);
 
 	assert!(!Echo.params[0].optional);
 
@@ -126,13 +129,13 @@ fn From_Schema_Derives_Methods_From_Signatures() {
 
 	assert_eq!(Echo.params[1].name, "times");
 
-	assert_eq!(Echo.params[1].shape, Reactor::Codec::Shape::Number);
+	assert_eq!(Echo.params[1].shape, Reactor::Codec::Shape::Shape::Number);
 
 	assert!(Echo.params[1].optional);
 
 	assert!(!Echo.params[1].rest);
 
-	assert_eq!(Echo.returns, Reactor::Codec::Shape::Boolean);
+	assert_eq!(Echo.returns, Reactor::Codec::Shape::Shape::Boolean);
 
 	assert_eq!(Echo.return_kind, ReturnKind::Value);
 
@@ -224,7 +227,7 @@ fn From_Schema_Derives_Methods_From_Signatures() {
 
 	assert!(List.params[0].optional);
 
-	assert_eq!(List.params[0].shape, Reactor::Codec::Shape::String);
+	assert_eq!(List.params[0].shape, Reactor::Codec::Shape::Shape::String);
 
 	assert_eq!(List.params[1].name, "tags");
 
@@ -232,7 +235,7 @@ fn From_Schema_Derives_Methods_From_Signatures() {
 
 	assert_eq!(
 		List.params[1].shape,
-		Reactor::Codec::Shape::Array(Box::new(Reactor::Codec::Shape::String))
+		Reactor::Codec::Shape::Shape::Array(Box::new(Reactor::Codec::Shape::Shape::String))
 	);
 
 	assert_eq!(List.Min_Args(), 0);
@@ -268,14 +271,14 @@ fn From_Schema_Derives_Methods_From_Signatures() {
 
 	assert_eq!(
 		Configure.params[0].shape,
-		Reactor::Codec::Shape::Object(vec![
-			("name".to_string(), Reactor::Codec::Shape::String, false),
-			("retries".to_string(), Reactor::Codec::Shape::Number, true),
+		Reactor::Codec::Shape::Shape::Object(vec![
+			("name".to_string(), Reactor::Codec::Shape::Shape::String, false),
+			("retries".to_string(), Reactor::Codec::Shape::Shape::Number, true),
 			(
 				"nested".to_string(),
-				Reactor::Codec::Shape::Object(vec![(
+				Reactor::Codec::Shape::Shape::Object(vec![(
 					"enabled".to_string(),
-					Reactor::Codec::Shape::Boolean,
+					Reactor::Codec::Shape::Shape::Boolean,
 					false,
 				)]),
 				false,
@@ -285,10 +288,10 @@ fn From_Schema_Derives_Methods_From_Signatures() {
 
 	assert_eq!(
 		Configure.returns,
-		Reactor::Codec::Shape::Thenable(Box::new(
-			Reactor::Codec::Shape::Object(vec![(
+		Reactor::Codec::Shape::Shape::Thenable(Box::new(
+			Reactor::Codec::Shape::Shape::Object(vec![(
 				"ok".to_string(),
-				Reactor::Codec::Shape::Boolean,
+				Reactor::Codec::Shape::Shape::Boolean,
 				false,
 			)])
 		))
@@ -411,7 +414,7 @@ fn From_Schema_Derives_Methods_From_Signatures() {
 
 	assert!(Empty.params.is_empty());
 
-	assert_eq!(Empty.returns, Reactor::Codec::Shape::Unknown);
+	assert_eq!(Empty.returns, Reactor::Codec::Shape::Shape::Unknown);
 
 	assert_eq!(Empty.return_kind, ReturnKind::Unknown);
 

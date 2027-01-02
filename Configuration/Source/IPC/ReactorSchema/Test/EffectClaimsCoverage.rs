@@ -15,7 +15,8 @@
 //!
 //! - The claim `Known` column is routing evidence, not schema metadata.
 
-use Reactor::Schema::{Mechanism, Plane};
+use Reactor::Schema::Mechanism::Mechanism;
+use Reactor::Schema::Plane::Plane;
 
 use super::{
 	super::{Canonical::Canonical, Merge::Unknown_Contract},

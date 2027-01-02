@@ -23,7 +23,8 @@
 //!   events and the `lifecycleState` context key are outside this suite.
 //! - Each check uses a fresh `LifecyclePhase::default()` handle.
 
-use Reactor::Conformance::{Check, Suite};
+use Reactor::Conformance::Check::Check;
+use Reactor::Conformance::Suite::Suite;
 
 /// Builds the `VSCode::LifecyclePhases` behavioural suite.
 pub fn Fn() -> Suite {

@@ -30,7 +30,8 @@
 //!   each entry to the real check in this suite, and is excluded from the
 //!   report.
 
-use Reactor::Conformance::{Check, Suite};
+use Reactor::Conformance::Check::Check;
+use Reactor::Conformance::Suite::Suite;
 use serde_json::{Map, Value, json};
 
 use crate::Environment::{

@@ -21,7 +21,7 @@
 //! - A caller that never awaits a ticket and never drops it keeps a waiter slot
 //!   in the bounded per-flight waiter list until it drops.
 
-use Reactor::RequestKey;
+use Reactor::RequestSlab::RequestKey;
 use tokio::sync::oneshot;
 
 use super::{

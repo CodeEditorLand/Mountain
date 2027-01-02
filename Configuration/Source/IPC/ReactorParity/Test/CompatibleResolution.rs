@@ -1,6 +1,8 @@
 //! # LibraryMountain::IPC::ReactorParity::Test::CompatibleResolution: every catalog endpoint resolves deterministically under Compatible
 
-use Reactor::Routing::{Fidelity, Policy, Route};
+use Reactor::Routing::Fidelity::Fidelity;
+use Reactor::Routing::Policy::Policy;
+use Reactor::Routing::Route::Route;
 
 use super::{
 	super::{Catalog::Catalog, Source::Source},
@@ -193,7 +195,7 @@ fn Fn() {
 
 	// With no capabilities at all, Compatible still serves every non-gap
 	// endpoint through its declared fallback.
-	let Empty = Reactor::Capability::CapabilitySet::new();
+	let Empty = Reactor::Capability::CapabilitySet::CapabilitySet::new();
 
 	let Empty_Report = Catalog.plan().report(&Empty, &Compatible);
 

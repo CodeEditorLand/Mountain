@@ -20,7 +20,9 @@
 //! - Serialized with the other module tests; uses unique synthetic commands.
 
 #[cfg(feature = "ReactorCoverage")]
-use Reactor::Routing::{Fidelity, ResultKind, Route};
+use Reactor::Routing::Fidelity::Fidelity;
+use Reactor::Routing::ResultKind::ResultKind;
+use Reactor::Routing::Route::Route;
 
 use super::Serial;
 use crate::IPC::ReactorObservation::{Invocation, Record, Snapshot};
@@ -160,7 +162,7 @@ fn NativeTokenCarriesNoFallbackAttributes() {
 #[cfg(feature = "ReactorCoverage")]
 #[tokio::test]
 async fn FallbackLabelsMatchRecordedObservation() {
-	use Reactor::Coverage::Decision;
+	use Reactor::Coverage::Decision::Decision;
 
 	let _Guard = Serial();
 

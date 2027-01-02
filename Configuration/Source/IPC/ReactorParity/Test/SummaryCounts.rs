@@ -1,6 +1,6 @@
 //! # LibraryMountain::IPC::ReactorParity::Test::SummaryCounts: runtime parity summary agrees with the live tables and plans
 
-use Reactor::Routing::Policy;
+use Reactor::Routing::Policy::Policy;
 
 use super::{
 	super::{Catalog::Catalog, Source::Source, Summary::Summary},

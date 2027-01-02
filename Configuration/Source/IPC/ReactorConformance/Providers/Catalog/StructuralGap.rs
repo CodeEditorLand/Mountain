@@ -128,7 +128,7 @@ pub fn Fn(Endpoint: &str, Family: &str) -> Conformance_Check {
 	})
 }
 
-use Reactor::Conformance::Check as Conformance_Check;
+use Reactor::Conformance::Check::Check as Conformance_Check;
 
 use crate::{
 	Environment::Language::ReactorProviders::Providers::{

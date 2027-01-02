@@ -15,7 +15,7 @@
 //!   acquired lock is released before the check ends.
 //! - Timing bounds are generous (one second) to avoid flakiness on slow CI.
 
-use Reactor::Conformance::Suite;
+use Reactor::Conformance::Suite::Suite;
 
 use super::Unsupported;
 

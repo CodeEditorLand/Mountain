@@ -30,7 +30,8 @@
 //!   built in const code without allocation); `Valid` rejects any drift from
 //!   the naming policy at compile time.
 
-use Reactor::Capability::{Capability, Fallback};
+use Reactor::Capability::Capability::Capability;
+use Reactor::Capability::Fallback::Fallback;
 
 use crate::IPC::ReactorDescriptor::Validate;
 use super::{ArgSpec, CancelPolicy, CommandDescriptor, Lane, ResultKind, Row};

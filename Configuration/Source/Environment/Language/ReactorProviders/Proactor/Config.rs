@@ -2,7 +2,7 @@
 
 use std::time::Duration;
 
-use Reactor::Capability::Fallback;
+use Reactor::Capability::Fallback::Fallback;
 
 /// Bounds, attempt policy and missing-provider fallback for one proactor
 /// runtime.

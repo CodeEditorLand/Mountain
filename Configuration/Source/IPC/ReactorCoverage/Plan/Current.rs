@@ -11,7 +11,7 @@
 
 use std::sync::OnceLock;
 
-use Reactor::Coverage::CoveragePlan;
+use Reactor::Coverage::CoveragePlan::CoveragePlan;
 
 static PLAN: OnceLock<CoveragePlan> = OnceLock::new();
 

@@ -32,7 +32,8 @@ use std::sync::Arc;
 
 use serde_json::Value;
 use tauri::AppHandle;
-use Reactor::Coverage::{Decision, Flags};
+use Reactor::Coverage::Decision::Decision;
+use Reactor::Coverage::Flags::Flags;
 use Store::Foundation::Discard::{self, Reason::DiscardReasonRow as Reason};
 
 use crate::{

@@ -52,9 +52,10 @@ pub struct CommandDescriptor {
 	pub context: Context::CommandDescriptorContext,
 
 	/// Observable routing contract of the command.
-	pub contract: Reactor::Routing::Contract,
+	pub contract: Reactor::Routing::Contract::Contract,
 }
 
-use Reactor::Capability::{Capability, Fallback};
+use Reactor::Capability::Capability::Capability;
+use Reactor::Capability::Fallback::Fallback;
 
 use super::{ArgSpec, CancelPolicy, Context, Lane, ResultKind};

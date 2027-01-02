@@ -1,7 +1,10 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::ExtensionLock::Table::Reactor::Router: extension-actor registry reactor
 
 use bbtree::unsync::BBTreeMap;
-use ::Reactor::Actor::{Outbox, Reactor as ReactorActor, ReactorHandle, spawn};
+use ::Reactor::Actor::Outbox::Outbox;
+use ::Reactor::Actor::Reactor::Reactor as ReactorActor;
+use ::Reactor::Actor::ReactorHandle::ReactorHandle;
+use ::Reactor::Actor::Spawn::spawn;
 use tokio::sync::oneshot;
 
 use super::{

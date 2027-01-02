@@ -12,7 +12,10 @@
 //! - Pure assembly; callers that need the process-wide instance use
 //!   `Plan::Current::Fn()`.
 
-use Reactor::Coverage::{Confidence, CoveragePlan, Decision, Policy};
+use Reactor::Coverage::Confidence::Confidence;
+use Reactor::Coverage::CoveragePlan::CoveragePlan;
+use Reactor::Coverage::Decision::Decision;
+use Reactor::Coverage::Policy::Policy;
 
 use crate::IPC::ReactorCoverage::{Plan, Rules};
 

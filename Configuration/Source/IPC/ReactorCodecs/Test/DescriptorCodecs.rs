@@ -27,7 +27,7 @@
 //!
 //! - No handler is executed and no production decoder is invoked.
 
-use Reactor::Codec::Shape;
+use Reactor::Codec::Shape::Shape;
 use serde_json::{Map, Value, json};
 
 use crate::IPC::CommandDescriptor::{
@@ -764,7 +764,7 @@ fn Decode_Mode_Validation_Matches_Runtime_Coercion() {
 #[cfg(feature = "ReactorSchema")]
 #[test]
 fn Canonical_Command_Methods_Share_Descriptor_Shapes() {
-	use Reactor::Schema::Mechanism;
+	use Reactor::Schema::Mechanism::Mechanism;
 
 	use crate::IPC::{
 		ReactorCodecs::Codecs,

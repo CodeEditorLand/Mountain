@@ -147,7 +147,7 @@ use std::{
 };
 
 use Common::LanguageFeature::DTO::ProviderType;
-use Reactor::Conformance::Check as Conformance_Check;
+use Reactor::Conformance::Check::Check as Conformance_Check;
 use serde_json::json;
 use tokio::sync::Semaphore;
 

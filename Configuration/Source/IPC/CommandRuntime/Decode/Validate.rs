@@ -100,6 +100,6 @@ pub fn Fn(Wire: &str, Arguments: &[Value]) -> Result<(), CodecError> {
 mod Test;
 
 use serde_json::Value;
-use Reactor::Codec::CodecError;
+use Reactor::Codec::CodecError::CodecError;
 
 use crate::IPC::ReactorCodecs::DescriptorCodec;

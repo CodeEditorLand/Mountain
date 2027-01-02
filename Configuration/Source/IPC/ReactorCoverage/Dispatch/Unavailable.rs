@@ -18,7 +18,8 @@
 //! - Recording is bounded by `Gap::Ring` capacity; the cumulative total still
 //!   counts every unavailable call.
 
-use Reactor::Coverage::{Classification, Flags};
+use Reactor::Coverage::Classification::Classification;
+use Reactor::Coverage::Flags::Flags;
 use serde_json::Value;
 
 use crate::IPC::ReactorCoverage::{Gap, Protocol, Shape};

@@ -48,7 +48,8 @@
 //!   (a drift guard, not a second decoder).
 
 use serde_json::Value;
-use Reactor::Codec::{CodecError, Shape};
+use Reactor::Codec::CodecError::CodecError;
+use Reactor::Codec::Shape::Shape;
 
 use super::{DescriptorArgument, DescriptorArgumentSource};
 

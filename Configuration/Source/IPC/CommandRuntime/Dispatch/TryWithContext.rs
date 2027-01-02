@@ -31,7 +31,7 @@ pub async fn Fn<S: Slice::Trait>(
 
 	Arguments: &[Value],
 
-	Plan: &Reactor::Capability::Plan,
+	Plan: &Reactor::Capability::Plan::Plan,
 
 	Context: &super::super::ExecutionContext::Struct,
 ) -> Option<Result<Value, String>> {
@@ -81,6 +81,6 @@ pub async fn Fn<S: Slice::Trait>(
 }
 
 use serde_json::Value;
-use Reactor::Capability::Route;
+use Reactor::Capability::Route::Route;
 
 use super::super::Slice;

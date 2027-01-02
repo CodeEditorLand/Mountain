@@ -1,9 +1,9 @@
 //! # LibraryMountain::IPC::ReactorConformance::Test::RoutingIsStructural: routing invariants pass but never certify Exact on their own
 
-use Reactor::{
-	Conformance::{OracleKind, Report, Suite},
-	Routing::Fidelity,
-};
+use Reactor::Conformance::OracleKind::OracleKind;
+use Reactor::Conformance::Report::Report;
+use Reactor::Conformance::Suite::Suite;
+use Reactor::Routing::Fidelity::Fidelity;
 
 #[test]
 fn Fn() {

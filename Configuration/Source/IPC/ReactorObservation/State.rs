@@ -69,14 +69,15 @@ use std::sync::{
 	atomic::{AtomicU64, Ordering},
 };
 
-use Reactor::{
-	Coverage::GapRing,
-	Routing::{Fidelity, ResultKind, Route},
-};
+use Reactor::Coverage::GapRing::GapRing;
+use Reactor::Routing::Fidelity::Fidelity;
+use Reactor::Routing::ResultKind::ResultKind;
+use Reactor::Routing::Route::Route;
 #[cfg(any(feature = "ReactorCoverage", feature = "ReactorParity"))]
-use Reactor::Coverage::Decision;
+use Reactor::Coverage::Decision::Decision;
 #[cfg(not(feature = "ReactorParity"))]
-use Reactor::Routing::{Ledger, Observation};
+use Reactor::Routing::Ledger::Ledger;
+use Reactor::Routing::Observation::Observation;
 
 use super::{
 	Attributes,
@@ -209,7 +210,7 @@ fn FallbackResult(
 ) -> ResultKind {
 	let Route = Route::from(Decision);
 
-	if Decision == Reactor::Coverage::Decision::Unavailable {
+	if Decision == Reactor::Coverage::Decision::Decision::Unavailable {
 		ResultKind::Gap
 	} else if !Succeeded {
 		ResultKind::Failed
@@ -386,11 +387,11 @@ pub(super) fn ObserveFallbackOpen(command: &str, decision: Decision) {
 /// Aggregate the routing ledger with native notifications and failures.
 pub(super) fn Snapshot() -> Report {
 	#[cfg(feature = "ReactorParity")]
-	let Base: Reactor::Routing::ObservationReport =
+	let Base: Reactor::Routing::ObservationReport::ObservationReport =
 		crate::IPC::ReactorParity::Runtime::Snapshot();
 
 	#[cfg(not(feature = "ReactorParity"))]
-	let Base: Reactor::Routing::ObservationReport = LocalLedger().report();
+	let Base: Reactor::Routing::ObservationReport::ObservationReport = LocalLedger().report();
 
 	let FailureGaps = FailureGaps();
 

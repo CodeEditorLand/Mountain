@@ -15,10 +15,11 @@
 //!
 //! - Invariants only; per-source metadata is checked by the sibling tests.
 
-use Reactor::{
-	Routing::Kind,
-	Schema::{Mechanism, Plane, ReturnKind, SchemaSummary},
-};
+use Reactor::Routing::Kind::Kind;
+use Reactor::Schema::Mechanism::Mechanism;
+use Reactor::Schema::Plane::Plane;
+use Reactor::Schema::ReturnKind::ReturnKind;
+use Reactor::Schema::SchemaSummary::SchemaSummary;
 
 use super::{super::Canonical::Canonical, Support};
 

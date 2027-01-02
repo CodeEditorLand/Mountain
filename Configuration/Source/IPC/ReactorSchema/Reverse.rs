@@ -33,7 +33,8 @@
 //! - The descriptor projection is always compiled, so this source needs no
 //!   feature gate beyond `ReactorSchema` itself.
 
-use Reactor::{Routing::Contract, Schema::Descriptor};
+use Reactor::Routing::Contract::Contract;
+use Reactor::Schema::Descriptor::Descriptor;
 
 use super::{Merge::Merge, Projection::From_SurfaceDescriptor};
 

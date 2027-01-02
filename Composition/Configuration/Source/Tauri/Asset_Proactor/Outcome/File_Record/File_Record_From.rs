@@ -65,7 +65,7 @@ pub(in crate::Tauri::Asset_Proactor) fn Fn(
 
 use std::{path::PathBuf, time::Duration};
 
-use ::Reactor::Outcome as Operation_Outcome;
+use ::Reactor::Operation::Outcome::Outcome as Operation_Outcome;
 
 use super::Struct as File_Record;
 use crate::Tauri::Asset_Proactor::{

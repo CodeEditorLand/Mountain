@@ -22,7 +22,7 @@
 
 use std::sync::OnceLock;
 
-use Reactor::Schema::Schema;
+use Reactor::Schema::Schema::Schema;
 
 use super::{MethodCodec, Summary};
 

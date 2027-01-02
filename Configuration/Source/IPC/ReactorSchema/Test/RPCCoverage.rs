@@ -17,7 +17,8 @@
 //!   several tables keep the first table's namespace, name, provider and
 //!   source.
 
-use Reactor::Schema::{Mechanism, Plane};
+use Reactor::Schema::Mechanism::Mechanism;
+use Reactor::Schema::Plane::Plane;
 
 use crate::Generated::RPC;
 use super::{

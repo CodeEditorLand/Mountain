@@ -18,7 +18,7 @@
 //! - Overwriting an existing rename target is not asserted because Windows and
 //!   Unix rename overwrite semantics differ.
 
-use Reactor::Conformance::Check;
+use Reactor::Conformance::Check::Check;
 use serde_json::json;
 
 use super::{super::Runtime::TempDirectory, Detached};

@@ -23,10 +23,9 @@
 //! - Metadata and structural validation only; no domain handler or production
 //!   decoder is invoked.
 
-use Reactor::{
-	Codec::Shape,
-	Schema::{Mechanism, ReturnKind},
-};
+use Reactor::Codec::Shape::Shape;
+use Reactor::Schema::Mechanism::Mechanism;
+use Reactor::Schema::ReturnKind::ReturnKind;
 use serde_json::{Map, Value, json};
 
 use crate::IPC::{

@@ -1553,7 +1553,7 @@ fn Shape_Mapping_Matches_ReactorCodecs_ArgShape() {
 
 #[test]
 fn Domain_Shape_Mapping_Is_Exposed_By_The_Central_Table() {
-	use Reactor::Codec::Shape;
+	use Reactor::Codec::Shape::Shape;
 
 	use crate::IPC::ReactorCodecs::Shape_For_Domain_ArgKind;
 

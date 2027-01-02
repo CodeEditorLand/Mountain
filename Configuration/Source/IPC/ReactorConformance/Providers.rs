@@ -76,4 +76,4 @@ pub fn Fn() -> Suite {
 	}
 }
 
-use Reactor::Conformance::Suite;
+use Reactor::Conformance::Suite::Suite;

@@ -12,7 +12,7 @@
 
 use std::sync::OnceLock;
 
-use Reactor::Coverage::GapRing;
+use Reactor::Coverage::GapRing::GapRing;
 
 static RING: OnceLock<GapRing> = OnceLock::new();
 

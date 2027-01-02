@@ -34,7 +34,8 @@
 //!   not asserted.
 //! - Each check uses a fresh `WorkspaceState::default()`.
 
-use Reactor::Conformance::{Check, Suite};
+use Reactor::Conformance::Check::Check;
+use Reactor::Conformance::Suite::Suite;
 
 /// Builds the `VSCode::WorkspaceTrust` behavioural suite.
 pub fn Fn() -> Suite {

@@ -42,7 +42,8 @@
 //! - Each check uses a fresh `Documents::default()` or `DocumentStateDTO` and
 //!   its own document URIs, so no state leaks between checks.
 
-use Reactor::Conformance::{Check, Suite};
+use Reactor::Conformance::Check::Check;
+use Reactor::Conformance::Suite::Suite;
 
 /// Builds the `VSCode::Documents` behavioural suite.
 pub fn Fn() -> Suite {

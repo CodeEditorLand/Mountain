@@ -16,7 +16,7 @@
 //! - Test-only helper: samples are minimal values, not a proof of shape
 //!   inhabitation. Opaque permissive shapes sample as `null`.
 
-use Reactor::Codec::Shape;
+use Reactor::Codec::Shape::Shape;
 use serde_json::{Map, Number, Value, json};
 
 use super::super::MethodCodec;

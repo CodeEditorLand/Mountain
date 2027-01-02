@@ -43,7 +43,7 @@ pub struct CommandDescriptorRow {
 	pub context: Context::CommandDescriptorContext,
 
 	/// Observable routing contract of the command.
-	pub contract: Reactor::Routing::Contract,
+	pub contract: Reactor::Routing::Contract::Contract,
 }
 
 use super::{ArgSpec, Context};

@@ -23,7 +23,7 @@
 //!   unbounded buffer exists.
 
 use serde_json::Value;
-use Reactor::Coverage::Decision;
+use Reactor::Coverage::Decision::Decision;
 use Store::Foundation::Discard::{self, Reason::DiscardReasonRow as Reason};
 
 use crate::IPC::ReactorCoverage::Gap;

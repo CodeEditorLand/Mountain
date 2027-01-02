@@ -91,7 +91,7 @@ pub fn Notification(command: &str, succeeded: bool) {
 pub fn Fallback(
 	command: &str,
 
-	decision: Reactor::Coverage::Decision,
+	decision: Reactor::Coverage::Decision::Decision,
 
 	notification: bool,
 
@@ -102,7 +102,7 @@ pub fn Fallback(
 
 /// Record one structured gap for a circuit-open non-native coverage route.
 #[cfg(all(feature = "ReactorCoverage", feature = "ReactorParity"))]
-pub fn FallbackOpen(command: &str, decision: Reactor::Coverage::Decision) {
+pub fn FallbackOpen(command: &str, decision: Reactor::Coverage::Decision::Decision) {
 	State::ObserveFallbackOpen(command, decision);
 }
 

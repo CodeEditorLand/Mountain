@@ -16,7 +16,7 @@
 //! - A caught panic still prints through the process panic hook; checks are
 //!   expected to pass except in the gap-inventory suites.
 
-use Reactor::Conformance::Check as Conformance_Check;
+use Reactor::Conformance::Check::Check as Conformance_Check;
 
 /// Runs one behavioural VS Code-oracle check and converts a panic into
 /// `Failed`.

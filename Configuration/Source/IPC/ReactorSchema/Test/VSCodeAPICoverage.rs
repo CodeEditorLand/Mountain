@@ -13,10 +13,11 @@
 //!
 //! - Metadata assertions only.
 
-use Reactor::{
-	Routing::Contract,
-	Schema::{Mechanism, Plane, ReturnKind, Signature},
-};
+use Reactor::Routing::Contract::Contract;
+use Reactor::Schema::Mechanism::Mechanism;
+use Reactor::Schema::Plane::Plane;
+use Reactor::Schema::ReturnKind::ReturnKind;
+use Reactor::Schema::Signature::Signature;
 
 use super::{super::Canonical::Canonical, Support};
 

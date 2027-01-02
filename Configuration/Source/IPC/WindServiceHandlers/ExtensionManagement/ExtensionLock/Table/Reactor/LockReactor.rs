@@ -2,7 +2,8 @@
 
 use std::collections::VecDeque;
 
-use ::Reactor::Actor::{Outbox, Reactor as ReactorActor};
+use ::Reactor::Actor::Outbox::Outbox;
+use ::Reactor::Actor::Reactor::Reactor as ReactorActor;
 use tokio::sync::oneshot;
 
 use super::Command::{Command, Grant};

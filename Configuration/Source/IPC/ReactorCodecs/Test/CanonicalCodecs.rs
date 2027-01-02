@@ -19,10 +19,9 @@
 //!
 //! - Metadata and generated samples only; no handler is executed.
 
-use Reactor::{
-	Codec::Shape,
-	Schema::{Mechanism, ReturnKind},
-};
+use Reactor::Codec::Shape::Shape;
+use Reactor::Schema::Mechanism::Mechanism;
+use Reactor::Schema::ReturnKind::ReturnKind;
 use serde_json::json;
 
 use crate::IPC::{ReactorCodecs::Codecs, ReactorSchema::Canonical::Canonical};

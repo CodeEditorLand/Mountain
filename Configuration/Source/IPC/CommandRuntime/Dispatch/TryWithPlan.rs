@@ -27,7 +27,7 @@ pub async fn Fn<S: Slice::Trait>(
 
 	Arguments: &[Value],
 
-	Plan: &Reactor::Capability::Plan,
+	Plan: &Reactor::Capability::Plan::Plan,
 ) -> Option<Result<Value, String>> {
 	super::TryWithContext::Fn::<S>(
 		Wire,

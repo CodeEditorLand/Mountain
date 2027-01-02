@@ -10,7 +10,8 @@ pub mod ImplDrop;
 
 use std::sync::Arc;
 
-use ::Reactor::{Actor::ReactorHandle, Latest};
+use ::Reactor::Actor::ReactorHandle::ReactorHandle;
+use ::Reactor::Latest::Latest;
 
 use crate::Tauri::Asset_Proactor::{
 	Protocol::Command::Enum as Command,

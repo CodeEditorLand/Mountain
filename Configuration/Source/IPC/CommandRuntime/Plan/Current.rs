@@ -13,7 +13,7 @@
 //!   `Dispatch::TryWithPlan::Fn::<S>` with a locally assembled plan.
 
 /// Returns the process-wide default plan for the compiled descriptor slice.
-pub fn Fn<S: Slice::Trait>() -> &'static Reactor::Capability::Plan {
+pub fn Fn<S: Slice::Trait>() -> &'static Reactor::Capability::Plan::Plan {
 	match S::Selector {
 		Slice::Enum::File => File(),
 
@@ -22,9 +22,9 @@ pub fn Fn<S: Slice::Trait>() -> &'static Reactor::Capability::Plan {
 }
 
 #[cfg(feature = "ReactorCommands")]
-fn File() -> &'static Reactor::Capability::Plan {
-	static CURRENT: LazyLock<Reactor::Capability::Plan> = LazyLock::new(|| {
-		Reactor::Capability::Plan::assemble(
+fn File() -> &'static Reactor::Capability::Plan::Plan {
+	static CURRENT: LazyLock<Reactor::Capability::Plan::Plan> = LazyLock::new(|| {
+		Reactor::Capability::Plan::Plan::assemble(
 			&super::Requirements::Fn::<Slice::File>(),
 			&super::Available::Fn::<Slice::File>(),
 		)
@@ -34,12 +34,12 @@ fn File() -> &'static Reactor::Capability::Plan {
 }
 
 #[cfg(not(feature = "ReactorCommands"))]
-fn File() -> &'static Reactor::Capability::Plan { Disabled() }
+fn File() -> &'static Reactor::Capability::Plan::Plan { Disabled() }
 
 #[cfg(feature = "ReactorDomainCommands")]
-fn Domain() -> &'static Reactor::Capability::Plan {
-	static CURRENT: LazyLock<Reactor::Capability::Plan> = LazyLock::new(|| {
-		Reactor::Capability::Plan::assemble(
+fn Domain() -> &'static Reactor::Capability::Plan::Plan {
+	static CURRENT: LazyLock<Reactor::Capability::Plan::Plan> = LazyLock::new(|| {
+		Reactor::Capability::Plan::Plan::assemble(
 			&super::Requirements::Fn::<Slice::Domain>(),
 			&super::Available::Fn::<Slice::Domain>(),
 		)
@@ -49,17 +49,17 @@ fn Domain() -> &'static Reactor::Capability::Plan {
 }
 
 #[cfg(not(feature = "ReactorDomainCommands"))]
-fn Domain() -> &'static Reactor::Capability::Plan { Disabled() }
+fn Domain() -> &'static Reactor::Capability::Plan::Plan { Disabled() }
 
 #[cfg(not(all(
 	feature = "ReactorCommands",
 	feature = "ReactorDomainCommands"
 )))]
-fn Disabled() -> &'static Reactor::Capability::Plan {
-	static EMPTY: LazyLock<Reactor::Capability::Plan> = LazyLock::new(|| {
-		Reactor::Capability::Plan::assemble(
-			&[] as &[Reactor::Capability::Requirement],
-			&Reactor::Capability::CapabilitySet::new(),
+fn Disabled() -> &'static Reactor::Capability::Plan::Plan {
+	static EMPTY: LazyLock<Reactor::Capability::Plan::Plan> = LazyLock::new(|| {
+		Reactor::Capability::Plan::Plan::assemble(
+			&[] as &[Reactor::Capability::Requirement::Requirement],
+			&Reactor::Capability::CapabilitySet::CapabilitySet::new(),
 		)
 	});
 

@@ -23,7 +23,8 @@
 //! - Classification only; dispatch side effects are covered by the gap and
 //!   alias tests.
 
-use Reactor::Coverage::{Classification, Decision};
+use Reactor::Coverage::Classification::Classification;
+use Reactor::Coverage::Decision::Decision;
 
 use crate::IPC::ReactorCoverage::{Plan, Shape};
 

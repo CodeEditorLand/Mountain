@@ -192,7 +192,8 @@ use std::sync::{
 };
 
 use Common::LanguageFeature::DTO::ProviderType;
-use Reactor::{Conformance::Check as Conformance_Check, Routing::Fidelity};
+use Reactor::Conformance::Check::Check as Conformance_Check;
+use Reactor::Routing::Fidelity::Fidelity;
 use serde_json::{Value, json};
 
 use crate::{

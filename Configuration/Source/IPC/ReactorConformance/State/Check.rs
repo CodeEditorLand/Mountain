@@ -15,7 +15,7 @@
 //! - A caught panic still prints through the process panic hook; checks are
 //!   expected to pass and only report a failure when the reactor drifts.
 
-use Reactor::Conformance::Check as Conformance_Check;
+use Reactor::Conformance::Check::Check as Conformance_Check;
 
 /// Runs one behavioural state check and converts a panic into `Failed`.
 pub fn Fn(

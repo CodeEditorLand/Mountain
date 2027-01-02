@@ -17,7 +17,7 @@
 //!   check-specific handles, view ids and view types, so no state is shared
 //!   between checks.
 
-use Reactor::Conformance::Suite;
+use Reactor::Conformance::Suite::Suite;
 
 use super::Unsupported;
 

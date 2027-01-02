@@ -64,7 +64,7 @@
 //!   batches; the process-wide detached dispatch check only relies on
 //!   completion parity of acknowledgement rows.
 
-use Reactor::Conformance::Suite;
+use Reactor::Conformance::Suite::Suite;
 
 /// Family name reported for every check in this suite.
 pub(super) const Family: &str = "DomainCommands";
@@ -91,17 +91,17 @@ mod Active {
 	use std::str::FromStr;
 
 	use Common::IPC::Channel::Enum as Channel;
-	use Reactor::{
-		Actor::{Outbox, Proactor, ProactorHandle, spawn_proactor},
-		Capability::{
-			Capability,
-			Fallback as FallbackPolicy,
-			Plan as CapabilityPlan,
-			Route,
-		},
-		Conformance::{Check as Conformance_Check, Suite},
-		Routing::Contract,
-	};
+	use Reactor::Actor::Outbox::Outbox;
+	use Reactor::Actor::Proactor::Proactor;
+	use Reactor::Actor::ProactorHandle::ProactorHandle;
+	use Reactor::Actor::Spawn_Proactor::spawn_proactor;
+	use Reactor::Capability::Capability::Capability;
+	use Reactor::Capability::Fallback::Fallback as FallbackPolicy;
+	use Reactor::Capability::Plan::Plan as CapabilityPlan;
+	use Reactor::Capability::Route::Route;
+	use Reactor::Conformance::Check::Check as Conformance_Check;
+	use Reactor::Conformance::Suite::Suite;
+	use Reactor::Routing::Contract::Contract;
 	use serde_json::{Map, Value, json};
 	use tokio::sync::{mpsc, oneshot};
 

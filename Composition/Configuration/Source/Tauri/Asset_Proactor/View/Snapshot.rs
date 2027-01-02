@@ -36,7 +36,7 @@ pub struct Struct {
 
 	/// `Operations::metrics()` while the runtime is alive; `None` after
 	/// shutdown.
-	pub Runtime: Option<::Reactor::MetricsSnapshot>,
+	pub Runtime: Option<::Reactor::Operation::MetricsSnapshot::MetricsSnapshot>,
 }
 
 use crate::Tauri::Asset_Proactor::{

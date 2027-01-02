@@ -10,7 +10,7 @@
 //!
 //! - Uses a unique synthetic surface name so parallel tests cannot collide.
 
-use Reactor::Routing::Fidelity;
+use Reactor::Routing::Fidelity::Fidelity;
 
 use super::Serial;
 use crate::IPC::ReactorObservation::{Record, Snapshot};

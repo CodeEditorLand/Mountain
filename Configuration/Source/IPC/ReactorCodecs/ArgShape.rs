@@ -42,7 +42,7 @@
 //!   mode, not by this kind mapping.
 //! - No per-wire or per-method special cases exist.
 
-use Reactor::Codec::Shape;
+use Reactor::Codec::Shape::Shape;
 
 #[cfg(feature = "ReactorCommands")]
 use crate::IPC::CommandDescriptor::ArgKind;

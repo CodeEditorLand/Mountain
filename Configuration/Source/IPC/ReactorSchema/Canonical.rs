@@ -37,7 +37,9 @@
 
 use std::sync::OnceLock;
 
-use Reactor::Schema::{Descriptor, Schema, SchemaSummary};
+use Reactor::Schema::Descriptor::Descriptor;
+use Reactor::Schema::Schema::Schema;
+use Reactor::Schema::SchemaSummary::SchemaSummary;
 
 use super::Provenance::Provenance as ProvenanceMap;
 

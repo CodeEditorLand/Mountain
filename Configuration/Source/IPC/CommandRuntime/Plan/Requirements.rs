@@ -12,11 +12,11 @@
 //!   assembling a plan; the default plan builds it once.
 
 /// Returns one capability requirement per compiled descriptor row.
-pub fn Fn<S: Slice::Trait>() -> Vec<Reactor::Capability::Requirement> {
+pub fn Fn<S: Slice::Trait>() -> Vec<Reactor::Capability::Requirement::Requirement> {
 	S::Descriptors()
 		.iter()
 		.map(|Descriptor| {
-			Reactor::Capability::Requirement::new(
+			Reactor::Capability::Requirement::Requirement::new(
 				Descriptor.capability,
 				Descriptor.fallback,
 			)

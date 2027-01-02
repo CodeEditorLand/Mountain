@@ -10,7 +10,7 @@ fn Fn() {
 	// and descriptor endpoints carry their capability/fallback metadata there.
 	#[cfg(feature = "ReactorSchema")]
 	{
-		use Reactor::Schema::Mechanism;
+		use Reactor::Schema::Mechanism::Mechanism;
 
 		let Schema = crate::IPC::ReactorSchema::Canonical::Canonical::Current();
 

@@ -108,7 +108,7 @@ pub mod Accounting {
 	use std::sync::{Mutex, MutexGuard, OnceLock};
 
 	use ::Hosted::Execution::BestEffort::{Metrics::Metrics, Outcome::Outcome};
-	use ::Reactor::Ring;
+	use ::Reactor::Ring::Ring;
 
 	/// Maximum forwarding gap entries retained by the bounded ring.
 	pub const GAP_CAPACITY: usize = 64;
@@ -653,7 +653,7 @@ pub mod Deferred {
 		if Flags.is_notification() {
 			Gaps.record(
 				Command,
-				::Reactor::Coverage::Decision::Delegate,
+				::Reactor::Coverage::Decision::Decision::Delegate,
 				"CocoonDeferredNotificationDegraded",
 			);
 
@@ -674,7 +674,7 @@ pub mod Deferred {
 		} else {
 			Gaps.record(
 				Command,
-				::Reactor::Coverage::Decision::Delegate,
+				::Reactor::Coverage::Decision::Decision::Delegate,
 				"CocoonDeferredRejected",
 			);
 

@@ -33,12 +33,11 @@ use std::{
 	time::Duration,
 };
 
-use Reactor::{
-	Actor::Outbox,
-	Latest,
-	Operation::{Completion, Outcome as OperationOutcome},
-	RequestSlab,
-};
+use Reactor::Actor::Outbox::Outbox;
+use Reactor::Latest::Latest;
+use Reactor::Operation::Completion::Completion;
+use Reactor::Operation::Outcome::Outcome as OperationOutcome;
+use Reactor::RequestSlab::RequestSlab;
 use serde_json::{Value, json};
 use tokio::sync::{
 	Notify,

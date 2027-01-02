@@ -12,7 +12,7 @@
 //!   equal-priority duplicates are resolved by declaration order in `Policy`.
 
 /// Build the complete coverage rule table.
-pub fn Fn() -> Vec<Reactor::Coverage::Rule> {
+pub fn Fn() -> Vec<Reactor::Coverage::Rule::Rule> {
 	let mut rules = Vec::new();
 
 	rules.extend(super::Discard::Fn());

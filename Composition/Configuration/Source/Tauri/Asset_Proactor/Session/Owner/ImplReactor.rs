@@ -84,10 +84,9 @@ impl ReactorTrait for super::Struct {
 	}
 }
 
-use ::Reactor::{
-	Actor::{Outbox, Reactor as ReactorTrait},
-	Completion,
-};
+use ::Reactor::Actor::Outbox::Outbox;
+use ::Reactor::Actor::Reactor::Reactor as ReactorTrait;
+use ::Reactor::Operation::Completion::Completion;
 
 use crate::Tauri::Asset_Proactor::{
 	Protocol::{Command::Enum as Command, Event::Enum as Event},

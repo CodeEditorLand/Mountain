@@ -42,7 +42,8 @@
 //! - Each check uses a fresh `ExtensionRegistry::default()` and synthetic
 //!   command/extension ids.
 
-use Reactor::Conformance::{Check, Suite};
+use Reactor::Conformance::Check::Check;
+use Reactor::Conformance::Suite::Suite;
 
 /// Builds the `VSCode::ExtensionState` behavioural suite.
 pub fn Fn() -> Suite {

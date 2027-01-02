@@ -43,7 +43,7 @@ fn Fn() {
 		Reactor_Dependency.contains("workspace = true")
 			&& !Reactor_Dependency.contains("optional = true"),
 		"the Reactor crate must be an unconditional dependency so shared \
-		 owners such as `Reactor::Ring` compile in default builds: {Reactor_Dependency}"
+		 owners such as `Reactor::Ring::Ring` compile in default builds: {Reactor_Dependency}"
 	);
 
 	for Feature in &Reactor {

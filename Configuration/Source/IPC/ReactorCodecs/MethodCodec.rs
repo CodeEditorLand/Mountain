@@ -27,10 +27,12 @@
 //!   tolerantly from the informal `result_layout`; `DescriptorCodec` remains
 //!   authoritative for wire arguments and results.
 
-use Reactor::{
-	Codec::{CodecError, Shape},
-	Schema::{Descriptor, Param, ReturnKind, Signature},
-};
+use Reactor::Codec::CodecError::CodecError;
+use Reactor::Codec::Shape::Shape;
+use Reactor::Schema::Descriptor::Descriptor;
+use Reactor::Schema::Param::Param;
+use Reactor::Schema::ReturnKind::ReturnKind;
+use Reactor::Schema::Signature::Signature;
 
 use super::ParamCodec;
 
@@ -266,7 +268,7 @@ impl MethodCodec {
 fn Param_Shape(Descriptor: &Descriptor, Index: usize, Param: &Param) -> Shape {
 	#[cfg(feature = "ReactorCommands")]
 	{
-		if Descriptor.mechanism == Reactor::Schema::Mechanism::Descriptor {
+		if Descriptor.mechanism == Reactor::Schema::Mechanism::Mechanism::Descriptor {
 			if let Some(Command) =
 				crate::IPC::CommandDescriptor::Find::Fn(&Descriptor.id)
 			{
@@ -279,7 +281,7 @@ fn Param_Shape(Descriptor: &Descriptor, Index: usize, Param: &Param) -> Shape {
 
 	#[cfg(feature = "ReactorDomainCommands")]
 	{
-		if Descriptor.mechanism == Reactor::Schema::Mechanism::Descriptor {
+		if Descriptor.mechanism == Reactor::Schema::Mechanism::Mechanism::Descriptor {
 			if let Some(Command) =
 				crate::IPC::CommandDescriptor::Find::Fn(&Descriptor.id)
 			{

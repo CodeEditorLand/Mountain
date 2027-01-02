@@ -58,7 +58,9 @@
 
 use std::sync::{Arc, MutexGuard, OnceLock};
 
-use Reactor::{Actor::spawn_proactor, Operation::Operations, RequestKey};
+use Reactor::Actor::Spawn_Proactor::spawn_proactor;
+use Reactor::Operation::Operations::Operations;
+use Reactor::RequestSlab::RequestKey;
 use tokio::sync::{broadcast, oneshot, watch};
 
 use super::{
@@ -131,7 +133,7 @@ impl Runtime {
 
 			coordinator: std::sync::Mutex::new(Coordinator::New(&config)),
 
-			latest: Reactor::Latest::new(Arc::new(Snapshot::default())),
+			latest: Reactor::Latest::Latest::new(Arc::new(Snapshot::default())),
 
 			completions,
 

@@ -17,7 +17,9 @@
 //! - Labels are static enum spellings only; per-command detail lives in the
 //!   bounded `Attributes` snapshot, keyed by the command name.
 
-use Reactor::Routing::{Fidelity, ResultKind, Route};
+use Reactor::Routing::Fidelity::Fidelity;
+use Reactor::Routing::ResultKind::ResultKind;
+use Reactor::Routing::Route::Route;
 
 /// Structured attributes of the latest observation for one command.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

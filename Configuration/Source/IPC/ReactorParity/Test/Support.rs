@@ -15,7 +15,7 @@
 //!
 //! - Helpers read the live generated tables; nothing is hardcoded per method.
 
-use Reactor::Routing::Candidate;
+use Reactor::Routing::Candidate::Candidate;
 
 use super::super::Catalog::Catalog;
 

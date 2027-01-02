@@ -12,7 +12,7 @@
 //! - Symbolic links are not created because creating them may require elevated
 //!   privileges on Windows.
 
-use Reactor::Conformance::Check;
+use Reactor::Conformance::Check::Check;
 use serde_json::json;
 
 use super::{super::Runtime::TempDirectory, Compare};

@@ -16,7 +16,7 @@
 //!   wake a registered waiter and up to one second for a forward transition to
 //!   wake it, keeping timing bounds generous for slow machines.
 
-use Reactor::Conformance::Suite;
+use Reactor::Conformance::Suite::Suite;
 
 use super::Unsupported;
 

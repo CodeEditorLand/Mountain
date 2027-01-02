@@ -27,10 +27,13 @@
 //! - Argument source positions are not encoded in the signature parameters,
 //!   which follow `args` declaration order.
 
-use Reactor::{
-	Routing::Contract,
-	Schema::{Descriptor, Mechanism, Param, Plane, ReturnKind, Signature},
-};
+use Reactor::Routing::Contract::Contract;
+use Reactor::Schema::Descriptor::Descriptor;
+use Reactor::Schema::Mechanism::Mechanism;
+use Reactor::Schema::Param::Param;
+use Reactor::Schema::Plane::Plane;
+use Reactor::Schema::ReturnKind::ReturnKind;
+use Reactor::Schema::Signature::Signature;
 
 use super::{
 	Merge::Merge,

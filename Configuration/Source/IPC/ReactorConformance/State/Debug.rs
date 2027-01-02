@@ -15,7 +15,7 @@
 //! - Adapter handles, provider registrations and configuration resolution are
 //!   covered by the existing reactor tests and are not duplicated here.
 
-use Reactor::Conformance::Suite;
+use Reactor::Conformance::Suite::Suite;
 
 use super::Unsupported;
 

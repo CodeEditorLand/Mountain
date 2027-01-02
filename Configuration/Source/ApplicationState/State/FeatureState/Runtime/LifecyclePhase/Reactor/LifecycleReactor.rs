@@ -2,10 +2,9 @@
 
 use std::sync::Arc;
 
-use ::Reactor::{
-	Actor::{Outbox, Reactor},
-	Latest,
-};
+use ::Reactor::Actor::Outbox::Outbox;
+use ::Reactor::Actor::Reactor::Reactor;
+use ::Reactor::Latest::Latest;
 use tokio::sync::Notify;
 
 use super::{Command::Command, Snapshot::Snapshot, Transition::Transition};

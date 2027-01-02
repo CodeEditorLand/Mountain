@@ -2,7 +2,11 @@
 
 #[test]
 fn Fn() {
-	use Reactor::Capability::{Capability, Fallback, Plan, Requirement, Route};
+	use Reactor::Capability::Capability::Capability;
+	use Reactor::Capability::Fallback::Fallback;
+	use Reactor::Capability::Plan::Plan;
+	use Reactor::Capability::Requirement::Requirement;
+	use Reactor::Capability::Route::Route;
 
 	use super::super::Plan as CommandPlan;
 	use crate::IPC::CommandDescriptor::All::File as All;

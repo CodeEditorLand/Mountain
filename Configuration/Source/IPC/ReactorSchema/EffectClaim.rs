@@ -20,7 +20,7 @@
 //! - The claim `Kind` and `Known` columns are routing evidence handled by
 //!   `ReactorParity`; the schema plane only records surface identity here.
 
-use Reactor::Schema::Descriptor;
+use Reactor::Schema::Descriptor::Descriptor;
 
 use super::{
 	Merge::Merge,

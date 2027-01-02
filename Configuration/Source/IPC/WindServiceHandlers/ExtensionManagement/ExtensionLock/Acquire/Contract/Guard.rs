@@ -19,7 +19,7 @@ struct ContractGuardRow
 	/// cleanup on drop under `ReactorExtensionLock`.
 	#[cfg(feature = "ReactorExtensionLock")]
 	pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionLock::Acquire) Actor:
-		::Reactor::Actor::ReactorHandle<LockCommand>,
+		::Reactor::Actor::ReactorHandle::ReactorHandle<LockCommand>,
 
 	/// Whether the guard still owns cleanup; cleared once the wait resolves.
 	pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionLock::Acquire) Armed:

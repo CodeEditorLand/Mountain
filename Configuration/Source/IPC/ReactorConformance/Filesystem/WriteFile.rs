@@ -22,7 +22,7 @@
 //!   the notification is not part of this comparison.
 
 use base64::{Engine as _, engine::general_purpose::STANDARD as B64};
-use Reactor::Conformance::Check;
+use Reactor::Conformance::Check::Check;
 use serde_json::{Value, json};
 
 use super::{super::Runtime::TempDirectory, Compare};

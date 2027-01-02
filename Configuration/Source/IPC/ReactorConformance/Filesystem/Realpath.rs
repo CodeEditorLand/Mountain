@@ -11,7 +11,7 @@
 //! - Canonicalization may resolve symlinks in the temp directory's ancestors;
 //!   both paths canonicalize the same input so the results agree.
 
-use Reactor::Conformance::Check;
+use Reactor::Conformance::Check::Check;
 use serde_json::json;
 
 use super::{super::Runtime::TempDirectory, Compare};

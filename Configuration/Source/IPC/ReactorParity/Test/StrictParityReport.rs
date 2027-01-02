@@ -1,6 +1,8 @@
 //! # LibraryMountain::IPC::ReactorParity::Test::StrictParityReport: strict parity admits only descriptor native routes
 
-use Reactor::Routing::{Fidelity, Policy, Route};
+use Reactor::Routing::Fidelity::Fidelity;
+use Reactor::Routing::Policy::Policy;
+use Reactor::Routing::Route::Route;
 
 use super::{
 	super::{Catalog::Catalog, Source::Source},
@@ -166,7 +168,7 @@ fn Fn() {
 
 	// No capabilities: strict parity admits nothing, while Compatible still
 	// falls back for every non-gap endpoint.
-	let Empty = Reactor::Capability::CapabilitySet::new();
+	let Empty = Reactor::Capability::CapabilitySet::CapabilitySet::new();
 
 	let Empty_Strict = Catalog.plan().report(&Empty, &Policy::Parity());
 

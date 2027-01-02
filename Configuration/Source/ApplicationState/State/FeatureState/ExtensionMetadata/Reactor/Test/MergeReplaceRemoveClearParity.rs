@@ -341,7 +341,8 @@ fn AssertParity(State: &Handle, Reference: &Reference) {
 
 use std::{ops::ControlFlow, sync::Arc};
 
-use ::Reactor::{Actor::spawn, Latest};
+use ::Reactor::Actor::Spawn::spawn;
+use ::Reactor::Latest::Latest;
 use bbtree::BBTreeMap;
 use parking_lot::Mutex;
 use serde_json::{Map, Value, json};

@@ -23,7 +23,7 @@
 //!   the ledger ring evicts oldest entries when full and the eviction is
 //!   counted as `ledger_dropped`.
 
-use Reactor::RequestKey;
+use Reactor::RequestSlab::RequestKey;
 
 use super::{
 	Key::FlightKey,

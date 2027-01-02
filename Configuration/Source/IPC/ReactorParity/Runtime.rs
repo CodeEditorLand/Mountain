@@ -30,17 +30,13 @@
 
 use std::sync::OnceLock;
 
-use Reactor::{
-	Coverage::Decision,
-	Routing::{
-		Fidelity,
-		Observation,
-		ObservationReport,
-		ResultKind,
-		Route,
-		Router,
-	},
-};
+use Reactor::Coverage::Decision::Decision;
+use Reactor::Routing::Fidelity::Fidelity;
+use Reactor::Routing::Observation::Observation;
+use Reactor::Routing::ObservationReport::ObservationReport;
+use Reactor::Routing::ResultKind::ResultKind;
+use Reactor::Routing::Route::Route;
+use Reactor::Routing::Router::Router;
 
 use super::Catalog::Catalog;
 
@@ -133,7 +129,7 @@ pub fn Observe(
 
 	let Fidelity = FidelityFor(Command, Route);
 
-	let Result = if Decision == Reactor::Coverage::Decision::Unavailable {
+	let Result = if Decision == Reactor::Coverage::Decision::Decision::Unavailable {
 		ResultKind::Gap
 	} else if !Succeeded {
 		ResultKind::Failed

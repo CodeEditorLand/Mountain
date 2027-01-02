@@ -44,4 +44,4 @@ pub fn Checks(Family: &str) -> Vec<Conformance_Check> {
 	]
 }
 
-use Reactor::Conformance::Check as Conformance_Check;
+use Reactor::Conformance::Check::Check as Conformance_Check;

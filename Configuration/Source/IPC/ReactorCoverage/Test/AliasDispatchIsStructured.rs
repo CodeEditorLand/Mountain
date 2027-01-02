@@ -13,7 +13,7 @@
 //! - Ext-host alias targets (`localGit` -> `git`) require a live Vine
 //!   connection and are not exercised here.
 
-use Reactor::Coverage::Decision;
+use Reactor::Coverage::Decision::Decision;
 
 use crate::IPC::ReactorCoverage::{Dispatch, Gap, Plan, Shape};
 

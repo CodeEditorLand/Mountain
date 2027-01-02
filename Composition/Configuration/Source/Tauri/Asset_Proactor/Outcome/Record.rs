@@ -30,6 +30,6 @@ pub struct Struct {
 
 use std::path::PathBuf;
 
-use ::Reactor::RequestKey;
+use ::Reactor::RequestSlab::RequestKey;
 
 use crate::Tauri::Asset_Proactor::Vocabulary::File_Outcome_Kind::Enum as File_Outcome_Kind;

@@ -15,7 +15,7 @@
 //! - Source positions are declared metadata; no runtime lookup is performed
 //!   here.
 
-use Reactor::Codec::Shape;
+use Reactor::Codec::Shape::Shape;
 
 /// Where a descriptor argument is read from the positional IPC argument list.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

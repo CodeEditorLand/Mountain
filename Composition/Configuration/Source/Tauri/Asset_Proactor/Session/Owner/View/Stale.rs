@@ -37,7 +37,8 @@ impl super::super::Struct {
 
 use std::path::PathBuf;
 
-use ::Reactor::{Actor::Outbox, RequestKey};
+use ::Reactor::Actor::Outbox::Outbox;
+use ::Reactor::RequestSlab::RequestKey;
 
 use crate::Tauri::Asset_Proactor::{
 	Outcome::Record::Struct as Record,

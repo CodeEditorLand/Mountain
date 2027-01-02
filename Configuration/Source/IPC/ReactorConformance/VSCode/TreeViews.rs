@@ -39,7 +39,8 @@
 //!   Mountain validation, not VS Code expectations, so they are not asserted.
 //! - Each check uses a fresh `TreeViews::default()` and its own view ids.
 
-use Reactor::Conformance::{Check, Suite};
+use Reactor::Conformance::Check::Check;
+use Reactor::Conformance::Suite::Suite;
 
 /// Builds the `VSCode::TreeViews` behavioural suite.
 pub fn Fn() -> Suite {
