@@ -8,8 +8,8 @@
 pub fn Fn(Overlay: &str) -> Option<RouteRecordRow> {
 	let Name = Overlays::Const
 		.iter()
- 		.find(|Row| Row.Name == Overlay)
- 		.and_then(|Row| Row.Preset)?;
+		.find(|Row| Row.Name == Overlay)
+		.and_then(|Row| Row.Preset)?;
 
 	Preset::Fn(Name)
 }
