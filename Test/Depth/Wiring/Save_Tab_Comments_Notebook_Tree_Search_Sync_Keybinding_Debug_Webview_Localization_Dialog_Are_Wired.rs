@@ -77,7 +77,7 @@ fn Fn() {
 		),
 		"DispatchMatch.rs",
 		&[
-			"Input:Option<Value>",
+			"Input: Option<Value>,",
 			"DTO[\"input\"] = Input.clone()",
 			"NormalizedTab[\"input\"] = Input.clone()",
 			"Entry[\"input\"] = Input.clone()",
@@ -169,7 +169,7 @@ fn Fn() {
 			"const FetchSnapshot =",
 			"ApplySeed(Answer, true)",
 			"await FetchSnapshot();",
-			"\"cel:services-ready\"",
+			"OnServicesReady(",
 			"\"cel:comments:refresh\"",
 		],
 	);
@@ -268,10 +268,10 @@ fn Fn() {
 		&[
 			"const IconDarkName =",
 			"const DarkIcon = ResolveIcon(IconDarkName);",
-			"dark: DarkIcon.Components,",
-			"light: LightIcon.Components,",
-			"icon: IconComponents,",
-			"iconDark: DarkIcon.Components,",
+			"LightIcon.Components ?? DarkIcon.Components",
+			"DarkIcon.Components ?? LightIcon.Components",
+			"icon: LightComponents,",
+			"iconDark: DarkComponents,",
 			"iconDarkName: IconDarkName,",
 		],
 	);
@@ -313,7 +313,7 @@ fn Fn() {
 			"\"sync snapshot {} not replaced: {Error}\"",
 			"\"sync snapshot {} unreadable: {Error}\"",
 			"MaxSnapshotBytes",
-			"pub(crate) const Schema:&str = \"sync-userdata\";",
+			"pub(crate) const Schema: &str = \"sync-userdata\";",
 		],
 	);
 
@@ -339,7 +339,12 @@ fn Fn() {
 			"Configuration/Source/Environment/Runtime/DebugProvider/ConnectServerAdapter.rs",
 		),
 		"ConnectServerAdapter.rs",
-		&["ObserveDAPMessage(&ReaderEnvironment, &ReaderSessionID, &Parsed)"],
+		&[
+			"ObserveDAPMessage(",
+			"&ReaderEnvironment,",
+			"&ReaderSessionID,",
+			"&Parsed,",
+		],
 	);
 
 	Contains_All(
@@ -359,7 +364,7 @@ fn Fn() {
 			"../Common/Configuration/Source/Services/Surface/Webview/Provider.rs",
 		),
 		"Common Webview/Provider.rs",
-		&["async fn RegisterWebviewPanelSerializer(", "Options:Option<Value>,"],
+		&["async fn RegisterWebviewPanelSerializer(", "Options: Option<Value>,"],
 	);
 
 	Contains_All(
@@ -369,8 +374,8 @@ fn Fn() {
 		"WebviewProvider.rs",
 		&[
 			"async fn RegisterWebviewPanelSerializer(",
-			"Options:Option<Value>,",
-			"Options:Options.clone(),",
+			"Options: Option<Value>,",
+			"Options: Options.clone(),",
 			"\"options\": Options",
 		],
 	);
