@@ -18,7 +18,7 @@ pub fn Fn() -> Result<Value, String> {
 				.With_Stdin(Hosted::Process::Stdin::Inherit)
 				.With_Stdout(Hosted::Process::Output::Inherit)
 				.With_Stderr(Hosted::Process::Output::Inherit),
-			Hosted::Platform::Process::Policy::Owned,
+			Hosted::Platform::Process::Ownership::Policy::Enum::Owned,
 			None,
 		)
 		.map_err(|Error| {
@@ -59,7 +59,7 @@ pub fn Fn() -> Result<Value, String> {
 				.With_Stdin(Hosted::Process::Stdin::Inherit)
 				.With_Stdout(Hosted::Process::Output::Inherit)
 				.With_Stderr(Hosted::Process::Output::Inherit),
-			Hosted::Platform::Process::Policy::Owned,
+			Hosted::Platform::Process::Ownership::Policy::Enum::Owned,
 			None,
 		)
 		.map_err(|Error| {

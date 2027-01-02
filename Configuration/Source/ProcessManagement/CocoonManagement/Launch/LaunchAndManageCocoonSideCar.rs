@@ -5,7 +5,7 @@
 //! - `Fn(ApplicationHandle: AppHandle, Environment: Arc<MountainEnvironment>)
 //!   -> Result<(), Error_Common::Enum>`: resolves the bundle, sweeps stale
 //!   Cocoon processes against the resolved Node image and bootstrap script
-//!   through `Hosted::Platform::Process::Sweep_Listener`, spawns the sidecar
+//!   through `Hosted::Platform::Process::Sweep::Sweep_Listener::Fn`, spawns the sidecar
 //!   through the shared `Hosted::Platform::Process::Supervisor` with a
 //!   declarative `ChildSpecification` named `"cocoon"` (owned lease, shutdown
 //!   order 20, `Immediate` readiness, bounded exponential restart policy 1 s →
@@ -94,7 +94,7 @@ pub(crate) async fn Fn(
 
 	Environment: Arc<MountainEnvironment>,
 ) -> Result<(), Error_Common::ErrorCommon> {
-	Hosted::Platform::Process::Install_Exit_Hook();
+	Hosted::Platform::Process::Ownership::Install_Exit_Hook::Fn();
 
 	let ScriptPath = super::ResolveBootstrapScript::Fn(&ApplicationHandle)?;
 

@@ -130,7 +130,7 @@ pub fn Decode(
 	Arguments: &[Value],
 ) -> Result<Option<Command::Domain::Enum>, String> {
 	Ok(match Wire {
-		IPC::IPC::Commands::Execute::Const => {
+		IPC::Commands::Execute::Const => {
 			Some(Command::Domain::CommandsExecute {
 				command_id: RequiredText(
 					Arguments,
@@ -142,7 +142,7 @@ pub fn Decode(
 			})
 		},
 
-		IPC::IPC::Commands::Execute_Command::Const => {
+		IPC::Commands::Execute_Command::Const => {
 			Some(Command::Domain::CommandsExecuteCommand {
 				command_id: RequiredText(
 					Arguments,
@@ -154,7 +154,7 @@ pub fn Decode(
 			})
 		},
 
-		IPC::IPC::Debug::As_Debug_Source_URI::Const => {
+		IPC::Debug::As_Debug_Source_URI::Const => {
 			let Payload = Arguments.first().cloned().unwrap_or(Value::Null);
 
 			let SessionID = Arguments
@@ -180,7 +180,7 @@ pub fn Decode(
 			})
 		},
 
-		IPC::IPC::Decorations::Clear::Const => {
+		IPC::Decorations::Clear::Const => {
 			Some(Command::Domain::DecorationsClear {
 				uri: RequiredText(
 					Arguments,
@@ -190,11 +190,11 @@ pub fn Decode(
 			})
 		},
 
-		IPC::IPC::Decorations::Get_Many::Const => {
+		IPC::Decorations::Get_Many::Const => {
 			Some(Command::Domain::DecorationsGetMany { uris: URIs(Arguments) })
 		},
 
-		IPC::IPC::Decorations::Set::Const => {
+		IPC::Decorations::Set::Const => {
 			Some(Command::Domain::DecorationsSet {
 				uri: RequiredText(
 					Arguments,
@@ -206,51 +206,51 @@ pub fn Decode(
 			})
 		},
 
-		IPC::IPC::Git::Cancel::Const => {
+		IPC::Git::Cancel::Const => {
 			Some(Command::Domain::GitCancel { arguments: Arguments.to_vec() })
 		},
 
-		IPC::IPC::Git::Checkout::Const => {
+		IPC::Git::Checkout::Const => {
 			Some(Command::Domain::GitCheckout { arguments: Arguments.to_vec() })
 		},
 
-		IPC::IPC::Git::Clone::Const => {
+		IPC::Git::Clone::Const => {
 			Some(Command::Domain::GitClone { arguments: Arguments.to_vec() })
 		},
 
-		IPC::IPC::Git::Exec::Const => {
+		IPC::Git::Exec::Const => {
 			Some(Command::Domain::GitExec { arguments: Arguments.to_vec() })
 		},
 
-		IPC::IPC::Git::Fetch::Const => {
+		IPC::Git::Fetch::Const => {
 			Some(Command::Domain::GitFetch { arguments: Arguments.to_vec() })
 		},
 
-		IPC::IPC::Git::Is_Available::Const => {
+		IPC::Git::Is_Available::Const => {
 			Some(Command::Domain::GitIsAvailable {
 				arguments: Arguments.to_vec(),
 			})
 		},
 
-		IPC::IPC::Git::Pull::Const => {
+		IPC::Git::Pull::Const => {
 			Some(Command::Domain::GitPull { arguments: Arguments.to_vec() })
 		},
 
-		IPC::IPC::Git::Push::Const => {
+		IPC::Git::Push::Const => {
 			Some(Command::Domain::GitPush { arguments: Arguments.to_vec() })
 		},
 
-		IPC::IPC::Git::Rev_List_Count::Const => {
+		IPC::Git::Rev_List_Count::Const => {
 			Some(Command::Domain::GitRevListCount {
 				arguments: Arguments.to_vec(),
 			})
 		},
 
-		IPC::IPC::Git::Rev_Parse::Const => {
+		IPC::Git::Rev_Parse::Const => {
 			Some(Command::Domain::GitRevParse { arguments: Arguments.to_vec() })
 		},
 
-		IPC::IPC::Keybinding::Add::Const => {
+		IPC::Keybinding::Add::Const => {
 			Some(Command::Domain::KeybindingAdd {
 				command_id: RequiredText(
 					Arguments,
@@ -271,7 +271,7 @@ pub fn Decode(
 			})
 		},
 
-		IPC::IPC::Keybinding::Evaluate_When::Const => {
+		IPC::Keybinding::Evaluate_When::Const => {
 			Some(Command::Domain::KeybindingEvaluateWhen {
 				clause: Arguments
 					.first()
@@ -285,9 +285,9 @@ pub fn Decode(
 			})
 		},
 
-		IPC::IPC::Keybinding::Get_All::Const => Some(Command::Domain::KeybindingGetAll),
+		IPC::Keybinding::Get_All::Const => Some(Command::Domain::KeybindingGetAll),
 
-		IPC::IPC::Keybinding::Lookup::Const => {
+		IPC::Keybinding::Lookup::Const => {
 			Some(Command::Domain::KeybindingLookup {
 				command_id: RequiredText(
 					Arguments,
@@ -297,7 +297,7 @@ pub fn Decode(
 			})
 		},
 
-		IPC::IPC::Keybinding::Remove::Const => {
+		IPC::Keybinding::Remove::Const => {
 			Some(Command::Domain::KeybindingRemove {
 				command_id: RequiredText(
 					Arguments,
@@ -307,7 +307,7 @@ pub fn Decode(
 			})
 		},
 
-		IPC::IPC::Keybinding::Resolve::Const => {
+		IPC::Keybinding::Resolve::Const => {
 			Some(Command::Domain::KeybindingResolve {
 				key_expression: RequiredText(
 					Arguments,
@@ -323,63 +323,63 @@ pub fn Decode(
 			})
 		},
 
-		IPC::IPC::Local_PTY::Attach_To_Process::Const => {
+		IPC::Local_PTY::Attach_To_Process::Const => {
 			Some(Command::Domain::LocalPTYAttachToProcess {
 				arguments: Arguments.to_vec(),
 			})
 		},
 
-		IPC::IPC::Local_PTY::Accept_Detach_Instance_Reply::Const => {
+		IPC::Local_PTY::Accept_Detach_Instance_Reply::Const => {
 			Some(Command::Domain::LocalPTYAcceptDetachInstanceReply)
 		},
 
-		IPC::IPC::Local_PTY::Clear_Buffer::Const => {
+		IPC::Local_PTY::Clear_Buffer::Const => {
 			Some(Command::Domain::LocalPTYClearBuffer {
 				terminal_id: U64At(Arguments, 0),
 			})
 		},
 
-		IPC::IPC::Local_PTY::Detach_From_Process::Const => {
+		IPC::Local_PTY::Detach_From_Process::Const => {
 			Some(Command::Domain::LocalPTYDetachFromProcess {
 				arguments: Arguments.to_vec(),
 			})
 		},
 
-		IPC::IPC::Local_PTY::Free_Port_Kill_Process::Const => {
+		IPC::Local_PTY::Free_Port_Kill_Process::Const => {
 			Some(Command::Domain::LocalPTYFreePortKillProcess {
 				port: U64At(Arguments, 0),
 			})
 		},
 
-		IPC::IPC::Local_PTY::Get_CWD::Const => {
+		IPC::Local_PTY::Get_CWD::Const => {
 			Some(Command::Domain::LocalPTYGetCWD {
 				terminal_id: U64At(Arguments, 0),
 			})
 		},
 
-		IPC::IPC::Local_PTY::Get_Initial_CWD::Const => {
+		IPC::Local_PTY::Get_Initial_CWD::Const => {
 			Some(Command::Domain::LocalPTYGetInitialCWD {
 				terminal_id: U64At(Arguments, 0),
 			})
 		},
 
-		IPC::IPC::Local_PTY::Get_Revived_PTY_New_ID::Const => {
+		IPC::Local_PTY::Get_Revived_PTY_New_ID::Const => {
 			Some(Command::Domain::LocalPTYGetRevivedPTYNewID {
 				old_id: U64At(Arguments, 1),
 			})
 		},
 
-		IPC::IPC::Local_PTY::Get_WSL_Path::Const => {
+		IPC::Local_PTY::Get_WSL_Path::Const => {
 			Some(Command::Domain::LocalPTYGetWslPath)
 		},
 
-		IPC::IPC::Local_PTY::Install_Auto_Reply::Const => {
+		IPC::Local_PTY::Install_Auto_Reply::Const => {
 			Some(Command::Domain::LocalPTYInstallAutoReply {
 				arguments: Arguments.to_vec(),
 			})
 		},
 
-		IPC::IPC::Local_PTY::Refresh_Property::Const => {
+		IPC::Local_PTY::Refresh_Property::Const => {
 			Some(Command::Domain::LocalPTYRefreshProperty {
 				terminal_id: U64At(Arguments, 0),
 
@@ -387,17 +387,17 @@ pub fn Decode(
 			})
 		},
 
-		IPC::IPC::Local_PTY::Request_Detach_Instance::Const => {
+		IPC::Local_PTY::Request_Detach_Instance::Const => {
 			Some(Command::Domain::LocalPTYRequestDetachInstance)
 		},
 
-		IPC::IPC::Local_PTY::Revive_Terminal_Processes::Const => {
+		IPC::Local_PTY::Revive_Terminal_Processes::Const => {
 			Some(Command::Domain::LocalPTYReviveTerminalProcesses {
 				arguments: Arguments.to_vec(),
 			})
 		},
 
-		IPC::IPC::Local_PTY::Send_Signal::Const => {
+		IPC::Local_PTY::Send_Signal::Const => {
 			Some(Command::Domain::LocalPTYSendSignal {
 				terminal_id: U64At(Arguments, 0),
 
@@ -405,13 +405,13 @@ pub fn Decode(
 			})
 		},
 
-		IPC::IPC::Local_PTY::Set_Active::Const => {
+		IPC::Local_PTY::Set_Active::Const => {
 			Some(Command::Domain::LocalPTYSetActive {
 				terminal_id: SignedAt(Arguments, 0),
 			})
 		},
 
-		IPC::IPC::Local_PTY::Set_CWD::Const => {
+		IPC::Local_PTY::Set_CWD::Const => {
 			Some(Command::Domain::LocalPTYSetCWD {
 				terminal_id: SignedOrZero(Arguments, 0),
 
@@ -419,57 +419,57 @@ pub fn Decode(
 			})
 		},
 
-		IPC::IPC::Local_PTY::Set_Interacted::Const => {
+		IPC::Local_PTY::Set_Interacted::Const => {
 			Some(Command::Domain::LocalPTYSetInteracted {
 				payload: FirstOrNull(Arguments),
 			})
 		},
 
-		IPC::IPC::Local_PTY::Set_Next_Command_ID::Const => {
+		IPC::Local_PTY::Set_Next_Command_ID::Const => {
 			Some(Command::Domain::LocalPTYSetNextCommandID)
 		},
 
-		IPC::IPC::Local_PTY::Set_Parent_Window::Const => {
+		IPC::Local_PTY::Set_Parent_Window::Const => {
 			Some(Command::Domain::LocalPTYSetParentWindow)
 		},
 
-		IPC::IPC::Local_PTY::Set_Shell_Integration_Active::Const => {
+		IPC::Local_PTY::Set_Shell_Integration_Active::Const => {
 			Some(Command::Domain::LocalPTYSetShellIntegrationActive {
 				terminal_id: SignedOrZero(Arguments, 0),
 			})
 		},
 
-		IPC::IPC::Local_PTY::Set_Unicode_Version::Const => {
+		IPC::Local_PTY::Set_Unicode_Version::Const => {
 			Some(Command::Domain::LocalPTYSetUnicodeVersion)
 		},
 
-		IPC::IPC::Local_PTY::Shell_Execution_End::Const => {
+		IPC::Local_PTY::Shell_Execution_End::Const => {
 			Some(Command::Domain::LocalPTYShellExecutionEnd {
 				payload: FirstOrNull(Arguments),
 			})
 		},
 
-		IPC::IPC::Local_PTY::Shell_Execution_Start::Const => {
+		IPC::Local_PTY::Shell_Execution_Start::Const => {
 			Some(Command::Domain::LocalPTYShellExecutionStart {
 				payload: FirstOrNull(Arguments),
 			})
 		},
 
-		IPC::IPC::Local_PTY::Shutdown_All::Const => {
+		IPC::Local_PTY::Shutdown_All::Const => {
 			Some(Command::Domain::LocalPTYShutdownAll)
 		},
 
-		IPC::IPC::Local_PTY::Start::Const => {
+		IPC::Local_PTY::Start::Const => {
 			Some(Command::Domain::LocalPTYStart {
 				terminal_id: U64At(Arguments, 0),
 			})
 		},
 
-		IPC::IPC::Local_PTY::Uninstall_All_Auto_Replies::Const => {
+		IPC::Local_PTY::Uninstall_All_Auto_Replies::Const => {
 			Some(Command::Domain::LocalPTYUninstallAllAutoReplies)
 		},
 
-		IPC::IPC::Local_PTY::Update_Property::Const => {
+		IPC::Local_PTY::Update_Property::Const => {
 			Some(Command::Domain::LocalPTYUpdateProperty {
 				terminal_id: U64At(Arguments, 0),
 
@@ -479,7 +479,7 @@ pub fn Decode(
 			})
 		},
 
-		IPC::IPC::Themes::Set::Const => {
+		IPC::Themes::Set::Const => {
 			Some(Command::Domain::ThemesSet {
 				theme_id: RequiredText(
 					Arguments,
@@ -489,33 +489,33 @@ pub fn Decode(
 			})
 		},
 
-		IPC::IPC::Workspaces::Add_Recently_Opened::Const => {
+		IPC::Workspaces::Add_Recently_Opened::Const => {
 			Some(Command::Domain::WorkspacesAddRecentlyOpened {
 				entries: EntriesAt(Arguments),
 			})
 		},
 
-		IPC::IPC::Workspaces::Clear_Recently_Opened::Const => {
+		IPC::Workspaces::Clear_Recently_Opened::Const => {
 			Some(Command::Domain::WorkspacesClearRecentlyOpened)
 		},
 
-		IPC::IPC::Workspaces::Create_Untitled_Workspace::Const => {
+		IPC::Workspaces::Create_Untitled_Workspace::Const => {
 			Some(Command::Domain::WorkspacesCreateUntitledWorkspace)
 		},
 
-		IPC::IPC::Workspaces::Delete_Untitled_Workspace::Const => {
+		IPC::Workspaces::Delete_Untitled_Workspace::Const => {
 			Some(Command::Domain::WorkspacesDeleteUntitledWorkspace {
 				target: FirstOrNull(Arguments),
 			})
 		},
 
-		IPC::IPC::Workspaces::Enter_Workspace::Const => {
+		IPC::Workspaces::Enter_Workspace::Const => {
 			Some(Command::Domain::WorkspacesEnterWorkspace {
 				target: FirstOrNull(Arguments),
 			})
 		},
 
-		IPC::IPC::Workspaces::Remove_Recently_Opened::Const => {
+		IPC::Workspaces::Remove_Recently_Opened::Const => {
 			Some(Command::Domain::WorkspacesRemoveRecentlyOpened {
 				uri: TextAt(Arguments, 0),
 			})

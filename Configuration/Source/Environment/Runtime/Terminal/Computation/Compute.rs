@@ -1,7 +1,8 @@
 //! # LibraryMountain::Environment::Runtime::Terminal::Computation::Compute: leaf
 //!
-//! Thin adapter over `Common::Terminal::Table::Shell::Rows::Const` integration recipes:
-//! the registry owns which shell families receive shell integration and how.
+//! Thin adapter over `Common::Terminal::Table::Shell::Rows::Const` integration
+//! recipes: the registry owns which shell families receive shell integration
+//! and how.
 
 /// Computes the `Injection` for `shell_path`.
 ///

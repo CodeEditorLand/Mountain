@@ -16,7 +16,7 @@ fn Fn() {
 		assert!(Direct.is_ok());
 
 		let Fast = Dispatch::Try::Fn::<Slice::Domain>(
-			Wire::IPC::Workspaces::Get_Recently_Opened::Const,
+			Wire::Workspaces::Get_Recently_Opened::Const,
 			&[],
 		)
 		.await;
@@ -25,7 +25,7 @@ fn Fn() {
 
 		// Extra arguments are ignored, matching the native router row.
 		let Again = Dispatch::Try::Fn::<Slice::Domain>(
-			Wire::IPC::Workspaces::Get_Recently_Opened::Const,
+			Wire::Workspaces::Get_Recently_Opened::Const,
 			&[json!("ignored")],
 		)
 		.await;

@@ -8,8 +8,9 @@
 //!   Release_Session_Scope}`. The supervisor stop cancels the active run,
 //!   releases the PID-scoped `"cocoon"` lease (closing the Windows
 //!   kill-on-close Job Object / terminating the Unix process group), falls back
-//!   to `Terminate_Tree`, waits up to 2 s for `Wait_Stopped` and clears the
-//!   mirrored `CocoonPID`. The session release then clears the extension-host
+//!   to `Native::Terminate_Tree::Fn`, waits up to 2 s for `Wait_Stopped` and
+//!   clears the mirrored `CocoonPID`. The session release then clears the
+//!   extension-host
 //!   registries (file-system providers, reserved subscriptions, shared-storage
 //!   watches, sync keys and ext-host terminal ownership).
 //! - `StopProcessSupervisor` and `ReleaseSessionScope` are the single phase

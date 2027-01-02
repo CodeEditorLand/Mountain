@@ -13,7 +13,7 @@ fn Fn() {
 		if let Some((Key, Expected)) = std::env::vars().next() {
 			assert_eq!(
 				Dispatch::Try::Fn::<Slice::Domain>(
-					Wire::IPC::Environment::Get::Const,
+					Wire::Environment::Get::Const,
 					&[json!(Key)]
 				)
 				.await,
@@ -23,7 +23,7 @@ fn Fn() {
 
 		// Missing key matches the existing handler's error string.
 		assert_eq!(
-			Dispatch::Try::Fn::<Slice::Domain>(Wire::IPC::Environment::Get::Const, &[])
+			Dispatch::Try::Fn::<Slice::Domain>(Wire::Environment::Get::Const, &[])
 				.await,
 			Some(Err("Missing environment key".to_string()))
 		);
@@ -31,7 +31,7 @@ fn Fn() {
 		// Non-string keys are refused by the typed decoder before dispatch.
 		assert_eq!(
 			Dispatch::Try::Fn::<Slice::Domain>(
-				Wire::IPC::Environment::Get::Const,
+				Wire::Environment::Get::Const,
 				&[json!(17)]
 			)
 			.await,
@@ -40,7 +40,7 @@ fn Fn() {
 
 		assert_eq!(
 			Dispatch::Try::Fn::<Slice::Domain>(
-				Wire::IPC::Environment::Get::Const,
+				Wire::Environment::Get::Const,
 				&[json!(null)]
 			)
 			.await,
@@ -62,7 +62,7 @@ fn Fn() {
 
 		assert_eq!(
 			Dispatch::Try::Fn::<Slice::Domain>(
-				Wire::IPC::Environment::Get::Const,
+				Wire::Environment::Get::Const,
 				&[json!(Unset)]
 			)
 			.await,

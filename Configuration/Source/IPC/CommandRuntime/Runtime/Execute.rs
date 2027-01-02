@@ -255,7 +255,7 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 
 	match Decoded {
 		Command::Domain::CommandsExecute { command_id, arguments } => {
-			let RunTime = RequireRuntime(&Context, Wire::IPC::Commands::Execute::Const)?;
+			let RunTime = RequireRuntime(&Context, Wire::Commands::Execute::Const)?;
 
 			let mut CallArguments = Vec::with_capacity(arguments.len() + 1);
 
@@ -268,7 +268,7 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 
 		Command::Domain::CommandsExecuteCommand { command_id, arguments } => {
 			let RunTime =
-				RequireRuntime(&Context, Wire::IPC::Commands::Execute_Command::Const)?;
+				RequireRuntime(&Context, Wire::Commands::Execute_Command::Const)?;
 
 			let mut CallArguments = Vec::with_capacity(arguments.len() + 1);
 
@@ -281,33 +281,33 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 
 		Command::Domain::CommandsGetAll => {
 
-			CommandsGetAll(RequireRuntime(&Context, Wire::IPC::Commands::Get_All::Const)?).await
+			CommandsGetAll(RequireRuntime(&Context, Wire::Commands::Get_All::Const)?).await
 		},
 
 		Command::Domain::CommandsGetCommands => {
 
-			CommandsGetAll(RequireRuntime(&Context, Wire::IPC::Commands::Get_Commands::Const)?).await
+			CommandsGetAll(RequireRuntime(&Context, Wire::Commands::Get_Commands::Const)?).await
 		},
 
 		Command::Domain::ConfigurationGet { key } => {
 
-			ConfigurationGet(RequireRuntime(&Context, Wire::IPC::Configuration::Get::Const)?, vec![key]).await
+			ConfigurationGet(RequireRuntime(&Context, Wire::Configuration::Get::Const)?, vec![key]).await
 		},
 
 		Command::Domain::ConfigurationGetValue { key } => {
 
-			ConfigurationGet(RequireRuntime(&Context, Wire::IPC::Configuration::Get_Value::Const)?, vec![key]).await
+			ConfigurationGet(RequireRuntime(&Context, Wire::Configuration::Get_Value::Const)?, vec![key]).await
 		},
 
 		Command::Domain::ConfigurationInspect { key, overrides } => {
 
 
 			match ConfigurationRoute(
-				RequireRuntime(&Context, Wire::IPC::Configuration::Inspect::Const)?,
+				RequireRuntime(&Context, Wire::Configuration::Inspect::Const)?,
 
-				RequireHandle(&Context, Wire::IPC::Configuration::Inspect::Const)?,
+				RequireHandle(&Context, Wire::Configuration::Inspect::Const)?,
 
-				Wire::IPC::Configuration::Inspect::Const,
+				Wire::Configuration::Inspect::Const,
 
 				vec![key, overrides],
 			)
@@ -319,7 +319,7 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 					Err(format!(
 						"{}: configuration router did not handle the wire",
 
-						Wire::IPC::Configuration::Inspect::Const
+						Wire::Configuration::Inspect::Const
 					))
 				},
 			}
@@ -327,7 +327,7 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 
 		Command::Domain::ConfigurationLookup { key } => {
 
-			ConfigurationGet(RequireRuntime(&Context, Wire::IPC::Configuration::Lookup::Const)?, vec![key]).await
+			ConfigurationGet(RequireRuntime(&Context, Wire::Configuration::Lookup::Const)?, vec![key]).await
 		},
 
 		Command::Domain::ConfigurationOnDidChange => {
@@ -336,17 +336,17 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 
 		Command::Domain::ConfigurationUpdate { key, value } => {
 
-			ConfigurationUpdate(RequireRuntime(&Context, Wire::IPC::Configuration::Update::Const)?, vec![Value::String(key), value]).await
+			ConfigurationUpdate(RequireRuntime(&Context, Wire::Configuration::Update::Const)?, vec![Value::String(key), value]).await
 		},
 
 		Command::Domain::ConfigurationUpdateValue { key, value } => {
 
-			ConfigurationUpdate(RequireRuntime(&Context, Wire::IPC::Configuration::Update_Value::Const)?, vec![Value::String(key), value]).await
+			ConfigurationUpdate(RequireRuntime(&Context, Wire::Configuration::Update_Value::Const)?, vec![Value::String(key), value]).await
 		},
 
 		Command::Domain::DebugAddBreakpoints { breakpoints } => {
 			let RunTime =
-				RequireRuntime(&Context, Wire::IPC::Debug::Add_Breakpoints::Const)?;
+				RequireRuntime(&Context, Wire::Debug::Add_Breakpoints::Const)?;
 
 			let Breakpoints =
 				breakpoints.as_array().cloned().unwrap_or_default();
@@ -371,19 +371,19 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 
 		Command::Domain::DebugGetBreakpoints => {
 
-			RequireRuntime(&Context, Wire::IPC::Debug::Get_Breakpoints::Const)?
+			RequireRuntime(&Context, Wire::Debug::Get_Breakpoints::Const)?
 				.Environment
 				.GetBreakpoints()
 				.await
 				.map(|Breakpoints| json!(Breakpoints))
 				.map_err(|Error| {
-					format!("{}: {:?}", Wire::IPC::Debug::Get_Breakpoints::Const, Error)
+					format!("{}: {:?}", Wire::Debug::Get_Breakpoints::Const, Error)
 				})
 		},
 
 		Command::Domain::DebugRemoveBreakpoints { breakpoints } => {
 			let RunTime =
-				RequireRuntime(&Context, Wire::IPC::Debug::Remove_Breakpoints::Const)?;
+				RequireRuntime(&Context, Wire::Debug::Remove_Breakpoints::Const)?;
 
 			let Breakpoints =
 				breakpoints.as_array().cloned().unwrap_or_default();
@@ -404,13 +404,13 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 
 		Command::Domain::DecorationsClear { uri } => {
 
-			DecorationsClear(RequireRuntime(&Context, Wire::IPC::Decorations::Clear::Const)?, vec![Value::String(uri)]).await
+			DecorationsClear(RequireRuntime(&Context, Wire::Decorations::Clear::Const)?, vec![Value::String(uri)]).await
 		},
 
 		Command::Domain::DecorationsGetMany { uris } => {
 
 			DecorationsGetMany(
-				RequireRuntime(&Context, Wire::IPC::Decorations::Get_Many::Const)?,
+				RequireRuntime(&Context, Wire::Decorations::Get_Many::Const)?,
 
 				vec![Value::Array(
 					uris.into_iter().map(Value::String).collect(),
@@ -421,7 +421,7 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 
 		Command::Domain::DecorationsSet { uri, decoration } => {
 
-			DecorationsSet(RequireRuntime(&Context, Wire::IPC::Decorations::Set::Const)?, vec![Value::String(uri), decoration]).await
+			DecorationsSet(RequireRuntime(&Context, Wire::Decorations::Set::Const)?, vec![Value::String(uri), decoration]).await
 		},
 
 		Command::Domain::EnvironmentGet { key } => {
@@ -450,47 +450,47 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 		},
 
 		Command::Domain::GitCancel { arguments } => {
-			GitCommand(&Context, Wire::IPC::Git::Cancel::Const, arguments).await
+			GitCommand(&Context, Wire::Git::Cancel::Const, arguments).await
 		},
 
 		Command::Domain::GitCheckout { arguments } => {
-			GitCommand(&Context, Wire::IPC::Git::Checkout::Const, arguments).await
+			GitCommand(&Context, Wire::Git::Checkout::Const, arguments).await
 		},
 
 		Command::Domain::GitClone { arguments } => {
-			GitCommand(&Context, Wire::IPC::Git::Clone::Const, arguments).await
+			GitCommand(&Context, Wire::Git::Clone::Const, arguments).await
 		},
 
 		Command::Domain::GitExec { arguments } => {
-			GitCommand(&Context, Wire::IPC::Git::Exec::Const, arguments).await
+			GitCommand(&Context, Wire::Git::Exec::Const, arguments).await
 		},
 
 		Command::Domain::GitFetch { arguments } => {
-			GitCommand(&Context, Wire::IPC::Git::Fetch::Const, arguments).await
+			GitCommand(&Context, Wire::Git::Fetch::Const, arguments).await
 		},
 
 		Command::Domain::GitIsAvailable { arguments } => {
-			GitCommand(&Context, Wire::IPC::Git::Is_Available::Const, arguments).await
+			GitCommand(&Context, Wire::Git::Is_Available::Const, arguments).await
 		},
 
 		Command::Domain::GitPull { arguments } => {
-			GitCommand(&Context, Wire::IPC::Git::Pull::Const, arguments).await
+			GitCommand(&Context, Wire::Git::Pull::Const, arguments).await
 		},
 
 		Command::Domain::GitPush { arguments } => {
-			GitCommand(&Context, Wire::IPC::Git::Push::Const, arguments).await
+			GitCommand(&Context, Wire::Git::Push::Const, arguments).await
 		},
 
 		Command::Domain::GitRevListCount { arguments } => {
-			GitCommand(&Context, Wire::IPC::Git::Rev_List_Count::Const, arguments).await
+			GitCommand(&Context, Wire::Git::Rev_List_Count::Const, arguments).await
 		},
 
 		Command::Domain::GitRevParse { arguments } => {
-			GitCommand(&Context, Wire::IPC::Git::Rev_Parse::Const, arguments).await
+			GitCommand(&Context, Wire::Git::Rev_Parse::Const, arguments).await
 		},
 
 		Command::Domain::KeybindingAdd { command_id, keybinding, when } => {
-			let RunTime = RequireRuntime(&Context, Wire::IPC::Keybinding::Add::Const)?;
+			let RunTime = RequireRuntime(&Context, Wire::Keybinding::Add::Const)?;
 
 			let mut CallArguments =
 				vec![Value::String(command_id), Value::String(keybinding)];
@@ -508,28 +508,28 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 
 			let ContextValue = context.unwrap_or(Value::Null);
 
-			KeybindingEvaluateWhen(RequireRuntime(&Context, Wire::IPC::Keybinding::Evaluate_When::Const)?, vec![Clause, ContextValue]).await
+			KeybindingEvaluateWhen(RequireRuntime(&Context, Wire::Keybinding::Evaluate_When::Const)?, vec![Clause, ContextValue]).await
 		},
 
 		Command::Domain::KeybindingGetAll => {
 
-			KeybindingGetAll(RequireRuntime(&Context, Wire::IPC::Keybinding::Get_All::Const)?).await
+			KeybindingGetAll(RequireRuntime(&Context, Wire::Keybinding::Get_All::Const)?).await
 		},
 
 		Command::Domain::KeybindingLookup { command_id } => {
 
-			KeybindingLookup(RequireRuntime(&Context, Wire::IPC::Keybinding::Lookup::Const)?, vec![Value::String(command_id)]).await
+			KeybindingLookup(RequireRuntime(&Context, Wire::Keybinding::Lookup::Const)?, vec![Value::String(command_id)]).await
 		},
 
 		Command::Domain::KeybindingRemove { command_id } => {
 
-			KeybindingRemove(RequireRuntime(&Context, Wire::IPC::Keybinding::Remove::Const)?, vec![Value::String(command_id)]).await
+			KeybindingRemove(RequireRuntime(&Context, Wire::Keybinding::Remove::Const)?, vec![Value::String(command_id)]).await
 		},
 
 		Command::Domain::KeybindingResolve { key_expression, context } => {
 
 			KeybindingResolve(
-				RequireRuntime(&Context, Wire::IPC::Keybinding::Resolve::Const)?,
+				RequireRuntime(&Context, Wire::Keybinding::Resolve::Const)?,
 
 				vec![Value::String(key_expression), context],
 			)
@@ -551,7 +551,7 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 
 		Command::Domain::LocalPTYAttachToProcess { arguments } => {
 
-			AttachToProcess(RequireRuntime(&Context, Wire::IPC::Local_PTY::Attach_To_Process::Const)?, arguments).await
+			AttachToProcess(RequireRuntime(&Context, Wire::Local_PTY::Attach_To_Process::Const)?, arguments).await
 		},
 
 		Command::Domain::LocalPTYClearBuffer { terminal_id } => {
@@ -570,12 +570,12 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 
 		Command::Domain::LocalPTYCreateProcess { arguments } => {
 
-			LocalPTYCreateProcess(RequireRuntime(&Context, Wire::IPC::Local_PTY::Create_Process::Const)?, arguments).await
+			LocalPTYCreateProcess(RequireRuntime(&Context, Wire::Local_PTY::Create_Process::Const)?, arguments).await
 		},
 
 		Command::Domain::LocalPTYDetachFromProcess { arguments } => {
 
-			DetachFromProcess(RequireRuntime(&Context, Wire::IPC::Local_PTY::Detach_From_Process::Const)?, arguments).await
+			DetachFromProcess(RequireRuntime(&Context, Wire::Local_PTY::Detach_From_Process::Const)?, arguments).await
 		},
 
 		Command::Domain::LocalPTYDispose { terminal_id }
@@ -591,7 +591,7 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 			TerminalCommand(
 				&Context,
 
-				Wire::IPC::Local_PTY::Free_Port_Kill_Process::Const,
+				Wire::Local_PTY::Free_Port_Kill_Process::Const,
 
 				vec![json!(port)],
 			)
@@ -602,7 +602,7 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 			TerminalCommand(
 				&Context,
 
-				Wire::IPC::Local_PTY::Revive_Terminal_Processes::Const,
+				Wire::Local_PTY::Revive_Terminal_Processes::Const,
 
 				arguments,
 			)
@@ -616,14 +616,14 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 				None => Vec::new(),
 			};
 
-			TerminalCommand(&Context, Wire::IPC::Local_PTY::Set_Active::Const, Arguments).await
+			TerminalCommand(&Context, Wire::Local_PTY::Set_Active::Const, Arguments).await
 		},
 
 		Command::Domain::LocalPTYSetCWD { terminal_id, cwd } => {
 			TerminalCommand(
 				&Context,
 
-				Wire::IPC::Local_PTY::Set_CWD::Const,
+				Wire::Local_PTY::Set_CWD::Const,
 
 				vec![json!(terminal_id), Value::String(cwd)],
 			)
@@ -634,7 +634,7 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 			TerminalCommand(
 				&Context,
 
-				Wire::IPC::Local_PTY::Set_Interacted::Const,
+				Wire::Local_PTY::Set_Interacted::Const,
 
 				vec![payload],
 			)
@@ -645,7 +645,7 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 			TerminalCommand(
 				&Context,
 
-				Wire::IPC::Local_PTY::Set_Shell_Integration_Active::Const,
+				Wire::Local_PTY::Set_Shell_Integration_Active::Const,
 
 				vec![json!(terminal_id)],
 			)
@@ -656,7 +656,7 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 			TerminalCommand(
 				&Context,
 
-				Wire::IPC::Local_PTY::Shell_Execution_End::Const,
+				Wire::Local_PTY::Shell_Execution_End::Const,
 
 				vec![payload],
 			)
@@ -667,7 +667,7 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 			TerminalCommand(
 				&Context,
 
-				Wire::IPC::Local_PTY::Shell_Execution_Start::Const,
+				Wire::Local_PTY::Shell_Execution_Start::Const,
 
 				vec![payload],
 			)
@@ -678,7 +678,7 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 			TerminalCommand(
 				&Context,
 
-				Wire::IPC::Local_PTY::Start::Const,
+				Wire::Local_PTY::Start::Const,
 
 				vec![json!(terminal_id)],
 			)
@@ -689,7 +689,7 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 			TerminalCommand(
 				&Context,
 
-				Wire::IPC::Local_PTY::Update_Property::Const,
+				Wire::Local_PTY::Update_Property::Const,
 
 				vec![
 					json!(terminal_id),
@@ -714,7 +714,7 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 
 		Command::Domain::LocalPTYGetCWD { terminal_id } => {
 
-			PTYGetCWD(RequireRuntime(&Context, Wire::IPC::Local_PTY::Get_CWD::Const)?, &[json!(terminal_id)])
+			PTYGetCWD(RequireRuntime(&Context, Wire::Local_PTY::Get_CWD::Const)?, &[json!(terminal_id)])
 		},
 
 		Command::Domain::LocalPTYGetDefaultSystemShell => {
@@ -725,7 +725,7 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 
 		Command::Domain::LocalPTYGetInitialCWD { terminal_id } => {
 
-			PTYGetInitialCWD(RequireRuntime(&Context, Wire::IPC::Local_PTY::Get_Initial_CWD::Const)?, &[json!(terminal_id)])
+			PTYGetInitialCWD(RequireRuntime(&Context, Wire::Local_PTY::Get_Initial_CWD::Const)?, &[json!(terminal_id)])
 		},
 
 		Command::Domain::LocalPTYGetLatency
@@ -740,16 +740,16 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 				RequireRuntime(
 				&Context,
 
-				Wire::IPC::Local_PTY::Get_Revived_PTY_New_ID::Const,
+				Wire::Local_PTY::Get_Revived_PTY_New_ID::Const,
 			)?,
 
 				RequireHandle(
 				&Context,
 
-				Wire::IPC::Local_PTY::Get_Revived_PTY_New_ID::Const,
+				Wire::Local_PTY::Get_Revived_PTY_New_ID::Const,
 			)?,
 
-				Wire::IPC::Local_PTY::Get_Revived_PTY_New_ID::Const,
+				Wire::Local_PTY::Get_Revived_PTY_New_ID::Const,
 
 				vec![Value::Null, json!(old_id)],
 			)
@@ -761,7 +761,7 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 					Err(format!(
 						"{}: terminal router did not handle the wire",
 
-						Wire::IPC::Local_PTY::Get_Revived_PTY_New_ID::Const
+						Wire::Local_PTY::Get_Revived_PTY_New_ID::Const
 					))
 				},
 			}
@@ -771,14 +771,14 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 			let RunTime = RequireRuntime(
 				&Context,
 
-				Wire::IPC::Local_PTY::Get_Terminal_Layout_Info::Const,
+				Wire::Local_PTY::Get_Terminal_Layout_Info::Const,
 			)?;
 
 			let Store:Arc<dyn Common::Storage::Provider::StorageProviderTrait> =
 				RunTime.Environment.Require();
 
 			match Store
-				.GetStorageValue(true, Wire::IPC::Terminal::Layout_Info::Const)
+				.GetStorageValue(true, Wire::Terminal::Layout_Info::Const)
 				.await
 			{
 				Ok(Some(Stored)) => Ok(Stored),
@@ -819,11 +819,11 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 
 
 			match TerminalRoute(
-				RequireRuntime(&Context, Wire::IPC::Local_PTY::Install_Auto_Reply::Const)?,
+				RequireRuntime(&Context, Wire::Local_PTY::Install_Auto_Reply::Const)?,
 
-				RequireHandle(&Context, Wire::IPC::Local_PTY::Install_Auto_Reply::Const)?,
+				RequireHandle(&Context, Wire::Local_PTY::Install_Auto_Reply::Const)?,
 
-				Wire::IPC::Local_PTY::Install_Auto_Reply::Const,
+				Wire::Local_PTY::Install_Auto_Reply::Const,
 
 				arguments,
 			)
@@ -835,14 +835,14 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 					Err(format!(
 						"{}: terminal router did not handle the wire",
 
-						Wire::IPC::Local_PTY::Install_Auto_Reply::Const
+						Wire::Local_PTY::Install_Auto_Reply::Const
 					))
 				},
 			}
 		},
 
 		Command::Domain::LocalPTYListProcesses => {
-			let RunTime = RequireRuntime(&Context, Wire::IPC::Local_PTY::List_Processes::Const)?;
+			let RunTime = RequireRuntime(&Context, Wire::Local_PTY::List_Processes::Const)?;
 
 			let Terminals =
 				RunTime.Environment.ApplicationState.Feature.Terminals.GetAll();
@@ -886,11 +886,11 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 
 
 			match TerminalRoute(
-				RequireRuntime(&Context, Wire::IPC::Local_PTY::Refresh_Property::Const)?,
+				RequireRuntime(&Context, Wire::Local_PTY::Refresh_Property::Const)?,
 
-				RequireHandle(&Context, Wire::IPC::Local_PTY::Refresh_Property::Const)?,
+				RequireHandle(&Context, Wire::Local_PTY::Refresh_Property::Const)?,
 
-				Wire::IPC::Local_PTY::Refresh_Property::Const,
+				Wire::Local_PTY::Refresh_Property::Const,
 
 				vec![json!(terminal_id), json!(property_id)],
 			)
@@ -902,7 +902,7 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 					Err(format!(
 						"{}: terminal router did not handle the wire",
 
-						Wire::IPC::Local_PTY::Refresh_Property::Const
+						Wire::Local_PTY::Refresh_Property::Const
 					))
 				},
 			}
@@ -911,7 +911,7 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 		Command::Domain::LocalPTYSendSignal { terminal_id, signal } => {
 
 			PTYSendSignal(
-				RequireRuntime(&Context, Wire::IPC::Local_PTY::Send_Signal::Const)?,
+				RequireRuntime(&Context, Wire::Local_PTY::Send_Signal::Const)?,
 
 				&[json!(terminal_id), Value::String(signal)],
 			)
@@ -919,7 +919,7 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 
 		Command::Domain::LocalPTYResize { arguments } => {
 
-			LocalPTYResize(RequireRuntime(&Context, Wire::IPC::Local_PTY::Resize::Const)?, arguments).await
+			LocalPTYResize(RequireRuntime(&Context, Wire::Local_PTY::Resize::Const)?, arguments).await
 		},
 
 		Command::Domain::LocalPTYSerializeTerminalState => {
@@ -928,7 +928,7 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 				RequireRuntime(
 					&Context,
 
-					Wire::IPC::Local_PTY::Serialize_Terminal_State::Const,
+					Wire::Local_PTY::Serialize_Terminal_State::Const,
 				)?,
 
 				Vec::new(),
@@ -938,14 +938,14 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 
 		Command::Domain::LocalPTYShutdownAll => {
 
-			PTYShutdownAll(RequireRuntime(&Context, Wire::IPC::Local_PTY::Shutdown_All::Const)?).await
+			PTYShutdownAll(RequireRuntime(&Context, Wire::Local_PTY::Shutdown_All::Const)?).await
 		},
 
 		Command::Domain::LocalPTYSetTerminalLayoutInfo { payload } => {
 			let RunTime = RequireRuntime(
 				&Context,
 
-				Wire::IPC::Local_PTY::Set_Terminal_Layout_Info::Const,
+				Wire::Local_PTY::Set_Terminal_Layout_Info::Const,
 			)?;
 
 			let Store:Arc<dyn Common::Storage::Provider::StorageProviderTrait> =
@@ -955,7 +955,7 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 				.UpdateStorageValue(
 					true,
 
-					Wire::IPC::Terminal::Layout_Info::Const.to_string(),
+					Wire::Terminal::Layout_Info::Const.to_string(),
 
 					Some(payload),
 				)
@@ -978,16 +978,16 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 				RequireRuntime(
 				&Context,
 
-				Wire::IPC::Local_PTY::Uninstall_All_Auto_Replies::Const,
+				Wire::Local_PTY::Uninstall_All_Auto_Replies::Const,
 			)?,
 
 				RequireHandle(
 				&Context,
 
-				Wire::IPC::Local_PTY::Uninstall_All_Auto_Replies::Const,
+				Wire::Local_PTY::Uninstall_All_Auto_Replies::Const,
 			)?,
 
-				Wire::IPC::Local_PTY::Uninstall_All_Auto_Replies::Const,
+				Wire::Local_PTY::Uninstall_All_Auto_Replies::Const,
 
 				Vec::new(),
 			)
@@ -999,7 +999,7 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 					Err(format!(
 						"{}: terminal router did not handle the wire",
 
-						Wire::IPC::Local_PTY::Uninstall_All_Auto_Replies::Const
+						Wire::Local_PTY::Uninstall_All_Auto_Replies::Const
 					))
 				},
 			}
@@ -1007,13 +1007,13 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 
 		Command::Domain::NotificationEndProgress { id } => {
 
-			NotificationEndProgress(RequireHandle(&Context, Wire::IPC::Notification::End_Progress::Const)?, vec![Value::String(id)]).await
+			NotificationEndProgress(RequireHandle(&Context, Wire::Notification::End_Progress::Const)?, vec![Value::String(id)]).await
 		},
 
 		Command::Domain::NotificationShow { message, severity, actions } => {
 
 			NotificationShow(
-				RequireHandle(&Context, Wire::IPC::Notification::Show::Const)?,
+				RequireHandle(&Context, Wire::Notification::Show::Const)?,
 
 				vec![
 					Value::String(message),
@@ -1029,7 +1029,7 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 		Command::Domain::NotificationShowProgress { title, cancellable } => {
 
 			NotificationShowProgress(
-				RequireHandle(&Context, Wire::IPC::Notification::Show_Progress::Const)?,
+				RequireHandle(&Context, Wire::Notification::Show_Progress::Const)?,
 
 				vec![Value::String(title), json!(cancellable)],
 			)
@@ -1039,7 +1039,7 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 		Command::Domain::NotificationUpdateProgress { id, increment, message } => {
 
 			NotificationUpdateProgress(
-				RequireHandle(&Context, Wire::IPC::Notification::Update_Progress::Const)?,
+				RequireHandle(&Context, Wire::Notification::Update_Progress::Const)?,
 
 				vec![
 					Value::String(id),
@@ -1055,7 +1055,7 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 		Command::Domain::OutputAppendLine { channel, text } => {
 
 			OutputAppendLine(
-				RequireHandle(&Context, Wire::IPC::Output::Append_Line::Const)?,
+				RequireHandle(&Context, Wire::Output::Append_Line::Const)?,
 
 				vec![Value::String(channel), Value::String(text)],
 			)
@@ -1064,23 +1064,23 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 
 		Command::Domain::OutputClear { channel } => {
 
-			OutputClear(RequireHandle(&Context, Wire::IPC::Output::Clear::Const)?, vec![Value::String(channel)]).await
+			OutputClear(RequireHandle(&Context, Wire::Output::Clear::Const)?, vec![Value::String(channel)]).await
 		},
 
 		Command::Domain::OutputCreate { channel } => {
 
-			OutputCreate(RequireHandle(&Context, Wire::IPC::Output::Create::Const)?, vec![Value::String(channel)]).await
+			OutputCreate(RequireHandle(&Context, Wire::Output::Create::Const)?, vec![Value::String(channel)]).await
 		},
 
 		Command::Domain::OutputDispose { channel } => {
 
-			OutputDispose(RequireHandle(&Context, Wire::IPC::Output::Dispose::Const)?, vec![Value::String(channel)]).await
+			OutputDispose(RequireHandle(&Context, Wire::Output::Dispose::Const)?, vec![Value::String(channel)]).await
 		},
 
 		Command::Domain::OutputReplace { channel, text } => {
 
 			OutputReplace(
-				RequireHandle(&Context, Wire::IPC::Output::Replace::Const)?,
+				RequireHandle(&Context, Wire::Output::Replace::Const)?,
 
 				vec![Value::String(channel), Value::String(text)],
 			)
@@ -1089,13 +1089,13 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 
 		Command::Domain::OutputShow { channel } => {
 
-			OutputShow(RequireHandle(&Context, Wire::IPC::Output::Show::Const)?, vec![Value::String(channel)]).await
+			OutputShow(RequireHandle(&Context, Wire::Output::Show::Const)?, vec![Value::String(channel)]).await
 		},
 
 		Command::Domain::ProgressBegin { location, title, cancellable } => {
 
 			ProgressBegin(
-				RequireHandle(&Context, Wire::IPC::Progress::Begin::Const)?,
+				RequireHandle(&Context, Wire::Progress::Begin::Const)?,
 
 				vec![
 					Value::String(location),
@@ -1110,7 +1110,7 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 
 		Command::Domain::ProgressEnd { id } => {
 
-			ProgressEnd(RequireHandle(&Context, Wire::IPC::Progress::End::Const)?, vec![Value::String(id)]).await
+			ProgressEnd(RequireHandle(&Context, Wire::Progress::End::Const)?, vec![Value::String(id)]).await
 		},
 
 		Command::Domain::SCMGetSourceControls => {
@@ -1126,7 +1126,7 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 
 		Command::Domain::SearchCancel { search_id } => {
 
-			match SearchRoute(RequireRuntime(&Context, Wire::IPC::Search::Cancel::Const)?, Wire::IPC::Search::Cancel::Const, vec![search_id]).await
+			match SearchRoute(RequireRuntime(&Context, Wire::Search::Cancel::Const)?, Wire::Search::Cancel::Const, vec![search_id]).await
 			{
 				Some(Outcome) => Outcome,
 
@@ -1134,7 +1134,7 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 					Err(format!(
 						"{}: search router did not handle the wire",
 
-						Wire::IPC::Search::Cancel::Const
+						Wire::Search::Cancel::Const
 					))
 				},
 			}
@@ -1148,61 +1148,61 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 
 		Command::Domain::SearchFileSearch { arguments } => {
 
-			SearchFindFiles(RequireRuntime(&Context, Wire::IPC::Search::File_Search::Const)?, arguments).await
+			SearchFindFiles(RequireRuntime(&Context, Wire::Search::File_Search::Const)?, arguments).await
 		},
 
 		Command::Domain::SearchFindFiles { arguments } => {
 
-			SearchFindFiles(RequireRuntime(&Context, Wire::IPC::Search::Find_Files::Const)?, arguments).await
+			SearchFindFiles(RequireRuntime(&Context, Wire::Search::Find_Files::Const)?, arguments).await
 		},
 
 		Command::Domain::SearchFindInFiles { arguments } => {
 
-			SearchFindInFiles(RequireRuntime(&Context, Wire::IPC::Search::Find_In_Files::Const)?, arguments).await
+			SearchFindInFiles(RequireRuntime(&Context, Wire::Search::Find_In_Files::Const)?, arguments).await
 		},
 
 		Command::Domain::SearchOnDidChangeResult => Ack("Search:EventAck"),
 
 		Command::Domain::SearchSearchFile { arguments } => {
 
-			SearchFindFiles(RequireRuntime(&Context, Wire::IPC::Search::Search_File::Const)?, arguments).await
+			SearchFindFiles(RequireRuntime(&Context, Wire::Search::Search_File::Const)?, arguments).await
 		},
 
 		Command::Domain::SearchSearchText { arguments } => {
 
-			SearchFindInFiles(RequireRuntime(&Context, Wire::IPC::Search::Search_Text::Const)?, arguments).await
+			SearchFindInFiles(RequireRuntime(&Context, Wire::Search::Search_Text::Const)?, arguments).await
 		},
 
 		Command::Domain::SearchTextSearch { arguments } => {
 
-			SearchFindInFiles(RequireRuntime(&Context, Wire::IPC::Search::Text_Search::Const)?, arguments).await
+			SearchFindInFiles(RequireRuntime(&Context, Wire::Search::Text_Search::Const)?, arguments).await
 		},
 
 		Command::Domain::StorageClose => Ack("Storage:Closed"),
 
 		Command::Domain::StorageDelete { key } => {
 
-			StorageDelete(RequireRuntime(&Context, Wire::IPC::Storage::Delete::Const)?, vec![Value::String(key)]).await
+			StorageDelete(RequireRuntime(&Context, Wire::Storage::Delete::Const)?, vec![Value::String(key)]).await
 		},
 
 		Command::Domain::StorageGet { key } => {
 
-			StorageGet(RequireRuntime(&Context, Wire::IPC::Storage::Get::Const)?, vec![Value::String(key)]).await
+			StorageGet(RequireRuntime(&Context, Wire::Storage::Get::Const)?, vec![Value::String(key)]).await
 		},
 
 		Command::Domain::StorageGetItems { request } => {
 
-			StorageGetItems(RequireRuntime(&Context, Wire::IPC::Storage::Get_Items::Const)?, vec![request]).await
+			StorageGetItems(RequireRuntime(&Context, Wire::Storage::Get_Items::Const)?, vec![request]).await
 		},
 
 		Command::Domain::StorageIsUsed { request } => {
 
-			StorageIsUsed(RequireRuntime(&Context, Wire::IPC::Storage::Is_Used::Const)?, vec![request]).await
+			StorageIsUsed(RequireRuntime(&Context, Wire::Storage::Is_Used::Const)?, vec![request]).await
 		},
 
 		Command::Domain::StorageKeys => {
 
-			StorageKeys(RequireRuntime(&Context, Wire::IPC::Storage::Keys::Const)?).await
+			StorageKeys(RequireRuntime(&Context, Wire::Storage::Keys::Const)?).await
 		},
 
 		Command::Domain::StorageLogStorage { payload }
@@ -1219,11 +1219,11 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 
 
 			match StorageRoute(
-				RequireRuntime(&Context, Wire::IPC::Storage::Optimize::Const)?,
+				RequireRuntime(&Context, Wire::Storage::Optimize::Const)?,
 
-				RequireHandle(&Context, Wire::IPC::Storage::Optimize::Const)?,
+				RequireHandle(&Context, Wire::Storage::Optimize::Const)?,
 
-				Wire::IPC::Storage::Optimize::Const,
+				Wire::Storage::Optimize::Const,
 
 				Vec::new(),
 			)
@@ -1235,7 +1235,7 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 					Err(format!(
 						"{}: storage router did not handle the wire",
 
-						Wire::IPC::Storage::Optimize::Const
+						Wire::Storage::Optimize::Const
 					))
 				},
 			}
@@ -1243,12 +1243,12 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 
 		Command::Domain::StorageSet { key, value } => {
 
-			StorageSet(RequireRuntime(&Context, Wire::IPC::Storage::Set::Const)?, vec![Value::String(key), value]).await
+			StorageSet(RequireRuntime(&Context, Wire::Storage::Set::Const)?, vec![Value::String(key), value]).await
 		},
 
 		Command::Domain::StorageUpdateItems { request } => {
 
-			StorageUpdateItems(RequireRuntime(&Context, Wire::IPC::Storage::Update_Items::Const)?, vec![request]).await
+			StorageUpdateItems(RequireRuntime(&Context, Wire::Storage::Update_Items::Const)?, vec![request]).await
 		},
 
 		Command::Domain::ProcessGetArch => {
@@ -1321,13 +1321,13 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 
 		Command::Domain::TerminalHide { terminal_id } => {
 
-			TerminalHide(RequireRuntime(&Context, Wire::IPC::Terminal::Hide::Const)?, vec![json!(terminal_id)]).await
+			TerminalHide(RequireRuntime(&Context, Wire::Terminal::Hide::Const)?, vec![json!(terminal_id)]).await
 		},
 
 		Command::Domain::TerminalShow { terminal_id, preserve_focus } => {
 
 			TerminalShow(
-				RequireRuntime(&Context, Wire::IPC::Terminal::Show::Const)?,
+				RequireRuntime(&Context, Wire::Terminal::Show::Const)?,
 
 				vec![json!(terminal_id), json!(preserve_focus)],
 			)
@@ -1336,23 +1336,23 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 
 		Command::Domain::ThemesGetActive => {
 
-			ThemesGetActive(RequireRuntime(&Context, Wire::IPC::Themes::Get_Active::Const)?).await
+			ThemesGetActive(RequireRuntime(&Context, Wire::Themes::Get_Active::Const)?).await
 		},
 
 		Command::Domain::ThemesList => {
 
-			ThemesList(RequireRuntime(&Context, Wire::IPC::Themes::List::Const)?).await
+			ThemesList(RequireRuntime(&Context, Wire::Themes::List::Const)?).await
 		},
 
 		Command::Domain::ThemesSet { theme_id } => {
 
-			ThemesSet(RequireRuntime(&Context, Wire::IPC::Themes::Set::Const)?, vec![Value::String(theme_id)]).await
+			ThemesSet(RequireRuntime(&Context, Wire::Themes::Set::Const)?, vec![Value::String(theme_id)]).await
 		},
 
 		Command::Domain::WindowGetActiveWindowCount => Ok(json!(1)),
 
 		Command::Domain::WindowSetTitle { title } => {
-			let Handle = RequireHandle(&Context, Wire::IPC::Window::Set_Title::Const)?;
+			let Handle = RequireHandle(&Context, Wire::Window::Set_Title::Const)?;
 
 			if !title.is_empty() {
 				if let Some(Window) = Handle.get_webview_window("main") {
@@ -1365,28 +1365,28 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 
 		Command::Domain::WorkbenchGetConfiguration => {
 
-			WorkbenchConfiguration(RequireRuntime(&Context, Wire::IPC::Workbench::Get_Configuration::Const)?, Vec::new()).await
+			WorkbenchConfiguration(RequireRuntime(&Context, Wire::Workbench::Get_Configuration::Const)?, Vec::new()).await
 		},
 
 		Command::Domain::WorkingCopyGetAllDirty => {
 
-			WorkingCopyGetAllDirty(RequireRuntime(&Context, Wire::IPC::Working_Copy::Get_All_Dirty::Const)?).await
+			WorkingCopyGetAllDirty(RequireRuntime(&Context, Wire::Working_Copy::Get_All_Dirty::Const)?).await
 		},
 
 		Command::Domain::WorkingCopyGetDirtyCount => {
 
-			WorkingCopyGetDirtyCount(RequireRuntime(&Context, Wire::IPC::Working_Copy::Get_Dirty_Count::Const)?).await
+			WorkingCopyGetDirtyCount(RequireRuntime(&Context, Wire::Working_Copy::Get_Dirty_Count::Const)?).await
 		},
 
 		Command::Domain::WorkingCopyIsDirty { uri } => {
 
-			WorkingCopyIsDirty(RequireRuntime(&Context, Wire::IPC::Working_Copy::Is_Dirty::Const)?, vec![Value::String(uri)]).await
+			WorkingCopyIsDirty(RequireRuntime(&Context, Wire::Working_Copy::Is_Dirty::Const)?, vec![Value::String(uri)]).await
 		},
 
 		Command::Domain::WorkingCopySetDirty { uri, dirty } => {
 
 			WorkingCopySetDirty(
-				RequireRuntime(&Context, Wire::IPC::Working_Copy::Set_Dirty::Const)?,
+				RequireRuntime(&Context, Wire::Working_Copy::Set_Dirty::Const)?,
 
 				vec![Value::String(uri), json!(dirty)],
 			)
@@ -1395,14 +1395,14 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 
 		Command::Domain::WorkspacesAddFolder { uri, name } => {
 
-			WorkSpacesAddFolder(RequireRuntime(&Context, Wire::IPC::Workspaces::Add_Folder::Const)?, vec![Value::String(uri), name]).await
+			WorkSpacesAddFolder(RequireRuntime(&Context, Wire::Workspaces::Add_Folder::Const)?, vec![Value::String(uri), name]).await
 		},
 
 		Command::Domain::WorkspacesAddRecentlyOpened { entries } => {
 			WorkspacesCommand(
 				&Context,
 
-				Wire::IPC::Workspaces::Add_Recently_Opened::Const,
+				Wire::Workspaces::Add_Recently_Opened::Const,
 
 				vec![Value::Array(entries)],
 			)
@@ -1413,7 +1413,7 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 			WorkspacesCommand(
 				&Context,
 
-				Wire::IPC::Workspaces::Clear_Recently_Opened::Const,
+				Wire::Workspaces::Clear_Recently_Opened::Const,
 
 				Vec::new(),
 			)
@@ -1424,7 +1424,7 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 			WorkspacesCommand(
 				&Context,
 
-				Wire::IPC::Workspaces::Create_Untitled_Workspace::Const,
+				Wire::Workspaces::Create_Untitled_Workspace::Const,
 
 				Vec::new(),
 			)
@@ -1435,7 +1435,7 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 			WorkspacesCommand(
 				&Context,
 
-				Wire::IPC::Workspaces::Delete_Untitled_Workspace::Const,
+				Wire::Workspaces::Delete_Untitled_Workspace::Const,
 
 				vec![target],
 			)
@@ -1446,7 +1446,7 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 			WorkspacesCommand(
 				&Context,
 
-				Wire::IPC::Workspaces::Enter_Workspace::Const,
+				Wire::Workspaces::Enter_Workspace::Const,
 
 				vec![target],
 			)
@@ -1455,23 +1455,23 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 
 		Command::Domain::WorkspacesAddWorkSpaceFolders { uri, name } => {
 
-			WorkSpacesAddFolder(RequireRuntime(&Context, Wire::IPC::Workspaces::Add_Work_Space_Folders::Const)?, vec![Value::String(uri), name]).await
+			WorkSpacesAddFolder(RequireRuntime(&Context, Wire::Workspaces::Add_Work_Space_Folders::Const)?, vec![Value::String(uri), name]).await
 		},
 
 		Command::Domain::WorkspacesGetDirtyWorkspaces => {
 			let RunTime = RequireRuntime(
 				&Context,
 
-				Wire::IPC::Workspaces::Get_Dirty_Workspaces::Const,
+				Wire::Workspaces::Get_Dirty_Workspaces::Const,
 			)?;
 
 
 			match WorkspacesRoute(
-				RequireHandle(&Context, Wire::IPC::Workspaces::Get_Dirty_Workspaces::Const)?,
+				RequireHandle(&Context, Wire::Workspaces::Get_Dirty_Workspaces::Const)?,
 
 				RunTime,
 
-				Wire::IPC::Workspaces::Get_Dirty_Workspaces::Const,
+				Wire::Workspaces::Get_Dirty_Workspaces::Const,
 
 				Vec::new(),
 			)
@@ -1483,7 +1483,7 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 					Err(format!(
 						"{}: workspaces router did not handle the wire",
 
-						Wire::IPC::Workspaces::Get_Dirty_Workspaces::Const
+						Wire::Workspaces::Get_Dirty_Workspaces::Const
 					))
 				},
 			}
@@ -1491,12 +1491,12 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 
 		Command::Domain::WorkspacesGetFolders => {
 
-			WorkSpacesGetFolders(RequireRuntime(&Context, Wire::IPC::Workspaces::Get_Folders::Const)?).await
+			WorkSpacesGetFolders(RequireRuntime(&Context, Wire::Workspaces::Get_Folders::Const)?).await
 		},
 
 		Command::Domain::WorkspacesGetName => {
 
-			WorkSpacesGetName(RequireRuntime(&Context, Wire::IPC::Workspaces::Get_Name::Const)?).await
+			WorkSpacesGetName(RequireRuntime(&Context, Wire::Workspaces::Get_Name::Const)?).await
 		},
 
 		Command::Domain::WorkspacesGetRecentlyOpened => {
@@ -1505,24 +1505,24 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 
 		Command::Domain::WorkspacesGetWorkSpaceName => {
 
-			LabelGetWorkSpace(RequireRuntime(&Context, Wire::IPC::Workspaces::Get_Work_Space_Name::Const)?).await
+			LabelGetWorkSpace(RequireRuntime(&Context, Wire::Workspaces::Get_Work_Space_Name::Const)?).await
 		},
 
 		Command::Domain::WorkspacesGetWorkspace => {
 
-			WorkSpacesGetFolders(RequireRuntime(&Context, Wire::IPC::Workspaces::Get_Workspace::Const)?).await
+			WorkSpacesGetFolders(RequireRuntime(&Context, Wire::Workspaces::Get_Workspace::Const)?).await
 		},
 
 		Command::Domain::WorkspacesGetWorkspaceFolders => {
 
-			WorkSpacesGetFolders(RequireRuntime(&Context, Wire::IPC::Workspaces::Get_Workspace_Folders::Const)?).await
+			WorkSpacesGetFolders(RequireRuntime(&Context, Wire::Workspaces::Get_Workspace_Folders::Const)?).await
 		},
 
 		Command::Domain::WorkspacesGetWorkspaceIdentifier => {
 			let RunTime = RequireRuntime(
 				&Context,
 
-				Wire::IPC::Workspaces::Get_Workspace_Identifier::Const,
+				Wire::Workspaces::Get_Workspace_Identifier::Const,
 			)?;
 
 
@@ -1530,12 +1530,12 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 				RequireHandle(
 				&Context,
 
-				Wire::IPC::Workspaces::Get_Workspace_Identifier::Const,
+				Wire::Workspaces::Get_Workspace_Identifier::Const,
 			)?,
 
 				RunTime,
 
-				Wire::IPC::Workspaces::Get_Workspace_Identifier::Const,
+				Wire::Workspaces::Get_Workspace_Identifier::Const,
 
 				Vec::new(),
 			)
@@ -1547,7 +1547,7 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 					Err(format!(
 						"{}: workspaces router did not handle the wire",
 
-						Wire::IPC::Workspaces::Get_Workspace_Identifier::Const
+						Wire::Workspaces::Get_Workspace_Identifier::Const
 					))
 				},
 			}
@@ -1555,14 +1555,14 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 
 		Command::Domain::WorkspacesRemoveFolder { uri } => {
 
-			WorkSpacesRemoveFolder(RequireRuntime(&Context, Wire::IPC::Workspaces::Remove_Folder::Const)?, vec![Value::String(uri)]).await
+			WorkSpacesRemoveFolder(RequireRuntime(&Context, Wire::Workspaces::Remove_Folder::Const)?, vec![Value::String(uri)]).await
 		},
 
 		Command::Domain::WorkspacesRemoveRecentlyOpened { uri } => {
 			WorkspacesCommand(
 				&Context,
 
-				Wire::IPC::Workspaces::Remove_Recently_Opened::Const,
+				Wire::Workspaces::Remove_Recently_Opened::Const,
 
 				vec![Value::String(uri)],
 			)
@@ -1574,7 +1574,7 @@ pub(in crate::IPC::CommandRuntime) async fn Domain(
 			WorkSpacesRemoveFolder(RequireRuntime(
 				&Context,
 
-				Wire::IPC::Workspaces::Remove_Work_Space_Folders::Const,
+				Wire::Workspaces::Remove_Work_Space_Folders::Const,
 			)?, vec![Value::String(uri)]).await
 		},
 	}

@@ -1,13 +1,13 @@
 #[test]
 pub fn Fn() {
 	for Excluded in [
-		Wire::IPC::Auth::Get_Sessions::Const,
-		Wire::IPC::Auth::Create_Session::Const,
-		Wire::IPC::Auth::Remove_Session::Const,
-		Wire::IPC::Auth::Validate_Token::Const,
-		Wire::IPC::Debug::Start_Debugging::Const,
-		Wire::IPC::Debug::Stop_Debugging::Const,
-		Wire::IPC::Debug::Get_Sessions::Const,
+		Wire::Auth::Get_Sessions::Const,
+		Wire::Auth::Create_Session::Const,
+		Wire::Auth::Remove_Session::Const,
+		Wire::Auth::Validate_Token::Const,
+		Wire::Debug::Start_Debugging::Const,
+		Wire::Debug::Stop_Debugging::Const,
+		Wire::Debug::Get_Sessions::Const,
 	] {
 		assert_eq!(
 			FamilyTierOf::Fn(Excluded),

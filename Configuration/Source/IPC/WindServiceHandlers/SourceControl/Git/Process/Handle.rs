@@ -548,7 +548,7 @@ impl Worker {
 				.With_Stdout(Hosted::Process::Output::Capture)
 				.With_Stderr(Hosted::Process::Output::Capture)
 				.With_OutputLimit(usize::MAX),
-			Hosted::Platform::Process::Policy::Owned,
+			Hosted::Platform::Process::Ownership::Policy::Enum::Owned,
 			None,
 		) {
 			Ok(Child) => Child,

@@ -17,10 +17,10 @@ pub fn Fn() {
 
 	// `decorations:get` queries a Cocoon provider on a cache miss and is
 	// excluded from the classifier as well as from the descriptor table.
-	assert!(!Applies::Fn(Wire::IPC::Decorations::Get::Const, Native::Const));
+	assert!(!Applies::Fn(Wire::Decorations::Get::Const, Native::Const));
 
 	// `progress:report` is high-frequency and has no descriptor row.
-	assert!(!Applies::Fn(Wire::IPC::Progress::Report::Const, Native::Const));
+	assert!(!Applies::Fn(Wire::Progress::Report::Const, Native::Const));
 
 	// Uncovered wires in the newly admitted families stay on the Echo
 	// dispatcher even when their tiers are native.

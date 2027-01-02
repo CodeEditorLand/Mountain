@@ -39,7 +39,7 @@ fn Fn() {
 
 		assert_eq!(
 			Dispatch::TryWithPlan::Fn::<Slice::Domain>(
-				Wire::IPC::Storage::Close::Const,
+				Wire::Storage::Close::Const,
 
 				&[],
 
@@ -75,7 +75,7 @@ fn Fn() {
 		assert_eq!(DegradedPlan.resolve(StorageClose), Some(Route::Degraded));
 
 		assert_eq!(
-			Dispatch::TryWithPlan::Fn::<Slice::Domain>(Wire::IPC::Storage::Close::Const, &[], &DegradedPlan)
+			Dispatch::TryWithPlan::Fn::<Slice::Domain>(Wire::Storage::Close::Const, &[], &DegradedPlan)
 				.await,
 
 			Some(Err(
@@ -89,7 +89,7 @@ fn Fn() {
 
 		assert_eq!(
 			Dispatch::TryWithPlan::Fn::<Slice::Domain>(
-				Wire::IPC::Storage::Close::Const,
+				Wire::Storage::Close::Const,
 				&[],
 				&EmptyPlan
 			)
@@ -102,7 +102,7 @@ fn Fn() {
 
 		assert_eq!(
 			Dispatch::TryWithPlan::Fn::<Slice::Domain>(
-				Wire::IPC::Environment::Get::Const,
+				Wire::Environment::Get::Const,
 				&[json!(42)],
 				FullPlan
 			)

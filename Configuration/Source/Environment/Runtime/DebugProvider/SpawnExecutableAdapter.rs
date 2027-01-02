@@ -95,7 +95,7 @@ pub(crate) async fn Fn(
 	// by the owner and is reaped in the background when its handle is dropped.
 	let mut Adapter = Hosted::Process::Spawn::Live(
 		&Specification,
-		Hosted::Platform::Process::Policy::Detached,
+		Hosted::Platform::Process::Ownership::Policy::Enum::Detached,
 		None,
 	)
 	.map_err(|Error| {

@@ -1,15 +1,15 @@
 #[test]
 pub fn Fn() {
 	for UngatedWire in [
-		Wire::IPC::Keybinding::Add::Const,
-		Wire::IPC::Keybinding::Evaluate_When::Const,
-		Wire::IPC::Keybinding::Get_All::Const,
-		Wire::IPC::Keybinding::Lookup::Const,
-		Wire::IPC::Keybinding::Remove::Const,
-		Wire::IPC::Keybinding::Resolve::Const,
-		Wire::IPC::Decorations::Clear::Const,
-		Wire::IPC::Decorations::Get_Many::Const,
-		Wire::IPC::Decorations::Set::Const,
+		Wire::Keybinding::Add::Const,
+		Wire::Keybinding::Evaluate_When::Const,
+		Wire::Keybinding::Get_All::Const,
+		Wire::Keybinding::Lookup::Const,
+		Wire::Keybinding::Remove::Const,
+		Wire::Keybinding::Resolve::Const,
+		Wire::Decorations::Clear::Const,
+		Wire::Decorations::Get_Many::Const,
+		Wire::Decorations::Set::Const,
 	] {
 		assert_eq!(
 			FamilyTierOf::Fn(UngatedWire),

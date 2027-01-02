@@ -12,7 +12,7 @@ pub(crate) async fn Fn(
 
     Environment: std::sync::Arc<crate::Environment::MountainEnvironment::MountainEnvironment>,
 ) -> Result<(), crate::Environment::Common::Error::Common::ErrorCommon> {
-    crate::Hosted::Platform::Process::Install_Exit_Hook();
+    crate::Hosted::Platform::Process::Ownership::Install_Exit_Hook::Fn();
 
     let GroveBinary = super::super::ResolveGroveBinary::Fn(&ApplicationHandle);
 

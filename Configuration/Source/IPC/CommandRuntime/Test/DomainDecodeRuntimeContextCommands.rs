@@ -16,65 +16,65 @@ fn Fn() {
 	// Every runtime-dependent wire decodes to a command whose `wire()` and
 	// descriptor agree with the input wire.
 	let Cases: [(&str, Vec<Value>); 46] = [
-		(Wire::IPC::Commands::Get_All::Const, Vec::new()),
-		(Wire::IPC::Commands::Get_Commands::Const, Vec::new()),
-		(Wire::IPC::Configuration::Get::Const, vec![json!("editor.tabSize")]),
-		(Wire::IPC::Configuration::Get_Value::Const, vec![json!("editor.tabSize")]),
-		(Wire::IPC::Configuration::Inspect::Const, vec![json!("editor.tabSize")]),
-		(Wire::IPC::Configuration::Lookup::Const, vec![json!("editor.tabSize")]),
-		(Wire::IPC::Configuration::Update::Const, vec![json!("editor.tabSize"), json!(4)]),
+		(Wire::Commands::Get_All::Const, Vec::new()),
+		(Wire::Commands::Get_Commands::Const, Vec::new()),
+		(Wire::Configuration::Get::Const, vec![json!("editor.tabSize")]),
+		(Wire::Configuration::Get_Value::Const, vec![json!("editor.tabSize")]),
+		(Wire::Configuration::Inspect::Const, vec![json!("editor.tabSize")]),
+		(Wire::Configuration::Lookup::Const, vec![json!("editor.tabSize")]),
+		(Wire::Configuration::Update::Const, vec![json!("editor.tabSize"), json!(4)]),
 		(
-			Wire::IPC::Configuration::Update_Value::Const,
+			Wire::Configuration::Update_Value::Const,
 			vec![json!("editor.tabSize"), json!(4)],
 		),
-		(Wire::IPC::Workbench::Get_Configuration::Const, Vec::new()),
-		(Wire::IPC::Storage::Get::Const, vec![json!("k")]),
-		(Wire::IPC::Storage::Set::Const, vec![json!("k"), json!({ "a":1 })]),
-		(Wire::IPC::Storage::Delete::Const, vec![json!("k")]),
-		(Wire::IPC::Storage::Get_Items::Const, vec![json!({ "workspace":{ "id":"w" } })]),
-		(Wire::IPC::Storage::Update_Items::Const, vec![json!({ "insert":{ "k":"v" } })]),
-		(Wire::IPC::Storage::Keys::Const, Vec::new()),
-		(Wire::IPC::Storage::Is_Used::Const, vec![json!({ "payload":"C:/x" })]),
-		(Wire::IPC::Storage::Optimize::Const, Vec::new()),
-		(Wire::IPC::Workspaces::Get_Folders::Const, Vec::new()),
-		(Wire::IPC::Workspaces::Get_Workspace_Folders::Const, Vec::new()),
-		(Wire::IPC::Workspaces::Get_Workspace::Const, Vec::new()),
+		(Wire::Workbench::Get_Configuration::Const, Vec::new()),
+		(Wire::Storage::Get::Const, vec![json!("k")]),
+		(Wire::Storage::Set::Const, vec![json!("k"), json!({ "a":1 })]),
+		(Wire::Storage::Delete::Const, vec![json!("k")]),
+		(Wire::Storage::Get_Items::Const, vec![json!({ "workspace":{ "id":"w" } })]),
+		(Wire::Storage::Update_Items::Const, vec![json!({ "insert":{ "k":"v" } })]),
+		(Wire::Storage::Keys::Const, Vec::new()),
+		(Wire::Storage::Is_Used::Const, vec![json!({ "payload":"C:/x" })]),
+		(Wire::Storage::Optimize::Const, Vec::new()),
+		(Wire::Workspaces::Get_Folders::Const, Vec::new()),
+		(Wire::Workspaces::Get_Workspace_Folders::Const, Vec::new()),
+		(Wire::Workspaces::Get_Workspace::Const, Vec::new()),
 		(
-			Wire::IPC::Workspaces::Add_Folder::Const,
+			Wire::Workspaces::Add_Folder::Const,
 			vec![json!("file:///tmp/land"), json!("land")],
 		),
 		(
-			Wire::IPC::Workspaces::Add_Work_Space_Folders::Const,
+			Wire::Workspaces::Add_Work_Space_Folders::Const,
 			vec![json!("file:///tmp/land")],
 		),
-		(Wire::IPC::Workspaces::Remove_Folder::Const, vec![json!("file:///tmp/land")]),
+		(Wire::Workspaces::Remove_Folder::Const, vec![json!("file:///tmp/land")]),
 		(
-			Wire::IPC::Workspaces::Remove_Work_Space_Folders::Const,
+			Wire::Workspaces::Remove_Work_Space_Folders::Const,
 			vec![json!("file:///tmp/land")],
 		),
-		(Wire::IPC::Workspaces::Get_Name::Const, Vec::new()),
-		(Wire::IPC::Workspaces::Get_Work_Space_Name::Const, Vec::new()),
-		(Wire::IPC::Workspaces::Get_Workspace_Identifier::Const, Vec::new()),
-		(Wire::IPC::Workspaces::Get_Dirty_Workspaces::Const, Vec::new()),
-		(Wire::IPC::Search::Find_Files::Const, vec![json!("**/*.rs")]),
-		(Wire::IPC::Search::File_Search::Const, vec![json!("**/*.rs")]),
-		(Wire::IPC::Search::Search_File::Const, vec![json!("**/*.rs")]),
-		(Wire::IPC::Search::Find_In_Files::Const, vec![json!("needle")]),
-		(Wire::IPC::Search::Text_Search::Const, vec![json!("needle")]),
-		(Wire::IPC::Search::Search_Text::Const, vec![json!("needle")]),
-		(Wire::IPC::Search::Cancel::Const, vec![json!(7)]),
-		(Wire::IPC::Debug::Add_Breakpoints::Const, vec![json!([{ "id":"bp-1" }])]),
-		(Wire::IPC::Debug::Get_Breakpoints::Const, Vec::new()),
-		(Wire::IPC::Debug::Remove_Breakpoints::Const, vec![json!(["bp-1"])]),
-		(Wire::IPC::SCM::Get_Source_Controls::Const, Vec::new()),
-		(Wire::IPC::SCM::Set_Active_Provider::Const, vec![json!(7)]),
-		(Wire::IPC::Themes::Get_Active::Const, Vec::new()),
-		(Wire::IPC::Themes::List::Const, Vec::new()),
-		(Wire::IPC::Working_Copy::Get_All_Dirty::Const, Vec::new()),
-		(Wire::IPC::Working_Copy::Get_Dirty_Count::Const, Vec::new()),
-		(Wire::IPC::Working_Copy::Is_Dirty::Const, vec![json!("file:///tmp/land/a.rs")]),
+		(Wire::Workspaces::Get_Name::Const, Vec::new()),
+		(Wire::Workspaces::Get_Work_Space_Name::Const, Vec::new()),
+		(Wire::Workspaces::Get_Workspace_Identifier::Const, Vec::new()),
+		(Wire::Workspaces::Get_Dirty_Workspaces::Const, Vec::new()),
+		(Wire::Search::Find_Files::Const, vec![json!("**/*.rs")]),
+		(Wire::Search::File_Search::Const, vec![json!("**/*.rs")]),
+		(Wire::Search::Search_File::Const, vec![json!("**/*.rs")]),
+		(Wire::Search::Find_In_Files::Const, vec![json!("needle")]),
+		(Wire::Search::Text_Search::Const, vec![json!("needle")]),
+		(Wire::Search::Search_Text::Const, vec![json!("needle")]),
+		(Wire::Search::Cancel::Const, vec![json!(7)]),
+		(Wire::Debug::Add_Breakpoints::Const, vec![json!([{ "id":"bp-1" }])]),
+		(Wire::Debug::Get_Breakpoints::Const, Vec::new()),
+		(Wire::Debug::Remove_Breakpoints::Const, vec![json!(["bp-1"])]),
+		(Wire::SCM::Get_Source_Controls::Const, Vec::new()),
+		(Wire::SCM::Set_Active_Provider::Const, vec![json!(7)]),
+		(Wire::Themes::Get_Active::Const, Vec::new()),
+		(Wire::Themes::List::Const, Vec::new()),
+		(Wire::Working_Copy::Get_All_Dirty::Const, Vec::new()),
+		(Wire::Working_Copy::Get_Dirty_Count::Const, Vec::new()),
+		(Wire::Working_Copy::Is_Dirty::Const, vec![json!("file:///tmp/land/a.rs")]),
 		(
-			Wire::IPC::Working_Copy::Set_Dirty::Const,
+			Wire::Working_Copy::Set_Dirty::Const,
 			vec![json!("file:///tmp/land/a.rs"), json!(true)],
 		),
 	];
@@ -89,50 +89,50 @@ fn Fn() {
 
 	// --- configuration get family: optional JSON key carried verbatim ---
 	assert_eq!(
-		DecodeOk(Wire::IPC::Configuration::Get::Const, &[]),
+		DecodeOk(Wire::Configuration::Get::Const, &[]),
 		Command::Domain::ConfigurationGet { key: Value::Null }
 	);
 
 	assert_eq!(
-		DecodeOk(Wire::IPC::Configuration::Get::Const, &[json!(null)]),
+		DecodeOk(Wire::Configuration::Get::Const, &[json!(null)]),
 		Command::Domain::ConfigurationGet { key: Value::Null }
 	);
 
 	assert_eq!(
-		DecodeOk(Wire::IPC::Configuration::Get::Const, &[json!("editor.tabSize")]),
+		DecodeOk(Wire::Configuration::Get::Const, &[json!("editor.tabSize")]),
 		Command::Domain::ConfigurationGet { key: json!("editor.tabSize") }
 	);
 
 	// Non-string keys stay JSON so the existing handler reports its own
 	// "Configuration key must be a string" error.
 	assert_eq!(
-		DecodeOk(Wire::IPC::Configuration::Get::Const, &[json!(42)]),
+		DecodeOk(Wire::Configuration::Get::Const, &[json!(42)]),
 		Command::Domain::ConfigurationGet { key: json!(42) }
 	);
 
 	assert_eq!(
-		DecodeOk(Wire::IPC::Configuration::Get_Value::Const, &[]),
+		DecodeOk(Wire::Configuration::Get_Value::Const, &[]),
 		Command::Domain::ConfigurationGetValue { key: Value::Null }
 	);
 
 	assert_eq!(
-		DecodeOk(Wire::IPC::Configuration::Get_Value::Const, &[json!("a.b")]),
+		DecodeOk(Wire::Configuration::Get_Value::Const, &[json!("a.b")]),
 		Command::Domain::ConfigurationGetValue { key: json!("a.b") }
 	);
 
 	assert_eq!(
-		DecodeOk(Wire::IPC::Configuration::Lookup::Const, &[]),
+		DecodeOk(Wire::Configuration::Lookup::Const, &[]),
 		Command::Domain::ConfigurationLookup { key: Value::Null }
 	);
 
 	assert_eq!(
-		DecodeOk(Wire::IPC::Configuration::Lookup::Const, &[json!("a.b")]),
+		DecodeOk(Wire::Configuration::Lookup::Const, &[json!("a.b")]),
 		Command::Domain::ConfigurationLookup { key: json!("a.b") }
 	);
 
 	// --- configuration inspect: optional key and overrides ---
 	assert_eq!(
-		DecodeOk(Wire::IPC::Configuration::Inspect::Const, &[]),
+		DecodeOk(Wire::Configuration::Inspect::Const, &[]),
 		Command::Domain::ConfigurationInspect {
 			key: Value::Null,
 
@@ -141,7 +141,7 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		DecodeOk(Wire::IPC::Configuration::Inspect::Const, &[json!("a.b")]),
+		DecodeOk(Wire::Configuration::Inspect::Const, &[json!("a.b")]),
 		Command::Domain::ConfigurationInspect {
 			key: json!("a.b"),
 
@@ -151,7 +151,7 @@ fn Fn() {
 
 	assert_eq!(
 		DecodeOk(
-			Wire::IPC::Configuration::Inspect::Const,
+			Wire::Configuration::Inspect::Const,
 			&[json!("a.b"), json!({ "overrideIdentifier":"typescript" })]
 		),
 		Command::Domain::ConfigurationInspect {
@@ -163,7 +163,7 @@ fn Fn() {
 
 	// --- configuration update family: required string key + JSON value ---
 	assert_eq!(
-		DecodeOk(Wire::IPC::Configuration::Update::Const, &[json!("a.b"), json!({ "x":1 })]),
+		DecodeOk(Wire::Configuration::Update::Const, &[json!("a.b"), json!({ "x":1 })]),
 		Command::Domain::ConfigurationUpdate {
 			key: "a.b".to_string(),
 
@@ -173,7 +173,7 @@ fn Fn() {
 
 	assert_eq!(
 		DecodeOk(
-			Wire::IPC::Configuration::Update_Value::Const,
+			Wire::Configuration::Update_Value::Const,
 			&[json!("a.b"), json!(null)]
 		),
 		Command::Domain::ConfigurationUpdateValue {
@@ -184,13 +184,13 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::IPC::Configuration::Update::Const, &[]),
+		Decode::Fn::Fn::<Slice::Domain>(Wire::Configuration::Update::Const, &[]),
 		Err("Missing configuration key".to_string())
 	);
 
 	assert_eq!(
 		Decode::Fn::Fn::<Slice::Domain>(
-			Wire::IPC::Configuration::Update::Const,
+			Wire::Configuration::Update::Const,
 			&[json!("a.b")]
 		),
 		Err("Missing configuration value".to_string())
@@ -198,26 +198,26 @@ fn Fn() {
 
 	assert_eq!(
 		Decode::Fn::Fn::<Slice::Domain>(
-			Wire::IPC::Configuration::Update::Const,
+			Wire::Configuration::Update::Const,
 			&[json!(7), json!(1)]
 		),
 		Err("Argument configuration key must be a string".to_string())
 	);
 
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::IPC::Configuration::Update_Value::Const, &[]),
+		Decode::Fn::Fn::<Slice::Domain>(Wire::Configuration::Update_Value::Const, &[]),
 		Err("Missing configuration key".to_string())
 	);
 
 	// --- workbench:getConfiguration ignores every argument ---
 	assert_eq!(
-		DecodeOk(Wire::IPC::Workbench::Get_Configuration::Const, &[]),
+		DecodeOk(Wire::Workbench::Get_Configuration::Const, &[]),
 		Command::Domain::WorkbenchGetConfiguration
 	);
 
 	assert_eq!(
 		DecodeOk(
-			Wire::IPC::Workbench::Get_Configuration::Const,
+			Wire::Workbench::Get_Configuration::Const,
 			&[json!("ignored"), json!(1)]
 		),
 		Command::Domain::WorkbenchGetConfiguration
@@ -225,22 +225,22 @@ fn Fn() {
 
 	// --- storage get / set / delete ---
 	assert_eq!(
-		DecodeOk(Wire::IPC::Storage::Get::Const, &[json!("k")]),
+		DecodeOk(Wire::Storage::Get::Const, &[json!("k")]),
 		Command::Domain::StorageGet { key: "k".to_string() }
 	);
 
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::IPC::Storage::Get::Const, &[]),
+		Decode::Fn::Fn::<Slice::Domain>(Wire::Storage::Get::Const, &[]),
 		Err("Missing storage key".to_string())
 	);
 
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::IPC::Storage::Get::Const, &[json!(7)]),
+		Decode::Fn::Fn::<Slice::Domain>(Wire::Storage::Get::Const, &[json!(7)]),
 		Err("Argument storage key must be a string".to_string())
 	);
 
 	assert_eq!(
-		DecodeOk(Wire::IPC::Storage::Set::Const, &[json!("k"), json!([1, 2])]),
+		DecodeOk(Wire::Storage::Set::Const, &[json!("k"), json!([1, 2])]),
 		Command::Domain::StorageSet {
 			key: "k".to_string(),
 			value: json!([1, 2])
@@ -248,7 +248,7 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		DecodeOk(Wire::IPC::Storage::Set::Const, &[json!("k"), json!(null)]),
+		DecodeOk(Wire::Storage::Set::Const, &[json!("k"), json!(null)]),
 		Command::Domain::StorageSet {
 			key: "k".to_string(),
 			value: Value::Null
@@ -256,42 +256,42 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::IPC::Storage::Set::Const, &[json!("k")]),
+		Decode::Fn::Fn::<Slice::Domain>(Wire::Storage::Set::Const, &[json!("k")]),
 		Err("Missing storage value".to_string())
 	);
 
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::IPC::Storage::Set::Const, &[]),
+		Decode::Fn::Fn::<Slice::Domain>(Wire::Storage::Set::Const, &[]),
 		Err("Missing storage key".to_string())
 	);
 
 	assert_eq!(
-		DecodeOk(Wire::IPC::Storage::Delete::Const, &[json!("k")]),
+		DecodeOk(Wire::Storage::Delete::Const, &[json!("k")]),
 		Command::Domain::StorageDelete { key: "k".to_string() }
 	);
 
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::IPC::Storage::Delete::Const, &[]),
+		Decode::Fn::Fn::<Slice::Domain>(Wire::Storage::Delete::Const, &[]),
 		Err("Missing storage key".to_string())
 	);
 
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::IPC::Storage::Delete::Const, &[json!(null)]),
+		Decode::Fn::Fn::<Slice::Domain>(Wire::Storage::Delete::Const, &[json!(null)]),
 		Err("Argument storage key must be a string".to_string())
 	);
 
 	// --- storage getItems / updateItems / isUsed: optional JSON request ---
 	let StorageBuilders: [(&str, Command::Domain::Enum); 3] = [
 		(
-			Wire::IPC::Storage::Get_Items::Const,
+			Wire::Storage::Get_Items::Const,
 			Command::Domain::StorageGetItems { request: Value::Null },
 		),
 		(
-			Wire::IPC::Storage::Update_Items::Const,
+			Wire::Storage::Update_Items::Const,
 			Command::Domain::StorageUpdateItems { request: Value::Null },
 		),
 		(
-			Wire::IPC::Storage::Is_Used::Const,
+			Wire::Storage::Is_Used::Const,
 			Command::Domain::StorageIsUsed { request: Value::Null },
 		),
 	];
@@ -305,60 +305,60 @@ fn Fn() {
 	let Request = json!({ "insert":{ "k":"v" }, "workspace":{ "id":"w" } });
 
 	assert_eq!(
-		DecodeOk(Wire::IPC::Storage::Get_Items::Const, &[Request.clone()]),
+		DecodeOk(Wire::Storage::Get_Items::Const, &[Request.clone()]),
 		Command::Domain::StorageGetItems { request: Request.clone() }
 	);
 
 	assert_eq!(
-		DecodeOk(Wire::IPC::Storage::Update_Items::Const, &[Request.clone()]),
+		DecodeOk(Wire::Storage::Update_Items::Const, &[Request.clone()]),
 		Command::Domain::StorageUpdateItems { request: Request.clone() }
 	);
 
 	assert_eq!(
-		DecodeOk(Wire::IPC::Storage::Is_Used::Const, &[json!("C:/x")]),
+		DecodeOk(Wire::Storage::Is_Used::Const, &[json!("C:/x")]),
 		Command::Domain::StorageIsUsed { request: json!("C:/x") }
 	);
 
 	// --- storage keys / optimize ignore arguments ---
-	assert_eq!(DecodeOk(Wire::IPC::Storage::Keys::Const, &[]), Command::Domain::StorageKeys);
+	assert_eq!(DecodeOk(Wire::Storage::Keys::Const, &[]), Command::Domain::StorageKeys);
 
 	assert_eq!(
-		DecodeOk(Wire::IPC::Storage::Keys::Const, &[json!("ignored")]),
+		DecodeOk(Wire::Storage::Keys::Const, &[json!("ignored")]),
 		Command::Domain::StorageKeys
 	);
 
 	assert_eq!(
-		DecodeOk(Wire::IPC::Storage::Optimize::Const, &[]),
+		DecodeOk(Wire::Storage::Optimize::Const, &[]),
 		Command::Domain::StorageOptimize
 	);
 
 	assert_eq!(
-		DecodeOk(Wire::IPC::Storage::Optimize::Const, &[json!("ignored")]),
+		DecodeOk(Wire::Storage::Optimize::Const, &[json!("ignored")]),
 		Command::Domain::StorageOptimize
 	);
 
 	// --- workspace folder reads / identifier / dirty ignore arguments ---
 	for (WireName, Expected) in [
-		(Wire::IPC::Workspaces::Get_Folders::Const, Command::Domain::WorkspacesGetFolders),
+		(Wire::Workspaces::Get_Folders::Const, Command::Domain::WorkspacesGetFolders),
 		(
-			Wire::IPC::Workspaces::Get_Workspace_Folders::Const,
+			Wire::Workspaces::Get_Workspace_Folders::Const,
 			Command::Domain::WorkspacesGetWorkspaceFolders,
 		),
 		(
-			Wire::IPC::Workspaces::Get_Workspace::Const,
+			Wire::Workspaces::Get_Workspace::Const,
 			Command::Domain::WorkspacesGetWorkspace,
 		),
-		(Wire::IPC::Workspaces::Get_Name::Const, Command::Domain::WorkspacesGetName),
+		(Wire::Workspaces::Get_Name::Const, Command::Domain::WorkspacesGetName),
 		(
-			Wire::IPC::Workspaces::Get_Work_Space_Name::Const,
+			Wire::Workspaces::Get_Work_Space_Name::Const,
 			Command::Domain::WorkspacesGetWorkSpaceName,
 		),
 		(
-			Wire::IPC::Workspaces::Get_Workspace_Identifier::Const,
+			Wire::Workspaces::Get_Workspace_Identifier::Const,
 			Command::Domain::WorkspacesGetWorkspaceIdentifier,
 		),
 		(
-			Wire::IPC::Workspaces::Get_Dirty_Workspaces::Const,
+			Wire::Workspaces::Get_Dirty_Workspaces::Const,
 			Command::Domain::WorkspacesGetDirtyWorkspaces,
 		),
 	] {
@@ -369,7 +369,7 @@ fn Fn() {
 
 	// --- workspace folder mutations ---
 	assert_eq!(
-		DecodeOk(Wire::IPC::Workspaces::Add_Folder::Const, &[json!("file:///tmp/land")]),
+		DecodeOk(Wire::Workspaces::Add_Folder::Const, &[json!("file:///tmp/land")]),
 		Command::Domain::WorkspacesAddFolder {
 			uri: "file:///tmp/land".to_string(),
 
@@ -379,7 +379,7 @@ fn Fn() {
 
 	assert_eq!(
 		DecodeOk(
-			Wire::IPC::Workspaces::Add_Folder::Const,
+			Wire::Workspaces::Add_Folder::Const,
 			&[json!("file:///tmp/land"), json!("land")]
 		),
 		Command::Domain::WorkspacesAddFolder {
@@ -392,7 +392,7 @@ fn Fn() {
 	// A non-string name stays JSON; the handler's `ArgString` coerces it to "".
 	assert_eq!(
 		DecodeOk(
-			Wire::IPC::Workspaces::Add_Folder::Const,
+			Wire::Workspaces::Add_Folder::Const,
 			&[json!("file:///tmp/land"), json!(7)]
 		),
 		Command::Domain::WorkspacesAddFolder {
@@ -404,7 +404,7 @@ fn Fn() {
 
 	assert_eq!(
 		DecodeOk(
-			Wire::IPC::Workspaces::Add_Work_Space_Folders::Const,
+			Wire::Workspaces::Add_Work_Space_Folders::Const,
 			&[json!("file:///tmp/land")]
 		),
 		Command::Domain::WorkspacesAddWorkSpaceFolders {
@@ -415,7 +415,7 @@ fn Fn() {
 	);
 
 	for WireName in
-		[Wire::IPC::Workspaces::Add_Folder::Const, Wire::IPC::Workspaces::Add_Work_Space_Folders::Const]
+		[Wire::Workspaces::Add_Folder::Const, Wire::Workspaces::Add_Work_Space_Folders::Const]
 	{
 		assert_eq!(
 			Decode::Fn::Fn::<Slice::Domain>(WireName, &[]),
@@ -429,7 +429,7 @@ fn Fn() {
 	}
 
 	assert_eq!(
-		DecodeOk(Wire::IPC::Workspaces::Remove_Folder::Const, &[json!("file:///tmp/land")]),
+		DecodeOk(Wire::Workspaces::Remove_Folder::Const, &[json!("file:///tmp/land")]),
 		Command::Domain::WorkspacesRemoveFolder {
 			uri: "file:///tmp/land".to_string(),
 		}
@@ -437,7 +437,7 @@ fn Fn() {
 
 	assert_eq!(
 		DecodeOk(
-			Wire::IPC::Workspaces::Remove_Work_Space_Folders::Const,
+			Wire::Workspaces::Remove_Work_Space_Folders::Const,
 			&[json!("file:///tmp/land")]
 		),
 		Command::Domain::WorkspacesRemoveWorkSpaceFolders {
@@ -446,8 +446,8 @@ fn Fn() {
 	);
 
 	for WireName in [
-		Wire::IPC::Workspaces::Remove_Folder::Const,
-		Wire::IPC::Workspaces::Remove_Work_Space_Folders::Const,
+		Wire::Workspaces::Remove_Folder::Const,
+		Wire::Workspaces::Remove_Work_Space_Folders::Const,
 	] {
 		assert_eq!(
 			Decode::Fn::Fn::<Slice::Domain>(WireName, &[]),
@@ -470,13 +470,13 @@ fn Fn() {
 	];
 
 	let FileBuilders: [(&str, fn(Vec<Value>) -> Command::Domain::Enum); 3] = [
-		(Wire::IPC::Search::Find_Files::Const, |arguments| {
+		(Wire::Search::Find_Files::Const, |arguments| {
 			Command::Domain::SearchFindFiles { arguments }
 		}),
-		(Wire::IPC::Search::File_Search::Const, |arguments| {
+		(Wire::Search::File_Search::Const, |arguments| {
 			Command::Domain::SearchFileSearch { arguments }
 		}),
-		(Wire::IPC::Search::Search_File::Const, |arguments| {
+		(Wire::Search::Search_File::Const, |arguments| {
 			Command::Domain::SearchSearchFile { arguments }
 		}),
 	];
@@ -515,13 +515,13 @@ fn Fn() {
 	];
 
 	let TextBuilders: [(&str, fn(Vec<Value>) -> Command::Domain::Enum); 3] = [
-		(Wire::IPC::Search::Find_In_Files::Const, |arguments| {
+		(Wire::Search::Find_In_Files::Const, |arguments| {
 			Command::Domain::SearchFindInFiles { arguments }
 		}),
-		(Wire::IPC::Search::Text_Search::Const, |arguments| {
+		(Wire::Search::Text_Search::Const, |arguments| {
 			Command::Domain::SearchTextSearch { arguments }
 		}),
-		(Wire::IPC::Search::Search_Text::Const, |arguments| {
+		(Wire::Search::Search_Text::Const, |arguments| {
 			Command::Domain::SearchSearchText { arguments }
 		}),
 	];
@@ -545,26 +545,26 @@ fn Fn() {
 
 	// --- search cancel: optional JSON id ---
 	assert_eq!(
-		DecodeOk(Wire::IPC::Search::Cancel::Const, &[]),
+		DecodeOk(Wire::Search::Cancel::Const, &[]),
 		Command::Domain::SearchCancel { search_id: Value::Null }
 	);
 
 	assert_eq!(
-		DecodeOk(Wire::IPC::Search::Cancel::Const, &[json!(7)]),
+		DecodeOk(Wire::Search::Cancel::Const, &[json!(7)]),
 		Command::Domain::SearchCancel { search_id: json!(7) }
 	);
 
 	// A non-numeric id stays JSON and is ignored by the router exactly like
 	// the native handler's `as_u64` read.
 	assert_eq!(
-		DecodeOk(Wire::IPC::Search::Cancel::Const, &[json!("not-an-id")]),
+		DecodeOk(Wire::Search::Cancel::Const, &[json!("not-an-id")]),
 		Command::Domain::SearchCancel { search_id: json!("not-an-id") }
 	);
 
 	// --- command listing rows: no arguments, extras ignored ---
 	for (WireName, Expected) in [
-		(Wire::IPC::Commands::Get_All::Const, Command::Domain::CommandsGetAll),
-		(Wire::IPC::Commands::Get_Commands::Const, Command::Domain::CommandsGetCommands),
+		(Wire::Commands::Get_All::Const, Command::Domain::CommandsGetAll),
+		(Wire::Commands::Get_Commands::Const, Command::Domain::CommandsGetCommands),
 	] {
 		assert_eq!(DecodeOk(WireName, &[]), Expected);
 
@@ -574,10 +574,10 @@ fn Fn() {
 	// --- debug breakpoints: optional JSON list, [] for absent/null/non-array
 	// ---
 	let DebugBuilders: [(&str, fn(Value) -> Command::Domain::Enum); 2] = [
-		(Wire::IPC::Debug::Add_Breakpoints::Const, |breakpoints| {
+		(Wire::Debug::Add_Breakpoints::Const, |breakpoints| {
 			Command::Domain::DebugAddBreakpoints { breakpoints }
 		}),
-		(Wire::IPC::Debug::Remove_Breakpoints::Const, |breakpoints| {
+		(Wire::Debug::Remove_Breakpoints::Const, |breakpoints| {
 			Command::Domain::DebugRemoveBreakpoints { breakpoints }
 		}),
 	];
@@ -598,49 +598,49 @@ fn Fn() {
 	}
 
 	assert_eq!(
-		DecodeOk(Wire::IPC::Debug::Get_Breakpoints::Const, &[]),
+		DecodeOk(Wire::Debug::Get_Breakpoints::Const, &[]),
 		Command::Domain::DebugGetBreakpoints
 	);
 
 	assert_eq!(
-		DecodeOk(Wire::IPC::Debug::Get_Breakpoints::Const, &[json!("ignored"), json!(7)]),
+		DecodeOk(Wire::Debug::Get_Breakpoints::Const, &[json!("ignored"), json!(7)]),
 		Command::Domain::DebugGetBreakpoints
 	);
 
 	// --- SCM native reads and active-provider mutation ---
 	assert_eq!(
-		DecodeOk(Wire::IPC::SCM::Get_Source_Controls::Const, &[]),
+		DecodeOk(Wire::SCM::Get_Source_Controls::Const, &[]),
 		Command::Domain::SCMGetSourceControls
 	);
 
 	assert_eq!(
-		DecodeOk(Wire::IPC::SCM::Get_Source_Controls::Const, &[json!("ignored")]),
+		DecodeOk(Wire::SCM::Get_Source_Controls::Const, &[json!("ignored")]),
 		Command::Domain::SCMGetSourceControls
 	);
 
 	assert_eq!(
-		DecodeOk(Wire::IPC::SCM::Set_Active_Provider::Const, &[]),
+		DecodeOk(Wire::SCM::Set_Active_Provider::Const, &[]),
 		Command::Domain::SCMSetActiveProvider { handle: 0 }
 	);
 
 	assert_eq!(
-		DecodeOk(Wire::IPC::SCM::Set_Active_Provider::Const, &[json!(7)]),
+		DecodeOk(Wire::SCM::Set_Active_Provider::Const, &[json!(7)]),
 		Command::Domain::SCMSetActiveProvider { handle: 7 }
 	);
 
 	assert_eq!(
-		DecodeOk(Wire::IPC::SCM::Set_Active_Provider::Const, &[json!(-1)]),
+		DecodeOk(Wire::SCM::Set_Active_Provider::Const, &[json!(-1)]),
 		Command::Domain::SCMSetActiveProvider { handle: 0 }
 	);
 
 	assert_eq!(
-		DecodeOk(Wire::IPC::SCM::Set_Active_Provider::Const, &[json!(7.5)]),
+		DecodeOk(Wire::SCM::Set_Active_Provider::Const, &[json!(7.5)]),
 		Command::Domain::SCMSetActiveProvider { handle: 0 }
 	);
 
 	assert_eq!(
 		Decode::Fn::Fn::<Slice::Domain>(
-			Wire::IPC::SCM::Set_Active_Provider::Const,
+			Wire::SCM::Set_Active_Provider::Const,
 			&[json!("7")]
 		),
 		Err("Argument handle must be a number".to_string())
@@ -648,8 +648,8 @@ fn Fn() {
 
 	// --- themes: no arguments, extras ignored ---
 	for (WireName, Expected) in [
-		(Wire::IPC::Themes::Get_Active::Const, Command::Domain::ThemesGetActive),
-		(Wire::IPC::Themes::List::Const, Command::Domain::ThemesList),
+		(Wire::Themes::Get_Active::Const, Command::Domain::ThemesGetActive),
+		(Wire::Themes::List::Const, Command::Domain::ThemesList),
 	] {
 		assert_eq!(DecodeOk(WireName, &[]), Expected);
 
@@ -659,11 +659,11 @@ fn Fn() {
 	// --- workingCopy dirty reads / count: no arguments, extras ignored ---
 	for (WireName, Expected) in [
 		(
-			Wire::IPC::Working_Copy::Get_All_Dirty::Const,
+			Wire::Working_Copy::Get_All_Dirty::Const,
 			Command::Domain::WorkingCopyGetAllDirty,
 		),
 		(
-			Wire::IPC::Working_Copy::Get_Dirty_Count::Const,
+			Wire::Working_Copy::Get_Dirty_Count::Const,
 			Command::Domain::WorkingCopyGetDirtyCount,
 		),
 	] {
@@ -676,7 +676,7 @@ fn Fn() {
 	// the handler's own error ---
 	assert_eq!(
 		DecodeOk(
-			Wire::IPC::Working_Copy::Is_Dirty::Const,
+			Wire::Working_Copy::Is_Dirty::Const,
 			&[json!("file:///tmp/land/a.rs")]
 		),
 		Command::Domain::WorkingCopyIsDirty {
@@ -685,13 +685,13 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::IPC::Working_Copy::Is_Dirty::Const, &[]),
+		Decode::Fn::Fn::<Slice::Domain>(Wire::Working_Copy::Is_Dirty::Const, &[]),
 		Err("workingCopy:isDirty requires uri".to_string())
 	);
 
 	assert_eq!(
 		Decode::Fn::Fn::<Slice::Domain>(
-			Wire::IPC::Working_Copy::Is_Dirty::Const,
+			Wire::Working_Copy::Is_Dirty::Const,
 			&[json!(42)]
 		),
 		Err("Argument uri must be a string".to_string())
@@ -699,7 +699,7 @@ fn Fn() {
 
 	assert_eq!(
 		Decode::Fn::Fn::<Slice::Domain>(
-			Wire::IPC::Working_Copy::Is_Dirty::Const,
+			Wire::Working_Copy::Is_Dirty::Const,
 			&[json!(null)]
 		),
 		Err("Argument uri must be a string".to_string())
@@ -716,7 +716,7 @@ fn Fn() {
 		(vec![json!("file:///tmp/land/a.rs"), json!(0)], true),
 	] {
 		assert_eq!(
-			DecodeOk(Wire::IPC::Working_Copy::Set_Dirty::Const, &Arguments),
+			DecodeOk(Wire::Working_Copy::Set_Dirty::Const, &Arguments),
 			Command::Domain::WorkingCopySetDirty {
 				uri: "file:///tmp/land/a.rs".to_string(),
 
@@ -726,13 +726,13 @@ fn Fn() {
 	}
 
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::IPC::Working_Copy::Set_Dirty::Const, &[]),
+		Decode::Fn::Fn::<Slice::Domain>(Wire::Working_Copy::Set_Dirty::Const, &[]),
 		Err("workingCopy:setDirty requires uri".to_string())
 	);
 
 	assert_eq!(
 		Decode::Fn::Fn::<Slice::Domain>(
-			Wire::IPC::Working_Copy::Set_Dirty::Const,
+			Wire::Working_Copy::Set_Dirty::Const,
 			&[json!(42)]
 		),
 		Err("Argument uri must be a string".to_string())

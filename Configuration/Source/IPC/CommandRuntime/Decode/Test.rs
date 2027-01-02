@@ -22,30 +22,30 @@ fn Manual_Decode_Behavior_Is_Unchanged_With_Or_Without_Codecs() {
 
 	assert_eq!(
 		Decode::Fn::Fn::<Slice::Domain>(
-			Wire::IPC::Environment::Get::Const,
+			Wire::Environment::Get::Const,
 			&[json!("PATH")]
 		),
 		Ok(Some(Command::Domain::EnvironmentGet { key: "PATH".to_string() }))
 	);
 
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::IPC::Environment::Get::Const, &[]),
+		Decode::Fn::Fn::<Slice::Domain>(Wire::Environment::Get::Const, &[]),
 		Err("Missing environment key".to_string())
 	);
 
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::IPC::Environment::Get::Const, &[json!(42)]),
+		Decode::Fn::Fn::<Slice::Domain>(Wire::Environment::Get::Const, &[json!(42)]),
 		Err("Argument environment key must be a string".to_string())
 	);
 
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::IPC::Environment::Get::Const, &[json!(null)]),
+		Decode::Fn::Fn::<Slice::Domain>(Wire::Environment::Get::Const, &[json!(null)]),
 		Err("Argument environment key must be a string".to_string())
 	);
 
 	assert_eq!(
 		Decode::Fn::Fn::<Slice::Domain>(
-			Wire::IPC::Environment::Get::Const,
+			Wire::Environment::Get::Const,
 			&[json!("PATH"), json!("extra")]
 		),
 		Ok(Some(Command::Domain::EnvironmentGet { key: "PATH".to_string() }))
@@ -53,7 +53,7 @@ fn Manual_Decode_Behavior_Is_Unchanged_With_Or_Without_Codecs() {
 
 	assert_eq!(
 		Decode::Fn::Fn::<Slice::Domain>(
-			Wire::IPC::Terminal::Show::Const,
+			Wire::Terminal::Show::Const,
 			&[json!(5), json!("coerced")]
 		),
 		Ok(Some(Command::Domain::TerminalShow {
@@ -63,13 +63,13 @@ fn Manual_Decode_Behavior_Is_Unchanged_With_Or_Without_Codecs() {
 	);
 
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::IPC::Terminal::Dispose::Const, &[]),
+		Decode::Fn::Fn::<Slice::Domain>(Wire::Terminal::Dispose::Const, &[]),
 		Err("terminal:dispose requires terminal_id as first argument"
 			.to_string())
 	);
 
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::IPC::Working_Copy::Set_Dirty::Const, &[]),
+		Decode::Fn::Fn::<Slice::Domain>(Wire::Working_Copy::Set_Dirty::Const, &[]),
 		Err("workingCopy:setDirty requires uri".to_string())
 	);
 
@@ -77,7 +77,7 @@ fn Manual_Decode_Behavior_Is_Unchanged_With_Or_Without_Codecs() {
 	// argument vectors in both feature configurations.
 	assert_eq!(
 		Decode::Fn::Fn::<Slice::Domain>(
-			Wire::IPC::Commands::Execute::Const,
+			Wire::Commands::Execute::Const,
 			&[json!("workbench.action.files.save"), json!("arg"), json!(7)]
 		),
 		Ok(Some(Command::Domain::CommandsExecute {
@@ -87,26 +87,26 @@ fn Manual_Decode_Behavior_Is_Unchanged_With_Or_Without_Codecs() {
 	);
 
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::IPC::Commands::Execute::Const, &[]),
+		Decode::Fn::Fn::<Slice::Domain>(Wire::Commands::Execute::Const, &[]),
 		Err("commands:execute requires string command_id as first argument"
 			.to_string())
 	);
 
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::IPC::Keybinding::Add::Const, &[json!("cmd")]),
+		Decode::Fn::Fn::<Slice::Domain>(Wire::Keybinding::Add::Const, &[json!("cmd")]),
 		Err("keybinding:add requires keybinding".to_string())
 	);
 
 	// Literal localPty atoms and debug:asDebugSourceUri keep their handler
 	// defaults in both feature configurations.
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::IPC::Local_PTY::Get_CWD::Const, &[json!(7)]),
+		Decode::Fn::Fn::<Slice::Domain>(Wire::Local_PTY::Get_CWD::Const, &[json!(7)]),
 		Ok(Some(Command::Domain::LocalPTYGetCWD { terminal_id: 7 }))
 	);
 
 	assert_eq!(
 		Decode::Fn::Fn::<Slice::Domain>(
-			Wire::IPC::Local_PTY::Send_Signal::Const,
+			Wire::Local_PTY::Send_Signal::Const,
 			&[json!(7), json!(2)]
 		),
 		Ok(Some(Command::Domain::LocalPTYSendSignal {
@@ -117,7 +117,7 @@ fn Manual_Decode_Behavior_Is_Unchanged_With_Or_Without_Codecs() {
 
 	assert_eq!(
 		Decode::Fn::Fn::<Slice::Domain>(
-			Wire::IPC::Local_PTY::Set_Unicode_Version::Const,
+			Wire::Local_PTY::Set_Unicode_Version::Const,
 			&[json!("ignored")]
 		),
 		Ok(Some(Command::Domain::LocalPTYSetUnicodeVersion))
@@ -126,18 +126,18 @@ fn Manual_Decode_Behavior_Is_Unchanged_With_Or_Without_Codecs() {
 	// Wave-9 localPty relay rows and workspace lifecycle/recently-opened rows
 	// keep their handler defaults in both feature configurations.
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::IPC::Local_PTY::Start::Const, &[json!(7)]),
+		Decode::Fn::Fn::<Slice::Domain>(Wire::Local_PTY::Start::Const, &[json!(7)]),
 		Ok(Some(Command::Domain::LocalPTYStart { terminal_id: 7 }))
 	);
 
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::IPC::Local_PTY::Set_Active::Const, &[]),
+		Decode::Fn::Fn::<Slice::Domain>(Wire::Local_PTY::Set_Active::Const, &[]),
 		Ok(Some(Command::Domain::LocalPTYSetActive { terminal_id: None }))
 	);
 
 	assert_eq!(
 		Decode::Fn::Fn::<Slice::Domain>(
-			Wire::IPC::Local_PTY::Set_CWD::Const,
+			Wire::Local_PTY::Set_CWD::Const,
 			&[json!(7), json!("/tmp/land")]
 		),
 		Ok(Some(Command::Domain::LocalPTYSetCWD {
@@ -148,7 +148,7 @@ fn Manual_Decode_Behavior_Is_Unchanged_With_Or_Without_Codecs() {
 
 	assert_eq!(
 		Decode::Fn::Fn::<Slice::Domain>(
-			Wire::IPC::Local_PTY::Update_Property::Const,
+			Wire::Local_PTY::Update_Property::Const,
 			&[json!(7), json!(2), json!("build")]
 		),
 		Ok(Some(Command::Domain::LocalPTYUpdateProperty {
@@ -160,7 +160,7 @@ fn Manual_Decode_Behavior_Is_Unchanged_With_Or_Without_Codecs() {
 
 	assert_eq!(
 		Decode::Fn::Fn::<Slice::Domain>(
-			Wire::IPC::Local_PTY::Shell_Execution_Start::Const,
+			Wire::Local_PTY::Shell_Execution_Start::Const,
 			&[]
 		),
 		Ok(Some(Command::Domain::LocalPTYShellExecutionStart {
@@ -170,7 +170,7 @@ fn Manual_Decode_Behavior_Is_Unchanged_With_Or_Without_Codecs() {
 
 	assert_eq!(
 		Decode::Fn::Fn::<Slice::Domain>(
-			Wire::IPC::Workspaces::Enter_Workspace::Const,
+			Wire::Workspaces::Enter_Workspace::Const,
 			&[json!({ "path":"/tmp/land" })]
 		),
 		Ok(Some(Command::Domain::WorkspacesEnterWorkspace {
@@ -180,7 +180,7 @@ fn Manual_Decode_Behavior_Is_Unchanged_With_Or_Without_Codecs() {
 
 	assert_eq!(
 		Decode::Fn::Fn::<Slice::Domain>(
-			Wire::IPC::Workspaces::Add_Recently_Opened::Const,
+			Wire::Workspaces::Add_Recently_Opened::Const,
 			&[json!([{ "folderUri":"file:///tmp/a" }])]
 		),
 		Ok(Some(Command::Domain::WorkspacesAddRecentlyOpened {
@@ -190,7 +190,7 @@ fn Manual_Decode_Behavior_Is_Unchanged_With_Or_Without_Codecs() {
 
 	assert_eq!(
 		Decode::Fn::Fn::<Slice::Domain>(
-			Wire::IPC::Workspaces::Clear_Recently_Opened::Const,
+			Wire::Workspaces::Clear_Recently_Opened::Const,
 			&[]
 		),
 		Ok(Some(Command::Domain::WorkspacesClearRecentlyOpened))
@@ -198,7 +198,7 @@ fn Manual_Decode_Behavior_Is_Unchanged_With_Or_Without_Codecs() {
 
 	assert_eq!(
 		Decode::Fn::Fn::<Slice::Domain>(
-			Wire::IPC::Debug::As_Debug_Source_URI::Const,
+			Wire::Debug::As_Debug_Source_URI::Const,
 			&[json!({ "source":{ "path":"/tmp/a.rs" }, "sessionId":"s1" })]
 		),
 		Ok(Some(Command::Domain::DebugAsDebugSourceURI {

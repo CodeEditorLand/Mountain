@@ -1,12 +1,12 @@
 #[test]
 pub fn Fn() {
 	for UngatedWire in [
-		Wire::IPC::Notification::Show::Const,
-		Wire::IPC::Notification::Show_Progress::Const,
-		Wire::IPC::Notification::Update_Progress::Const,
-		Wire::IPC::Notification::End_Progress::Const,
-		Wire::IPC::Progress::Begin::Const,
-		Wire::IPC::Progress::End::Const,
+		Wire::Notification::Show::Const,
+		Wire::Notification::Show_Progress::Const,
+		Wire::Notification::Update_Progress::Const,
+		Wire::Notification::End_Progress::Const,
+		Wire::Progress::Begin::Const,
+		Wire::Progress::End::Const,
 	] {
 		assert_eq!(
 			FamilyTierOf::Fn(UngatedWire),
@@ -25,11 +25,11 @@ pub fn Fn() {
 	// `progress:report` is high-frequency (short-circuited above this hook)
 	// and has no descriptor row, so the family prefix never admits it.
 	assert_eq!(
-		FamilyTierOf::Fn(Wire::IPC::Progress::Report::Const),
+		FamilyTierOf::Fn(Wire::Progress::Report::Const),
 		Some(FamilyTier::Enum::Ungated)
 	);
 
-	assert!(!Applies::Fn(Wire::IPC::Progress::Report::Const, Native::Const));
+	assert!(!Applies::Fn(Wire::Progress::Report::Const, Native::Const));
 }
 
 use Store::Foundation::Vocabulary::IPC as Wire;

@@ -3,13 +3,13 @@
 //! ## Contract
 //!
 //! - `Fn(<Port>, <NodeBinary>, <ScriptPath>)`: asks
-//!   `Hosted::Platform::Process::Sweep_Listener` for every listener on `Port`,
+//!   `Hosted::Platform::Process::Sweep::Sweep_Listener::Fn` for every listener on `Port`,
 //!   verifies each against the resolved Node image basename, the bootstrap
 //!   script path in the command line and a creation time strictly older than
 //!   this Mountain process, and terminates only verified `Stale` owners through
 //!   the shared tree termination owner.
 //! - `MUST` refuse to sweep when the host creation time cannot be read
-//!   (`Current_Created_At() -> None`): without the creation-time bound a
+//!   (`Native::Current_Created_At::Fn() -> None`): without the creation-time bound a
 //!   listener cannot be verified as stale.
 //! - `MUST` leave every non-stale listener running and log its verdict: self,
 //!   unverified, foreign image, foreign command line or newer than this
@@ -28,7 +28,7 @@
 
 /// Sweeps a verified stale Cocoon listener on `Port` before Cocoon boots.
 pub(crate) fn Fn(Port: u16, NodeBinary: &Path, ScriptPath: &Path) {
-	let Some(Created_Before) = Hosted::Platform::Process::Current_Created_At()
+	let Some(Created_Before) = Hosted::Platform::Process::Native::Current_Created_At::Fn()
 	else {
 		dev_log!(
 			"cocoon",
@@ -55,7 +55,7 @@ pub(crate) fn Fn(Port: u16, NodeBinary: &Path, ScriptPath: &Path) {
 		return;
 	};
 
-	let Expected = Hosted::Platform::Process::Expected {
+	let Expected = Hosted::Platform::Process::Verify::Expected::Struct {
 		Image,
 
 		Command_Line_Fragments: vec![ScriptPath.to_string_lossy().into_owned()],
@@ -63,7 +63,7 @@ pub(crate) fn Fn(Port: u16, NodeBinary: &Path, ScriptPath: &Path) {
 		Created_Before,
 	};
 
-	let Report = Hosted::Platform::Process::Sweep_Listener(
+	let Report = Hosted::Platform::Process::Sweep::Sweep_Listener::Fn(
 		Port,
 		&Expected,
 		Duration::from_millis(500),

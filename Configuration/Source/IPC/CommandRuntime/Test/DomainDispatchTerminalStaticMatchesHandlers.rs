@@ -20,7 +20,7 @@ fn Fn() {
 		// the existing handler or inline arm for every deterministic value.
 		for (WireName, Expected) in [
 			(
-				Wire::Process_Get_Platform,
+				Wire::Process::Get_Platform::Const,
 				json!(match std::env::consts::OS {
 					"windows" => "win32",
 					"macos" => "darwin",
@@ -28,7 +28,7 @@ fn Fn() {
 				}),
 			),
 			(
-				Wire::Process_Get_Arch,
+				Wire::Process::Get_Arch::Const,
 				json!(match std::env::consts::ARCH {
 					"x86_64" => "x64",
 					"aarch64" => "arm64",
@@ -36,9 +36,9 @@ fn Fn() {
 					_ => "x64",
 				}),
 			),
-			(Wire::Process_Get_PID, json!(std::process::id())),
+			(Wire::Process::Get_PID::Const, json!(std::process::id())),
 			(
-				Wire::Process_Get_Exec_Path,
+				Wire::Process::Get_Exec_Path::Const,
 				json!(
 					std::env::current_exe()
 						.unwrap_or_default()
@@ -47,28 +47,28 @@ fn Fn() {
 				),
 			),
 			(
-				Wire::Process_Get_CPU_Info,
+				Wire::Process::Get_CPU_Info::Const,
 				json!([{
 					"model": format!("{} ({})", std::env::consts::ARCH, std::env::consts::OS),
 					"speed": 0u32,
 					"times": { "idle": 0u64, "irq": 0u64, "nice": 0u64, "sys": 0u64, "user": 0u64 },
 				}]),
 			),
-			(Wire::Window_Get_Active_Window_Count, json!(1)),
+			(Wire::Window::Get_Active_Window_Count::Const, json!(1)),
 			(
-				Wire::Local_PTY_Get_Profiles,
+				Wire::Local_PTY::Get_Profiles::Const,
 				LocalPTYGetProfiles().await.expect("profiles"),
 			),
 			(
-				Wire::Local_PTY_Get_Default_System_Shell,
+				Wire::Local_PTY::Get_Default_System_Shell::Const,
 				LocalPTYGetDefaultShell().await.expect("default shell"),
 			),
 			(
-				Wire::Local_PTY_Get_Environment,
+				Wire::Local_PTY::Get_Environment::Const,
 				LocalPTYGetEnvironment().await.expect("environment"),
 			),
 			(
-				Wire::Local_PTY_Get_Backend_OS,
+				Wire::Local_PTY::Get_Backend_OS::Const,
 				json!(if cfg!(target_os = "macos") {
 					1
 				} else if cfg!(target_os = "windows") {
@@ -77,8 +77,8 @@ fn Fn() {
 					2
 				}),
 			),
-			(Wire::Local_PTY_Get_Latency, json!([])),
-			(Wire::Local_PTY_Get_Performance_Marks, json!([])),
+			(Wire::Local_PTY::Get_Latency::Const, json!([])),
+			(Wire::Local_PTY::Get_Performance_Marks::Const, json!([])),
 		] {
 			let Expected = Ok(Expected);
 
@@ -102,7 +102,7 @@ fn Fn() {
 		// process:getMemoryInfo is resident-set dependent, so assert the
 		// Electron-shaped contract instead of a fixed number.
 		let Memory = Dispatch::Try::Fn::<Slice::Domain>(
-			Wire::Process_Get_Memory_Info,
+			Wire::Process::Get_Memory_Info::Const,
 			&[],
 		)
 		.await
@@ -138,11 +138,11 @@ fn Fn() {
 		assert_eq!(AckNull, Ok(Value::Null));
 
 		for WireName in [
-			Wire::Local_PTY_Acknowledge_Data_Event,
-			Wire::Local_PTY_Orphan_Question_Reply,
-			Wire::Local_PTY_Reduce_Connection_Grace_Time,
-			Wire::Local_PTY_Update_Icon,
-			Wire::Local_PTY_Update_Title,
+			Wire::Local_PTY::Acknowledge_Data_Event::Const,
+			Wire::Local_PTY::Orphan_Question_Reply::Const,
+			Wire::Local_PTY::Reduce_Connection_Grace_Time::Const,
+			Wire::Local_PTY::Update_Icon::Const,
+			Wire::Local_PTY::Update_Title::Const,
 		] {
 			assert_eq!(
 				Dispatch::Try::Fn::<Slice::Domain>(WireName, &[]).await,
@@ -164,34 +164,34 @@ fn Fn() {
 		// Runtime-dependent terminal and localPty rows stay on the legacy
 		// dispatcher when no runtime is threaded in.
 		for (WireName, Arguments) in [
-			(Wire::Terminal_Create, vec![]),
-			(Wire::Terminal_Send_Text, vec![json!(1), json!("x")]),
-			(Wire::Terminal_Dispose, vec![json!(1)]),
-			(Wire::Terminal_Show, vec![]),
-			(Wire::Terminal_Hide, vec![]),
-			(Wire::Local_PTY_Input, vec![json!(1), json!("x")]),
-			(Wire::Local_PTY_Write, vec![json!(1), json!("x")]),
-			(Wire::Local_PTY_Process_Binary, vec![json!(1), json!("x")]),
-			(Wire::Local_PTY_Dispose, vec![json!(1)]),
-			(Wire::Local_PTY_Shutdown, vec![json!(1)]),
-			(Wire::Local_PTY_Spawn, vec![]),
-			(Wire::Local_PTY_Create_Process, vec![]),
-			(Wire::Local_PTY_Get_Terminal_Layout_Info, vec![]),
-			(Wire::Local_PTY_List_Processes, vec![]),
-			(Wire::Local_PTY_Serialize_Terminal_State, vec![]),
-			(Wire::Local_PTY_Set_Terminal_Layout_Info, vec![]),
-			(Wire::Local_PTY_Resize, vec![]),
-			(Wire::Local_PTY_Free_Port_Kill_Process, vec![json!(3000)]),
-			(Wire::Local_PTY_Revive_Terminal_Processes, vec![]),
-			(Wire::Local_PTY_Set_Active, vec![json!(1)]),
-			(Wire::Local_PTY_Set_CWD, vec![json!(1), json!("/tmp")]),
-			(Wire::Local_PTY_Set_Interacted, vec![json!({ "id":1 })]),
-			(Wire::Local_PTY_Set_Shell_Integration_Active, vec![json!(1)]),
-			(Wire::Local_PTY_Shell_Execution_End, vec![json!({ "id":1 })]),
-			(Wire::Local_PTY_Shell_Execution_Start, vec![json!({ "id":1 })]),
-			(Wire::Local_PTY_Start, vec![json!(1)]),
+			(Wire::Terminal::Create::Const, vec![]),
+			(Wire::Terminal::Send_Text::Const, vec![json!(1), json!("x")]),
+			(Wire::Terminal::Dispose::Const, vec![json!(1)]),
+			(Wire::Terminal::Show::Const, vec![]),
+			(Wire::Terminal::Hide::Const, vec![]),
+			(Wire::Local_PTY::Input::Const, vec![json!(1), json!("x")]),
+			(Wire::Local_PTY::Write::Const, vec![json!(1), json!("x")]),
+			(Wire::Local_PTY::Process_Binary::Const, vec![json!(1), json!("x")]),
+			(Wire::Local_PTY::Dispose::Const, vec![json!(1)]),
+			(Wire::Local_PTY::Shutdown::Const, vec![json!(1)]),
+			(Wire::Local_PTY::Spawn::Const, vec![]),
+			(Wire::Local_PTY::Create_Process::Const, vec![]),
+			(Wire::Local_PTY::Get_Terminal_Layout_Info::Const, vec![]),
+			(Wire::Local_PTY::List_Processes::Const, vec![]),
+			(Wire::Local_PTY::Serialize_Terminal_State::Const, vec![]),
+			(Wire::Local_PTY::Set_Terminal_Layout_Info::Const, vec![]),
+			(Wire::Local_PTY::Resize::Const, vec![]),
+			(Wire::Local_PTY::Free_Port_Kill_Process::Const, vec![json!(3000)]),
+			(Wire::Local_PTY::Revive_Terminal_Processes::Const, vec![]),
+			(Wire::Local_PTY::Set_Active::Const, vec![json!(1)]),
+			(Wire::Local_PTY::Set_CWD::Const, vec![json!(1), json!("/tmp")]),
+			(Wire::Local_PTY::Set_Interacted::Const, vec![json!({ "id":1 })]),
+			(Wire::Local_PTY::Set_Shell_Integration_Active::Const, vec![json!(1)]),
+			(Wire::Local_PTY::Shell_Execution_End::Const, vec![json!({ "id":1 })]),
+			(Wire::Local_PTY::Shell_Execution_Start::Const, vec![json!({ "id":1 })]),
+			(Wire::Local_PTY::Start::Const, vec![json!(1)]),
 			(
-				Wire::Local_PTY_Update_Property,
+				Wire::Local_PTY::Update_Property::Const,
 				vec![json!(1), json!(2), json!("build")],
 			),
 		] {

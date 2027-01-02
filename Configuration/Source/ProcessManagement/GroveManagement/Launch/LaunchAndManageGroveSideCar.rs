@@ -5,7 +5,7 @@
 //! - `Fn::Fn(ApplicationHandle: AppHandle, Environment: Arc<MountainEnvironment>)
 //!   -> Result<(), Error_Common::Enum>`: resolves the binary, sweeps stale
 //!   Grove processes against the resolved binary through
-//!   `Hosted::Platform::Process::Sweep_Listener`, spawns the sidecar
+//!   `Hosted::Platform::Process::Sweep::Sweep_Listener::Fn`, spawns the sidecar
 //!   through the shared `Hosted::Platform::Process::Supervisor` with a
 //!   declarative `ChildSpecification` named `"grove"` (owned lease, shutdown
 //!   order 20, `Immediate` readiness, bounded exponential restart policy 1 s ->

@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(<Port>, <NodeBinary>, <ScriptPath>)`: asks the shared
-//!   `Hosted::Platform::Process::Sweep_Listener` owner for the listeners on
+//!   `Hosted::Platform::Process::Sweep::Sweep_Listener::Fn` owner for the listeners on
 //!   `Port` and terminates only owners whose image basename matches the
 //!   resolved Node binary, whose command line contains the resolved bootstrap
 //!   script path, and whose creation time is strictly older than this Mountain

@@ -16,12 +16,12 @@ fn Fn() {
 		};
 
 		for (WireName, ReasonText) in [
-			(Wire::Configuration_On_Did_Change, "Configuration:EventAck"),
-			(Wire::Storage_Close, "Storage:Closed"),
-			(Wire::Storage_Log_Storage, "Storage:EventAck"),
-			(Wire::Storage_On_Did_Change_Items, "Storage:EventAck"),
-			(Wire::Search_Clear_Cache, "Search:CacheCleared"),
-			(Wire::Search_On_Did_Change_Result, "Search:EventAck"),
+			(Wire::Configuration::On_Did_Change::Const, "Configuration:EventAck"),
+			(Wire::Storage::Close::Const, "Storage:Closed"),
+			(Wire::Storage::Log_Storage::Const, "Storage:EventAck"),
+			(Wire::Storage::On_Did_Change_Items::Const, "Storage:EventAck"),
+			(Wire::Search::Clear_Cache::Const, "Search:CacheCleared"),
+			(Wire::Search::On_Did_Change_Result::Const, "Search:EventAck"),
 		] {
 			let Expected = NullAck(ReasonText);
 
@@ -56,7 +56,7 @@ fn Fn() {
 		crate::Environment::Workspace::WorkspaceProvider::Cache::ClearFindFilesCache::Fn();
 
 		assert_eq!(
-			Dispatch::Try::Fn::<Slice::Domain>(Wire::Search_Clear_Cache, &[])
+			Dispatch::Try::Fn::<Slice::Domain>(Wire::Search::Clear_Cache::Const, &[])
 				.await,
 			Some(Ok(Value::Null))
 		);

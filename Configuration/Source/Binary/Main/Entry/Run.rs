@@ -12,11 +12,12 @@
 //!   runtime and scheduler stop it stops every supervised child in declared
 //!   shutdown order through `Hosted::Platform::Process::Supervisor::Stop_All`
 //!   (Air -> Cocoon -> server), then releases any remaining owned lease through
-//!   `Hosted::Platform::Process::Registry::Release_All` before
+//!   `Hosted::Platform::Process::Ownership::Registry::Release_All::Fn` before
 //!   `Shutdown::Exit::Fn`. `RunEvent::Exit` is the non-graceful fallback and
 //!   also releases every owned lease; the shared panic hook installed by
-//!   `Hosted::Platform::Process::Install_Exit_Hook` releases them before a
-//!   panic unwinds or aborts. Logs the final exit line when the loop returns.
+//!   `Hosted::Platform::Process::Ownership::Install_Exit_Hook::Fn` releases them
+//!   before a panic unwinds or aborts. Logs the final exit line when the loop
+//!   returns.
 //! - `MUST` run shutdown at most once (mechanism: `ShuttingDown` `AtomicBool`
 //!   swap).
 //! - `MUST` emit the startup timing and run the deferred startup diagnostics
@@ -35,7 +36,7 @@
 pub fn Fn(App: tauri::App, Scheduler: Arc<Scheduler>) {
 	// Release owned children on panic; idempotent and safe to call after the
 	// Cocoon/Air launch sites have already installed the same hook.
-	Hosted::Platform::Process::Install_Exit_Hook();
+	Hosted::Platform::Process::Ownership::Install_Exit_Hook::Fn();
 
 	App.run(move |app_handle:&tauri::AppHandle, event:tauri::RunEvent| {
 		// Debug-only: log selected lifecycle events
@@ -192,7 +193,7 @@ pub fn Fn(App: tauri::App, Scheduler: Arc<Scheduler>) {
 					// process exits.
 					let Stopped = Hosted::Platform::Process::Supervisor::Stop_All().await;
 
-					let Released = Hosted::Platform::Process::Registry::Release_All();
+					let Released = Hosted::Platform::Process::Ownership::Registry::Release_All::Fn();
 
 					dev_log!(
 						"lifecycle",
@@ -217,7 +218,7 @@ pub fn Fn(App: tauri::App, Scheduler: Arc<Scheduler>) {
 				// owned leases here kills anything still held by a job or
 				// process group; on the normal path Release_All already ran
 				// and this is a zero-count no-op.
-				let Released = Hosted::Platform::Process::Registry::Release_All();
+				let Released = Hosted::Platform::Process::Ownership::Registry::Release_All::Fn();
 
 				if Released > 0 {
 					dev_log!(

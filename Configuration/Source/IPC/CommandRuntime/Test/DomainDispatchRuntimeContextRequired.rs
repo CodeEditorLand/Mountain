@@ -44,90 +44,90 @@ fn Fn() {
 		// Valid leading arguments for every runtime-dependent row.
 		let Arguments = |WireName: &str| -> Vec<Value> {
 			match WireName {
-				Wire::IPC::Configuration::Get::Const
-				| Wire::IPC::Configuration::Get_Value::Const
-				| Wire::IPC::Configuration::Lookup::Const
-				| Wire::IPC::Configuration::Inspect::Const
-				| Wire::IPC::Storage::Get::Const
-				| Wire::IPC::Storage::Delete::Const
-				| Wire::IPC::Storage::Get_Items::Const
-				| Wire::IPC::Storage::Update_Items::Const
-				| Wire::IPC::Storage::Is_Used::Const
-				| Wire::IPC::Search::Cancel::Const => vec![json!("key")],
+				Wire::Configuration::Get::Const
+				| Wire::Configuration::Get_Value::Const
+				| Wire::Configuration::Lookup::Const
+				| Wire::Configuration::Inspect::Const
+				| Wire::Storage::Get::Const
+				| Wire::Storage::Delete::Const
+				| Wire::Storage::Get_Items::Const
+				| Wire::Storage::Update_Items::Const
+				| Wire::Storage::Is_Used::Const
+				| Wire::Search::Cancel::Const => vec![json!("key")],
 
-				Wire::IPC::Configuration::Update::Const
-				| Wire::IPC::Configuration::Update_Value::Const
-				| Wire::IPC::Storage::Set::Const => vec![json!("key"), json!(1)],
+				Wire::Configuration::Update::Const
+				| Wire::Configuration::Update_Value::Const
+				| Wire::Storage::Set::Const => vec![json!("key"), json!(1)],
 
-				Wire::IPC::Search::Find_Files::Const
-				| Wire::IPC::Search::File_Search::Const
-				| Wire::IPC::Search::Search_File::Const => vec![json!("**/*.rs")],
+				Wire::Search::Find_Files::Const
+				| Wire::Search::File_Search::Const
+				| Wire::Search::Search_File::Const => vec![json!("**/*.rs")],
 
-				Wire::IPC::Search::Find_In_Files::Const
-				| Wire::IPC::Search::Text_Search::Const
-				| Wire::IPC::Search::Search_Text::Const => vec![json!("needle")],
+				Wire::Search::Find_In_Files::Const
+				| Wire::Search::Text_Search::Const
+				| Wire::Search::Search_Text::Const => vec![json!("needle")],
 
-				Wire::IPC::Workspaces::Add_Folder::Const
-				| Wire::IPC::Workspaces::Add_Work_Space_Folders::Const => {
+				Wire::Workspaces::Add_Folder::Const
+				| Wire::Workspaces::Add_Work_Space_Folders::Const => {
 					vec![json!("file:///tmp/land"), json!("land")]
 				},
 
-				Wire::IPC::Workspaces::Remove_Folder::Const
-				| Wire::IPC::Workspaces::Remove_Work_Space_Folders::Const => {
+				Wire::Workspaces::Remove_Folder::Const
+				| Wire::Workspaces::Remove_Work_Space_Folders::Const => {
 					vec![json!("file:///tmp/land")]
 				},
 
-				Wire::IPC::Terminal::Send_Text::Const
-				| Wire::IPC::Local_PTY::Input::Const
-				| Wire::IPC::Local_PTY::Process_Binary::Const
-				| Wire::IPC::Local_PTY::Write::Const => vec![json!(1), json!("text")],
+				Wire::Terminal::Send_Text::Const
+				| Wire::Local_PTY::Input::Const
+				| Wire::Local_PTY::Process_Binary::Const
+				| Wire::Local_PTY::Write::Const => vec![json!(1), json!("text")],
 
-				Wire::IPC::Terminal::Dispose::Const
-				| Wire::IPC::Local_PTY::Dispose::Const
-				| Wire::IPC::Local_PTY::Shutdown::Const => vec![json!(1)],
+				Wire::Terminal::Dispose::Const
+				| Wire::Local_PTY::Dispose::Const
+				| Wire::Local_PTY::Shutdown::Const => vec![json!(1)],
 
-				Wire::IPC::Working_Copy::Is_Dirty::Const | Wire::IPC::Working_Copy::Set_Dirty::Const => {
+				Wire::Working_Copy::Is_Dirty::Const | Wire::Working_Copy::Set_Dirty::Const => {
 					vec![json!("file:///tmp/land/a.rs")]
 				},
 
-				Wire::IPC::Commands::Execute::Const | Wire::IPC::Commands::Execute_Command::Const => {
+				Wire::Commands::Execute::Const | Wire::Commands::Execute_Command::Const => {
 					vec![json!("workbench.action.reloadWindow")]
 				},
 
-				Wire::IPC::Themes::Set::Const => vec![json!("Default Dark Modern")],
+				Wire::Themes::Set::Const => vec![json!("Default Dark Modern")],
 
-				Wire::IPC::Keybinding::Add::Const => {
+				Wire::Keybinding::Add::Const => {
 					vec![json!("land.test"), json!("ctrl+k")]
 				},
 
-				Wire::IPC::Keybinding::Remove::Const | Wire::IPC::Keybinding::Lookup::Const => {
+				Wire::Keybinding::Remove::Const | Wire::Keybinding::Lookup::Const => {
 					vec![json!("land.test")]
 				},
 
-				Wire::IPC::Keybinding::Resolve::Const => vec![json!("ctrl+k")],
+				Wire::Keybinding::Resolve::Const => vec![json!("ctrl+k")],
 
-				Wire::IPC::Decorations::Clear::Const => vec![json!("file:///tmp/land/a.rs")],
+				Wire::Decorations::Clear::Const => vec![json!("file:///tmp/land/a.rs")],
 
-				Wire::IPC::Decorations::Get_Many::Const => {
+				Wire::Decorations::Get_Many::Const => {
 					vec![json!(["file:///tmp/land/a.rs"])]
 				},
 
-				Wire::IPC::Decorations::Set::Const => {
+				Wire::Decorations::Set::Const => {
 					vec![json!("file:///tmp/land/a.rs"), json!({ "badge":"x" })]
 				},
 
-				Wire::IPC::Local_PTY::Attach_To_Process::Const
-				| Wire::IPC::Local_PTY::Detach_From_Process::Const => vec![json!(1)],
+				Wire::Local_PTY::Attach_To_Process::Const
+				| Wire::Local_PTY::Detach_From_Process::Const => vec![json!(1)],
 
-				Wire::IPC::Local_PTY::Get_Revived_PTY_New_ID::Const => {
+				Wire::Local_PTY::Get_Revived_PTY_New_ID::Const => {
 					vec![json!("workspace"), json!(1)]
 				},
 
-				Wire::IPC::Local_PTY::Install_Auto_Reply::Const => {
+				Wire::Local_PTY::Install_Auto_Reply::Const => {
 					vec![json!({ "match":"x", "answer":"y" })]
 				},
 
-				Wire::IPC::Local_PTY::Refresh_Property::Const => vec![json!(1), json!(0)],
+				Wire::Local_PTY::Refresh_Property::Const => vec![json!(1), json!(0)],
 
 				_ => Vec::new(),
 			}

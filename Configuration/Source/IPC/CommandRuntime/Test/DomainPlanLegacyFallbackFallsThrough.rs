@@ -17,49 +17,49 @@ fn Fn() {
 		// gate returns `None` before decoding.
 		let Arguments = |WireName: &str| -> Vec<Value> {
 			match WireName {
-				Wire::IPC::Environment::Get::Const => vec![json!("PATH")],
+				Wire::Environment::Get::Const => vec![json!("PATH")],
 
-				Wire::IPC::Configuration::Update::Const
-				| Wire::IPC::Configuration::Update_Value::Const
-				| Wire::IPC::Storage::Set::Const => vec![json!("key"), json!(1)],
+				Wire::Configuration::Update::Const
+				| Wire::Configuration::Update_Value::Const
+				| Wire::Storage::Set::Const => vec![json!("key"), json!(1)],
 
-				Wire::IPC::Storage::Get::Const
-				| Wire::IPC::Storage::Delete::Const
-				| Wire::IPC::Configuration::Get::Const
-				| Wire::IPC::Configuration::Get_Value::Const
-				| Wire::IPC::Configuration::Lookup::Const
-				| Wire::IPC::Configuration::Inspect::Const
-				| Wire::IPC::Storage::Get_Items::Const
-				| Wire::IPC::Storage::Update_Items::Const
-				| Wire::IPC::Storage::Is_Used::Const
-				| Wire::IPC::Search::Cancel::Const => vec![json!("key")],
+				Wire::Storage::Get::Const
+				| Wire::Storage::Delete::Const
+				| Wire::Configuration::Get::Const
+				| Wire::Configuration::Get_Value::Const
+				| Wire::Configuration::Lookup::Const
+				| Wire::Configuration::Inspect::Const
+				| Wire::Storage::Get_Items::Const
+				| Wire::Storage::Update_Items::Const
+				| Wire::Storage::Is_Used::Const
+				| Wire::Search::Cancel::Const => vec![json!("key")],
 
-				Wire::IPC::Search::Find_Files::Const
-				| Wire::IPC::Search::File_Search::Const
-				| Wire::IPC::Search::Search_File::Const => vec![json!("**/*")],
+				Wire::Search::Find_Files::Const
+				| Wire::Search::File_Search::Const
+				| Wire::Search::Search_File::Const => vec![json!("**/*")],
 
-				Wire::IPC::Search::Find_In_Files::Const
-				| Wire::IPC::Search::Text_Search::Const
-				| Wire::IPC::Search::Search_Text::Const => vec![json!("needle")],
+				Wire::Search::Find_In_Files::Const
+				| Wire::Search::Text_Search::Const
+				| Wire::Search::Search_Text::Const => vec![json!("needle")],
 
-				Wire::IPC::Workspaces::Add_Folder::Const
-				| Wire::IPC::Workspaces::Add_Work_Space_Folders::Const => {
+				Wire::Workspaces::Add_Folder::Const
+				| Wire::Workspaces::Add_Work_Space_Folders::Const => {
 					vec![json!("file:///tmp/land-folder"), json!("land")]
 				},
 
-				Wire::IPC::Workspaces::Remove_Folder::Const
-				| Wire::IPC::Workspaces::Remove_Work_Space_Folders::Const => {
+				Wire::Workspaces::Remove_Folder::Const
+				| Wire::Workspaces::Remove_Work_Space_Folders::Const => {
 					vec![json!("file:///tmp/land-folder")]
 				},
 
-				Wire::IPC::Terminal::Send_Text::Const
-				| Wire::IPC::Local_PTY::Input::Const
-				| Wire::IPC::Local_PTY::Process_Binary::Const
-				| Wire::IPC::Local_PTY::Write::Const => vec![json!(1), json!("text")],
+				Wire::Terminal::Send_Text::Const
+				| Wire::Local_PTY::Input::Const
+				| Wire::Local_PTY::Process_Binary::Const
+				| Wire::Local_PTY::Write::Const => vec![json!(1), json!("text")],
 
-				Wire::IPC::Terminal::Dispose::Const
-				| Wire::IPC::Local_PTY::Dispose::Const
-				| Wire::IPC::Local_PTY::Shutdown::Const => vec![json!(1)],
+				Wire::Terminal::Dispose::Const
+				| Wire::Local_PTY::Dispose::Const
+				| Wire::Local_PTY::Shutdown::Const => vec![json!(1)],
 
 				_ => Vec::new(),
 			}
@@ -193,7 +193,7 @@ fn Fn() {
 
 		assert_eq!(
 			Dispatch::TryWithPlan::Fn::<Slice::Domain>(
-				Wire::IPC::Storage::Close::Const,
+				Wire::Storage::Close::Const,
 				&[],
 				&Plan::assemble(
 					&CommandPlan::Requirements::Fn::<Slice::Domain>(),
@@ -206,7 +206,7 @@ fn Fn() {
 
 		assert_eq!(
 			Dispatch::TryWithPlan::Fn::<Slice::Domain>(
-				Wire::IPC::Storage::Close::Const,
+				Wire::Storage::Close::Const,
 				&[],
 				FullPlan
 			)
@@ -216,7 +216,7 @@ fn Fn() {
 
 		// The default entry point still uses the assembled current plan.
 		assert_eq!(
-			Dispatch::Try::Fn::<Slice::Domain>(Wire::IPC::Storage::Close::Const, &[]).await,
+			Dispatch::Try::Fn::<Slice::Domain>(Wire::Storage::Close::Const, &[]).await,
 			Some(Ok(Value::Null))
 		);
 	});

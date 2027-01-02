@@ -29,7 +29,7 @@ pub fn Fn() -> Option<Probe> {
 			.With_Stdin(Hosted::Process::Stdin::Null)
 			.With_Stdout(Hosted::Process::Output::Capture)
 			.With_Stderr(Hosted::Process::Output::Null),
-		Hosted::Platform::Process::Policy::Owned,
+		Hosted::Platform::Process::Ownership::Policy::Enum::Owned,
 		None,
 	) {
 		// Hard cap so a misbehaving rc-file (network call in `.zshrc`,

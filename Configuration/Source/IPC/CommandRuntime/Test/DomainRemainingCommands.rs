@@ -26,7 +26,7 @@ fn Fn() {
 		// --- typed decode for every new wire ---
 		let Cases: [(&str, Vec<Value>, Command::Domain::Enum); 56] = [
 			(
-				Wire::IPC::Commands::Execute::Const,
+				Wire::Commands::Execute::Const,
 				vec![
 					json!("workbench.action.openSettings"),
 					json!("editor.fontSize"),
@@ -41,7 +41,7 @@ fn Fn() {
 				},
 			),
 			(
-				Wire::IPC::Commands::Execute_Command::Const,
+				Wire::Commands::Execute_Command::Const,
 				vec![json!("workbench.action.reloadWindow")],
 				Command::Domain::CommandsExecuteCommand {
 					command_id: "workbench.action.reloadWindow".to_string(),
@@ -49,14 +49,14 @@ fn Fn() {
 				},
 			),
 			(
-				Wire::IPC::Themes::Set::Const,
+				Wire::Themes::Set::Const,
 				vec![json!("Default Dark Modern")],
 				Command::Domain::ThemesSet {
 					theme_id: "Default Dark Modern".to_string(),
 				},
 			),
 			(
-				Wire::IPC::Keybinding::Add::Const,
+				Wire::Keybinding::Add::Const,
 				vec![
 					json!("land.test"),
 					json!("ctrl+k"),
@@ -69,26 +69,26 @@ fn Fn() {
 				},
 			),
 			(
-				Wire::IPC::Keybinding::Remove::Const,
+				Wire::Keybinding::Remove::Const,
 				vec![json!("land.test")],
 				Command::Domain::KeybindingRemove {
 					command_id: "land.test".to_string(),
 				},
 			),
 			(
-				Wire::IPC::Keybinding::Lookup::Const,
+				Wire::Keybinding::Lookup::Const,
 				vec![json!("land.test")],
 				Command::Domain::KeybindingLookup {
 					command_id: "land.test".to_string(),
 				},
 			),
 			(
-				Wire::IPC::Keybinding::Get_All::Const,
+				Wire::Keybinding::Get_All::Const,
 				Vec::new(),
 				Command::Domain::KeybindingGetAll,
 			),
 			(
-				Wire::IPC::Keybinding::Resolve::Const,
+				Wire::Keybinding::Resolve::Const,
 				vec![json!("ctrl+k"), json!({ "editorTextFocus":true })],
 				Command::Domain::KeybindingResolve {
 					key_expression: "ctrl+k".to_string(),
@@ -96,7 +96,7 @@ fn Fn() {
 				},
 			),
 			(
-				Wire::IPC::Keybinding::Evaluate_When::Const,
+				Wire::Keybinding::Evaluate_When::Const,
 				vec![
 					json!("editorTextFocus"),
 					json!({ "editorTextFocus":true }),
@@ -107,26 +107,26 @@ fn Fn() {
 				},
 			),
 			(
-				Wire::IPC::Local_PTY::Attach_To_Process::Const,
+				Wire::Local_PTY::Attach_To_Process::Const,
 				vec![json!({ "id":7 })],
 				Command::Domain::LocalPTYAttachToProcess {
 					arguments: vec![json!({ "id":7 })],
 				},
 			),
 			(
-				Wire::IPC::Local_PTY::Detach_From_Process::Const,
+				Wire::Local_PTY::Detach_From_Process::Const,
 				vec![json!(7)],
 				Command::Domain::LocalPTYDetachFromProcess {
 					arguments: vec![json!(7)],
 				},
 			),
 			(
-				Wire::IPC::Local_PTY::Get_Revived_PTY_New_ID::Const,
+				Wire::Local_PTY::Get_Revived_PTY_New_ID::Const,
 				vec![json!("workspace"), json!(7)],
 				Command::Domain::LocalPTYGetRevivedPTYNewID { old_id: 7 },
 			),
 			(
-				Wire::IPC::Local_PTY::Install_Auto_Reply::Const,
+				Wire::Local_PTY::Install_Auto_Reply::Const,
 				vec![json!({
 					"match":"Password:",
 					"answer":"secret",
@@ -141,7 +141,7 @@ fn Fn() {
 				},
 			),
 			(
-				Wire::IPC::Local_PTY::Refresh_Property::Const,
+				Wire::Local_PTY::Refresh_Property::Const,
 				vec![json!(7), json!(1)],
 				Command::Domain::LocalPTYRefreshProperty {
 					terminal_id: 7,
@@ -149,19 +149,19 @@ fn Fn() {
 				},
 			),
 			(
-				Wire::IPC::Local_PTY::Uninstall_All_Auto_Replies::Const,
+				Wire::Local_PTY::Uninstall_All_Auto_Replies::Const,
 				Vec::new(),
 				Command::Domain::LocalPTYUninstallAllAutoReplies,
 			),
 			(
-				Wire::IPC::Decorations::Clear::Const,
+				Wire::Decorations::Clear::Const,
 				vec![json!("file:///tmp/land/a.rs")],
 				Command::Domain::DecorationsClear {
 					uri: "file:///tmp/land/a.rs".to_string(),
 				},
 			),
 			(
-				Wire::IPC::Decorations::Get_Many::Const,
+				Wire::Decorations::Get_Many::Const,
 				vec![json!([
 					"file:///tmp/land/a.rs",
 					7,
@@ -175,7 +175,7 @@ fn Fn() {
 				},
 			),
 			(
-				Wire::IPC::Decorations::Set::Const,
+				Wire::Decorations::Set::Const,
 				vec![json!("file:///tmp/land/a.rs"), json!({ "badge":"x" })],
 				Command::Domain::DecorationsSet {
 					uri: "file:///tmp/land/a.rs".to_string(),
@@ -183,12 +183,12 @@ fn Fn() {
 				},
 			),
 			(
-				Wire::IPC::Git::Cancel::Const,
+				Wire::Git::Cancel::Const,
 				vec![json!("op-1")],
 				Command::Domain::GitCancel { arguments: vec![json!("op-1")] },
 			),
 			(
-				Wire::IPC::Git::Checkout::Const,
+				Wire::Git::Checkout::Const,
 				vec![json!("op-1"), json!("/repo"), json!("main"), json!(true)],
 				Command::Domain::GitCheckout {
 					arguments: vec![
@@ -200,7 +200,7 @@ fn Fn() {
 				},
 			),
 			(
-				Wire::IPC::Git::Clone::Const,
+				Wire::Git::Clone::Const,
 				vec![
 					json!("op-1"),
 					json!("https://example.invalid/repo.git"),
@@ -217,7 +217,7 @@ fn Fn() {
 				},
 			),
 			(
-				Wire::IPC::Git::Exec::Const,
+				Wire::Git::Exec::Const,
 				vec![json!({
 					"Arguments":["status"],
 					"cwd":"/repo",
@@ -232,26 +232,26 @@ fn Fn() {
 				},
 			),
 			(
-				Wire::IPC::Git::Fetch::Const,
+				Wire::Git::Fetch::Const,
 				vec![json!("op-1"), json!("/repo")],
 				Command::Domain::GitFetch {
 					arguments: vec![json!("op-1"), json!("/repo")],
 				},
 			),
 			(
-				Wire::IPC::Git::Is_Available::Const,
+				Wire::Git::Is_Available::Const,
 				Vec::new(),
 				Command::Domain::GitIsAvailable { arguments: Vec::new() },
 			),
 			(
-				Wire::IPC::Git::Pull::Const,
+				Wire::Git::Pull::Const,
 				vec![json!("op-1"), json!("/repo")],
 				Command::Domain::GitPull {
 					arguments: vec![json!("op-1"), json!("/repo")],
 				},
 			),
 			(
-				Wire::IPC::Git::Push::Const,
+				Wire::Git::Push::Const,
 				vec![
 					json!("op-1"),
 					json!("/repo"),
@@ -266,7 +266,7 @@ fn Fn() {
 				},
 			),
 			(
-				Wire::IPC::Git::Rev_List_Count::Const,
+				Wire::Git::Rev_List_Count::Const,
 				vec![json!("/repo"), json!("main"), json!("HEAD")],
 				Command::Domain::GitRevListCount {
 					arguments: vec![
@@ -277,14 +277,14 @@ fn Fn() {
 				},
 			),
 			(
-				Wire::IPC::Git::Rev_Parse::Const,
+				Wire::Git::Rev_Parse::Const,
 				vec![json!("/repo"), json!("HEAD")],
 				Command::Domain::GitRevParse {
 					arguments: vec![json!("/repo"), json!("HEAD")],
 				},
 			),
 			(
-				Wire::IPC::Debug::As_Debug_Source_URI::Const,
+				Wire::Debug::As_Debug_Source_URI::Const,
 				vec![json!({ "path":"/tmp/land/a.rs" })],
 				Command::Domain::DebugAsDebugSourceURI {
 					source: json!({ "path":"/tmp/land/a.rs" }),
@@ -292,37 +292,37 @@ fn Fn() {
 				},
 			),
 			(
-				Wire::IPC::Local_PTY::Accept_Detach_Instance_Reply::Const,
+				Wire::Local_PTY::Accept_Detach_Instance_Reply::Const,
 				Vec::new(),
 				Command::Domain::LocalPTYAcceptDetachInstanceReply,
 			),
 			(
-				Wire::IPC::Local_PTY::Clear_Buffer::Const,
+				Wire::Local_PTY::Clear_Buffer::Const,
 				vec![json!(7)],
 				Command::Domain::LocalPTYClearBuffer { terminal_id: 7 },
 			),
 			(
-				Wire::IPC::Local_PTY::Get_CWD::Const,
+				Wire::Local_PTY::Get_CWD::Const,
 				vec![json!(7)],
 				Command::Domain::LocalPTYGetCWD { terminal_id: 7 },
 			),
 			(
-				Wire::IPC::Local_PTY::Get_Initial_CWD::Const,
+				Wire::Local_PTY::Get_Initial_CWD::Const,
 				vec![json!(7)],
 				Command::Domain::LocalPTYGetInitialCWD { terminal_id: 7 },
 			),
 			(
-				Wire::IPC::Local_PTY::Get_WSL_Path::Const,
+				Wire::Local_PTY::Get_WSL_Path::Const,
 				Vec::new(),
 				Command::Domain::LocalPTYGetWslPath,
 			),
 			(
-				Wire::IPC::Local_PTY::Request_Detach_Instance::Const,
+				Wire::Local_PTY::Request_Detach_Instance::Const,
 				Vec::new(),
 				Command::Domain::LocalPTYRequestDetachInstance,
 			),
 			(
-				Wire::IPC::Local_PTY::Send_Signal::Const,
+				Wire::Local_PTY::Send_Signal::Const,
 				vec![json!(7), json!("SIGINT")],
 				Command::Domain::LocalPTYSendSignal {
 					terminal_id: 7,
@@ -330,44 +330,44 @@ fn Fn() {
 				},
 			),
 			(
-				Wire::IPC::Local_PTY::Set_Next_Command_ID::Const,
+				Wire::Local_PTY::Set_Next_Command_ID::Const,
 				Vec::new(),
 				Command::Domain::LocalPTYSetNextCommandID,
 			),
 			(
-				Wire::IPC::Local_PTY::Set_Parent_Window::Const,
+				Wire::Local_PTY::Set_Parent_Window::Const,
 				Vec::new(),
 				Command::Domain::LocalPTYSetParentWindow,
 			),
 			(
-				Wire::IPC::Local_PTY::Set_Unicode_Version::Const,
+				Wire::Local_PTY::Set_Unicode_Version::Const,
 				Vec::new(),
 				Command::Domain::LocalPTYSetUnicodeVersion,
 			),
 			(
-				Wire::IPC::Local_PTY::Shutdown_All::Const,
+				Wire::Local_PTY::Shutdown_All::Const,
 				Vec::new(),
 				Command::Domain::LocalPTYShutdownAll,
 			),
 			(
-				Wire::IPC::Local_PTY::Free_Port_Kill_Process::Const,
+				Wire::Local_PTY::Free_Port_Kill_Process::Const,
 				vec![json!(70000)],
 				Command::Domain::LocalPTYFreePortKillProcess { port: 70000 },
 			),
 			(
-				Wire::IPC::Local_PTY::Revive_Terminal_Processes::Const,
+				Wire::Local_PTY::Revive_Terminal_Processes::Const,
 				vec![json!([{ "id":7 }]), json!("en-US")],
 				Command::Domain::LocalPTYReviveTerminalProcesses {
 					arguments: vec![json!([{ "id":7 }]), json!("en-US")],
 				},
 			),
 			(
-				Wire::IPC::Local_PTY::Set_Active::Const,
+				Wire::Local_PTY::Set_Active::Const,
 				vec![json!(7)],
 				Command::Domain::LocalPTYSetActive { terminal_id: Some(7) },
 			),
 			(
-				Wire::IPC::Local_PTY::Set_CWD::Const,
+				Wire::Local_PTY::Set_CWD::Const,
 				vec![json!(7), json!("/tmp/land")],
 				Command::Domain::LocalPTYSetCWD {
 					terminal_id: 7,
@@ -375,40 +375,40 @@ fn Fn() {
 				},
 			),
 			(
-				Wire::IPC::Local_PTY::Set_Interacted::Const,
+				Wire::Local_PTY::Set_Interacted::Const,
 				vec![json!({ "id":7, "interactedWith":true })],
 				Command::Domain::LocalPTYSetInteracted {
 					payload: json!({ "id":7, "interactedWith":true }),
 				},
 			),
 			(
-				Wire::IPC::Local_PTY::Set_Shell_Integration_Active::Const,
+				Wire::Local_PTY::Set_Shell_Integration_Active::Const,
 				vec![json!(7)],
 				Command::Domain::LocalPTYSetShellIntegrationActive {
 					terminal_id: 7,
 				},
 			),
 			(
-				Wire::IPC::Local_PTY::Shell_Execution_End::Const,
+				Wire::Local_PTY::Shell_Execution_End::Const,
 				vec![json!({ "exitCode":0, "id":7 })],
 				Command::Domain::LocalPTYShellExecutionEnd {
 					payload: json!({ "exitCode":0, "id":7 }),
 				},
 			),
 			(
-				Wire::IPC::Local_PTY::Shell_Execution_Start::Const,
+				Wire::Local_PTY::Shell_Execution_Start::Const,
 				vec![json!({ "commandLine":"ls", "id":7 })],
 				Command::Domain::LocalPTYShellExecutionStart {
 					payload: json!({ "commandLine":"ls", "id":7 }),
 				},
 			),
 			(
-				Wire::IPC::Local_PTY::Start::Const,
+				Wire::Local_PTY::Start::Const,
 				vec![json!(7)],
 				Command::Domain::LocalPTYStart { terminal_id: 7 },
 			),
 			(
-				Wire::IPC::Local_PTY::Update_Property::Const,
+				Wire::Local_PTY::Update_Property::Const,
 				vec![json!(7), json!(2), json!("build")],
 				Command::Domain::LocalPTYUpdateProperty {
 					terminal_id: 7,
@@ -417,7 +417,7 @@ fn Fn() {
 				},
 			),
 			(
-				Wire::IPC::Workspaces::Add_Recently_Opened::Const,
+				Wire::Workspaces::Add_Recently_Opened::Const,
 				vec![json!([{
 					"folderUri":"file:///tmp/land",
 					"label":"land",
@@ -430,31 +430,31 @@ fn Fn() {
 				},
 			),
 			(
-				Wire::IPC::Workspaces::Clear_Recently_Opened::Const,
+				Wire::Workspaces::Clear_Recently_Opened::Const,
 				Vec::new(),
 				Command::Domain::WorkspacesClearRecentlyOpened,
 			),
 			(
-				Wire::IPC::Workspaces::Create_Untitled_Workspace::Const,
+				Wire::Workspaces::Create_Untitled_Workspace::Const,
 				Vec::new(),
 				Command::Domain::WorkspacesCreateUntitledWorkspace,
 			),
 			(
-				Wire::IPC::Workspaces::Delete_Untitled_Workspace::Const,
+				Wire::Workspaces::Delete_Untitled_Workspace::Const,
 				vec![json!({ "configPath":"/tmp/Untitled.code-workspace" })],
 				Command::Domain::WorkspacesDeleteUntitledWorkspace {
 					target: json!({ "configPath":"/tmp/Untitled.code-workspace" }),
 				},
 			),
 			(
-				Wire::IPC::Workspaces::Enter_Workspace::Const,
+				Wire::Workspaces::Enter_Workspace::Const,
 				vec![json!("file:///tmp/land.code-workspace")],
 				Command::Domain::WorkspacesEnterWorkspace {
 					target: json!("file:///tmp/land.code-workspace"),
 				},
 			),
 			(
-				Wire::IPC::Workspaces::Remove_Recently_Opened::Const,
+				Wire::Workspaces::Remove_Recently_Opened::Const,
 				vec![json!("file:///tmp/land")],
 				Command::Domain::WorkspacesRemoveRecentlyOpened {
 					uri: "file:///tmp/land".to_string(),
@@ -491,7 +491,7 @@ fn Fn() {
 		}
 
 		// --- handler-exact errors and defaults ---
-		for WireName in [Wire::IPC::Commands::Execute::Const, Wire::IPC::Commands::Execute_Command::Const]
+		for WireName in [Wire::Commands::Execute::Const, Wire::Commands::Execute_Command::Const]
 		{
 			for Arguments in [
 				Vec::new(),
@@ -512,7 +512,7 @@ fn Fn() {
 			// Extra post-id arguments survive verbatim in order.
 			assert_eq!(
 				DecodeOk(WireName, &[json!("cmd"), json!(1), json!("two")]),
-				if WireName == Wire::IPC::Commands::Execute::Const {
+				if WireName == Wire::Commands::Execute::Const {
 					Command::Domain::CommandsExecute {
 						command_id: "cmd".to_string(),
 						arguments: vec![json!(1), json!("two")],
@@ -528,24 +528,24 @@ fn Fn() {
 
 		for Arguments in [Vec::new(), vec![json!(7)], vec![json!(null)]] {
 			assert_eq!(
-				Decode::Remaining::Decode(Wire::IPC::Themes::Set::Const, &Arguments),
+				Decode::Remaining::Decode(Wire::Themes::Set::Const, &Arguments),
 				Err("themes:set requires themeID as first argument".to_string())
 			);
 		}
 
 		assert_eq!(
-			Decode::Remaining::Decode(Wire::IPC::Keybinding::Add::Const, &[]),
+			Decode::Remaining::Decode(Wire::Keybinding::Add::Const, &[]),
 			Err("keybinding:add requires commandID".to_string())
 		);
 
 		assert_eq!(
-			Decode::Remaining::Decode(Wire::IPC::Keybinding::Add::Const, &[json!("cmd")]),
+			Decode::Remaining::Decode(Wire::Keybinding::Add::Const, &[json!("cmd")]),
 			Err("keybinding:add requires keybinding".to_string())
 		);
 
 		assert_eq!(
 			DecodeOk(
-				Wire::IPC::Keybinding::Add::Const,
+				Wire::Keybinding::Add::Const,
 				&[json!("cmd"), json!("ctrl+k"), json!(7)]
 			),
 			Command::Domain::KeybindingAdd {
@@ -556,23 +556,23 @@ fn Fn() {
 		);
 
 		assert_eq!(
-			Decode::Remaining::Decode(Wire::IPC::Keybinding::Remove::Const, &[]),
+			Decode::Remaining::Decode(Wire::Keybinding::Remove::Const, &[]),
 			Err("keybinding:remove requires commandID".to_string())
 		);
 
 		assert_eq!(
-			Decode::Remaining::Decode(Wire::IPC::Keybinding::Lookup::Const, &[json!(7)]),
+			Decode::Remaining::Decode(Wire::Keybinding::Lookup::Const, &[json!(7)]),
 			Err("keybinding:lookup requires commandID".to_string())
 		);
 
 		assert_eq!(
-			Decode::Remaining::Decode(Wire::IPC::Keybinding::Resolve::Const, &[]),
+			Decode::Remaining::Decode(Wire::Keybinding::Resolve::Const, &[]),
 			Err("keybinding:resolve requires a key expression".to_string())
 		);
 
 		assert_eq!(
 			DecodeOk(
-				Wire::IPC::Keybinding::Resolve::Const,
+				Wire::Keybinding::Resolve::Const,
 				&[json!("ctrl+k"), json!("not-an-object")]
 			),
 			Command::Domain::KeybindingResolve {
@@ -582,7 +582,7 @@ fn Fn() {
 		);
 
 		assert_eq!(
-			DecodeOk(Wire::IPC::Keybinding::Evaluate_When::Const, &[]),
+			DecodeOk(Wire::Keybinding::Evaluate_When::Const, &[]),
 			Command::Domain::KeybindingEvaluateWhen {
 				clause: None,
 				context: None
@@ -591,7 +591,7 @@ fn Fn() {
 
 		assert_eq!(
 			DecodeOk(
-				Wire::IPC::Keybinding::Evaluate_When::Const,
+				Wire::Keybinding::Evaluate_When::Const,
 				&[json!(7), json!("not-an-object")]
 			),
 			Command::Domain::KeybindingEvaluateWhen {
@@ -601,7 +601,7 @@ fn Fn() {
 		);
 
 		assert_eq!(
-			DecodeOk(Wire::IPC::Local_PTY::Refresh_Property::Const, &[]),
+			DecodeOk(Wire::Local_PTY::Refresh_Property::Const, &[]),
 			Command::Domain::LocalPTYRefreshProperty {
 				terminal_id: 0,
 				property_id: 0,
@@ -610,7 +610,7 @@ fn Fn() {
 
 		assert_eq!(
 			DecodeOk(
-				Wire::IPC::Local_PTY::Refresh_Property::Const,
+				Wire::Local_PTY::Refresh_Property::Const,
 				&[json!("7"), json!(-1)]
 			),
 			Command::Domain::LocalPTYRefreshProperty {
@@ -620,30 +620,30 @@ fn Fn() {
 		);
 
 		assert_eq!(
-			DecodeOk(Wire::IPC::Local_PTY::Get_Revived_PTY_New_ID::Const, &[]),
+			DecodeOk(Wire::Local_PTY::Get_Revived_PTY_New_ID::Const, &[]),
 			Command::Domain::LocalPTYGetRevivedPTYNewID { old_id: 0 }
 		);
 
 		assert_eq!(
 			DecodeOk(
-				Wire::IPC::Local_PTY::Get_Revived_PTY_New_ID::Const,
+				Wire::Local_PTY::Get_Revived_PTY_New_ID::Const,
 				&[json!("workspace"), json!("7")]
 			),
 			Command::Domain::LocalPTYGetRevivedPTYNewID { old_id: 0 }
 		);
 
 		assert_eq!(
-			Decode::Remaining::Decode(Wire::IPC::Decorations::Clear::Const, &[]),
+			Decode::Remaining::Decode(Wire::Decorations::Clear::Const, &[]),
 			Err("decorations:clear requires uri".to_string())
 		);
 
 		assert_eq!(
-			Decode::Remaining::Decode(Wire::IPC::Decorations::Set::Const, &[]),
+			Decode::Remaining::Decode(Wire::Decorations::Set::Const, &[]),
 			Err("decorations:set requires uri".to_string())
 		);
 
 		assert_eq!(
-			DecodeOk(Wire::IPC::Decorations::Set::Const, &[json!("file:///tmp/a")]),
+			DecodeOk(Wire::Decorations::Set::Const, &[json!("file:///tmp/a")]),
 			Command::Domain::DecorationsSet {
 				uri: "file:///tmp/a".to_string(),
 				decoration: Value::Null,
@@ -651,26 +651,26 @@ fn Fn() {
 		);
 
 		assert_eq!(
-			DecodeOk(Wire::IPC::Decorations::Get_Many::Const, &[]),
+			DecodeOk(Wire::Decorations::Get_Many::Const, &[]),
 			Command::Domain::DecorationsGetMany { uris: Vec::new() }
 		);
 
 		assert_eq!(
-			DecodeOk(Wire::IPC::Decorations::Get_Many::Const, &[json!("not-an-array")]),
+			DecodeOk(Wire::Decorations::Get_Many::Const, &[json!("not-an-array")]),
 			Command::Domain::DecorationsGetMany { uris: Vec::new() }
 		);
 
 		// The Git rows carry every positional argument verbatim; the handler
 		// owns shape validation and its own error strings.
 		assert_eq!(
-			DecodeOk(Wire::IPC::Git::Exec::Const, &[json!(7), json!("two")]),
+			DecodeOk(Wire::Git::Exec::Const, &[json!(7), json!("two")]),
 			Command::Domain::GitExec {
 				arguments: vec![json!(7), json!("two")]
 			}
 		);
 
 		assert_eq!(
-			DecodeOk(Wire::IPC::Git::Is_Available::Const, &[]),
+			DecodeOk(Wire::Git::Is_Available::Const, &[]),
 			Command::Domain::GitIsAvailable { arguments: Vec::new() }
 		);
 
@@ -678,9 +678,9 @@ fn Fn() {
 		// `ID_From_Args` / `Send_Signal`, and the debug source row normalizes
 		// its payload exactly like the `asDebugSourceUri` route arm.
 		for WireName in [
-			Wire::IPC::Local_PTY::Get_CWD::Const,
-			Wire::IPC::Local_PTY::Get_Initial_CWD::Const,
-			Wire::IPC::Local_PTY::Clear_Buffer::Const,
+			Wire::Local_PTY::Get_CWD::Const,
+			Wire::Local_PTY::Get_Initial_CWD::Const,
+			Wire::Local_PTY::Clear_Buffer::Const,
 		] {
 			for Arguments in [
 				Vec::new(),
@@ -690,11 +690,11 @@ fn Fn() {
 				vec![json!(null)],
 			] {
 				let Expected = match WireName {
-					Wire::IPC::Local_PTY::Get_CWD::Const => {
+					Wire::Local_PTY::Get_CWD::Const => {
 						Command::Domain::LocalPTYGetCWD { terminal_id: 0 }
 					},
 
-					Wire::IPC::Local_PTY::Get_Initial_CWD::Const => {
+					Wire::Local_PTY::Get_Initial_CWD::Const => {
 						Command::Domain::LocalPTYGetInitialCWD {
 							terminal_id: 0,
 						}
@@ -710,12 +710,12 @@ fn Fn() {
 		}
 
 		assert_eq!(
-			DecodeOk(Wire::IPC::Local_PTY::Get_CWD::Const, &[json!(7), json!("ignored")]),
+			DecodeOk(Wire::Local_PTY::Get_CWD::Const, &[json!(7), json!("ignored")]),
 			Command::Domain::LocalPTYGetCWD { terminal_id: 7 }
 		);
 
 		assert_eq!(
-			DecodeOk(Wire::IPC::Local_PTY::Send_Signal::Const, &[]),
+			DecodeOk(Wire::Local_PTY::Send_Signal::Const, &[]),
 			Command::Domain::LocalPTYSendSignal {
 				terminal_id: 0,
 				signal: String::new(),
@@ -723,7 +723,7 @@ fn Fn() {
 		);
 
 		assert_eq!(
-			DecodeOk(Wire::IPC::Local_PTY::Send_Signal::Const, &[json!(7), json!(2)]),
+			DecodeOk(Wire::Local_PTY::Send_Signal::Const, &[json!(7), json!(2)]),
 			Command::Domain::LocalPTYSendSignal {
 				terminal_id: 7,
 				signal: "2".to_string(),
@@ -734,7 +734,7 @@ fn Fn() {
 			[json!(-2), json!(1.5), json!(null), json!(true), json!([])]
 		{
 			assert_eq!(
-				DecodeOk(Wire::IPC::Local_PTY::Send_Signal::Const, &[json!(7), Signal]),
+				DecodeOk(Wire::Local_PTY::Send_Signal::Const, &[json!(7), Signal]),
 				Command::Domain::LocalPTYSendSignal {
 					terminal_id: 7,
 					signal: String::new(),
@@ -744,7 +744,7 @@ fn Fn() {
 
 		assert_eq!(
 			DecodeOk(
-				Wire::IPC::Local_PTY::Send_Signal::Const,
+				Wire::Local_PTY::Send_Signal::Const,
 				&[json!("7"), json!("SIGTERM")]
 			),
 			Command::Domain::LocalPTYSendSignal {
@@ -755,28 +755,28 @@ fn Fn() {
 
 		for (WireName, Expected) in [
 			(
-				Wire::IPC::Local_PTY::Accept_Detach_Instance_Reply::Const,
+				Wire::Local_PTY::Accept_Detach_Instance_Reply::Const,
 				Command::Domain::LocalPTYAcceptDetachInstanceReply,
 			),
-			(Wire::IPC::Local_PTY::Get_WSL_Path::Const, Command::Domain::LocalPTYGetWslPath),
+			(Wire::Local_PTY::Get_WSL_Path::Const, Command::Domain::LocalPTYGetWslPath),
 			(
-				Wire::IPC::Local_PTY::Request_Detach_Instance::Const,
+				Wire::Local_PTY::Request_Detach_Instance::Const,
 				Command::Domain::LocalPTYRequestDetachInstance,
 			),
 			(
-				Wire::IPC::Local_PTY::Set_Next_Command_ID::Const,
+				Wire::Local_PTY::Set_Next_Command_ID::Const,
 				Command::Domain::LocalPTYSetNextCommandID,
 			),
 			(
-				Wire::IPC::Local_PTY::Set_Parent_Window::Const,
+				Wire::Local_PTY::Set_Parent_Window::Const,
 				Command::Domain::LocalPTYSetParentWindow,
 			),
 			(
-				Wire::IPC::Local_PTY::Set_Unicode_Version::Const,
+				Wire::Local_PTY::Set_Unicode_Version::Const,
 				Command::Domain::LocalPTYSetUnicodeVersion,
 			),
 			(
-				Wire::IPC::Local_PTY::Shutdown_All::Const,
+				Wire::Local_PTY::Shutdown_All::Const,
 				Command::Domain::LocalPTYShutdownAll,
 			),
 		] {
@@ -789,7 +789,7 @@ fn Fn() {
 		}
 
 		assert_eq!(
-			DecodeOk(Wire::IPC::Debug::As_Debug_Source_URI::Const, &[]),
+			DecodeOk(Wire::Debug::As_Debug_Source_URI::Const, &[]),
 			Command::Domain::DebugAsDebugSourceURI {
 				source: Value::Null,
 				session_id: String::new(),
@@ -798,7 +798,7 @@ fn Fn() {
 
 		assert_eq!(
 			DecodeOk(
-				Wire::IPC::Debug::As_Debug_Source_URI::Const,
+				Wire::Debug::As_Debug_Source_URI::Const,
 				&[json!({
 					"source":{ "path":"/tmp/a.rs" },
 					"sessionId":"s1",
@@ -812,7 +812,7 @@ fn Fn() {
 
 		assert_eq!(
 			DecodeOk(
-				Wire::IPC::Debug::As_Debug_Source_URI::Const,
+				Wire::Debug::As_Debug_Source_URI::Const,
 				&[json!({ "source":"not-an-object", "session":"s2" })]
 			),
 			Command::Domain::DebugAsDebugSourceURI {
@@ -823,7 +823,7 @@ fn Fn() {
 
 		assert_eq!(
 			DecodeOk(
-				Wire::IPC::Debug::As_Debug_Source_URI::Const,
+				Wire::Debug::As_Debug_Source_URI::Const,
 				&[json!({ "sourceReference":5 }), json!("s3")]
 			),
 			Command::Domain::DebugAsDebugSourceURI {
@@ -843,12 +843,12 @@ fn Fn() {
 			(vec![json!(7)], 7),
 		] {
 			assert_eq!(
-				DecodeOk(Wire::IPC::Local_PTY::Start::Const, &Arguments),
+				DecodeOk(Wire::Local_PTY::Start::Const, &Arguments),
 				Command::Domain::LocalPTYStart { terminal_id: Expected }
 			);
 
 			assert_eq!(
-				DecodeOk(Wire::IPC::Local_PTY::Free_Port_Kill_Process::Const, &Arguments),
+				DecodeOk(Wire::Local_PTY::Free_Port_Kill_Process::Const, &Arguments),
 				Command::Domain::LocalPTYFreePortKillProcess { port: Expected }
 			);
 		}
@@ -863,7 +863,7 @@ fn Fn() {
 			(vec![json!(7)], Some(7)),
 		] {
 			assert_eq!(
-				DecodeOk(Wire::IPC::Local_PTY::Set_Active::Const, &Arguments),
+				DecodeOk(Wire::Local_PTY::Set_Active::Const, &Arguments),
 				Command::Domain::LocalPTYSetActive { terminal_id: Expected }
 			);
 		}
@@ -878,7 +878,7 @@ fn Fn() {
 		] {
 			assert_eq!(
 				DecodeOk(
-					Wire::IPC::Local_PTY::Set_Shell_Integration_Active::Const,
+					Wire::Local_PTY::Set_Shell_Integration_Active::Const,
 					&Arguments
 				),
 				Command::Domain::LocalPTYSetShellIntegrationActive {
@@ -899,7 +899,7 @@ fn Fn() {
 			),
 		] {
 			assert_eq!(
-				DecodeOk(Wire::IPC::Local_PTY::Set_CWD::Const, &Arguments),
+				DecodeOk(Wire::Local_PTY::Set_CWD::Const, &Arguments),
 				Command::Domain::LocalPTYSetCWD {
 					terminal_id: ExpectedTerminal,
 					cwd: ExpectedCWD,
@@ -908,9 +908,9 @@ fn Fn() {
 		}
 
 		for WireName in [
-			Wire::IPC::Local_PTY::Set_Interacted::Const,
-			Wire::IPC::Local_PTY::Shell_Execution_Start::Const,
-			Wire::IPC::Local_PTY::Shell_Execution_End::Const,
+			Wire::Local_PTY::Set_Interacted::Const,
+			Wire::Local_PTY::Shell_Execution_Start::Const,
+			Wire::Local_PTY::Shell_Execution_End::Const,
 		] {
 			for (Arguments, Expected) in [
 				(Vec::new(), Value::Null),
@@ -921,13 +921,13 @@ fn Fn() {
 				assert_eq!(
 					DecodeOk(WireName, &Arguments),
 					(match WireName {
-						Wire::IPC::Local_PTY::Set_Interacted::Const => {
+						Wire::Local_PTY::Set_Interacted::Const => {
 							Command::Domain::LocalPTYSetInteracted {
 								payload: Expected,
 							}
 						},
 
-						Wire::IPC::Local_PTY::Shell_Execution_Start::Const => {
+						Wire::Local_PTY::Shell_Execution_Start::Const => {
 							Command::Domain::LocalPTYShellExecutionStart {
 								payload: Expected,
 							}
@@ -962,7 +962,7 @@ fn Fn() {
 			),
 		] {
 			assert_eq!(
-				DecodeOk(Wire::IPC::Local_PTY::Update_Property::Const, &Arguments),
+				DecodeOk(Wire::Local_PTY::Update_Property::Const, &Arguments),
 				Command::Domain::LocalPTYUpdateProperty {
 					terminal_id: ExpectedTerminal,
 					property_id: ExpectedProperty,
@@ -977,7 +977,7 @@ fn Fn() {
 			vec![json!("not-an-array"), json!("en-US")],
 		] {
 			assert_eq!(
-				DecodeOk(Wire::IPC::Local_PTY::Revive_Terminal_Processes::Const, &Arguments),
+				DecodeOk(Wire::Local_PTY::Revive_Terminal_Processes::Const, &Arguments),
 				Command::Domain::LocalPTYReviveTerminalProcesses {
 					arguments: Arguments.clone(),
 				}
@@ -999,7 +999,7 @@ fn Fn() {
 			),
 		] {
 			assert_eq!(
-				DecodeOk(Wire::IPC::Workspaces::Enter_Workspace::Const, &Arguments),
+				DecodeOk(Wire::Workspaces::Enter_Workspace::Const, &Arguments),
 				Command::Domain::WorkspacesEnterWorkspace {
 					target: Expected.clone()
 				}
@@ -1007,7 +1007,7 @@ fn Fn() {
 
 			assert_eq!(
 				DecodeOk(
-					Wire::IPC::Workspaces::Delete_Untitled_Workspace::Const,
+					Wire::Workspaces::Delete_Untitled_Workspace::Const,
 					&Arguments
 				),
 				Command::Domain::WorkspacesDeleteUntitledWorkspace {
@@ -1027,7 +1027,7 @@ fn Fn() {
 			),
 		] {
 			assert_eq!(
-				DecodeOk(Wire::IPC::Workspaces::Add_Recently_Opened::Const, &Arguments),
+				DecodeOk(Wire::Workspaces::Add_Recently_Opened::Const, &Arguments),
 				Command::Domain::WorkspacesAddRecentlyOpened {
 					entries: Expected
 				}
@@ -1045,7 +1045,7 @@ fn Fn() {
 			),
 		] {
 			assert_eq!(
-				DecodeOk(Wire::IPC::Workspaces::Remove_Recently_Opened::Const, &Arguments),
+				DecodeOk(Wire::Workspaces::Remove_Recently_Opened::Const, &Arguments),
 				Command::Domain::WorkspacesRemoveRecentlyOpened {
 					uri: Expected
 				}
@@ -1053,11 +1053,11 @@ fn Fn() {
 		}
 
 		for WireName in [
-			Wire::IPC::Workspaces::Clear_Recently_Opened::Const,
-			Wire::IPC::Workspaces::Create_Untitled_Workspace::Const,
+			Wire::Workspaces::Clear_Recently_Opened::Const,
+			Wire::Workspaces::Create_Untitled_Workspace::Const,
 		] {
 			let Expected = match WireName {
-				Wire::IPC::Workspaces::Clear_Recently_Opened::Const => {
+				Wire::Workspaces::Clear_Recently_Opened::Const => {
 					Command::Domain::WorkspacesClearRecentlyOpened
 				},
 
@@ -1074,7 +1074,7 @@ fn Fn() {
 
 		// Wires outside this slice are left to the original decoder.
 		assert_eq!(
-			Decode::Remaining::Decode(Wire::IPC::Commands::Get_All::Const, &[]),
+			Decode::Remaining::Decode(Wire::Commands::Get_All::Const, &[]),
 			Ok(None)
 		);
 
@@ -1082,100 +1082,100 @@ fn Fn() {
 
 		// --- capability plan covers every new row ---
 		for (CapabilityID, WireName) in [
-			("commands.execute", Wire::IPC::Commands::Execute::Const),
-			("commands.executeCommand", Wire::IPC::Commands::Execute_Command::Const),
-			("debug.asDebugSourceUri", Wire::IPC::Debug::As_Debug_Source_URI::Const),
-			("decorations.clear", Wire::IPC::Decorations::Clear::Const),
-			("decorations.getMany", Wire::IPC::Decorations::Get_Many::Const),
-			("decorations.set", Wire::IPC::Decorations::Set::Const),
-			("git.cancel", Wire::IPC::Git::Cancel::Const),
-			("git.checkout", Wire::IPC::Git::Checkout::Const),
-			("git.clone", Wire::IPC::Git::Clone::Const),
-			("git.exec", Wire::IPC::Git::Exec::Const),
-			("git.fetch", Wire::IPC::Git::Fetch::Const),
-			("git.isAvailable", Wire::IPC::Git::Is_Available::Const),
-			("git.pull", Wire::IPC::Git::Pull::Const),
-			("git.push", Wire::IPC::Git::Push::Const),
-			("git.revListCount", Wire::IPC::Git::Rev_List_Count::Const),
-			("git.revParse", Wire::IPC::Git::Rev_Parse::Const),
-			("keybinding.add", Wire::IPC::Keybinding::Add::Const),
-			("keybinding.evaluateWhen", Wire::IPC::Keybinding::Evaluate_When::Const),
-			("keybinding.getAll", Wire::IPC::Keybinding::Get_All::Const),
-			("keybinding.lookup", Wire::IPC::Keybinding::Lookup::Const),
-			("keybinding.remove", Wire::IPC::Keybinding::Remove::Const),
-			("keybinding.resolve", Wire::IPC::Keybinding::Resolve::Const),
+			("commands.execute", Wire::Commands::Execute::Const),
+			("commands.executeCommand", Wire::Commands::Execute_Command::Const),
+			("debug.asDebugSourceUri", Wire::Debug::As_Debug_Source_URI::Const),
+			("decorations.clear", Wire::Decorations::Clear::Const),
+			("decorations.getMany", Wire::Decorations::Get_Many::Const),
+			("decorations.set", Wire::Decorations::Set::Const),
+			("git.cancel", Wire::Git::Cancel::Const),
+			("git.checkout", Wire::Git::Checkout::Const),
+			("git.clone", Wire::Git::Clone::Const),
+			("git.exec", Wire::Git::Exec::Const),
+			("git.fetch", Wire::Git::Fetch::Const),
+			("git.isAvailable", Wire::Git::Is_Available::Const),
+			("git.pull", Wire::Git::Pull::Const),
+			("git.push", Wire::Git::Push::Const),
+			("git.revListCount", Wire::Git::Rev_List_Count::Const),
+			("git.revParse", Wire::Git::Rev_Parse::Const),
+			("keybinding.add", Wire::Keybinding::Add::Const),
+			("keybinding.evaluateWhen", Wire::Keybinding::Evaluate_When::Const),
+			("keybinding.getAll", Wire::Keybinding::Get_All::Const),
+			("keybinding.lookup", Wire::Keybinding::Lookup::Const),
+			("keybinding.remove", Wire::Keybinding::Remove::Const),
+			("keybinding.resolve", Wire::Keybinding::Resolve::Const),
 			(
 				"localPty.acceptDetachInstanceReply",
-				Wire::IPC::Local_PTY::Accept_Detach_Instance_Reply::Const,
+				Wire::Local_PTY::Accept_Detach_Instance_Reply::Const,
 			),
-			("localPty.attachToProcess", Wire::IPC::Local_PTY::Attach_To_Process::Const),
-			("localPty.clearBuffer", Wire::IPC::Local_PTY::Clear_Buffer::Const),
-			("localPty.detachFromProcess", Wire::IPC::Local_PTY::Detach_From_Process::Const),
-			("localPty.getCwd", Wire::IPC::Local_PTY::Get_CWD::Const),
-			("localPty.getInitialCwd", Wire::IPC::Local_PTY::Get_Initial_CWD::Const),
+			("localPty.attachToProcess", Wire::Local_PTY::Attach_To_Process::Const),
+			("localPty.clearBuffer", Wire::Local_PTY::Clear_Buffer::Const),
+			("localPty.detachFromProcess", Wire::Local_PTY::Detach_From_Process::Const),
+			("localPty.getCwd", Wire::Local_PTY::Get_CWD::Const),
+			("localPty.getInitialCwd", Wire::Local_PTY::Get_Initial_CWD::Const),
 			(
 				"localPty.getRevivedPtyNewId",
-				Wire::IPC::Local_PTY::Get_Revived_PTY_New_ID::Const,
+				Wire::Local_PTY::Get_Revived_PTY_New_ID::Const,
 			),
-			("localPty.getWslPath", Wire::IPC::Local_PTY::Get_WSL_Path::Const),
-			("localPty.installAutoReply", Wire::IPC::Local_PTY::Install_Auto_Reply::Const),
-			("localPty.refreshProperty", Wire::IPC::Local_PTY::Refresh_Property::Const),
+			("localPty.getWslPath", Wire::Local_PTY::Get_WSL_Path::Const),
+			("localPty.installAutoReply", Wire::Local_PTY::Install_Auto_Reply::Const),
+			("localPty.refreshProperty", Wire::Local_PTY::Refresh_Property::Const),
 			(
 				"localPty.requestDetachInstance",
-				Wire::IPC::Local_PTY::Request_Detach_Instance::Const,
+				Wire::Local_PTY::Request_Detach_Instance::Const,
 			),
-			("localPty.sendSignal", Wire::IPC::Local_PTY::Send_Signal::Const),
-			("localPty.setNextCommandId", Wire::IPC::Local_PTY::Set_Next_Command_ID::Const),
-			("localPty.setParentWindow", Wire::IPC::Local_PTY::Set_Parent_Window::Const),
-			("localPty.setUnicodeVersion", Wire::IPC::Local_PTY::Set_Unicode_Version::Const),
-			("localPty.shutdownAll", Wire::IPC::Local_PTY::Shutdown_All::Const),
+			("localPty.sendSignal", Wire::Local_PTY::Send_Signal::Const),
+			("localPty.setNextCommandId", Wire::Local_PTY::Set_Next_Command_ID::Const),
+			("localPty.setParentWindow", Wire::Local_PTY::Set_Parent_Window::Const),
+			("localPty.setUnicodeVersion", Wire::Local_PTY::Set_Unicode_Version::Const),
+			("localPty.shutdownAll", Wire::Local_PTY::Shutdown_All::Const),
 			(
 				"localPty.uninstallAllAutoReplies",
-				Wire::IPC::Local_PTY::Uninstall_All_Auto_Replies::Const,
+				Wire::Local_PTY::Uninstall_All_Auto_Replies::Const,
 			),
-			("themes.set", Wire::IPC::Themes::Set::Const),
+			("themes.set", Wire::Themes::Set::Const),
 			(
 				"localPty.freePortKillProcess",
-				Wire::IPC::Local_PTY::Free_Port_Kill_Process::Const,
+				Wire::Local_PTY::Free_Port_Kill_Process::Const,
 			),
 			(
 				"localPty.reviveTerminalProcesses",
-				Wire::IPC::Local_PTY::Revive_Terminal_Processes::Const,
+				Wire::Local_PTY::Revive_Terminal_Processes::Const,
 			),
-			("localPty.setActive", Wire::IPC::Local_PTY::Set_Active::Const),
-			("localPty.setCwd", Wire::IPC::Local_PTY::Set_CWD::Const),
-			("localPty.setInteracted", Wire::IPC::Local_PTY::Set_Interacted::Const),
+			("localPty.setActive", Wire::Local_PTY::Set_Active::Const),
+			("localPty.setCwd", Wire::Local_PTY::Set_CWD::Const),
+			("localPty.setInteracted", Wire::Local_PTY::Set_Interacted::Const),
 			(
 				"localPty.setShellIntegrationActive",
-				Wire::IPC::Local_PTY::Set_Shell_Integration_Active::Const,
+				Wire::Local_PTY::Set_Shell_Integration_Active::Const,
 			),
-			("localPty.shellExecutionEnd", Wire::IPC::Local_PTY::Shell_Execution_End::Const),
+			("localPty.shellExecutionEnd", Wire::Local_PTY::Shell_Execution_End::Const),
 			(
 				"localPty.shellExecutionStart",
-				Wire::IPC::Local_PTY::Shell_Execution_Start::Const,
+				Wire::Local_PTY::Shell_Execution_Start::Const,
 			),
-			("localPty.start", Wire::IPC::Local_PTY::Start::Const),
-			("localPty.updateProperty", Wire::IPC::Local_PTY::Update_Property::Const),
+			("localPty.start", Wire::Local_PTY::Start::Const),
+			("localPty.updateProperty", Wire::Local_PTY::Update_Property::Const),
 			(
 				"workspaces.addRecentlyOpened",
-				Wire::IPC::Workspaces::Add_Recently_Opened::Const,
+				Wire::Workspaces::Add_Recently_Opened::Const,
 			),
 			(
 				"workspaces.clearRecentlyOpened",
-				Wire::IPC::Workspaces::Clear_Recently_Opened::Const,
+				Wire::Workspaces::Clear_Recently_Opened::Const,
 			),
 			(
 				"workspaces.createUntitledWorkspace",
-				Wire::IPC::Workspaces::Create_Untitled_Workspace::Const,
+				Wire::Workspaces::Create_Untitled_Workspace::Const,
 			),
 			(
 				"workspaces.deleteUntitledWorkspace",
-				Wire::IPC::Workspaces::Delete_Untitled_Workspace::Const,
+				Wire::Workspaces::Delete_Untitled_Workspace::Const,
 			),
-			("workspaces.enterWorkspace", Wire::IPC::Workspaces::Enter_Workspace::Const),
+			("workspaces.enterWorkspace", Wire::Workspaces::Enter_Workspace::Const),
 			(
 				"workspaces.removeRecentlyOpened",
-				Wire::IPC::Workspaces::Remove_Recently_Opened::Const,
+				Wire::Workspaces::Remove_Recently_Opened::Const,
 			),
 		] {
 			let Descriptor = Find::Fn(WireName).expect("descriptor");
@@ -1201,52 +1201,52 @@ fn Fn() {
 
 		for (WireName, Arguments) in [
 			(
-				Wire::IPC::Commands::Execute::Const,
+				Wire::Commands::Execute::Const,
 				vec![json!("workbench.action.reloadWindow")],
 			),
 			(
-				Wire::IPC::Commands::Execute_Command::Const,
+				Wire::Commands::Execute_Command::Const,
 				vec![json!("workbench.action.reloadWindow")],
 			),
-			(Wire::IPC::Themes::Set::Const, vec![json!("Default Dark Modern")]),
-			(Wire::IPC::Keybinding::Add::Const, vec![json!("land.test"), json!("ctrl+k")]),
-			(Wire::IPC::Keybinding::Remove::Const, vec![json!("land.test")]),
-			(Wire::IPC::Keybinding::Lookup::Const, vec![json!("land.test")]),
-			(Wire::IPC::Keybinding::Get_All::Const, Vec::new()),
-			(Wire::IPC::Keybinding::Resolve::Const, vec![json!("ctrl+k")]),
-			(Wire::IPC::Keybinding::Evaluate_When::Const, vec![json!("editorTextFocus")]),
-			(Wire::IPC::Local_PTY::Attach_To_Process::Const, vec![json!(1)]),
-			(Wire::IPC::Local_PTY::Detach_From_Process::Const, vec![json!(1)]),
+			(Wire::Themes::Set::Const, vec![json!("Default Dark Modern")]),
+			(Wire::Keybinding::Add::Const, vec![json!("land.test"), json!("ctrl+k")]),
+			(Wire::Keybinding::Remove::Const, vec![json!("land.test")]),
+			(Wire::Keybinding::Lookup::Const, vec![json!("land.test")]),
+			(Wire::Keybinding::Get_All::Const, Vec::new()),
+			(Wire::Keybinding::Resolve::Const, vec![json!("ctrl+k")]),
+			(Wire::Keybinding::Evaluate_When::Const, vec![json!("editorTextFocus")]),
+			(Wire::Local_PTY::Attach_To_Process::Const, vec![json!(1)]),
+			(Wire::Local_PTY::Detach_From_Process::Const, vec![json!(1)]),
 			(
-				Wire::IPC::Local_PTY::Get_Revived_PTY_New_ID::Const,
+				Wire::Local_PTY::Get_Revived_PTY_New_ID::Const,
 				vec![json!("workspace"), json!(1)],
 			),
 			(
-				Wire::IPC::Local_PTY::Install_Auto_Reply::Const,
+				Wire::Local_PTY::Install_Auto_Reply::Const,
 				vec![json!({ "match":"x", "answer":"y" })],
 			),
-			(Wire::IPC::Local_PTY::Refresh_Property::Const, vec![json!(1), json!(0)]),
-			(Wire::IPC::Local_PTY::Uninstall_All_Auto_Replies::Const, Vec::new()),
-			(Wire::IPC::Local_PTY::Get_CWD::Const, vec![json!(1)]),
-			(Wire::IPC::Local_PTY::Get_Initial_CWD::Const, vec![json!(1)]),
-			(Wire::IPC::Local_PTY::Send_Signal::Const, vec![json!(1), json!("SIGINT")]),
-			(Wire::IPC::Local_PTY::Shutdown_All::Const, Vec::new()),
-			(Wire::IPC::Decorations::Clear::Const, vec![json!("file:///tmp/land/a.rs")]),
+			(Wire::Local_PTY::Refresh_Property::Const, vec![json!(1), json!(0)]),
+			(Wire::Local_PTY::Uninstall_All_Auto_Replies::Const, Vec::new()),
+			(Wire::Local_PTY::Get_CWD::Const, vec![json!(1)]),
+			(Wire::Local_PTY::Get_Initial_CWD::Const, vec![json!(1)]),
+			(Wire::Local_PTY::Send_Signal::Const, vec![json!(1), json!("SIGINT")]),
+			(Wire::Local_PTY::Shutdown_All::Const, Vec::new()),
+			(Wire::Decorations::Clear::Const, vec![json!("file:///tmp/land/a.rs")]),
 			(
-				Wire::IPC::Decorations::Get_Many::Const,
+				Wire::Decorations::Get_Many::Const,
 				vec![json!(["file:///tmp/land/a.rs"])],
 			),
 			(
-				Wire::IPC::Decorations::Set::Const,
+				Wire::Decorations::Set::Const,
 				vec![json!("file:///tmp/land/a.rs"), json!({ "badge":"x" })],
 			),
-			(Wire::IPC::Git::Cancel::Const, vec![json!("op-1")]),
+			(Wire::Git::Cancel::Const, vec![json!("op-1")]),
 			(
-				Wire::IPC::Git::Checkout::Const,
+				Wire::Git::Checkout::Const,
 				vec![json!("op-1"), json!("/repo"), json!("main"), json!(true)],
 			),
 			(
-				Wire::IPC::Git::Clone::Const,
+				Wire::Git::Clone::Const,
 				vec![
 					json!("op-1"),
 					json!("https://example.invalid/repo.git"),
@@ -1254,32 +1254,32 @@ fn Fn() {
 				],
 			),
 			(
-				Wire::IPC::Git::Exec::Const,
+				Wire::Git::Exec::Const,
 				vec![json!({ "Arguments":["status"], "cwd":"/repo" })],
 			),
-			(Wire::IPC::Git::Fetch::Const, vec![json!("op-1"), json!("/repo")]),
-			(Wire::IPC::Git::Is_Available::Const, Vec::new()),
-			(Wire::IPC::Git::Pull::Const, vec![json!("op-1"), json!("/repo")]),
-			(Wire::IPC::Git::Push::Const, vec![json!("op-1"), json!("/repo")]),
+			(Wire::Git::Fetch::Const, vec![json!("op-1"), json!("/repo")]),
+			(Wire::Git::Is_Available::Const, Vec::new()),
+			(Wire::Git::Pull::Const, vec![json!("op-1"), json!("/repo")]),
+			(Wire::Git::Push::Const, vec![json!("op-1"), json!("/repo")]),
 			(
-				Wire::IPC::Git::Rev_List_Count::Const,
+				Wire::Git::Rev_List_Count::Const,
 				vec![json!("/repo"), json!("main"), json!("HEAD")],
 			),
-			(Wire::IPC::Git::Rev_Parse::Const, vec![json!("/repo"), json!("HEAD")]),
-			(Wire::IPC::Local_PTY::Free_Port_Kill_Process::Const, vec![json!(70000)]),
+			(Wire::Git::Rev_Parse::Const, vec![json!("/repo"), json!("HEAD")]),
+			(Wire::Local_PTY::Free_Port_Kill_Process::Const, vec![json!(70000)]),
 			(
-				Wire::IPC::Local_PTY::Revive_Terminal_Processes::Const,
+				Wire::Local_PTY::Revive_Terminal_Processes::Const,
 				vec![json!([{ "id":7 }])],
 			),
-			(Wire::IPC::Local_PTY::Set_Active::Const, vec![json!(7)]),
-			(Wire::IPC::Local_PTY::Set_CWD::Const, vec![json!(7), json!("/tmp/land")]),
-			(Wire::IPC::Local_PTY::Set_Interacted::Const, vec![json!({ "id":7 })]),
-			(Wire::IPC::Local_PTY::Set_Shell_Integration_Active::Const, vec![json!(7)]),
-			(Wire::IPC::Local_PTY::Shell_Execution_End::Const, vec![json!({ "id":7 })]),
-			(Wire::IPC::Local_PTY::Shell_Execution_Start::Const, vec![json!({ "id":7 })]),
-			(Wire::IPC::Local_PTY::Start::Const, vec![json!(7)]),
+			(Wire::Local_PTY::Set_Active::Const, vec![json!(7)]),
+			(Wire::Local_PTY::Set_CWD::Const, vec![json!(7), json!("/tmp/land")]),
+			(Wire::Local_PTY::Set_Interacted::Const, vec![json!({ "id":7 })]),
+			(Wire::Local_PTY::Set_Shell_Integration_Active::Const, vec![json!(7)]),
+			(Wire::Local_PTY::Shell_Execution_End::Const, vec![json!({ "id":7 })]),
+			(Wire::Local_PTY::Shell_Execution_Start::Const, vec![json!({ "id":7 })]),
+			(Wire::Local_PTY::Start::Const, vec![json!(7)]),
 			(
-				Wire::IPC::Local_PTY::Update_Property::Const,
+				Wire::Local_PTY::Update_Property::Const,
 				vec![json!(7), json!(2), json!("build")],
 			),
 			// Workspace lifecycle/recently-opened rows are exercised only with
@@ -1287,21 +1287,21 @@ fn Fn() {
 			// runtime error before the router runs, so tests never write app
 			// data or `RecentlyOpened.json` under the user's home directory.
 			(
-				Wire::IPC::Workspaces::Add_Recently_Opened::Const,
+				Wire::Workspaces::Add_Recently_Opened::Const,
 				vec![json!([{ "folderUri":"file:///tmp/land" }])],
 			),
-			(Wire::IPC::Workspaces::Clear_Recently_Opened::Const, Vec::new()),
-			(Wire::IPC::Workspaces::Create_Untitled_Workspace::Const, Vec::new()),
+			(Wire::Workspaces::Clear_Recently_Opened::Const, Vec::new()),
+			(Wire::Workspaces::Create_Untitled_Workspace::Const, Vec::new()),
 			(
-				Wire::IPC::Workspaces::Delete_Untitled_Workspace::Const,
+				Wire::Workspaces::Delete_Untitled_Workspace::Const,
 				vec![json!({ "configPath":"/tmp/Untitled.code-workspace" })],
 			),
 			(
-				Wire::IPC::Workspaces::Enter_Workspace::Const,
+				Wire::Workspaces::Enter_Workspace::Const,
 				vec![json!("file:///tmp/land.code-workspace")],
 			),
 			(
-				Wire::IPC::Workspaces::Remove_Recently_Opened::Const,
+				Wire::Workspaces::Remove_Recently_Opened::Const,
 				vec![json!("file:///tmp/land")],
 			),
 		] {
@@ -1332,18 +1332,18 @@ fn Fn() {
 		// without a runtime or handle ---
 		for (WireName, Arguments, Expected) in [
 			(
-				Wire::IPC::Local_PTY::Accept_Detach_Instance_Reply::Const,
+				Wire::Local_PTY::Accept_Detach_Instance_Reply::Const,
 				Vec::new(),
 				Value::Null,
 			),
-			(Wire::IPC::Local_PTY::Clear_Buffer::Const, vec![json!(7)], Value::Null),
-			(Wire::IPC::Local_PTY::Get_WSL_Path::Const, Vec::new(), Value::Null),
-			(Wire::IPC::Local_PTY::Request_Detach_Instance::Const, Vec::new(), Value::Null),
-			(Wire::IPC::Local_PTY::Set_Next_Command_ID::Const, Vec::new(), Value::Null),
-			(Wire::IPC::Local_PTY::Set_Parent_Window::Const, Vec::new(), Value::Null),
-			(Wire::IPC::Local_PTY::Set_Unicode_Version::Const, Vec::new(), Value::Null),
+			(Wire::Local_PTY::Clear_Buffer::Const, vec![json!(7)], Value::Null),
+			(Wire::Local_PTY::Get_WSL_Path::Const, Vec::new(), Value::Null),
+			(Wire::Local_PTY::Request_Detach_Instance::Const, Vec::new(), Value::Null),
+			(Wire::Local_PTY::Set_Next_Command_ID::Const, Vec::new(), Value::Null),
+			(Wire::Local_PTY::Set_Parent_Window::Const, Vec::new(), Value::Null),
+			(Wire::Local_PTY::Set_Unicode_Version::Const, Vec::new(), Value::Null),
 			(
-				Wire::IPC::Debug::As_Debug_Source_URI::Const,
+				Wire::Debug::As_Debug_Source_URI::Const,
 				vec![json!({ "sessionId":"s1", "sourceReference":7 })],
 				json!("debug:sourceReference?sourceReference=7&session=s1"),
 			),

@@ -1,13 +1,13 @@
 #[test]
 pub fn Fn() {
 	assert_eq!(
-		FamilyTierOf::Fn(Wire::IPC::SCM::Create_Source_Control::Const),
+		FamilyTierOf::Fn(Wire::SCM::Create_Source_Control::Const),
 		None,
 		"scm:createSourceControl always forwards to Cocoon on the Echo path"
 	);
 
 	assert!(!Applies::Fn(
-		Wire::IPC::SCM::Create_Source_Control::Const,
+		Wire::SCM::Create_Source_Control::Const,
 		Native::Const
 	));
 }

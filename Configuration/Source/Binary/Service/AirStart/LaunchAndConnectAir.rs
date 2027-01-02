@@ -116,7 +116,7 @@ pub(super) async fn Fn(
 	// Air is a Mountain-owned sidecar: the shared process supervisor keeps a
 	// kill-on-close Windows job (Unix process group) so Air and every
 	// descendant it spawns terminate with Mountain instead of outliving it.
-	Hosted::Platform::Process::Install_Exit_Hook();
+	Hosted::Platform::Process::Ownership::Install_Exit_Hook::Fn();
 
 	let mut Command = Hosted::Process::Specification::New(&BinaryPath);
 

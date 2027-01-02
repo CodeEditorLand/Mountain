@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use crate::Hosted::Platform::Process::Sweep_Listener;
+use crate::Hosted::Platform::Process::Sweep::Sweep_Listener;
 
 /// Sweeps stale Grove processes holding the gRPC port.
 ///
