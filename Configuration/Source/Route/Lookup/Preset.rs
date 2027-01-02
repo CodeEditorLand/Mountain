@@ -2,7 +2,7 @@
 
 /// Looks up a named preset.
 pub fn Fn(Name: &str) -> Option<RouteRecordRow> {
-	Presets::Const
+	Presets::Const::Const
 		.iter()
 		.find(|Row| Row.Name == Name)
 		.map(|Row| {

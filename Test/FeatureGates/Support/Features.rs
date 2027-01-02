@@ -1,85 +1,33 @@
 //! # LibraryMountain::Test::FeatureGates::Support::Features: shared test helper
+//!
+//! - `Fn`: reads the generated typed Cargo table's Mountain feature rows:
+//!   declared features are every feature name except `default`, and default
+//!   members are the string items of the `default` feature value in
+//!   declaration order. Never parses `Cargo.toml`.
 
-/// Reads `Cargo.toml` `[features]` keys plus `default` members.
+/// Reads the generated Cargo table's Mountain `[features]` names plus `default`
+/// members.
 pub fn Fn() -> (BBTreeSet<String>, BBTreeSet<String>) {
-	let Text = fs::read_to_string(
-		Path::new(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml"),
-	)
-	.expect("Cargo.toml");
+	let Mountain = crate::Support::CargoTable::Crates
+		.iter()
+		.find(|Each| Each.Name == "Mountain")
+		.expect("Mountain crate in the generated Cargo table");
 
 	let mut Declared = BBTreeSet::new();
 
 	let mut Default = BBTreeSet::new();
 
-	let mut In_Features = false;
-
-	let mut In_Default = false;
-
-	for Line in Text.lines() {
-		let Trimmed = Line.trim();
-
-		if Trimmed.starts_with('[') {
-			In_Features = Trimmed == "[features]";
-
-			In_Default = false;
-
-			continue;
-		}
-
-		if !In_Features || Trimmed.is_empty() || Trimmed.starts_with('#') {
-			continue;
-		}
-
-		if In_Default {
-			if let Some(Start) = Trimmed.find('"') {
-				if let Some(End) = Trimmed[Start + 1..].find('"') {
-					Default.insert(
-						Trimmed[Start + 1..Start + 1 + End].to_string(),
-					);
-				}
+	for Feature in Mountain.Features {
+		if Feature.Name == "default" {
+			for Each in Feature.Enables {
+				Default.insert((*Each).to_string());
 			}
-
-			if Trimmed.contains(']') {
-				In_Default = false;
-			}
-
-			continue;
-		}
-
-		if let Some((Name, Rest)) = Trimmed.split_once('=') {
-			let Name = Name.trim();
-
-			if Name == "default" {
-				In_Default = true;
-
-				for Piece in Rest.split('"').skip(1).step_by(2) {
-					Default.insert(Piece.to_string());
-				}
-
-				if Rest.contains(']') {
-					In_Default = false;
-				}
-			} else if !Name.is_empty() {
-				Declared.insert(Name.to_string());
-			}
+		} else {
+			Declared.insert(Feature.Name.to_string());
 		}
 	}
 
 	(Declared, Default)
 }
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
-
-use LibraryMountain::Generated_Transport;
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
-use crate::Support::{
-	Cfg_Features::Fn as Cfg_Features,
-	ROUTE_FEATURES::Const as ROUTE_FEATURES,
-	Read_Tree::Fn as Read_Tree,
-	Rust_Files::Fn as Rust_Files,
-	UNWIRED_ALLOWLIST::Const as UNWIRED_ALLOWLIST,
-};
+use bbtree::unsync::BBTreeSet;

@@ -55,6 +55,9 @@ use LibraryMountain::Route::{
 };
 use Common::Domain::Route::Presets;
 
+#[path = "FeatureGates/Support/CargoTable.rs"]
+mod CargoTable;
+
 /// The former compile-time gate policy, expressed independently from raw
 /// dimensions so a drift in the runtime predicates fails this test.
 fn former_gate_selected(Route: &Route_Record, Gate: &str) -> bool {
@@ -105,29 +108,30 @@ fn former_gates(Route: &Route_Record) -> Vec<&'static str> {
 
 #[test]
 fn FeatureCore_Is_Default_And_Implies_Route_Capabilities() {
-	let Manifest_Path =
-		std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml");
+	// The one typed Cargo table replaces manifest text parsing: no test reads
+	// `Cargo.toml` "[features]" text; the generated rows carry declaration order,
+	// default membership and feature member tokens.
+	let Mountain = CargoTable::Crates
+		.iter()
+		.find(|Each| Each.Name == "Mountain")
+		.expect("Mountain crate in the generated Cargo table");
 
-	let Text = std::fs::read_to_string(&Manifest_Path)
-		.expect("Mountain manifest readable");
+	let Feature_Enables = |Name: &str| -> Option<Vec<String>> {
+		Mountain
+			.Features
+			.iter()
+			.find(|Each| Each.Name == Name)
+			.map(|Each| Each.Enables.iter().map(|Row| (*Row).to_string()).collect())
+	};
 
-	let Features_Block = Text
-		.split_once("[features]")
-		.map(|(_, After)| {
-			After.split_once("\n[").map(|(Block, _)| Block).unwrap_or(After)
-		})
-		.expect("Mountain [features] table");
+	let Default = Feature_Enables("default").expect("Mountain default list");
 
 	assert!(
-		Feature_List(Features_Block, "default")
-			.expect("Mountain default list")
-			.iter()
-			.any(|Each| Each == "FeatureCore"),
+		Default.iter().any(|Each| Each == "FeatureCore"),
 		"default features must include the unified FeatureCore"
 	);
 
-	let Core = Feature_List(Features_Block, "FeatureCore")
-		.expect("FeatureCore declared");
+	let Core = Feature_Enables("FeatureCore").expect("FeatureCore declared");
 
 	for Gate in [
 		"RouteServer",
@@ -150,76 +154,15 @@ fn FeatureCore_Is_Default_And_Implies_Route_Capabilities() {
 		"RouteCocoon",
 	] {
 		assert!(
-			Feature_List(Features_Block, Gate).is_some(),
+			Feature_Enables(Gate).is_some(),
 			"route capability {Gate} must stay a declared feature"
 		);
 	}
 }
 
-/// Read the quoted string items of one `Name = [ ... ]` feature list from the
-/// `[features]` block text. Dependency-free so this test needs no
-/// dev-dependency.
-fn Feature_List(Block: &str, Name: &str) -> Option<Vec<String>> {
-	let mut Lines = Block.lines();
-
-	while let Some(Line) = Lines.next() {
-		let Some(Rest) = Line.trim().strip_prefix(Name) else {
-			continue;
-		};
-
-		let Some(Rest) = Rest.trim_start().strip_prefix('=') else {
-			continue;
-		};
-
-		let Rest = Rest.trim_start();
-
-		if !Rest.starts_with('[') {
-			continue;
-		}
-
-		let mut Body = String::from(Rest);
-
-		loop {
-			if let Some(End) = Body.find(']') {
-				Body.truncate(End);
-
-				break;
-			}
-
-			match Lines.next() {
-				Some(Next) => {
-					Body.push('\n');
-
-					Body.push_str(Next);
-				},
-
-				None => return None,
-			}
-		}
-
-		return Some({
-			let Eliminated: Vec<String> = Body
-				.split(',')
-				.filter_map(|Each| {
-					let Trimmed = Each.trim().trim_start_matches('[').trim();
-
-					let Quoted =
-						Trimmed.strip_prefix('"')?.strip_suffix('"')?;
-
-					Some(Quoted.to_string())
-				})
-				.collect();
-
-			Eliminated
-		});
-	}
-
-	None
-}
-
 #[test]
 fn Runtime_Predicates_Match_Former_Compile_Gates() {
-	for Row in Presets::Const {
+	for Row in Presets::Const::Const {
 		let Route = Preset::Fn(Row.Name).expect("preset exists");
 
 		let Actual: Vec<&'static str> = Required_Features::Fn(&Route);

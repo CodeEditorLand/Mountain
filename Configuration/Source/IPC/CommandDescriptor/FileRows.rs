@@ -1,18 +1,20 @@
-//! # LibraryMountain::IPC::CommandDescriptor::FileRows: authored file command rows
+//! # LibraryMountain::IPC::CommandDescriptor::FileRows: generated file command rows
 //!
 //! ## Contract
 //!
-//! - `ROWS` MUST hold one `Row::CommandDescriptorRow` per descriptor-backed
-//!   file command in strict ascending wire order (the order of
-//!   `Channel::AsStr()`), so `All::File::Fn()` emits the table `Find::Fn`
-//!   binary-searches.
-//! - A row authors only the irreducible per-command policy: the Common channel
-//!   variant, declared argument specs, result layout, handler target,
-//!   capability id, runtime context and routing contract. `wire`, `lane`,
-//!   `result`, `feature_gate`, `fallback` and `cancel` are derived from
+//! - `ROWS` is the generated whole projection of the twelve `file:*` `Common::IPC::Descriptor` `CommandSpec` rows in
+//!   strict ascending wire order (the order of `Channel::AsStr()`), so
+//!   `All::File::Fn()` emits the table `Find::Fn` binary-searches.
+//! - A generated row carries only the irreducible per-command policy: the
+//!   Common channel variant, declared argument specs, result layout, handler
+//!   target, capability id, runtime context and routing contract. `wire`,
+//!   `lane`, `result`, `feature_gate`, `fallback` and `cancel` are derived from
 //!   `Common::IPC::Channel` and the slice gate by `Expand::Row_Of`.
-//! - `MUST NOT` be reordered or edited to add a derived column; add the policy
-//!   to `Row::CommandDescriptorRow`/`Expand` instead.
+//! - `MUST NOT` be edited by hand; `Maintain Codegen Sync` projects these rows
+//!   from `Common::IPC::Descriptor::Table` (emitter registration tracked by
+//!   task-348). Seven Descriptor `ResultLayout` strings truncated at escaped
+//!   quotes and the single flattened `Field` argument source are held at their
+//!   authored values until the Descriptor table is repaired.
 //!
 //! ## Limits
 //!
@@ -24,8 +26,9 @@ use Reactor::Routing::Contract;
 
 use super::{ArgKind, ArgSource, ArgSpec, Context, Row};
 
-/// The authored rows, in strict ascending wire order.
+/// The generated rows, in strict ascending wire order.
 pub const ROWS: &[Row::CommandDescriptorRow] = &[
+	// Generated from Common::IPC::Descriptor::Table by Maintain Codegen Sync; do not edit rows by hand.
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::FileCloneFile,
 
@@ -110,11 +113,7 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 			ArgSpec::ArgumentSpec {
 				name: "recursive",
 
-				source: ArgSource::ArgumentSource::Field {
-					index: 1,
-
-					key: "recursive",
-				},
+				source: ArgSource::ArgumentSource::Field { index: 1, key: "recursive" },
 
 				kind: ArgKind::ArgumentKind::Bool,
 
@@ -135,15 +134,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::FileExists,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "file path",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "file path",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::Path,
+				kind: ArgKind::ArgumentKind::Path,
 
-			required: true,
-		}],
+				required: true,
+			},
+		],
 
 		result_layout: "boolean",
 
@@ -158,15 +159,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::FileMkdir,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "directory path",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "directory path",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::Path,
+				kind: ArgKind::ArgumentKind::Path,
 
-			required: true,
-		}],
+				required: true,
+			},
+		],
 
 		result_layout: "null",
 
@@ -215,15 +218,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::FileReadFile,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "file path",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "file path",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::Path,
+				kind: ArgKind::ArgumentKind::Path,
 
-			required: true,
-		}],
+				required: true,
+			},
+		],
 
 		result_layout: "{ \"buffer\": base64 string }",
 
@@ -238,15 +243,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::FileReaddir,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "directory path",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "directory path",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::Path,
+				kind: ArgKind::ArgumentKind::Path,
 
-			required: true,
-		}],
+				required: true,
+			},
+		],
 
 		result_layout: "[[name: string, fileType: 1|2|64]]",
 
@@ -261,15 +268,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::FileRealpath,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "path",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "path",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::Path,
+				kind: ArgKind::ArgumentKind::Path,
 
-			required: true,
-		}],
+				required: true,
+			},
+		],
 
 		result_layout: "{ \"$mid\": 1, \"scheme\": \"file\", \"authority\": string, \"path\": string, \"query\": \"\", \"fragment\": \"\" }",
 
@@ -318,15 +327,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::FileStat,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "file path",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "file path",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::Path,
+				kind: ArgKind::ArgumentKind::Path,
 
-			required: true,
-		}],
+				required: true,
+			},
+		],
 
 		result_layout: "{ \"ctime\": number, \"mtime\": number, \"size\": number, \"type\": 1|2 }",
 

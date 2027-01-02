@@ -1,4 +1,11 @@
 //! # LibraryMountain::Test::FeatureGates::Support: shared test helpers
+//!
+//! - `CargoTable`: the generated typed Cargo/feature/test-target table (emitted
+//!   by `Maintain::Derivation::CargoTable`, never hand-edited); the feature and
+//!   reactor-table helpers read it instead of parsing `Cargo.toml`.
+
+#[path = "Support/CargoTable.rs"]
+pub mod CargoTable;
 
 #[path = "Support/Cfg_Features.rs"]
 pub mod Cfg_Features;

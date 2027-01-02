@@ -39,16 +39,18 @@
 //!   and template interpolation, Markdown/markup structure), with identifier
 //!   heuristics for PascalCase types and UPPER_CASE constants; it does not
 //!   resolve symbols, parse ASTs or apply grammar injections.
-//! - Supported language ids (case-insensitive, trimmed): `rust`;
-//!   `javascript`/`javascriptreact`/`jsx`/`js`/`mjs`/`cjs`;
-//!   `typescript`/`typescriptreact`/`tsx`/`ts`; `json`/`jsonl`/`ndjson`;
-//!   `jsonc`; `python`/`py`; `c`/`h`; `cpp`/`c++`/`cc`/`cxx`/`hpp`/`hh`/ `hxx`;
-//!   `csharp`/`cs`/`c#`; `java`; `go`/`golang`; `shellscript`/`shell`/
-//!   `bash`/`sh`/`zsh`/`ksh`; `yaml`/`yml`; `toml`; `css`; `scss`; `less`;
-//!   `html`/`htm`/`xhtml`; `xml`/`svg`/`xsl`/`xslt`/`plist`; `markdown`/`md`;
-//!   `sql`/`mysql`/`pgsql`/`plsql`/`sqlite`. Any other language id (including
-//!   `plaintext`) returns one default-foreground token covering the whole
-//!   source, which is the previous behaviour.
+//! - Supported language ids are resolved by `Languages::LanguageOf`: it trims
+//!   and ASCII-lowercases the id, resolves canonical ids and aliases through
+//!   the generated language-association table
+//!   (`Configuration/Generated/Fact/LanguageAssociations.rs`: built-in manifest
+//!   aliases, canonical ids and the authored supplemental aliases), then maps
+//!   the canonical id through the generated `LanguageID` constants
+//!   (`Common::Generated::IdentifierVocabulary`) into the local lexer-target
+//!   `Languages::Language` enum (Rust, JavaScript, TypeScript, JSON, JSONC,
+//!   Python, C, C++, C#, Java, Go, Shell, YAML, TOML, CSS, SCSS, LESS, HTML,
+//!   XML, Markdown and SQL). Any other language id (including `plaintext`)
+//!   returns one default-foreground token covering the whole source, which is
+//!   the previous behaviour.
 //! - JSX/TSX files use the JavaScript/TypeScript lexer; JSX tags and text are
 //!   tokenized as operators/identifiers rather than as markup. HTML `<script>`
 //!   bodies are lexed as JavaScript and `<style>` bodies as CSS; other embedded

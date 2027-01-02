@@ -7,7 +7,7 @@
 	Mountain owns its Rust/app/runtime/IPC/Reactor/UI/DebugREPL test programs:
 	the `[[test]]` targets under `Element/Mountain/Test/*.rs`. This driver is the
 	owner-local script that invokes them; it does not declare a second manifest
-	(it reads the target names from Cargo.toml) and it never runs from a normal
+	(it reads the target names from the generated typed Cargo table) and it never runs from a normal
 	build, a package lifecycle hook or `cargo build`.
 
 	Nothing runs unless this script is invoked explicitly with a target (or
@@ -44,7 +44,7 @@
 	process only, so a missing live REPL fails instead of skipping.
 
 .PARAMETER List
-	Print the declared `[[test]]` target names (read from Cargo.toml) and exit.
+	Print the declared `[[test]]` target names (read from the generated Cargo table) and exit.
 
 .PARAMETER DryRun
 	Print the `cargo test` command(s) that would run without executing them.
@@ -83,31 +83,51 @@ $ErrorActionPreference = 'Stop'
 
 # `Element/Mountain/Test` -> Land root (three levels up).
 $RepoRoot = (Resolve-Path (Join-Path $PSScriptRoot '..\..\..')).Path
-$CargoTOML = Join-Path $RepoRoot 'Element\Mountain\Cargo.toml'
+$CargoTable = Join-Path $RepoRoot 'Element\Mountain\Test\FeatureGates\Support\CargoTable.rs'
 
-if (-not (Test-Path -LiteralPath $CargoTOML)) {
-	throw "Mountain test driver: Cargo.toml not found at $CargoTOML"
+if (-not (Test-Path -LiteralPath $CargoTable)) {
+	throw "Mountain test driver: generated Cargo table not found at $CargoTable (run Maintain Derivation::CargoTable generation)"
 }
 
-# The single target list is Cargo.toml's `[[test]] name = "..."` declarations;
-# this driver never keeps a second copy.
+# The single target list is the generated typed Cargo table's Mountain `Test`
+# target rows (emitted by Maintain Derivation::CargoTable from Cargo metadata);
+# this driver never parses Cargo.toml or keeps a second copy.
 $Declared = [System.Collections.Generic.List[string]]::new()
-$InTest = $false
-foreach ($Line in Get-Content -LiteralPath $CargoTOML) {
-	if ($Line -match '^\s*\[\[test\]\]') {
-		$InTest = $true
+$InMountain = $false
+$InTargets = $false
+foreach ($Line in Get-Content -LiteralPath $CargoTable) {
+	if ($Line -match '^\tCrate \{$') {
+		$InMountain = $false
+		$InTargets = $false
 		continue
 	}
-	if ($Line -match '^\s*\[') {
-		$InTest = $false
+	if ($Line -match '^\t\tName:\s*"Mountain",$') {
+		$InMountain = $true
+		continue
 	}
-	if ($InTest -and $Line -match '^\s*name\s*=\s*"([^"]+)"') {
+	if (-not $InMountain) {
+		continue
+	}
+	if ($Line -match '^\t\tTargets:\s*&\[$') {
+		$InTargets = $true
+		continue
+	}
+	if ($Line -match '^\t\t\],$') {
+		$InTargets = $false
+		continue
+	}
+	if ($InTargets -and $Line -match '^\t\t\tTarget \{ Name: "([^"]+)", Kind: "Test", Path: "[^"]+" \},$') {
 		$Declared.Add($Matches[1])
 	}
 }
 
+if ($Declared.Count -eq 0) {
+	throw "Mountain test driver: generated Cargo table $CargoTable declares no Mountain Test targets"
+}
+
 if ($List -or (-not $Lib -and $Target.Count -eq 0)) {
-	Write-Host 'Mountain native test targets (Element/Mountain/Cargo.toml [[test]]):'
+	Write-Host 'Mountain native test targets (generated Cargo table Mountain Test rows):'
+
 	$Declared | ForEach-Object { Write-Host "  $_" }
 	Write-Host ''
 	Write-Host 'Run one or more explicitly: -Target <Name[,Name...]> | -Target all | -Lib'

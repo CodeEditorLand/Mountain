@@ -1,18 +1,20 @@
-//! # LibraryMountain::IPC::CommandDescriptor::DomainRows: authored non-file command rows
+//! # LibraryMountain::IPC::CommandDescriptor::DomainRows: generated non-file command rows
 //!
 //! ## Contract
 //!
-//! - `ROWS` MUST hold one `Row::CommandDescriptorRow` per descriptor-backed
-//!   non-file command in strict ascending wire order (the order of
-//!   `Channel::AsStr()`), so `All::Domain::Fn()` emits the table `Find::Fn`
-//!   binary-searches.
-//! - A row authors only the irreducible per-command policy: the Common channel
-//!   variant, declared argument specs, result layout, handler target,
-//!   capability id, runtime context and routing contract. `wire`, `lane`,
-//!   `result`, `feature_gate`, `fallback` and `cancel` are derived from
+//! - `ROWS` is the generated whole projection of the non-file `Common::IPC::Descriptor` `CommandSpec` rows in
+//!   strict ascending wire order (the order of `Channel::AsStr()`), so
+//!   `All::Domain::Fn()` emits the table `Find::Fn` binary-searches.
+//! - A generated row carries only the irreducible per-command policy: the
+//!   Common channel variant, declared argument specs, result layout, handler
+//!   target, capability id, runtime context and routing contract. `wire`,
+//!   `lane`, `result`, `feature_gate`, `fallback` and `cancel` are derived from
 //!   `Common::IPC::Channel` and the slice gate by `Expand::Row_Of`.
-//! - `MUST NOT` be reordered or edited to add a derived column; add the policy
-//!   to `Row::CommandDescriptorRow`/`Expand` instead.
+//! - `MUST NOT` be edited by hand; `Maintain Codegen Sync` projects these rows
+//!   from `Common::IPC::Descriptor::Table` (emitter registration tracked by
+//!   task-348). Seven Descriptor `ResultLayout` strings truncated at escaped
+//!   quotes and the single flattened `Field` argument source are held at their
+//!   authored values until the Descriptor table is repaired.
 //!
 //! ## Limits
 //!
@@ -24,20 +26,23 @@ use Reactor::Routing::Contract;
 
 use super::{ArgKind, ArgSource, ArgSpec, Context, Row};
 
-/// The authored rows, in strict ascending wire order.
+/// The generated rows, in strict ascending wire order.
 pub const ROWS: &[Row::CommandDescriptorRow] = &[
+	// Generated from Common::IPC::Descriptor::Table by Maintain Codegen Sync; do not edit rows by hand.
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::CommandsExecute,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "command_id",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "command_id",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::String,
+				kind: ArgKind::ArgumentKind::String,
 
-			required: true,
-		}],
+				required: true,
+			},
+		],
 
 		result_layout: "command result JSON (the executed command's return value)",
 
@@ -52,15 +57,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::CommandsExecuteCommand,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "command_id",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "command_id",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::String,
+				kind: ArgKind::ArgumentKind::String,
 
-			required: true,
-		}],
+				required: true,
+			},
+		],
 
 		result_layout: "command result JSON (the executed command's return value)",
 
@@ -105,15 +112,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::ConfigurationGet,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "configuration key",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "configuration key",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-			required: false,
-		}],
+				required: false,
+			},
+		],
 
 		result_layout: "JSON configuration value (whole configuration when key is absent/null)",
 
@@ -128,15 +137,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::ConfigurationGetValue,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "configuration key",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "configuration key",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-			required: false,
-		}],
+				required: false,
+			},
+		],
 
 		result_layout: "JSON configuration value (whole configuration when key is absent/null)",
 
@@ -185,15 +196,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::ConfigurationLookup,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "configuration key",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "configuration key",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-			required: false,
-		}],
+				required: false,
+			},
+		],
 
 		result_layout: "JSON configuration value (whole configuration when key is absent/null)",
 
@@ -291,15 +304,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::DebugAddBreakpoints,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "breakpoints",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "breakpoints",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-			required: false,
-		}],
+				required: false,
+			},
+		],
 
 		result_layout: "null (or the empty-list acknowledgement when no breakpoint is given)",
 
@@ -363,15 +378,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::DebugRemoveBreakpoints,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "breakpoints",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "breakpoints",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-			required: false,
-		}],
+				required: false,
+			},
+		],
 
 		result_layout: "null (or the empty-list acknowledgement when no breakpoint is given)",
 
@@ -386,15 +403,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::DecorationsClear,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "uri",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "uri",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::String,
+				kind: ArgKind::ArgumentKind::String,
 
-			required: true,
-		}],
+				required: true,
+			},
+		],
 
 		result_layout: "null",
 
@@ -409,15 +428,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::DecorationsGetMany,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "uris",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "uris",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-			required: false,
-		}],
+				required: false,
+			},
+		],
 
 		result_layout: "object mapping cached decoration URI to its decoration JSON",
 
@@ -466,15 +487,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::EnvironmentGet,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "environment key",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "environment key",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::String,
+				kind: ArgKind::ArgumentKind::String,
 
-			required: true,
-		}],
+				required: true,
+			},
+		],
 
 		result_layout: "string",
 
@@ -489,15 +512,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::GitCancel,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "operationId",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "operationId",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-			required: false,
-		}],
+				required: false,
+			},
+		],
 
 		result_layout: "null",
 
@@ -945,15 +970,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::KeybindingLookup,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "commandID",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "commandID",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::String,
+				kind: ArgKind::ArgumentKind::String,
 
-			required: true,
-		}],
+				required: true,
+			},
+		],
 
 		result_layout: "string (stored key expression) or null",
 
@@ -968,15 +995,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::KeybindingRemove,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "commandID",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "commandID",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::String,
+				kind: ArgKind::ArgumentKind::String,
 
-			required: true,
-		}],
+				required: true,
+			},
+		],
 
 		result_layout: "null",
 
@@ -1055,15 +1084,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::LocalPTYAttachToProcess,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "terminal id or options",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "terminal id or options",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-			required: false,
-		}],
+				required: false,
+			},
+		],
 
 		result_layout: "{ id, pid } or null",
 
@@ -1078,15 +1109,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::LocalPTYClearBuffer,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "terminal_id",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "terminal_id",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-			required: false,
-		}],
+				required: false,
+			},
+		],
 
 		result_layout: "null",
 
@@ -1101,15 +1134,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::LocalPTYCreateProcess,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "create options or positional arguments",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "create options or positional arguments",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-			required: false,
-		}],
+				required: false,
+			},
+		],
 
 		result_layout: "number (bare positive terminal id)",
 
@@ -1124,15 +1159,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::LocalPTYDetachFromProcess,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "terminal id or options",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "terminal id or options",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-			required: false,
-		}],
+				required: false,
+			},
+		],
 
 		result_layout: "null",
 
@@ -1147,15 +1184,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::LocalPTYDispose,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "terminal_id",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "terminal_id",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::Number,
+				kind: ArgKind::ArgumentKind::Number,
 
-			required: false,
-		}],
+				required: false,
+			},
+		],
 
 		result_layout: "null",
 
@@ -1170,15 +1209,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::LocalPTYFreePortKillProcess,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "port",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "port",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-			required: false,
-		}],
+				required: false,
+			},
+		],
 
 		result_layout: "null",
 
@@ -1208,15 +1249,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::LocalPTYGetCWD,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "terminal_id",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "terminal_id",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-			required: false,
-		}],
+				required: false,
+			},
+		],
 
 		result_layout: "string current working directory (live lsof on Unix, recorded cwd fallback) or null",
 
@@ -1261,15 +1304,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::LocalPTYGetInitialCWD,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "terminal_id",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "terminal_id",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-			required: false,
-		}],
+				required: false,
+			},
+		],
 
 		result_layout: "string recorded working directory or null",
 
@@ -1724,15 +1769,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::LocalPTYSetActive,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "terminal_id",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "terminal_id",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-			required: false,
-		}],
+				required: false,
+			},
+		],
 
 		result_layout: "null",
 
@@ -1781,15 +1828,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::LocalPTYSetInteracted,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "payload",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "payload",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-			required: false,
-		}],
+				required: false,
+			},
+		],
 
 		result_layout: "null",
 
@@ -1834,15 +1883,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::LocalPTYSetShellIntegrationActive,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "terminal_id",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "terminal_id",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-			required: false,
-		}],
+				required: false,
+			},
+		],
 
 		result_layout: "null",
 
@@ -1857,15 +1908,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::LocalPTYSetTerminalLayoutInfo,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "layout payload",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "layout payload",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-			required: false,
-		}],
+				required: false,
+			},
+		],
 
 		result_layout: "null",
 
@@ -1895,15 +1948,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::LocalPTYShellExecutionEnd,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "payload",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "payload",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-			required: false,
-		}],
+				required: false,
+			},
+		],
 
 		result_layout: "null",
 
@@ -1918,15 +1973,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::LocalPTYShellExecutionStart,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "payload",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "payload",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-			required: false,
-		}],
+				required: false,
+			},
+		],
 
 		result_layout: "null",
 
@@ -1941,15 +1998,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::LocalPTYShutdown,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "terminal_id",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "terminal_id",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::Number,
+				kind: ArgKind::ArgumentKind::Number,
 
-			required: false,
-		}],
+				required: false,
+			},
+		],
 
 		result_layout: "null",
 
@@ -1979,15 +2038,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::LocalPTYSpawn,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "options",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "options",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-			required: false,
-		}],
+				required: false,
+			},
+		],
 
 		result_layout: "provider terminal response JSON { id, name, pid }",
 
@@ -2002,15 +2063,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::LocalPTYStart,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "terminal_id",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "terminal_id",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-			required: false,
-		}],
+				required: false,
+			},
+		],
 
 		result_layout: "null",
 
@@ -2147,15 +2210,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::NotificationEndProgress,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "id",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "id",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::String,
+				kind: ArgKind::ArgumentKind::String,
 
-			required: false,
-		}],
+				required: false,
+			},
+		],
 
 		result_layout: "null",
 
@@ -2324,15 +2389,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::OutputClear,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "channel",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "channel",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::String,
+				kind: ArgKind::ArgumentKind::String,
 
-			required: false,
-		}],
+				required: false,
+			},
+		],
 
 		result_layout: "null",
 
@@ -2347,15 +2414,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::OutputCreate,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "channel",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "channel",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::String,
+				kind: ArgKind::ArgumentKind::String,
 
-			required: false,
-		}],
+				required: false,
+			},
+		],
 
 		result_layout: "{ channelName: string }",
 
@@ -2370,15 +2439,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::OutputDispose,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "channel",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "channel",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::String,
+				kind: ArgKind::ArgumentKind::String,
 
-			required: false,
-		}],
+				required: false,
+			},
+		],
 
 		result_layout: "null",
 
@@ -2427,15 +2498,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::OutputShow,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "channel",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "channel",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::String,
+				kind: ArgKind::ArgumentKind::String,
 
-			required: false,
-		}],
+				required: false,
+			},
+		],
 
 		result_layout: "null",
 
@@ -2583,15 +2656,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::ProgressEnd,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "id",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "id",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::String,
+				kind: ArgKind::ArgumentKind::String,
 
-			required: false,
-		}],
+				required: false,
+			},
+		],
 
 		result_layout: "null",
 
@@ -2621,15 +2696,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::SCMSetActiveProvider,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "handle",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "handle",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::Number,
+				kind: ArgKind::ArgumentKind::Number,
 
-			required: false,
-		}],
+				required: false,
+			},
+		],
 
 		result_layout: "null",
 
@@ -2644,15 +2721,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::SearchCancel,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "search id",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "search id",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-			required: false,
-		}],
+				required: false,
+			},
+		],
 
 		result_layout: "null",
 
@@ -2682,15 +2761,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::SearchFileSearch,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "include pattern",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "include pattern",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-			required: true,
-		}],
+				required: true,
+			},
+		],
 
 		result_layout: "string[] of matching URIs",
 
@@ -2705,15 +2786,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::SearchFindFiles,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "include pattern",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "include pattern",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-			required: true,
-		}],
+				required: true,
+			},
+		],
 
 		result_layout: "string[] of matching URIs",
 
@@ -2728,15 +2811,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::SearchFindInFiles,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "query or pattern",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "query or pattern",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-			required: true,
-		}],
+				required: true,
+			},
+		],
 
 		result_layout: "search result JSON (provider shape), or [] when cancelled",
 
@@ -2766,15 +2851,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::SearchSearchFile,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "include pattern",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "include pattern",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-			required: true,
-		}],
+				required: true,
+			},
+		],
 
 		result_layout: "string[] of matching URIs",
 
@@ -2789,15 +2876,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::SearchSearchText,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "query or pattern",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "query or pattern",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-			required: true,
-		}],
+				required: true,
+			},
+		],
 
 		result_layout: "search result JSON (provider shape), or [] when cancelled",
 
@@ -2812,15 +2901,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::SearchTextSearch,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "query or pattern",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "query or pattern",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-			required: true,
-		}],
+				required: true,
+			},
+		],
 
 		result_layout: "search result JSON (provider shape), or [] when cancelled",
 
@@ -2850,15 +2941,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::StorageDelete,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "storage key",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "storage key",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::String,
+				kind: ArgKind::ArgumentKind::String,
 
-			required: true,
-		}],
+				required: true,
+			},
+		],
 
 		result_layout: "null",
 
@@ -2873,15 +2966,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::StorageGet,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "storage key",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "storage key",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::String,
+				kind: ArgKind::ArgumentKind::String,
 
-			required: true,
-		}],
+				required: true,
+			},
+		],
 
 		result_layout: "JSON value or null when the key is missing",
 
@@ -2896,15 +2991,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::StorageGetItems,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "request",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "request",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-			required: false,
-		}],
+				required: false,
+			},
+		],
 
 		result_layout: "array of [key, value] tuples",
 
@@ -2919,15 +3016,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::StorageIsUsed,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "request",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "request",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-			required: false,
-		}],
+				required: false,
+			},
+		],
 
 		result_layout: "boolean",
 
@@ -2957,15 +3056,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::StorageLogStorage,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "payload",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "payload",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-			required: false,
-		}],
+				required: false,
+			},
+		],
 
 		result_layout: "null",
 
@@ -2980,15 +3081,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::StorageOnDidChangeItems,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "payload",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "payload",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-			required: false,
-		}],
+				required: false,
+			},
+		],
 
 		result_layout: "null",
 
@@ -3052,15 +3155,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::StorageUpdateItems,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "request",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "request",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-			required: false,
-		}],
+				required: false,
+			},
+		],
 
 		result_layout: "null",
 
@@ -3075,15 +3180,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::TerminalCreate,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "options",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "options",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-			required: false,
-		}],
+				required: false,
+			},
+		],
 
 		result_layout: "provider terminal response JSON",
 
@@ -3098,15 +3205,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::TerminalDispose,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "terminal_id",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "terminal_id",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::Number,
+				kind: ArgKind::ArgumentKind::Number,
 
-			required: false,
-		}],
+				required: false,
+			},
+		],
 
 		result_layout: "null",
 
@@ -3121,15 +3230,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::TerminalHide,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "terminal_id",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "terminal_id",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::Number,
+				kind: ArgKind::ArgumentKind::Number,
 
-			required: false,
-		}],
+				required: false,
+			},
+		],
 
 		result_layout: "null",
 
@@ -3242,15 +3353,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::ThemesSet,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "themeID",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "themeID",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::String,
+				kind: ArgKind::ArgumentKind::String,
 
-			required: true,
-		}],
+				required: true,
+			},
+		],
 
 		result_layout: "null",
 
@@ -3280,15 +3393,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::WindowSetTitle,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "title",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "title",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::String,
+				kind: ArgKind::ArgumentKind::String,
 
-			required: false,
-		}],
+				required: false,
+			},
+		],
 
 		result_layout: "null",
 
@@ -3348,15 +3463,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::WorkingCopyIsDirty,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "uri",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "uri",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::String,
+				kind: ArgKind::ArgumentKind::String,
 
-			required: false,
-		}],
+				required: false,
+			},
+		],
 
 		result_layout: "boolean (true when the URI is marked dirty)",
 
@@ -3439,15 +3556,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::WorkSpacesAddRecentlyOpened,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "entries",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "entries",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-			required: false,
-		}],
+				required: false,
+			},
+		],
 
 		result_layout: "null",
 
@@ -3526,15 +3645,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::WorkSpacesDeleteUntitledWorkSpace,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "target",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "target",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-			required: false,
-		}],
+				required: false,
+			},
+		],
 
 		result_layout: "null",
 
@@ -3549,15 +3670,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::WorkSpacesEnterWorkSpace,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "target",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "target",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-			required: false,
-		}],
+				required: false,
+			},
+		],
 
 		result_layout: "null",
 
@@ -3692,15 +3815,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::WorkSpacesRemoveFolder,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "folder uri",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "folder uri",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::String,
+				kind: ArgKind::ArgumentKind::String,
 
-			required: true,
-		}],
+				required: true,
+			},
+		],
 
 		result_layout: "null",
 
@@ -3715,15 +3840,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::WorkSpacesRemoveRecentlyOpened,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "uri",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "uri",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::JSON,
+				kind: ArgKind::ArgumentKind::JSON,
 
-			required: false,
-		}],
+				required: false,
+			},
+		],
 
 		result_layout: "null",
 
@@ -3738,15 +3865,17 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 	Row::CommandDescriptorRow {
 		channel: Common::IPC::Channel::Enum::WorkSpacesRemoveWorkSpaceFolders,
 
-		args: &[ArgSpec::ArgumentSpec {
-			name: "folder uri",
+		args: &[
+			ArgSpec::ArgumentSpec {
+				name: "folder uri",
 
-			source: ArgSource::ArgumentSource::Positional(0),
+				source: ArgSource::ArgumentSource::Positional(0),
 
-			kind: ArgKind::ArgumentKind::String,
+				kind: ArgKind::ArgumentKind::String,
 
-			required: true,
-		}],
+				required: true,
+			},
+		],
 
 		result_layout: "null",
 

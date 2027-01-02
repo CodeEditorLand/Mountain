@@ -2,8 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `Declared_Features()`: every feature declared in `Cargo.toml`'s
-//!   `[features]` table (excluding `default`).
+//! - `Declared_Features()`: every feature declared in the generated typed Cargo
+//!   table's Mountain `[features]` rows (excluding `default`).
 //! - `Cfg_Features()`: every feature name referenced by `cfg(feature = "...")`
 //!   (or `cfg(not(feature = "..."))`) under `Configuration/Source/**/*.rs`.
 //! - `Every_Cfg_Feature_Is_Declared`: a `cfg(feature)` naming an undeclared

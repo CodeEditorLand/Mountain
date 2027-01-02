@@ -51,7 +51,7 @@
 //! - One connection per test, each with its own read timeout
 //!   (`LAND_REPL_TIMEOUT_MS`, default 5000 ms); a connected peer that never
 //!   answers `ping` is a failure, not a skip.
-//! - The static gate parses only the manifest `[features]` table; it does not
+//! - The static gate reads only the generated Cargo table (`Repl/Contract`); it does not
 //!   read Rust source or run the app.
 //! - Extended forms and upstream VS Code test execution are not exercised here;
 //!   see the plan reference for the MVP-1 bridge target.

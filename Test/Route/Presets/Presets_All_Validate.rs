@@ -2,7 +2,7 @@
 
 #[test]
 fn Fn() {
-	for Row in Common::Domain::Route::Presets::Const {
+	for Row in Common::Domain::Route::Presets::Const::Const {
 		let Route = Lookup::Preset::Fn(Row.Name).expect("preset exists");
 
 		assert_eq!(Route.Route, Row.Name);
