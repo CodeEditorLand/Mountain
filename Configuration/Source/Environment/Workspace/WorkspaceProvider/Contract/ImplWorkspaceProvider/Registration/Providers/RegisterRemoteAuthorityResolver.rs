@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Registration::Providers::RegisterRemoteAuthorityResolver: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Registration::Providers::RegisterRemoteAuthorityResolver: registers a remote-authority resolver in the language-feature provider registry (authority prefix + handle record)
 
 /// Registers a remote-authority resolver in the language-feature provider
 /// registry (authority prefix + handle record). Authority resolution itself

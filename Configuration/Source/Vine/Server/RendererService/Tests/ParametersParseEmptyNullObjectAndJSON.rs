@@ -1,4 +1,4 @@
-//! # LibraryMountain::Vine::Server::RendererService::Tests::ParametersParseEmptyNullObjectAndJSON: parameters parse empty null object and json
+//! # LibraryMountain::Vine::Server::RendererService::Tests::ParametersParseEmptyNullObjectAndJSON: parameters parse empty, null, object and array JSON, and reject malformed JSON
 
 #[test]
 fn Parameters_Parse_Empty_Null_Object_And_JSON() {

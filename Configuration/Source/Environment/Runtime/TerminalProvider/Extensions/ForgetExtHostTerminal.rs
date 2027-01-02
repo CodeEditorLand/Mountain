@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Extensions::ForgetExtHostTerminal: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Extensions::ForgetExtHostTerminal: drops the ext-host-id ownership mapping for one terminal
 
 /// Drops the ext-host-id ownership mapping for one terminal.
 pub(crate) fn Fn(ExtHostTerminalID: Option<&str>) {

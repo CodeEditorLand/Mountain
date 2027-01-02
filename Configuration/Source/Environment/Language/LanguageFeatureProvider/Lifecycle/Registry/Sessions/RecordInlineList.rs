@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Lifecycle::Registry::Sessions::RecordInlineList: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Lifecycle::Registry::Sessions::RecordInlineList: records an inline-completion list under `(handle, pid)` with the request id that produced it
 
 /// Records an inline-completion list under `(handle, pid)` with the request id
 /// that produced it.

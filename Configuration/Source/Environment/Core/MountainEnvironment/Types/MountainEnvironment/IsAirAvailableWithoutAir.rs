@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::MountainEnvironment::Types::MountainEnvironment::IsAirAvailableWithoutAir: leaf
+//! # LibraryMountain::Environment::Core::MountainEnvironment::Types::MountainEnvironment::IsAirAvailableWithoutAir: returns `false` unconditionally when Air integration is disabled
 
 impl MountainEnvironment {
 	/// Returns `false` unconditionally when Air integration is disabled.

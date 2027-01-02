@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Bridge::Request::RequireWritable: fn
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Bridge::Request::RequireWritable: refuses a mutating call against a read-only provider
 
 /// Refuses a mutating call against a read-only provider.
 pub(crate) fn Fn(Registration: &Registration) -> Result<(), String> {

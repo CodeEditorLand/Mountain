@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Bridge::Write::Copy: fn
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Bridge::Write::Copy: copies `OldURI` to `NewURI` with `Options` (`{overwrite}`)
 
 /// Copies `OldURI` to `NewURI` with `Options` (`{overwrite}`).
 pub async fn Fn(

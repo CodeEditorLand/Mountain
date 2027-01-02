@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Methods::UnregisterEditSessionIdentityProvider: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Methods::UnregisterEditSessionIdentityProvider: removes the edit-session identity provider registered under `ProviderHandle` from `MainThread.Services.EditSessionIdentityProviders`
 
 impl MountainEnvironment {
 	/// Removes the edit-session identity provider registered under

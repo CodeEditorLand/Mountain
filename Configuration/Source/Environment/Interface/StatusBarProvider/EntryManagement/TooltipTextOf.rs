@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::StatusBarProvider::EntryManagement::TooltipTextOf: fn
+//! # LibraryMountain::Environment::Interface::StatusBarProvider::EntryManagement::TooltipTextOf: reads a plain-string tooltip; markdown tooltips are omitted
 
 /// Reads a plain-string tooltip; markdown tooltips are omitted.
 pub(crate) fn Fn(Tooltip: &Option<Value>) -> Option<String> {

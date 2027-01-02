@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Contract::ImplCustomEditor: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Contract::ImplCustomEditor: registers a custom editor provider for `ViewType`
 
 #[async_trait]
 impl CustomEditor::ContractCustomEditor for MountainEnvironment {

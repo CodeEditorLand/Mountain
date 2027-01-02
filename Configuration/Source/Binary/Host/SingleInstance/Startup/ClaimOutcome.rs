@@ -1,4 +1,4 @@
-//! # LibraryMountain::Binary::Host::SingleInstance::Startup::ClaimOutcome: claim outcome
+//! # LibraryMountain::Binary::Host::SingleInstance::Startup::ClaimOutcome: outcome of the startup single-instance claim
 //!
 //! ## Contract
 //!

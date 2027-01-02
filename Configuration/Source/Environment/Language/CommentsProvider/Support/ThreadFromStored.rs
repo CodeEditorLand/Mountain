@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::CommentsProvider::Support::ThreadFromStored: fn
+//! # LibraryMountain::Environment::Language::CommentsProvider::Support::ThreadFromStored: rebuilds a `CommentThread` DTO from a stored snapshot
 
 /// Rebuilds a `CommentThread` DTO from a stored snapshot.
 pub(crate) fn Fn(

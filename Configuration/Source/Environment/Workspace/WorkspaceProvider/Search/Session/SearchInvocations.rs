@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Search::Session::SearchInvocations: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Search::Session::SearchInvocations: process-wide table of active search invocations keyed by the numeric ext-host session identifier
 
 /// Returns the process-wide table of active search invocations keyed by the
 /// numeric session identifier passed to the ext host's `$provide*` method.

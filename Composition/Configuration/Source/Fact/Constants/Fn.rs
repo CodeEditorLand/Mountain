@@ -94,8 +94,17 @@ pub(crate) fn Fn(At: &Path) -> Result<String, String> {
 
 	Ok(Hosted::Code::Pretty::Fn(
 		quote! { #(#Items)* },
-		"// Upstream constants derived by Maintain Build Mountain from Rest's\n\
-		 // constants fact.\n",
+		"// # Surface::Constants: upstream constants derived from the Rest `constants` fact\n\
+		 //\n\
+		 // ## Contract\n\
+		 //\n\
+		 // - One `pub const` per selected upstream constant, named by the selected mapping and documented with its family and source origin.\n\
+		 // - The managed-settings basename constant is emitted after the selected constants.\n\
+		 // - `MUST NOT` be edited by hand: `Maintain Build Mountain` rewrites the file from Rest's `constants` fact.\n\
+		 //\n\
+		 // ## Limits\n\
+		 //\n\
+		 // - Only as current as the last build; an unreadable store or a selected symbol the fact does not carry fails the build.\n"
 	))
 }
 

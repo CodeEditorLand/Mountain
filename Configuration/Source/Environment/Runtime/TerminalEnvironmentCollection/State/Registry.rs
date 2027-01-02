@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalEnvironmentCollection::State::Registry: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalEnvironmentCollection::State::Registry: process-wide registry of per-extension mutation collections
 
 /// Process-wide registry of per-extension mutation collections.
 pub(crate) static Const: OnceLock<BBTreeMap<String, ExtensionCollection>> =

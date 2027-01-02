@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Metadata::Legend::LegendOf: fn
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Metadata::Legend::LegendOf: reads the semantic-token legend from registration options
 
 /// Reads the semantic-token legend from registration options.
 pub(crate) fn Fn(Options: &Value) -> Option<Value> {

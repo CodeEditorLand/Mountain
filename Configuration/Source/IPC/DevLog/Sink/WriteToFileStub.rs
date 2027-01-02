@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::DevLog::Sink::WriteToFile (stub): compiled when `DevLog` is off
+//! # LibraryMountain::IPC::DevLog::Sink::WriteToFileStub: no-op file-sink stub for builds without the `DevLog` feature
 //!
 //! ## Contract
 //!

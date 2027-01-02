@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::State::WithStore: fn
+//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::State::WithStore: runs one store protocol transaction on the Land store record
 
 /// Runs one store protocol transaction on the Land store record.
 ///

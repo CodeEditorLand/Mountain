@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Search::Queries::SearchFolderComponents: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Search::Queries::SearchFolderComponents: serialises one folder URI as VS Code's `URIComponents` with the `$mid: 1` marker so `ExtHostSearch.reviveQuery` revives it into a real `URI`
 
 /// Serialises one folder URI as VS Code's `URIComponents` with the `$mid: 1`
 /// marker so `ExtHostSearch.reviveQuery` revives it into a real `URI`.

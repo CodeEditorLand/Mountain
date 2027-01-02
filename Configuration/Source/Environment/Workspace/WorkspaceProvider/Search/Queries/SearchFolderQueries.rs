@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Search::Queries::SearchFolderQueries: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Search::Queries::SearchFolderQueries: builds the `folderQueries` array the ext host's search managers expect from `SearchOptions` and optional per-folder encoding
 
 /// Builds the `folderQueries` array the ext host's file/text search managers
 /// expect from the shared `SearchOptions` and optional per-folder encoding.

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Trust::WorkspaceTrustWorkspaceUris: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Trust::WorkspaceTrustWorkspaceUris: the URIs the stock renderer's `getWorkspaceUris()` trusts as one decision: every workspace folder URI and, when present
 
 /// The URIs the stock renderer's `getWorkspaceUris()` trusts as one decision:
 /// every workspace folder URI and, when present, the saved workspace

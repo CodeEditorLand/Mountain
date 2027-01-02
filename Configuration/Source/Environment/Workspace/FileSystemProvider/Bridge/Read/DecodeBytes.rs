@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Bridge::Read::DecodeBytes: fn
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Bridge::Read::DecodeBytes: decodes a `fs.readFile` reply into raw bytes
 
 /// Decodes a `fs.readFile` reply into raw bytes.
 ///

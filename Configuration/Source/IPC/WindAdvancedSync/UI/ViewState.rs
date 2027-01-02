@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindAdvancedSync::UI::ViewState: view state
+//! # LibraryMountain::IPC::WindAdvancedSync::UI::ViewState: UI view state with zoom level and sidebar, panel and status-bar visibility
 
 /// View state
 #[derive(Clone, Debug)]

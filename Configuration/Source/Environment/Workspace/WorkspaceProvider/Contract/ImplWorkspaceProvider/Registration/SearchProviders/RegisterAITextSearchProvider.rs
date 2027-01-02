@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Registration::SearchProviders::RegisterAITextSearchProvider: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Registration::SearchProviders::RegisterAITextSearchProvider: registers an AI text-search provider
 
 /// Registers an AI text-search provider.
 pub(crate) async fn Fn(

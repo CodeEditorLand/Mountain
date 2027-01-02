@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::ExtensionHost::ExtensionHostRouter::route::Fn: route
+//! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::ExtensionHost::ExtensionHostRouter::route::Fn: routes extension host commands, returning `Some(result)` for handled commands and `None` otherwise
 
 /// Routes extension host commands, returning `Some(result)` for handled
 /// commands and `None` otherwise.

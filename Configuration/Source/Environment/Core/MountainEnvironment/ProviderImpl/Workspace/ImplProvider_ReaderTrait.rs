@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Workspace::ImplProvider_ReaderTrait: leaf
+//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Workspace::ImplProvider_ReaderTrait: `EnvironmentRequires<dyn Reader::ContractReader>` for `MountainEnvironment`
 
 impl_provider!(Reader::ContractReader);
 

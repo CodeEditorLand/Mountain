@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Navigation::RevealCustomTextEditorRange: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Navigation::RevealCustomTextEditorRange: reveals a range through `$revealCustomTextEditorRange`
 
 impl MountainEnvironment {
 	/// Reveals a range through `$revealCustomTextEditorRange`.

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Lifecycle::Registry::Sessions::RecordItem: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Lifecycle::Registry::Sessions::RecordItem: records one or more `ItemProvided` sessions from a provide reply and returns the number of sessions recorded
 
 /// Records one or more `ItemProvided` sessions from a provide reply and returns
 /// the number of sessions recorded.

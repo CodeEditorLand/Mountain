@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Bridge::Read::StatJSON: fn
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Bridge::Read::StatJSON: converts a `Stat::DTOStat` into the `{is_directory, is_file, mtime, size, type}` JSON shape the generic `fs.stat` handlers return
 
 /// Converts a `Stat::DTOStat` into the `{is_directory, is_file, mtime, size,
 /// type}` JSON shape the generic `fs.stat` handlers return.

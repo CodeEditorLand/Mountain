@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Extensions::ExtensionTerminalMap: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Extensions::ExtensionTerminalMap: returns the extension-pseudoterminal registry
 
 /// Returns the extension-pseudoterminal registry.
 pub(crate) fn Fn() -> &'static BBTreeMap<u64, ExtensionTerminal> {

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::DocumentProvider::ApplyChanges: apply changes
+//! # LibraryMountain::Environment::Workspace::DocumentProvider::ApplyChanges: applies a collection of content changes to a document
 //!
 //! ## Contract
 //!

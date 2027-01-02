@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Trust::RequestWorkSpaceTrust: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Trust::RequestWorkSpaceTrust: prompts the user to trust the current workspace
 
 /// Prompts the user to trust the current workspace.
 ///

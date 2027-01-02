@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::UserInterfaceProvider::QuickPick::QuickPickSelection: leaf
+//! # LibraryMountain::Environment::Interface::UserInterfaceProvider::QuickPick::QuickPickSelection: normalizes one quick-pick reply into the selected label list
 
 /// Normalizes one quick-pick reply into the selected label list.
 ///

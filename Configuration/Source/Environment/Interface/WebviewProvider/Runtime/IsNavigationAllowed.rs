@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WebviewProvider::Runtime::IsNavigationAllowed: fn
+//! # LibraryMountain::Environment::Interface::WebviewProvider::Runtime::IsNavigationAllowed: returns whether `URL` may navigate the panel `Handle`; delegates to `Common::URI::Scheme::Origin::NavigationAllowed`
 
 /// Returns whether `URL` may navigate the panel `Handle`; delegates to
 /// `Common::URI::Scheme::Origin::NavigationAllowed` with the panel's registered

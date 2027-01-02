@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::DataTransfer::Data::Record: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::DataTransfer::Data::Record: records every file-data item carried by `DataTransfer` under `RequestID`
 
 /// Records every file-data item carried by `DataTransfer` under `RequestID`.
 pub(crate) fn Fn(RequestID: u64, DataTransfer: &Value) {

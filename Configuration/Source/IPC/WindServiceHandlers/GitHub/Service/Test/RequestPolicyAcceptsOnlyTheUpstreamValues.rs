@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::GitHub::Service::Test::RequestPolicyAcceptsOnlyTheUpstreamValues: request policy accepts only the upstream values
+//! # LibraryMountain::IPC::WindServiceHandlers::GitHub::Service::Test::RequestPolicyAcceptsOnlyTheUpstreamValues: request policy accepts only upstream priority, retry and rate-limit values
 
 #[test]
 fn Request_Policy_Accepts_Only_The_Upstream_Values() {

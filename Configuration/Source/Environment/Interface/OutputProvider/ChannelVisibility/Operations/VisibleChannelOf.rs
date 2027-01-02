@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::OutputProvider::ChannelVisibility::Operations::VisibleChannelOf: leaf
+//! # LibraryMountain::Environment::Interface::OutputProvider::ChannelVisibility::Operations::VisibleChannelOf: returns the first channel marked visible in `Channels`, if any
 
 /// Returns the first channel marked visible in `Channels`, if any.
 #[cfg(not(feature = "ReactorOutput"))]

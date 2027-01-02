@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::StatusReporter::Report: report
+//! # LibraryMountain::IPC::StatusReporter::Report: status report structures and reporter initialization
 
 pub mod ComprehensiveStatusReport;
 

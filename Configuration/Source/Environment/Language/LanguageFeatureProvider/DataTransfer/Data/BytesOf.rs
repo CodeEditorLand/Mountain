@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::DataTransfer::Data::BytesOf: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::DataTransfer::Data::BytesOf: decodes a `data`/`bytes` field into raw bytes
 
 /// Decodes a `data`/`bytes` field into raw bytes.
 pub(crate) fn Fn(Value: &Value) -> Option<Vec<u8>> {

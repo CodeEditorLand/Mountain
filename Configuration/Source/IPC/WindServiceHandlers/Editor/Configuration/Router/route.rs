@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::Editor::Configuration::Router::route::Fn: route
+//! # LibraryMountain::IPC::WindServiceHandlers::Editor::Configuration::Router::route::Fn: routes configuration, environment, and workbench-configuration commands
 
 /// Routes configuration, environment, and workbench-configuration commands.
 ///

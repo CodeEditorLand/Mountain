@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::State::GetRegistry: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::State::GetRegistry: returns the process-wide custom editor registry, initializing it on first use
 
 /// Returns the process-wide custom editor registry, initializing it on first
 /// use.

@@ -1,4 +1,4 @@
-//! # LibraryMountain::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Test::Expression::NumericComparisons: numeric comparisons
+//! # LibraryMountain::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Test::Expression::NumericComparisons: numeric `<`, `<=`, `>` and `>=` comparisons, including a missing key
 
 /// Asserts numeric `<`, `<=`, `>` and `>=` comparisons, including a
 /// missing key.

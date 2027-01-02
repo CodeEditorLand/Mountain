@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Documents::NoteCustomEditorContentChange: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Documents::NoteCustomEditorContentChange: records a content change, marks the document dirty and emits the Sky update
 
 /// Records a content change, marks the document dirty and emits the Sky update.
 pub fn Fn(

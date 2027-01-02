@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Lookup::Snapshot: leaf
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Lookup::Snapshot: returns a snapshot of every registered provider
 
 /// Returns a snapshot of every registered provider.
 pub fn Fn() -> Vec<Registration> {

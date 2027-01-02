@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Language::ImplProvider_CommentsTrait: leaf
+//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Language::ImplProvider_CommentsTrait: `EnvironmentRequires<dyn Comments::ContractComments>` for `MountainEnvironment`
 
 impl_provider!(Comments::ContractComments);
 

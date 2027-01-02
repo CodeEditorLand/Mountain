@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Transport::ImplProvider_SecretProviderTrait: leaf
+//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Transport::ImplProvider_SecretProviderTrait: `EnvironmentRequires<dyn Secret::Provider::SecretProviderTrait>` for `MountainEnvironment`
 
 // Secret and SCM
 impl_provider!(Secret::Provider::SecretProviderTrait);

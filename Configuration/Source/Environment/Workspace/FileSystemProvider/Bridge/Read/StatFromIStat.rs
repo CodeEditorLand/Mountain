@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Bridge::Read::StatFromIStat: fn
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Bridge::Read::StatFromIStat: converts an ext-host `IStat` reply into the Common `Stat::DTOStat` DTO
 
 /// Converts an ext-host `IStat` reply into the Common `Stat::DTOStat` DTO.
 ///

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WebviewProvider::Lifecycle::DisposeWebviewPanelInner: fn
+//! # LibraryMountain::Environment::Interface::WebviewProvider::Lifecycle::DisposeWebviewPanelInner: closes the window, drops state and emits `WebviewDisposed`
 
 /// Closes the window, drops state and emits `WebviewDisposed`.
 pub(crate) async fn Fn(

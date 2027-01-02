@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::StorageProvider::Constants::Envelope::SchemaVersionField: leaf
+//! # LibraryMountain::Environment::Transport::StorageProvider::Constants::Envelope::SchemaVersionField: persisted schema-version marker key
 
 /// Persisted schema-version marker key.
 pub(crate) const Const: &str = "$land.schemaVersion";

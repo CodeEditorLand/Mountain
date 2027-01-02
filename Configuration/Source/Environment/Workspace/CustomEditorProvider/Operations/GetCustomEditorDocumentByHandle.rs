@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Operations::GetCustomEditorDocumentByHandle: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Operations::GetCustomEditorDocumentByHandle: returns the document state owning a live webview handle
 
 /// Returns the document state owning a live webview handle.
 pub fn Fn(Handle: &str) -> Option<CustomEditorDocumentState> {

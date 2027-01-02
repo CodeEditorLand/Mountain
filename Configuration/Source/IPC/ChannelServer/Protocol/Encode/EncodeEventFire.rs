@@ -14,5 +14,4 @@ pub fn Fn(ID: i64, Data: &serde_json::Value) -> Vec<u8> {
 use crate::IPC::ChannelServer::{
 	Protocol::Shape::ResponseType,
 	VQL,
-	VQL::Model::Value::ModelValueEnum as Value,
 };

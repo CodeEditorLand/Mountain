@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::CommentsProvider::Emit::SendToggleReaction: fn
+//! # LibraryMountain::Environment::Language::CommentsProvider::Emit::SendToggleReaction: sends `ExtHostComments$toggleReaction` and returns the handler reply
 
 /// Sends `ExtHostComments$toggleReaction` and returns the handler reply.
 ///

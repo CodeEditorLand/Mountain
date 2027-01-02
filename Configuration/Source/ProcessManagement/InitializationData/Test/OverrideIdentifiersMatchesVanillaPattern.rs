@@ -1,4 +1,4 @@
-//! # LibraryMountain::ProcessManagement::InitializationData::Test::OverrideIdentifiersMatchesVanillaPattern: test
+//! # LibraryMountain::ProcessManagement::InitializationData::Test::OverrideIdentifiersMatchesVanillaPattern: the override-key recognizer mirrors vanilla `OVERRIDE_PROPERTY_REGEX` + `overrideIdentifiersFromKey`
 //!
 //! ## Contract
 //!

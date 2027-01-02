@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsRouter::Routing::route::Fn: route
+//! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsRouter::Routing::route::Fn: routes extensions commands
 
 /// Routes extensions commands. Returns Some(result) for handled commands,
 /// None otherwise (caller falls through to next dispatch arm).

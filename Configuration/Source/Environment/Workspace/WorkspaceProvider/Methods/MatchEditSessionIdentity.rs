@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Methods::MatchEditSessionIdentity: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Methods::MatchEditSessionIdentity: sends `ExtHostWorkspace$provideEditSessionIdentityMatch(workspaceFolder, identity1, identity2, token)` and records `matched`/`failed`
 
 impl MountainEnvironment {
 	/// Sends `ExtHostWorkspace$provideEditSessionIdentityMatch(workspaceFolder,

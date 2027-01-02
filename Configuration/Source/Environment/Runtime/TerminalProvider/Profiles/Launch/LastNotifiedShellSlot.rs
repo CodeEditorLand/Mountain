@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Profiles::Launch::LastNotifiedShellSlot: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Profiles::Launch::LastNotifiedShellSlot: returns the last-notified-shell slot
 
 /// Returns the last-notified-shell slot.
 pub(crate) fn Fn() -> &'static Mutex<Option<String>> {

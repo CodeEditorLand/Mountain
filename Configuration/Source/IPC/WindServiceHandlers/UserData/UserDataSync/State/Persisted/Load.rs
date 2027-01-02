@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::State::Persisted::Load: fn
+//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::State::Persisted::Load: loads `{ account, machines, autoSync, lastSyncTime }`
 
 /// Loads `{ account, machines, autoSync, lastSyncTime }`.
 pub fn Fn() -> State {

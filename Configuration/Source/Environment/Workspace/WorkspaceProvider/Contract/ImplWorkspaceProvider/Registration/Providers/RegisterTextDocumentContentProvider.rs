@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Registration::Providers::RegisterTextDocumentContentProvider: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Registration::Providers::RegisterTextDocumentContentProvider: registers a text-document content provider for `Scheme` in the language-feature provider registry
 
 /// Registers a text-document content provider for `Scheme` in the
 /// language-feature provider registry.

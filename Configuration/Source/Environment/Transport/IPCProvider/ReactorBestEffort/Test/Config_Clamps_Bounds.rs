@@ -1,4 +1,4 @@
-//! # ...::Test::Config_Clamps_Bounds: config defaults and clamping are predictable
+//! # LibraryMountain::Environment::Transport::IPCProvider::ReactorBestEffort::Test::Config_Clamps_Bounds: config defaults and clamping are predictable
 //!
 //! ## Contract
 //!

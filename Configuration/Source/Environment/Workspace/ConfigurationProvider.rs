@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::ConfigurationProvider: configuration provider
+//! # LibraryMountain::Environment::Workspace::ConfigurationProvider: merged-cache reads for `GetConfigurationValue`
 //!
 //! ## Contract
 //!

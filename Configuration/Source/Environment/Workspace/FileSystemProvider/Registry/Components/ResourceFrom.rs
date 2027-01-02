@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Components::ResourceFrom: leaf
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Components::ResourceFrom: builds URI components for a request argument, preferring a raw URI object in `Raw` and falling back to parsing `FallbackText`
 
 /// Builds URI components for a request argument, preferring a raw URI object
 /// in `Raw` and falling back to parsing `FallbackText`.

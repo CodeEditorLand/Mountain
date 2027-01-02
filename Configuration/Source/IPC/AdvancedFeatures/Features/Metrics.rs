@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::AdvancedFeatures::Features::Metrics: metrics
+//! # LibraryMountain::IPC::AdvancedFeatures::Features::Metrics: message statistics, error count and performance-stats commands
 
 #[path = "Metrics/RecordMessageStatistics.rs"]
 pub mod RecordMessageStatistics;

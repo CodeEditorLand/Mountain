@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Output::Fn: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Output::Fn: default mode: returns all buffered terminal output for replay - each entry is a `(terminal_id, bytes)` pair, ordered by terminal id
 
 /// Default mode: returns all buffered terminal output for replay - each entry
 /// is a `(terminal_id, bytes)` pair, ordered by terminal id. Called on

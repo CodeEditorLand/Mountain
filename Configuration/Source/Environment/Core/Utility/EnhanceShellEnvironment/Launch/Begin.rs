@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::Utility::EnhanceShellEnvironment::Launch::Begin: leaf
+//! # LibraryMountain::Environment::Core::Utility::EnhanceShellEnvironment::Launch::Begin: spawn the interactive-shell probe without waiting
 
 /// Spawn the interactive-shell probe without waiting on it. Returns
 /// `None` when the probe is unnecessary (TTY launch) or the spawn

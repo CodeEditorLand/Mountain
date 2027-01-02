@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::ChannelServer::Server::ServerServer::Server::Client::TakeClientResponse: takes the answer to a server-initiated request, once it arrived
+//! # LibraryMountain::IPC::ChannelServer::Server::Server::Client::TakeClientResponse: takes the answer to a server-initiated request, once it arrived
 
 impl ServerServer {
 	/// Takes the answer to a server-initiated request, once it arrived.

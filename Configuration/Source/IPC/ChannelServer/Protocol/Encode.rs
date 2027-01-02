@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::ChannelServer::Protocol::Encode: encode
+//! # LibraryMountain::IPC::ChannelServer::Protocol::Encode: frame encoders for initialize, promise, event and cancel replies
 
 pub mod EncodeInitialize;
 

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::InvokeProvider::State::ImplDrop: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::InvokeProvider::State::ImplDrop: sends the cancel signal when the guard is still armed
 
 impl Drop for CancelOnDrop {
 	/// Sends the cancel signal when the guard is still armed.

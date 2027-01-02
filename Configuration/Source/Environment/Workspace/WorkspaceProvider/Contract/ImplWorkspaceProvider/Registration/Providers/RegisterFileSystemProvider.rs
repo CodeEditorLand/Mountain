@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Registration::Providers::RegisterFileSystemProvider: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Registration::Providers::RegisterFileSystemProvider: registers a file-system provider for `Scheme` by delegating to the `FileSystem::Provider::Trait` implementation
 
 /// Registers a file-system provider for `Scheme` by delegating to the
 /// `FileSystem::Provider::Trait` implementation, which records the

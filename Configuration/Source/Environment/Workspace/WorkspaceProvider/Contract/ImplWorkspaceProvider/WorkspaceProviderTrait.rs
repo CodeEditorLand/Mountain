@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::WorkspaceProviderTrait: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::WorkspaceProviderTrait: retrieves information about all currently open workspace folders
 
 #[async_trait]
 impl Workspace::Provider::WorkspaceProviderTrait for MountainEnvironment {

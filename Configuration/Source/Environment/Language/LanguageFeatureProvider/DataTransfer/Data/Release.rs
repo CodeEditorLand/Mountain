@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::DataTransfer::Data::Release: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::DataTransfer::Data::Release: removes every entry recorded for `RequestID`
 
 /// Removes every entry recorded for `RequestID`.
 pub(crate) fn Fn(RequestID: u64) {

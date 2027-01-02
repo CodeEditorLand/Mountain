@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalEnvironmentCollection::Types::MutatorType: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalEnvironmentCollection::Types::MutatorType: supported environment variable mutation operations
 
 /// Supported environment variable mutation operations.
 ///

@@ -211,8 +211,17 @@ pub(crate) fn Fn(At: &Path) -> Result<String, String> {
 
 	Ok(Hosted::Code::Pretty::Fn(
 		Tokens,
-		"// Agent and prompt directories derived by Maintain Build Mountain from \
-		 Rest's\n// promptLocations fact and Common::Agent::Directory policy.\n",
+		"// # Surface::AgentDirectories: agent and prompt directories derived from the Rest `promptLocations` fact\n\
+		 //\n\
+		 // ## Contract\n\
+		 //\n\
+		 // - `Rows`: the fact rows followed by `Common::Agent::Directory::Table::Extras`, with `Create`, `Toggle` and `Benign` derived through the shared `Common::Agent::Directory` policy; a leading `~/` is stripped from each fact path.\n\
+		 // - `Enabled` is whether one row's toggle is switched on; `Creatable` are the enabled rows with `Create`; `Benign` are the non-empty benign-`ENOENT` substrings.\n\
+		 // - `MUST NOT` be edited by hand: `Maintain Build Mountain` rewrites the file from Rest's `promptLocations` fact and `Common::Agent::Directory` policy.\n\
+		 //\n\
+		 // ## Limits\n\
+		 //\n\
+		 // - Only as current as the last build; an unreadable store fails the build.\n"
 	))
 }
 

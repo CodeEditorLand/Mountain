@@ -1,4 +1,4 @@
-//! # LibraryMountain::Vine::Server::RendererService::Contract::ServiceConfig::StreamBuffer: stream buffer
+//! # LibraryMountain::Vine::Server::RendererService::Contract::ServiceConfig::StreamBuffer: outbound frames buffered per `open_stream` connection
 //!
 //! ## Contract
 //!

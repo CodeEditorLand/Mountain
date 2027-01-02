@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Providers::Requests::HasTerminalLinkProvider: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Providers::Requests::HasTerminalLinkProvider: returns whether any terminal-link provider is registered
 
 /// Returns whether any terminal-link provider is registered.
 pub(crate) fn Fn(Environment: &MountainEnvironment) -> bool {

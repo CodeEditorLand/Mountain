@@ -1,4 +1,4 @@
-//! # LibraryMountain::ProcessManagement::InitializationData::Test::NewInstallMarkerJoinsGlobalStorageStorageJSON: test
+//! # LibraryMountain::ProcessManagement::InitializationData::Test::NewInstallMarkerJoinsGlobalStorageStorageJSON: the marker is the profile's `User/globalStorage/storage.json` path
 //!
 //! ## Contract
 //!

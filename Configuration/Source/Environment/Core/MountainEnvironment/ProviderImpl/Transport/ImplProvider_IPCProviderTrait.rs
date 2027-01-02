@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Transport::ImplProvider_IPCProviderTrait: leaf
+//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Transport::ImplProvider_IPCProviderTrait: `EnvironmentRequires<dyn IPC::Provider::IPCProviderTrait>` for `MountainEnvironment`
 
 // IPC and Keybinding
 impl_provider!(IPC::Provider::IPCProviderTrait);

@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::LocalData::Load: fn
+//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::LocalData::Load: reads the local resource entries
 
 /// Reads the local resource entries.
 pub fn Fn() -> serde_json::Map<String, Value> {

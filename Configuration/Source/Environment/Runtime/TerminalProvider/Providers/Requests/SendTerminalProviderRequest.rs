@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Providers::Requests::SendTerminalProviderRequest: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Providers::Requests::SendTerminalProviderRequest: sends one terminal provider callback request to `cocoon-main` and awaits the ext host's reply
 
 /// Sends one terminal provider callback request to `cocoon-main` and awaits
 /// the ext host's reply.

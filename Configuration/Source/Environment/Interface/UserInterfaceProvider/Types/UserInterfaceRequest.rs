@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::UserInterfaceProvider::Types::UserInterfaceRequest: leaf
+//! # LibraryMountain::Environment::Interface::UserInterfaceProvider::Types::UserInterfaceRequest: wire envelope pairing a UI request id with its payload
 
 #[derive(Serialize, Clone)]
 /// Wire envelope pairing a UI request id with its payload.

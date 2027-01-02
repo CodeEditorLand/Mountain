@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Workspace::ImplProvider_WriterTrait: leaf
+//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Workspace::ImplProvider_WriterTrait: `EnvironmentRequires<dyn Writer::ContractWriter>` for `MountainEnvironment`
 
 impl_provider!(Writer::ContractWriter);
 

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Tunnels::GetTunnels: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Tunnels::GetTunnels: returns every open tunnel descriptor
 
 /// Returns every open tunnel descriptor.
 pub(crate) async fn Fn(

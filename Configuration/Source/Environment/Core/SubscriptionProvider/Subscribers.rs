@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::SubscriptionProvider::Subscribers: fn
+//! # LibraryMountain::Environment::Core::SubscriptionProvider::Subscribers: returns every listener handle recorded for `Channel` (diagnostic reader; not consulted for delivery)
 
 /// Returns every listener handle recorded for `Channel` (diagnostic reader;
 /// not consulted for delivery).

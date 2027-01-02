@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::CommentsProvider::Support::ControllerOfKey: fn
+//! # LibraryMountain::Environment::Language::CommentsProvider::Support::ControllerOfKey: reads the controller handle out of a `controllerHandle:threadHandle` registry key
 
 /// Reads the controller handle out of a `controllerHandle:threadHandle`
 /// registry key.

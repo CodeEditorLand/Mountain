@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::EnvironmentProvider::Configuration::SendTelemetryLevelChanged: fn
+//! # LibraryMountain::Environment::Core::EnvironmentProvider::Configuration::SendTelemetryLevelChanged: sends `ExtHostTelemetry$onDidChangeTelemetryLevel` after the telemetry setting changed
 
 /// Sends `ExtHostTelemetry$onDidChangeTelemetryLevel` after the telemetry
 /// setting changed. Send failures are logged and swallowed.

@@ -1,4 +1,4 @@
-//! # LibraryMountain::ProcessManagement::GroveManagement::Launch::SpawnRestartHandler: spawn restart handler
+//! # LibraryMountain::ProcessManagement::GroveManagement::Launch::SpawnRestartHandler: spawns the Grove restart handler and returns its scheduler sender
 
 use std::sync::Arc;
 

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::DiagnosticProvider::DiagnosticEntryOf: fn
+//! # LibraryMountain::Environment::Runtime::DiagnosticProvider::DiagnosticEntryOf: extracts `(uri, markers, isTruncated)` from one entry in either the vanilla array or `{ uri, markers }` object shape
 
 /// Extracts `(uri, markers, isTruncated)` from one entry in either the vanilla
 /// `[uri, markers, isTruncated]` shape or the `{ uri, markers }` object shape.

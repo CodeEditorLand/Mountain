@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Documents::NoteCustomEditorUndone: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Documents::NoteCustomEditorUndone: records an undone edit and its resulting dirty flag
 
 /// Records an undone edit and its resulting dirty flag.
 pub fn Fn(

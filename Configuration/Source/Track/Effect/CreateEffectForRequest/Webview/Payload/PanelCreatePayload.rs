@@ -1,4 +1,4 @@
-//! # LibraryMountain::Track::Effect::CreateEffectForRequest::Webview::Payload::PanelCreatePayload: panel create payload
+//! # LibraryMountain::Track::Effect::CreateEffectForRequest::Webview::Payload::PanelCreatePayload: builds the `sky://webview/create` payload shared by the positional create arms
 
 /// Builds the `sky://webview/create` payload shared by the positional
 /// `$webview:create` and `$createWebviewPanel` arms.

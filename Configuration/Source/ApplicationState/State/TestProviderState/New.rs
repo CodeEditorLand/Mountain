@@ -1,4 +1,4 @@
-//! # LibraryMountain::ApplicationState::State::TestProviderState::New: new
+//! # LibraryMountain::ApplicationState::State::TestProviderState::New: creates a new empty `TestProviderState`
 
 #[cfg(not(feature = "ReactorTestProvider"))]
 impl StateTestProviderState {

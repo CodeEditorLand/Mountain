@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Update: update
+//! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Update: UI state read/update and real-time update broadcast operations
 
 pub mod GetUIState;
 

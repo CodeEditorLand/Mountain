@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Types::CustomEditorEdit: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Types::CustomEditorEdit: one edit recorded from the ext-host `$onDidEdit` relay
 
 /// One edit recorded from the ext-host `$onDidEdit` relay.
 #[derive(Clone, Debug)]

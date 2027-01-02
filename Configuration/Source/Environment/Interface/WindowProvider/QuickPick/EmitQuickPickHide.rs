@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WindowProvider::QuickPick::EmitQuickPickHide: fn
+//! # LibraryMountain::Environment::Interface::WindowProvider::QuickPick::EmitQuickPickHide: emits the hide/dispose payload on `sky://quickpick/hide`
 
 /// Emits the hide/dispose payload on `sky://quickpick/hide`.
 pub(crate) fn Fn(

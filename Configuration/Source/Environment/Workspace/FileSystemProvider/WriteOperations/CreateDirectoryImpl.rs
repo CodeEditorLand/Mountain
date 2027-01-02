@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::WriteOperations::CreateDirectoryImpl: fn
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::WriteOperations::CreateDirectoryImpl: creates a directory at `path`, recursively when `recursive`, through the typed local file-operation port
 
 /// Creates a directory at `path`, recursively when `recursive`, through the
 /// typed local file-operation port.

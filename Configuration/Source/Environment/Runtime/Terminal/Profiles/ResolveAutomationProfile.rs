@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::Terminal::Profiles::ResolveAutomationProfile: leaf
+//! # LibraryMountain::Environment::Runtime::Terminal::Profiles::ResolveAutomationProfile: resolves the automation profile, falling back to the default profile
 //!
 //! Thin adapter over `Common::Terminal::Resolve::ResolveAutomationProfile`.
 

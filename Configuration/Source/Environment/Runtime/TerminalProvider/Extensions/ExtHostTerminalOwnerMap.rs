@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Extensions::ExtHostTerminalOwnerMap: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Extensions::ExtHostTerminalOwnerMap: returns the ext-host-id -> host-id ownership session scope
 
 /// Returns the ext-host-id -> host-id ownership session scope.
 pub(crate) fn Fn() -> &'static Hosted::SessionScope<String, u64> {

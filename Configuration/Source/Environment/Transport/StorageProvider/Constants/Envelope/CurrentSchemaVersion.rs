@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::StorageProvider::Constants::Envelope::CurrentSchemaVersion: leaf
+//! # LibraryMountain::Environment::Transport::StorageProvider::Constants::Envelope::CurrentSchemaVersion: current on-disk schema version
 
 /// Current on-disk schema version. Version 1 was the plain map without a
 /// version marker; version 2 adds the marker and compressed large values.

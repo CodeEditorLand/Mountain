@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Registration::SearchProviders::RegisterFileSearchProvider: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Registration::SearchProviders::RegisterFileSearchProvider: registers a file-search provider for `Scheme`
 
 /// Registers a file-search provider for `Scheme`.
 pub(crate) async fn Fn(

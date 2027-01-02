@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindAdvancedSync::UI: ui
+//! # LibraryMountain::IPC::WindAdvancedSync::UI: real-time UI state synchronization, update manager and layout types
 
 pub mod RealTimeUpdate;
 

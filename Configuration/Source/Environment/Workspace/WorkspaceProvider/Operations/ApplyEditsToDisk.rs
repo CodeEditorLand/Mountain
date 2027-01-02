@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Operations::ApplyEditsToDisk: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Operations::ApplyEditsToDisk: splice a list of `TextEditDTO`-shaped edits into the file at `URIString`
 
 /// Splice a list of `TextEditDTO`-shaped edits into the file at
 /// `URIString`. Edits are applied in **descending** start offset so

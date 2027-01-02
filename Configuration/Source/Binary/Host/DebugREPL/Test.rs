@@ -7,10 +7,13 @@
 //!   (`help`, `gates`, `call`/`eval` usage errors, `ui`, `icons`), the
 //!   `Alert::Build` option builder, `Eval::Script`, the alert ledger and the
 //!   eval callback slots.
-//! - `Every_Declared_Reactor_Feature_Is_Reported_By_Gates` reads Mountain's
-//!   `Cargo.toml` at compile time and asserts the `gates` allow-list covers
-//!   every declared `Reactor*` feature (in declaration order) and that
-//!   `gates.compiled`, `Gates::Compiled` and `Gates::Names` agree for each.
+//! - `Gates_Report_Compiled_Flags_And_Allow_Listed_Runtime_Flags` and
+//!   `Gates_Report_Compiled_Flags_And_Names_Consistently` assert the `gates`
+//!   reply's `compiled` booleans agree with `Forms::Gates::Compiled`, that
+//!   `Forms::Gates::Names` lists exactly the true compiled flags (non-empty,
+//!   unique) and matches `state`'s `features=` list, and that `runtime`
+//!   reports the allow-listed `DebugREPL`, `CdpPort` and `LandRoute` rows
+//!   while `features` aliases `gates`.
 //! - `MUST NOT` require a Tauri `AppHandle`, a window, a network listener or a
 //!   cargo build of the application (mechanism: no call to `Install`, `Call`,
 //!   `Alert::Fn`, `Eval::Fn` or any snapshot leaf that needs a handle).

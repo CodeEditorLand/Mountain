@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Paths::EffectiveConfigurationForRead: leaf
+//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Paths::EffectiveConfigurationForRead: returns the effective configuration for a read with `Resource`: global base plus the matching workspaceFolder layer and memory overrides
 
 /// Returns the effective configuration for a read with `Resource`: the merged
 /// `GlobalConfiguration` base, overlaid with the workspaceFolder layer that

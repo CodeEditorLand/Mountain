@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalEnvironmentCollection::State::Get: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalEnvironmentCollection::State::Get: returns the initialised process-wide registry
 
 /// Returns the initialised process-wide registry.
 pub(crate) fn Fn() -> &'static BBTreeMap<String, ExtensionCollection> {

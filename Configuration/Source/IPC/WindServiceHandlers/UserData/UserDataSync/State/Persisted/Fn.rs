@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::State::Persisted::Fn: fn
+//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::State::Persisted::Fn: writes `{ account, machines, autoSync, lastSyncTime }`
 
 /// Writes `{ account, machines, autoSync, lastSyncTime }`.
 pub fn Fn(Value: &State) -> Result<(), String> {

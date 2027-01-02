@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Helpers::CrossSchemeRefusal: leaf
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Helpers::CrossSchemeRefusal: refuses a cross-scheme rename/copy with the two schemes named
 
 /// Refuses a cross-scheme rename/copy with the two schemes named.
 pub(crate) fn Fn(

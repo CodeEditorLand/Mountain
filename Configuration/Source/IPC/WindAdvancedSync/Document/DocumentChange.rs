@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindAdvancedSync::Document::DocumentChange: document change
+//! # LibraryMountain::IPC::WindAdvancedSync::Document::DocumentChange: document change record with its identifier, type, content and applied flag
 
 /// Document change
 #[derive(Clone, Debug)]

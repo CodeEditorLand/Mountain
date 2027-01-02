@@ -1,4 +1,4 @@
-//! # LibraryMountain::Binary::IPC::Configuration::ConfigurationStatusCommand: configuration status command
+//! # LibraryMountain::Binary::IPC::Configuration::ConfigurationStatusCommand: returns the current configuration status, including validation state and pending changes
 //!
 //! ## Contract
 //!

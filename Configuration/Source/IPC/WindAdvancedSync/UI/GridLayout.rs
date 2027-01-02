@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindAdvancedSync::UI::GridLayout: grid layout
+//! # LibraryMountain::IPC::WindAdvancedSync::UI::GridLayout: UI grid layout with row count, column count and cell size
 
 /// Grid layout
 #[derive(Clone, Debug)]

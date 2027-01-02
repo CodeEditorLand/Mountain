@@ -1,4 +1,4 @@
-//! # LibraryMountain::ApplicationState::DTO::Document::RPCModelContentChangeDTO::New: New
+//! # LibraryMountain::ApplicationState::DTO::Document::RPCModelContentChangeDTO::New: creates a new RPC model content change; `Text` may be empty for a deletion
 
 impl DocumentRPCModelContentChangeDTORowType {
 	/// Creates a new `Struct`; `Text` may be empty for a

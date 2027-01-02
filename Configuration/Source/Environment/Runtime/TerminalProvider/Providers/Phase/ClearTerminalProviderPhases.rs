@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Providers::Phase::ClearTerminalProviderPhases: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Providers::Phase::ClearTerminalProviderPhases: drops every terminal-provider phase row
 
 /// Drops every terminal-provider phase row.
 ///

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Providers::Phase::TerminalProviderPhasesSnapshot: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Providers::Phase::TerminalProviderPhasesSnapshot: returns every tracked provider phase as `[{ key, phase }]` in key order
 
 /// Returns every tracked provider phase as `[{ key, phase }]` in key order.
 pub(crate) fn Fn() -> Vec<Value> {

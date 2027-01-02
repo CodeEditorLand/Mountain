@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::InvokeProvider::State::CancelOnDrop: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::InvokeProvider::State::CancelOnDrop: flips the watch signal on drop unless disarmed, so a dropped forward future still cancels the in-flight side-car request
 
 /// Flips the watch signal on drop unless disarmed, so a dropped forward
 /// future still cancels the in-flight side-car request.

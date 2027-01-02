@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::SearchProvider::Types::CaptureGroup: leaf
+//! # LibraryMountain::Environment::Workspace::SearchProvider::Types::CaptureGroup: one matched regex capture group within the preview line
 
 /// One matched regex capture group within the preview line.
 #[derive(Serialize, Clone, Debug)]

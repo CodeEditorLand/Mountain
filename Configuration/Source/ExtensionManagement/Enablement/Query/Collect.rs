@@ -1,4 +1,4 @@
-//! # LibraryMountain::ExtensionManagement::Enablement::Query::Collect: collect
+//! # LibraryMountain::ExtensionManagement::Enablement::Query::Collect: read ids from a JSON string, array of `{id}` or array of strings
 
 /// Read ids from a JSON string, array of `{id}` or array of strings.
 pub(in crate::ExtensionManagement::Enablement) fn Fn(

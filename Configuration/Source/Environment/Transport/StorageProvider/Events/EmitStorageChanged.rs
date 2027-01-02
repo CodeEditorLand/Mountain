@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::StorageProvider::Events::EmitStorageChanged: leaf
+//! # LibraryMountain::Environment::Transport::StorageProvider::Events::EmitStorageChanged: emits `sky://storage/changed` so the shell and the workbench can observe storage mutations
 
 /// Emits `sky://storage/changed` so the shell and the workbench can observe
 /// storage mutations. The payload always carries `scope`, `key`, `deleted`

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Profiles::Default::SendDefaultProfile: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Profiles::Default::SendDefaultProfile: sends the default and automation terminal profiles
 
 /// Sends the default and automation terminal profiles.
 ///

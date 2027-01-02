@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Trust::WorkspaceTrustStorageKey: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Trust::WorkspaceTrustStorageKey: returns the global-memento key that persists the current workspace's explicit trust decision, or `None` when no workspace is open
 
 /// Returns the global-memento key that persists the current workspace's
 /// explicit trust decision, or `None` when no workspace is open.

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Resolve::CompletionItemsRaw: fn
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Resolve::CompletionItemsRaw: forwards the raw `$provideCompletionItems` call across matching providers and records the session under the replying provider's handle
 
 /// Forwards the raw `$provideCompletionItems` call across every matching
 /// completion provider and records the completion session under the handle of

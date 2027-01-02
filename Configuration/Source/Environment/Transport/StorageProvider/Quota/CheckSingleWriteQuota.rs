@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::StorageProvider::Quota::CheckSingleWriteQuota: leaf
+//! # LibraryMountain::Environment::Transport::StorageProvider::Quota::CheckSingleWriteQuota: checks the scope and per-owner quotas for a single projected write against the live map
 
 /// Checks the scope and per-owner quotas for a single projected write against
 /// the live map. `StoredValue` is the already-prepared value; `None` means a

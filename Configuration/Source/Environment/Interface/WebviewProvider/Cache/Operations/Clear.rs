@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WebviewProvider::Cache::Operations::Clear: leaf
+//! # LibraryMountain::Environment::Interface::WebviewProvider::Cache::Operations::Clear: drops every cached payload
 
 /// Drops every cached payload.
 #[allow(dead_code)]

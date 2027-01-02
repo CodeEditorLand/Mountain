@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::StorageProvider::Constants::Envelope::EncryptedEnvelopeField: leaf
+//! # LibraryMountain::Environment::Transport::StorageProvider::Constants::Envelope::EncryptedEnvelopeField: field name of the sealed-value envelope stored for sensitive keys
 
 /// Field name of the sealed-value envelope stored for sensitive keys.
 pub(crate) const Const: &str = "$land.encrypted";

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::EnvironmentProvider::Configuration::ConfigurationLookupSync: fn
+//! # LibraryMountain::Environment::Core::EnvironmentProvider::Configuration::ConfigurationLookupSync: synchronous lookup in the merged `GlobalConfiguration` (defaults + user + workspace + single-folder settings + memory)
 
 /// Synchronous lookup in the merged `GlobalConfiguration` (defaults + user +
 /// workspace + single-folder settings + memory). Multi-root workspaceFolder

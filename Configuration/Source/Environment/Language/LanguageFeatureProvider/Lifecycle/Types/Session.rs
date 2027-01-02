@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Lifecycle::Types::Session: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Lifecycle::Types::Session: one item/session entry
 
 /// One item/session entry.
 #[derive(Clone, Debug)]

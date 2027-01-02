@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Subscriptions::OnDidDeleteFiles: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Subscriptions::OnDidDeleteFiles: subscribes to `workspace.onDidDeleteFiles`
 
 /// Subscribes to `workspace.onDidDeleteFiles`.
 pub(crate) async fn Fn(

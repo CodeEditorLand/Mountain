@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Search::Session::SearchSessionGuard: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Search::Session::SearchSessionGuard: removes an abandoned search session when its invocation future is dropped before `SettleSearchInvocation` runs
 
 /// Removes an abandoned search session when its invocation future is dropped
 /// before `SettleSearchInvocation` runs.

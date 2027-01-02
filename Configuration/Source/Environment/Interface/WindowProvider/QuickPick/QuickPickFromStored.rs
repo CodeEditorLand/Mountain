@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WindowProvider::QuickPick::QuickPickFromStored: fn
+//! # LibraryMountain::Environment::Interface::WindowProvider::QuickPick::QuickPickFromStored: rebuilds a quick-pick session DTO from its stored snapshot
 //!
 //! ## Contract
 //!

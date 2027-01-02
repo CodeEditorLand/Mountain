@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::StoreRecord::Open: fn
+//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::StoreRecord::Open: opens the shared Land sync store record
 
 /// Opens the shared Land sync store record.
 pub fn Fn() -> Result<Hosted::Persistence::Store::Store, String> {

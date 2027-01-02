@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Subscriptions::OnDidCreateFiles: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Subscriptions::OnDidCreateFiles: subscribes to `workspace.onDidCreateFiles`
 
 /// Subscribes to `workspace.onDidCreateFiles`.
 pub(crate) async fn Fn(

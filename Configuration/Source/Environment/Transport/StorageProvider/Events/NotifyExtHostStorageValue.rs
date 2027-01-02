@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::StorageProvider::Events::NotifyExtHostStorageValue: leaf
+//! # LibraryMountain::Environment::Transport::StorageProvider::Events::NotifyExtHostStorageValue: sends `ExtHostStorage$acceptValue` to Cocoon for a watched shared extension id so its memento mirror fires `onDidChangeStorage`
 
 /// Sends `ExtHostStorage$acceptValue` to Cocoon for a watched shared extension
 /// id update so the extension host's memento mirror fires `onDidChangeStorage`

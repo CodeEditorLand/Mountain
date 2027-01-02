@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Workspace::ImplProvider_WorkspaceProviderTrait: leaf
+//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Workspace::ImplProvider_WorkspaceProviderTrait: `EnvironmentRequires<dyn Workspace::Provider::WorkspaceProviderTrait>` for `MountainEnvironment`
 
 // Workspace
 impl_provider!(Workspace::Provider::WorkspaceProviderTrait);

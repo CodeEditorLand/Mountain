@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Workspace::ImplProvider_WorkspaceEditApplierTrait: leaf
+//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Workspace::ImplProvider_WorkspaceEditApplierTrait: `EnvironmentRequires<dyn Workspace::EditApplier::WorkspaceEditApplier>` for `MountainEnvironment`
 
 impl_provider!(Workspace::EditApplier::WorkspaceEditApplier);
 

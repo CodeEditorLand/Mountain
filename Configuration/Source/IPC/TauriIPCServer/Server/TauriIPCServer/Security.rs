@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::TauriIPCServer::Server::TauriIPCServer::Security: security
+//! # LibraryMountain::IPC::TauriIPCServer::Server::TauriIPCServer::Security: message permission validation, security context and audit-log helpers
 
 pub mod ValidateMessagePermissions;
 

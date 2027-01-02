@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WebviewProvider::Cache::State::Entry: leaf
+//! # LibraryMountain::Environment::Interface::WebviewProvider::Cache::State::Entry: one cached webview payload and its insertion time
 
 /// One cached webview payload and its insertion time.
 pub(crate) struct StateEntryRowType {

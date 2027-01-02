@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Status::UpdateLanguageStatusItemImpl: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Status::UpdateLanguageStatusItemImpl: implementation helper for `Registry::ContractRegistryTrait::UpdateLanguageStatusItem`
 
 impl MountainEnvironment {
 	/// Implementation helper for

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::DebugProvider::Helpers::HandleAdapterExit: leaf
+//! # LibraryMountain::Environment::Runtime::DebugProvider::Helpers::HandleAdapterExit: handles an adapter exit detected by a reader task, unregistering the session and emitting `sky://debug/sessionEnd`
 
 /// Handles an adapter exit detected by a reader task: unregisters the
 /// session, emits `sky://debug/sessionEnd` and notifies the owning sidecar

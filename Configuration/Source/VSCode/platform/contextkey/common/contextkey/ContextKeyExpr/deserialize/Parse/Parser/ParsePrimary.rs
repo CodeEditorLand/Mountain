@@ -1,4 +1,4 @@
-//! # LibraryMountain::VSCode::platform/contextkey/common/contextkey/ContextKeyExpr::deserialize::Parse::Parser::ParsePrimary: primary expression
+//! # LibraryMountain::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Parse::Parser::ParsePrimary: primary when-clause expression: parenthesised or-expression, boolean literal or key operand
 
 impl ParseParser {
 	/// `primary := '(' orExpr ')' | 'true' | 'false' | key (operator operand)?`

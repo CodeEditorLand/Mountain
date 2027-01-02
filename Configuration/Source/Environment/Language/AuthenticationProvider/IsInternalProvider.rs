@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::AuthenticationProvider::IsInternalProvider: fn
+//! # LibraryMountain::Environment::Language::AuthenticationProvider::IsInternalProvider: whether `ProviderID` is a workbench-internal provider (`__<extension>`), such as the language-model access provider
 
 /// Whether `ProviderID` is a workbench-internal provider (`__<extension>`),
 /// such as the language-model access provider. The workbench registers these

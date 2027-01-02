@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Lifecycle::Registry::Lifecycle::LifecycleRegistry: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Lifecycle::Registry::Lifecycle::LifecycleRegistry: the single process-local lifecycle registry
 
 /// The single process-local lifecycle registry.
 pub(crate) static Const: LazyLock<Mutex<Registry>> =

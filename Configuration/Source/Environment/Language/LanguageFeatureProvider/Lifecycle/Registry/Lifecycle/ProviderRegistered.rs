@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Lifecycle::Registry::Lifecycle::ProviderRegistered: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Lifecycle::Registry::Lifecycle::ProviderRegistered: records a provider registration and clears stale sessions for the handle
 
 /// Records a provider registration and clears stale sessions for the handle.
 pub(crate) fn Fn(Handle: u32, Kind: Kind) {

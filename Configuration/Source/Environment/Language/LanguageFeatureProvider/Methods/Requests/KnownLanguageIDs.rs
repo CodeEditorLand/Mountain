@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Requests::KnownLanguageIDs: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Requests::KnownLanguageIDs: returns the known language ids: builtin baseline merged with scanned extensions' `contributes.languages[].id`, sorted and deduplicated
 
 impl MountainEnvironment {
 	/// Returns the known language ids: the builtin baseline merged with every

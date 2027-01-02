@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::WriteOperations::DeleteImpl: fn
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::WriteOperations::DeleteImpl: deletes a file or directory at `path`, recursively when `recursive`, through the typed local file-operation port
 
 /// Deletes a file or directory at `path`, recursively when `recursive`,
 /// through the typed local file-operation port.

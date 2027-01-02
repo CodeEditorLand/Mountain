@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::ChannelServer::Server::ServerServer::Server::Framing::Begin: consumes one raw frame and returns the next action
+//! # LibraryMountain::IPC::ChannelServer::Server::Server::Framing::Begin: consumes one raw frame and returns the next action
 
 impl ServerServer {
 	/// Consumes one raw frame and returns the next action.

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileWatcherProvider::State::Forwarding::DebounceWindow: leaf
+//! # LibraryMountain::Environment::Workspace::FileWatcherProvider::State::Forwarding::DebounceWindow: interval below which a second (path, kind) event for the same handle is ignored
 
 /// Interval below which a second (path, kind) event for the same handle is
 /// ignored. Tuned for FSEvents coalescing.

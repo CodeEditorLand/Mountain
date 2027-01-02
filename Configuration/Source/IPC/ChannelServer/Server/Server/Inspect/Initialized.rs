@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::ChannelServer::Server::ServerServer::Server::Inspect::Initialized: whether the `Initialize` response has been sent
+//! # LibraryMountain::IPC::ChannelServer::Server::Server::Inspect::Initialized: whether the `Initialize` response has been sent
 
 impl ServerServer {
 	/// Whether the `Initialize` response has been sent.

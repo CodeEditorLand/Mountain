@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Cache::FindFilesCachePut: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Cache::FindFilesCachePut: insert into the cache with simple bounded-size eviction
 
 /// Insert into the cache with simple bounded-size eviction. When the
 /// table reaches capacity it first drops expired entries, then if still at

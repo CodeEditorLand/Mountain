@@ -1,4 +1,4 @@
-//! # LibraryMountain::ApplicationState::DTO::Surface::TreeViewStateDTO::New: New
+//! # LibraryMountain::ApplicationState::DTO::Surface::TreeViewStateDTO::New: creates a new tree-view state DTO, refusing overlong identifiers
 
 impl SurfaceTreeViewStateDTO {
 	/// Creates a new `Struct` with validation.

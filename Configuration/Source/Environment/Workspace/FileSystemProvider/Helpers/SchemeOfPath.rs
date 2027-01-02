@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Helpers::SchemeOfPath: leaf
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Helpers::SchemeOfPath: returns the non-`file` URI scheme embedded in `Path`, if any
 
 /// Returns the non-`file` URI scheme embedded in `Path`, if any.
 pub(crate) fn Fn(Path: &PathBuf) -> Option<String> {

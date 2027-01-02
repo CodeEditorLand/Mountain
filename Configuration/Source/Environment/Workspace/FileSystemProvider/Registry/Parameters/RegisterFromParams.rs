@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Parameters::RegisterFromParams: leaf
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Parameters::RegisterFromParams: registers a provider from a legacy notification payload object
 
 /// Registers a provider from a legacy notification payload object.
 ///

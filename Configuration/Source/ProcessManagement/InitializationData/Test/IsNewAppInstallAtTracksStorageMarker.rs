@@ -1,4 +1,4 @@
-//! # LibraryMountain::ProcessManagement::InitializationData::Test::IsNewAppInstallAtTracksStorageMarker: test
+//! # LibraryMountain::ProcessManagement::InitializationData::Test::IsNewAppInstallAtTracksStorageMarker: `environment.isNewAppInstall` stays true until the storage marker exists, then turns false; the extension API tile is separate
 //!
 //! ## Contract
 //!

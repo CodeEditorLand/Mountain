@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::Utility::EnhanceShellEnvironment::Environment::IsPortableEnvironmentName: leaf
+//! # LibraryMountain::Environment::Core::Utility::EnhanceShellEnvironment::Environment::IsPortableEnvironmentName: reject keys with characters outside the portable POSIX set so a hostile rc-file cannot inject shell metacharacters
 
 /// Reject keys with characters outside the portable POSIX set so a
 /// hostile rc-file can't sneak shell metacharacters into our env via a

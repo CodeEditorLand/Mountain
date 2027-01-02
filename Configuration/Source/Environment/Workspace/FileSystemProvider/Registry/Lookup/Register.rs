@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Lookup::Register: leaf
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Lookup::Register: registers or replaces a provider for `Scheme`
 
 /// Registers or replaces a provider for `Scheme`.
 ///

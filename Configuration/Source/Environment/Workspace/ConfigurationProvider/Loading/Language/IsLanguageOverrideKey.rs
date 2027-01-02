@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Language::IsLanguageOverrideKey: leaf
+//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Language::IsLanguageOverrideKey: returns `true` for a `[<language>]` override block key (`[rust]`, `[typescript][javascript]`)
 
 /// Returns `true` for a `[<language>]` override block key (`[rust]`,
 /// `[typescript][javascript]`). Dotted keys inside such blocks are normalized

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Status::CreateLanguageStatusItemImpl: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Status::CreateLanguageStatusItemImpl: creates a language status item and returns its handle
 
 impl MountainEnvironment {
 	/// Creates a language status item and returns its handle.

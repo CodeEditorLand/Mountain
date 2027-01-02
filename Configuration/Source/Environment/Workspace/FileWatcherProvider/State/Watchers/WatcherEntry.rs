@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileWatcherProvider::State::Watchers::WatcherEntry: leaf
+//! # LibraryMountain::Environment::Workspace::FileWatcherProvider::State::Watchers::WatcherEntry: internal entry tracked per registered watcher
 
 /// Internal entry tracked per registered watcher. The `Watcher` handle must
 /// be kept alive for the lifetime of the registration; dropping it releases

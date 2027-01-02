@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Navigation::ResolveCustomEditorInlineDiff: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Navigation::ResolveCustomEditorInlineDiff: resolves an inline custom-editor diff through `$resolveCustomEditorInlineDiff`
 
 impl MountainEnvironment {
 	/// Resolves an inline custom-editor diff through

@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::Operations::SwitchStore: fn
+//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::Operations::SwitchStore: `userDataSyncStoreManagement:switch`
 
 /// `userDataSyncStoreManagement:switch`.
 pub fn Fn(

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Documents::TextDiffInnerChanges: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Documents::TextDiffInnerChanges: builds the character-level changes for one line-level hunk between `[OriginalStart, OriginalEnd)` and `[ModifiedStart, ModifiedEnd)`
 
 /// Builds the character-level changes for one line-level hunk between
 /// `[OriginalStart, OriginalEnd)` and `[ModifiedStart, ModifiedEnd)`.

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::StatusBarProvider::EntryManagement::SendStaticEntries: fn
+//! # LibraryMountain::Environment::Interface::StatusBarProvider::EntryManagement::SendStaticEntries: sends one `$acceptStaticEntries` batch to Cocoon; best-effort
 
 /// Sends one `$acceptStaticEntries` batch to Cocoon; best-effort.
 pub(crate) async fn Fn(env: &MountainEnvironment, Items: Vec<Value>) {

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::Terminal::Discovery::HostProbe: leaf
+//! # LibraryMountain::Environment::Runtime::Terminal::Discovery::HostProbe: host probe backed by the existing Mountain discovery functions
 //!
 //! The host filesystem/environment probe supplied to
 //! `Common::Terminal::Resolve`, which owns profile resolution.

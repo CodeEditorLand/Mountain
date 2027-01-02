@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Folders::GetRemoteExecServer: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Folders::GetRemoteExecServer: returns the exec-server descriptor for `Authority`
 
 /// Returns the exec-server descriptor for `Authority`.
 ///

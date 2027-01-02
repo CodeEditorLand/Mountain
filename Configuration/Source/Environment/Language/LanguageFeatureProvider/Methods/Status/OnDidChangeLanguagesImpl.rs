@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Status::OnDidChangeLanguagesImpl: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Status::OnDidChangeLanguagesImpl: subscribes to language registration changes
 
 impl MountainEnvironment {
 	/// Subscribes to language registration changes.

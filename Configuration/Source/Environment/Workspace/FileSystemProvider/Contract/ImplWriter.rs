@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Contract::ImplWriter: leaf
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Contract::ImplWriter: writes content to a file, optionally creating or overwriting
 
 #[async_trait]
 impl Writer::ContractWriter for MountainEnvironment {

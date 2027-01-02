@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WebviewProvider::Runtime::RuntimeSnapshot: fn
+//! # LibraryMountain::Environment::Interface::WebviewProvider::Runtime::RuntimeSnapshot: serialises one runtime entry for `GetWebviewRuntime`
 
 /// Serialises one runtime entry for `GetWebviewRuntime`.
 pub(crate) fn Fn(Runtime: &WebviewRuntime) -> Value {

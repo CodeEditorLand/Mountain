@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::Shared::URLService::Route::Fn: Route
+//! # LibraryMountain::IPC::WindServiceHandlers::Shared::URLService::Route::Fn: dispatches one `url:*` command, or `None` when unknown
 
 /// Dispatches one `url:*` command, or `None` when unknown.
 pub async fn Fn(

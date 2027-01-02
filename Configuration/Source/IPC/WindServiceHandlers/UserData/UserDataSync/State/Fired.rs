@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::State::Fired: fn
+//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::State::Fired: records one changed-state label
 
 /// Records one changed-state label.
 pub fn Fn(Name: &str) {

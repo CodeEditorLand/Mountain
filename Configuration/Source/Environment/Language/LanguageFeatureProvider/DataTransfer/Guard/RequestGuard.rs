@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::DataTransfer::Guard::RequestGuard: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::DataTransfer::Guard::RequestGuard: drop guard that releases one request's cached file data
 
 /// Drop guard that releases one request's cached file data.
 pub(crate) struct GuardRequestGuardRow {

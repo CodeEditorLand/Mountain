@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::ProviderLookup::Native::Native: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::ProviderLookup::Native::Native: replays a generated `Native` handler keyed by `(Surface, Args)`
 
 /// Replays a generated `Native` handler keyed by `(Surface, Args)`.
 #[cfg(feature = "Surface_Generated")]

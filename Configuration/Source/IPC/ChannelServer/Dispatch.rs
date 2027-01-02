@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::ChannelServer::Dispatch: dispatch
+//! # LibraryMountain::IPC::ChannelServer::Dispatch: channel frame decoding, processing and publish dispatch
 
 pub mod EmitFrame;
 

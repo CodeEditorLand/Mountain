@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Metadata::Legend::LegendStrings: fn
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Metadata::Legend::LegendStrings: reads a string array field from a legend object
 
 /// Reads a string array field from a legend object.
 pub(crate) fn Fn(Legend: &Value, Key: &str) -> Vec<String> {

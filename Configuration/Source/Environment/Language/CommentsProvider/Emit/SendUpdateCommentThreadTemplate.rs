@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::CommentsProvider::Emit::SendUpdateCommentThreadTemplate: fn
+//! # LibraryMountain::Environment::Language::CommentsProvider::Emit::SendUpdateCommentThreadTemplate: sends `ExtHostComments$updateCommentThreadTemplate`
 
 /// Sends `ExtHostComments$updateCommentThreadTemplate`.
 ///

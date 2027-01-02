@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TestProvider::Methods::Runs::StoreMainThreadResults: leaf
+//! # LibraryMountain::Environment::Runtime::TestProvider::Methods::Runs::StoreMainThreadResults: merges parsed provider results into the shared MainThread testing run so the stored results and the run status reflect error envelopes
 
 impl MountainEnvironment {
 	/// Merges parsed provider results into the shared MainThread testing run so

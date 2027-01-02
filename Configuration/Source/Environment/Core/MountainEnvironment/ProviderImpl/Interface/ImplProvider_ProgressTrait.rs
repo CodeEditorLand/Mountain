@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Interface::ImplProvider_ProgressTrait: leaf
+//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Interface::ImplProvider_ProgressTrait: `EnvironmentRequires<dyn Progress::WorkbenchProgress>` for `MountainEnvironment`
 
 impl_provider!(Progress::WorkbenchProgress);
 

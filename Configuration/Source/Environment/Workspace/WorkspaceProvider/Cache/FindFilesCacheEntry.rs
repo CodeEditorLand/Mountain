@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Cache::FindFilesCacheEntry: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Cache::FindFilesCacheEntry: cached find-files result with its store time
 
 /// Cached find-files result with its store time.
 pub(crate) struct CacheFindFilesCacheEntry {

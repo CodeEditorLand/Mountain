@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WebviewProvider::Configuration::SetWebviewHTMLInner: fn
+//! # LibraryMountain::Environment::Interface::WebviewProvider::Configuration::SetWebviewHTMLInner: stores the HTML and emits it on the target webview window
 
 /// Stores the HTML and emits it on the target webview window.
 pub(crate) async fn Fn(

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::SearchProvider::Types::SearchResults: leaf
+//! # LibraryMountain::Environment::Workspace::SearchProvider::Types::SearchResults: shared result set the per-file sinks merge
 
 /// Shared result set the per-file sinks merge into.
 ///

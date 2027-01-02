@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::IPCProvider::Requests::SendRequestCancellableRaw: leaf
+//! # LibraryMountain::Environment::Transport::IPCProvider::Requests::SendRequestCancellableRaw: sends one cancellable request to `SideCarIdentifier`
 
 /// Sends one cancellable request to `SideCarIdentifier`.
 pub(crate) async fn Fn(

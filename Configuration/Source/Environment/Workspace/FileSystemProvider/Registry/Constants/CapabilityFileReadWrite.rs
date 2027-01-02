@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Constants::CapabilityFileReadWrite: leaf
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Constants::CapabilityFileReadWrite: `FileSystemProviderCapabilities.FileReadWrite` (bit 1): the provider serves ordinary whole-file reads and writes
 
 /// `FileSystemProviderCapabilities.FileReadWrite` (bit 1): the provider serves
 /// ordinary whole-file reads and writes.

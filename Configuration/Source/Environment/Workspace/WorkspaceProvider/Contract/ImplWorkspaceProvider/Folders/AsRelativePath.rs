@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Folders::AsRelativePath: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Folders::AsRelativePath: returns `URI` relative to its workspace folder, optionally prefixed with the folder name
 
 /// Returns `URI` relative to its workspace folder, optionally prefixed
 /// with the folder name.

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Paths::FolderSettingsPathsForRead: leaf
+//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Paths::FolderSettingsPathsForRead: returns the settings paths whose values apply to a read with `Resource`
 
 /// Returns the settings paths whose values apply to a read with `Resource`.
 pub(crate) fn Fn(

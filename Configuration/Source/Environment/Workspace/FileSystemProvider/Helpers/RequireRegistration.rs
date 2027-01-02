@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Helpers::RequireRegistration: leaf
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Helpers::RequireRegistration: looks up the registration for `Scheme` or refuses it with a typed error
 
 /// Looks up the registration for `Scheme` or refuses it with a typed error.
 pub(crate) fn Fn(

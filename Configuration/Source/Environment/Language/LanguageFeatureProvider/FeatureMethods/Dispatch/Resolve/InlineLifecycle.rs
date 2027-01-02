@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Resolve::InlineLifecycle: fn
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Resolve::InlineLifecycle: sends one inline-completion lifecycle notification to the extension host
 
 /// Sends one inline-completion lifecycle notification to the extension host.
 ///

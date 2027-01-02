@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileWatcherProvider::Events::FileURIOf: leaf
+//! # LibraryMountain::Environment::Workspace::FileWatcherProvider::Events::FileURIOf: builds a `file:` URI string for `Path`, falling back to the raw path when the URL conversion fails
 
 /// Builds a `file:` URI string for `Path`, falling back to the raw path when
 /// the URL conversion fails (Cocoon then converts it with `pathToFileURL`).

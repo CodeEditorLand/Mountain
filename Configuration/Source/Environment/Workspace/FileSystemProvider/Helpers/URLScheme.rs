@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Helpers::URLScheme: leaf
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Helpers::URLScheme: returns the non-`file` scheme of `URI`, or `None` for a local `file:` URI
 
 /// Returns the non-`file` scheme of `URI`, or `None` for a local `file:` URI.
 pub(crate) fn Fn(URI: &Url) -> Option<String> {

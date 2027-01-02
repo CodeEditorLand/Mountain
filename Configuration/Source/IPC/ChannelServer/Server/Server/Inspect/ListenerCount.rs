@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::ChannelServer::Server::ServerServer::Server::Inspect::ListenerCount: number of active event listeners
+//! # LibraryMountain::IPC::ChannelServer::Server::Server::Inspect::ListenerCount: number of active event listeners
 
 impl ServerServer {
 	/// Number of active event listeners.

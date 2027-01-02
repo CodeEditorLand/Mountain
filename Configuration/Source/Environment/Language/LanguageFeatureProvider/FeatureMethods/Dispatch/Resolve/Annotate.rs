@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Resolve::Annotate: fn
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Resolve::Annotate: adds `_providerHandle` to a reply without touching its payload fields
 
 /// Adds `_providerHandle` to a reply without touching its payload fields.
 pub(crate) fn Fn(Handle: u32, mut Reply: Value) -> Value {

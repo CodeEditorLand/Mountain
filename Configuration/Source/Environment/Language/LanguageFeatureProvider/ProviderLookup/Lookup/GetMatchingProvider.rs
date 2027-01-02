@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::ProviderLookup::Lookup::GetMatchingProvider: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::ProviderLookup::Lookup::GetMatchingProvider: returns the first registered provider of `feature_type` whose selector accepts the document's language
 
 /// Returns the first registered provider of `feature_type` whose selector
 /// accepts the document's language.

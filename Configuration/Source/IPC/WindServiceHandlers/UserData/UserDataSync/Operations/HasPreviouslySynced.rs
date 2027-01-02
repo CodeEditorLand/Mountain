@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::Operations::HasPreviouslySynced: fn
+//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::Operations::HasPreviouslySynced: `userDataSync:hasPreviouslySynced`
 
 /// `userDataSync:hasPreviouslySynced`.
 pub fn Fn() -> bool {

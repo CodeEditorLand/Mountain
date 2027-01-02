@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::OutputProvider::ChannelContent::Content::ClearChannel: leaf
+//! # LibraryMountain::Environment::Interface::OutputProvider::ChannelContent::Content::ClearChannel: clears all content from an output channel
 
 /// Clears all content from an output channel.
 pub(crate) async fn Fn(

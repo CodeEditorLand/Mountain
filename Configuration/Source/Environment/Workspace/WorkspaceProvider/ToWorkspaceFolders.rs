@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::ToWorkspaceFolders: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::ToWorkspaceFolders: resolves the configured workspace folders against `WorkspaceConfigFile`
 //!
 //! ## Contract
 //!

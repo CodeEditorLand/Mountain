@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::ChannelServer::Contract: contract
+//! # LibraryMountain::IPC::ChannelServer::Contract: wire contract types and shared state for channel frames
 
 pub mod FrameCommand;
 

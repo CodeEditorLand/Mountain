@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Operations::WillWorkspaceEditOf: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Operations::WillWorkspaceEditOf: converts the ext-host `WorkspaceEditDTO` reply of `$onWillRunFileOperation` into the text-edit batch `ApplyWorkSpaceEdit` accepts
 
 /// Converts the ext-host `WorkspaceEditDTO` reply of
 /// `$onWillRunFileOperation` into the text-edit batch `ApplyWorkSpaceEdit`

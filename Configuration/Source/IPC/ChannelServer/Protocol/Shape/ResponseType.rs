@@ -1,4 +1,4 @@
-//! Response frame types.
+//! # LibraryMountain::IPC::ChannelServer::Protocol::Shape::ResponseType: response frame types
 
 pub mod Initialize;
 

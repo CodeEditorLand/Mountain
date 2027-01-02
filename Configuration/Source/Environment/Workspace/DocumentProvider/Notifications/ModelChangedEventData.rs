@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::DocumentProvider::Notifications::ModelChangedEventData: fn
+//! # LibraryMountain::Environment::Workspace::DocumentProvider::Notifications::ModelChangedEventData: builds the `$acceptModelChanged` event body from the workbench state
 
 /// Builds the `$acceptModelChanged` event body from the workbench state.
 ///

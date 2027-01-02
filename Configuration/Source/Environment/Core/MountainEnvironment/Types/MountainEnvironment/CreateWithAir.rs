@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::MountainEnvironment::Types::MountainEnvironment::CreateWithAir: leaf
+//! # LibraryMountain::Environment::Core::MountainEnvironment::Types::MountainEnvironment::CreateWithAir: creates a new `MountainEnvironment` with an optional Air gRPC client
 
 impl MountainEnvironment {
 	/// Creates a new `MountainEnvironment` with an optional Air gRPC client.

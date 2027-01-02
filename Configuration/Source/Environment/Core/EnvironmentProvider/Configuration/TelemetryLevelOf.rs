@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::EnvironmentProvider::Configuration::TelemetryLevelOf: fn
+//! # LibraryMountain::Environment::Core::EnvironmentProvider::Configuration::TelemetryLevelOf: projects the configured telemetry setting into the vanilla `TelemetryLevel` enum (0 none, 1 crash, 2 error, 3 usage/all)
 
 /// Projects the configured telemetry setting into the vanilla
 /// `TelemetryLevel` enum (0 none, 1 crash, 2 error, 3 usage/all).

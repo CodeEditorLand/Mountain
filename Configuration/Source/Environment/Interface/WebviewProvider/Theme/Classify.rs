@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WebviewProvider::Theme::Classify: fn
+//! # LibraryMountain::Environment::Interface::WebviewProvider::Theme::Classify: classifies a color-theme id into the workbench's theme-kind vocabulary
 
 /// Classifies a color-theme id into the workbench's theme-kind vocabulary.
 pub(crate) fn Fn(ID: &str) -> &'static str {

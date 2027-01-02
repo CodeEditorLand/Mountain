@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WindowProvider::Session::URIText: fn
+//! # LibraryMountain::Environment::Interface::WindowProvider::Session::URIText: reads a URI-shaped JSON value into its string form
 
 /// Reads a URI-shaped JSON value into its string form.
 pub(crate) fn Fn(Value_: &Value) -> Option<String> {

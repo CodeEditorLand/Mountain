@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Contract::ImplTerminalProvider: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Contract::ImplTerminalProvider: TerminalDataEvent: borrowed `sky://terminal/data` payload for the Reactor fan-out path
 //!
 //! ## Hierarchy
 //!

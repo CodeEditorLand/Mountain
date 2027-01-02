@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::DocumentProvider::Notifications::NotifyModelRemoved: fn
+//! # LibraryMountain::Environment::Workspace::DocumentProvider::Notifications::NotifyModelRemoved: notifies Cocoon that a document has been closed or renamed
 
 /// Notifies Cocoon that a document has been closed or renamed.
 pub(crate) async fn Fn(

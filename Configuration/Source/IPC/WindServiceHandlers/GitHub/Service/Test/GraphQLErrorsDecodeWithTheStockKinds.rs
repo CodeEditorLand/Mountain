@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::GitHub::Service::Test::GraphQLErrorsDecodeWithTheStockKinds: graph ql errors decode with the stock kinds
+//! # LibraryMountain::IPC::WindServiceHandlers::GitHub::Service::Test::GraphQLErrorsDecodeWithTheStockKinds: GraphQL errors decode into stock error kinds and joined messages
 
 #[test]
 fn GraphQL_Errors_Decode_With_The_Stock_Kinds() {

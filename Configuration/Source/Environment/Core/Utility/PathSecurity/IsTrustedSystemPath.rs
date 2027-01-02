@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::Utility::PathSecurity::IsTrustedSystemPath: fn
+//! # LibraryMountain::Environment::Core::Utility::PathSecurity::IsTrustedSystemPath: return `true` when `PathToCheck` falls under a directory that Land itself manages and the sandbox should not gate
 
 /// Return `true` when `PathToCheck` falls under a directory that Land itself
 /// manages and the sandbox should not gate.

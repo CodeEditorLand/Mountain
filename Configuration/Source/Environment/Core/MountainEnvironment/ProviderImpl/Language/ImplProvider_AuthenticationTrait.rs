@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Language::ImplProvider_AuthenticationTrait: leaf
+//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Language::ImplProvider_AuthenticationTrait: `EnvironmentRequires<dyn Authentication::ContractAuthentication>` for `MountainEnvironment`
 
 // Authentication, Chat, Comments, Language Model, Localization, Tasks and
 // Window

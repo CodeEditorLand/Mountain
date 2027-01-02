@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::StatusReporter::Reporter::Fn: build the reporter with empty counters, a 100 health score and a 30s discovery interval; the IPC server handle is attached later by
+//! # LibraryMountain::IPC::StatusReporter::Reporter::Fn: build the reporter with empty counters, a 100 health score and a 30s discovery interval; the server handle is attached later
 
 impl StatusReporterReporter {
 	/// Build the reporter with empty counters, a 100 health score and a 30s

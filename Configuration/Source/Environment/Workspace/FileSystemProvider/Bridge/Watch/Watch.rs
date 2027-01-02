@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Bridge::Watch::Watch: fn
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Bridge::Watch::Watch: asks the extension host to watch `Resource` under `Session` for the provider handle
 
 /// Asks the extension host to watch `Resource` under `Session` for the
 /// provider handle.

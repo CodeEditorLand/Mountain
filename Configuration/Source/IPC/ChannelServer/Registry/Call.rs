@@ -74,7 +74,6 @@ use crate::{
 	IPC::ChannelServer::{
 		Registry::{
 			ArgumentsOf::Fn as Arguments_Of,
-			Call::Fn as Call,
 			Method::Fn as Method,
 			Published::RegistryPublished as Published,
 			Reply::RegistryReplyRow as Reply,

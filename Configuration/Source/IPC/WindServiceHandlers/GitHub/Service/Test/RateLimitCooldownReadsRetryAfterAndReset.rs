@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::GitHub::Service::Test::RateLimitCooldownReadsRetryAfterAndReset: rate limit cooldown reads retry after and reset
+//! # LibraryMountain::IPC::WindServiceHandlers::GitHub::Service::Test::RateLimitCooldownReadsRetryAfterAndReset: rate-limit cooldown reads retry-after seconds and reset headers
 
 #[test]
 fn Rate_Limit_Cooldown_Reads_Retry_After_And_Reset() {

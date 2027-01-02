@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::StorageProvider::Compression::WrapStoredValueWithExpiry: leaf
+//! # LibraryMountain::Environment::Transport::StorageProvider::Compression::WrapStoredValueWithExpiry: wraps a stored value in an expiry envelope when `ExpiresAt` is present
 
 /// Wraps a stored value in an expiry envelope when `ExpiresAt` is present.
 pub(crate) fn Fn(Stored: Value, ExpiresAt: Option<u64>) -> Value {

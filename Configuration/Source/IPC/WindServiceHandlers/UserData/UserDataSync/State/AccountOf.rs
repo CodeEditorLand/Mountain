@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::State::AccountOf: fn
+//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::State::AccountOf: the current account as the workbench reads it (`null` when none)
 
 /// The current account as the workbench reads it (`null` when none).
 pub fn Fn() -> Value {

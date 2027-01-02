@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Contract::ImplTerminalProvider::Registration::RegisterTerminalQuickFixProvider: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Contract::ImplTerminalProvider::Registration::RegisterTerminalQuickFixProvider: registers a terminal quick-fix provider in the service registry
 
 /// Registers a terminal quick-fix provider in the service registry.
 pub(crate) async fn Fn(

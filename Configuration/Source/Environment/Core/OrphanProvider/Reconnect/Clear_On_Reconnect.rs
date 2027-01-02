@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::OrphanProvider::Reconnect::Clear_On_Reconnect: leaf
+//! # LibraryMountain::Environment::Core::OrphanProvider::Reconnect::Clear_On_Reconnect: drops the orphan-contract state when a new Cocoon channel opens
 
 /// Drops the orphan-contract state when a new Cocoon channel opens.
 ///

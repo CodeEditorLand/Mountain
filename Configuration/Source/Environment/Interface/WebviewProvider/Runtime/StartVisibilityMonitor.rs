@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WebviewProvider::Runtime::StartVisibilityMonitor: fn
+//! # LibraryMountain::Environment::Interface::WebviewProvider::Runtime::StartVisibilityMonitor: starts the visibility monitor task for `Handle` and stores its abort handle in the runtime entry
 
 /// Starts the visibility monitor task for `Handle` and stores its abort handle
 /// in the runtime entry.

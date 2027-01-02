@@ -1,4 +1,4 @@
-//! # LibraryMountain::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Test::Expression::EqualityComparisons: equality comparisons
+//! # LibraryMountain::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Test::Expression::EqualityComparisons: string-coerced equality and inequality comparisons
 
 /// Asserts string-coerced equality and inequality comparisons.
 #[test]

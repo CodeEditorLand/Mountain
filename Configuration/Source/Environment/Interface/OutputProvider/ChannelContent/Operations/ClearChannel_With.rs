@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::OutputProvider::ChannelContent::Operations::ClearChannel_With: leaf
+//! # LibraryMountain::Environment::Interface::OutputProvider::ChannelContent::Operations::ClearChannel_With: clears the buffer of the named channel, then emits `OutputClear`
 
 /// Clears the buffer of the named channel, then emits `OutputClear`.
 #[cfg(not(feature = "ReactorOutput"))]

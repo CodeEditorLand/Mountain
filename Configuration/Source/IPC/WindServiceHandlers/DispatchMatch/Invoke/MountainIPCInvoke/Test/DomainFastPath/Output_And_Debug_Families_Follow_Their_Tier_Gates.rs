@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Test::DomainFastPath::Output_And_Debug_Families_Follow_Their_Tier_Gates: output and debug families follow their tier gates
+//! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Test::DomainFastPath::Output_And_Debug_Families_Follow_Their_Tier_Gates: output and debug families stay native until their own tier routes to Node
 
 #[test]
 pub fn Fn() {

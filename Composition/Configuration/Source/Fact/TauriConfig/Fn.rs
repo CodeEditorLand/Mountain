@@ -86,8 +86,16 @@ pub(crate) fn Fn(At: &Path) -> Result<String, String> {
 
 	Ok(Hosted::Code::Pretty::Fn(
 		quote! { #(#Items)* },
-		"// Tauri configuration values derived by Maintain Build Mountain from \
-		 Rest's\n// tauriConfig fact.\n",
+		"// # Surface::TauriConfig: Tauri configuration values derived from the Rest `tauriConfig` fact\n\
+		 //\n\
+		 // ## Contract\n\
+		 //\n\
+		 // - One `&str` `pub const` per selected string key, in declaration order, documented with its origin.\n\
+		 // - `MUST NOT` be edited by hand: `Maintain Build Mountain` rewrites the file from Rest's `tauriConfig` fact.\n\
+		 //\n\
+		 // ## Limits\n\
+		 //\n\
+		 // - Only as current as the last build; an unreadable store, a missing selected key or a selected key whose kind is not `string` fails the build.\n"
 	))
 }
 

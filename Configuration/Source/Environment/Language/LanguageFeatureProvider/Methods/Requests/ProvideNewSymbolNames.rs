@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Requests::ProvideNewSymbolNames: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Requests::ProvideNewSymbolNames: provides new symbol names for a range through the matching `NewSymbolNames` provider
 
 impl MountainEnvironment {
 	/// Provides new symbol names for a range through the matching

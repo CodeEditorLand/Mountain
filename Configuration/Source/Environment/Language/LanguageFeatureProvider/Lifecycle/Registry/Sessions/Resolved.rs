@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Lifecycle::Registry::Sessions::Resolved: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Lifecycle::Registry::Sessions::Resolved: marks a session `Resolved`
 
 /// Marks a session `Resolved`.
 pub(crate) fn Fn(Handle: u32, Kind: Kind, SessionID: Option<u64>) {

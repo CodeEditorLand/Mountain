@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileWatcherProvider::Events::DeferWatcher: leaf
+//! # LibraryMountain::Environment::Workspace::FileWatcherProvider::Events::DeferWatcher: records an absent-path registration and starts a poller that re-arms it once `Root` exists
 
 /// Records an absent-path registration and starts a poller that re-arms it
 /// once `Root` exists. Only the first deferred entry for `Handle` spawns a

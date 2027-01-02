@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::AuthenticationProvider::NotifySessionsChanged: fn
+//! # LibraryMountain::Environment::Language::AuthenticationProvider::NotifySessionsChanged: sends `$onDidChangeAuthenticationSessions` to `cocoon-main`
 
 /// Sends `$onDidChangeAuthenticationSessions` to `cocoon-main`.
 ///

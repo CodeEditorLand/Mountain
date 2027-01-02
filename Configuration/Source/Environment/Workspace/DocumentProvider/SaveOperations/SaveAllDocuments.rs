@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::DocumentProvider::SaveOperations::SaveAllDocuments: fn
+//! # LibraryMountain::Environment::Workspace::DocumentProvider::SaveOperations::SaveAllDocuments: saves all currently dirty documents, including non-file documents when `include_untitled` is true
 
 /// Saves all currently dirty documents, including non-file documents when
 /// `include_untitled` is true.

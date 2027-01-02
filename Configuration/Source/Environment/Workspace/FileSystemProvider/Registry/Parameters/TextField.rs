@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Parameters::TextField: leaf
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Parameters::TextField: reads a string field from an object parameter, unwrapping
 
 /// Reads a string field from an object parameter, unwrapping `{ "value": ...
 /// }`.

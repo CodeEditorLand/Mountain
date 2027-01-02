@@ -10,8 +10,8 @@
 //!   `Tile`, `TileSet`, `Route`, `Boundary`, `Relay`, `VSCode`, `Tables`,
 //!   `Generated`, `Generated_Transport`, `Generated_Fact_Keys`,
 //!   `Generated_ConfigurationModel`, `Generated_DecisionPolicy`,
-//!   `Generated_FeatureCore_ServicePlan`, `Generated_DTO`, `Override`,
-//!   `VSCodeAPI` and `ExtHostRPC`; owns `main`.
+//!   `Generated_FeatureCore_ServicePlan`, `Generated_DTO`, `VSCodeAPI` and
+//!   `ExtHostRPC`; owns `main`.
 //! - `Script` (`Script!`): includes one compiled script from
 //!   `OUT_DIR/<Path>.js` (the build's esbuild output).
 //! - `Tables` (`Tables::AgentDirectories`, `Tables::Constants`,
@@ -42,12 +42,14 @@
 //!   `Maintain FeatureCore`) compiled and reachable from the crate root.
 //! - `Generated_DTO`: generated DTO aliases over
 //!   `Configuration/Generated/DTO/`.
-//! - `Override` (`Surface_Override`): the authored override tree over
-//!   `Configuration/Override/Surface/`.
+//! - `TileSet::Override` (`Surface_Override`): the override surface layer over
+//!   the canonical `SurfaceDescriptor` rows whose `RowState` is `Override`
+//!   (`Surface::Projection::Surfaces::Override_Rows()`); no separate authored
+//!   override table exists.
 //! - `VSCodeAPI` and `ExtHostRPC` are derived at compile time by
 //!   `Grammar::ModuleTree!` from their Source files, checked against the
-//!   Maintain-generated `Surfaces.rs`/`RPC.rs` surface rows; no hand-authored
-//!   module list.
+//!   Maintain-generated `Configuration/Generated/Transport/SurfaceDescriptor.rs`
+//!   surface rows; no hand-authored module list.
 //! - `main()`: calls `Binary::Main::Entry::Boot::Fn` and starts the
 //!   application.
 //! - `MUST` keep the crate-wide `allow` list so PascalCase and `match` control
@@ -228,8 +230,8 @@ pub mod VSCode;
 // `Configuration/Source/VSCodeAPI/<namespace>/<member>.rs`, implementing the
 // generated `Surface` contract by borrowing the existing Mountain handler.
 // The module tree is derived at compile time by `Grammar::ModuleTree!` from
-// the Source files and the surface `Surfaces.rs` table, so adding a tile needs
-// no edit here.
+// the Source files and the surface `SurfaceDescriptor.rs` table, so adding a
+// tile needs no edit here.
 Grammar::ModuleTree! {
 	Module: VSCodeAPI,
 
@@ -243,8 +245,8 @@ Grammar::ModuleTree! {
 // Manual `ExtHostRPC` tiles: one file per shape/method surface under
 // `Configuration/Source/ExtHostRPC/<Shape>/<method>.rs`. The module tree is
 // derived at compile time by `Grammar::ModuleTree!` from the Source files and
-// the surface `Surfaces.rs` table; a `<Shape>/$<method>` tile is covered by its
-// `<Shape>` shape row.
+// the surface `SurfaceDescriptor.rs` table; a `<Shape>/$<method>` tile is
+// covered by its `<Shape>` shape row.
 Grammar::ModuleTree! {
 	Module: ExtHostRPC,
 
@@ -265,11 +267,10 @@ Grammar::ModuleTree! {
 pub mod Tables;
 
 /// Maintain-generated surface tree (`Configuration/Generated/Surface/`, written
-/// by `Maintain Codegen Surface` and `Maintain Codegen Protocol`): the
-/// `Contract` trait and `Registry`, the `Surfaces::SURFACES`/`NATIVE` tables,
-/// the `RPC` tables and the `ILanguageFeaturesService` map. Gated behind
-/// `Surface_Generated`: Maintain owns the tree, and the default build compiles
-/// without it.
+/// by `Maintain Codegen Protocol` and `Maintain Codegen LanguageFeatureSurface`):
+/// the `RPC` handler/method/dispatch/gap rows and the `ILanguageFeaturesService`
+/// map. Gated behind `Surface_Generated`: Maintain owns the tree, and the
+/// default build compiles without it.
 #[cfg(feature = "Surface_Generated")]
 #[path = "Library/Generated.rs"]
 pub mod Generated;

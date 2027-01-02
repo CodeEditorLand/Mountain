@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::DebugProvider::Contract::ImplDebug: leaf
+//! # LibraryMountain::Environment::Runtime::DebugProvider::Contract::ImplDebug: registers a debug configuration provider for `DebugType`
 
 #[async_trait]
 impl Debug::ContractDebug for MountainEnvironment {

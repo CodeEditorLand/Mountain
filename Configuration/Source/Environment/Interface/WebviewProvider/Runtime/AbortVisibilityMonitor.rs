@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WebviewProvider::Runtime::AbortVisibilityMonitor: fn
+//! # LibraryMountain::Environment::Interface::WebviewProvider::Runtime::AbortVisibilityMonitor: aborts the visibility monitor task for `Handle`, if one is running
 
 /// Aborts the visibility monitor task for `Handle`, if one is running.
 pub(crate) fn Fn(env: &MountainEnvironment, Handle: &str) {

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::SubscriptionProvider::Subscribe: fn
+//! # LibraryMountain::Environment::Core::SubscriptionProvider::Subscribe: records `ListenerHandle` as a subscriber of `Channel` in the reserved registry; recording never schedules or delivers an event
 
 /// Records `ListenerHandle` as a subscriber of `Channel` in the reserved
 /// registry; recording never schedules or delivers an event.

@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::ManualSync::Apply: fn
+//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::ManualSync::Apply: `manualSync/apply`
 
 /// `manualSync/apply`.
 pub fn Fn(Id: &str) -> Result<serde_json::Value, String> {

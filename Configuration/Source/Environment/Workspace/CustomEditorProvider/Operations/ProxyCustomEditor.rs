@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Operations::ProxyCustomEditor: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Operations::ProxyCustomEditor: sends one `ExtHostCustomEditors$<method_suffix>` request to `Sidecar` and returns the reply, mirroring `ProxyCocoon`'s method/error handling
 
 /// Sends one `ExtHostCustomEditors$<method_suffix>` request to `Sidecar` and
 /// returns the reply, mirroring `ProxyCocoon`'s method/error handling.

@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::StatusReporter::Command::HealthStatus: health status
+//! # LibraryMountain::IPC::StatusReporter::Command::HealthStatus: returns the cached health monitor
 //!
 //! ## Contract
 //!

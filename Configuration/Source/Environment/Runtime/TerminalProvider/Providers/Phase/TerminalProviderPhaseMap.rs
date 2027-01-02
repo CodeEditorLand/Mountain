@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Providers::Phase::TerminalProviderPhaseMap: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Providers::Phase::TerminalProviderPhaseMap: returns the process-wide provider phase map
 
 /// Returns the process-wide provider phase map.
 pub(crate) fn Fn() -> &'static BBTreeMap<String, String> {

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WebviewProvider::Configuration::SetWebviewOptionsImpl: fn
+//! # LibraryMountain::Environment::Interface::WebviewProvider::Configuration::SetWebviewOptionsImpl: configuration operations implementation for MountainEnvironment
 
 /// Configuration operations implementation for MountainEnvironment. Emits the
 /// `webview.setOptions` OTLP span.

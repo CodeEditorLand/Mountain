@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::UserInterfaceProvider::Dialogs::ShowOpenDialogNative: leaf
+//! # LibraryMountain::Environment::Interface::UserInterfaceProvider::Dialogs::ShowOpenDialogNative: local `tauri-plugin-dialog` open picker used when the Sky dialog request fails
 
 /// Local `tauri-plugin-dialog` open picker used when the Sky dialog request
 /// fails.

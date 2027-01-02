@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Contract::ImplTerminalProvider::Lifecycle::ShowTerminal: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Contract::ImplTerminalProvider::Lifecycle::ShowTerminal: emits `TerminalShow` for the terminal
 
 /// Emits `TerminalShow` for the terminal.
 ///

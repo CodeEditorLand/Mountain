@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::Editor::Webview::Route::Fn: Route
+//! # LibraryMountain::IPC::WindServiceHandlers::Editor::Webview::Route::Fn: dispatches one `webview:*` command, or `None` for an unknown command
 
 /// Dispatches one `webview:*` command, or `None` for an unknown command.
 pub fn Fn(

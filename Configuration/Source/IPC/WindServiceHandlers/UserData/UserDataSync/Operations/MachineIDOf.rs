@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::Operations::MachineIDOf: fn
+//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::Operations::MachineIDOf: `IUserDataSyncResourceProviderService:getMachineId`
 
 /// `IUserDataSyncResourceProviderService:getMachineId`.
 pub fn Fn(

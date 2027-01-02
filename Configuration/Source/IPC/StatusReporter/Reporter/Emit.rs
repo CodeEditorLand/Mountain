@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::StatusReporter::Reporter::Emit: emit
+//! # LibraryMountain::IPC::StatusReporter::Reporter::Emit: health alert and status report emission
 
 pub mod Alert;
 

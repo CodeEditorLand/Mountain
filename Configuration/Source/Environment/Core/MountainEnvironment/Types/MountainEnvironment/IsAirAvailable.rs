@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::MountainEnvironment::Types::MountainEnvironment::IsAirAvailable: leaf
+//! # LibraryMountain::Environment::Core::MountainEnvironment::Types::MountainEnvironment::IsAirAvailable: checks whether the Air service is reachable and healthy
 
 impl MountainEnvironment {
 	/// Checks whether the Air service is reachable and healthy.

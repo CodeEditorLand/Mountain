@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::OrphanProvider::Contract::ImplDecoration: leaf
+//! # LibraryMountain::Environment::Core::OrphanProvider::Contract::ImplDecoration: registers the ext-host file-decoration provider under `ProviderHandle`
 
 #[async_trait]
 impl Decoration::ContractDecoration for MountainEnvironment {

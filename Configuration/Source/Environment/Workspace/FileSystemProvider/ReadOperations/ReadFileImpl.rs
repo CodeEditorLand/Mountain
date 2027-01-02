@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::ReadOperations::ReadFileImpl: fn
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::ReadOperations::ReadFileImpl: reads a regular file at `path` through the typed local file-operation port
 
 /// Reads a regular file at `path` through the typed local file-operation port.
 ///

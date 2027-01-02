@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Metadata::Reply::NormalizeSemanticTokenReply: fn
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Metadata::Reply::NormalizeSemanticTokenReply: re-encodes a semantic-token reply to the extended legend and adds `_legend`
 
 /// Re-encodes a semantic-token reply to the extended legend and adds
 /// `_legend`.

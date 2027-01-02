@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Lookup::UnregisterByScheme: leaf
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Lookup::UnregisterByScheme: removes the provider registered for `Scheme`
 
 /// Removes the provider registered for `Scheme`.
 pub fn Fn(Scheme: &str) -> Option<Registration> {

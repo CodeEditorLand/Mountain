@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::StorageProvider::Constants::Limits::MaximumScopeBytes: leaf
+//! # LibraryMountain::Environment::Transport::StorageProvider::Constants::Limits::MaximumScopeBytes: maximum encoded size of one scope's whole memento map in bytes (64 MB)
 
 /// Maximum encoded size of one scope's whole memento map in bytes (64 MB).
 pub(crate) const Const: usize = 64 * 1024 * 1024;

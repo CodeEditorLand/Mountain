@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WebviewProvider::Theme::Kind: fn
+//! # LibraryMountain::Environment::Interface::WebviewProvider::Theme::Kind: returns the theme kind for a newly created webview panel
 
 /// Returns the theme kind for a newly created webview panel.
 pub(crate) async fn Fn(env: &MountainEnvironment) -> String {

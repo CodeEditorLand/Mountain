@@ -1,4 +1,4 @@
-//! # ...::Test::Per_Sidecar_Ordering: each lane is FIFO under interleaved submissions
+//! # LibraryMountain::Environment::Transport::IPCProvider::ReactorBestEffort::Test::Per_Sidecar_Ordering: each lane is FIFO under interleaved submissions
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Output::RemoveTerminalOutputBuffer: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Output::RemoveTerminalOutputBuffer: default mode: drops the replay buffer for `TerminalID`
 
 /// Default mode: drops the replay buffer for `TerminalID`.
 #[cfg(not(feature = "ReactorTerminal"))]

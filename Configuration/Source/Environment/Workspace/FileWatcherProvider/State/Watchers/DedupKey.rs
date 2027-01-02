@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileWatcherProvider::State::Watchers::DedupKey: leaf
+//! # LibraryMountain::Environment::Workspace::FileWatcherProvider::State::Watchers::DedupKey: composite key used to detect duplicate watcher registrations
 
 /// Composite key used to detect duplicate watcher registrations. Two
 /// extensions (or the same extension activated twice) frequently register

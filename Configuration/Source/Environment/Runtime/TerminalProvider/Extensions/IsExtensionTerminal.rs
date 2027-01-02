@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Extensions::IsExtensionTerminal: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Extensions::IsExtensionTerminal: whether `TerminalID` is an extension-owned pseudoterminal
 
 /// Whether `TerminalID` is an extension-owned pseudoterminal.
 pub(crate) fn Fn(TerminalID: u64) -> bool {

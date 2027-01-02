@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Interface::ImplProvider_StatusBarProviderTrait: leaf
+//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Interface::ImplProvider_StatusBarProviderTrait: `EnvironmentRequires<dyn StatusBar::Provider::StatusBarProviderTrait>` for `MountainEnvironment`
 
 // Status Bar and Storage
 impl_provider!(StatusBar::Provider::StatusBarProviderTrait);

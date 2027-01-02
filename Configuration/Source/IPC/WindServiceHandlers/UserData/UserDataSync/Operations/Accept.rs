@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::Operations::Accept: fn
+//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::Operations::Accept: `userDataSync:accept`
 
 /// `userDataSync:accept`.
 pub fn Fn(

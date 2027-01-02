@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Hierarchy::URLOf: fn
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Hierarchy::URLOf: parses a URI string or `URIComponents` object into a URL
 
 /// Parses a URI string or `URIComponents` object into a URL.
 pub(crate) fn Fn(Value: &Value) -> Option<Url> {

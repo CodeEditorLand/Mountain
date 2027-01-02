@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::SearchProvider::Types::FileMatch: leaf
+//! # LibraryMountain::Environment::Workspace::SearchProvider::Types::FileMatch: all matches for one file, keyed by its `file://` URI
 
 /// All matches for one file, keyed by its `file://` URI.
 #[derive(Serialize, Clone, Debug)]

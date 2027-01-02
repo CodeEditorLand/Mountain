@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileWatcherProvider::Events::NormalizedPathText: leaf
+//! # LibraryMountain::Environment::Workspace::FileWatcherProvider::Events::NormalizedPathText: normalizes a path for textual base-root comparison (separators, Windows extended-length prefixes and UNC spelling)
 
 /// Normalizes a path for textual base-root comparison (separators, Windows
 /// extended-length prefixes and UNC spelling).

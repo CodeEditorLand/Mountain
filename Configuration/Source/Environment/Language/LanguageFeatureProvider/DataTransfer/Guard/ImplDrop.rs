@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::DataTransfer::Guard::ImplDrop: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::DataTransfer::Guard::ImplDrop: `Drop` for `RequestGuard`
 
 impl Drop for RequestGuard {
 	fn drop(&mut self) { Release(self.RequestID); }

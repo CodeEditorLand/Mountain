@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::UserInterfaceProvider::Request::Path_Of_Value: leaf
+//! # LibraryMountain::Environment::Interface::UserInterfaceProvider::Request::Path_Of_Value: extracts a filesystem path from one dialog reply item (bare path string or `{ fsPath | path }` object)
 
 // --- Internal Helper Functions ---
 

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Subscriptions::OnDidGrantWorkspaceTrust: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Subscriptions::OnDidGrantWorkspaceTrust: subscribes to `workspace.onDidGrantWorkspaceTrust`
 
 /// Subscribes to `workspace.onDidGrantWorkspaceTrust`.
 pub(crate) async fn Fn(

@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::Operations::ResolveContent: fn
+//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::Operations::ResolveContent: `userDataSync:resolveContent` and the resource-provider `resolveContent`
 
 /// `userDataSync:resolveContent` and the resource-provider `resolveContent`.
 pub fn Fn(

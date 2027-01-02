@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::StorageProvider::Sync::SyncRegistryKey: leaf
+//! # LibraryMountain::Environment::Transport::StorageProvider::Sync::SyncRegistryKey: builds the registry key for one scope and extension
 
 /// Builds the registry key for one scope and extension.
 pub(crate) fn Fn(IsGlobalScope: bool, ExtensionID: &str) -> String {

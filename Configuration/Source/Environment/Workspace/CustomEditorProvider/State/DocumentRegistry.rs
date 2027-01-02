@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::State::DocumentRegistry: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::State::DocumentRegistry: returns the document state registry, initializing it on first use
 
 /// Returns the document state registry, initializing it on first use.
 pub(crate) fn Fn()

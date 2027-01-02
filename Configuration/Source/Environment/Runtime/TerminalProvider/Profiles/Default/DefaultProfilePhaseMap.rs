@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Profiles::Default::DefaultProfilePhaseMap: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Profiles::Default::DefaultProfilePhaseMap: returns the default-profile phase map
 
 /// Returns the default-profile phase map.
 pub(crate) fn Fn() -> &'static BBTreeMap<String, String> {

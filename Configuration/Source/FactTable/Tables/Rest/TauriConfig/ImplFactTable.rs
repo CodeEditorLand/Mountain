@@ -1,4 +1,4 @@
-//! # LibraryMountain::FactTable::Tables::Rest::TauriConfig::ImplFactTable: impl fact table
+//! # LibraryMountain::FactTable::Tables::Rest::TauriConfig::ImplFactTable: `FactTableContract` for `TauriConfiguration`
 
 impl crate::FactTable::Contract::Trait::FactTableContract
 	for super::TauriConfiguration

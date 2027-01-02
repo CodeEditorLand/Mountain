@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Lifecycle::DisposeCustomEditorEdits: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Lifecycle::DisposeCustomEditorEdits: disposes specific edit ids through `$disposeEdits`
 
 impl MountainEnvironment {
 	/// Disposes specific edit ids through `$disposeEdits`.

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::EnvironmentProvider::Configuration::ConfigurationLookup: fn
+//! # LibraryMountain::Environment::Core::EnvironmentProvider::Configuration::ConfigurationLookup: looks `Key` up as a dot path in the effective read configuration: defaults, user, workspace, folder and memory layers
 
 /// Looks `Key` up as a dot path in the effective configuration for a
 /// resource-less read: defaults + user + workspace, every open folder's

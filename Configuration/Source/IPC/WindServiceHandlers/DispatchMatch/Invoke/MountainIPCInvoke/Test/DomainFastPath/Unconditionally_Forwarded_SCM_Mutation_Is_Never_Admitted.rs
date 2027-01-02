@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Test::DomainFastPath::Unconditionally_Forwarded_SCM_Mutation_Is_Never_Admitted: unconditionally forwarded mutation is never admitted
+//! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Test::DomainFastPath::Unconditionally_Forwarded_SCM_Mutation_Is_Never_Admitted: `scm:createSourceControl` always forwards to Cocoon and is never admitted
 
 #[test]
 pub fn Fn() {

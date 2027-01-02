@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Registration::SetProviderState: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Registration::SetProviderState: records one provider state transition on the entry keyed by `Scheme`
 
 /// Records one provider state transition on the entry keyed by `Scheme`.
 pub(crate) fn Fn(

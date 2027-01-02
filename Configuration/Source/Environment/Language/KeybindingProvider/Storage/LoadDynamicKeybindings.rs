@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::KeybindingProvider::Storage::LoadDynamicKeybindings: leaf
+//! # LibraryMountain::Environment::Language::KeybindingProvider::Storage::LoadDynamicKeybindings: load user-level dynamic entries from `path`
 //!
 //! Loads the user-level dynamic entries through the shared
 //! `Hosted::Persistence::Store` owner (`dynamic-keybindings` schema). A

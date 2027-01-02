@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::Editor::Configuration::EnvironmentGet: read
+//! # LibraryMountain::IPC::WindServiceHandlers::Editor::Configuration::EnvironmentGet: reads one process environment variable and returns its value as JSON
 //!
 //! ## Contract
 //!

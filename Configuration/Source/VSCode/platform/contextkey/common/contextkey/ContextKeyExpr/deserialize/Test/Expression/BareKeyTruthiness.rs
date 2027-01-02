@@ -1,4 +1,4 @@
-//! # LibraryMountain::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Test::Expression::BareKeyTruthiness: bare key truthiness
+//! # LibraryMountain::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Test::Expression::BareKeyTruthiness: bare keys use JavaScript truthiness and missing keys are false
 
 /// Asserts bare keys use JavaScript truthiness and missing keys are false.
 #[test]

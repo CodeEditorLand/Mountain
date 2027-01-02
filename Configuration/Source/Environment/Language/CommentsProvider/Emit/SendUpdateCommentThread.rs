@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::CommentsProvider::Emit::SendUpdateCommentThread: fn
+//! # LibraryMountain::Environment::Language::CommentsProvider::Emit::SendUpdateCommentThread: sends `ExtHostComments$updateCommentThread` with the workbench `CommentThreadChanges` object
 
 /// Sends `ExtHostComments$updateCommentThread` with the workbench
 /// `CommentThreadChanges` object.

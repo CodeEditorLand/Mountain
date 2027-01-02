@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Lifecycle::StartPerformanceMonitoring: start performance monitoring
+//! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Lifecycle::StartPerformanceMonitoring: starts performance monitoring
 
 impl UIWindAdvancedSync {
 	/// Start performance monitoring

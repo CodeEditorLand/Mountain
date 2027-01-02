@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Bridge::Read::ReadFile: fn
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Bridge::Read::ReadFile: reads the bytes of `Resource`
 
 /// Reads the bytes of `Resource`.
 pub async fn Fn(

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::Terminal::Types::Injection: leaf
+//! # LibraryMountain::Environment::Runtime::Terminal::Types::Injection: describes how a shell integration script should be injected
 
 /// Describes how a shell integration script should be injected.
 pub struct TypesInjection {

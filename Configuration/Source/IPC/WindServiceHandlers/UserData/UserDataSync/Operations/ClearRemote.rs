@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::Operations::ClearRemote: fn
+//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::Operations::ClearRemote: clears every remote resource and collection in the Land store record
 
 /// Clears every remote resource and collection in the Land store record.
 pub fn Fn(Method: &str) -> Result<serde_json::Value, String> {

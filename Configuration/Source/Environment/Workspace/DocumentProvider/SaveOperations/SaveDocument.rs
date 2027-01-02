@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::DocumentProvider::SaveOperations::SaveDocument: fn
+//! # LibraryMountain::Environment::Workspace::DocumentProvider::SaveOperations::SaveDocument: saves the document at the given URI
 
 /// Saves the document at the given URI.
 ///

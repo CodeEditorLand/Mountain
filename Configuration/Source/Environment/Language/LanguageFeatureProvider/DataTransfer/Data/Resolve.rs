@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::DataTransfer::Data::Resolve: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::DataTransfer::Data::Resolve: returns the bytes recorded for `(RequestID, DataID)`
 
 /// Returns the bytes recorded for `(RequestID, DataID)`.
 pub(crate) fn Fn(RequestID: u64, DataID: &str) -> Option<Vec<u8>> {

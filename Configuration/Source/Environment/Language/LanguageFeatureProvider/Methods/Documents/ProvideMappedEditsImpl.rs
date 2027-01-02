@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Documents::ProvideMappedEditsImpl: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Documents::ProvideMappedEditsImpl: provides mapped edits for `CodeBlocks` in the document at `DocumentURI`
 
 impl MountainEnvironment {
 	/// Provides mapped edits for `CodeBlocks` in the document at

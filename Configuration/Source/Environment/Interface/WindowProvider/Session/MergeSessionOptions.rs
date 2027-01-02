@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WindowProvider::Session::MergeSessionOptions: fn
+//! # LibraryMountain::Environment::Interface::WindowProvider::Session::MergeSessionOptions: merges option fields into a session snapshot, mirroring camelCase aliases
 
 /// Merges option fields into a session snapshot, mirroring camelCase aliases.
 pub(crate) fn Fn(

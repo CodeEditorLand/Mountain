@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Runtime::ImplProvider_TerminalProviderTrait: leaf
+//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Runtime::ImplProvider_TerminalProviderTrait: `EnvironmentRequires<dyn Terminal::Provider::TerminalProviderTrait>` for `MountainEnvironment`
 
 impl_provider!(Terminal::Provider::TerminalProviderTrait);
 

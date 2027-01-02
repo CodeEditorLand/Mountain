@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Lifecycle::MirrorCustomEditorDocument: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Lifecycle::MirrorCustomEditorDocument: mirrors one document state into `ApplicationState`
 
 impl MountainEnvironment {
 	/// Mirrors one document state into `ApplicationState`.

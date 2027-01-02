@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileWatcherProvider::State::Filters::WatchFilter::Ignores: leaf
+//! # LibraryMountain::Environment::Workspace::FileWatcherProvider::State::Filters::WatchFilter::Ignores: whether `Kind` is suppressed by this registration's ignore flags
 
 impl WatchFilter {
 	/// Whether `Kind` is suppressed by this registration's ignore flags.

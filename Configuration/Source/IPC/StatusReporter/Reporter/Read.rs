@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::StatusReporter::Reporter::Read: read
+//! # LibraryMountain::IPC::StatusReporter::Reporter::Read: read accessors for health, history, performance and registry state
 
 pub mod Health;
 

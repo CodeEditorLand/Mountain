@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::Terminal::Profiles::ResolveDefaultProfile: leaf
+//! # LibraryMountain::Environment::Runtime::Terminal::Profiles::ResolveDefaultProfile: resolves the default profile from legacy shell settings, the configured default profile name and platform defaults
 //!
 //! Thin adapter over `Common::Terminal::Resolve::ResolveDefaultProfile`: the
 //! one resolution owner in Common owns legacy-shell, configured-profile,

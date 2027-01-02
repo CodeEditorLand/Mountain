@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Output::TerminalOutputBuffer: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Output::TerminalOutputBuffer: default mode only: returns the initialised replay-buffer map
 
 /// Default mode only: returns the initialised replay-buffer map. With
 /// `ReactorTerminal` enabled this module is not compiled; replay buffers are

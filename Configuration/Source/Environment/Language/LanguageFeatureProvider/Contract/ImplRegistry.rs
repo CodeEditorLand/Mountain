@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Contract::ImplRegistry: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Contract::ImplRegistry: registers a language provider and returns its handle
 
 #[async_trait]
 impl Registry::ContractRegistryTrait for MountainEnvironment {

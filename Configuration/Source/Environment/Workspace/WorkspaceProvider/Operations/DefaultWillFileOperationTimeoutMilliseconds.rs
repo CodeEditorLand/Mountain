@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Operations::DefaultWillFileOperationTimeoutMilliseconds: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Operations::DefaultWillFileOperationTimeoutMilliseconds: default participant timeout when `files.participants.timeout` is unset or not a positive number (matches the VS Code default)
 
 /// Default participant timeout when `files.participants.timeout` is unset or
 /// not a positive number (matches the VS Code default).

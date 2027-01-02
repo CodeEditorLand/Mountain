@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::StorageProvider::Constants::Envelope::CompressedEnvelopeField: leaf
+//! # LibraryMountain::Environment::Transport::StorageProvider::Constants::Envelope::CompressedEnvelopeField: field name of the compressed-value envelope
 
 /// Field name of the compressed-value envelope.
 pub(crate) const Const: &str = "$land.compressed";

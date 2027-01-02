@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::State::OpenState: fn
+//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::State::OpenState: opens the state record
 
 /// Opens the state record.
 pub fn Fn() -> Result<Hosted::Persistence::Store::Store, String> {

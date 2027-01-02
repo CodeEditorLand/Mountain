@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::Terminal::Discovery::ShellName: leaf
+//! # LibraryMountain::Environment::Runtime::Terminal::Discovery::ShellName: returns the normalized shell binary name for `ShellPath`: the file name without a trailing `.exe` and ASCII-lowercased
 //!
 //! Thin adapter over `Common::Terminal::Resolve::ShellName`: the one shell-name
 //! normalization owner.

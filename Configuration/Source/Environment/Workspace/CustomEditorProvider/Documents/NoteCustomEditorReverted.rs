@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Documents::NoteCustomEditorReverted: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Documents::NoteCustomEditorReverted: records a revert and resets the edit cursor to the save point
 
 /// Records a revert and resets the edit cursor to the save point.
 pub fn Fn(

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::Terminal::Discovery::ResolveNamedShell: leaf
+//! # LibraryMountain::Environment::Runtime::Terminal::Discovery::ResolveNamedShell: resolves a profile name to its executable
 //!
 //! Thin adapter over `Common::Terminal::Resolve::ResolveNamedShell`: the shell
 //! table owns aliases and candidate order.

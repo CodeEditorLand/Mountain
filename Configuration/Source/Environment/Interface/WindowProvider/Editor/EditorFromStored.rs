@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WindowProvider::Editor::EditorFromStored: fn
+//! # LibraryMountain::Environment::Interface::WindowProvider::Editor::EditorFromStored: builds a `TextEditor` DTO from a stored editor record, or `None` when the record carries no usable URI
 
 /// Builds a `TextEditor` DTO from a stored editor record, or `None` when the
 /// record carries no usable URI.

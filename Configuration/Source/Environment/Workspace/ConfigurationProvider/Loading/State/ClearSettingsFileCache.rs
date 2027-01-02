@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::State::ClearSettingsFileCache: leaf
+//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::State::ClearSettingsFileCache: drops every cached `settings.json` parse
 
 /// Drops every cached `settings.json` parse. Caller: `UpdateValue` after
 /// writing settings.

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Bridge::Read::ReadDirectory: fn
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Bridge::Read::ReadDirectory: lists the directory `Resource` as `(Name, FileTypeBits)` pairs
 
 /// Lists the directory `Resource` as `(Name, FileTypeBits)` pairs.
 pub async fn Fn(

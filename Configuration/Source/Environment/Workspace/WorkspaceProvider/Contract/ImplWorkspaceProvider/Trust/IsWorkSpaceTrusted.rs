@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Trust::IsWorkSpaceTrusted: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Trust::IsWorkSpaceTrusted: checks if the current workspace is trusted
 
 /// Checks if the current workspace is trusted.
 ///

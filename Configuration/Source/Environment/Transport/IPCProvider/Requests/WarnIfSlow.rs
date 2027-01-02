@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::IPCProvider::Requests::WarnIfSlow: leaf
+//! # LibraryMountain::Environment::Transport::IPCProvider::Requests::WarnIfSlow: logs a slow-request warning when `ElapsedMilliseconds` is at least 250
 
 /// Logs a slow-request warning when `ElapsedMilliseconds` is at least 250.
 pub(crate) fn Fn(

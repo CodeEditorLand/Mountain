@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Documents::Decode: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Documents::Decode: decodes `Content` bytes into text using the requested encoding
 
 /// Decodes `Content` bytes into text using the requested encoding.
 pub(crate) async fn Fn(

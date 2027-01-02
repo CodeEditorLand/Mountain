@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::StorageProvider::Debouncer::CountingWriter: leaf
+//! # LibraryMountain::Environment::Transport::StorageProvider::Debouncer::CountingWriter: counts the bytes `serde_json` writes without allocating a string, for the per-value size check on storage writes
 
 /// Counts the bytes `serde_json` writes without allocating a string, for the
 /// per-value size check on storage writes.

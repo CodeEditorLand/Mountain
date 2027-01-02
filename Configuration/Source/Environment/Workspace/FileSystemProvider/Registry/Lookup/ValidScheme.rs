@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Lookup::ValidScheme: leaf
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Lookup::ValidScheme: returns whether `Scheme` has valid URI-scheme syntax; delegates to `Common::URI::Scheme::Validate::SchemeSyntax`
 
 /// Returns whether `Scheme` has valid URI-scheme syntax; delegates to
 /// `Common::URI::Scheme::Validate::SchemeSyntax`.

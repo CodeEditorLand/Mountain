@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Registration::ServiceProviders::RegisterCanonicalURIProvider: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Registration::ServiceProviders::RegisterCanonicalURIProvider: registers a canonical-URI provider for `Scheme`
 
 /// Registers a canonical-URI provider for `Scheme`.
 pub(crate) async fn Fn(

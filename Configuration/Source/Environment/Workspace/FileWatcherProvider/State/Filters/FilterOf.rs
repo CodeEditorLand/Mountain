@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileWatcherProvider::State::Filters::FilterOf: leaf
+//! # LibraryMountain::Environment::Workspace::FileWatcherProvider::State::Filters::FilterOf: reads the filter entry for a handle (default: honor every kind)
 
 /// Reads the filter entry for a handle (default: honor every kind).
 pub(crate) fn Fn(State: &Arc<WatcherState>, Handle: &str) -> WatchFilter {

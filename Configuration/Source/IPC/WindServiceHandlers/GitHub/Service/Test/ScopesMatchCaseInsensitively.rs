@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::GitHub::Service::Test::ScopesMatchCaseInsensitively: scopes match case insensitively
+//! # LibraryMountain::IPC::WindServiceHandlers::GitHub::Service::Test::ScopesMatchCaseInsensitively: scopes match case-insensitively
 
 #[test]
 fn Scopes_Match_Case_Insensitively() {

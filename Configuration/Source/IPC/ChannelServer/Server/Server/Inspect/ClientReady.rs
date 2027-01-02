@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::ChannelServer::Server::ServerServer::Server::Inspect::ClientReady: whether the renderer's `ChannelServer` sent its `Initialize`
+//! # LibraryMountain::IPC::ChannelServer::Server::Server::Inspect::ClientReady: whether the renderer's `ChannelServer` sent its `Initialize`
 
 impl ServerServer {
 	/// Whether the renderer's `ChannelServer` sent its `Initialize`.

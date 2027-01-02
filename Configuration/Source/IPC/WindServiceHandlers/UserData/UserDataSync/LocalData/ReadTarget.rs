@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::LocalData::ReadTarget: fn
+//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::LocalData::ReadTarget: reads a JSON document at the URI path
 
 /// Reads a JSON document at the URI path.
 pub fn Fn(Uri: &str) -> Result<Value, String> {

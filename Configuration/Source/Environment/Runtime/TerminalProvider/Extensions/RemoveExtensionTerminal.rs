@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Extensions::RemoveExtensionTerminal: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Extensions::RemoveExtensionTerminal: removes an extension terminal from the registry; returns whether it existed
 
 /// Removes an extension terminal from the registry; returns whether it existed.
 pub(crate) fn Fn(TerminalID: u64) -> bool {

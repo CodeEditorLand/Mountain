@@ -1,3 +1,6 @@
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Contract::ImplTerminalProvider::Test::SetEnvironmentVariableCollapsesCaseVariantsOnWindows: setting an environment variable collapses case variants on Windows
+
+/// On Windows setting `Path` then `PATH` leaves one entry with the latest value; other platforms keep both.
 #[test]
 fn SetEnvironmentVariableCollapsesCaseVariantsOnWindows() {
 	let mut Environment = bbtree::unsync::BBTreeMap::new();

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::StorageProvider::Debouncer::ImplWrite: leaf
+//! # LibraryMountain::Environment::Transport::StorageProvider::Debouncer::ImplWrite: `Write` for `CountingWriter`
 
 impl std::io::Write for CountingWriter {
 	fn write(&mut self, Buffer: &[u8]) -> std::io::Result<usize> {

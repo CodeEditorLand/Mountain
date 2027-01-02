@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::TauriIPCServer::Connection: connection
+//! # LibraryMountain::IPC::TauriIPCServer::Connection: IPC connection pool, handle tracking and health checks
 
 pub mod ConnectionPool;
 

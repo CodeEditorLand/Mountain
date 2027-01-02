@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::AuthenticationProvider::Invalid: fn
+//! # LibraryMountain::Environment::Language::AuthenticationProvider::Invalid: builds an `InvalidArgument` error
 
 /// Builds an `InvalidArgument` error.
 pub(crate) fn Fn(

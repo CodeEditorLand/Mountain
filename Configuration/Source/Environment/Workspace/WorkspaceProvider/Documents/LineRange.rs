@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Documents::LineRange: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Documents::LineRange: builds a zero-based line range DTO (`[Start, End)` lines)
 
 /// Builds a zero-based line range DTO (`[Start, End)` lines).
 pub(crate) fn Fn(Start: usize, End: usize) -> Value {

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::UpdateValue::UpdateMemoryConfiguration: fn
+//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::UpdateValue::UpdateMemoryConfiguration: applies a `Memory` target update and releases the state lock before the async caller re-merges configuration
 
 /// Applies a `Memory` target update and releases the state lock before the
 /// async caller re-merges configuration.

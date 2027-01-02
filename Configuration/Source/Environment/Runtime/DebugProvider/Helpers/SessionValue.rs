@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::DebugProvider::Helpers::SessionValue: leaf
+//! # LibraryMountain::Environment::Runtime::DebugProvider::Helpers::SessionValue: builds the session DTO returned by `GetDebugSessions` and `GetActiveDebugSession` from the tracked session entry and MainThread metadata
 
 /// Builds the session DTO returned by `GetDebugSessions` and
 /// `GetActiveDebugSession` from the tracked session entry and the MainThread

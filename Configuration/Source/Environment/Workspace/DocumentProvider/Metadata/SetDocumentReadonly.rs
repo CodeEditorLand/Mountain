@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::DocumentProvider::Metadata::SetDocumentReadonly: fn
+//! # LibraryMountain::Environment::Workspace::DocumentProvider::Metadata::SetDocumentReadonly: updates the read-only flag of the open document at `URI` and notifies Cocoon via `$acceptReadonlyStateChanged`
 
 /// Updates the read-only flag of the open document at `URI` and notifies
 /// Cocoon via `$acceptReadonlyStateChanged`.

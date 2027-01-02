@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TestProvider::Helpers::TestRunStatusNumber: leaf
+//! # LibraryMountain::Environment::Runtime::TestProvider::Helpers::TestRunStatusNumber: maps a provider run status to the extHost `TestResultState` number
 
 /// Maps a provider run status to the extHost `TestResultState` number.
 pub(crate) fn Fn(

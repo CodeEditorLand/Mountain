@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Contract::ImplTerminalProvider::Registration::RegisterTerminalLinkProvider: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Contract::ImplTerminalProvider::Registration::RegisterTerminalLinkProvider: registers a terminal link provider under `ProviderHandle` in the shared provider registry (`ProviderType::TerminalLink`)
 
 /// Registers a terminal link provider under `ProviderHandle` in the
 /// shared provider registry (`ProviderType::TerminalLink`).

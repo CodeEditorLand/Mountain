@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::DocumentProvider::OpenDocument: open document
+//! # LibraryMountain::Environment::Workspace::DocumentProvider::OpenDocument: opens a document, focusing the tab when it is already open
 //!
 //! ## Contract
 //!

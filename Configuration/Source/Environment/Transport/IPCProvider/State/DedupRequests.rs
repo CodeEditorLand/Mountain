@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::IPCProvider::State::DedupRequests: leaf
+//! # LibraryMountain::Environment::Transport::IPCProvider::State::DedupRequests: process-wide in-flight deduplication table
 
 /// Process-wide in-flight deduplication table.
 pub(crate) static Const: OnceLock<Mutex<BBTreeMap<String, DedupEntry>>> =

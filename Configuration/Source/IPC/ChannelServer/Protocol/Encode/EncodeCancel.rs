@@ -12,7 +12,6 @@ pub fn Fn(Type: i64, ID: i64) -> Vec<u8> {
 }
 
 use crate::IPC::ChannelServer::{
-	Protocol::Shape::ResponseType,
 	VQL,
 	VQL::Model::Value::ModelValueEnum as Value,
 };

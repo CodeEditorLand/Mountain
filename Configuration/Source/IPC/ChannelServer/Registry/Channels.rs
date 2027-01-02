@@ -85,13 +85,3 @@ pub const Const: [(&str, &str); 79] = [
 	("webview", "webview"),
 	("workspaces", "workspaces"),
 ];
-
-use serde_json::Value;
-
-use crate::{
-	IPC::ChannelServer::StorageChannel,
-	Transport::RendererAdapter::{
-		Contract::RendererTransport::ContractRendererTransport as RendererTransport,
-		Operations::DispatchRendererMethod,
-	},
-};

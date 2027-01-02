@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Contract::ImplTerminalProvider::IsStockTerminalOwner: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Contract::ImplTerminalProvider::IsStockTerminalOwner: whether the stock renderer's `MainThreadTerminalService` owns terminal lifecycle and shell-integration notifications
 
 /// Whether the stock renderer's `MainThreadTerminalService` owns terminal
 /// lifecycle and shell-integration notifications.

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Trust::ApplyWorkspaceTrustBridge: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Trust::ApplyWorkspaceTrustBridge: hydrates a trust decision from the stock renderer's `content.trust.model.key` bridge, or Mountain's own `workspace.trust.<id>` key
 
 /// Hydrates a trust decision the stock renderer persisted in
 /// `content.trust.model.key` (or, when it holds none, Mountain's own

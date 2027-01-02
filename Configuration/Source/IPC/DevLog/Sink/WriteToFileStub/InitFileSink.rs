@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::DevLog::Sink::WriteToFile (stub)::InitFileSink: return the shared empty writer slot; never touches the filesystem
+//! # LibraryMountain::IPC::DevLog::Sink::WriteToFileStub::InitFileSink: return the shared empty writer slot; never touches the filesystem
 
 /// Return the shared empty writer slot; never touches the filesystem.
 pub(in crate::IPC::DevLog) fn Fn() -> &'static Mutex<Option<BufWriter<File>>> {

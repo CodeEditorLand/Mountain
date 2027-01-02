@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::SecretProvider::ForgetSecretKey: fn
+//! # LibraryMountain::Environment::Language::SecretProvider::ForgetSecretKey: removes `Key` from the session key registry for `ExtensionIdentifier`
 
 /// Removes `Key` from the session key registry for `ExtensionIdentifier`.
 pub(crate) fn Fn(

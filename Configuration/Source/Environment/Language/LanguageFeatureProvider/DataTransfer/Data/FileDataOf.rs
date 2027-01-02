@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::DataTransfer::Data::FileDataOf: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::DataTransfer::Data::FileDataOf: reads the file descriptor of one data-transfer item
 
 /// Reads the file descriptor of one data-transfer item.
 pub(crate) fn Fn(Item: &Value) -> Option<(String, Vec<u8>)> {

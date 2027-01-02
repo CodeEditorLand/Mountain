@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Trust::WorkspaceTrustEntryUri: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Trust::WorkspaceTrustEntryUri: the URI text of one `uriTrustInfo` entry: the stock renderer stores `UriComponents`
 
 /// The URI text of one `uriTrustInfo` entry: the stock renderer stores
 /// `UriComponents` `{ scheme, authority, path, query, fragment }` (from

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalEnvironmentCollection::Apply::ParsePayload: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalEnvironmentCollection::Apply::ParsePayload: parses the wire payload `{ extensionId, variable, value }` into `(ExtensionID, Variable, Value)`
 
 /// Parses the wire payload `{ extensionId, variable, value }` into
 /// `(ExtensionID, Variable, Value)`. Missing fields surface as empty strings;

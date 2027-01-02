@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindAdvancedSync::Commands: commands
+//! # LibraryMountain::IPC::WindAdvancedSync::Commands: Tauri commands for advanced Wind synchronization
 
 pub mod MountainAddDocumentForSync;
 

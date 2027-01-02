@@ -27,8 +27,9 @@
 //! ## Limits
 //!
 //! - Heuristics inspect the method string only; they never inspect arguments.
-//! - `IsNotification` is a heuristic: explicit event names and namespaces are
-//!   listed below, and event-like method names are recognized by prefix/suffix.
+//! - `IsNotification` is a heuristic delegated to `IPC::Notification::Fn`, the
+//!   single owner: telemetry namespaces (case-insensitive `telemetry`
+//!   substring), logger events and event-like method prefixes/suffixes.
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.

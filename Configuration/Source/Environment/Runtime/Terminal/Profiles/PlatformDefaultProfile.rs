@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::Terminal::Profiles::PlatformDefaultProfile: leaf
+//! # LibraryMountain::Environment::Runtime::Terminal::Profiles::PlatformDefaultProfile: returns the platform default shell profile
 //!
 //! Thin adapter over `Common::Terminal::Resolve::PlatformDefaultProfile`: the
 //! registry owns the ordered default steps and fallbacks.

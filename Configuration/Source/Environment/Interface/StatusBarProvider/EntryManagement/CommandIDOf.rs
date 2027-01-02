@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::StatusBarProvider::EntryManagement::CommandIDOf: fn
+//! # LibraryMountain::Environment::Interface::StatusBarProvider::EntryManagement::CommandIDOf: reads the command id from a string or `{ id }` command value
 
 /// Reads the command id from a string or `{ id }` command value.
 pub(crate) fn Fn(Command: &Option<Value>) -> Option<String> {

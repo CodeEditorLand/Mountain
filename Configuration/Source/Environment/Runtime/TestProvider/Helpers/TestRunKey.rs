@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TestProvider::Helpers::TestRunKey: leaf
+//! # LibraryMountain::Environment::Runtime::TestProvider::Helpers::TestRunKey: key for a numeric-handle test run (`test-run-<N>`)
 
 /// Key for a numeric-handle test run (`test-run-<N>`).
 pub(crate) fn Fn(RunID: u32) -> String { format!("test-run-{}", RunID) }

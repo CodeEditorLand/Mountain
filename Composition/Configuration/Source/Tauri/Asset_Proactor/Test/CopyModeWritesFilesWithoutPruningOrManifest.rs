@@ -1,4 +1,4 @@
-//! # MountainComposition::Tauri::Asset_Proactor::Test::CopyModeWritesFilesWithoutPruningOrManifest: copy mode writes files without pruning or manifest
+//! # MountainComposition::Tauri::Asset_Proactor::Test::CopyModeWritesFilesWithoutPruningOrManifest: copy mode writes asset files without pruning stale files or writing the manifest
 
 #[tokio::test]
 async fn Fn() {

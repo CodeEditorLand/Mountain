@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Extensions::ExtensionTerminals: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Extensions::ExtensionTerminals: extension-owned pseudoterminals keyed by the host terminal id
 
 /// Extension-owned pseudoterminals keyed by the host terminal id.
 pub(crate) static Const: OnceLock<BBTreeMap<u64, ExtensionTerminal>> =

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Vine::Server::RendererService::Service::RendererService::Dispatch::DispatchNotification: dispatch notification
+//! # LibraryMountain::Vine::Server::RendererService::Service::RendererService::Dispatch::DispatchNotification: runs one validated notification through the shared renderer dispatch seam as a fire-and-forget request
 //!
 //! ## Contract
 //!

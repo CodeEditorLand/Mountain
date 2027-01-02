@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Trust::WatchWorkspaceTrustBridge: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Trust::WatchWorkspaceTrustBridge: watches `sky://storage/changed` for the stock renderer's trust list and mirrors a decision the renderer took itself into `WorkspaceState`
 
 /// Watches `sky://storage/changed` for the stock renderer's trust list and
 /// mirrors a decision the renderer took itself into `WorkspaceState` and

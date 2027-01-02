@@ -1,4 +1,4 @@
-//! # LibraryMountain::ApplicationState::DTO::Extension::ProviderRegistrationDTO::New: New
+//! # LibraryMountain::ApplicationState::DTO::Extension::ProviderRegistrationDTO::New: creates a new provider registration DTO, refusing an overlong `SideCarIdentifier`
 
 impl ExtensionProviderRegistrationDTO {
 	/// Creates a new `Struct` with validation.

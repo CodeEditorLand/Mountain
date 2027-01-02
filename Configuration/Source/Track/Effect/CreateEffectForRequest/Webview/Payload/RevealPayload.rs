@@ -1,4 +1,4 @@
-//! # LibraryMountain::Track::Effect::CreateEffectForRequest::Webview::Payload::RevealPayload: reveal payload
+//! # LibraryMountain::Track::Effect::CreateEffectForRequest::Webview::Payload::RevealPayload: builds the `sky://webview/reveal` payload shared by `$reveal`, `reveal` and `$show`
 
 /// Builds the `sky://webview/reveal` payload shared by `$reveal`, `reveal` and
 /// `$show`.

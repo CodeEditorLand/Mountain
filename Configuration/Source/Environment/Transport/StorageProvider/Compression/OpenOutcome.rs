@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::StorageProvider::Compression::OpenOutcome: leaf
+//! # LibraryMountain::Environment::Transport::StorageProvider::Compression::OpenOutcome: result of opening one stored entry
 
 /// Result of opening one stored entry.
 pub(crate) enum CompressionOpenOutcome {

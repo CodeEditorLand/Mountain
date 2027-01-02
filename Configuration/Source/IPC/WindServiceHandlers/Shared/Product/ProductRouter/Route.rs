@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::Shared::Product::ProductRouter::Route::Fn: Route
+//! # LibraryMountain::IPC::WindServiceHandlers::Shared::Product::ProductRouter::Route::Fn: dispatches one `product:*` command, or `None` when unknown
 
 /// Dispatches one `product:*` command, or `None` when unknown.
 pub(crate) fn Fn(

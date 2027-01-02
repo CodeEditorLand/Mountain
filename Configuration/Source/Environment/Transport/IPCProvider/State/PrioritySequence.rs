@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::IPCProvider::State::PrioritySequence: leaf
+//! # LibraryMountain::Environment::Transport::IPCProvider::State::PrioritySequence: monotonic tie-breaking sequence for priority waiters
 
 /// Monotonic tie-breaking sequence for priority waiters.
 pub(crate) static Const: AtomicU64 = AtomicU64::new(1);

@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::ChannelServer::Protocol::Shape: shape
+//! # LibraryMountain::IPC::ChannelServer::Protocol::Shape: protocol shapes: frames and request/response type tags
 
 pub mod Frame;
 

@@ -1,4 +1,4 @@
-//! # MountainComposition::Tauri::Asset_Proactor::Test::OptionsNormalizeClampsEveryBound: options normalize clamps every bound
+//! # MountainComposition::Tauri::Asset_Proactor::Test::OptionsNormalizeClampsEveryBound: options normalization clamps every bound to its minimum
 
 #[test]
 fn Fn() {

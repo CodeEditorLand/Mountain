@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Wire::ColorInfo: fn
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Wire::ColorInfo: normalises the `range` field carried by a color-information object
 
 /// Normalises the `range` field carried by a color-information object.
 pub(crate) fn Fn(Value: &Value) -> Value {

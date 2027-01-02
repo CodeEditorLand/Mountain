@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::WriteOperations::CreateFileImpl: fn
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::WriteOperations::CreateFileImpl: creates an empty file at `path` without overwriting an existing file
 
 /// Creates an empty file at `path` without overwriting an existing file.
 ///

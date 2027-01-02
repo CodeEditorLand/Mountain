@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Types::CustomEditorPhase::AsStr: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Types::CustomEditorPhase::AsStr: returns the wire name used in Sky event payloads and state snapshots
 
 impl CustomEditorPhase {
 	/// Returns the wire name used in Sky event payloads and state snapshots.

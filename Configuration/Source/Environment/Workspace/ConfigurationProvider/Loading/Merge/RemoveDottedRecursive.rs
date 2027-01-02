@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Merge::RemoveDottedRecursive: leaf
+//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Merge::RemoveDottedRecursive: recursive worker for `RemoveDottedValue`
 
 /// Recursive worker for `RemoveDottedValue`.
 pub(crate) fn Fn(Tree: &mut Map<String, Value>, Parts: &[&str]) -> bool {

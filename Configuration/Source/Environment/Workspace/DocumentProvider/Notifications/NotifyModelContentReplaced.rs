@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::DocumentProvider::Notifications::NotifyModelContentReplaced: fn
+//! # LibraryMountain::Environment::Workspace::DocumentProvider::Notifications::NotifyModelContentReplaced: notifies Cocoon that a document's full content was replaced (revert)
 
 /// Notifies Cocoon that a document's full content was replaced (revert).
 pub(crate) async fn Fn(

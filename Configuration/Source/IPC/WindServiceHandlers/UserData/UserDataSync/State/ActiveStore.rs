@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::State::ActiveStore: fn
+//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::State::ActiveStore: the store Land product.json advertises, or `None`
 
 /// The store Land product.json advertises, or `None`.
 pub fn Fn() -> Option<StoreConfiguration> {

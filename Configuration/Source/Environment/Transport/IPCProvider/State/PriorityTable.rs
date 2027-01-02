@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::IPCProvider::State::PriorityTable: leaf
+//! # LibraryMountain::Environment::Transport::IPCProvider::State::PriorityTable: returns the priority-state table, initialising it on first use
 
 /// Returns the priority-state table, initialising it on first use.
 pub(crate) fn Fn() -> &'static Mutex<BBTreeMap<String, PriorityState>> {

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::KeybindingProvider::State::DynamicKeybindingsFile: leaf
+//! # LibraryMountain::Environment::Language::KeybindingProvider::State::DynamicKeybindingsFile: file holding user-level dynamic keybindings (`keybinding:add`) across restarts, beside the user `keybindings.json` in the app config dir
 
 /// File holding user-level dynamic keybindings (`keybinding:add`) across
 /// restarts, beside the user `keybindings.json` in the app config dir.

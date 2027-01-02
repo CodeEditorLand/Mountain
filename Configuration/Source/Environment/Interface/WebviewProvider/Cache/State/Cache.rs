@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WebviewProvider::Cache::State::Cache: leaf
+//! # LibraryMountain::Environment::Interface::WebviewProvider::Cache::State::Cache: returns the process-wide cache map
 
 /// Returns the process-wide cache map.
 pub(crate) fn Fn() -> &'static Mutex<BBTreeMap<String, Entry>> {

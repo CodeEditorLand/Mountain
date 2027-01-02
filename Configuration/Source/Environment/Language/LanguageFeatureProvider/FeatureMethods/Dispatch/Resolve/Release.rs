@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Resolve::Release: fn
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Resolve::Release: validates the registration, releases the session and sends one `$release*` notification to the extension host
 
 /// Validates the registration, releases the session and sends one `$release*`
 /// notification to the extension host.

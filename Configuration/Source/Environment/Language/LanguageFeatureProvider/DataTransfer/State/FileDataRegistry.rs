@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::DataTransfer::State::FileDataRegistry: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::DataTransfer::State::FileDataRegistry: the process-local paste/drop file-data cache
 
 /// The process-local paste/drop file-data cache.
 pub(crate) static Const: LazyLock<

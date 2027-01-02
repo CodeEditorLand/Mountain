@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::StorageProvider::Sync::SyncKeyRegistry: leaf
+//! # LibraryMountain::Environment::Transport::StorageProvider::Sync::SyncKeyRegistry: process-wide registry of extension-declared sync keys, keyed by `scope\u{1f}extensionId`
 
 /// Process-wide registry of extension-declared sync keys, keyed by
 /// `scope\u{1f}extensionId`. One generation-fenced session scope:

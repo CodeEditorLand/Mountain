@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::EnvironmentProvider::Identity::NormalizeLanguage: fn
+//! # LibraryMountain::Environment::Core::EnvironmentProvider::Identity::NormalizeLanguage: normalizes one locale identifier to the VS Code language-pack spelling used by `ExtHostInitData.environment.appLanguage`
 
 /// Normalizes one locale identifier to the VS Code language-pack spelling used
 /// by `ExtHostInitData.environment.appLanguage`. Delegates to the shared

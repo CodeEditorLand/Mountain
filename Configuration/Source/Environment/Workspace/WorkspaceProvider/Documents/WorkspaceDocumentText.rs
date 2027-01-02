@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Documents::WorkspaceDocumentText: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Documents::WorkspaceDocumentText: reads the text of `URI` from the open-document mirror, falling back to reading a `file:` URI from disk
 
 /// Reads the text of `URI` from the open-document mirror, falling back to
 /// reading a `file:` URI from disk.

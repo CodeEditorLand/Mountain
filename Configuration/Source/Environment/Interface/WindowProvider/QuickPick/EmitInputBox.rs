@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WindowProvider::QuickPick::EmitInputBox: fn
+//! # LibraryMountain::Environment::Interface::WindowProvider::QuickPick::EmitInputBox: emits the live input-box session payload on `sky://input-box/show`
 
 /// Emits the live input-box session payload on `sky://input-box/show`.
 pub(crate) fn Fn(

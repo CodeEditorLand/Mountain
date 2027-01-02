@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::StatusBarProvider::EntryManagement::DisposeStatusBarEntryImpl: fn
+//! # LibraryMountain::Environment::Interface::StatusBarProvider::EntryManagement::DisposeStatusBarEntryImpl: removes a status bar entry and emits `StatusBarDisposeEntry` through `IPC::SkyEmit::LogSkyEmit` (main-targeted, logged and accounted)
 
 /// Removes a status bar entry and emits `StatusBarDisposeEntry` through
 /// `IPC::SkyEmit::LogSkyEmit` (main-targeted, logged and accounted).

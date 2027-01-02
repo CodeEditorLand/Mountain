@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::InvokeProvider::Dispatch::ResolveMethod: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::InvokeProvider::Dispatch::ResolveMethod: resolves the single vanilla provider method for a registration kind
 
 /// Resolves the single vanilla provider method for a registration kind.
 ///

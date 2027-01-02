@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Profiles::Default::OpenedPayloadOf: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Profiles::Default::OpenedPayloadOf: builds the `$acceptTerminalOpened` payload from creation options
 
 /// Builds the `$acceptTerminalOpened` payload from creation options.
 pub(crate) fn Fn(

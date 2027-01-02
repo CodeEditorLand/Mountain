@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TestProvider::Methods::Test::SerializeTestRun: leaf
+//! # LibraryMountain::Environment::Runtime::TestProvider::Methods::Test::SerializeTestRun: builds the vanilla `ISerializedTestResults` shape from the stored run record and test-item registry
 
 impl MountainEnvironment {
 	/// Builds the vanilla `ISerializedTestResults` shape from the real stored

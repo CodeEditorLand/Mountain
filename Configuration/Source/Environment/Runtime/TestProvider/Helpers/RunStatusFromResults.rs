@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TestProvider::Helpers::RunStatusFromResults: leaf
+//! # LibraryMountain::Environment::Runtime::TestProvider::Helpers::RunStatusFromResults: derives a run status from its per-test results map
 
 /// Derives a run status from its per-test results map. Shared with
 /// `MainThreadTesting`, which used to carry an identical copy.

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WebviewProvider::Runtime::IsValidProtocolScheme: fn
+//! # LibraryMountain::Environment::Interface::WebviewProvider::Runtime::IsValidProtocolScheme: returns whether `Scheme` is a valid, non-reserved custom protocol scheme; delegates to `Common::URI::Scheme::Webview::IsValidCustomProtocol`
 
 /// Returns whether `Scheme` is a valid, non-reserved custom protocol scheme;
 /// delegates to `Common::URI::Scheme::Webview::IsValidCustomProtocol`.

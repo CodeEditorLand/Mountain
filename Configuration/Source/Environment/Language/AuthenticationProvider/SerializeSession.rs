@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::AuthenticationProvider::SerializeSession: fn
+//! # LibraryMountain::Environment::Language::AuthenticationProvider::SerializeSession: serializes one session DTO for storage or return
 
 /// Serializes one session DTO for storage or return.
 pub(crate) fn Fn(

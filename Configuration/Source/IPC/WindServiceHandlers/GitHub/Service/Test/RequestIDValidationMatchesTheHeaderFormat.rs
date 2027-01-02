@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::GitHub::Service::Test::RequestIDValidationMatchesTheHeaderFormat: request id validation matches the header format
+//! # LibraryMountain::IPC::WindServiceHandlers::GitHub::Service::Test::RequestIDValidationMatchesTheHeaderFormat: request ID validation accepts five colon-separated hex parts of up to 16 characters each
 
 #[test]
 fn Request_ID_Validation_Matches_The_Header_Format() {

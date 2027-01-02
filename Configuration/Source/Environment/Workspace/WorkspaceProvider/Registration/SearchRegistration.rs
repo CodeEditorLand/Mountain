@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Registration::SearchRegistration: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Registration::SearchRegistration: looks up the search-provider registration for `Scheme`, returning the provider handle and owning sidecar
 
 /// Looks up the search-provider registration for `Scheme`, returning the
 /// provider handle and owning sidecar.

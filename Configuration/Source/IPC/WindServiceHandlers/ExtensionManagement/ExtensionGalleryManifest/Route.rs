@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::ExtensionGalleryManifest::Route::Fn: Route
+//! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::ExtensionGalleryManifest::Route::Fn: dispatches one `extensionGalleryManifest:*` command, or `None` when unknown
 
 /// Dispatches one `extensionGalleryManifest:*` command, or `None` when unknown.
 pub fn Fn(Command: &str, Arguments: &[Value]) -> Option<Result<Value, String>> {

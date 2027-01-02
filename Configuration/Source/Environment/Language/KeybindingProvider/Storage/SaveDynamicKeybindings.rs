@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::KeybindingProvider::Storage::SaveDynamicKeybindings: leaf
+//! # LibraryMountain::Environment::Language::KeybindingProvider::Storage::SaveDynamicKeybindings: write the user-level (`Source: None`) dynamic entries to `path` atomically
 //!
 //! Writes the user-level (`Source: None`) dynamic entries as the
 //! `dynamic-keybindings` typed record through the shared

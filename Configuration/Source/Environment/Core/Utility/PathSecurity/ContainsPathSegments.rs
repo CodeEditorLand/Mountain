@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::Utility::PathSecurity::ContainsPathSegments: fn
+//! # LibraryMountain::Environment::Core::Utility::PathSecurity::ContainsPathSegments: true when every element of `segments` appears in order as consecutive path components of `path`
 
 /// True when every element of `segments` appears in order as consecutive
 /// path components of `path`. Used to match Sky / Dependency extension

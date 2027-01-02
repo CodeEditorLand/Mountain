@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::StorageProvider::Validation::OwnerOfKey: leaf
+//! # LibraryMountain::Environment::Transport::StorageProvider::Validation::OwnerOfKey: returns the extension owner of `Key`: the segment before the first `:` or `/`, or `default` when the key has no separator or starts with one
 
 /// Returns the extension owner of `Key`: the segment before the first `:` or
 /// `/`, or `default` when the key has no separator or starts with one.

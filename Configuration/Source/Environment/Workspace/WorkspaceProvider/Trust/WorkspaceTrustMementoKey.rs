@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Trust::WorkspaceTrustMementoKey: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Trust::WorkspaceTrustMementoKey: stock renderer's workspace-trust storage key (`WORKSPACE_TRUST_STORAGE_KEY` in `vs/workbench/services/workspaces/common/workspaceTrust.ts`)
 
 /// Stock renderer's workspace-trust storage key (`WORKSPACE_TRUST_STORAGE_KEY`
 /// in `vs/workbench/services/workspaces/common/workspaceTrust.ts`): the

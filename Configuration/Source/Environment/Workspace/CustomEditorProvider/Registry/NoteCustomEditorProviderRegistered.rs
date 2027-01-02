@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Registry::NoteCustomEditorProviderRegistered: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Registry::NoteCustomEditorProviderRegistered: records provider registration and its options
 
 /// Records provider registration and its options.
 pub fn Fn(ViewType: &str, Options: Value) {

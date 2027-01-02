@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::Shared::URLHandler::Route::Fn: Route
+//! # LibraryMountain::IPC::WindServiceHandlers::Shared::URLHandler::Route::Fn: dispatches one `urlHandler:*` command, or `None` when unknown
 
 /// Dispatches one `urlHandler:*` command, or `None` when unknown.
 pub fn Fn(Command: &str, Arguments: &[Value]) -> Option<Result<Value, String>> {

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WebviewProvider::Runtime::EnsureRuntime: fn
+//! # LibraryMountain::Environment::Interface::WebviewProvider::Runtime::EnsureRuntime: creates the default runtime entry for a newly created panel
 
 /// Creates the default runtime entry for a newly created panel.
 #[cfg(not(feature = "ReactorSurfaceState"))]

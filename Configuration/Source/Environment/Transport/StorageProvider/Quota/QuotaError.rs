@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::StorageProvider::Quota::QuotaError: leaf
+//! # LibraryMountain::Environment::Transport::StorageProvider::Quota::QuotaError: builds the quota error for a refused write
 
 /// Builds the quota error for a refused write.
 pub(crate) fn Fn(

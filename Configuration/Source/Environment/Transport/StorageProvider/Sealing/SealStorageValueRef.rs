@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::StorageProvider::Sealing::SealStorageValueRef: leaf
+//! # LibraryMountain::Environment::Transport::StorageProvider::Sealing::SealStorageValueRef: seals a borrowed value for a sensitive key into a `{ "$land.encrypted": <base64> }` envelope
 
 /// Seals a borrowed value for a sensitive key into a
 /// `{ "$land.encrypted": <base64> }` envelope. Non-sensitive keys and sealing

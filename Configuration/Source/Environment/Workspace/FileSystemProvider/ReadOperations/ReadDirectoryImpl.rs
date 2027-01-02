@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::ReadOperations::ReadDirectoryImpl: fn
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::ReadOperations::ReadDirectoryImpl: lists entries in directory `path` through the typed local file-operation port
 
 /// Lists entries in directory `path` through the typed local file-operation
 /// port.

@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::ChannelServer::Server::ServerServer::Server::Framing: framing
+//! # LibraryMountain::IPC::ChannelServer::Server::Server::Framing: inbound frame handling and outbound event-frame publishing
 
 pub mod Begin;
 

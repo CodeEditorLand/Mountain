@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Workspace::ImplProvider_ExtensionManagementTrait: leaf
+//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Workspace::ImplProvider_ExtensionManagementTrait: `EnvironmentRequires<dyn ExtensionManagement::ContractExtensionManagement>` for `MountainEnvironment`
 
 // Extension Management and Search
 impl_provider!(ExtensionManagement::ContractExtensionManagement);

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::StorageProvider::Constants::Limits::MaximumKeyBytes: leaf
+//! # LibraryMountain::Environment::Transport::StorageProvider::Constants::Limits::MaximumKeyBytes: maximum key length in bytes
 
 /// Maximum key length in bytes.
 pub(crate) const Const: usize = 1024;

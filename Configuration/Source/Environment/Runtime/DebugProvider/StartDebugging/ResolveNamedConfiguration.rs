@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::DebugProvider::StartDebugging::ResolveNamedConfiguration: fn
+//! # LibraryMountain::Environment::Runtime::DebugProvider::StartDebugging::ResolveNamedConfiguration: resolves a configuration given by name against cached provider configurations and `<folder>/.vscode/launch.json`
 
 /// Resolves a configuration given by name against cached provider
 /// configurations and `<folder>/.vscode/launch.json`.

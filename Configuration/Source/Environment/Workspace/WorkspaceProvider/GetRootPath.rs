@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::GetRootPath: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::GetRootPath: returns the single workspace folder's native path, if there is exactly one
 //!
 //! ## Contract
 //!

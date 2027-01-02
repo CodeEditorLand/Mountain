@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Extensions::HostIDForExtHostTerminal: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Extensions::HostIDForExtHostTerminal: returns the host terminal id already owned by `ExtHostTerminalID`
 
 /// Returns the host terminal id already owned by `ExtHostTerminalID`.
 pub(crate) fn Fn(ExtHostTerminalID: &str) -> Option<u64> {

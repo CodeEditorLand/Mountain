@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::IPCProvider::Requests::SendRequestDeduplicated: leaf
+//! # LibraryMountain::Environment::Transport::IPCProvider::Requests::SendRequestDeduplicated: runs one deduplicated request and fans its result out to every waiter
 
 /// Runs one deduplicated request and fans its result out to every waiter.
 pub(crate) async fn Fn(

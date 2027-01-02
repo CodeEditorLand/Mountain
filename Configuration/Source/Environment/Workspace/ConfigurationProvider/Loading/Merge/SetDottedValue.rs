@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Merge::SetDottedValue: leaf
+//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Merge::SetDottedValue: writes `Value_` at the dotted path `Key` in the nested `Tree`, creating intermediate objects as needed
 
 /// Writes `Value_` at the dotted path `Key` in the nested `Tree`, creating
 /// intermediate objects as needed.

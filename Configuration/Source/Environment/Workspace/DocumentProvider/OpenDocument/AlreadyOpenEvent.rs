@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::DocumentProvider::OpenDocument::AlreadyOpenEvent: fn
+//! # LibraryMountain::Environment::Workspace::DocumentProvider::OpenDocument::AlreadyOpenEvent: the channel and payload for an open request on a document that is already open
 
 /// The channel and payload for an open request on a document that is
 /// already open.

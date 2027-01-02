@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures::Routing::Route::Fn: Route
+//! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::LanguageFeatures::Routing::Route::Fn: routes one language-feature IPC call, refusing only an unknown channel
 
 /// Routes one language-feature IPC call.
 ///

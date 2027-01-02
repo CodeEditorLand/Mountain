@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::Cancellation::State: state
+//! # LibraryMountain::IPC::Cancellation::State: in-flight request table, admission and cancellation targeting state
 
 pub mod Admission;
 

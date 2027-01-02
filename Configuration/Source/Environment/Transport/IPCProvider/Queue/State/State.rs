@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::IPCProvider::Queue::State::State: leaf
+//! # LibraryMountain::Environment::Transport::IPCProvider::Queue::State::State: returns the process-wide per-sidecar queue map
 
 /// Returns the process-wide per-sidecar queue map.
 pub(crate) fn Fn() -> &'static Mutex<BBTreeMap<String, Entry>> {

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::ProviderLookup::Lookup::ProvideRawValue: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::ProviderLookup::Lookup::ProvideRawValue: forwards one provider request and returns the raw sidecar reply
 
 /// Forwards one provider request and returns the raw sidecar reply.
 ///

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Metadata::Legend::CanonicalLegend: fn
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Metadata::Legend::CanonicalLegend: returns the canonical legend as a JSON object
 
 /// Returns the canonical legend as a JSON object.
 pub(crate) fn Fn() -> Value {

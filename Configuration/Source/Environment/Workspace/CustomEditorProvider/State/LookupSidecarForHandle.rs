@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::State::LookupSidecarForHandle: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::State::LookupSidecarForHandle: return the sidecar of the live custom-editor document bound to `Handle`, or `"cocoon-main"` when no document currently holds that handle
 
 /// Return the sidecar of the live custom-editor document bound to `Handle`,
 /// or `"cocoon-main"` when no document currently holds that handle.

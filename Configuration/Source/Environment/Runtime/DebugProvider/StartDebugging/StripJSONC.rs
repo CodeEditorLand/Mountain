@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::DebugProvider::StartDebugging::StripJSONC: fn
+//! # LibraryMountain::Environment::Runtime::DebugProvider::StartDebugging::StripJSONC: strips JSONC `//`/`/* */` comments and trailing commas so `serde_json` can parse `.vscode/launch.json`
 
 /// Strips JSONC `//`/`/* */` comments and trailing commas so `serde_json` can
 /// parse `.vscode/launch.json`.

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TestProvider::Methods::Runs::CalculateRunStatus: leaf
+//! # LibraryMountain::Environment::Runtime::TestProvider::Methods::Runs::CalculateRunStatus: derives a run's final status from its stored per-test results
 
 impl MountainEnvironment {
 	/// Derives a run's final status from its stored per-test results.

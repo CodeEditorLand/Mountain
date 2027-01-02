@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Search::Session::NextSearchSession: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Search::Session::NextSearchSession: monotonic session identifier for one reverse-bridged search-provider invocation
 
 /// Monotonic session identifier for one reverse-bridged search-provider
 /// invocation.

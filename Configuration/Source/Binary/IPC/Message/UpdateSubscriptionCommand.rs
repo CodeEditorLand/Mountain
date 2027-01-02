@@ -1,4 +1,4 @@
-//! # LibraryMountain::Binary::IPC::Message::UpdateSubscriptionCommand: update subscription command
+//! # LibraryMountain::Binary::IPC::Message::UpdateSubscriptionCommand: registers a subscriber for updates on a target
 //!
 //! ## Contract
 //!

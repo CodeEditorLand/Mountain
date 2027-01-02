@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CommandProvider::Helpers::RelayArguments: leaf
+//! # LibraryMountain::Environment::Workspace::CommandProvider::Helpers::RelayArguments: normalizes one command argument into the positional argument array Sky's `ICommandService.executeCommand` expects
 
 /// Normalizes one command argument into the positional argument array Sky's
 /// `ICommandService.executeCommand` expects.

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::InvokeProvider::Dispatch::FallbackMethod: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::InvokeProvider::Dispatch::FallbackMethod: exact `ExtHostLanguageFeaturesShape` method for each single-method provider kind
 
 /// Exact `ExtHostLanguageFeaturesShape` method for each single-method provider
 /// kind, mirroring the generated generated `Provide_Methods` table so the

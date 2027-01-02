@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Search::Session::SearchInvocation: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Search::Session::SearchInvocation: one in-flight non-file search-provider invocation whose streamed batches come from Mountain's `handleFileMatch`/`handleTextMatch` relays
 
 /// One in-flight non-file search-provider invocation whose streamed batches
 /// are collected from Mountain's `handleFileMatch`/`handleTextMatch` relay

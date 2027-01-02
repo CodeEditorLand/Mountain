@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::OutputProvider::ChannelVisibility::Operations::CloseChannel_With: leaf
+//! # LibraryMountain::Environment::Interface::OutputProvider::ChannelVisibility::Operations::CloseChannel_With: marks the named channel hidden, then emits `OutputReveal`
 
 /// Marks the named channel hidden, then emits `OutputReveal`.
 #[cfg(not(feature = "ReactorOutput"))]

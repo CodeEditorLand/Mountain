@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::StorageProvider::Constants::Limits::MaximumExtensionBytes: leaf
+//! # LibraryMountain::Environment::Transport::StorageProvider::Constants::Limits::MaximumExtensionBytes: maximum encoded size owned by one extension inside a scope (8 MB)
 
 /// Maximum encoded size owned by one extension inside a scope (8 MB).
 pub(crate) const Const: usize = 8 * 1024 * 1024;

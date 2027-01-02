@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::Telemetry::TestResults::Route::Fn: Route
+//! # LibraryMountain::IPC::WindServiceHandlers::Telemetry::TestResults::Route::Fn: dispatches one `test:*` command, or `None` when unknown
 
 /// Dispatches one `test:*` command, or `None` when unknown.
 pub fn Fn(Command: &str, Arguments: &[Value]) -> Option<Result<Value, String>> {

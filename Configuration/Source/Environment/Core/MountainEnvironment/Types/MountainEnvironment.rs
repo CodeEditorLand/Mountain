@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::MountainEnvironment::Types::MountainEnvironment: leaf
+//! # LibraryMountain::Environment::Core::MountainEnvironment::Types::MountainEnvironment: the concrete `Environment` for the Mountain application
 
 /// The concrete `Environment` for the Mountain application.
 ///

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::StorageProvider::Validation::IsSensitiveKey: leaf
+//! # LibraryMountain::Environment::Transport::StorageProvider::Validation::IsSensitiveKey: returns whether `Key` names a sensitive value that must be sealed at rest
 
 /// Returns whether `Key` names a sensitive value that must be sealed at rest.
 pub(crate) fn Fn(Key: &str) -> bool {

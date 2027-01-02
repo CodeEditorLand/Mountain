@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::GitHub::Service::Test::RawContentRequiresAnImmutableCommitPath: raw content requires an immutable commit path
+//! # LibraryMountain::IPC::WindServiceHandlers::GitHub::Service::Test::RawContentRequiresAnImmutableCommitPath: raw content URLs require a full commit SHA path
 
 #[test]
 fn Raw_Content_Requires_An_Immutable_Commit_Path() {

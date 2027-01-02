@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Components::ComponentsFromObject: leaf
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Components::ComponentsFromObject: builds URI components from an already-parsed JSON object
 
 /// Builds URI components from an already-parsed JSON object.
 pub(crate) fn Fn(Map: &serde_json::Map<String, Value>) -> Value {

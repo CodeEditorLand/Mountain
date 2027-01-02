@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::SecretProvider::GetKeyringServiceName: fn
+//! # LibraryMountain::Environment::Language::SecretProvider::GetKeyringServiceName: constructs the service name for the keyring entry
 
 /// Constructs the service name for the keyring entry.
 pub(crate) fn Fn(

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WebviewProvider::Lifecycle::DisposeWebviewPanelImpl: fn
+//! # LibraryMountain::Environment::Interface::WebviewProvider::Lifecycle::DisposeWebviewPanelImpl: disposes a Webview panel and cleans up all associated resources
 
 /// Disposes a Webview panel and cleans up all associated resources. Emits the
 /// `webview.dispose` OTLP span.

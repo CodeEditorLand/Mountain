@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Trust::NotifyWorkspaceTrustTransition: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Trust::NotifyWorkspaceTrustTransition: the extension-host notifications for a trust transition from `WasTrusted` to `Trusted`
 
 /// The extension-host notifications for a trust transition from `WasTrusted` to
 /// `Trusted`: `$onDidGrantWorkspaceTrust` only when trust is granted

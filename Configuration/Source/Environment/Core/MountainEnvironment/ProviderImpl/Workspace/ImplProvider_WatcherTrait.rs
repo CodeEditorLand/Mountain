@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Workspace::ImplProvider_WatcherTrait: leaf
+//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Workspace::ImplProvider_WatcherTrait: `EnvironmentRequires<dyn Watcher::ContractWatcher>` for `MountainEnvironment`
 
 impl_provider!(Watcher::ContractWatcher);
 

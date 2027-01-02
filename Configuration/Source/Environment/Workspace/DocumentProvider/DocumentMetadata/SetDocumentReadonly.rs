@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::DocumentProvider::DocumentMetadata::SetDocumentReadonly: leaf
+//! # LibraryMountain::Environment::Workspace::DocumentProvider::DocumentMetadata::SetDocumentReadonly: updates the read-only flag of the open document at `URI` and notifies Cocoon via `$acceptReadonlyStateChanged`
 
 impl crate::Environment::MountainEnvironment::MountainEnvironment {
 	/// Updates the read-only flag of the open document at `URI` and notifies

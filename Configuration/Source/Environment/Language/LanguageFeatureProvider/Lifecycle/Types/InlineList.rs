@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Lifecycle::Types::InlineList: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Lifecycle::Types::InlineList: one inline-completion list entry
 
 /// One inline-completion list entry.
 #[derive(Clone, Debug)]

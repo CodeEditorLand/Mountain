@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Merge::MergeValues: leaf
+//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Merge::MergeValues: deep-merges `Overlay` into `Base`: objects merge recursively, while arrays and scalars are replaced by the overlay value
 
 /// Deep-merges `Overlay` into `Base`: objects merge recursively, while arrays
 /// and scalars are replaced by the overlay value.

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Helpers::ResolveSchemePair: leaf
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Helpers::ResolveSchemePair: resolves a rename/copy scheme pair: `Ok(None)` for two local paths, `Ok(Some(scheme))` for matching non-`file` schemes, else refusal
 
 /// Resolves a rename/copy scheme pair: `Ok(None)` for two local (`file`) paths,
 /// `Ok(Some(scheme))` for two matching non-`file` schemes, and the

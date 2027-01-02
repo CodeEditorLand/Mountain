@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Interface::ImplProvider_URIHandlerTrait: leaf
+//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Interface::ImplProvider_URIHandlerTrait: `EnvironmentRequires<dyn URIHandler::SurfaceURIHandler>` for `MountainEnvironment`
 
 impl_provider!(URIHandler::SurfaceURIHandler);
 

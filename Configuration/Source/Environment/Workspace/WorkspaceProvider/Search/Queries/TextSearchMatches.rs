@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Search::Queries::TextSearchMatches: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Search::Queries::TextSearchMatches: flattens the streamed `$handleTextMatch` batches into the returned `IFileMatch`-shaped array, normalising each `resource` to a URI string
 
 /// Flattens the streamed `$handleTextMatch` batches into the returned
 /// `IFileMatch`-shaped array, normalising each `resource` to a URI string.

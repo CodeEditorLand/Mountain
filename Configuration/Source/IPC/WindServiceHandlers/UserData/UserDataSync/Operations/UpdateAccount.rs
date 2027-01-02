@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::Operations::UpdateAccount: fn
+//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::Operations::UpdateAccount: `userDataSyncAccount:updateAccount`
 
 /// `userDataSyncAccount:updateAccount`.
 pub fn Fn(

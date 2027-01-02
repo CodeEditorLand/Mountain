@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Tunnels::OpenTunnel: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Tunnels::OpenTunnel: opens a tunnel and records its descriptor in the service registry
 
 /// Opens a tunnel and records its descriptor in the service registry.
 pub(crate) async fn Fn(

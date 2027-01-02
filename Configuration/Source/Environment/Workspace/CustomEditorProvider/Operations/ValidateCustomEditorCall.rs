@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Operations::ValidateCustomEditorCall: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Operations::ValidateCustomEditorCall: validates the common custom-editor reverse-call arguments
 
 /// Validates the common custom-editor reverse-call arguments.
 pub(crate) fn Fn(

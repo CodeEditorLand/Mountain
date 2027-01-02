@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Helpers::LocalPathOfURL: leaf
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Helpers::LocalPathOfURL: maps a `URL` with the `file` scheme to a native path
 
 /// Maps a `URL` with the `file` scheme to a native path.
 pub(crate) fn Fn(URI: &Url) -> Result<PathBuf, Error_Common::ErrorCommon> {

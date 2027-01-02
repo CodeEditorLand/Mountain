@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Methods::CanonicalURIForTrust: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Methods::CanonicalURIForTrust: resolves `URI` through the canonical-URI provider registered for its scheme
 
 impl MountainEnvironment {
 	/// Resolves `URI` through the canonical-URI provider registered for its

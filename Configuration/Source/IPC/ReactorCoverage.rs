@@ -12,9 +12,10 @@
 //!   `crate::EffectClaims` (method -> domain claims), `crate::Generated::RPC`
 //!   (generated RPC method/dispatch/gap rows, behind `Surface_Generated`) and
 //!   `crate::IPC::CommandDescriptor::File` (behind `ReactorCommands`). The only
-//!   explicit tables are the documented semantics in `Shape::IsNotification`,
-//!   `Shape::Claim::Ext_Host_Domains()`, `Shape::ExtHost::TIER_CAPABILITIES`
-//!   and `Rules::Discard`.
+//!   explicit tables are `Shape::Claim::Ext_Host_Domains()`,
+//!   `Shape::ExtHost::TIER_CAPABILITIES` and `Rules::Discard`; notification
+//!   names are classified by the single owner `IPC::Notification::Fn` (via
+//!   `Shape::IsNotification`).
 //! - `Plan::Current::Fn()` MUST build the process-wide plan once from
 //!   `Rules::Build::Fn()` and `Plan::Available::Fn()`.
 //! - `Dispatch::Fallback::Fn(command, arguments, runtime, handle)` MUST

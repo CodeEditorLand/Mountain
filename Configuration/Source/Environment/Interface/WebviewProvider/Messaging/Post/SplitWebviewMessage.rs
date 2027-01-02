@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WebviewProvider::Messaging::Post::SplitWebviewMessage: leaf
+//! # LibraryMountain::Environment::Interface::WebviewProvider::Messaging::Post::SplitWebviewMessage: splits a legacy `{ message, buffers | transfer | arrayBuffers }` wrapper into the inner message and its buffer list
 
 /// Splits a legacy `{ message, buffers | transfer | arrayBuffers }` wrapper
 /// into the inner message and its buffer list so Sky's webview bridge can

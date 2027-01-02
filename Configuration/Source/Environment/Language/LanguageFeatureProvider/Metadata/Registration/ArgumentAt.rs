@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Metadata::Registration::ArgumentAt: fn
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Metadata::Registration::ArgumentAt: reads one positional registration argument
 
 /// Reads one positional registration argument.
 pub(crate) fn Fn(Options: &Value, Index: usize) -> Option<&Value> {

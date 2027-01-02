@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::ChannelServer::VQL::Codec: codec
+//! # LibraryMountain::IPC::ChannelServer::VQL::Codec: VQL varint, value and frame serialization and deserialization
 
 pub mod SerializeInto;
 

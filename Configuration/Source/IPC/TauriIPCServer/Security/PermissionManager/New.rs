@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::TauriIPCServer::Security::PermissionManager::New: new
+//! # LibraryMountain::IPC::TauriIPCServer::Security::PermissionManager::New: create a permission manager with empty permissions, roles and audit log
 
 impl SecurityPermissionManager {
 	pub fn new() -> Self {

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::AuthenticationProvider::RuntimeOf: fn
+//! # LibraryMountain::Environment::Language::AuthenticationProvider::RuntimeOf: returns the managed `ApplicationRunTime`, or `None` when it is absent
 
 /// Returns the managed `ApplicationRunTime`, or `None` when it is absent.
 pub(crate) fn Fn(

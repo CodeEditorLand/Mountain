@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::SourceControl::Debug::route::Fn: route
+//! # LibraryMountain::IPC::WindServiceHandlers::SourceControl::Debug::route::Fn: routes debug commands, returning `Some(result)` for handled commands and `None` otherwise
 
 /// Routes debug commands, returning `Some(result)` for handled commands and
 /// `None` otherwise.

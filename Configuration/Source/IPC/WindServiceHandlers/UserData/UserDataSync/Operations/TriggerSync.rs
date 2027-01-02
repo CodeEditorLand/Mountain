@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::Operations::TriggerSync: fn
+//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::Operations::TriggerSync: `userDataAutoSync:triggerSync`
 
 /// `userDataAutoSync:triggerSync`.
 pub fn Fn(

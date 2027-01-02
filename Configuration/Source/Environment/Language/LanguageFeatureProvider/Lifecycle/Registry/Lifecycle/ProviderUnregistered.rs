@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Lifecycle::Registry::Lifecycle::ProviderUnregistered: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Lifecycle::Registry::Lifecycle::ProviderUnregistered: removes a provider and every session and inline list it owns
 
 /// Removes a provider and every session and inline list it owns.
 pub(crate) fn Fn(Handle: u32) {

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::DocumentProvider::OpenDocument::OpenDocument: fn
+//! # LibraryMountain::Environment::Workspace::DocumentProvider::OpenDocument::OpenDocument: opens a document
 
 /// Opens a document. If the URI scheme is not native (`file`), it attempts to
 /// resolve the content from a registered sidecar provider

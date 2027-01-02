@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::StatusReporter::Command::ComprehensiveStatus: status
+//! # LibraryMountain::IPC::StatusReporter::Command::ComprehensiveStatus: tauri command that assembles a basic, health and performance status report
 //!
 //! ## Contract
 //!

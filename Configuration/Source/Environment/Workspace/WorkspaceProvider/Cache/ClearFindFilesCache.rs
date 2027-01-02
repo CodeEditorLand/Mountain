@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Cache::ClearFindFilesCache: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Cache::ClearFindFilesCache: drop every cached find-files result
 
 /// Drop every cached find-files result. Callers: workspace folder
 /// add/remove (`UpdateWorkSpaceFolders`), file system watcher events

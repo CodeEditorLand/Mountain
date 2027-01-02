@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Contract::ImplTerminalProvider::CommandLine::HasCommandArguments: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Contract::ImplTerminalProvider::CommandLine::HasCommandArguments: whether shell arguments already select a one-shot command that appending shell-integration switches would corrupt
 
 /// Whether shell arguments already select a one-shot command (so appending
 /// shell-integration switches such as PowerShell's `-NoExit -Command ...` or

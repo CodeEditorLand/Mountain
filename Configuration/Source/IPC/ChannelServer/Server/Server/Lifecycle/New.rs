@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::ChannelServer::Server::ServerServer::Server::Lifecycle::New: creates a fresh connection state
+//! # LibraryMountain::IPC::ChannelServer::Server::Server::Lifecycle::New: creates a fresh connection state
 
 impl ServerServer {
 	/// Creates a fresh connection state.

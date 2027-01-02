@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::CommentsProvider::Emit::EmitCommentsChanged: fn
+//! # LibraryMountain::Environment::Language::CommentsProvider::Emit::EmitCommentsChanged: emits one `sky://comments/threads-changed` snapshot so Sky can mirror comment state instead of leaving it Mountain-only
 
 /// Emits one `sky://comments/threads-changed` snapshot so Sky can mirror
 /// comment state instead of leaving it Mountain-only. Shared with

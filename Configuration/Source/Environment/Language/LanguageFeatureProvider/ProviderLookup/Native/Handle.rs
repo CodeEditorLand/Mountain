@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::ProviderLookup::Native::Handle: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::ProviderLookup::Native::Handle: dispatches a surface through the manual tile registry, the authored override table, the generated registry and the generic `Relay` tile
 
 /// Dispatches a surface through the manual tile registry, the authored
 /// override table (under `Surface_Override`, selected by `TileSet::First::Fn`),

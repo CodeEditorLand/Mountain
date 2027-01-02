@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::IPCProvider::Requests::MapVineError: leaf
+//! # LibraryMountain::Environment::Transport::IPCProvider::Requests::MapVineError: maps a Vine error into the shared IPC error shape
 
 /// Maps a Vine error into the shared IPC error shape.
 pub(crate) fn Fn(Error: impl std::fmt::Display) -> Error_Common::ErrorCommon {

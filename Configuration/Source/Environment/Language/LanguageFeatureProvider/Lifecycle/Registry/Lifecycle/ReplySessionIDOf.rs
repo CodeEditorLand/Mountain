@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Lifecycle::Registry::Lifecycle::ReplySessionIDOf: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Lifecycle::Registry::Lifecycle::ReplySessionIDOf: extracts the session id carried by a provide reply
 
 /// Extracts the session id carried by a provide reply.
 pub(crate) fn Fn(Kind: Kind, Reply: &Value) -> Option<u64> {

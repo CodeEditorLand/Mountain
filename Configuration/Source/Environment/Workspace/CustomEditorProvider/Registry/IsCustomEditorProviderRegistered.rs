@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Registry::IsCustomEditorProviderRegistered: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Registry::IsCustomEditorProviderRegistered: returns whether `ViewType` has a registered custom editor provider
 
 /// Returns whether `ViewType` has a registered custom editor provider.
 pub fn Fn(ViewType: &str) -> bool {

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::Terminal::Profiles::StringArrayOf: leaf
+//! # LibraryMountain::Environment::Runtime::Terminal::Profiles::StringArrayOf: reads a JSON string array (for example a profile's `args`)
 //!
 //! Thin adapter over `Common::Terminal::Resolve::StringArrayOf`.
 

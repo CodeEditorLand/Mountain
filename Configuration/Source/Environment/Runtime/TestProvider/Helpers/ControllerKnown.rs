@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TestProvider::Helpers::ControllerKnown: leaf
+//! # LibraryMountain::Environment::Runtime::TestProvider::Helpers::ControllerKnown: whether `ControllerID` is registered through either controller registry
 
 /// Whether `ControllerID` is registered through either controller registry.
 pub(crate) fn Fn(

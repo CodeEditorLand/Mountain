@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::SearchProvider::Contract::ImplSearch: leaf
+//! # LibraryMountain::Environment::Workspace::SearchProvider::Contract::ImplSearch: runs a text search over the open workspace folders and returns the engine-emitted page `{ files: FileMatch[], limitHit, messages }`
 
 // `ReactorSearch`: bounded top-K collection, incremental progress and the
 // bounded admission lane live in `ImplSearch/Reactor.rs`; the default

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::IPCProvider::Queue::Drain::Flush: leaf
+//! # LibraryMountain::Environment::Transport::IPCProvider::Queue::Drain::Flush: waits for the sidecar connection, then drains the queue in order
 
 /// Waits for the sidecar connection, then drains the queue in order.
 pub(crate) async fn Fn(SideCarIdentifier: String) {

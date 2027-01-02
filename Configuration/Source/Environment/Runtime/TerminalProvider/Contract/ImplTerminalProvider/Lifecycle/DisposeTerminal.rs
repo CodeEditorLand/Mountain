@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Contract::ImplTerminalProvider::Lifecycle::DisposeTerminal: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Contract::ImplTerminalProvider::Lifecycle::DisposeTerminal: removes the terminal from state and drops its PTY handle
 
 /// Removes the terminal from state and drops its PTY handle.
 ///

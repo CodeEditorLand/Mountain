@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::AuthenticationProvider::ScopesMatch: fn
+//! # LibraryMountain::Environment::Language::AuthenticationProvider::ScopesMatch: reports whether `Session` grants every requested scope
 
 /// Reports whether `Session` grants every requested scope.
 pub(crate) fn Fn(

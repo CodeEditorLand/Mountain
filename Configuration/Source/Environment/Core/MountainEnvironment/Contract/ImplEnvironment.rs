@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::MountainEnvironment::Contract::ImplEnvironment: leaf
+//! # LibraryMountain::Environment::Core::MountainEnvironment::Contract::ImplEnvironment: `RuntimeEnvironment` for `MountainEnvironment`
 
 impl Environment::RuntimeEnvironment for MountainEnvironment {}
 

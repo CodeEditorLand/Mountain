@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WindowProvider::Editor::StoredEditors: fn
+//! # LibraryMountain::Environment::Interface::WindowProvider::Editor::StoredEditors: collects the tracked text editors, marking the one matching `ActiveURI` as active
 
 /// Collects the tracked text editors, marking the one matching `ActiveURI` as
 /// active.

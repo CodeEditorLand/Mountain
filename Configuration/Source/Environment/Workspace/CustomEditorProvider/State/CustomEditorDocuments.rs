@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::State::CustomEditorDocuments: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::State::CustomEditorDocuments: process-global custom-editor document state keyed by `<viewType>|<uri>`
 
 /// Process-global custom-editor document state keyed by `<viewType>|<uri>`.
 pub(crate) static Const: OnceLock<

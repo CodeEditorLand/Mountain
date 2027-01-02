@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Test::DomainFastPath::Ungated_Domain_Families_Stay_Native: ungated domain families stay native
+//! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Test::DomainFastPath::Ungated_Domain_Families_Stay_Native: ungated configuration, environment, workspace, process, window, keybinding, decoration, notification and progress wires stay native
 
 #[test]
 pub fn Fn() {

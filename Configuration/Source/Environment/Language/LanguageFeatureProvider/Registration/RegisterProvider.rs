@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Registration::RegisterProvider: fn
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Registration::RegisterProvider: registers a provider and returns its minted handle
 
 /// Registers a provider and returns its minted handle.
 pub(crate) async fn Fn(

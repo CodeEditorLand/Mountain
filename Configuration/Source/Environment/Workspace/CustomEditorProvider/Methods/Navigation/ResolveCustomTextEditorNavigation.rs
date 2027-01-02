@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Navigation::ResolveCustomTextEditorNavigation: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Navigation::ResolveCustomTextEditorNavigation: resolves a custom text editor's navigation controller through `$resolveCustomTextEditorNavigation`
 
 impl MountainEnvironment {
 	/// Resolves a custom text editor's navigation controller through

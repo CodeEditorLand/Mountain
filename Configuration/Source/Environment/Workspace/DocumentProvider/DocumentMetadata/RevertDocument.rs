@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::DocumentProvider::DocumentMetadata::RevertDocument: leaf
+//! # LibraryMountain::Environment::Workspace::DocumentProvider::DocumentMetadata::RevertDocument: reloads the open `file://` document at `URI` from disk, clears its dirty flag and notifies Cocoon of the full-content change
 
 impl crate::Environment::MountainEnvironment::MountainEnvironment {
 	/// Reloads the open `file://` document at `URI` from disk, clears its dirty

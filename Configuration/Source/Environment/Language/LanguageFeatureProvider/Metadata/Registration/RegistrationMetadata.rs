@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Metadata::Registration::RegistrationMetadata: fn
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Metadata::Registration::RegistrationMetadata: builds the aggregated registration metadata exposed to Sky
 
 /// Builds the aggregated registration metadata exposed to Sky.
 pub(crate) fn Fn(Environment: &MountainEnvironment) -> Value {

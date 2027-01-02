@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindAdvancedSync::Document: document
+//! # LibraryMountain::IPC::WindAdvancedSync::Document: synchronized document, change and sync-status types
 
 pub mod SyncStatus;
 

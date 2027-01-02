@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Status::OnDidChangeSyntaxHighlightingImpl: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Status::OnDidChangeSyntaxHighlightingImpl: subscribes to syntax-highlighting changes
 
 impl MountainEnvironment {
 	/// Subscribes to syntax-highlighting changes.

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Registration::URLFromCanonicalValue: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Registration::URLFromCanonicalValue: reads a canonical-URI reply (URI components, `{ external }`/`{ value }` or a URL string) into a URL
 
 /// Reads a canonical-URI reply (URI components, `{ external }`/`{ value }` or
 /// a URL string) into a URL.

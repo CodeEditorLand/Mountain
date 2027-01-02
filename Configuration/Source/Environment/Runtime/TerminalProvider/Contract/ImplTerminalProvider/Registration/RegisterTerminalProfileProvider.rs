@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Contract::ImplTerminalProvider::Registration::RegisterTerminalProfileProvider: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Contract::ImplTerminalProvider::Registration::RegisterTerminalProfileProvider: registers a terminal profile provider under `ProviderHandle` in the shared provider registry (`ProviderType::TerminalProfile`)
 
 /// Registers a terminal profile provider under `ProviderHandle` in the
 /// shared provider registry (`ProviderType::TerminalProfile`).

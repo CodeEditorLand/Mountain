@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::StorageProvider::Constants::Envelope::ExpiryEnvelopeField: leaf
+//! # LibraryMountain::Environment::Transport::StorageProvider::Constants::Envelope::ExpiryEnvelopeField: field name of the absolute expiry timestamp (unix milliseconds)
 
 /// Field name of the absolute expiry timestamp (unix milliseconds).
 pub(crate) const Const: &str = "$land.expiresAt";

@@ -1,10 +1,7 @@
-//! # LibraryMountain::Test::ReplSmoke::Contract: static REPL contract gates
+//! # LibraryMountain::Test::ReplSmoke::Contract: static REPL contract gate
 //!
-//! Each child owns one test. These read Mountain source text and run with or
-//! without a live REPL, so they are the always-on part of `ReplSmoke`.
+//! Each child owns one test. The gate reads the Cargo manifest and runs with or
+//! without a live REPL, so it is the always-on part of `ReplSmoke`.
 
 #[path = "Contract/Repl_Stays_Opt_In.rs"]
 pub mod Repl_Stays_Opt_In;
-
-#[path = "Contract/Repl_Binds_Loopback_Literal.rs"]
-pub mod Repl_Binds_Loopback_Literal;

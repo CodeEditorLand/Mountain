@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::StatusBarProvider::EntryManagement::SetStatusBarEntryImpl: fn
+//! # LibraryMountain::Environment::Interface::StatusBarProvider::EntryManagement::SetStatusBarEntryImpl: inserts or updates a status bar entry and emits `StatusBarSetEntry` through `IPC::SkyEmit::LogSkyEmit` (main-targeted, logged and accounted)
 
 /// Inserts or updates a status bar entry and emits `StatusBarSetEntry`
 /// through `IPC::SkyEmit::LogSkyEmit` (main-targeted, logged and accounted).

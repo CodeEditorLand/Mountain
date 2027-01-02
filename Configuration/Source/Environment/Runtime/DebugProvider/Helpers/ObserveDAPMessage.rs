@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::DebugProvider::Helpers::ObserveDAPMessage: leaf
+//! # LibraryMountain::Environment::Runtime::DebugProvider::Helpers::ObserveDAPMessage: records the active stack item and debug console lines from one DAP message and forwards non-standard events to Cocoon
 
 /// Records the active stack item and debug console lines from one DAP
 /// message, and forwards non-standard events to Cocoon as

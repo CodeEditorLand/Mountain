@@ -3,9 +3,9 @@
 //! ## Contract
 //!
 //! - `Channels::Const`: sorted `(vanilla channel, Mountain IPC prefix)` table.
-//!   The vanilla `localFilesystem` channel maps to Mountain's `file` prefix,
-//!   the `diagnostics` channel to `diagnostic`; every other channel keeps its
-//!   name.
+//!   Only the vanilla `localFilesystem` channel differs: it maps to Mountain's
+//!   `file` prefix, while every other channel (including `diagnostics`) keeps
+//!   its name.
 //! - `Prefix::Fn(Channel) -> Option<&'static str>`: the Mountain prefix, or
 //!   `None` for an unregistered channel.
 //! - `Method::Fn(Channel, Command) -> Option<String>`: `"{prefix}:{command}"`.

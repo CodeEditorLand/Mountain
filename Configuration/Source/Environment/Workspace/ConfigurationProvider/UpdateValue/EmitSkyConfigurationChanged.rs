@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::UpdateValue::EmitSkyConfigurationChanged: fn
+//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::UpdateValue::EmitSkyConfigurationChanged: emits one `sky://configuration/changed` event for `Key`; failures are logged and swallowed
 
 /// Emits one `sky://configuration/changed` event for `Key`; failures are
 /// logged and swallowed.

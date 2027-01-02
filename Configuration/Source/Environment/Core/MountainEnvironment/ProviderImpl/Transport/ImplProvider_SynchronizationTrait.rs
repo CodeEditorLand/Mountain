@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Transport::ImplProvider_SynchronizationTrait: leaf
+//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Transport::ImplProvider_SynchronizationTrait: `EnvironmentRequires<dyn Synchronization::ProjectSynchronization>` for `MountainEnvironment`
 
 // Synchronization and Terminal
 impl_provider!(Synchronization::ProjectSynchronization);

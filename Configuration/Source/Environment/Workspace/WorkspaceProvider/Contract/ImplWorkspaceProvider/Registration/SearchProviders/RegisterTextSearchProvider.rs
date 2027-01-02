@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Registration::SearchProviders::RegisterTextSearchProvider: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Registration::SearchProviders::RegisterTextSearchProvider: registers a text-search provider for `Scheme`
 
 /// Registers a text-search provider for `Scheme`.
 pub(crate) async fn Fn(

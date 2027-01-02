@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::Operations::RemoteSyncedProfiles: fn
+//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::Operations::RemoteSyncedProfiles: `IUserDataSyncResourceProviderService:getRemoteSyncedProfiles`
 
 /// `IUserDataSyncResourceProviderService:getRemoteSyncedProfiles`.
 pub fn Fn() -> Result<serde_json::Value, String> {

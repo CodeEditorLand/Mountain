@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Folders::ResolveWorkSpaceFolder: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Folders::ResolveWorkSpaceFolder: resolves the typed workspace folder containing `URI`, or `None`
 
 /// Resolves the typed workspace folder containing `URI`, or `None`.
 pub(crate) async fn Fn(

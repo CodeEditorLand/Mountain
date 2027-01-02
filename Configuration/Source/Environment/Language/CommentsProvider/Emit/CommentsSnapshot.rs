@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::CommentsProvider::Emit::CommentsSnapshot: fn
+//! # LibraryMountain::Environment::Language::CommentsProvider::Emit::CommentsSnapshot: builds the full comment-state seed snapshot Sky mirrors on install
 
 /// Builds the full comment-state seed snapshot Sky mirrors on install.
 ///

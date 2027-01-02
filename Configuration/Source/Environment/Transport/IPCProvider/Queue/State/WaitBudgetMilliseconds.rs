@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::IPCProvider::Queue::State::WaitBudgetMilliseconds: leaf
+//! # LibraryMountain::Environment::Transport::IPCProvider::Queue::State::WaitBudgetMilliseconds: budget for the flusher to wait for the sidecar connection
 
 /// Budget for the flusher to wait for the sidecar connection.
 pub(crate) const Const: u64 = 10_000;

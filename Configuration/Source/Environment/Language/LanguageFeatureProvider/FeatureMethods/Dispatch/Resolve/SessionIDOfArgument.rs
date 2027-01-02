@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Resolve::SessionIDOfArgument: fn
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Resolve::SessionIDOfArgument: reads the session id from a resolve/release id argument
 
 /// Reads the session id from a resolve/release id argument.
 pub(crate) fn Fn(Kind: Lifecycle::Kind, Value: &Value) -> Option<u64> {

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::SubscriptionProvider::Registry: fn
+//! # LibraryMountain::Environment::Core::SubscriptionProvider::Registry: returns the initialised subscription map
 
 /// Returns the initialised subscription map.
 pub(crate) fn Fn() -> &'static Mutex<BBTreeMap<String, BBTreeSet<u32>>> {

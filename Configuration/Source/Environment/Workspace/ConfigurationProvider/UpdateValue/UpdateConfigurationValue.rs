@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::UpdateValue::UpdateConfigurationValue: fn
+//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::UpdateValue::UpdateConfigurationValue: updates a configuration value in the appropriate `settings.json` file
 
 /// Updates a configuration value in the appropriate `settings.json` file.
 ///

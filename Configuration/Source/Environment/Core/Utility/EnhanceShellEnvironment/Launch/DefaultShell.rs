@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::Utility::EnhanceShellEnvironment::Launch::DefaultShell: leaf
+//! # LibraryMountain::Environment::Core::Utility::EnhanceShellEnvironment::Launch::DefaultShell: returns the fallback interactive shell when `SHELL` is unset or empty: the first POSIX shell found among `/bin/zsh`, `/bin/bash` and `/bin/sh`
 
 /// Returns the fallback interactive shell when `SHELL` is unset or empty: the
 /// first existing POSIX shell among `/bin/zsh`, `/bin/bash` and `/bin/sh`.

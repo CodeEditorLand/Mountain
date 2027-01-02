@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Workspace::ImplProvider_SearchTrait: leaf
+//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Workspace::ImplProvider_SearchTrait: `EnvironmentRequires<dyn Search::WorkbenchSearch>` for `MountainEnvironment`
 
 impl_provider!(Search::WorkbenchSearch);
 

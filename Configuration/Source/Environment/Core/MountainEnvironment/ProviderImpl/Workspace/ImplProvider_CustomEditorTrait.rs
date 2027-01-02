@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Workspace::ImplProvider_CustomEditorTrait: leaf
+//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Workspace::ImplProvider_CustomEditorTrait: `EnvironmentRequires<dyn CustomEditor::ContractCustomEditor>` for `MountainEnvironment`
 
 // Custom Editor and Debug
 impl_provider!(CustomEditor::ContractCustomEditor);

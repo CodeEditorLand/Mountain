@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::IPCProvider::Queue::State::Capacity: leaf
+//! # LibraryMountain::Environment::Transport::IPCProvider::Queue::State::Capacity: per-sidecar cap on queued notifications
 
 /// Per-sidecar cap on queued notifications.
 pub(crate) const Const: usize = 64;

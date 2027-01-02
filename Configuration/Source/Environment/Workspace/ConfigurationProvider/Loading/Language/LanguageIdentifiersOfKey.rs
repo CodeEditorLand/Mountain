@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Language::LanguageIdentifiersOfKey: leaf
+//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Language::LanguageIdentifiersOfKey: returns the language identifiers named by a `[<a>][<b>]` override block key, in written order
 
 /// Returns the language identifiers named by a `[<a>][<b>]` override block
 /// key, in written order. `[rust]` yields `["rust"]`; `[a][b]` yields

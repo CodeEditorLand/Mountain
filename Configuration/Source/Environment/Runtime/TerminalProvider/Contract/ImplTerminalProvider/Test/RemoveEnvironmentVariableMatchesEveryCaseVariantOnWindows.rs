@@ -1,3 +1,6 @@
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Contract::ImplTerminalProvider::Test::RemoveEnvironmentVariableMatchesEveryCaseVariantOnWindows: removing an environment variable matches every case variant on Windows
+
+/// On Windows removing `path` removes `Path` and `PATH` alike; other platforms match names exactly and remove nothing.
 #[test]
 fn RemoveEnvironmentVariableMatchesEveryCaseVariantOnWindows() {
 	let mut Environment = bbtree::unsync::BBTreeMap::new();

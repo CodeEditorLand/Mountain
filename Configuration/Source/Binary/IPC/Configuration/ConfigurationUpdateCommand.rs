@@ -1,4 +1,4 @@
-//! # LibraryMountain::Binary::IPC::Configuration::ConfigurationUpdateCommand: configuration update command
+//! # LibraryMountain::Binary::IPC::Configuration::ConfigurationUpdateCommand: applies configuration updates from the Wind frontend through the bridge
 //!
 //! ## Contract
 //!

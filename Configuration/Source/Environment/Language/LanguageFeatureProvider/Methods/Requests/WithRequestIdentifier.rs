@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Requests::WithRequestIdentifier: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Requests::WithRequestIdentifier: runs `Future` with `RequestIdentifier` bound as the current provider forward's cancellation key
 
 impl MountainEnvironment {
 	/// Runs `Future` with `RequestIdentifier` bound as the current provider

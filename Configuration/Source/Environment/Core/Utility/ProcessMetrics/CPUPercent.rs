@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::Utility::ProcessMetrics::CPUPercent: fn
+//! # LibraryMountain::Environment::Core::Utility::ProcessMetrics::CPUPercent: average CPU share of the current process as a percentage since it started
 
 /// Average CPU share of the current process as a percentage since it started
 /// (`ps -o %cpu=` on macOS, `/proc/self/stat` ticks over `/proc/uptime` on

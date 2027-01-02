@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Folders::GetWorkSpaceFolders: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Folders::GetWorkSpaceFolders: returns every open workspace folder as a typed `DTO::WorkspaceFolder`
 
 /// Returns every open workspace folder as a typed
 /// `DTO::WorkspaceFolder`.

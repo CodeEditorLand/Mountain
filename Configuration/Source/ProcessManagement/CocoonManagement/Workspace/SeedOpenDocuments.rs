@@ -1,4 +1,4 @@
-//! # LibraryMountain::ProcessManagement::CocoonManagement::Workspace::SeedOpenDocuments: seed open documents
+//! # LibraryMountain::ProcessManagement::CocoonManagement::Workspace::SeedOpenDocuments: seeds Cocoon's open-document state with documents already open in the workbench
 //!
 //! ## Contract
 //!

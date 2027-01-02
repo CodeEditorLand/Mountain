@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Trust::PersistWorkspaceTrust: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Trust::PersistWorkspaceTrust: persists an explicit trust decision for the current workspace
 
 /// Persists an explicit trust decision for the current workspace. Storage
 /// failures are logged and never fail the caller.

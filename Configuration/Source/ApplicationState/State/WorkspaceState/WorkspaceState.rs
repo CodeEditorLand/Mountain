@@ -1,4 +1,4 @@
-//! # LibraryMountain::ApplicationState::State::WorkspaceState::WorkspaceState: workspace state
+//! # LibraryMountain::ApplicationState::State::WorkspaceState::WorkspaceState: workspace state containing all workspace-related fields
 //!
 //! ## Contract
 //!

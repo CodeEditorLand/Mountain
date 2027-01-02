@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Profiles::Launch::SendDefaultProfileChanged: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Profiles::Launch::SendDefaultProfileChanged: re-resolves the default profile after a `terminal.integrated.*` configuration change and announces it when the shell changed
 
 /// Re-resolves the default profile after a `terminal.integrated.*`
 /// configuration change and announces it when the shell changed.

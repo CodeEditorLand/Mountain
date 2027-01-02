@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Documents::MatchImpl: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Documents::MatchImpl: returns the match score of `SelectorDTO` against the document at `URI` with `LanguageID`
 
 impl MountainEnvironment {
 	/// Returns the match score of `SelectorDTO` against the document at `URI`

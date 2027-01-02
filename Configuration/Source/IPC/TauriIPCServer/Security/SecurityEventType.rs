@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::TauriIPCServer::Security::SecurityEventType: security event type
+//! # LibraryMountain::IPC::TauriIPCServer::Security::SecurityEventType: security event kind enum
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum SecuritySecurityEventType {

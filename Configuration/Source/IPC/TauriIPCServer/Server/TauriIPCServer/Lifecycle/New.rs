@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::TauriIPCServer::Server::TauriIPCServer::Lifecycle::New: creates a server with empty registries, default permissions and an empty bounded drop-oldest `Reactor::Ring` outbound queue of
+//! # LibraryMountain::IPC::TauriIPCServer::Server::TauriIPCServer::Lifecycle::New: creates a server with empty registries, default permissions and an empty drop-oldest outbound queue of `MaxQueuedMessages::Const` slots
 
 impl ServerTauriIPCServer {
 	/// Creates a server with empty registries, default permissions and an

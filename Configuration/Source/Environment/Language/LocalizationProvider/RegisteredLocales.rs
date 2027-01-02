@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LocalizationProvider::RegisteredLocales: fn
+//! # LibraryMountain::Environment::Language::LocalizationProvider::RegisteredLocales: collects the locale identifiers known from the bundle registry
 
 /// Collects the locale identifiers known from the bundle registry.
 pub(crate) fn Fn(State: &ServiceState) -> Vec<String> {

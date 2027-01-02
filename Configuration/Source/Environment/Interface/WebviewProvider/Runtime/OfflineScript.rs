@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WebviewProvider::Runtime::OfflineScript: fn
+//! # LibraryMountain::Environment::Interface::WebviewProvider::Runtime::OfflineScript: content-script event evaluated when offline mode changes
 //!
 //! The offline content-script event has two build-time bound variants: the
 //! build script (`Build/Scripts.rs`) binds `__LAND_OFFLINE__` through the

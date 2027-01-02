@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Extensions::ExtHostTerminalOwners: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Extensions::ExtHostTerminalOwners: maps an ext host terminal id to the host terminal id that already owns it
 
 /// Maps an ext host terminal id to the host terminal id that already owns it.
 ///

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Navigation::RevealCustomEditorOutlineSymbol: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Navigation::RevealCustomEditorOutlineSymbol: reveals a custom-editor outline symbol through `$revealCustomEditorOutlineSymbol`
 
 impl MountainEnvironment {
 	/// Reveals a custom-editor outline symbol through

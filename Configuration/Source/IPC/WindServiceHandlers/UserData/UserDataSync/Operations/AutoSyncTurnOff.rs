@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::Operations::AutoSyncTurnOff: fn
+//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::Operations::AutoSyncTurnOff: `userDataAutoSync:turnOff`
 
 /// `userDataAutoSync:turnOff`.
 pub fn Fn(

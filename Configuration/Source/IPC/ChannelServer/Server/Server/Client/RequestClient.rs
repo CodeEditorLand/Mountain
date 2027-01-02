@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::ChannelServer::Server::ServerServer::Server::Client::RequestClient: encodes a server-initiated `Promise` request to a renderer channel
+//! # LibraryMountain::IPC::ChannelServer::Server::Server::Client::RequestClient: encodes a server-initiated `Promise` request to a renderer channel
 
 impl ServerServer {
 	/// Encodes a server-initiated `Promise` request to a renderer channel.

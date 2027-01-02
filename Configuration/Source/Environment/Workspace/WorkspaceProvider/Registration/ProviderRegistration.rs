@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Registration::ProviderRegistration: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Registration::ProviderRegistration: looks up a canonical-URI or edit-session-identity provider registration for `Scheme`, returning the provider handle and owning sidecar
 
 /// Looks up a canonical-URI or edit-session-identity provider registration for
 /// `Scheme`, returning the provider handle and owning sidecar.

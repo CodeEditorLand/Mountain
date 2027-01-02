@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Methods::GetEditSessionIdentifier: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Methods::GetEditSessionIdentifier: sends `ExtHostWorkspace$getEditSessionIdentifier(workspaceFolder, token)` to the identity provider sidecar registered for the folder scheme
 
 impl MountainEnvironment {
 	/// Sends `ExtHostWorkspace$getEditSessionIdentifier(workspaceFolder,

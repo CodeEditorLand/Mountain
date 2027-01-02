@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Lifecycle::Types::Registry: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Lifecycle::Types::Registry: the process-local lifecycle registry
 
 /// The process-local lifecycle registry.
 #[derive(Default)]

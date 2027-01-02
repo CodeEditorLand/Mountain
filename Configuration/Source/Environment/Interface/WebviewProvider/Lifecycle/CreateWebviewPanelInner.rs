@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WebviewProvider::Lifecycle::CreateWebviewPanelInner: fn
+//! # LibraryMountain::Environment::Interface::WebviewProvider::Lifecycle::CreateWebviewPanelInner: creates the webview window, stores its state, installs the listener and emits `WebviewCreated`
 
 /// Creates the webview window, stores its state, installs the listener and
 /// emits `WebviewCreated`.

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Folders::GetWorkSpaceName: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Folders::GetWorkSpaceName: gets the name of the current workspace
 
 /// Gets the name of the current workspace.
 ///

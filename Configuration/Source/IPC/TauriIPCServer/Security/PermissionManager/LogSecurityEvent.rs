@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::TauriIPCServer::Security::PermissionManager::LogSecurityEvent: log security event
+//! # LibraryMountain::IPC::TauriIPCServer::Security::PermissionManager::LogSecurityEvent: appends one security event to the audit log, keeping the last 1000
 
 impl SecurityPermissionManager {
 	/// Log security event

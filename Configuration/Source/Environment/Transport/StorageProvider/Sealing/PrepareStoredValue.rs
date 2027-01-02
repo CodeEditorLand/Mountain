@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::StorageProvider::Sealing::PrepareStoredValue: leaf
+//! # LibraryMountain::Environment::Transport::StorageProvider::Sealing::PrepareStoredValue: prepares a caller value for storage: seals sensitive keys, compresses large values and wraps the result in an expiry envelope when requested
 
 /// Prepares a caller value for storage: seals sensitive keys, compresses large
 /// values and wraps the result in an expiry envelope when requested.

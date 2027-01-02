@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Lifecycle::Registry::Sessions::InlineRequestOf: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Lifecycle::Registry::Sessions::InlineRequestOf: returns the request id recorded for an inline-completion list
 
 /// Returns the request id recorded for an inline-completion list.
 pub(crate) fn Fn(Handle: u32, PID: u64) -> Option<String> {

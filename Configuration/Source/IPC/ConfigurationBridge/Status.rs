@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::ConfigurationBridge::Status: status
+//! # LibraryMountain::IPC::ConfigurationBridge::Status: configuration status lookup
 
 pub mod GetConfigurationStatus;
 

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::State::LookupSidecarForViewType: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::State::LookupSidecarForViewType: return the sidecar identifier for a registered ViewType, or `"cocoon-main"` as the canonical fallback
 
 /// Return the sidecar identifier for a registered ViewType, or
 /// `"cocoon-main"` as the canonical fallback.

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::ProviderLookup::Lookup::ReconcileLifecycle: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::ProviderLookup::Lookup::ReconcileLifecycle: prunes lifecycle entries whose handle is no longer in the live provider registration map
 
 /// Prunes lifecycle entries whose handle is no longer in the live provider
 /// registration map.

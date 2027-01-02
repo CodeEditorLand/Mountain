@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Bridge::Read::TypeFromBits: fn
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Bridge::Read::TypeFromBits: maps VS Code `FileType` bits to the Common elementary `Type::ContractDTOEnum`
 
 /// Maps VS Code `FileType` bits to the Common elementary
 /// `Type::ContractDTOEnum`.

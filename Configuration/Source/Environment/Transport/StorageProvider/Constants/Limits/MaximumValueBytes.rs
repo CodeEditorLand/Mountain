@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::StorageProvider::Constants::Limits::MaximumValueBytes: leaf
+//! # LibraryMountain::Environment::Transport::StorageProvider::Constants::Limits::MaximumValueBytes: maximum encoded value size in bytes (10 MB)
 
 /// Maximum encoded value size in bytes (10 MB).
 pub(crate) const Const: usize = 10 * 1024 * 1024;

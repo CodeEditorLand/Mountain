@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::Operations::ResetLocal: fn
+//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::Operations::ResetLocal: `userDataSync:resetLocal`
 
 /// `userDataSync:resetLocal`.
 pub fn Fn() -> Result<serde_json::Value, String> {

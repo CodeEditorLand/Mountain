@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Bridge::Read::DirectoryEntries: fn
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Bridge::Read::DirectoryEntries: converts a `fs.readdir` reply into `(Name, FileTypeBits)` pairs
 
 /// Converts a `fs.readdir` reply into `(Name, FileTypeBits)` pairs.
 ///

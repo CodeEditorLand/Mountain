@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Wire::Ranges: fn
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Wire::Ranges: normalises each range in an array through `Range`
 
 /// Normalises each range in an array through `Range`.
 pub(crate) fn Fn(Value: &Value) -> Value {

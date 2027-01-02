@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::OutputProvider::ChannelLifecycle::RegisterChannel: fn
+//! # LibraryMountain::Environment::Interface::OutputProvider::ChannelLifecycle::RegisterChannel: registers a new output channel
 
 /// Registers a new output channel.
 pub(crate) async fn Fn(

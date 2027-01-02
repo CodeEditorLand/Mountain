@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WebviewProvider::Configuration::SetWebviewOptionsInner: fn
+//! # LibraryMountain::Environment::Interface::WebviewProvider::Configuration::SetWebviewOptionsInner: applies the parsed `title` option and emits `WebviewOptionsChanged`
 
 /// Applies the parsed `title` option and emits `WebviewOptionsChanged`.
 pub(crate) async fn Fn(

@@ -1,4 +1,4 @@
-//! Wire-shape tests for `WorkSpaceFolderPayload`.
+//! # LibraryMountain::Binary::IPC::Workspace::WorkSpaceFolderCommand::WorkSpaceFolderPayload::Test: wire-shape tests for `WorkSpaceFolderPayload`
 
 use super::WorkSpaceFolderCommandWorkSpaceFolderPayloadRowType;
 

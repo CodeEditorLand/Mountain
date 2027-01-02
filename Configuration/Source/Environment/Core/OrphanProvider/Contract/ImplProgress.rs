@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::OrphanProvider::Contract::ImplProgress: leaf
+//! # LibraryMountain::Environment::Core::OrphanProvider::Contract::ImplProgress: begins a progress report and returns its handle
 
 #[async_trait]
 impl Progress::WorkbenchProgress for MountainEnvironment {

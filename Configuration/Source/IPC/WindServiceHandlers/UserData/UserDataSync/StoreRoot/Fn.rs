@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::StoreRoot::Fn: fn
+//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::StoreRoot::Fn: the Land sync store directory
 //!
 //! ## Contract
 //!

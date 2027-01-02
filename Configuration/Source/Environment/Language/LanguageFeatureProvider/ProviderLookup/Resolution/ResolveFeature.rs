@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::ProviderLookup::Resolution::ResolveFeature: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::ProviderLookup::Resolution::ResolveFeature: resolves the canonical surface row for a `ProviderType` through the feature map
 
 /// Resolves the canonical surface row for a `ProviderType` through the feature
 /// map.

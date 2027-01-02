@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::State::UsableStore: fn
+//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::State::UsableStore: the usable store: the active store when it names the Land store
 
 /// The usable store: the active store when it names the Land store.
 pub fn Fn() -> Option<StoreConfiguration> {

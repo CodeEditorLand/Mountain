@@ -8,15 +8,4 @@ pub fn Fn(Channel: &str) -> Option<&'static str> {
 		.map(|Index| CHANNELS[Index].1)
 }
 
-use serde_json::Value;
-
-use crate::{
-	IPC::ChannelServer::{
-		Registry::Channels::Const as CHANNELS,
-		StorageChannel,
-	},
-	Transport::RendererAdapter::{
-		Contract::RendererTransport::ContractRendererTransport as RendererTransport,
-		Operations::DispatchRendererMethod,
-	},
-};
+use crate::IPC::ChannelServer::Registry::Channels::Const as CHANNELS;

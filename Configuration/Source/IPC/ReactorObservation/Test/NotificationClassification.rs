@@ -2,11 +2,13 @@
 //!
 //! ## Contract
 //!
-//! - Telemetry namespaces, logger event methods and event-like trailing method
+//! - Telemetry namespaces (any namespace whose name contains `telemetry`,
+//!   case-insensitive), logger event methods and event-like trailing method
 //!   segments classify as notifications.
 //! - Requests and unrecognized names classify as requests.
-//! - With `ReactorCoverage` enabled the result equals
-//!   `ReactorCoverage::Shape::IsNotification::Fn` for every sample.
+//! - `Classify::Fn` and `ReactorCoverage::Shape::IsNotification::Fn` both
+//!   delegate to `IPC::Notification::Fn` in every build; with `ReactorCoverage`
+//!   enabled the test also asserts they agree for every sample.
 //!
 //! ## Limits
 //!
@@ -29,6 +31,7 @@ fn Fn() {
 		"logger:logLevelChanged",
 		"log:info",
 		"telemetry:event",
+		"telemetryX:event",
 		"telemetryAppender:append",
 		"customEndpointTelemetry:send",
 		"test:onDidChange",
@@ -50,7 +53,7 @@ fn Fn() {
 		"storage:get",
 		"ReactorObservationTest:request",
 		"ReactorObservationTest:unlisted-command",
-		"telemetryX:event",
+		"telemetrX:event",
 		"logX:info",
 		"logger:getLevel",
 		"test:changed",
@@ -66,6 +69,8 @@ fn Fn() {
 		"logger:log",
 		"logger:getLevel",
 		"telemetry:event",
+		"telemetryX:event",
+		"telemetrX:event",
 		"test:onDidChange",
 		"test:visibilityChanged",
 		"file:readFile",

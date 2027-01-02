@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::DocumentProvider::SaveOperations::SaveDocumentAs: fn
+//! # LibraryMountain::Environment::Workspace::DocumentProvider::SaveOperations::SaveDocumentAs: saves a document to a new location
 
 /// Saves a document to a new location.
 ///

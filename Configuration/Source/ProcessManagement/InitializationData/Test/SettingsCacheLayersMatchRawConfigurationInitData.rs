@@ -1,4 +1,4 @@
-//! # LibraryMountain::ProcessManagement::InitializationData::Test::SettingsCacheLayersMatchRawConfigurationInitData: test
+//! # LibraryMountain::ProcessManagement::InitializationData::Test::SettingsCacheLayersMatchRawConfigurationInitData: normalized settings layers read through the shared cache produce the same configuration init payload as raw settings values
 //!
 //! ## Contract
 //!

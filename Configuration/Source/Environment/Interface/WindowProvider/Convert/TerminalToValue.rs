@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WindowProvider::Convert::TerminalToValue: fn
+//! # LibraryMountain::Environment::Interface::WindowProvider::Convert::TerminalToValue: converts a terminal record to the opaque terminal payload shape
 
 /// Converts a terminal record to the opaque terminal payload shape.
 pub(crate) fn Fn(

@@ -1,4 +1,4 @@
-//! # LibraryMountain::RPC::Cocoon::CocoonService::GenericNotification::SkyEmit::LanguageServerStatus: language server status
+//! # LibraryMountain::RPC::Cocoon::CocoonService::GenericNotification::SkyEmit::LanguageServerStatus: forwards a language-server status update to the renderer
 //!
 //! ## Contract
 //!

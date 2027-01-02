@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Language::ImplProvider_LocalizationTrait: leaf
+//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Language::ImplProvider_LocalizationTrait: `EnvironmentRequires<dyn Localization::WorkbenchLocalization>` for `MountainEnvironment`
 
 impl_provider!(Localization::WorkbenchLocalization);
 

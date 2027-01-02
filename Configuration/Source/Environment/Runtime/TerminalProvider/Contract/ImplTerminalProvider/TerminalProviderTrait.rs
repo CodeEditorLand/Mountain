@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Contract::ImplTerminalProvider::TerminalProviderTrait: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Contract::ImplTerminalProvider::TerminalProviderTrait: creates a new terminal instance, spawns a PTY, and manages its I/O
 
 #[async_trait]
 impl Terminal::Provider::TerminalProviderTrait for MountainEnvironment {

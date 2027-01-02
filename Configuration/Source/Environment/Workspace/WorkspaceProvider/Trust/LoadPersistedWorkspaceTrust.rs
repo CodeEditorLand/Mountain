@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Trust::LoadPersistedWorkspaceTrust: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Trust::LoadPersistedWorkspaceTrust: reads the persisted trust decision for the current workspace from Mountain's own `workspace.trust.<workspaceIdentifier>` key
 
 /// Reads the persisted trust decision for the current workspace from
 /// Mountain's own `workspace.trust.<workspaceIdentifier>` key, if one was

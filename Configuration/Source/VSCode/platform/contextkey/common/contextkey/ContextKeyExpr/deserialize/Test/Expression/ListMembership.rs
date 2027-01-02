@@ -1,4 +1,4 @@
-//! # LibraryMountain::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Test::Expression::ListMembership: list membership
+//! # LibraryMountain::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Test::Expression::ListMembership: `in` and `not in` membership over arrays, maps and strings
 
 /// Asserts `in` and `not in` over arrays, maps and strings.
 #[test]

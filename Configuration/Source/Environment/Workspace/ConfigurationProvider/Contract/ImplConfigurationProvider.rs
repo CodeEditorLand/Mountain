@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Contract::ImplConfigurationProvider: leaf
+//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Contract::ImplConfigurationProvider: reads a configuration value for `Section` with `Overrides`
 
 #[async_trait]
 impl Configuration::Provider::ConfigurationProvider

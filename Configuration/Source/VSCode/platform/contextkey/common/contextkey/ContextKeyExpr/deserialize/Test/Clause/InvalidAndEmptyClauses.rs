@@ -1,4 +1,4 @@
-//! # LibraryMountain::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Test::Clause::InvalidAndEmptyClauses: invalid and empty clauses
+//! # LibraryMountain::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Test::Clause::InvalidAndEmptyClauses: absent and blank clauses activate while malformed clauses deactivate
 
 /// Asserts absent and blank clauses activate while malformed clauses
 /// deactivate.

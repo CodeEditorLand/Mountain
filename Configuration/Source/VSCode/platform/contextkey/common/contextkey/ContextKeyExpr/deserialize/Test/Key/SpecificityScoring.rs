@@ -1,4 +1,4 @@
-//! # LibraryMountain::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Test::Key::SpecificityScoring: specificity scoring
+//! # LibraryMountain::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Test::Key::SpecificityScoring: specificity counts leaf terms and is zero for an empty clause
 
 /// Asserts specificity counts leaf terms and is zero for an empty clause.
 #[test]

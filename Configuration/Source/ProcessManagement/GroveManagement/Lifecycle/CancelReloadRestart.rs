@@ -1,4 +1,4 @@
-//! # LibraryMountain::ProcessManagement::GroveManagement::Lifecycle::CancelReloadRestart: cancel reload restart
+//! # LibraryMountain::ProcessManagement::GroveManagement::Lifecycle::CancelReloadRestart: drops a failed reload restart request for Grove
 
 /// Drops a failed reload restart request for Grove.
 pub async fn Fn() {

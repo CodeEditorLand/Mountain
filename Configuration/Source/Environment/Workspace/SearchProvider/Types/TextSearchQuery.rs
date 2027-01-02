@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::SearchProvider::Types::TextSearchQuery: leaf
+//! # LibraryMountain::Environment::Workspace::SearchProvider::Types::TextSearchQuery: mirrors VS Code's `ITextSearchQuery` shape (`vs/workbench/services/ search/common/search.ts`)
 
 // Implemented below: regex capture groups, cancellation, include/exclude
 // globs, hidden files, symlinks, the max-results cap, context lines, the max

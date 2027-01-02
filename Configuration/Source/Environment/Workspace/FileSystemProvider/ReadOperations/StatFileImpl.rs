@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::ReadOperations::StatFileImpl: fn
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::ReadOperations::StatFileImpl: returns metadata for `path` with symlink detection and ms timestamps through the typed local file-operation port
 
 /// Returns metadata for `path` with symlink detection and ms timestamps
 /// through the typed local file-operation port.

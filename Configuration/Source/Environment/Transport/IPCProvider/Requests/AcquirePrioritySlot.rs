@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::IPCProvider::Requests::AcquirePrioritySlot: leaf
+//! # LibraryMountain::Environment::Transport::IPCProvider::Requests::AcquirePrioritySlot: enqueues one waiter and awaits its granted permit
 
 /// Enqueues one waiter and awaits its granted permit.
 pub(crate) async fn Fn(

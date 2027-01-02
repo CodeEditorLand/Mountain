@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::State::BuiltinLanguageIDs: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::State::BuiltinLanguageIDs: builtin language ids every Mountain language registry starts with
 //!
 //! ## Contract
 //!

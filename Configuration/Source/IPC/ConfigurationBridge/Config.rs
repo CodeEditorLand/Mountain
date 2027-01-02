@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::ConfigurationBridge::Config: config
+//! # LibraryMountain::IPC::ConfigurationBridge::Config: Wind/Mountain configuration bridge creation, conversion, validation and updates
 
 pub mod New;
 

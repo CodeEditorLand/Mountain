@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::State::StatePath: fn
+//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::State::StatePath: the state record path
 
 /// The state record path.
 pub fn Fn() -> std::path::PathBuf {

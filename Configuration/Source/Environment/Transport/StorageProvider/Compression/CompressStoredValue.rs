@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::StorageProvider::Compression::CompressStoredValue: leaf
+//! # LibraryMountain::Environment::Transport::StorageProvider::Compression::CompressStoredValue: compresses `Stored` into a gzip envelope when its encoded JSON reaches `CompressionThresholdBytes` and gzip shrinks it
 
 /// Compresses `Stored` into a gzip envelope when its encoded JSON is at least
 /// `CompressionThresholdBytes` and gzip shrinks it. Values already wrapped in

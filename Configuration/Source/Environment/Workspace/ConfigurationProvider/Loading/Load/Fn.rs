@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Load::Fn: leaf
+//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Load::Fn: loads and merges all configuration files into the effective configuration stored in `ApplicationState`
 
 /// Loads and merges all configuration files into the effective configuration
 /// stored in `ApplicationState`.

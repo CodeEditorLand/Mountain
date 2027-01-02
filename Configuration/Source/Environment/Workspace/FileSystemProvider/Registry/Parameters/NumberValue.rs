@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Parameters::NumberValue: leaf
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Parameters::NumberValue: reads a number, numeric string
 
 /// Reads a number, numeric string, or `{ "value": ... }` wrapper as `u64`.
 pub(crate) fn Fn(Raw: &Value) -> Option<u64> {

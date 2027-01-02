@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::MountainEnvironment::Types::MountainEnvironment::Create: leaf
+//! # LibraryMountain::Environment::Core::MountainEnvironment::Types::MountainEnvironment::Create: constructs a new `MountainEnvironment` without an Air client
 
 impl MountainEnvironment {
 	/// Constructs a new `MountainEnvironment` without an Air client.

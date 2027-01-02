@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Lifecycle::Registry::Sessions::ResolveRequested: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Lifecycle::Registry::Sessions::ResolveRequested: moves a session to `ResolveRequested`; returns `false` only when the provider handle is not registered or its kind differs
 
 /// Moves a session to `ResolveRequested`; returns `false` only when the
 /// provider handle is not registered or its kind differs.

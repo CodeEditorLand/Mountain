@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Documents::NoteCustomEditorSaved: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Documents::NoteCustomEditorSaved: records a save (or save-as) and clears the dirty flag
 
 /// Records a save (or save-as) and clears the dirty flag.
 pub fn Fn(

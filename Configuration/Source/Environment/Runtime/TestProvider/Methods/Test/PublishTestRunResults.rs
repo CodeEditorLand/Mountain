@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TestProvider::Methods::Test::PublishTestRunResults: leaf
+//! # LibraryMountain::Environment::Runtime::TestProvider::Methods::Test::PublishTestRunResults: publishes a terminal run's result state to the extension host once and moves the run to the `ResultsPublished` phase
 
 impl MountainEnvironment {
 	/// Publishes a terminal run's real result state to the extension host

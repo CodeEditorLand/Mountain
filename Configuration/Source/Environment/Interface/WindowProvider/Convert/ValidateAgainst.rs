@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WindowProvider::Convert::ValidateAgainst: fn
+//! # LibraryMountain::Environment::Interface::WindowProvider::Convert::ValidateAgainst: evaluates a session validation rule against `Input`
 
 /// Evaluates a session validation rule against `Input`.
 ///

@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Test::DomainFastPath::Provider_Relay_Wires_That_Await_Provider_Callbacks_Are_Excluded: provider relay wires that await provider callbacks are excluded
+//! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Test::DomainFastPath::Provider_Relay_Wires_That_Await_Provider_Callbacks_Are_Excluded: auth and debug-start wires that await provider callbacks are excluded under every routing mask
 
 #[test]
 pub fn Fn() {

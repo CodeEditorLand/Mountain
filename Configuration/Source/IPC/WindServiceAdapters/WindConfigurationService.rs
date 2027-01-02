@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceAdapters::WindConfigurationService: config
+//! # LibraryMountain::IPC::WindServiceAdapters::WindConfigurationService: wind-shaped configuration service backed by a configuration provider
 //!
 //! ## Contract
 //!

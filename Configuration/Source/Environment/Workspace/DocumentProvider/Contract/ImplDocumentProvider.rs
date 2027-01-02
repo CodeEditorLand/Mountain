@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::DocumentProvider::Contract::ImplDocumentProvider: leaf
+//! # LibraryMountain::Environment::Workspace::DocumentProvider::Contract::ImplDocumentProvider: opens a document and returns its URI
 
 #[async_trait]
 impl Document::Provider::DocumentProviderTrait

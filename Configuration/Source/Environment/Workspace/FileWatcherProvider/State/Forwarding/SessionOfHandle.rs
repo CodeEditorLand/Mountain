@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileWatcherProvider::State::Forwarding::SessionOfHandle: leaf
+//! # LibraryMountain::Environment::Workspace::FileWatcherProvider::State::Forwarding::SessionOfHandle: parses the numeric session from an `fs-event-<session>` handle
 
 /// Parses the numeric session from an `fs-event-<session>` handle.
 pub(crate) fn Fn(Handle: &str) -> Option<f64> {

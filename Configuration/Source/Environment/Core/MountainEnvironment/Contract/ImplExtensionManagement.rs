@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::MountainEnvironment::Contract::ImplExtensionManagement: leaf
+//! # LibraryMountain::Environment::Core::MountainEnvironment::Contract::ImplExtensionManagement: extension discovery implementation
 
 /// Extension discovery implementation.
 #[async_trait]

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Contract::ImplTerminalProvider::Lifecycle::HideTerminal: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Contract::ImplTerminalProvider::Lifecycle::HideTerminal: emits `TerminalHide` for the terminal
 
 /// Emits `TerminalHide` for the terminal.
 ///

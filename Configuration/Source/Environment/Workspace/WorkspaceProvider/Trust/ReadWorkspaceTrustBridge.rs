@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Trust::ReadWorkspaceTrustBridge: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Trust::ReadWorkspaceTrustBridge: reads the stock renderer's `content.trust.model.key` text from global storage and decides whether it trusts the current workspace
 
 /// Reads the stock renderer's `content.trust.model.key` text from global
 /// storage and decides whether it trusts the current workspace. Storage

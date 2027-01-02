@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Language::ImplProvider_KeybindingTrait: leaf
+//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Language::ImplProvider_KeybindingTrait: `EnvironmentRequires<dyn Keybinding::WorkbenchKeybinding>` for `MountainEnvironment`
 
 impl_provider!(Keybinding::WorkbenchKeybinding);
 

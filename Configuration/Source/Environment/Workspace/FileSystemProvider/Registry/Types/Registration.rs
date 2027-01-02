@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Types::Registration: leaf
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Types::Registration: one registered extension file-system provider
 
 /// One registered extension file-system provider.
 #[derive(Clone, Debug)]

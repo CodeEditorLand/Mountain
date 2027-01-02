@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::CommentsProvider::Emit::SendProvideCommentingRanges: fn
+//! # LibraryMountain::Environment::Language::CommentsProvider::Emit::SendProvideCommentingRanges: sends `ExtHostComments$provideCommentingRanges` and returns the ranges reply
 
 /// Sends `ExtHostComments$provideCommentingRanges` and returns the ranges
 /// reply.

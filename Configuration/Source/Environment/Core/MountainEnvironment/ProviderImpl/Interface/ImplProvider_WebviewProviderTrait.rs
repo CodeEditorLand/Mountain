@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Interface::ImplProvider_WebviewProviderTrait: leaf
+//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Interface::ImplProvider_WebviewProviderTrait: `EnvironmentRequires<dyn Webview::Provider::WebviewProviderTrait>` for `MountainEnvironment`
 
 impl_provider!(Webview::Provider::WebviewProviderTrait);
 

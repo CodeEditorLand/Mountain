@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::LocalData::Clear: fn
+//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::LocalData::Clear: clears the local resource entries
 
 /// Clears the local resource entries.
 pub fn Fn() -> Result<(), String> {

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Search::Session::CloseSearchInvocation: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Search::Session::CloseSearchInvocation: removes a search session and returns the streamed batches it collected
 
 /// Removes a search session and returns the streamed batches it collected.
 pub(crate) fn Fn(Session: u64) -> Vec<Value> {

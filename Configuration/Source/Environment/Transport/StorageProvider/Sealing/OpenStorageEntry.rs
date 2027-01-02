@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::StorageProvider::Sealing::OpenStorageEntry: leaf
+//! # LibraryMountain::Environment::Transport::StorageProvider::Sealing::OpenStorageEntry: opens one stored entry end to end: expiry check, decompression, then decryption
 
 /// Opens one stored entry end to end: expiry check, decompression, then
 /// decryption. Expired and unreadable entries are distinguished so callers

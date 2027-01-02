@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WebviewProvider::Messaging::Types::WebviewMessageContext: leaf
+//! # LibraryMountain::Environment::Interface::WebviewProvider::Messaging::Types::WebviewMessageContext: webview message handler context
 
 /// Webview message handler context
 pub(crate) struct TypesWebviewMessageContextRow {

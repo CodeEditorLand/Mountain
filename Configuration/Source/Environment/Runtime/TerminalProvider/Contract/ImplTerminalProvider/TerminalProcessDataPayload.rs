@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Contract::ImplTerminalProvider::TerminalProcessDataPayload: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Contract::ImplTerminalProvider::TerminalProcessDataPayload: builds Cocoon's `$acceptTerminalProcessData` parameters (`[id, data]`)
 
 /// Builds Cocoon's `$acceptTerminalProcessData` parameters (`[id, data]`).
 ///

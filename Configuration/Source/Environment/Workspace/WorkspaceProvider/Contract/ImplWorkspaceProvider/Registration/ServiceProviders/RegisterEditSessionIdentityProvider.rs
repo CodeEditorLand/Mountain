@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Registration::ServiceProviders::RegisterEditSessionIdentityProvider: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Registration::ServiceProviders::RegisterEditSessionIdentityProvider: registers an edit-session identity provider for `Scheme`
 
 /// Registers an edit-session identity provider for `Scheme`.
 pub(crate) async fn Fn(

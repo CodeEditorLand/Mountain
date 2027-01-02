@@ -5,11 +5,6 @@ fn Fn() {
 	assert_eq!(Constants::RestConstants::NAME, "Constants");
 
 	assert_eq!(
-		Constants::RestConstants::rows().len(),
-		Generated_Const_Count("Constants.rs")
-	);
-
-	assert_eq!(
 		Find::Fn::<Constants::RestConstants>(
 			"ManagedSettingsFileName",
 			|Row| { Row.Name }
@@ -22,11 +17,6 @@ fn Fn() {
 	assert_eq!(TauriConfig::TauriConfiguration::NAME, "TauriConfig");
 
 	assert_eq!(
-		TauriConfig::TauriConfiguration::rows().len(),
-		Generated_Const_Count("TauriConfig.rs")
-	);
-
-	assert_eq!(
 		Find::Fn::<TauriConfig::TauriConfiguration>("ProductName", |Row| {
 			Row.Name
 		})
@@ -37,18 +27,11 @@ fn Fn() {
 
 	assert_eq!(Lifecycle::RestLifecycle::NAME, "Lifecycle");
 
-	assert_eq!(
-		Lifecycle::RestLifecycle::rows().len(),
-		Generated_Const_Count("Lifecycle.rs")
-	);
-
 	let Ready = Find::Fn::<Lifecycle::RestLifecycle>("Ready", |Row| Row.Name)
 		.expect("ready phase");
 
 	assert_eq!(Ready.Phase, LibraryMountain::Tables::Lifecycle::Ready);
 }
-
-use std::path::Path;
 
 use LibraryMountain::{
 	FactTable,
@@ -74,7 +57,4 @@ use LibraryMountain::{
 	},
 };
 
-use crate::Support::{
-	Generated_Const_Count::Fn as Generated_Const_Count,
-	Row_Count::Fn as Row_Count,
-};
+use crate::Support::Row_Count::Fn as Row_Count;

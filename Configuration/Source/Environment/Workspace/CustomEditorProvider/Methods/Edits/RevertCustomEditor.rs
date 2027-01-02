@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Edits::RevertCustomEditor: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Edits::RevertCustomEditor: sends `$revert` and resets the document state
 
 impl MountainEnvironment {
 	/// Sends `$revert` and resets the document state.

@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Grove::Lifecycle::Heartbeat: heartbeat
+//! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Grove::Lifecycle::Heartbeat: `grove:heartbeat`: refreshes a service's last-seen time
 //!
 //! ## Contract
 //!

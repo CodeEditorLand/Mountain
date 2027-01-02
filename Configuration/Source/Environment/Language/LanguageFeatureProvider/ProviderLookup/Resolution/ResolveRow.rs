@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::ProviderLookup::Resolution::ResolveRow: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::ProviderLookup::Resolution::ResolveRow: resolves a canonical surface row, preferring the authored `Override` layer when `Surface_Override` is enabled, else the generated layer
 
 /// Resolves a canonical surface row, preferring the authored `Override` layer
 /// when `Surface_Override` is enabled and falling back to the generated layer.

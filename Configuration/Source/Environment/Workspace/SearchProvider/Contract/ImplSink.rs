@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::SearchProvider::Contract::ImplSink: leaf
+//! # LibraryMountain::Environment::Workspace::SearchProvider::Contract::ImplSink: records one matching line with its preview, line number and column ranges, and resets the trailing-context budget
 
 impl Sink for PerFileSink {
 	type Error = io::Error;

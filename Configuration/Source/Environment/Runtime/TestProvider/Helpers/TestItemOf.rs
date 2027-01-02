@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TestProvider::Helpers::TestItemOf: leaf
+//! # LibraryMountain::Environment::Runtime::TestProvider::Helpers::TestItemOf: converts a stored item record into the Common `TestItem` DTO
 
 /// Converts a stored item record into the Common `TestItem` DTO.
 pub(crate) fn Fn(Record: &Value) -> Testing::DTO::Item::TestItem::ItemTestItem {

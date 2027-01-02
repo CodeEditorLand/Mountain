@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileWatcherProvider::State::Watchers::WatcherHandleKnown: leaf
+//! # LibraryMountain::Environment::Workspace::FileWatcherProvider::State::Watchers::WatcherHandleKnown: whether `Handle` is a live primary, alias or deferred registration
 
 /// Whether `Handle` is a live primary, alias or deferred registration.
 pub(crate) fn Fn(State: &Arc<WatcherState>, Handle: &str) -> bool {

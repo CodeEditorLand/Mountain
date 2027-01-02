@@ -1,4 +1,4 @@
-//! # ...::Test::Retry_Exhaustion_Records_Failed_Gap: exhaustion records a Failed gap and the worker continues
+//! # LibraryMountain::Environment::Transport::IPCProvider::ReactorBestEffort::Test::Retry_Exhaustion_Records_Failed_Gap: exhaustion records a Failed gap and the worker continues
 //!
 //! ## Contract
 //!

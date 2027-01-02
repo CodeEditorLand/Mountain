@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Constants::CapabilityFileFolderCopy: leaf
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Constants::CapabilityFileFolderCopy: `FileSystemProviderCapabilities.FileFolderCopy`: the provider implements `copy`
 
 /// `FileSystemProviderCapabilities.FileFolderCopy`: the provider implements
 /// `copy`.

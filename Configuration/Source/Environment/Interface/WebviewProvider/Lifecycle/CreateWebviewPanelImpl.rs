@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WebviewProvider::Lifecycle::CreateWebviewPanelImpl: fn
+//! # LibraryMountain::Environment::Interface::WebviewProvider::Lifecycle::CreateWebviewPanelImpl: lifecycle operations implementation for MountainEnvironment
 
 /// Lifecycle operations implementation for MountainEnvironment. Emits the
 /// `webview.create` OTLP span around the inner body.

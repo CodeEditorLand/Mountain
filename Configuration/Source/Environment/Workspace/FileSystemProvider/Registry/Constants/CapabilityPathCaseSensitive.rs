@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Constants::CapabilityPathCaseSensitive: leaf
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Constants::CapabilityPathCaseSensitive: `FileSystemProviderCapabilities.PathCaseSensitive`: the provider compares paths case-sensitively
 
 /// `FileSystemProviderCapabilities.PathCaseSensitive`: the provider compares
 /// paths case-sensitively.

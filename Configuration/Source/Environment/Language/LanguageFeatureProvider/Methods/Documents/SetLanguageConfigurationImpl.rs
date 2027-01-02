@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Documents::SetLanguageConfigurationImpl: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Documents::SetLanguageConfigurationImpl: stores the language configuration for `LanguageID` and emits `sky://language/configure`
 
 impl MountainEnvironment {
 	/// Stores the language configuration for `LanguageID` and emits

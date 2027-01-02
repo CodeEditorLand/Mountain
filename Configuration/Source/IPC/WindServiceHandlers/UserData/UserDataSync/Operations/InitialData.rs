@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::Operations::InitialData: fn
+//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::Operations::InitialData: `userDataSync:_getInitialData`
 
 /// `userDataSync:_getInitialData`.
 pub fn Fn() -> serde_json::Value {

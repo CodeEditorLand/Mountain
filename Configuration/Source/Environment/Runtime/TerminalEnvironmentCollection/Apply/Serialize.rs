@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalEnvironmentCollection::Apply::Serialize: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalEnvironmentCollection::Apply::Serialize: serializes every non-empty extension collection
 
 /// Serializes every non-empty extension collection into the
 /// `[extensionId, [[variable, { type, value, variable }], ...]]` shape

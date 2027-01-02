@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::MountainEnvironment::Types::MountainEnvironment::SetAirClient: leaf
+//! # LibraryMountain::Environment::Core::MountainEnvironment::Types::MountainEnvironment::SetAirClient: replaces the Air gRPC client at runtime
 
 impl MountainEnvironment {
 	/// Replaces the Air gRPC client at runtime.

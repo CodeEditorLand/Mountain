@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WebviewProvider::Runtime::PauseScript: fn
+//! # LibraryMountain::Environment::Interface::WebviewProvider::Runtime::PauseScript: content-script event evaluated when a hidden panel is paused
 
 /// Content-script event evaluated when a hidden panel is paused.
 pub(crate) fn Fn() -> &'static str {

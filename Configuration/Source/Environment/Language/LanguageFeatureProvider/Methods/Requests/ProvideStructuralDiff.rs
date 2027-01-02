@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Requests::ProvideStructuralDiff: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Requests::ProvideStructuralDiff: provides a structural diff between two documents through the matching `StructuralDiff` provider
 
 impl MountainEnvironment {
 	/// Provides a structural diff between two documents through the matching

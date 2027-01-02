@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::IPCProvider::Queue::Operations::EnqueueBatch: leaf
+//! # LibraryMountain::Environment::Transport::IPCProvider::Queue::Operations::EnqueueBatch: parks an ordered batch of notifications for `SideCarIdentifier` under one admission and makes sure a flusher is waiting for the connection
 
 /// Parks an ordered batch of notifications for `SideCarIdentifier` under one
 /// admission and makes sure a flusher is waiting for the connection. Returns

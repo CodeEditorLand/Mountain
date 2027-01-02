@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Hierarchy::Request: fn
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Hierarchy::Request: resolves the provider for a hierarchy item and forwards `[handle, sessionId, itemId]` to `Method`
 
 /// Resolves the provider for a hierarchy item and forwards `[handle,
 /// sessionId, itemId]` to `Method`.

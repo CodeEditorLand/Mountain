@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Document: document
+//! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Document: synchronized document add, change, conflict and status operations
 
 pub mod CalculateSyncStatus;
 

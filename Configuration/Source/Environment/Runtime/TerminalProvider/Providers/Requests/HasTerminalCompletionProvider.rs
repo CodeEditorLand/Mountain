@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Providers::Requests::HasTerminalCompletionProvider: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Providers::Requests::HasTerminalCompletionProvider: returns whether a terminal-completion provider is registered for `ProviderID`
 
 /// Returns whether a terminal-completion provider is registered for
 /// `ProviderID`.

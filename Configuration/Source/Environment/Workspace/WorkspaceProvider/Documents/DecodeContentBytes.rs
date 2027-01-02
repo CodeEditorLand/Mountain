@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Documents::DecodeContentBytes: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Documents::DecodeContentBytes: extracts raw bytes from a decoded content DTO (`Uint8Array` array, text or `{ value }` carrier)
 
 /// Extracts raw bytes from a decoded content DTO (`Uint8Array` array, text or
 /// `{ value }` carrier).

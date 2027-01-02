@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::Terminal::Discovery::WindowsExecutableExtensions: leaf
+//! # LibraryMountain::Environment::Runtime::Terminal::Discovery::WindowsExecutableExtensions: returns the executable extensions probed on Windows, lower-cased
 
 /// Returns the executable extensions probed on Windows, lower-cased.
 pub(crate) fn Fn() -> Vec<String> {

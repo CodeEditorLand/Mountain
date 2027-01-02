@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Registration::RemoveProviderByHandle: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Registration::RemoveProviderByHandle: removes the provider registered under `ProviderHandle` from `Registry` and returns its scheme
 
 /// Removes the provider registered under `ProviderHandle` from `Registry` and
 /// returns its scheme.

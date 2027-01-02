@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Test::DomainFastPath::Keybinding_And_Decorations_Families_Are_Ungated_Descriptor_Rows: keybinding and decorations families are ungated descriptor rows
+//! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Test::DomainFastPath::Keybinding_And_Decorations_Families_Are_Ungated_Descriptor_Rows: keybinding and decorations wires are ungated descriptor rows that ignore every routing mask
 
 #[test]
 pub fn Fn() {

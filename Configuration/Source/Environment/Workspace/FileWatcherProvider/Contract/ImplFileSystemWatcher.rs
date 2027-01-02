@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileWatcherProvider::Contract::ImplFileSystemWatcher: leaf
+//! # LibraryMountain::Environment::Workspace::FileWatcherProvider::Contract::ImplFileSystemWatcher: registers a watcher for `Root`, deduplicating matching registrations
 
 #[async_trait]
 impl Common::FileSystem::Watcher::ContractWatcher for MountainEnvironment {

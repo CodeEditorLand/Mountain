@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Bridge::Write::Rename: fn
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Bridge::Write::Rename: renames `OldURI` to `NewURI` with `Options` (`{overwrite}`)
 
 /// Renames `OldURI` to `NewURI` with `Options` (`{overwrite}`).
 pub async fn Fn(

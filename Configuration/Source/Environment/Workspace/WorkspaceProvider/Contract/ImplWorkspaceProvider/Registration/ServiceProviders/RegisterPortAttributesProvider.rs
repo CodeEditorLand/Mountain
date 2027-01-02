@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Registration::ServiceProviders::RegisterPortAttributesProvider: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Registration::ServiceProviders::RegisterPortAttributesProvider: registers a port-attributes provider
 
 /// Registers a port-attributes provider.
 pub(crate) async fn Fn(

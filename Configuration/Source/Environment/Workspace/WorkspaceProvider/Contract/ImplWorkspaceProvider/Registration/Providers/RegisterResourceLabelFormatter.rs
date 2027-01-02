@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Registration::Providers::RegisterResourceLabelFormatter: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Registration::Providers::RegisterResourceLabelFormatter: registers a resource-label formatter
 
 /// Registers a resource-label formatter.
 pub(crate) async fn Fn(

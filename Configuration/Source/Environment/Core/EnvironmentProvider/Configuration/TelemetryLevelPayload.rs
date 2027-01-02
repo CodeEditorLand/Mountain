@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::EnvironmentProvider::Configuration::TelemetryLevelPayload: fn
+//! # LibraryMountain::Environment::Core::EnvironmentProvider::Configuration::TelemetryLevelPayload: builds the `ExtHostTelemetry$onDidChangeTelemetryLevel` payload
 
 /// Builds the `ExtHostTelemetry$onDidChangeTelemetryLevel` payload.
 pub fn Fn(Environment: &MountainEnvironment) -> Value {

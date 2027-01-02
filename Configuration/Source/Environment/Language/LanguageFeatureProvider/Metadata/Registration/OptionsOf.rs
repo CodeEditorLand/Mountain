@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Metadata::Registration::OptionsOf: fn
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Metadata::Registration::OptionsOf: returns the provider's `Options` object
 
 /// Returns the provider's `Options` object.
 pub(crate) fn Fn(DTO: &ProviderRegistrationDTO) -> Option<&Value> {

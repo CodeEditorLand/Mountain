@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Registry::GetCustomEditorProviderOptions: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Registry::GetCustomEditorProviderOptions: returns the stored options for a registered provider
 
 /// Returns the stored options for a registered provider.
 pub fn Fn(ViewType: &str) -> Option<Value> {

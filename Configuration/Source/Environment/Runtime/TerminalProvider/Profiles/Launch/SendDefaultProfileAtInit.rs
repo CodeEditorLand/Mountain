@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Profiles::Launch::SendDefaultProfileAtInit: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Profiles::Launch::SendDefaultProfileAtInit: announces the resolved default and automation profiles at Cocoon init
 
 /// Announces the resolved default and automation profiles at Cocoon init.
 ///

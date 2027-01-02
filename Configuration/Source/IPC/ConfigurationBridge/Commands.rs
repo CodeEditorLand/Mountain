@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::ConfigurationBridge::Commands: commands
+//! # LibraryMountain::IPC::ConfigurationBridge::Commands: Tauri configuration-bridge get, save, update and synchronize commands
 
 pub mod MountainGetWindDesktopConfiguration;
 

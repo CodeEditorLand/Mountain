@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Profiles::Default::MarkDefaultProfilePhase: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Profiles::Default::MarkDefaultProfilePhase: records the current default-profile state-machine phase
 
 /// Records the current default-profile state-machine phase.
 pub(crate) fn Fn(Phase: &str) {

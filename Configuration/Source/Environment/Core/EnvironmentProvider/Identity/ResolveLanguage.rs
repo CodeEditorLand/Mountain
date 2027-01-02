@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::EnvironmentProvider::Identity::ResolveLanguage: fn
+//! # LibraryMountain::Environment::Core::EnvironmentProvider::Identity::ResolveLanguage: resolves the UI language: CLI `--locale` override, configured `locale`, `VSCODE_NLS_CONFIG` and POSIX locale variables
 
 /// Resolves the UI language: the CLI `--locale` override wins, then an
 /// explicit configured `locale`, then `VSCODE_NLS_CONFIG`

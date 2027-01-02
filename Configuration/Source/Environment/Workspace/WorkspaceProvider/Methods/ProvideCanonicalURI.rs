@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Methods::ProvideCanonicalURI: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Methods::ProvideCanonicalURI: sends `ExtHostWorkspace$provideCanonicalUri(uri, targetScheme, token)` to the provider sidecar and records the state transition
 
 impl MountainEnvironment {
 	/// Sends `ExtHostWorkspace$provideCanonicalUri(uri, targetScheme, token)`

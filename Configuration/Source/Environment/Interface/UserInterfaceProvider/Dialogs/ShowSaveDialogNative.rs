@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::UserInterfaceProvider::Dialogs::ShowSaveDialogNative: leaf
+//! # LibraryMountain::Environment::Interface::UserInterfaceProvider::Dialogs::ShowSaveDialogNative: local `tauri-plugin-dialog` save picker used when the Sky dialog request fails
 
 /// Local `tauri-plugin-dialog` save picker used when the Sky dialog request
 /// fails.

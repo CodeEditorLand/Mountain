@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::Telemetry::Diagnostics::Route::Fn: Route
+//! # LibraryMountain::IPC::WindServiceHandlers::Telemetry::Diagnostics::Route::Fn: dispatches one `diagnostics:*` command, or `None` when unknown
 
 /// Dispatches one `diagnostics:*` command, or `None` when unknown.
 pub fn Fn(

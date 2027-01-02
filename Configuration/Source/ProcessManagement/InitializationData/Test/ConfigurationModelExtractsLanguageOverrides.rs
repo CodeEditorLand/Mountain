@@ -1,4 +1,4 @@
-//! # LibraryMountain::ProcessManagement::InitializationData::Test::ConfigurationModelExtractsLanguageOverrides: test
+//! # LibraryMountain::ProcessManagement::InitializationData::Test::ConfigurationModelExtractsLanguageOverrides: `[<language>]` blocks stay in `contents` (nested) and produce a vanilla override entry with `identifiers`, `keys` and `contents`
 //!
 //! ## Contract
 //!

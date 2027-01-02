@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::DataTransfer::State::FileKey: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::DataTransfer::State::FileKey: one cached file-data entry keyed by `(requestId, dataId)`
 
 /// One cached file-data entry keyed by `(requestId, dataId)`.
 pub(crate) type StateFileKey = (u64, String);

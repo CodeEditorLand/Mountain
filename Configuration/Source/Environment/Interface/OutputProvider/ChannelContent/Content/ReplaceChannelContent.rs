@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::OutputProvider::ChannelContent::Content::ReplaceChannelContent: leaf
+//! # LibraryMountain::Environment::Interface::OutputProvider::ChannelContent::Content::ReplaceChannelContent: replaces the entire content of an output channel
 
 /// Replaces the entire content of an output channel.
 pub(crate) async fn Fn(

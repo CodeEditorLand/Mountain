@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Profiles::Launch::AnnounceDefaultProfile: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Profiles::Launch::AnnounceDefaultProfile: advances the state machine and sends `$acceptDefaultProfile`
 
 /// Advances the state machine and sends `$acceptDefaultProfile`.
 ///

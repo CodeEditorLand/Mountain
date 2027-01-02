@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::SearchProvider::Types::TextSearchOptions: leaf
+//! # LibraryMountain::Environment::Workspace::SearchProvider::Types::TextSearchOptions: VS Code's `ITextSearchOptions` shape (the second argument to `search:textSearch`)
 
 /// VS Code's `ITextSearchOptions` shape (the second argument to
 /// `search:textSearch`). Carries glob patterns for include/exclude

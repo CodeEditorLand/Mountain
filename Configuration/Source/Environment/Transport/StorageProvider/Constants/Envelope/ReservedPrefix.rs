@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::StorageProvider::Constants::Envelope::ReservedPrefix: leaf
+//! # LibraryMountain::Environment::Transport::StorageProvider::Constants::Envelope::ReservedPrefix: prefix reserved for provider metadata (`$land.*`)
 
 /// Prefix reserved for provider metadata (`$land.*`).
 pub(crate) const Const: &str = "$land.";

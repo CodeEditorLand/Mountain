@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::State::WithProviderOptions: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::State::WithProviderOptions: runs `F` with the provider-options registry locked
 
 /// Runs `F` with the provider-options registry locked.
 pub(crate) fn Fn<R>(F: impl FnOnce(&mut BBTreeMap<String, Value>) -> R) -> R {

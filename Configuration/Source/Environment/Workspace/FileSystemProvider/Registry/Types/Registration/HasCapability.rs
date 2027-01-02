@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Types::Registration::HasCapability: leaf
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Types::Registration::HasCapability: whether every bit of `Flag` is set in `Capabilities`
 
 impl Registration {
 	/// Whether every bit of `Flag` is set in `Capabilities`.

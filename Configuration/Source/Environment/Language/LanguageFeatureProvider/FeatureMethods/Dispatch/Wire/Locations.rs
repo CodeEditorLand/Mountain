@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Wire::Locations: fn
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Wire::Locations: maps an extHost location or `LocationLink` DTO array to typed locations
 
 /// Maps an extHost location or `LocationLink` DTO array to typed locations.
 pub(crate) fn Fn(Value: &Value) -> Option<Vec<LocationDTO::DTOLocation>> {

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::WriteOperations::RenameImpl: fn
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::WriteOperations::RenameImpl: renames `source` to `Target` through the typed local file-operation port, refusing an existing target unless `overwrite`
 
 /// Renames `source` to `Target` through the typed local file-operation port,
 /// refusing an existing target unless `overwrite`.

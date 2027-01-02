@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Helpers::BridgeFailure: leaf
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Helpers::BridgeFailure: maps a bridge error string to a typed Common error
 
 /// Maps a bridge error string to a typed Common error.
 pub(crate) fn Fn(Reason: String) -> Error_Common::ErrorCommon {

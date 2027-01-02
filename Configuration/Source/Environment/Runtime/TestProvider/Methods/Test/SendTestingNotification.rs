@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TestProvider::Methods::Test::SendTestingNotification: leaf
+//! # LibraryMountain::Environment::Runtime::TestProvider::Methods::Test::SendTestingNotification: sends one fire-and-forget `ExtHostTesting$<Method>` notification to the extension host
 
 impl MountainEnvironment {
 	/// Sends one fire-and-forget `ExtHostTesting$<Method>` notification to the

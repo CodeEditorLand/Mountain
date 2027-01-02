@@ -1,4 +1,4 @@
-//! # LibraryMountain::ProcessManagement::InitializationData::Test::BuildConfigurationInitDataEmitsVanillaScopesAndFolders: test
+//! # LibraryMountain::ProcessManagement::InitializationData::Test::BuildConfigurationInitDataEmitsVanillaScopesAndFolders: the full payload has the six vanilla scopes, `folders` pairs and `configurationScopes`
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Contract::ImplTerminalProvider::Lifecycle::ResizeTerminal: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Contract::ImplTerminalProvider::Lifecycle::ResizeTerminal: resizes the terminal's PTY to `Columns` x `Rows`
 
 /// Resizes the terminal's PTY to `Columns` x `Rows`.
 ///

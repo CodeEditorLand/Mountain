@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Contract::ImplTerminalProvider::Lifecycle::SendTextToTerminal: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Contract::ImplTerminalProvider::Lifecycle::SendTextToTerminal: sends `Text` to the terminal's input channel
 
 /// Sends `Text` to the terminal's input channel.
 ///

@@ -1,4 +1,4 @@
-//! # LibraryMountain::ApplicationState::DTO::Surface::WindowStateDTO::New: New
+//! # LibraryMountain::ApplicationState::DTO::Surface::WindowStateDTO::New: creates a new window state DTO, refusing a zoom level outside -20.0 to 20.0
 
 impl SurfaceWindowStateDTORowType {
 	/// Creates a new `Struct` with validation.

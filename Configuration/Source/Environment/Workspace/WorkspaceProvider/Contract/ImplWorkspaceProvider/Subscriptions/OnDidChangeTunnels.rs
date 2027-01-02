@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Subscriptions::OnDidChangeTunnels: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Subscriptions::OnDidChangeTunnels: subscribes to tunnel changes
 
 /// Subscribes to tunnel changes.
 pub(crate) async fn Fn(

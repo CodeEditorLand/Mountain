@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::UserInterfaceProvider::Contract::ImplProvider: leaf
+//! # LibraryMountain::Environment::Interface::UserInterfaceProvider::Contract::ImplProvider: shows a message to the user with a given severity and optional action buttons
 
 #[async_trait]
 impl Provider::UserInterfaceProviderTrait for MountainEnvironment {

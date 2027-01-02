@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Test::DomainFastPath::Provider_Backed_Decoration_Read_Is_Excluded_From_The_Fast_Path: provider backed decoration read is excluded from the fast path
+//! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Test::DomainFastPath::Provider_Backed_Decoration_Read_Is_Excluded_From_The_Fast_Path: `decorations:get` queries a Cocoon provider on a cache miss and is never intercepted
 
 #[test]
 pub fn Fn() {

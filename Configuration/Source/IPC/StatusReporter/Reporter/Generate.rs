@@ -1,3 +1,3 @@
-//! # LibraryMountain::IPC::StatusReporter::Reporter::Generate: generate
+//! # LibraryMountain::IPC::StatusReporter::Reporter::Generate: status report generation
 
 pub mod Report;

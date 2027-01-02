@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Types::CustomEditorDocumentState::ToValue: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Types::CustomEditorDocumentState::ToValue: serializes the state for diagnostics and Sky payloads
 
 impl CustomEditorDocumentState {
 	/// Serializes the state for diagnostics and Sky payloads.

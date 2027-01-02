@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::State::SettingsFileCache: leaf
+//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::State::SettingsFileCache: returns the process-wide settings parse cache
 
 /// Returns the process-wide settings parse cache.
 ///

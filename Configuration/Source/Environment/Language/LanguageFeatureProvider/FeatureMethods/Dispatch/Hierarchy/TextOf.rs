@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Hierarchy::TextOf: fn
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Hierarchy::TextOf: reads a non-empty string or numeric id from `Value`
 
 /// Reads a non-empty string or numeric id from `Value`.
 pub(crate) fn Fn(Value: &Value) -> Option<String> {

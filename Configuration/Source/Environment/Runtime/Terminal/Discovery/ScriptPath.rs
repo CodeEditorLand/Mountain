@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::Terminal::Discovery::ScriptPath: leaf
+//! # LibraryMountain::Environment::Runtime::Terminal::Discovery::ScriptPath: returns the resource-dir path for a named integration script
 
 /// Returns the resource-dir path for a named integration script.
 pub(crate) fn Fn(AppHandle: &AppHandle, Name: &str) -> Option<PathBuf> {

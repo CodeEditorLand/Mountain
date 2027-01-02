@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TestProvider::Methods::Test::TestingSideCarFor: leaf
+//! # LibraryMountain::Environment::Runtime::TestProvider::Methods::Test::TestingSideCarFor: resolves the sidecar that owns the controller/run named by a testing callback payload, falling back to `cocoon-main`
 
 impl MountainEnvironment {
 	/// Resolves the sidecar that owns the controller/run named by a testing

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Wire::Positions: fn
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Wire::Positions: serialises a list of zero-based positions as one-based wire positions
 
 /// Serialises a list of zero-based positions as one-based wire positions.
 pub(crate) fn Fn(Positions: &[PositionDTO::DTOPosition]) -> Value {

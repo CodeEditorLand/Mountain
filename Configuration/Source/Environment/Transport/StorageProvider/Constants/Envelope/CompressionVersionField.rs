@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::StorageProvider::Constants::Envelope::CompressionVersionField: leaf
+//! # LibraryMountain::Environment::Transport::StorageProvider::Constants::Envelope::CompressionVersionField: field name of the compression-envelope version
 
 /// Field name of the compression-envelope version.
 pub(crate) const Const: &str = "$land.compressionVersion";

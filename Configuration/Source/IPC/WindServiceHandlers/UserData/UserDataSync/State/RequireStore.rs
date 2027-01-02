@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::State::RequireStore: fn
+//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::State::RequireStore: the store to use for a channel method, or `Err` naming the method
 
 /// The store to use for a channel method, or `Err` naming the method.
 pub fn Fn(Method: &str) -> Result<StoreConfiguration, String> {

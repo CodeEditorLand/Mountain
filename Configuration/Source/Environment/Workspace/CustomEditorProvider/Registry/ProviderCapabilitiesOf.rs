@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Registry::ProviderCapabilitiesOf: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Registry::ProviderCapabilitiesOf: provider capability flags relevant to custom-editor navigation resolution
 
 /// Provider capability flags relevant to custom-editor navigation resolution.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

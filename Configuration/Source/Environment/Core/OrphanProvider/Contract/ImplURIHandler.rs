@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::OrphanProvider::Contract::ImplURIHandler: leaf
+//! # LibraryMountain::Environment::Core::OrphanProvider::Contract::ImplURIHandler: stores a URI handler for `Scheme` under `ProviderHandle`
 
 #[async_trait]
 impl URIHandler::SurfaceURIHandler for MountainEnvironment {

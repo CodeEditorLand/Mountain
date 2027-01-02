@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Documents::ApplyEditSequence: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Documents::ApplyEditSequence: atomically applies a sequence of workspace edits, stopping at the first step that does not fully apply
 
 /// Atomically applies a sequence of workspace edits, stopping at the first
 /// step that does not fully apply.

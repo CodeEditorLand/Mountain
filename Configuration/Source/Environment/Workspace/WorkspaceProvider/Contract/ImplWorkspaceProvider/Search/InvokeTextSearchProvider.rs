@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Search::InvokeTextSearchProvider: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Search::InvokeTextSearchProvider: invokes the text-search provider registered for `Scheme`; `file` runs the local text search
 
 /// Invokes the text-search provider registered for `Scheme`; `file` runs
 /// the local text search, a non-`file` scheme forwards to the owning

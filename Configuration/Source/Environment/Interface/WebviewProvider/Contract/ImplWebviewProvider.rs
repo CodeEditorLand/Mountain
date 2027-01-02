@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WebviewProvider::Contract::ImplWebviewProvider: leaf
+//! # LibraryMountain::Environment::Interface::WebviewProvider::Contract::ImplWebviewProvider: creates a new Webview panel with proper security isolation
 
 #[async_trait]
 impl Webview::Provider::WebviewProviderTrait for MountainEnvironment {

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::InvokeProvider::State::ForwardTimeoutMilliseconds: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::InvokeProvider::State::ForwardTimeoutMilliseconds: per-forward timeout in milliseconds
 
 /// Per-forward timeout in milliseconds.
 pub(crate) const Const: u64 = 5000;

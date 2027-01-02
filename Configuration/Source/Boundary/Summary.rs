@@ -37,8 +37,9 @@ pub struct BoundarySummaryRow {
 	/// `pub use` facade lines under `Configuration/Source` (must be none).
 	pub Facades: Vec<String>,
 
-	/// Generated surface rows in
-	/// `Configuration/Generated/Surface/Surfaces.rs`.
+	/// Generated surface rows from the canonical `SurfaceDescriptor` transport
+	/// projection for family `Surface`
+	/// (`Configuration/Generated/Transport/SurfaceDescriptor.rs`).
 	pub Generated_Rows: usize,
 
 	/// Generated rows whose `State` is `Generated` (legacy candidate-derived;

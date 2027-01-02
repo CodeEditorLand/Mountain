@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::SearchProvider::Types::PerFileSink: leaf
+//! # LibraryMountain::Environment::Workspace::SearchProvider::Types::PerFileSink: per-file `Sink` that accumulates matches in `own` and merges them into the shared results once in `finish`
 
 /// Per-file `Sink` that accumulates matches in `own` and merges them into the
 /// shared results once in `finish`.

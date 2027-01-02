@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TestProvider::Methods::Runs::RunProxiedTests: leaf
+//! # LibraryMountain::Environment::Runtime::TestProvider::Methods::Runs::RunProxiedTests: runs a registered test run through the sidecar and stores its results
 
 impl MountainEnvironment {
 	/// Runs a registered test run through the sidecar and stores its results.

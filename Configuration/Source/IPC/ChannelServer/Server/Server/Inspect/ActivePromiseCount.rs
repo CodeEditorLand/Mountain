@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::ChannelServer::Server::ServerServer::Server::Inspect::ActivePromiseCount: number of in-flight `Promise` requests
+//! # LibraryMountain::IPC::ChannelServer::Server::Server::Inspect::ActivePromiseCount: number of in-flight `Promise` requests
 
 impl ServerServer {
 	/// Number of in-flight `Promise` requests.

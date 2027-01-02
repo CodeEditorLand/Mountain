@@ -1,4 +1,4 @@
-//! # LibraryMountain::ApplicationState::DTO::Document::RPCRangeDTO::New: New
+//! # LibraryMountain::ApplicationState::DTO::Document::RPCRangeDTO::New: creates a new validated RPC range, refusing out-of-range or inverted positions
 
 impl DocumentRPCRangeDTORowType {
 	/// Creates a new `Struct` with validation.

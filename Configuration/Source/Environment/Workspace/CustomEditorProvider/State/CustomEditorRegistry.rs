@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::State::CustomEditorRegistry: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::State::CustomEditorRegistry: process-global custom editor registry: ViewType → SidecarID
 
 /// Process-global custom editor registry: ViewType → SidecarID.
 /// Populated by `RegisterCustomEditorProvider`, consumed by

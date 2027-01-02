@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::Utility::ProcessMetrics::Memory: fn
+//! # LibraryMountain::Environment::Core::Utility::ProcessMetrics::Memory: `(private, shared, resident)` bytes for the current process, or `None` when the platform probe fails
 
 /// `(private, shared, resident)` bytes for the current process, or `None` when
 /// the platform probe fails.

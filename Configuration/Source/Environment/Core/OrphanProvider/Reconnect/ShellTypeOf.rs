@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::OrphanProvider::Reconnect::ShellTypeOf: leaf
+//! # LibraryMountain::Environment::Core::OrphanProvider::Reconnect::ShellTypeOf: maps a terminal shell label to `TerminalShellType`
 
 /// Maps a terminal shell label to `TerminalShellType`.
 pub(crate) fn Fn(

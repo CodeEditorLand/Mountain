@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Operations::CustomEditorDocumentKey: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Operations::CustomEditorDocumentKey: returns the canonical state key for a view type and resource
 
 /// Returns the canonical state key for a view type and resource.
 pub fn Fn(ViewType: &str, Resource: &str) -> String {

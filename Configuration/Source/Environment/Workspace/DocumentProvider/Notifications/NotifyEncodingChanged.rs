@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::DocumentProvider::Notifications::NotifyEncodingChanged: fn
+//! # LibraryMountain::Environment::Workspace::DocumentProvider::Notifications::NotifyEncodingChanged: notifies Cocoon that a document's encoding changed
 
 /// Notifies Cocoon that a document's encoding changed.
 pub(crate) async fn Fn(

@@ -1,4 +1,4 @@
-//! # LibraryMountain::ProcessManagement::InitializationData::Test::FirstSessionDateIsFixedSeed: test
+//! # LibraryMountain::ProcessManagement::InitializationData::Test::FirstSessionDateIsFixedSeed: the telemetry seed is the fixed 2024-01-01 value that makes the extension API `env.isNewAppInstall` false
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileWatcherProvider::State::Filters::EnsureFilter: leaf
+//! # LibraryMountain::Environment::Workspace::FileWatcherProvider::State::Filters::EnsureFilter: ensures a handle has an entry in the filter map (default: honor every kind)
 
 /// Ensures a handle has an entry in the filter map (default: honor every kind).
 pub(crate) fn Fn(State: &Arc<WatcherState>, Handle: &str) {

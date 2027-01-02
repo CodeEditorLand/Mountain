@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::AuthenticationProvider::SessionKey: fn
+//! # LibraryMountain::Environment::Language::AuthenticationProvider::SessionKey: builds the session registry key `ProviderID/SessionID`
 
 /// Builds the session registry key `ProviderID/SessionID`. Shared with the
 /// authentication effect, which used to carry an identical copy.

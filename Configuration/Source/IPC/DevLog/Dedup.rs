@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::DevLog::Dedup: dedup
+//! # LibraryMountain::IPC::DevLog::Dedup: consecutive duplicate log suppression and flush
 
 #[path = "Dedup/DedupState.rs"]
 pub mod DedupState;

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WebviewProvider::Messaging::Listener::SetupWebviewMessageListenerImpl: leaf
+//! # LibraryMountain::Environment::Interface::WebviewProvider::Messaging::Listener::SetupWebviewMessageListenerImpl: sets up a message listener for a specific Webview
 
 /// Sets up a message listener for a specific Webview.
 ///

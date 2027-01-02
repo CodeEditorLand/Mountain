@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalEnvironmentCollection::Mutations::SetPersistent: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalEnvironmentCollection::Mutations::SetPersistent: sets whether the given extension's mutations survive a window reload
 
 /// Sets whether the given extension's mutations survive a window reload.
 pub fn Fn(ExtensionID: &str, Persistent: bool) {

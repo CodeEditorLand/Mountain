@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::Terminal::Discovery::GitBashPath: leaf
+//! # LibraryMountain::Environment::Runtime::Terminal::Discovery::GitBashPath: probes the common Git for Windows install locations for `bash.exe`
 
 /// Probes the common Git for Windows install locations for `bash.exe`.
 ///

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::DebugProvider::Helpers::BreakpointDeltaRecord: leaf
+//! # LibraryMountain::Environment::Runtime::DebugProvider::Helpers::BreakpointDeltaRecord: builds a Sky/Cocoon-facing breakpoint record from a parsed entry, normalizing ids, types, URIs and line/column fields
 
 /// Builds a Sky/Cocoon-facing breakpoint record from a parsed entry and its
 /// raw payload: normalizes `id`, `type`/`kind`, `uri`, 0-based `line`/

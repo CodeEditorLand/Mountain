@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::State::TakeFired: fn
+//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::State::TakeFired: whether a changed-state label was recorded, consuming
 
 /// Whether a changed-state label was recorded, consuming it.
 pub fn Fn(Name: &str) -> bool {

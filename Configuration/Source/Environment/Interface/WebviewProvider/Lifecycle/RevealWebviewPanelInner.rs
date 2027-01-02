@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WebviewProvider::Lifecycle::RevealWebviewPanelInner: fn
+//! # LibraryMountain::Environment::Interface::WebviewProvider::Lifecycle::RevealWebviewPanelInner: shows and focuses the window, marks it visible and re-serves stored HTML
 
 /// Shows and focuses the window, marks it visible and re-serves stored HTML.
 pub(crate) async fn Fn(

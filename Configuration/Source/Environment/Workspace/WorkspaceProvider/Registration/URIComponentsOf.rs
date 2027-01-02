@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Registration::URIComponentsOf: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Registration::URIComponentsOf: builds the vanilla `URIComponents` record for `URI` (no leading `?`/`#` on query/fragment), which `URI.revive` accepts on the ext-host side
 
 /// Builds the vanilla `URIComponents` record for `URI` (no leading `?`/`#` on
 /// query/fragment), which `URI.revive` accepts on the ext-host side.

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CommandProvider::Helpers::NativeArgument: leaf
+//! # LibraryMountain::Environment::Workspace::CommandProvider::Helpers::NativeArgument: normalizes the value handed to a native command handler
 
 /// Normalizes the value handed to a native command handler.
 ///

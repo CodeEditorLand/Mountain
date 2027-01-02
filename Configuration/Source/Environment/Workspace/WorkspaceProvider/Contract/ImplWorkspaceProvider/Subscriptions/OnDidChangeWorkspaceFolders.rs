@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Subscriptions::OnDidChangeWorkspaceFolders: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Subscriptions::OnDidChangeWorkspaceFolders: subscribes to `workspace.onDidChangeWorkspaceFolders`
 
 /// Subscribes to `workspace.onDidChangeWorkspaceFolders`.
 pub(crate) async fn Fn(

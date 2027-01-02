@@ -1,4 +1,4 @@
-//! # LibraryMountain::ApplicationState::DTO::Surface::WebviewStateDTO::New: New
+//! # LibraryMountain::ApplicationState::DTO::Surface::WebviewStateDTO::New: creates a new webview state DTO, refusing overlong fields or title
 
 impl SurfaceWebviewStateDTO {
 	/// Creates a new `Struct` with validation.

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::SecretProvider::Load_Key_Index: fn
+//! # LibraryMountain::Environment::Language::SecretProvider::Load_Key_Index: reads the persisted key index; a missing or malformed file is empty
 //!
 //! Loads the persisted secret-key index through the shared
 //! `Hosted::Persistence::Store` owner (`secret-index` schema). A missing,

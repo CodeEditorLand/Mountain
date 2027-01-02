@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WebviewProvider::Messaging::Types::WebviewMessage: leaf
+//! # LibraryMountain::Environment::Interface::WebviewProvider::Messaging::Types::WebviewMessage: webview message envelope with identifier, type tag, payload, and source
 
 /// Webview message envelope with identifier, type tag, payload, and source.
 #[derive(Debug, Clone, Serialize, Deserialize)]

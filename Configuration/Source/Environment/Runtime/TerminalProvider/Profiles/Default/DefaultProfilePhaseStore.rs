@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Profiles::Default::DefaultProfilePhaseStore: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Profiles::Default::DefaultProfilePhaseStore: process-wide phase of the default-profile state machine (`ShellResolved -> ProfileSelected -> ChangedNotified`)
 
 /// Process-wide phase of the default-profile state machine
 /// (`ShellResolved -> ProfileSelected -> ChangedNotified`).

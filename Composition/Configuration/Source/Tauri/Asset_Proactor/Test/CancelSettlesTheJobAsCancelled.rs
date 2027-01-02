@@ -1,4 +1,4 @@
-//! # MountainComposition::Tauri::Asset_Proactor::Test::CancelSettlesTheJobAsCancelled: cancel settles the job as cancelled
+//! # MountainComposition::Tauri::Asset_Proactor::Test::CancelSettlesTheJobAsCancelled: a cancel command settles the running asset job as cancelled
 
 #[tokio::test]
 async fn Fn() {

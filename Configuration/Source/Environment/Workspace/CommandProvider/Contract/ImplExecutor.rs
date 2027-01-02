@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CommandProvider::Contract::ImplExecutor: leaf
+//! # LibraryMountain::Environment::Workspace::CommandProvider::Contract::ImplExecutor: executes a registered command by dispatching it to the appropriate handler
 
 #[async_trait]
 impl Executor::CommandExecutor for MountainEnvironment {

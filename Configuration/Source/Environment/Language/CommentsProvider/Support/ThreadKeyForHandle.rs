@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::CommentsProvider::Support::ThreadKeyForHandle: fn
+//! # LibraryMountain::Environment::Language::CommentsProvider::Support::ThreadKeyForHandle: finds the registry key of the thread identified by `ThreadHandle`
 
 /// Finds the registry key of the thread identified by `ThreadHandle`.
 pub(crate) fn Fn(State: &ServiceState, ThreadHandle: u32) -> Option<String> {

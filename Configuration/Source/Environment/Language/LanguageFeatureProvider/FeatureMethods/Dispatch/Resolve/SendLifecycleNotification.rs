@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Resolve::SendLifecycleNotification: fn
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Resolve::SendLifecycleNotification: sends one lifecycle notification with a literal extHost method name so the static reverse audit can map every sender
 
 /// Sends one lifecycle notification with a literal extHost method name so the
 /// static reverse audit can map every sender.

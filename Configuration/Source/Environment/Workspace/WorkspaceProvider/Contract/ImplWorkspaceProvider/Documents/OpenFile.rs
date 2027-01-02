@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Documents::OpenFile: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Documents::OpenFile: opens a file in the editor by emitting the same `sky://editor/openDocument` event the workbench's editor-open path produces
 
 /// Opens a file in the editor by emitting the same
 /// `sky://editor/openDocument` event the workbench's

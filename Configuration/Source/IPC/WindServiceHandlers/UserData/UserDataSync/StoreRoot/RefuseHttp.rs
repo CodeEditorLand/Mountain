@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::StoreRoot::RefuseHttp: fn
+//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::StoreRoot::RefuseHttp: the refusal message for an http(s) store root
 
 /// The refusal message for an http(s) store root.
 pub fn Fn(Url: &str) -> String {

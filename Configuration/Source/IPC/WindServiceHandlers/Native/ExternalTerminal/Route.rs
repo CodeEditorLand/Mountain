@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::Native::ExternalTerminal::Route::Fn: Route
+//! # LibraryMountain::IPC::WindServiceHandlers::Native::ExternalTerminal::Route::Fn: dispatches one `externalTerminal:*` command, or `None` when unknown
 
 /// Dispatches one `externalTerminal:*` command, or `None` when unknown.
 pub fn Fn(

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Search::Session::OpenSearchInvocation: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Search::Session::OpenSearchInvocation: registers a fresh session for a reverse-bridged search invocation and returns its numeric session id
 
 /// Registers a fresh session for a reverse-bridged search invocation and
 /// returns its numeric session id.

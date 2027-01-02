@@ -1,4 +1,4 @@
-//! # LibraryMountain::ProcessManagement::GroveManagement::Lifecycle::StopProcessSupervisor: stop process supervisor
+//! # LibraryMountain::ProcessManagement::GroveManagement::Lifecycle::StopProcessSupervisor: stops the Grove process supervisor
 
 use crate::Hosted::Platform::Process::Supervisor;
 

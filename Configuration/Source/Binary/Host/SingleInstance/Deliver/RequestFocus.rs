@@ -1,4 +1,4 @@
-//! # LibraryMountain::Binary::Host::SingleInstance::Deliver::RequestFocus: request focus
+//! # LibraryMountain::Binary::Host::SingleInstance::Deliver::RequestFocus: requests a show/focus of the primary's `main` window on the next flusher tick
 //!
 //! ## Contract
 //!

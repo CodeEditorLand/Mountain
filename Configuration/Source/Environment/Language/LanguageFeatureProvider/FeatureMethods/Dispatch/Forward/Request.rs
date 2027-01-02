@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Forward::Request: fn
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Forward::Request: resolves the matching provider and invokes it with `[handle, Parameters...]`
 
 /// Resolves the matching provider and invokes it with `[handle,
 /// Parameters...]`.

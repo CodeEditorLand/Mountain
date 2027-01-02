@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Contract::ImplTerminalProvider::Registration::RegisterTerminalCompletionProvider: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Contract::ImplTerminalProvider::Registration::RegisterTerminalCompletionProvider: registers a terminal completion provider in the service registry
 
 /// Registers a terminal completion provider in the service registry.
 pub(crate) async fn Fn(

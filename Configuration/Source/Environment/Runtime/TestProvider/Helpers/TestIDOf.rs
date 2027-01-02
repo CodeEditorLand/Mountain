@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TestProvider::Helpers::TestIDOf: leaf
+//! # LibraryMountain::Environment::Runtime::TestProvider::Helpers::TestIDOf: reads a test id from an item or result record
 
 /// Reads a test id from an item or result record.
 pub(crate) fn Fn(Record: &Value, Fallback: &str) -> String {

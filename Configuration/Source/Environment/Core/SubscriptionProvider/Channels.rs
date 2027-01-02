@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::SubscriptionProvider::Channels: fn
+//! # LibraryMountain::Environment::Core::SubscriptionProvider::Channels: returns every channel with at least one recorded subscription (diagnostic reader; not consulted for delivery)
 
 /// Returns every channel with at least one recorded subscription (diagnostic
 /// reader; not consulted for delivery).

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WebviewProvider::Runtime::ResumeScript: fn
+//! # LibraryMountain::Environment::Interface::WebviewProvider::Runtime::ResumeScript: content-script event evaluated when a panel becomes visible again
 
 /// Content-script event evaluated when a panel becomes visible again.
 pub(crate) fn Fn() -> &'static str {

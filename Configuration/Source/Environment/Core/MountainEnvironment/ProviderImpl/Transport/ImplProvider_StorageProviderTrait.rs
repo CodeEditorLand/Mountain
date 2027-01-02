@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Transport::ImplProvider_StorageProviderTrait: leaf
+//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Transport::ImplProvider_StorageProviderTrait: `EnvironmentRequires<dyn Storage::Provider::StorageProviderTrait>` for `MountainEnvironment`
 
 impl_provider!(Storage::Provider::StorageProviderTrait);
 

@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::TauriIPCServer::Security: security
+//! # LibraryMountain::IPC::TauriIPCServer::Security: IPC security: permissions, roles, security contexts and encrypted messages
 
 pub mod SecureMessageChannel;
 

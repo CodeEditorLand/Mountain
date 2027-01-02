@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::ChannelServer::Server::ServerServer::Server::Inspect::Context: stored client context, once the first frame arrived
+//! # LibraryMountain::IPC::ChannelServer::Server::Server::Inspect::Context: stored client context, once the first frame arrived
 
 impl ServerServer {
 	/// Stored client context, once the first frame arrived.

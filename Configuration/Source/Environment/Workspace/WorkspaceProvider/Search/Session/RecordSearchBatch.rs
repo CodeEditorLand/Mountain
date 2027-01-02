@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Search::Session::RecordSearchBatch: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Search::Session::RecordSearchBatch: records one streamed `$handleFileMatch`/`$handleTextMatch` batch for the active invocation identified by `[handle, session, data]`
 
 /// Records one streamed `$handleFileMatch`/`$handleTextMatch` batch for the
 /// active invocation identified by the positional `[handle, session, data]`

@@ -1,4 +1,4 @@
-//! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::IDCounter::New: new
+//! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::IDCounter::New: creates a counter starting at `Start`
 
 impl Legacy {
 	/// Creates a counter starting at `Start`.

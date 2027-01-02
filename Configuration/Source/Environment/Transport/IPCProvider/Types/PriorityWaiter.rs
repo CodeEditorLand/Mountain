@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::IPCProvider::Types::PriorityWaiter: leaf
+//! # LibraryMountain::Environment::Transport::IPCProvider::Types::PriorityWaiter: one caller waiting for a priority-scheduled sidecar slot
 
 /// One caller waiting for a priority-scheduled sidecar slot.
 pub(crate) struct TypesPriorityWaiter {

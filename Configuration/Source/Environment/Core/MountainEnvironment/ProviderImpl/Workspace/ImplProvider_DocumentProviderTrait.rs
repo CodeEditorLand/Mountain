@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Workspace::ImplProvider_DocumentProviderTrait: leaf
+//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Workspace::ImplProvider_DocumentProviderTrait: `EnvironmentRequires<dyn Document::Provider::DocumentProviderTrait>` for `MountainEnvironment`
 
 // Document and Diagnostic
 impl_provider!(Document::Provider::DocumentProviderTrait);

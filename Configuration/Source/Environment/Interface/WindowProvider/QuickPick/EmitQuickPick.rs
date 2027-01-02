@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WindowProvider::QuickPick::EmitQuickPick: fn
+//! # LibraryMountain::Environment::Interface::WindowProvider::QuickPick::EmitQuickPick: emits the live quick-pick session payload on `sky://quickpick/show`
 
 /// Emits the live quick-pick session payload on `sky://quickpick/show`.
 pub(crate) fn Fn(

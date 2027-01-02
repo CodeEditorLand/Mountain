@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::TauriIPCServer::Server::TauriIPCServer::Lifecycle: lifecycle
+//! # LibraryMountain::IPC::TauriIPCServer::Server::TauriIPCServer::Lifecycle: server creation, connection, queue-processing and disposal lifecycle
 
 pub mod New;
 

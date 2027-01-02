@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Methods::WillCreateEditSessionIdentity: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Methods::WillCreateEditSessionIdentity: sends `ExtHostWorkspace$onWillCreateEditSessionIdentity(workspaceFolder, token, timeout)` and records `replied`/`failed`
 
 impl MountainEnvironment {
 	/// Sends `ExtHostWorkspace$onWillCreateEditSessionIdentity(workspaceFolder,

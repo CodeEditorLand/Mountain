@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Constants::CapabilityReadonly: leaf
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Constants::CapabilityReadonly: `FileSystemProviderCapabilities.Readonly`: writes, creates, deletes and renames are refused by the provider
 
 /// `FileSystemProviderCapabilities.Readonly`: writes, creates, deletes and
 /// renames are refused by the provider.

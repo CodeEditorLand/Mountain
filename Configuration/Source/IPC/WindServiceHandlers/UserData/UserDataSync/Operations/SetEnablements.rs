@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::Operations::SetEnablements: fn
+//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::Operations::SetEnablements: `userDataSyncMachines:setEnablements`
 
 /// `userDataSyncMachines:setEnablements`.
 pub fn Fn(

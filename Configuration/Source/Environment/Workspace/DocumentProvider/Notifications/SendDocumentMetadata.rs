@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::DocumentProvider::Notifications::SendDocumentMetadata: fn
+//! # LibraryMountain::Environment::Workspace::DocumentProvider::Notifications::SendDocumentMetadata: sends one document-metadata notification with the tagged URI components
 
 /// Sends one document-metadata notification with the tagged URI components.
 pub(crate) async fn Fn(

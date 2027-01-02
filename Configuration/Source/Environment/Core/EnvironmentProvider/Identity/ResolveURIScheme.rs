@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::EnvironmentProvider::Identity::ResolveURIScheme: fn
+//! # LibraryMountain::Environment::Core::EnvironmentProvider::Identity::ResolveURIScheme: resolves the product URI scheme through the `ProductRouter` identity owner `Identity::Resolve("urlProtocol")`
 
 /// Resolves the product URI scheme through the one ProductRouter identity
 /// owner (`Identity::Resolve("urlProtocol")`: runtime `ProductURLProtocol`

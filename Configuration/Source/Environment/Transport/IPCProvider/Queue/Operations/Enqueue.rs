@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::IPCProvider::Queue::Operations::Enqueue: leaf
+//! # LibraryMountain::Environment::Transport::IPCProvider::Queue::Operations::Enqueue: parks a notification for `SideCarIdentifier` and makes sure a flusher is waiting for the connection
 
 /// Parks a notification for `SideCarIdentifier` and makes sure a flusher is
 /// waiting for the connection. Returns the queue depth after the push.

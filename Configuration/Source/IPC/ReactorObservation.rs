@@ -6,9 +6,9 @@
 //!   after one native entry completes and `Record::Notification` for envelope
 //!   deliveries; the returned `Result` and its error are never changed.
 //! - `Record::Invoke(command, succeeded, error)` classifies `command` through
-//!   `Classify::Fn` (`ReactorCoverage::Shape::IsNotification::Fn` when
-//!   `ReactorCoverage` is enabled, otherwise a conservative mirror of the same
-//!   documented event-name heuristic) and records one observation.
+//!   `Classify::Fn`, which delegates to `IPC::Notification::Fn` (the single
+//!   owner of the event-name heuristic) in every build, with or without
+//!   `ReactorCoverage`; it records one observation.
 //! - One IPC call is recorded exactly once, with the route and fidelity that
 //!   actually served it:
 //!   - a command that matched a native dispatch arm (or reached the existing

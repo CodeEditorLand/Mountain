@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Navigation::ResolveCustomEditorSideBySideDiff: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Navigation::ResolveCustomEditorSideBySideDiff: resolves a side-by-side custom-editor diff through `$resolveCustomEditorSideBySideDiff`
 
 impl MountainEnvironment {
 	/// Resolves a side-by-side custom-editor diff through

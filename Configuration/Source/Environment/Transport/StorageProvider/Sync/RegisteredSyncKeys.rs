@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::StorageProvider::Sync::RegisteredSyncKeys: leaf
+//! # LibraryMountain::Environment::Transport::StorageProvider::Sync::RegisteredSyncKeys: returns the deduplicated registered sync keys for one scope
 
 /// Returns the deduplicated registered sync keys for one scope.
 pub(crate) fn Fn(IsGlobalScope: bool) -> Vec<String> {

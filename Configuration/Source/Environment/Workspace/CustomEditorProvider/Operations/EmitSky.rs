@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Operations::EmitSky: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Operations::EmitSky: emits one Sky event, logging (but not propagating) a failure
 
 /// Emits one Sky event, logging (but not propagating) a failure.
 pub(crate) fn Fn(

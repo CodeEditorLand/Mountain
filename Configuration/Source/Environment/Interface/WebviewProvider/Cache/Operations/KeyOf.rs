@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WebviewProvider::Cache::Operations::KeyOf: leaf
+//! # LibraryMountain::Environment::Interface::WebviewProvider::Cache::Operations::KeyOf: builds the cache key for one `(extension, view type)` pair
 
 /// Builds the cache key for one `(extension, view type)` pair.
 pub(crate) fn Fn(ExtensionIdentifier: &str, ViewType: &str) -> String {

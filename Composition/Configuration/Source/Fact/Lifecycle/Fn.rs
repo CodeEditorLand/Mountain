@@ -79,8 +79,16 @@ pub(crate) fn Fn(At: &Path) -> Result<String, String> {
 
 	Ok(Hosted::Code::Pretty::Fn(
 		quote! { #(#Items)* },
-		"// Upstream lifecycle phases derived by Maintain Build Mountain from \
-		 Rest's\n// lifecyclePhase fact.\n",
+		"// # Surface::Lifecycle: upstream lifecycle phases derived from the Rest `lifecyclePhase` fact\n\
+		 //\n\
+		 // ## Contract\n\
+		 //\n\
+		 // - One `u8` `pub const` per selected phase, in declaration order, documented with its source origin.\n\
+		 // - `MUST NOT` be edited by hand: `Maintain Build Mountain` rewrites the file from Rest's `lifecyclePhase` fact.\n\
+		 //\n\
+		 // ## Limits\n\
+		 //\n\
+		 // - Only as current as the last build; an unreadable store, a missing selected phase or a value that does not fit `u8` fails the build.\n"
 	))
 }
 

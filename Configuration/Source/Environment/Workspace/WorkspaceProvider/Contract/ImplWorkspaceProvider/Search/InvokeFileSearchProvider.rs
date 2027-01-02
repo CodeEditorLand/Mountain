@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Search::InvokeFileSearchProvider: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Search::InvokeFileSearchProvider: invokes the file-search provider registered for `Scheme`; `file` runs the local workspace walk
 
 /// Invokes the file-search provider registered for `Scheme`; `file` runs
 /// the local workspace walk, a non-`file` scheme forwards to the owning

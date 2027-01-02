@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Lifecycle::DisposeCustomEditorDocument: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Lifecycle::DisposeCustomEditorDocument: disposes a custom document and its live webview panel
 
 impl MountainEnvironment {
 	/// Disposes a custom document and its live webview panel.

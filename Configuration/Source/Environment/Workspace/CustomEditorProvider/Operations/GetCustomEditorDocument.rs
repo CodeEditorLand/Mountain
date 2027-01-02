@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Operations::GetCustomEditorDocument: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Operations::GetCustomEditorDocument: returns one document state by view type and resource
 
 /// Returns one document state by view type and resource.
 pub fn Fn(ViewType: &str, Resource: &str) -> Option<CustomEditorDocumentState> {

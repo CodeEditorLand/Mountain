@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Language::MatchingLanguageBlocks: leaf
+//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Language::MatchingLanguageBlocks: collects the override blocks in `Layer` that name `Identifier`, ordered least-specific first
 
 /// Collects the override blocks in `Layer` that name `Identifier`, ordered
 /// least-specific first: multi-identifier blocks before the single

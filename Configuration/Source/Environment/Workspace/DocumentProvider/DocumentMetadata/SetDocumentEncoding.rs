@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::DocumentProvider::DocumentMetadata::SetDocumentEncoding: leaf
+//! # LibraryMountain::Environment::Workspace::DocumentProvider::DocumentMetadata::SetDocumentEncoding: updates the encoding of the open document at `URI` and notifies Cocoon via `$acceptEncodingChanged`
 
 impl crate::Environment::MountainEnvironment::MountainEnvironment {
 	/// Updates the encoding of the open document at `URI` and notifies Cocoon

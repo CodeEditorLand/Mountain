@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::IPCProvider::Types::DedupEntry: leaf
+//! # LibraryMountain::Environment::Transport::IPCProvider::Types::DedupEntry: one in-flight deduplicated request and its waiting callers
 
 /// One in-flight deduplicated request and its waiting callers.
 pub(crate) struct TypesDedupEntry {

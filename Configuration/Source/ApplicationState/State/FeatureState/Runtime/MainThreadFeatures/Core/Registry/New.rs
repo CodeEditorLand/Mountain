@@ -1,4 +1,4 @@
-//! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::New: new
+//! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry::New: creates an empty registry
 
 impl Legacy {
 	/// Creates an empty registry.

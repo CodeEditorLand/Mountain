@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Documents::NoteCustomEditorDisposed: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Documents::NoteCustomEditorDisposed: removes one document state and emits the webview disposal event
 
 /// Removes one document state and emits the webview disposal event.
 pub fn Fn(

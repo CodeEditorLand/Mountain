@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Trust::IsWorkspaceTrustMemento: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Trust::IsWorkspaceTrustMemento: whether `Key` is the stock renderer's workspace-trust storage key (`content.trust.model.key`)
 
 /// Whether `Key` is the stock renderer's workspace-trust storage key
 /// (`content.trust.model.key`), whose value is the renderer's

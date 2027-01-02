@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::SecretProvider::NotifySecretChanged: fn
+//! # LibraryMountain::Environment::Language::SecretProvider::NotifySecretChanged: sends `$onDidChangePassword` to `cocoon-main` after a secret write/delete
 
 /// Sends `$onDidChangePassword` to `cocoon-main` after a secret write/delete.
 ///

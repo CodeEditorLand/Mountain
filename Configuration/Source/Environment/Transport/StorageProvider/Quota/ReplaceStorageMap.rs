@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::StorageProvider::Quota::ReplaceStorageMap: leaf
+//! # LibraryMountain::Environment::Transport::StorageProvider::Quota::ReplaceStorageMap: replaces every entry of `Map` with the non-reserved entries of `Data` and writes the current schema marker
 
 /// Replaces every entry of `Map` with the non-reserved entries of `Data` and
 /// writes the current schema marker.

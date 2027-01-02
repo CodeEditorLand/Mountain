@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::SearchProvider::Helpers::Folder_Path: leaf
+//! # LibraryMountain::Environment::Workspace::SearchProvider::Helpers::Folder_Path: resolve one `folders` entry (`file://` URI or absolute path) to a path
 
 /// Resolve one `folders` entry (`file://` URI or absolute path) to a path.
 pub(crate) fn Fn(Text: &str) -> Option<PathBuf> {

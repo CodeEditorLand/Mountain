@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Bridge::Request::EnsureParentDirectory: fn
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Bridge::Request::EnsureParentDirectory: ensures the parent directory of `Resource` exists, creating missing ancestors recursively
 
 /// Ensures the parent directory of `Resource` exists, creating missing
 /// ancestors recursively.

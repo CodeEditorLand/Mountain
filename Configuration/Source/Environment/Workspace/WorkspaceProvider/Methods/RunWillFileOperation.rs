@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Methods::RunWillFileOperation: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Methods::RunWillFileOperation: runs the `workspace.onWill*Files` participants for one real file operation through Cocoon's `$onWillRunFileOperation` request
 
 impl MountainEnvironment {
 	/// Runs the `workspace.onWill*Files` participants for one real file

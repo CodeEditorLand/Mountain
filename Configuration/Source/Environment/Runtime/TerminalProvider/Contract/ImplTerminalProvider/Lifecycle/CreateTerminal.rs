@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Contract::ImplTerminalProvider::Lifecycle::CreateTerminal: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Contract::ImplTerminalProvider::Lifecycle::CreateTerminal: creates a new terminal instance, spawns a PTY, and manages its I/O
 
 /// Creates a new terminal instance, spawns a PTY, and manages its I/O.
 pub(crate) async fn Fn(

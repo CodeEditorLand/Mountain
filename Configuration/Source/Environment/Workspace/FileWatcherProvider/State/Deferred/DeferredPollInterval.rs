@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileWatcherProvider::State::Deferred::DeferredPollInterval: leaf
+//! # LibraryMountain::Environment::Workspace::FileWatcherProvider::State::Deferred::DeferredPollInterval: interval at which a deferred registration re-checks whether its root path exists
 
 /// Interval at which a deferred registration re-checks whether its root path
 /// exists.

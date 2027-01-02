@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WindowProvider::QuickPick::InputBoxFromStored: fn
+//! # LibraryMountain::Environment::Interface::WindowProvider::QuickPick::InputBoxFromStored: rebuilds an input-box session DTO from its stored snapshot
 
 /// Rebuilds an input-box session DTO from its stored snapshot.
 pub(crate) fn Fn(

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Output::AppendTerminalOutput: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Output::AppendTerminalOutput: default mode: appends `Bytes` to the terminal's replay buffer, dropping the oldest bytes when the buffer exceeds `MaxBufferedBytes`
 
 /// Default mode: appends `Bytes` to the terminal's replay buffer, dropping the
 /// oldest bytes when the buffer exceeds `MaxBufferedBytes`.

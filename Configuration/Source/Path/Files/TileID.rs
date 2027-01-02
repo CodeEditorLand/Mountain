@@ -1,4 +1,4 @@
-//! # LibraryMountain::Path::Files::TileID: tile id
+//! # LibraryMountain::Path::Files::TileID: tile id for `Surface`: `Mountain/<Surface>`
 
 /// Tile id for `Surface`: `Mountain/<Surface>`.
 pub fn Fn(Surface: &str) -> String {

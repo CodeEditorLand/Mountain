@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::EnvironmentProvider::Configuration::ConfigurationText: fn
+//! # LibraryMountain::Environment::Core::EnvironmentProvider::Configuration::ConfigurationText: reads a non-empty string configuration value
 
 /// Reads a non-empty string configuration value.
 pub(crate) async fn Fn(

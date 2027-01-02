@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Output::OutputBuffer: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Output::OutputBuffer: default mode only: process-wide replay buffers keyed by terminal id
 
 /// Default mode only: process-wide replay buffers keyed by terminal id. With
 /// `ReactorTerminal` enabled this module is not compiled; replay storage lives

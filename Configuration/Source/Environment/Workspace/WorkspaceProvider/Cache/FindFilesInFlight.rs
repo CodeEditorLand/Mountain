@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Cache::FindFilesInFlight: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Cache::FindFilesInFlight: single-flight registry: keys with a walk in progress share one `Notify` so concurrent callers await the same walk instead of duplicating it
 
 /// Single-flight registry: keys with a walk currently in progress
 /// share the same `Notify` so concurrent callers awaiting the same

@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest::Contract::Route::Fn: Route
+//! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::Extensions::GalleryManifest::Contract::Route::Fn: dispatches one `extensionGallery:*` / `extensionsGallery:*` command, or `None` when unknown
 
 /// Dispatches one `extensionGallery:*` / `extensionsGallery:*` command, or
 /// `None` when unknown.

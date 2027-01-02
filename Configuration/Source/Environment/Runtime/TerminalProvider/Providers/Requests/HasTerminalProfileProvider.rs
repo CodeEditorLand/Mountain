@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Providers::Requests::HasTerminalProfileProvider: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Providers::Requests::HasTerminalProfileProvider: returns whether a terminal-profile provider is registered for `ProviderID`
 
 /// Returns whether a terminal-profile provider is registered for `ProviderID`.
 pub(crate) fn Fn(Environment: &MountainEnvironment, ProviderID: &str) -> bool {

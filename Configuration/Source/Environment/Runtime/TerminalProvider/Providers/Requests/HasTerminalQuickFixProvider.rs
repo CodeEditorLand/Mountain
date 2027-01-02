@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Providers::Requests::HasTerminalQuickFixProvider: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Providers::Requests::HasTerminalQuickFixProvider: returns whether a terminal quick-fix provider is registered for `ProviderID`
 
 /// Returns whether a terminal quick-fix provider is registered for
 /// `ProviderID`.

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Methods::AnnounceWorkspaceFolderIdentity: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Methods::AnnounceWorkspaceFolderIdentity: runs the edit-session identity creation path for one added workspace folder through its participant sequence
 
 impl MountainEnvironment {
 	/// Runs the edit-session identity creation path for one added workspace

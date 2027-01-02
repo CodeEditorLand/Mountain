@@ -1,4 +1,4 @@
-//! # LibraryMountain::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Test::Expression::RegexMatching: regex matching
+//! # LibraryMountain::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Test::Expression::RegexMatching: `=~` regex matching honours the `i` flag
 
 /// Asserts `=~` regex matching honours the `i` flag.
 #[test]

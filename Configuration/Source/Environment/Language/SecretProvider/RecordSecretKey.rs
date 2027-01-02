@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::SecretProvider::RecordSecretKey: fn
+//! # LibraryMountain::Environment::Language::SecretProvider::RecordSecretKey: records `Key` as known for `ExtensionIdentifier` in the session key registry
 
 /// Records `Key` as known for `ExtensionIdentifier` in the session key
 /// registry. The OS keyring has no enumeration API, so this registry is the

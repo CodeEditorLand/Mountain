@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::StatusReporter::Health: health
+//! # LibraryMountain::IPC::StatusReporter::Health: health findings, service registry and severity types
 
 pub mod HealthIssue;
 

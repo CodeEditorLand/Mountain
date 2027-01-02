@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WindowProvider::Convert::BrowserTabFromStored: fn
+//! # LibraryMountain::Environment::Interface::WindowProvider::Convert::BrowserTabFromStored: builds a browser-tab DTO from its stored record
 
 /// Builds a browser-tab DTO from its stored record.
 pub(crate) fn Fn(

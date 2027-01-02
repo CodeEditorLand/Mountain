@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::OutputProvider::ChannelLifecycle::DisposeChannel: fn
+//! # LibraryMountain::Environment::Interface::OutputProvider::ChannelLifecycle::DisposeChannel: disposes of an output channel permanently
 
 /// Disposes of an output channel permanently.
 pub(crate) async fn Fn(

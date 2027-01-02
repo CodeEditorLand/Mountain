@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::Operations::UriString: fn
+//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::Operations::UriString: one resource URI string from a URI-shaped argument
 
 /// One resource URI string from a URI-shaped argument.
 pub fn Fn(Value: &serde_json::Value) -> Option<String> {

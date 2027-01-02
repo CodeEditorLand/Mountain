@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Lifecycle::CustomEditorRunTime: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Lifecycle::CustomEditorRunTime: returns the current runtime handle for proxy calls
 
 impl MountainEnvironment {
 	/// Returns the current runtime handle for proxy calls.

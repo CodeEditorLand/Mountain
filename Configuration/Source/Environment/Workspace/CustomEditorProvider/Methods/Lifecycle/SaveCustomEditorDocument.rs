@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Lifecycle::SaveCustomEditorDocument: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Lifecycle::SaveCustomEditorDocument: saves a custom document through the vanilla `$onSave`
 
 impl MountainEnvironment {
 	/// Saves a custom document through the vanilla `$onSave`.

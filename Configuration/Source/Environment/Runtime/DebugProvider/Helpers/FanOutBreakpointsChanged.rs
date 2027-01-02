@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::DebugProvider::Helpers::FanOutBreakpointsChanged: leaf
+//! # LibraryMountain::Environment::Runtime::DebugProvider::Helpers::FanOutBreakpointsChanged: emits `sky://debug/breakpointsChanged` and sends the same delta to Cocoon as `$onDidChangeBreakpoints`
 
 /// Emits `sky://debug/breakpointsChanged` and sends the same delta to Cocoon
 /// as `$onDidChangeBreakpoints`.

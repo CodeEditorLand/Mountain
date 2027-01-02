@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Profiles::Launch::RequireProviderHandle: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Profiles::Launch::RequireProviderHandle: refuses a zero provider handle for a terminal provider registration
 
 /// Refuses a zero provider handle for a terminal provider registration.
 pub(crate) fn Fn(ProviderHandle: u32) -> Result<(), Error_Common::ErrorCommon> {

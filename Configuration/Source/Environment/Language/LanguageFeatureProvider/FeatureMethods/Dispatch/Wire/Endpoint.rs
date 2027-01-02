@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Wire::Endpoint: fn
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Wire::Endpoint: reads one endpoint object as one-based `(line, column)` wire values
 
 /// Reads one endpoint object as one-based `(line, column)` wire values.
 pub(crate) fn Fn(Value: &Value) -> Option<(u64, u64)> {

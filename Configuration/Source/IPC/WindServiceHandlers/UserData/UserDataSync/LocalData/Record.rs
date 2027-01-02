@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::LocalData::Record: fn
+//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::LocalData::Record: stores one local resource entry by key and URI
 
 /// Stores one local resource entry by key and URI.
 pub fn Fn(Key: &str, Uri: &str, Content: &str) -> Result<(), String> {

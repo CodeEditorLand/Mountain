@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Runtime::ImplProvider_DiagnosticManagerTrait: leaf
+//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Runtime::ImplProvider_DiagnosticManagerTrait: `EnvironmentRequires<dyn Diagnostic::Manager::DiagnosticManager>` for `MountainEnvironment`
 
 impl_provider!(Diagnostic::Manager::DiagnosticManager);
 

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Documents::GetTextDocuments: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Documents::GetTextDocuments: returns the open documents from the document mirror as JSON values
 
 /// Returns the open documents from the document mirror as JSON values.
 pub(crate) async fn Fn(

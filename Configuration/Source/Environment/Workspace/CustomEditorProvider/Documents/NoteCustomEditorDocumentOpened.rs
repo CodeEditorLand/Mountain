@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Documents::NoteCustomEditorDocumentOpened: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Documents::NoteCustomEditorDocumentOpened: records `ResourceOpened` (with the restore backup id when opening from a backup) and returns the new state
 
 /// Records `ResourceOpened` (with the restore backup id when opening from a
 /// backup) and returns the new state.

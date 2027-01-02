@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileWatcherIgnore::IgnoreSegments: fn
+//! # LibraryMountain::Environment::Workspace::FileWatcherIgnore::IgnoreSegments: active ignore list resolved from the current process environment
 
 /// Active ignore list resolved from the current process environment.
 /// `WatchIgnore` overrides the default; an empty string disables filtering

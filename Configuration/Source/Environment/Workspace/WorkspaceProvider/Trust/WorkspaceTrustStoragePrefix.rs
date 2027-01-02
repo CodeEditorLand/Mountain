@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Trust::WorkspaceTrustStoragePrefix: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Trust::WorkspaceTrustStoragePrefix: prefix of the global-memento key that stores an explicit trust decision for one workspace; the workspace identifier is appended
 
 /// Prefix of the global-memento key that stores an explicit trust decision for
 /// one workspace; the workspace identifier is appended. The stock renderer's

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Search::FindTextInFiles: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Search::FindTextInFiles: searches file contents across the workspace by delegating to `Search::WorkbenchSearch::TextSearch`
 
 /// Searches file contents across the workspace by delegating to
 /// `Search::WorkbenchSearch::TextSearch`.

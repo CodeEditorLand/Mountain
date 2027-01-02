@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Search::FindFiles2: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Search::FindFiles2: finds files matching several glob patterns using `findFiles2` options
 
 /// Finds files matching several glob patterns using `findFiles2` options.
 pub(crate) async fn Fn(

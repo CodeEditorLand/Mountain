@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::UpdateValue::CaptureSavedConfiguration: fn
+//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::UpdateValue::CaptureSavedConfiguration: captures the previous user settings text when the target is `settings.json`
 //!
 //! ## Contract
 //!

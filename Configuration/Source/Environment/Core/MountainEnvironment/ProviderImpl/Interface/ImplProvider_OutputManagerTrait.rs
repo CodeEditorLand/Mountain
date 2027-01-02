@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Interface::ImplProvider_OutputManagerTrait: leaf
+//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Interface::ImplProvider_OutputManagerTrait: `EnvironmentRequires<dyn Output::Manager::OutputManagerTrait>` for `MountainEnvironment`
 
 impl_provider!(Output::Manager::OutputManagerTrait);
 

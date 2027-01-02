@@ -1,4 +1,4 @@
-//! Tests for the pure embedding-refresh scheduling decision.
+//! # LibraryMountain::Environment::Language::EmbeddingProviderRefresh::Test: tests for the pure embedding-refresh scheduling decision
 
 use super::Should_Schedule::Fn as Should_Schedule;
 

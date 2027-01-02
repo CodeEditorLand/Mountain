@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::DebugProvider::StartDebugging::Fn: fn
+//! # LibraryMountain::Environment::Runtime::DebugProvider::StartDebugging::Fn: starts a debug session and returns its generated session id
 
 /// Starts a debug session and returns its generated session id.
 ///

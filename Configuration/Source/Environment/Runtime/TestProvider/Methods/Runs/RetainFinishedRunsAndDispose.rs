@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TestProvider::Methods::Runs::RetainFinishedRunsAndDispose: leaf
+//! # LibraryMountain::Environment::Runtime::TestProvider::Methods::Runs::RetainFinishedRunsAndDispose: retains the most recent finished runs and tells the extension host to dispose every pruned run (`ExtHostTesting.$disposeRun`)
 
 impl MountainEnvironment {
 	/// Retains the most recent finished runs and tells the extension host to

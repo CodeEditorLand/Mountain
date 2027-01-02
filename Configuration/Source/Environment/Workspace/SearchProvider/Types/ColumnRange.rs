@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::SearchProvider::Types::ColumnRange: leaf
+//! # LibraryMountain::Environment::Workspace::SearchProvider::Types::ColumnRange: per-match column range within the preview line
 
 /// Per-match column range within the preview line.
 ///

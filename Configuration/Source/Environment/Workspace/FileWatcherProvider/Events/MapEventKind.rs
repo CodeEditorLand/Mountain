@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileWatcherProvider::Events::MapEventKind: leaf
+//! # LibraryMountain::Environment::Workspace::FileWatcherProvider::Events::MapEventKind: maps a `notify` event kind to the exposed watcher event kind
 
 /// Maps a `notify` event kind to the exposed watcher event kind.
 pub(crate) fn Fn(

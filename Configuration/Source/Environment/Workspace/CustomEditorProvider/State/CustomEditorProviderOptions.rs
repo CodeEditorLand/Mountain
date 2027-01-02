@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::State::CustomEditorProviderOptions: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::State::CustomEditorProviderOptions: process-global provider options keyed by view type
 
 /// Process-global provider options keyed by view type.
 pub(crate) static Const: OnceLock<Mutex<BBTreeMap<String, Value>>> =

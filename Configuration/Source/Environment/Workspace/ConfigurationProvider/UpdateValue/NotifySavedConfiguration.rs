@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::UpdateValue::NotifySavedConfiguration: fn
+//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::UpdateValue::NotifySavedConfiguration: reloads configuration after a saved user settings file and notifies Sky and Cocoon
 //!
 //! ## Contract
 //!

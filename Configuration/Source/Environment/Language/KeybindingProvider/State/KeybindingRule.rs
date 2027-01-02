@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::KeybindingProvider::State::KeybindingRule: leaf
+//! # LibraryMountain::Environment::Language::KeybindingProvider::State::KeybindingRule: one keybinding rule as stored in the resolved map
 
 /// One keybinding rule as stored in the resolved map.
 #[derive(serde::Deserialize, serde::Serialize, Clone, Debug)]

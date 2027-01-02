@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Resolve::AnnotateElement: fn
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Resolve::AnnotateElement: inserts `_providerHandle` into one object element
 
 /// Inserts `_providerHandle` into one object element.
 pub(crate) fn Fn(Element: &mut Value, Handle: u32) {

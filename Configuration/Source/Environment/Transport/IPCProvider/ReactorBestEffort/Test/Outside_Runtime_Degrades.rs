@@ -1,4 +1,4 @@
-//! # ...::Test::Outside_Runtime_Degrades: submitting without a Tokio runtime degrades predictably
+//! # LibraryMountain::Environment::Transport::IPCProvider::ReactorBestEffort::Test::Outside_Runtime_Degrades: submitting without a Tokio runtime degrades predictably
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Bridge::Read::Stat: fn
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Bridge::Read::Stat: returns metadata for `Resource`
 
 /// Returns metadata for `Resource`.
 pub async fn Fn(

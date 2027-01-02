@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Test::Span::Only_Failed_Outcomes_Carry_The_Error_Suffix: only failed outcomes carry the error suffix
+//! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Test::Span::Only_Failed_Outcomes_Carry_The_Error_Suffix: only failed outcomes carry the `:error` suffix in IPC span names
 
 #[test]
 pub fn Fn() {

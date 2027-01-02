@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalEnvironmentCollection::Mutations::Append: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalEnvironmentCollection::Mutations::Append: appends `value` to the inherited value of `variable` for the given extension
 
 /// Appends `value` to the inherited value of `variable` for the given
 /// extension.

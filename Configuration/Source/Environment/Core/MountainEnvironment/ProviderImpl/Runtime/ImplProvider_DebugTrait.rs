@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Runtime::ImplProvider_DebugTrait: leaf
+//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Runtime::ImplProvider_DebugTrait: `EnvironmentRequires<dyn Debug::ContractDebug>` for `MountainEnvironment`
 
 impl_provider!(Debug::ContractDebug);
 

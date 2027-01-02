@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Metadata::Registration::TriggerCharactersOf: fn
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Metadata::Registration::TriggerCharactersOf: reads the completion/on-type trigger-character array
 
 /// Reads the completion/on-type trigger-character array.
 pub(crate) fn Fn(Options: &Value) -> Vec<Value> {

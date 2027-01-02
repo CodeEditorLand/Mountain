@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::Utility::EnhanceShellEnvironment::Launch::Fn: leaf
+//! # LibraryMountain::Environment::Core::Utility::EnhanceShellEnvironment::Launch::Fn: run `$SHELL -ilc env` and merge novel keys into `std::env`
 
 /// Run `$SHELL -ilc env` and merge novel keys into `std::env`. `PATH` is
 /// always replaced; every other existing variable is preserved. Caller is

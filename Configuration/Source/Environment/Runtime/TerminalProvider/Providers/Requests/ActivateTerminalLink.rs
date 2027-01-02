@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Providers::Requests::ActivateTerminalLink: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Providers::Requests::ActivateTerminalLink: forwards `$activateLink(terminalId, linkId)` to the extension host
 
 /// Forwards `$activateLink(terminalId, linkId)` to the extension host.
 ///

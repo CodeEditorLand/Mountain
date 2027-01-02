@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Metadata::Registration::ArgumentsOf: fn
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Metadata::Registration::ArgumentsOf: returns the positional `arguments` array stored by the MainThread registration effect
 
 /// Returns the positional `arguments` array stored by the MainThread
 /// registration effect.

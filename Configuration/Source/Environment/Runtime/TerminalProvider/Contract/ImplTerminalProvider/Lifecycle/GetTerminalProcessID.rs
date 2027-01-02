@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Contract::ImplTerminalProvider::Lifecycle::GetTerminalProcessID: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Contract::ImplTerminalProvider::Lifecycle::GetTerminalProcessID: returns the OS process id of the terminal's shell, or `None` when the terminal is unknown or has no recorded pid
 
 /// Returns the OS process id of the terminal's shell, or `None` when the
 /// terminal is unknown or has no recorded pid.

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::EnvironmentProvider::Identity::IsScheme: fn
+//! # LibraryMountain::Environment::Core::EnvironmentProvider::Identity::IsScheme: whether `Value` is a valid RFC 3986 URI scheme name; delegates to `Common::URI::Scheme::Validate::SchemeSyntax`
 
 /// Whether `Value` is a valid RFC 3986 URI scheme name; delegates to
 /// `Common::URI::Scheme::Validate::SchemeSyntax`.

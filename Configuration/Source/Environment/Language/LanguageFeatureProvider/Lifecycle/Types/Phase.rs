@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Lifecycle::Types::Phase: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Lifecycle::Types::Phase: one phase of the provider/session state machine
 
 /// One phase of the provider/session state machine.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

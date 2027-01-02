@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Trust::MergeWorkspaceTrustBridge: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Trust::MergeWorkspaceTrustBridge: the renderer-backed decision for the current workspace, if any: the stock `content.trust.model.key` bridge first
 
 /// The renderer-backed decision for the current workspace, if any: the stock
 /// `content.trust.model.key` bridge first, then Mountain's own

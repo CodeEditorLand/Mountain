@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::Utility::EnhanceShellEnvironment::Environment::IsTTY: leaf
+//! # LibraryMountain::Environment::Core::Utility::EnhanceShellEnvironment::Environment::IsTTY: returns true when stdin is a terminal, meaning the parent shell already exported its environment
 
 /// Returns true when stdin is a terminal, meaning the parent shell already
 /// exported its environment.

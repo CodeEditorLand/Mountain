@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WebviewProvider::Messaging::Listener::RemoveWebviewMessageListenerImpl: leaf
+//! # LibraryMountain::Environment::Interface::WebviewProvider::Messaging::Listener::RemoveWebviewMessageListenerImpl: removes a message listener for a specific Webview
 
 /// Removes a message listener for a specific Webview.
 /// Tauri's `listen` returns an unlisten closure; for simplicity we rely

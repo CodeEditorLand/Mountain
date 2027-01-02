@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::LocalData::Open: fn
+//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::LocalData::Open: opens the local-version record
 
 /// Opens the local-version record.
 pub fn Fn() -> Result<Hosted::Persistence::Store::Store, String> {

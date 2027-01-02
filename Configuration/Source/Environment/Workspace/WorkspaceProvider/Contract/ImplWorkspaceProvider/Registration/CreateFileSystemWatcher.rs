@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Registration::CreateFileSystemWatcher: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Registration::CreateFileSystemWatcher: registers a recursive file-system watcher for the glob's base (or the first workspace folder) and returns its numeric handle
 
 /// Registers a recursive file-system watcher for the glob's base (or the
 /// first workspace folder) and returns its numeric handle.

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::Utility::EnhanceShellEnvironment::State::Probe: leaf
+//! # LibraryMountain::Environment::Core::Utility::EnhanceShellEnvironment::State::Probe: in-flight `$SHELL -ilc env` capture started by [`Begin`]
 
 /// In-flight `$SHELL -ilc env` capture started by [`Begin`]. The shell
 /// runs concurrently with the rest of the pre-runtime boot work (log-sink

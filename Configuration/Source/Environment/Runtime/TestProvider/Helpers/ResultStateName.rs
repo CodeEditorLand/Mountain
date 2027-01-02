@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TestProvider::Helpers::ResultStateName: leaf
+//! # LibraryMountain::Environment::Runtime::TestProvider::Helpers::ResultStateName: maps the extHost `TestResultState` numbers to camel-case names
 
 /// Maps the extHost `TestResultState` numbers to camel-case names.
 pub(crate) fn Fn(State: u64) -> &'static str {

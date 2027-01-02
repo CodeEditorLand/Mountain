@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Trust::WorkspaceTrustBridgeDecision: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Trust::WorkspaceTrustBridgeDecision: decides whether the renderer's trust list trusts the current workspace
 
 /// Decides whether the renderer's trust list trusts the current workspace.
 /// The list is the stock `IWorkspaceTrustInfo` `uriTrustInfo` array; the

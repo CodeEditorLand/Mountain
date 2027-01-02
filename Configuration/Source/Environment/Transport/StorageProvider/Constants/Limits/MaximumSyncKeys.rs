@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::StorageProvider::Constants::Limits::MaximumSyncKeys: leaf
+//! # LibraryMountain::Environment::Transport::StorageProvider::Constants::Limits::MaximumSyncKeys: maximum number of keys one extension may register for sync
 
 /// Maximum number of keys one extension may register for sync.
 pub(crate) const Const: usize = 1024;

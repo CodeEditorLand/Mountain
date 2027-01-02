@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Navigation::RestoreCustomTextEditorViewState: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Navigation::RestoreCustomTextEditorViewState: restores the navigation view state through `$restoreCustomTextEditorViewState`
 
 impl MountainEnvironment {
 	/// Restores the navigation view state through

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Profiles::Launch::SendEnvironmentVariableCollections: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Profiles::Launch::SendEnvironmentVariableCollections: seeds the extension host with the registered environment-variable collections (`$initEnvironmentVariableCollections`) when any exist
 
 /// Seeds the extension host with the registered environment-variable
 /// collections (`$initEnvironmentVariableCollections`) when any exist.

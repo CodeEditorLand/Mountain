@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::Telemetry::V8InspectProfiling::Route::Fn: Route
+//! # LibraryMountain::IPC::WindServiceHandlers::Telemetry::V8InspectProfiling::Route::Fn: dispatches one `v8InspectProfiling:*` command, or `None` when unknown
 
 /// Dispatches one `v8InspectProfiling:*` command, or `None` when unknown.
 pub fn Fn(

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::DocumentProvider::Notifications::NotifyModelSaved: fn
+//! # LibraryMountain::Environment::Workspace::DocumentProvider::Notifications::NotifyModelSaved: notifies Cocoon that a document has been saved to disk
 
 /// Notifies Cocoon that a document has been saved to disk.
 pub(crate) async fn Fn(

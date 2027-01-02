@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::StorageProvider::Quota::OwnerEncodedBytesInMap: leaf
+//! # LibraryMountain::Environment::Transport::StorageProvider::Quota::OwnerEncodedBytesInMap: returns the encoded size of one owner's entries in a plain map, excluding reserved metadata
 
 /// Returns the encoded size of one owner's entries in a plain map, excluding
 /// reserved metadata.

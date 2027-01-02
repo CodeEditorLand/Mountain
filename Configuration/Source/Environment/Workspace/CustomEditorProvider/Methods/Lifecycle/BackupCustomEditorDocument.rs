@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Lifecycle::BackupCustomEditorDocument: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Lifecycle::BackupCustomEditorDocument: backs up a custom document through the vanilla `$backup` and records the returned backup id in the document state
 
 impl MountainEnvironment {
 	/// Backs up a custom document through the vanilla `$backup` and records the

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Profiles::Launch::StartExtensionTerminal: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Profiles::Launch::StartExtensionTerminal: sends `$startExtensionTerminal` and awaits the ext host's acknowledgement
 
 /// Sends `$startExtensionTerminal` and awaits the ext host's acknowledgement.
 ///

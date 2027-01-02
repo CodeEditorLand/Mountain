@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::AdvancedFeatures::Features::Sessions: sessions
+//! # LibraryMountain::IPC::AdvancedFeatures::Features::Sessions: collaboration session creation, participant and listing commands
 
 #[path = "Sessions/CreateCollaborationSession.rs"]
 pub mod CreateCollaborationSession;

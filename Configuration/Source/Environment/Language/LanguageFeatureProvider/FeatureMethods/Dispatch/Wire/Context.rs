@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Wire::Context: fn
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Wire::Context: normalises the range fields carried by a provider context object
 
 /// Normalises the range fields carried by a provider context object.
 pub(crate) fn Fn(Value: &Value) -> Value {

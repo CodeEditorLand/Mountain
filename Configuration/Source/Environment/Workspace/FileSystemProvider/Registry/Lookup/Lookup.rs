@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Lookup::Lookup: leaf
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Lookup::Lookup: returns the registration for `Scheme`, if any
 
 /// Returns the registration for `Scheme`, if any.
 pub fn Fn(Scheme: &str) -> Option<Registration> {

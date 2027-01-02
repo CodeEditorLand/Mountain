@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::StorageProvider::Constants::Envelope::CompressionVersion: leaf
+//! # LibraryMountain::Environment::Transport::StorageProvider::Constants::Envelope::CompressionVersion: current compressed-envelope version
 
 /// Current compressed-envelope version.
 pub(crate) const Const: u64 = 1;

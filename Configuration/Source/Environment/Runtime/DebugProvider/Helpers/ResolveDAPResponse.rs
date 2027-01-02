@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::DebugProvider::Helpers::ResolveDAPResponse: leaf
+//! # LibraryMountain::Environment::Runtime::DebugProvider::Helpers::ResolveDAPResponse: resolves a pending awaited DAP request when `Message` is a DAP `response` carrying `request_seq`; returns whether a waiter existed
 
 /// Resolves a pending awaited DAP request when `Message` is a DAP `response`
 /// carrying `request_seq`; returns whether a waiter existed.

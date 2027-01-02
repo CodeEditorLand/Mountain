@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::OutputProvider::ChannelVisibility::Content::RevealChannel: leaf
+//! # LibraryMountain::Environment::Interface::OutputProvider::ChannelVisibility::Content::RevealChannel: reveals an output channel in the UI
 
 /// Reveals an output channel in the UI.
 pub(crate) async fn Fn(

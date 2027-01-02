@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Metadata::Legend::GlobalExtendedLegend: fn
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Metadata::Legend::GlobalExtendedLegend: builds the process-wide extended legend: canonical names first, then every custom semantic-token type/modifier contributed by providers
 
 /// Builds the process-wide extended legend: canonical names first, then every
 /// custom semantic-token type/modifier contributed by any registered provider

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Providers::Requests::ProvideTerminalQuickFixes: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Providers::Requests::ProvideTerminalQuickFixes: forwards `$provideTerminalQuickFixes(providerId, matchResult)` to the extension host
 
 /// Forwards `$provideTerminalQuickFixes(providerId, matchResult)` to the
 /// extension host.

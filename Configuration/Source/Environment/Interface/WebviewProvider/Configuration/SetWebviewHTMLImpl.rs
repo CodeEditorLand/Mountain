@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WebviewProvider::Configuration::SetWebviewHTMLImpl: fn
+//! # LibraryMountain::Environment::Interface::WebviewProvider::Configuration::SetWebviewHTMLImpl: sets the HTML content of a Webview
 
 /// Sets the HTML content of a Webview. Emits the `webview.setHtml` OTLP span.
 pub(crate) async fn Fn(

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TestProvider::Methods::Runs::StoreTestResults: leaf
+//! # LibraryMountain::Environment::Runtime::TestProvider::Methods::Runs::StoreTestResults: inserts per-test results into an active run, keyed by test identifier
 
 impl MountainEnvironment {
 	/// Inserts per-test results into an active run, keyed by test identifier.

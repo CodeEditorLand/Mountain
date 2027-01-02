@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Parameters::UnregisterFromParams: leaf
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Parameters::UnregisterFromParams: removes a provider from a legacy notification payload object, by `handle` when present or by `scheme` otherwise
 
 /// Removes a provider from a legacy notification payload object, by `handle`
 /// when present or by `scheme` otherwise.

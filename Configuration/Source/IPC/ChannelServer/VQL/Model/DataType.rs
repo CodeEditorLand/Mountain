@@ -1,4 +1,4 @@
-//! DataType tags from `ipc.js`.
+//! # LibraryMountain::IPC::ChannelServer::VQL::Model::DataType: DataType tags from `ipc.js`
 
 pub mod Undefined;
 

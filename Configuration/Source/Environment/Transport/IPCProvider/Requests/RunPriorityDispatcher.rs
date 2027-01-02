@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::IPCProvider::Requests::RunPriorityDispatcher: leaf
+//! # LibraryMountain::Environment::Transport::IPCProvider::Requests::RunPriorityDispatcher: grants priority waiters for one sidecar an owned permit in priority order
 
 /// Grants priority waiters for one sidecar an owned permit in priority order.
 pub(crate) async fn Fn(SideCarIdentifier: String) {

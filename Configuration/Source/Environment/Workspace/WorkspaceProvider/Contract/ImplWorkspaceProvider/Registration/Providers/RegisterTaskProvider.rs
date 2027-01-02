@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Registration::Providers::RegisterTaskProvider: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Registration::Providers::RegisterTaskProvider: registers a task provider for `TaskType` in the task execution state
 
 /// Registers a task provider for `TaskType` in the task execution state.
 pub(crate) async fn Fn(

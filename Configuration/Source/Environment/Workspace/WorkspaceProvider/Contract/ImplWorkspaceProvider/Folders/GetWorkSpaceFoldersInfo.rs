@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Folders::GetWorkSpaceFoldersInfo: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Folders::GetWorkSpaceFoldersInfo: retrieves information about all currently open workspace folders
 
 /// Retrieves information about all currently open workspace folders.
 ///

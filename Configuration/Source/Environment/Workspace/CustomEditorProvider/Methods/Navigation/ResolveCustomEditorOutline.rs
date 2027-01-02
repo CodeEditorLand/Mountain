@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Navigation::ResolveCustomEditorOutline: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Navigation::ResolveCustomEditorOutline: resolves a custom-editor outline through `$resolveCustomEditorOutline`
 
 impl MountainEnvironment {
 	/// Resolves a custom-editor outline through `$resolveCustomEditorOutline`.

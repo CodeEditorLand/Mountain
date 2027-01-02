@@ -1,4 +1,4 @@
-//! # ...::Test::Non_Retryable_Fails_Once_And_Worker_Continues: permanent errors are not retried
+//! # LibraryMountain::Environment::Transport::IPCProvider::ReactorBestEffort::Test::Non_Retryable_Fails_Once_And_Worker_Continues: permanent errors are not retried
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Documents::NoteCustomEditorOutline: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Documents::NoteCustomEditorOutline: records the ext-host outline snapshot for the document owning `Handle`
 
 /// Records the ext-host outline snapshot for the document owning `Handle`.
 pub fn Fn(

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Operations::EditSessionIdentityRequestTimeoutMilliseconds: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Operations::EditSessionIdentityRequestTimeoutMilliseconds: transport timeout for one edit-session identity request
 
 /// Transport timeout for one edit-session identity request.
 pub(crate) const Const: u64 = 10_000;

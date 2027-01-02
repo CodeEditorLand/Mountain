@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::KeybindingProvider::Contract::ImplKeybinding: leaf
+//! # LibraryMountain::Environment::Language::KeybindingProvider::Contract::ImplKeybinding: resolves all keybindings into a sorted JSON array
 
 #[async_trait]
 impl Keybinding::WorkbenchKeybinding for MountainEnvironment {

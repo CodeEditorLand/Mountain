@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Cache::FindFilesCacheKey: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Cache::FindFilesCacheKey: cache key for one find-files walk
 
 /// Cache key for one find-files walk.
 #[derive(Hash, Eq, PartialEq, PartialOrd, Ord, Clone)]

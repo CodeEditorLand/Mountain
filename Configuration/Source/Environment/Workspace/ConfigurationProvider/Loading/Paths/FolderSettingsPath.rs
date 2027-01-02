@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Paths::FolderSettingsPath: leaf
+//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Paths::FolderSettingsPath: returns `<folder>/.vscode/settings.json` for a local folder URI
 
 /// Returns `<folder>/.vscode/settings.json` for a local folder URI.
 pub(crate) fn Fn(Folder: &WorkSpaceFolderStateDTO) -> Option<PathBuf> {

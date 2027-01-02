@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalEnvironmentCollection::Mutations::SetDescription: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalEnvironmentCollection::Mutations::SetDescription: sets a user-facing description for the given extension's collection
 
 /// Sets a user-facing description for the given extension's collection.
 pub fn Fn(ExtensionID: &str, Description: Option<String>) {

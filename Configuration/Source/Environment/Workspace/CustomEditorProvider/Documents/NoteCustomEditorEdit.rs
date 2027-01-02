@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Documents::NoteCustomEditorEdit: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Documents::NoteCustomEditorEdit: records an edit, marks the document dirty and emits the Sky update
 
 /// Records an edit, marks the document dirty and emits the Sky update.
 pub fn Fn(

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::State::CachedSettingsValue: leaf
+//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::State::CachedSettingsValue: one cached parse and the wall-clock time it was stored
 
 /// One cached parse and the wall-clock time it was stored.
 pub(crate) struct StateCachedSettingsValue {

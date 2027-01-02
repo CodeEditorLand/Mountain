@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Parameters::NumberAt: leaf
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Parameters::NumberAt: extracts a numeric field from an object or positional parameter
 
 /// Extracts a numeric field from an object or positional parameter.
 pub fn Fn(Params: &Value, Key: &str, Index: usize) -> Option<u64> {

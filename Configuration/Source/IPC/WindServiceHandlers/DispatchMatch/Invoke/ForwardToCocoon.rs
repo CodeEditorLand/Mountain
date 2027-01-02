@@ -11,11 +11,14 @@
 //!   `Ok(Value::Null)`: a timeout, RPC error, delivery error or disconnect
 //!   records a bounded gap in `Accounting::Shared()` and returns a structured
 //!   `Err` naming the domain, command, reason, error detail and gap totals.
-//! - With `ReactorBestEffort` on, notification/event-shaped commands (the
-//!   `ReactorCoverage::Shape::IsNotification` heuristic, or the same heuristic
-//!   in `Classify` when coverage is off) are submitted to the bounded
-//!   `ReactorBestEffort` notification proactor. An accepted submission answers
-//!   a typed `Discard::Ack("CocoonNotificationQueued")`; a non-accepted outcome
+//! - With `ReactorBestEffort` on, notification/event-shaped commands are
+//!   classified by the single owner `crate::IPC::Notification::Fn`, reached
+//!   through `ReactorObservation::Classify::Fn`,
+//!   `ReactorCoverage::Shape::IsNotification::Fn` or the local
+//!   `ForwardToCocoon::Classify::IsNotification` wrapper, with no coverage-off
+//!   variant, and are submitted to the bounded `ReactorBestEffort` notification
+//!   proactor. An accepted submission answers a typed
+//!   `Discard::Ack("CocoonNotificationQueued")`; a non-accepted outcome
 //!   records a bounded degraded gap and answers a typed
 //!   `Discard::Ack("CocoonNotificationDegraded")`.
 //! - `Deferred::Rejected` (under `ReactorCoverage`) turns a Cocoon rejection of

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::ProviderLookup::Native::ResolveNative: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::ProviderLookup::Native::ResolveNative: resolves a `ProviderType` and replays its `Native` handler when the resolved row is `Native`
 
 /// Resolves a `ProviderType` and replays its `Native` handler when the
 /// resolved row is `Native`.

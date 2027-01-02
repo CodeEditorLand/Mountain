@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WebviewProvider::Cache::Operations::Get: leaf
+//! # LibraryMountain::Environment::Interface::WebviewProvider::Cache::Operations::Get: returns the cached HTML for the pair, if any
 
 /// Returns the cached HTML for the pair, if any.
 pub(crate) fn Fn(ExtensionIdentifier: &str, ViewType: &str) -> Option<String> {

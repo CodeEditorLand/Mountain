@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Output::ForgetTerminalOutputBuffer: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Output::ForgetTerminalOutputBuffer: `ReactorTerminal` mode: drops the terminal's whole replay entry (ring and started flag) when the shell exits
 
 /// `ReactorTerminal` mode: drops the terminal's whole replay entry (ring and
 /// started flag) when the shell exits. Unlike `RemoveTerminalOutputBuffer`,

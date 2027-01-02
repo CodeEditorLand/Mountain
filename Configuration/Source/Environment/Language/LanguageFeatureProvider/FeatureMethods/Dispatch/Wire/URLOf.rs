@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Wire::URLOf: fn
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Wire::URLOf: reads a URI string or `URIComponents` object into a URL
 
 /// Reads a URI string or `URIComponents` object into a URL.
 pub(crate) fn Fn(Value: &Value) -> Option<Url> {

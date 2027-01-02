@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Documents::Encode: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Documents::Encode: encodes `Content` into a byte-array JSON value using the requested encoding
 
 /// Encodes `Content` into a byte-array JSON value using the requested
 /// encoding.

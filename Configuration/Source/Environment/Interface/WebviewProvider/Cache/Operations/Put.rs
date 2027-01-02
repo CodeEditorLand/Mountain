@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WebviewProvider::Cache::Operations::Put: leaf
+//! # LibraryMountain::Environment::Interface::WebviewProvider::Cache::Operations::Put: stores `HTML` for the pair, evicting the oldest entry at capacity
 
 /// Stores `HTML` for the pair, evicting the oldest entry at capacity.
 pub(crate) fn Fn(ExtensionIdentifier: &str, ViewType: &str, HTML: &str) {

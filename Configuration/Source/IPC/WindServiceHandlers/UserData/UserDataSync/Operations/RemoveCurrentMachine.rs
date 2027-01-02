@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::Operations::RemoveCurrentMachine: fn
+//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::Operations::RemoveCurrentMachine: `userDataSyncMachines:removeCurrentMachine`
 
 /// `userDataSyncMachines:removeCurrentMachine`.
 pub fn Fn() -> Result<serde_json::Value, String> {

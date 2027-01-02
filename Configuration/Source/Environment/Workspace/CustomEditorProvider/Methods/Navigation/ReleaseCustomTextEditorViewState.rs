@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Navigation::ReleaseCustomTextEditorViewState: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Navigation::ReleaseCustomTextEditorViewState: releases a navigation view state through `$releaseCustomTextEditorViewState`
 
 impl MountainEnvironment {
 	/// Releases a navigation view state through

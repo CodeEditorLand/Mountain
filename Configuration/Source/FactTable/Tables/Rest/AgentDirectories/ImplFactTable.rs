@@ -1,4 +1,4 @@
-//! # LibraryMountain::FactTable::Tables::Rest::AgentDirectories::ImplFactTable: impl fact table
+//! # LibraryMountain::FactTable::Tables::Rest::AgentDirectories::ImplFactTable: `FactTableContract` for `RestAgentDirectories`
 
 impl crate::FactTable::Contract::Trait::FactTableContract
 	for super::RestAgentDirectories

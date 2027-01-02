@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Search::Session::ImplDrop: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Search::Session::ImplDrop: `Drop` for `SearchSessionGuard`
 
 impl Drop for SearchSessionGuard {
 	fn drop(&mut self) { let _ = CloseSearchInvocation(self.0); }

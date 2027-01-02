@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Search::Queries::SearchGlobMap: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Search::Queries::SearchGlobMap: builds VS Code's glob-map expression (`{ "<glob>": true }`) from a pattern list
 
 /// Builds VS Code's glob-map expression (`{ "<glob>": true }`) from a pattern
 /// list.

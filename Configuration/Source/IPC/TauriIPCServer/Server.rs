@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::TauriIPCServer::Server: server
+//! # LibraryMountain::IPC::TauriIPCServer::Server: Tauri IPC server types, commands and connection status
 
 pub mod TauriIPCMessage;
 

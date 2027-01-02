@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::StatusBarProvider::EntryManagement::ReplayStatusBarEntries: fn
+//! # LibraryMountain::Environment::Interface::StatusBarProvider::EntryManagement::ReplayStatusBarEntries: replays every active status bar entry to the extension host
 
 /// Replays every active status bar entry to the extension host.
 pub(crate) async fn Fn(env: &MountainEnvironment) {

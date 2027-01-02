@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Operations::DisposeCustomEditorDocumentsForViewType: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Operations::DisposeCustomEditorDocumentsForViewType: removes every document registered for `ViewType` and returns them
 
 /// Removes every document registered for `ViewType` and returns them.
 pub fn Fn(ViewType: &str) -> Vec<CustomEditorDocumentState> {

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::CommentsProvider::Support::Invalid: fn
+//! # LibraryMountain::Environment::Language::CommentsProvider::Support::Invalid: builds an `InvalidArgument` error
 
 /// Builds an `InvalidArgument` error.
 pub(crate) fn Fn(

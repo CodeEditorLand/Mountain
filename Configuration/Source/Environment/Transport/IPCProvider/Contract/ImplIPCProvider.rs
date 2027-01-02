@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::IPCProvider::Contract::ImplIPCProvider: leaf
+//! # LibraryMountain::Environment::Transport::IPCProvider::Contract::ImplIPCProvider: sends a fire-and-forget notification to a specified sidecar
 
 #[async_trait]
 impl IPC::Provider::IPCProviderTrait for MountainEnvironment {

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::UserInterfaceProvider::Request::SendUserInterfaceRequest: leaf
+//! # LibraryMountain::Environment::Interface::UserInterfaceProvider::Request::SendUserInterfaceRequest: sends a Mountain-origin UI request to the Sky (Tauri) frontend and waits for a response
 
 /// Sends a Mountain-origin UI request to the Sky (Tauri) frontend and waits for
 /// a response.

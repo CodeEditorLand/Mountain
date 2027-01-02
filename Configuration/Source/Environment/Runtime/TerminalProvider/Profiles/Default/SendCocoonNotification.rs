@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Profiles::Default::SendCocoonNotification: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Profiles::Default::SendCocoonNotification: sends one reverse notification to Cocoon through the IPC provider
 
 /// Sends one reverse notification to Cocoon through the IPC provider.
 ///

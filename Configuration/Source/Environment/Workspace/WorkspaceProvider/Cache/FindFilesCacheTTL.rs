@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Cache::FindFilesCacheTTL: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Cache::FindFilesCacheTTL: process-wide bounded cache for `FindFilesInWorkSpace`
 
 /// Process-wide bounded cache for `FindFilesInWorkSpace`. Cache key folds
 /// every input that influences the walk; TTL is short so we never serve

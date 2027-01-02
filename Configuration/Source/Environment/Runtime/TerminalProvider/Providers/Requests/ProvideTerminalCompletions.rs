@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Providers::Requests::ProvideTerminalCompletions: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Providers::Requests::ProvideTerminalCompletions: forwards `$provideTerminalCompletions(providerId, options)` to the extension host
 
 /// Forwards `$provideTerminalCompletions(providerId, options)` to the
 /// extension host.

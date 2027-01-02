@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileWatcherProvider::State::Filters::RemoveFilter: leaf
+//! # LibraryMountain::Environment::Workspace::FileWatcherProvider::State::Filters::RemoveFilter: removes the filter entry for a disposed handle
 
 /// Removes the filter entry for a disposed handle.
 pub(crate) fn Fn(State: &Arc<WatcherState>, Handle: &str) {

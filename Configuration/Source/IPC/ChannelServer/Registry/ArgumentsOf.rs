@@ -12,11 +12,3 @@ pub(in crate::IPC::ChannelServer::Registry) fn Fn(Arg: &Value) -> Vec<Value> {
 }
 
 use serde_json::Value;
-
-use crate::{
-	IPC::ChannelServer::StorageChannel,
-	Transport::RendererAdapter::{
-		Contract::RendererTransport::ContractRendererTransport as RendererTransport,
-		Operations::DispatchRendererMethod,
-	},
-};

@@ -11,8 +11,8 @@
  * - Cocoon maps Mountain's positional arguments to the vanilla extHost
  *   `$provideCompletionItems(handle, resource, position, context, token)`
  *   signature, including the trigger context and cancellation stub.
- * - Sky inflates the real upstream compressed suggest result DTO (`a` default
- *   ranges, `b` completions, `c` isIncomplete, `x` cache id).
+ * - Sky compressed completion inflation is owned and behavior-tested by
+ *   `Element/Sky/Test/LanguageFeatures.test.ts` (not read from source here).
  *
  * Run: `node --test Element/Mountain/Test/App/CompletionRelay.test.mjs`.
  */
@@ -135,40 +135,6 @@ test("Cocoon maps completion position, trigger context and cancellation stub", (
 	assert.match(Block, /CancellationTokenStub/);
 
 	assert.match(Block, /Proxy: "\$provideCompletionItems"/);
-});
-
-test("Sky inflates the upstream compressed suggest result DTO", () => {
-	const Normalize = Read(
-		"Element/Sky/Source/Function/Sky/Bridge/InstallLanguageFeatures/Function/Completion/NormalizeCompletions.ts",
-	);
-
-	assert.match(Normalize, /Response\.b/);
-
-	assert.match(Normalize, /Response\.a/);
-
-	assert.match(Normalize, /Response\.c === true/);
-
-	assert.match(Normalize, /Response\.x/);
-
-	assert.match(Normalize, /InflateCompletionItem\(/);
-
-	// The completion provider forwards Monaco's trigger kind and character.
-	const Implementations = Read(
-		"Element/Sky/Source/Function/Sky/Bridge/InstallLanguageFeatures/Value/ProviderImplementations.ts",
-	);
-
-	assert.match(
-		Implementations,
-		/\["completionProvider", CompletionProvider\(Runtime\)\]/,
-	);
-
-	const Provider = Read(
-		"Element/Sky/Source/Function/Sky/Bridge/InstallLanguageFeatures/Provider/CompletionProvider.ts",
-	);
-
-	assert.match(Provider, /triggerKind: Context\?\.triggerKind \?\? 0/);
-
-	assert.match(Provider, /triggerCharacter: Context\?\.triggerCharacter/);
 });
 
 // The extended runtime probe that used to live outside the repository is

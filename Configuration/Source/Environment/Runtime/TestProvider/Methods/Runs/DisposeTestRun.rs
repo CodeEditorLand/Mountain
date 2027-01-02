@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TestProvider::Methods::Runs::DisposeTestRun: leaf
+//! # LibraryMountain::Environment::Runtime::TestProvider::Methods::Runs::DisposeTestRun: sends `ExtHostTesting.$disposeRun` for a removed run and marks a retained record `RunDisposed`
 
 impl MountainEnvironment {
 	/// Sends `ExtHostTesting.$disposeRun` for a removed run and marks a

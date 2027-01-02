@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::DebugProvider::Methods::RecordStartedSession: leaf
+//! # LibraryMountain::Environment::Runtime::DebugProvider::Methods::RecordStartedSession: records the session metadata in MainThread state and focuses the new session
 
 #[cfg(not(feature = "ReactorDebug"))]
 impl MountainEnvironment {

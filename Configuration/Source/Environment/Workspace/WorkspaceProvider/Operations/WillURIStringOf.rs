@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Operations::WillURIStringOf: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Operations::WillURIStringOf: reads a URI string from an ext-host URI value (string, `{ external }`, `{ value }` or URI components)
 
 /// Reads a URI string from an ext-host URI value (string, `{ external }`,
 /// `{ value }` or URI components).

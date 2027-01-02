@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::IPCProvider::Types::PriorityState: leaf
+//! # LibraryMountain::Environment::Transport::IPCProvider::Types::PriorityState: per-sidecar priority queue and its concurrency permits
 
 /// Per-sidecar priority queue and its concurrency permits.
 pub(crate) struct TypesPriorityState {

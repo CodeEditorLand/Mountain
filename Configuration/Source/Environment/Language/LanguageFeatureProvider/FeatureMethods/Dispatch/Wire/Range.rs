@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Wire::Range: fn
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Wire::Range: normalises a range value to the flat one-based extHost wire shape
 
 /// Normalises a range value to the flat one-based extHost wire shape.
 pub(crate) fn Fn(Value: &Value) -> Value {

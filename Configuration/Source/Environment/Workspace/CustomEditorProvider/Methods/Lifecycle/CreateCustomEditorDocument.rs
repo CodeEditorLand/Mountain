@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Lifecycle::CreateCustomEditorDocument: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Lifecycle::CreateCustomEditorDocument: opens a custom document through the vanilla `$createCustomDocument`
 
 impl MountainEnvironment {
 	/// Opens a custom document through the vanilla `$createCustomDocument`.

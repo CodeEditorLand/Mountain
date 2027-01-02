@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Lifecycle::Registry::Lifecycle::SessionIDOf: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Lifecycle::Registry::Lifecycle::SessionIDOf: reads the first element of an id array (`[sessionId, itemId]`) or a bare numeric id
 
 /// Reads the first element of an id array (`[sessionId, itemId]`) or a bare
 /// numeric id.

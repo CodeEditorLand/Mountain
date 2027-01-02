@@ -1,4 +1,4 @@
-//! # LibraryMountain::Vine::Server::RendererService::Tests::WatchFiltersMatchExactWildcardAndPrefix: watch filters match exact wildcard and prefix
+//! # LibraryMountain::Vine::Server::RendererService::Tests::WatchFiltersMatchExactWildcardAndPrefix: watch filters match empty, exact, wildcard and prefix patterns
 
 #[test]
 fn Watch_Filters_Match_Exact_Wildcard_And_Prefix() {

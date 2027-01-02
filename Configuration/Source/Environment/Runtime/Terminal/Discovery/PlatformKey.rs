@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::Terminal::Discovery::PlatformKey: leaf
+//! # LibraryMountain::Environment::Runtime::Terminal::Discovery::PlatformKey: returns the terminal platform key used by the platform-suffixed settings
 //!
 //! Thin adapter over `Common::Terminal::Platform`: the one terminal platform
 //! detection and key owner.

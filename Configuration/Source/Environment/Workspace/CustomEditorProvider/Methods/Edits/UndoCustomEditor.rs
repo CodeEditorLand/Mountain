@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Edits::UndoCustomEditor: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Edits::UndoCustomEditor: sends `$undo` and records the resulting dirty state
 
 impl MountainEnvironment {
 	/// Sends `$undo` and records the resulting dirty state.

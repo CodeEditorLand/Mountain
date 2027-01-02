@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Status::DisposeLanguageStatusItemImpl: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Status::DisposeLanguageStatusItemImpl: disposes the language status item identified by `Handle`
 
 impl MountainEnvironment {
 	/// Disposes the language status item identified by `Handle`.

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Components::FindURIObject: leaf
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Components::FindURIObject: recursively finds the first URI-component object in `Raw`
 
 /// Recursively finds the first URI-component object in `Raw`.
 pub(crate) fn Fn(Raw: &Value) -> Option<Value> {

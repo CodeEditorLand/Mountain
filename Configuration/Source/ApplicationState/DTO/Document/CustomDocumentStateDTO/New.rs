@@ -1,4 +1,4 @@
-//! # LibraryMountain::ApplicationState::DTO::Document::CustomDocumentStateDTO::New: New
+//! # LibraryMountain::ApplicationState::DTO::Document::CustomDocumentStateDTO::New: creates a new custom-document state DTO, refusing overlong identifiers or an empty URI
 
 impl DocumentCustomDocumentStateDTO {
 	/// Creates a new `Struct` with validation.

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Lifecycle::Registry::Sessions::ReleaseInlineList: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Lifecycle::Registry::Sessions::ReleaseInlineList: marks an inline-completion list `Released` and removes it together with its session entry
 
 /// Marks an inline-completion list `Released` and removes it together with its
 /// session entry.

@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::ConfigurationBridge::Sync: sync
+//! # LibraryMountain::IPC::ConfigurationBridge::Sync: configuration synchronization with the Wind frontend
 
 pub mod SynchronizeConfiguration;
 

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Subscriptions::OnWillSaveTextDocument: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Subscriptions::OnWillSaveTextDocument: subscribes to `workspace.onWillSaveTextDocument`
 
 /// Subscribes to `workspace.onWillSaveTextDocument`.
 pub(crate) async fn Fn(

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::GetWorkspaceScope: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::GetWorkspaceScope: selects the workbench scope URI for a workspace
 //!
 //! ## Contract
 //!

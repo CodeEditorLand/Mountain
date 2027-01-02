@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Metadata::Registration::MetadataObjectOf: fn
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Metadata::Registration::MetadataObjectOf: reads an object-shaped metadata argument at index 2 or `metadata`
 
 /// Reads an object-shaped metadata argument at index 2 or `metadata`.
 pub(crate) fn Fn(Options: &Value) -> Option<&serde_json::Map<String, Value>> {

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Language::LanguageValueFor: leaf
+//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Language::LanguageValueFor: returns the language-specific value of `Key` for `Identifier` in `Layer`: every `[<a>][<b>]` block naming `Identifier` contributes
 
 /// Returns the language-specific value of `Key` for `Identifier` in `Layer`:
 /// every `[<a>][<b>]` block naming `Identifier` contributes, with matching

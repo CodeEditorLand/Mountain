@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::Operations::ExtractActivityData: fn
+//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::Operations::ExtractActivityData: `userDataSync:extractActivityData`
 
 /// `userDataSync:extractActivityData`.
 pub fn Fn(

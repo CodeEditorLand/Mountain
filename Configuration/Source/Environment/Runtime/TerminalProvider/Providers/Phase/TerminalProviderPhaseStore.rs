@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Providers::Phase::TerminalProviderPhaseStore: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Providers::Phase::TerminalProviderPhaseStore: process-wide lifecycle phases for the terminal provider callback families
 
 /// Process-wide lifecycle phases for the terminal provider callback families.
 ///

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Bridge::Write::CreateDirectory: fn
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Bridge::Write::CreateDirectory: creates `Resource`, creating missing ancestors when `Recursive`
 
 /// Creates `Resource`, creating missing ancestors when `Recursive`.
 pub async fn Fn(

@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::Native::Watcher::Route::Fn: Route
+//! # LibraryMountain::IPC::WindServiceHandlers::Native::Watcher::Route::Fn: dispatches one `watcher:*` command, or `None` when unknown
 
 /// Dispatches one `watcher:*` command, or `None` when unknown.
 pub fn Fn(Command: &str, Arguments: &[Value]) -> Option<Result<Value, String>> {

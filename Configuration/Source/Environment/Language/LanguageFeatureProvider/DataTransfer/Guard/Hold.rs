@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::DataTransfer::Guard::Hold: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::DataTransfer::Guard::Hold: returns a guard that releases `RequestID`'s cached file data on drop
 
 /// Returns a guard that releases `RequestID`'s cached file data on drop.
 pub(crate) fn Fn(RequestID: u64) -> RequestGuard { RequestGuard { RequestID } }

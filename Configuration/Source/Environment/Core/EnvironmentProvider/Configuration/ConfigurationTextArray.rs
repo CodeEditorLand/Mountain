@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::EnvironmentProvider::Configuration::ConfigurationTextArray: fn
+//! # LibraryMountain::Environment::Core::EnvironmentProvider::Configuration::ConfigurationTextArray: reads a string-array configuration value
 
 /// Reads a string-array configuration value.
 pub(crate) async fn Fn(

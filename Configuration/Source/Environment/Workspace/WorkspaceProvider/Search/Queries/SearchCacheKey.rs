@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Search::Queries::SearchCacheKey: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Search::Queries::SearchCacheKey: reads the ext-host cache key from the opaque `Session` option (a bare string or an object with `cacheKey`)
 
 /// Reads the ext-host cache key from the opaque `Session` option (a bare
 /// string or an object with `cacheKey`).

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::AuthenticationProvider::InternalSession: fn
+//! # LibraryMountain::Environment::Language::AuthenticationProvider::InternalSession: builds the fake internal-provider session (`fake-session` / `fake-access-token`, account id = provider id, default account label)
 
 /// Builds the fake internal-provider session (`fake-session` /
 /// `fake-access-token`, account id = provider id, default account label).

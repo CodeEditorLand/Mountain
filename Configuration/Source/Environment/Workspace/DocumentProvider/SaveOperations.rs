@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::DocumentProvider::SaveOperations: save operations
+//! # LibraryMountain::Environment::Workspace::DocumentProvider::SaveOperations: saves one document, saves as to a new target and saves all dirty documents
 //!
 //! ## Contract
 //!

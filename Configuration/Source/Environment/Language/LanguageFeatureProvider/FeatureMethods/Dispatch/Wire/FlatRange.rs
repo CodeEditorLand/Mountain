@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Wire::FlatRange: fn
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Wire::FlatRange: reads a flat one-based range value as `(startLine, startColumn, endLine, endColumn)`
 
 /// Reads a flat one-based range value as `(startLine, startColumn, endLine,
 /// endColumn)`.

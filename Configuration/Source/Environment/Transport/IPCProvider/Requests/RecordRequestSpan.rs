@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::IPCProvider::Requests::RecordRequestSpan: leaf
+//! # LibraryMountain::Environment::Transport::IPCProvider::Requests::RecordRequestSpan: emits the request span with the given outcome
 
 /// Emits the request span with the given outcome.
 pub(crate) fn Fn(

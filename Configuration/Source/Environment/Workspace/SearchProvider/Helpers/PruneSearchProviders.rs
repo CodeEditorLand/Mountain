@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::SearchProvider::Helpers::PruneSearchProviders: leaf
+//! # LibraryMountain::Environment::Workspace::SearchProvider::Helpers::PruneSearchProviders: removes the search-provider registrations owned by `Handle` (and any file/text row registered under a non-empty `Scheme`)
 
 /// Removes the search-provider registrations owned by `Handle` (and any
 /// file/text row registered under a non-empty `Scheme`) from the MainThread

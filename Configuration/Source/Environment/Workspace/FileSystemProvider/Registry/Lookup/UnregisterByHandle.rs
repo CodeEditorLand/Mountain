@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Lookup::UnregisterByHandle: leaf
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Lookup::UnregisterByHandle: removes the provider registered under `Handle`
 
 /// Removes the provider registered under `Handle`.
 pub fn Fn(Handle: u64) -> Option<Registration> {

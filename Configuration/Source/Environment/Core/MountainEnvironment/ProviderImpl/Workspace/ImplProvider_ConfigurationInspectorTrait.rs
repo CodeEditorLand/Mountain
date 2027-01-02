@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Workspace::ImplProvider_ConfigurationInspectorTrait: leaf
+//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Workspace::ImplProvider_ConfigurationInspectorTrait: `EnvironmentRequires<dyn Configuration::Inspector::ConfigurationInspector>` for `MountainEnvironment`
 
 impl_provider!(Configuration::Inspector::ConfigurationInspector);
 

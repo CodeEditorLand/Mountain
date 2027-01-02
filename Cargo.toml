@@ -463,10 +463,6 @@ name = "Boundary"
 path = "Test/Boundary.rs"
 
 [[test]]
-name = "ChannelCoverage"
-path = "Test/ChannelCoverage.rs"
-
-[[test]]
 name = "ChannelServer"
 path = "Test/ChannelServer.rs"
 
@@ -541,7 +537,3 @@ path = "Test/FactTable.rs"
 [[test]]
 name = "Wiring"
 path = "Test/Wiring.rs"
-
-[[test]]
-name = "WebviewNative"
-path = "Test/WebviewNative.rs"

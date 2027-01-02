@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CommandProvider::Contract::ImplClone: leaf
+//! # LibraryMountain::Environment::Workspace::CommandProvider::Contract::ImplClone: `Clone` for `CommandHandler<R>`
 
 impl<R: Runtime> Clone for CommandHandler<R> {
 	#[Rail::gated]

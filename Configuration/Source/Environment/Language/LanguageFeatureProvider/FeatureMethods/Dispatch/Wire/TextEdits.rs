@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Wire::TextEdits: fn
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Wire::TextEdits: maps an extHost `TextEdit` DTO array to typed edits
 
 /// Maps an extHost `TextEdit` DTO array to typed edits.
 pub(crate) fn Fn(Value: &Value) -> Option<Vec<TextEditDTO::DTOTextEdit>> {

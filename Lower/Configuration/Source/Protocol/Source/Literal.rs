@@ -1,4 +1,4 @@
-//! # Protocol::Source::Literal: every static value in one file or directory,
+//! # Protocol::Source::Literal: every static value in one file or directory, with its owner
 //! with its owner
 //!
 //! ## Contract

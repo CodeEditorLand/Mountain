@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WindowProvider::Editor::BuildTabGroups: fn
+//! # LibraryMountain::Environment::Interface::WindowProvider::Editor::BuildTabGroups: builds the complete tab/group state from the editor registry, deriving tabs from the tracked editors when the tab registry is empty
 
 /// Builds the complete tab/group state from the editor registry, deriving tabs
 /// from the tracked editors when the tab registry is empty.

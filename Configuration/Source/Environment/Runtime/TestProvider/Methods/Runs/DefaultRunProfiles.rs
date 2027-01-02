@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TestProvider::Methods::Runs::DefaultRunProfiles: leaf
+//! # LibraryMountain::Environment::Runtime::TestProvider::Methods::Runs::DefaultRunProfiles: builds the vanilla default-profile map (`controllerID -> profileId[]`) from the published profiles marked `isDefault`
 
 impl MountainEnvironment {
 	/// Builds the vanilla default-profile map (`controllerID -> profileId[]`)

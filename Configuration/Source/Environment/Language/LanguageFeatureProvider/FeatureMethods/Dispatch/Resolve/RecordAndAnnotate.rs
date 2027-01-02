@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Resolve::RecordAndAnnotate: fn
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Resolve::RecordAndAnnotate: records the reply's cache id (`ItemProvided`) and annotates it with the provider handle
 
 /// Records the reply's cache id (`ItemProvided`) and annotates it with the
 /// provider handle.

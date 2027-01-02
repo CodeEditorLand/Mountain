@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Cache::FindFilesCacheCapacity: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Cache::FindFilesCacheCapacity: maximum number of cached find-files results before eviction
 
 /// Maximum number of cached find-files results before eviction.
 pub(crate) const Const: usize = 128;

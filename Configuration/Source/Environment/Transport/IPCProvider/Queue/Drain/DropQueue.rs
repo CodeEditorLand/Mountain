@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::IPCProvider::Queue::Drain::DropQueue: leaf
+//! # LibraryMountain::Environment::Transport::IPCProvider::Queue::Drain::DropQueue: drops every queued notification for the sidecar and clears its entry; returns how many were dropped
 
 /// Drops every queued notification for the sidecar and clears its entry;
 /// returns how many were dropped.

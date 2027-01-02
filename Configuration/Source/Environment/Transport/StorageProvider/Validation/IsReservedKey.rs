@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::StorageProvider::Validation::IsReservedKey: leaf
+//! # LibraryMountain::Environment::Transport::StorageProvider::Validation::IsReservedKey: returns whether `Key` is reserved provider metadata
 
 /// Returns whether `Key` is reserved provider metadata.
 pub(crate) fn Fn(Key: &str) -> bool { Key.starts_with(ReservedPrefix) }

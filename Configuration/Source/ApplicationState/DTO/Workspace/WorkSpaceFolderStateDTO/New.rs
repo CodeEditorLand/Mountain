@@ -1,4 +1,4 @@
-//! # LibraryMountain::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::New: New
+//! # LibraryMountain::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::New: creates a new workspace folder state DTO, refusing an empty URI, overlong name or index >= 100
 
 impl WorkspaceWorkSpaceFolderStateDTORowType {
 	/// Creates a new `Struct` with validation.

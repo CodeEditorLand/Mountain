@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Lifecycle::Registry::Sessions::Released: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Lifecycle::Registry::Sessions::Released: marks a session `Released` and removes
 
 /// Marks a session `Released` and removes it.
 pub(crate) fn Fn(Handle: u32, Kind: Kind, SessionID: Option<u64>) {

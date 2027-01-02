@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::Operations::Replace: fn
+//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::Operations::Replace: `userDataSync:replace`
 
 /// `userDataSync:replace`.
 pub fn Fn(

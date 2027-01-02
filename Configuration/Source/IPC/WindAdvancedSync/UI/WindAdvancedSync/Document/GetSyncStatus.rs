@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Document::GetSyncStatus: get sync status
+//! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Document::GetSyncStatus: returns the document's sync status
 
 impl UIWindAdvancedSync {
 	/// Get sync status

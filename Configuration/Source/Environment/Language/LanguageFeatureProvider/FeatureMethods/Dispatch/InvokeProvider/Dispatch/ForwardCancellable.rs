@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::InvokeProvider::Dispatch::ForwardCancellable: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::InvokeProvider::Dispatch::ForwardCancellable: sends `Method` to `SideCarIdentifier` on a detached task wired to a cancel-on-drop guard
 
 /// Sends `Method` to `SideCarIdentifier` on a detached task wired to a
 /// cancel-on-drop guard; dropping the returned future delivers

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TestProvider::Helpers::TaskIDOf: leaf
+//! # LibraryMountain::Environment::Runtime::TestProvider::Helpers::TaskIDOf: reads a task id (string, number or `{ external/value/path/id }` object) into its string form; empty for `null` or an unsupported shape
 
 /// Reads a task id (string, number or `{ external/value/path/id }` object)
 /// into its string form; empty for `null` or an unsupported shape.

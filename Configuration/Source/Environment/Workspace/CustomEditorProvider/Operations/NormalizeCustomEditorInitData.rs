@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Operations::NormalizeCustomEditorInitData: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Operations::NormalizeCustomEditorInitData: normalizes custom-editor init data to the vanilla panel shape
 
 /// Normalizes custom-editor init data to the vanilla panel shape.
 pub(crate) fn Fn(Value: Value) -> Value {

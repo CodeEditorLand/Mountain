@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Components::Components: leaf
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Components::Components: builds URI components from a URI string; a string without a parseable scheme yields an empty-scheme object
 
 /// Builds URI components from a URI string; a string without a parseable
 /// scheme yields an empty-scheme object.

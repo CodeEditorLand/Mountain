@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::AuthenticationProvider::SessionsFor: fn
+//! # LibraryMountain::Environment::Language::AuthenticationProvider::SessionsFor: reads every stored session of `ProviderID` from `State`
 
 /// Reads every stored session of `ProviderID` from `State`.
 pub(crate) fn Fn(

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Types::CustomEditorDocumentState: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Types::CustomEditorDocumentState: full Mountain-side state for one custom editor document
 
 /// Full Mountain-side state for one custom editor document.
 #[derive(Clone, Debug)]

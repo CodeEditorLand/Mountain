@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::AdvancedFeatures::Features::Test: proves `PublishActiveSessions` completes when its emit listener re-enters the session map; the wait is bounded so a block fails instead of
+//! # LibraryMountain::IPC::AdvancedFeatures::Features::Test: proves `PublishActiveSessions` completes when its emit listener re-enters the session map and the wait is bounded
 
 /// Proves `PublishActiveSessions` completes when its emit listener re-enters
 /// the session map; the wait is bounded so a block fails instead of hanging.

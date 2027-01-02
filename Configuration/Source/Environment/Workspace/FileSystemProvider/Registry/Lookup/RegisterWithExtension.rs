@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Lookup::RegisterWithExtension: leaf
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Lookup::RegisterWithExtension: registers or replaces a provider for `Scheme`, recording the contributing extension identifier when known
 
 /// Registers or replaces a provider for `Scheme`, recording the contributing
 /// extension identifier when known.

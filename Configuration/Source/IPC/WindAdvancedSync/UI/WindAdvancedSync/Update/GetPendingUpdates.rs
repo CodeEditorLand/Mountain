@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Update::GetPendingUpdates: get pending updates
+//! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Update::GetPendingUpdates: returns pending real-time updates
 
 impl UIWindAdvancedSync {
 	/// Get pending updates

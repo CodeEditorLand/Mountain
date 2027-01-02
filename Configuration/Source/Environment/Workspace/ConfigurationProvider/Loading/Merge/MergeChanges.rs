@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Merge::MergeChanges: leaf
+//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Merge::MergeChanges: merges configuration change sets, mirroring vanilla `mergeChanges` (`configurationModels.ts:1311-1330`)
 
 /// Merges configuration change sets, mirroring vanilla `mergeChanges`
 /// (`configurationModels.ts:1311-1330`). Each change is a JSON object shaped

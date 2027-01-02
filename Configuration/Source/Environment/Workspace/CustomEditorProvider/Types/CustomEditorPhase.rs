@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Types::CustomEditorPhase: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Types::CustomEditorPhase: lifecycle phase of one custom editor document
 
 /// Lifecycle phase of one custom editor document.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

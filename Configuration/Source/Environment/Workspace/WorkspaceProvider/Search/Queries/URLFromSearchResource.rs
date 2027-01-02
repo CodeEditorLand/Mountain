@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Search::Queries::URLFromSearchResource: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Search::Queries::URLFromSearchResource: parses one URI-shaped search resource (bare string or `URIComponents` object) into a `URL`
 
 /// Parses one URI-shaped search resource (bare string or `URIComponents`
 /// object) into a `URL`.

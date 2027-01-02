@@ -1,4 +1,4 @@
-//! # ...::Test::Retry_Then_Success: a transient failure is retried and counted
+//! # LibraryMountain::Environment::Transport::IPCProvider::ReactorBestEffort::Test::Retry_Then_Success: a transient failure is retried and counted
 //!
 //! ## Contract
 //!

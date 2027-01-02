@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Contract::ImplFileSystemProvider: leaf
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Contract::ImplFileSystemProvider: records the extension provider for `Scheme` in the registry
 
 #[async_trait]
 impl FileSystem::Provider::ContractProviderTrait for MountainEnvironment {

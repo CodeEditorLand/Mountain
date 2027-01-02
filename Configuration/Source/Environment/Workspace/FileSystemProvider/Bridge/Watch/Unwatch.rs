@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Bridge::Watch::Unwatch: fn
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Bridge::Watch::Unwatch: asks the extension host to stop watching `Session` for the provider handle
 
 /// Asks the extension host to stop watching `Session` for the provider handle.
 pub async fn Fn(

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::EnvironmentProvider::Identity::ResolveTerminalProfiles: fn
+//! # LibraryMountain::Environment::Core::EnvironmentProvider::Identity::ResolveTerminalProfiles: resolves the default and automation terminal profiles from the `terminal.integrated.*` configuration and platform defaults
 
 /// Resolves the default and automation terminal profiles from the
 /// `terminal.integrated.*` configuration and platform defaults.

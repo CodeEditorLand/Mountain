@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::OutputProvider::ChannelContent::Operations::AppendToChannel_With: leaf
+//! # LibraryMountain::Environment::Interface::OutputProvider::ChannelContent::Operations::AppendToChannel_With: appends `Value` to the named channel, then emits `OutputAppend`
 
 /// Appends `Value` to the named channel, then emits `OutputAppend`.
 #[cfg(not(feature = "ReactorOutput"))]

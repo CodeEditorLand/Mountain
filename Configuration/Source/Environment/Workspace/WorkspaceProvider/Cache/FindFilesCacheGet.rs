@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Cache::FindFilesCacheGet: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Cache::FindFilesCacheGet: returns a cached result when present and not older than `FindFilesCacheTTL`
 
 /// Returns a cached result when present and not older than
 /// `FindFilesCacheTTL`.

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WindowProvider::Session::ParseURI: fn
+//! # LibraryMountain::Environment::Interface::WindowProvider::Session::ParseURI: parses `Text` as a URI, falling back to a filesystem path
 
 /// Parses `Text` as a URI, falling back to a filesystem path.
 pub(crate) fn Fn(Text: &str) -> Result<Url, Error_Common::ErrorCommon> {

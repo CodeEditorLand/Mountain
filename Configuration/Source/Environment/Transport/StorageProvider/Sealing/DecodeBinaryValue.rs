@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::StorageProvider::Sealing::DecodeBinaryValue: leaf
+//! # LibraryMountain::Environment::Transport::StorageProvider::Sealing::DecodeBinaryValue: decodes the JSON representation of a binary value: a base64 string, a `{ "$land.binary": <base64> }` envelope, or a byte array
 
 /// Decodes the JSON representation of a binary value: a base64 string, a
 /// `{ "$land.binary": <base64> }` envelope, or a byte array. Returns `None`

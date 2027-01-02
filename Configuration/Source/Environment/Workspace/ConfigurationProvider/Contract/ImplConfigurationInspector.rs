@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Contract::ImplConfigurationInspector: leaf
+//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Contract::ImplConfigurationInspector: inspects a configuration value for `Key` with `Overrides`
 
 #[async_trait]
 impl Configuration::Inspector::ConfigurationInspector

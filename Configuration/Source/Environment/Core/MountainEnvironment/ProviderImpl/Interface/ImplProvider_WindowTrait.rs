@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Interface::ImplProvider_WindowTrait: leaf
+//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Interface::ImplProvider_WindowTrait: `EnvironmentRequires<dyn Window::SurfaceWindow>` for `MountainEnvironment`
 
 impl_provider!(Window::SurfaceWindow);
 

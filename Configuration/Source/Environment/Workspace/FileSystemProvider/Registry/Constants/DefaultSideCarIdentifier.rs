@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Constants::DefaultSideCarIdentifier: leaf
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Constants::DefaultSideCarIdentifier: the sidecar that hosts the vanilla extension host by default
 
 /// The sidecar that hosts the vanilla extension host by default.
 pub const Const: &str = "cocoon-main";

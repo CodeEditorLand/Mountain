@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::WriteOperations::CopyImpl: fn
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::WriteOperations::CopyImpl: copies `source` to `Target`, recursively for directories, through the typed local file-operation port
 
 /// Copies `source` to `Target`, recursively for directories, through the
 /// typed local file-operation port.

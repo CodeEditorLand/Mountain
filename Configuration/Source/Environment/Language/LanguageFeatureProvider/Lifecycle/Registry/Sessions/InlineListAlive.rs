@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Lifecycle::Registry::Sessions::InlineListAlive: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Lifecycle::Registry::Sessions::InlineListAlive: returns whether an inline-completion list is still alive
 
 /// Returns whether an inline-completion list is still alive.
 pub(crate) fn Fn(Handle: u32, PID: u64) -> bool {

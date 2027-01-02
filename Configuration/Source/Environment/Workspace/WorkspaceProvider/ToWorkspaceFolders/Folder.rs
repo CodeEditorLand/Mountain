@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::ToWorkspaceFolders::Folder: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::ToWorkspaceFolders::Folder: one resolved workspace folder, mirroring VS Code `WorkspaceFolder` plus the configured raw entry that produced it
 
 /// One resolved workspace folder, mirroring VS Code `WorkspaceFolder` plus the
 /// configured raw entry that produced it.

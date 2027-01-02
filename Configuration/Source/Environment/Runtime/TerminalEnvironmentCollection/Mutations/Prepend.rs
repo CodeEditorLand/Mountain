@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalEnvironmentCollection::Mutations::Prepend: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalEnvironmentCollection::Mutations::Prepend: prepends `value` before the inherited value of `variable` for the given extension
 
 /// Prepends `value` before the inherited value of `variable` for the given
 /// extension.

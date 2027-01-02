@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::OutputProvider::ChannelVisibility::Content::CloseChannel: leaf
+//! # LibraryMountain::Environment::Interface::OutputProvider::ChannelVisibility::Content::CloseChannel: closes the view of an output channel in the UI
 
 /// Closes the view of an output channel in the UI. Hides the channel
 /// (mutates `IsVisible` in `ApplicationState`) and emits a Sky event

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WebviewProvider::Messaging::Post::PostMessageToWebviewImpl: leaf
+//! # LibraryMountain::Environment::Interface::WebviewProvider::Messaging::Post::PostMessageToWebviewImpl: messaging operations implementation for MountainEnvironment
 
 /// Messaging operations implementation for MountainEnvironment. Emits the
 /// `webview.postMessage` OTLP span.

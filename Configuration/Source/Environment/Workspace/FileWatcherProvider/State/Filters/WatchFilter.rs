@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileWatcherProvider::State::Filters::WatchFilter: leaf
+//! # LibraryMountain::Environment::Workspace::FileWatcherProvider::State::Filters::WatchFilter: per-registration event-kind ignore flags carried from the watch request
 
 /// Per-registration event-kind ignore flags carried from the watch request.
 ///

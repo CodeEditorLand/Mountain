@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::IPCProvider::State::DedupTable: leaf
+//! # LibraryMountain::Environment::Transport::IPCProvider::State::DedupTable: returns the deduplication table, initialising it on first use
 
 /// Returns the deduplication table, initialising it on first use.
 pub(crate) fn Fn() -> &'static Mutex<BBTreeMap<String, DedupEntry>> {

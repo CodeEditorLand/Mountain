@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::DocumentProvider::Notifications::NotifyReadonlyStateChanged: fn
+//! # LibraryMountain::Environment::Workspace::DocumentProvider::Notifications::NotifyReadonlyStateChanged: notifies Cocoon that a document's read-only flag changed
 
 /// Notifies Cocoon that a document's read-only flag changed.
 pub(crate) async fn Fn(

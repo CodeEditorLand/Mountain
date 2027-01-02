@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::State::Product: fn
+//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::State::Product: the product.json object (Element/Sky/Public/product.json)
 
 /// The product.json object (Element/Sky/Public/product.json).
 pub fn Fn() -> Option<serde_json::Map<String, Value>> {

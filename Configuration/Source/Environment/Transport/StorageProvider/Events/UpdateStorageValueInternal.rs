@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::StorageProvider::Events::UpdateStorageValueInternal: leaf
+//! # LibraryMountain::Environment::Transport::StorageProvider::Events::UpdateStorageValueInternal: shared implementation of `UpdateStorageValue` and `UpdateStorageValueWithExpiry`: validates, seals, compresses and emits the change
 
 /// Shared implementation of `UpdateStorageValue` and
 /// `UpdateStorageValueWithExpiry`: validates, seals, compresses, checks the

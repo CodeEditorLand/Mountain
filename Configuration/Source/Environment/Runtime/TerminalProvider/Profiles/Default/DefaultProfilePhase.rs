@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Profiles::Default::DefaultProfilePhase: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Profiles::Default::DefaultProfilePhase: returns the current default-profile phase, if any
 
 /// Returns the current default-profile phase, if any.
 pub(crate) fn Fn() -> Option<String> {

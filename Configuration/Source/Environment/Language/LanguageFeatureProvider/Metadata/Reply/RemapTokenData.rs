@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Metadata::Reply::RemapTokenData: fn
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Metadata::Reply::RemapTokenData: re-encodes a flat semantic-token `data` array from the provider legend into the extended target legend
 
 /// Re-encodes a flat semantic-token `data` array from the provider legend into
 /// the extended target legend.

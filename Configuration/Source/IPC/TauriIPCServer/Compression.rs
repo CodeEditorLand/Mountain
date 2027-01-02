@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::TauriIPCServer::Compression: compression
+//! # LibraryMountain::IPC::TauriIPCServer::Compression: gzip compression of IPC message batches and its counters
 
 pub mod CompressedBytes;
 

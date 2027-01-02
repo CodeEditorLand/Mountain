@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Contract::ImplTerminalProvider::CommandLine::SplitShellCommandLine: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Contract::ImplTerminalProvider::CommandLine::SplitShellCommandLine: splits a Windows-style command line string into argv tokens, honouring single/double quotes and backslash escapes
 
 /// Splits a Windows-style command line string into argv tokens, honouring
 /// single/double quotes and backslash escapes. Used when a launch config's

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::SubscriptionProvider::Clear: fn
+//! # LibraryMountain::Environment::Core::SubscriptionProvider::Clear: drops every subscription for `Channel`
 
 /// Drops every subscription for `Channel`.
 pub fn Fn(Channel: &str) { Registry::Fn().lock().remove(Channel); }

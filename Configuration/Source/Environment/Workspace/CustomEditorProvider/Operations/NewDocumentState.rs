@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Operations::NewDocumentState: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Operations::NewDocumentState: builds a fresh `ResourceOpened` state for one document
 
 /// Builds a fresh `ResourceOpened` state for one document.
 pub(crate) fn Fn(

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Extensions::RememberExtHostTerminal: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Extensions::RememberExtHostTerminal: records the ext-host-id -> host-id ownership mapping
 
 /// Records the ext-host-id -> host-id ownership mapping.
 pub(crate) fn Fn(ExtHostTerminalID: &str, TerminalID: u64) {

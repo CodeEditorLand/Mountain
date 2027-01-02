@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::Terminal::Discovery::FindExecutable: leaf
+//! # LibraryMountain::Environment::Runtime::Terminal::Discovery::FindExecutable: resolves `Name` as an existing path or an executable on `PATH`
 
 /// Resolves `Name` as an existing path or an executable on `PATH`.
 ///

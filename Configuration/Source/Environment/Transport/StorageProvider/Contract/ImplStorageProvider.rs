@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::StorageProvider::Contract::ImplStorageProvider: leaf
+//! # LibraryMountain::Environment::Transport::StorageProvider::Contract::ImplStorageProvider: retrieves a value from either global or workspace storage
 
 #[async_trait]
 impl Storage::Provider::StorageProviderTrait for MountainEnvironment {

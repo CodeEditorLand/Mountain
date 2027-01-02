@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Runtime::ImplProvider_NotebookTrait: leaf
+//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Runtime::ImplProvider_NotebookTrait: `EnvironmentRequires<dyn Notebook::WorkbenchNotebook>` for `MountainEnvironment`
 
 impl_provider!(Notebook::WorkbenchNotebook);
 

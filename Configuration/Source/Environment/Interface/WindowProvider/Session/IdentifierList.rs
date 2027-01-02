@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WindowProvider::Session::IdentifierList: fn
+//! # LibraryMountain::Environment::Interface::WindowProvider::Session::IdentifierList: normalises a list of opaque item values to identifier strings
 
 /// Normalises a list of opaque item values to identifier strings.
 pub(crate) fn Fn(Value_: Option<&Value>) -> Vec<String> {

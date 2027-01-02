@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Registration::URIStartsWithFolder: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Registration::URIStartsWithFolder: returns true when `Candidate` is `Folder` itself or a URI nested under it
 
 /// Returns true when `Candidate` is `Folder` itself or a URI nested under it.
 ///

@@ -1,4 +1,4 @@
-//! # LibraryMountain::ProcessManagement::InitializationData::Test::ConfigurationModelNestsDottedKeysAndDerivesLeafKeys: test
+//! # LibraryMountain::ProcessManagement::InitializationData::Test::ConfigurationModelNestsDottedKeysAndDerivesLeafKeys: dotted top-level keys become the nested `contents` tree `ConfigurationModel.getValue` walks, and `keys` lists the flattened leaf paths
 //!
 //! ## Contract
 //!

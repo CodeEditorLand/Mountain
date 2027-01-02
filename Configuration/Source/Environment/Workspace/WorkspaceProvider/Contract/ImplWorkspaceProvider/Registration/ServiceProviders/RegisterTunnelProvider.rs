@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Registration::ServiceProviders::RegisterTunnelProvider: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Registration::ServiceProviders::RegisterTunnelProvider: registers the tunnel provider: the `TunnelProvider` `provider` entry holds the provider handle and owning sidecar
 
 /// Registers the tunnel provider: the `TunnelProvider` `provider` entry
 /// holds the provider handle and owning sidecar. Its presence is the one

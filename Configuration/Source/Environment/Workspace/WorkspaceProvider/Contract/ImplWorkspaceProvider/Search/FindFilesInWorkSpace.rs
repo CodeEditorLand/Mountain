@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Search::FindFilesInWorkSpace: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Search::FindFilesInWorkSpace: finds files in the workspace matching the specified query
 
 /// Finds files in the workspace matching the specified query.
 ///

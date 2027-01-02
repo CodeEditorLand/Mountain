@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Providers::Requests::CreateContributedProfileTerminal: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Providers::Requests::CreateContributedProfileTerminal: forwards `$createContributedProfileTerminal(providerId, options)` to the extension host and marks the provider `Activated` once accepted
 
 /// Forwards `$createContributedProfileTerminal(providerId, options)` to the
 /// extension host and marks the profile provider `Activated` once the ext

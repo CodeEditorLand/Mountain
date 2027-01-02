@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Documents::GetTextDiff: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Documents::GetTextDiff: computes a line-level diff between the documents at `OriginalURI` and `ModifiedURI`
 
 /// Computes a line-level diff between the documents at `OriginalURI` and
 /// `ModifiedURI`.

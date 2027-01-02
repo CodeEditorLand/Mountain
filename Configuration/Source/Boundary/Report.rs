@@ -4,8 +4,7 @@
 ///
 /// # Errors
 ///
-/// Returns an error when `Cargo.toml`, `README.md` or
-/// `Configuration/Generated/Surface/Surfaces.rs` is unreadable, or when a
+/// Returns an error when `Cargo.toml` or `README.md` is unreadable, or when a
 /// scanned source file is unreadable or the silent-null scan refuses it.
 #[cfg(feature = "Surface_Generated")]
 pub fn Fn(MountainRoot: &Path) -> Result<BoundarySummaryRow, String> {

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Folders::GetRootPath: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Folders::GetRootPath: returns the single workspace folder's native path, if there is exactly one folder
 
 /// Returns the single workspace folder's native path, if there is exactly
 /// one folder. The folder is selected through `GetWorkspaceScope` with no

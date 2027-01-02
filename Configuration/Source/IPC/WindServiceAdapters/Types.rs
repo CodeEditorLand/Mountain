@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceAdapters::Types: types
+//! # LibraryMountain::IPC::WindServiceAdapters::Types: shared adapter input types: file targets, logger, OS info and profiles
 
 pub mod FileToDiff;
 

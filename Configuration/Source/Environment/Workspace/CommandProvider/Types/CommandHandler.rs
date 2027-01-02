@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CommandProvider::Types::CommandHandler: leaf
+//! # LibraryMountain::Environment::Workspace::CommandProvider::Types::CommandHandler: command dispatch strategy
 
 /// Command dispatch strategy.
 ///

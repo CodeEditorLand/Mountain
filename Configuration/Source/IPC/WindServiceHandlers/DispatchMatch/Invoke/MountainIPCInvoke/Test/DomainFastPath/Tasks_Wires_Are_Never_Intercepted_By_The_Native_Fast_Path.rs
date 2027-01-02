@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Test::DomainFastPath::Tasks_Wires_Are_Never_Intercepted_By_The_Native_Fast_Path: tasks wires are never intercepted by the native fast path
+//! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Test::DomainFastPath::Tasks_Wires_Are_Never_Intercepted_By_The_Native_Fast_Path: stock Tasks wires are classified as Tasks and always forward to Cocoon
 
 #[test]
 pub fn Fn() {

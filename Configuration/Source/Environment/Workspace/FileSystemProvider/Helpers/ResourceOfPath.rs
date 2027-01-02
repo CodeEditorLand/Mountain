@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Helpers::ResourceOfPath: leaf
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Helpers::ResourceOfPath: builds URI components for a provider-scheme path
 
 /// Builds URI components for a provider-scheme path.
 pub(crate) fn Fn(Path: &PathBuf) -> Value {

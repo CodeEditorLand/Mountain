@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::IPCProvider::Queue::Drain::PopFront: leaf
+//! # LibraryMountain::Environment::Transport::IPCProvider::Queue::Drain::PopFront: pops the next queued notification; clears the flusher flag when the queue runs empty (same lock, so a concurrent `Enqueue` cannot be lost)
 
 /// Pops the next queued notification; clears the flusher flag when the queue
 /// runs empty (same lock, so a concurrent `Enqueue` cannot be lost).

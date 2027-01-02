@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::SubscriptionProvider::IsSubscribed: fn
+//! # LibraryMountain::Environment::Core::SubscriptionProvider::IsSubscribed: returns whether `ListenerHandle` is recorded for `Channel` (diagnostic reader; not consulted for delivery)
 
 /// Returns whether `ListenerHandle` is recorded for `Channel` (diagnostic
 /// reader; not consulted for delivery).

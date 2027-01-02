@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::StorageProvider::Sealing::SealStorageValue: leaf
+//! # LibraryMountain::Environment::Transport::StorageProvider::Sealing::SealStorageValue: seals an owned value for a sensitive key; wrapper around `SealStorageValueRef` for callers that already own the value
 
 /// Seals an owned value for a sensitive key; wrapper around
 /// `SealStorageValueRef` for callers that already own the value.

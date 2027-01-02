@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Test::Support::TierForMask: tier routing with exactly the gated families selected by `Mask` routed to Node (bit 0 storage, bit 1 search, bit 2 terminal, bit 3 output
+//! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Test::Support::TierForMask: tier routing with the gated families selected by `Mask` routed to Node (bits: 0 storage, 1 search, 2 terminal, 3 output, 4 debug, 5 git)
 
 /// Tier routing with exactly the gated families selected by `Mask`
 /// routed to Node (bit 0 storage, bit 1 search, bit 2 terminal,

@@ -1,4 +1,4 @@
-//! # LibraryMountain::ProcessManagement::InitializationData::Test::BuildConfigurationInitDataEmptySettingsYieldEmptyModels: test
+//! # LibraryMountain::ProcessManagement::InitializationData::Test::BuildConfigurationInitDataEmptySettingsYieldEmptyModels: empty/missing settings yield empty models rather than missing scopes
 //!
 //! ## Contract
 //!

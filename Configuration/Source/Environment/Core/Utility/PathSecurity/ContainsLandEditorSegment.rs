@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::Utility::PathSecurity::ContainsLandEditorSegment: fn
+//! # LibraryMountain::Environment::Core::Utility::PathSecurity::ContainsLandEditorSegment: true when `path` contains a path component whose name starts with `Common::Probe::Root::Segment::SegmentPrefix::Const`
 
 /// True when `path` contains a path component whose name starts with
 /// `Common::Probe::Root::Segment::SegmentPrefix::Const`. Used to tighten the

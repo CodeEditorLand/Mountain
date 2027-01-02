@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Paths::FolderContainingResource: leaf
+//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Paths::FolderContainingResource: returns the open folder that contains `Resource` (scheme, authority and path-boundary match)
 
 /// Returns the open folder that contains `Resource` (scheme, authority and
 /// path-boundary match), preferring the most specific (longest) folder path.

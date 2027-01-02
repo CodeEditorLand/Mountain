@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Requests::ProvideDocumentRangeSemanticTokensWithPrevious: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Requests::ProvideDocumentRangeSemanticTokensWithPrevious: provides range semantic tokens, carrying the renderer's previous result id string for the per-document-range cache invariant
 
 impl MountainEnvironment {
 	/// Provides range semantic tokens, carrying the renderer's previous result

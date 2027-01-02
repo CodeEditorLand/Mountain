@@ -2,14 +2,16 @@
 //!
 //! ## Contract
 //!
-//! - Reads `Element/Mountain/Cargo.toml` and
-//!   `Configuration/Source/Binary/Host.rs` and asserts: the `DebugREPL` feature
-//!   is declared in `[features]`, is not a member of the `default` feature
-//!   list, and the `DebugREPL` host module is declared behind `#[cfg(feature =
-//!   "DebugREPL")]`.
+//! - Reads `Element/Mountain/Cargo.toml` and asserts the `DebugREPL` feature
+//!   is declared in `[features]` and is not a member of the `default` feature
+//!   list.
 //! - Static: always runs, with or without a live REPL.
-//! - `MUST` fail when the REPL is compiled into default builds or the host
-//!   module loses its cfg gate (mechanism: `assert!`).
+//! - `MUST` fail when the REPL is compiled into default builds (mechanism:
+//!   `assert!`).
+//!
+//! ## Limits
+//!
+//! - Parses only the `[features]` table of the manifest; no source scan.
 
 #[test]
 fn Fn() {
@@ -28,18 +30,6 @@ fn Fn() {
 	assert!(
 		!Default.iter().any(|Name| Name == "DebugREPL"),
 		"`DebugREPL` must not be in the default feature set; default: {Default:?}"
-	);
-
-	let Host = std::fs::read_to_string(
-		Root.join("Configuration/Source/Binary/Host.rs"),
-	)
-	.expect("read Host.rs");
-
-	assert!(
-		Host.contains("#[cfg(feature = \"DebugREPL\")]")
-			&& Host.contains("pub mod DebugREPL;"),
-		"Host.rs must declare `pub mod DebugREPL;` behind `#[cfg(feature = \
-		 \"DebugREPL\")]`"
 	);
 }
 

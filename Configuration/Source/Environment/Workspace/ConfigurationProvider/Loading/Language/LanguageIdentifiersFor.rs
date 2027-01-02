@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Language::LanguageIdentifiersFor: leaf
+//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Language::LanguageIdentifiersFor: lists every language identifier whose `[<a>][<b>]` block in `Layer` defines `Key` (dotted lookup)
 
 /// Lists every language identifier whose `[<a>][<b>]` block in `Layer` defines
 /// `Key` (dotted lookup), splitting multi-identifier blocks and de-duplicating

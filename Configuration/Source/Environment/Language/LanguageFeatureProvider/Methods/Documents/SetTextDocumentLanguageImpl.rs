@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Documents::SetTextDocumentLanguageImpl: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Documents::SetTextDocumentLanguageImpl: changes the language identifier of the open document at `DocumentURI`, emits `sky://languages/setDocumentLanguage`
 
 impl MountainEnvironment {
 	/// Changes the language identifier of the open document at

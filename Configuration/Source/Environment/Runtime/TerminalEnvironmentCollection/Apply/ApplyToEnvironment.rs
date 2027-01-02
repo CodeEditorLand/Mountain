@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalEnvironmentCollection::Apply::ApplyToEnvironment: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalEnvironmentCollection::Apply::ApplyToEnvironment: apply every registered mutation across every extension to the supplied env map
 
 /// Apply every registered mutation across every extension to the supplied
 /// env map. Mutations are deterministic per (extensionID, variable);

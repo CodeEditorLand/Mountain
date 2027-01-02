@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileWatcherProvider::Methods::RegisterFilteredWatcher: leaf
+//! # LibraryMountain::Environment::Workspace::FileWatcherProvider::Methods::RegisterFilteredWatcher: registers a watcher and records its per-handle ignore flags before the first event can be delivered
 
 impl MountainEnvironment {
 	/// Registers a watcher and records its per-handle ignore flags before the

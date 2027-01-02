@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Trust::WorkspaceTrustBridgeState: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Trust::WorkspaceTrustBridgeState: the trust value the stock renderer reported when Mountain last merged or published the bridge, keyed by workspace identifier
 
 /// The trust value the stock renderer reported when Mountain last merged or
 /// published the bridge, keyed by workspace identifier. One value per open

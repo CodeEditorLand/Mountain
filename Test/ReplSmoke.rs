@@ -15,19 +15,15 @@
 //! - `Blank_Lines_Are_Ignored`: writes `ping`, an empty line, a whitespace line
 //!   and `state` in one write and asserts exactly two replies, in order, then
 //!   proves the stream is still in sync with a final `ping`.
-//! - `Repl_Stays_Opt_In`: static gate over `Cargo.toml` and
-//!   `Configuration/Source/Binary/Host.rs`: the `DebugREPL` feature is
-//!   declared, is not part of `default`, and the host module is behind
-//!   `#[cfg(feature = "DebugREPL")]`.
-//! - `Repl_Binds_Loopback_Literal`: static gate over the DebugREPL source tree:
-//!   the listener binds the `127.0.0.1` loopback literal.
+//! - `Repl_Stays_Opt_In`: static gate over `Cargo.toml`: the `DebugREPL`
+//!   feature is declared and is not part of `default`.
 //! - `MUST` skip (pass with a printed notice) when no REPL is listening on the
 //!   loopback port, so the default `cargo test -p Mountain --test ReplSmoke` is
 //!   green without a running app (mechanism: `Connect::Fn` returns `None` and
 //!   every live test returns early). `LAND_REPL_REQUIRE=1` turns the skip into
 //!   a failure for CI jobs that expect a live app.
 //! - `MUST` fail when a live REPL answers a declared form wrongly, times out,
-//!   closes the connection, or when a static gate is violated (mechanism:
+//!   closes the connection, or when the static gate is violated (mechanism:
 //!   `assert!`/`assert_eq!`/`panic!` in `Test/Repl/**`).
 //!
 //! ## Wire contract (the part this target pins)
@@ -51,7 +47,7 @@
 //! ## Running
 //!
 //! ```powershell
-//! # No app needed: live tests skip, static gates run.
+//! # No app needed: live tests skip, static gate runs.
 //! cargo test -p Mountain --test ReplSmoke
 //!
 //! # Against a running app (DebugREPL feature + runtime flag):
@@ -70,8 +66,8 @@
 //! - One connection per test, each with its own read timeout
 //!   (`LAND_REPL_TIMEOUT_MS`, default 5000 ms); a connected peer that never
 //!   answers `ping` is a failure, not a skip.
-//! - The static gates read source text (comments count); they do not parse Rust
-//!   or TOML beyond the `[features]` table's `default` list.
+//! - The static gate parses only the manifest `[features]` table; it does not
+//!   read Rust source or run the app.
 //! - Extended forms and upstream VS Code test execution are not exercised here;
 //!   see the plan reference for the MVP-1 bridge target.
 

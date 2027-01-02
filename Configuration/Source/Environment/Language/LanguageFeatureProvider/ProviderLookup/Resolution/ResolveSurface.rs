@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::ProviderLookup::Resolution::ResolveSurface: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::ProviderLookup::Resolution::ResolveSurface: resolves the VS Code surface for a `ProviderType` from the generated `ILanguageFeaturesService` map
 
 /// Resolves the VS Code surface for a `ProviderType` from the generated
 /// `ILanguageFeaturesService` map.

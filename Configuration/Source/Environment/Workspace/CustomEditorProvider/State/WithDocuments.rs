@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::State::WithDocuments: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::State::WithDocuments: runs `F` with the document registry locked
 
 /// Runs `F` with the document registry locked.
 pub(crate) fn Fn<R>(

@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::ChannelServer::Server::ServerServer::Server::Framing::FinishPromise: encodes the reply frame for a finished `Promise` request
+//! # LibraryMountain::IPC::ChannelServer::Server::Server::Framing::FinishPromise: encodes the reply frame for a finished `Promise` request
 
 impl ServerServer {
 	/// Encodes the reply frame for a finished `Promise` request.

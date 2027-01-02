@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Metadata::Registration::SignatureMetadataOf: fn
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Metadata::Registration::SignatureMetadataOf: reads signature-help trigger and retrigger characters
 
 /// Reads signature-help trigger and retrigger characters.
 pub(crate) fn Fn(Options: &Value) -> (Vec<Value>, Vec<Value>) {

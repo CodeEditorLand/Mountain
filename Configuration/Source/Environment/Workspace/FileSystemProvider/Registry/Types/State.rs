@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Types::State: leaf
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Types::State: registry state keyed in both directions so unregister-by-handle works
 
 /// Registry state keyed in both directions so unregister-by-handle works.
 #[derive(Default)]

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Forward::Request_Registration: fn
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::FeatureMethods::Dispatch::Forward::Request_Registration: invokes an already resolved registration under `Method` with `[handle, Parameters...]`
 
 /// Invokes an already resolved registration under `Method` with `[handle,
 /// Parameters...]`.

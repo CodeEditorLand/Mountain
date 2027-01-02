@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::State::MachinesOf: fn
+//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::State::MachinesOf: the machine registry as the workbench reads
 
 /// The machine registry as the workbench reads it.
 pub fn Fn() -> Value {

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WebviewProvider::Messaging::Post::PostMessageToWebviewInner: leaf
+//! # LibraryMountain::Environment::Interface::WebviewProvider::Messaging::Post::PostMessageToWebviewInner: emits the message on the window, or reports `false` when absent
 
 /// Emits the message on the window, or reports `false` when absent.
 pub(crate) async fn Fn(

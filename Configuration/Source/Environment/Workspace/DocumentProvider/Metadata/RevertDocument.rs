@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::DocumentProvider::Metadata::RevertDocument: fn
+//! # LibraryMountain::Environment::Workspace::DocumentProvider::Metadata::RevertDocument: reloads the open `file://` document at `URI` from disk, clears its dirty flag and notifies Cocoon of the full-content change
 
 /// Reloads the open `file://` document at `URI` from disk, clears its dirty
 /// flag and notifies Cocoon via a full-content `$acceptModelChanged` and

@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::Native::KeyboardLayout::Route::Fn: Route
+//! # LibraryMountain::IPC::WindServiceHandlers::Native::KeyboardLayout::Route::Fn: dispatches one `keyboardLayout:*` command, or `None` for an unknown command
 
 /// Dispatches one `keyboardLayout:*` command, or `None` for an unknown command.
 pub fn Fn(

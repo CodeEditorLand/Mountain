@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::ChannelServer::Server::ServerServer::Server::Inspect::IgnoredClientEvents: number of client `EventFire` frames received (not subscribed yet)
+//! # LibraryMountain::IPC::ChannelServer::Server::Server::Inspect::IgnoredClientEvents: number of client `EventFire` frames received (not subscribed yet)
 
 impl ServerServer {
 	/// Number of client `EventFire` frames received (not subscribed yet).

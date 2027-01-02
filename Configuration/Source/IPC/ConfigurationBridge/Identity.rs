@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::ConfigurationBridge::Identity: identity
+//! # LibraryMountain::IPC::ConfigurationBridge::Identity: machine and session identifier generation
 
 pub mod GenerateMachineID;
 

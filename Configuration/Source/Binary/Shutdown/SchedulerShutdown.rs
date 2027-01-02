@@ -1,4 +1,4 @@
-//! # LibraryMountain::Binary::Shutdown::SchedulerShutdown: scheduler shutdown
+//! # LibraryMountain::Binary::Shutdown::SchedulerShutdown: stops the Echo task scheduler after taking exclusive ownership of it
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::GitHub::Service::Test::ManualRedirectTargetIsValidated: manual redirect target is validated
+//! # LibraryMountain::IPC::WindServiceHandlers::GitHub::Service::Test::ManualRedirectTargetIsValidated: manual redirect targets require https without credentials and resolve relative locations
 
 #[test]
 fn Manual_Redirect_Target_Is_Validated() {

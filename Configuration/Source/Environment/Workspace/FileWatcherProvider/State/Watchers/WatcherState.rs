@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileWatcherProvider::State::Watchers::WatcherState: leaf
+//! # LibraryMountain::Environment::Workspace::FileWatcherProvider::State::Watchers::WatcherState: lazily-initialised process-wide state for file watching
 
 /// Lazily-initialised process-wide state for file watching. Instances of the
 /// event-forwarder task are singletons keyed on the MountainEnvironment

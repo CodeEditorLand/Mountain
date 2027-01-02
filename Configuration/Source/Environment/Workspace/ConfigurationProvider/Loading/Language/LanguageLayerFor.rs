@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Language::LanguageLayerFor: leaf
+//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Language::LanguageLayerFor: merges every `[<a>][<b>]` override block in `Layer` naming `Identifier` into one settings map, single block last
 
 /// Merges every `[<a>][<b>]` override block in `Layer` that names `Identifier`
 /// into one settings map (multi-identifier blocks first, the single

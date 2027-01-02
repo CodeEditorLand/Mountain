@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::IPCProvider::Queue::State::Entry: leaf
+//! # LibraryMountain::Environment::Transport::IPCProvider::Queue::State::Entry: queue plus its single-flusher flag for one sidecar
 
 /// Queue plus its single-flusher flag for one sidecar.
 #[derive(Default)]

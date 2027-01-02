@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Operations::DefaultEditSessionIdentityTimeoutMilliseconds: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Operations::DefaultEditSessionIdentityTimeoutMilliseconds: default timeout sent to `$onWillCreateEditSessionIdentity` participants
 
 /// Default timeout sent to `$onWillCreateEditSessionIdentity` participants.
 pub(crate) const Const: u64 = 10_000;

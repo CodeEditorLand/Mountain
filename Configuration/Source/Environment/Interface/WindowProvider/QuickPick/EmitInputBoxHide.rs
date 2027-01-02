@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WindowProvider::QuickPick::EmitInputBoxHide: fn
+//! # LibraryMountain::Environment::Interface::WindowProvider::QuickPick::EmitInputBoxHide: emits the hide/dispose payload on `sky://input-box/hide`
 
 /// Emits the hide/dispose payload on `sky://input-box/hide`.
 pub(crate) fn Fn(

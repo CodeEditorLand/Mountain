@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceEditApplier: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceEditApplier: applies a workspace edit
 
 #[async_trait]
 impl Workspace::EditApplier::WorkspaceEditApplier for MountainEnvironment {

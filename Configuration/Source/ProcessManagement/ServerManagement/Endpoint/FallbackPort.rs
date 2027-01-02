@@ -1,4 +1,4 @@
-//! # LibraryMountain::ProcessManagement::ServerManagement::Endpoint::FallbackPort: fallback port
+//! # LibraryMountain::ProcessManagement::ServerManagement::Endpoint::FallbackPort: fallback port when the picker fails
 //!
 //! ## Contract
 //!

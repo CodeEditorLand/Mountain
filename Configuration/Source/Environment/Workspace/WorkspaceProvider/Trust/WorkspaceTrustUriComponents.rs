@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Trust::WorkspaceTrustUriComponents: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Trust::WorkspaceTrustUriComponents: builds the stock `UriComponents` JSON (`{ scheme, authority, path, query, fragment }`, the shape `URI.toJSON()` writes) from a URL string
 
 /// Builds the stock `UriComponents` JSON (`{ scheme, authority, path, query,
 /// fragment }`, the shape `URI.toJSON()` writes) from a URL string, for

@@ -42,8 +42,6 @@
 //! - `Unclassified_Requested_Channel_Fails`: negative control proving an
 //!   unclassified requested channel is refused (`Requested::Classify` returns
 //!   `None` and `Requested::Gaps` reports it).
-//! - `Registry_Call_Is_Transport_Neutral`: `Registry::Call` takes `&dyn
-//!   RendererTransport` and the registry source never names `AppHandle`.
 //! - `Vanilla_IPCClient_Round_Trip`: drives Rest's real `IPCClient`/
 //!   `ChannelClient` (Node fixture `Test/Fixtures/ChannelClientRoundTrip.mjs`)
 //!   through the Rust `Server`: echo call resolves, unknown method and unknown

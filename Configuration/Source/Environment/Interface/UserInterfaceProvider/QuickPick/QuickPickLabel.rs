@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::UserInterfaceProvider::QuickPick::QuickPickLabel: leaf
+//! # LibraryMountain::Environment::Interface::UserInterfaceProvider::QuickPick::QuickPickLabel: extracts the label from one selected quick-pick item
 
 /// Extracts the label from one selected quick-pick item.
 ///

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileWatcherProvider::Events::CocoonFileEventPayload: leaf
+//! # LibraryMountain::Environment::Workspace::FileWatcherProvider::Events::CocoonFileEventPayload: builds the vanilla `FileSystemEvents` payload Mountain sends to Cocoon
 
 /// Builds the vanilla `FileSystemEvents` payload Mountain sends to Cocoon.
 ///

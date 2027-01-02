@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Folders::GetWorkSpaceFolder: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Folders::GetWorkSpaceFolder: returns the workspace folder containing `URI` as `{ uri, name, index }`
 
 /// Returns the workspace folder containing `URI` as `{ uri, name, index }`.
 pub(crate) async fn Fn(

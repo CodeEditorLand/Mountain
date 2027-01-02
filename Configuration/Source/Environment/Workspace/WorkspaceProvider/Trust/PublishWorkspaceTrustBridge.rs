@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Trust::PublishWorkspaceTrustBridge: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Trust::PublishWorkspaceTrustBridge: writes provider-initiated trust to the stock renderer's `content.trust.model.key` list so the workbench reads it back on hydrate
 
 /// Writes provider-initiated trust to the stock renderer's
 /// `content.trust.model.key` list so the workbench reads it back on hydrate.

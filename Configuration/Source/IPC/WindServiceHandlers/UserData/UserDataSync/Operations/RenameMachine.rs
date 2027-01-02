@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::Operations::RenameMachine: fn
+//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::Operations::RenameMachine: `userDataSyncMachines:renameMachine`
 
 /// `userDataSyncMachines:renameMachine`.
 pub fn Fn(

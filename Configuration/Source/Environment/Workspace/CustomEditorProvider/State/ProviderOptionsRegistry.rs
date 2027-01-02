@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::State::ProviderOptionsRegistry: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::State::ProviderOptionsRegistry: returns the provider-options registry, initializing it on first use
 
 /// Returns the provider-options registry, initializing it on first use.
 pub(crate) fn Fn() -> &'static Mutex<BBTreeMap<String, Value>> {

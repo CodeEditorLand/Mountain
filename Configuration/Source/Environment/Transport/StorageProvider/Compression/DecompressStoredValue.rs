@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::StorageProvider::Compression::DecompressStoredValue: leaf
+//! # LibraryMountain::Environment::Transport::StorageProvider::Compression::DecompressStoredValue: opens a gzip compression envelope
 
 /// Opens a gzip compression envelope. Returns `Some` for a value that is not
 /// a compression envelope, and `None` when the envelope is unreadable or

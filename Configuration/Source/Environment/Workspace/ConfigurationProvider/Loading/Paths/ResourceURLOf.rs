@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Paths::ResourceURLOf: leaf
+//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Paths::ResourceURLOf: parses a serialized resource override (URI payload DTO, `{ external }`, `{ value }` or a URI string) into a URL
 
 /// Parses a serialized resource override (URI payload DTO, `{ external }`,
 /// `{ value }` or a URI string) into a URL.

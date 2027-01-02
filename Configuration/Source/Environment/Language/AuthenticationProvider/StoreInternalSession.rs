@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::AuthenticationProvider::StoreInternalSession: fn
+//! # LibraryMountain::Environment::Language::AuthenticationProvider::StoreInternalSession: stores a synthesized internal-provider session, notifies Cocoon and re-evaluates the chat model access list
 
 /// Stores a synthesized internal-provider session, notifies Cocoon and
 /// re-evaluates the chat model access list.

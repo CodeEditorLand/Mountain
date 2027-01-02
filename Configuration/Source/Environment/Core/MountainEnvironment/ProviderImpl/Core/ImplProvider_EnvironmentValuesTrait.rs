@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Core::ImplProvider_EnvironmentValuesTrait: leaf
+//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Core::ImplProvider_EnvironmentValuesTrait: `EnvironmentRequires<dyn Environment::Values::EnvironmentValues>` for `MountainEnvironment`
 
 impl_provider!(Environment::Values::EnvironmentValues);
 

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WebviewProvider::Cache::State::CacheCapacity: leaf
+//! # LibraryMountain::Environment::Interface::WebviewProvider::Cache::State::CacheCapacity: maximum number of cached `(extension, view type)` payloads
 
 /// Maximum number of cached `(extension, view type)` payloads.
 pub(crate) const Const: usize = 64;

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Operations::CustomDocumentDTOOf: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Operations::CustomDocumentDTOOf: builds the `CustomDocumentStateDTO` mirrored into `ApplicationState`
 
 /// Builds the `CustomDocumentStateDTO` mirrored into `ApplicationState`.
 pub fn Fn(State: &CustomEditorDocumentState) -> Option<CustomDocumentStateDTO> {

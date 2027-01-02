@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Bridge::Request::Send: fn
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Bridge::Request::Send: sends one reverse request to the sidecar that owns the provider
 
 /// Sends one reverse request to the sidecar that owns the provider.
 pub(crate) async fn Fn(

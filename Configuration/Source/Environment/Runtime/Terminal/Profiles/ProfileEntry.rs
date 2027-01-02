@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::Terminal::Profiles::ProfileEntry: leaf
+//! # LibraryMountain::Environment::Runtime::Terminal::Profiles::ProfileEntry: reads one named entry from `terminal.integrated.profiles.<platform>`
 //!
 //! Thin adapter over `Common::Terminal::Resolve::ProfileEntry`.
 

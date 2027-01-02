@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::AdvancedFeatures::Features::Lifecycle: lifecycle
+//! # LibraryMountain::IPC::AdvancedFeatures::Features::Lifecycle: lifecycle monitoring, performance-stats and cache-cleanup commands
 
 #[path = "Lifecycle/New.rs"]
 pub mod New;

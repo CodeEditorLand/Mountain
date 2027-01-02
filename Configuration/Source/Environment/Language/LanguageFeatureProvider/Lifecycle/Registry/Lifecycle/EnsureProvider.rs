@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Lifecycle::Registry::Lifecycle::EnsureProvider: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Lifecycle::Registry::Lifecycle::EnsureProvider: ensures a provider entry exists without clearing sessions
 
 /// Ensures a provider entry exists without clearing sessions.
 pub(crate) fn Fn(Handle: u32, Kind: Kind) {

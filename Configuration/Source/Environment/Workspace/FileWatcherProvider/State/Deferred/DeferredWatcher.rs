@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileWatcherProvider::State::Deferred::DeferredWatcher: leaf
+//! # LibraryMountain::Environment::Workspace::FileWatcherProvider::State::Deferred::DeferredWatcher: A registration whose root path did not exist when it was requested
 
 /// A registration whose root path did not exist when it was requested. The
 /// deferred poller retries `RegisterWatcher` once the path appears.

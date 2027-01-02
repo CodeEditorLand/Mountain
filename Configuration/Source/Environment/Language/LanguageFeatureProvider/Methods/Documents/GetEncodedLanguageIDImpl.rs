@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Documents::GetEncodedLanguageIDImpl: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Documents::GetEncodedLanguageIDImpl: returns the numeric language identifier encoded for `LanguageID`
 
 impl MountainEnvironment {
 	/// Returns the numeric language identifier encoded for `LanguageID`.

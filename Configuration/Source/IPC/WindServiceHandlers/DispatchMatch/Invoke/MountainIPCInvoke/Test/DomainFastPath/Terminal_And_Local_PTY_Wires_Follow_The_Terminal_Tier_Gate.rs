@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Test::DomainFastPath::Terminal_And_Local_PTY_Wires_Follow_The_Terminal_Tier_Gate: terminal and local wires follow the terminal tier gate
+//! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Test::DomainFastPath::Terminal_And_Local_PTY_Wires_Follow_The_Terminal_Tier_Gate: terminal and local PTY wires follow the terminal tier gate and ignore every other tier
 
 #[test]
 pub fn Fn() {

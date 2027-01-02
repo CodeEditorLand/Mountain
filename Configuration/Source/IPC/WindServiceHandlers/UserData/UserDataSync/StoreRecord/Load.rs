@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::StoreRecord::Load: fn
+//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::StoreRecord::Load: reads the store record entries; an empty map when absent or unreadable
 
 /// Reads the store record entries; an empty map when absent or unreadable.
 pub fn Fn() -> serde_json::Map<String, Value> {

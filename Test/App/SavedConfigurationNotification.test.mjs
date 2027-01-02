@@ -8,8 +8,8 @@
  *   or rename and notifying Sky + Cocoon after a successful save.
  * - Mountain deriving changed dotted keys from JSONC before/after text,
  *   clearing the parse cache, re-merging and sending `configuration.changed`.
- * - Sky retrying an empty `language:provideDocumentSymbols` reply on a bounded
- *   backoff so quick outline does not cache an empty outline.
+ * - Sky document-symbol retry behaviour is owned and behavior-tested by
+ *   `Element/Sky/Test/LanguageFeatures.test.ts` (not read from source here).
  *
  * Run: `node --test Element/Mountain/Test/App/SavedConfigurationNotification.test.mjs`.
  */
@@ -227,47 +227,6 @@ test("Mountain captures and reloads saved user settings", () => {
 		Publish,
 		/SendCocoonConfigurationChanged::Fn\(\s*Environment,\s*Change,?\s*\)\s*\.await/,
 	);
-});
-
-test("Sky document symbol provider retries transient empty replies on a bounded backoff", () => {
-	const Implementations = Read(
-		"Element/Sky/Source/Function/Sky/Bridge/InstallLanguageFeatures/Value/ProviderImplementations.ts",
-	);
-
-	const Start = Implementations.indexOf('["documentSymbolProvider"');
-
-	assert.ok(Start >= 0, "documentSymbolProvider entry must exist");
-
-	const End = Implementations.indexOf('"codeActionProvider"', Start);
-
-	assert.match(
-		Implementations.slice(Start, End),
-		/\["documentSymbolProvider", DocumentSymbolProvider\(Runtime\)\]/,
-		"documentSymbolProvider entry sits before codeActionProvider",
-	);
-
-	const Provider = Read(
-		"Element/Sky/Source/Function/Sky/Bridge/InstallLanguageFeatures/Provider/DocumentSymbolProvider.ts",
-	);
-
-	assert.match(
-		Provider,
-		/const Extended\s*=\s*Language\.length > 0 && Language !== "plaintext";/,
-	);
-	assert.match(Provider, /const RetryDelays = Extended/);
-	assert.match(
-		Provider,
-		/\[0, 400, 600, 800, 1000, 1200, 1500, 1800, 2000, 2500\]/,
-	);
-	assert.match(Provider, /\[0, 200, 400, 600, 800, 1050\]/);
-	assert.match(Provider, /for \(const Delay of RetryDelays\)/);
-	assert.match(
-		Provider,
-		/if \(Token\?\.isCancellationRequested\) return \[\];/,
-	);
-	assert.match(Provider, /language:provideDocumentSymbols/);
-	assert.match(Provider, /Symbols = ArrayOf\([\s\S]*?"symbols",\s*\);/);
-	assert.match(Provider, /if \(Symbols\.length > 0\) return Symbols;/);
 });
 
 test("user settings resolution targets the User profile directory", () => {

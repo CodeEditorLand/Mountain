@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileWatcherProvider::Events::PathWithinRoot: leaf
+//! # LibraryMountain::Environment::Workspace::FileWatcherProvider::Events::PathWithinRoot: tolerant base-URI check: `Path` must equal `Root`
 
 /// Tolerant base-URI check: `Path` must equal `Root` or be below it. Relative
 /// roots and non-absolute event paths are left to the OS watcher scope.

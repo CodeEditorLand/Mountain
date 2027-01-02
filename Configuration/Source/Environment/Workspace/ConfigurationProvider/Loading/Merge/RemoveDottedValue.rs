@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Merge::RemoveDottedValue: leaf
+//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Merge::RemoveDottedValue: removes the value at the dotted path `Key` from the nested `Tree`, pruning intermediate objects that become empty
 
 /// Removes the value at the dotted path `Key` from the nested `Tree`, pruning
 /// intermediate objects that become empty. Returns `true` when a value was

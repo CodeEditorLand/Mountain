@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::SearchProvider::Types::TextMatch: leaf
+//! # LibraryMountain::Environment::Workspace::SearchProvider::Types::TextMatch: one matching line with its preview, line number, column ranges and optional context lines
 
 /// One matching line with its preview, line number, column ranges and
 /// optional context lines.

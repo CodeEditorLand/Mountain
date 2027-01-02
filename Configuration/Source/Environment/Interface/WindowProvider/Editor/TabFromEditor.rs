@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WindowProvider::Editor::TabFromEditor: fn
+//! # LibraryMountain::Environment::Interface::WindowProvider::Editor::TabFromEditor: derives a text tab from an editor when no tab record exists
 
 /// Derives a text tab from an editor when no tab record exists.
 pub(crate) fn Fn(

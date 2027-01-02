@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::DocumentProvider::Notifications::NotifyModelAdded: fn
+//! # LibraryMountain::Environment::Workspace::DocumentProvider::Notifications::NotifyModelAdded: notifies Cocoon that a new document model has been added
 
 /// Notifies Cocoon that a new document model has been added.
 pub(crate) async fn Fn(

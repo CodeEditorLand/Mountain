@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Registration::Providers::RegisterNotebookSerializer: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Registration::Providers::RegisterNotebookSerializer: registers a notebook serializer in the notebook feature state
 
 /// Registers a notebook serializer in the notebook feature state.
 pub(crate) async fn Fn(

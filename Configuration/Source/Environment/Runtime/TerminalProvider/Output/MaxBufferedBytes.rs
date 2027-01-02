@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Output::MaxBufferedBytes: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Output::MaxBufferedBytes: maximum bytes kept per terminal in the replay buffer
 
 // Per-terminal recent-output buffer. The PTY reader task races SkyBridge's
 // `listen("sky://terminal/data", ...)` install: in the bundled-electron

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalEnvironmentCollection::Types::Mutator: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalEnvironmentCollection::Types::Mutator: A single environment variable mutation registered by an extension
 
 /// A single environment variable mutation registered by an extension.
 ///

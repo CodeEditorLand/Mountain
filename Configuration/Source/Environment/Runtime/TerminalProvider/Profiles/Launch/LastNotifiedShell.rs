@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Profiles::Launch::LastNotifiedShell: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Profiles::Launch::LastNotifiedShell: shell path last accepted by Cocoon through `$acceptDefaultProfile`
 
 /// Shell path last accepted by Cocoon through `$acceptDefaultProfile`.
 pub(crate) static Const: OnceLock<Mutex<Option<String>>> = OnceLock::new();

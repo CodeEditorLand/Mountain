@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::Common::ServiceInfo::ServiceRegistry: service registry
+//! # LibraryMountain::IPC::Common::ServiceInfo::ServiceRegistry: registered services keyed by name plus the discovery schedule
 //!
 //! ## Contract
 //!

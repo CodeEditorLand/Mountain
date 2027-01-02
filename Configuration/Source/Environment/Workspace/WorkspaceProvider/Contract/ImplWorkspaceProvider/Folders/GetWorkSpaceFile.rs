@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Folders::GetWorkSpaceFile: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Folders::GetWorkSpaceFile: returns the workspace configuration file as a `file://` URL, if any
 
 /// Returns the workspace configuration file as a `file://` URL, if any.
 pub(crate) async fn Fn(

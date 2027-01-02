@@ -1,3 +1,3 @@
-//! # LibraryMountain::IPC::StatusReporter::Reporter::Discover: discover
+//! # LibraryMountain::IPC::StatusReporter::Reporter::Discover: service discovery pass
 
 pub mod Service;

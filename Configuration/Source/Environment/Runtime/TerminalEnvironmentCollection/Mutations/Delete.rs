@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalEnvironmentCollection::Mutations::Delete: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalEnvironmentCollection::Mutations::Delete: removes the variable mutation for `variable` from the given extension's collection
 
 /// Removes the variable mutation for `variable` from the given extension's
 /// collection. Idempotent: calling for a non-existent variable is a no-op.

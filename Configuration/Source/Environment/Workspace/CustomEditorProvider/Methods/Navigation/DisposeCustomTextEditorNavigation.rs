@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Navigation::DisposeCustomTextEditorNavigation: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Navigation::DisposeCustomTextEditorNavigation: disposes a custom text editor's navigation controller through `$disposeCustomTextEditorNavigation`
 
 impl MountainEnvironment {
 	/// Disposes a custom text editor's navigation controller through

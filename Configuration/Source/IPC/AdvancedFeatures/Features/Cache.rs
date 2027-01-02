@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::AdvancedFeatures::Features::Cache: cache
+//! # LibraryMountain::IPC::AdvancedFeatures::Features::Cache: cache entry insert, lookup and statistics commands
 
 #[path = "Cache/CacheMessage.rs"]
 pub mod CacheMessage;

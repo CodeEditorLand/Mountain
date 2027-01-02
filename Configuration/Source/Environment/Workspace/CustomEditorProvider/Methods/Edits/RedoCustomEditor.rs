@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Edits::RedoCustomEditor: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Edits::RedoCustomEditor: sends `$redo` and records the resulting dirty state
 
 impl MountainEnvironment {
 	/// Sends `$redo` and records the resulting dirty state.

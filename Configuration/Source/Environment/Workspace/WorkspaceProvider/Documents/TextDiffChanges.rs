@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Documents::TextDiffChanges: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Documents::TextDiffChanges: computes line-level text-diff changes between two documents
 
 /// Computes line-level text-diff changes between two documents.
 ///

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Registry::NoteCustomEditorProviderUnregistered: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Registry::NoteCustomEditorProviderUnregistered: records provider unregistration
 
 /// Records provider unregistration.
 pub fn Fn(ViewType: &str) {

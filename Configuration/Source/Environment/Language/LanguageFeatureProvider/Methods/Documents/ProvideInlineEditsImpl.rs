@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Documents::ProvideInlineEditsImpl: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Documents::ProvideInlineEditsImpl: provides inline edits for the range at `DocumentURI`
 
 impl MountainEnvironment {
 	/// Provides inline edits for the range at `DocumentURI`.

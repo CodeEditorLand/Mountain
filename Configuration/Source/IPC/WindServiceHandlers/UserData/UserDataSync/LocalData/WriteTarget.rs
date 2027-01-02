@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::LocalData::WriteTarget: fn
+//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::LocalData::WriteTarget: writes a JSON document at the URI path through `Hosted::File::WriteAtomic`
 
 /// Writes a JSON document at the URI path through `Hosted::File::WriteAtomic`.
 pub fn Fn(Uri: &str, Document: &Value) -> Result<(), String> {

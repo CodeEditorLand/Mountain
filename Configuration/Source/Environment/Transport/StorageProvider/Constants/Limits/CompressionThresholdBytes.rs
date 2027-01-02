@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::StorageProvider::Constants::Limits::CompressionThresholdBytes: leaf
+//! # LibraryMountain::Environment::Transport::StorageProvider::Constants::Limits::CompressionThresholdBytes: values whose encoded JSON is at least this size are compressed on write
 
 /// Values whose encoded JSON is at least this size are compressed on write.
 pub(crate) const Const: usize = 4 * 1024;

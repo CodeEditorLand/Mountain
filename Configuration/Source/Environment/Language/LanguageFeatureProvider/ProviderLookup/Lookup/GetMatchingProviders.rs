@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::ProviderLookup::Lookup::GetMatchingProviders: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::ProviderLookup::Lookup::GetMatchingProviders: returns every registered provider of `feature_type` whose selector accepts the document, in ascending handle order
 
 /// Returns every registered provider of `feature_type` whose selector
 /// accepts the document, in ascending handle order.

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Contract::ImplReader: leaf
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Contract::ImplReader: reads the full contents of a file at the given path
 
 #[async_trait]
 impl Reader::ContractReader for MountainEnvironment {

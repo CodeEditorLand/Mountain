@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::DocumentProvider::Notifications::NotifyModelLanguageChanged: fn
+//! # LibraryMountain::Environment::Workspace::DocumentProvider::Notifications::NotifyModelLanguageChanged: notifies Cocoon that a document's language identifier changed
 
 /// Notifies Cocoon that a document's language identifier changed.
 pub(crate) async fn Fn(

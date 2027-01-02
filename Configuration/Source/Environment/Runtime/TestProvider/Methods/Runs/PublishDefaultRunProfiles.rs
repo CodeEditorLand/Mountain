@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TestProvider::Methods::Runs::PublishDefaultRunProfiles: leaf
+//! # LibraryMountain::Environment::Runtime::TestProvider::Methods::Runs::PublishDefaultRunProfiles: sends the current default-profile map to the extension host (`ExtHostTesting.$setDefaultRunProfiles`)
 
 impl MountainEnvironment {
 	/// Sends the current default-profile map to the extension host

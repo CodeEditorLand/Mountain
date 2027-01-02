@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::StatusReporter::Command::PerformanceMetrics: metrics
+//! # LibraryMountain::IPC::StatusReporter::Command::PerformanceMetrics: tauri command that returns the cached IPC performance metrics
 //!
 //! ## Contract
 //!

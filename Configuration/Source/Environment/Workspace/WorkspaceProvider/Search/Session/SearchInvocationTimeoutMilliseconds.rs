@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Search::Session::SearchInvocationTimeoutMilliseconds: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Search::Session::SearchInvocationTimeoutMilliseconds: per-invocation timeout for one reverse-bridged search provider request
 
 /// Per-invocation timeout for one reverse-bridged search provider request.
 pub(crate) const Const: u64 = 30_000;

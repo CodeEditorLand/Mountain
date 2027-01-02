@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Language::ImplProvider_RegistryTrait: leaf
+//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Language::ImplProvider_RegistryTrait: `EnvironmentRequires<dyn Registry::ContractRegistryTrait>` for `MountainEnvironment`
 
 // Language Features and Output
 impl_provider!(Registry::ContractRegistryTrait);

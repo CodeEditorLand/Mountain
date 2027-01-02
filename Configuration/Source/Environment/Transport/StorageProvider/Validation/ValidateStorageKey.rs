@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::StorageProvider::Validation::ValidateStorageKey: leaf
+//! # LibraryMountain::Environment::Transport::StorageProvider::Validation::ValidateStorageKey: validates a caller-supplied key
 
 /// Validates a caller-supplied key. Empty, overlong and reserved keys are
 /// refused.

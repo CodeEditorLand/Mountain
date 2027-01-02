@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileWatcherProvider::Events::CompileGlobToRegex: leaf
+//! # LibraryMountain::Environment::Workspace::FileWatcherProvider::Events::CompileGlobToRegex: translate a VS Code glob pattern into a `regex::Regex` so the native watcher can apply the caller's filter before paying for an IPC hop
 
 /// Translate a VS Code glob pattern into a `regex::Regex` so the native
 /// watcher can apply the caller's filter before paying for an IPC hop. A

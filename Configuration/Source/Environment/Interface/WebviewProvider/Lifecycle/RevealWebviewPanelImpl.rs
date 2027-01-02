@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WebviewProvider::Lifecycle::RevealWebviewPanelImpl: fn
+//! # LibraryMountain::Environment::Interface::WebviewProvider::Lifecycle::RevealWebviewPanelImpl: reveals (shows and focuses) a Webview panel
 
 /// Reveals (shows and focuses) a Webview panel. Emits the `webview.reveal`
 /// OTLP span.

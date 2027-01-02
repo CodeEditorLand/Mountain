@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WebviewProvider::WebviewLifecycleState: webview lifecycle state
+//! # LibraryMountain::Environment::Interface::WebviewProvider::WebviewLifecycleState: lifecycle state of a webview panel
 //!
 //! ## Contract
 //!

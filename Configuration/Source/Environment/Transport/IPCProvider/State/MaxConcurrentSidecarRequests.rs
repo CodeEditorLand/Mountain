@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::IPCProvider::State::MaxConcurrentSidecarRequests: leaf
+//! # LibraryMountain::Environment::Transport::IPCProvider::State::MaxConcurrentSidecarRequests: maximum number of concurrent priority-scheduled requests per sidecar
 
 /// Maximum number of concurrent priority-scheduled requests per sidecar.
 pub(crate) const Const: usize = 8;

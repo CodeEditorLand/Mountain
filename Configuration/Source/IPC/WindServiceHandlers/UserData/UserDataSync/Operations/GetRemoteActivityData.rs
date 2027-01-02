@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::Operations::GetRemoteActivityData: fn
+//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::Operations::GetRemoteActivityData: `userDataSync:getRemoteActivityData`
 
 /// `userDataSync:getRemoteActivityData`.
 pub fn Fn(

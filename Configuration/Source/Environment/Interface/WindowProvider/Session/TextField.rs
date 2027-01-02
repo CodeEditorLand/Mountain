@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WindowProvider::Session::TextField: fn
+//! # LibraryMountain::Environment::Interface::WindowProvider::Session::TextField: reads a string field from a stored JSON record, trying each alias
 
 /// Reads a string field from a stored JSON record, trying each alias.
 pub(crate) fn Fn(Stored: &Value, Names: &[&str]) -> Option<String> {

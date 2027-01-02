@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::StorageProvider::Sync::SyncKeys: leaf
+//! # LibraryMountain::Environment::Transport::StorageProvider::Sync::SyncKeys: returns the session-scoped sync-key registry
 
 /// Returns the session-scoped sync-key registry.
 pub(crate) fn Fn() -> &'static Hosted::SessionScope<String, Vec<String>> {

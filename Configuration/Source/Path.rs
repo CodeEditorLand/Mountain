@@ -18,9 +18,10 @@
 //! ## Limits
 //!
 //! - Does not check filesystem existence or validate surface characters.
-//! - Does not spell the fixed generated or override table files under
-//!   `Configuration/Generated/Surface` and `Configuration/Override/Surface`;
-//!   Maintain Codegen Surface/Protocol/LanguageFeatureSurface own those paths.
+//! - Does not spell the fixed generated table files under
+//!   `Configuration/Generated/Surface` and `Configuration/Generated/Transport`;
+//!   Maintain Codegen Protocol, LanguageFeatureSurface and Transport own those
+//!   paths.
 //!
 //! Because: the build script and ProviderLookup must spell the same paths and
 //! tile id; Mountain delegates to the single Common owner and keeps these

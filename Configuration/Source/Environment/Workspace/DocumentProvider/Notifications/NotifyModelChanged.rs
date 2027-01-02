@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::DocumentProvider::Notifications::NotifyModelChanged: fn
+//! # LibraryMountain::Environment::Workspace::DocumentProvider::Notifications::NotifyModelChanged: notifies Cocoon that a document's content has changed
 
 /// Notifies Cocoon that a document's content has changed.
 pub(crate) async fn Fn(

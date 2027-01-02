@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Trust::IsResourceTrusted: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Trust::IsResourceTrusted: reports whether `URI` is trusted
 
 /// Reports whether `URI` is trusted. Trust is workspace-level, so this
 /// answers from the workspace trust state. For a non-`file` URI whose

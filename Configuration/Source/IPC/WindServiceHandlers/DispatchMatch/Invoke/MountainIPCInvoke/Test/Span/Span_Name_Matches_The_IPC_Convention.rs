@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Test::Span::Span_Name_Matches_The_IPC_Convention: span name matches the convention
+//! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Test::Span::Span_Name_Matches_The_IPC_Convention: IPC span names follow the `land:mountain:ipc:<command>` convention
 
 #[test]
 pub fn Fn() {

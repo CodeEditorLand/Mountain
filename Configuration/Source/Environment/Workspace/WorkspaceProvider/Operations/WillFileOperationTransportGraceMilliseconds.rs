@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Operations::WillFileOperationTransportGraceMilliseconds: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Operations::WillFileOperationTransportGraceMilliseconds: extra transport budget on top of the participant timeout for the `$onWillRunFileOperation` round trip
 
 /// Extra transport budget on top of the participant timeout for the
 /// `$onWillRunFileOperation` round trip.

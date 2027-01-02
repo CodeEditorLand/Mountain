@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::SearchProvider::Helpers::DeGlobList: leaf
+//! # LibraryMountain::Environment::Workspace::SearchProvider::Helpers::DeGlobList: deserialises a JSON field sent as either a single glob string (`"**/*.ts"`) or an array of strings (`["**/*.ts"]`)
 
 /// Deserialises a JSON field sent as either a single glob string (`"**/*.ts"`)
 /// or an array of strings (`["**/*.ts"]`).

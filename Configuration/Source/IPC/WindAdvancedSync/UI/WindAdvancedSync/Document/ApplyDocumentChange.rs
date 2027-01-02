@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Document::ApplyDocumentChange: apply document change
+//! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Document::ApplyDocumentChange: applies one document change
 
 impl UIWindAdvancedSync {
 	/// Apply document change

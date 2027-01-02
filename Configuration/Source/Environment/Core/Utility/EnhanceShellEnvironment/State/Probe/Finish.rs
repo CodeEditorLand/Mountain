@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::Utility::EnhanceShellEnvironment::State::Probe::Finish: leaf
+//! # LibraryMountain::Environment::Core::Utility::EnhanceShellEnvironment::State::Probe::Finish: wait (bounded by the deadline set at [`Begin`]) for the shell to exit, then merge novel keys into `std::env`
 
 impl Probe {
 	/// Wait (bounded by the deadline set at [`Begin`]) for the shell to

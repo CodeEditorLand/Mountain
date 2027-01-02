@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Lifecycle::Types::Kind: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Lifecycle::Types::Kind: the lifecycle-relevant provider kinds
 
 /// The lifecycle-relevant provider kinds.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]

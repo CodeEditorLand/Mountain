@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::StoreRoot::Normalized: fn
+//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::StoreRoot::Normalized: URL spelling normalisation for store URL comparisons
 
 /// URL spelling normalisation for store URL comparisons.
 pub fn Fn(Url: &str) -> String {

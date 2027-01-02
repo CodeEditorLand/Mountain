@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileWatcherProvider::State::Watchers::WatcherState::Get: leaf
+//! # LibraryMountain::Environment::Workspace::FileWatcherProvider::State::Watchers::WatcherState::Get: obtain (or create) the global WatcherState
 
 impl WatcherState {
 	/// Obtain (or create) the global WatcherState. The forwarder task is

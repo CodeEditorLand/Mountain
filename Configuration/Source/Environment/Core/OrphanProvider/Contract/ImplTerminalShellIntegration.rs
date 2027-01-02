@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::OrphanProvider::Contract::ImplTerminalShellIntegration: leaf
+//! # LibraryMountain::Environment::Core::OrphanProvider::Contract::ImplTerminalShellIntegration: registers a shell-integration provider for an existing terminal
 
 #[async_trait]
 impl Terminal::ShellIntegration::TerminalShellIntegrationTrait

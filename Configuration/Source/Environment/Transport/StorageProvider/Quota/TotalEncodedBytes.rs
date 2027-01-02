@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::StorageProvider::Quota::TotalEncodedBytes: leaf
+//! # LibraryMountain::Environment::Transport::StorageProvider::Quota::TotalEncodedBytes: returns the encoded size of one whole scope map, including key bytes
 
 /// Returns the encoded size of one whole scope map, including key bytes.
 pub(crate) fn Fn(Map: &BBTreeMap<String, Value>) -> usize {

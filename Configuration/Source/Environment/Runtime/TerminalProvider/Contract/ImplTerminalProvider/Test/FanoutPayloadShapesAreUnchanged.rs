@@ -1,3 +1,6 @@
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Contract::ImplTerminalProvider::Test::FanoutPayloadShapesAreUnchanged: fan-out payload shapes stay unchanged
+
+/// Invalid UTF-8 is replaced lossily and both fan-out payload shapes keep their JSON layout.
 #[test]
 fn FanoutPayloadShapesAreUnchanged() {
 	// Invalid UTF-8 goes through the same lossy replacement as before.

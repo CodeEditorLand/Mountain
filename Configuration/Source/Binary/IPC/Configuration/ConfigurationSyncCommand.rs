@@ -1,4 +1,4 @@
-//! # LibraryMountain::Binary::IPC::Configuration::ConfigurationSyncCommand: configuration sync command
+//! # LibraryMountain::Binary::IPC::Configuration::ConfigurationSyncCommand: triggers configuration synchronisation across sources through the bridge and returns the sync status
 //!
 //! ## Contract
 //!

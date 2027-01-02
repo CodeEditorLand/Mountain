@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::StorageProvider::Quota::TotalEncodedBytesInMap: leaf
+//! # LibraryMountain::Environment::Transport::StorageProvider::Quota::TotalEncodedBytesInMap: returns the encoded size of every non-reserved entry in a plain map
 
 /// Returns the encoded size of every non-reserved entry in a plain map.
 pub(crate) fn Fn(Map: &BBTreeMap<String, Value>) -> usize {

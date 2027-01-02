@@ -14,14 +14,3 @@ pub struct RegistryPublished {
 }
 
 use serde_json::Value;
-
-use crate::{
-	IPC::ChannelServer::{
-		Registry::Published::RegistryPublished as Published,
-		StorageChannel,
-	},
-	Transport::RendererAdapter::{
-		Contract::RendererTransport::ContractRendererTransport as RendererTransport,
-		Operations::DispatchRendererMethod,
-	},
-};

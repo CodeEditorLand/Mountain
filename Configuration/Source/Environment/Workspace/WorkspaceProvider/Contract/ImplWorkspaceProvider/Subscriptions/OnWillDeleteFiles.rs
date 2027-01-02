@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Subscriptions::OnWillDeleteFiles: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Subscriptions::OnWillDeleteFiles: subscribes to `workspace.onWillDeleteFiles`
 
 /// Subscribes to `workspace.onWillDeleteFiles`.
 pub(crate) async fn Fn(

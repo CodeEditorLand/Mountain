@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::OutputProvider::ChannelContent::Content::AppendToChannel: leaf
+//! # LibraryMountain::Environment::Interface::OutputProvider::ChannelContent::Content::AppendToChannel: appends text to an output channel
 
 /// Appends text to an output channel.
 /// Includes buffer size validation to prevent memory exhaustion.

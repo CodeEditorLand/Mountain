@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::GetValue::GetConfigurationValue: fn
+//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::GetValue::GetConfigurationValue: retrieves a configuration value from the cached, merged configuration
 
 /// Retrieves a configuration value from the cached, merged configuration.
 /// When `overrides.OverrideIdentifier` is set, language-scoped values

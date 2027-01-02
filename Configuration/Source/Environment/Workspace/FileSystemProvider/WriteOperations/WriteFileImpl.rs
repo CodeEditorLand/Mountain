@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::WriteOperations::WriteFileImpl: fn
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::WriteOperations::WriteFileImpl: writes `content` to `path` with create/overwrite semantics through the local file-operation port and atomic replacement
 
 /// Writes `content` to `path` with create/overwrite semantics through the
 /// typed local file-operation port and the shared atomic replacement writer.

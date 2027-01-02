@@ -1,4 +1,4 @@
-//! # LibraryMountain::Vine::Server::RendererService::Contract::ServiceConfig::WatchBuffer: watch buffer
+//! # LibraryMountain::Vine::Server::RendererService::Contract::ServiceConfig::WatchBuffer: outbound frames buffered per `watch` subscription
 //!
 //! ## Contract
 //!

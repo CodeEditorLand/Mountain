@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::GitHub::Service::Test::EndpointsFollowTheEnterpriseRules: endpoints follow the enterprise rules
+//! # LibraryMountain::IPC::WindServiceHandlers::GitHub::Service::Test::EndpointsFollowTheEnterpriseRules: GitHub endpoints derive from default, enterprise-cloud and on-premises bases
 
 #[test]
 fn Endpoints_Follow_The_Enterprise_Rules() {

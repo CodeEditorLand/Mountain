@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::ConfigurationBridge::Status::GetConfigurationStatus: get configuration status
+//! # LibraryMountain::IPC::ConfigurationBridge::Status::GetConfigurationStatus: returns the configuration status with its key list and validity flag
 
 impl IPCConfigurationBridge {
 	/// Get configuration status

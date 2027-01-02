@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Providers::Requests::ProvideTerminalLinks: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Providers::Requests::ProvideTerminalLinks: forwards `$provideLinks(terminalId, line)` to the extension host
 
 /// Forwards `$provideLinks(terminalId, line)` to the extension host.
 ///

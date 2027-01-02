@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::CommentsProvider::Emit::SendSetActiveComment: fn
+//! # LibraryMountain::Environment::Language::CommentsProvider::Emit::SendSetActiveComment: sends `ExtHostComments$setActiveComment`
 
 /// Sends `ExtHostComments$setActiveComment`.
 ///

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Registration::ServiceProviders::RegisterTimelineProvider: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Registration::ServiceProviders::RegisterTimelineProvider: registers a timeline provider for `Scheme`
 
 /// Registers a timeline provider for `Scheme`.
 pub(crate) async fn Fn(

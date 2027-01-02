@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Workspace::ImplProvider_FileSystemProviderTrait: leaf
+//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Workspace::ImplProvider_FileSystemProviderTrait: `EnvironmentRequires<dyn FileSystem::Provider::ContractProviderTrait>` for `MountainEnvironment`
 
 // File System
 impl_provider!(FileSystem::Provider::ContractProviderTrait);

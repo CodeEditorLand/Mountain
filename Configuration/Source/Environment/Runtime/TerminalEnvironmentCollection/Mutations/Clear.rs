@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalEnvironmentCollection::Mutations::Clear: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalEnvironmentCollection::Mutations::Clear: removes all variable mutations for the given extension
 
 /// Removes all variable mutations for the given extension.
 pub fn Fn(ExtensionID: &str) {

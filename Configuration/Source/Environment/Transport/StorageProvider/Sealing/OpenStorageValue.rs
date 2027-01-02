@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::StorageProvider::Sealing::OpenStorageValue: leaf
+//! # LibraryMountain::Environment::Transport::StorageProvider::Sealing::OpenStorageValue: opens a sealed value envelope for a sensitive key, returning the plain JSON value
 
 /// Opens a sealed value envelope for a sensitive key, returning the plain JSON
 /// value. A non-sensitive key or a value that is not an envelope is returned

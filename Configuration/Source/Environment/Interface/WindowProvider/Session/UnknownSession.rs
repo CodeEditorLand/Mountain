@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WindowProvider::Session::UnknownSession: fn
+//! # LibraryMountain::Environment::Interface::WindowProvider::Session::UnknownSession: builds the `InvalidArgument` error for an unknown session handle
 
 /// Builds the `InvalidArgument` error for an unknown session handle.
 pub(crate) fn Fn(Kind: &str, SessionID: u32) -> Error_Common::ErrorCommon {

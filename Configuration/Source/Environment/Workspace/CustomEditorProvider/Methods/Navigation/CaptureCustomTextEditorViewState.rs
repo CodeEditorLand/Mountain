@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Navigation::CaptureCustomTextEditorViewState: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Methods::Navigation::CaptureCustomTextEditorViewState: captures the navigation view state through `$captureCustomTextEditorViewState`
 
 impl MountainEnvironment {
 	/// Captures the navigation view state through

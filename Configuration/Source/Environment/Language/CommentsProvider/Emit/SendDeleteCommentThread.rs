@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::CommentsProvider::Emit::SendDeleteCommentThread: fn
+//! # LibraryMountain::Environment::Language::CommentsProvider::Emit::SendDeleteCommentThread: sends `ExtHostComments$deleteCommentThread`
 
 /// Sends `ExtHostComments$deleteCommentThread`.
 ///

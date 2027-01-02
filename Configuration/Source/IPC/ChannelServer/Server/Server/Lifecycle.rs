@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::ChannelServer::Server::ServerServer::Server::Lifecycle: lifecycle
+//! # LibraryMountain::IPC::ChannelServer::Server::Server::Lifecycle: connection state creation and disposal
 
 pub mod New;
 

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TestProvider::Helpers::URITextOf: leaf
+//! # LibraryMountain::Environment::Runtime::TestProvider::Helpers::URITextOf: extracts a URI string from a string, `{ external }`, or URI components
 
 /// Extracts a URI string from a string, `{ external }`, or URI components.
 pub(crate) fn Fn(Value: &Value) -> Option<String> {

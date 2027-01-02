@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::SecretProvider::Persist_Key: fn
+//! # LibraryMountain::Environment::Language::SecretProvider::Persist_Key: records or forgets one key name in the persisted key index
 //!
 //! Records or forgets one key name in the persisted key index in one atomic
 //! load-modify-write transaction on the shared `Hosted::Persistence::Store`

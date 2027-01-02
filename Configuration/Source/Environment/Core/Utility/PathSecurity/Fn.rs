@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::Utility::PathSecurity::Fn: fn
+//! # LibraryMountain::Environment::Core::Utility::PathSecurity::Fn: A critical security helper that checks if a given filesystem path is allowed for access
 
 /// A critical security helper that checks if a given filesystem path is
 /// allowed for access.

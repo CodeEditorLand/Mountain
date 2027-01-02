@@ -1,4 +1,4 @@
-//! # LibraryMountain::ProcessManagement::GroveManagement::Lifecycle::PrepareReloadRestart: prepare reload restart
+//! # LibraryMountain::ProcessManagement::GroveManagement::Lifecycle::PrepareReloadRestart: clears the reload suppression and requests one budget-bypassing restart for Grove
 
 use crate::ProcessManagement::GroveManagement::Lifecycle::SuppressRestart;
 

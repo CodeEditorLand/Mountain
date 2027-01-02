@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Lookup::Clear: leaf
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Lookup::Clear: removes every registration
 
 /// Removes every registration.
 pub fn Fn() {

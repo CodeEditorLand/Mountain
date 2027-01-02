@@ -1,4 +1,4 @@
-//! # LibraryMountain::Vine::Server::RendererService::Tests::ParameterValidationRejectsOverFourMegabytes: parameter validation rejects over four megabytes
+//! # LibraryMountain::Vine::Server::RendererService::Tests::ParameterValidationRejectsOverFourMegabytes: parameter validation rejects payloads above the four-megabyte ceiling
 
 #[test]
 fn Parameter_Validation_Rejects_Over_Four_Megabytes() {

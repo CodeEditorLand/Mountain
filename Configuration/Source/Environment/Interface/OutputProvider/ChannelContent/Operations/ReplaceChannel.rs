@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::OutputProvider::ChannelContent::Operations::ReplaceChannel: leaf
+//! # LibraryMountain::Environment::Interface::OutputProvider::ChannelContent::Operations::ReplaceChannel: replaces the buffer of the named channel, then emits `OutputReplace`
 
 /// Replaces the buffer of the named channel, then emits `OutputReplace`.
 #[cfg(not(feature = "ReactorOutput"))]

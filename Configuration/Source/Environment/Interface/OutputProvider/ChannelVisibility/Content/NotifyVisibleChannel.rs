@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::OutputProvider::ChannelVisibility::Content::NotifyVisibleChannel: leaf
+//! # LibraryMountain::Environment::Interface::OutputProvider::ChannelVisibility::Content::NotifyVisibleChannel: tells the extension host which output channel is visible; best-effort
 
 /// Tells the extension host which output channel is visible; best-effort.
 pub(crate) async fn Fn(

@@ -9,8 +9,9 @@
 //!   `Common::IPC::Channel::Route::Alias` row with `Decision::Alias(prefix)`.
 //! - `Discard::Fn()` MUST derive a prefix rule per
 //!   `Common::IPC::Channel::Route::Swallow` row whose kind is `Discard`, plus
-//!   the documented notification-only discard prefixes for telemetry appender,
-//!   custom endpoint telemetry and logger events.
+//!   a notification-only rule for every generated telemetry namespace
+//!   (`Common::Generated::TransportPolicy::CHANNEL_POLICIES` names containing
+//!   `telemetry`) and one for the `logger` namespace.
 //! - `Delegate::Fn()` MUST derive ext-host namespace rules from `Swallow` rows
 //!   owned by `Cocoon` and from `Tier` rows whose capability is in
 //!   `Shape::ExtHost::Tier_Capabilities()`, then predicate rules for

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Helpers::ResourceOfURL: leaf
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Helpers::ResourceOfURL: builds URI components for a provider-scheme `URL`
 
 /// Builds URI components for a provider-scheme `URL`.
 pub(crate) fn Fn(URI: &Url) -> Value {

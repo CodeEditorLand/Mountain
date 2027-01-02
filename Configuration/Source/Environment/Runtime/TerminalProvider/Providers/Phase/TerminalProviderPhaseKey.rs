@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Providers::Phase::TerminalProviderPhaseKey: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Providers::Phase::TerminalProviderPhaseKey: returns the stable phase key for one terminal provider callback family
 
 /// Returns the stable phase key for one terminal provider callback family.
 pub(crate) fn Fn(Kind: &str, ProviderID: &str) -> String {

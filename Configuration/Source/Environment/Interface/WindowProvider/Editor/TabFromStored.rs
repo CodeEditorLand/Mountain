@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WindowProvider::Editor::TabFromStored: fn
+//! # LibraryMountain::Environment::Interface::WindowProvider::Editor::TabFromStored: builds a tab DTO from a stored tab record
 
 /// Builds a tab DTO from a stored tab record.
 pub(crate) fn Fn(Key: &str, Stored: &Value) -> Window::DTO::Tab::Tab::TabTab {

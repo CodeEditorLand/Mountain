@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Interface::ImplProvider_TreeViewProviderTrait: leaf
+//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Interface::ImplProvider_TreeViewProviderTrait: `EnvironmentRequires<dyn TreeView::Provider::TreeViewProviderTrait>` for `MountainEnvironment`
 
 impl_provider!(TreeView::Provider::TreeViewProviderTrait);
 

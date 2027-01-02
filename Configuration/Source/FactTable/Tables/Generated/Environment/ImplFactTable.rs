@@ -1,4 +1,4 @@
-//! # LibraryMountain::FactTable::Tables::Generated::Environment::ImplFactTable: impl fact table
+//! # LibraryMountain::FactTable::Tables::Generated::Environment::ImplFactTable: `FactTableContract` for `GeneratedEnvironment`
 
 impl crate::FactTable::Contract::Trait::FactTableContract for super::GeneratedEnvironment {
 	const NAME:&'static str = "Environment";

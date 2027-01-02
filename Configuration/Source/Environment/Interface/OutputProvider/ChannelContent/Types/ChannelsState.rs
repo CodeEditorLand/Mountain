@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::OutputProvider::ChannelContent::Types::ChannelsState: leaf
+//! # LibraryMountain::Environment::Interface::OutputProvider::ChannelContent::Types::ChannelsState: the shared channel map owned by `OutputChannelState`
 
 /// The shared channel map owned by `OutputChannelState`.
 #[cfg(not(feature = "ReactorOutput"))]

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Vine::Server::gRPCWeb::Tests::TrailerFrameHasFlagLengthAndStatus: trailer frame has flag length and status
+//! # LibraryMountain::Vine::Server::gRPCWeb::Tests::TrailerFrameHasFlagLengthAndStatus: gRPC-Web status trailer frames carry the flag byte, big-endian length and status text
 
 #[test]
 fn Trailer_Frame_Has_Flag_Length_And_Status() {

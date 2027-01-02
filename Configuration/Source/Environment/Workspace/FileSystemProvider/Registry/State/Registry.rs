@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::State::Registry: leaf
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::State::Registry: process-global scheme/handle table
 
 /// Process-global scheme/handle table.
 pub(crate) static Const: Lazy<RwLock<State>> =

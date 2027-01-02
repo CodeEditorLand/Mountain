@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::ChannelServer::Server::ServerServer::Server::Inspect: inspect
+//! # LibraryMountain::IPC::ChannelServer::Server::Server::Inspect: connection-state inspection accessors
 
 pub mod Context;
 

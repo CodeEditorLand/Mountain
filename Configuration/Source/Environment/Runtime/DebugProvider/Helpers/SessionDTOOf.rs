@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::DebugProvider::Helpers::SessionDTOOf: leaf
+//! # LibraryMountain::Environment::Runtime::DebugProvider::Helpers::SessionDTOOf: builds the ext-host `IDebugSessionDTO` for `SessionID`, or `None` when the session is not tracked
 
 /// Builds the ext-host `IDebugSessionDTO` for `SessionID`, or `None` when the
 /// session is not tracked.

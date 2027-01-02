@@ -1,5 +1,4 @@
-//! # LibraryMountain::VSCode::base::common::marshallingIDs::MarshalledID::URI:: `MarshalledID.URI` value
-//! `MarshalledID.URI` value
+//! # LibraryMountain::VSCode::base::common::marshallingIDs::MarshalledID::URI: `MarshalledID.URI` value
 //!
 //! ## Contract
 //!

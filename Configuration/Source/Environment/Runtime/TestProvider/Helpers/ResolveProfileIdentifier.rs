@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TestProvider::Helpers::ResolveProfileIdentifier: leaf
+//! # LibraryMountain::Environment::Runtime::TestProvider::Helpers::ResolveProfileIdentifier: resolves the ext-host profile id for a provider-initiated run
 
 /// Resolves the ext-host profile id for a provider-initiated run.
 pub(crate) fn Fn(

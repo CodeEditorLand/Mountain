@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Bridge::Request::RegistrationFor: fn
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Bridge::Request::RegistrationFor: returns the registration for `Scheme`, or the unsupported-scheme reason
 
 /// Returns the registration for `Scheme`, or the unsupported-scheme reason.
 pub fn Fn(Scheme: &str) -> Result<Registration, String> {

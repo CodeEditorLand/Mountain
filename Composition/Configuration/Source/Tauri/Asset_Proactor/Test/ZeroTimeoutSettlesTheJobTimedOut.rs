@@ -1,4 +1,4 @@
-//! # MountainComposition::Tauri::Asset_Proactor::Test::ZeroTimeoutSettlesTheJobTimedOut: zero timeout settles the job timed out
+//! # MountainComposition::Tauri::Asset_Proactor::Test::ZeroTimeoutSettlesTheJobTimedOut: a zero timeout settles the asset job as timed out
 
 #[tokio::test]
 async fn Fn() {

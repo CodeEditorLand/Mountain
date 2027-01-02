@@ -1,4 +1,4 @@
-//! Request frame types.
+//! # LibraryMountain::IPC::ChannelServer::Protocol::Shape::RequestType: request frame types
 
 pub mod Promise;
 

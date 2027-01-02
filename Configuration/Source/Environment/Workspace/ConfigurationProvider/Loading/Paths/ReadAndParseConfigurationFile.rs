@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Paths::ReadAndParseConfigurationFile: leaf
+//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Paths::ReadAndParseConfigurationFile: reads and parses a single JSON configuration file, returning an empty object when the path is absent, unreadable or malformed
 
 /// Reads and parses a single JSON configuration file, returning an empty
 /// object when the path is absent, unreadable or malformed; successful parses

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Registration::UnregisterProvider: fn
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Registration::UnregisterProvider: removes the provider registered under `handle`, warning when none exists
 
 /// Removes the provider registered under `handle`, warning when none exists.
 pub(crate) async fn Fn(

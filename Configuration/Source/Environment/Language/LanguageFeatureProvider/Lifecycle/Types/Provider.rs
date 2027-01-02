@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Lifecycle::Types::Provider: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Lifecycle::Types::Provider: one registered provider entry
 
 /// One registered provider entry.
 #[derive(Clone, Debug)]

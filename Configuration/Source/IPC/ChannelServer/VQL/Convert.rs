@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::ChannelServer::VQL::Convert: convert
+//! # LibraryMountain::IPC::ChannelServer::VQL::Convert: JSON and VQL conversion with int, text and header helpers
 
 pub mod FromJSON;
 

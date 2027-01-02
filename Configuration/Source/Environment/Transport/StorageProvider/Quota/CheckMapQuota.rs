@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::StorageProvider::Quota::CheckMapQuota: leaf
+//! # LibraryMountain::Environment::Transport::StorageProvider::Quota::CheckMapQuota: checks the scope and per-owner quotas for a complete plain map
 
 /// Checks the scope and per-owner quotas for a complete plain map.
 pub(crate) fn Fn(

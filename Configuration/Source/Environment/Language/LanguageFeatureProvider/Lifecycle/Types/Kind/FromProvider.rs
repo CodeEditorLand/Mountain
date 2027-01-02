@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Lifecycle::Types::Kind::FromProvider: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Lifecycle::Types::Kind::FromProvider: maps a provider type to its lifecycle kind, or `None` when the provider kind has no resolve/release lifecycle tracked here
 
 impl Kind {
 	/// Maps a provider type to its lifecycle kind, or `None` when the provider

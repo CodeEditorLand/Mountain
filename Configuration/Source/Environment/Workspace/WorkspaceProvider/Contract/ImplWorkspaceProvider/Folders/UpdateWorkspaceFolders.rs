@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Folders::UpdateWorkspaceFolders: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Folders::UpdateWorkspaceFolders: replaces the `[Start, Start + DeleteCount)` folder range with `Added` and notifies the workspace delta
 
 /// Replaces the `[Start, Start + DeleteCount)` folder range with `Added`
 /// and notifies the workspace delta.

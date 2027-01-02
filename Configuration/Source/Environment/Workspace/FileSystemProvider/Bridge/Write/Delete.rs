@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Bridge::Write::Delete: fn
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Bridge::Write::Delete: deletes `Resource` with `Options` (`{recursive, useTrash}`)
 
 /// Deletes `Resource` with `Options` (`{recursive, useTrash}`).
 pub async fn Fn(

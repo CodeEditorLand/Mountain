@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::StorageProvider::Constants::Envelope::SensitiveKeyMarkers: leaf
+//! # LibraryMountain::Environment::Transport::StorageProvider::Constants::Envelope::SensitiveKeyMarkers: substrings that mark a storage key as sensitive
 
 /// Substrings that mark a storage key as sensitive. Matching is
 /// case-insensitive and intentionally conservative; non-sensitive keys keep

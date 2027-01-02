@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::GitHub::Service::Test::LinkParsingReadsNextPagePath: link parsing reads next page path
+//! # LibraryMountain::IPC::WindServiceHandlers::GitHub::Service::Test::LinkParsingReadsNextPagePath: link parsing reads the next-page path and rejects foreign hosts
 
 #[test]
 fn Link_Parsing_Reads_Next_Page_Path() {

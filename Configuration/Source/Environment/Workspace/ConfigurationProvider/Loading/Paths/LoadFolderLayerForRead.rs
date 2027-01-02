@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Paths::LoadFolderLayerForRead: leaf
+//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Paths::LoadFolderLayerForRead: loads and merges the workspaceFolder settings layer that applies to a read with `Resource` (see `FolderSettingsPathsForRead`)
 
 /// Loads and merges the workspaceFolder settings layer that applies to a read
 /// with `Resource` (see `FolderSettingsPathsForRead`).

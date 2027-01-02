@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalEnvironmentCollection::Mutations::Replace: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalEnvironmentCollection::Mutations::Replace: replaces the value of a variable for the given extension, discarding any inherited value
 
 /// Replaces the value of a variable for the given extension, discarding any
 /// inherited value.

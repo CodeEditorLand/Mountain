@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Merge::MergeSettingsTrees: leaf
+//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Merge::MergeSettingsTrees: merges every top-level entry of `Overlay` into `Base`
 
 /// Merges every top-level entry of `Overlay` into `Base`.
 pub(crate) fn Fn(Base: &mut Map<String, Value>, Overlay: &Map<String, Value>) {

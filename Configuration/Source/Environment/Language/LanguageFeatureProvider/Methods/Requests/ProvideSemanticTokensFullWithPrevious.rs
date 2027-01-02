@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Requests::ProvideSemanticTokensFullWithPrevious: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Methods::Requests::ProvideSemanticTokensFullWithPrevious: provides full-document semantic tokens, forwarding the renderer's previous result id string to the matching `SemanticTokens` provider
 
 impl MountainEnvironment {
 	/// Provides full-document semantic tokens, forwarding the renderer's

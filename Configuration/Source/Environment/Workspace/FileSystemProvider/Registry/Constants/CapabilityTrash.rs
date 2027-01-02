@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Constants::CapabilityTrash: leaf
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Constants::CapabilityTrash: `FileSystemProviderCapabilities.Trash`: the provider supports `useTrash`
 
 /// `FileSystemProviderCapabilities.Trash`: the provider supports `useTrash`.
 pub const Const: u64 = 4096;

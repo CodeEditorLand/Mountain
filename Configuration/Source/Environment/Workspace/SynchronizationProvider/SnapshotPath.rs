@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::SynchronizationProvider::SnapshotPath: fn
+//! # LibraryMountain::Environment::Workspace::SynchronizationProvider::SnapshotPath: persistence schema identifier for the sync user-data record
 
 /// Persistence schema identifier for the sync user-data record.
 pub(crate) const Schema: &str = "sync-userdata";

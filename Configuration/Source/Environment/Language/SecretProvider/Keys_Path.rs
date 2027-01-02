@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::SecretProvider::Keys_Path: fn
+//! # LibraryMountain::Environment::Language::SecretProvider::Keys_Path: persistence schema identifier for the secret-key index record
 
 /// Persistence schema identifier for the secret-key index record.
 pub(crate) const Schema: &str = "secret-index";

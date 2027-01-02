@@ -6,17 +6,14 @@
 //!   `AgentDirectories`, `EffectClaims`, `Freezes`, `Commands`, `Environment`
 //!   and `Terminals` implementations expose the rows of their generated stores.
 //! - `Const_Only_Tables_Adapt_Generated_Values`: asserts the const-only
-//!   `Constants`, `TauriConfig` and `Lifecycle` adapters cover every generated
-//!   constant and borrow its value.
+//!   `Constants`, `TauriConfig` and `Lifecycle` adapters expose their named
+//!   constants and borrow the generated values.
 //! - `Walk_And_Find_Are_Generic`: asserts `Rows`, `Walk`, `Find`, `Contains`
 //!   and `Count` work through the `FactTable` bound.
 //!
 //! ## Limits
 //!
 //! - Static/type-level only: no runtime environment or build script.
-//! - The const-only adapters list names; the drift test compares their row
-//!   counts with the generated files' `pub const` lines but does not inspect
-//!   the generated files' symbol names.
 
 #![allow(
 	non_snake_case,

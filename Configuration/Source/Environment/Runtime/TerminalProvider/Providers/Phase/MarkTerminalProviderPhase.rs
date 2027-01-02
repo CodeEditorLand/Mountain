@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Providers::Phase::MarkTerminalProviderPhase: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Providers::Phase::MarkTerminalProviderPhase: records one phase transition for a terminal provider callback family
 
 /// Records one phase transition for a terminal provider callback family.
 pub(crate) fn Fn(Key: &str, Phase: &str) {

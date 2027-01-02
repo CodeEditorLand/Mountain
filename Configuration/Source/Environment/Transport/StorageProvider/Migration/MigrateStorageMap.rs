@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::StorageProvider::Migration::MigrateStorageMap: leaf
+//! # LibraryMountain::Environment::Transport::StorageProvider::Migration::MigrateStorageMap: migrates `Map` in place to `CurrentSchemaVersion`
 
 /// Migrates `Map` in place to `CurrentSchemaVersion`. Returns whether the map
 /// changed (so the caller can queue a write). Version 0/1 maps gain the

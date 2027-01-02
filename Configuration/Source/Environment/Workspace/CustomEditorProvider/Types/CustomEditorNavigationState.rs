@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Types::CustomEditorNavigationState: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Types::CustomEditorNavigationState: mountain-side navigation and view-state bookkeeping for one live handle
 
 /// Mountain-side navigation and view-state bookkeeping for one live handle.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]

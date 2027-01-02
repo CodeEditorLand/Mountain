@@ -1,4 +1,4 @@
-//! # ...::Test::Gap_Ring_Is_Bounded: the gap registry retains only the newest entries
+//! # LibraryMountain::Environment::Transport::IPCProvider::ReactorBestEffort::Test::Gap_Ring_Is_Bounded: the gap registry retains only the newest entries
 //!
 //! ## Contract
 //!

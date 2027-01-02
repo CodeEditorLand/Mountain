@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::ChannelServer::Server::ServerServer::Server::Framing::FinishEventListen: registers an `EventListen` listener or refuses an unknown channel
+//! # LibraryMountain::IPC::ChannelServer::Server::Server::Framing::FinishEventListen: registers an `EventListen` listener or refuses an unknown channel
 
 impl ServerServer {
 	/// Registers an `EventListen` listener or refuses an unknown channel.

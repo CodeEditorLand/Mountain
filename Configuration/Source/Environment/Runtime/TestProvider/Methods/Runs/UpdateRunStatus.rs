@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TestProvider::Methods::Runs::UpdateRunStatus: leaf
+//! # LibraryMountain::Environment::Runtime::TestProvider::Methods::Runs::UpdateRunStatus: sets the status of an active run and emits `TestRunStatusChanged`
 
 impl MountainEnvironment {
 	/// Sets the status of an active run and emits `TestRunStatusChanged`.

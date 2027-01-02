@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Operations::CanonicalURIRequestTimeoutMilliseconds: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Operations::CanonicalURIRequestTimeoutMilliseconds: transport timeout for one `ExtHostWorkspace$provideCanonicalUri` request
 
 /// Transport timeout for one `ExtHostWorkspace$provideCanonicalUri` request.
 pub(crate) const Const: u64 = 10_000;

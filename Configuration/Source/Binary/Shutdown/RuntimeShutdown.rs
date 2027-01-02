@@ -1,4 +1,4 @@
-//! # LibraryMountain::Binary::Shutdown::RuntimeShutdown: runtime shutdown
+//! # LibraryMountain::Binary::Shutdown::RuntimeShutdown: shuts down the `ApplicationRunTime` and its services
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Interface::ImplProvider_DecorationTrait: leaf
+//! # LibraryMountain::Environment::Core::MountainEnvironment::ProviderImpl::Interface::ImplProvider_DecorationTrait: `EnvironmentRequires<dyn Decoration::ContractDecoration>` for `MountainEnvironment`
 
 // Decoration, URI handler, progress and terminal shell integration
 impl_provider!(Decoration::ContractDecoration);

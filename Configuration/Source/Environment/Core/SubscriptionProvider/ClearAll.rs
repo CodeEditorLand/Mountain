@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::SubscriptionProvider::ClearAll: fn
+//! # LibraryMountain::Environment::Core::SubscriptionProvider::ClearAll: drops every recorded subscription on every channel; called when the Cocoon host is spawned or killed
 
 /// Drops every recorded subscription on every channel; called when the Cocoon
 /// host is spawned or killed.

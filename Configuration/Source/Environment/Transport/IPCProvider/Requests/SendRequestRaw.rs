@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::IPCProvider::Requests::SendRequestRaw: leaf
+//! # LibraryMountain::Environment::Transport::IPCProvider::Requests::SendRequestRaw: sends one plain request to `SideCarIdentifier`, mapping the transport error
 
 /// Sends one plain request to `SideCarIdentifier`, mapping the transport error.
 pub(crate) async fn Fn(

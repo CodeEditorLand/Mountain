@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Metadata::Registration::NumberOf: fn
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Metadata::Registration::NumberOf: parses a JSON number (or numeric string) as `u64`
 
 /// Parses a JSON number (or numeric string) as `u64`.
 pub(crate) fn Fn(Value: &Value) -> Option<u64> {

@@ -1,4 +1,4 @@
-//! # LibraryMountain::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Test::Key::KeyNormalisation: key normalisation
+//! # LibraryMountain::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::Test::Key::KeyNormalisation: modifier aliases, canonical ordering and chord spacing
 
 /// Asserts modifier aliases, canonical ordering and chord spacing.
 #[test]

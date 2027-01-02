@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Documents::NoteCustomEditorResolved: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Documents::NoteCustomEditorResolved: records `Resolved(handle, initData, position)` and marks the panel live
 
 /// Records `Resolved(handle, initData, position)` and marks the panel live.
 pub fn Fn(

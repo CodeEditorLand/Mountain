@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Bridge::Write::WriteFile: fn
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Bridge::Write::WriteFile: writes `Content` to `Resource` with `Options` (`{create, overwrite}`)
 
 /// Writes `Content` to `Resource` with `Options` (`{create, overwrite}`).
 pub async fn Fn(

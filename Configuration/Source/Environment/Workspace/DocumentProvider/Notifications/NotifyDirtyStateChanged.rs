@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::DocumentProvider::Notifications::NotifyDirtyStateChanged: fn
+//! # LibraryMountain::Environment::Workspace::DocumentProvider::Notifications::NotifyDirtyStateChanged: notifies Cocoon that a document's dirty flag changed
 
 /// Notifies Cocoon that a document's dirty flag changed.
 pub(crate) async fn Fn(

@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Test::DomainFastPath::Ungated_Families_Are_Classified_Without_A_Tier_Gate: ungated families are classified without tier gate
+//! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Test::DomainFastPath::Ungated_Families_Are_Classified_Without_A_Tier_Gate: ungated command families are classified as ungated without a tier gate
 
 #[test]
 pub fn Fn() {

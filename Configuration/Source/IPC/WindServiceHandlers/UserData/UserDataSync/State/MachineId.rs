@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::State::MachineId: fn
+//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::State::MachineId: the machine id for this installation (the current registration id)
 
 /// The machine id for this installation (the current registration id).
 pub fn Fn() -> String {

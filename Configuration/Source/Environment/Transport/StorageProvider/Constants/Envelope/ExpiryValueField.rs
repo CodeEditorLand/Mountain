@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::StorageProvider::Constants::Envelope::ExpiryValueField: leaf
+//! # LibraryMountain::Environment::Transport::StorageProvider::Constants::Envelope::ExpiryValueField: field name of the wrapped value inside an expiry envelope
 
 /// Field name of the wrapped value inside an expiry envelope.
 pub(crate) const Const: &str = "$land.value";

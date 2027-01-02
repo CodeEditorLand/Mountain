@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::IPCProvider::Requests::SendRequestWithPriority: leaf
+//! # LibraryMountain::Environment::Transport::IPCProvider::Requests::SendRequestWithPriority: acquires a priority slot, runs the request and releases the slot on every exit path
 
 /// Acquires a priority slot, runs the request and releases the slot on every
 /// exit path.

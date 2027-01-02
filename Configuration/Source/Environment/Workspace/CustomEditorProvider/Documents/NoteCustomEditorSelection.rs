@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Documents::NoteCustomEditorSelection: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Documents::NoteCustomEditorSelection: records the ext-host text-editor selection snapshot for `Handle`
 
 /// Records the ext-host text-editor selection snapshot for `Handle`.
 pub fn Fn(

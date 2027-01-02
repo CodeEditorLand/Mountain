@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Interface::WebviewProvider::Types::WebviewMessageContext: leaf
+//! # LibraryMountain::Environment::Interface::WebviewProvider::Types::WebviewMessageContext: webview message handler context; unused here (`Messaging.rs` declares its own)
 
 /// Webview message handler context; unused here (`Messaging.rs` declares its
 /// own).

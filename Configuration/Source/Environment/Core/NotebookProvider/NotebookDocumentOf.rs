@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::NotebookProvider::NotebookDocumentOf: fn
+//! # LibraryMountain::Environment::Core::NotebookProvider::NotebookDocumentOf: maps a stored notebook-document JSON value to the live DTO
 
 /// Maps a stored notebook-document JSON value to the live DTO.
 pub(crate) fn Fn(Key: &str, Document: &Value) -> NotebookDocument {

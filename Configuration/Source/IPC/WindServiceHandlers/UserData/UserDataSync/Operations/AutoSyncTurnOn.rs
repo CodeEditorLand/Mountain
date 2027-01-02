@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::Operations::AutoSyncTurnOn: fn
+//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::Operations::AutoSyncTurnOn: `userDataAutoSync:turnOn`
 
 /// `userDataAutoSync:turnOn`.
 pub fn Fn() -> Result<serde_json::Value, String> {

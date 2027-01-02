@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::State::SettingsFileCacheTTLMilliseconds: leaf
+//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::State::SettingsFileCacheTTLMilliseconds: short TTL cache for parsed `settings.json` reads: repeated reads within `SettingsFileCacheTTLMilliseconds` reuse the parsed `Value`
 
 /// Short TTL cache for parsed `settings.json` reads: repeated reads within
 /// `SettingsFileCacheTTLMilliseconds` reuse the parsed `Value`; 250 ms keeps

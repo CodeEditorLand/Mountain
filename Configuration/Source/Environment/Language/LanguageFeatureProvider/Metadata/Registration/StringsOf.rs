@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Metadata::Registration::StringsOf: fn
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Metadata::Registration::StringsOf: reads a string array into a JSON array
 
 /// Reads a string array into a JSON array.
 pub(crate) fn Fn(Value: Option<&Value>) -> Vec<Value> {

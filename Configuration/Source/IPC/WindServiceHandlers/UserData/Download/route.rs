@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::UserData::Download::route::Fn: route
+//! # LibraryMountain::IPC::WindServiceHandlers::UserData::Download::route::Fn: handles `download:download`, returning `None` for any other command
 
 /// Handles `download:download`, returning `None` for any other command.
 ///

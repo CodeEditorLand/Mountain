@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Lookup::UnsupportedSchemeMessage: leaf
+//! # LibraryMountain::Environment::Workspace::FileSystemProvider::Registry::Lookup::UnsupportedSchemeMessage: the human-readable reason returned for a scheme with no provider
 
 /// The human-readable reason returned for a scheme with no provider.
 pub fn Fn(Scheme: &str) -> String {

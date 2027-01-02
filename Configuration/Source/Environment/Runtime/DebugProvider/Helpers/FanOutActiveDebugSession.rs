@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::DebugProvider::Helpers::FanOutActiveDebugSession: leaf
+//! # LibraryMountain::Environment::Runtime::DebugProvider::Helpers::FanOutActiveDebugSession: sends `ExtHostDebugService.$acceptDebugSessionActiveChanged` for the given session DTO (or `null` when no session is focused)
 
 /// Sends `ExtHostDebugService.$acceptDebugSessionActiveChanged` for the given
 /// session DTO (or `null` when no session is focused).

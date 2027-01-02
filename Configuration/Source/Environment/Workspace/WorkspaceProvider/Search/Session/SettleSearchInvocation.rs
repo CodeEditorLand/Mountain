@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Search::Session::SettleSearchInvocation: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Search::Session::SettleSearchInvocation: waits for the relayed `$handleFileMatch`/`$handleTextMatch` batches that were issued before the `$provide*` reply to reach Mountain
 
 /// Waits for the relayed `$handleFileMatch`/`$handleTextMatch` batches that
 /// were issued before the `$provide*` reply to reach Mountain, then closes the

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Documents::NoteCustomEditorNavigation: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Documents::NoteCustomEditorNavigation: applies one navigation/view-state transition to the document owning `Handle`
 
 /// Applies one navigation/view-state transition to the document owning
 /// `Handle`.

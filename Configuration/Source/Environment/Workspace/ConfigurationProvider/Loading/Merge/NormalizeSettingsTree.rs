@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Merge::NormalizeSettingsTree: leaf
+//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Merge::NormalizeSettingsTree: normalizes raw settings into the nested configuration tree, splitting dotted top-level keys and `[<language>]` block keys
 
 /// Normalizes a raw settings object into the nested configuration tree:
 /// dotted top-level keys (`editor.fontSize`) and dotted keys inside

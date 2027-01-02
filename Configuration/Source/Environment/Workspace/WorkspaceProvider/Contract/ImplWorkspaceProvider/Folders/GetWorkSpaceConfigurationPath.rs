@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Folders::GetWorkSpaceConfigurationPath: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Folders::GetWorkSpaceConfigurationPath: gets the path to the workspace configuration file (`.code-workspace`)
 
 /// Gets the path to the workspace configuration file (`.code-workspace`).
 ///

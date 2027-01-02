@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Merge::InsertDottedEntry: leaf
+//! # LibraryMountain::Environment::Workspace::ConfigurationProvider::Loading::Merge::InsertDottedEntry: splits one dotted configuration key into nested object nodes and merges `Entry` into the leaf
 
 /// Splits one dotted configuration key into nested object nodes and merges
 /// `Entry` into the leaf. Mirrors vanilla `addToValueTree`

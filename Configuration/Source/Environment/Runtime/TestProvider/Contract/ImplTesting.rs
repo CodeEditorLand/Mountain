@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TestProvider::Contract::ImplTesting: leaf
+//! # LibraryMountain::Environment::Runtime::TestProvider::Contract::ImplTesting: registers a test controller owned by `cocoon-main` and emits `TestRegistered`
 
 #[async_trait]
 impl Testing::QualityTesting for MountainEnvironment {

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Runtime::TerminalProvider::Extensions::ExtensionTerminal: leaf
+//! # LibraryMountain::Environment::Runtime::TerminalProvider::Extensions::ExtensionTerminal: one extension-owned pseudoterminal (no native PTY is spawned)
 
 /// One extension-owned pseudoterminal (no native PTY is spawned).
 #[derive(Clone)]

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Operations::EditSessionIdentityTransportGraceMilliseconds: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Operations::EditSessionIdentityTransportGraceMilliseconds: extra transport budget on top of the identity-creation participant timeout
 
 /// Extra transport budget on top of the identity-creation participant timeout.
 pub(crate) const Const: u64 = 5_000;

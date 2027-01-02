@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Folders::GetWorkSpaceFolderInfo: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Folders::GetWorkSpaceFolderInfo: retrieves information for the specific workspace folder that contains a given URI
 
 /// Retrieves information for the specific workspace folder that contains a
 /// given URI.

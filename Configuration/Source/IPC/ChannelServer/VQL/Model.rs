@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::ChannelServer::VQL::Model: model
+//! # LibraryMountain::IPC::ChannelServer::VQL::Model: VQL value and data-type model declarations
 
 pub mod Value;
 

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Subscriptions::OnDidRenameFiles: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Contract::ImplWorkspaceProvider::Subscriptions::OnDidRenameFiles: subscribes to `workspace.onDidRenameFiles`
 
 /// Subscribes to `workspace.onDidRenameFiles`.
 pub(crate) async fn Fn(

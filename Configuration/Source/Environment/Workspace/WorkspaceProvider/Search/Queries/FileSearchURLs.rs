@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Search::Queries::FileSearchURLs: leaf
+//! # LibraryMountain::Environment::Workspace::WorkspaceProvider::Search::Queries::FileSearchURLs: flattens the streamed `$handleFileMatch` batches into deduplicated file URIs
 
 /// Flattens the streamed `$handleFileMatch` batches into deduplicated file
 /// URIs.

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::IPCProvider::State::PriorityStates: leaf
+//! # LibraryMountain::Environment::Transport::IPCProvider::State::PriorityStates: process-wide per-sidecar priority state
 
 /// Process-wide per-sidecar priority state.
 pub(crate) static Const: OnceLock<Mutex<BBTreeMap<String, PriorityState>>> =

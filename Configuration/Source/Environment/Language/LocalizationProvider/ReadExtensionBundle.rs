@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LocalizationProvider::ReadExtensionBundle: fn
+//! # LibraryMountain::Environment::Language::LocalizationProvider::ReadExtensionBundle: reads the `l10n` bundle file for `ExtensionID` in `Locale`, preferring the locale-specific file and falling back to the default bundle
 
 /// Reads the `l10n` bundle file for `ExtensionID` in `Locale`, preferring the
 /// locale-specific file and falling back to the default bundle.

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Lifecycle::Registry::Lifecycle::Reconcile: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::Lifecycle::Registry::Lifecycle::Reconcile: removes every provider, session and inline list whose handle is no longer present in the live provider registration map
 
 /// Removes every provider, session and inline list whose handle is no longer
 /// present in the live provider registration map.

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::FileWatcherIgnore::Fn: fn
+//! # LibraryMountain::Environment::Workspace::FileWatcherIgnore::Fn: `true` when the path should be silently dropped before any IPC traffic is emitted
 
 /// `true` when the path should be silently dropped before any
 /// IPC traffic is emitted. The boundary matcher is the shared

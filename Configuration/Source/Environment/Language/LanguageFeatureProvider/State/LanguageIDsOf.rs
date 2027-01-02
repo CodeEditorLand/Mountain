@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::State::LanguageIDsOf: leaf
+//! # LibraryMountain::Environment::Language::LanguageFeatureProvider::State::LanguageIDsOf: returns known language ids from one scanned-extension collection: builtin baseline plus `contributes.languages[].id`, sorted
 
 /// Returns the known language ids from one scanned-extension collection: the
 /// builtin baseline plus every `contributes.languages[].id`, sorted and

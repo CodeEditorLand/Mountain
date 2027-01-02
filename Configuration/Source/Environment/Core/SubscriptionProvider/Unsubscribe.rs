@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Core::SubscriptionProvider::Unsubscribe: fn
+//! # LibraryMountain::Environment::Core::SubscriptionProvider::Unsubscribe: removes `ListenerHandle` from `Channel`
 
 /// Removes `ListenerHandle` from `Channel`.
 pub fn Fn(Channel: &str, ListenerHandle: u32) {

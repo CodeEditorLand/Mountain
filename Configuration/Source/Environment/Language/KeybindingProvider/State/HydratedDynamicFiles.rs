@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::KeybindingProvider::State::HydratedDynamicFiles: leaf
+//! # LibraryMountain::Environment::Language::KeybindingProvider::State::HydratedDynamicFiles: dynamic files whose persisted user entries have already been hydrated into the in-memory `KeybindingState` during this process
 
 /// Dynamic files whose persisted user entries have already been hydrated into
 /// the in-memory `KeybindingState` during this process. Keyed by file path so

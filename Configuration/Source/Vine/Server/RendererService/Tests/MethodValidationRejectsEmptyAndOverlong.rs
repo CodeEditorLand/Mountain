@@ -1,4 +1,4 @@
-//! # LibraryMountain::Vine::Server::RendererService::Tests::MethodValidationRejectsEmptyAndOverlong: method validation rejects empty and overlong
+//! # LibraryMountain::Vine::Server::RendererService::Tests::MethodValidationRejectsEmptyAndOverlong: method validation rejects empty and overlong method names
 
 #[test]
 fn Method_Validation_Rejects_Empty_And_Overlong() {

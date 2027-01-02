@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Test::DomainFastPath::Search_Wires_Follow_The_Search_Tier_Gate: search wires follow the search tier gate
+//! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Test::DomainFastPath::Search_Wires_Follow_The_Search_Tier_Gate: search wires follow the search tier gate and ignore every other tier
 
 #[test]
 pub fn Fn() {

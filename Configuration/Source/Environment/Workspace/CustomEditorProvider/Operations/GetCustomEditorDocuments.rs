@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Operations::GetCustomEditorDocuments: leaf
+//! # LibraryMountain::Environment::Workspace::CustomEditorProvider::Operations::GetCustomEditorDocuments: returns every document state
 
 /// Returns every document state.
 pub fn Fn() -> Vec<CustomEditorDocumentState> {

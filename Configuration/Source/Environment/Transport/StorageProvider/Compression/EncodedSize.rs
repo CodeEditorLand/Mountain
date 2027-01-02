@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Transport::StorageProvider::Compression::EncodedSize: leaf
+//! # LibraryMountain::Environment::Transport::StorageProvider::Compression::EncodedSize: returns the encoded JSON size of `Value` in bytes, or 0 when it cannot be serialised
 
 /// Returns the encoded JSON size of `Value` in bytes, or 0 when it cannot be
 /// serialised.

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Environment::Language::LocalizationProvider::ExtensionLocation: fn
+//! # LibraryMountain::Environment::Language::LocalizationProvider::ExtensionLocation: reads the extension location out of a scanned extension record
 
 /// Reads the extension location out of a scanned extension record.
 pub(crate) fn Fn(Extension: &Value) -> String {
