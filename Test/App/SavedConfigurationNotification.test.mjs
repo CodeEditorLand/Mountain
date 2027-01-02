@@ -139,7 +139,7 @@ test("Mountain captures and reloads saved user settings", () => {
 	);
 
 	const WriteArm = RouterSource.match(
-		/File_Write \| Store::Foundation::Vocabulary::IPC::File_Write_File => \{[\s\S]*?Outcome\s*\},/,
+		/File::Write::Const \| Store::Foundation::Vocabulary::IPC::File::Write_File::Const => \{[\s\S]*?Outcome\s*\},/,
 	);
 
 	assert.ok(WriteArm, "writeFile arm must wrap the native write");
@@ -156,7 +156,7 @@ test("Mountain captures and reloads saved user settings", () => {
 	);
 
 	for (const Arm of [
-		/File_Move \| Store::Foundation::Vocabulary::IPC::File_Rename => \{[\s\S]*?Outcome\s*\},/,
+		/File::Move::Const \| Store::Foundation::Vocabulary::IPC::File::Rename::Const => \{[\s\S]*?Outcome\s*\},/,
 		/"file:renameFileAtomic" => \{[\s\S]*?Outcome\s*\},/,
 	]) {
 		const Matched = RouterSource.match(Arm);
