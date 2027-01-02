@@ -2,23 +2,10 @@
 
 /// Recursively collects every `.rs` file under `Dir`.
 pub fn Fn(Dir: &Path, Out: &mut Vec<PathBuf>) {
-	if let Ok(Entries) = fs::read_dir(Dir) {
-		for Entry in Entries.flatten() {
-			let Path = Entry.path();
-
-			if Path.is_dir() {
-				Fn(&Path, Out);
-			} else if Path.extension().is_some_and(|Ext| Ext == "rs") {
-				Out.push(Path);
-			}
-		}
-	}
+	Out.extend(TestSupport::SourceTree::Walk::Fn(Dir, "rs"));
 }
 
-use std::{
-	fs,
-	path::{Path, PathBuf},
-};
+use std::path::{Path, PathBuf};
 
 use LibraryMountain::Generated_Transport;
 use bbtree::unsync::{BBTreeMap, BBTreeSet};

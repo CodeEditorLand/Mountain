@@ -20,10 +20,11 @@
  * Run: `node --test Element/Mountain/Test/App/ExtensionTestsPath.test.mjs`.
  */
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+
+import { Read as ReadSource, ReadTree as ReadSourceTree } from "../../../../Script/Test/lib/source-tree.mjs";
 
 const RepoRoot = join(
 	dirname(fileURLToPath(import.meta.url)),
@@ -33,24 +34,10 @@ const RepoRoot = join(
 	"..",
 );
 
-const Read = (Relative) => readFileSync(join(RepoRoot, Relative), "utf8");
+const Read = (Relative) => ReadSource(RepoRoot, Relative);
 
-const ReadTree = (Relative) => {
-	const Files = [];
-	const Collect = (Directory) => {
-		for (const Entry of readdirSync(Directory, { withFileTypes: true })) {
-			const Full = join(Directory, Entry.name);
-			if (Entry.isDirectory()) {
-				Collect(Full);
-			} else if (Entry.name.endsWith(".rs")) {
-				Files.push(Full);
-			}
-		}
-	};
-	Collect(join(RepoRoot, Relative));
-	Files.sort();
-	return Files.map((File) => readFileSync(File, "utf8")).join("\n");
-};
+const ReadTree = (Relative) =>
+	ReadSourceTree(RepoRoot, Relative, { Extension: ".rs", Router: false });
 
 const CliVerb = "Element/Mountain/Configuration/Source/CLI/Verb.rs";
 const InitData =
