@@ -6,27 +6,27 @@
 pub fn Fn(URI: &str) -> Result<(), String> {
 	let Started = if Hosted::Platform::Is_MacOS::Const {
 		Hosted::Process::Spawn::Detached(
-			&Hosted::Process::Specification::New("open")
+			&Hosted::Process::Specification::Specification::New("open")
 				.With_Arguments([URI])
-				.With_Stdin(Hosted::Process::Stdin::Inherit)
-				.With_Stdout(Hosted::Process::Output::Inherit)
-				.With_Stderr(Hosted::Process::Output::Inherit),
+				.With_Stdin(Hosted::Process::Stdin::Stdin::Inherit)
+				.With_Stdout(Hosted::Process::Output::Output::Inherit)
+				.With_Stderr(Hosted::Process::Output::Output::Inherit),
 		)
 	} else if Hosted::Platform::Is_Windows::Const {
 		Hosted::Process::Spawn::Detached(
-			&Hosted::Process::Specification::New("cmd")
+			&Hosted::Process::Specification::Specification::New("cmd")
 				.With_Arguments(["/C", "start", "", URI])
-				.With_Stdin(Hosted::Process::Stdin::Inherit)
-				.With_Stdout(Hosted::Process::Output::Inherit)
-				.With_Stderr(Hosted::Process::Output::Inherit),
+				.With_Stdin(Hosted::Process::Stdin::Stdin::Inherit)
+				.With_Stdout(Hosted::Process::Output::Output::Inherit)
+				.With_Stderr(Hosted::Process::Output::Output::Inherit),
 		)
 	} else {
 		Hosted::Process::Spawn::Detached(
-			&Hosted::Process::Specification::New("xdg-open")
+			&Hosted::Process::Specification::Specification::New("xdg-open")
 				.With_Arguments([URI])
-				.With_Stdin(Hosted::Process::Stdin::Inherit)
-				.With_Stdout(Hosted::Process::Output::Inherit)
-				.With_Stderr(Hosted::Process::Output::Inherit),
+				.With_Stdin(Hosted::Process::Stdin::Stdin::Inherit)
+				.With_Stdout(Hosted::Process::Output::Output::Inherit)
+				.With_Stderr(Hosted::Process::Output::Output::Inherit),
 		)
 	};
 

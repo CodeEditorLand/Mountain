@@ -81,7 +81,7 @@ pub(super) fn Fn(Schemes: &[String], Exe: &Path) -> Result<(), String> {
 	})?;
 
 	let _ = Hosted::Process::Run::Block(
-		&Hosted::Process::Specification::New("update-desktop-database")
+		&Hosted::Process::Specification::Specification::New("update-desktop-database")
 			.With_Arguments([Applications.to_string_lossy().to_string()]),
 		&Hosted::Process::Cancellation::New(),
 	);
@@ -92,7 +92,7 @@ pub(super) fn Fn(Schemes: &[String], Exe: &Path) -> Result<(), String> {
 		let MIME = format!("x-scheme-handler/{Scheme}");
 
 		match Hosted::Process::Run::Block(
-			&Hosted::Process::Specification::New("xdg-mime").With_Arguments([
+			&Hosted::Process::Specification::Specification::New("xdg-mime").With_Arguments([
 				"default",
 				File_Name,
 				MIME.as_str(),

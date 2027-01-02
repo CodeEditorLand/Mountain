@@ -152,7 +152,7 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostM
 #[cfg(target_os = "windows")]
 fn Query_Consent_Value(Key: &str) -> Result<Option<String>, ()> {
 	let Output = Hosted::Process::Run::Block(
-		&Hosted::Process::Specification::New("reg")
+		&Hosted::Process::Specification::Specification::New("reg")
 			.With_Arguments(["query", Key, "/v", "Value"]),
 		&Hosted::Process::Cancellation::New(),
 	)

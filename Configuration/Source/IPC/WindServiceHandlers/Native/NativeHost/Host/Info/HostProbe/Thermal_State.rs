@@ -55,7 +55,7 @@ pub fn Fn() -> Result<Value, String> {
 	#[cfg(target_os = "macos")]
 	{
 		match Hosted::Process::Run::Block(
-			&Hosted::Process::Specification::New("pmset")
+			&Hosted::Process::Specification::Specification::New("pmset")
 				.With_Arguments(["-g", "therm"]),
 			&Hosted::Process::Cancellation::New(),
 		) {

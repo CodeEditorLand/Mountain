@@ -28,7 +28,7 @@ pub fn Fn(NodePath: &Path) -> Option<String> {
 
 	let Query = || -> Option<String> {
 		let Outcome = Hosted::Process::Run::Block(
-			&Hosted::Process::Specification::New(NodePath)
+			&Hosted::Process::Specification::Specification::New(NodePath)
 				.With_Arguments(["--version"]),
 			&Hosted::Process::Cancellation::New(),
 		)

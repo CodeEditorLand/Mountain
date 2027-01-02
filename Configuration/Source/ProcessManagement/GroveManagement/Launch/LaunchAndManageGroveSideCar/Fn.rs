@@ -65,7 +65,7 @@ pub(crate) async fn Fn(
 	);
 
 	let mut Command =
-		Hosted::Process::Specification::New(&GroveBinary.Path);
+		Hosted::Process::Specification::Specification::New(&GroveBinary.Path);
 
 	Command.Arguments = vec![
 		crate::ProcessManagement::GroveManagement::Contract::GroveHostVerb.to_string(),
@@ -102,7 +102,7 @@ pub(crate) async fn Fn(
 
 	Command.Environment = GroveEnvironment.into_iter().collect();
 
-	Command.Stdin = Hosted::Process::Stdin::Piped;
+	Command.Stdin = Hosted::Process::Stdin::Stdin::Piped;
 
 	Command.KillGrace = std::time::Duration::from_millis(500);
 

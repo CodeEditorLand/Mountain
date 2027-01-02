@@ -71,7 +71,7 @@ async fn Run_Legacy(
 		.map(ResolveCWD)
 		|> Or(M!(std::env::current_dir() |> Default)));
 
-	let Specification = Hosted::Process::Specification::New("git")
+	let Specification = Hosted::Process::Specification::Specification::New("git")
 		.With_Arguments(Args.to_vec())
 		.With_WorkingDirectory(WorkingDir)
 		.With_Timeout(GitExecTimeout)
@@ -97,7 +97,7 @@ async fn Run_Legacy(
 	)
 	.await
 	.map_err(|Error| {
-		if matches!(&Error, Hosted::Process::Error::Spawn { .. }) {
+		if matches!(&Error, Hosted::Process::Error::Error::Spawn { .. }) {
 			dev_log!(
 				"git",
 				"[Git] exec-spawn-fail op={} Arguments=[{}] error={}",
@@ -114,7 +114,7 @@ async fn Run_Legacy(
 
 	ClearPID(OperationID);
 
-	if Output.Status == Hosted::Process::Status::TimedOut {
+	if Output.Status == Hosted::Process::Status::Status::TimedOut {
 		dev_log!(
 			"git",
 			"warn: [Git] exec-timeout op={} Arguments=[{}] after {}s - subprocess killed",

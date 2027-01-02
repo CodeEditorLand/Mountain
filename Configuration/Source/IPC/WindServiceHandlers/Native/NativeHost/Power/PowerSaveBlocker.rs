@@ -34,7 +34,7 @@
 //! - On Windows the execution state is held by a dedicated thread; stopping the
 //!   blocker signals that thread to clear `ES_CONTINUOUS` and joins it.
 //! - `On_Battery` treats a failed `pmset` command as not on battery.
-//! - The macOS/Linux blocker child is an owned `Hosted::Process::Child`: `Stop`
+//! - The macOS/Linux blocker child is an owned `Hosted::Process::Child::Child`: `Stop`
 //!   terminates its whole tree and reaps it, `Prune` drops entries that already
 //!   exited, and the host exit hook releases the owned lease with the host.
 //!
@@ -66,7 +66,7 @@ pub mod Linux_Power;
 pub(super) enum Blocker {
 	/// macOS/Linux: the `caffeinate` or `systemd-inhibit` child process.
 	#[cfg(any(target_os = "macos", target_os = "linux"))]
-	Child(Hosted::Process::Child),
+	Child(Hosted::Process::Child::Child),
 
 	/// Windows: the thread holding the execution state until signalled.
 	#[cfg(target_os = "windows")]

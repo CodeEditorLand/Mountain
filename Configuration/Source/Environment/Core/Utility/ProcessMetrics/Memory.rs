@@ -21,7 +21,7 @@ pub fn Fn() -> Option<(u64, u64, u64)> {
 	#[cfg(target_os = "macos")]
 	{
 		let Output = Hosted::Process::Run::Block(
-			&Hosted::Process::Specification::New("ps").With_Arguments([
+			&Hosted::Process::Specification::Specification::New("ps").With_Arguments([
 				String::from("-o"),
 				String::from("rss="),
 				String::from("-p"),
@@ -45,7 +45,7 @@ pub fn Fn() -> Option<(u64, u64, u64)> {
 	#[cfg(target_os = "windows")]
 	{
 		let Output = Hosted::Process::Run::Block(
-			&Hosted::Process::Specification::New("tasklist").With_Arguments([
+			&Hosted::Process::Specification::Specification::New("tasklist").With_Arguments([
 				String::from("/FI"),
 				format!("PID eq {}", std::process::id()),
 				String::from("/FO"),

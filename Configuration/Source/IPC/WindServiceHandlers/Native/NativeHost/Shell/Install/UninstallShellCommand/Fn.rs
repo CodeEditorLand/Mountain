@@ -97,7 +97,7 @@ pub async fn Fn(_Arguments: Vec<Value>) -> Result<Value, String> {
 					// source.
 
 					if Hosted::Process::Run::Await(
-						&Hosted::Process::Specification::New("osascript")
+						&Hosted::Process::Specification::Specification::New("osascript")
 							.With_Environment([(
 								"SH_TARGET",
 								Target.to_string_lossy().to_string(),

@@ -278,7 +278,7 @@ fn RunLinuxProbe<F>(
 where
 	F: FnOnce(&str) -> Option<bool>, {
 	let Outcome = Hosted::Process::Run::Block(
-		&Hosted::Process::Specification::New(Program)
+		&Hosted::Process::Specification::Specification::New(Program)
 			.With_Arguments(Arguments.iter().copied())
 			.With_Timeout(std::time::Duration::from_millis(500)),
 		&Hosted::Process::Cancellation::New(),

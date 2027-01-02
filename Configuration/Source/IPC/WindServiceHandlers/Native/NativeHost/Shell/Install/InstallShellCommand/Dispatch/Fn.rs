@@ -79,7 +79,7 @@ pub async fn Fn(_Arguments: Vec<Value>) -> Result<Value, String> {
 
 				if super::super::Write::Write::Fn(&Stage, &Wrapper).is_ok() {
 					let Installed = Hosted::Process::Run::Await(
-						&Hosted::Process::Specification::New("osascript")
+						&Hosted::Process::Specification::Specification::New("osascript")
 							.With_Environment([
 								(
 									"SH_SRC",

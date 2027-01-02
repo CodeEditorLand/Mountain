@@ -77,11 +77,11 @@ pub(crate) async fn Fn(
 		|> Default);
 
 	let mut Specification =
-		Hosted::Process::Specification::New(Command.as_str())
+		Hosted::Process::Specification::Specification::New(Command.as_str())
 			.With_Arguments(Args)
-			.With_Stdin(Hosted::Process::Stdin::Piped)
-			.With_Stdout(Hosted::Process::Output::Capture)
-			.With_Stderr(Hosted::Process::Output::Capture);
+			.With_Stdin(Hosted::Process::Stdin::Stdin::Piped)
+			.With_Stdout(Hosted::Process::Output::Output::Capture)
+			.With_Stderr(Hosted::Process::Output::Output::Capture);
 
 	if let Some(CWDPath) = &CWD {
 		Specification = Specification.With_WorkingDirectory(CWDPath.as_str());

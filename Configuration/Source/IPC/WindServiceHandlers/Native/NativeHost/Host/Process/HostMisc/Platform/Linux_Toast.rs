@@ -20,7 +20,7 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostM
 	}
 
 	Hosted::Process::Run::Block(
-		&Hosted::Process::Specification::New("notify-send")
+		&Hosted::Process::Specification::Specification::New("notify-send")
 			.With_Arguments(Arguments),
 		&Hosted::Process::Cancellation::New(),
 	)

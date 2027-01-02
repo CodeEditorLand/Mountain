@@ -243,7 +243,7 @@ pub(crate) async fn Fn(
 	}
 
 	let mut Command =
-		Hosted::Process::Specification::New(&ResolvedNodeBinary.Path);
+		Hosted::Process::Specification::Specification::New(&ResolvedNodeBinary.Path);
 
 	let mut Arguments: Vec<String> = Vec::new();
 
@@ -273,7 +273,7 @@ pub(crate) async fn Fn(
 
 	// Piped but idle stdin: Cocoon keeps the historical open pipe and the
 	// runner holds the write end for the child's whole lifetime.
-	Command.Stdin = Hosted::Process::Stdin::Piped;
+	Command.Stdin = Hosted::Process::Stdin::Stdin::Piped;
 
 	Command.KillGrace = Duration::from_millis(500);
 

@@ -24,11 +24,11 @@ pub fn Fn() -> Option<Probe> {
 	// roots. `-c env` prints every var the shell knows.
 
 	match Hosted::Process::Spawn::Live(
-		&Hosted::Process::Specification::New(Shell.as_str())
+		&Hosted::Process::Specification::Specification::New(Shell.as_str())
 			.With_Arguments(["-ilc", "env"])
-			.With_Stdin(Hosted::Process::Stdin::Null)
-			.With_Stdout(Hosted::Process::Output::Capture)
-			.With_Stderr(Hosted::Process::Output::Null),
+			.With_Stdin(Hosted::Process::Stdin::Stdin::Null)
+			.With_Stdout(Hosted::Process::Output::Output::Capture)
+			.With_Stderr(Hosted::Process::Output::Output::Null),
 		Hosted::Platform::Process::Ownership::Policy::Enum::Owned,
 		None,
 	) {

@@ -27,7 +27,7 @@ pub async fn Fn(_Arguments: Vec<Value>) -> Result<Value, String> {
 	#[cfg(target_os = "macos")]
 	{
 		match Hosted::Process::Run::Await(
-			&Hosted::Process::Specification::New("osascript").With_Arguments([
+			&Hosted::Process::Specification::Specification::New("osascript").With_Arguments([
 				"-e",
 				"tell application \"System Events\" to keystroke \"v\" using \
 				 command down",

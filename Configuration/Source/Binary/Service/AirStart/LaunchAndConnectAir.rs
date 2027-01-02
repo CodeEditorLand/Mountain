@@ -118,7 +118,7 @@ pub(super) async fn Fn(
 	// descendant it spawns terminate with Mountain instead of outliving it.
 	Hosted::Platform::Process::Ownership::Install_Exit_Hook::Fn();
 
-	let mut Command = Hosted::Process::Specification::New(&BinaryPath);
+	let mut Command = Hosted::Process::Specification::Specification::New(&BinaryPath);
 
 	Command.Environment = vec![
 		(
@@ -154,7 +154,7 @@ pub(super) async fn Fn(
 		),
 	];
 
-	Command.Stdin = Hosted::Process::Stdin::Null;
+	Command.Stdin = Hosted::Process::Stdin::Stdin::Null;
 
 	Command.KillGrace = std::time::Duration::from_millis(500);
 

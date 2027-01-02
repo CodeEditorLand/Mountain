@@ -18,7 +18,7 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostM
 
 	let Output =
 		Hosted::Process::Run::Block(
-			&Hosted::Process::Specification::New("powershell").With_Arguments(
+			&Hosted::Process::Specification::Specification::New("powershell").With_Arguments(
 				["-NoProfile", "-NonInteractive", "-Command", Script.as_str()],
 			),
 			&Hosted::Process::Cancellation::New(),

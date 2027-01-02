@@ -17,7 +17,7 @@
 //!   context, spawns one worker that owns the child process and awaits its
 //!   result. The worker reports `Started`/`Complete` back through the actor.
 //! - A worker selects on the cancellation receiver, its deadline and the owned
-//!   `Hosted::Process::Child`; cancellation or the deadline terminates the
+//!   `Hosted::Process::Child::Child`; cancellation or the deadline terminates the
 //!   child's whole tree, and dropping the worker future drops the owned child,
 //!   which kills and reaps its tree. Cancellation and timeout therefore kill
 //!   the subprocess without the actor performing I/O in `handle`.
@@ -542,11 +542,11 @@ impl Worker {
 			.unwrap_or_else(|| std::env::current_dir().unwrap_or_default());
 
 		let mut Child = match Hosted::Process::Spawn::Live(
-			&Hosted::Process::Specification::New("git")
+			&Hosted::Process::Specification::Specification::New("git")
 				.With_Arguments(Args.clone())
 				.With_WorkingDirectory(WorkingDir.as_path())
-				.With_Stdout(Hosted::Process::Output::Capture)
-				.With_Stderr(Hosted::Process::Output::Capture)
+				.With_Stdout(Hosted::Process::Output::Output::Capture)
+				.With_Stderr(Hosted::Process::Output::Output::Capture)
 				.With_OutputLimit(usize::MAX),
 			Hosted::Platform::Process::Ownership::Policy::Enum::Owned,
 			None,

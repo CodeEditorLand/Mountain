@@ -120,7 +120,7 @@ pub async fn Fn(Arguments: Vec<Value>) -> Result<Value, String> {
 /// (Unix `SIGTERM`/grace/`SIGKILL`, Windows tree `TerminateProcess`), ignoring
 /// failures like the legacy handler did.
 fn KillPID(PID: u32) {
-	let Grace = Hosted::Process::Specification::New("").KillGrace;
+	let Grace = Hosted::Process::Specification::Specification::New("").KillGrace;
 
 	// swallow-policy: justified: cancel teardown terminates the git worker
 	// process tree; cleanup only

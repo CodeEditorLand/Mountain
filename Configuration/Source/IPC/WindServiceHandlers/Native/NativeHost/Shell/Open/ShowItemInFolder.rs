@@ -45,7 +45,7 @@ pub async fn Fn(
 	#[cfg(target_os = "macos")]
 	{
 		let result = Hosted::Process::Run::Block(
-			&Hosted::Process::Specification::New("open").With_Arguments([
+			&Hosted::Process::Specification::Specification::New("open").With_Arguments([
 				String::from("-R"),
 				path.to_string_lossy().to_string(),
 			]),
@@ -64,7 +64,7 @@ pub async fn Fn(
 	#[cfg(target_os = "windows")]
 	{
 		let result = Hosted::Process::Run::Block(
-			&Hosted::Process::Specification::New("explorer").With_Arguments([
+			&Hosted::Process::Specification::Specification::New("explorer").With_Arguments([
 				String::from("/select,"),
 				path.to_string_lossy().to_string(),
 			]),
@@ -89,7 +89,7 @@ pub async fn Fn(
 
 		for manager in file_managers.iter() {
 			match Hosted::Process::Run::Block(
-				&Hosted::Process::Specification::New(*manager)
+				&Hosted::Process::Specification::Specification::New(*manager)
 					.With_Arguments([path.to_string_lossy().to_string()]),
 				&Hosted::Process::Cancellation::New(),
 			) {

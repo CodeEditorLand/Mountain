@@ -5,7 +5,7 @@
 pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostMisc) fn Fn()
 -> Result<String, String> {
 	let Output = Hosted::Process::Run::Block(
-		&Hosted::Process::Specification::New("scutil")
+		&Hosted::Process::Specification::Specification::New("scutil")
 			.With_Arguments(["--proxy"]),
 		&Hosted::Process::Cancellation::New(),
 	)

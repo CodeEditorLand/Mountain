@@ -30,7 +30,7 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostM
 	use base64::{Engine as _, engine::general_purpose::STANDARD};
 
 	Hosted::Process::Run::Block(
-		&Hosted::Process::Specification::New("powershell").With_Arguments([
+		&Hosted::Process::Specification::Specification::New("powershell").With_Arguments([
 			"-NoProfile",
 			"-NonInteractive",
 			"-EncodedCommand",

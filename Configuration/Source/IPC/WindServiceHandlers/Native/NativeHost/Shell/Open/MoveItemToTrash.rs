@@ -39,7 +39,7 @@ pub async fn Fn(Arguments: Vec<Value>) -> Result<Value, String> {
 				// Pass path via env var so it is never interpolated into
 				// AppleScript source.
 				Hosted::Process::Run::Await(
-					&Hosted::Process::Specification::New("osascript")
+					&Hosted::Process::Specification::Specification::New("osascript")
 						.With_Environment([("MOVE_TARGET", Path.as_str())])
 						.With_Arguments([
 							"-e",
@@ -56,7 +56,7 @@ pub async fn Fn(Arguments: Vec<Value>) -> Result<Value, String> {
 			#[cfg(target_os = "linux")]
 			{
 				let Gio = Hosted::Process::Run::Await(
-					&Hosted::Process::Specification::New("gio")
+					&Hosted::Process::Specification::Specification::New("gio")
 						.With_Arguments(["trash", Path.as_str()]),
 					&Hosted::Process::Cancellation::New(),
 				)
@@ -68,7 +68,7 @@ pub async fn Fn(Arguments: Vec<Value>) -> Result<Value, String> {
 					true
 				} else {
 					Hosted::Process::Run::Await(
-						&Hosted::Process::Specification::New("trash")
+						&Hosted::Process::Specification::Specification::New("trash")
 							.With_Arguments([Path.as_str()]),
 						&Hosted::Process::Cancellation::New(),
 					)
@@ -83,7 +83,7 @@ pub async fn Fn(Arguments: Vec<Value>) -> Result<Value, String> {
 				// Pass path via env var so it is never interpolated into
 				// PowerShell source.
 				Hosted::Process::Run::Await(
-					&Hosted::Process::Specification::New("powershell.exe")
+					&Hosted::Process::Specification::Specification::New("powershell.exe")
 						.With_Environment([("MOVE_TARGET", Path.as_str())])
 						.With_Arguments([
 							"-NoProfile",

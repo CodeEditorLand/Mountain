@@ -32,7 +32,7 @@ pub async fn Fn(_Arguments: Vec<Value>) -> Result<Value, String> {
 	}
 
 	let Available = Hosted::Process::Run::Await(
-		&Hosted::Process::Specification::New("git")
+		&Hosted::Process::Specification::Specification::New("git")
 			.With_Arguments(["--version"]),
 		&Hosted::Process::Cancellation::New(),
 	)

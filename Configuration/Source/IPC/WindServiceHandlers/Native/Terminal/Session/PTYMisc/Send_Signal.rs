@@ -57,7 +57,7 @@ pub fn Fn(
 			// swallow-policy: justified: process signal delivery during
 			// teardown; a failed kill is an expected failure
 			let _ = Hosted::Process::Run::Block(
-				&Hosted::Process::Specification::New("kill").With_Arguments([
+				&Hosted::Process::Specification::Specification::New("kill").With_Arguments([
 					String::from("-s"),
 					Signal.clone(),
 					PID.to_string(),

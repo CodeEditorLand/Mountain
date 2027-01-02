@@ -38,7 +38,7 @@
 //! - Entries are bounded by `MaxInFlight + MaxQueue`; the ledger by
 //!   `MaxLedger`; the mailbox by `CommandCapacity`.
 //! - The actor does not terminate processes itself: the worker owns an
-//!   `Hosted::Process::Child`, terminates its tree on cancel/deadline, and
+//!   `Hosted::Process::Child::Child`, terminates its tree on cancel/deadline, and
 //!   kills and reaps it when the worker is dropped; `Cancel` also returns PIDs
 //!   so the wire `git:cancel` handler can terminate them with the platform
 //!   command it already used.

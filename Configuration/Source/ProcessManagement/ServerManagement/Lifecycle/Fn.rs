@@ -63,13 +63,13 @@ pub(crate) async fn Fn(
 	Arguments.extend(ServerArgs.iter().cloned());
 
 	let mut Command =
-		Hosted::Process::Specification::New(&ResolvedNodeBinary.Path);
+		Hosted::Process::Specification::Specification::New(&ResolvedNodeBinary.Path);
 
 	Command.Arguments = Arguments;
 
 	Command.WorkingDirectory = Some(ScriptDir);
 
-	Command.Stdin = Hosted::Process::Stdin::Null;
+	Command.Stdin = Hosted::Process::Stdin::Stdin::Null;
 
 	Command.KillGrace = Duration::from_millis(500);
 

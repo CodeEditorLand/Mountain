@@ -5,7 +5,7 @@ pub fn Fn(URI: &str) -> Result<(), String> {
 	#[cfg(target_os = "macos")]
 	{
 		let result = Hosted::Process::Run::Block(
-			&Hosted::Process::Specification::New("open").With_Arguments([URI]),
+			&Hosted::Process::Specification::Specification::New("open").With_Arguments([URI]),
 			&Hosted::Process::Cancellation::New(),
 		)
 		.map_err(|Error| {
@@ -23,7 +23,7 @@ pub fn Fn(URI: &str) -> Result<(), String> {
 	#[cfg(target_os = "windows")]
 	{
 		let result = Hosted::Process::Run::Block(
-			&Hosted::Process::Specification::New("cmd")
+			&Hosted::Process::Specification::Specification::New("cmd")
 				.With_Arguments(["/c", "start", URI]),
 			&Hosted::Process::Cancellation::New(),
 		)
@@ -49,7 +49,7 @@ pub fn Fn(URI: &str) -> Result<(), String> {
 
 		for handler in handlers.iter() {
 			match Hosted::Process::Run::Block(
-				&Hosted::Process::Specification::New(*handler)
+				&Hosted::Process::Specification::Specification::New(*handler)
 					.With_Arguments([URI]),
 				&Hosted::Process::Cancellation::New(),
 			) {

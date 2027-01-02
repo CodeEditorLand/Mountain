@@ -12,7 +12,7 @@
 /// Runs one `reg.exe add` invocation and maps a non-zero exit to an error.
 pub(super) fn Fn(Args: &[&str]) -> Result<(), String> {
 	let Output = M!((Hosted::Process::Run::Block(
-		&Hosted::Process::Specification::New("reg")
+		&Hosted::Process::Specification::Specification::New("reg")
 			.With_Arguments(Args.iter().copied()),
 
 		&Hosted::Process::Cancellation::New(),

@@ -15,7 +15,7 @@ pub(crate) fn Fn(
 	Key: &str,
 ) -> Result<BBTreeMap<String, (String, String)>, String> {
 	let Output = Hosted::Process::Run::Block(
-		&Hosted::Process::Specification::New("reg")
+		&Hosted::Process::Specification::Specification::New("reg")
 			.With_Arguments(["query", Key]),
 		&Hosted::Process::Cancellation::New(),
 	)

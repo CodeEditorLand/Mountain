@@ -56,7 +56,7 @@ pub(super) fn Remove_From_User_Path(Directory: &Path) -> Result<(), String> {
 
 fn Run_PowerShell(Script: &str, Directory: &Path) -> Result<(), String> {
 	let Output = Hosted::Process::Run::Block(
-		&Hosted::Process::Specification::New("powershell")
+		&Hosted::Process::Specification::Specification::New("powershell")
 			.With_Arguments([
 				"-NoProfile",
 				"-NonInteractive",

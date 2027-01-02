@@ -13,11 +13,11 @@ pub fn Fn() -> Result<Value, String> {
 	#[cfg(target_os = "macos")]
 	{
 		let Child = Hosted::Process::Spawn::Live(
-			&Hosted::Process::Specification::New("caffeinate")
+			&Hosted::Process::Specification::Specification::New("caffeinate")
 				.With_Arguments(["-dimsu"])
-				.With_Stdin(Hosted::Process::Stdin::Inherit)
-				.With_Stdout(Hosted::Process::Output::Inherit)
-				.With_Stderr(Hosted::Process::Output::Inherit),
+				.With_Stdin(Hosted::Process::Stdin::Stdin::Inherit)
+				.With_Stdout(Hosted::Process::Output::Output::Inherit)
+				.With_Stderr(Hosted::Process::Output::Output::Inherit),
 			Hosted::Platform::Process::Ownership::Policy::Enum::Owned,
 			None,
 		)
@@ -47,7 +47,7 @@ pub fn Fn() -> Result<Value, String> {
 	#[cfg(target_os = "linux")]
 	{
 		let Child = Hosted::Process::Spawn::Live(
-			&Hosted::Process::Specification::New("systemd-inhibit")
+			&Hosted::Process::Specification::Specification::New("systemd-inhibit")
 				.With_Arguments([
 					"--what=idle:sleep",
 					"--who=Land",
@@ -56,9 +56,9 @@ pub fn Fn() -> Result<Value, String> {
 					"sleep",
 					"infinity",
 				])
-				.With_Stdin(Hosted::Process::Stdin::Inherit)
-				.With_Stdout(Hosted::Process::Output::Inherit)
-				.With_Stderr(Hosted::Process::Output::Inherit),
+				.With_Stdin(Hosted::Process::Stdin::Stdin::Inherit)
+				.With_Stdout(Hosted::Process::Output::Output::Inherit)
+				.With_Stderr(Hosted::Process::Output::Output::Inherit),
 			Hosted::Platform::Process::Ownership::Policy::Enum::Owned,
 			None,
 		)

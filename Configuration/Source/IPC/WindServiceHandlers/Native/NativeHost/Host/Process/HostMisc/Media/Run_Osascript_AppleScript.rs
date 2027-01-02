@@ -8,7 +8,7 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostM
 	Script: &str,
 ) -> Option<String> {
 	let Output = Hosted::Process::Run::Block(
-		&Hosted::Process::Specification::New("osascript")
+		&Hosted::Process::Specification::Specification::New("osascript")
 			.With_Arguments(["-e", Script]),
 		&Hosted::Process::Cancellation::New(),
 	)

@@ -20,7 +20,7 @@
 pub fn Fn(Key: &str, Kind: Kind::PolicyKindEnum) -> Option<Value> {
 	for Domain in [MacOSBundle::Const, MacOSManagedPlist::Const] {
 		let Ok(Output) = Hosted::Process::Run::Block(
-			&Hosted::Process::Specification::New("defaults")
+			&Hosted::Process::Specification::Specification::New("defaults")
 				.With_Arguments(["read", Domain, Key]),
 			&Hosted::Process::Cancellation::New(),
 		) else {
@@ -43,7 +43,7 @@ pub fn Fn(Key: &str, Kind: Kind::PolicyKindEnum) -> Option<Value> {
 #[cfg(target_os = "windows")]
 pub fn Fn(Key: &str, Kind: Kind::PolicyKindEnum) -> Option<Value> {
 	let Output = Hosted::Process::Run::Block(
-		&Hosted::Process::Specification::New("reg").With_Arguments([
+		&Hosted::Process::Specification::Specification::New("reg").With_Arguments([
 			"query",
 			WindowsRegistry::Const,
 			"/v",

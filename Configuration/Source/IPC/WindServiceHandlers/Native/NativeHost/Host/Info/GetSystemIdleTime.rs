@@ -126,7 +126,7 @@ pub(super) fn Linux_Idle_Ms() -> Option<u64> {
 	#[cfg(target_os = "linux")]
 	{
 		if let Ok(Output) = Hosted::Process::Run::Block(
-			&Hosted::Process::Specification::New("xprintidle"),
+			&Hosted::Process::Specification::Specification::New("xprintidle"),
 			&Hosted::Process::Cancellation::New(),
 		) {
 			if Output.Success {

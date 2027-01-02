@@ -7,7 +7,7 @@ pub async fn Fn() -> Result<Value, String> {
 		#[cfg(target_os = "windows")]
 		{
 			Hosted::Process::Run::Block(
-				&Hosted::Process::Specification::New("reg").With_Arguments([
+				&Hosted::Process::Specification::Specification::New("reg").With_Arguments([
 					"query",
 
 					"HKCU\\Control Panel\\Accessibility\\HighContrast",
@@ -33,7 +33,7 @@ pub async fn Fn() -> Result<Value, String> {
 			#[cfg(target_os = "linux")]
 			{
 				Hosted::Process::Run::Block(
-					&Hosted::Process::Specification::New("gsettings")
+					&Hosted::Process::Specification::Specification::New("gsettings")
 						.With_Arguments([
 						"get",
 

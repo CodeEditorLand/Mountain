@@ -17,7 +17,7 @@ pub(super) fn Fn() -> Value {
 		#[cfg(target_os = "macos")]
 		{
 			Hosted::Process::Run::Block(
-				&Hosted::Process::Specification::New("sw_vers")
+				&Hosted::Process::Specification::Specification::New("sw_vers")
 					.With_Arguments(["-productVersion"]),
 				&Hosted::Process::Cancellation::New(),
 			)
@@ -29,7 +29,7 @@ pub(super) fn Fn() -> Value {
 		#[cfg(target_os = "windows")]
 		{
 			Hosted::Process::Run::Block(
-				&Hosted::Process::Specification::New("cmd")
+				&Hosted::Process::Specification::Specification::New("cmd")
 					.With_Arguments(["/c", "ver"]),
 				&Hosted::Process::Cancellation::New(),
 			)
@@ -50,7 +50,7 @@ pub(super) fn Fn() -> Value {
 		#[cfg(target_os = "linux")]
 		{
 			Hosted::Process::Run::Block(
-				&Hosted::Process::Specification::New("uname")
+				&Hosted::Process::Specification::Specification::New("uname")
 					.With_Arguments(["-r"]),
 				&Hosted::Process::Cancellation::New(),
 			)

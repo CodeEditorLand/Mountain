@@ -28,7 +28,7 @@ pub(super) fn Fn(PID: u32, Fallback: &str) -> String {
 		}
 
 		if let Ok(Output) = Hosted::Process::Run::Block(
-			&Hosted::Process::Specification::New("lsof").With_Arguments([
+			&Hosted::Process::Specification::Specification::New("lsof").With_Arguments([
 				String::from("-a"),
 				String::from("-p"),
 				PID.to_string(),

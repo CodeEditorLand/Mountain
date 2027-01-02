@@ -11,7 +11,7 @@ impl IPCConfigurationBridge {
 		{
 			// Get macOS serial number using system_profiler
 			let result = M!(Hosted::Process::Run::Block(
-				&Hosted::Process::Specification::New("system_profiler")
+				&Hosted::Process::Specification::Specification::New("system_profiler")
 					.With_Arguments(["SPHardwareDataType", "-json"]),
 
 				&Hosted::Process::Cancellation::New(),
@@ -43,7 +43,7 @@ impl IPCConfigurationBridge {
 		{
 			// Get Windows machine ID using wmic
 			let result = M!(Hosted::Process::Run::Block(
-				&Hosted::Process::Specification::New("wmic")
+				&Hosted::Process::Specification::Specification::New("wmic")
 					.With_Arguments(["csproduct", "get", "UUID"]),
 
 				&Hosted::Process::Cancellation::New(),

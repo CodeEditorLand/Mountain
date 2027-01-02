@@ -32,7 +32,7 @@ pub async fn Fn() -> Result<Value, String> {
 		Ok(json!(
 			(*Rosetta.get_or_init(|| {
 				Hosted::Process::Run::Block(
-					&Hosted::Process::Specification::New("sysctl")
+					&Hosted::Process::Specification::Specification::New("sysctl")
 						.With_Arguments(["-n", "sysctl.proc_translated"]),
 					&Hosted::Process::Cancellation::New(),
 				)

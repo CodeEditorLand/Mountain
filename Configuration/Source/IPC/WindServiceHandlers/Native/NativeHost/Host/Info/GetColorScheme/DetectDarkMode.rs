@@ -6,7 +6,7 @@ pub(super) fn Fn() -> bool {
 	#[cfg(target_os = "macos")]
 	{
 		Hosted::Process::Run::Block(
-			&Hosted::Process::Specification::New("defaults").With_Arguments([
+			&Hosted::Process::Specification::Specification::New("defaults").With_Arguments([
 				"read",
 				"-g",
 				"AppleInterfaceStyle",
@@ -21,7 +21,7 @@ pub(super) fn Fn() -> bool {
 	#[cfg(target_os = "windows")]
 	{
 		Hosted::Process::Run::Block(
-			&Hosted::Process::Specification::New("reg").With_Arguments([
+			&Hosted::Process::Specification::Specification::New("reg").With_Arguments([
 				"query",
 				"HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Themes\\\
 				 Personalize",
@@ -42,7 +42,7 @@ pub(super) fn Fn() -> bool {
 	#[cfg(target_os = "linux")]
 	{
 		if Hosted::Process::Run::Block(
-			&Hosted::Process::Specification::New("gsettings").With_Arguments([
+			&Hosted::Process::Specification::Specification::New("gsettings").With_Arguments([
 				"get",
 				"org.gnome.desktop.interface",
 				"color-scheme",
@@ -57,7 +57,7 @@ pub(super) fn Fn() -> bool {
 		}
 
 		if Hosted::Process::Run::Block(
-			&Hosted::Process::Specification::New("gsettings").With_Arguments([
+			&Hosted::Process::Specification::Specification::New("gsettings").With_Arguments([
 				"get",
 				"org.gnome.desktop.interface",
 				"gtk-theme",
@@ -79,7 +79,7 @@ pub(super) fn Fn() -> bool {
 		}
 
 		Hosted::Process::Run::Block(
-			&Hosted::Process::Specification::New("xfconf-query")
+			&Hosted::Process::Specification::Specification::New("xfconf-query")
 				.With_Arguments(["-c", "xsettings", "-p", "/Net/ThemeName"]),
 			&Hosted::Process::Cancellation::New(),
 		)

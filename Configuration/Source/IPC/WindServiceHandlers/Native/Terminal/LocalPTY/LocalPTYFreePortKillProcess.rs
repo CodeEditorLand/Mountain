@@ -48,7 +48,7 @@ pub async fn Fn(Arguments: Vec<Value>) -> Result<Value, String> {
 			#[cfg(not(target_os = "linux"))]
 			let Candidates = if Candidates.is_empty() {
 				match Hosted::Process::Run::Await(
-					&Hosted::Process::Specification::New("lsof").With_Arguments(
+					&Hosted::Process::Specification::Specification::New("lsof").With_Arguments(
 						[
 							String::from("-t"),
 							String::from("-i"),
@@ -72,7 +72,7 @@ pub async fn Fn(Arguments: Vec<Value>) -> Result<Value, String> {
 				Candidates
 			};
 
-			let Grace = Hosted::Process::Specification::New("").KillGrace;
+			let Grace = Hosted::Process::Specification::Specification::New("").KillGrace;
 
 			for PID in Candidates {
 				if Kill_Candidate(PID) {

@@ -37,7 +37,7 @@ pub async fn Fn(Arguments: Vec<Value>) -> Result<Value, String> {
 
 	dev_log!("process", "nativeHost:killProcess pid={}", PID);
 
-	let Grace = Hosted::Process::Specification::New("").KillGrace;
+	let Grace = Hosted::Process::Specification::Specification::New("").KillGrace;
 
 	// swallow-policy: justified: teardown tree termination of a process; a
 	// failed signal is an expected failure when it already exited
