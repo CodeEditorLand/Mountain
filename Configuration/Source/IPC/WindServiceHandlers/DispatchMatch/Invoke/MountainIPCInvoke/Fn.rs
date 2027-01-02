@@ -9,9 +9,6 @@
 //!   commands, runs the shim, disabled-wire and Reactor fast paths, admits
 //!   cancellation, schedules `DispatchRows::Fn` under the cancellation scope
 //!   and emits the tail OTLP span and dev logs.
-//!
-//! ## Errors
-//!
 //! - Returns an error string when the request is cancelled before or during
 //!   dispatch, or when the method is unknown or registered without a dispatch
 //!   arm and `TierIPC` does not defer to Cocoon.

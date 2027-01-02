@@ -28,13 +28,11 @@
 //!     Tokio runtime. `PhaseNotify` stays the same shared `Arc<Notify>` handle
 //!     in both modes.
 //!
-//! ## Reactor-mode signature changes
-//!
-//! - Under `ReactorLifecycle` the writers `SetPhase` and `AdvanceAndBroadcast`
+//! - With `ReactorLifecycle`, the writers `SetPhase` and `AdvanceAndBroadcast`
 //!   are `async fn`: each awaits its actor reply, so the transition (and the
-//!   broadcast) is complete when the future resolves. Their default-mode
-//!   signatures and bodies are unchanged. Direct callers in Mountain are
-//!   adapted with `#[cfg]` branches in both modes.
+//!   broadcast) is complete when the future resolves; without the feature,
+//!   their default-mode signatures and bodies are unchanged. Direct callers in
+//!   Mountain are adapted with `#[cfg]` branches in both modes.
 //! - `GetPhase` keeps its synchronous signature in both modes.
 //!
 //! ## Limits

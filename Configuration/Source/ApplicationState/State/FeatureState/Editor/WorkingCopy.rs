@@ -28,11 +28,9 @@
 //! - `IsDirty`, `GetAllDirty` and `GetDirtyCount` stay synchronous in both
 //!   modes and read the latest snapshot.
 //!
-//! ## Reactor-mode signature changes
-//!
-//! - Under `ReactorDocuments` the writer `SetDirty` is `async fn`: it awaits
-//!   its actor's reply after the new snapshot is published. Its default-mode
-//!   signature and body are unchanged.
+//! - With `ReactorDocuments`, the writer `SetDirty` is `async fn`: it awaits
+//!   its actor's reply after the new snapshot is published; without the
+//!   feature, its default-mode signature and body are unchanged.
 //! - All readers keep their signatures in both modes.
 //!
 //! ## Limits

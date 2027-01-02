@@ -7,14 +7,11 @@
 //!   `Capability/CommandRelay` is on), and registers the Mountain IPC server.
 //! - Non-critical registration failures are logged only (mechanism: `match` on
 //!   each register call).
-//!
-//! ## Reactor mode
-//!
-//! Under `ReactorRegistry` `CommandRegister` is an `async fn` because the
-//! command registry writers are typed reactor commands. The Tauri setup hook
-//! that reaches `Fn` is synchronous, so `Fn` keeps its signature and bridges
-//! the async registration chain on the Tauri runtime, waiting for its result
-//! before building the main window (see `RegisterCommands`).
+//! - With `ReactorRegistry`, `CommandRegister` is an `async fn` because the
+//!   command registry writers are typed reactor commands. The Tauri setup hook
+//!   that reaches `Fn` is synchronous, so `Fn` keeps its signature and bridges
+//!   the async registration chain on the Tauri runtime, waiting for its result
+//!   before building the main window (see `RegisterCommands`).
 //!
 //! ## Limits
 //!

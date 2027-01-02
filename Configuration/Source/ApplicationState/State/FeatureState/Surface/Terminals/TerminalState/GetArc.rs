@@ -1,14 +1,14 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::GetArc: GetArc
 //!
-//! ## Reactor-mode difference
+//! ## Contract
 //!
-//! Default mode returns the shared mutable handle
-//! `Arc<Mutex<TerminalStateDTO>>` stored in the map. Under
-//! `ReactorTerminalState` the stored value is an immutable snapshot
-//! `Arc<TerminalStateDTO>`; `GetArc` returns that shared snapshot value. It
-//! cannot be locked for mutation; writers use the typed update commands on
-//! `TerminalState` (`UpdateTitle`, `UpdateShellType`, `UpdateCWD`, `Start`,
-//! `AppendOutput`).
+//! - Without `ReactorTerminalState`: default mode returns the shared mutable
+//!   handle `Arc<Mutex<TerminalStateDTO>>` stored in the map.
+//! - With `ReactorTerminalState`: the stored value is an immutable snapshot
+//!   `Arc<TerminalStateDTO>`; `GetArc` returns that shared snapshot value. It
+//!   cannot be locked for mutation; writers use the typed update commands on
+//!   `TerminalState` (`UpdateTitle`, `UpdateShellType`, `UpdateCWD`, `Start`,
+//!   `AppendOutput`).
 
 impl TerminalsTerminalState {
 	/// Gets a terminal's Arc<Mutex<>> by its ID for direct manipulation.

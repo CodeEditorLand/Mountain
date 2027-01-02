@@ -68,6 +68,16 @@
 //!   no local `SessionKey` helper.
 //! - Refuses a method outside the list with `Matches::Fn == false` and
 //!   `CreateEffect::Fn == None` (mechanism: `match`).
+//! - `Matches`: authentication method predicate.
+//! - `CreateEffect`: authentication effect constructor.
+//! - `IsSessionDTO`: session DTO validator.
+//! - `Parameters`: provider id, scopes, session options and dynamic-provider
+//!   argument readers.
+//! - `Secrets`: keyring namespace, secret keys and secret read/write helpers.
+//! - `Wire`: the native `auth:*` IPC wire contract over
+//!   `Common::Authentication::ContractAuthentication` (array and object
+//!   arguments), ready to fold into the Surface framework descriptor rows
+//!   (task-52).
 //!
 //! ## Limits
 //!
@@ -95,19 +105,6 @@
 //!   `$validateToken` MainThread method, so there is no ext-host wire, reverse
 //!   route or `EffectClaims` row for it and it is not reachable from this
 //!   effect table.
-//!
-//! ## Modules
-//!
-//! - `Matches`: authentication method predicate.
-//! - `CreateEffect`: authentication effect constructor.
-//! - `IsSessionDTO`: session DTO validator.
-//! - `Parameters`: provider id, scopes, session options and dynamic-provider
-//!   argument readers.
-//! - `Secrets`: keyring namespace, secret keys and secret read/write helpers.
-//! - `Wire`: the native `auth:*` IPC wire contract over
-//!   `Common::Authentication::ContractAuthentication` (array and object
-//!   arguments), ready to fold into the Surface framework descriptor rows
-//!   (task-52).
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.

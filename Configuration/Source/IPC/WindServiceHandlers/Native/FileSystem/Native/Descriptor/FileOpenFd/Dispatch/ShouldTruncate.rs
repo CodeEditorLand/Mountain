@@ -6,19 +6,17 @@
 //!   flag is set, or when the descriptor is opened with `create:true` and
 //!   `append:false`.
 //!
-//! ## Why
-//!
-//! VS Code's buffered save (`FileService.doWriteBuffered`) opens a resource
-//! with `{ create: true, unlock, append }` and then writes the new bytes at
-//! position 0; it never sends `truncate: true`. Opening with `create` alone
-//! kept stale trailing bytes when the new content was shorter than the old
-//! file. `create && !append` has the same replace semantics as Node's `'w'`
-//! flag, while `append:true` keeps existing content.
-//!
 //! ## Limits
 //!
 //! - The decision only applies inside the `create` branch of `FileOpenFd`;
 //!   read-only opens (`create:false`) never truncate.
+//!
+//! Because: VS Code's buffered save (`FileService.doWriteBuffered`) opens a
+//! resource with `{ create: true, unlock, append }` and then writes the new
+//! bytes at position 0; it never sends `truncate: true`. Opening with `create`
+//! alone kept stale trailing bytes when the new content was shorter than the
+//! old file. `create && !append` has the same replace semantics as Node's `'w'`
+//! flag, while `append:true` keeps existing content.
 
 /// Whether an open-for-write descriptor must truncate the existing file.
 pub(crate) fn Fn(Create: bool, Append: bool, Truncate: bool) -> bool {

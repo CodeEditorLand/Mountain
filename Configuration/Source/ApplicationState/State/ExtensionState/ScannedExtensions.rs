@@ -8,12 +8,10 @@
 //!   mutate and query the scanned extension map.
 //! - `SetAll(<extensions>) -> ()`: replaces every entry with `<extensions>`.
 //!
-//! ## Storage modes
-//!
-//! - Default (`not(feature = "ReactorExtensionState")`): `ScannedExtensions` is
-//!   the shared `Arc<BBTreeMap<String, ExtensionDescriptionStateDTO>>` mutated
-//!   in place; every writer is synchronous.
-//! - `ReactorExtensionState`: `ScannedExtensions` is a cheaply cloneable
+//! - Without `ReactorExtensionState`: `ScannedExtensions` is the shared
+//!   `Arc<BBTreeMap<String, ExtensionDescriptionStateDTO>>` mutated in place;
+//!   every writer is synchronous.
+//! - With `ReactorExtensionState`: `ScannedExtensions` is a cheaply cloneable
 //!   `Reactor::Handle::Handle`. `Reactor::ScannedExtensionsReactor` solely owns
 //!   the table once started and publishes an immutable
 //!   `Arc<Reactor::Snapshot::ReactorSnapshotTypeType>` through
@@ -28,12 +26,11 @@
 //!   `ScannedExtensions::ExtensionStateScannedExtensionsRow::default()` is
 //!   valid outside a Tokio runtime.
 //!
-//! ## Reactor-mode signature changes
-//!
-//! - Under `ReactorExtensionState` the writers `AddOrUpdate`, `Remove`, `Clear`
+//! - With `ReactorExtensionState`, the writers `AddOrUpdate`, `Remove`, `Clear`
 //!   and `SetAll` are `async fn`: each sends a typed command to the owning
 //!   actor and awaits its reply, sent after the new snapshot is published.
-//!   Their default-mode signatures and bodies are unchanged.
+//!   Without the feature, their default-mode signatures and bodies are
+//!   unchanged.
 //! - All read getters (`GetAll`, `Get`, `Count`, `Contains`) keep their
 //!   synchronous signatures in both modes.
 //!

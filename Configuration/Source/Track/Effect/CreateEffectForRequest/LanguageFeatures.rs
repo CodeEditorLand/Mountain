@@ -98,6 +98,13 @@
 //!   forwarding the provider call; a failed probe does not fail the provide.
 //! - Refuses a wire with no row and no handler with `None` (mechanism: `?` on
 //!   `Support::ProviderOf::Fn` and the fall-through arm).
+//! - `Matches` and `CreateEffect` are the dispatcher leaf paths; `Registration`
+//!   owns the legacy snake-case wire table; `CreateSupportEffect` owns the
+//!   MainThread-delegated support wires.
+//! - Shared helpers live under the `Support` category router:
+//!   `Support::ProviderOf::Fn`, `Support::CreateProviderEffect::Fn`,
+//!   `Support::Params::*` and `Support::Shapes::*`. This router holds no
+//!   definitions of its own.
 //!
 //! ## Limits
 //!
@@ -122,16 +129,6 @@
 //!   bytes are only present while the originating provide forward is in flight
 //!   and only when the renderer embedded them, so a missing request or data id
 //!   fails explicitly instead of returning empty content.
-//!
-//! ## Layout
-//!
-//! - `Matches` and `CreateEffect` are the dispatcher leaf paths; `Registration`
-//!   owns the legacy snake-case wire table; `CreateSupportEffect` owns the
-//!   MainThread-delegated support wires.
-//! - Shared helpers live under the `Support` category router:
-//!   `Support::ProviderOf::Fn`, `Support::CreateProviderEffect::Fn`,
-//!   `Support::Params::*` and `Support::Shapes::*`. This router holds no
-//!   definitions of its own.
 
 #[path = "LanguageFeatures/Matches.rs"]
 pub mod Matches;

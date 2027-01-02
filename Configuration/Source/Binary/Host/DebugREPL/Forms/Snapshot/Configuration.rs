@@ -19,13 +19,6 @@
 //!   override layer.
 //! - Refuses a missing handle or unmanaged `ApplicationState` with `not_ready`.
 //!
-//! ## Why: Mountain's `ConfigurationState.WorkspaceConfiguration` slot is
-//! only written by `SetWorkSpaceConfiguration`, which nothing in Mountain
-//! calls, and `Workspace.GetConfigurationPath()` is never set; the loader
-//! merges workspace settings straight into `GlobalConfiguration`. Reporting
-//! the raw slot as `workspace` was therefore always `{}` even when workspace
-//! settings were loaded, so this leaf reads the slot, then the real file.
-//!
 //! ## Limits
 //!
 //! - Read-only clones; the reply can be large on a full workbench, bounded only
@@ -38,6 +31,13 @@
 //!   reported as an explicit `unavailable` reason rather than an empty object.
 //! - The file is read on each call (no cache), so the snapshot reflects the
 //!   current disk content.
+//!
+//! Because: Mountain's `ConfigurationState.WorkspaceConfiguration` slot is
+//! only written by `SetWorkSpaceConfiguration`, which nothing in Mountain
+//! calls, and `Workspace.GetConfigurationPath()` is never set; the loader
+//! merges workspace settings straight into `GlobalConfiguration`. Reporting
+//! the raw slot as `workspace` was therefore always `{}` even when workspace
+//! settings were loaded, so this leaf reads the slot, then the real file.
 
 /// One resolved workspace configuration layer plus its provenance.
 pub struct Layer {

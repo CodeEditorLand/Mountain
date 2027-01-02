@@ -10,30 +10,25 @@
 //!   `SearchIDCounter` and `LanguageProviderCancellations`.
 //! - `GetNextTerminalIdentifier() -> u64`: delegates to `Terminals`.
 //! - `MUST` start `SearchIDCounter` at 1 in `Default`.
-//!
-//! ## Storage modes
-//!
-//! Each auxiliary field has a default-mode raw cell and a reactor-mode handle:
-//!
-//! - Default (`not(feature = "...")`): the fields are the shared `Arc` maps,
-//!   `Arc<AtomicU64>` counters and `Arc<BBTreeMap<...>>` cancellation maps used
-//!   before the auxiliary reactors existed.
-//! - `ReactorSearch`: `ActiveSearches`, `SearchCancellationFlags` and
-//!   `SearchIDCounter` are owned by `SearchReactor::Reactor::SearchReactor` and
-//!   reached through `Search: SearchReactor::Handle::Handle`.
-//! - `ReactorProviders`: `LanguageProviderCancellations` is owned by
-//!   `LanguageProviderCancellations::Reactor::LanguageProviderCancellationsReactor`
-//!   and reached through `LanguageProviderCancellations::Handle::Handle`.
-//! - `ReactorMainThread`: `ExternalURIOpeners` is owned by
-//!   `ExternalURIOpenersReactor::Reactor::ExternalURIOpenersReactor` and
-//!   reached through `ExternalURIOpeners:
-//!   ExternalURIOpenersReactor::Handle::Handle`.
-//!
-//! Reactor-mode handles publish a new immutable snapshot after every write;
-//! reads borrow the latest snapshot synchronously and writes are typed
-//! commands awaited by the caller. `Default` never spawns a task, so it stays
-//! valid outside a Tokio runtime; an actor starts lazily on the first async
-//! write.
+//! - Each auxiliary field has a default-mode raw cell and a reactor-mode handle:
+//!   - Without the reactor feature (`not(feature = "...")`): the fields are the
+//!     shared `Arc` maps, `Arc<AtomicU64>` counters and `Arc<BBTreeMap<...>>`
+//!     cancellation maps used before the auxiliary reactors existed.
+//!   - With `ReactorSearch`: `ActiveSearches`, `SearchCancellationFlags` and
+//!     `SearchIDCounter` are owned by `SearchReactor::Reactor::SearchReactor`
+//!     and reached through `Search: SearchReactor::Handle::Handle`.
+//!   - With `ReactorProviders`: `LanguageProviderCancellations` is owned by
+//!     `LanguageProviderCancellations::Reactor::LanguageProviderCancellationsReactor`
+//!     and reached through `LanguageProviderCancellations::Handle::Handle`.
+//!   - With `ReactorMainThread`: `ExternalURIOpeners` is owned by
+//!     `ExternalURIOpenersReactor::Reactor::ExternalURIOpenersReactor` and
+//!     reached through `ExternalURIOpeners:
+//!     ExternalURIOpenersReactor::Handle::Handle`.
+//! - Reactor-mode handles publish a new immutable snapshot after every write;
+//!   reads borrow the latest snapshot synchronously and writes are typed
+//!   commands awaited by the caller. `Default` never spawns a task, so it stays
+//!   valid outside a Tokio runtime; an actor starts lazily on the first async
+//!   write.
 //!
 //! ## Limits
 //!

@@ -12,13 +12,10 @@
 //!   routes are registered only when it is `Some`.
 //! - Refuses a registration failure: returned as `Err("Failed to register
 //!   native commands: <Error>")` (mechanism: `Result`/`map_err`).
-//!
-//! ## Reactor mode
-//!
-//! Under `ReactorRegistry` the command registry writers are async, so
-//! `RegisterNativeCommands::Fn` is an `async fn`. `CommandRegister` is then an
-//! `async fn` too and awaits the registration chain. Default mode keeps the
-//! synchronous signature and direct inserts.
+//! - With `ReactorRegistry`, the command registry writers are async, so
+//!   `RegisterNativeCommands::Fn` is an `async fn`. `CommandRegister` is then
+//!   an `async fn` too and awaits the registration chain; without the feature,
+//!   it keeps the synchronous signature and direct inserts.
 //!
 //! ## Limits
 //!

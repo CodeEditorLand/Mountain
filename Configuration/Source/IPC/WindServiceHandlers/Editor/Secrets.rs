@@ -12,14 +12,6 @@
 //!   `ISecretStorageService`).
 //! - `MUST NOT` log a secret value: only the operation and key are logged
 //!   (mechanism: `SecretsWorkbench` logs `Key`, never the value).
-//!
-//! ## Limits
-//!
-//! - Nothing at this level: declaration file; the children own the handler and
-//!   its key/namespace helpers.
-//!
-//! ## Surface descriptor projection
-//!
 //! - The `secrets:workbench` wire projects through
 //!   `DeriveTransport::Transport::Project::SurfaceDescriptor` to
 //!   `HostBoundaryIPC:IPC.secrets:workbench` (`Command`), the prefix channel
@@ -32,6 +24,11 @@
 //!   `CreateEffectForRequest::Secrets` fallback arms call the same `Run`
 //!   helper, and the superseded GenericRequest secret handlers/routes are
 //!   deleted (task-87).
+//!
+//! ## Limits
+//!
+//! - Nothing at this level: declaration file; the children own the handler and
+//!   its key/namespace helpers.
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.

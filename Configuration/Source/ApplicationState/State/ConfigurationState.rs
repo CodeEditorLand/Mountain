@@ -102,23 +102,22 @@
 //!   persistence flush hooks (`RegisterMementoFlushHook`) in registration
 //!   order.
 //!
-//! ## Reactor-mode signature changes
-//!
-//! - Under `ReactorConfiguration` the writers `SetGlobalConfiguration`,
+//! - With `ReactorConfiguration`, the writers `SetGlobalConfiguration`,
 //!   `SetWorkSpaceConfiguration`, `SetMemoryConfiguration`, `SetGlobalValue`
 //!   and `ConfigurationProvider::UpdateValue::UpdateMemoryConfiguration::Fn`
-//!   are `async fn`: each awaits its scope actor's replace reply. Their
-//!   default-mode signatures and bodies are unchanged. The async callers
-//!   (`ConfigurationProvider::Loading::Load::Fn` and
+//!   are `async fn`: each awaits its scope actor's replace reply; without the
+//!   feature, their default-mode signatures and bodies are unchanged. The
+//!   async callers (`ConfigurationProvider::Loading::Load::Fn` and
 //!   `ConfigurationProvider::UpdateValue::UpdateConfigurationValue::Fn`) are
 //!   updated in both modes.
-//! - Under `ReactorMementos` the memento writers `SetGlobalMemento`,
+//! - With `ReactorMementos`, the memento writers `SetGlobalMemento`,
 //!   `SetWorkSpaceMemento`, `SetGlobalMementoValue`,
 //!   `SetWorkSpaceMementoValue`, `ClearGlobalMemento`, `ClearWorkSpaceMemento`
 //!   and `ClearWorkSpaceMementoValue` are `async fn`: each awaits its scope
-//!   actor's reply. Their default-mode signatures and bodies are unchanged.
-//!   Memento readers keep their synchronous signatures in both modes; direct
-//!   storage consumers use the handle's snapshot reads and async commands.
+//!   actor's reply; without the feature, their default-mode signatures and
+//!   bodies are unchanged. Memento readers keep their synchronous signatures
+//!   in both modes; direct storage consumers use the handle's snapshot reads
+//!   and async commands.
 //!
 //! ## Limits
 //!

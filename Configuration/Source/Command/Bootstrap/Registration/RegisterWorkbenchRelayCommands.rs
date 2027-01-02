@@ -8,13 +8,11 @@
 //!   key `Relay`) into the command registry as
 //!   `CommandHandler::TypesCommandHandler::Relay`.
 //! - `MUST` register nothing when `Relay` is `None`: absence stays absence.
-//!
-//! ## Reactor mode
-//!
-//! Under `ReactorRegistry` the command registry writer is async, so `Fn` is an
-//! `async fn` and awaits each typed `RegisterCommand` command. Default mode
-//! keeps the synchronous signature and uses the registry's synchronous
-//! `RegisterCommand` writer (the one command-map authority in both modes).
+//! - With `ReactorRegistry`, the command registry writer is async, so `Fn` is
+//!   an `async fn` and awaits each typed `RegisterCommand` command; without the
+//!   feature, it keeps the synchronous signature and uses the registry's
+//!   synchronous `RegisterCommand` writer (the one command-map authority in
+//!   both modes).
 //!
 //! ## Limits
 //!

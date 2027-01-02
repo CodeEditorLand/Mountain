@@ -26,11 +26,10 @@
 //!   both modes and clone values out of the current snapshot. `GetURIs` keeps
 //!   the map's key ordering.
 //!
-//! ## Reactor-mode signature changes
-//!
-//! - Under `ReactorDocuments` the writers `AddOrUpdate`, `Remove` and `Clear`
+//! - With `ReactorDocuments`, the writers `AddOrUpdate`, `Remove` and `Clear`
 //!   are `async fn`: each awaits its actor's reply after the new snapshot is
-//!   published. Their default-mode signatures and bodies are unchanged.
+//!   published; without the feature, their default-mode signatures and bodies
+//!   are unchanged.
 //! - The direct `OpenDocuments` field in reactor mode is the handle, whose
 //!   `read`, `scan` and `contains_key` are synchronous snapshot reads and whose
 //!   `update`, `insert`, `remove` and `clear` are async typed writes. Direct

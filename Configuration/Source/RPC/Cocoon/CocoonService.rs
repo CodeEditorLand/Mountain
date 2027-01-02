@@ -29,8 +29,6 @@
 //!   unknown URI schemes in `URIToPath::Fn` by returning `None` (mechanism:
 //!   `Option`).
 //!
-//! ## Typed handler families
-//!
 //! - `Vine.proto` pruned every per-method typed RPC once the generated
 //!   `MainContext` table covered the surfaces; only the four generic RPCs above
 //!   remain. The unreachable typed handler modules were deleted with their

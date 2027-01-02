@@ -25,9 +25,6 @@
 //! - `MUST` fail when a live REPL answers a declared form wrongly, times out,
 //!   closes the connection, or when the static gate is violated (mechanism:
 //!   `assert!`/`assert_eq!`/`panic!` in `Test/Repl/**`).
-//!
-//! ## Wire contract (the part this target pins)
-//!
 //! - Transport: TCP on `127.0.0.1:<LAND_REPL_PORT|5051>`; the default matches
 //!   Mountain's `DebugREPLPort` default. The listener is loopback-only and is
 //!   compiled only with the `DebugREPL` Cargo feature and started only when
@@ -44,18 +41,6 @@
 //!   `land-app-testing/references/ms-test-repl-plan.md`; this target is the
 //!   independent baseline that must keep passing while they are added.
 //!
-//! ## Running
-//!
-//! ```powershell
-//! # No app needed: live tests skip, static gate runs.
-//! cargo test -p Mountain --test ReplSmoke
-//!
-//! # Against a running app (DebugREPL feature + runtime flag):
-//! $env:DebugREPL = '1'; $env:DebugREPLPort = '5051'   # set before launching Mountain
-//! $env:LAND_REPL_PORT = '5051'
-//! cargo test -p Mountain --test ReplSmoke -- --nocapture
-//! ```
-//!
 //! ## Limits
 //!
 //! - Black-box TCP client only: it does not link `LibraryMountain`, does not
@@ -70,6 +55,18 @@
 //!   read Rust source or run the app.
 //! - Extended forms and upstream VS Code test execution are not exercised here;
 //!   see the plan reference for the MVP-1 bridge target.
+//!
+//! Running:
+//!
+//! ```powershell
+//! # No app needed: live tests skip, static gate runs.
+//! cargo test -p Mountain --test ReplSmoke
+//!
+//! # Against a running app (DebugREPL feature + runtime flag):
+//! $env:DebugREPL = '1'; $env:DebugREPLPort = '5051'   # set before launching Mountain
+//! $env:LAND_REPL_PORT = '5051'
+//! cargo test -p Mountain --test ReplSmoke -- --nocapture
+//! ```
 
 #![allow(
 	non_snake_case,

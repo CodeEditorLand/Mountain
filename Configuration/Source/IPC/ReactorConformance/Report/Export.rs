@@ -29,10 +29,23 @@
 //!   variable `LAND_CONFORMANCE_WRITE` equals `"1"`; otherwise it writes
 //!   nothing and returns `None`.
 //!
-//! ## Refreshing the typed rows
+//! ## Limits
 //!
-//! Run the conformance tests in the full backend configuration with the
-//! environment variable set:
+//! - The rows are evidence of the compiled report, not an independent oracle:
+//!   they cannot certify anything the suites did not already earn.
+//! - The canonical certificate beside the rows attests recorded evidence only;
+//!   refreshing the rows still requires running the suites in the full backend
+//!   configuration with `LAND_CONFORMANCE_WRITE=1`.
+//! - `Rows()` and `Write_Requested()` snapshot `Report::Current()` for the
+//!   compiled feature set. Rows refreshed in one feature configuration (for
+//!   example `ReactorBackend` with default features) do not match a report
+//!   compiled with different features; the export test only enforces equality
+//!   in the full backend configuration.
+//! - The rows live in build-local `Target/Knowledge.redb`; a fresh checkout has
+//!   no rows until the gated export test runs.
+//!
+//! Refreshing the typed rows: run the conformance tests in the full backend
+//! configuration with the environment variable set:
 //!
 //! ```text
 //! LAND_CONFORMANCE_WRITE=1 cargo test -p Mountain --offline --lib \
@@ -43,10 +56,9 @@
 //! verifies that the stored rows equal the current export. No certificate list
 //! is maintained by hand and no JSON manifest is written.
 //!
-//! ## Canonical provenance
-//!
-//! The typed rows are the recorded evidence of a compiled report; they are not
-//! a `Land.Certificate/1` envelope. The Maintain domain `Maintain.Conformance`
+//! Canonical provenance: the typed rows are the recorded evidence of a compiled
+//! report; they are not a `Land.Certificate/1` envelope. The Maintain domain
+//! `Maintain.Conformance`
 //! (`Element/Maintain/Configuration/Source/Derivation/Conformance.rs`) reads
 //! the rows and its conformance sources, validates the recorded shape, counts
 //! and exactness semantics, and emits the canonical
@@ -67,21 +79,6 @@
 //! `Maintain Derivations Check` and `Maintain Gate` (`ConformanceGate`)
 //! report the certificate as stale when the rows or any covered conformance
 //! source changes; the certificate is never refreshed by hand.
-//!
-//! ## Limits
-//!
-//! - The rows are evidence of the compiled report, not an independent oracle:
-//!   they cannot certify anything the suites did not already earn.
-//! - The canonical certificate beside the rows attests recorded evidence only;
-//!   refreshing the rows still requires running the suites in the full backend
-//!   configuration with `LAND_CONFORMANCE_WRITE=1`.
-//! - `Rows()` and `Write_Requested()` snapshot `Report::Current()` for the
-//!   compiled feature set. Rows refreshed in one feature configuration (for
-//!   example `ReactorBackend` with default features) do not match a report
-//!   compiled with different features; the export test only enforces equality
-//!   in the full backend configuration.
-//! - The rows live in build-local `Target/Knowledge.redb`; a fresh checkout has
-//!   no rows until the gated export test runs.
 
 /// Environment variable that enables publishing the build-local rows.
 pub const Write_Environment: &str = "LAND_CONFORMANCE_WRITE";

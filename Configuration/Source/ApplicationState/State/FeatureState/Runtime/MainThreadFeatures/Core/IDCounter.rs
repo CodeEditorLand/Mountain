@@ -1,19 +1,18 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::IDCounter: IDCounter
 //!
-//! ## Reactor mode (`ReactorMainThread`)
+//! ## Contract
 //!
-//! - `CoreIDCounterRow` is the counter handle
+//! - With `ReactorMainThread`: `CoreIDCounterRow` is the counter handle
 //!   `Core::Reactor::IDCounterHandle::Handle`. `Peek` reads the latest snapshot
 //!   synchronously; `Next` is the typed async command returning the value held
 //!   before the increment. Construction stays safe outside a Tokio runtime.
-//! - `Legacy` is the unchanged relaxed `AtomicU64` counter. All six MainThread
-//!   families use the counter handle under `ReactorMainThread`; `Legacy`
-//!   remains available through `Core::SharedIDCounter` as an explicit opt-in
-//!   alias for callers that deliberately stay synchronous.
-//!
-//! ## Default mode (`not(feature = "ReactorMainThread")`)
-//!
-//! - `CoreIDCounterRow` is `Legacy`, the original relaxed atomic counter.
+//! - With `ReactorMainThread`: `Legacy` is the unchanged relaxed `AtomicU64`
+//!   counter. All six MainThread families use the counter handle under
+//!   `ReactorMainThread`; `Legacy` remains available through
+//!   `Core::SharedIDCounter` as an explicit opt-in alias for callers that
+//!   deliberately stay synchronous.
+//! - Without `ReactorMainThread`: `CoreIDCounterRow` is `Legacy`, the original
+//!   relaxed atomic counter.
 
 #[cfg(not(feature = "ReactorMainThread"))]
 pub type CoreIDCounterRow = Legacy;

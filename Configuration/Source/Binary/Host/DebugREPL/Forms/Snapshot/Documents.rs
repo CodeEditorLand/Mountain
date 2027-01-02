@@ -18,12 +18,6 @@
 //!   models first, then editor-group resources); `Live::Model(<uri>)` looks up
 //!   one model summary.
 //!
-//! ## Why: `ApplicationState.Feature.Documents` is only filled by `model:open`
-//! and `sky:model:contentChanged`, and `Workspace.ActiveDocumentURI` only by
-//! `sky:editor:activeChanged` / `model:open`. The live workbench opens editors
-//! in the renderer without calling `model:open`, so those Rust fields stay
-//! empty while editors are open; the renderer is the source of truth.
-//!
 //! ## Limits
 //!
 //! - The result is a point-in-time snapshot of the main window's document
@@ -33,6 +27,12 @@
 //!   carries resources only (untitled inputs without a URI are skipped).
 //! - `Models.getModels()` also lists models kept alive for diff/peek editors;
 //!   that is the renderer's own live list, not a tab count.
+//!
+//! Because: `ApplicationState.Feature.Documents` is only filled by `model:open`
+//! and `sky:model:contentChanged`, and `Workspace.ActiveDocumentURI` only by
+//! `sky:editor:activeChanged` / `model:open`. The live workbench opens editors
+//! in the renderer without calling `model:open`, so those Rust fields stay
+//! empty while editors are open; the renderer is the source of truth.
 
 /// Default bounded wait for the renderer document snapshot, in milliseconds,
 /// from the authored `DebugREPL.Snapshot.Documents` operation class.

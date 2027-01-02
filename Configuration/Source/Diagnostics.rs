@@ -20,21 +20,6 @@
 //! - `MUST NOT` own the observation pipe: emission goes through
 //!   `Substrate/Console`'s neutral `Telemetry` API, so a probe harness or a
 //!   generated stub can emit the same events without importing this module.
-//!
-//! ## Limits
-//!
-//! - `DebugEnabled` / `ResearchPreviewEnabled` / `TelemetryEnabled` are runtime
-//!   gates on top of the compile-time features; a feature-on build still emits
-//!   nothing when the runtime gate is off.
-//! - `ResearchPreview` is implied by `DebugREPL` (the in-process debugger
-//!   feature); both are off by default.
-//! - `Telemetry` spans are refused in release builds by `Emit::EmissionAllowed`
-//!   regardless of this module's runtime gate.
-//! - Event spans have zero duration (`start == end`) because the OTLP emission
-//!   path carries only start/end nanoseconds.
-//!
-//! ## Runtime gates
-//!
 //! - `Trace`: comma-separated tags, as in `IPC::DevLog::IsEnabled`; `all`
 //!   enables everything, `otel` / `telemetry` enable every span, and a tag
 //!   matches a span when it equals the span name or its leading segment (`tile`
@@ -52,6 +37,18 @@
 //! - The variable spellings (`Trace`, `RUST_LOG`, `DebugLog`,
 //!   `ResearchPreview`) are owned by `Common::Probe::Diagnostics`; these gates
 //!   reference its constants rather than re-typing the literals.
+//!
+//! ## Limits
+//!
+//! - `DebugEnabled` / `ResearchPreviewEnabled` / `TelemetryEnabled` are runtime
+//!   gates on top of the compile-time features; a feature-on build still emits
+//!   nothing when the runtime gate is off.
+//! - `ResearchPreview` is implied by `DebugREPL` (the in-process debugger
+//!   feature); both are off by default.
+//! - `Telemetry` spans are refused in release builds by `Emit::EmissionAllowed`
+//!   regardless of this module's runtime gate.
+//! - Event spans have zero duration (`start == end`) because the OTLP emission
+//!   path carries only start/end nanoseconds.
 //!
 //! ## Hierarchy
 //!

@@ -1,8 +1,8 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Registry: Registry
 //!
-//! ## Reactor mode (`ReactorMainThread`)
+//! ## Contract
 //!
-//! - `CoreRegistryRowType` is the reactor handle
+//! - With `ReactorMainThread`: `CoreRegistryRowType` is the reactor handle
 //!   `Core::Reactor::Handle::Handle`: sync readers (`Get`, `Contains`, `Keys`,
 //!   `Values`, `Len`, `IsEmpty`) borrow the latest immutable snapshot; the
 //!   original-named writers (`Insert`, `Remove`, `Take`, `Update`,
@@ -10,16 +10,14 @@
 //!   `Clear`) are `async fn` typed commands awaited through the owning actor.
 //!   `*Detached` variants are the synchronous fire-and-forget bridge for sync
 //!   boundaries.
-//! - `Legacy` is the unchanged mutex-backed registry. All six MainThread
-//!   families use the reactor handle under `ReactorMainThread`; `Legacy`
-//!   remains available through `Core::SharedRegistry` as an explicit opt-in
-//!   alias for callers that deliberately stay synchronous.
-//!
-//! ## Default mode (`not(feature = "ReactorMainThread")`)
-//!
-//! - `CoreRegistryRowType` is `Legacy`, the original
-//!   `parking_lot::Mutex<BBTreeMap<String, Value>>` registry, with every method
-//!   below unchanged.
+//! - With `ReactorMainThread`: `Legacy` is the unchanged mutex-backed registry.
+//!   All six MainThread families use the reactor handle under
+//!   `ReactorMainThread`; `Legacy` remains available through
+//!   `Core::SharedRegistry` as an explicit opt-in alias for callers that
+//!   deliberately stay synchronous.
+//! - Without `ReactorMainThread`: `CoreRegistryRowType` is `Legacy`, the
+//!   original `parking_lot::Mutex<BBTreeMap<String, Value>>` registry, with
+//!   every method below unchanged.
 
 #[cfg(not(feature = "ReactorMainThread"))]
 pub type CoreRegistryRowType = Legacy;

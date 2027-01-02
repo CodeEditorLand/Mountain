@@ -33,13 +33,11 @@
 //! - Refuses an absent `<ID>`: `RemovePendingRequest` returns `None`
 //!   (mechanism: `Option`).
 //!
-//! ## Reactor-mode signature changes
-//!
-//! - Under `ReactorUIState` the writers `AddPendingRequest`,
+//! - With `ReactorUIState`, the writers `AddPendingRequest`,
 //!   `RemovePendingRequest` and `ClearAll` are `async fn`: each awaits its
-//!   actor's reply sent after the new id snapshot is published. Their
-//!   default-mode signatures and bodies are unchanged. Direct callers in
-//!   Mountain are adapted with `#[cfg]` branches.
+//!   actor's reply sent after the new id snapshot is published; without the
+//!   feature, their default-mode signatures and bodies are unchanged. Direct
+//!   callers in Mountain are adapted with `#[cfg]` branches.
 //! - All readers (`GetPendingRequests`, `Count`, `Contains`) keep their
 //!   synchronous signatures in both modes.
 //!

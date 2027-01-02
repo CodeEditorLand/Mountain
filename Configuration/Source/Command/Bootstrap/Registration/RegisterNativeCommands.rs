@@ -24,13 +24,10 @@
 //!   is unknown or whose store state is `Refused` (mechanism:
 //!   `match`/`continue`).
 //! - Always returns `Ok(())`: the body has no `Err` path.
-//!
-//! ## Reactor mode
-//!
-//! Under `ReactorRegistry` the command registry writers are async typed
-//! commands, so `Fn` is an `async fn` and awaits every `RegisterCommand`
-//! reply before counting. Default mode keeps the synchronous signature and
-//! direct inserts.
+//! - With `ReactorRegistry`, the command registry writers are async typed
+//!   commands, so `Fn` is an `async fn` and awaits every `RegisterCommand`
+//!   reply before counting; without the feature, it keeps the synchronous
+//!   signature and direct inserts.
 //!
 //! ## Limits
 //!

@@ -17,13 +17,11 @@
 //!   starts lazily on the first async write, so `KeybindingState::default()` is
 //!   valid outside a Tokio runtime.
 //!
-//! ## Reactor-mode signature changes
-//!
-//! - Under `ReactorKeybindings` the writers `AddKeybinding`,
+//! - With `ReactorKeybindings`, the writers `AddKeybinding`,
 //!   `AddKeybindingFromSource`, `RemoveKeybinding`, `RemoveKeybindingsBySource`
 //!   and `SetResolvedCache` are `async fn`: each awaits its actor reply sent
-//!   after the new snapshot is published. Their default-mode signatures and
-//!   bodies are unchanged.
+//!   after the new snapshot is published; without the feature, their
+//!   default-mode signatures and bodies are unchanged.
 //! - All readers (`LookupKeybinding`, `GetAllKeybindings`, `GetRevision`,
 //!   `GetResolvedCache`) keep their synchronous signatures in both modes.
 //!

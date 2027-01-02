@@ -1,25 +1,27 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Webviews::WebviewState: WebviewState
 //!
-//! ## Reactor-mode signature changes
+//! ## Contract
 //!
-//! - Under `ReactorSurfaceState` the struct holds a single cheaply cloneable
+//! - With `ReactorSurfaceState`: the struct holds a single cheaply cloneable
 //!   `Webviews: Reactor::Handle::Handle`. The typed `WebviewsReactor` solely
 //!   owns the `ActiveWebviews`, `ViewProviders`, `Serializers` and `Runtime`
 //!   tables once started and publishes immutable snapshots through
 //!   `Reactor::Latest`. Reads borrow the latest snapshot with no mutex.
-//! - Under `ReactorSurfaceState` the writers `AddOrUpdate`, `Remove`, `Clear`,
+//! - With `ReactorSurfaceState`: the writers `AddOrUpdate`, `Remove`, `Clear`,
 //!   `MarkReady`, `SetHTML`, `RegisterViewProvider`, `UnregisterViewProvider`,
 //!   `RegisterSerializer`, `UnregisterSerializer`, `SetRuntime`,
 //!   `RemoveRuntime`, `UpdateRuntime` and `MigrateRuntime` are `async fn`: each
 //!   awaits the owning actor's reply after the new snapshot has been published.
-//!   Their default-mode signatures and bodies are unchanged.
-//! - `UpdateRuntime` accepts `FnOnce(&mut WebviewRuntime) + Send + 'static`
-//!   under `ReactorSurfaceState` because the closure runs inside the actor.
+//!   Without the feature, their default-mode signatures and bodies are
+//!   unchanged.
+//! - With `ReactorSurfaceState`: `UpdateRuntime` accepts
+//!   `FnOnce(&mut WebviewRuntime) + Send + 'static` because the closure runs
+//!   inside the actor.
 //! - All readers (`GetAll`, `Get`, `Count`, `Contains`, `GetHTML`,
 //!   `GetViewProvider`, `ViewProviderCount`, `GetSerializer`,
 //!   `SerializerCount`, `GetRuntime`, `GetClusters`) keep their synchronous
 //!   signatures in both modes.
-//! - `SetTitle` and `SetVisible` exist only under `ReactorSurfaceState`; they
+//! - `SetTitle` and `SetVisible` exist only with `ReactorSurfaceState`; they
 //!   replace the direct `ActiveWebviews.update` calls in `SetWebviewOptions`
 //!   and `RevealWebviewPanel`.
 //! - `Default` never spawns a task: a reactor-mode handle starts with an empty

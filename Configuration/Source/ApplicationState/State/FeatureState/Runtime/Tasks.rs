@@ -53,13 +53,12 @@
 //! - Refuses an unknown `<ID>`: `Get`, `GetTask` and `TaskIDForSignature`
 //!   return `None` (mechanism: `Option`).
 //!
-//! ## Reactor-mode signature changes
-//!
-//! - Under `ReactorTasks` the writers `NextID`, `Insert`, `Remove`, `Finish`,
+//! - With `ReactorTasks`, the writers `NextID`, `Insert`, `Remove`, `Finish`,
 //!   `SetState`, `StoreTask`, `RegisterProvider`, `UnregisterProvider`,
 //!   `RememberTaskSignature`, `PruneEndedExecutions` and `PruneTaskDefinitions`
 //!   are `async fn`: each sends a typed command to the owning actor and awaits
-//!   its reply. Their default-mode signatures and bodies are unchanged.
+//!   its reply; without the feature, their default-mode signatures and bodies
+//!   are unchanged.
 //! - All read getters (`Get`, `GetTask`, `Providers`, `HasProviders`,
 //!   `ProviderHandleForType`, `TaskIDForSignature`) stay synchronous in both
 //!   modes.

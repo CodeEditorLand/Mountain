@@ -23,6 +23,12 @@
 //! - Refuses a non-existent `Ship` path by warning and ignoring it (mechanism:
 //!   `Path::exists` `match`); missing optional executable-relative paths are
 //!   skipped by their `exists`/`is_dir` guards.
+//! - With `ReactorRegistry`, `Fn` is an `async fn`: it snapshots the existing
+//!   paths with `GetExtensionScanPaths`, resolves the new paths into a local
+//!   vector (never locking `ExtensionScanPaths`) and publishes the merged list
+//!   once through the async `SetExtensionScanPaths` writer; without the
+//!   feature, `Fn` keeps the synchronous signature and holds the registry
+//!   mutex for the append.
 //!
 //! ## Limits
 //!
@@ -30,14 +36,6 @@
 //!   `Ship`, `Static/Application`, legacy flat resources, Sky Target, VS Code
 //!   dependency and legacy `~/.land/extensions` are existence-checked.
 //! - Does not return `Err` in any current path.
-//!
-//! ## Reactor mode
-//!
-//! Under `ReactorRegistry` `Fn` is an `async fn`: it snapshots the existing
-//! paths with `GetExtensionScanPaths`, resolves the new paths into a local
-//! vector (never locking `ExtensionScanPaths`) and publishes the merged list
-//! once through the async `SetExtensionScanPaths` writer. Default mode keeps
-//! the synchronous signature and holds the registry mutex for the append.
 //!
 //! Implementation detail: `ExpandUserPath` is a private helper used only by
 //! `ScanPathConfigure`.

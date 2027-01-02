@@ -11,13 +11,11 @@
 //! - `RegisterTypeKey(<Key>) -> bool`: returns `true` only when the key was not
 //!   already known.
 //!
-//! ## Storage modes
-//!
-//! - Default (`not(feature = "ReactorDecorations")`): decoration entries are an
+//! - Without `ReactorDecorations`: decoration entries are an
 //!   `Arc<BBTreeMap<String, Value>>` mutated in place through `BBTreeMap`'s
 //!   interior mutability and known type keys are an
 //!   `Arc<parking_lot::Mutex<BBTreeSet<String>>>`; every writer is synchronous.
-//! - `ReactorDecorations`: decoration entries are owned by their own typed
+//! - With `ReactorDecorations`: decoration entries are owned by their own typed
 //!   entries reactor (`DecorationsState::Reactor::EntryReactor::EntryReactor`)
 //!   and known type keys by their own typed type-key reactor
 //!   (`DecorationsState::Reactor::TypeKeyReactor::TypeKeyReactor`), each
@@ -30,12 +28,10 @@
 //!   snapshots and lazily start their actors on the first async write, so
 //!   `DecorationsState::default()` is valid outside a Tokio runtime.
 //!
-//! ## Reactor-mode signature changes
-//!
-//! - Under `ReactorDecorations` the writers `SetDecoration`, `ClearDecoration`
+//! - With `ReactorDecorations`, the writers `SetDecoration`, `ClearDecoration`
 //!   and `RegisterTypeKey` are `async fn`: each awaits its owning actor's reply
-//!   after the new snapshot is published. Their default-mode signatures and
-//!   bodies are unchanged.
+//!   after the new snapshot is published; without the feature, their
+//!   default-mode signatures and bodies are unchanged.
 //! - All readers (`GetDecoration`, `GetAll`, `IsTypeKeyKnown`) keep their
 //!   signatures in both modes and read the latest snapshot.
 //!

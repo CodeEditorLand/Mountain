@@ -19,17 +19,6 @@
 //!   `set` arm).
 //! - Refuses a missing or non-string operation, key or value, and an unknown
 //!   operation, as `Err(String)` (mechanism: `Result` via `ok_or_else`).
-//!
-//! ## Limits
-//!
-//! - Does not validate key length or format beyond being a JSON string.
-//! - The provider logs the extension identifier and key only; this handler adds
-//!   the same key-only trace under the `storage-verbose` dev-log tag.
-//! - Keys are the opaque `ISecretStorageProvider` keys; extension secrets use
-//!   the `{ extensionId, key }` JSON shape from `MainThreadSecretState`.
-//!
-//! ## Surface descriptor projection
-//!
 //! - Derived row addresses from `DeriveTransport::Transport::Project::
 //!   SurfaceDescriptor`: IPC entry `HostBoundaryIPC:IPC.secrets:workbench`
 //!   (`Command`, `Hosted::Boundary` codec, `TierIPC`, `Mountain`), prefix
@@ -50,6 +39,14 @@
 //!   then executes the result through the synchronous bridge handler; the
 //!   bridge still validates the descriptor, request codec, owner gate, scope,
 //!   effect ledger and response codec around the result.
+//!
+//! ## Limits
+//!
+//! - Does not validate key length or format beyond being a JSON string.
+//! - The provider logs the extension identifier and key only; this handler adds
+//!   the same key-only trace under the `storage-verbose` dev-log tag.
+//! - Keys are the opaque `ISecretStorageProvider` keys; extension secrets use
+//!   the `{ extensionId, key }` JSON shape from `MainThreadSecretState`.
 
 /// Handles the `secrets:workbench` wire for `Arguments`.
 ///

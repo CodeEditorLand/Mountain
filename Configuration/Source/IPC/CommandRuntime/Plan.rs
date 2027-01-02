@@ -13,16 +13,6 @@
 //!   those requirements and the available capability set and returns the same
 //!   `&'static Reactor::Capability::Plan` on every call for that slice.
 //!
-//! ## Compile time versus runtime
-//!
-//! Cargo features decide what code is compiled: `ReactorCommands` compiles the
-//! file slice, `ReactorDomainCommands` the domain slice. With a slice on, all
-//! of its descriptor-backed native implementations are compiled and registered,
-//! so the default plan selects `Route::Native` for every row. A runtime plan
-//! decides which compiled implementation is used and automatically selects the
-//! declared fallback when a capability is absent; it never synthesizes missing
-//! code.
-//!
 //! ## Limits
 //!
 //! - The default plan is immutable for the process lifetime. Tests assemble
@@ -35,6 +25,14 @@
 //! - The plan does not model runtime handle availability; `Available` is the
 //!   compile-time capability set and context satisfaction is checked per
 //!   dispatch.
+//!
+//! Cargo features decide what code is compiled: `ReactorCommands` compiles the
+//! file slice, `ReactorDomainCommands` the domain slice. With a slice on, all
+//! of its descriptor-backed native implementations are compiled and registered,
+//! so the default plan selects `Route::Native` for every row. A runtime plan
+//! decides which compiled implementation is used and automatically selects the
+//! declared fallback when a capability is absent; it never synthesizes missing
+//! code.
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.

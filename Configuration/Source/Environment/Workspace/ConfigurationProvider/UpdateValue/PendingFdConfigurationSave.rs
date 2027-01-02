@@ -12,9 +12,14 @@
 //! - `Discard(Fd)`: removes an entry without notifying (failed open/close
 //!   cleanup).
 //!
-//! ## Why
+//! ## Limits
 //!
-//! VS Code saves text models (including the settings editor's user
+//! - Process-global map keyed by fd; an fd that is never closed keeps its entry
+//!   (bounded by open descriptors).
+//! - Records only paths for which `CaptureSavedConfiguration` returned `Some`
+//!   (the user `settings.json`); every other open is ignored.
+//!
+//! Because: VS Code saves text models (including the settings editor's user
 //! `settings.json`) through the buffered path `file:open` -> `file:write` with
 //! a numeric fd -> `file:close`. Mountain routes numeric-fd writes to
 //! `FileWriteFd`, which never reaches the whole-file
@@ -23,13 +28,6 @@
 //! settings text before the descriptor is created (with `create:true` possibly
 //! truncating) and records it here; the `file:close` arm takes it and notifies
 //! after all chunks were written.
-//!
-//! ## Limits
-//!
-//! - Process-global map keyed by fd; an fd that is never closed keeps its entry
-//!   (bounded by open descriptors).
-//! - Records only paths for which `CaptureSavedConfiguration` returned `Some`
-//!   (the user `settings.json`); every other open is ignored.
 
 use std::sync::{Mutex, OnceLock};
 

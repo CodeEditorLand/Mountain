@@ -30,15 +30,6 @@
 //!   MainThread ownership gate (`MountainForward=false`, stock renderer owns
 //!   the wire method) and was deleted together with its `Matches` entries and
 //!   EffectClaims rows.
-//!
-//! ## Limits
-//!
-//! - Only `startAISettingsSearch` is constructed here; the stock renderer owns
-//!   every other language-model wire method.
-//! - Emit failures are logged at warn level and never fail the effect.
-//!
-//! ## Schema index
-//!
 //! - `Matches`: live method predicate (`startAISettingsSearch`).
 //! - `CreateEffect`: live effect constructor (`startAISettingsSearch`).
 //! - `NotifyAuthenticationAccessChanged`: model access-list push after an
@@ -52,6 +43,12 @@
 //! - `SettingsSearch`: AI settings-search fan-out and cancellation state
 //!   (`StartAISettingsSearch`, `ReverseRequestCancellable`, `Cancellation`).
 //! - `Values`: chat and embedding payload helpers.
+//!
+//! ## Limits
+//!
+//! - Only `startAISettingsSearch` is constructed here; the stock renderer owns
+//!   every other language-model wire method.
+//! - Emit failures are logged at warn level and never fail the effect.
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.

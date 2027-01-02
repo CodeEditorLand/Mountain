@@ -17,12 +17,10 @@
 //!   `<DocumentURI>` for `<language>`, applying every present `language`,
 //!   `scheme` and `pattern` constraint in ascending handle order.
 //!
-//! ## Storage modes
-//!
-//! - Default (`not(feature = "ReactorExtensionState")`): `LanguageProviders` is
-//!   the shared `Arc<BBTreeMap<u64, ProviderRegistrationDTO>>` mutated in
-//!   place; every writer is synchronous.
-//! - `ReactorExtensionState`: `LanguageProviders` is a cheaply cloneable
+//! - Without `ReactorExtensionState`: `LanguageProviders` is the shared
+//!   `Arc<BBTreeMap<u64, ProviderRegistrationDTO>>` mutated in place; every
+//!   writer is synchronous.
+//! - With `ReactorExtensionState`: `LanguageProviders` is a cheaply cloneable
 //!   `Reactor::Handle::Handle`. `Reactor::ProviderRegistrationReactor` solely
 //!   owns the table once started and publishes an immutable
 //!   `Arc<Reactor::Snapshot::ReactorSnapshotTypeType>` through
@@ -37,9 +35,7 @@
 //!   `ProviderRegistration::ExtensionStateProviderRegistrationRow::default()`
 //!   is valid outside a Tokio runtime.
 //!
-//! ## Reactor-mode signature changes
-//!
-//! - Under `ReactorExtensionState` the writers `RegisterProvider` and
+//! - With `ReactorExtensionState`, the writers `RegisterProvider` and
 //!   `UnregisterProvider` are `async fn`: each sends a typed command to the
 //!   owning actor and awaits its reply, sent after the new snapshot is
 //!   published. `UnregisterProvider` returns whether a provider existed under

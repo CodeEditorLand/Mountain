@@ -4,6 +4,10 @@
  * sources and exercises the renderer-side query/identifier normalization with
  * Node's built-in APIs.
  *
+ * Classification (task-160): authored static contract check kept intentionally;
+ * the inspected CLI/workspace/Mountain/Wind boot wiring has no equivalent
+ * behavior test anchored in Mountain/Test yet.
+ *
  * Run: node Element/Mountain/Test/multiroot-workspace-static-check.mjs
  */
 

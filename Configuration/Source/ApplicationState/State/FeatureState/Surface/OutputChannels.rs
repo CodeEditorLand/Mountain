@@ -22,13 +22,12 @@
 //!   the stored channel.
 //! - Refuses an unknown `<ID>`: `Get` returns `None` (mechanism: `Option`).
 //!
-//! ## Reactor-mode signature changes
-//!
-//! - Under `ReactorOutput` the writers `AddOrUpdate`, `Remove` and `Clear` are
+//! - With `ReactorOutput`, the writers `AddOrUpdate`, `Remove` and `Clear` are
 //!   `async fn`: each awaits the owning actor's reply after the new snapshot
-//!   has been published. Their default-mode signatures and bodies are
-//!   unchanged. In-scope writers in `OutputProvider` and `SkyEmit::Output` are
-//!   adapted with `cfg` branches; their feature-on forms are async too.
+//!   has been published; without the feature, their default-mode signatures
+//!   and bodies are unchanged. In-scope writers in `OutputProvider` and
+//!   `SkyEmit::Output` are adapted with `cfg` branches; their feature-on forms
+//!   are async too.
 //! - All readers (`GetAll`, `Get`, `Count`, `Contains`) keep their synchronous
 //!   signatures in both modes.
 //! - `Default` never spawns a task: a reactor-mode handle starts with an empty

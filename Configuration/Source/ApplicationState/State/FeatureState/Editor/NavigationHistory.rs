@@ -33,12 +33,11 @@
 //!   empty snapshot and lazily starts its actor on the first async write, so
 //!   `NavigationHistoryState::default()` is valid outside a Tokio runtime.
 //!
-//! ## Reactor-mode signature changes
-//!
-//! - Under `ReactorNavigation` the mutators `Push`, `GoBack`, `GoForward` and
+//! - With `ReactorNavigation`, the mutators `Push`, `GoBack`, `GoForward` and
 //!   `Clear` are `async fn`: each awaits its actor reply sent after the new
-//!   snapshot is published. Their default-mode signatures and bodies are
-//!   unchanged. Direct callers in Mountain are adapted with `#[cfg]` branches.
+//!   snapshot is published; without the feature, their default-mode signatures
+//!   and bodies are unchanged. Direct callers in Mountain are adapted with
+//!   `#[cfg]` branches.
 //! - All getters (`CanGoBack`, `CanGoForward`, `GetStack`) keep their
 //!   synchronous signatures in both modes.
 //!

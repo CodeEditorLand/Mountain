@@ -43,15 +43,14 @@
 //!     actor starts lazily on the first async write, so
 //!     `WorkspaceState::default()` is valid outside a Tokio runtime.
 //!
-//! ## Reactor-mode signature changes
-//!
-//! - Under `ReactorWorkspaceState` the writers `SetTrustStatus`,
+//! - With `ReactorWorkspaceState`, the writers `SetTrustStatus`,
 //!   `SetConfigurationPath`, `SetActiveDocumentURI`, `SetWorkSpaceFolders`,
 //!   `SetWorkSpaceFoldersReturnDelta`, `SetWindowState` and `SetWindowFocused`
 //!   are `async fn`: each awaits its actor reply, so the write (and the
-//!   returned delta/transition) is complete when the future resolves. Their
-//!   default-mode signatures and bodies are unchanged. Direct callers in
-//!   Mountain are updated with `#[cfg]` branches in both modes.
+//!   returned delta/transition) is complete when the future resolves; without
+//!   the feature, their default-mode signatures and bodies are unchanged.
+//!   Direct callers in Mountain are updated with `#[cfg]` branches in both
+//!   modes.
 //! - All readers (`GetTrustStatus`, `GetConfigurationPath`,
 //!   `GetActiveDocumentURI`, `GetWorkSpaceFolders`, `GetWindowState`) keep
 //!   their synchronous signatures in both modes.

@@ -33,11 +33,9 @@
 //! - Notification forwarding is fire-and-forget through the proactor; request
 //!   forwarding still awaits one 10 second `SendRequest`.
 //!
-//! ## Test harness
-//!
-//! `Test` (under `ReactorBestEffort`) proves request failures are structured
-//! errors while notification degradation is a typed ack with bounded gap
-//! accounting; `DeferredTest` (under `ReactorCoverage`) proves the deferred
+//! Test harness: `Test` (under `ReactorBestEffort`) proves request failures are
+//! structured errors while notification degradation is a typed ack with bounded
+//! gap accounting; `DeferredTest` (under `ReactorCoverage`) proves the deferred
 //! fallback distinguishes requests from notifications.
 
 /// Forwards an IPC command and arguments to Cocoon's gRPC endpoint. With

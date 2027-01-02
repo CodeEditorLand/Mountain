@@ -20,12 +20,10 @@
 //!   through a shared `tokio::sync::OnceCell`, so `default()` is valid outside
 //!   a Tokio runtime.
 //!
-//! ## Reactor-mode signature changes
-//!
-//! - `AddOrUpdate`, `Remove`, `Clear` and `GetNextTerminalIdentifier` are
-//!   `async fn` under `ReactorTerminalState`; each awaits the owning actor's
-//!   reply after the new snapshot has been published. Default-mode signatures
-//!   and bodies are unchanged.
+//! - With `ReactorTerminalState`, `AddOrUpdate`, `Remove`, `Clear` and
+//!   `GetNextTerminalIdentifier` are `async fn`; each awaits the owning actor's
+//!   reply after the new snapshot has been published. Without the feature,
+//!   default-mode signatures and bodies are unchanged.
 //! - `Remove` replies with the removed `Arc<TerminalStateDTO>` under
 //!   `ReactorTerminalState` (default returns `()`); `DisposeTerminal` uses it
 //!   to drop the PTY handle.

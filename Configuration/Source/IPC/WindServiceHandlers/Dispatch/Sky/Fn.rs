@@ -1,26 +1,33 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Dispatch::Sky::Fn::Fn: boot-time event replay
+//!
+//! ## Contract
+//!
+//! - `Fn` replays retained Mountain state to the renderer and returns
+//!   per-category counts as JSON. It always returns `Ok`; emit failures are
+//!   ignored and not reported as `Err`.
+//! - It replays tree views, retained `setContext` keys, extension commands,
+//!   terminals, output channels, diagnostics and status bar entries. SCM
+//!   providers and rows are owned by the stock renderer `MainThreadSCM`, so the
+//!   SCM replay counters stay zero and no `sky://scm/*` event is emitted.
+//!
+//! ## Limits
+//!
+//! - Emits whose `.is_ok()` result increments a returned replay count stay
+//!   direct Tauri emits so the counts reflect accepted deliveries, except the
+//!   status-bar entry replay which goes through `IPC::SkyEmit::LogSkyEmit` so
+//!   it targets `main` and shares the status-bar coalescer/accounting; its
+//!   count reflects accepted delivery into that entry. The non-counting
+//!   buffered `sky://terminal/data`, `sky://output/replace` and
+//!   `sky://output/show` emits go through `IPC::SkyEmit::LogSkyEmit`, which
+//!   logs the outcome and counts a failed emit as a bounded gap under
+//!   `ReactorBestEffort`.
 
 /// Replays retained Mountain state to the renderer and returns per-category
 /// counts as JSON.
 ///
 /// Always returns `Ok`; emit failures are ignored and not reported as `Err`.
-///
-/// Replays tree views, retained `setContext` keys, extension commands,
-/// terminals, output channels, diagnostics and status bar entries. SCM
-/// providers and rows are owned by the stock renderer `MainThreadSCM`, so the
-/// SCM replay counters stay zero and no `sky://scm/*` event is emitted.
-///
-/// ## Limits
-///
-/// - Emits whose `.is_ok()` result increments a returned replay count stay
-///   direct Tauri emits so the counts reflect accepted deliveries, except the
-///   status-bar entry replay which goes through `IPC::SkyEmit::LogSkyEmit` so
-///   it targets `main` and shares the status-bar coalescer/accounting; its
-///   count reflects accepted delivery into that entry. The non-counting
-///   buffered `sky://terminal/data`, `sky://output/replace` and
-///   `sky://output/show` emits go through `IPC::SkyEmit::LogSkyEmit`, which
-///   logs the outcome and counts a failed emit as a bounded gap under
-///   `ReactorBestEffort`.
+/// Replay emit routing and `ReactorBestEffort` gap accounting are in the module
+/// header Limits.
 #[Rail::gated]
 pub async fn Fn(
 	ApplicationHandle: AppHandle,

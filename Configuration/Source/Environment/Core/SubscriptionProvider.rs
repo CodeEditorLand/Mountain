@@ -20,8 +20,6 @@
 //!   (`OnceLock<Mutex<...>>`), so listener bookkeeping is shared by all
 //!   `Environment` provider files.
 //!
-//! ## Model
-//!
 //! - The registry is **reserved bookkeeping**, not an event bus. The provider
 //!   `OnDid*`/`OnWill*` overrides record the `ListenerHandle` the caller passed
 //!   and return `Ok(())`; that record is for diagnostics and future host-side

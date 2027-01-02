@@ -31,13 +31,6 @@
 //! - Refuses with `err` when the requested source is unavailable and no
 //!   fallback applies (mechanism: explicit `match` arms).
 //!
-//! ## Why: the live `__CEL_SERVICES__.Commands` is a Sky facade exposing only
-//! `executeCommand`/`onDidExecuteCommand`; the real catalog lives on
-//! `__CEL_SERVICES__.CommandRegistry` (`getCommands()` returns the workbench
-//! `CommandsRegistry` map of ~3000 ids, with `_commands` as the backing map).
-//! Those are tried first so `commands` returns the workbench list instead of
-//! falling back to the Mountain registry.
-//!
 //! ## Limits
 //!
 //! - Workbench ids come from the renderer's command registry at call time; an
@@ -45,6 +38,13 @@
 //!   answers, ends at the registry fallback with `fallback_reason`.
 //! - The registry fallback lists Mountain's registered command names, not the
 //!   renderer's command palette.
+//!
+//! Because: the live `__CEL_SERVICES__.Commands` is a Sky facade exposing only
+//! `executeCommand`/`onDidExecuteCommand`; the real catalog lives on
+//! `__CEL_SERVICES__.CommandRegistry` (`getCommands()` returns the workbench
+//! `CommandsRegistry` map of ~3000 ids, with `_commands` as the backing map).
+//! Those are tried first so `commands` returns the workbench list instead of
+//! falling back to the Mountain registry.
 
 /// Default bounded wait for the workbench enumeration, in milliseconds, from
 /// the authored `DebugREPL.Snapshot` operation class.

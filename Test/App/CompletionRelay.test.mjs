@@ -1,6 +1,6 @@
 /**
  * # Element/Mountain/Test/App/CompletionRelay.test.mjs: static relay-shape
- * checks for `language:provideCompletions` across Mountain, Cocoon and Sky.
+ * checks for `language:provideCompletions` across Mountain and Cocoon/Sky owners.
  *
  * Static checks (no build, no Mountain launch) for the completion relay:
  * - Mountain resolves every matching completion provider and keeps walking
@@ -8,9 +8,9 @@
  *   not mask the language's main completion provider).
  * - Mountain's compressed suggest DTO (`b` completions) is treated as empty
  *   only when `b` has no entries.
- * - Cocoon maps Mountain's positional arguments to the vanilla extHost
- *   `$provideCompletionItems(handle, resource, position, context, token)`
- *   signature, including the trigger context and cancellation stub.
+ * - Cocoon completion position/trigger-context/cancellation-stub mapping is
+ *   behavior-tested by `Element/Cocoon/Test/Reverse/Function/ForwardCompletionTriggerContext.ts`
+ *   (not read from source here).
  * - Sky compressed completion inflation is owned and behavior-tested by
  *   `Element/Sky/Test/LanguageFeatures.test.ts` (not read from source here).
  *
@@ -111,30 +111,6 @@ test("both Mountain completion entry points share CompletionItemsRaw", () => {
 	assert.match(Arm, /Resolve::CompletionItemsRaw::Fn\(/);
 
 	assert.match(Arm, /triggerKind/);
-});
-
-test("Cocoon maps completion position, trigger context and cancellation stub", () => {
-	const Routes = Read(
-		"Element/Cocoon/Source/Protocol/Reverse/Language/Route/LanguageFeatureRoutes.ts",
-	);
-
-	const Start = Routes.indexOf("$provideCompletionItems: {");
-
-	assert.ok(Start >= 0, "$provideCompletionItems route exists");
-
-	const End = Routes.indexOf("$provideDeclaration: {", Start);
-
-	const Block = Routes.slice(Start, End);
-
-	assert.match(Block, /LanguagePair\(Args, Method\)/);
-
-	assert.match(Block, /LanguagePositionOf\(Args\[2\]\)/);
-
-	assert.match(Block, /LanguageContextOf\(Args\[3\]\)/);
-
-	assert.match(Block, /CancellationTokenStub/);
-
-	assert.match(Block, /Proxy: "\$provideCompletionItems"/);
 });
 
 // The extended runtime probe that used to live outside the repository is

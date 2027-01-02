@@ -13,12 +13,10 @@
 //! - `EnableProposedAPI`: appends an API name to an extension's list, creating
 //!   the list when absent.
 //!
-//! ## Storage modes
-//!
-//! - Default (`not(feature = "ReactorRegistry")`): the fields below are the
-//!   shared `Arc<BBTreeMap<...>>` / `Arc<Mutex<Vec<PathBuf>>>` /
+//! - Without `ReactorRegistry`: the fields below are the shared
+//!   `Arc<BBTreeMap<...>>` / `Arc<Mutex<Vec<PathBuf>>>` /
 //!   `Arc<AtomicU32>` cells mutated in place; every writer is synchronous.
-//! - `ReactorRegistry`: state is owned by two independent typed reactors in
+//! - With `ReactorRegistry`: state is owned by two independent typed reactors in
 //!   `Reactor`:
 //!   - `Reactor::CommandRegistryReactor`: solely mutates the command map.
 //!     Readers borrow the latest immutable `Arc<BBTreeMap<String,
@@ -35,13 +33,12 @@
 //!   `ExtensionRegistry::ExtensionStateExtensionRegistryRow::default()` is
 //!   valid outside a Tokio runtime.
 //!
-//! ## Reactor-mode signature changes
-//!
-//! - Under `ReactorRegistry` the writers `RegisterCommand`,
+//! - With `ReactorRegistry`, the writers `RegisterCommand`,
 //!   `UnregisterCommand`, `SetExtensionScanPaths`, `AddExtensionScanPath`,
 //!   `EnableProposedAPI`, `SetEnabledProposedAPIs` and `GetNextProviderHandle`
 //!   are `async fn`: each sends a typed command to the owning actor and awaits
-//!   its reply. Their default-mode signatures and bodies are unchanged.
+//!   its reply; without the feature, their default-mode signatures and bodies
+//!   are unchanged.
 //! - All read getters (`GetCommands`, `WithCommands`, `GetExtensionScanPaths`,
 //!   `GetEnabledProposedAPIs`) stay synchronous in both modes.
 //!

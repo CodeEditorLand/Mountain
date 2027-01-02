@@ -14,8 +14,6 @@
 //!   snapshot, close the actor to new invocations, and return the published
 //!   status for observation.
 //!
-//! ## Opt-in actor (`ReactorGitProcess`)
-//!
 //! - With the `ReactorGitProcess` Cargo feature the PID registry, in-flight
 //!   accounting and cancellation state are owned by the single-owner
 //!   `GitProcessActor` (`Process/Actor.rs`) behind `Handle`: typed
