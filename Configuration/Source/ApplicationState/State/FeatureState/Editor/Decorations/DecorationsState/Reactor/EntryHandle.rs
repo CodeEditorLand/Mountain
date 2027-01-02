@@ -1,19 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Decorations::DecorationsState::Reactor::EntryHandle: Handle
 
-use std::sync::Arc;
-
-use ::Reactor::Actor::ReactorHandle::ReactorHandle;
-use ::Reactor::Actor::Spawn::spawn;
-use ::Reactor::Latest::Latest;
-use serde_json::Value;
-use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
-
-use super::{
-	EntryCommand::Command,
-	EntryReactor::EntryReactor,
-	EntrySnapshot::ReactorEntrySnapshot as SnapshotMap,
-};
-
 /// Bounded capacity of the decoration entries actor's command mailbox.
 pub(super) const CommandCapacity: usize = 64;
 
@@ -152,4 +138,17 @@ impl Handle {
 	}
 }
 
+use std::sync::Arc;
+
+use ::Reactor::Actor::ReactorHandle::ReactorHandle;
+use ::Reactor::Actor::Spawn::spawn;
+use ::Reactor::Latest::Latest;
+use serde_json::Value;
+use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
+
+use super::{
+	EntryCommand::Command,
+	EntryReactor::EntryReactor,
+	EntrySnapshot::ReactorEntrySnapshot as SnapshotMap,
+};
 use crate::dev_log;

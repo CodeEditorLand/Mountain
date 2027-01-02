@@ -15,10 +15,6 @@
 //!
 //! - Helpers read the live generated tables; nothing is hardcoded per method.
 
-use Reactor::Routing::Candidate::Candidate;
-
-use super::super::Catalog::Catalog;
-
 /// Sorted gap set expected under `Policy::Compatible()`.
 pub fn Expected_Gaps(Catalog: &Catalog) -> Vec<&'static str> {
 	let mut Gaps: BBTreeSet<&'static str> = BBTreeSet::new();
@@ -76,4 +72,7 @@ pub fn Assert_Sorted(Endpoints: &[&'static str]) {
 	}
 }
 
+use Reactor::Routing::Candidate::Candidate;
 use bbtree::unsync::BBTreeSet;
+
+use super::super::Catalog::Catalog;

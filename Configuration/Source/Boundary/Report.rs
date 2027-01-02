@@ -50,11 +50,12 @@ pub fn Fn(MountainRoot: &Path) -> Result<BoundarySummaryRow, String> {
 
 		Summary.Files_Scanned += 1;
 
-		let Relative = Path
-			.strip_prefix(MountainRoot)
-			.unwrap_or(Path)
-			.to_string_lossy()
-			.replace('\\', "/");
+		let Relative = Spatial::Path::Slash::Fn(
+			&Path
+				.strip_prefix(MountainRoot)
+				.unwrap_or(Path)
+				.to_string_lossy(),
+		);
 
 		for (Line, Token) in super::Scan::Scan_Text::Fn(&Text) {
 			if Common::Boundary::Rule::TokenAllowed::Fn(&Relative, Token) {

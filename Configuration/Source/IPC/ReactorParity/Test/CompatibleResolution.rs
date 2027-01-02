@@ -1,14 +1,5 @@
 //! # LibraryMountain::IPC::ReactorParity::Test::CompatibleResolution: every catalog endpoint resolves deterministically under Compatible
 
-use Reactor::Routing::Fidelity::Fidelity;
-use Reactor::Routing::Policy::Policy;
-use Reactor::Routing::Route::Route;
-
-use super::{
-	super::{Catalog::Catalog, Source::Source},
-	Support,
-};
-
 #[test]
 fn Fn() {
 	let Catalog = Catalog::Current();
@@ -211,3 +202,12 @@ fn Fn() {
 
 	assert_eq!(Empty_Report.parity(), 0);
 }
+
+use Reactor::Routing::Fidelity::Fidelity;
+use Reactor::Routing::Policy::Policy;
+use Reactor::Routing::Route::Route;
+
+use super::{
+	super::{Catalog::Catalog, Source::Source},
+	Support,
+};

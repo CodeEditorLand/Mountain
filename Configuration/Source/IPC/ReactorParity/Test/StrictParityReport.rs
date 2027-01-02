@@ -1,14 +1,5 @@
 //! # LibraryMountain::IPC::ReactorParity::Test::StrictParityReport: strict parity admits only descriptor native routes
 
-use Reactor::Routing::Fidelity::Fidelity;
-use Reactor::Routing::Policy::Policy;
-use Reactor::Routing::Route::Route;
-
-use super::{
-	super::{Catalog::Catalog, Source::Source},
-	Support,
-};
-
 #[test]
 fn Fn() {
 	let Catalog = Catalog::Current();
@@ -197,3 +188,12 @@ fn Fn() {
 
 	assert_eq!(Empty_Compatible.unverified, Report.total - Expected_Gaps.len());
 }
+
+use Reactor::Routing::Fidelity::Fidelity;
+use Reactor::Routing::Policy::Policy;
+use Reactor::Routing::Route::Route;
+
+use super::{
+	super::{Catalog::Catalog, Source::Source},
+	Support,
+};

@@ -277,8 +277,6 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 	Ok(())
 }
 
-use std::path::Path;
-
 /// Emit a `rerun-if-changed` directive only for an existing path: Cargo treats
 /// a watched missing path as stale on every build.
 fn Watch_If_Exists(At: &Path) {
@@ -372,5 +370,7 @@ fn Option_Env_Keys(At: &Path) -> Vec<String> {
 fn Find(Haystack: &[u8], Needle: &[u8]) -> Option<usize> {
 	Haystack.windows(Needle.len()).position(|Each| Each == Needle)
 }
+
+use std::path::Path;
 
 use bbtree::unsync::BBTreeSet;

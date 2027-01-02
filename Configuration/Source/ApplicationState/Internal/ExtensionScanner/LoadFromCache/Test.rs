@@ -205,7 +205,7 @@ fn filters_cached_user_entries_outside_configured_scan_paths() {
 		.expect("create other extension directory");
 
 	let SlashNormalise =
-		|Path: &std::path::Path| Path.to_string_lossy().replace('\\', "/");
+		|Path: &std::path::Path| Spatial::Path::Slash::Fn(&Path.to_string_lossy());
 
 	std::fs::write(
 		Base.join("extensions.manifest.json"),

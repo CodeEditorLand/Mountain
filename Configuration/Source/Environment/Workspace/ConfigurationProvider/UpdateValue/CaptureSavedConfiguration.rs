@@ -91,7 +91,7 @@ fn SettingsPathOf(
 /// Case-insensitive on Windows; exact elsewhere.
 fn SamePath(Left: &str, Right: &std::path::Path) -> bool {
 	let Normalize = |Text: &str| {
-		let Slashed = Text.replace('\\', "/");
+		let Slashed = Spatial::Path::Slash::Fn(Text);
 
 		#[cfg(target_os = "windows")]
 		{

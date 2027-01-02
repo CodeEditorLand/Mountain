@@ -17,10 +17,6 @@
 //!   check-specific handles, view ids and view types, so no state is shared
 //!   between checks.
 
-use Reactor::Conformance::Suite::Suite;
-
-use super::Unsupported;
-
 /// Builds the `Webviews` behavioural suite.
 pub fn Fn() -> Suite {
 	#[cfg(feature = "ReactorSurfaceState")]
@@ -1971,3 +1967,7 @@ pub fn Fn() -> Suite {
 		Unsupported("State::Webviews", "Webviews", "ReactorSurfaceState")
 	}
 }
+
+use Reactor::Conformance::Suite::Suite;
+
+use super::Unsupported;

@@ -1,14 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::Reactor::ConfigurationReactor: ConfigurationReactor
 
-use std::sync::Arc;
-
-use ::Reactor::Actor::Outbox::Outbox;
-use ::Reactor::Actor::Reactor::Reactor;
-use ::Reactor::Latest::Latest;
-use serde_json::Value;
-
-use super::Command::Command;
-
 /// Typed reactor that solely owns one configuration scope's tree.
 ///
 /// The tree starts as the snapshot handed over at spawn time. Afterwards this
@@ -56,3 +47,12 @@ impl Reactor for ConfigurationReactor {
 		}
 	}
 }
+
+use std::sync::Arc;
+
+use ::Reactor::Actor::Outbox::Outbox;
+use ::Reactor::Actor::Reactor::Reactor;
+use ::Reactor::Latest::Latest;
+use serde_json::Value;
+
+use super::Command::Command;

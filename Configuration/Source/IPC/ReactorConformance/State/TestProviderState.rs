@@ -15,10 +15,6 @@
 //! - Records are built directly from the public `Environment::TestProvider`
 //!   types; each check uses a fresh handle and check-specific identifiers.
 
-use Reactor::Conformance::Suite::Suite;
-
-use super::Unsupported;
-
 /// Builds the `TestProviderState` behavioural suite.
 pub fn Fn() -> Suite {
 	#[cfg(feature = "ReactorTestProvider")]
@@ -998,3 +994,7 @@ pub fn Fn() -> Suite {
 		)
 	}
 }
+
+use Reactor::Conformance::Suite::Suite;
+
+use super::Unsupported;

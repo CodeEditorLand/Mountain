@@ -1,15 +1,5 @@
 //! # LibraryMountain::IPC::ReactorParity::Test::DiscardRule: DiscardAck is only for fire-and-forget shapes and is never parity
 
-use Reactor::Routing::Candidate::Candidate;
-use Reactor::Routing::Contract::Contract;
-use Reactor::Routing::Endpoint::Endpoint;
-use Reactor::Routing::Fidelity::Fidelity;
-use Reactor::Routing::Plan::Plan;
-use Reactor::Routing::Policy::Policy;
-use Reactor::Routing::Route::Route;
-
-use super::super::Catalog::Catalog;
-
 #[test]
 fn Fn() {
 	let Available = Catalog::available();
@@ -149,3 +139,13 @@ fn Fn() {
 		}
 	}
 }
+
+use Reactor::Routing::Candidate::Candidate;
+use Reactor::Routing::Contract::Contract;
+use Reactor::Routing::Endpoint::Endpoint;
+use Reactor::Routing::Fidelity::Fidelity;
+use Reactor::Routing::Plan::Plan;
+use Reactor::Routing::Policy::Policy;
+use Reactor::Routing::Route::Route;
+
+use super::super::Catalog::Catalog;

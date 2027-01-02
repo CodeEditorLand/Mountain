@@ -12,10 +12,6 @@
 //! - Expected values encode the documented semantics; the default non-reactor
 //!   path is compiled out under this feature and is not compared in process.
 
-use Reactor::Conformance::Suite::Suite;
-
-use super::Unsupported;
-
 /// Builds the `WorkingCopy` behavioural suite.
 pub fn Fn() -> Suite {
 	#[cfg(feature = "ReactorDocuments")]
@@ -157,3 +153,7 @@ pub fn Fn() -> Suite {
 		Unsupported("State::WorkingCopy", "WorkingCopy", "ReactorDocuments")
 	}
 }
+
+use Reactor::Conformance::Suite::Suite;
+
+use super::Unsupported;

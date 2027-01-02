@@ -1,13 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Diagnostics::Markers::Reactor::MarkersReactor: MarkersReactor
 
-use std::sync::Arc;
-
-use ::Reactor::Actor::Outbox::Outbox;
-use ::Reactor::Actor::Reactor::Reactor;
-use ::Reactor::Latest::Latest;
-
-use super::{Command::Command, Snapshot::Snapshot};
-
 /// Typed reactor that solely owns the marker-related state.
 ///
 /// The state starts as the snapshot handed over at spawn time. Afterwards
@@ -84,3 +76,11 @@ impl Reactor for MarkersReactor {
 		}
 	}
 }
+
+use std::sync::Arc;
+
+use ::Reactor::Actor::Outbox::Outbox;
+use ::Reactor::Actor::Reactor::Reactor;
+use ::Reactor::Latest::Latest;
+
+use super::{Command::Command, Snapshot::Snapshot};

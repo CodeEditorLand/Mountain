@@ -14,10 +14,6 @@
 //! - Each check uses a fresh `TreeViews::default()` handle and check-specific
 //!   view identifiers, so no state is shared between checks.
 
-use Reactor::Conformance::Suite::Suite;
-
-use super::Unsupported;
-
 /// Builds the `TreeViews` behavioural suite.
 pub fn Fn() -> Suite {
 	#[cfg(feature = "ReactorSurfaceState")]
@@ -604,3 +600,7 @@ pub fn Fn() -> Suite {
 		Unsupported("State::TreeViews", "TreeViews", "ReactorSurfaceState")
 	}
 }
+
+use Reactor::Conformance::Suite::Suite;
+
+use super::Unsupported;

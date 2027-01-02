@@ -1,10 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Diagnostics::Markers::Reactor::Command: Command
 
-use Common::StatusBar::DTO::StatusBarDTORow as StatusBarDTO;
-use tokio::sync::oneshot;
-
-use crate::ApplicationState::DTO::Document::CustomDocumentStateDTO::DocumentCustomDocumentStateDTO as CustomDocumentStateDTO;
-
 /// Typed commands accepted by the markers reactor.
 pub enum Command {
 	/// Inserts or replaces a custom document.
@@ -49,3 +44,8 @@ pub enum Command {
 		reply: oneshot::Sender<()>,
 	},
 }
+
+use Common::StatusBar::DTO::StatusBarDTORow as StatusBarDTO;
+use tokio::sync::oneshot;
+
+use crate::ApplicationState::DTO::Document::CustomDocumentStateDTO::DocumentCustomDocumentStateDTO as CustomDocumentStateDTO;

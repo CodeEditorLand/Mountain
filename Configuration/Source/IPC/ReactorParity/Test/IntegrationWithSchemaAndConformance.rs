@@ -1,7 +1,5 @@
 //! # LibraryMountain::IPC::ReactorParity::Test::IntegrationWithSchemaAndConformance: route catalog and schema truth
 
-use super::super::{Catalog::Catalog, Source::Source};
-
 #[test]
 fn Fn() {
 	let Catalog = Catalog::Current();
@@ -40,3 +38,5 @@ fn Fn() {
 		}
 	}
 }
+
+use super::super::{Catalog::Catalog, Source::Source};

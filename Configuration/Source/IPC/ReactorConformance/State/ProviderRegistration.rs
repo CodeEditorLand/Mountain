@@ -21,10 +21,6 @@
 //!   fields; `MatchesSelector` behaviour beyond language selection is not
 //!   re-tested here.
 
-use Reactor::Conformance::Suite::Suite;
-
-use super::Unsupported;
-
 /// Builds the `ProviderRegistration` behavioural suite.
 pub fn Fn() -> Suite {
 	#[cfg(feature = "ReactorExtensionState")]
@@ -674,3 +670,7 @@ pub fn Fn() -> Suite {
 		)
 	}
 }
+
+use Reactor::Conformance::Suite::Suite;
+
+use super::Unsupported;

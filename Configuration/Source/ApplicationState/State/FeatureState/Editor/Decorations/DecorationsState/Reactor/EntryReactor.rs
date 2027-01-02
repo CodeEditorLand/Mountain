@@ -1,16 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Decorations::DecorationsState::Reactor::EntryReactor: EntryReactor
 
-use std::sync::Arc;
-
-use ::Reactor::Actor::Outbox::Outbox;
-use ::Reactor::Actor::Reactor::Reactor;
-use ::Reactor::Latest::Latest;
-
-use super::{
-	EntryCommand::Command,
-	EntrySnapshot::ReactorEntrySnapshot as SnapshotMap,
-};
-
 /// Typed reactor that solely owns the per-URI decoration entries.
 ///
 /// The entries start as the snapshot handed over at spawn time. Afterwards
@@ -73,3 +62,14 @@ impl Reactor for EntryReactor {
 		}
 	}
 }
+
+use std::sync::Arc;
+
+use ::Reactor::Actor::Outbox::Outbox;
+use ::Reactor::Actor::Reactor::Reactor;
+use ::Reactor::Latest::Latest;
+
+use super::{
+	EntryCommand::Command,
+	EntrySnapshot::ReactorEntrySnapshot as SnapshotMap,
+};

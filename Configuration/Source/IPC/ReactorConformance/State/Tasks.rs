@@ -14,10 +14,6 @@
 //! - The retention check intentionally inserts `MaxRetainedExecutions + 2`
 //!   finished executions to observe the oldest-ended eviction boundary.
 
-use Reactor::Conformance::Suite::Suite;
-
-use super::Unsupported;
-
 /// Builds the `Tasks` behavioural suite.
 pub fn Fn() -> Suite {
 	#[cfg(feature = "ReactorTasks")]
@@ -340,3 +336,7 @@ pub fn Fn() -> Suite {
 		Unsupported("State::Tasks", "Tasks", "ReactorTasks")
 	}
 }
+
+use Reactor::Conformance::Suite::Suite;
+
+use super::Unsupported;

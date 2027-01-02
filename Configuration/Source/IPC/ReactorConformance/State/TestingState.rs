@@ -20,10 +20,6 @@
 //! - Pruning of completed runs (`RetainFinishedRuns`) is covered by the
 //!   reactor's own unit tests, not by this conformance suite.
 
-use Reactor::Conformance::Suite::Suite;
-
-use super::Unsupported;
-
 /// Builds the `TestingState` behavioural suite.
 pub fn Fn() -> Suite {
 	#[cfg(feature = "ReactorMainThread")]
@@ -302,3 +298,7 @@ pub fn Fn() -> Suite {
 		Unsupported("State::TestingState", "TestingState", "ReactorMainThread")
 	}
 }
+
+use Reactor::Conformance::Suite::Suite;
+
+use super::Unsupported;

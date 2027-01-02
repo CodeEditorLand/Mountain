@@ -12,7 +12,7 @@ fn profile_membership_manifest_round_trip() {
 
 	let Location = serde_json::Value::String(format!(
 		"file:///{}/dbaeumer.vscode-eslint-3.0.34",
-		Root.to_string_lossy().replace('\\', "/")
+		Spatial::Path::Slash::Fn(&Root.to_string_lossy())
 	));
 
 	let mut Metadata = serde_json::Map::new();

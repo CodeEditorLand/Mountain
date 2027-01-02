@@ -18,10 +18,6 @@
 //! - Each check uses a fresh `ScannedExtensions` handle and check-specific
 //!   identifiers; no process-global table is shared.
 
-use Reactor::Conformance::Suite::Suite;
-
-use super::Unsupported;
-
 /// Builds the `ScannedExtensions` behavioural suite.
 pub fn Fn() -> Suite {
 	#[cfg(feature = "ReactorExtensionState")]
@@ -767,4 +763,7 @@ pub fn Fn() -> Suite {
 	}
 }
 
+use Reactor::Conformance::Suite::Suite;
 use bbtree::unsync::BBTreeMap;
+
+use super::Unsupported;

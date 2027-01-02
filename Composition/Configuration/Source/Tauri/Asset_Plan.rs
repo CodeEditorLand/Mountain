@@ -170,8 +170,7 @@ impl Plan {
 					)
 				})?;
 
-			let Prefix = Destination
-				.replace('\\', "/")
+			let Prefix = Spatial::Path::Slash::Fn(&Destination)
 				.trim_end_matches('/')
 				.to_string();
 

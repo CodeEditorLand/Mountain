@@ -1,8 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Decorations::DecorationsState::Reactor::EntryCommand: EntryCommand
 
-use serde_json::Value;
-use tokio::sync::oneshot;
-
 /// Typed commands accepted by the decoration entries reactor.
 pub enum Command {
 	/// Stores or overwrites the decoration for `uri` and publishes a new
@@ -28,3 +25,6 @@ pub enum Command {
 		reply: oneshot::Sender<()>,
 	},
 }
+
+use serde_json::Value;
+use tokio::sync::oneshot;

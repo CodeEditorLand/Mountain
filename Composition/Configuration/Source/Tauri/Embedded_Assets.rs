@@ -274,7 +274,7 @@ fn Add(
 		return;
 	};
 
-	let Prefix = Prefix.replace('\\', "/");
+	let Prefix = Spatial::Path::Slash::Fn(Prefix);
 
 	if Meta.is_dir() {
 		Walk_Source(Expected, Source, &Prefix);
@@ -340,7 +340,7 @@ fn Walk_Target(
 
 			Walk_Target(Root, &Path, Files, Dirs);
 		} else if let Ok(Relative) = Path.strip_prefix(Root) {
-			Files.push(Relative.to_string_lossy().replace('\\', "/"));
+			Files.push(Spatial::Path::Slash::Fn(&Relative.to_string_lossy()));
 		}
 	}
 }
@@ -359,8 +359,7 @@ fn Required() -> Vec<String> {
 				Row.Mode == Common::Bundle::ResourceTable::Model::Mode::Embed
 			})
 			.map(|Row| {
-				Row.Destination
-					.replace('\\', "/")
+				Spatial::Path::Slash::Fn(&Row.Destination)
 					.trim_start_matches('/')
 					.trim_end_matches('/')
 					.to_string()

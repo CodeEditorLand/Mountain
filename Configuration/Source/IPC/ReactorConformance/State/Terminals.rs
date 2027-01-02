@@ -14,10 +14,6 @@
 //! - PTY output appends, start replay and actual process spawning are not
 //!   exercised because they require a live terminal provider.
 
-use Reactor::Conformance::Suite::Suite;
-
-use super::Unsupported;
-
 /// Builds the `Terminals` behavioural suite.
 pub fn Fn() -> Suite {
 	#[cfg(feature = "ReactorTerminalState")]
@@ -531,3 +527,7 @@ pub fn Fn() -> Suite {
 		Unsupported("State::Terminals", "Terminals", "ReactorTerminalState")
 	}
 }
+
+use Reactor::Conformance::Suite::Suite;
+
+use super::Unsupported;

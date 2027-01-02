@@ -1,12 +1,5 @@
 //! # LibraryMountain::IPC::ReactorParity::Test::SummaryCounts: runtime parity summary agrees with the live tables and plans
 
-use Reactor::Routing::Policy::Policy;
-
-use super::{
-	super::{Catalog::Catalog, Source::Source, Summary::Summary},
-	Support,
-};
-
 #[test]
 fn Fn() {
 	let Catalog = Catalog::Current();
@@ -152,3 +145,10 @@ fn Fn() {
 	#[cfg(not(feature = "ReactorCommands"))]
 	assert!(Available.is_empty());
 }
+
+use Reactor::Routing::Policy::Policy;
+
+use super::{
+	super::{Catalog::Catalog, Source::Source, Summary::Summary},
+	Support,
+};

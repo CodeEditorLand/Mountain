@@ -19,14 +19,6 @@
 //!   builds); a standalone `ReactorParity` build uses the gated table-direct
 //!   fallback and does not compile this test.
 
-use Reactor::Schema::Mechanism::Mechanism;
-
-use crate::IPC::ReactorSchema::{
-	Canonical::Canonical,
-	Provenance::Sources as SchemaSources,
-};
-use super::super::{Catalog::Catalog, Source::Source};
-
 /// Independently map schema provenance flags to parity provenance flags.
 fn Expected_Sources(Sources: SchemaSources) -> Source {
 	let mut Out = Source::None();
@@ -209,4 +201,11 @@ fn Fn() {
 	assert_eq!(Catalog::Build().entries(), Catalog.entries());
 }
 
+use Reactor::Schema::Mechanism::Mechanism;
 use bbtree::unsync::BBTreeSet;
+
+use crate::IPC::ReactorSchema::{
+	Canonical::Canonical,
+	Provenance::Sources as SchemaSources,
+};
+use super::super::{Catalog::Catalog, Source::Source};

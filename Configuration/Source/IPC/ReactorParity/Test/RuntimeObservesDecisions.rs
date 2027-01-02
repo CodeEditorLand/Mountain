@@ -1,10 +1,5 @@
 //! # LibraryMountain::IPC::ReactorParity::Test::RuntimeObservesDecisions: health, fidelity and bounded observations
 
-use Reactor::Coverage::Decision::Decision;
-use Reactor::Routing::Fidelity::Fidelity;
-
-use super::super::Runtime;
-
 #[test]
 fn Fn() {
 	// Isolate the process-wide delegate circuit from any other test.
@@ -101,3 +96,8 @@ fn Fn() {
 
 	assert!(!Runtime::CircuitOpen(Decision::Delegate));
 }
+
+use Reactor::Coverage::Decision::Decision;
+use Reactor::Routing::Fidelity::Fidelity;
+
+use super::super::Runtime;
