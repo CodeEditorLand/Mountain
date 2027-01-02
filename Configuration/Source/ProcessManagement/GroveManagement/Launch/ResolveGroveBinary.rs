@@ -86,8 +86,8 @@ pub fn Fn(ApplicationHandle: &AppHandle) -> ResolvedGroveBinary {
 		}
 	}
 
-	// Fall back to PATH lookup
-	if let Ok(Path) = which::which("Grove") {
+	// Fall back to PATH lookup through the shared Hosted environment owner.
+	if let Some(Path) = Hosted::Environment::Toolchain::Search::Path("Grove") {
 		dev_log!(
 			"grove",
 			"[GroveManagement] Found Grove binary in PATH: {}",
@@ -111,4 +111,3 @@ pub fn Fn(ApplicationHandle: &AppHandle) -> ResolvedGroveBinary {
 	}
 }
 
-use std::env;
