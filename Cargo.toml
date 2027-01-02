@@ -48,6 +48,9 @@ targets = [
 ]
 
 # Mountain declares its own check-cfg names, so it does not inherit [lints].
+[lints.rust]
+unused_doc_comments = "allow"
+
 [lints.rust.unexpected_cfgs]
 check-cfg = [
 	"cfg(mobile)",
