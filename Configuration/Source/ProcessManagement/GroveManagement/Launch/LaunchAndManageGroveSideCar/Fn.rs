@@ -316,7 +316,7 @@ pub(crate) async fn Fn(
 
 			let RespawnEnvironment = std::sync::Arc::clone(&Environment);
 
-			move || {
+			move || -> std::pin::Pin<Box<dyn std::future::Future<Output = Result<(), String>>>> {
 				Box::pin(
 					super::super::LaunchAndManageGroveSideCar::Fn::Fn(
 						RespawnHandle.clone(),

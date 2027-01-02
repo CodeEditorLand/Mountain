@@ -13,6 +13,6 @@ impl LaunchForwardGroveLogs {
 
 	/// Classifies and forwards a correlated supervisor log record for Grove.
 	pub fn Fn(&mut self, Record: &Log_Record) {
-		crate::dev_log!("grove", "[Grove] {}", Record.Line);
+		crate::dev_log!("grove", "[Grove] {}", Record.Line.as_str());
 	}
 }
