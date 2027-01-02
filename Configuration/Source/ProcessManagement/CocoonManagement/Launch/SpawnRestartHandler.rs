@@ -9,7 +9,7 @@
 //!   forwards `Restart_Scheduled` delays to.
 //! - The restart budget, suppression and in-progress guards are owned by
 //!   `Hosted::Platform::Process::Supervisor` under `"cocoon"`. After the
-//!   backoff sleep the worker calls `Supervisor::Begin_Restart("cocoon")`:
+//!   backoff sleep the worker calls `Supervisor::Runtime::Control::Restart::Begin_Restart::Fn("cocoon")`:
 //!   `Suppressed` (a deliberate shutdown/close began while sleeping), `Running`
 //!   (a manual relaunch already owns a child) and `In_Progress` (another
 //!   restart worker is launching) all skip the stale respawn; only `Started`
@@ -17,7 +17,7 @@
 //! - `MUST` run `LaunchAndManageCocoonSideCar::Fn` inside a current-thread
 //!   runtime through `Hosted::Execution::Runtime::Block_On_Owned` because it is
 //!   `!Send`.
-//! - `MUST` call `Supervisor::End_Restart("cocoon", true)` after a successful
+//! - `MUST` call `Supervisor::Runtime::Control::Restart::End_Restart::Fn("cocoon", true)` after a successful
 //!   restart (resetting the budget) and `End_Restart("cocoon", false)` on
 //!   failure (leaving the budget unchanged and clearing the in-progress guard).
 //! - Refuses runtime-build and thread-spawn failures by logging and returning
@@ -77,7 +77,7 @@ pub(crate) async fn Fn(
 				// launching. The supervisor's persistent per-name state
 				// answers all three atomically so a stale backoff cannot
 				// spawn a second Cocoon on the same port.
-				match Hosted::Platform::Process::Supervisor::Begin_Restart(
+				match Hosted::Platform::Process::Supervisor::Runtime::Control::Restart::Begin_Restart::Fn(
 						"cocoon",
 					) {
 						Hosted::Platform::Process::Supervisor::Restart_Begin::Suppressed => {
@@ -128,7 +128,7 @@ pub(crate) async fn Fn(
 							"[CocoonRestart] Cocoon restarted successfully"
 						);
 
-						Hosted::Platform::Process::Supervisor::End_Restart(
+						Hosted::Platform::Process::Supervisor::Runtime::Control::Restart::End_Restart::Fn(
 							"cocoon", true,
 						);
 					},
@@ -140,7 +140,7 @@ pub(crate) async fn Fn(
 							Error
 						);
 
-						Hosted::Platform::Process::Supervisor::End_Restart(
+						Hosted::Platform::Process::Supervisor::Runtime::Control::Restart::End_Restart::Fn(
 							"cocoon", false,
 						);
 					},

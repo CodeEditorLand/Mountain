@@ -424,7 +424,7 @@ pub(crate) async fn Fn(
 
 								"error: [CocoonHealth] Max restarts ({}) \
 								 reached; not restarting",
-								Hosted::Platform::Process::Supervisor::Snapshot(
+								Hosted::Platform::Process::Supervisor::Runtime::Query::Snapshot::Fn(
 									"cocoon",
 								)
 								.map(|Snapshot| Snapshot.Restart_Attempts)
@@ -488,7 +488,7 @@ pub(crate) async fn Fn(
 		.With_Event_Sink(Event_Sink);
 
 	let Handle =
-		match Hosted::Platform::Process::Supervisor::Start(Specification).await
+		match Hosted::Platform::Process::Supervisor::Runtime::Start::Fn(Specification).await
 		{
 			Ok(Handle) => Handle,
 

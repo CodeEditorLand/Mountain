@@ -5,7 +5,7 @@ use crate::Hosted::Platform::Process::Supervisor;
 /// Marks a deliberate shutdown/close so the supervisor records the exit
 /// without scheduling a respawn for Grove.
 pub async fn Fn() {
-	if let Some(snapshot) = Supervisor::Snapshot("grove") {
+	if let Some(snapshot) = Supervisor::Runtime::Query::Snapshot::Fn("grove") {
 		if !snapshot.Suppress_Restart {
 			crate::dev_log!(
 				"grove",

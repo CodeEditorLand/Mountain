@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn()`: delegates to
-//!   `Hosted::Platform::Process::Supervisor::Prepare_Reload_Restart("cocoon")`,
+//!   `Hosted::Platform::Process::Supervisor::Runtime::Control::Restart::Prepare_Reload_Restart::Fn("cocoon")`,
 //!   preparing a user-initiated reload by clearing the shutdown suppression and
 //!   requesting one restart even when the crash-loop budget is exhausted.
 //!
@@ -15,5 +15,5 @@
 /// Prepares a user-initiated reload: clears the shutdown suppression and
 /// requests one restart even when the crash-loop budget is exhausted.
 pub async fn Fn() {
-	Hosted::Platform::Process::Supervisor::Prepare_Reload_Restart("cocoon");
+	Hosted::Platform::Process::Supervisor::Runtime::Control::Restart::Prepare_Reload_Restart::Fn("cocoon");
 }

@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn() -> bool`: returns
-//!   `Hosted::Platform::Process::Supervisor::Is_Running("cocoon")`, which is
+//!   `Hosted::Platform::Process::Supervisor::Runtime::Query::Is_Running::Fn("cocoon")`, which is
 //!   true while the named supervisor has an observable child (`Starting`,
 //!   `Ready` or `Stopping` with a known PID). Shutdown/close/reload call it to
 //!   observe an exit without waiting for the health monitor tick; the
@@ -17,5 +17,5 @@
 /// Returns whether the shared supervisor still has an observable `"cocoon"`
 /// child.
 pub async fn Fn() -> bool {
-	Hosted::Platform::Process::Supervisor::Is_Running("cocoon")
+	Hosted::Platform::Process::Supervisor::Runtime::Query::Is_Running::Fn("cocoon")
 }

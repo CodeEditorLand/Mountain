@@ -238,7 +238,7 @@ pub(crate) async fn Fn(
                             crate::dev_log!(
                                 "grove",
                                 "error: [GroveHealth] Max restarts ({}) reached; not restarting",
-                                crate::Hosted::Platform::Process::Supervisor::Snapshot("grove")
+                                crate::Hosted::Platform::Process::Supervisor::Runtime::Query::Snapshot::Fn("grove")
                                     .map(|Snapshot| Snapshot.Restart_Attempts)
                                     .unwrap_or(0)
                             );
@@ -297,7 +297,7 @@ pub(crate) async fn Fn(
     )
     .With_Event_Sink(Event_Sink);
 
-    let Handle = match crate::Hosted::Platform::Process::Supervisor::Start(Specification).await {
+    let Handle = match crate::Hosted::Platform::Process::Supervisor::Runtime::Start::Fn(Specification).await {
         Ok(Handle) => Handle,
 
         Err(Error) => {

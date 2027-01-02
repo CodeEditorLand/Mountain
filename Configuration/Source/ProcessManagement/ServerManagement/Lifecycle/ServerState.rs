@@ -15,7 +15,7 @@
 #[derive(Default)]
 pub(crate) struct LifecycleServerState {
 	pub(crate) Supervisor:
-		Option<Hosted::Platform::Process::Supervisor::Handle>,
+		Option<Hosted::Platform::Process::Supervisor::Runtime::Handle::Struct>,
 
 	pub(crate) PID: Option<u32>,
 

@@ -7,7 +7,7 @@
 //!   Cocoon respawn while every supervisor stops), `Save_Persistence` (flush
 //!   every queued `Hosted::Persistence` store), `Stop_Process_Supervisor`
 //!   (`StopProcessSupervisor` for `"cocoon"` and
-//!   `Hosted::Platform::Process::Supervisor::Stop_All` for every other named
+//!   `Hosted::Platform::Process::Supervisor::Runtime::Control::Stop_All::Fn` for every other named
 //!   child), `Release_Session_Scope` (`ReleaseSessionScope`), then `Start`,
 //!   which calls `AppHandle::restart()` and exits the process.
 //! - `Readiness` and `Restore` belong to the next boot and are not part of this
@@ -39,7 +39,7 @@ pub async fn Fn(ApplicationHandle: AppHandle) -> Result<Value, String> {
 
 	StopProcessSupervisor::Fn().await;
 
-	let _ = Hosted::Platform::Process::Supervisor::Stop_All().await;
+	let _ = Hosted::Platform::Process::Supervisor::Runtime::Control::Stop_All::Fn().await;
 
 	Lifecycle.Complete(Phase::Stop_Process_Supervisor).map_err(To_Error)?;
 

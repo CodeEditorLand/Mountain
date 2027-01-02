@@ -12,8 +12,9 @@
 //!   (`ReleaseSessionScope::Fn`, the shared `Hosted::SessionScope` owners),
 //!   `Start` (`InitializeCocoon::Fn`, which re-enables restarts and spawns
 //!   through the supervisor), `Readiness`
-//!   (`Hosted::Platform::Process::Supervisor::Handle("cocoon")::Wait_Ready`
-//!   when the child is `Starting`), and `Restore`.
+//!   (`Hosted::Platform::Process::Supervisor::Runtime::Query::Handle::Fn`
+//!   for `"cocoon"` and `Runtime::Handle::Wait_Ready` when the child is
+//!   `Starting`), and `Restore`.
 //! - A start failure fails the `Start` phase and returns the underlying
 //!   `InitializeCocoon` error; a readiness failure fails the `Readiness` phase
 //!   and returns `Error_Common::Enum::Unknown` with the supervisor's last probe
@@ -102,13 +103,13 @@ impl ApplicationRunTime {
 
 /// Waits for the started Cocoon generation to satisfy supervisor readiness.
 async fn Wait_Ready() -> Result<(), String> {
-	match Hosted::Platform::Process::Supervisor::Snapshot("cocoon") {
+	match Hosted::Platform::Process::Supervisor::Runtime::Query::Snapshot::Fn("cocoon") {
 		Some(Snapshot) => {
 			match Snapshot.Phase {
 				Hosted::Platform::Process::Supervisor::Phase::Ready => Ok(()),
 
 				Hosted::Platform::Process::Supervisor::Phase::Starting => {
-					match Hosted::Platform::Process::Supervisor::Handle(
+					match Hosted::Platform::Process::Supervisor::Runtime::Query::Handle::Fn(
 						"cocoon",
 					) {
 						Some(Handle) => {

@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn()`: delegates to
-//!   `Hosted::Platform::Process::Supervisor::Allow_Restart("cocoon")`, which
+//!   `Hosted::Platform::Process::Supervisor::Runtime::Control::Restart::Allow_Restart::Fn("cocoon")`, which
 //!   re-enables automatic restarts after a close whose notification failed:
 //!   resets the restart budget and clears suppression and the one-shot force
 //!   flag.
@@ -15,5 +15,5 @@
 
 /// Re-enables automatic restarts after a close whose notification failed.
 pub async fn Fn() {
-	Hosted::Platform::Process::Supervisor::Allow_Restart("cocoon");
+	Hosted::Platform::Process::Supervisor::Runtime::Control::Restart::Allow_Restart::Fn("cocoon");
 }

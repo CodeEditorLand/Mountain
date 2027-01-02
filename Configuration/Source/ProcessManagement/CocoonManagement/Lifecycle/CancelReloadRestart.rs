@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn()`: delegates to
-//!   `Hosted::Platform::Process::Supervisor::Cancel_Reload_Restart("cocoon")`,
+//!   `Hosted::Platform::Process::Supervisor::Runtime::Control::Restart::Cancel_Reload_Restart::Fn("cocoon")`,
 //!   dropping a reload's one-shot restart request after the notification
 //!   failed.
 //!
@@ -13,5 +13,5 @@
 
 /// Drops a reload's one-shot restart request after the notification failed.
 pub async fn Fn() {
-	Hosted::Platform::Process::Supervisor::Cancel_Reload_Restart("cocoon");
+	Hosted::Platform::Process::Supervisor::Runtime::Control::Restart::Cancel_Reload_Restart::Fn("cocoon");
 }

@@ -10,7 +10,7 @@
 //!   `MainThreadServices::NotifyWillShutdown::Fn` before stopping the runtime,
 //!   and starts graceful shutdown on `RunEvent::ExitRequested`; after the
 //!   runtime and scheduler stop it stops every supervised child in declared
-//!   shutdown order through `Hosted::Platform::Process::Supervisor::Stop_All`
+//!   shutdown order through `Hosted::Platform::Process::Supervisor::Runtime::Control::Stop_All::Fn`
 //!   (Air -> Cocoon -> server), then releases any remaining owned lease through
 //!   `Hosted::Platform::Process::Ownership::Registry::Release_All::Fn` before
 //!   `Shutdown::Exit::Fn`. `RunEvent::Exit` is the non-graceful fallback and
@@ -191,7 +191,7 @@ pub fn Fn(App: tauri::App, Scheduler: Arc<Scheduler>) {
 					// handles (or terminating Unix process groups) reaps Air,
 					// any Cocoon stragglers and the vanilla server before the
 					// process exits.
-					let Stopped = Hosted::Platform::Process::Supervisor::Stop_All().await;
+					let Stopped = Hosted::Platform::Process::Supervisor::Runtime::Control::Stop_All::Fn().await;
 
 					let Released = Hosted::Platform::Process::Ownership::Registry::Release_All::Fn();
 

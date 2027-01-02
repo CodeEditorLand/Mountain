@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn()`: loops every `Contract::HealthCheckIntervalSeconds::Const`, reads
-//!   `Hosted::Platform::Process::Supervisor::Snapshot("grove")` and logs the
+//!   `Hosted::Platform::Process::Supervisor::Runtime::Query::Snapshot::Fn("grove")` and logs the
 //!   healthy PID while the phase is `Ready`; exits when the child is gone
 //!   (`Stopped`, `Failed`, `Idle` or `Backing_Off`) because a respawn starts a
 //!   fresh monitor.
@@ -23,7 +23,7 @@ pub(crate) async fn Fn() {
         .await;
 
 		let Some(Snapshot) =
-			crate::Hosted::Platform::Process::Supervisor::Snapshot("grove")
+			crate::Hosted::Platform::Process::Supervisor::Runtime::Query::Snapshot::Fn("grove")
 		else {
 			return;
 		};
