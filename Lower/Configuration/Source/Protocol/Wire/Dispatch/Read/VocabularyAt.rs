@@ -1,34 +1,70 @@
-//! # Protocol::Wire::Dispatch::Read::VocabularyAt: read the IPC module's string constants.
+//! # Protocol::Wire::Dispatch::Read::VocabularyAt: read the IPC module's string constants from the vocabulary tree
 
-/// Read the `IPC` module's string constants from `Vocabulary.rs`.
+/// Read the `IPC` module's string constants from the `Vocabulary` module tree.
 pub(crate) fn Fn(Path: &Path) -> BBTreeMap<String, String> {
-	let Ok(Source) = std::fs::read_to_string(Path) else {
-		return BBTreeMap::new();
-	};
-
-	let Ok(File) = syn::parse_file(&Source) else {
-		return BBTreeMap::new();
-	};
+	let Root = Path.with_extension("");
 
 	let mut Map = BBTreeMap::new();
 
-	for Item in &File.items {
-		let syn::Item::Mod(Module) = Item else {
-			continue;
-		};
+	Walk(&Root, &Root, &mut Map);
 
-		if Module.ident != "IPC" {
+	Map
+}
+
+/// Collect the `Const` string literal of every IPC leaf below `At`.
+fn Walk(Root: &Path, At: &Path, Map: &mut BBTreeMap<String, String>) {
+	let Ok(Entries) = std::fs::read_dir(At) else {
+		return;
+	};
+
+	for Entry in Entries.flatten() {
+		let Path = Entry.path();
+
+		if Path.is_dir() {
+			Walk(Root, &Path, Map);
+
 			continue;
 		}
 
-		let Some((_, Items)) = &Module.content else {
+		if Path.extension().and_then(|Each| Each.to_str()) != Some("rs") {
+			continue;
+		}
+
+		let Ok(Relative) = Path.strip_prefix(Root) else {
 			continue;
 		};
 
-		for Each in Items {
-			let syn::Item::Const(Constant) = Each else {
+		let Stem = Relative.with_extension("");
+
+		let Segments: Vec<String> = Stem
+			.components()
+			.filter_map(|Each| {
+				Each.as_os_str().to_str().map(str::to_string)
+			})
+			.collect();
+
+		if Segments.len() < 2 || Segments[0] != "IPC" {
+			continue;
+		}
+
+		let Key = Segments[1..].join("::");
+
+		let Ok(Source) = std::fs::read_to_string(&Path) else {
+			continue;
+		};
+
+		let Ok(File) = syn::parse_file(&Source) else {
+			continue;
+		};
+
+		for Item in &File.items {
+			let syn::Item::Const(Constant) = Item else {
 				continue;
 			};
+
+			if Constant.ident != "Const" {
+				continue;
+			}
 
 			let syn::Expr::Lit(Literal) = &*Constant.expr else {
 				continue;
@@ -38,11 +74,9 @@ pub(crate) fn Fn(Path: &Path) -> BBTreeMap<String, String> {
 				continue;
 			};
 
-			Map.insert(Constant.ident.to_string(), Text.value());
+			Map.insert(Key.clone(), Text.value());
 		}
 	}
-
-	Map
 }
 
 use std::path::Path;

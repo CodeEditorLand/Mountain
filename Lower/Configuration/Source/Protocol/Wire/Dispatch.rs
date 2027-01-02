@@ -6,8 +6,9 @@
 //!   `DispatchMatch.rs` through `Track::Syntax::Read`, visits every match and
 //!   every `Compositional::Trigger!`/`Compositional::Lookup!` macro token
 //!   group, keeps the `namespace:name` literal arm patterns, resolves every
-//!   `Store::Foundation::Vocabulary::IPC::<Name>` arm pattern through
-//!   `Substrate/Store/Source/Foundation/Vocabulary.rs`, and returns the set
+//!   `Store::Foundation::Vocabulary::IPC::<Category>::<Name>::Const` arm pattern
+//!   through the `Substrate/Store/Source/Foundation/Vocabulary` module tree, and
+//!   returns the set
 //!   from the table with the most such patterns.
 //! - `MUST` choose the largest table by extracted channel-pattern count; a tie
 //!   keeps the first table in source order. The caller can compare its size
@@ -24,11 +25,11 @@
 //! - Macro rows are read only from `Compositional::Trigger!`/`Lookup!`
 //!   invocations; a dispatch table outside those macros is read only where
 //!   `syn` sees a real `match`.
-//! - Vocabulary constants are resolved by name through the `IPC` module of
-//!   `Vocabulary.rs`; a missing or unparseable vocabulary leaves the constant
-//!   arms unresolved rather than failing the read, and an alias or computed
-//!   wire is ignored, never guessed. A constant that resolves to a wire without
-//!   a `namespace:name` shape is ignored.
+//! - Vocabulary constants are resolved by module path through the `IPC` module
+//!   tree under `Vocabulary/`; a missing or unparseable vocabulary leaves the
+//!   constant arms unresolved rather than failing the read, and an alias or
+//!   computed wire is ignored, never guessed. A constant that resolves to a
+//!   wire without a `namespace:name` shape is ignored.
 //! - Does not validate the chosen match against Common's channel table and does
 //!   not prove which match is the dispatch beyond its size.
 

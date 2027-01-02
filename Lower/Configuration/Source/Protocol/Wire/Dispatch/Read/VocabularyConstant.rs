@@ -1,6 +1,7 @@
 //! # Protocol::Wire::Dispatch::Read::VocabularyConstant: the wire a vocabulary constant resolves to.
 
-/// The wire a `Store::Foundation::Vocabulary::IPC::<Name>` path resolves to.
+/// The wire a `Store::Foundation::Vocabulary::IPC::<Category>::<Name>::Const` path
+/// resolves to.
 pub(crate) fn Fn(
 	Path: &syn::Path,
 
@@ -9,7 +10,7 @@ pub(crate) fn Fn(
 	let Segments: Vec<String> =
 		Path.segments.iter().map(|Each| Each.ident.to_string()).collect();
 
-	if Segments.len() < 5 {
+	if Segments.len() < 6 {
 		return None;
 	}
 
@@ -21,8 +22,14 @@ pub(crate) fn Fn(
 		return None;
 	}
 
+	let Tail = &Segments[4..];
+
+	if Tail.last().map(String::as_str) != Some("Const") {
+		return None;
+	}
+
 	Vocabulary
-		.get(&Segments[4..].join("::"))
+		.get(&Tail[..Tail.len() - 1].join("::"))
 		.filter(|Wire| Wire.contains(':') && !Wire.contains(' '))
 		.cloned()
 }
