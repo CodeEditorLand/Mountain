@@ -318,6 +318,7 @@ Grammar = { workspace = true }
 Hosted = { workspace = true }
 Lexeme = { workspace = true }
 Rail = { workspace = true }
+Spatial = { workspace = true }
 Store = { workspace = true }
 
 Air = { workspace = true, optional = true }

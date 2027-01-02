@@ -780,17 +780,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 			},
 
 			Store::Foundation::Vocabulary::IPC::Storage::Compare_And_Swap::Const => {
-				call!(
-					rt,
-
-					"storage-verbose",
-
-					Store::Foundation::Vocabulary::IPC::Storage::Compare_And_Swap::Const,
-
-					StorageCompareAndSwap,
-
-					Arguments
-				)
+				super::Custom::StorageCompare_And_Swap(RunTime.clone(), Arguments).await
 			},
 
 			Store::Foundation::Vocabulary::IPC::Storage::Optimize::Const => {
@@ -2139,48 +2129,15 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 			},
 
 			"mountain_get_configuration" => {
-				// Return the live effective configuration object: the merged
-				// base, every open folder's workspaceFolder layer in index
-				// order, and the in-memory `Memory` layer (shared read helper).
-				let Config = crate::Environment::Workspace::ConfigurationProvider::Loading::Paths::EffectiveConfigurationForRead::Fn(
-					RunTime.Environment.as_ref(),
-
-					None,
-				)
-				.await
-				.unwrap_or_else(|_| {
-					RunTime
-						.Environment
-						.ApplicationState
-						.Configuration
-						.GetGlobalConfiguration()
-				});
-
-				Ok(Config)
+				super::Custom::mountain_get_configuration(RunTime.clone()).await
 			},
 
 			"mountain_get_services_status" => {
-				let CocoonConnected =
-					Vine::Client::Connection::IsClientConnected::Fn("cocoon-main");
-
-				Ok(json!({
-					"cocoon": { "connected": CocoonConnected },
-					"vine": { "running": true }
-				}))
+				super::Custom::mountain_get_services_status().await
 			},
 
 			"mountain_get_state" => {
-				let FolderCount = RunTime
-					.Environment
-					.ApplicationState
-					.Workspace
-					.GetWorkSpaceFolders()
-					.len();
-
-				Ok(json!({
-					"workspace": { "folderCount": FolderCount },
-					"activeDocument": RunTime.Environment.ApplicationState.Workspace.GetActiveDocumentURI()
-				}))
+				super::Custom::mountain_get_state(RunTime.clone()).await
 			},
 
 			// =====================================================================
@@ -2259,21 +2216,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 			"UserInterface.ShowOpenDialog"
 			| "dialog:showOpenDialog"
 			| "showOpenDialog" => {
-				match NativeShowOpenDialog(ApplicationHandle.clone(), Arguments)
-					.await
-				{
-					Ok(Response) => {
-						let Paths = M!(Response
-							|> Key("filePaths")
-							|> Listed
-							|> Map(|V| V.clone())
-							|> Default);
-
-						Ok(Value::Array(Paths))
-					},
-
-					Err(Error) => Err(Error),
-				}
+				super::Custom::showOpenDialog(ApplicationHandle.clone(), Arguments).await
 			},
 
 			// Wind's `Files/Live.ts` calls `UserInterface.ShowSaveDialog` via
@@ -2283,12 +2226,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 			"UserInterface.ShowSaveDialog"
 			| "dialog:showSaveDialog"
 			| "showSaveDialog" => {
-				UserInterfaceShowSaveDialog(
-					ApplicationHandle.clone(),
-
-					Arguments,
-				)
-				.await
+				super::Custom::showSaveDialog(ApplicationHandle.clone(), Arguments).await
 			},
 
 			// VS Code's `IWindowsMainService.getWindowCount()` equivalent
@@ -2756,28 +2694,14 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 			// `$treeView:checkboxChanged` to Cocoon (which calls
 			// `ExtHostTreeViews.$changeCheckboxState`).
 			"tree:checkboxChanged" | "tree.checkboxChanged" => {
-				crate::IPC::WindServiceHandlers::Editor::TreeView::Change::CheckboxChanged::Fn(
-					ApplicationHandle.clone(),
-
-					RunTime.clone(),
-
-					Arguments,
-				)
-				.await
+				super::Custom::tree_checkboxChanged(ApplicationHandle.clone(), RunTime.clone(), Arguments).await
 			},
 
 			// `tree:hasResolve` asks the ext host whether the tree data provider
 			// implements `resolveTreeItem` (`ExtHostTreeViews.$hasResolve`) and
 			// mirrors the boolean into `ActiveTreeViews[viewId].HasResolve`.
 			"tree:hasResolve" | "tree.hasResolve" => {
-				crate::IPC::WindServiceHandlers::Editor::TreeView::Resolve::HasResolve::Fn(
-					ApplicationHandle.clone(),
-
-					RunTime.clone(),
-
-					Arguments,
-				)
-				.await
+				super::Custom::tree_hasResolve(ApplicationHandle.clone(), RunTime.clone(), Arguments).await
 			},
 
 			// `treeView.reveal(element)` - focus/expand a specific item in the
@@ -2977,8 +2901,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 
 			// SkyBridge event replay - delegated to atomic handler.
 			"sky:replay-events" => {
-				SkyReplayEvents(ApplicationHandle.clone(), RunTime.clone())
-					.await
+				super::Custom::sky_replay_events(ApplicationHandle.clone(), RunTime.clone()).await
 			},
 
 			// `sky:comments:snapshot` - Sky's comment bridge asks for the full
@@ -2988,49 +2911,16 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 			// as Sky's `__CEL_COMMENTS_SEED__`/`cel:comments:seed` seed, built
 			// from `ServiceState.{CommentControllers,CommentThreads,
 			// CommentingRanges}` by `CommentsProvider::CommentsSnapshot::Fn`.
-			"sky:comments:snapshot" => Ok(
-				crate::Environment::CommentsProvider::CommentsSnapshot::Fn(
-					&RunTime.Environment,
-				),
-			),
+			"sky:comments:snapshot" => {
+				super::Custom::sky_comments_snapshot(RunTime.clone()).await
+			},
 
 			// `sky:notebook:closed` - Sky closed a notebook editor. Run the
 			// MainThreadNotebooks close effect so the document, its editors
 			// and its executions are evicted and the ext host receives the
 			// removedDocuments/removedEditors delta.
 			"sky:notebook:closed" => {
-				let Direct = ArgStringOr(&Arguments, 0, "");
-
-				let URIValue = if !Direct.is_empty() {
-					json!(Direct)
-				} else {
-					Arguments
-						.first()
-						.and_then(|Item| Item.get("uri"))
-						.cloned()
-						.unwrap_or(Value::Null)
-				};
-
-				if !URIValue.is_null() {
-					M!(crate::Track::Effect::CreateEffectForRequest::MainThread::Families::MainThreadNotebooks::Kernel::CloseNotebook::Fn(
-						&RunTime,
-
-						json!([{ "uri": URIValue }]),
-					)
-					.await |> Best_Effort(|Error| Hosted::Diagnostic_Log!(
-							Hosted::Diagnostic::Code::MountainNotebookCloseEffectFailed,
-
-							"sky:notebook:closed effect failed: {}",
-
-							Error;
-
-							"error" => Error,
-
-							"method" => "sky:notebook:closed"
-						)));
-				}
-
-				Discard::Ack::Fn(Reason::New("Sky:NotebookClosed"))
+				super::Custom::sky_notebook_closed(RunTime.clone(), Arguments).await
 			},
 
 			// `sky:notebook:provideKernelSourceActions` - Sky asks Mountain to
@@ -3038,36 +2928,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 			// `ExtHostNotebookKernels$provideKernelSourceActions`; returns the
 			// action DTO array and caches it in `Notebooks.KernelSourceActions`.
 			"sky:notebook:provideKernelSourceActions" => {
-				let Handle = ArgStringOr(&Arguments, 0, "");
-
-				let Handle = if Handle.is_empty() {
-					Arguments
-						.first()
-						.and_then(|Item| Item.get("handle"))
-						.and_then(|Handle| {
-							Handle.as_str().map(str::to_string).or_else(
-								|| {
-									Handle
-										.as_u64()
-										.map(|Each| Each.to_string())
-								},
-							)
-						})
-						.unwrap_or_default()
-				} else {
-					Handle
-				};
-
-				if Handle.is_empty() {
-					Ok(json!([]))
-				} else {
-					crate::Track::Effect::CreateEffectForRequest::MainThread::Families::MainThreadNotebooks::Kernel::ProvideKernelSourceActions::Fn(
-						&RunTime,
-
-						&Handle,
-					)
-					.await
-				}
+				super::Custom::sky_notebook_provideKernelSourceActions(RunTime.clone(), Arguments).await
 			},
 
 			// `sky:notebook:provideVariables` - Sky asks Mountain to pull
@@ -3075,63 +2936,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 			// each variable back through `receiveVariable` and the reply
 			// carries the variables received for the request.
 			"sky:notebook:provideVariables" => {
-				let Handle = ArgStringOr(&Arguments, 0, "");
-
-				let RequestID = ArgStringOr(&Arguments, 1, "");
-
-				let NotebookURI = Arguments
-					.get(2)
-					.cloned()
-					.filter(|Value| !Value.is_null())
-					.or_else(|| {
-						Arguments
-							.first()
-							.and_then(|Item| {
-								Item.get("notebookURI").or_else(|| Item.get("notebookUri")).cloned()
-							})
-					})
-					.unwrap_or(Value::Null);
-
-				let ParentID =
-					Arguments.get(3).cloned().unwrap_or(Value::Null);
-
-				let Kind = ArgStringOr(&Arguments, 4, "named");
-
-				let Start = Arguments
-					.get(5)
-					.and_then(Value::as_u64)
-					.unwrap_or(0);
-
-				if Handle.is_empty()
-
-					|| RequestID.is_empty()
-
-					|| NotebookURI.is_null()
-
-				{
-					Ok(json!([]))
-				} else {
-					crate::Track::Effect::CreateEffectForRequest::MainThread::Families::MainThreadNotebooks::Kernel::ProvideVariables::Fn(
-						&RunTime,
-
-						&Handle,
-
-						&RequestID,
-
-						NotebookURI,
-
-						ParentID,
-
-						if Kind.is_empty() {
-							"named"
-						} else {
-							Kind.as_str()
-						},
-
-						Start,
-					)
-					.await
-				}
+				super::Custom::sky_notebook_provideVariables(RunTime.clone(), Arguments).await
 			},
 
 			// `sky:notebook:postRendererMessage` - Sky's notebook renderer
@@ -3139,28 +2944,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 			// `ExtHostNotebookRenderers$postRendererMessage(editorId,
 			// rendererId, message)`.
 			"sky:notebook:postRendererMessage" => {
-				let EditorID = ArgStringOr(&Arguments, 0, "");
-
-				let RendererID = ArgStringOr(&Arguments, 1, "");
-
-				let Message = ArgVal(&Arguments, 2);
-
-				if EditorID.is_empty() && RendererID.is_empty() {
-					Discard::Ack::Fn(Reason::New(
-						"Sky:NotebookPostRendererMessage",
-					))
-				} else {
-					crate::Track::Effect::CreateEffectForRequest::MainThread::Families::MainThreadNotebooks::Kernel::PostRendererMessage::Fn(
-						&RunTime,
-
-						&EditorID,
-
-						&RendererID,
-
-						Message,
-					)
-					.await
-				}
+				super::Custom::sky_notebook_postRendererMessage(RunTime.clone(), Arguments).await
 			},
 
 			// `sky:test:refresh` - Sky's Testing adapter asks Mountain to
@@ -3169,38 +2953,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 			// `test.refreshTests` and emits `sky://test/payload`; a native
 			// (sidecar-less) controller reports an explicit unsupported state.
 			"sky:test:refresh" => {
-				let Direct = ArgStringOr(&Arguments, 0, "");
-
-				let ControllerID = if Direct.is_empty() {
-					Arguments
-						.first()
-						.and_then(|Item| Item.get("controllerID"))
-						.and_then(Value::as_str)
-						.unwrap_or("")
-						.to_string()
-				} else {
-					Direct
-				};
-
-				if ControllerID.is_empty() {
-					Err(
-						"sky:test:refresh requires a controllerID".to_string()
-					)
-				} else {
-					match Common::Testing::QualityTesting::RefreshTestController(
-						&*RunTime.Environment,
-
-						ControllerID,
-					)
-					.await
-					{
-						Ok(_) => Ok(json!(true)),
-
-						Err(Error) => {
-							Err(format!("test refresh failed: {:?}", Error))
-						},
-					}
-				}
+				super::Custom::sky_test_refresh(RunTime.clone(), Arguments).await
 			},
 
 			// `editor.revealRange` - sky-side shortcut to scroll Monaco to a
@@ -3228,67 +2981,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 			// `activeTextEditor.selection` and `onDidChangeTextEditorSelection`
 			// stay live.
 			"sky:editor:selectionChanged" => {
-				let URI = M!(Arguments
-					|> First
-					|> Child("uri")
-					|> Texted
-					|> Default)
-				.to_string();
-
-				let Selections = M!(Arguments
-					|> First
-					|> Child("selections")
-					|> Clone
-					|> Or(Value::Array(Vec::new())));
-
-				dev_log!("model", "[SelectionChanged] uri={}", URI);
-
-				// Store on workspace state
-				match URI.is_empty() {
-					false => {
-						#[cfg(not(feature = "ReactorWorkspaceState"))]
-						RunTime
-							.Environment
-							.ApplicationState
-							.Workspace
-							.SetActiveDocumentURI(Some(URI.clone()));
-
-						#[cfg(feature = "ReactorWorkspaceState")]
-						RunTime
-							.Environment
-							.ApplicationState
-							.Workspace
-							.SetActiveDocumentURI(Some(URI.clone()))
-							.await;
-					},
-
-					true => {},
-				}
-
-				let ViewColumn = M!(Arguments
-					|> First
-					|> Child("viewColumn")
-					|> Numbered
-					|> Or(1));
-
-				// Forward to Cocoon - include viewColumn so extensions
-				// calling `activeTextEditor.viewColumn` see the correct
-				// pane number in split-editor layouts.
-				let Payload = json!({ "uri": URI, "selections": Selections, "viewColumn": ViewColumn });
-
-				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-					Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-						NotifyCocoon!(
-							"cocoon-main".to_string(),
-
-							"window.didChangeTextEditorSelection".to_string(),
-
-							Payload
-						);
-					}).expect("Hosted::Execution spawn requires a Tokio runtime");
-				}).expect("Hosted::Execution spawn requires a Tokio runtime");
-
-				Discard::Ack::Fn(Reason::New("Sky:SelectionForwarded"))
+				super::Custom::sky_editor_selectionChanged(RunTime.clone(), Arguments).await
 			},
 
 			// Sky sends model content changes (debounced) so Cocoon's
@@ -3300,347 +2993,11 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 			// burst does not ship the whole document; full `content` remains
 			// accepted for first flushes and error fallbacks.
 			"sky:model:contentChanged" => {
-				let Payload = ArgVal(&Arguments, 0);
-
-				let URI =
-					M!(Payload |> Key("uri") |> Texted |> Or("") |> Genic);
-
-				match URI.is_empty() {
-					false => {
-						let Version = M!(Payload
-							|> Key("version")
-							|> Signed
-							|> Or(1));
-
-						match ParseModelChangeBatches(&Payload, Version) {
-							Some(Batches) => {
-								let mut AppliedAny = false;
-
-								let mut UpdateBatches = |_:&str,
-
-														 Document:&mut crate::ApplicationState::DTO::Document::DocumentStateDTO::DocumentDocumentStateDTO| {
-									for (BatchVersion, Changes) in &Batches {
-										let ZeroBased =
-											ToZeroBasedModelChanges(Changes);
-
-										match Document.ApplyChanges(
-											*BatchVersion,
-											&ZeroBased,
-
-											true,
-										) {
-											Ok(crate::ApplicationState::DTO::Document::DocumentStateDTO::ApplyOutcome::DocumentStateDTOApplyOutcome::Applied) => {
-												AppliedAny = true;
-											}
-
-											Ok(crate::ApplicationState::DTO::Document::DocumentStateDTO::ApplyOutcome::DocumentStateDTOApplyOutcome::Stale) => {
-												dev_log!(
-													"model",
-
-													"warn: [sky:model:contentChanged] stale batch v{} for {}",
-
-													BatchVersion,
-
-													URI
-												);
-											}
-
-											Err(Error) => {
-												dev_log!(
-													"model",
-
-													"error: [sky:model:contentChanged] delta apply failed for {}: {:?}",
-
-													URI,
-
-													Error
-												);
-											}
-										}
-									}
-
-									if AppliedAny {
-										if Version > Document.Version {
-											Document.Version = Version;
-										}
-
-										Document.IsDirty = true;
-									}
-
-									ContentChangedIsDirty(Some(&*Document))
-								};
-
-								#[cfg(not(feature = "ReactorDocuments"))]
-								let Tracked = RunTime
-									.Environment
-									.ApplicationState
-									.Feature
-									.Documents
-									.OpenDocuments
-									.update(URI.as_str(), |Key:&String, Document| {
-										UpdateBatches(Key.as_str(), Document)
-									});
-
-								#[cfg(feature = "ReactorDocuments")]
-								let Tracked = RunTime
-									.Environment
-									.ApplicationState
-									.Feature
-									.Documents
-									.OpenDocuments
-									.update(URI.as_str(), UpdateBatches)
-									.await;
-
-								let IsDirty = match Tracked {
-									Some(IsDirty) => IsDirty,
-
-									None => {
-										// Mountain does not track this URI,
-										// but Cocoon may; still forward.
-										AppliedAny = true;
-
-										ContentChangedIsDirty(None)
-									},
-								};
-
-								match AppliedAny {
-									true => {
-										let Events:Vec<Value> = Batches
-											.iter()
-											.map(|(BatchVersion, Changes)| {
-												json!([
-													{ "external": URI.clone(), "$mid": 1 },
-
-													ContentDeltaEventData(
-														json!(Changes),
-
-														*BatchVersion,
-														IsDirty
-													)
-												])
-											})
-											.collect();
-
-										Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-											// Send in order: later batches'
-											// ranges assume earlier ones
-											// applied to Cocoon's model.
-											for Event in Events {
-												NotifyCocoon!(
-													"cocoon-main".to_string(),
-
-													"$acceptModelChanged".to_string(),
-
-													Event
-												);
-											}
-										}).expect("Hosted::Execution spawn requires a Tokio runtime");
-									}
-
-									false => {
-										dev_log!(
-											"model",
-
-											"warn: [sky:model:contentChanged] ignored stale delta for {} at version {}",
-
-											URI,
-
-											Version
-										);
-									},
-								}
-							}
-
-							None => {
-								let Content = M!(Payload
-									|> Key("content")
-									|> Texted
-									|> Or("")
-									|> Genic);
-
-								// Update in-memory document state. The dirty flag
-								// Cocoon is told comes from that state, not a
-								// literal.
-								let mut UpdateContent = |_:&str,
-
-														 Document:&mut crate::ApplicationState::DTO::Document::DocumentStateDTO::DocumentDocumentStateDTO| {
-									Document.Version = Version;
-
-									Document.Lines.clear();
-
-									Document.Lines.extend(
-										Content.lines().map(str::to_owned),
-									);
-
-									Document.IsDirty = true;
-
-									ContentChangedIsDirty(Some(&*Document))
-								};
-
-								#[cfg(not(feature = "ReactorDocuments"))]
-								let IsDirty = RunTime
-									.Environment
-									.ApplicationState
-									.Feature
-									.Documents
-									.OpenDocuments
-									.update(URI.as_str(), |Key:&String, Document| {
-										UpdateContent(Key.as_str(), Document)
-									})
-									.unwrap_or_else(|| {
-										ContentChangedIsDirty(None)
-									});
-
-								#[cfg(feature = "ReactorDocuments")]
-								let IsDirty = RunTime
-									.Environment
-									.ApplicationState
-									.Feature
-									.Documents
-									.OpenDocuments
-									.update(URI.as_str(), UpdateContent)
-									.await
-									.unwrap_or_else(|| {
-										ContentChangedIsDirty(None)
-									});
-
-								// Notify Cocoon so onDidChangeTextDocument fires in
-								// extensions.
-								let Payload2 = json!([
-									{ "external": URI.clone(), "$mid": 1 },
-
-									ContentReplacedEventData(
-										&Content,
-
-										Version,
-
-										IsDirty
-									)
-								]);
-
-								Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-									NotifyCocoon!(
-										"cocoon-main".to_string(),
-
-										"$acceptModelChanged".to_string(),
-
-										Payload2
-									);
-								}).expect("Hosted::Execution spawn requires a Tokio runtime");
-							},
-						}
-					},
-
-					true => {},
-				}
-
-				Discard::Ack::Fn(Reason::New("Sky:ModelContentForwarded"))
+				super::Custom::sky_model_contentChanged(RunTime.clone(), Arguments).await
 			},
 
 			"sky:editor:activeChanged" => {
-				use tauri::Emitter;
-
-				let Payload = ArgVal(&Arguments, 0);
-
-				let URI =
-					M!(Payload |> Key("uri") |> Texted |> Or("") |> Genic);
-
-				dev_log!("model", "[ActiveEditorChanged] uri={}", URI);
-
-				match URI.is_empty() {
-					false => {
-						#[cfg(not(feature = "ReactorWorkspaceState"))]
-						RunTime
-							.Environment
-							.ApplicationState
-							.Workspace
-							.SetActiveDocumentURI(Some(URI.clone()));
-
-						#[cfg(feature = "ReactorWorkspaceState")]
-						RunTime
-							.Environment
-							.ApplicationState
-							.Workspace
-							.SetActiveDocumentURI(Some(URI.clone()))
-							.await;
-					},
-
-					true => {},
-				}
-
-				// Canonical renderer event (SkyEvent.EditorActiveChanged)
-				// so Wind's Editor layer tracks the
-				// active editor.
-				// swallow-policy: justified: fire-and-forget renderer emit; transport closed is an expected failure
-				let _ = ApplicationHandle
-					.emit("sky://editor/active-changed", Payload.clone());
-
-				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-					Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-						NotifyCocoon!(
-							"cocoon-main".to_string(),
-
-							"window.didChangeActiveTextEditor".to_string(),
-
-							Payload
-						);
-					}).expect("Hosted::Execution spawn requires a Tokio runtime");
-				}).expect("Hosted::Execution spawn requires a Tokio runtime");
-
-				// Fire onLanguage:<id> activation event for the newly
-				// active editor so extensions that gate on the language
-				// type (e.g. Rust Analyzer, ESLint, Prettier) activate
-				// without needing an explicit `$activateByEvent` call from
-				// the workbench. The languageID is looked up from the
-				// in-memory document registry; unknown URIs are skipped.
-				match URI.is_empty() {
-					false => {
-						match RunTime
-							.Environment
-							.ApplicationState
-							.Feature
-							.Documents
-							.Get(&URI)
-							.map(|Document| Document.LanguageIdentifier.clone())
-
-						{
-							Some(LanguageID) => {
-								match LanguageID.is_empty()
-
-									|| LanguageID == "plaintext"
-								{
-									true => {},
-
-									false => {
-										dev_log!(
-											"extensions",
-
-											"onLanguage:{} activation for \
-											 uri={}",
-											LanguageID,
-
-											URI
-										);
-
-										NotifyCocoon!(
-												"cocoon-main".to_string(),
-
-												"$activateByEvent".to_string(),
-
-												json!({ "activationEvent": format!("onLanguage:{}", LanguageID) })
-											);
-									},
-								}
-							},
-
-							None => {},
-						}
-					},
-
-					true => {},
-				}
-
-				Discard::Ack::Fn(Reason::New("Sky:ActiveEditorForwarded"))
+				super::Custom::sky_editor_activeChanged(ApplicationHandle.clone(), RunTime.clone(), Arguments).await
 			},
 
 			// Sky-detected visible-editors change. Forwarded by
@@ -3654,21 +3011,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 			// diagnostics on close (rust-analyzer, ESLint) leave stale
 			// markers when the user navigates between files.
 			"sky:editor:visibleChanged" => {
-				let Payload = ArgVal(&Arguments, 0);
-
-				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-					Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-						NotifyCocoon!(
-							"cocoon-main".to_string(),
-
-							"$acceptVisibleEditorsChanged".to_string(),
-
-							Payload
-						);
-					}).expect("Hosted::Execution spawn requires a Tokio runtime");
-				}).expect("Hosted::Execution spawn requires a Tokio runtime");
-
-				Discard::Ack::Fn(Reason::New("Sky:VisibleEditorsForwarded"))
+				super::Custom::sky_editor_visibleChanged(Arguments).await
 			},
 
 			// Sky-detected tab-model snapshot. Forwarded whenever any
@@ -3692,34 +3035,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 			// only mirror writer; a tab missing from the snapshot closes with
 			// `TAB_CLOSE`, and one that reappears opens with `TAB_OPEN`.
 			"sky:editor:tabsChanged" => {
-				let Payload = ArgVal(&Arguments, 0);
-
-				let Groups = NormalizeSkyTabGroups(&Payload);
-
-				let State = &RunTime
-					.Environment
-					.ApplicationState
-					.Feature
-					.MainThread
-					.Editors;
-
-				let Notifications = ApplySkyTabSnapshot(State, &Groups);
-
-				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-					Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-						for (Method, Body) in Notifications {
-							NotifyCocoon!(
-								"cocoon-main".to_string(),
-
-								Method,
-
-								Body
-							);
-						}
-					}).expect("Hosted::Execution spawn requires a Tokio runtime");
-				}).expect("Hosted::Execution spawn requires a Tokio runtime");
-
-				Discard::Ack::Fn(Reason::New("Sky:TabsForwarded"))
+				super::Custom::sky_editor_tabsChanged(RunTime.clone(), Arguments).await
 			},
 
 			// Monaco scroll-driven visible-range change. Sky debounces
@@ -3731,21 +3047,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 			// see scroll changes without the workbench-level event
 			// loop.
 			"sky:editor:visibleRangesChanged" => {
-				let Payload = ArgVal(&Arguments, 0);
-
-				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-					Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-						NotifyCocoon!(
-							"cocoon-main".to_string(),
-
-							"$acceptVisibleRangesChanged".to_string(),
-
-							Payload
-						);
-					}).expect("Hosted::Execution spawn requires a Tokio runtime");
-				}).expect("Hosted::Execution spawn requires a Tokio runtime");
-
-				Discard::Ack::Fn(Reason::New("Sky:VisibleRangesForwarded"))
+				super::Custom::sky_editor_visibleRangesChanged(Arguments).await
 			},
 
 			// Monaco config-driven editor-option change (tab size,
@@ -3757,21 +3059,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 			// insert-spaces; the full Monaco change-set is included
 			// so future consumers can read whatever they need.
 			"sky:editor:optionsChanged" => {
-				let Payload = ArgVal(&Arguments, 0);
-
-				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-					Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-						NotifyCocoon!(
-							"cocoon-main".to_string(),
-
-							"$acceptTextEditorOptionsChanged".to_string(),
-
-							Payload
-						);
-					}).expect("Hosted::Execution spawn requires a Tokio runtime");
-				}).expect("Hosted::Execution spawn requires a Tokio runtime");
-
-				Discard::Ack::Fn(Reason::New("Sky:OptionsForwarded"))
+				super::Custom::sky_editor_optionsChanged(Arguments).await
 			},
 
 			// `sky:editor:diffInformationChanged` - Sky detects when the
@@ -3787,22 +3075,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 			// `ExtHostQuickDiff$acceptSourceControlDiffInformation` itself);
 			// Mountain keeps no parallel quick-diff handle registry.
 			"sky:editor:diffInformationChanged" => {
-				let Payload = ArgVal(&Arguments, 0);
-
-				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-					Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-						NotifyCocoon!(
-							"cocoon-main".to_string(),
-
-							"$acceptTextEditorDiffInformationChanged"
-								.to_string(),
-
-							Payload
-						);
-					}).expect("Hosted::Execution spawn requires a Tokio runtime");
-				}).expect("Hosted::Execution spawn requires a Tokio runtime");
-
-				Discard::Ack::Fn(Reason::New("Sky:DiffInformationForwarded"))
+				super::Custom::sky_editor_diffInformationChanged(Arguments).await
 			},
 
 			// `sky:editor:viewColumnChanged` - Sky detects when an editor
@@ -3813,21 +3086,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 			// `$acceptTextEditorViewColumnChanged` so subscribers of
 			// `vscode.window.onDidChangeTextEditorViewColumn` fire.
 			"sky:editor:viewColumnChanged" => {
-				let Payload = ArgVal(&Arguments, 0);
-
-				Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-					Hosted::Execution::Spawn::Owned(Hosted::Execution::Lane::ExecutionLane::Background, async move {
-						NotifyCocoon!(
-							"cocoon-main".to_string(),
-
-							"$acceptTextEditorViewColumnChanged".to_string(),
-
-							Payload
-						);
-					}).expect("Hosted::Execution spawn requires a Tokio runtime");
-				}).expect("Hosted::Execution spawn requires a Tokio runtime");
-
-				Discard::Ack::Fn(Reason::New("Sky:ViewColumnForwarded"))
+				super::Custom::sky_editor_viewColumnChanged(Arguments).await
 			},
 
 			// =====================================================================

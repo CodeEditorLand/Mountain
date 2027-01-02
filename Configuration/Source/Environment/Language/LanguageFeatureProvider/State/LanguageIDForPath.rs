@@ -60,7 +60,7 @@ pub(crate) fn Fn(
 	let Lower = Filename.to_ascii_lowercase();
 
 	let LowerPath =
-		Hosted::Path::Slash::Fn(&Path.to_string_lossy()).to_ascii_lowercase();
+		Spatial::Path::Slash::Fn(&Path.to_string_lossy()).to_ascii_lowercase();
 
 	let mut Selection = Selection::New(&Lower, &LowerPath);
 

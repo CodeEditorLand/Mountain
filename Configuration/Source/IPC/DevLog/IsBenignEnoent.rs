@@ -32,7 +32,7 @@ pub fn Fn(Path: &str) -> bool {
 	let Normalized;
 
 	let Path = if Path.contains('\\') {
-		Normalized = Hosted::Path::Slash::Fn(Path);
+		Normalized = Spatial::Path::Slash::Fn(Path);
 
 		Normalized.as_str()
 	} else {

@@ -32,7 +32,7 @@ pub(super) fn Fn(
 
 		let Name = format!(
 			"{Name_Prefix}{}",
-			Hosted::Path::Slash::Fn(
+			Spatial::Path::Slash::Fn(
 				&Path
 					.strip_prefix(Prefix)
 					.map_err(|Error| {

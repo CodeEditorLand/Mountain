@@ -14,7 +14,7 @@
 pub(crate) fn Fn(Text: &str) -> Option<String> {
 	#[cfg(windows)]
 	{
-		if Hosted::Path::Drive_End::Fn(Text).is_some() {
+		if Spatial::Path::Drive_End::Fn(Text).is_some() {
 			return Some(Hosted::URL::FS_Path::Fn("file", "", Text));
 		}
 	}

@@ -1625,7 +1625,7 @@ fn DebugSourceURI(Source: &Value, SessionID: &str) -> Value {
 		Ok(URL) => json!(URL.as_str()),
 
 		Err(_) => {
-			json!(Hosted::URL::File::Fn(&Hosted::Path::Slash::Fn(Path)))
+			json!(Hosted::URL::File::Fn(&Spatial::Path::Slash::Fn(Path)))
 		},
 	}
 }

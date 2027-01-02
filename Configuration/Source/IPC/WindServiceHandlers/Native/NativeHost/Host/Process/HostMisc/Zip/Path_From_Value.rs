@@ -27,7 +27,7 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostM
 			{
 				let Text = Raw.as_str();
 
-				let Stripped = Hosted::Path::Strip_Drive_Root::Fn(Text);
+				let Stripped = Spatial::Path::Strip_Drive_Root::Fn(Text);
 
 				if Stripped.len() != Text.len() {
 					return Some(PathBuf::from(Stripped));

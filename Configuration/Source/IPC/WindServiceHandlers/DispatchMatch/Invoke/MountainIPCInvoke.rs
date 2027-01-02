@@ -10,9 +10,9 @@
 //! - `DispatchRows::HighFrequencyAck::Fn` acknowledges high-frequency no-op
 //!   commands before Echo submission; `DispatchRows::Fn` owns the
 //!   `Compositional::Trigger!` dispatch rows, including the tier gates and the
-//!   Reactor coverage and `TierIPC` deferral fallbacks. Both `Trigger!` tables
-//!   stay in `DispatchRows` so Maintain single-source dispatch and ARRT
-//!   extractors map every handler module to its exact wire in source order.
+//!   Reactor coverage and `TierIPC` deferral fallbacks. Handler pins and target
+//!   verification come from `Common::IPC::Descriptor::Table`, and the custom arm
+//!   bodies delegate to the typed `Custom::*` exports in `Custom.rs`.
 //! - `NotifyCocoon!(Sidecar, Method, Payload)` submits a non-blocking Cocoon
 //!   notification through the shared `Shared::Utilities::ReactorNotify::Notify`
 //!   owner under `ReactorBestEffort`, else awaits the original
@@ -39,6 +39,8 @@ pub mod NotifyCocoon;
 pub mod Fn;
 
 pub mod DispatchRows;
+
+pub mod Custom;
 
 pub mod Span;
 

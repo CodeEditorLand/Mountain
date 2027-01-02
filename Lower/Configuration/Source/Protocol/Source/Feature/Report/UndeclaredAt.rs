@@ -18,8 +18,8 @@ pub fn Fn(Root: &Path) -> Result<Vec<FeatureContract>, Vec<String>> {
 
 		let Relative = Each
 			.strip_prefix(Root)
-			.map(|One| Hosted::Path::Slash::Fn(&M!(One |> Lossy)))
-			.unwrap_or_else(|_| Hosted::Path::Slash::Fn(&M!(Each |> Lossy)));
+			.map(|One| Spatial::Path::Slash::Fn(&M!(One |> Lossy)))
+			.unwrap_or_else(|_| Spatial::Path::Slash::Fn(&M!(Each |> Lossy)));
 
 		let mut Found =
 			Located { Declared: &Declared, Out: &mut Out, Source: &Relative };

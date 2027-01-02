@@ -30,7 +30,7 @@ pub(super) fn Fn(Source: &Value, SessionID: &str) -> Value {
 	json!(
 		Hosted::URL::Try_From_Path::Fn(std::path::Path::new(Path))
 			.unwrap_or_else(|| {
-				Hosted::URL::File::Fn(&Hosted::Path::Slash::Fn(Path))
+				Hosted::URL::File::Fn(&Spatial::Path::Slash::Fn(Path))
 			})
 	)
 }

@@ -13,7 +13,7 @@ pub(crate) fn Fn(Pattern: &str) -> Option<regex::Regex> {
 	// case-insensitive; on case-sensitive Linux filesystems extensions commonly
 	// still use lowercase patterns, so the flag is safe across all three
 	// targets.
-	if Hosted::Path::Ignore_Case::Const {
+	if Spatial::Path::Ignore_Case::Const {
 		Regex.Text("(?i)");
 	}
 

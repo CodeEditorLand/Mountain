@@ -41,7 +41,7 @@ pub fn Fn(Text: &str) -> std::path::PathBuf {
 
 		if Text.starts_with("//") {
 			return std::path::PathBuf::from(
-				Hosted::Path::Native::Fn(Text).into_owned(),
+				Spatial::Path::Native::Fn(Text).into_owned(),
 			);
 		}
 	}

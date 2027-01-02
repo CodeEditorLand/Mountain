@@ -13,10 +13,10 @@ pub(crate) fn Fn(Candidate: &Url, Folder: &Url) -> bool {
 
 	let Prefix = format!("{}/", Folder.as_str().trim_end_matches('/'));
 
-	if Hosted::Path::Ignore_Case::Const {
-		let CandidateCmp = Hosted::Path::Fold_Case::Fn(Candidate.as_str());
+	if Spatial::Path::Ignore_Case::Const {
+		let CandidateCmp = Spatial::Path::Fold_Case::Fn(Candidate.as_str());
 
-		let PrefixCmp = Hosted::Path::Fold_Case::Fn(&Prefix);
+		let PrefixCmp = Spatial::Path::Fold_Case::Fn(&Prefix);
 
 		CandidateCmp.starts_with(&*PrefixCmp)
 	} else {

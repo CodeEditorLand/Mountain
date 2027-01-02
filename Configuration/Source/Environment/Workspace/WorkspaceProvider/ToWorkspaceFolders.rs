@@ -108,7 +108,7 @@ pub fn Fn(
 /// Returns the index just past a `/X:` Windows drive prefix on a `file` URI
 /// path, when the prefix is the whole path or is followed by `/`.
 fn WindowsDriveEnd(Path: &str) -> Option<usize> {
-	let End = Hosted::Path::Drive_End::Fn(Path)?;
+	let End = Spatial::Path::Drive_End::Fn(Path)?;
 
 	let Bytes = Path.as_bytes();
 
@@ -197,7 +197,7 @@ fn ResolvePath(Base: &Url, Path: &str) -> Url {
 
 /// Resolves a configured `path` for a `file` base URL path.
 fn ResolveFilePath(BasePath: &str, Configured: &str) -> String {
-	let Configured = Hosted::Path::Slash::Fn(Configured);
+	let Configured = Spatial::Path::Slash::Fn(Configured);
 
 	if let Some(DriveEnd) = WindowsDriveEnd(BasePath) {
 		let Drive = &BasePath[1..DriveEnd];
@@ -243,7 +243,7 @@ fn ResolveFilePath(BasePath: &str, Configured: &str) -> String {
 /// Mirrors `extpath.toPosixPath`: converts a Windows path into a POSIX path
 /// and roots drive-letter paths.
 fn ToPosixPath(Path: &str) -> String {
-	let mut Path = Hosted::Path::Slash::Fn(Path);
+	let mut Path = Spatial::Path::Slash::Fn(Path);
 
 	let Bytes = Path.as_bytes();
 
@@ -323,7 +323,7 @@ fn ParseAbsoluteURI(Text: &str) -> Option<Url> {
 
 /// Mirrors `extUriBiasedIgnorePathCase.ignorePathCasing`.
 fn IgnorePathCasing(URI: &Url) -> bool {
-	if URI.scheme() == "file" { Hosted::Path::Ignore_Case::Const } else { true }
+	if URI.scheme() == "file" { Spatial::Path::Ignore_Case::Const } else { true }
 }
 
 /// Mirrors `extUri.getComparisonKey(uri)` for the biased-ignore-path-case

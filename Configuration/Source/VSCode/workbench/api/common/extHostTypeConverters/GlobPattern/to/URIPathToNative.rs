@@ -22,5 +22,5 @@ pub(super) fn Fn(Text: &str) -> String {
 		return Native;
 	}
 
-	Hosted::Path::Native::Fn(Text).into_owned()
+	Spatial::Path::Native::Fn(Text).into_owned()
 }

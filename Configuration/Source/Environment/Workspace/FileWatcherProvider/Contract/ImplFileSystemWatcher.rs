@@ -157,7 +157,7 @@ impl Common::FileSystem::Watcher::ContractWatcher for MountainEnvironment {
 						// normalize Windows `\` separators so the compiled
 						// regex matches on every platform.
 						let PathString =
-							Hosted::Path::Slash::Fn(&path.to_string_lossy());
+							Spatial::Path::Slash::Fn(&path.to_string_lossy());
 
 						if super::super::super::super::FileWatcherIgnore::Fn::Fn(
 							&PathString,

@@ -65,7 +65,7 @@ pub(crate) fn Fn(
 				let Path = Entry.path();
 
 				let Relative = match Path.strip_prefix(Folder) {
-					Ok(R) => Hosted::Path::Slash::Fn(&R.to_string_lossy()),
+					Ok(R) => Spatial::Path::Slash::Fn(&R.to_string_lossy()),
 
 					Err(_) => continue,
 				};

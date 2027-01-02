@@ -27,6 +27,7 @@ path = "Configuration/Source/ObservationMain.rs"
 # --- Workspace crates ---
 Hosted = { workspace = true }
 Lexeme = { workspace = true }
+Spatial = { workspace = true }
 Store = { workspace = true }
 
 # --- External crates ---

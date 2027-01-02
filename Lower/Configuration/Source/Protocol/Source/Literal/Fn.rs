@@ -28,9 +28,9 @@ pub fn Fn(
 		let Source = match Directory {
 			true => {
 				Each.strip_prefix(Root)
-					.map(|One| Hosted::Path::Slash::Fn(&One.to_string_lossy()))
+					.map(|One| Spatial::Path::Slash::Fn(&One.to_string_lossy()))
 					.unwrap_or_else(|_| {
-						Hosted::Path::Slash::Fn(&Each.to_string_lossy())
+						Spatial::Path::Slash::Fn(&Each.to_string_lossy())
 					})
 			},
 

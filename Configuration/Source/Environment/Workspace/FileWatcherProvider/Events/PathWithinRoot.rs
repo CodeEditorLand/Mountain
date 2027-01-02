@@ -11,9 +11,9 @@ pub(crate) fn Fn(Root: &std::path::Path, Path: &std::path::Path) -> bool {
 
 	let PathText = NormalizedPathText(Path);
 
-	let RootCmp = Hosted::Path::Fold_Case::Fn(&RootText);
+	let RootCmp = Spatial::Path::Fold_Case::Fn(&RootText);
 
-	let PathCmp = Hosted::Path::Fold_Case::Fn(&PathText);
+	let PathCmp = Spatial::Path::Fold_Case::Fn(&PathText);
 
 	let RootTrimmed = RootCmp.trim_end_matches('/');
 

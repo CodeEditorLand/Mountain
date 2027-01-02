@@ -3,7 +3,7 @@
 /// Normalizes a path for textual base-root comparison (separators, Windows
 /// extended-length prefixes and UNC spelling).
 pub(crate) fn Fn(Path: &std::path::Path) -> String {
-	let mut Text = Hosted::Path::Slash::Fn(&Path.to_string_lossy());
+	let mut Text = Spatial::Path::Slash::Fn(&Path.to_string_lossy());
 
 	// Windows extended-length prefixes (`\\?\C:\...` / `\\?\UNC\...`) are
 	// normalized away so a canonicalized notify path still compares to the
