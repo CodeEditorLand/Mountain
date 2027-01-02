@@ -83,10 +83,10 @@ fn Fn() {
 		"Asset_Proactor must stay behind the Reactor cfg"
 	);
 
-	let Proactor = fs::read_to_string(
-		Root.join("Composition/Configuration/Source/Tauri/Asset_Proactor.rs"),
-	)
-	.expect("Asset_Proactor.rs");
+	let Proactor = fs::read_to_string(Root.join(
+		"Composition/Configuration/Source/Tauri/Asset_Proactor/Test/MaterializeMatchesSynchronousTreeAndSecondRunSkipsEverything.rs",
+	))
+	.expect("Asset_Proactor async test leaf");
 
 	assert!(
 		Proactor.contains("#[tokio::test]"),
@@ -100,7 +100,7 @@ fn Fn() {
 
 	assert!(
 		Materialize.contains("#[cfg(feature = \"Reactor\")]")
-			&& Materialize.contains("Asset_Proactor::Requested()"),
+			&& Materialize.contains("Asset_Proactor::Entry::Requested::Fn()"),
 		"the synchronous materializer routes through the proactor only under the Reactor cfg and the env gate"
 	);
 }

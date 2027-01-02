@@ -126,7 +126,7 @@ test("saved settings derive changed keys from JSONC before and after text", () =
 
 test("Mountain captures and reloads saved user settings", () => {
 	const RouterSource = Read(
-		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke.rs",
+		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke/DispatchRows.rs",
 	);
 
 	assert.match(

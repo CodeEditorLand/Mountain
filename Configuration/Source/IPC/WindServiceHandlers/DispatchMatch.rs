@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Invoke::MountainIPCInvoke::Fn(ApplicationHandle, command, Arguments,
+//! - `Invoke::MountainIPCInvoke::Fn::Fn(ApplicationHandle, command, Arguments,
 //!   CorrelationID) -> Result<Value, String>`: routes a Wind IPC `method`
 //!   string to its subsystem handler, with tier gates forwarding families to
 //!   Cocoon and fast paths for high-frequency event acks.
@@ -77,7 +77,7 @@
 //! - Cocoon failures during deferred forwarding answer `null` rather than an
 //!   error.
 //!
-//! Cohesive mechanism: `Invoke::MountainIPCInvoke::Fn` is one dispatch
+//! Cohesive mechanism: `Invoke::MountainIPCInvoke::Fn::Fn` is one dispatch
 //! mechanism sharing the routing table and scheduler with
 //! `Invoke::ForwardToCocoon`'s `forward_to_cocoon!` macro (imported with
 //! `#[macro_use]`), the tier consts,
@@ -85,8 +85,10 @@
 //! `Tier::Routing::RouteTiers::Const`, `Tier::Routing::ResolveRouteTier::Fn`,
 //! `Tier::Routing::FamilyRoutesToNode::Fn`, the Sky model-change parsers, the
 //! Sky tab mirror helpers, `Invoke::LoggerMessage::Fn` and
-//! `Invoke::RegisterWindIPCHandlers::Fn`. The `call!` macro is defined inside
-//! `Invoke::MountainIPCInvoke::Fn` and expands against the function's local
+//! `Invoke::RegisterWindIPCHandlers::Fn`.
+//! `Invoke::MountainIPCInvoke::DispatchRows` holds the high-frequency
+//! acknowledgement and the wire dispatch `Trigger!` rows; its `call!` macro is
+//! defined inside `DispatchRows::Fn` and expands against that function's local
 //! imports.
 //! Test harness: `Test` proves `Model::ContentChangedIsDirty::Fn` reports
 //! stored dirty state and delta parsing converts 1-based ranges to 0-based;

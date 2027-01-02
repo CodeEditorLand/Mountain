@@ -2454,7 +2454,7 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 
 		result_layout: "string: \"x64\" | \"arm64\" | \"ia32\"",
 
-		target: "IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Fn",
+		target: "IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Fn::Fn",
 
 		capability: "process.getArch",
 
@@ -2469,7 +2469,7 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 
 		result_layout: "single-entry os.cpus() array [{ model, speed, times: { user, nice, sys, idle, irq } }]",
 
-		target: "IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Fn",
+		target: "IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Fn::Fn",
 
 		capability: "process.getCpuInfo",
 
@@ -2484,7 +2484,7 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 
 		result_layout: "string (current executable path, empty when unavailable)",
 
-		target: "IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Fn",
+		target: "IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Fn::Fn",
 
 		capability: "process.getExecPath",
 
@@ -2499,7 +2499,7 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 
 		result_layout: "{ workingSetSize, peakWorkingSetSize, privateBytes, sharedBytes } in kilobytes",
 
-		target: "IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Fn",
+		target: "IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Fn::Fn",
 
 		capability: "process.getMemoryInfo",
 
@@ -2514,7 +2514,7 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 
 		result_layout: "number (current process id)",
 
-		target: "IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Fn",
+		target: "IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Fn::Fn",
 
 		capability: "process.getPid",
 
@@ -2529,7 +2529,7 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 
 		result_layout: "string: \"win32\" | \"darwin\" | \"linux\"",
 
-		target: "IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Fn",
+		target: "IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Fn::Fn",
 
 		capability: "process.getPlatform",
 
@@ -2610,7 +2610,7 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 
 		result_layout: "JSON array of registered SCM providers",
 
-		target: "IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Fn",
+		target: "IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Fn::Fn",
 
 		capability: "scm.getSourceControls",
 
@@ -2633,7 +2633,7 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 
 		result_layout: "null",
 
-		target: "IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Fn",
+		target: "IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Fn::Fn",
 
 		capability: "scm.setActiveProvider",
 
@@ -3269,7 +3269,7 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 
 		result_layout: "number (always 1)",
 
-		target: "IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Fn",
+		target: "IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Fn::Fn",
 
 		capability: "window.getActiveWindowCount",
 
@@ -3292,7 +3292,7 @@ pub const ROWS: &[Row::CommandDescriptorRow] = &[
 
 		result_layout: "null",
 
-		target: "IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Fn",
+		target: "IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Fn::Fn",
 
 		capability: "window.setTitle",
 

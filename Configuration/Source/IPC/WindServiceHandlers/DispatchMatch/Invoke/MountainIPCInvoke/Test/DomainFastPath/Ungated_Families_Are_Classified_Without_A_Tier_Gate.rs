@@ -1,0 +1,41 @@
+#[test]
+pub fn Fn() {
+	for UngatedWire in [
+		"configuration:get",
+		"environment:get",
+		"workbench:getConfiguration",
+		"workspaces:getRecentlyOpened",
+		"workspaces:enterWorkspace",
+		"workspaces:createUntitledWorkspace",
+		"workspaces:deleteUntitledWorkspace",
+		"workspaces:addRecentlyOpened",
+		"workspaces:removeRecentlyOpened",
+		"workspaces:clearRecentlyOpened",
+		"commands:getAll",
+		"commands:getCommands",
+		"process:getPlatform",
+		"workingCopy:isDirty",
+		"themes:getActive",
+		"window:getActiveWindowCount",
+		"keybinding:add",
+		"keybinding:resolve",
+		"decorations:set",
+		"decorations:clear",
+		"decorations:getMany",
+		"notification:show",
+		"progress:begin",
+		"scm:getSourceControls",
+		"scm:setActiveProvider",
+	] {
+		assert_eq!(
+			FamilyTierOf::Fn(UngatedWire),
+			Some(FamilyTier::Enum::Ungated),
+			"{UngatedWire} has no tier gate on the Echo path"
+		);
+	}
+}
+
+use super::super::super::DomainFastPath::{
+	FamilyTier,
+	FamilyTierOf,
+};

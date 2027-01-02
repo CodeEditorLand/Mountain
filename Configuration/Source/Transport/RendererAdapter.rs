@@ -19,7 +19,7 @@
 //! - `Operations::DispatchRendererMethod::Fn(Transport, Method, Params,
 //!   CorrelationID) -> Result<Value, String>`: the one renderer dispatch path.
 //!   Array params pass through, other values wrap in a one-element array, and
-//!   the call is executed by `DispatchMatch::Invoke::MountainIPCInvoke::Fn` on
+//!   the call is executed by `DispatchMatch::Invoke::MountainIPCInvoke::Fn::Fn` on
 //!   the transport's handle.
 //! - `Operations::Emit::Fn(Channel, Payload)`: the transport-only emit port; it
 //!   routes through the installed transport and refuses when none is installed.

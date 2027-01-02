@@ -59,7 +59,7 @@ pub fn Fn<R: Runtime>(
 		None => {},
 	}
 
-	match TryNvm::Fn() {
+	match TryNvm::Fn::Fn() {
 		Some(Found) => {
 			return Found;
 		},

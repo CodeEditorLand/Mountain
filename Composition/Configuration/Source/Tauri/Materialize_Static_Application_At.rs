@@ -27,7 +27,8 @@
 /// When this build has the `Reactor` Cargo feature (forwarded by
 /// `Element/Mountain`'s `ReactorBackend` umbrella in -reactor profiles) and
 /// `LAND_REACTOR_ASSETS` is truthy, the same plan/copy/embed stages run through
-/// `Asset_Proactor::Materialize_Sync` (a current-thread proactor session).
+/// `Asset_Proactor::Entry::Materialize_Sync::Fn` (a current-thread proactor
+/// session).
 /// Inside an existing Tokio runtime, or when the runtime cannot be built, the
 /// synchronous loop below runs instead. With the feature or the env gate off
 /// (the base-profile build-script default) the synchronous loop runs unchanged.
@@ -39,8 +40,9 @@ pub(crate) fn Fn(
 ) -> Result<(), Box<dyn std::error::Error>> {
 	#[cfg(feature = "Reactor")]
 	{
-		if super::Asset_Proactor::Requested() {
-			if let Some(Outcome) = super::Asset_Proactor::Materialize_Sync(Base)
+		if super::Asset_Proactor::Entry::Requested::Fn() {
+			if let Some(Outcome) =
+				super::Asset_Proactor::Entry::Materialize_Sync::Fn(Base)
 			{
 				return Outcome;
 			}

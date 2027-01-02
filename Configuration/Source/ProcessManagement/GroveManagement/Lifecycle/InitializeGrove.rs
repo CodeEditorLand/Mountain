@@ -5,7 +5,7 @@
 //! - `Fn(<ApplicationHandle>, <Environment>) -> Result<(),
 //!   Error_Common::Enum>`: skips spawning on `Spawn=0|false` or a gated-off
 //!   build, otherwise launches the sidecar through
-//!   `Launch::LaunchAndManageGroveSideCar::Fn`.
+//!   `Launch::LaunchAndManageGroveSideCar::Fn::Fn`.
 //!
 //! ## Limits
 //!
@@ -16,7 +16,7 @@
 ///
 /// Skips with `Ok(())` when `Spawn` is `0` or `false`, and when the
 /// `ExtensionHostGrove` feature is off; otherwise delegates to
-/// `LaunchAndManageGroveSideCar::Fn`. Grove hosts native/Rust/WASM extensions.
+/// `LaunchAndManageGroveSideCar::Fn::Fn`. Grove hosts native/Rust/WASM extensions.
 ///
 /// # Errors
 ///
@@ -56,7 +56,7 @@ pub async fn Fn(
 		// session must not leak into the new host.
 		super::AllowRestart::Fn().await;
 
-		super::super::Launch::LaunchAndManageGroveSideCar::Fn(
+		super::super::Launch::LaunchAndManageGroveSideCar::Fn::Fn(
 			ApplicationHandle.clone(),
 			Environment.clone(),
 		)

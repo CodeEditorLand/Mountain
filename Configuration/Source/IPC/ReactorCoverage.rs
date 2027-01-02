@@ -41,7 +41,7 @@
 //!
 //! - Only the Wind IPC `Fallback` block is hooked; RPC generic request and
 //!   notification dispatchers keep their existing `Passthrough` behavior.
-//! - The alias target is never re-dispatched through `MountainIPCInvoke::Fn`;
+//! - The alias target is never re-dispatched through `MountainIPCInvoke::Fn::Fn`;
 //!   only ext-host-owned targets are delegated, other aliases return a
 //!   structured error.
 //! - Generic proxying is not implemented: no rule selects `Decision::Generic`
