@@ -7,17 +7,20 @@
 //!   a doc build or a Tauri dev run.
 //! - `Build/Scripts.rs` (`Scripts::Fn() -> Result<(), Box<dyn Error>>`):
 //!   compiles every `.ts`/`.cts` under `Configuration/Source` with the OXC
-//!   pipeline into `OUT_DIR/<relative>.js`, watching each source, so the crate
-//!   can `include_str!` the emitted JavaScript through `Script!`. The extension
-//!   map and parse are the shared `Syntactic::TypeScript::SourceType::Fn::Fn` /
+//!   pipeline into `OUT_DIR/<relative>.js`, watching the `Configuration/Source`
+//!   root directory, so the crate can `include_str!` the emitted JavaScript
+//!   through `Script!`. The extension map and parse are the shared
+//!   `Syntactic::TypeScript::SourceType::Fn::Fn` /
 //!   `Syntactic::TypeScript::Parse::Fn::Fn` boundary (`.cts` stays TypeScript
 //!   CommonJS so a fragment keeps top-level `return`).
 //! - `Build/Discover.rs` (`Discover::Fn(<Root>)` / `Discover::Watch(&Tree)`):
 //!   the one walk of the `Configuration/Source` script tree. Both transpile
-//!   lanes read it, and it emits `cargo:rerun-if-changed` for every walked
-//!   directory as well as every `.ts`/`.cts` file, so a newly added or removed
-//!   script reruns this build script instead of leaving a stale or missing
-//!   `OUT_DIR` module.
+//!   lanes read it, and it emits ONE `cargo:rerun-if-changed` for that root
+//!   directory. Cargo treats a watched directory as a recursive watch, so a
+//!   newly added, removed or modified `.ts`/`.cts` anywhere under the root
+//!   reruns this build script instead of leaving a stale or missing `OUT_DIR`
+//!   module; per-subdirectory and per-file triggers are redundant, so none are
+//!   emitted.
 //! - `Build/Walk.rs` (`Walk::Fn(<Source>, <Target>)`): the default lane; takes
 //!   the shared discovery and compiles each `.ts`/`.cts` through
 //!   `Build/Transpile.rs` (`Transpile::Fn(<File>)`), writing the JavaScript
@@ -30,12 +33,16 @@
 //!   skip-unchanged, bounded parallel transpile, atomic write-if-changed, and
 //!   removal of outputs whose source is gone. `LAND_BUILD_TRACE=1` prints one
 //!   timing line to stderr. The default feature-off path is still `Walk::Fn`.
-//! - Watches the Source module-tree directories and surface tables read by
-//!   `Grammar::ModuleTree!` (`Configuration/Source/VSCodeAPI`,
-//!   `Configuration/Source/ExtHostRPC`, `Configuration/Source/VSCode`,
-//!   `Configuration/Generated/Surface/Surfaces.rs`), because a proc macro's
-//!   directory reads are invisible to Cargo. Only existing paths are watched:
-//!   Cargo treats a watched missing path as stale on every build.
+//! - Watches the minimal deduped input roots: the `Configuration/Source` root
+//!   emitted once by `Discover::Watch` (covers the script tree and the
+//!   `VSCodeAPI`, `ExtHostRPC` and `VSCode` module trees read by
+//!   `Grammar::ModuleTree!`, because a proc macro's directory reads are
+//!   invisible to Cargo), the shared Bundle `ResourceTable` directory and
+//!   `tauri.conf.json`. The generated `Configuration/Generated/Surface` tree is
+//!   watched by `MountainComposition`'s pipeline when its feature is enabled.
+//!   Only existing paths are watched: Cargo treats a watched missing path as
+//!   stale on every build, and emitting any `rerun-if-changed` disables Cargo's
+//!   default whole-package watch, so every required root is listed explicitly.
 //! - `MUST` keep only the Tauri build hook here; generation and Tauri config
 //!   composition live in `MountainComposition` (mechanism: one call).
 //! - `MUST` emit `cargo:rerun-if-changed=tauri.conf.json` when the file exists,
@@ -215,17 +222,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
 	Scripts::Fn()?;
 
-	// `Grammar::ModuleTree!` derives the VSCodeAPI, ExtHostRPC and VSCode
-	// module trees from these directories and tables at compile time. Cargo
-	// does not track a proc macro's directory reads, so watch the trees and
-	// data tables for added or removed files.
-	for Each in [
-		"Configuration/Source/VSCodeAPI",
-		"Configuration/Source/ExtHostRPC",
-		"Configuration/Source/VSCode",
-	] {
-		Watch_If_Exists(&Root.join(Each));
-	}
+	// `Scripts::Fn()` emits the one `cargo:rerun-if-changed` for the
+	// `Configuration/Source` root through `Discover::Watch`. That recursive
+	// directory watch covers the script tree and the `VSCodeAPI`, `ExtHostRPC`
+	// and `VSCode` module directories read by `Grammar::ModuleTree!`; Cargo
+	// does not track a proc macro's directory reads, and per-tree or per-file
+	// triggers are redundant. The generated `Configuration/Generated/Surface`
+	// tree is watched by `MountainComposition`'s pipeline.
 
 	MountainComposition::Fn(Root, IsDev)
 		.map_err(|Each| -> Box<dyn std::error::Error> { Each.into() })?;

@@ -28,12 +28,14 @@ fn Fn() {
 	);
 
 	Contains_All(
-		&Read("../Sky/Source/Function/Sky/Bridge/InstallEditorAndOutput.ts"),
-		"InstallEditorAndOutput.ts",
+		&Read_Tree(
+			"../Sky/Source/Function/Sky/Bridge/InstallEditorAndOutput.ts",
+		),
+		"InstallEditorAndOutput",
 		&[
 			"ExtractSaveURIArg",
 			"ResolveSaveResource",
-			"Services?.TextFileService ??",
+			"ReadCelService<any>(CelServiceKey.TextFileService, Services) ??",
 			"TextFileService.save(Resource, {",
 			"TextFileService.saveAs(Resource)",
 		],
@@ -49,17 +51,19 @@ fn Fn() {
 	);
 
 	Contains_All(
-		&Read("../Sky/Source/Function/Sky/Bridge/InstallEditorOperations.ts"),
-		"InstallEditorOperations.ts",
+		&Read_Tree(
+			"../Sky/Source/Function/Sky/Bridge/InstallEditorOperations.ts",
+		),
+		"InstallEditorOperations",
 		&[
-			"await Register(\"sky://editor/tab-close\"",
-			"await Register(\"sky://editor/tab-group-close\"",
+			"await Register(SkyEvent.EditorTabClose,",
+			"await Register(SkyEvent.EditorTabGroupClose,",
 			"ResolveEditorGroups",
 			"closeEditors(Editors, Options)",
 			"closeAllEditors()",
 			"EditorGroups.removeGroup(Group)",
 			"const TabInputKind = {",
-			"const DescribeTabInput =",
+			"ReadInputTypeID(Editor)",
 			"input: DescribeTabInput(E, URI)",
 			"kind: TabInputKind.TextMerge",
 			"kind: TabInputKind.NotebookInput",
@@ -188,8 +192,10 @@ fn Fn() {
 	);
 
 	Contains_All(
-		&Read("../Sky/Source/Function/Sky/Bridge/InstallNotebooks.ts"),
-		"InstallNotebooks.ts",
+		&Read_Tree(
+			"../Sky/Source/Function/Sky/Bridge/InstallNotebooks.ts",
+		),
+		"InstallNotebooks",
 		&[
 			"IsNativeExtensionHostRPC()",
 			"NativeExtensionHostOwnsNotebooks",

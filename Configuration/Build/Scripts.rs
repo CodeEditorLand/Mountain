@@ -25,7 +25,7 @@
 /// bounded parallel transpile, atomic write-if-changed); without it the
 /// default `Walk` lane runs. Both
 /// lanes take the one script tree from `Build::Discover`, which also emits the
-/// directory and file `cargo:rerun-if-changed` triggers.
+/// single root-directory `cargo:rerun-if-changed` trigger.
 pub(super) fn Fn() -> Result<(), Box<dyn std::error::Error>> {
 	let Source = Path::new(env!("CARGO_MANIFEST_DIR"))
 		.join("Configuration")

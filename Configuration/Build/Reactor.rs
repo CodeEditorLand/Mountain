@@ -14,9 +14,10 @@
 //!   recorded output digest) are skipped. Stale units run on a bounded worker
 //!   lane (`available_parallelism` clamped to `1..=16`), and their outputs are
 //!   written atomically only when the bytes differ.
-//! - `MUST` emit `cargo:rerun-if-changed` for every walked directory and every
-//!   discovered source, sorted by relative path, whether fresh or stale
-//!   (mechanism: `Discover::Watch`).
+//! - `MUST` emit one `cargo:rerun-if-changed` for the script-tree root
+//!   directory whether units are fresh or stale (mechanism: `Discover::Watch`);
+//!   Cargo's recursive directory watch covers added, removed and modified
+//!   `.ts`/`.cts` sources anywhere under the root.
 //! - `MUST` remove outputs tracked by the previous manifest whose source is
 //!   gone, and drop them from the new manifest.
 //! - `MUST` leave outputs and the manifest untouched when any unit fails.

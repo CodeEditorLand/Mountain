@@ -4,16 +4,17 @@
 //!
 //! - `Fn(Source, Target) -> Result<(), Box<dyn Error>>`: take the one script
 //!   tree from `Build::Discover` (sorted by relative path), emit
-//!   `cargo:rerun-if-changed` for every walked directory and script, and
-//!   transpile each `.ts`/`.cts` into `Target/<relative>.js`.
+//!   the single root-directory `cargo:rerun-if-changed` trigger, and transpile
+//!   each `.ts`/`.cts` into `Target/<relative>.js`.
 //! - `MUST` share discovery and watch emission with the `ReactorBuild` lane
 //!   (mechanism: `Build::Discover::{Fn,Watch}`); neither lane keeps its own
 //!   walk or its own watch list.
-//! - `MUST NOT` watch only files: a new or removed script must rerun the build
-//!   script (mechanism: `Discover::Watch` includes every visited directory).
+//! - `MUST` watch the root directory rather than individual files: Cargo's
+//!   recursive directory watch sees added and removed scripts that per-file
+//!   triggers would miss (mechanism: `Discover::Watch` emits the root).
 
-/// Compile every discovered `.ts`/`.cts` into `Target`, watching directories
-/// and files.
+/// Compile every discovered `.ts`/`.cts` into `Target`, watching the root
+/// directory.
 pub(super) fn Fn(
 	Source: &Path,
 
