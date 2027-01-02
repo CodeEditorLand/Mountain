@@ -27,25 +27,6 @@
 //! - Events are delivered synchronously on the mutating thread; a slow callback
 //!   delays the writer.
 
-use std::sync::{
-	Arc,
-	atomic::{AtomicU64, Ordering},
-};
-
-use parking_lot::{Mutex, RwLock};
-use serde_json::Value;
-use bbtree::unsync::BBTreeMap;
-
-use super::{
-	Event::MementoChangeEventRow as Event,
-	FlushHook,
-	Kind::MementoChangeKindEnum as Kind,
-	Scope::MementoChangeScopeEnum as Scope,
-	Subscription::MementoChangeSubscription as Subscription,
-	Target::Enum as Target,
-	TargetKey,
-};
-
 /// Callback stored for a value-change subscription.
 pub type ValueCallback = Arc<dyn Fn(&Event) + Send + Sync>;
 
@@ -566,3 +547,22 @@ fn ParseTargetMarkers(Marker: &Value) -> BBTreeMap<String, Target> {
 
 	Targets
 }
+
+use std::sync::{
+	Arc,
+	atomic::{AtomicU64, Ordering},
+};
+
+use parking_lot::{Mutex, RwLock};
+use serde_json::Value;
+use bbtree::unsync::BBTreeMap;
+
+use super::{
+	Event::MementoChangeEventRow as Event,
+	FlushHook,
+	Kind::MementoChangeKindEnum as Kind,
+	Scope::MementoChangeScopeEnum as Scope,
+	Subscription::MementoChangeSubscription as Subscription,
+	Target::Enum as Target,
+	TargetKey,
+};

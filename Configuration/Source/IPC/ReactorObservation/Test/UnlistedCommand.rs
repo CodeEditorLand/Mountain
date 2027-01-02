@@ -10,11 +10,6 @@
 //!
 //! - Uses a unique synthetic surface name so parallel tests cannot collide.
 
-use Reactor::Routing::Fidelity::Fidelity;
-
-use super::Serial;
-use crate::IPC::ReactorObservation::{Record, Snapshot};
-
 #[test]
 fn Fn() {
 	let _Guard = Serial();
@@ -41,3 +36,8 @@ fn Fn() {
 
 	assert_eq!(Stats.best_fidelity, Fidelity::Unverified);
 }
+
+use Reactor::Routing::Fidelity::Fidelity;
+
+use super::Serial;
+use crate::IPC::ReactorObservation::{Record, Snapshot};

@@ -18,8 +18,6 @@
 //!   descriptors and their compiled provenance; `Catalog` owns ordering and
 //!   lookup.
 
-use Reactor::Routing::Candidate::Candidate;
-
 /// One merged endpoint row of the parity catalog.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Entry {
@@ -47,3 +45,5 @@ impl Entry {
 		self.candidates.iter().all(|Candidate| Candidate.route.is_unavailable())
 	}
 }
+
+use Reactor::Routing::Candidate::Candidate;

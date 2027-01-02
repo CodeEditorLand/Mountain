@@ -39,10 +39,10 @@ pub(super) fn Write_If_Changed(
 	}
 }
 
+/// Distinguishes sibling temporary files written by one build-script process.
+static NEXT: AtomicU64 = AtomicU64::new(0);
+
 use std::{
 	path::Path,
 	sync::atomic::{AtomicU64, Ordering},
 };
-
-/// Distinguishes sibling temporary files written by one build-script process.
-static NEXT: AtomicU64 = AtomicU64::new(0);

@@ -18,8 +18,6 @@
 //!   merged entry for a case endpoint.
 //! - The stream allocates one vector sized by the live table lengths.
 
-use super::{Case::Case, Source::Source};
-
 /// Build every generated case from the compiled fact tables.
 pub fn Fn() -> Vec<Case> {
 	let mut Cases = Vec::new();
@@ -62,3 +60,5 @@ pub fn Fn() -> Vec<Case> {
 
 /// Owned iterator over every generated case.
 pub fn Iter() -> std::vec::IntoIter<Case> { Fn().into_iter() }
+
+use super::{Case::Case, Source::Source};

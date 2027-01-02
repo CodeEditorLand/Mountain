@@ -32,10 +32,10 @@ pub mod Generated;
 /// services.
 pub mod Service;
 
-pub use Cocoon::*;
-pub use Generated::*;
-pub use Service::*;
-
 /// Opt-in inbound ext-host RPC/notification safety and proactor routing.
 #[cfg(feature = "ReactorRPC")]
 pub mod ReactorRPC;
+
+pub use Cocoon::*;
+pub use Generated::*;
+pub use Service::*;

@@ -28,18 +28,6 @@
 //! - Observations are in-process and non-durable; health is caller-driven and
 //!   never retries a failed operation.
 
-use std::sync::OnceLock;
-
-use Reactor::Coverage::Decision::Decision;
-use Reactor::Routing::Fidelity::Fidelity;
-use Reactor::Routing::Observation::Observation;
-use Reactor::Routing::ObservationReport::ObservationReport;
-use Reactor::Routing::ResultKind::ResultKind;
-use Reactor::Routing::Route::Route;
-use Reactor::Routing::Router::Router;
-
-use super::Catalog::Catalog;
-
 /// Failure threshold before a coverage implementation is considered open.
 const FAILURE_THRESHOLD: u32 = 3;
 
@@ -176,3 +164,15 @@ pub fn Reset(Decision: Decision) {
 
 /// Snapshot the bounded observation report.
 pub fn Snapshot() -> ObservationReport { Shared().report() }
+
+use std::sync::OnceLock;
+
+use Reactor::Coverage::Decision::Decision;
+use Reactor::Routing::Fidelity::Fidelity;
+use Reactor::Routing::Observation::Observation;
+use Reactor::Routing::ObservationReport::ObservationReport;
+use Reactor::Routing::ResultKind::ResultKind;
+use Reactor::Routing::Route::Route;
+use Reactor::Routing::Router::Router;
+
+use super::Catalog::Catalog;

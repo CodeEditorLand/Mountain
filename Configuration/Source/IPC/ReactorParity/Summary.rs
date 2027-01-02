@@ -17,11 +17,6 @@
 //! - The summary is a snapshot of declared routes and availability, not of
 //!   runtime observations.
 
-use Reactor::Routing::PlanReport::PlanReport;
-use Reactor::Routing::Policy::Policy;
-
-use super::{Catalog::Catalog, Source::Source};
-
 /// Count of catalog endpoints contributed by one fact table.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SourceCount {
@@ -104,3 +99,8 @@ impl Summary {
 			.map_or(0, |Each| Each.count)
 	}
 }
+
+use Reactor::Routing::PlanReport::PlanReport;
+use Reactor::Routing::Policy::Policy;
+
+use super::{Catalog::Catalog, Source::Source};

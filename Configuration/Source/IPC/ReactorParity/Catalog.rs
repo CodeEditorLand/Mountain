@@ -55,21 +55,6 @@
 //!   counts are zero.
 //! - Declared fidelity is not behavioural proof; see the module limits.
 
-use std::sync::OnceLock;
-
-use Reactor::Capability::CapabilitySet::CapabilitySet;
-use Reactor::Routing::Candidate::Candidate;
-use Reactor::Routing::Contract::Contract;
-use Reactor::Routing::Decision::Decision;
-use Reactor::Routing::Endpoint::Endpoint;
-use Reactor::Routing::Fidelity::Fidelity;
-use Reactor::Routing::Kind::Kind;
-use Reactor::Routing::Plan::Plan;
-use Reactor::Routing::Policy::Policy;
-use Reactor::Routing::Route::Route;
-
-use super::{Entry::Entry, Source::Source, Summary::Summary};
-
 /// Runtime parity catalog projected from the canonical schema plane.
 pub struct Catalog {
 	/// Merged entries sorted by endpoint name.
@@ -406,3 +391,18 @@ fn Push_Candidate(Candidates: &mut Vec<Candidate>, Candidate: Candidate) {
 		Candidates.push(Candidate);
 	}
 }
+
+use std::sync::OnceLock;
+
+use Reactor::Capability::CapabilitySet::CapabilitySet;
+use Reactor::Routing::Candidate::Candidate;
+use Reactor::Routing::Contract::Contract;
+use Reactor::Routing::Decision::Decision;
+use Reactor::Routing::Endpoint::Endpoint;
+use Reactor::Routing::Fidelity::Fidelity;
+use Reactor::Routing::Kind::Kind;
+use Reactor::Routing::Plan::Plan;
+use Reactor::Routing::Policy::Policy;
+use Reactor::Routing::Route::Route;
+
+use super::{Entry::Entry, Source::Source, Summary::Summary};

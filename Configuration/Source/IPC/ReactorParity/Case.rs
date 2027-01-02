@@ -13,8 +13,6 @@
 //! - A case is a raw row, not a merged entry: duplicate rows (the same Rest
 //!   method claimed by two domains) yield two cases with the same endpoint.
 
-use super::Source::Source;
-
 /// One generated fact row turned into a catalog coverage case.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Case {
@@ -31,3 +29,5 @@ impl Case {
 		Self { endpoint, sources }
 	}
 }
+
+use super::Source::Source;

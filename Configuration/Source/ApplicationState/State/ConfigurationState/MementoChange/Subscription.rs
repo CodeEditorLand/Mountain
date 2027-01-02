@@ -1,12 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::ConfigurationState::MementoChange::Subscription: subscription guard
 
-use std::sync::{
-	Weak,
-	atomic::{AtomicBool, Ordering},
-};
-
-use super::Registry::MementoChangeRegistryRow as Registry;
-
 /// Guard returned by memento subscription registration.
 ///
 /// Dropping the guard unsubscribes the callback or flush hook. `Unsubscribe`
@@ -42,3 +35,10 @@ impl MementoChangeSubscription {
 impl Drop for MementoChangeSubscription {
 	fn drop(&mut self) { self.Unsubscribe(); }
 }
+
+use std::sync::{
+	Weak,
+	atomic::{AtomicBool, Ordering},
+};
+
+use super::Registry::MementoChangeRegistryRow as Registry;
