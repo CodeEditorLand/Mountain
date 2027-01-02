@@ -287,13 +287,13 @@ pub(crate) async fn Fn(
 	}
 
 	impl Drop for LeaderGuard {
-		fn drop(&mut Environment) {
-			if !Environment.Completed {
+		fn drop(&mut self) {
+			if !self.Completed {
 				if let Ok(mut Guard) = FindFilesInFlight().lock() {
-					let _ = Guard.remove(&Environment.Key);
+					let _ = Guard.remove(&self.Key);
 				}
 
-				Environment.Notify.notify_waiters();
+				self.Notify.notify_waiters();
 			}
 		}
 	}
