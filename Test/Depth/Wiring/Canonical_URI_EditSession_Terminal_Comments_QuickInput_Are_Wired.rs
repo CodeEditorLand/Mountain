@@ -85,7 +85,7 @@ fn Fn() {
 		"WebviewProvider.rs",
 		&[
 			"RegisterWebviewPanelSerializer",
-			"Options:Options.clone()",
+			"Options: Options.clone()",
 			"\"options\": Options",
 		],
 	);
@@ -145,10 +145,10 @@ fn Fn() {
 	);
 
 	Contains_All(
-		&Read(
+		&Read_Tree(
 			"../Sky/Source/Function/Sky/Bridge/InstallProgressTerminalWorkSpace.ts",
 		),
-		"InstallProgressTerminalWorkSpace.ts",
+		"InstallProgressTerminalWorkSpace",
 		&[
 			"ShellIntegrationNonces",
 			"shellIntegrationNonce",
@@ -162,8 +162,8 @@ fn Fn() {
 	);
 
 	Contains_All(
-		&Read("../Sky/Source/Function/Sky/Bridge/InstallEditorOperations.ts"),
-		"InstallEditorOperations.ts",
+		&Read_Tree("../Sky/Source/Function/Sky/Bridge/InstallEditorOperations.ts"),
+		"InstallEditorOperations",
 		&[
 			"WebviewService",
 			"createWebviewElement",
@@ -180,8 +180,8 @@ fn Fn() {
 		&Read("../Sky/Source/Function/Sky/Bridge/InstallUIRequests.ts"),
 		"InstallUIRequests.ts",
 		&[
-			"\"sky://quickpick/hide\"",
-			"\"sky://input-box/hide\"",
+			"SkyEvent.QuickPickHide",
+			"SkyEvent.InputBoxHide",
 			"HandleHide",
 			"CloseLiveSession",
 			"HideSessionIDFrom",

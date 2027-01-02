@@ -6,9 +6,39 @@ pub async fn Fn(
 
 	Environment: &MountainEnvironment,
 ) -> Result<Value, String> {
-	super::Service::ResolveClientWire(Arguments, Environment).await
+	let Argument = Arguments.first().cloned().unwrap_or(Value::Null);
+
+	let Request = match AuthorizationOf::Fn(&Argument) {
+		Ok(Request) => Request,
+
+		Err(Error) => return Ok(ErrorResponse::Fn(&Error)),
+	};
+
+	match ResolveAuthorization::Fn(&Request, Environment).await {
+		Ok(Client) => {
+			Ok(json!([
+				{
+					"type": "success",
+					"value": {
+						"apiBaseUri": Client.ApiBaseUri,
+						"authorization": Client.Authorization,
+						"graphQlUri": Client.GraphQlUri,
+					},
+				},
+
+				null
+			]))
+		},
+
+		Err(Error) => Ok(ErrorResponse::Fn(&Error)),
+	}
 }
 
-use serde_json::Value;
+use serde_json::{Value, json};
 
 use crate::Environment::MountainEnvironment::MountainEnvironment;
+
+use super::Service::{
+	Credential::{AuthorizationOf, ResolveAuthorization},
+	Response::ErrorResponse,
+};

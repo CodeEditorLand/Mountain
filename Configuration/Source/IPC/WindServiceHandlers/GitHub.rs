@@ -8,8 +8,7 @@
 //!   `resolveClient` and `getToken`.
 //! - `Service` owns the lease table, the credential resolution over the
 //!   existing authentication owner and the HTTP execution over the shared
-//!   outbound client; each handler is a thin typed dispatch over that one
-//!   owner.
+//!   outbound client; each handler is the wire entry over that one owner.
 //! - `MUST NOT` hold behaviour at this level: each child owns its wire
 //!   contract.
 
