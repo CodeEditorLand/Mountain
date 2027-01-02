@@ -280,24 +280,15 @@ pub(crate) async fn Fn(
 		super::ForwardCocoonLogs::LaunchForwardCocoonLogs::New(),
 	));
 
-	let Restart_Tx =
-		super::SpawnRestartHandler::Fn(&ApplicationHandle, &Environment).await;
-
 	let Event_Sink: Hosted::Platform::Process::Supervisor::Event_Sink = {
 		let Log_Forwarder = Arc::clone(&Log_Forwarder);
-
-		let Restart_Tx = Restart_Tx.clone();
 
 		Arc::new(move |Event| {
 			use Hosted::Platform::Process::Supervisor::Supervisor_Event;
 
 			use crate::{
 				IPC::Common::HealthStatus::HealthIssue::HealthStatusHealthIssue as HealthIssue,
-				ProcessManagement::CocoonManagement::State::{
-					CocoonHealth,
-					CocoonPID,
-					Record_Exit,
-				},
+				ProcessManagement::CocoonManagement::State::CocoonHealth,
 			};
 
 			match Event {
@@ -310,9 +301,6 @@ pub(crate) async fn Fn(
 							PID
 						);
 					}
-
-					CocoonPID::Const
-						.store(PID, std::sync::atomic::Ordering::Relaxed);
 
 					dev_log!(
 						"cocoon",
@@ -342,8 +330,6 @@ pub(crate) async fn Fn(
 				},
 
 				Supervisor_Event::Exited { PID, ExitCode, Elapsed, .. } => {
-					Record_Exit::Fn(ExitCode, None);
-
 					// The exited extension host owned every watched
 					// shared-storage extension and every registered sync key;
 					// drop them as soon as the exit is observed, before any
@@ -365,9 +351,6 @@ pub(crate) async fn Fn(
 						Elapsed.as_secs()
 					);
 
-					CocoonPID::Const
-						.store(0, std::sync::atomic::Ordering::Relaxed);
-
 					let mut Health = CocoonHealth::Const
 						.lock()
 						.unwrap_or_else(|Poisoned| Poisoned.into_inner());
@@ -388,15 +371,6 @@ pub(crate) async fn Fn(
 					Attempt, Delay, ..
 				} => {
 					let BackoffSecs = Delay.as_secs();
-
-					if let Err(Error) = Restart_Tx.try_send(BackoffSecs) {
-						dev_log!(
-							"cocoon",
-							"warn: [CocoonHealth] Failed to schedule restart: \
-							 {:?}",
-							Error
-						);
-					}
 
 					dev_log!(
 						"cocoon",
@@ -436,10 +410,51 @@ pub(crate) async fn Fn(
 					}
 				},
 
-				Supervisor_Event::Stopped { .. } => {
-					CocoonPID::Const
-						.store(0, std::sync::atomic::Ordering::Relaxed);
+				Supervisor_Event::Respawn_Started { Delay, .. } => {
+					dev_log!(
+						"cocoon",
+						"[CocoonRestart] Restarting Cocoon after {}s backoff...",
+						Delay.as_secs()
+					);
 				},
+
+				Supervisor_Event::Respawn_Settled { Success, Message, .. } => {
+					if Success {
+						dev_log!(
+							"cocoon",
+							"[CocoonRestart] Cocoon restarted successfully"
+						);
+					} else {
+						dev_log!(
+							"cocoon",
+							"error: [CocoonRestart] Restart failed: {}",
+							Message
+						);
+					}
+				},
+
+				Supervisor_Event::Respawn_Skipped { Reason, .. } => {
+					use Hosted::Platform::Process::Supervisor::Respawn_Skip;
+
+					match Reason {
+						Respawn_Skip::Suppressed => dev_log!(
+							"cocoon",
+							"[CocoonRestart] Restart suppressed by shutdown/close; skipping respawn"
+						),
+
+						Respawn_Skip::Running => dev_log!(
+							"cocoon",
+							"[CocoonRestart] A Cocoon child is already running; skipping stale restart"
+						),
+
+						Respawn_Skip::In_Progress => dev_log!(
+							"cocoon",
+							"[CocoonRestart] Another restart is already launching; skipping stale restart"
+						),
+					}
+				},
+
+				Supervisor_Event::Stopped { .. } => {},
 
 				Supervisor_Event::Failed { Message, .. } => {
 					dev_log!(
@@ -485,6 +500,22 @@ pub(crate) async fn Fn(
 				Reset_On_Start: true,
 			},
 		)
+		.With_Respawn(Arc::new({
+			let RespawnHandle = ApplicationHandle.clone();
+
+			let RespawnEnvironment = Arc::clone(&Environment);
+
+			move || {
+				Box::pin(
+					super::LaunchAndManageCocoonSideCar::Fn(
+						RespawnHandle.clone(),
+
+						RespawnEnvironment.clone(),
+					)
+					.map_err(|Error| Error.to_string()),
+				)
+			}
+		}))
 		.With_Event_Sink(Event_Sink);
 
 	let Handle =
@@ -540,7 +571,9 @@ pub(crate) async fn Fn(
 	// installed above.
 	Hosted::Execution::Spawn::Owned(
 		Hosted::Execution::Lane::ExecutionLane::Background,
-		super::super::Health::MonitorCocoonHealthTask::Fn::Fn(),
+		crate::ProcessManagement::Sidecar::Health_Tick::Fn(
+			crate::ProcessManagement::Sidecar::Kind::Kind::Cocoon,
+		),
 	)
 	.expect("Hosted::Execution spawn requires a Tokio runtime");
 

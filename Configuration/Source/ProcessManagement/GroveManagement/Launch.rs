@@ -1,4 +1,13 @@
 //! # LibraryMountain::ProcessManagement::GroveManagement::Launch: Grove launch and IO
+//!
+//! ## Contract
+//!
+//! - Declares `BuildGroveEnvironment`, `LaunchAndManageGroveSideCar`, `ResolveGroveBinary`,
+//!   `ForwardGroveLogs` and `SweepStaleGrove`.
+//!
+//! ## Limits
+//!
+//! - Declaration-only category router.
 
 /// Builds the Grove subprocess environment map.
 pub mod BuildGroveEnvironment;
@@ -11,9 +20,6 @@ pub mod ResolveGroveBinary;
 
 /// Classifies and forwards correlated supervisor log records for Grove.
 pub mod ForwardGroveLogs;
-
-/// Wires the health-monitor restart channel to respawn Grove.
-pub mod SpawnRestartHandler;
 
 /// Sweeps stale Grove processes holding the gRPC port.
 pub mod SweepStaleGrove;

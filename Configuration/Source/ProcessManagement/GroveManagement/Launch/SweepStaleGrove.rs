@@ -2,17 +2,14 @@
 
 use std::path::Path;
 
-use crate::Hosted::Platform::Process::Sweep::Sweep_Listener;
+/// Sweeps stale Grove processes holding the gRPC port through the shared Sidecar helper.
+pub fn Fn(Port: u16, BinaryPath: &Path, _ScriptPath: &Path) {
+	let Fragments = [BinaryPath.to_string_lossy().into_owned()];
 
-/// Sweeps stale Grove processes holding the gRPC port.
-///
-/// Only a listener whose image, command line and creation time verify as an
-/// older Grove of this binary is terminated; any other listener is reported
-/// and left running.
-pub fn Fn(Port: u16, BinaryPath: &Path, ScriptPath: &Path) {
-	Sweep_Listener::Fn(Port, BinaryPath, ScriptPath, |Listener| {
-		// Verify this is a Grove process by checking command line
-		Listener.Command_Line.contains("Grove")
-			&& Listener.Command_Line.contains("Host")
-	});
+	crate::ProcessManagement::Sidecar::Sweep_Stale::Fn(
+		crate::ProcessManagement::Sidecar::Kind::Kind::Grove,
+		Port,
+		BinaryPath,
+		&Fragments,
+	);
 }

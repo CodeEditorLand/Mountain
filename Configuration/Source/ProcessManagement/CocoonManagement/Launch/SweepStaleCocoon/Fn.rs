@@ -2,28 +2,23 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(<Port>, <NodeBinary>, <ScriptPath>)`: runs the verified stale-owner
-//!   sweep under `block_in_place` on a multi-thread Tokio runtime, and inline
-//!   otherwise.
+//! - `Fn(Port, NodeBinary, ScriptPath)`: delegates to `Sidecar::Sweep_Stale::Fn(Cocoon, ...)` with the
+//!   resolved Node image and bootstrap script fragment.
 //!
 //! ## Limits
 //!
-//! - Best-effort only: a failure does not abort Mountain boot.
+//! - Best-effort only; a failure does not abort Mountain boot.
 
 /// Sweeps a verified stale Cocoon listener on `Port` before Cocoon boots.
 pub(crate) fn Fn(Port: u16, NodeBinary: &Path, ScriptPath: &Path) {
-	match Hosted::Execution::Runtime::Current() {
-		Some(Handle)
-			if Handle.runtime_flavor()
-				== tokio::runtime::RuntimeFlavor::MultiThread =>
-		{
-			tokio::task::block_in_place(|| {
-				super::SweepBlocking::Fn(Port, NodeBinary, ScriptPath)
-			});
-		},
+	let Fragments = [ScriptPath.to_string_lossy().into_owned()];
 
-		_ => super::SweepBlocking::Fn(Port, NodeBinary, ScriptPath),
-	}
+	crate::ProcessManagement::Sidecar::Sweep_Stale::Fn(
+		crate::ProcessManagement::Sidecar::Kind::Kind::Cocoon,
+		Port,
+		NodeBinary,
+		&Fragments,
+	);
 }
 
 use std::path::Path;

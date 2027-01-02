@@ -1,20 +1,16 @@
-//! # LibraryMountain::ProcessManagement::CocoonManagement::State::GetCocoonPID: read the mirrored PID
+//! # LibraryMountain::ProcessManagement::CocoonManagement::State::GetCocoonPID: read the supervisor PID
 //!
 //! ## Contract
 //!
-//! - `Fn() -> Option<u32>`: returns the Cocoon child process's OS PID, or
-//!   `None` if Cocoon has not been spawned (or has exited).
+//! - `Fn() -> Option<u32>`: returns the current PID from the `"cocoon"` supervisor snapshot,
+//!   or `None` when no child is observable.
 //!
 //! ## Limits
 //!
-//! - Does not prove the process is alive; it only reads the last stored PID.
+//! - Does not prove the process is alive beyond the supervisor snapshot.
 
-/// Return the Cocoon child process's OS PID, or `None` if Cocoon has not
-/// been spawned (or has exited).
+/// Return the Cocoon child process's OS PID, or `None` if no child is observable.
 pub fn Fn() -> Option<u32> {
-	match super::CocoonPID::Const.load(std::sync::atomic::Ordering::Relaxed) {
-		0 => None,
-
-		PID => Some(PID),
-	}
+	Hosted::Platform::Process::Supervisor::Runtime::Query::Snapshot::Fn("cocoon")
+		.and_then(|Snapshot| Snapshot.PID)
 }

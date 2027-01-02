@@ -55,7 +55,7 @@ pub async fn Fn(
 		// An explicit launch (startup or starter kill/relaunch) re-enables
 		// automatic restarts; a shutdown/close suppression from a previous
 		// session must not leak into the new host.
-		super::AllowRestart::Fn().await;
+		crate::Hosted::Platform::Process::Supervisor::Runtime::Control::Restart::Allow_Restart::Fn("grove");
 
 		super::super::Launch::LaunchAndManageGroveSideCar::Fn::Fn(
 			ApplicationHandle.clone(),

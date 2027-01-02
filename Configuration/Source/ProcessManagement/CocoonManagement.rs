@@ -61,7 +61,7 @@
 /// Port constants, handshake/backoff timings and the bundle probe.
 pub mod Contract;
 
-/// Cocoon health monitor state and mirrored PID/exit cells.
+/// Cocoon health monitor state and supervisor-backed PID/exit read models.
 pub mod State;
 
 /// One-time WebSocket port and shared-secret cells.
@@ -70,10 +70,7 @@ pub mod WebSocket;
 /// Launch, hard kill, reload/restart suppression and exit polling.
 pub mod Lifecycle;
 
-/// Cocoon healthy-tick health monitoring.
-pub mod Health;
-
-/// Cocoon process launch, log classification, restart handler and stale sweep.
+/// Cocoon process launch, log classification and stale sweep.
 pub mod Launch;
 
 /// `workspaceContains:` activation events, panel restore and document seeding.

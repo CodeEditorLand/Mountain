@@ -1,7 +1,13 @@
-//! # LibraryMountain::ProcessManagement::CocoonManagement::State::Cells: WebSocket, PID and exit cells
+//! # LibraryMountain::ProcessManagement::CocoonManagement::State::Cells: WebSocket and supervisor-backed PID/exit read models
 //!
-//! Router for the WebSocket, PID and exit cells and accessors; each child owns
-//! one cell or accessor.
+//! ## Contract
+//!
+//! - Declares `CocoonWSPortCell`, `CocoonWSSecretCell`, `GetCocoonPID` and `Last_Exit`.
+//! - PID and last exit read the shared `"cocoon"` supervisor snapshot directly; no mirror cells remain.
+//!
+//! ## Limits
+//!
+//! - Declaration-only category router.
 
 /// Per-spawn WebSocket port cell.
 #[path = "CocoonWSPortCell.rs"]
@@ -11,22 +17,10 @@ pub mod CocoonWSPortCell;
 #[path = "CocoonWSSecretCell.rs"]
 pub mod CocoonWSSecretCell;
 
-/// Last-known Cocoon child PID.
-#[path = "CocoonPID.rs"]
-pub mod CocoonPID;
-
-/// Last observed Cocoon child exit.
-#[path = "LastExit.rs"]
-pub mod LastExit;
-
-/// Reads the mirrored Cocoon PID.
+/// Reads the Cocoon PID from the shared supervisor snapshot.
 #[path = "GetCocoonPID.rs"]
 pub mod GetCocoonPID;
 
-/// Records the Cocoon child exit.
-#[path = "Record_Exit.rs"]
-pub mod Record_Exit;
-
-/// Reads the last recorded Cocoon exit.
+/// Reads the last Cocoon exit from the shared supervisor snapshot.
 #[path = "Last_Exit.rs"]
 pub mod Last_Exit;

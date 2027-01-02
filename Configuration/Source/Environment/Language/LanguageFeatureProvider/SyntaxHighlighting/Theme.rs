@@ -168,73 +168,7 @@ Common::Notice::Define_Closed_Enum!(
 
 impl Scope {
 	/// The TextMate-style scope name for this scope.
-	pub fn Name(self) -> &'static str {
-		match self {
-			Scope::Default => "source",
-
-			Scope::Comment => "comment",
-
-			Scope::CommentDocumentation => "comment.block.documentation",
-
-			Scope::Keyword => "keyword",
-
-			Scope::KeywordControl => "keyword.control",
-
-			Scope::StorageType => "storage.type",
-
-			Scope::Type => "entity.name.type",
-
-			Scope::Class => "entity.name.class",
-
-			Scope::Function => "entity.name.function",
-
-			Scope::FunctionCall => "entity.name.function.call",
-
-			Scope::Variable => "variable.other",
-
-			Scope::Parameter => "variable.parameter",
-
-			Scope::Property => "support.type.property-name",
-
-			Scope::Constant => "constant.language",
-
-			Scope::Number => "constant.numeric",
-
-			Scope::String => "string.quoted",
-
-			Scope::Escape => "constant.character.escape",
-
-			Scope::Regex => "string.regexp",
-
-			Scope::Operator => "keyword.operator",
-
-			Scope::Punctuation => "punctuation",
-
-			Scope::Tag => "entity.name.tag",
-
-			Scope::Attribute => "entity.other.attribute-name",
-
-			Scope::Heading => "markup.heading",
-
-			Scope::Bold => "markup.bold",
-
-			Scope::Italic => "markup.italic",
-
-			Scope::Strikethrough => "markup.strikethrough",
-
-			Scope::Link => "markup.underline.link",
-
-			Scope::CodeSpan => "markup.inline.raw",
-
-			Scope::Quote => "markup.quote",
-
-			Scope::Inserted => "markup.inserted",
-
-			Scope::Deleted => "markup.deleted",
-
-			Scope::Invalid => "invalid.illegal",
-		}
-	}
+	pub fn Name(self) -> &'static str { self.As_Str() }
 }
 
 /// Maps a scope to its dark-plus foreground index and font-style bitmask.

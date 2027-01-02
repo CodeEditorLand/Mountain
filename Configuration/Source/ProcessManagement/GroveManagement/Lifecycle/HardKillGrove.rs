@@ -1,20 +1,16 @@
 //! # LibraryMountain::ProcessManagement::GroveManagement::Lifecycle::HardKillGrove: force-kill Grove
 
-use crate::ProcessManagement::CocoonManagement::Lifecycle::{
-	ReleaseSessionScope,
-	StopProcessSupervisor,
-};
-
-/// Force-terminates the supervised Grove child after shutdown through the
-/// ordered StopProcessSupervisor then ReleaseSessionScope phase actions.
+/// Force-terminates the supervised Grove child after shutdown through the ordered shared
+/// Stop_And_Log then Release_Session_Scope phase actions.
 pub async fn Fn() {
 	crate::dev_log!("grove", "[GroveManagement] Hard-killing Grove sidecar...");
 
-	StopProcessSupervisor::Fn().await;
+	crate::ProcessManagement::Sidecar::Stop_And_Log::Fn(
+		crate::ProcessManagement::Sidecar::Kind::Kind::Grove,
+	)
+	.await;
 
-	ReleaseSessionScope::Fn();
-
-	crate::ProcessManagement::GroveManagement::State::ClearGrovePID();
+	crate::ProcessManagement::Sidecar::Release_Session_Scope::Fn();
 
 	crate::dev_log!("grove", "[GroveManagement] Grove sidecar hard-killed");
 }

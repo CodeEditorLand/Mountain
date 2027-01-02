@@ -40,8 +40,8 @@ impl GroveBinarySource {
 
 /// Resolves the Grove binary path.
 pub fn Fn(ApplicationHandle: &AppHandle) -> ResolvedGroveBinary {
-	// Check for PICK override first
-	if let Ok(PickPath) = std::env::var("PICK") {
+	// Check for PICK override first through the shared environment owner.
+	if let Some(PickPath) = crate::Hosted::Environment::Read::String("PICK") {
 		let Path = PathBuf::from(&PickPath);
 
 		if Path.exists() {
