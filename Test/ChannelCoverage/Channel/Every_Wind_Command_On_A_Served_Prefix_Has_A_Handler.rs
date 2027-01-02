@@ -24,20 +24,17 @@ fn Fn() {
 		)
 	);
 
-	let Vocabulary_Text = std::fs::read_to_string(
-		Land.join("Substrate/Store/Source/Foundation/Vocabulary.rs"),
-	)
-	.expect("Vocabulary.rs");
+	let Vocabulary_Dir = Land.join("Substrate/Store/Source/Foundation/Vocabulary");
 
 	let Served: BBTreeSet<&str> =
 		Registry::Channels::Const.iter().map(|Row| Row.1).collect();
 
 	let Values: BBTreeMap<String, String> =
-		Vocabulary(&Vocabulary_Text).into_iter().collect();
+		Vocabulary(&Vocabulary_Dir).into_iter().collect();
 
 	let mut Used_Constants = BBTreeSet::new();
 
-	let Const_Marker = "Store::Foundation::Vocabulary::IPC::";
+	let Const_Marker = "Store::Foundation::Vocabulary::";
 
 	let mut Index = 0;
 
@@ -45,11 +42,19 @@ fn Fn() {
 		let Start = Index + Offset + Const_Marker.len();
 
 		let End = Sources[Start..]
-			.find(|Char: char| !(Char.is_ascii_alphanumeric() || Char == '_'))
+			.find(|Char: char| {
+				!(Char.is_ascii_alphanumeric() || Char == '_' || Char == ':')
+			})
 			.map(|Offset| Start + Offset)
 			.unwrap_or(Sources.len());
 
-		Used_Constants.insert(Sources[Start..End].to_string());
+		let Raw = Sources[Start..End].trim_end_matches(':');
+
+		if let Some(Key) = Raw.strip_suffix("::Const") {
+			if Key.starts_with("IPC::") {
+				Used_Constants.insert(Key.to_string());
+			}
+		}
 
 		Index = End;
 	}

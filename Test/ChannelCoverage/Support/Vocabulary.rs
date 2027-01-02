@@ -1,54 +1,74 @@
 //! # LibraryMountain::Test::ChannelCoverage::Support::Vocabulary: shared test helper
 
-/// Parses `pub const Name:&str = "value";` rows from `Text` (allowing line
+/// Parses `pub const Const: &str = "value";` rows from every `.rs` leaf under
+/// `Dir`, keyed by the leaf path below `Dir` joined with `::` (allowing line
 /// breaks between `=` and the string literal).
-pub fn Fn(Text: &str) -> Vec<(String, String)> {
+pub fn Fn(Dir: &Path) -> Vec<(String, String)> {
 	let mut Out = Vec::new();
 
-	let Marker = "pub const ";
+	Collect(Dir, Dir, &mut Out);
 
-	let mut Index = 0;
+	Out
+}
 
-	while let Some(Offset) = Text[Index..].find(Marker) {
-		let Start = Index + Offset + Marker.len();
+/// Collect the `Const` string literals of every `.rs` leaf under `At`.
+fn Collect(Root: &Path, At: &Path, Out: &mut Vec<(String, String)>) {
+	let Ok(Entries) = std::fs::read_dir(At) else {
+		return;
+	};
 
-		let Some(Colon) = Text[Start..].find(':') else {
-			break;
-		};
+	for Entry in Entries.flatten() {
+		let Path = Entry.path();
 
-		let Name = Text[Start..Start + Colon].trim().to_string();
-
-		let Some(Eq) = Text[Start + Colon..].find('=') else {
-			break;
-		};
-
-		let After_Eq = Start + Colon + Eq + 1;
-
-		let Some(Quote_Offset) = Text[After_Eq..].find('"') else {
-			break;
-		};
-
-		// Only whitespace may sit between `=` and the opening quote.
-		let Between = &Text[After_Eq..After_Eq + Quote_Offset];
-
-		if !Between.trim().is_empty() {
-			Index = After_Eq;
+		if Path.is_dir() {
+			Collect(Root, &Path, Out);
 
 			continue;
 		}
 
-		let Value_Start = After_Eq + Quote_Offset + 1;
+		if Path.extension().and_then(|Each| Each.to_str()) != Some("rs") {
+			continue;
+		}
 
-		let Some(End) = Text[Value_Start..].find('"') else {
-			break;
+		let Ok(Relative) = Path.strip_prefix(Root) else {
+			continue;
 		};
 
-		Out.push((Name, Text[Value_Start..Value_Start + End].to_string()));
+		let Stem = Relative.with_extension("");
 
-		Index = Value_Start + End + 1;
+		let Segments: Vec<String> = Stem
+			.components()
+			.filter_map(|Each| {
+				Each.as_os_str().to_str().map(str::to_string)
+			})
+			.collect();
+
+		if Segments.is_empty() {
+			continue;
+		}
+
+		let Ok(Text) = std::fs::read_to_string(&Path) else {
+			continue;
+		};
+
+		let Marker = "pub const Const: &str =";
+
+		let Some(At) = Text.find(Marker) else {
+			continue;
+		};
+
+		let After = Text[At + Marker.len()..].trim_start();
+
+		let Some(Value) = After.strip_prefix('"') else {
+			continue;
+		};
+
+		let Some(End) = Value.find('"') else {
+			continue;
+		};
+
+		Out.push((Segments.join("::"), Value[..End].to_string()));
 	}
-
-	Out
 }
 
 use std::path::Path;
