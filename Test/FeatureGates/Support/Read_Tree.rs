@@ -4,8 +4,7 @@
 /// module directory through the shared `TestSupport::SourceTree` reader.
 pub fn Fn(Relative: &str) -> String {
 	TestSupport::SourceTree::Read::Fn(
-		&std::path::Path::new(env!("CARGO_MANIFEST_DIR")),
-
+		std::path::Path::new(env!("CARGO_MANIFEST_DIR")),
 		Relative,
 	)
 }
