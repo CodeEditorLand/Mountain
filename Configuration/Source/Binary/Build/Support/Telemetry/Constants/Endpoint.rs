@@ -9,7 +9,7 @@
 //!   environment variable when that variable is unset.
 //! - Refuses a runtime override (mechanism: `option_env!`); a build that did
 //!   not set `Pipe` falls back to the resolved default
-//!   `http://127.0.0.1:4318`.
+//!   `Common::Telemetry::Configuration::Default_Pipe`.
 //!
 //! ## Limits
 //!
@@ -21,5 +21,5 @@
 pub const Const: &str = match option_env!("Pipe") {
 	Some(Value) => Value,
 
-	None => "http://127.0.0.1:4318",
+	None => Common::Telemetry::Configuration::Default_Pipe,
 };

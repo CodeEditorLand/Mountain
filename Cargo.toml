@@ -435,6 +435,7 @@ x509-parser = { workspace = true }
 zip = { workspace = true }
 
 [build-dependencies]
+Common = { workspace = true }
 Hosted = { workspace = true }
 MountainComposition = { workspace = true }
 Rest = { workspace = true }

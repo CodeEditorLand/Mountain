@@ -4,7 +4,8 @@
 //!
 //! - `Fn(Input, Lookup) -> Summary`: counts every dispatch row that resolves,
 //!   checks the three explicit gap shapes, counts every `Provider:
-//!   "Passthrough"` row of the Maintain Codegen Surface table, and records the
+//!   "Passthrough"` row of the canonical `SurfaceDescriptor` `Surface` family
+//!   rows (rendered by `Maintain.Codegen.Transport`), and records the
 //!   silent-null scan.
 //! - Refuses nothing: returns the `Summary` with every count and failing row.
 

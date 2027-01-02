@@ -58,7 +58,7 @@
 //!   `cargo:rerun-if-env-changed=<Key>` for the compile-time constants the
 //!   runtime reads through `option_env!`: `TierShim` (default `None`), `Trace`
 //!   (default empty), `Emit` (default `false`), `Pipe` (default
-//!   `http://127.0.0.1:4318`) and `Capture` (default `false`). The value is
+//!   `Common::Telemetry::Configuration::Default_Pipe`) and `Capture` (default `false`). The value is
 //!   the resolved build environment when present, otherwise the same default
 //!   the `option_env!` consumer falls back to.
 //! - `MUST` also bake every other `option_env!` key Mountain's sources read
@@ -164,7 +164,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 		("TierShim", "None"),
 		("Trace", ""),
 		("Emit", "false"),
-		("Pipe", "http://127.0.0.1:4318"),
+		("Pipe", Common::Telemetry::Configuration::Default_Pipe),
 		("Capture", "false"),
 	] {
 		let Value = Hosted::Environment::Read::String(Key)
