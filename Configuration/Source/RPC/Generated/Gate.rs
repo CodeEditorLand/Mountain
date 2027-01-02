@@ -36,9 +36,10 @@
 //!
 //! ## Limits
 //!
-//! - `Maintain.Codegen.Surface` and `Maintain.Codegen.Protocol` own the
-//!   generated row sets; Mountain keeps no local classification ledger and
-//!   reads no Water route partition.
+//! - `Maintain.Codegen.Transport` owns the generated `SurfaceDescriptor`
+//!   transport rows and `Maintain.Codegen.Protocol` owns the generated RPC
+//!   row sets; Mountain keeps no local classification ledger and reads no
+//!   Water route partition.
 //! - `Silent` covers `Configuration/Source` only, not
 //!   `Configuration/Generated/Surface` (Maintain-owned) or
 //!   `Configuration/Build.rs`; expression-macro bodies are outside the AST

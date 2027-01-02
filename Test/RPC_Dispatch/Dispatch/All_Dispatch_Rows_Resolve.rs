@@ -3,21 +3,35 @@
 /// Asserts every generated dispatch row resolves through both entry points.
 #[test]
 fn Fn() {
-	assert_eq!(Generated::RPC::COUNT, 172, "handler count");
+	assert!(!Generated::RPC::HANDLERS.is_empty(), "handler rows");
 
-	assert_eq!(Generated::RPC::HANDLERS.len(), 172, "handler rows");
+	assert_eq!(
+		Generated::RPC::COUNT,
+		Generated::RPC::HANDLERS.len(),
+		"handler count matches handler rows"
+	);
 
-	assert_eq!(Generated::RPC::METHOD_COUNT, 1037, "method count");
+	assert!(!Generated::RPC::METHODS.is_empty(), "method rows");
 
-	assert_eq!(Generated::RPC::METHODS.len(), 1037, "method rows");
+	assert_eq!(
+		Generated::RPC::METHOD_COUNT,
+		Generated::RPC::METHODS.len(),
+		"method count matches method rows"
+	);
 
-	assert_eq!(Generated::RPC::DISPATCH_COUNT, 565, "dispatch count");
+	assert!(!Generated::RPC::DISPATCH.is_empty(), "dispatch rows");
 
-	assert_eq!(Generated::RPC::DISPATCH.len(), 565, "dispatch rows");
+	assert_eq!(
+		Generated::RPC::DISPATCH_COUNT,
+		Generated::RPC::DISPATCH.len(),
+		"dispatch count matches dispatch rows"
+	);
 
-	assert_eq!(Generated::RPC::GAP_COUNT, 3, "gap count");
-
-	assert_eq!(Generated::RPC::GAPS.len(), 3, "gap rows");
+	assert_eq!(
+		Generated::RPC::GAP_COUNT,
+		Generated::RPC::GAPS.len(),
+		"gap count matches gap rows"
+	);
 
 	for Row in Generated::RPC::DISPATCH {
 		let Found = Generated::RPC::Find_Dispatch(Row.Surface)

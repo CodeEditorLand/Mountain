@@ -11,12 +11,12 @@
 //!   Wind IPC command through the `Compositional::Trigger!` rows, with tier
 //!   gates forwarding families to Cocoon, the opt-in Reactor coverage fallback
 //!   and the unknown-command `TierIPC` deferral fallback.
-//! - Both `Trigger!` tables stay in this single file, in the original source
-//!   order, because the Maintain dispatch/ARRT extractors
-//!   (`DeriveHandler::Handler::Extract::Record::Dispatch::Pins` and
-//!   `CodegenSync::Sync::Vocabulary::WireOwner`) parse one dispatcher source
-//!   and map handler modules to exact wires; splitting them across files would
-//!   drop rows until those owners read multiple sources.
+//! - Both `Trigger!` tables stay in this single file in the original source
+//!   order to preserve dispatch priority and custom-body semantics. Handler
+//!   pins and target verification now come from the canonical
+//!   `Common::IPC::Descriptor::Table` (`Handler_Signatures`/`CustomTargets`),
+//!   not from parsing this file; `DeriveHandler::Handler::Extract::Record::Dispatch`
+//!   no longer scans the dispatcher source.
 //!
 //! ## Limits
 //!

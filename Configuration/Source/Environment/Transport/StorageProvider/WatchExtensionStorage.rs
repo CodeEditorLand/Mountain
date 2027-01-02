@@ -10,7 +10,7 @@
 //! - `Clear()` drops every watched extension registration. Called when an
 //!   extension-host session exits or a fresh one is launched, so registrations
 //!   from a dead or replaced host never over-notify the next session.
-//! - The registry is one `Hosted::SessionScope<String>`: `Watch`/`Contains`/
+//! - The registry is one `Hosted::SessionScope::SessionScope<String>`: `Watch`/`Contains`/
 //!   `Clear` operate on the current generation, and `Clear` advances it so a
 //!   generation captured by the previous session can never address the next
 //!   one.
@@ -30,8 +30,8 @@
 /// Sidecar identifier of the extension host served by Mountain today.
 pub(crate) const DefaultSideCarIdentifier: &str = "cocoon-main";
 
-static WatchedExtensions: Hosted::SessionScope<String> =
-	Hosted::SessionScope::New();
+static WatchedExtensions: Hosted::SessionScope::SessionScope<String> =
+	Hosted::SessionScope::SessionScope::New();
 
 /// Records one shared extension storage id as watched for a sidecar.
 pub(crate) fn Watch(SideCarIdentifier: &str, ExtensionID: &str) {

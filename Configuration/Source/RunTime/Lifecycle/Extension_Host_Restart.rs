@@ -9,7 +9,7 @@
 //!   `MementoStore::Flush_All`), `Stop_Process_Supervisor`
 //!   (`StopProcessSupervisor::Fn`, the shared
 //!   `Hosted::Platform::Process::Supervisor` stop), `Release_Session_Scope`
-//!   (`ReleaseSessionScope::Fn`, the shared `Hosted::SessionScope` owners),
+//!   (`ReleaseSessionScope::Fn`, the shared `Hosted::SessionScope::SessionScope` owners),
 //!   `Start` (`InitializeCocoon::Fn`, which re-enables restarts and spawns
 //!   through the supervisor), `Readiness`
 //!   (`Hosted::Platform::Process::Supervisor::Runtime::Query::Handle::Fn` for

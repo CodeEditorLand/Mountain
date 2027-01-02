@@ -32,7 +32,7 @@
 //!   preserved while duplicate attempts and ownership violations are visible.
 
 use Hosted::Object::{
-	Dom_Audit,
+	Dom::Audit as Dom_Audit,
 	Entry::Counters,
 	Owner::Owner,
 	Registry::Registry,

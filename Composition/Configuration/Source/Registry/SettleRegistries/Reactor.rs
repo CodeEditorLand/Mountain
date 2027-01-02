@@ -93,8 +93,8 @@ pub(crate) const FORMAT: &str = "land-registry-cache/2";
 /// Manager namespace of registry stage records in the shared cache.
 pub(crate) const NAMESPACE: &str = "maintain-registry";
 
-/// The shared cache limits policy (`Hosted::Cache::Limits`).
-pub(crate) use Hosted::Cache::Limits;
+/// The shared cache limits policy (`Hosted::Cache::Limits::Limits`).
+pub(crate) use Hosted::Cache::Limits::Limits;
 
 /// Read the registry cache knobs from the legacy environment names; malformed
 /// values keep the shared defaults and zero disables the matching cap.

@@ -6,8 +6,8 @@
 /// advances its generation when an extension host exits, is killed or a fresh
 /// one is launched, so a new session reusing an old ext-host terminal id can
 /// never resolve to a dead host terminal id.
-pub(crate) static Const: Hosted::SessionScope<String, u64> =
-	Hosted::SessionScope::New();
+pub(crate) static Const: Hosted::SessionScope::SessionScope<String, u64> =
+	Hosted::SessionScope::SessionScope::New();
 
 use std::{
 	io::Write,

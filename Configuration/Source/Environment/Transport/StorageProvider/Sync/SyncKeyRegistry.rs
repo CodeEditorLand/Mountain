@@ -4,8 +4,8 @@
 /// `scope\u{1f}extensionId`. One generation-fenced session scope:
 /// `ClearSyncKeys` empties it and advances its generation when an extension
 /// host exits, is killed or a fresh one is launched.
-pub(crate) static Const: Hosted::SessionScope<String, Vec<String>> =
-	Hosted::SessionScope::New();
+pub(crate) static Const: Hosted::SessionScope::SessionScope<String, Vec<String>> =
+	Hosted::SessionScope::SessionScope::New();
 
 use std::{
 	io::{Read, Write},

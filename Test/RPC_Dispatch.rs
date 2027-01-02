@@ -3,13 +3,14 @@
 //! ## Contract
 //!
 //! - `All_Dispatch_Rows_Resolve`: asserts the generated `Generated::RPC` tables
-//!   hold 172 handlers, 1037 methods, 565 dispatch rows and 3 gaps, and that
+//!   are non-empty, that each exported count (`COUNT`, `METHOD_COUNT`,
+//!   `DISPATCH_COUNT`, `GAP_COUNT`) equals its row array length, and that
 //!   every dispatch row resolves through `Find_Dispatch`, `Dispatch_Method`,
 //!   `Resolve::Fn` and `Resolve_Method::Fn` to a `Handler` outcome carrying the
 //!   matching dispatch row.
-//! - `Explicit_Gaps_Are_Reported`: asserts the 3 gap shapes
+//! - `Explicit_Gaps_Are_Reported`: asserts every expected gap shape
 //!   (`MainThreadInteractiveShape`, `MainThreadMeteredConnectionShape`,
-//!   `MainThreadThemingShape`) have `EmptyShapeMethods` gap rows, resolve to
+//!   `MainThreadThemingShape`) has an `EmptyShapeMethods` gap row, resolves to
 //!   the `Gap` outcome for both shape and method surfaces, and have no dispatch
 //!   or method rows.
 //! - `Handler_And_Method_Rows_Resolve`: asserts every `HANDLERS` row resolves

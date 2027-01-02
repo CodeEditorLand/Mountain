@@ -9,7 +9,7 @@
 //!   environment variable when that variable is unset.
 //! - Refuses a runtime override (mechanism: `option_env!`); a build that did
 //!   not set `Pipe` falls back to the resolved default
-//!   `Common::Telemetry::Configuration::Default_Pipe`.
+//!   `Common::Telemetry::Configuration::Defaults::Default_Pipe`.
 //!
 //! ## Limits
 //!
@@ -21,5 +21,5 @@
 pub const Const: &str = match option_env!("Pipe") {
 	Some(Value) => Value,
 
-	None => Common::Telemetry::Configuration::Default_Pipe,
+	None => Common::Telemetry::Configuration::Defaults::Default_Pipe,
 };
