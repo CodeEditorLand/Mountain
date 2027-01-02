@@ -35,7 +35,7 @@ pub fn Fn() -> PathBuf {
 		Some(Override) => {
 			match Override.strip_prefix("~/") {
 				Some(Stripped) => {
-					match dirs::home_dir() {
+					match Hosted::Environment::Home::Platform() {
 						Some(HomeDirectory) => {
 							return HomeDirectory.join(Stripped);
 						},

@@ -172,7 +172,7 @@ pub fn Fn(
 	// launch.
 	if ResolvedWorkspace.is_none()
 		&& Collected.is_empty()
-		&& let Some(Home) = dirs::home_dir()
+		&& let Some(Home) = Hosted::Environment::Home::Platform()
 		&& Home.is_dir()
 	{
 		Collected.push(Home);

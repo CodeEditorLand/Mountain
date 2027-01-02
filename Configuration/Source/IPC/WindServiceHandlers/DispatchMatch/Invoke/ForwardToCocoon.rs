@@ -12,10 +12,8 @@
 //!   records a bounded gap in `Accounting::Shared()` and returns a structured
 //!   `Err` naming the domain, command, reason, error detail and gap totals.
 //! - With `ReactorBestEffort` on, notification/event-shaped commands are
-//!   classified by the single owner `crate::IPC::Notification::Fn`, reached
-//!   through `ReactorObservation::Classify::Fn`,
-//!   `ReactorCoverage::Shape::IsNotification::Fn` or the local
-//!   `ForwardToCocoon::Classify::IsNotification` wrapper, with no coverage-off
+//!   classified by the single owner `crate::IPC::Notification::Fn` directly, with
+//!   no coverage-off
 //!   variant, and are submitted to the bounded `ReactorBestEffort` notification
 //!   proactor. An accepted submission answers a typed
 //!   `Discard::Ack("CocoonNotificationQueued")`; a non-accepted outcome
@@ -388,25 +386,6 @@ pub mod Accounting {
 	}
 }
 
-/// Notification versus request classification for forwarded commands under
-/// `ReactorBestEffort`.
-#[cfg(feature = "ReactorBestEffort")]
-pub mod Classify {
-	/// Split `Command` into its leading namespace and trailing method segments.
-	pub fn Split(Command: &str) -> (&str, &str) {
-		crate::IPC::Notification::Split(Command)
-	}
-
-	/// Whether `Command` is a notification/event rather than a request.
-	///
-	/// Delegates to `crate::IPC::Notification::Fn`, the single owner of the
-	/// heuristic in every build; no local copy of the telemetry/logger rules
-	/// exists.
-	pub fn IsNotification(Command: &str) -> bool {
-		crate::IPC::Notification::Fn(Command)
-	}
-}
-
 /// Structured request errors and explicit degraded notification acks for
 /// forwarded commands under `ReactorBestEffort`.
 #[cfg(feature = "ReactorBestEffort")]
@@ -541,7 +520,7 @@ pub mod Failure {
 pub mod Forward {
 	use serde_json::Value;
 
-	use super::{Classify, Failure};
+	use super::Failure;
 
 	/// Forward one IPC command to `cocoon-main`.
 	///
@@ -557,7 +536,7 @@ pub mod Forward {
 	) -> Result<Value, String> {
 		crate::dev_log!("ipc", "{}: {} (→ Cocoon)", Domain, Command);
 
-		if Classify::IsNotification(Command) {
+		if crate::IPC::Notification::Fn(Command) {
 			let Submitted =
 				crate::Environment::Transport::IPCProvider::ReactorBestEffort::Submit::Fn(
 					"cocoon-main".to_string(),
@@ -736,29 +715,29 @@ mod Test {
 	use serde_json::{Value, json};
 
 	use crate::IPC::WindServiceHandlers::Shared::Utilities;
-	use super::{Accounting, Classify, Failure, Forward};
+	use super::{Accounting, Failure, Forward};
 
 	#[test]
 	fn classifies_requests_and_notifications() {
-		assert!(!Classify::IsNotification("file:stat"));
+		assert!(!crate::IPC::Notification::Fn("file:stat"));
 
-		assert!(!Classify::IsNotification("file:readFile"));
+		assert!(!crate::IPC::Notification::Fn("file:readFile"));
 
-		assert!(!Classify::IsNotification("language:provideHover"));
+		assert!(!crate::IPC::Notification::Fn("language:provideHover"));
 
-		assert!(!Classify::IsNotification("scm:createSourceControl"));
+		assert!(!crate::IPC::Notification::Fn("scm:createSourceControl"));
 
-		assert!(!Classify::IsNotification("commands:execute"));
+		assert!(!crate::IPC::Notification::Fn("commands:execute"));
 
-		assert!(Classify::IsNotification("telemetry:log"));
+		assert!(crate::IPC::Notification::Fn("telemetry:log"));
 
-		assert!(Classify::IsNotification("logger:log"));
+		assert!(crate::IPC::Notification::Fn("logger:log"));
 
-		assert!(Classify::IsNotification("commands:onDidRegisterCommand"));
+		assert!(crate::IPC::Notification::Fn("commands:onDidRegisterCommand"));
 
-		assert!(Classify::IsNotification("sky:editor:selectionChanged"));
+		assert!(crate::IPC::Notification::Fn("sky:editor:selectionChanged"));
 
-		assert!(Classify::IsNotification("custom:notifyEvent"));
+		assert!(crate::IPC::Notification::Fn("custom:notifyEvent"));
 	}
 
 	#[test]

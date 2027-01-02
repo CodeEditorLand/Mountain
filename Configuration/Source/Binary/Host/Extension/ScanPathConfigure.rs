@@ -449,7 +449,7 @@ fn AppendResolvedPaths(ScanPathsGuard: &mut Vec<PathBuf>) -> Vec<PathBuf> {
 			// renderer's `extensions:scanUserExtensions` IPC sees those
 			// entries while the asset cache serves their paths. When the
 			// directory is missing, nothing is pushed.
-			match dirs::home_dir() {
+			match Hosted::Environment::Home::Platform() {
 				Some(Home) => {
 					let LandLegacy = Home
 						.join(ExtensionScan::Path::LegacyUserRoot::Const)

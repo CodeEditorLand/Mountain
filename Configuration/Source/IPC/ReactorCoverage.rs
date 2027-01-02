@@ -14,8 +14,7 @@
 //!   `crate::IPC::CommandDescriptor::File` (behind `ReactorCommands`). The only
 //!   explicit tables are `Shape::Claim::Ext_Host_Domains()`,
 //!   `Shape::ExtHost::TIER_CAPABILITIES` and `Rules::Discard`; notification
-//!   names are classified by the single owner `IPC::Notification::Fn` (via
-//!   `Shape::IsNotification`).
+//!   names are classified by the single owner `IPC::Notification::Fn` directly.
 //! - `Plan::Current::Fn()` MUST build the process-wide plan once from
 //!   `Rules::Build::Fn()` and `Plan::Available::Fn()`.
 //! - `Dispatch::Fallback::Fn(command, arguments, runtime, handle)` MUST

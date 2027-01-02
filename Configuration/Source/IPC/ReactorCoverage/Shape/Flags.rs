@@ -5,7 +5,7 @@
 //! - `Fn(command)` MUST set `KNOWN` when `Shape::Known::Fn` recognizes the
 //!   wire, `HIGH_PRIORITY` or `LOW_PRIORITY` from `Shape::Priority::Fn` when
 //!   applicable, exactly one of `NOTIFICATION`/`REQUEST` from
-//!   `Shape::IsNotification::Fn`, and `EXTENSION_HOST` when
+//!   `IPC::Notification::Fn`, and `EXTENSION_HOST` when
 //!   `Shape::Claim::IsExtHostOwned` is true.
 //!
 //! ## Limits
@@ -32,7 +32,7 @@ pub fn Fn(command: &str) -> Flags {
 		_ => {},
 	}
 
-	if super::IsNotification::Fn(command) {
+	if crate::IPC::Notification::Fn(command) {
 		flags.insert(Flags::NOTIFICATION);
 	} else {
 		flags.insert(Flags::REQUEST);

@@ -309,9 +309,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 			// (homedir/platform/config dirs). Returning a partial object made
 			// `URI.revive(undefined)` throw in `getFilePath`.
 			"NativeMcpDiscoveryHelper:load" => {
-				let Home = Hosted::Environment::Read::String("HOME")
-					.or_else(|| Hosted::Environment::Read::String("USERPROFILE"))
-					.unwrap_or_default();
+				let Home = Hosted::Environment::Home::Env_String().unwrap_or_default();
 
 				let Platform = if Hosted::Platform::Is_MacOS::Const {
 					1

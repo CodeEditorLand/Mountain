@@ -4,9 +4,10 @@
 //!
 //! - `Fn(command) -> bool`: true when `command` names a fire-and-forget
 //!   event/notification rather than a request. It is the single owner of the
-//!   heuristic every consumer delegates to (`ReactorCoverage::Shape::
-//!   IsNotification`, `ReactorObservation::Classify`, `ForwardToCocoon::
-//!   Classify`, `ReactorCoverage::Rules::Discard`); no consumer keeps a copy.
+//!   heuristic every consumer calls directly (`ReactorObservation::Record`,
+//!   `ReactorCoverage::Shape::Flags`, `ReactorCoverage::Dispatch::Alias`,
+//!   `ReactorCoverage::Rules::Discard`, `ForwardToCocoon`); no wrapper or copy
+//!   remains.
 //! - A namespace whose name contains `telemetry` (case-insensitive, derived
 //!   from the generated Common channel policy wires: `telemetryAppender`,
 //!   `customEndpointTelemetry`, ...) is always a notification namespace; no

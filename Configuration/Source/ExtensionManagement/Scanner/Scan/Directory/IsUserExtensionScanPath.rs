@@ -65,7 +65,7 @@ pub(crate) fn Fn(DirectoryPath: &std::path::Path) -> bool {
 	// `IsBuiltin=true` and hid under "Built-in" in the sidebar - and the
 	// `extensions:scanUserExtensions` IPC returned 0 entries. Treat it as
 	// a user-scope root so the classifier matches the scan-path config.
-	match dirs::home_dir() {
+	match Hosted::Environment::Home::Platform() {
 		Some(Home) => {
 			if Hosted::Platform::Path_Key::Same(
 				DirectoryPath,

@@ -16,7 +16,7 @@
 pub(super) fn Fn(Raw: &str) -> PathBuf {
 	match Raw.strip_prefix("~/") {
 		Some(Stripped) => {
-			match dirs::home_dir() {
+			match Hosted::Environment::Home::Platform() {
 				Some(Home) => {
 					return Home.join(Stripped);
 				},

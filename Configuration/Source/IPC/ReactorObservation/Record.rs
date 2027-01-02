@@ -5,7 +5,7 @@
 //! - `Invoke(command, succeeded, error)` records one invocation outcome for a
 //!   command that matched a native dispatch arm (or reached the existing
 //!   non-coverage fallback). `command` is classified as a notification through
-//!   `Classify::Fn` so event-like invocations are counted as notifications;
+//!   `IPC::Notification::Fn` so event-like invocations are counted as notifications;
 //!   `error` is used only for its byte length on failure and is never stored.
 //! - `Invoke` first asks `Invocation::Consume(command)` whether the
 //!   `ReactorCoverage` fallback already recorded this invocation under its own
@@ -78,7 +78,7 @@ pub fn Invoke(command: &str, succeeded: bool, error: Option<&str>) {
 		return;
 	}
 
-	State::Observe(command, Classify::Fn(command), succeeded, error);
+	State::Observe(command, crate::IPC::Notification::Fn(command), succeeded, error);
 }
 
 /// Record the outcome of one native notification or event delivery.
@@ -164,7 +164,7 @@ pub fn SpanLabelsForOutcome<'a>(
 	));
 
 	let Attributes = ObservedFallback.unwrap_or_else(|| {
-		State::NativeAttributes(command, Classify::Fn(command), succeeded)
+		State::NativeAttributes(command, crate::IPC::Notification::Fn(command), succeeded)
 	});
 
 	for (Key, Value) in Attributes.Labels() {

@@ -17,6 +17,8 @@
 
 use Reactor::Coverage::{Decision, Flags};
 
+use crate::IPC::Notification;
+
 use crate::IPC::ReactorCoverage::{Plan, Shape};
 
 #[test]
@@ -32,7 +34,7 @@ fn Fn() {
 		"logger:flush",
 	] {
 		assert!(
-			Shape::IsNotification::Fn(command),
+			Notification::Fn(command),
 			"{} must be a notification",
 			command
 		);
@@ -47,43 +49,43 @@ fn Fn() {
 		"logger:setVisibility",
 	] {
 		assert!(
-			!Shape::IsNotification::Fn(command),
+			!Notification::Fn(command),
 			"{} must be a request",
 			command
 		);
 	}
 
-	assert!(Shape::IsNotification::Fn("telemetry:log"));
+	assert!(Notification::Fn("telemetry:log"));
 
-	assert!(Shape::IsNotification::Fn("telemetryAppender:log"));
+	assert!(Notification::Fn("telemetryAppender:log"));
 
-	assert!(Shape::IsNotification::Fn("customEndpointTelemetry:publicLog"));
+	assert!(Notification::Fn("customEndpointTelemetry:publicLog"));
 
-	assert!(Shape::IsNotification::Fn("commands:onDidRegisterCommand"));
+	assert!(Notification::Fn("commands:onDidRegisterCommand"));
 
-	assert!(Shape::IsNotification::Fn(
+	assert!(Notification::Fn(
 		"workspaces:onDidChangeWorkspaceFolders"
 	));
 
-	assert!(Shape::IsNotification::Fn("sky:editor:selectionChanged"));
+	assert!(Notification::Fn("sky:editor:selectionChanged"));
 
-	assert!(Shape::IsNotification::Fn("custom:notifyEvent"));
+	assert!(Notification::Fn("custom:notifyEvent"));
 
-	assert!(Shape::IsNotification::Fn("custom:emitSomething"));
+	assert!(Notification::Fn("custom:emitSomething"));
 
-	assert!(Shape::IsNotification::Fn("custom:fireSomething"));
+	assert!(Notification::Fn("custom:fireSomething"));
 
-	assert!(Shape::IsNotification::Fn("custom:modelChanged"));
+	assert!(Notification::Fn("custom:modelChanged"));
 
-	assert!(Shape::IsNotification::Fn("custom:progressEvent"));
+	assert!(Notification::Fn("custom:progressEvent"));
 
-	assert!(Shape::IsNotification::Fn("custom:toastNotification"));
+	assert!(Notification::Fn("custom:toastNotification"));
 
-	assert!(!Shape::IsNotification::Fn("language:provideHover"));
+	assert!(!Notification::Fn("language:provideHover"));
 
-	assert!(!Shape::IsNotification::Fn("file:stat"));
+	assert!(!Notification::Fn("file:stat"));
 
-	assert!(!Shape::IsNotification::Fn("commands:execute"));
+	assert!(!Notification::Fn("commands:execute"));
 
 	// Notification flags.
 	let notification = Shape::Flags::Fn("logger:log");
@@ -114,16 +116,16 @@ fn Fn() {
 
 	// Split semantics.
 	assert_eq!(
-		Shape::Split::Fn("sky:editor:selectionChanged"),
+		Notification::Split("sky:editor:selectionChanged"),
 		("sky", "selectionChanged")
 	);
 
 	assert_eq!(
-		Shape::Split::Fn("localFilesystem.stat"),
+		Notification::Split("localFilesystem.stat"),
 		("localFilesystem", "stat")
 	);
 
-	assert_eq!(Shape::Split::Fn("bare"), ("bare", "bare"));
+	assert_eq!(Notification::Split("bare"), ("bare", "bare"));
 
 	// Both notification and request delegation classify Delegate; the flags
 	// select the fire-and-forget notification path versus the request path.

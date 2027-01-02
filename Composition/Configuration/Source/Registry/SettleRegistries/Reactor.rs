@@ -690,7 +690,7 @@ fn Store_Fingerprint(Knowledge: &Path) -> Option<String> {
 
 	let Refs: Vec<&str> = Parts.iter().map(String::as_str).collect();
 
-	Some(Hosted::Stage::Digest_Parts(&Refs))
+	Some(Hosted::Digest::Parts::Fn(&Refs))
 }
 
 /// The stage key: format, stage, store fingerprint, source fingerprint and the

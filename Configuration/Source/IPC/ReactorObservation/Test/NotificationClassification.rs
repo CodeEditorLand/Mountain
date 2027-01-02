@@ -6,15 +6,12 @@
 //!   case-insensitive), logger event methods and event-like trailing method
 //!   segments classify as notifications.
 //! - Requests and unrecognized names classify as requests.
-//! - `Classify::Fn` and `ReactorCoverage::Shape::IsNotification::Fn` both
-//!   delegate to `IPC::Notification::Fn` in every build; with `ReactorCoverage`
-//!   enabled the test also asserts they agree for every sample.
+//! - The test exercises `IPC::Notification::Fn` directly; the retired
+//!   ReactorObservation/ReactorCoverage wrappers no longer exist.
 //!
 //! ## Limits
 //!
 //! - Pure string classification; no Tauri, dispatcher or arguments involved.
-
-use crate::IPC::ReactorObservation::Classify;
 
 #[test]
 fn Fn() {
@@ -45,7 +42,7 @@ fn Fn() {
 		"test:somethingNotification",
 		"sky:model:contentChanged",
 	] {
-		assert!(Classify::Fn(Command), "{Command} should be a notification");
+		assert!(crate::IPC::Notification::Fn(Command), "{Command} should be a notification");
 	}
 
 	for Command in [
@@ -61,26 +58,8 @@ fn Fn() {
 		"test:event",
 		"test:notification",
 	] {
-		assert!(!Classify::Fn(Command), "{Command} should be a request");
+		assert!(!crate::IPC::Notification::Fn(Command), "{Command} should be a request");
 	}
 
-	#[cfg(feature = "ReactorCoverage")]
-	for Command in [
-		"logger:log",
-		"logger:getLevel",
-		"telemetry:event",
-		"telemetryX:event",
-		"telemetrX:event",
-		"test:onDidChange",
-		"test:visibilityChanged",
-		"file:readFile",
-		"ReactorObservationTest:request",
-		"sky:editor:selectionChanged",
-	] {
-		assert_eq!(
-			Classify::Fn(Command),
-			crate::IPC::ReactorCoverage::Shape::IsNotification::Fn(Command),
-			"{Command} disagrees with ReactorCoverage::Shape::IsNotification"
-		);
-	}
+
 }

@@ -10,8 +10,9 @@
 //! ## Limits
 //!
 //! - Does not verify the directory exists; it is pure path composition.
-//! - Resolution order is `dirs::home_dir()`, then `HOME`, then `USERPROFILE`;
-//!   the relative fallback depends on the process working directory.
+//! - Resolution order is `Hosted::Environment::Home::Fn` (`dirs::home_dir()`,
+//!   then `HOME`, then `USERPROFILE`); the relative fallback depends on the
+//!   process working directory.
 
 pub mod Name {
 	//! # FiddeeRoot::Name: the dotfile directory name
@@ -34,25 +35,11 @@ pub mod Name {
 /// Returns `$HOME/.fiddee` (or `$USERPROFILE/.fiddee`), falling back to a
 /// relative `.fiddee` when no home variable resolves.
 pub fn Fn() -> PathBuf {
-	match dirs::home_dir() {
-		Some(Home) => {
-			return Home.join(Name::Const);
-		},
+	match Hosted::Environment::Home::Fn() {
+		Some(Home) => Home.join(Name::Const),
 
-		None => {},
+		None => PathBuf::from(Name::Const),
 	}
-
-	match Hosted::Environment::Read::String("HOME")
-		.or_else(|| Hosted::Environment::Read::String("USERPROFILE"))
-	{
-		Some(Home) => {
-			return PathBuf::from(Home).join(Name::Const);
-		},
-
-		None => {},
-	}
-
-	PathBuf::from(Name::Const)
 }
 
 use std::path::PathBuf;

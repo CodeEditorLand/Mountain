@@ -71,9 +71,9 @@ pub(crate) fn Fn(PathToCheck: &Path) -> bool {
 		return true;
 	}
 
-	// `HOME` is not set on Windows; `dirs::home_dir()` resolves the platform
+	// `HOME` is not set on Windows; `Hosted::Environment::Home::Platform()` resolves the platform
 	// home directory (`HOME` on Unix, the profile directory on Windows).
-	match dirs::home_dir() {
+	match Hosted::Environment::Home::Platform() {
 		Some(Home) => {
 			// Legacy alias - pre-rename installs still hold extensions and
 			// recently-opened state under `~/.land`. Reads stay allow-listed
@@ -198,7 +198,7 @@ pub(crate) fn Fn(PathToCheck: &Path) -> bool {
 	// cached completions. These live outside Land's namespace but are
 	// not user-content either - they're application state from another
 	// tool, safe to read/stat.
-	match dirs::home_dir() {
+	match Hosted::Environment::Home::Platform() {
 		Some(Home) => {
 			for Suffix in Common::Probe::ToolState::Table {
 				let ToolRoot = Home.join(Suffix);

@@ -4,7 +4,7 @@
 //!
 //! - `Fn(command, target, arguments, flags)` MUST normalize `command` to
 //!   `<target>:<method>` using the trailing method segment from
-//!   `Shape::Split::Fn(command)`.
+//!   `IPC::Notification::Split(command)`.
 //! - When `Shape::ExtHost::Namespace(target)` is true, it MUST delegate the
 //!   normalized wire through `Dispatch::Delegate::Fn` with the original
 //!   arguments and flags.
@@ -35,7 +35,7 @@ pub async fn Fn(
 
 	flags: Flags,
 ) -> Result<Value, String> {
-	let (_namespace, method) = Shape::Split::Fn(command);
+	let (_namespace, method) = crate::IPC::Notification::Split(command);
 
 	let normalized = format!("{}:{}", target, method);
 

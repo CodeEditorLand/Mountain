@@ -4,8 +4,10 @@
 //!
 //! - `Fn(Arguments: Vec<Value>) -> Result<Value, String>`: handles wire method
 //!   `git:cancel(operationID)`; takes the PID registered for `<OperationID>`
-//!   and sends SIGTERM (Unix) or `taskkill /PID <pid> /T /F` (Windows), then
-//!   returns `null`.
+//!   and tree-terminates it through
+//!   `Hosted::Platform::Process::Native::Terminate_Tree::Fn(PID, Grace)` with
+//!   the shared default kill grace (Unix `SIGTERM`/grace/`SIGKILL`; Windows
+//!   tree `TerminateProcess`), then returns `null`.
 //! - With the opt-in `ReactorGitProcess` Cargo feature the lookup is
 //!   `Git::Process::Cancel(&OperationID)`: the `GitProcessActor` cancels every
 //!   tracked invocation sharing the wire operation id, signals their workers
@@ -18,6 +20,11 @@
 //!
 //! - Kill-command failures are ignored; the handler does not wait for or
 //!   confirm process exit.
+//! - Behaviour change from the former shell-outs: the shared owner terminates
+//!   the whole worker tree (a superset of the direct PID), uses `SIGTERM` then a
+//!   grace then `SIGKILL` on Unix instead of `SIGTERM` alone, blocks up to that
+//!   grace on Unix, and refuses PID `0` and the current process PID (Windows
+//!   keeps a forced tree kill).
 //! - A PID is consumed on cancel, so a second cancel for the same id is a no-op
 //!   on the legacy branch; under the actor branch a second cancel for an
 //!   already-cancelling invocation is reported as `AlreadyCancelling` and its
@@ -109,39 +116,23 @@ pub async fn Fn(Arguments: Vec<Value>) -> Result<Value, String> {
 	)
 }
 
-/// Terminates one spawned git PID (SIGTERM on Unix, `taskkill /T /F` on
-/// Windows), ignoring kill-command failures like the legacy handler did.
+/// Terminates one spawned git PID through the shared tree-termination owner
+/// (Unix `SIGTERM`/grace/`SIGKILL`, Windows tree `TerminateProcess`), ignoring
+/// failures like the legacy handler did.
 fn KillPID(PID: u32) {
-	#[cfg(unix)]
-	{
-		// swallow-policy: justified: cancel teardown terminates the git worker
-		// process; cleanup only
-		let _ = Hosted::Process::Run::Block(
-			&Hosted::Process::Specification::New("kill")
-				.With_Arguments([String::from("-TERM"), PID.to_string()]),
-			&Hosted::Process::Cancellation::New(),
-		);
-	}
+	let Grace = Hosted::Process::Specification::New("").KillGrace;
 
-	#[cfg(windows)]
-	{
-		// swallow-policy: justified: cancel teardown terminates the git worker
-		// process tree; cleanup only
-		let _ = Hosted::Process::Run::Block(
-			&Hosted::Process::Specification::New("taskkill").With_Arguments([
-				String::from("/PID"),
-				PID.to_string(),
-				String::from("/T"),
-				String::from("/F"),
-			]),
-			&Hosted::Process::Cancellation::New(),
-		);
-	}
+	// swallow-policy: justified: cancel teardown terminates the git worker
+	// process tree; cleanup only
+	let _ = Hosted::Platform::Process::Native::Terminate_Tree::Fn(PID, Grace);
+}
 
-	#[cfg(not(any(unix, windows)))]
-	{
-		let _ = PID;
-	}
+#[cfg(test)]
+mod Test {
+	use super::KillPID;
+
+	#[test]
+	fn KillPID_Zero_Is_A_Noop() { KillPID(0); }
 }
 
 use serde_json::Value;

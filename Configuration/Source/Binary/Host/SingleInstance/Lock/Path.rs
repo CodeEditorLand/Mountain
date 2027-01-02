@@ -18,7 +18,7 @@
 /// Returns the per-user lockfile path, or `None` when no home directory is
 /// known.
 pub fn Fn() -> Option<PathBuf> {
-	let Home = dirs::home_dir()?;
+	let Home = Hosted::Environment::Home::Platform()?;
 
 	Some(
 		Home.join(

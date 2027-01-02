@@ -12,7 +12,7 @@
 //!   TransportPolicy::CHANNEL_POLICIES` namespaces whose name contains
 //!   `telemetry`) and one for the `logger` namespace; no hand prefix list is
 //!   authored here. A request-shaped method is never discarded by those rows,
-//!   and the `logger` rule only matches when `Shape::IsNotification` marks the
+//!   and the `logger` rule only matches when `IPC::Notification::Fn` marks the
 //!   method as an event.
 //!
 //! ## Limits

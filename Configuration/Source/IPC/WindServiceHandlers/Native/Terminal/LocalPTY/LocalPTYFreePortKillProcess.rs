@@ -3,17 +3,32 @@
 //! ## Contract
 //!
 //! - `Fn(<Arguments>) -> Result<Value, String>`: reads the port from
-//!   `Arguments[0]`, and on Unix kills every PID `lsof -t -i :<Port>` reports
-//!   with `kill -9`, returning `null`.
+//!   `Arguments[0]`, discovers listener PIDs through
+//!   `Hosted::Platform::Process::Sweep::Listener_PIDs::Fn(Port)` and tree
+//!   terminates every live candidate through
+//!   `Hosted::Platform::Process::Native::Terminate_Tree::Fn(PID, Grace)`,
+//!   returning `null`.
 //! - `MUST` treat port `0` as a no-op and return `null`.
 //! - Refuses a non-Unix target by compiling the kill block out (mechanism:
 //!   `#[cfg(unix)]`), returning `null`.
+//! - `MUST` keep this product's explicit blind-port-kill exception: the shared
+//!   `Sweep::Sweep_Listener` intentionally refuses unverified kills, while this
+//!   terminal cleanup terminates live listeners on the port without verifying
+//!   their image or command line.
 //!
 //! ## Limits
 //!
 //! - Casts the argument to `u16`, so ports above 65535 wrap.
-//! - Ignores `lsof` and `kill` failures; never reports whether anything was
-//!   killed.
+//! - Ignores discovery and termination failures; never reports whether anything
+//!   was killed.
+//! - `Sweep::Listener_PIDs` discovers listeners on Linux and Windows only, so
+//!   other Unix targets keep the product `lsof -t -i :<Port>` discovery fallback
+//!   through `Hosted::Process::Run::Await`; Windows stays a no-op for parity.
+//! - Linux discovery returns LISTEN-socket owners only (`Sweep::Listener_PIDs`)
+//!   rather than every `lsof -i :<Port>` connection match; macOS/other Unix keep
+//!   the lsof discovery fallback.
+//! - Termination uses the shared `SIGTERM`/grace/`SIGKILL` tree sequence instead
+//!   of immediate `kill -9`, and blocks up to that grace per candidate.
 //! - Never returns `Err`.
 
 /// Kills processes holding the TCP port in `Arguments[0]` on Unix; returns
@@ -24,44 +39,47 @@ pub async fn Fn(Arguments: Vec<Value>) -> Result<Value, String> {
 	if Port > 0 {
 		#[cfg(unix)]
 		{
-			match Hosted::Process::Run::Await(
-				&Hosted::Process::Specification::New("lsof").With_Arguments([
-					String::from("-t"),
-					String::from("-i"),
-					format!(":{}", Port),
-				]),
-				&Hosted::Process::Cancellation::New(),
-			)
-			.await
-			{
-				Ok(O) => {
-					let PIDs = O.Stdout.Text();
+			let Candidates =
+				Hosted::Platform::Process::Sweep::Listener_PIDs::Fn(Port);
 
-					for PID in PIDs.split_whitespace() {
-						match PID.parse::<u32>() {
-							Ok(P) => {
-								// swallow-policy: justified: cleanup kill of a
-								// stale local PTY process; a failed kill is an
-								// expected failure
-								let _ = Hosted::Process::Run::Await(
-									&Hosted::Process::Specification::New(
-										"kill",
-									)
-									.With_Arguments([
-										String::from("-9"),
-										P.to_string(),
-									]),
-									&Hosted::Process::Cancellation::New(),
-								)
-								.await;
-							},
+			#[cfg(not(target_os = "linux"))]
+			let Candidates = if Candidates.is_empty() {
+				match Hosted::Process::Run::Await(
+					&Hosted::Process::Specification::New("lsof").With_Arguments(
+						[
+							String::from("-t"),
+							String::from("-i"),
+							format!(":{Port}"),
+						],
+					),
+					&Hosted::Process::Cancellation::New(),
+				)
+				.await
+				{
+					Ok(Outcome) => Outcome
+						.Stdout
+						.Text()
+						.split_whitespace()
+						.filter_map(|Each| Each.parse::<u32>().ok())
+						.collect(),
 
-							Err(_) => {},
-						}
-					}
-				},
+					Err(_) => Candidates,
+				}
+			} else {
+				Candidates
+			};
 
-				Err(_) => {},
+			let Grace = Hosted::Process::Specification::New("").KillGrace;
+
+			for PID in Candidates {
+				if Kill_Candidate(PID) {
+					// swallow-policy: justified: cleanup tree termination of a
+					// stale local PTY listener; a failed signal is an expected
+					// failure when it already exited
+					let _ = Hosted::Platform::Process::Native::Terminate_Tree::Fn(
+						PID, Grace,
+					);
+				}
 			}
 		}
 	}
@@ -71,6 +89,26 @@ pub async fn Fn(Arguments: Vec<Value>) -> Result<Value, String> {
 			"Terminal:LocalPTYFreePortKillProcess",
 		),
 	)
+}
+
+/// Whether a discovered listener PID is a termination candidate: not `0`, not
+/// this process, and still alive.
+fn Kill_Candidate(PID: u32) -> bool {
+	PID != 0
+		&& PID != std::process::id()
+		&& Hosted::Platform::Process::Native::Is_Alive::Fn(PID)
+}
+
+#[cfg(test)]
+mod Test {
+	use super::Kill_Candidate;
+
+	#[test]
+	fn Kill_Candidate_Refuses_Zero_And_Self() {
+		assert!(!Kill_Candidate(0));
+
+		assert!(!Kill_Candidate(std::process::id()));
+	}
 }
 
 use serde_json::{Value, json};

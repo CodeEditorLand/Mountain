@@ -2,9 +2,6 @@
 //!
 //! ## Contract
 //!
-//! - `Split::Fn(command)` MUST return `(namespace, method)` where `namespace`
-//!   is the text before the first `:` or `.` and `method` is the text after the
-//!   last `:` or `.` (the whole command when it has neither).
 //! - `Known::Fn(command)` MUST return the `Common::IPC::Channel::Enum` for a
 //!   known wire, or `None`.
 //! - `Priority::Fn(command)` MUST return the known channel's `Priority` lane,
@@ -13,8 +10,6 @@
 //!   lane flags, exactly one of `NOTIFICATION`/`REQUEST`, and `EXTENSION_HOST`
 //!   when an ext-host-owned EffectClaims domain claims the method or its bare
 //!   method segment.
-//! - `IsNotification::Fn(command)` MUST recognize telemetry/logger event shapes
-//!   and lifecycle/event method names.
 //! - `Claim::Domain(command)` MUST check the full command, its `:` bare
 //!   segment, its `.` bare segment and its `$`-stripped form against
 //!   `crate::EffectClaims::Domain` in that order.
@@ -27,9 +22,8 @@
 //! ## Limits
 //!
 //! - Heuristics inspect the method string only; they never inspect arguments.
-//! - `IsNotification` is a heuristic delegated to `IPC::Notification::Fn`, the
-//!   single owner: telemetry namespaces (case-insensitive `telemetry`
-//!   substring), logger events and event-like method prefixes/suffixes.
+//! - Notification/Split classification is owned directly by
+//!   `IPC::Notification::{Fn,Split}`; this module keeps no wrapper.
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
@@ -40,10 +34,8 @@ pub mod ExtHost;
 
 pub mod Flags;
 
-pub mod IsNotification;
 
 pub mod Known;
 
 pub mod Priority;
 
-pub mod Split;
