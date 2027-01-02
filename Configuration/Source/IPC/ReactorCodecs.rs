@@ -117,7 +117,7 @@ mod Summary_Impl;
 
 pub use Summary_Impl::Summary;
 
-#[path = "ReactorCodecs/DescriptorArgument.rs"]
+#[path = "ReactorCodecs/DescriptorArg.rs"]
 mod DescriptorArg_Impl;
 
 pub use DescriptorArg_Impl::{DescriptorArgument, DescriptorArgumentSource};
