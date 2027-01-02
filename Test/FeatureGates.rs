@@ -22,15 +22,8 @@
 //!   and `Tauri::Asset_Proactor` stays behind the `Reactor` cfg.
 //! - `RendererService_Is_Gated_Mounted_And_Generic`: the generic
 //!   `RendererService` proto block declares exactly the five generic RPCs, the
-//!   Mountain protocol copy is byte-identical to Vine's, the implementation
-//!   reuses the shared `dispatch_renderer_method` / `gRPCRendererTransport`
-//!   seam with one per-connection `Connections` / `ActiveOperations` table and
-//!   no second match table or channel registry, and `Initialize` mounts it
-//!   behind the shared interceptor under the `RouteCocoon` gate.
-//! - `Generated_Transport_Manifest_Is_Wired`: `Library.rs` declares
-//!   `Generated_Transport` over `Generated/Transport/Manifest.rs` and its
-//!   `ENTRY_COLUMNS`/`Entries`/`CHANNEL_COLUMNS`/`Channels` lengths equal the
-//!   generated counts and the string pools start with the absent-value slot.
+//!   Mountain protocol copy is byte-identical to Vine's, and `Vine::Server`
+//!   stays behind the `RouteCocoon` cfg.
 //!
 //! ## Limits
 //!
@@ -63,9 +56,6 @@ pub mod Features;
 
 #[path = "FeatureGates/Renderer.rs"]
 pub mod Renderer;
-
-#[path = "FeatureGates/Transport.rs"]
-pub mod Transport;
 
 #[path = "FeatureGates/Support.rs"]
 mod Support;

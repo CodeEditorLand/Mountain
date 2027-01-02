@@ -1,4 +1,4 @@
-//! # MountainComposition::Model::Cache::Tests: a unique scratch directory removed on drop
+// # MountainComposition::Model::Cache::Tests: a unique scratch directory removed on drop
 
 use std::{
 	path::PathBuf,
