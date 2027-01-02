@@ -502,14 +502,19 @@ pub(crate) async fn Fn(
 			},
 		)
 		.With_Respawn(Arc::new({
-			let RespawnHandle = ApplicationHandle.clone();
+			let RespawnHandle = std::sync::Mutex::new(ApplicationHandle.clone());
 
 			let RespawnEnvironment = Arc::clone(&Environment);
 
 			move || -> std::pin::Pin<Box<dyn std::future::Future<Output = Result<(), String>>>> {
+				let Handle = RespawnHandle
+					.lock()
+					.unwrap_or_else(|Poisoned| Poisoned.into_inner())
+					.clone();
+
 				Box::pin(
 					super::LaunchAndManageCocoonSideCar::Fn(
-						RespawnHandle.clone(),
+						Handle,
 
 						RespawnEnvironment.clone(),
 					)

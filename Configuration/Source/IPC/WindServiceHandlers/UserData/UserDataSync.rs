@@ -239,7 +239,7 @@ mod Test {
 	/// state, never "idle".
 	#[test]
 	fn UserDataSync_Reports_Uninitialized_When_No_Store() {
-		let Saved = std::env::var("LAND_SYNC_STORE_URL").ok();
+		let Saved = Hosted::Environment::Read::String("LAND_SYNC_STORE_URL");
 
 		std::env::remove_var("LAND_SYNC_STORE_URL");
 
@@ -296,7 +296,7 @@ mod Test {
 	/// success.
 	#[test]
 	fn Store_Operations_Refuse_Without_A_Store() {
-		let Saved = std::env::var("LAND_SYNC_STORE_URL").ok();
+		let Saved = Hosted::Environment::Read::String("LAND_SYNC_STORE_URL");
 
 		std::env::remove_var("LAND_SYNC_STORE_URL");
 
@@ -346,7 +346,7 @@ mod Test {
 	/// sync ran or that sync was enabled.
 	#[test]
 	fn UserDataAutoSync_Disabled_Noops() {
-		let Saved = std::env::var("LAND_SYNC_STORE_URL").ok();
+		let Saved = Hosted::Environment::Read::String("LAND_SYNC_STORE_URL");
 
 		std::env::remove_var("LAND_SYNC_STORE_URL");
 

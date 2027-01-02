@@ -3,29 +3,31 @@
 //! ## Contract
 //!
 //! - `Fn(<VersionString>)`: parses the major version after trimming a leading
-//!   `v` and logs a warning when it is below `Require` (default 20).
+//!   `v` and logs a warning when it is below the shared runtime Node minimum
+//!   (`Hosted::Environment::Toolchain::Requirement::Node_Minimum`, default
+//!   major 20, `Require` environment override).
 //! - `MUST NOT` fail or block the Cocoon spawn; the check only logs.
 //! - Refuses an unparseable version string by returning silently without
-//!   logging (mechanism: `M!(Take_Ok_Or(..., return))`).
+//!   logging (mechanism: `Node_Minimum_Warning` returns `None`).
 //!
 //! ## Limits
 //!
 //! - Does not enforce the minimum version or change the resolved binary.
-//! - Does not warn when `Require` itself is unparseable; it falls back to 20.
+//! - Does not warn when `Require` itself is unparseable; the shared policy
+//!   falls back to the default major.
 
-/// Warns when `VersionString` has a major version below `Require`.
+/// Warns when `VersionString` has a major version below the runtime minimum.
 pub fn Fn(VersionString: &str) {
-	let Trimmed = VersionString.trim_start_matches('v');
+	let Override = Hosted::Environment::Read::String(
+		Hosted::Environment::Toolchain::Requirement::Node_Minimum_Override,
+	);
 
-	let MajorToken = Trimmed.split('.').next().unwrap_or("");
+	let Warning = Hosted::Environment::Toolchain::Requirement::Node_Minimum_Warning(
+		VersionString,
+		Override.as_deref(),
+	);
 
-	let Major: u32 = M!(Take_Ok_Or(MajorToken.parse(), Value, _, return));
-
-	let Required: u32 = Hosted::Environment::Read::String("Require")
-		.and_then(|Raw| Raw.parse().ok())
-		.unwrap_or(20);
-
-	if Major < Required {
+	if let Some(Required) = Warning {
 		dev_log!(
 			"cocoon",
 			"warn: [NodeResolver] Node {} is below Require={}; extension host \

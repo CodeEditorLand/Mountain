@@ -20,7 +20,8 @@ pub(crate) fn Fn(
 		Discovered,
 	);
 
-	let Out_Directory = std::env::var("OUT_DIR")?;
+	let Out_Directory = Hosted::Environment::Typed::ReadOutDirectory()
+		.ok_or(std::env::VarError::NotPresent)?;
 
 	let At = PathBuf::from(Out_Directory).join("EnvironmentSnapshot.rs");
 

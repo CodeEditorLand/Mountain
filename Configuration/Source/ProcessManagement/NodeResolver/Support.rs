@@ -10,7 +10,8 @@
 //!
 //! - Nothing at this level: declaration file; each child owns one helper.
 
-/// Warns when the resolved Node major version is below `Require`.
+/// Warns when the resolved Node major version is below the shared runtime Node
+/// minimum (`Hosted::Environment::Toolchain::Requirement::Node_Minimum`).
 pub mod CheckMinMajor;
 
 /// Expands a leading `~/` against `$HOME`.

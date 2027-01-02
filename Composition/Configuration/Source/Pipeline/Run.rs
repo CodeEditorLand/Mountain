@@ -192,7 +192,9 @@ impl Trace {
 		let Start = Clock.Uptime();
 
 		Self {
-			Enabled: !Hosted::Environment::Read::String("LAND_REACTOR_BUILD")
+			Enabled: !Hosted::Environment::Read::String(
+				Hosted::Environment::Typed::LAND_REACTOR_BUILD,
+			)
 				.is_some_and(|Value| {
 					matches!(
 						Value.trim().to_ascii_lowercase().as_str(),
