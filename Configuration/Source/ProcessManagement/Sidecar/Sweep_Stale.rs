@@ -66,8 +66,9 @@ fn Sweep_Blocking(
 	else {
 		crate::dev_log!(
 			Kind.Tag(),
-			"warn: [{}Sweep] resolved image path {} has no image name; skipping sweep.",
+			"warn: [{}Sweep] resolved {} path {} has no image name; skipping sweep.",
 			Kind.Label(),
+			Kind.Image_Label(),
 			Image_Path.display()
 		);
 

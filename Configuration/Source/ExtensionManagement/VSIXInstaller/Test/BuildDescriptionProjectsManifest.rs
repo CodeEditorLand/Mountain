@@ -288,19 +288,7 @@ fn build_description_keeps_malformed_or_partial_manifest_with_shared_fallbacks()
 }
 
 fn Scratch(Label: &str) -> PathBuf {
-	let Root = std::env::temp_dir().join(format!(
-		"land-vsix-description-{}-{}-{}",
-		Label,
-		std::process::id(),
-		std::time::SystemTime::now()
-			.duration_since(std::time::UNIX_EPOCH)
-			.map(|Each| Each.as_nanos())
-			.unwrap_or(0)
-	));
-
-	std::fs::create_dir_all(&Root).expect("create test root");
-
-	Root
+	TestSupport::Scratch::Unique_Dir::Fn("land-vsix-description", Label)
 }
 
 fn WriteManifest(InstalledAt: &Path, Manifest: &Value) {

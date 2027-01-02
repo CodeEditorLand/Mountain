@@ -13,8 +13,8 @@ pub(crate) async fn Fn(
 	Environment: std::sync::Arc<
 		crate::Environment::MountainEnvironment::MountainEnvironment,
 	>,
-) -> Result<(), crate::Environment::Common::Error::Common::ErrorCommon> {
-	crate::Hosted::Platform::Process::Ownership::Install_Exit_Hook::Fn();
+) -> Result<(), Error_Common::ErrorCommon> {
+	Hosted::Platform::Process::Ownership::Install_Exit_Hook::Fn();
 
 	let GroveBinary = super::super::ResolveGroveBinary::Fn(&ApplicationHandle);
 
@@ -65,7 +65,7 @@ pub(crate) async fn Fn(
 	);
 
 	let mut Command =
-		crate::Hosted::Process::Specification::New(&GroveBinary.Path);
+		Hosted::Process::Specification::New(&GroveBinary.Path);
 
 	Command.Arguments = vec![
 		crate::ProcessManagement::GroveManagement::Contract::GroveHostVerb.to_string(),
@@ -102,7 +102,7 @@ pub(crate) async fn Fn(
 
 	Command.Environment = GroveEnvironment.into_iter().collect();
 
-	Command.Stdin = crate::Hosted::Process::Stdin::Piped;
+	Command.Stdin = Hosted::Process::Stdin::Piped;
 
 	Command.KillGrace = std::time::Duration::from_millis(500);
 
@@ -116,15 +116,16 @@ pub(crate) async fn Fn(
 		super::super::ForwardGroveLogs::LaunchForwardGroveLogs::New(),
 	));
 
-	let Event_Sink: crate::Hosted::Platform::Process::Supervisor::Event_Sink = {
+	let Event_Sink: Hosted::Platform::Process::Supervisor::Event_Sink = {
 		let Log_Forwarder = std::sync::Arc::clone(&Log_Forwarder);
 
 		std::sync::Arc::new(move |Event| {
 			use crate::{
-				Hosted::Platform::Process::Supervisor::Supervisor_Event,
 				IPC::Common::HealthStatus::HealthIssue::HealthStatusHealthIssue as HealthIssue,
 				ProcessManagement::GroveManagement::State::GroveHealth,
 			};
+
+			use Hosted::Platform::Process::Supervisor::Supervisor_Event;
 
 			match Event {
 				Supervisor_Event::Spawned { PID, Lease_Attached, .. } => {
@@ -204,7 +205,7 @@ pub(crate) async fn Fn(
 				},
 
 				Supervisor_Event::Restart_Refused { Reason, .. } => {
-					use crate::Hosted::Platform::Process::Supervisor::Restart_Refusal;
+					use Hosted::Platform::Process::Supervisor::Restart_Refusal;
 
 					match Reason {
 						Restart_Refusal::Suppressed => crate::dev_log!(
@@ -215,7 +216,7 @@ pub(crate) async fn Fn(
 						Restart_Refusal::Exhausted => crate::dev_log!(
 							"grove",
 							"error: [GroveHealth] Max restarts ({}) reached; not restarting",
-							crate::Hosted::Platform::Process::Supervisor::Runtime::Query::Snapshot::Fn("grove")
+							Hosted::Platform::Process::Supervisor::Runtime::Query::Snapshot::Fn("grove")
 								.map(|Snapshot| Snapshot.Restart_Attempts)
 								.unwrap_or(0)
 						),
@@ -248,7 +249,7 @@ pub(crate) async fn Fn(
 				},
 
 				Supervisor_Event::Respawn_Skipped { Reason, .. } => {
-					use crate::Hosted::Platform::Process::Supervisor::Respawn_Skip;
+					use Hosted::Platform::Process::Supervisor::Respawn_Skip;
 
 					match Reason {
 						Respawn_Skip::Suppressed => crate::dev_log!(
@@ -292,11 +293,11 @@ pub(crate) async fn Fn(
 		})
 	};
 
-	let Specification = crate::Hosted::Platform::Process::Supervisor::ChildSpecification::New("grove", Command)
+	let Specification = Hosted::Platform::Process::Supervisor::ChildSpecification::New("grove", Command)
 		.With_Shutdown_Order(20)
 		.With_Lease_Grace(std::time::Duration::from_millis(500))
 		.With_Restart(
-			crate::Hosted::Platform::Process::Supervisor::Restart_Policy::Backoff {
+			Hosted::Platform::Process::Supervisor::Restart_Policy::Backoff {
 				Initial: std::time::Duration::from_secs(1),
 
 				Maximum: std::time::Duration::from_secs(16),
@@ -329,7 +330,7 @@ pub(crate) async fn Fn(
 		}))
 		.With_Event_Sink(Event_Sink);
 
-	let Handle = match crate::Hosted::Platform::Process::Supervisor::Runtime::Start::Fn(
+	let Handle = match Hosted::Platform::Process::Supervisor::Runtime::Start::Fn(
 		Specification,
 	)
 	.await
@@ -337,7 +338,7 @@ pub(crate) async fn Fn(
 		Ok(Handle) => Handle,
 
 		Err(Error) => {
-			return Err(crate::Environment::Common::Error::Common::ErrorCommon::IPCError {
+			return Err(Error_Common::ErrorCommon::IPCError {
 				Description: format!(
 					"Failed to spawn Grove with binary={} (source={}): {}. Override with PICK=/absolute/path or build Grove.",
 					GroveBinary.Path.display(),
@@ -369,8 +370,8 @@ pub(crate) async fn Fn(
 		);
 	}
 
-	crate::Hosted::Execution::Spawn::Owned(
-		crate::Hosted::Execution::Lane::ExecutionLane::Background,
+	Hosted::Execution::Spawn::Owned(
+		Hosted::Execution::Lane::ExecutionLane::Background,
 		crate::ProcessManagement::Sidecar::Health_Tick::Fn(
 			crate::ProcessManagement::Sidecar::Kind::Kind::Grove,
 		),
@@ -391,11 +392,11 @@ pub(crate) async fn Fn(
 
 	let LanguageEnvironment = std::sync::Arc::clone(&Environment);
 
-	crate::Hosted::Execution::Spawn::Owned(
-		crate::Hosted::Execution::Lane::ExecutionLane::Background,
+	Hosted::Execution::Spawn::Owned(
+		Hosted::Execution::Lane::ExecutionLane::Background,
 
 		async move {
-			match crate::Vine::Client::Connection::ConnectToSideCar::Fn(
+			match Vine::Client::Connection::ConnectToSideCar::Fn(
 				"grove-main".to_string(),
 
 				GroveAddress.clone(),
@@ -411,7 +412,7 @@ pub(crate) async fn Fn(
 
 					LanguageEnvironment.NotifyLanguageIDs().await;
 
-					let _ = crate::Vine::Client::Dispatch::SendNotification::Fn(
+					let _ = Vine::Client::Dispatch::SendNotification::Fn(
 						"grove-main".to_string(),
 
 						"ExtHostTelemetry$initializeTelemetryLevel".to_string(),
@@ -435,5 +436,7 @@ pub(crate) async fn Fn(
 
 	Ok(())
 }
+
+use Common::Error::Common as Error_Common;
 
 use crate::ProcessManagement::GroveManagement::State::GroveHealth;

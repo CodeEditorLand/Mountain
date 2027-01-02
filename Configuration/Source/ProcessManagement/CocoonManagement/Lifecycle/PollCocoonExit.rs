@@ -8,8 +8,8 @@
 //!   child (`Starting`, `Ready` or `Stopping` with a known PID).
 //!   Shutdown/close/reload call it to observe an exit without waiting for the
 //!   health monitor tick; the supervisor actor already observes the real exit
-//!   immediately and its event sink records `Record_Exit` before the snapshot
-//!   leaves the running phase.
+//!   immediately and records it in the snapshot's `Last_Exit` before the
+//!   snapshot leaves the running phase.
 //!
 //! ## Limits
 //!

@@ -4,14 +4,7 @@
 /// removed; the active install, other extensions and fresh leftovers stay.
 #[test]
 fn sweeps_only_stale_matching_siblings() {
-	let Root = std::env::temp_dir().join(format!(
-		"land-vsix-sweep-{}-{}",
-		std::process::id(),
-		std::time::SystemTime::now()
-			.duration_since(std::time::UNIX_EPOCH)
-			.map(|Each| Each.as_nanos())
-			.unwrap_or(0)
-	));
+	let Root = TestSupport::Scratch::Unique_Dir::Fn("land-vsix-sweep", "root");
 
 	let Base = "publisher.extension-1.2.3";
 

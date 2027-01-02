@@ -2,4 +2,4 @@
 
 /// Research/driver artifacts the product plane must never reference.
 #[cfg(feature = "Surface_Generated")]
-pub const Const: [&str; 8] = Common::Boundary::Rule::ForbiddenTokens::Const;
+pub const Const: &'static [&str] = Common::Boundary::Rule::ForbiddenTokens::Const;

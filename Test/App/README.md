@@ -110,8 +110,9 @@ transport behavior test needs no package: `pnpm Test:Mountain:IPC`
 extension dev/test launch contract (CLI flags -> LaunchOverrides -> Cocoon init
 data / sandbox window args -> Wind config -> `$extensionTestsExecute` /
 `nativeHost:exit`, plus the Rest manifest launch rows and the Maintain
-`extension-suite` scenario action) is pinned statically without a package by
-`node --test Element/Mountain/Test/App/ExtensionTestsPath.test.mjs`.
+`extension-suite` scenario action) is owned by the Rust launch/config and
+Rest/Maintain extension-suite behavior tests; the static JavaScript source
+contract test was retired as meta coverage.
 
 ## Provenance
 

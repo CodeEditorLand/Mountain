@@ -12,6 +12,6 @@
 
 /// Post-shutdown hard-kill: called after the `$shutdown` gRPC notification has
 /// been sent (and either succeeded or timed out). Asks the shared supervisor
-/// to stop the `"cocoon"` child when it is still active, cancels a pending
-/// backoff and clears the mirrored PID. Safe to call with no stored child.
+/// to stop the `"cocoon"` child when it is still active and cancels a pending
+/// backoff. Safe to call with no stored child.
 pub async fn Fn() { super::HardKillCocoonImpl::Fn().await }

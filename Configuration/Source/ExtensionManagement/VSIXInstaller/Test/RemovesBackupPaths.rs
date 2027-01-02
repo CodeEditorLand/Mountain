@@ -4,14 +4,7 @@
 /// directory backup alike, and a missing path is a no-op.
 #[test]
 fn removes_backup_files_and_directories() {
-	let Root = std::env::temp_dir().join(format!(
-		"land-vsix-remove-path-{}-{}",
-		std::process::id(),
-		std::time::SystemTime::now()
-			.duration_since(std::time::UNIX_EPOCH)
-			.map(|Each| Each.as_nanos())
-			.unwrap_or(0)
-	));
+	let Root = TestSupport::Scratch::Unique_Dir::Fn("land-vsix-remove-path", "file");
 
 	std::fs::create_dir_all(&Root).expect("create test root");
 
@@ -45,14 +38,7 @@ fn removes_backup_files_and_directories() {
 /// treats an already-absent path as success.
 #[test]
 fn uninstalls_directory_file_slot_and_missing_path() {
-	let Root = std::env::temp_dir().join(format!(
-		"land-vsix-uninstall-{}-{}",
-		std::process::id(),
-		std::time::SystemTime::now()
-			.duration_since(std::time::UNIX_EPOCH)
-			.map(|Each| Each.as_nanos())
-			.unwrap_or(0)
-	));
+	let Root = TestSupport::Scratch::Unique_Dir::Fn("land-vsix-uninstall", "slot");
 
 	std::fs::create_dir_all(&Root).expect("create test root");
 

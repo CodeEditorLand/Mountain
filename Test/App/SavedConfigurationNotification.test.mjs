@@ -1,36 +1,23 @@
 /**
- * # Element/Mountain/Test/App/SavedConfigurationNotification.test.mjs: static
- * and mirror-behavior checks for saved user-settings propagation and the
- * document-symbol outline retry.
+ * # Element/Mountain/Test/App/SavedConfigurationNotification.test.mjs: JSONC changed-key mirror behavior for saved user settings.
  *
- * Static checks (no build, no Mountain launch) for:
- * - Mountain capturing the previous user `settings.json` before a file write
- *   or rename and notifying Sky + Cocoon after a successful save.
- * - Mountain deriving changed dotted keys from JSONC before/after text,
- *   clearing the parse cache, re-merging and sending `configuration.changed`.
- * - Sky document-symbol retry behaviour is owned and behavior-tested by
- *   `Element/Sky/Test/LanguageFeatures.test.ts` (not read from source here).
+ * ## Contract
+ *
+ * - `ChangedKeys` mirrors Mountain's saved-configuration key selection: JSONC
+ *   comments/trailing commas are stripped, nested objects flatten to dotted
+ *   leaf values, changed or removed keys are reported sorted and unique, and
+ *   unchanged objects report no keys.
+ *
+ * ## Limits
+ *
+ * - Mirror behavior only; the former static Mountain source-artifact checks
+ *   were retired as meta coverage. Mountain's Rust owner owns the write/rename
+ *   capture and notify chain.
  *
  * Run: `node --test Element/Mountain/Test/App/SavedConfigurationNotification.test.mjs`.
  */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
-
-const RepoRoot = join(
-	dirname(fileURLToPath(import.meta.url)),
-	"..",
-	"..",
-	"..",
-	"..",
-);
-
-const Read = (Relative) => readFileSync(join(RepoRoot, Relative), "utf8");
-
-const UpdateValue =
-	"Element/Mountain/Configuration/Source/Environment/Workspace/ConfigurationProvider/UpdateValue";
 
 /** Mirror of ConfigurationProvider::Runtime::ChangedKeys: JSONC text -> dotted leaf values. */
 const KeysOf = (Text) => {
@@ -122,166 +109,4 @@ test("saved settings derive changed keys from JSONC before and after text", () =
 		),
 		[],
 	);
-});
-
-test("Mountain captures and reloads saved user settings", () => {
-	const RouterSource = Read(
-		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/DispatchMatch/Invoke/MountainIPCInvoke/DispatchRows.rs",
-	);
-
-	assert.match(
-		RouterSource,
-		/CaptureSavedConfiguration::Fn as CaptureSavedConfiguration/,
-	);
-	assert.match(
-		RouterSource,
-		/NotifySavedConfiguration::Fn as NotifySavedConfiguration/,
-	);
-
-	const WriteArm = RouterSource.match(
-		/File::Write::Const \| Store::Foundation::Vocabulary::IPC::File::Write_File::Const => \{[\s\S]*?Outcome\s*\},/,
-	);
-
-	assert.ok(WriteArm, "writeFile arm must wrap the native write");
-
-	assert.match(
-		WriteArm[0],
-		/CaptureSavedConfiguration\(&RunTime\.Environment, &Target\)\.await/,
-	);
-	assert.match(WriteArm[0], /FileWriteNative\(Arguments\)\.await/);
-	assert.match(WriteArm[0], /if Outcome\.is_ok\(\)/);
-	assert.match(
-		WriteArm[0],
-		/NotifySavedConfiguration\(&RunTime\.Environment, &PreviousText, &Target\)\.await/,
-	);
-
-	for (const Arm of [
-		/File::Move::Const \| Store::Foundation::Vocabulary::IPC::File::Rename::Const => \{[\s\S]*?Outcome\s*\},/,
-		/"file:renameFileAtomic" => \{[\s\S]*?Outcome\s*\},/,
-	]) {
-		const Matched = RouterSource.match(Arm);
-
-		assert.ok(Matched, "rename arm must wrap the native rename");
-
-		assert.match(
-			Matched[0],
-			/CaptureSavedConfiguration\(&RunTime\.Environment, &Target\)\.await/,
-		);
-		assert.match(Matched[0], /Arguments\.get\(1\)/);
-		assert.match(Matched[0], /if Outcome\.is_ok\(\)/);
-		assert.match(
-			Matched[0],
-			/NotifySavedConfiguration\(&RunTime\.Environment, &PreviousText, &Target\)\.await/,
-		);
-	}
-
-	const Module = Read(`${UpdateValue}.rs`);
-
-	assert.match(Module, /pub mod CaptureSavedConfiguration;/);
-	assert.match(Module, /pub mod NotifySavedConfiguration;/);
-
-	const Capture = Read(`${UpdateValue}/CaptureSavedConfiguration.rs`);
-
-	assert.match(Capture, /PathExtraction::Fn::Fn/);
-	assert.match(Capture, /UserdataDir::ResolveConfiguration::Fn/);
-	assert.match(Capture, /\.join\("settings\.json"\)/);
-	assert.match(
-		Capture,
-		/tokio::fs::read_to_string\(&TargetPath\)\.await\.unwrap_or_default\(\)/,
-	);
-
-	const Notify = Read(`${UpdateValue}/NotifySavedConfiguration.rs`);
-
-	assert.match(Notify, /StripJSONC::Fn/);
-	assert.match(Notify, /ChangedKeys::Fn/);
-	assert.match(Notify, /Change::Change::FromKeys/);
-	assert.match(Notify, /ReloadAndPublish/);
-
-	const CaptureClassification = Read(
-		`${UpdateValue}/CaptureSavedConfiguration.rs`,
-	);
-
-	assert.match(CaptureClassification, /WireAffectsSavedConfiguration/);
-	assert.match(CaptureClassification, /"file:writeFile" => 0usize/);
-	assert.match(CaptureClassification, /"file:renameFileAtomic" => 1usize/);
-
-	const FastPath = RouterSource.match(
-		/#\[cfg\(feature = "ReactorCommands"\)\][\s\S]*?ReactorCommands::Dispatch::TryWithContext/,
-	);
-
-	assert.ok(FastPath, "ReactorCommands fast path must remain present");
-	assert.match(FastPath[0], /SavedConfigurationWire/);
-
-	const Publish = Read(`${UpdateValue}/PublishConfigurationChange.rs`);
-
-	assert.match(Publish, /ClearSettingsFileCache::Fn\(\s*\)/);
-	assert.match(
-		Publish,
-		/Loading::Load::Fn::Fn\(\s*Environment,?\s*\)\s*\.await/,
-	);
-	assert.match(
-		Publish,
-		/EmitSkyConfigurationChanged::Fn\(Environment, First\)/,
-	);
-	assert.match(
-		Publish,
-		/SendCocoonConfigurationChanged::Fn\(\s*Environment,\s*Change,?\s*\)\s*\.await/,
-	);
-});
-
-test("user settings resolution targets the User profile directory", () => {
-	const Resolve = Read(
-		"Element/Mountain/Configuration/Source/IPC/WindServiceHandlers/Shared/Utilities/Path/UserdataDir/ResolveConfiguration.rs",
-	);
-
-	assert.match(
-		Resolve,
-		/Ok\(Root\.join\(Common::Profile::Layout::Storage::UserDir::Const\)\)/,
-	);
-	assert.match(Resolve, /Value\.trim\(\)\.is_empty\(\)/);
-	assert.match(Resolve, /app_config_dir\(\)/);
-
-	assert.match(
-		Read(`${UpdateValue}/CaptureSavedConfiguration.rs`),
-		/ResolveConfiguration::Fn\([\s\S]*?\.join\("settings\.json"\)/,
-	);
-});
-
-test("extension activation relays are not starved by fire-and-forget command activation", () => {
-	const Commands = Read(
-		"Element/Mountain/Configuration/Source/Track/Effect/CreateEffectForRequest/Commands/CreateEffect.rs",
-	);
-
-	const Start = Commands.indexOf('"fireCommandActivationEvent" =>');
-
-	assert.ok(Start >= 0, "fireCommandActivationEvent effect must exist");
-
-	const Effect = Commands.slice(Start, Start + 2200);
-
-	assert.match(Effect, /tokio::spawn\(async move \{/);
-	assert.match(Effect, /\$activateByEvent/);
-	assert.match(Effect, /Ok\(json!\(null\)\)/);
-	assert.ok(
-		Effect.indexOf("tokio::spawn") < Effect.indexOf("$activateByEvent"),
-		"the Cocoon activation round-trip must be spawned before replying",
-	);
-
-	const Relay = Read(
-		"Element/Cocoon/Source/Protocol/Relay/Function/Transport/CreateRelay.ts",
-	);
-
-	assert.match(
-		Relay,
-		/const ActivationTimeout = Options\.Timeout \?\? 30_000;/,
-	);
-	for (const Method of [
-		"initializeExtensionStorage",
-		"setValue",
-		"registerExtensionStorageKeysToSync",
-		"fireCommandActivationEvent",
-	]) {
-		assert.match(Relay, new RegExp(`"${Method}"`));
-	}
-
-	assert.match(Relay, /ActivationMethods\.has\(WireMethod\)/);
 });

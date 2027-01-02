@@ -36,14 +36,7 @@ fn verifies_signed_fixture_and_reports_tampering() {
 
 	let P7s = STANDARD.decode({ let Eliminated: &str = "MIIEgwYJKoZIhvcNAQcCoIIEdDCCBHACAQExDTALBglghkgBZQMEAgEwCwYJKoZIhvcNAQcBoIIC5TCCAuEwggHJoAMCAQICCQDN0IpiZl5QZTANBgkqhkiG9w0BAQsFADAwMRMwEQYDVQQKEwpMYW5kIFRlc3RzMRkwFwYDVQQDExBMYW5kIFRlc3QgU2lnbmVyMB4XDTI2MTIyNTIwMDM1NVoXDTMxMTIyNjIwMDM1NVowMDETMBEGA1UEChMKTGFuZCBUZXN0czEZMBcGA1UEAxMQTGFuZCBUZXN0IFNpZ25lcjCCASIwDQYJKoZIhvcNAQEBBQADggEPADCCAQoCggEBAMkMLxlEYvmeNWNuY7WeR5QN5xleEmjbkCNKxCtZtb4KNTa/f6lnkiMxc5EbhQK1uQVVhJRKTtYQ654QuXPMGTn7qbDixH1qSODF2aUeUBluU1DV4Ua8L8rzI3qDOGGF8NPr37wWzNdqfIZirfaSXngMoFj3JKeWI+lLP9XwsVAVd65vVvQDVJHSGsA+r4OEeoGv9y+sPpIynrknTKkMfCqoybfoFqtfCogZWdiL9oj/qP5QRwrldPGX8BMgQOjdsOY0IGVOc9tDd+dusRRTw3QyEGrI0TojXFZ0EvyGUqDngEIhtjx+jOhLG56m56T7NPyDmfJkHXuNHJUQowYyeR0CAwEAATANBgkqhkiG9w0BAQsFAAOCAQEAD5by+l628ACYJnypA4jNbO2Yk9ewDzx7YZ2tDDWUHfdqvahN8jdEG4A6Z/+VFx9YY1XABd6ZR9FKQN1X653CLfJ+vUk6rDfGA7qKQRgBtyGb+8zg4kv+bg99lTiN4tdnpBUbRN3Vsz9ZGYWuOcDZ5KV4pyFgwJM+B1p89Lo86mmQsnlRCY56XAqM9MZj2DQ+H106rtNPgonDQIgBSORJ/Atbz2+TLoeMxwT6eZ0MweOHbfsjOZtVglKVzw5qgRQxxd9H11bxVbSuYllQ1AtpOG2MN381d/HcyJiIAQq0eE8R5MM1VKaRc/YUt64PNDT01le6IfPZw6ewN7vNwZXW9TGCAWQwggFgAgEBMD0wMDETMBEGA1UEChMKTGFuZCBUZXN0czEZMBcGA1UEAxMQTGFuZCBUZXN0IFNpZ25lcgIJAM3QimJmXlBlMAsGCWCGSAFlAwQCATALBgkqhkiG9w0BAQEEggEALlimufM2UJ3IDPd+Z9EhKAcVMU9K6v3mGhvc/PERovIlbta/eQH3TwubJohVvHzPe5JVPMCOnts6pUH+9UgYJFZjA7xNPJVMmOASuqBIOQPgwSR2LnX7OUqLs99vyRcE/2qj41Ch1f2a6nVvGGMh1MjtolXrStRWahbqayci0BJNYSDQRv8aEbBXyBrFRrqVWaXwIQ2Y43nAV+Dj4prMazYdrF6wJwJyCwou9iyD2bwmkuq5VcXgmCGNF6AkS1UtlTpGS+FHDJalhwhtrXb09YC7IbbPFx6j+VpiziiYqXwbU4aX3VaqnW0KzFM010iNfqxm7KqeYuGfy+duw2CLUA=="; Eliminated }).expect("fixture p7s base64");
 
-	let Root = std::env::temp_dir().join(format!(
-		"land-vsix-signature-{}-{}",
-		std::process::id(),
-		std::time::SystemTime::now()
-			.duration_since(std::time::UNIX_EPOCH)
-			.map(|Each| Each.as_nanos())
-			.unwrap_or(0)
-	));
+	let Root = TestSupport::Scratch::Unique_Dir::Fn("land-vsix-signature", "signed");
 
 	std::fs::create_dir_all(&Root).expect("create fixture root");
 
@@ -292,14 +285,7 @@ fn verifies_signed_attributes_fixture() {
 		.decode(P7S_WITH_ATTRIBUTES_BASE64)
 		.expect("signed-attrs fixture p7s base64");
 
-	let Root = std::env::temp_dir().join(format!(
-		"land-vsix-signature-attrs-{}-{}",
-		std::process::id(),
-		std::time::SystemTime::now()
-			.duration_since(std::time::UNIX_EPOCH)
-			.map(|Each| Each.as_nanos())
-			.unwrap_or(0)
-	));
+	let Root = TestSupport::Scratch::Unique_Dir::Fn("land-vsix-signature-attrs", "attrs");
 
 	std::fs::create_dir_all(&Root).expect("create fixture root");
 

@@ -8,10 +8,10 @@
 //!   Release_Session_Scope}`. The supervisor stop cancels the active run,
 //!   releases the PID-scoped `"cocoon"` lease (closing the Windows
 //!   kill-on-close Job Object / terminating the Unix process group), falls back
-//!   to `Native::Terminate_Tree::Fn`, waits up to 2 s for `Wait_Stopped` and
-//!   clears the mirrored `CocoonPID`. The session release then clears the
-//!   extension-host registries (file-system providers, reserved subscriptions,
-//!   shared-storage watches, sync keys and ext-host terminal ownership).
+//!   to `Native::Terminate_Tree::Fn` and waits up to 2 s for `Wait_Stopped`.
+//!   The session release then clears the extension-host registries
+//!   (file-system providers, reserved subscriptions, shared-storage watches,
+//!   sync keys and ext-host terminal ownership).
 //! - `StopProcessSupervisor` and `ReleaseSessionScope` are the single phase
 //!   actions; this composite is the compatibility entry for non-lifecycle
 //!   callers (shutdown, debug close and debug reload fallback).
@@ -26,7 +26,7 @@
 //!   own `Allow_Restart` / `Suppress_Restart` / `ScheduleReloadRestart` and the
 //!   budget stays in the supervisor's persistent per-name state.
 
-/// Force-terminates the supervised Cocoon child and clears host registries.
+/// Force-terminates the supervised Cocoon child and releases host registries.
 pub(crate) async fn Fn() {
 	super::StopProcessSupervisor::Fn().await;
 

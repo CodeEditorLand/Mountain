@@ -10,8 +10,8 @@
 //!   declarative `ChildSpecification` named `"grove"` (owned lease, shutdown
 //!   order 20, `Immediate` readiness, bounded exponential restart policy 1 s ->
 //!   16 s with `MaxRestartAttempts` and `RestartWindowSeconds`, correlated
-//!   event/log sink), resets the health monitor, wires the restart handler and
-//!   spawns the health monitor task.
+//!   event/log sink), resets the health monitor, installs the respawn closure
+//!   through `With_Respawn` and starts the shared health tick.
 //! - `MUST` install the shared exit hook before spawning so a later panic or
 //!   exit releases every owned lease, and the supervisor `MUST` attach the
 //!   lease immediately after spawn (in its spawn observer, before any IO
@@ -38,13 +38,13 @@
 //!   (`ApplicationState::State::ExtensionState::ExtensionRegistry::ResetProviderHandle`)
 //!   before spawning, so the fresh host owns no terminal mapping, provider
 //!   registration or handle left by the previous host.
-//! - The correlated sink mirrors the historical process state: `Spawned` stores
-//!   the mirrored `GrovePID` and logs the spawn/lease lines, `Exited` calls
-//!   `Record_Exit`, clears the extension-storage watch and sync-key registries,
-//!   logs the crash line, clears `GrovePID`, adds the `ProcessCrashed` health
-//!   issue and logs the health score, while `Restart_Scheduled` forwards the
-//!   delay to the restart worker and logs the scheduling line, and
-//!   `Restart_Refused` logs suppression/exhaustion.
+//! - The correlated sink preserves the historical process log and health lines:
+//!   `Spawned` logs the spawn/lease lines, `Exited` clears the extension-storage
+//!   watch, sync-key and terminal ownership registries, logs the crash line,
+//!   adds the `ProcessCrashed` health issue and logs the health score,
+//!   `Restart_Scheduled` logs the scheduling line, `Restart_Refused` logs
+//!   suppression/exhaustion, and `Respawn_Started`/`Respawn_Settled`/
+//!   `Respawn_Skipped` map to the historical `[GroveManagement]` restart lines.
 //! - Spawns a detached task that calls the Grove gRPC client connection,
 //!   letting the client own the retry/backoff loop until Grove binds; a failure
 //!   is logged as degraded via `dev_log`. Once connected, the task pushes the
@@ -66,9 +66,10 @@
 //!   (`InitializeGrove` / the `ExtensionHostGrove` feature) owns whether Grove
 //!   runs.
 //! - Does not await the health monitor task or guarantee restarts on failure;
-//!   the supervisor's restart policy and the restart handler own respawn. A
-//!   respawn rebuilds the full specification through this function so the
-//!   environment, init data file and stale sweep are refreshed every attempt.
+//!   the supervisor's restart policy and the respawn worker installed by
+//!   `With_Respawn` own respawn. A respawn rebuilds the full specification
+//!   through this function so the environment, init data file and stale sweep
+//!   are refreshed every attempt.
 //!
 //! Schema index: this file declares its children and holds no definition of its
 //! own.

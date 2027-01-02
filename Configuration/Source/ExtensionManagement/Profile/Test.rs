@@ -4,10 +4,7 @@
 /// merges metadata; a missing or malformed manifest is empty.
 #[test]
 fn profile_membership_manifest_round_trip() {
-	let Root = std::env::temp_dir().join(format!(
-		"land-profile-members-{}",
-		Hosted::Identity::UUID::Mint_Simple()
-	));
+	let Root = TestSupport::Scratch::Unique_Dir::Fn("land-profile-members", "root");
 
 	let Path = Root.join("extensions.json");
 

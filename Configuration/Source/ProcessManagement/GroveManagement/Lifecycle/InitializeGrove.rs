@@ -29,7 +29,7 @@ pub async fn Fn(
 	Environment: &std::sync::Arc<
 		crate::Environment::MountainEnvironment::MountainEnvironment,
 	>,
-) -> Result<(), crate::Environment::Common::Error::Common::ErrorCommon> {
+) -> Result<(), Error_Common::ErrorCommon> {
 	crate::dev_log!(
 		"grove",
 		"[GroveManagement] Initializing Grove sidecar manager..."
@@ -39,7 +39,7 @@ pub async fn Fn(
 	// returning the empty-state envelope; the workbench loads with no
 	// extension activation.
 	if matches!(
-		crate::Hosted::Environment::Read::String("Spawn").as_deref(),
+		Hosted::Environment::Read::String("Spawn").as_deref(),
 		Some("0") | Some("false")
 	) {
 		crate::dev_log!(
@@ -55,7 +55,7 @@ pub async fn Fn(
 		// An explicit launch (startup or starter kill/relaunch) re-enables
 		// automatic restarts; a shutdown/close suppression from a previous
 		// session must not leak into the new host.
-		crate::Hosted::Platform::Process::Supervisor::Runtime::Control::Restart::Allow_Restart::Fn("grove");
+		Hosted::Platform::Process::Supervisor::Runtime::Control::Restart::Allow_Restart::Fn("grove");
 
 		super::super::Launch::LaunchAndManageGroveSideCar::Fn::Fn(
 			ApplicationHandle.clone(),
@@ -76,5 +76,7 @@ pub async fn Fn(
 }
 
 use std::sync::Arc;
+
+use Common::Error::Common as Error_Common;
 
 use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

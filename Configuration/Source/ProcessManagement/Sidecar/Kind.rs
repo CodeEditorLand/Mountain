@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Kind::Cocoon` and `Kind::Grove` carry the supervisor `Name`, log tag, display
-//!   label and health poll interval.
+//!   label, image label and health poll interval.
 //!
 //! ## Limits
 //!
@@ -33,6 +33,15 @@ impl Kind {
 	/// Display label used in historical health/shutdown/sweep log lines.
 	pub const fn Label(&self) -> &'static str {
 		match self { Kind::Cocoon => "Cocoon", Kind::Grove => "Grove" }
+	}
+
+	/// Image subject used in historical sweep warnings.
+	pub const fn Image_Label(&self) -> &'static str {
+		match self {
+			Kind::Cocoon => "Node",
+
+			Kind::Grove => "Grove",
+		}
 	}
 
 	/// Health poll interval in seconds for this sidecar family.
