@@ -1,6 +1,6 @@
 //! # LibraryMountain::Environment::Runtime::Terminal::Computation::Compute: leaf
 //!
-//! Thin adapter over `Common::Terminal::Table::ShellRows` integration recipes:
+//! Thin adapter over `Common::Terminal::Table::Shell::Rows::Const` integration recipes:
 //! the registry owns which shell families receive shell integration and how.
 
 /// Computes the `Injection` for `shell_path`.
@@ -9,7 +9,7 @@
 /// the shell is unsupported, its script is missing, or the zsh temp directory
 /// or `.zshrc` cannot be written.
 pub fn Fn(AppHandle: &AppHandle, ShellPath: &str) -> Option<Injection> {
-	let Gate = Common::Terminal::Table::EnvironmentOfSymbol(
+	let Gate = Common::Terminal::Table::Environment::EnvironmentOfSymbol::Fn(
 		"LandShellIntegrationGate",
 	)?;
 
@@ -30,8 +30,9 @@ pub fn Fn(AppHandle: &AppHandle, ShellPath: &str) -> Option<Injection> {
 		ShellPath
 	);
 
-	let Some(Integration) = Common::Terminal::Table::ShellOfID(&Shell)
-		.and_then(|Row| Row.Integration)
+	let Some(Integration) =
+		Common::Terminal::Table::Shell::ShellOfID::Fn(&Shell)
+			.and_then(|Row| Row.Integration)
 	else {
 		dev_log!(
 			"terminal",
@@ -42,8 +43,9 @@ pub fn Fn(AppHandle: &AppHandle, ShellPath: &str) -> Option<Injection> {
 		return None;
 	};
 
-	let EnvRow =
-		Common::Terminal::Table::EnvironmentOfSymbol("VSCodeShellIntegration")?;
+	let EnvRow = Common::Terminal::Table::Environment::EnvironmentOfSymbol::Fn(
+		"VSCodeShellIntegration",
+	)?;
 
 	let IntegrationEnvironment = |Extra: Vec<(String, String)>| {
 		let mut Environment =
