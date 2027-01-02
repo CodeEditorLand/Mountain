@@ -22,11 +22,6 @@ pub(super) fn Fn(Cached: &ResolvedNode::ContractResolvedNode) -> bool {
 	Cached.Path.exists()
 }
 
-use crate::ProcessManagement::NodeResolver::Contract::{
-	NodeSource,
-	ResolvedNode,
-};
-
 /// Proves the cache validity predicate distinguishes vanished candidates from
 /// the PATH fallback and existing files.
 #[cfg(test)]
@@ -68,3 +63,8 @@ mod Tests {
 		}));
 	}
 }
+
+use crate::ProcessManagement::NodeResolver::Contract::{
+	NodeSource,
+	ResolvedNode,
+};

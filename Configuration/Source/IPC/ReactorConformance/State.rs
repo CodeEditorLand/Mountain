@@ -101,9 +101,6 @@ mod WorkingCopy;
 
 mod WorkspaceState;
 
-use Reactor::Conformance::Check::Check as Conformance_Check;
-use Reactor::Conformance::Suite::Suite;
-
 /// Families covered by state-reactor suites, in report order.
 pub fn Families() -> &'static [&'static str] {
 	&[
@@ -194,3 +191,6 @@ pub(super) fn Unsupported(Name: &str, Family: &str, Feature: &str) -> Suite {
 		)],
 	)
 }
+
+use Reactor::Conformance::Check::Check as Conformance_Check;
+use Reactor::Conformance::Suite::Suite;

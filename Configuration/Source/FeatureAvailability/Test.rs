@@ -3,11 +3,6 @@
 //! Run explicitly with `cargo test -p Mountain --lib FeatureAvailability`
 //! (the generated `Generated_FeatureCore` manifest must be present).
 
-use Common::Domain::FeatureAvailability::Availability::Availability;
-
-use crate::Generated_FeatureCore::{ProfileSnapshot, SnapshotFeature};
-use super::{Current, Fallback, Report, Select};
-
 static FEATURES: &[SnapshotFeature] = &[
 	SnapshotFeature {
 		ID: "Test.Feature.Reactor",
@@ -509,3 +504,8 @@ fn generated_compact_profiles_resolve_to_their_enabled_rows() {
 		}));
 	}
 }
+
+use Common::Domain::FeatureAvailability::Availability::Availability;
+
+use crate::Generated_FeatureCore::{ProfileSnapshot, SnapshotFeature};
+use super::{Current, Fallback, Report, Select};

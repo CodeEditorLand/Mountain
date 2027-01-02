@@ -34,12 +34,6 @@
 //!   `AtomicBool`: the watcher awaits `Cancellation::Cancelled()` (no poll
 //!   interval) and exits when the call settles and drops the watch receiver.
 
-use serde_json::Value;
-use tokio::sync::watch;
-use Hosted::Time::Scope::Scope as Cancellation;
-
-use crate::IPC::Cancellation::State::CurrentRequest;
-
 /// Reads the admitted request's cooperative cancel token from the task-local.
 ///
 /// Returns `None` outside a correlated invoke or when the in-flight entry has
@@ -236,3 +230,9 @@ mod Test {
 
 	use super::*;
 }
+
+use serde_json::Value;
+use tokio::sync::watch;
+use Hosted::Time::Scope::Scope as Cancellation;
+
+use crate::IPC::Cancellation::State::CurrentRequest;

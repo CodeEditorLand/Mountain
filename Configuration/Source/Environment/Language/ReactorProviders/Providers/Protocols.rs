@@ -41,13 +41,6 @@
 //!   every registration API mapping so drift is visible.
 //! - Without `Surface_Generated` only manifest reverse methods are available.
 
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-
-use super::{
-	Catalog::Normalize,
-	ProtocolDescriptor::{ProtocolDescriptor, ProtocolMethod},
-};
-
 /// Generated Rest `Proxies` table rows: `(proxy target, protocol shape, source,
 /// side)`.
 mod Proxies {
@@ -451,3 +444,10 @@ pub(crate) fn Match_Protocol(
 
 	best.map(|(_, key)| key)
 }
+
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+
+use super::{
+	Catalog::Normalize,
+	ProtocolDescriptor::{ProtocolDescriptor, ProtocolMethod},
+};

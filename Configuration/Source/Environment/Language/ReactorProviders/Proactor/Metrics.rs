@@ -1,7 +1,5 @@
 //! # LibraryMountain::Environment::Language::ReactorProviders::Proactor::Metrics: proactor counters
 
-use Reactor::Operation::MetricsSnapshot::MetricsSnapshot;
-
 /// Point-in-time counters of one provider proactor runtime.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Metrics {
@@ -37,3 +35,5 @@ pub struct Metrics {
 	/// Structural gaps delegated to the caller's existing provider path.
 	pub fallbacks: Common::Notice::ContainerCount,
 }
+
+use Reactor::Operation::MetricsSnapshot::MetricsSnapshot;

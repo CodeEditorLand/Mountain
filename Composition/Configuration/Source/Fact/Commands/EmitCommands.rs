@@ -16,19 +16,6 @@
 //! - It does not regenerate facts; `Facts::Ensure::Auto` runs at the start of
 //!   the Mountain pipeline.
 
-use std::path::Path;
-
-use Compositional::Build::Build::BuildBuild as Build;
-
-use crate::{
-	Fact::Commands::{
-		Facts::Const as Facts,
-		File::Const as File,
-		Fn::Fn as Render,
-	},
-	Pipeline::{Generated::Fn as Generated, Require_Fact::Fn as Require_Fact},
-};
-
 /// Emit `Generated/Rest/Commands.rs` from Rest's command fact.
 ///
 /// # Errors
@@ -56,3 +43,16 @@ pub(crate) fn Fn(
 
 	Ok(())
 }
+
+use std::path::Path;
+
+use Compositional::Build::Build::BuildBuild as Build;
+
+use crate::{
+	Fact::Commands::{
+		Facts::Const as Facts,
+		File::Const as File,
+		Fn::Fn as Render,
+	},
+	Pipeline::{Generated::Fn as Generated, Require_Fact::Fn as Require_Fact},
+};

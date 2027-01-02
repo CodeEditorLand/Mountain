@@ -1,27 +1,5 @@
 //! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Reactor::Test::ConcurrentUpdates: test_concurrent_updates
 
-use std::time::{SystemTime, UNIX_EPOCH};
-
-use crate::IPC::WindAdvancedSync::{
-	Document::{
-		ChangeType::DocumentChangeType as ChangeType,
-		DocumentChange::DocumentDocumentChange as DocumentChange,
-		DocumentSynchronization::DocumentDocumentSynchronization as DocumentSynchronization,
-		SyncState::DocumentSyncState as SyncState,
-		SyncStatus::DocumentSyncStatus as SyncStatus,
-		SynchronizedDocument::DocumentSynchronizedDocument as SynchronizedDocument,
-	},
-	UI::{
-		RealTimeUpdate::UIRealTimeUpdate as RealTimeUpdate,
-		WindAdvancedSync::Reactor::{
-			DocumentSync::Handle::Handle as DocumentSyncHandle,
-			PerformanceStats::Handle::Handle as PerformanceStatsHandle,
-			RealtimeUpdates::Handle::Handle as RealtimeUpdatesHandle,
-			UIState::Handle::Handle as UIStateHandle,
-		},
-	},
-};
-
 #[test]
 fn test_concurrent_updates() {
 	let Runtime = tokio::runtime::Builder::new_multi_thread()
@@ -390,4 +368,26 @@ fn test_concurrent_updates() {
 	});
 }
 
+use std::time::{SystemTime, UNIX_EPOCH};
+
 use bbtree::unsync::BBTreeMap;
+
+use crate::IPC::WindAdvancedSync::{
+	Document::{
+		ChangeType::DocumentChangeType as ChangeType,
+		DocumentChange::DocumentDocumentChange as DocumentChange,
+		DocumentSynchronization::DocumentDocumentSynchronization as DocumentSynchronization,
+		SyncState::DocumentSyncState as SyncState,
+		SyncStatus::DocumentSyncStatus as SyncStatus,
+		SynchronizedDocument::DocumentSynchronizedDocument as SynchronizedDocument,
+	},
+	UI::{
+		RealTimeUpdate::UIRealTimeUpdate as RealTimeUpdate,
+		WindAdvancedSync::Reactor::{
+			DocumentSync::Handle::Handle as DocumentSyncHandle,
+			PerformanceStats::Handle::Handle as PerformanceStatsHandle,
+			RealtimeUpdates::Handle::Handle as RealtimeUpdatesHandle,
+			UIState::Handle::Handle as UIStateHandle,
+		},
+	},
+};

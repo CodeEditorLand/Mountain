@@ -17,21 +17,6 @@
 //! - Every command carries a `oneshot::Sender` reply; the actor never skips the
 //!   state transition when the receiver is gone.
 
-use tokio::sync::oneshot;
-
-use super::{
-	Outcome::{
-		BeginOutcome,
-		CancelOutcome,
-		CancelTokenOutcome,
-		CompleteOutcome,
-		ShutdownOutcome,
-		StartedOutcome,
-		WorkerOutcome,
-	},
-	Snapshot::Snapshot,
-};
-
 /// Typed commands accepted by `GitProcessActor`.
 pub enum Command {
 	/// Request admission for one invocation identified by `Token`.
@@ -79,3 +64,18 @@ pub enum Command {
 	/// Close the actor to new invocations and signal tracked work.
 	Shutdown { Reply: oneshot::Sender<ShutdownOutcome> },
 }
+
+use tokio::sync::oneshot;
+
+use super::{
+	Outcome::{
+		BeginOutcome,
+		CancelOutcome,
+		CancelTokenOutcome,
+		CompleteOutcome,
+		ShutdownOutcome,
+		StartedOutcome,
+		WorkerOutcome,
+	},
+	Snapshot::Snapshot,
+};

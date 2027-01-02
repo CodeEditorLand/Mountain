@@ -13,10 +13,6 @@
 //!
 //! - Events are transport-agnostic: the actor itself never touches Tauri.
 
-use std::time::Duration;
-
-use serde_json::Value;
-
 /// Reason class of one emitted renderer event.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum EmitKind {
@@ -52,3 +48,7 @@ pub enum Event {
 	/// The actor cleared all active items and closed.
 	Shutdown { Active: usize, Pending: usize },
 }
+
+use std::time::Duration;
+
+use serde_json::Value;

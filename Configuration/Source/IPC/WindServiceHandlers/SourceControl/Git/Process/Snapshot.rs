@@ -12,8 +12,6 @@
 //! - Owns cloned summaries; taking a snapshot never borrows actor state and
 //!   never carries process handles or output buffers.
 
-use super::Status::EntryStatus;
-
 /// Immutable tracked-invocation snapshot captured at one actor epoch.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct Snapshot {
@@ -29,3 +27,5 @@ pub struct Snapshot {
 	/// Tracked invocations ordered by arrival.
 	pub Entries: Vec<EntryStatus>,
 }
+
+use super::Status::EntryStatus;

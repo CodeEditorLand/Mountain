@@ -191,9 +191,6 @@ use crate::ApplicationState::State::ApplicationState::SharedApplicationState::Ap
 	}
 }
 
-use crate::dev_log;
-use super::super::super::Support::Gate;
-
 /// `ReactorWorkspaceState` mode: runs one focus write on Tauri's async runtime
 /// and waits for the actor's typed transition, preserving event order for the
 /// synchronous setup seed and window-event callback.
@@ -225,3 +222,6 @@ fn ApplyWindowFocused(
 		}
 	})
 }
+
+use crate::dev_log;
+use super::super::super::Support::Gate;

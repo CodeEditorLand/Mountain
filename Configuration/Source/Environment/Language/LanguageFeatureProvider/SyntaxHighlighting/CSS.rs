@@ -18,8 +18,6 @@
 //! - `MUST` advance by whole UTF-8 characters and never panic on incomplete or
 //!   arbitrary Unicode input.
 
-use super::{Scan, Sink::Sink, Theme::Scope};
-
 /// Tokenizes `Source` as CSS (or SCSS/LESS with `LineComments`).
 pub fn Fn(Source: &str, LineComments: bool, Sink: &mut Sink) {
 	let Bytes = Source.as_bytes();
@@ -415,3 +413,5 @@ fn PrevNonWhitespaceByte(Source: &str, Index: usize) -> Option<u8> {
 
 	None
 }
+
+use super::{Scan, Sink::Sink, Theme::Scope};

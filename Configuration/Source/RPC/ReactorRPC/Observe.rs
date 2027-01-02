@@ -27,22 +27,6 @@
 //! - Evicted surfaces lose per-surface statistics while cumulative counters in
 //!   each `ObservationReport` and in the gap ring stay cumulative.
 
-use std::sync::OnceLock;
-
-use Reactor::Coverage::Decision::Decision;
-use Reactor::Coverage::GapRing::GapRing;
-use Reactor::Routing::Fidelity::Fidelity;
-use Reactor::Routing::Ledger::Ledger;
-use Reactor::Routing::Observation::Observation;
-use Reactor::Routing::ResultKind::ResultKind;
-use Reactor::Routing::Route::Route;
-
-use super::{
-	Capacity,
-	Classify::{Classification, Kind},
-	Snapshot::DiagnosticsSnapshot,
-};
-
 /// Structured outcome recorded for one inbound request or notification.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Outcome {
@@ -277,3 +261,19 @@ pub fn Shared() -> &'static Registry {
 
 	SHARED.get_or_init(|| Registry::New(Capacity::LEDGER, Capacity::GAP))
 }
+
+use std::sync::OnceLock;
+
+use Reactor::Coverage::Decision::Decision;
+use Reactor::Coverage::GapRing::GapRing;
+use Reactor::Routing::Fidelity::Fidelity;
+use Reactor::Routing::Ledger::Ledger;
+use Reactor::Routing::Observation::Observation;
+use Reactor::Routing::ResultKind::ResultKind;
+use Reactor::Routing::Route::Route;
+
+use super::{
+	Capacity,
+	Classify::{Classification, Kind},
+	Snapshot::DiagnosticsSnapshot,
+};

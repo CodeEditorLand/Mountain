@@ -21,14 +21,6 @@
 //!   one `IPCError` carrying the display text, matching the existing
 //!   `ForwardCancellable` refusal shape.
 
-use std::fmt;
-
-use Common::{
-	Error::Common as Error_Common,
-	LanguageFeature::DTO::ProviderType,
-};
-use serde_json::Value;
-
 /// Why a provider invocation failed.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ProviderError {
@@ -332,3 +324,11 @@ impl Outcome {
 pub(crate) fn Kind_Label(kind: ProviderType::DTOProviderType) -> String {
 	format!("{kind:?}")
 }
+
+use std::fmt;
+
+use Common::{
+	Error::Common as Error_Common,
+	LanguageFeature::DTO::ProviderType,
+};
+use serde_json::Value;

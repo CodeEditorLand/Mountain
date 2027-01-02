@@ -614,37 +614,6 @@ async fn RelayRendererCommand(
 		})
 }
 
-use std::{future::Future, pin::Pin, sync::Arc};
-
-use Common::{
-	Command::{Executor, Executor::CommandExecutor as _},
-	Error::Common as Error_Common,
-	IPC::DTO::Target,
-};
-use async_trait::async_trait;
-use serde_json::{Value, json};
-use tauri::{AppHandle, Emitter, Manager, Runtime, WebviewWindow};
-use Vine::Client;
-
-use super::super::{
-	super::super::MountainEnvironment::MountainEnvironment,
-	Helpers::{
-		NativeArgument::Fn as NativeArgument,
-		RelayArguments::Fn as RelayArguments,
-	},
-	Types::CommandHandler::TypesCommandHandler as CommandHandler,
-};
-use crate::{
-	Command::Registry::{
-		ContributionCommandDispatch,
-		ContributionCommandSource,
-	},
-	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
-	dev_log,
-};
-#[Rail::when("Capability/CommandRelay")]
-use crate::Command::Relay::CommandRelay::RelayCommandRelay as CommandRelay;
-
 /// Record the renderer-command forwarding outcome and turn a missing window or
 /// failed emit into a structured `CommandExecution` error instead of
 /// acknowledging success.
@@ -1273,3 +1242,34 @@ mod RelayRendererCommandTest {
 		assert!(!Reply.is_null());
 	}
 }
+
+use std::{future::Future, pin::Pin, sync::Arc};
+
+use Common::{
+	Command::{Executor, Executor::CommandExecutor as _},
+	Error::Common as Error_Common,
+	IPC::DTO::Target,
+};
+use async_trait::async_trait;
+use serde_json::{Value, json};
+use tauri::{AppHandle, Emitter, Manager, Runtime, WebviewWindow};
+use Vine::Client;
+
+use super::super::{
+	super::super::MountainEnvironment::MountainEnvironment,
+	Helpers::{
+		NativeArgument::Fn as NativeArgument,
+		RelayArguments::Fn as RelayArguments,
+	},
+	Types::CommandHandler::TypesCommandHandler as CommandHandler,
+};
+use crate::{
+	Command::Registry::{
+		ContributionCommandDispatch,
+		ContributionCommandSource,
+	},
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
+	dev_log,
+};
+#[Rail::when("Capability/CommandRelay")]
+use crate::Command::Relay::CommandRelay::RelayCommandRelay as CommandRelay;

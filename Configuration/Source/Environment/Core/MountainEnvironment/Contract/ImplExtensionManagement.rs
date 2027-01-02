@@ -836,6 +836,49 @@ fn ResolveScannedExtension(
 	}
 }
 
+#[cfg(all(test, not(feature = "ReactorExtensionState")))]
+mod Test {
+	use super::ResolveScannedExtension;
+	use crate::ApplicationState::{
+		DTO::Extension::ExtensionDescriptionStateDTO::ExtensionExtensionDescriptionStateDTO as ExtensionDescriptionStateDTO,
+		State::ExtensionState::ScannedExtensions::ExtensionStateScannedExtensionsRow as ScannedExtensions,
+	};
+
+	fn Extension(Identifier: &str) -> ExtensionDescriptionStateDTO {
+		serde_json::from_value(serde_json::json!({
+			"identifier": { "value": Identifier },
+			"name": "Test",
+			"publisher": "acme",
+			"version": "1.0.0",
+		}))
+		.expect("extension DTO")
+	}
+
+	#[test]
+	fn resolve_scanned_extension_matches_identifier_case_insensitively() {
+		let State = ScannedExtensions::default();
+
+		State.AddOrUpdate(
+			"Acme.MixedCase".to_string(),
+			Extension("Acme.MixedCase"),
+		);
+
+		assert_eq!(
+			ResolveScannedExtension(&State, "acme.mixedcase")
+				.map(|(Key, _)| Key),
+			Some("Acme.MixedCase".to_string())
+		);
+
+		assert_eq!(
+			ResolveScannedExtension(&State, "Acme.MixedCase")
+				.map(|(Key, _)| Key),
+			Some("Acme.MixedCase".to_string())
+		);
+
+		assert!(ResolveScannedExtension(&State, "acme.missing").is_none());
+	}
+}
+
 use std::sync::Arc;
 
 // Import Air service client when Air integration is enabled
@@ -921,46 +964,3 @@ use crate::{
 // Note: Macros annotated with #[macro_export] are available at crate root
 use crate::impl_provider;
 use super::super::Types::MountainEnvironment::TypesMountainEnvironment as MountainEnvironment;
-
-#[cfg(all(test, not(feature = "ReactorExtensionState")))]
-mod Test {
-	use super::ResolveScannedExtension;
-	use crate::ApplicationState::{
-		DTO::Extension::ExtensionDescriptionStateDTO::ExtensionExtensionDescriptionStateDTO as ExtensionDescriptionStateDTO,
-		State::ExtensionState::ScannedExtensions::ExtensionStateScannedExtensionsRow as ScannedExtensions,
-	};
-
-	fn Extension(Identifier: &str) -> ExtensionDescriptionStateDTO {
-		serde_json::from_value(serde_json::json!({
-			"identifier": { "value": Identifier },
-			"name": "Test",
-			"publisher": "acme",
-			"version": "1.0.0",
-		}))
-		.expect("extension DTO")
-	}
-
-	#[test]
-	fn resolve_scanned_extension_matches_identifier_case_insensitively() {
-		let State = ScannedExtensions::default();
-
-		State.AddOrUpdate(
-			"Acme.MixedCase".to_string(),
-			Extension("Acme.MixedCase"),
-		);
-
-		assert_eq!(
-			ResolveScannedExtension(&State, "acme.mixedcase")
-				.map(|(Key, _)| Key),
-			Some("Acme.MixedCase".to_string())
-		);
-
-		assert_eq!(
-			ResolveScannedExtension(&State, "Acme.MixedCase")
-				.map(|(Key, _)| Key),
-			Some("Acme.MixedCase".to_string())
-		);
-
-		assert!(ResolveScannedExtension(&State, "acme.missing").is_none());
-	}
-}

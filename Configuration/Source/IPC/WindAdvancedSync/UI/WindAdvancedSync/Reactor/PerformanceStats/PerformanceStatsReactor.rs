@@ -1,14 +1,5 @@
 //! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Reactor::PerformanceStats::PerformanceStatsReactor: PerformanceStatsReactor
 
-use std::sync::Arc;
-
-use ::Reactor::Actor::Outbox::Outbox;
-use ::Reactor::Actor::Reactor::Reactor;
-use ::Reactor::Latest::Latest;
-
-use super::Command::Command;
-use crate::IPC::AdvancedFeatures::PerformanceStats::AdvancedFeaturesPerformanceStats as PerformanceStats;
-
 /// Typed reactor that solely owns the performance-stats aggregate.
 ///
 /// The aggregate starts as the snapshot handed over at spawn time. Afterwards
@@ -74,3 +65,12 @@ impl Reactor for PerformanceStatsReactor {
 		}
 	}
 }
+
+use std::sync::Arc;
+
+use ::Reactor::Actor::Outbox::Outbox;
+use ::Reactor::Actor::Reactor::Reactor;
+use ::Reactor::Latest::Latest;
+
+use super::Command::Command;
+use crate::IPC::AdvancedFeatures::PerformanceStats::AdvancedFeaturesPerformanceStats as PerformanceStats;

@@ -11,13 +11,6 @@
 //!
 //! - Zero backoff keeps the test fast.
 
-use std::sync::Arc;
-
-use super::{
-	super::GapKind,
-	Support::{FakeError, FakeTransport, config, job, proactor, wait_until},
-};
-
 #[tokio::test]
 async fn Permanent_Failure_Is_Not_Retried_And_Next_Job_Runs() {
 	let transport = Arc::new(FakeTransport::new());
@@ -64,3 +57,10 @@ async fn Permanent_Failure_Is_Not_Retried_And_Next_Job_Runs() {
 
 	assert_eq!(transport.delivered_methods(), vec!["next"]);
 }
+
+use std::sync::Arc;
+
+use super::{
+	super::GapKind,
+	Support::{FakeError, FakeTransport, config, job, proactor, wait_until},
+};

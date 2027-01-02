@@ -22,12 +22,6 @@
 //! - A disconnected notification is acknowledged rather than queued; no
 //!   unbounded buffer exists.
 
-use serde_json::Value;
-use Reactor::Coverage::Decision::Decision;
-use Store::Foundation::Discard::{self, Reason::DiscardReasonRow as Reason};
-
-use crate::IPC::ReactorCoverage::Gap;
-
 /// Send one notification to the `cocoon-main` ext-host without waiting for a
 /// reply.
 pub async fn Fn(command: &str, Payload: Value) -> Result<Value, String> {
@@ -67,3 +61,9 @@ pub async fn Fn(command: &str, Payload: Value) -> Result<Value, String> {
 		},
 	}
 }
+
+use serde_json::Value;
+use Reactor::Coverage::Decision::Decision;
+use Store::Foundation::Discard::{self, Reason::DiscardReasonRow as Reason};
+
+use crate::IPC::ReactorCoverage::Gap;

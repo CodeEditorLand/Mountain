@@ -46,8 +46,6 @@ pub(super) fn Resolve(
 	Value::Object(Fields)
 }
 
-use serde_json::{Map, Value, json};
-
 #[cfg(test)]
 mod Tests {
 	use serde_json::{Map, Value, json};
@@ -122,3 +120,5 @@ mod Tests {
 		);
 	}
 }
+
+use serde_json::{Map, Value, json};

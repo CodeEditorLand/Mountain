@@ -1,9 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::State::ExternalURIOpenersReactor::Command: Command
 
-use tokio::sync::oneshot;
-
-use crate::ApplicationState::State::FeatureState::State::ExternalURIOpenerRegistration::StateExternalURIOpenerRegistration as ExternalURIOpenerRegistration;
-
 /// Typed commands accepted by the legacy external URI opener mirror reactor.
 pub enum Command {
 	/// Inserts or replaces the opener registration for a URI scheme.
@@ -42,3 +38,7 @@ pub enum Command {
 		reply: oneshot::Sender<usize>,
 	},
 }
+
+use tokio::sync::oneshot;
+
+use crate::ApplicationState::State::FeatureState::State::ExternalURIOpenerRegistration::StateExternalURIOpenerRegistration as ExternalURIOpenerRegistration;

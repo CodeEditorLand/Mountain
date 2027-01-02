@@ -17,8 +17,6 @@
 //! - Only compiled with `Surface_Generated`; scans the generated tables without
 //!   caching.
 
-use crate::Generated::RPC::{DISPATCH, Dispatch, Gap, METHODS, Method};
-
 /// Candidate `ExtHostRPC/<Shape>/...` surfaces for a `<Shape>.<method>` or
 /// `<Shape>:<method>` spelling.
 fn Candidates(command: &str) -> Vec<String> {
@@ -161,3 +159,5 @@ pub fn GapRow(command: &str) -> Option<&'static Gap> {
 
 	crate::Generated::RPC::Gap_Shape(command)
 }
+
+use crate::Generated::RPC::{DISPATCH, Dispatch, Gap, METHODS, Method};

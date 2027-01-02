@@ -1,18 +1,5 @@
 //! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Reactor::Test::DefaultOutsideRuntime: test_default_outside_runtime
 
-use crate::IPC::WindAdvancedSync::{
-	Document::{
-		ChangeType::DocumentChangeType as ChangeType,
-		DocumentChange::DocumentDocumentChange as DocumentChange,
-	},
-	UI::WindAdvancedSync::Reactor::{
-		DocumentSync::Handle::Handle as DocumentSyncHandle,
-		PerformanceStats::Handle::Handle as PerformanceStatsHandle,
-		RealtimeUpdates::Handle::Handle as RealtimeUpdatesHandle,
-		UIState::Handle::Handle as UIStateHandle,
-	},
-};
-
 #[test]
 fn test_default_outside_runtime() {
 	// No Tokio runtime is active here: the four handles that
@@ -86,3 +73,16 @@ fn test_default_outside_runtime() {
 
 	assert_eq!(Stats.clone().Read(|Snapshot| Snapshot.connection_uptime), 0);
 }
+
+use crate::IPC::WindAdvancedSync::{
+	Document::{
+		ChangeType::DocumentChangeType as ChangeType,
+		DocumentChange::DocumentDocumentChange as DocumentChange,
+	},
+	UI::WindAdvancedSync::Reactor::{
+		DocumentSync::Handle::Handle as DocumentSyncHandle,
+		PerformanceStats::Handle::Handle as PerformanceStatsHandle,
+		RealtimeUpdates::Handle::Handle as RealtimeUpdatesHandle,
+		UIState::Handle::Handle as UIStateHandle,
+	},
+};

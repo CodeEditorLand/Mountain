@@ -43,8 +43,6 @@
 //!   Credential Manager); they are returned to the native-host caller in
 //!   `platform` config and never in `Entries`.
 
-use serde_json::{Value, json};
-
 /// IE/WinINET per-user proxy settings.
 #[derive(Clone, Debug, Default)]
 pub(crate) struct Settings {
@@ -904,4 +902,5 @@ mod Test {
 	}
 }
 
+use serde_json::{Value, json};
 use bbtree::unsync::BBTreeMap;

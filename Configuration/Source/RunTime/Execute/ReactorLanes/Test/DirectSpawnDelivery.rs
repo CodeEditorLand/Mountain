@@ -7,19 +7,6 @@
 //! - `Submit::Fn` on the process-wide handle delivers a result the same way.
 //! - A capacity greater than one runs that many tasks of a lane concurrently.
 
-use std::sync::{
-	Arc,
-	atomic::{AtomicUsize, Ordering},
-};
-
-use tokio::sync::Semaphore;
-
-use super::super::{
-	Handle::Handle,
-	Lane::ReactorLanesLaneEnum as Lane,
-	Submit,
-};
-
 #[tokio::test]
 async fn DirectSpawnReturnsTypedOutput() {
 	let Lanes = Handle::New([2, 2, 1]);
@@ -117,3 +104,16 @@ async fn LaneRunsUpToCapacityConcurrently() {
 
 	assert_eq!(Lanes.Metrics().Tracked, 0);
 }
+
+use std::sync::{
+	Arc,
+	atomic::{AtomicUsize, Ordering},
+};
+
+use tokio::sync::Semaphore;
+
+use super::super::{
+	Handle::Handle,
+	Lane::ReactorLanesLaneEnum as Lane,
+	Submit,
+};

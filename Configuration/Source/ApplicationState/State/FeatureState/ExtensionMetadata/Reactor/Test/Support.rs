@@ -1,11 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::ExtensionMetadata::Reactor::Test::Support: test helpers
 
-use std::ops::ControlFlow;
-
-use serde_json::{Map, Value};
-
-use super::super::Snapshot::ReactorSnapshotTypeType as SnapshotMap;
-
 /// Builds a metadata field map from a JSON object literal.
 pub(super) fn Fields(Value: Value) -> Map<String, Value> {
 	Value.as_object().expect("metadata object").clone()
@@ -45,3 +39,9 @@ pub(super) fn Entries(Map: &SnapshotMap) -> Vec<(String, Value)> {
 
 	Entries
 }
+
+use std::ops::ControlFlow;
+
+use serde_json::{Map, Value};
+
+use super::super::Snapshot::ReactorSnapshotTypeType as SnapshotMap;

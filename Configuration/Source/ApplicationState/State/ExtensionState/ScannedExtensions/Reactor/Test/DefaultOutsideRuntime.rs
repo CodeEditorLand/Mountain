@@ -43,13 +43,6 @@ fn Fn() {
 	});
 }
 
-use serde_json::json;
-
-use crate::ApplicationState::{
-	DTO::Extension::ExtensionDescriptionStateDTO::ExtensionExtensionDescriptionStateDTO as ExtensionDescriptionStateDTO,
-	State::ExtensionState::ScannedExtensions::ExtensionStateScannedExtensionsRow as ScannedExtensions,
-};
-
 fn Extension(Identifier: &str, Name: &str) -> ExtensionDescriptionStateDTO {
 	ExtensionDescriptionStateDTO::CreateMinimal(
 		json!({ "value": Identifier }),
@@ -59,3 +52,10 @@ fn Extension(Identifier: &str, Name: &str) -> ExtensionDescriptionStateDTO {
 	)
 	.expect("minimal extension")
 }
+
+use serde_json::json;
+
+use crate::ApplicationState::{
+	DTO::Extension::ExtensionDescriptionStateDTO::ExtensionExtensionDescriptionStateDTO as ExtensionDescriptionStateDTO,
+	State::ExtensionState::ScannedExtensions::ExtensionStateScannedExtensionsRow as ScannedExtensions,
+};

@@ -1,13 +1,5 @@
 //! # LibraryMountain::Environment::Language::LanguageFeatureProvider::State::LanguageIDForPath::Test: scanned-extension language resolution
 
-use std::path::Path;
-
-use super::Fn as LanguageIDForPath;
-use crate::ApplicationState::{
-	DTO::Extension::ExtensionDescriptionStateDTO::ExtensionExtensionDescriptionStateDTO as ExtensionDescriptionStateDTO,
-	State::ExtensionState::ScannedExtensions::ExtensionStateScannedExtensionsRow as ScannedExtensions,
-};
-
 /// Builds a minimal extension description carrying one `contributes.languages`
 /// array.
 fn Extension(
@@ -181,3 +173,11 @@ fn filename_patterns_and_priority_follow_vscode_rules() {
 	// Supplemental TOML comes from the generated tables.
 	assert_eq!(LanguageIDForPath(&State, Path::new("Cargo.toml")), "toml");
 }
+
+use std::path::Path;
+
+use super::Fn as LanguageIDForPath;
+use crate::ApplicationState::{
+	DTO::Extension::ExtensionDescriptionStateDTO::ExtensionExtensionDescriptionStateDTO as ExtensionDescriptionStateDTO,
+	State::ExtensionState::ScannedExtensions::ExtensionStateScannedExtensionsRow as ScannedExtensions,
+};

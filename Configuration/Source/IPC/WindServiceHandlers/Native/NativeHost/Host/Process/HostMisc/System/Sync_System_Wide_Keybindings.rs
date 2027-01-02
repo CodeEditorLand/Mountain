@@ -35,14 +35,6 @@ pub fn Fn(Arguments: &[Value]) -> Result<Value, String> {
 	Ok(json!({ "failed": Failed }))
 }
 
-use std::{io::Write, path::PathBuf, sync::{Mutex, OnceLock}};
-
-use serde_json::{Value, json};
-
-use tauri::{AppHandle, Manager};
-
-use crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::{ ArgBool::Fn as ArgBool, ArgString::Fn as ArgString };
-
 #[cfg(test)]
 mod Test {
 	use serde_json::json;
@@ -73,3 +65,10 @@ mod Test {
 		assert_eq!(Sync(&[json!({})]).unwrap(), json!({ "failed": [] }));
 	}
 }
+
+use std::{io::Write, path::PathBuf, sync::{Mutex, OnceLock}};
+
+use serde_json::{Value, json};
+use tauri::{AppHandle, Manager};
+
+use crate::IPC::WindServiceHandlers::Shared::Utilities::Wire::JSONValueHelpers::{ ArgBool::Fn as ArgBool, ArgString::Fn as ArgString };

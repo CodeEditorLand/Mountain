@@ -16,8 +16,6 @@
 //! - `MUST` advance by whole UTF-8 characters and never panic on incomplete or
 //!   arbitrary Unicode input.
 
-use super::{Scan, Sink::Sink, Theme::Scope};
-
 /// Tokenizes `Source` as JSON or JSONC.
 pub fn Fn(Source: &str, AllowComments: bool, Sink: &mut Sink) {
 	let Bytes = Source.as_bytes();
@@ -221,3 +219,5 @@ fn NumberEnd(Source: &str, Start: usize) -> usize {
 
 	Pos.max(Start + 1)
 }
+
+use super::{Scan, Sink::Sink, Theme::Scope};

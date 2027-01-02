@@ -1,11 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::LifecyclePhase::Reactor::Command: Command
 
-use tokio::sync::oneshot;
-
-use super::Transition::Transition;
-
-use crate::ApplicationState::State::FeatureState::Runtime::LifecyclePhase::Phase::LifecyclePhasePhaseType as Phase;
-
 /// Typed commands accepted by the lifecycle reactor.
 pub enum Command {
 	/// Advances the phase when `new_phase` is greater than the actor-owned
@@ -32,3 +26,9 @@ pub enum Command {
 		reply: oneshot::Sender<Option<Transition>>,
 	},
 }
+
+use tokio::sync::oneshot;
+
+use super::Transition::Transition;
+
+use crate::ApplicationState::State::FeatureState::Runtime::LifecyclePhase::Phase::LifecyclePhasePhaseType as Phase;

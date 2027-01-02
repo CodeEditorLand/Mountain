@@ -18,8 +18,6 @@
 //! - Overrides are read when a `Handle` is created; the process-wide handle
 //!   reads them once on first use.
 
-pub use Hosted::Execution::Capacity::{Background, Interactive, Normal};
-
 /// Returns the compiled default permit count for `Lane`.
 pub fn Base(Lane: Lane) -> usize {
 	Hosted::Execution::Capacity::Base(Lane.Class())
@@ -27,5 +25,7 @@ pub fn Base(Lane: Lane) -> usize {
 
 /// Returns the configured permit count for `Lane`.
 pub fn Fn(Lane: Lane) -> usize { Hosted::Execution::Capacity::Fn(Lane.Class()) }
+
+pub use Hosted::Execution::Capacity::{Background, Interactive, Normal};
 
 use super::Lane::ReactorLanesLaneEnum as Lane;

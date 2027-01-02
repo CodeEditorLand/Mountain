@@ -18,12 +18,6 @@
 //! - Recording is bounded by `Gap::Ring` capacity; the cumulative total still
 //!   counts every unavailable call.
 
-use Reactor::Coverage::Classification::Classification;
-use Reactor::Coverage::Flags::Flags;
-use serde_json::Value;
-
-use crate::IPC::ReactorCoverage::{Gap, Protocol, Shape};
-
 /// Record one unavailable classification and build its structured error.
 pub fn Fn(
 	command: &str,
@@ -76,3 +70,9 @@ pub fn Fn(
 		gaps.total()
 	))
 }
+
+use Reactor::Coverage::Classification::Classification;
+use Reactor::Coverage::Flags::Flags;
+use serde_json::Value;
+
+use crate::IPC::ReactorCoverage::{Gap, Protocol, Shape};

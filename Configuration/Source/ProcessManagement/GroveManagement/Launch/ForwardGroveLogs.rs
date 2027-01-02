@@ -1,7 +1,5 @@
 //! # LibraryMountain::ProcessManagement::GroveManagement::Launch::ForwardGroveLogs: forward Grove logs
 
-use Hosted::Platform::Process::Supervisor::Log_Record::Log_Record;
-
 /// Log forwarder for Grove stdout/stderr classification.
 pub struct LaunchForwardGroveLogs {
 	// Pattern matching for Grove log classification
@@ -16,3 +14,5 @@ impl LaunchForwardGroveLogs {
 		crate::dev_log!("grove", "[Grove] {}", Record.Line.as_str());
 	}
 }
+
+use Hosted::Platform::Process::Supervisor::Log_Record::Log_Record;

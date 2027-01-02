@@ -27,10 +27,6 @@
 //!   parity with `Reactor::Operation::Outcome` rather than a reachable state
 //!   today.
 
-use std::fmt;
-
-use serde_json::Value;
-
 /// Lifecycle stage of one flight.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Stage {
@@ -288,3 +284,7 @@ impl Outcome {
 		Some(bounded)
 	}
 }
+
+use std::fmt;
+
+use serde_json::Value;

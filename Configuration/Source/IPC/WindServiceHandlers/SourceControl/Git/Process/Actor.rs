@@ -45,38 +45,6 @@
 //! - Tokens are supplied by the handle's monotonic counter and never reused;
 //!   generations are minted by the actor per `Begin` attempt.
 
-use std::{collections::VecDeque, sync::Arc};
-
-use ::Reactor::Actor::Outbox::Outbox;
-use ::Reactor::Actor::Reactor::Reactor;
-use ::Reactor::Latest::Latest;
-use tokio::sync::oneshot;
-
-use super::{
-	Command::Command,
-	Event::Event,
-	Limits::Limits,
-	Outcome::{
-		BeginOutcome,
-		CancelOutcome,
-		CancelTokenOutcome,
-		CompleteOutcome,
-		ShutdownOutcome,
-		StartedOutcome,
-		TerminalOutcome,
-		WorkerOutcome,
-	},
-	Snapshot::Snapshot,
-	Status::{
-		EntryState,
-		EntryStatus,
-		LedgerEntry,
-		LedgerKind,
-		Metrics,
-		Status,
-	},
-};
-
 /// One tracked `git` invocation owned by the actor.
 struct Entry {
 	/// Actor token supplied by the handle.
@@ -1112,4 +1080,35 @@ impl Reactor for GitProcessActor {
 	}
 }
 
+use std::{collections::VecDeque, sync::Arc};
+
+use ::Reactor::Actor::Outbox::Outbox;
+use ::Reactor::Actor::Reactor::Reactor;
+use ::Reactor::Latest::Latest;
+use tokio::sync::oneshot;
 use bbtree::unsync::BBTreeMap;
+
+use super::{
+	Command::Command,
+	Event::Event,
+	Limits::Limits,
+	Outcome::{
+		BeginOutcome,
+		CancelOutcome,
+		CancelTokenOutcome,
+		CompleteOutcome,
+		ShutdownOutcome,
+		StartedOutcome,
+		TerminalOutcome,
+		WorkerOutcome,
+	},
+	Snapshot::Snapshot,
+	Status::{
+		EntryState,
+		EntryStatus,
+		LedgerEntry,
+		LedgerKind,
+		Metrics,
+		Status,
+	},
+};

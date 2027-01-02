@@ -1,13 +1,5 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::ExtensionLock::Table::Reactor::LockReactor: one extension's lock state machine
 
-use std::collections::VecDeque;
-
-use ::Reactor::Actor::Outbox::Outbox;
-use ::Reactor::Actor::Reactor::Reactor as ReactorActor;
-use tokio::sync::oneshot;
-
-use super::Command::{Command, Grant};
-
 /// One queued lock request owned by the extension reactor.
 struct Waiter {
 	/// Request id supplied to `acquire`.
@@ -166,3 +158,11 @@ impl ReactorActor for LockReactor {
 		self.Apply(Command);
 	}
 }
+
+use std::collections::VecDeque;
+
+use ::Reactor::Actor::Outbox::Outbox;
+use ::Reactor::Actor::Reactor::Reactor as ReactorActor;
+use tokio::sync::oneshot;
+
+use super::Command::{Command, Grant};

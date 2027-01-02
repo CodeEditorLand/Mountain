@@ -186,5 +186,4 @@ use crate::VSCode::editor::common::core::text::positionToOffsetImpl::PositionOff
 	ComputeLineOffsets::Fn as ComputeLineOffsets,
 	LinePosToOffset::Fn as LinePosToOffset,
 };
-
 use super::Check::Fn as Verify;

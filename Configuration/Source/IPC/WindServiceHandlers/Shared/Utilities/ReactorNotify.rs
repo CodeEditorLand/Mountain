@@ -25,8 +25,6 @@
 //! - Ordering is per-sidecar FIFO in the proactor lane, not global across
 //!   sidecars.
 
-use ::Hosted::Execution::BestEffort::Outcome::Outcome;
-
 /// Maximum bytes retained for a non-accepted notification's detail text.
 pub const DETAIL_LIMIT: usize = 160;
 
@@ -132,3 +130,5 @@ mod Test {
 		assert!(Body.chars().all(|Character| Character == 'é'));
 	}
 }
+
+use ::Hosted::Execution::BestEffort::Outcome::Outcome;

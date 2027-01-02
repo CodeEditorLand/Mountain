@@ -34,8 +34,6 @@
 //!   clipboard and an unopenable clipboard both report `false`.
 //! - Image functions carry RGBA8 width, height and bytes only.
 
-use std::borrow::Cow;
-
 /// Opens the platform clipboard or reports why it is unavailable.
 fn Open() -> Result<arboard::Clipboard, String> {
 	arboard::Clipboard::new()
@@ -133,3 +131,5 @@ pub fn Has_Content() -> bool {
 		Err(_) => false,
 	}
 }
+
+use std::borrow::Cow;

@@ -14,8 +14,6 @@
 //! - `MUST` advance by whole UTF-8 characters and never panic on incomplete or
 //!   arbitrary Unicode input.
 
-use super::{Scan, Sink::Sink, Theme::Scope};
-
 /// Pending declaration context for the next identifier.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Declaration {
@@ -484,3 +482,5 @@ fn LexQuoted(Source: &str, Start: usize, Close: u8, Sink: &mut Sink) -> usize {
 
 	Pos
 }
+
+use super::{Scan, Sink::Sink, Theme::Scope};

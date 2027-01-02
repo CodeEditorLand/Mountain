@@ -1,9 +1,5 @@
 //! # LibraryMountain::Environment::Language::ReactorProviders::Providers::APIDescriptor: one registration API descriptor
 
-use Common::LanguageFeature::DTO::ProviderType;
-
-use super::Gap::Gap;
-
 /// One `register*Provider` row from the Rest facts.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct APIDescriptor {
@@ -45,3 +41,7 @@ pub struct APIDescriptor {
 	/// Structural gaps found while deriving this API descriptor.
 	pub gaps: Vec<Gap>,
 }
+
+use Common::LanguageFeature::DTO::ProviderType;
+
+use super::Gap::Gap;

@@ -11,10 +11,6 @@
 //!   resource with 1-based match ranges, a single-line preview range and
 //!   1-based context rows.
 
-use serde_json::json;
-
-use super::{TextSearchOptionsOf, TextSearchResultOf};
-
 #[test]
 fn OptionsMapNamedFields() {
 	let Params = json!({
@@ -129,3 +125,7 @@ fn ResultMapsRangesAndContext() {
 
 	assert_eq!(Results[2]["lineNumber"], json!(4));
 }
+
+use serde_json::json;
+
+use super::{TextSearchOptionsOf, TextSearchResultOf};

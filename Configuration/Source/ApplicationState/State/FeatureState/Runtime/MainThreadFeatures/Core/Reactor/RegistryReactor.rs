@@ -1,17 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Reactor::RegistryReactor: RegistryReactor
 
-use std::sync::Arc;
-
-use ::Reactor::Actor::Outbox::Outbox;
-use ::Reactor::Actor::Reactor::Reactor;
-use ::Reactor::Latest::Latest;
-use serde_json::{Value, json};
-
-use super::{
-	Command::Command,
-	Snapshot::ReactorSnapshotTypeType as SnapshotMap,
-};
-
 /// Typed reactor that solely owns one MainThread JSON registry.
 ///
 /// The registry starts as the snapshot handed over at spawn time. Afterwards
@@ -270,3 +258,15 @@ impl Reactor for RegistryReactor {
 		}
 	}
 }
+
+use std::sync::Arc;
+
+use ::Reactor::Actor::Outbox::Outbox;
+use ::Reactor::Actor::Reactor::Reactor;
+use ::Reactor::Latest::Latest;
+use serde_json::{Value, json};
+
+use super::{
+	Command::Command,
+	Snapshot::ReactorSnapshotTypeType as SnapshotMap,
+};

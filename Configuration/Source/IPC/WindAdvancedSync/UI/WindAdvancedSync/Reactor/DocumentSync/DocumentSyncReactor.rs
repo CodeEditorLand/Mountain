@@ -1,25 +1,5 @@
 //! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Reactor::DocumentSync::DocumentSyncReactor: DocumentSyncReactor
 
-use std::sync::Arc;
-
-use ::Reactor::Actor::Outbox::Outbox;
-use ::Reactor::Actor::Reactor::Reactor;
-use ::Reactor::Latest::Latest;
-use serde_json::Value;
-
-use super::Command::Command;
-use crate::{
-	IPC::WindAdvancedSync::{
-		Document::{
-			DocumentSynchronization::DocumentDocumentSynchronization as DocumentSynchronization,
-			SyncState::DocumentSyncState as SyncState,
-			SynchronizedDocument::DocumentSynchronizedDocument as SynchronizedDocument,
-		},
-		Operations::CalculateSyncStatus,
-	},
-	dev_log,
-};
-
 /// Typed reactor that solely owns the document-sync aggregate.
 ///
 /// The aggregate starts as the snapshot handed over at spawn time. Afterwards
@@ -223,3 +203,23 @@ impl Reactor for DocumentSyncReactor {
 		}
 	}
 }
+
+use std::sync::Arc;
+
+use ::Reactor::Actor::Outbox::Outbox;
+use ::Reactor::Actor::Reactor::Reactor;
+use ::Reactor::Latest::Latest;
+use serde_json::Value;
+
+use super::Command::Command;
+use crate::{
+	IPC::WindAdvancedSync::{
+		Document::{
+			DocumentSynchronization::DocumentDocumentSynchronization as DocumentSynchronization,
+			SyncState::DocumentSyncState as SyncState,
+			SynchronizedDocument::DocumentSynchronizedDocument as SynchronizedDocument,
+		},
+		Operations::CalculateSyncStatus,
+	},
+	dev_log,
+};

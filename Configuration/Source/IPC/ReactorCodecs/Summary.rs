@@ -19,8 +19,6 @@
 //! - Counts describe parsed metadata only; they do not measure runtime
 //!   validation coverage or behavioural parity.
 
-use super::Codecs;
-
 /// Deterministic counts over one codec collection.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Summary {
@@ -97,3 +95,5 @@ impl Summary {
 		]
 	}
 }
+
+use super::Codecs;

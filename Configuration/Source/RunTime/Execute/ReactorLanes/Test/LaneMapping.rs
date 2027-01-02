@@ -7,12 +7,6 @@
 //! - Default capacities are 64/128/32 and `Handle::Capacity` reports the
 //!   configured value per lane.
 
-use super::super::{
-	Capacity,
-	Handle::Handle,
-	Lane::ReactorLanesLaneEnum as Lane,
-};
-
 #[test]
 fn EchoPrioritiesMapToTypedLanes() {
 	assert_eq!(
@@ -64,3 +58,9 @@ fn DefaultCapacitiesAre64_128_32() {
 
 	assert_eq!(Lanes.Capacity(Lane::Background), 32);
 }
+
+use super::super::{
+	Capacity,
+	Handle::Handle,
+	Lane::ReactorLanesLaneEnum as Lane,
+};

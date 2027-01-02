@@ -1,28 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::WorkspaceState::WorkspaceState::Reactor::Handle: Handle
 
-use std::sync::Arc;
-
-use ::Reactor::Actor::ReactorHandle::ReactorHandle;
-use ::Reactor::Actor::Spawn::spawn;
-use ::Reactor::Latest::Latest;
-use tokio::sync::{OnceCell, oneshot};
-
-use super::{
-	Command::Command,
-	Snapshot::ReactorSnapshotRowType as Snapshot,
-	WorkspaceStateReactor::WorkspaceStateReactor,
-};
-use crate::{
-	ApplicationState::{
-		DTO::{
-			Surface::WindowStateDTO::SurfaceWindowStateDTORowType as WindowStateDTO,
-			Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO,
-		},
-		State::WorkspaceState::WorkspaceState::WindowFocusTransition::WorkspaceStateWindowFocusTransition as WindowFocusTransition,
-	},
-	dev_log,
-};
-
 /// Bounded capacity of the workspace reactor's command mailbox.
 pub(super) const CommandCapacity: usize = 64;
 
@@ -207,3 +184,26 @@ impl Handle {
 			.await
 	}
 }
+
+use std::sync::Arc;
+
+use ::Reactor::Actor::ReactorHandle::ReactorHandle;
+use ::Reactor::Actor::Spawn::spawn;
+use ::Reactor::Latest::Latest;
+use tokio::sync::{OnceCell, oneshot};
+
+use super::{
+	Command::Command,
+	Snapshot::ReactorSnapshotRowType as Snapshot,
+	WorkspaceStateReactor::WorkspaceStateReactor,
+};
+use crate::{
+	ApplicationState::{
+		DTO::{
+			Surface::WindowStateDTO::SurfaceWindowStateDTORowType as WindowStateDTO,
+			Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO,
+		},
+		State::WorkspaceState::WorkspaceState::WindowFocusTransition::WorkspaceStateWindowFocusTransition as WindowFocusTransition,
+	},
+	dev_log,
+};

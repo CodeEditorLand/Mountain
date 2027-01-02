@@ -126,26 +126,6 @@
 //! - The invoker is the existing forward path; this module never opens a live
 //!   ext-host connection itself.
 
-use std::{sync::Arc, time::Duration};
-
-use Common::Error::Common as Error_Common;
-use serde_json::Value;
-use tokio::sync::watch;
-
-use super::Proactor::{
-	Invocation::{InvokerFuture, ProtocolInvocation, ProtocolInvoker},
-	Outcome::{Outcome, ProviderError},
-	Runtime::Runtime,
-};
-use crate::{
-	Environment::{
-		Language::ReactorProviders::Providers::Catalog::Catalog,
-		LanguageFeatureProvider::FeatureMethods::Dispatch::InvokeProvider::ForwardCancellable,
-		MountainEnvironment::MountainEnvironment,
-	},
-	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
-};
-
 /// Whether `wire` is a `<protocol>$<method>` pair listed by the derived
 /// protocol catalog.
 pub fn Is_Protocol_Wire(wire: &str) -> bool {
@@ -1358,3 +1338,23 @@ pub fn Notify_Detail(
 ) -> Option<String> {
 	Hosted::Execution::Recovery::Outcome::Describe_Bounded(Submitted, 160)
 }
+
+use std::{sync::Arc, time::Duration};
+
+use Common::Error::Common as Error_Common;
+use serde_json::Value;
+use tokio::sync::watch;
+
+use super::Proactor::{
+	Invocation::{InvokerFuture, ProtocolInvocation, ProtocolInvoker},
+	Outcome::{Outcome, ProviderError},
+	Runtime::Runtime,
+};
+use crate::{
+	Environment::{
+		Language::ReactorProviders::Providers::Catalog::Catalog,
+		LanguageFeatureProvider::FeatureMethods::Dispatch::InvokeProvider::ForwardCancellable,
+		MountainEnvironment::MountainEnvironment,
+	},
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
+};

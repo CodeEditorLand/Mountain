@@ -21,10 +21,6 @@
 //! - `deliver` owns the job so retries can clone it; the proactor never
 //!   inspects the payload.
 
-use std::future::Future;
-
-use super::{Gap, Job};
-
 /// The delivery port the notification proactor drives.
 pub trait Transport: Send + Sync + 'static {
 	/// The transport error type.
@@ -49,3 +45,7 @@ pub trait Transport: Send + Sync + 'static {
 	/// Observe a recorded gap entry (for logging); defaults to a no-op.
 	fn note_gap(&self, _gap: &Gap) {}
 }
+
+use std::future::Future;
+
+use super::{Gap, Job};

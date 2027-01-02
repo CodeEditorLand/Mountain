@@ -1,10 +1,5 @@
 //! # LibraryMountain::IPC::ReactorParity::Test::UnknownEndpoint: an unlisted method resolves to the UnlistedEndpoint gap
 
-use Reactor::Routing::Fidelity::Fidelity;
-use Reactor::Routing::Policy::Policy;
-
-use super::super::{Cases, Catalog::Catalog};
-
 #[test]
 fn Fn() {
 	let Catalog = Catalog::Current();
@@ -49,3 +44,8 @@ fn Fn() {
 
 	assert!(Report.gap_endpoints.iter().all(|Endpoint| *Endpoint != Unknown));
 }
+
+use Reactor::Routing::Fidelity::Fidelity;
+use Reactor::Routing::Policy::Policy;
+
+use super::super::{Cases, Catalog::Catalog};

@@ -34,21 +34,6 @@
 //! - Lock poisoning is tolerated by taking the inner state; the proactor itself
 //!   never unwraps or panics.
 
-use std::sync::{Arc, Mutex, MutexGuard};
-
-use ::Hosted::Execution::BestEffort::{Attempt::Attempt, Outcome::Outcome};
-
-use super::{
-	BestEffortMetrics,
-	Configuration,
-	GapKind,
-	Job,
-	Lane::Lane,
-	State::State,
-	Transport,
-	WorkerGuard::WorkerGuard,
-};
-
 /// A bounded per-sidecar fire-and-forget notification proactor.
 pub struct Proactor<T: Transport> {
 	/// The delivery port (Vine in production, an in-memory double in tests).
@@ -344,3 +329,18 @@ impl<T: Transport> Proactor<T> {
 		}
 	}
 }
+
+use std::sync::{Arc, Mutex, MutexGuard};
+
+use ::Hosted::Execution::BestEffort::{Attempt::Attempt, Outcome::Outcome};
+
+use super::{
+	BestEffortMetrics,
+	Configuration,
+	GapKind,
+	Job,
+	Lane::Lane,
+	State::State,
+	Transport,
+	WorkerGuard::WorkerGuard,
+};

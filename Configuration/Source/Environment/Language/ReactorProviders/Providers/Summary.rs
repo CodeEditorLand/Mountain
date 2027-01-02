@@ -21,12 +21,6 @@
 //! - Counts are declared fact coverage, not runtime behaviour; generated routes
 //!   remain `Fidelity::Unverified` and therefore never count as strict parity.
 
-use Reactor::Capability::Coverage::Coverage;
-use Reactor::Routing::PlanReport::PlanReport;
-use Reactor::Routing::Policy::Policy;
-
-use super::{Catalog::Catalog, Gap::Gap};
-
 /// Counts and gaps derived from one provider catalog.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Summary {
@@ -200,3 +194,9 @@ impl Summary {
 		self.gaps.binary_search(gap).is_ok()
 	}
 }
+
+use Reactor::Capability::Coverage::Coverage;
+use Reactor::Routing::PlanReport::PlanReport;
+use Reactor::Routing::Policy::Policy;
+
+use super::{Catalog::Catalog, Gap::Gap};

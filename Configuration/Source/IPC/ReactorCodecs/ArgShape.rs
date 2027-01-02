@@ -42,13 +42,6 @@
 //!   mode, not by this kind mapping.
 //! - No per-wire or per-method special cases exist.
 
-use Reactor::Codec::Shape::Shape;
-
-#[cfg(feature = "ReactorCommands")]
-use crate::IPC::CommandDescriptor::ArgKind;
-#[cfg(feature = "ReactorDomainCommands")]
-use crate::IPC::CommandDescriptor::ArgKind as Domain_ArgKind;
-
 /// Structural shape for one `Path` argument.
 fn Path_Shape() -> Shape {
 	Shape::Union(vec![
@@ -110,3 +103,10 @@ pub fn Shape_For_Domain_ArgKind(Kind: Domain_ArgKind::ArgumentKind) -> Shape {
 		Domain_ArgKind::ArgumentKind::Content => Content_Shape(),
 	}
 }
+
+use Reactor::Codec::Shape::Shape;
+
+#[cfg(feature = "ReactorCommands")]
+use crate::IPC::CommandDescriptor::ArgKind;
+#[cfg(feature = "ReactorDomainCommands")]
+use crate::IPC::CommandDescriptor::ArgKind as Domain_ArgKind;

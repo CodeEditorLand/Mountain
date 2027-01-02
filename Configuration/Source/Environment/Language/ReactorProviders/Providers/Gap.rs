@@ -1,7 +1,5 @@
 //! # LibraryMountain::Environment::Language::ReactorProviders::Providers::Gap: structural provider catalog gaps
 
-use std::fmt;
-
 /// One structural gap found while deriving the provider catalog.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
 pub enum Gap {
@@ -106,3 +104,5 @@ impl fmt::Display for Gap {
 		}
 	}
 }
+
+use std::fmt;

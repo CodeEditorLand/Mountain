@@ -5,8 +5,6 @@
 //! - Proves the static gate's rejection text matches Tauri's release-mode ACL
 //!   rejection format (`Command <name> not allowed by ACL`).
 
-use super::Rejection_Message;
-
 /// The rejection text is Tauri's release-mode ACL text, verbatim.
 #[test]
 fn RejectionMessageMatchesTauriReleaseACLText() {
@@ -20,3 +18,5 @@ fn RejectionMessageMatchesTauriReleaseACLText() {
 		"Command NotARealCommand not allowed by ACL"
 	);
 }
+
+use super::Rejection_Message;

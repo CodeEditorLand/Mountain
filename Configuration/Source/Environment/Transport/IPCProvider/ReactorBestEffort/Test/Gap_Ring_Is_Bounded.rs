@@ -11,13 +11,6 @@
 //!
 //! - Zero backoff and one attempt keep the test fast and deterministic.
 
-use std::sync::Arc;
-
-use super::{
-	super::GapKind,
-	Support::{FakeError, FakeTransport, config, job, proactor, wait_until},
-};
-
 #[tokio::test]
 async fn Gap_Ring_Retains_Only_Newest_Failures() {
 	let transport = Arc::new(FakeTransport::new());
@@ -108,3 +101,10 @@ async fn Gap_Ring_Is_Shared_By_Drops_And_Failures() {
 
 	assert_eq!(snapshot.last_gaps[1].sequence, 3);
 }
+
+use std::sync::Arc;
+
+use super::{
+	super::GapKind,
+	Support::{FakeError, FakeTransport, config, job, proactor, wait_until},
+};

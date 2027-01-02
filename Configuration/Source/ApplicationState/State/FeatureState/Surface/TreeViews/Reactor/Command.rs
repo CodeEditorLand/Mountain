@@ -1,9 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::TreeViews::Reactor::Command: Command
 
-use tokio::sync::oneshot;
-
-use crate::ApplicationState::DTO::Surface::TreeViewStateDTO::SurfaceTreeViewStateDTO as TreeViewStateDTO;
-
 /// Typed commands accepted by the tree views reactor.
 pub enum Command {
 	/// Inserts or replaces a tree view and publishes a new snapshot.
@@ -58,3 +54,7 @@ pub enum Command {
 		reply: oneshot::Sender<bool>,
 	},
 }
+
+use tokio::sync::oneshot;
+
+use crate::ApplicationState::DTO::Surface::TreeViewStateDTO::SurfaceTreeViewStateDTO as TreeViewStateDTO;

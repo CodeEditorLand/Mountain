@@ -1,9 +1,5 @@
 // # MountainComposition::Registry::SettleRegistries::Reactor::Tests: a unique scratch directory removed on drop
 
-use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
-
-use super::*;
-
 /// A unique scratch directory removed on drop.
 struct Temp {
 	Root: PathBuf,
@@ -1160,3 +1156,7 @@ fn Cache_Decisions_Record_Shared_Metrics() {
 
 	assert!(After_Corrupt.Misses >= Before_Corrupt.Misses + 1);
 }
+
+use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
+
+use super::*;

@@ -20,11 +20,6 @@
 //! - `SetInitialWorkspace` must run before `Fn` for explicit CLI/env input to
 //!   win over `RecentlyOpened.json`.
 
-use std::{
-	path::{Path, PathBuf},
-	sync::OnceLock,
-};
-
 /// The launch target resolved at boot (see `SetInitialWorkspace`).
 struct Initial {
 	/// `.code-workspace` file for multi-root mode, when launched with one.
@@ -224,5 +219,10 @@ pub(super) fn Fn() -> String {
 
 	Encode(&NativePath)
 }
+
+use std::{
+	path::{Path, PathBuf},
+	sync::OnceLock,
+};
 
 use crate::IPC::WindServiceHandlers::Shared::Utilities::Path::RecentlyOpened::Read::Fn as ReadRecentlyOpened;

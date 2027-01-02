@@ -11,8 +11,6 @@
 //!
 //! - A value type only; it holds no delivery state or attempt count.
 
-use serde_json::Value;
-
 /// One typed fire-and-forget notification job.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Job {
@@ -38,3 +36,5 @@ impl Job {
 		Self { sidecar: sidecar.into(), method: method.into(), parameters }
 	}
 }
+
+use serde_json::Value;

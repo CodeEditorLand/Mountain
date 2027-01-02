@@ -13,10 +13,6 @@
 //!
 //! - Internal state only; all access is serialized by the proactor's mutex.
 
-use ::Reactor::Ring::Ring;
-
-use super::{Configuration, Gap, GapKind, Lane::Lane};
-
 /// The proactor state protected by one mutex.
 pub(super) struct State {
 	/// Per-sidecar lanes keyed by sidecar identifier.
@@ -112,4 +108,7 @@ impl State {
 	}
 }
 
+use ::Reactor::Ring::Ring;
 use bbtree::unsync::BBTreeMap;
+
+use super::{Configuration, Gap, GapKind, Lane::Lane};

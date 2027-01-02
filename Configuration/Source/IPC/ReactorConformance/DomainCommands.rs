@@ -64,8 +64,6 @@
 //!   batches; the process-wide detached dispatch check only relies on
 //!   completion parity of acknowledgement rows.
 
-use Reactor::Conformance::Suite::Suite;
-
 /// Family name reported for every check in this suite.
 pub(super) const Family: &str = "DomainCommands";
 
@@ -1874,4 +1872,5 @@ mod Active {
 	}
 }
 
+use Reactor::Conformance::Suite::Suite;
 use bbtree::unsync::BBTreeSet;

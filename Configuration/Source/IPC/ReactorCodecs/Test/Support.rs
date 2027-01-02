@@ -16,11 +16,6 @@
 //! - Test-only helper: samples are minimal values, not a proof of shape
 //!   inhabitation. Opaque permissive shapes sample as `null`.
 
-use Reactor::Codec::Shape::Shape;
-use serde_json::{Map, Number, Value, json};
-
-use super::super::MethodCodec;
-
 /// Build one JSON value satisfying `Shape`.
 pub fn Sample(Shape: &Shape) -> Option<Value> {
 	match Shape {
@@ -202,4 +197,8 @@ pub fn Named_Args(Pairs: &[(&str, Value)]) -> Map<String, Value> {
 	Map
 }
 
+use Reactor::Codec::Shape::Shape;
+use serde_json::{Map, Number, Value, json};
 use bbtree::unsync::BBTreeMap;
+
+use super::super::MethodCodec;

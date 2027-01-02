@@ -1,14 +1,5 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::Terminal::Session::Test: replay and layout helper tests
 
-use serde_json::json;
-
-use super::{
-	ExpandTerminalLayout::Fn as ExpandTerminalLayout,
-	TerminalProcessDetails::Fn as TerminalProcessDetails,
-	TerminalReplayEvent::Fn as TerminalReplayEvent,
-};
-use crate::ApplicationState::DTO::Surface::TerminalStateDTO::SurfaceTerminalStateDTO as TerminalStateDTO;
-
 fn Terminal(Identifier: u64) -> TerminalStateDTO {
 	let mut Terminal = TerminalStateDTO::Create(
 		Identifier,
@@ -210,4 +201,12 @@ fn ReplayEventStripsCapturedConPTYRepaintBeforeRestoring() {
 
 use std::fmt::Write as _;
 
+use serde_json::json;
 use bbtree::unsync::BBTreeMap;
+
+use super::{
+	ExpandTerminalLayout::Fn as ExpandTerminalLayout,
+	TerminalProcessDetails::Fn as TerminalProcessDetails,
+	TerminalReplayEvent::Fn as TerminalReplayEvent,
+};
+use crate::ApplicationState::DTO::Surface::TerminalStateDTO::SurfaceTerminalStateDTO as TerminalStateDTO;

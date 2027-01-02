@@ -355,8 +355,6 @@ mod WorkspaceFolders;
 
 mod WorkspaceTrust;
 
-use Reactor::Conformance::Suite::Suite;
-
 /// Builds the twenty-four VS Code-derived parity suites in fixed report order.
 pub fn Suites() -> Vec<Suite> {
 	vec![
@@ -390,3 +388,5 @@ pub fn Suites() -> Vec<Suite> {
 /// Builds the gap-inventory suites for known VS Code divergences and missing
 /// capabilities. These are excluded from `Suites()`.
 pub fn GapSuites() -> Vec<Suite> { Gaps::Suites() }
+
+use Reactor::Conformance::Suite::Suite;

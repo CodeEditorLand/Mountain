@@ -43,19 +43,6 @@
 //! - Dispatcher functions require a live `CocoonService` environment; these
 //!   tests cover the same hook functions the dispatchers call.
 
-use serde_json::Value;
-use tonic::Response;
-use Vine::Generated::{GenericResponse, RPCError};
-
-use super::{
-	Capacity,
-	Classify::{self, Kind},
-	Notification,
-	Observe::{Outcome, Registry},
-	Request,
-	Snapshot::{self, DiagnosticsSnapshotQuery},
-};
-
 /// Per-method statistics from a ledger report, or zeroed defaults.
 fn Stats(
 	report: &Reactor::Routing::ObservationReport::ObservationReport,
@@ -623,3 +610,16 @@ fn DefaultCapacitiesAreBounded() {
 		Capacity::LEDGER
 	);
 }
+
+use serde_json::Value;
+use tonic::Response;
+use Vine::Generated::{GenericResponse, RPCError};
+
+use super::{
+	Capacity,
+	Classify::{self, Kind},
+	Notification,
+	Observe::{Outcome, Registry},
+	Request,
+	Snapshot::{self, DiagnosticsSnapshotQuery},
+};

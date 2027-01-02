@@ -26,10 +26,6 @@
 //! The handler-facing facade functions live here; the child modules own the
 //! actor, its typed protocol and its tests.
 
-use std::sync::Arc;
-
-use tauri::AppHandle;
-
 /// Single-owner notification/progress actor.
 #[path = "NotificationProgress/Actor.rs"]
 pub mod Actor;
@@ -61,8 +57,6 @@ pub mod Status;
 #[cfg(test)]
 #[path = "NotificationProgress/Test.rs"]
 mod Tests;
-
-use self::Handle::Handle as ActorHandle;
 
 /// Starts one notification progress item; `true` when the actor emitted the
 /// begin event, `false` when the caller must emit inline.
@@ -119,3 +113,9 @@ pub async fn End(ApplicationHandle: &AppHandle, ID: String) -> bool {
 pub fn Snapshot_Status(ApplicationHandle: &AppHandle) -> Arc<Status::Status> {
 	ActorHandle::Global(ApplicationHandle).Snapshot_Status()
 }
+
+use std::sync::Arc;
+
+use tauri::AppHandle;
+
+use self::Handle::Handle as ActorHandle;

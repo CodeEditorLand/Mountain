@@ -13,8 +13,6 @@
 //!
 //! - Fixed-size integer counters only; no per-key state accumulates here.
 
-use Reactor::Operation::MetricsSnapshot::MetricsSnapshot;
-
 /// Point-in-time counters of one extension install/download proactor.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Metrics {
@@ -86,3 +84,5 @@ pub struct Metrics {
 	/// Ledger entries evicted because the bounded ring was full.
 	pub ledger_dropped: Common::Notice::ContainerCount,
 }
+
+use Reactor::Operation::MetricsSnapshot::MetricsSnapshot;

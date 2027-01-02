@@ -9,8 +9,6 @@
 //!
 //! - Applies per read/write call on the client socket, not to a whole batch.
 
-use std::time::Duration;
-
 /// How long to wait for one reply line.
 pub fn Fn() -> Duration {
 	Duration::from_millis(
@@ -21,3 +19,5 @@ pub fn Fn() -> Duration {
 			.clamp(100, 600_000),
 	)
 }
+
+use std::time::Duration;

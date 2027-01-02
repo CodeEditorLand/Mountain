@@ -140,12 +140,6 @@ fn RestorePayload(Entry: &Value, Handle: String, ViewType: String) -> Value {
 	})
 }
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-
-use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
-
 /// Proves persisted panel fields survive the deserialize payload and that
 /// malformed entries fall back to neutral defaults.
 #[cfg(test)]
@@ -223,3 +217,9 @@ mod Tests {
 		assert_eq!(Payload["initData"]["state"], json!(null));
 	}
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+
+use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

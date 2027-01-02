@@ -1,13 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::State::LanguageProviderCancellations::Reactor: LanguageProviderCancellationsReactor
 
-use std::sync::Arc;
-
-use ::Reactor::Actor::Outbox::Outbox;
-use ::Reactor::Actor::Reactor::Reactor;
-use ::Reactor::Latest::Latest;
-
-use super::{Command::Command, Snapshot::Snapshot};
-
 /// Typed reactor that solely owns the pending language-provider cancellations.
 ///
 /// The map starts as the snapshot handed over at spawn time. Afterwards this
@@ -68,3 +60,11 @@ impl Reactor for LanguageProviderCancellationsReactor {
 		}
 	}
 }
+
+use std::sync::Arc;
+
+use ::Reactor::Actor::Outbox::Outbox;
+use ::Reactor::Actor::Reactor::Reactor;
+use ::Reactor::Latest::Latest;
+
+use super::{Command::Command, Snapshot::Snapshot};

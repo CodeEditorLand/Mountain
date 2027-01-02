@@ -1,27 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::Reactor::RegistryHandle: Handle
 
-use std::sync::Arc;
-
-use ::Reactor::Actor::ReactorHandle::ReactorHandle;
-use ::Reactor::Actor::Spawn::spawn;
-use ::Reactor::Latest::Latest;
-use serde_json::Value;
-use bbtree::unsync::BBTreeMap;
-use tokio::sync::{OnceCell, oneshot};
-
-use super::{
-	RegistryCommand::RegistryCommand,
-	RegistryReactor::RegistryReactor,
-	RegistrySnapshot::RegistrySnapshot,
-};
-use crate::{
-	ApplicationState::State::FeatureState::Runtime::Debug::{
-		DebugAdapterDescriptorFactoryRegistration::DebugDebugAdapterDescriptorFactoryRegistration as DebugAdapterDescriptorFactoryRegistration,
-		DebugConfigurationProviderRegistration::DebugDebugConfigurationProviderRegistration as DebugConfigurationProviderRegistration,
-	},
-	dev_log,
-};
-
 /// Bounded capacity of the registry actor's command mailbox.
 pub(super) const CommandCapacity: usize = 64;
 
@@ -381,3 +359,25 @@ impl Handle {
 			.await
 	}
 }
+
+use std::sync::Arc;
+
+use ::Reactor::Actor::ReactorHandle::ReactorHandle;
+use ::Reactor::Actor::Spawn::spawn;
+use ::Reactor::Latest::Latest;
+use serde_json::Value;
+use bbtree::unsync::BBTreeMap;
+use tokio::sync::{OnceCell, oneshot};
+
+use super::{
+	RegistryCommand::RegistryCommand,
+	RegistryReactor::RegistryReactor,
+	RegistrySnapshot::RegistrySnapshot,
+};
+use crate::{
+	ApplicationState::State::FeatureState::Runtime::Debug::{
+		DebugAdapterDescriptorFactoryRegistration::DebugDebugAdapterDescriptorFactoryRegistration as DebugAdapterDescriptorFactoryRegistration,
+		DebugConfigurationProviderRegistration::DebugDebugConfigurationProviderRegistration as DebugConfigurationProviderRegistration,
+	},
+	dev_log,
+};

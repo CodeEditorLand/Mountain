@@ -31,15 +31,6 @@
 //!   boundary-rejected results are treated as non-null (the previous
 //!   `unwrap_or(false)` fallback).
 
-use tonic::{Response, Status};
-use Vine::Generated::GenericResponse;
-
-use super::{
-	Classify::{Classification, Kind},
-	Observe::Outcome,
-};
-use crate::RPC::CocoonService::Protocol::GenericRequest::FileSystem::Err as ErrResponse;
-
 /// Classify one inbound request for callers that want the facts before
 /// dispatch.
 pub fn Classify(method: &str, explicit_route: bool) -> Classification {
@@ -155,3 +146,12 @@ pub fn FinishResult(
 pub fn Failure(request_id: u64, message: String) -> Response<GenericResponse> {
 	ErrResponse::Fn(request_id, -32000, message)
 }
+
+use tonic::{Response, Status};
+use Vine::Generated::GenericResponse;
+
+use super::{
+	Classify::{Classification, Kind},
+	Observe::Outcome,
+};
+use crate::RPC::CocoonService::Protocol::GenericRequest::FileSystem::Err as ErrResponse;

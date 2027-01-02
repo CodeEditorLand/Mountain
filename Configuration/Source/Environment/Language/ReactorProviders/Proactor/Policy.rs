@@ -1,15 +1,5 @@
 //! # LibraryMountain::Environment::Language::ReactorProviders::Proactor::Policy: bounded attempt policy
 
-use std::time::Duration;
-
-use Reactor::Operation::AttemptPolicy::AttemptPolicy;
-
-use super::{
-	Config::Configuration,
-	Outcome::ProviderError,
-	State::ProviderFailure,
-};
-
 /// Attempt policy adapting `Configuration` to
 /// `Reactor::Operation::AttemptPolicy`.
 #[derive(Clone, Debug)]
@@ -60,3 +50,13 @@ impl AttemptPolicy<ProviderFailure> for Policy {
 
 	fn is_best_effort(&self) -> bool { self.best_effort }
 }
+
+use std::time::Duration;
+
+use Reactor::Operation::AttemptPolicy::AttemptPolicy;
+
+use super::{
+	Config::Configuration,
+	Outcome::ProviderError,
+	State::ProviderFailure,
+};

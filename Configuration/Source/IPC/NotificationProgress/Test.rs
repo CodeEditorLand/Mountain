@@ -13,33 +13,6 @@
 //! - The facade test waits for the short configured window with a bounded
 //!   timeout instead of sleeping a fixed duration; it touches no Tauri handle.
 
-use std::{
-	sync::{Arc, Mutex},
-	time::Duration,
-};
-
-use ::Reactor::Actor::Outbox::Outbox;
-use ::Reactor::Actor::Reactor::Reactor;
-use ::Reactor::Latest::Latest;
-use serde_json::{Value, json};
-use tokio::sync::oneshot;
-
-use super::{
-	Actor::NotificationProgressActor,
-	Command::Command,
-	Config::Configuration,
-	Event::{EmitKind, Event},
-	Handle::{Emitter, Handle},
-	Outcome::{
-		BeginOutcome,
-		CancelOutcome,
-		EndOutcome,
-		ShutdownOutcome,
-		UpdateOutcome,
-	},
-	Status::{HistoryKind, Status},
-};
-
 fn Small_Config() -> Configuration {
 	Configuration {
 		Window: Duration::from_millis(16),
@@ -812,3 +785,30 @@ async fn HandleFacadeCoalescesAndFlushesThroughTimer() {
 		Some(ShutdownOutcome::Closed { .. })
 	));
 }
+
+use std::{
+	sync::{Arc, Mutex},
+	time::Duration,
+};
+
+use ::Reactor::Actor::Outbox::Outbox;
+use ::Reactor::Actor::Reactor::Reactor;
+use ::Reactor::Latest::Latest;
+use serde_json::{Value, json};
+use tokio::sync::oneshot;
+
+use super::{
+	Actor::NotificationProgressActor,
+	Command::Command,
+	Config::Configuration,
+	Event::{EmitKind, Event},
+	Handle::{Emitter, Handle},
+	Outcome::{
+		BeginOutcome,
+		CancelOutcome,
+		EndOutcome,
+		ShutdownOutcome,
+		UpdateOutcome,
+	},
+	Status::{HistoryKind, Status},
+};

@@ -1,8 +1,5 @@
 //! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Reactor::PerformanceStats::Command: Command
 
-use serde_json::Value;
-use tokio::sync::oneshot;
-
 /// Typed commands accepted by the performance-stats reactor.
 pub enum Command {
 	/// Stamps `last_update` in milliseconds, adds 10 to `connection_uptime`,
@@ -13,3 +10,6 @@ pub enum Command {
 		reply: oneshot::Sender<Option<Value>>,
 	},
 }
+
+use serde_json::Value;
+use tokio::sync::oneshot;

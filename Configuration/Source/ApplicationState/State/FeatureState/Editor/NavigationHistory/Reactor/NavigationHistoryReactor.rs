@@ -1,14 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::NavigationHistory::Reactor::NavigationHistoryReactor: NavigationHistoryReactor
 
-use std::sync::Arc;
-
-use ::Reactor::Actor::Outbox::Outbox;
-use ::Reactor::Actor::Reactor::Reactor;
-use ::Reactor::Latest::Latest;
-
-use super::{Command::Command, Snapshot::ReactorSnapshotRowType as Snapshot};
-use crate::dev_log;
-
 /// Typed reactor that solely owns the navigation-history aggregate.
 ///
 /// The aggregate starts as the snapshot handed over at spawn time. Afterwards
@@ -153,3 +144,12 @@ impl Reactor for NavigationHistoryReactor {
 		}
 	}
 }
+
+use std::sync::Arc;
+
+use ::Reactor::Actor::Outbox::Outbox;
+use ::Reactor::Actor::Reactor::Reactor;
+use ::Reactor::Latest::Latest;
+
+use super::{Command::Command, Snapshot::ReactorSnapshotRowType as Snapshot};
+use crate::dev_log;

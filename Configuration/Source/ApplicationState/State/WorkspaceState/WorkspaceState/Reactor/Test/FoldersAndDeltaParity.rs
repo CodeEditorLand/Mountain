@@ -85,13 +85,6 @@ fn Fn() {
 	});
 }
 
-use url::Url;
-
-use crate::ApplicationState::{
-	DTO::Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO,
-	State::WorkspaceState::WorkspaceState::WorkspaceStateWorkspaceStateRow as WorkspaceState,
-};
-
 fn Folder(Name: &str, Index: usize) -> WorkSpaceFolderStateDTO {
 	WorkSpaceFolderStateDTO::New(
 		Url::parse(&format!("file:///work/{Name}")).expect("folder URI"),
@@ -100,3 +93,10 @@ fn Folder(Name: &str, Index: usize) -> WorkSpaceFolderStateDTO {
 	)
 	.expect("folder DTO")
 }
+
+use url::Url;
+
+use crate::ApplicationState::{
+	DTO::Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO,
+	State::WorkspaceState::WorkspaceState::WorkspaceStateWorkspaceStateRow as WorkspaceState,
+};

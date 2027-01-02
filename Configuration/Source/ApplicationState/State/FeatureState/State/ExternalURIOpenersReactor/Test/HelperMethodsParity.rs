@@ -66,11 +66,6 @@ fn Fn() {
 	});
 }
 
-use crate::ApplicationState::State::FeatureState::State::{
-	ExternalURIOpenerRegistration::StateExternalURIOpenerRegistration as ExternalURIOpenerRegistration,
-	FeatureStateStateRow as FeatureState,
-};
-
 fn Registration(
 	Scheme: &str,
 
@@ -86,3 +81,8 @@ fn Registration(
 		OpenerID: OpenerID.to_string(),
 	}
 }
+
+use crate::ApplicationState::State::FeatureState::State::{
+	ExternalURIOpenerRegistration::StateExternalURIOpenerRegistration as ExternalURIOpenerRegistration,
+	FeatureStateStateRow as FeatureState,
+};

@@ -1,18 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::ExtensionMetadata::Reactor::ExtensionMetadataReactor: ExtensionMetadataReactor
 
-use std::{ops::ControlFlow, sync::Arc};
-
-use ::Reactor::Actor::Outbox::Outbox;
-use ::Reactor::Actor::Reactor::Reactor;
-use ::Reactor::Latest::Latest;
-use bbtree::BBTreeMap;
-use serde_json::{Map, Value, json};
-
-use super::{
-	Command::Command,
-	Snapshot::ReactorSnapshotTypeType as SnapshotMap,
-};
-
 /// Typed reactor that solely owns the extension metadata map.
 ///
 /// The map starts as a copy of the snapshot handed over at spawn time.
@@ -180,3 +167,16 @@ impl Reactor for ExtensionMetadataReactor {
 		}
 	}
 }
+
+use std::{ops::ControlFlow, sync::Arc};
+
+use ::Reactor::Actor::Outbox::Outbox;
+use ::Reactor::Actor::Reactor::Reactor;
+use ::Reactor::Latest::Latest;
+use bbtree::BBTreeMap;
+use serde_json::{Map, Value, json};
+
+use super::{
+	Command::Command,
+	Snapshot::ReactorSnapshotTypeType as SnapshotMap,
+};

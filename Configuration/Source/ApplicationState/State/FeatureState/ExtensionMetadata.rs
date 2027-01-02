@@ -41,15 +41,6 @@ pub mod Remove;
 
 pub mod Clear;
 
-use std::sync::OnceLock;
-
-use parking_lot::Mutex;
-use serde_json::{Map, Value, json};
-pub(crate) use Clear::Fn as Clear;
-pub(crate) use Get::Fn as Get;
-pub(crate) use Merge::Fn as Merge;
-pub(crate) use Remove::Fn as Remove;
-
 /// Serializes tests and conformance checks that mutate or clear the
 /// process-global metadata store.
 #[cfg(any(
@@ -61,3 +52,13 @@ pub(crate) fn TestGuard() -> parking_lot::MutexGuard<'static, ()> {
 
 	LOCK.lock()
 }
+
+use std::sync::OnceLock;
+
+use parking_lot::Mutex;
+use serde_json::{Map, Value, json};
+
+pub(crate) use Clear::Fn as Clear;
+pub(crate) use Get::Fn as Get;
+pub(crate) use Merge::Fn as Merge;
+pub(crate) use Remove::Fn as Remove;

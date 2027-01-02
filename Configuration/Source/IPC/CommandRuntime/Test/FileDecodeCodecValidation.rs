@@ -27,24 +27,6 @@
 //!   wires it rejects nothing the manual decoder accepts. It does not run a
 //!   second content decode.
 
-use serde_json::{Value, json};
-
-use crate::IPC::{
-	CommandDescriptor::{
-		All::File as All,
-		ArgKind,
-		ArgSource,
-		ArgSpec,
-		CommandDescriptor,
-	},
-	CommandRuntime::{Command, Decode},
-	ReactorCodecs::DescriptorCodec,
-	WindServiceHandlers::Shared::Utilities::{
-		Path::PathExtraction::Fn::Fn as ExtractPath,
-		Wire::BufferBytes::Fn as BufferBytes,
-	},
-};
-
 /// A valid JSON value for one declared argument kind.
 fn Valid_Value(Kind: ArgKind::ArgumentKind) -> Value {
 	match Kind {
@@ -639,4 +621,21 @@ fn Dispatch_With_Codecs_Returns_Legacy_Errors_Without_Dispatching() {
 	});
 }
 
+use serde_json::{Value, json};
+
+use crate::IPC::{
+	CommandDescriptor::{
+		All::File as All,
+		ArgKind,
+		ArgSource,
+		ArgSpec,
+		CommandDescriptor,
+	},
+	CommandRuntime::{Command, Decode},
+	ReactorCodecs::DescriptorCodec,
+	WindServiceHandlers::Shared::Utilities::{
+		Path::PathExtraction::Fn::Fn as ExtractPath,
+		Wire::BufferBytes::Fn as BufferBytes,
+	},
+};
 use crate::IPC::CommandRuntime::Slice;

@@ -15,10 +15,6 @@
 //!   multiple runtimes is not a supported worker-pool design.
 //! - The proactor lives for the process lifetime and is never shut down.
 
-use std::sync::{Arc, OnceLock};
-
-use super::{Configuration, Proactor, VineTransport};
-
 /// The process-wide best-effort notification proactor.
 pub fn Shared() -> &'static Arc<Proactor<VineTransport>> {
 	static SHARED: OnceLock<Arc<Proactor<VineTransport>>> = OnceLock::new();
@@ -27,3 +23,7 @@ pub fn Shared() -> &'static Arc<Proactor<VineTransport>> {
 		Proactor::new(Arc::new(VineTransport), Configuration::from_env())
 	})
 }
+
+use std::sync::{Arc, OnceLock};
+
+use super::{Configuration, Proactor, VineTransport};

@@ -1,17 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Keybindings::Reactor::KeybindingsReactor: KeybindingsReactor
 
-use std::sync::Arc;
-
-use ::Reactor::Actor::Outbox::Outbox;
-use ::Reactor::Actor::Reactor::Reactor;
-use ::Reactor::Latest::Latest;
-
-use super::{Command::Command, Snapshot::ReactorSnapshotRowType as Snapshot};
-use crate::ApplicationState::State::FeatureState::Editor::Keybindings::{
-	KeybindingEntry::KeybindingsKeybindingEntry as KeybindingEntry,
-	ResolvedKeybindingCache::KeybindingsResolvedKeybindingCache as ResolvedKeybindingCache,
-};
-
 /// Typed reactor that solely owns the keybinding aggregate.
 ///
 /// The aggregate starts as the snapshot handed over at spawn time. Afterwards
@@ -163,3 +151,15 @@ impl Reactor for KeybindingsReactor {
 		}
 	}
 }
+
+use std::sync::Arc;
+
+use ::Reactor::Actor::Outbox::Outbox;
+use ::Reactor::Actor::Reactor::Reactor;
+use ::Reactor::Latest::Latest;
+
+use super::{Command::Command, Snapshot::ReactorSnapshotRowType as Snapshot};
+use crate::ApplicationState::State::FeatureState::Editor::Keybindings::{
+	KeybindingEntry::KeybindingsKeybindingEntry as KeybindingEntry,
+	ResolvedKeybindingCache::KeybindingsResolvedKeybindingCache as ResolvedKeybindingCache,
+};

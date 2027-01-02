@@ -1,14 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::TestProviderState::Reactor::Command: Command
 
-use tokio::sync::oneshot;
-
-use crate::Environment::TestProvider::{
-	TestControllerState,
-	TestResult,
-	TestRun,
-	TestRunStatus,
-};
-
 /// Typed commands accepted by the test-provider reactor.
 pub enum Command {
 	/// Inserts or replaces a registered test controller.
@@ -89,3 +80,12 @@ pub enum Command {
 		reply: oneshot::Sender<bool>,
 	},
 }
+
+use tokio::sync::oneshot;
+
+use crate::Environment::TestProvider::{
+	TestControllerState,
+	TestResult,
+	TestRun,
+	TestRunStatus,
+};

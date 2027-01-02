@@ -12,12 +12,6 @@
 //! - The test is a plain `#[test]` on a libtest thread, which has no Tokio
 //!   runtime context.
 
-use std::sync::Arc;
-
-use ::Hosted::Execution::BestEffort::Outcome::Outcome;
-
-use super::Support::{FakeTransport, config, job, proactor};
-
 #[test]
 fn Submit_Outside_Tokio_Runtime_Degrades_Without_Panicking() {
 	let transport = Arc::new(FakeTransport::new());
@@ -53,3 +47,9 @@ fn Submit_Outside_Tokio_Runtime_Degrades_Without_Panicking() {
 
 	assert_eq!(transport.calls(), 0);
 }
+
+use std::sync::Arc;
+
+use ::Hosted::Execution::BestEffort::Outcome::Outcome;
+
+use super::Support::{FakeTransport, config, job, proactor};

@@ -15,10 +15,6 @@
 //! - Immutable for the process lifetime; a runtime environment change does not
 //!   re-select the profile.
 
-use std::sync::LazyLock;
-
-use super::{Fallback, Select};
-
 /// Returns the process-wide runtime availability report for this build.
 pub fn Fn() -> &'static super::Report::Report {
 	static CURRENT: LazyLock<super::Report::Report> = LazyLock::new(|| {
@@ -45,3 +41,7 @@ pub fn Fn() -> &'static super::Report::Report {
 
 	&CURRENT
 }
+
+use std::sync::LazyLock;
+
+use super::{Fallback, Select};

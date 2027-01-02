@@ -229,10 +229,6 @@ pub(crate) fn Fn(
 	use futures_util::StreamExt;
 }
 
-use tokio::sync::mpsc;
-
-use crate::dev_log;
-
 /// Bounded transport-boundary accounting for the Mountain→Cocoon direction.
 ///
 /// Only compiled under `ReactorRPC`; without the feature the pump keeps its
@@ -600,3 +596,7 @@ mod Test {
 		assert_eq!(snapshot.RequestRejections, 0);
 	}
 }
+
+use tokio::sync::mpsc;
+
+use crate::dev_log;

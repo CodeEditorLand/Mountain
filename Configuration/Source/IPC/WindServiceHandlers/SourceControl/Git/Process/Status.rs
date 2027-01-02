@@ -12,8 +12,6 @@
 //! - Status is observational: stdout/stderr and process handles live only in
 //!   the worker that owns the child.
 
-use std::collections::VecDeque;
-
 /// Lifecycle state of one tracked invocation.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum EntryState {
@@ -218,3 +216,5 @@ pub struct Status {
 	/// Sequence number of the most recent ledger entry.
 	pub LastSequence: u64,
 }
+
+use std::collections::VecDeque;

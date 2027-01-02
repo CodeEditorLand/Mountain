@@ -25,42 +25,6 @@
 //! - A `Pending` dropped before `Wait` cancels the operation; the proactor
 //!   still observes the `Cancelled` completion.
 
-use std::{
-	sync::{Arc, OnceLock, atomic::Ordering},
-	time::Duration,
-};
-
-use Common::{
-	Error::Common as Error_Common,
-	LanguageFeature::DTO::ProviderType,
-};
-use Reactor::Capability::Fallback::Fallback;
-use Reactor::Operation::OperationError::OperationError;
-use Reactor::Operation::OperationHandle::OperationHandle;
-use Reactor::Operation::Operations::Operations;
-use Reactor::Operation::SubmitError::SubmitError;
-use Reactor::RequestSlab::RequestKey;
-use Reactor::Routing::ObservationReport::ObservationReport;
-use Reactor::Operation::Spawn_Operations::spawn_operations;
-
-use super::{
-	Config::Configuration,
-	Event::CompletionEvent,
-	Invocation::{
-		Invocation,
-		Invoker,
-		ProtocolInvocation,
-		ProtocolInvoker,
-		Target,
-	},
-	Metrics::Metrics,
-	Outcome::{Kind_Label, Outcome, ProviderError, ProviderGap},
-	Policy::Policy,
-	Shared,
-	State::{ProviderFailure, ProviderProactor, ProviderReply, State},
-};
-use crate::Environment::Language::ReactorProviders::Providers::Catalog::Catalog;
-
 /// One provider operation runtime bound to its completion proactor.
 pub struct Runtime {
 	/// Underlying `Reactor::Operation::Operations` handle.
@@ -752,3 +716,39 @@ impl Runtime {
 		Outcome::Gap(gap)
 	}
 }
+
+use std::{
+	sync::{Arc, OnceLock, atomic::Ordering},
+	time::Duration,
+};
+
+use Common::{
+	Error::Common as Error_Common,
+	LanguageFeature::DTO::ProviderType,
+};
+use Reactor::Capability::Fallback::Fallback;
+use Reactor::Operation::OperationError::OperationError;
+use Reactor::Operation::OperationHandle::OperationHandle;
+use Reactor::Operation::Operations::Operations;
+use Reactor::Operation::SubmitError::SubmitError;
+use Reactor::RequestSlab::RequestKey;
+use Reactor::Routing::ObservationReport::ObservationReport;
+use Reactor::Operation::Spawn_Operations::spawn_operations;
+
+use super::{
+	Config::Configuration,
+	Event::CompletionEvent,
+	Invocation::{
+		Invocation,
+		Invoker,
+		ProtocolInvocation,
+		ProtocolInvoker,
+		Target,
+	},
+	Metrics::Metrics,
+	Outcome::{Kind_Label, Outcome, ProviderError, ProviderGap},
+	Policy::Policy,
+	Shared,
+	State::{ProviderFailure, ProviderProactor, ProviderReply, State},
+};
+use crate::Environment::Language::ReactorProviders::Providers::Catalog::Catalog;

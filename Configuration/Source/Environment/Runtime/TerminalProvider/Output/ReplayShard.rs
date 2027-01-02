@@ -7,12 +7,6 @@
 //! the append-versus-`localPty:start` decision is made atomically inside one
 //! shard command instead of under a shared map lock.
 
-use bbtree::unsync::BBTreeMap;
-use ::Reactor::Actor::Outbox::Outbox;
-use ::Reactor::Actor::Reactor::Reactor as ReactorActor;
-use ::Reactor::ByteRing::ByteRing;
-use tokio::sync::oneshot;
-
 /// Per-terminal replay state owned by a shard.
 pub(crate) struct TerminalReplay {
 	/// Newest `MaxBufferedBytes` bytes retained for replay.
@@ -444,3 +438,9 @@ mod Tests {
 		assert_eq!(Delivered, b"abcd".to_vec());
 	}
 }
+
+use bbtree::unsync::BBTreeMap;
+use ::Reactor::Actor::Outbox::Outbox;
+use ::Reactor::Actor::Reactor::Reactor as ReactorActor;
+use ::Reactor::ByteRing::ByteRing;
+use tokio::sync::oneshot;

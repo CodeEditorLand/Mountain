@@ -20,15 +20,6 @@
 //!   cloning a DTO copies its owned fields (`PendingOutput` included) while its
 //!   runtime handles stay shared through `Arc`.
 
-use std::sync::Arc;
-
-use bbtree::unsync::BBTreeMap;
-
-use crate::ApplicationState::{
-	DTO::Surface::TerminalStateDTO::SurfaceTerminalStateDTO as TerminalStateDTO,
-	State::FeatureState::Surface::Terminals::AutoReplyRule::TerminalsAutoReplyRule as AutoReplyRule,
-};
-
 /// Immutable terminal registry snapshot published to readers.
 #[derive(Clone)]
 pub struct ReactorSnapshotRowType {
@@ -60,3 +51,12 @@ impl ReactorSnapshotRowType {
 		}
 	}
 }
+
+use std::sync::Arc;
+
+use bbtree::unsync::BBTreeMap;
+
+use crate::ApplicationState::{
+	DTO::Surface::TerminalStateDTO::SurfaceTerminalStateDTO as TerminalStateDTO,
+	State::FeatureState::Surface::Terminals::AutoReplyRule::TerminalsAutoReplyRule as AutoReplyRule,
+};

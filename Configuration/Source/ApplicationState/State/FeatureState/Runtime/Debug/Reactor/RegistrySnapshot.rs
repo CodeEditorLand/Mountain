@@ -1,13 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::Reactor::RegistrySnapshot: RegistrySnapshot
 
-use serde_json::Value;
-use bbtree::unsync::BBTreeMap;
-
-use crate::ApplicationState::State::FeatureState::Runtime::Debug::{
-	DebugAdapterDescriptorFactoryRegistration::DebugDebugAdapterDescriptorFactoryRegistration as DebugAdapterDescriptorFactoryRegistration,
-	DebugConfigurationProviderRegistration::DebugDebugConfigurationProviderRegistration as DebugConfigurationProviderRegistration,
-};
-
 /// Immutable snapshot of the debug provider, adapter-factory and
 /// configuration-cache state.
 ///
@@ -35,3 +27,11 @@ pub struct RegistrySnapshot {
 	/// Last resolved configuration per debug type.
 	pub ResolvedConfigurations: BBTreeMap<String, Value>,
 }
+
+use serde_json::Value;
+use bbtree::unsync::BBTreeMap;
+
+use crate::ApplicationState::State::FeatureState::Runtime::Debug::{
+	DebugAdapterDescriptorFactoryRegistration::DebugDebugAdapterDescriptorFactoryRegistration as DebugAdapterDescriptorFactoryRegistration,
+	DebugConfigurationProviderRegistration::DebugDebugConfigurationProviderRegistration as DebugConfigurationProviderRegistration,
+};

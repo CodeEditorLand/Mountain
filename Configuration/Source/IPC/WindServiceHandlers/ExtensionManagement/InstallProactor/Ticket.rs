@@ -21,14 +21,6 @@
 //! - A caller that never awaits a ticket and never drops it keeps a waiter slot
 //!   in the bounded per-flight waiter list until it drops.
 
-use Reactor::RequestSlab::RequestKey;
-use tokio::sync::oneshot;
-
-use super::{
-	Key::FlightKey,
-	Outcome::{InstallGap, Outcome},
-};
-
 /// Caller handle to one submitted flight.
 pub struct Ticket {
 	/// Logical single-flight key of the flight.
@@ -83,3 +75,11 @@ impl Ticket {
 		}
 	}
 }
+
+use Reactor::RequestSlab::RequestKey;
+use tokio::sync::oneshot;
+
+use super::{
+	Key::FlightKey,
+	Outcome::{InstallGap, Outcome},
+};

@@ -13,8 +13,6 @@
 //!
 //! - Metadata only; no runtime state.
 
-use Reactor::Codec::Shape::Shape;
-
 /// One parameter of a derived method codec.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ParamCodec {
@@ -41,3 +39,5 @@ impl ParamCodec {
 		}
 	}
 }
+
+use Reactor::Codec::Shape::Shape;

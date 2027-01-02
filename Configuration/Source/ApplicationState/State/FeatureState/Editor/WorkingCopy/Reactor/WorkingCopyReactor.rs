@@ -1,14 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::WorkingCopy::Reactor::WorkingCopyReactor: WorkingCopyReactor
 
-use std::sync::Arc;
-
-use ::Reactor::Actor::Outbox::Outbox;
-use ::Reactor::Actor::Reactor::Reactor;
-use ::Reactor::Latest::Latest;
-use bbtree::unsync::BBTreeSet;
-
-use super::Command::Command;
-
 /// Typed reactor that solely owns the set of dirty document URIs.
 ///
 /// The set starts as the snapshot handed over at spawn time. Afterwards this
@@ -70,3 +61,12 @@ impl Reactor for WorkingCopyReactor {
 		}
 	}
 }
+
+use std::sync::Arc;
+
+use ::Reactor::Actor::Outbox::Outbox;
+use ::Reactor::Actor::Reactor::Reactor;
+use ::Reactor::Latest::Latest;
+use bbtree::unsync::BBTreeSet;
+
+use super::Command::Command;

@@ -83,10 +83,6 @@ pub(crate) async fn Fn(
 	}
 }
 
-use std::sync::Arc;
-
-use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
-
 #[cfg(all(test, feature = "ReactorBestEffort"))]
 mod Test {
 	use ::Hosted::Execution::BestEffort::Outcome::Outcome;
@@ -109,3 +105,7 @@ mod Test {
 		assert!(Detail.contains("kind=degraded"));
 	}
 }
+
+use std::sync::Arc;
+
+use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

@@ -3,15 +3,6 @@
 //! Shared constructors for the reactor unit tests. Only compiled in test
 //! builds under `ReactorTestProvider`.
 
-use bbtree::unsync::BBTreeMap;
-
-use crate::Environment::TestProvider::{
-	TestControllerState,
-	TestResult,
-	TestRun,
-	TestRunStatus,
-};
-
 /// Builds a controller registration record with the provider defaults.
 pub fn Controller(
 	ControllerID: &str,
@@ -68,3 +59,12 @@ pub fn ResultRecord(
 		StackTrace: None,
 	}
 }
+
+use bbtree::unsync::BBTreeMap;
+
+use crate::Environment::TestProvider::{
+	TestControllerState,
+	TestResult,
+	TestRun,
+	TestRunStatus,
+};

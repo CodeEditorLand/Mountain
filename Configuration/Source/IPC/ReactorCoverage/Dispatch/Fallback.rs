@@ -28,19 +28,6 @@
 //!   `ReactorParity::Runtime::Observe`/`ObserveOpen` when `ReactorParity` is
 //!   enabled.
 
-use std::sync::Arc;
-
-use serde_json::Value;
-use tauri::AppHandle;
-use Reactor::Coverage::Decision::Decision;
-use Reactor::Coverage::Flags::Flags;
-use Store::Foundation::Discard::{self, Reason::DiscardReasonRow as Reason};
-
-use crate::{
-	IPC::ReactorCoverage::{Plan, Shape},
-	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
-};
-
 /// Classify one fallback command and return its covered outcome, or `None` to
 /// keep the existing fallback logic.
 pub async fn Fn(
@@ -134,3 +121,16 @@ pub async fn Fn(
 
 	outcome
 }
+
+use std::sync::Arc;
+
+use serde_json::Value;
+use tauri::AppHandle;
+use Reactor::Coverage::Decision::Decision;
+use Reactor::Coverage::Flags::Flags;
+use Store::Foundation::Discard::{self, Reason::DiscardReasonRow as Reason};
+
+use crate::{
+	IPC::ReactorCoverage::{Plan, Shape},
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
+};

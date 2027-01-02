@@ -1,24 +1,5 @@
 //! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Reactor::DocumentSync::Handle: Handle
 
-use std::sync::Arc;
-
-use ::Reactor::Actor::ReactorHandle::ReactorHandle;
-use ::Reactor::Actor::Spawn::spawn;
-use ::Reactor::Latest::Latest;
-use serde_json::Value;
-use tokio::sync::{OnceCell, oneshot};
-
-use super::{Command::Command, DocumentSyncReactor::DocumentSyncReactor};
-use crate::{
-	IPC::WindAdvancedSync::Document::{
-		DocumentChange::DocumentDocumentChange as DocumentChange,
-		DocumentSynchronization::DocumentDocumentSynchronization as DocumentSynchronization,
-		SyncState::DocumentSyncState as SyncState,
-		SyncStatus::DocumentSyncStatus as SyncStatus,
-	},
-	dev_log,
-};
-
 /// Bounded capacity of the document-sync reactor's command mailbox.
 pub(super) const CommandCapacity: usize = 64;
 
@@ -267,4 +248,22 @@ impl Handle {
 	}
 }
 
+use std::sync::Arc;
+
+use ::Reactor::Actor::ReactorHandle::ReactorHandle;
+use ::Reactor::Actor::Spawn::spawn;
+use ::Reactor::Latest::Latest;
+use serde_json::Value;
+use tokio::sync::{OnceCell, oneshot};
 use bbtree::unsync::BBTreeMap;
+
+use super::{Command::Command, DocumentSyncReactor::DocumentSyncReactor};
+use crate::{
+	IPC::WindAdvancedSync::Document::{
+		DocumentChange::DocumentDocumentChange as DocumentChange,
+		DocumentSynchronization::DocumentDocumentSynchronization as DocumentSynchronization,
+		SyncState::DocumentSyncState as SyncState,
+		SyncStatus::DocumentSyncStatus as SyncStatus,
+	},
+	dev_log,
+};

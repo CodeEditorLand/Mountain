@@ -1,22 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::Reactor::RegistryReactor: RegistryReactor
 
-use std::sync::Arc;
-
-use ::Reactor::Actor::Outbox::Outbox;
-use ::Reactor::Actor::Reactor::Reactor;
-use ::Reactor::Latest::Latest;
-use serde_json::Value;
-use bbtree::unsync::BBTreeMap;
-
-use super::{
-	RegistryCommand::RegistryCommand,
-	RegistrySnapshot::RegistrySnapshot,
-};
-use crate::ApplicationState::State::FeatureState::Runtime::Debug::{
-	DebugAdapterDescriptorFactoryRegistration::DebugDebugAdapterDescriptorFactoryRegistration as DebugAdapterDescriptorFactoryRegistration,
-	DebugConfigurationProviderRegistration::DebugDebugConfigurationProviderRegistration as DebugConfigurationProviderRegistration,
-};
-
 /// Typed reactor that solely owns the debug configuration provider
 /// registrations, adapter descriptor factory registrations and configuration
 /// caches.
@@ -330,3 +313,20 @@ impl Reactor for RegistryReactor {
 		}
 	}
 }
+
+use std::sync::Arc;
+
+use ::Reactor::Actor::Outbox::Outbox;
+use ::Reactor::Actor::Reactor::Reactor;
+use ::Reactor::Latest::Latest;
+use serde_json::Value;
+use bbtree::unsync::BBTreeMap;
+
+use super::{
+	RegistryCommand::RegistryCommand,
+	RegistrySnapshot::RegistrySnapshot,
+};
+use crate::ApplicationState::State::FeatureState::Runtime::Debug::{
+	DebugAdapterDescriptorFactoryRegistration::DebugDebugAdapterDescriptorFactoryRegistration as DebugAdapterDescriptorFactoryRegistration,
+	DebugConfigurationProviderRegistration::DebugDebugConfigurationProviderRegistration as DebugConfigurationProviderRegistration,
+};

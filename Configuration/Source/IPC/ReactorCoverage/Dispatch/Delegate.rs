@@ -22,12 +22,6 @@
 //! - Only notifications receive a fast acknowledgement on disconnect (see
 //!   `Dispatch::Notification`); requests never silently return `null`.
 
-use serde_json::Value;
-use Reactor::Coverage::Decision::Decision;
-use Reactor::Coverage::Flags::Flags;
-
-use crate::IPC::ReactorCoverage::Gap;
-
 /// Delegate one method to the `cocoon-main` ext-host.
 pub async fn Fn(
 	command: &str,
@@ -77,3 +71,9 @@ pub async fn Fn(
 		},
 	}
 }
+
+use serde_json::Value;
+use Reactor::Coverage::Decision::Decision;
+use Reactor::Coverage::Flags::Flags;
+
+use crate::IPC::ReactorCoverage::Gap;

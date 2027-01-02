@@ -28,15 +28,6 @@
 //!   identifier-like suffixes; `1..10` keeps `..` as an operator.
 //! - `MUST` advance by whole UTF-8 characters and never slice inside one.
 
-use super::{
-	CodeSpec::{Spec, SpecOf},
-	Languages::Language,
-	Limits::MAX_TEMPLATE_NESTING,
-	Scan,
-	Sink::Sink,
-	Theme::Scope,
-};
-
 /// What the next identifier should be coloured as because of a preceding
 /// declaration keyword.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -1119,3 +1110,12 @@ fn RegexLiteralEnd(Source: &str, Start: usize) -> Option<usize> {
 
 	None
 }
+
+use super::{
+	CodeSpec::{Spec, SpecOf},
+	Languages::Language,
+	Limits::MAX_TEMPLATE_NESTING,
+	Scan,
+	Sink::Sink,
+	Theme::Scope,
+};

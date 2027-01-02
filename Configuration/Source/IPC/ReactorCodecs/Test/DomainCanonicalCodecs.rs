@@ -23,17 +23,6 @@
 //! - Metadata and structural validation only; no domain handler or production
 //!   decoder is invoked.
 
-use Reactor::Codec::Shape::Shape;
-use Reactor::Schema::Mechanism::Mechanism;
-use Reactor::Schema::ReturnKind::ReturnKind;
-use serde_json::{Map, Value, json};
-
-use crate::IPC::{
-	CommandDescriptor::{All::Domain as Domain_All, ArgKind},
-	ReactorCodecs::{Codecs, DescriptorCodec, Shape_For_Domain_ArgKind},
-	ReactorSchema::Canonical::Canonical,
-};
-
 /// A valid JSON value for one declared domain argument kind.
 fn Valid_Value(Kind: ArgKind::ArgumentKind) -> Value {
 	match Kind {
@@ -303,3 +292,14 @@ fn Domain_Method_Codecs_Validate_Declared_Arguments() {
 
 	assert!(Checked > 0, "no domain-owned canonical method codecs checked");
 }
+
+use Reactor::Codec::Shape::Shape;
+use Reactor::Schema::Mechanism::Mechanism;
+use Reactor::Schema::ReturnKind::ReturnKind;
+use serde_json::{Map, Value, json};
+
+use crate::IPC::{
+	CommandDescriptor::{All::Domain as Domain_All, ArgKind},
+	ReactorCodecs::{Codecs, DescriptorCodec, Shape_For_Domain_ArgKind},
+	ReactorSchema::Canonical::Canonical,
+};

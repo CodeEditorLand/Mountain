@@ -12,8 +12,6 @@
 //! - Events are observational; they never carry stdout/stderr payloads or
 //!   process handles.
 
-use super::Outcome::TerminalOutcome;
-
 /// Typed events emitted by `GitProcessActor`.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum Event {
@@ -71,3 +69,5 @@ pub enum Event {
 	/// The actor closed to new invocations and signalled tracked work.
 	Shutdown { Cancelled: usize, Queued: usize },
 }
+
+use super::Outcome::TerminalOutcome;

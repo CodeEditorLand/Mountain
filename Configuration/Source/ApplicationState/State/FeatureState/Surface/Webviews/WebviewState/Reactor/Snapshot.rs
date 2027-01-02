@@ -17,18 +17,6 @@
 //! - Values are `Arc`-shared so a new snapshot shares every unchanged entry
 //!   with previous snapshots.
 
-use std::sync::Arc;
-
-use bbtree::unsync::BBTreeMap;
-
-use crate::ApplicationState::{
-	DTO::Surface::WebviewStateDTO::SurfaceWebviewStateDTO as WebviewStateDTO,
-	State::FeatureState::Surface::Webviews::{
-		WebviewProviderRegistration::WebviewsWebviewProviderRegistration as WebviewProviderRegistration,
-		WebviewRuntime::WebviewsWebviewRuntime as WebviewRuntime,
-	},
-};
-
 /// Immutable webviews snapshot holding all four tables.
 #[derive(Clone, Default)]
 pub struct ReactorSnapshotRowType {
@@ -49,3 +37,15 @@ impl ReactorSnapshotRowType {
 	/// Creates an empty snapshot with all four tables empty.
 	pub fn new() -> Self { Self::default() }
 }
+
+use std::sync::Arc;
+
+use bbtree::unsync::BBTreeMap;
+
+use crate::ApplicationState::{
+	DTO::Surface::WebviewStateDTO::SurfaceWebviewStateDTO as WebviewStateDTO,
+	State::FeatureState::Surface::Webviews::{
+		WebviewProviderRegistration::WebviewsWebviewProviderRegistration as WebviewProviderRegistration,
+		WebviewRuntime::WebviewsWebviewRuntime as WebviewRuntime,
+	},
+};

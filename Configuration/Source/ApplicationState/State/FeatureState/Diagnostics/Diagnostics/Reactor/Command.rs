@@ -1,8 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Diagnostics::Diagnostics::Reactor::Command: Command
 
-use tokio::sync::oneshot;
-use Common::Contract::Diagnostic::DTO::MarkerData::DTOMarkerData as MarkerDataDTO;
-
 /// Typed commands accepted by the diagnostics reactor.
 pub enum Command {
 	/// Replaces every resource entry for one owner.
@@ -63,4 +60,6 @@ pub enum Command {
 	},
 }
 
+use tokio::sync::oneshot;
+use Common::Contract::Diagnostic::DTO::MarkerData::DTOMarkerData as MarkerDataDTO;
 use bbtree::unsync::BBTreeMap;

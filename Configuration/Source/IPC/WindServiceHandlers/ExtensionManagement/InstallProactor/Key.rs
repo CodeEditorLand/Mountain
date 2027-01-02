@@ -26,10 +26,6 @@
 //!   downloads the VSIX itself, so duplicates of each kind coalesce
 //!   independently.
 
-use std::fmt;
-
-use crate::ExtensionManagement::Gallery::Options::Query_Options;
-
 /// Which operation a flight performs.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord)]
 pub enum Kind {
@@ -146,3 +142,7 @@ pub fn Options_Fingerprint(
 		options.Compatible
 	)
 }
+
+use std::fmt;
+
+use crate::ExtensionManagement::Gallery::Options::Query_Options;

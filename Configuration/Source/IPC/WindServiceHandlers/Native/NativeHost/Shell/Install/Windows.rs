@@ -19,8 +19,6 @@
 //! - Uses `powershell.exe` for the environment update; a missing PowerShell or
 //!   non-zero exit is `Err`.
 
-use std::path::{Path, PathBuf};
-
 /// Per-user directory that holds the `land.cmd` shim.
 pub(super) fn Target_Dir() -> PathBuf {
 	if let Some(Base) = Hosted::Environment::Read::OS("LOCALAPPDATA") {
@@ -109,3 +107,5 @@ mod Test {
 		);
 	}
 }
+
+use std::path::{Path, PathBuf};

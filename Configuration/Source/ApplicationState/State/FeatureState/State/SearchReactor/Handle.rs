@@ -1,23 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::State::SearchReactor::Handle: Handle
 
-use std::sync::Arc;
-
-use ::Reactor::Actor::ReactorHandle::ReactorHandle;
-use ::Reactor::Actor::Spawn::spawn;
-use ::Reactor::Latest::Latest;
-use Hosted::Time::Scope::Scope as Cancellation;
-use tokio::{
-	sync::{Mutex as AsyncMutex, OnceCell, oneshot},
-	task::AbortHandle,
-};
-
-use super::{
-	CancelOutcome::CancelOutcome,
-	Command::Command,
-	Reactor::SearchReactor,
-	Snapshot::Snapshot,
-};
-
 /// Bounded capacity of the search actor's command mailbox.
 pub(super) const CommandCapacity: usize = 64;
 
@@ -191,4 +173,21 @@ impl Handle {
 	}
 }
 
+use std::sync::Arc;
+
+use ::Reactor::Actor::ReactorHandle::ReactorHandle;
+use ::Reactor::Actor::Spawn::spawn;
+use ::Reactor::Latest::Latest;
+use Hosted::Time::Scope::Scope as Cancellation;
+use tokio::{
+	sync::{Mutex as AsyncMutex, OnceCell, oneshot},
+	task::AbortHandle,
+};
+
+use super::{
+	CancelOutcome::CancelOutcome,
+	Command::Command,
+	Reactor::SearchReactor,
+	Snapshot::Snapshot,
+};
 use crate::dev_log;

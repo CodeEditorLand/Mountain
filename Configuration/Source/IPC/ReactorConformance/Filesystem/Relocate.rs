@@ -288,11 +288,6 @@ pub(super) async fn Rename_Cases(
 	Checks
 }
 
-use Reactor::Conformance::Check::Check;
-use serde_json::json;
-
-use super::{super::Runtime::TempDirectory, Detached};
-
 /// Builds every copy/clone check for `Wire` under `Sub`.
 pub(super) async fn Copy_Cases(
 	Dir: &TempDirectory,
@@ -611,3 +606,8 @@ pub(super) async fn Copy_Cases(
 
 	Checks
 }
+
+use Reactor::Conformance::Check::Check;
+use serde_json::json;
+
+use super::{super::Runtime::TempDirectory, Detached};

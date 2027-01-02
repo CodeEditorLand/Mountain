@@ -29,10 +29,6 @@
 //! truncating) and records it here; the `file:close` arm takes it and notifies
 //! after all chunks were written.
 
-use std::sync::{Mutex, OnceLock};
-
-use serde_json::Value;
-
 type PendingEntry = (String, Value);
 
 static Pending: OnceLock<Mutex<BBTreeMap<u64, PendingEntry>>> = OnceLock::new();
@@ -129,4 +125,7 @@ mod Test {
 	}
 }
 
+use std::sync::{Mutex, OnceLock};
+
+use serde_json::Value;
 use bbtree::unsync::BBTreeMap;

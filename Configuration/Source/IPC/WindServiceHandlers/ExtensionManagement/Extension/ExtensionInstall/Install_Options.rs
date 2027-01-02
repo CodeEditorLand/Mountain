@@ -192,10 +192,6 @@ pub(super) async fn Persist(
 		.await;
 }
 
-use serde_json::{Map, Value, json};
-
-use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::ExtensionExtensionDescriptionStateDTO as ExtensionDescriptionStateDTO;
-
 #[cfg(test)]
 mod tests {
 	use super::*;
@@ -334,3 +330,7 @@ mod tests {
 		assert_eq!(Given.get("pinned"), Some(&json!(true)));
 	}
 }
+
+use serde_json::{Map, Value, json};
+
+use crate::ApplicationState::DTO::Extension::ExtensionDescriptionStateDTO::ExtensionExtensionDescriptionStateDTO as ExtensionDescriptionStateDTO;

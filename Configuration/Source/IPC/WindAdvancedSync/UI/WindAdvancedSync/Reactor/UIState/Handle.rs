@@ -1,23 +1,5 @@
 //! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Reactor::UIState::Handle: Handle
 
-use std::sync::Arc;
-
-use ::Reactor::Actor::ReactorHandle::ReactorHandle;
-use ::Reactor::Actor::Spawn::spawn;
-use ::Reactor::Latest::Latest;
-use tokio::sync::{OnceCell, oneshot};
-
-use super::{Command::Command, UIStateReactor::UIStateReactor};
-use crate::{
-	IPC::WindAdvancedSync::UI::{
-		GridLayout::UIGridLayout as GridLayout,
-		LayoutState::UILayoutState as LayoutState,
-		UIStateSynchronization::UIUIStateSynchronization as UIStateSynchronization,
-		ViewState::UIViewState as ViewState,
-	},
-	dev_log,
-};
-
 /// Bounded capacity of the UI-state reactor's command mailbox.
 pub(super) const CommandCapacity: usize = 64;
 
@@ -177,4 +159,21 @@ impl Handle {
 	}
 }
 
+use std::sync::Arc;
+
+use ::Reactor::Actor::ReactorHandle::ReactorHandle;
+use ::Reactor::Actor::Spawn::spawn;
+use ::Reactor::Latest::Latest;
+use tokio::sync::{OnceCell, oneshot};
 use bbtree::unsync::BBTreeMap;
+
+use super::{Command::Command, UIStateReactor::UIStateReactor};
+use crate::{
+	IPC::WindAdvancedSync::UI::{
+		GridLayout::UIGridLayout as GridLayout,
+		LayoutState::UILayoutState as LayoutState,
+		UIStateSynchronization::UIUIStateSynchronization as UIStateSynchronization,
+		ViewState::UIViewState as ViewState,
+	},
+	dev_log,
+};

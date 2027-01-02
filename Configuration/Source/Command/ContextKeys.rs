@@ -14,11 +14,6 @@
 //! - Not persisted to disk: a new Mountain process starts empty and the
 //!   extension host repopulates keys on activation.
 
-use std::sync::Mutex;
-
-use once_cell::sync::Lazy;
-use serde_json::Value;
-
 static Retained: Lazy<Mutex<BBTreeMap<String, Value>>> =
 	Lazy::new(|| Mutex::new(BBTreeMap::new()));
 
@@ -47,4 +42,8 @@ pub fn Snapshot() -> Vec<(String, Value)> {
 	}
 }
 
+use std::sync::Mutex;
+
+use once_cell::sync::Lazy;
+use serde_json::Value;
 use bbtree::unsync::BBTreeMap;

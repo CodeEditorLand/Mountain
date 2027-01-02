@@ -11,13 +11,6 @@
 //!
 //! - Zero backoff keeps the test fast.
 
-use std::sync::Arc;
-
-use super::{
-	super::GapKind,
-	Support::{FakeError, FakeTransport, config, job, proactor, wait_until},
-};
-
 #[tokio::test]
 async fn Exhausted_Retries_Record_Failed_Gap_And_Continue() {
 	let transport = Arc::new(FakeTransport::new());
@@ -103,3 +96,10 @@ async fn Exhaustion_Of_One_Sidecar_Does_Not_Block_Another() {
 
 	assert_eq!(transport.delivered_methods(), vec!["healthy"]);
 }
+
+use std::sync::Arc;
+
+use super::{
+	super::GapKind,
+	Support::{FakeError, FakeTransport, config, job, proactor, wait_until},
+};

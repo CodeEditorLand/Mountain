@@ -12,17 +12,6 @@
 //! - Zero backoff keeps the test fast; the fixed backoff sleep itself is
 //!   covered by the Reactor `Attempt` suite.
 
-use std::sync::Arc;
-
-use super::Support::{
-	FakeError,
-	FakeTransport,
-	config,
-	job,
-	proactor,
-	wait_until,
-};
-
 #[tokio::test]
 async fn Transient_Failure_Retries_Then_Delivers() {
 	let transport = Arc::new(FakeTransport::new());
@@ -80,3 +69,14 @@ async fn First_Attempt_Success_Does_Not_Count_Retry() {
 
 	assert_eq!(transport.calls(), 1);
 }
+
+use std::sync::Arc;
+
+use super::Support::{
+	FakeError,
+	FakeTransport,
+	config,
+	job,
+	proactor,
+	wait_until,
+};

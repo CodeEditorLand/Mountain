@@ -1,14 +1,5 @@
 //! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Reactor::RealtimeUpdates::RealtimeUpdatesReactor: RealtimeUpdatesReactor
 
-use std::sync::Arc;
-
-use ::Reactor::Actor::Outbox::Outbox;
-use ::Reactor::Actor::Reactor::Reactor;
-use ::Reactor::Latest::Latest;
-
-use super::Command::Command;
-use crate::IPC::WindAdvancedSync::UI::RealTimeUpdateManager::UIRealTimeUpdateManager as RealTimeUpdateManager;
-
 /// Typed reactor that solely owns the real-time updates manager aggregate.
 ///
 /// The aggregate starts as the snapshot handed over at spawn time. Afterwards
@@ -98,3 +89,12 @@ impl Reactor for RealtimeUpdatesReactor {
 		}
 	}
 }
+
+use std::sync::Arc;
+
+use ::Reactor::Actor::Outbox::Outbox;
+use ::Reactor::Actor::Reactor::Reactor;
+use ::Reactor::Latest::Latest;
+
+use super::Command::Command;
+use crate::IPC::WindAdvancedSync::UI::RealTimeUpdateManager::UIRealTimeUpdateManager as RealTimeUpdateManager;

@@ -1,10 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::State::SearchReactor::Command: Command
 
-use tokio::{sync::oneshot, task::AbortHandle};
-use Hosted::Time::Scope::Scope as Cancellation;
-
-use super::CancelOutcome::CancelOutcome;
-
 /// Typed commands accepted by the in-flight search reactor.
 pub enum Command {
 	/// Returns the current search-ID counter and increments it.
@@ -55,3 +50,8 @@ pub enum Command {
 		reply: oneshot::Sender<CancelOutcome>,
 	},
 }
+
+use tokio::{sync::oneshot, task::AbortHandle};
+use Hosted::Time::Scope::Scope as Cancellation;
+
+use super::CancelOutcome::CancelOutcome;

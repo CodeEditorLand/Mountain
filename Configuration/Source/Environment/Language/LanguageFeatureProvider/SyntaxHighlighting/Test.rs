@@ -2,16 +2,6 @@
 //!
 //! Unit tests for the built-in deterministic lexer-based syntax highlighter.
 
-use Common::LanguageFeature::DTO::SyntaxHighlighting;
-
-use super::{
-	Engine,
-	Languages::{Language, LanguageOf},
-	Limits::{MAX_SOURCE_BYTES, MAX_TOKENS},
-	Sink::Sink as TokenSink,
-	Theme::{self, Scope},
-};
-
 /// Asserts the dense-token contract: exact UTF-16 coverage, non-empty tokens,
 /// in-range foreground indices and only defined font-style bits.
 fn Dense(Source: &str, Result: &SyntaxHighlighting::DTOSyntaxHighlighting) {
@@ -1001,3 +991,13 @@ fn RetiredGrammarAndNativeHighlightingStayUpstreamOwned() {
 		);
 	}
 }
+
+use Common::LanguageFeature::DTO::SyntaxHighlighting;
+
+use super::{
+	Engine,
+	Languages::{Language, LanguageOf},
+	Limits::{MAX_SOURCE_BYTES, MAX_TOKENS},
+	Sink::Sink as TokenSink,
+	Theme::{self, Scope},
+};

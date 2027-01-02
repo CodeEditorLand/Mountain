@@ -20,8 +20,6 @@
 //! - `update-desktop-database` is best-effort and its failure is ignored.
 //! - Does not modify MIME databases or handlers for other users.
 
-use std::path::{Path, PathBuf};
-
 /// Quotes one `Exec` argument per the Desktop Entry specification.
 fn Exec_Quote(Value: &str) -> String {
 	let Escaped = Value
@@ -174,3 +172,5 @@ mod Test {
 		assert!(Special.contains("%%"));
 	}
 }
+
+use std::path::{Path, PathBuf};

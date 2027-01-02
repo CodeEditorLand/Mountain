@@ -18,9 +18,6 @@
 //!
 //! - Snapshots are in-process copies; they never reset or mutate the ledgers.
 
-use Reactor::Coverage::GapEntry::GapEntry;
-use Reactor::Routing::ObservationReport::ObservationReport;
-
 /// Typed body of one inbound RPC diagnostics snapshot row.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct DiagnosticsSnapshotFields {
@@ -127,3 +124,6 @@ impl DiagnosticsSnapshotQuery for DiagnosticsSnapshot {
 
 /// The process-wide inbound diagnostics snapshot.
 pub fn Fn() -> DiagnosticsSnapshot { super::Observe::Shared().snapshot() }
+
+use Reactor::Coverage::GapEntry::GapEntry;
+use Reactor::Routing::ObservationReport::ObservationReport;

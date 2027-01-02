@@ -1,27 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::Reactor::SessionHandle: Handle
 
-use std::sync::Arc;
-
-use ::Reactor::Actor::ReactorHandle::ReactorHandle;
-use ::Reactor::Actor::Spawn::spawn;
-use ::Reactor::Latest::Latest;
-use serde_json::{Value, json};
-use bbtree::unsync::BBTreeMap;
-use tokio::sync::{OnceCell, oneshot};
-
-use super::{
-	SessionCommand::SessionCommand,
-	SessionReactor::SessionReactor,
-	SessionSnapshot::SessionSnapshot,
-};
-use crate::{
-	ApplicationState::State::FeatureState::Runtime::Debug::{
-		BreakpointEntry::DebugBreakpointEntryRowType as BreakpointEntry,
-		DebugSessionEntry::DebugDebugSessionEntry as DebugSessionEntry,
-	},
-	dev_log,
-};
-
 /// Bounded capacity of the session actor's command mailbox.
 pub(super) const CommandCapacity: usize = 64;
 
@@ -412,3 +390,25 @@ impl Handle {
 			.await
 	}
 }
+
+use std::sync::Arc;
+
+use ::Reactor::Actor::ReactorHandle::ReactorHandle;
+use ::Reactor::Actor::Spawn::spawn;
+use ::Reactor::Latest::Latest;
+use serde_json::{Value, json};
+use bbtree::unsync::BBTreeMap;
+use tokio::sync::{OnceCell, oneshot};
+
+use super::{
+	SessionCommand::SessionCommand,
+	SessionReactor::SessionReactor,
+	SessionSnapshot::SessionSnapshot,
+};
+use crate::{
+	ApplicationState::State::FeatureState::Runtime::Debug::{
+		BreakpointEntry::DebugBreakpointEntryRowType as BreakpointEntry,
+		DebugSessionEntry::DebugDebugSessionEntry as DebugSessionEntry,
+	},
+	dev_log,
+};

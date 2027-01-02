@@ -150,8 +150,6 @@ pub mod Helpers;
 
 pub mod Methods;
 
-pub use Helpers::*;
-
 /// Whether the stock renderer's `MainThreadDebugService` owns the native
 /// renderer debug path.
 ///
@@ -215,3 +213,5 @@ pub(crate) fn RequireDebugFallback(
 }
 
 use Common::Error::Common as Error_Common;
+
+pub use Helpers::*;

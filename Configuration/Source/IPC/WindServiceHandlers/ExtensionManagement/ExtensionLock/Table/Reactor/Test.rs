@@ -4,30 +4,6 @@
 //! handler tests run on one shared multi-thread runtime so the lazy global
 //! router actor stays alive across every test in this binary.
 
-use std::{
-	sync::{
-		Arc,
-		OnceLock,
-		atomic::{AtomicUsize, Ordering},
-	},
-	time::Duration,
-};
-
-use serde_json::json;
-use tokio::{sync::oneshot, time::timeout};
-
-use super::{
-	Command::{Command as LockCommand, Grant},
-	LockReactor::LockReactor,
-};
-use crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionLock::{
-	Acquire::{
-		Dispatch::Fn::Fn as Acquire,
-		Lifecycle::Release_Window::Fn as ReleaseWindow,
-	},
-	Release::Fn::Fn as Release,
-};
-
 /// Runs `Future` on the shared long-lived test runtime.
 fn Run<F: std::future::Future>(Future: F) -> F::Output {
 	static RUNTIME: OnceLock<tokio::runtime::Runtime> = OnceLock::new();
@@ -597,3 +573,27 @@ fn handlers_concurrent_acquire_release() {
 		assert!(Release(vec![json!("concurrent-final")]).await.is_ok());
 	});
 }
+
+use std::{
+	sync::{
+		Arc,
+		OnceLock,
+		atomic::{AtomicUsize, Ordering},
+	},
+	time::Duration,
+};
+
+use serde_json::json;
+use tokio::{sync::oneshot, time::timeout};
+
+use super::{
+	Command::{Command as LockCommand, Grant},
+	LockReactor::LockReactor,
+};
+use crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionLock::{
+	Acquire::{
+		Dispatch::Fn::Fn as Acquire,
+		Lifecycle::Release_Window::Fn as ReleaseWindow,
+	},
+	Release::Fn::Fn as Release,
+};

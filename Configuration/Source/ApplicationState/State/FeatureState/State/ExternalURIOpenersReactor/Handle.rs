@@ -1,25 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::State::ExternalURIOpenersReactor::Handle: Handle
 
-use std::{
-	borrow::Borrow,
-	ops::{ControlFlow, RangeBounds},
-	sync::Arc,
-};
-
-use ::Reactor::Actor::ReactorHandle::ReactorHandle;
-use ::Reactor::Actor::Spawn::spawn;
-use ::Reactor::Latest::Latest;
-
-use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
-
-use super::{
-	Command::Command,
-	Reactor::ExternalURIOpenersReactor,
-	Snapshot::Snapshot,
-};
-
-use crate::ApplicationState::State::FeatureState::State::ExternalURIOpenerRegistration::StateExternalURIOpenerRegistration as ExternalURIOpenerRegistration;
-
 /// Bounded capacity of the opener mirror actor's command mailbox.
 pub(super) const CommandCapacity: usize = 64;
 
@@ -242,4 +222,23 @@ impl Handle {
 	}
 }
 
+use std::{
+	borrow::Borrow,
+	ops::{ControlFlow, RangeBounds},
+	sync::Arc,
+};
+
+use ::Reactor::Actor::ReactorHandle::ReactorHandle;
+use ::Reactor::Actor::Spawn::spawn;
+use ::Reactor::Latest::Latest;
+
+use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
+
+use super::{
+	Command::Command,
+	Reactor::ExternalURIOpenersReactor,
+	Snapshot::Snapshot,
+};
+
+use crate::ApplicationState::State::FeatureState::State::ExternalURIOpenerRegistration::StateExternalURIOpenerRegistration as ExternalURIOpenerRegistration;
 use crate::dev_log;

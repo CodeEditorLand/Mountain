@@ -14,20 +14,6 @@
 //!
 //! - Test support only; no network, no timing and no Tokio runtime of its own.
 
-use std::{
-	collections::VecDeque,
-	sync::{
-		Arc,
-		Mutex,
-		atomic::{AtomicBool, AtomicU64, Ordering},
-	},
-};
-
-use ::Hosted::Execution::BestEffort::RetryPolicy::RetryPolicy;
-use serde_json::json;
-
-use super::super::{Configuration, Job, Proactor, Transport};
-
 /// A scripted transport error for tests.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum FakeError {
@@ -201,3 +187,17 @@ pub async fn wait_until(mut condition: impl FnMut() -> bool) {
 
 	panic!("condition was not reached within 100000 yields");
 }
+
+use std::{
+	collections::VecDeque,
+	sync::{
+		Arc,
+		Mutex,
+		atomic::{AtomicBool, AtomicU64, Ordering},
+	},
+};
+
+use ::Hosted::Execution::BestEffort::RetryPolicy::RetryPolicy;
+use serde_json::json;
+
+use super::super::{Configuration, Job, Proactor, Transport};

@@ -1,19 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Diagnostics::Diagnostics::Reactor::Handle: Handle
 
-use std::sync::Arc;
-
-use ::Reactor::Actor::ReactorHandle::ReactorHandle;
-use ::Reactor::Actor::Spawn::spawn;
-use ::Reactor::Latest::Latest;
-use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
-use Common::Contract::Diagnostic::DTO::MarkerData::DTOMarkerData as MarkerDataDTO;
-
-use super::{
-	Command::Command,
-	DiagnosticsReactor::DiagnosticsReactor,
-	Snapshot::ReactorSnapshotTypeType as SnapshotMap,
-};
-
 /// Bounded capacity of the diagnostics actor's command mailbox.
 pub(super) const CommandCapacity: usize = 64;
 
@@ -199,6 +185,18 @@ impl Handle {
 	}
 }
 
+use std::sync::Arc;
+
+use ::Reactor::Actor::ReactorHandle::ReactorHandle;
+use ::Reactor::Actor::Spawn::spawn;
+use ::Reactor::Latest::Latest;
+use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
+use Common::Contract::Diagnostic::DTO::MarkerData::DTOMarkerData as MarkerDataDTO;
 use bbtree::unsync::BBTreeMap;
 
+use super::{
+	Command::Command,
+	DiagnosticsReactor::DiagnosticsReactor,
+	Snapshot::ReactorSnapshotTypeType as SnapshotMap,
+};
 use crate::dev_log;

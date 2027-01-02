@@ -23,13 +23,6 @@
 //!   the ledger ring evicts oldest entries when full and the eviction is
 //!   counted as `ledger_dropped`.
 
-use Reactor::RequestSlab::RequestKey;
-
-use super::{
-	Key::FlightKey,
-	Outcome::{OutcomeLabel, Stage},
-};
-
 /// One completion observed at the proactor sink or broadcast channel.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct CompletionEvent {
@@ -136,3 +129,10 @@ pub struct Snapshot {
 	/// Most recent settlement, when any.
 	pub last: Option<LastSettlement>,
 }
+
+use Reactor::RequestSlab::RequestKey;
+
+use super::{
+	Key::FlightKey,
+	Outcome::{OutcomeLabel, Stage},
+};

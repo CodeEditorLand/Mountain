@@ -14,12 +14,6 @@
 //! - Synthetic methods only; canonical methods are covered by the sibling
 //!   suites.
 
-use Reactor::Codec::Shape::Shape;
-use Reactor::Schema::ReturnKind::ReturnKind;
-use serde_json::{Map, Value, json};
-
-use super::super::{CallCodec, MethodCodec, ParamCodec};
-
 /// Build one parameter codec.
 fn Param(Name: &str, Shape: Shape, Optional: bool, Rest: bool) -> ParamCodec {
 	ParamCodec {
@@ -432,3 +426,9 @@ fn Opaque_Parameters_Accept_Any_Value() {
 	// The unknown return shape also accepts anything.
 	assert!(Method.Validate_Result(&json!({"any": true})).is_ok());
 }
+
+use Reactor::Codec::Shape::Shape;
+use Reactor::Schema::ReturnKind::ReturnKind;
+use serde_json::{Map, Value, json};
+
+use super::super::{CallCodec, MethodCodec, ParamCodec};

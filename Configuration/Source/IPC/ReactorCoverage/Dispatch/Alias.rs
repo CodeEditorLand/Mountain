@@ -20,12 +20,6 @@
 //! - Delegated normalized wires inherit the original flags (notification versus
 //!   request).
 
-use serde_json::Value;
-use Reactor::Coverage::Decision::Decision;
-use Reactor::Coverage::Flags::Flags;
-
-use crate::IPC::ReactorCoverage::{Gap, Shape};
-
 /// Handle an `Alias(target)` classification.
 pub async fn Fn(
 	command: &str,
@@ -58,3 +52,9 @@ pub async fn Fn(
 		gaps.total()
 	))
 }
+
+use serde_json::Value;
+use Reactor::Coverage::Decision::Decision;
+use Reactor::Coverage::Flags::Flags;
+
+use crate::IPC::ReactorCoverage::{Gap, Shape};

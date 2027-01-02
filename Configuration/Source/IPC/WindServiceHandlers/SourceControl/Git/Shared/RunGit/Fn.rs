@@ -149,18 +149,6 @@ async fn Run_Legacy(
 	Ok((ExitCode, Stdout, Stderr))
 }
 
-#[cfg(not(feature = "ReactorGitProcess"))]
-use super::{
-	super::{
-		ClearPID::Fn as ClearPID,
-		RegisterPID::Fn as RegisterPID,
-		ResolveCWD::Fn as ResolveCWD,
-	},
-	GitExecTimeout::Const as GitExecTimeout,
-};
-#[cfg(not(feature = "ReactorGitProcess"))]
-use crate::dev_log;
-
 /// Runs `git` with `<Args>` in `<CWD>` and returns `(exit_code, stdout,
 /// stderr)`.
 ///
@@ -186,3 +174,15 @@ pub async fn Fn(
 	#[cfg(not(feature = "ReactorGitProcess"))]
 	return Run_Legacy(OperationID, Args, CWD).await;
 }
+
+#[cfg(not(feature = "ReactorGitProcess"))]
+use super::{
+	super::{
+		ClearPID::Fn as ClearPID,
+		RegisterPID::Fn as RegisterPID,
+		ResolveCWD::Fn as ResolveCWD,
+	},
+	GitExecTimeout::Const as GitExecTimeout,
+};
+#[cfg(not(feature = "ReactorGitProcess"))]
+use crate::dev_log;

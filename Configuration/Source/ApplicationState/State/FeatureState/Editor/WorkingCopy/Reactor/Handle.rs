@@ -1,15 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::WorkingCopy::Reactor::Handle: Handle
 
-use std::sync::Arc;
-
-use ::Reactor::Actor::ReactorHandle::ReactorHandle;
-use ::Reactor::Actor::Spawn::spawn;
-use ::Reactor::Latest::Latest;
-use bbtree::unsync::BBTreeSet;
-use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
-
-use super::{Command::Command, WorkingCopyReactor::WorkingCopyReactor};
-
 /// Bounded capacity of the working-copy actor's command mailbox.
 pub(super) const CommandCapacity: usize = 64;
 
@@ -136,4 +126,13 @@ impl Handle {
 	}
 }
 
+use std::sync::Arc;
+
+use ::Reactor::Actor::ReactorHandle::ReactorHandle;
+use ::Reactor::Actor::Spawn::spawn;
+use ::Reactor::Latest::Latest;
+use bbtree::unsync::BBTreeSet;
+use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
+
+use super::{Command::Command, WorkingCopyReactor::WorkingCopyReactor};
 use crate::dev_log;

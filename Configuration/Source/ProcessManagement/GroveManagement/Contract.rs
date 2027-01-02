@@ -1,7 +1,5 @@
 //! # LibraryMountain::ProcessManagement::GroveManagement::Contract: Grove constants
 
-use crate::dev_log;
-
 /// Default gRPC port for the Grove host server.
 pub const GrovegRPCPort: u16 = 50053;
 
@@ -31,3 +29,5 @@ pub const GroveHostVerb: &str = "Host";
 
 /// Mountain gRPC port (for Grove to connect to Mountain).
 pub const MountainGRPCPort: u16 = 50051;
+
+use crate::dev_log;

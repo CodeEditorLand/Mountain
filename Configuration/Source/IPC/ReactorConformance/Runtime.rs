@@ -18,11 +18,6 @@
 //! - Temporary directories are best-effort cleaned up on drop; a process that
 //!   is killed before unwinding can leave one behind.
 
-use std::{
-	path::{Path, PathBuf},
-	sync::atomic::{AtomicU64, Ordering},
-};
-
 /// Runs `Future` on the shared long-lived Tokio runtime.
 pub fn Run<F: std::future::Future>(Future: F) -> F::Output {
 	Hosted::Execution::Runtime::Block_On(Future)
@@ -73,3 +68,8 @@ impl TempDirectoryectory {
 impl Drop for TempDirectoryectory {
 	fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.path); }
 }
+
+use std::{
+	path::{Path, PathBuf},
+	sync::atomic::{AtomicU64, Ordering},
+};

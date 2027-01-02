@@ -643,16 +643,6 @@ pub(crate) async fn route(
 	}
 }
 
-use std::sync::Arc;
-
-use serde_json::{Value, json};
-
-use crate::{
-	IPC::WindServiceHandlers::Native::NativeHost,
-	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
-	dev_log,
-};
-
 /// Returns the desktop cursor position in DIP screen coordinates.
 ///
 /// On Windows the physical `GetCursorPos` point is divided by the `main`
@@ -698,3 +688,13 @@ fn CursorScreenPoint(ApplicationHandle: &tauri::AppHandle) -> Value {
 fn CursorScreenPoint(_ApplicationHandle: &tauri::AppHandle) -> Value {
 	json!({ "x": 0, "y": 0 })
 }
+
+use std::sync::Arc;
+
+use serde_json::{Value, json};
+
+use crate::{
+	IPC::WindServiceHandlers::Native::NativeHost,
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
+	dev_log,
+};

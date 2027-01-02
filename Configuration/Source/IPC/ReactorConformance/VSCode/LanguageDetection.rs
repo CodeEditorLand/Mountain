@@ -246,5 +246,4 @@ use Reactor::Conformance::Check::Check;
 use Reactor::Conformance::Suite::Suite;
 
 use crate::VSCode::workbench::services::languageDetection::browser::languageDetectionWorkerServiceImpl::LanguageDetectionService::getLanguageId::Fn as GetLanguageID;
-
 use super::Check::Fn as Verify;

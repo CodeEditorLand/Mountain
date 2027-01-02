@@ -18,8 +18,6 @@
 //!   `NotificationProgressActor::new` clamps every non-duration ceiling to at
 //!   least one.
 
-use std::time::Duration;
-
 /// Bounds and coalescing policy for `NotificationProgressActor`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Configuration {
@@ -54,3 +52,5 @@ impl Default for Configuration {
 		}
 	}
 }
+
+use std::time::Duration;

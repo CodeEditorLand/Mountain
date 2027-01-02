@@ -27,22 +27,6 @@
 //!
 //! - No handler is executed and no production decoder is invoked.
 
-use Reactor::Codec::Shape::Shape;
-use serde_json::{Map, Value, json};
-
-use crate::IPC::CommandDescriptor::{
-	All::File as All,
-	ArgKind,
-	ArgSource,
-	CommandDescriptor,
-};
-use super::super::{
-	DescriptorArgumentSource,
-	DescriptorCodec,
-	Shape_For_ArgKind,
-	Validation,
-};
-
 /// A valid JSON value for one declared argument kind.
 fn Valid_Value(Kind: ArgKind::ArgumentKind) -> Value {
 	match Kind {
@@ -876,4 +860,19 @@ fn Canonical_Command_Methods_Share_Descriptor_Shapes() {
 	assert!(Agreed_Args > 0, "no positional-only command wires were compared");
 }
 
+use Reactor::Codec::Shape::Shape;
+use serde_json::{Map, Value, json};
 use bbtree::unsync::BBTreeSet;
+
+use crate::IPC::CommandDescriptor::{
+	All::File as All,
+	ArgKind,
+	ArgSource,
+	CommandDescriptor,
+};
+use super::super::{
+	DescriptorArgumentSource,
+	DescriptorCodec,
+	Shape_For_ArgKind,
+	Validation,
+};

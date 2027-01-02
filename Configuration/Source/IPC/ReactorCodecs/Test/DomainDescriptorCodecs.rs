@@ -25,24 +25,6 @@
 //!
 //! - No handler is executed and no production decoder is invoked.
 
-use Reactor::Codec::Shape::Shape;
-use serde_json::{Map, Value, json};
-
-use crate::IPC::{
-	CommandDescriptor::{
-		All::Domain as Domain_All,
-		ArgKind,
-		ArgSource,
-		CommandDescriptor,
-	},
-	ReactorCodecs::{
-		DescriptorArgumentSource,
-		DescriptorCodec,
-		Shape_For_Domain_ArgKind,
-		Validation,
-	},
-};
-
 /// A valid JSON value for one declared argument kind.
 fn Valid_Value(Kind: ArgKind::ArgumentKind) -> Value {
 	match Kind {
@@ -573,4 +555,21 @@ fn Decode_Mode_Validation_Matches_Runtime_Coercion_For_Domain_Bool() {
 	);
 }
 
+use Reactor::Codec::Shape::Shape;
+use serde_json::{Map, Value, json};
 use bbtree::unsync::BBTreeSet;
+
+use crate::IPC::{
+	CommandDescriptor::{
+		All::Domain as Domain_All,
+		ArgKind,
+		ArgSource,
+		CommandDescriptor,
+	},
+	ReactorCodecs::{
+		DescriptorArgumentSource,
+		DescriptorCodec,
+		Shape_For_Domain_ArgKind,
+		Validation,
+	},
+};

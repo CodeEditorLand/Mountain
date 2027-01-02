@@ -20,12 +20,6 @@
 //!   carries a signature (vscode API rows and synthesized command descriptors),
 //!   not only extension-host API calls.
 
-use std::sync::OnceLock;
-
-use Reactor::Schema::Schema::Schema;
-
-use super::{MethodCodec, Summary};
-
 /// Sorted, id-unique collection of schema-derived method codecs.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Codecs {
@@ -100,3 +94,9 @@ impl Codecs {
 	/// Deterministic summary counts over this collection.
 	pub fn summary(&self) -> Summary { Summary::Build(self) }
 }
+
+use std::sync::OnceLock;
+
+use Reactor::Schema::Schema::Schema;
+
+use super::{MethodCodec, Summary};

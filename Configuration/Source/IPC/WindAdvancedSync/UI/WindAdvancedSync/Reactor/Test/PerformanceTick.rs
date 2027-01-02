@@ -1,20 +1,5 @@
 //! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Reactor::Test::PerformanceTick: test_performance_tick
 
-use std::{
-	sync::Mutex,
-	time::{SystemTime, UNIX_EPOCH},
-};
-
-use serde_json::Value;
-
-use crate::IPC::{
-	AdvancedFeatures::PerformanceStats::AdvancedFeaturesPerformanceStats as PerformanceStats,
-	WindAdvancedSync::{
-		Operations::StartPerformanceMonitoring::RefreshPerformance::Fn as RefreshPerformance,
-		UI::WindAdvancedSync::Reactor::PerformanceStats::Handle::Handle as PerformanceStatsHandle,
-	},
-};
-
 #[test]
 fn test_performance_tick() {
 	let Runtime = tokio::runtime::Builder::new_current_thread()
@@ -152,3 +137,18 @@ fn test_performance_tick() {
 		}
 	});
 }
+
+use std::{
+	sync::Mutex,
+	time::{SystemTime, UNIX_EPOCH},
+};
+
+use serde_json::Value;
+
+use crate::IPC::{
+	AdvancedFeatures::PerformanceStats::AdvancedFeaturesPerformanceStats as PerformanceStats,
+	WindAdvancedSync::{
+		Operations::StartPerformanceMonitoring::RefreshPerformance::Fn as RefreshPerformance,
+		UI::WindAdvancedSync::Reactor::PerformanceStats::Handle::Handle as PerformanceStatsHandle,
+	},
+};

@@ -1,18 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::LifecyclePhase::Reactor::LifecycleReactor: LifecycleReactor
 
-use std::sync::Arc;
-
-use ::Reactor::Actor::Outbox::Outbox;
-use ::Reactor::Actor::Reactor::Reactor;
-use ::Reactor::Latest::Latest;
-use tokio::sync::Notify;
-
-use super::{Command::Command, Snapshot::Snapshot, Transition::Transition};
-use crate::{
-	ApplicationState::State::FeatureState::Runtime::LifecyclePhase::Phase::LifecyclePhasePhaseType as Phase,
-	dev_log,
-};
-
 /// Typed reactor that solely owns the current lifecycle phase.
 ///
 /// The aggregate starts at the phase handed over at spawn time. Afterwards
@@ -98,3 +85,16 @@ impl Reactor for LifecycleReactor {
 		}
 	}
 }
+
+use std::sync::Arc;
+
+use ::Reactor::Actor::Outbox::Outbox;
+use ::Reactor::Actor::Reactor::Reactor;
+use ::Reactor::Latest::Latest;
+use tokio::sync::Notify;
+
+use super::{Command::Command, Snapshot::Snapshot, Transition::Transition};
+use crate::{
+	ApplicationState::State::FeatureState::Runtime::LifecyclePhase::Phase::LifecyclePhasePhaseType as Phase,
+	dev_log,
+};

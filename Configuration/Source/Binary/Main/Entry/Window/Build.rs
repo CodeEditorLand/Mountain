@@ -475,8 +475,6 @@ pub fn Fn(
 	})))
 }
 
-use tauri::App;
-
 /// Registers `tauri-plugin-fs` only when the `PluginFS` feature is on.
 ///
 /// Land's dialogs use `tauri_plugin_dialog`'s Rust-side `DialogExt`; no
@@ -522,6 +520,8 @@ fn WithUpdaterPlugin<R: tauri::Runtime>(
 ) -> tauri::Builder<R> {
 	Builder
 }
+
+use tauri::App;
 
 use crate::{
 	Binary::{

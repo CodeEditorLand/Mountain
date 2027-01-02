@@ -24,39 +24,6 @@
 //!   `operations: None`, so they prove the owner's stale/cancel decision
 //!   without starting a real operation task.
 
-use std::{
-	path::PathBuf,
-	sync::{
-		Arc,
-		atomic::{AtomicU32, Ordering},
-	},
-	time::Duration,
-};
-
-use Reactor::Actor::Outbox::Outbox;
-use Reactor::Latest::Latest;
-use Reactor::Operation::Completion::Completion;
-use Reactor::Operation::Outcome::Outcome as OperationOutcome;
-use Reactor::RequestSlab::RequestSlab;
-use serde_json::{Value, json};
-use tokio::sync::{
-	Notify,
-	mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel},
-	oneshot,
-};
-
-use super::{
-	Config::Configuration,
-	Event::{CompletionEvent, Snapshot},
-	Key::{FlightKey, Kind},
-	Outcome::{Failure, InstallGap, Outcome, OutcomeLabel, Stage},
-	Plan::InstallPlan,
-	Runtime::{CancelOutcome, CancelReport, Runtime},
-	Shared,
-	State::{Coordinator, Flight},
-	Work::{Box_Future, Commit_Handler, Prepare_Handler, Reply, Work},
-};
-
 /// Run one async test body on the shared runtime under an outer safety
 /// timeout so a broken test fails instead of hanging the suite.
 fn Run<F: std::future::Future<Output = ()>>(Future: F) {
@@ -1151,3 +1118,36 @@ fn outer_retry_is_opt_in_and_bounded() {
 /// even if an assertion is edited; keeps the helper types exercised.
 #[allow(dead_code)]
 fn _Value_Type_Anchor() -> Value { Value::Null }
+
+use std::{
+	path::PathBuf,
+	sync::{
+		Arc,
+		atomic::{AtomicU32, Ordering},
+	},
+	time::Duration,
+};
+
+use Reactor::Actor::Outbox::Outbox;
+use Reactor::Latest::Latest;
+use Reactor::Operation::Completion::Completion;
+use Reactor::Operation::Outcome::Outcome as OperationOutcome;
+use Reactor::RequestSlab::RequestSlab;
+use serde_json::{Value, json};
+use tokio::sync::{
+	Notify,
+	mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel},
+	oneshot,
+};
+
+use super::{
+	Config::Configuration,
+	Event::{CompletionEvent, Snapshot},
+	Key::{FlightKey, Kind},
+	Outcome::{Failure, InstallGap, Outcome, OutcomeLabel, Stage},
+	Plan::InstallPlan,
+	Runtime::{CancelOutcome, CancelReport, Runtime},
+	Shared,
+	State::{Coordinator, Flight},
+	Work::{Box_Future, Commit_Handler, Prepare_Handler, Reply, Work},
+};

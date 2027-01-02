@@ -1,18 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Diagnostics::Diagnostics::Reactor::DiagnosticsReactor: DiagnosticsReactor
 
-use std::sync::Arc;
-
-use ::Reactor::Actor::Outbox::Outbox;
-use ::Reactor::Actor::Reactor::Reactor;
-use ::Reactor::Latest::Latest;
-use bbtree::unsync::BBTreeMap;
-use Common::Contract::Diagnostic::DTO::MarkerData::DTOMarkerData as MarkerDataDTO;
-
-use super::{
-	Command::Command,
-	Snapshot::ReactorSnapshotTypeType as SnapshotMap,
-};
-
 /// Typed reactor that solely owns the diagnostics map.
 ///
 /// The map starts as the snapshot handed over at spawn time. Afterwards this
@@ -134,3 +121,16 @@ impl Reactor for DiagnosticsReactor {
 		}
 	}
 }
+
+use std::sync::Arc;
+
+use ::Reactor::Actor::Outbox::Outbox;
+use ::Reactor::Actor::Reactor::Reactor;
+use ::Reactor::Latest::Latest;
+use bbtree::unsync::BBTreeMap;
+use Common::Contract::Diagnostic::DTO::MarkerData::DTOMarkerData as MarkerDataDTO;
+
+use super::{
+	Command::Command,
+	Snapshot::ReactorSnapshotTypeType as SnapshotMap,
+};

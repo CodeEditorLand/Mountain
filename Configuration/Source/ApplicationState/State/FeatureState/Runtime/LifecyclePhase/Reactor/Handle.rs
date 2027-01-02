@@ -1,24 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::LifecyclePhase::Reactor::Handle: Handle
 
-use std::sync::Arc;
-
-use ::Reactor::Actor::ReactorHandle::ReactorHandle;
-use ::Reactor::Actor::Spawn::spawn;
-use ::Reactor::Latest::Latest;
-use tokio::sync::{Notify, OnceCell, oneshot};
-
-use super::{
-	Command::Command,
-	LifecycleReactor::LifecycleReactor,
-	Snapshot::Snapshot,
-	Transition::Transition,
-};
-use crate::{
-	ApplicationState::State::FeatureState::Runtime::LifecyclePhase::Phase::LifecyclePhasePhaseType as Phase,
-	Lifecycle::Starting,
-	dev_log,
-};
-
 /// Bounded capacity of the lifecycle reactor's command mailbox.
 pub(super) const CommandCapacity: usize = 64;
 
@@ -160,3 +141,22 @@ impl Handle {
 			.await
 	}
 }
+
+use std::sync::Arc;
+
+use ::Reactor::Actor::ReactorHandle::ReactorHandle;
+use ::Reactor::Actor::Spawn::spawn;
+use ::Reactor::Latest::Latest;
+use tokio::sync::{Notify, OnceCell, oneshot};
+
+use super::{
+	Command::Command,
+	LifecycleReactor::LifecycleReactor,
+	Snapshot::Snapshot,
+	Transition::Transition,
+};
+use crate::{
+	ApplicationState::State::FeatureState::Runtime::LifecyclePhase::Phase::LifecyclePhasePhaseType as Phase,
+	Lifecycle::Starting,
+	dev_log,
+};

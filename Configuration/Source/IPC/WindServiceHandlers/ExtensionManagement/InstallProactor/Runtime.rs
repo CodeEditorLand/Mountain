@@ -56,25 +56,6 @@
 //!   production, the shared runtime in tests); the submitting runtime must
 //!   therefore outlive the admitted work.
 
-use std::sync::{Arc, MutexGuard, OnceLock};
-
-use Reactor::Actor::Spawn_Proactor::spawn_proactor;
-use Reactor::Operation::Operations::Operations;
-use Reactor::RequestSlab::RequestKey;
-use tokio::sync::{broadcast, oneshot, watch};
-
-use super::{
-	Config::Configuration,
-	Event::{CompletionEvent, LedgerEntry, Snapshot},
-	Key::FlightKey,
-	Metrics::Metrics,
-	Outcome::{Failure, InstallGap, Outcome, Stage},
-	Shared,
-	State::{Coordinator, Flight, InstallProactor, Shared_State},
-	Ticket::Ticket,
-	Work::{Reply, Work},
-};
-
 /// Outcome of one `Runtime::Cancel` command.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CancelOutcome {
@@ -573,3 +554,22 @@ impl Runtime {
 fn Lock<'a>(shared: &'a Shared_State) -> MutexGuard<'a, Coordinator> {
 	shared.coordinator.lock().unwrap_or_else(Hosted::Poison::Recover::Fn)
 }
+
+use std::sync::{Arc, MutexGuard, OnceLock};
+
+use Reactor::Actor::Spawn_Proactor::spawn_proactor;
+use Reactor::Operation::Operations::Operations;
+use Reactor::RequestSlab::RequestKey;
+use tokio::sync::{broadcast, oneshot, watch};
+
+use super::{
+	Config::Configuration,
+	Event::{CompletionEvent, LedgerEntry, Snapshot},
+	Key::FlightKey,
+	Metrics::Metrics,
+	Outcome::{Failure, InstallGap, Outcome, Stage},
+	Shared,
+	State::{Coordinator, Flight, InstallProactor, Shared_State},
+	Ticket::Ticket,
+	Work::{Reply, Work},
+};

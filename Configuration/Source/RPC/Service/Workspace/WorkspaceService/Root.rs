@@ -17,8 +17,6 @@ impl WorkspaceWorkspaceService {
 	}
 }
 
-use super::WorkspaceWorkspaceService;
-
 #[cfg(test)]
 mod Test {
 	/// `new` has no root; `with_root` round-trips the supplied path.
@@ -37,3 +35,5 @@ mod Test {
 		);
 	}
 }
+
+use super::WorkspaceWorkspaceService;

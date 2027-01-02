@@ -93,9 +93,6 @@ pub(crate) const FORMAT: &str = "land-registry-cache/2";
 /// Manager namespace of registry stage records in the shared cache.
 pub(crate) const NAMESPACE: &str = "maintain-registry";
 
-/// The shared cache limits policy (`Hosted::Cache::Limits::Limits`).
-pub(crate) use Hosted::Cache::Limits::Limits;
-
 /// Read the registry cache knobs from the legacy environment names; malformed
 /// values keep the shared defaults and zero disables the matching cap.
 fn Limits_From_Env() -> Limits {
@@ -1084,14 +1081,16 @@ fn Valid_Name(Name: &str) -> bool {
 	})
 }
 
+#[cfg(test)]
+mod Tests {
+	include!("Reactor/Tests.rs");
+}
+
 use std::{
 	path::{Path, PathBuf},
 	sync::OnceLock,
 };
 
+/// The shared cache limits policy (`Hosted::Cache::Limits::Limits`).
+pub(crate) use Hosted::Cache::Limits::Limits;
 use Compositional::Build::Build::BuildBuild as Build;
-
-#[cfg(test)]
-mod Tests {
-	include!("Reactor/Tests.rs");
-}

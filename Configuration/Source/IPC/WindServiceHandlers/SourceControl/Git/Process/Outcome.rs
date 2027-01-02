@@ -24,8 +24,6 @@
 //!   the oneshot cancellation receiver the worker selects on. No outcome
 //!   carries a process handle.
 
-use tokio::sync::oneshot;
-
 /// Admission result for one `git` invocation.
 pub enum BeginOutcome {
 	/// Admitted with a unique token, a per-invocation generation and the
@@ -153,3 +151,5 @@ pub enum ShutdownOutcome {
 	/// The actor had already been shut down.
 	AlreadyClosed,
 }
+
+use tokio::sync::oneshot;

@@ -1,17 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::State::SearchReactor::Reactor: SearchReactor
 
-use std::sync::Arc;
-
-use ::Reactor::Actor::Outbox::Outbox;
-use ::Reactor::Actor::Reactor::Reactor;
-use ::Reactor::Latest::Latest;
-
-use super::{
-	CancelOutcome::CancelOutcome,
-	Command::Command,
-	Snapshot::Snapshot,
-};
-
 /// Typed reactor that solely owns the in-flight search auxiliary state.
 ///
 /// The state starts as the snapshot handed over at spawn time. Afterwards this
@@ -113,3 +101,15 @@ impl Reactor for SearchReactor {
 		}
 	}
 }
+
+use std::sync::Arc;
+
+use ::Reactor::Actor::Outbox::Outbox;
+use ::Reactor::Actor::Reactor::Reactor;
+use ::Reactor::Latest::Latest;
+
+use super::{
+	CancelOutcome::CancelOutcome,
+	Command::Command,
+	Snapshot::Snapshot,
+};

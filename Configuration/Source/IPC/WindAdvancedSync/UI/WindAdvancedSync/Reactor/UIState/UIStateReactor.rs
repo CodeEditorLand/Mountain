@@ -1,14 +1,5 @@
 //! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Reactor::UIState::UIStateReactor: UIStateReactor
 
-use std::sync::Arc;
-
-use ::Reactor::Actor::Outbox::Outbox;
-use ::Reactor::Actor::Reactor::Reactor;
-use ::Reactor::Latest::Latest;
-
-use super::Command::Command;
-use crate::IPC::WindAdvancedSync::UI::UIStateSynchronization::UIUIStateSynchronization as UIStateSynchronization;
-
 /// Typed reactor that solely owns the UI-state aggregate.
 ///
 /// The aggregate starts as the snapshot handed over at spawn time. Afterwards
@@ -66,3 +57,12 @@ impl Reactor for UIStateReactor {
 		}
 	}
 }
+
+use std::sync::Arc;
+
+use ::Reactor::Actor::Outbox::Outbox;
+use ::Reactor::Actor::Reactor::Reactor;
+use ::Reactor::Latest::Latest;
+
+use super::Command::Command;
+use crate::IPC::WindAdvancedSync::UI::UIStateSynchronization::UIUIStateSynchronization as UIStateSynchronization;

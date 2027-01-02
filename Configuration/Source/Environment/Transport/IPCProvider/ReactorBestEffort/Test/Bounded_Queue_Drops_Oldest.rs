@@ -13,15 +13,6 @@
 //! - Relies on the current-thread Tokio test runtime not polling the spawned
 //!   worker until the test first yields.
 
-use std::sync::Arc;
-
-use ::Hosted::Execution::BestEffort::Outcome::Outcome;
-
-use super::{
-	super::GapKind,
-	Support::{FakeTransport, config, job, proactor, wait_until},
-};
-
 #[tokio::test]
 async fn Overflow_Evicts_Oldest_And_Counts_Dropped() {
 	let transport = Arc::new(FakeTransport::new());
@@ -138,3 +129,12 @@ async fn Overflow_Is_Per_Sidecar_Lane() {
 
 	assert_eq!(beta, vec!["b-0", "b-1"]);
 }
+
+use std::sync::Arc;
+
+use ::Hosted::Execution::BestEffort::Outcome::Outcome;
+
+use super::{
+	super::GapKind,
+	Support::{FakeTransport, config, job, proactor, wait_until},
+};

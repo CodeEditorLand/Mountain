@@ -11,10 +11,6 @@
 //! - Global interleaving between sidecars is unspecified; only per-sidecar
 //!   order is asserted.
 
-use std::sync::Arc;
-
-use super::Support::{FakeTransport, config, job, proactor, wait_until};
-
 #[tokio::test]
 async fn Per_Sidecar_Order_Is_Fifo() {
 	let transport = Arc::new(FakeTransport::new());
@@ -79,3 +75,7 @@ async fn Single_Sidecar_Retains_Submission_Order() {
 		vec!["m-0", "m-1", "m-2", "m-3", "m-4", "m-5", "m-6", "m-7"]
 	);
 }
+
+use std::sync::Arc;
+
+use super::Support::{FakeTransport, config, job, proactor, wait_until};

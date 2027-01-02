@@ -1,22 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Terminals::TerminalState::Reactor::TerminalRegistryReactor: TerminalRegistryReactor
 
-use std::sync::Arc;
-
-use ::Reactor::Actor::Outbox::Outbox;
-use ::Reactor::Actor::Reactor::Reactor;
-use ::Reactor::Latest::Latest;
-use bbtree::unsync::BBTreeMap;
-
-use super::{
-	Command::Command,
-	Snapshot::ReactorSnapshotRowType as Snapshot,
-	StartOutcome::ReactorStartOutcome as StartOutcome,
-};
-use crate::ApplicationState::{
-	DTO::Surface::TerminalStateDTO::SurfaceTerminalStateDTO as TerminalStateDTO,
-	State::FeatureState::Surface::Terminals::AutoReplyRule::TerminalsAutoReplyRule as AutoReplyRule,
-};
-
 /// Typed reactor that solely owns the terminal registry.
 ///
 /// The registry starts as the snapshot handed over at spawn time. Afterwards
@@ -319,3 +302,20 @@ impl Reactor for TerminalRegistryReactor {
 		}
 	}
 }
+
+use std::sync::Arc;
+
+use ::Reactor::Actor::Outbox::Outbox;
+use ::Reactor::Actor::Reactor::Reactor;
+use ::Reactor::Latest::Latest;
+use bbtree::unsync::BBTreeMap;
+
+use super::{
+	Command::Command,
+	Snapshot::ReactorSnapshotRowType as Snapshot,
+	StartOutcome::ReactorStartOutcome as StartOutcome,
+};
+use crate::ApplicationState::{
+	DTO::Surface::TerminalStateDTO::SurfaceTerminalStateDTO as TerminalStateDTO,
+	State::FeatureState::Surface::Terminals::AutoReplyRule::TerminalsAutoReplyRule as AutoReplyRule,
+};

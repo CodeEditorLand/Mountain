@@ -15,13 +15,6 @@
 //!   is what proves the wire contract (a wrong or silent peer fails there).
 //! - Does not start, stop or signal the app; does not retry.
 
-use std::{
-	net::{SocketAddr, TcpStream},
-	time::Duration,
-};
-
-use super::{Connection::Connection, Endpoint, Require, Timeout};
-
 /// How long to wait for the loopback TCP handshake before treating the port
 /// as having no listener.
 const HANDSHAKE: Duration = Duration::from_millis(750);
@@ -65,3 +58,10 @@ pub fn Fn() -> Option<Connection> {
 		},
 	}
 }
+
+use std::{
+	net::{SocketAddr, TcpStream},
+	time::Duration,
+};
+
+use super::{Connection::Connection, Endpoint, Require, Timeout};

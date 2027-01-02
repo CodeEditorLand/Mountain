@@ -1,18 +1,5 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::ExtensionLock::Table::Reactor::Router: extension-actor registry reactor
 
-use bbtree::unsync::BBTreeMap;
-use ::Reactor::Actor::Outbox::Outbox;
-use ::Reactor::Actor::Reactor::Reactor as ReactorActor;
-use ::Reactor::Actor::ReactorHandle::ReactorHandle;
-use ::Reactor::Actor::Spawn::spawn;
-use tokio::sync::oneshot;
-
-use super::{
-	Command::Command as LockCommand,
-	LockReactor::LockReactor,
-	Runtime::SendSync,
-};
-
 /// Bounded mailbox capacity of each extension lock reactor.
 pub(crate) const ExtensionCapacity: usize = 64;
 
@@ -102,3 +89,16 @@ impl ReactorActor for RouterReactor {
 		self.Apply(Command);
 	}
 }
+
+use bbtree::unsync::BBTreeMap;
+use ::Reactor::Actor::Outbox::Outbox;
+use ::Reactor::Actor::Reactor::Reactor as ReactorActor;
+use ::Reactor::Actor::ReactorHandle::ReactorHandle;
+use ::Reactor::Actor::Spawn::spawn;
+use tokio::sync::oneshot;
+
+use super::{
+	Command::Command as LockCommand,
+	LockReactor::LockReactor,
+	Runtime::SendSync,
+};

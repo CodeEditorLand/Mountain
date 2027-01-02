@@ -1,9 +1,5 @@
 //! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Reactor::RealtimeUpdates::Command: Command
 
-use tokio::sync::oneshot;
-
-use crate::IPC::WindAdvancedSync::UI::RealTimeUpdate::UIRealTimeUpdate as RealTimeUpdate;
-
 /// Typed commands accepted by the real-time updates reactor.
 pub enum Command {
 	/// Appends `subscriber` to `target`'s subscriber list.
@@ -36,3 +32,7 @@ pub enum Command {
 		reply: oneshot::Sender<Vec<RealTimeUpdate>>,
 	},
 }
+
+use tokio::sync::oneshot;
+
+use crate::IPC::WindAdvancedSync::UI::RealTimeUpdate::UIRealTimeUpdate as RealTimeUpdate;

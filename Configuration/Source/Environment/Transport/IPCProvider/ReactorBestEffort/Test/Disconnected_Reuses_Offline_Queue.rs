@@ -13,10 +13,6 @@
 //!   existing `Queue::Operations::Enqueue::Fn`, which is verified by inspection
 //!   of `VineTransport`.
 
-use std::sync::Arc;
-
-use super::Support::{FakeTransport, config, job, proactor, wait_until};
-
 #[tokio::test]
 async fn Disconnected_Job_Is_Queued_Offline_Not_Delivered() {
 	let transport = Arc::new(FakeTransport::new());
@@ -95,3 +91,7 @@ async fn Reconnected_Transport_Delivers_Next_Job_Directly() {
 
 	assert_eq!(transport.calls(), 1);
 }
+
+use std::sync::Arc;
+
+use super::Support::{FakeTransport, config, job, proactor, wait_until};

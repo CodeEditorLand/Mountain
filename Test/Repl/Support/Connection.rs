@@ -20,11 +20,6 @@
 //!   against.
 //! - No request ids, no retries, no reconnection.
 
-use std::{
-	io::{BufRead, BufReader, Write},
-	net::TcpStream,
-};
-
 /// One connected DebugREPL client: buffered reader plus cloned writer.
 pub struct Connection {
 	Reader: BufReader<TcpStream>,
@@ -98,3 +93,8 @@ impl Connection {
 		}
 	}
 }
+
+use std::{
+	io::{BufRead, BufReader, Write},
+	net::TcpStream,
+};

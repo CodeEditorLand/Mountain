@@ -20,12 +20,6 @@
 //! - `UpdateName` and `FromPath` are not asserted; the checks cover naming and
 //!   identity on `New` and the raw name extractor.
 
-use Reactor::Conformance::Suite::Suite;
-use url::Url;
-
-use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO;
-use super::Check::Fn as Verify;
-
 /// Builds the `VSCode::WorkspaceFolders` behavioural suite.
 pub fn Fn() -> Suite {
 	let Family = "VSCode::WorkspaceFolders";
@@ -156,3 +150,9 @@ pub fn Fn() -> Suite {
 
 	Suite::new("VSCode::WorkspaceFolders", Family, Checks)
 }
+
+use Reactor::Conformance::Suite::Suite;
+use url::Url;
+
+use crate::ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO;
+use super::Check::Fn as Verify;

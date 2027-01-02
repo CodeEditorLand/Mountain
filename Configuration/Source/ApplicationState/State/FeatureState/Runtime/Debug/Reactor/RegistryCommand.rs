@@ -1,13 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::Reactor::RegistryCommand: RegistryCommand
 
-use serde_json::Value;
-use tokio::sync::oneshot;
-
-use crate::ApplicationState::State::FeatureState::Runtime::Debug::{
-	DebugAdapterDescriptorFactoryRegistration::DebugDebugAdapterDescriptorFactoryRegistration as DebugAdapterDescriptorFactoryRegistration,
-	DebugConfigurationProviderRegistration::DebugDebugConfigurationProviderRegistration as DebugConfigurationProviderRegistration,
-};
-
 /// Typed commands accepted by the debug provider/configuration registry
 /// reactor.
 pub enum RegistryCommand {
@@ -110,3 +102,11 @@ pub enum RegistryCommand {
 		reply: oneshot::Sender<()>,
 	},
 }
+
+use serde_json::Value;
+use tokio::sync::oneshot;
+
+use crate::ApplicationState::State::FeatureState::Runtime::Debug::{
+	DebugAdapterDescriptorFactoryRegistration::DebugDebugAdapterDescriptorFactoryRegistration as DebugAdapterDescriptorFactoryRegistration,
+	DebugConfigurationProviderRegistration::DebugDebugConfigurationProviderRegistration as DebugConfigurationProviderRegistration,
+};

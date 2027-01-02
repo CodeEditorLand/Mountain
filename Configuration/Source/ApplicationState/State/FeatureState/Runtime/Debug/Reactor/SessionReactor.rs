@@ -1,19 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::Reactor::SessionReactor: SessionReactor
 
-use std::sync::Arc;
-
-use ::Reactor::Actor::Outbox::Outbox;
-use ::Reactor::Actor::Reactor::Reactor;
-use ::Reactor::Latest::Latest;
-use serde_json::{Value, json};
-use bbtree::unsync::BBTreeMap;
-
-use super::{SessionCommand::SessionCommand, SessionSnapshot::SessionSnapshot};
-use crate::ApplicationState::State::FeatureState::Runtime::Debug::{
-	BreakpointEntry::DebugBreakpointEntryRowType as BreakpointEntry,
-	DebugSessionEntry::DebugDebugSessionEntry as DebugSessionEntry,
-};
-
 /// Typed reactor that solely owns the debug session, breakpoint, focus,
 /// adapter-handle and console state.
 ///
@@ -276,3 +262,17 @@ impl Reactor for SessionReactor {
 		}
 	}
 }
+
+use std::sync::Arc;
+
+use ::Reactor::Actor::Outbox::Outbox;
+use ::Reactor::Actor::Reactor::Reactor;
+use ::Reactor::Latest::Latest;
+use serde_json::{Value, json};
+use bbtree::unsync::BBTreeMap;
+
+use super::{SessionCommand::SessionCommand, SessionSnapshot::SessionSnapshot};
+use crate::ApplicationState::State::FeatureState::Runtime::Debug::{
+	BreakpointEntry::DebugBreakpointEntryRowType as BreakpointEntry,
+	DebugSessionEntry::DebugDebugSessionEntry as DebugSessionEntry,
+};

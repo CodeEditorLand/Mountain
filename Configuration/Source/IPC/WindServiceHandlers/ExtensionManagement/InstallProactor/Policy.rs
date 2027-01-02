@@ -18,15 +18,6 @@
 //!   inside `Gallery::Transport::Send_With_Retry`; an outer retry re-runs the
 //!   whole prepare, including metadata resolution.
 
-use std::time::Duration;
-
-use Reactor::Operation::AttemptPolicy::AttemptPolicy;
-
-use super::{
-	Config::Configuration,
-	Outcome::{Failure, Stage},
-};
-
 /// Attempt policy adapting `Configuration` to
 /// `Reactor::Operation::AttemptPolicy`.
 #[derive(Clone, Debug)]
@@ -60,3 +51,12 @@ impl AttemptPolicy<Failure> for Policy {
 
 	fn is_best_effort(&self) -> bool { false }
 }
+
+use std::time::Duration;
+
+use Reactor::Operation::AttemptPolicy::AttemptPolicy;
+
+use super::{
+	Config::Configuration,
+	Outcome::{Failure, Stage},
+};

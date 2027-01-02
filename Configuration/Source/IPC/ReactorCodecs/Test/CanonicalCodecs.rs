@@ -19,14 +19,6 @@
 //!
 //! - Metadata and generated samples only; no handler is executed.
 
-use Reactor::Codec::Shape::Shape;
-use Reactor::Schema::Mechanism::Mechanism;
-use Reactor::Schema::ReturnKind::ReturnKind;
-use serde_json::json;
-
-use crate::IPC::{ReactorCodecs::Codecs, ReactorSchema::Canonical::Canonical};
-use super::Support;
-
 #[test]
 fn Canonical_Codecs_Cover_Every_Signed_Descriptor() {
 	let Schema = Canonical::Current();
@@ -531,4 +523,11 @@ fn VSCode_API_Examples_Found_At_Runtime() {
 	}
 }
 
+use Reactor::Codec::Shape::Shape;
+use Reactor::Schema::Mechanism::Mechanism;
+use Reactor::Schema::ReturnKind::ReturnKind;
+use serde_json::json;
 use bbtree::unsync::BBTreeSet;
+
+use crate::IPC::{ReactorCodecs::Codecs, ReactorSchema::Canonical::Canonical};
+use super::Support;

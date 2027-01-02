@@ -1,18 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::TreeViews::Reactor::Handle: Handle
 
-use std::sync::Arc;
-
-use ::Reactor::Actor::ReactorHandle::ReactorHandle;
-use ::Reactor::Actor::Spawn::spawn;
-use ::Reactor::Latest::Latest;
-use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
-
-use super::{
-	Command::Command,
-	Snapshot::ReactorSnapshotTypeType as SnapshotMap,
-	TreeViewsReactor::TreeViewsReactor,
-};
-
 /// Bounded capacity of the tree views actor's command mailbox.
 pub(super) const CommandCapacity: usize = 64;
 
@@ -175,6 +162,18 @@ impl Handle {
 	}
 }
 
+use std::sync::Arc;
+
+use ::Reactor::Actor::ReactorHandle::ReactorHandle;
+use ::Reactor::Actor::Spawn::spawn;
+use ::Reactor::Latest::Latest;
+use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
+
+use super::{
+	Command::Command,
+	Snapshot::ReactorSnapshotTypeType as SnapshotMap,
+	TreeViewsReactor::TreeViewsReactor,
+};
 use crate::{
 	ApplicationState::DTO::Surface::TreeViewStateDTO::SurfaceTreeViewStateDTO as TreeViewStateDTO,
 	dev_log,

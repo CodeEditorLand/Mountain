@@ -1,16 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::Reactor::PendingReactor: PendingReactor
 
-use std::sync::Arc;
-
-use ::Reactor::Actor::Outbox::Outbox;
-use ::Reactor::Actor::Reactor::Reactor;
-use ::Reactor::Latest::Latest;
-use serde_json::Value;
-use bbtree::unsync::{BBTreeMap, BBTreeSet};
-use tokio::sync::oneshot;
-
-use super::{PendingCommand::PendingCommand, PendingSnapshot::PendingSnapshot};
-
 /// Typed reactor that solely owns the pending DAP request senders and the
 /// monotonic DAP sequence counter.
 ///
@@ -119,3 +108,14 @@ impl Reactor for PendingReactor {
 		}
 	}
 }
+
+use std::sync::Arc;
+
+use ::Reactor::Actor::Outbox::Outbox;
+use ::Reactor::Actor::Reactor::Reactor;
+use ::Reactor::Latest::Latest;
+use serde_json::Value;
+use bbtree::unsync::{BBTreeMap, BBTreeSet};
+use tokio::sync::oneshot;
+
+use super::{PendingCommand::PendingCommand, PendingSnapshot::PendingSnapshot};

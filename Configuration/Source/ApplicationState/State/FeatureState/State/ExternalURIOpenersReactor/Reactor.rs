@@ -1,13 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::State::ExternalURIOpenersReactor::Reactor: ExternalURIOpenersReactor
 
-use std::sync::Arc;
-
-use ::Reactor::Actor::Outbox::Outbox;
-use ::Reactor::Actor::Reactor::Reactor;
-use ::Reactor::Latest::Latest;
-
-use super::{Command::Command, Snapshot::Snapshot};
-
 /// Typed reactor that solely owns the legacy external URI opener mirror.
 ///
 /// The map starts as the snapshot handed over at spawn time. Afterwards this
@@ -98,3 +90,11 @@ impl Reactor for ExternalURIOpenersReactor {
 		}
 	}
 }
+
+use std::sync::Arc;
+
+use ::Reactor::Actor::Outbox::Outbox;
+use ::Reactor::Actor::Reactor::Reactor;
+use ::Reactor::Latest::Latest;
+
+use super::{Command::Command, Snapshot::Snapshot};

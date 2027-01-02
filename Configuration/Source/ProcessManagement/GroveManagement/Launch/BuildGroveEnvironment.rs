@@ -1,11 +1,5 @@
 //! # LibraryMountain::ProcessManagement::GroveManagement::Launch::BuildGroveEnvironment: build Grove environment
 
-use std::{collections::HashMap, path::PathBuf, sync::Arc};
-
-use tauri::AppHandle;
-
-use crate::Environment::MountainEnvironment::MountainEnvironment;
-
 /// Builds the Grove subprocess environment map.
 pub fn Fn(
 	ApplicationHandle: &AppHandle,
@@ -47,3 +41,9 @@ pub fn Fn(
 
 	Env
 }
+
+use std::{collections::HashMap, path::PathBuf, sync::Arc};
+
+use tauri::AppHandle;
+
+use crate::Environment::MountainEnvironment::MountainEnvironment;

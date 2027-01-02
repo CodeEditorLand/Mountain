@@ -100,41 +100,35 @@
 #[path = "ReactorCodecs/ParamCodec.rs"]
 mod ParamCodec_Impl;
 
-pub use ParamCodec_Impl::ParamCodec;
-
 #[path = "ReactorCodecs/MethodCodec.rs"]
 mod MethodCodec_Impl;
-
-pub use MethodCodec_Impl::{CallCodec, MethodCodec};
 
 #[path = "ReactorCodecs/Codecs.rs"]
 mod Codecs_Impl;
 
-pub use Codecs_Impl::Codecs;
-
 #[path = "ReactorCodecs/Summary.rs"]
 mod Summary_Impl;
 
-pub use Summary_Impl::Summary;
-
 #[path = "ReactorCodecs/DescriptorArg.rs"]
 mod DescriptorArg_Impl;
-
-pub use DescriptorArg_Impl::{DescriptorArgument, DescriptorArgumentSource};
 
 #[cfg(any(feature = "ReactorCommands", feature = "ReactorDomainCommands"))]
 #[path = "ReactorCodecs/ArgShape.rs"]
 mod ArgShape_Impl;
 
+#[path = "ReactorCodecs/DescriptorCodec.rs"]
+mod DescriptorCodec_Impl;
+
+#[cfg(test)]
+mod Test;
+
+pub use ParamCodec_Impl::ParamCodec;
+pub use MethodCodec_Impl::{CallCodec, MethodCodec};
+pub use Codecs_Impl::Codecs;
+pub use Summary_Impl::Summary;
+pub use DescriptorArg_Impl::{DescriptorArgument, DescriptorArgumentSource};
 #[cfg(feature = "ReactorCommands")]
 pub use ArgShape_Impl::Shape_For_ArgKind;
 #[cfg(feature = "ReactorDomainCommands")]
 pub use ArgShape_Impl::Shape_For_Domain_ArgKind;
-
-#[path = "ReactorCodecs/DescriptorCodec.rs"]
-mod DescriptorCodec_Impl;
-
 pub use DescriptorCodec_Impl::{DescriptorCodec, Validation};
-
-#[cfg(test)]
-mod Test;

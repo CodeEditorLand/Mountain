@@ -1,7 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::State::LanguageProviderCancellations::Command: Command
 
-use tokio::sync::{oneshot, watch};
-
 /// Typed commands accepted by the language-provider cancellations reactor.
 pub enum Command {
 	/// Inserts or replaces the cancellation sender for a request id.
@@ -25,3 +23,5 @@ pub enum Command {
 		reply: oneshot::Sender<Option<watch::Sender<bool>>>,
 	},
 }
+
+use tokio::sync::{oneshot, watch};

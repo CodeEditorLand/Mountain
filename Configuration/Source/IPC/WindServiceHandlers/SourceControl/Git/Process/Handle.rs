@@ -34,40 +34,6 @@
 //!   killed-process exit code path; on timeout it returns the legacy `"git exec
 //!   timed out after <N>s: git <args>"` error.
 
-use std::{
-	sync::{
-		Arc,
-		atomic::{AtomicU64, Ordering},
-	},
-	time::Duration,
-};
-
-use ::Reactor::Actor::ReactorHandle::ReactorHandle;
-use ::Reactor::Actor::Spawn::spawn;
-use ::Reactor::Latest::Latest;
-use tokio::sync::{OnceCell, oneshot};
-
-use super::{
-	Actor::GitProcessActor,
-	Command::Command,
-	Limits::Limits,
-	Outcome::{
-		BeginOutcome,
-		CancelOutcome,
-		CancelTokenOutcome,
-		CompleteOutcome,
-		ShutdownOutcome,
-		StartedOutcome,
-		WorkerOutcome,
-	},
-	Snapshot::Snapshot as ProcessSnapshot,
-	Status::Status,
-};
-use crate::{
-	IPC::WindServiceHandlers::SourceControl::Git::Shared::ResolveCWD::Fn as ResolveCWD,
-	dev_log,
-};
-
 /// Cheaply cloneable handle to the lazily started git process actor.
 #[derive(Clone)]
 pub struct Handle {
@@ -723,3 +689,37 @@ impl Worker {
 			.await;
 	}
 }
+
+use std::{
+	sync::{
+		Arc,
+		atomic::{AtomicU64, Ordering},
+	},
+	time::Duration,
+};
+
+use ::Reactor::Actor::ReactorHandle::ReactorHandle;
+use ::Reactor::Actor::Spawn::spawn;
+use ::Reactor::Latest::Latest;
+use tokio::sync::{OnceCell, oneshot};
+
+use super::{
+	Actor::GitProcessActor,
+	Command::Command,
+	Limits::Limits,
+	Outcome::{
+		BeginOutcome,
+		CancelOutcome,
+		CancelTokenOutcome,
+		CompleteOutcome,
+		ShutdownOutcome,
+		StartedOutcome,
+		WorkerOutcome,
+	},
+	Snapshot::Snapshot as ProcessSnapshot,
+	Status::Status,
+};
+use crate::{
+	IPC::WindServiceHandlers::SourceControl::Git::Shared::ResolveCWD::Fn as ResolveCWD,
+	dev_log,
+};

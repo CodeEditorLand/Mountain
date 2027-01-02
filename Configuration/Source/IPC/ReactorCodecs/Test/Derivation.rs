@@ -16,17 +16,6 @@
 //! - Synthetic descriptors only; canonical descriptors are covered under the
 //!   `ReactorSchema` feature by the sibling suite.
 
-use Reactor::Routing::Contract::Contract;
-use Reactor::Schema::Descriptor::Descriptor;
-use Reactor::Schema::Mechanism::Mechanism;
-use Reactor::Schema::Plane::Plane;
-use Reactor::Schema::ReturnKind::ReturnKind;
-use Reactor::Schema::Schema::Schema;
-use Reactor::Schema::Signature::Signature;
-use serde_json::json;
-
-use super::{super::Codecs, Support};
-
 /// Build one synthetic descriptor.
 fn Descriptor(ID: &str, Signature_Text: Option<&str>) -> Descriptor {
 	Descriptor {
@@ -540,3 +529,14 @@ fn Build_And_Current_Adapt_To_Features() {
 		assert!(Codecs::Current().find("authentication.getAccounts").is_none());
 	}
 }
+
+use Reactor::Routing::Contract::Contract;
+use Reactor::Schema::Descriptor::Descriptor;
+use Reactor::Schema::Mechanism::Mechanism;
+use Reactor::Schema::Plane::Plane;
+use Reactor::Schema::ReturnKind::ReturnKind;
+use Reactor::Schema::Schema::Schema;
+use Reactor::Schema::Signature::Signature;
+use serde_json::json;
+
+use super::{super::Codecs, Support};

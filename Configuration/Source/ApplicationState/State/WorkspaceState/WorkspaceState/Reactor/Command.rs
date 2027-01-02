@@ -1,15 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::WorkspaceState::WorkspaceState::Reactor::Command: Command
 
-use tokio::sync::oneshot;
-
-use crate::ApplicationState::{
-	DTO::{
-		Surface::WindowStateDTO::SurfaceWindowStateDTORowType as WindowStateDTO,
-		Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO,
-	},
-	State::WorkspaceState::WorkspaceState::WindowFocusTransition::WorkspaceStateWindowFocusTransition as WindowFocusTransition,
-};
-
 /// Typed commands accepted by the workspace-state reactor.
 pub enum Command {
 	/// Replaces the folder list and replies with the URI-based
@@ -72,3 +62,13 @@ pub enum Command {
 		reply: oneshot::Sender<WindowFocusTransition>,
 	},
 }
+
+use tokio::sync::oneshot;
+
+use crate::ApplicationState::{
+	DTO::{
+		Surface::WindowStateDTO::SurfaceWindowStateDTORowType as WindowStateDTO,
+		Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO,
+	},
+	State::WorkspaceState::WorkspaceState::WindowFocusTransition::WorkspaceStateWindowFocusTransition as WindowFocusTransition,
+};

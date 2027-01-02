@@ -6,17 +6,6 @@
 //! replay map lock; each shard serialises its own commands through its typed
 //! mailbox and owns the atomic append/start handoff for its terminals.
 
-use std::sync::OnceLock;
-
-use ::Reactor::Actor::ReactorHandle::ReactorHandle;
-use ::Reactor::Actor::Spawn::spawn;
-use tokio::sync::oneshot;
-
-use super::{
-	MaxBufferedBytes::Const as MaxBufferedBytes,
-	ReplayShard::{ReplayCommand, ReplayEvent, ReplayShard},
-};
-
 /// Bounded mailbox capacity per shard. Commands are small and the shard does
 /// no I/O, so a full queue means producers are far ahead of the reactor.
 const MailboxCapacity: usize = 1024;
@@ -342,3 +331,14 @@ mod Tests {
 		assert_eq!(Results.len(), 64);
 	}
 }
+
+use std::sync::OnceLock;
+
+use ::Reactor::Actor::ReactorHandle::ReactorHandle;
+use ::Reactor::Actor::Spawn::spawn;
+use tokio::sync::oneshot;
+
+use super::{
+	MaxBufferedBytes::Const as MaxBufferedBytes,
+	ReplayShard::{ReplayCommand, ReplayEvent, ReplayShard},
+};

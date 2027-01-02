@@ -23,12 +23,6 @@
 //! - A handler is shared by every attempt of one flight; it must not assume it
 //!   runs on a particular task or thread.
 
-use std::{future::Future, pin::Pin, sync::Arc};
-
-use serde_json::Value;
-
-use super::{Key::FlightKey, Outcome::Failure, Plan::InstallPlan};
-
 /// A boxed, sendable future returned by a flight handler.
 pub(crate) type Box_Future<T> =
 	Pin<Box<dyn Future<Output = T> + Send + 'static>>;
@@ -83,3 +77,9 @@ pub(crate) enum Reply {
 	/// Prepared install that must continue through the commit stage.
 	Prepared(InstallPlan),
 }
+
+use std::{future::Future, pin::Pin, sync::Arc};
+
+use serde_json::Value;
+
+use super::{Key::FlightKey, Outcome::Failure, Plan::InstallPlan};

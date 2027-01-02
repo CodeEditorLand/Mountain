@@ -17,27 +17,6 @@
 //! - `MUST` produce tokens that cover the source exactly in UTF-16 code units
 //!   and indices that are valid into `ColorMap`.
 
-use Common::LanguageFeature::DTO::{
-	SyntaxHighlighting,
-	SyntaxHighlighting::Token,
-};
-
-use super::{
-	CSS,
-	Code,
-	JSON,
-	Languages::{Language, LanguageOf},
-	Limits::MAX_SOURCE_BYTES,
-	Markdown,
-	Markup,
-	Python,
-	Shell,
-	Sink::Sink,
-	TOML,
-	Theme,
-	YAML,
-};
-
 /// Highlights `Source` for the VS Code language id `LanguageID`.
 pub fn Fn(
 	Source: &str,
@@ -130,3 +109,24 @@ fn DefaultResult(Source: &str) -> SyntaxHighlighting::DTOSyntaxHighlighting {
 		Tokens,
 	}
 }
+
+use Common::LanguageFeature::DTO::{
+	SyntaxHighlighting,
+	SyntaxHighlighting::Token,
+};
+
+use super::{
+	CSS,
+	Code,
+	JSON,
+	Languages::{Language, LanguageOf},
+	Limits::MAX_SOURCE_BYTES,
+	Markdown,
+	Markup,
+	Python,
+	Shell,
+	Sink::Sink,
+	TOML,
+	Theme,
+	YAML,
+};

@@ -40,10 +40,6 @@
 //! - Alias collisions are omitted exactly like the superseded ownership
 //!   emitter.
 
-use std::{collections::BTreeSet, sync::LazyLock};
-
-use Common::{Notice::SurfaceDescriptor, Surface::Kind};
-
 /// Every generated canonical `Row<SurfaceKind>` row, materialized once per
 /// process.
 pub fn All_Rows() -> &'static [SurfaceDescriptor] {
@@ -543,3 +539,7 @@ pub mod Capability {
 		Common::Surface::Measurement::Struct::Count(&Bodies)
 	}
 }
+
+use std::{collections::BTreeSet, sync::LazyLock};
+
+use Common::{Notice::SurfaceDescriptor, Surface::Kind};

@@ -1,20 +1,5 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::ExtensionLock::Acquire::Test::Reactor: drop-guard tests for `ReactorExtensionLock`
 
-use std::time::Duration;
-
-use serde_json::json;
-use tokio::{sync::oneshot, time::timeout};
-
-use super::Run;
-use crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionLock::{
-	Acquire::{
-		Contract::Guard::ContractGuardRow as Guard,
-		Dispatch::Fn::Fn as Acquire,
-	},
-	Release::Fn::Fn as Release,
-	Table::Reactor::{Command::Command as LockCommand, Runtime::ActorFor},
-};
-
 fn Request(Extension: &str, RequestID: &str) -> Vec<serde_json::Value> {
 	vec![json!(RequestID), json!(Extension)]
 }
@@ -167,3 +152,18 @@ fn disarmed_guard_drop_leaves_held_lock() {
 		assert!(Release(vec![json!("guard-disarmed-waiter")]).await.is_ok());
 	});
 }
+
+use std::time::Duration;
+
+use serde_json::json;
+use tokio::{sync::oneshot, time::timeout};
+
+use super::Run;
+use crate::IPC::WindServiceHandlers::ExtensionManagement::ExtensionLock::{
+	Acquire::{
+		Contract::Guard::ContractGuardRow as Guard,
+		Dispatch::Fn::Fn as Acquire,
+	},
+	Release::Fn::Fn as Release,
+	Table::Reactor::{Command::Command as LockCommand, Runtime::ActorFor},
+};

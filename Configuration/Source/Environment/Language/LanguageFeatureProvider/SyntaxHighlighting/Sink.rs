@@ -13,13 +13,6 @@
 //!   the whole source exactly.
 //! - `MUST` ignore empty text and never panic on overflow (lengths saturate).
 
-use Common::LanguageFeature::DTO::SyntaxHighlighting::Token;
-
-use super::{
-	Limits::MAX_TOKENS,
-	Theme::{FOREGROUND_DEFAULT, Scope, StyleOf},
-};
-
 /// Accumulates dense same-style tokens and tracks UTF-16 coverage.
 pub struct Sink {
 	Tokens: Vec<Token::SyntaxHighlightingToken>,
@@ -127,3 +120,10 @@ impl Sink {
 		self.Tokens
 	}
 }
+
+use Common::LanguageFeature::DTO::SyntaxHighlighting::Token;
+
+use super::{
+	Limits::MAX_TOKENS,
+	Theme::{FOREGROUND_DEFAULT, Scope, StyleOf},
+};

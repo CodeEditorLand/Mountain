@@ -37,9 +37,6 @@
 //! - Capability removal clones the catalog's availability set; it does not
 //!   mutate process-wide state.
 
-use Reactor::Conformance::Check::Check;
-use Reactor::Conformance::Suite::Suite;
-
 /// Builds the structural routing conformance suite.
 pub fn Fn() -> Suite {
 	#[cfg(feature = "ReactorParity")]
@@ -305,4 +302,6 @@ fn Build_Checks() -> Vec<Check> {
 	Checks
 }
 
+use Reactor::Conformance::Check::Check;
+use Reactor::Conformance::Suite::Suite;
 use bbtree::unsync::BBTreeSet;

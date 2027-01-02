@@ -1,13 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::TestProviderState::Reactor::TestProviderReactor: TestProviderReactor
 
-use std::sync::Arc;
-
-use ::Reactor::Actor::Outbox::Outbox;
-use ::Reactor::Actor::Reactor::Reactor;
-use ::Reactor::Latest::Latest;
-
-use super::{Command::Command, Snapshot::Snapshot};
-
 /// Typed reactor that solely owns the test-provider state.
 ///
 /// The state starts as the snapshot handed over at spawn time. Afterwards
@@ -142,3 +134,11 @@ impl Reactor for TestProviderReactor {
 		}
 	}
 }
+
+use std::sync::Arc;
+
+use ::Reactor::Actor::Outbox::Outbox;
+use ::Reactor::Actor::Reactor::Reactor;
+use ::Reactor::Latest::Latest;
+
+use super::{Command::Command, Snapshot::Snapshot};

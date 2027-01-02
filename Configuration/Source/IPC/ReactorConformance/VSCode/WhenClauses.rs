@@ -33,24 +33,6 @@
 //! - An absent clause is enabled and an unparseable clause is disabled; only
 //!   the upstream expression cases are asserted here.
 
-use Reactor::Conformance::Check::Check;
-use Reactor::Conformance::Suite::Suite;
-
-use serde_json::{Value, json};
-
-use crate::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::{
-	Compare::Equals as ExprEquals,
-	Contract::WhenExpression::Enum as WhenExpression,
-	Evaluate::EvaluateClause::Fn as EvaluateClause,
-	Implies::Fn as Implies,
-	Negate::Fn as Negate,
-	Normalize::Fn as Normalize,
-	Parse::Fn as Parse,
-	Serialize::Fn as Serialize,
-};
-
-use super::Check::{Fn as Verify, Windows_Only};
-
 /// Builds the `VSCode::WhenClauses` behavioural suite.
 pub fn Fn() -> Suite {
 	let Family = "VSCode::WhenClauses";
@@ -988,3 +970,19 @@ pub fn Fn() -> Suite {
 
 	Suite::new("VSCode::WhenClauses", Family, Checks)
 }
+
+use Reactor::Conformance::Check::Check;
+use Reactor::Conformance::Suite::Suite;
+use serde_json::{Value, json};
+
+use crate::VSCode::platform::contextkey::common::contextkey::ContextKeyExpr::deserialize::{
+	Compare::Equals as ExprEquals,
+	Contract::WhenExpression::Enum as WhenExpression,
+	Evaluate::EvaluateClause::Fn as EvaluateClause,
+	Implies::Fn as Implies,
+	Negate::Fn as Negate,
+	Normalize::Fn as Normalize,
+	Parse::Fn as Parse,
+	Serialize::Fn as Serialize,
+};
+use super::Check::{Fn as Verify, Windows_Only};

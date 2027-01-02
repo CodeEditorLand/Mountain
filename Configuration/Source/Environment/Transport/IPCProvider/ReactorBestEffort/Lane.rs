@@ -12,10 +12,6 @@
 //!
 //! - Internal state only; callers hold the proactor state lock around it.
 
-use ::Reactor::Ring::Ring;
-
-use super::Job;
-
 /// One sidecar's bounded FIFO queue and worker-ownership flag.
 pub(super) struct Lane {
 	/// Jobs retained for this sidecar, oldest-first.
@@ -31,3 +27,7 @@ impl Lane {
 		Self { queue: Ring::new(capacity), worker_active: false }
 	}
 }
+
+use ::Reactor::Ring::Ring;
+
+use super::Job;

@@ -17,8 +17,6 @@
 //!   `RunEvent::Ready`, after startup timing is logged and telemetry is
 //!   initialized, so the report no longer runs in the boot prelude.
 
-use super::Current;
-
 /// Logs the feature availability summary and warnings once the app is ready.
 pub fn Fn() {
 	let Report = Current::Fn();
@@ -83,4 +81,5 @@ pub fn Fn() {
 	}
 }
 
+use super::Current;
 use crate::dev_log;

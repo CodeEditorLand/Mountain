@@ -1,22 +1,5 @@
 //! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Reactor::PerformanceStats::Handle: Handle
 
-use std::sync::Arc;
-
-use ::Reactor::Actor::ReactorHandle::ReactorHandle;
-use ::Reactor::Actor::Spawn::spawn;
-use ::Reactor::Latest::Latest;
-use serde_json::Value;
-use tokio::sync::{OnceCell, oneshot};
-
-use super::{
-	Command::Command,
-	PerformanceStatsReactor::PerformanceStatsReactor,
-};
-use crate::{
-	IPC::AdvancedFeatures::PerformanceStats::AdvancedFeaturesPerformanceStats as PerformanceStats,
-	dev_log,
-};
-
 /// Bounded capacity of the performance-stats reactor's command mailbox.
 pub(super) const CommandCapacity: usize = 64;
 
@@ -152,3 +135,20 @@ impl Handle {
 			.await
 	}
 }
+
+use std::sync::Arc;
+
+use ::Reactor::Actor::ReactorHandle::ReactorHandle;
+use ::Reactor::Actor::Spawn::spawn;
+use ::Reactor::Latest::Latest;
+use serde_json::Value;
+use tokio::sync::{OnceCell, oneshot};
+
+use super::{
+	Command::Command,
+	PerformanceStatsReactor::PerformanceStatsReactor,
+};
+use crate::{
+	IPC::AdvancedFeatures::PerformanceStats::AdvancedFeaturesPerformanceStats as PerformanceStats,
+	dev_log,
+};

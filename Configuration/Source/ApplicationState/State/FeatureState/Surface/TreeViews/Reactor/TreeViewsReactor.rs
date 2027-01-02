@@ -1,16 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::TreeViews::Reactor::TreeViewsReactor: TreeViewsReactor
 
-use std::sync::Arc;
-
-use ::Reactor::Actor::Outbox::Outbox;
-use ::Reactor::Actor::Reactor::Reactor;
-use ::Reactor::Latest::Latest;
-
-use super::{
-	Command::Command,
-	Snapshot::ReactorSnapshotTypeType as SnapshotMap,
-};
-
 /// Typed reactor that solely owns the active tree views table.
 ///
 /// The table starts as the snapshot handed over at spawn time. Afterwards this
@@ -117,3 +106,14 @@ impl Reactor for TreeViewsReactor {
 		}
 	}
 }
+
+use std::sync::Arc;
+
+use ::Reactor::Actor::Outbox::Outbox;
+use ::Reactor::Actor::Reactor::Reactor;
+use ::Reactor::Latest::Latest;
+
+use super::{
+	Command::Command,
+	Snapshot::ReactorSnapshotTypeType as SnapshotMap,
+};

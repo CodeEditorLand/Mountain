@@ -73,38 +73,26 @@
 #[path = "BestEffortMetrics.rs"]
 mod BestEffortMetrics_Impl;
 
-pub use BestEffortMetrics_Impl::BestEffortMetrics;
-
 #[path = "Config.rs"]
 mod Config_Impl;
-
-pub use Config_Impl::Configuration;
 
 pub mod Diagnostics;
 
 #[path = "Gap.rs"]
 mod Gap_Impl;
 
-pub use Gap_Impl::Gap;
-
 #[path = "GapKind.rs"]
 mod GapKind_Impl;
-
-pub use GapKind_Impl::GapKind;
 
 pub mod Global;
 
 #[path = "Job.rs"]
 mod Job_Impl;
 
-pub use Job_Impl::Job;
-
 mod Lane;
 
 #[path = "Proactor.rs"]
 mod Proactor_Impl;
-
-pub use Proactor_Impl::Proactor;
 
 mod State;
 
@@ -113,14 +101,19 @@ pub mod Submit;
 #[path = "Transport.rs"]
 mod Transport_Impl;
 
-pub use Transport_Impl::Transport;
-
 #[path = "VineTransport.rs"]
 mod VineTransport_Impl;
-
-pub use VineTransport_Impl::VineTransport;
 
 mod WorkerGuard;
 
 #[cfg(test)]
 mod Test;
+
+pub use BestEffortMetrics_Impl::BestEffortMetrics;
+pub use Config_Impl::Configuration;
+pub use Gap_Impl::Gap;
+pub use GapKind_Impl::GapKind;
+pub use Job_Impl::Job;
+pub use Proactor_Impl::Proactor;
+pub use Transport_Impl::Transport;
+pub use VineTransport_Impl::VineTransport;

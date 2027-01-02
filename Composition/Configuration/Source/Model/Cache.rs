@@ -47,16 +47,6 @@
 //! and the Model input trees, and they dominate the Model stage when those
 //! inputs did not change.
 
-use std::path::Path;
-
-use Compositional::Build::Build::BuildBuild as Build;
-
-use crate::Registry::SettleRegistries::Reactor::{
-	self as Reactor,
-	Place,
-	Slot,
-};
-
 /// Stage name of the Editor model record.
 pub(crate) const EDITOR_STAGE: &str = "model-editor";
 
@@ -222,3 +212,13 @@ pub(crate) fn Run_With_Flagged(
 mod Tests {
 	include!("Cache/Tests.rs");
 }
+
+use std::path::Path;
+
+use Compositional::Build::Build::BuildBuild as Build;
+
+use crate::Registry::SettleRegistries::Reactor::{
+	self as Reactor,
+	Place,
+	Slot,
+};

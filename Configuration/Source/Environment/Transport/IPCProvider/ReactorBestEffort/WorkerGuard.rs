@@ -10,10 +10,6 @@
 //! - Internal RAII helper only; it holds an `Arc` to the proactor for the
 //!   lifetime of the worker task.
 
-use std::sync::Arc;
-
-use super::{Proactor, Transport};
-
 /// RAII guard that releases a sidecar lane when its worker task ends.
 pub(super) struct WorkerGuard<T: Transport> {
 	/// The proactor that owns the lane.
@@ -33,3 +29,7 @@ impl<T: Transport> WorkerGuard<T> {
 impl<T: Transport> Drop for WorkerGuard<T> {
 	fn drop(&mut self) { self.proactor.release_worker(&self.sidecar); }
 }
+
+use std::sync::Arc;
+
+use super::{Proactor, Transport};

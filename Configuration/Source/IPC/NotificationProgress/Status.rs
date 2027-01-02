@@ -11,8 +11,6 @@
 //!
 //! - Status is observational; payloads are never retained in it.
 
-use std::collections::VecDeque;
-
 /// Summary of one active progress item.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ActiveSummary {
@@ -142,3 +140,5 @@ pub struct Status {
 	/// Sequence number of the most recently begun item.
 	pub LastSequence: u64,
 }
+
+use std::collections::VecDeque;

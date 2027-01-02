@@ -47,12 +47,6 @@
 //!   rewritten and validation can only reject input the manual decoder accepted
 //!   (a drift guard, not a second decoder).
 
-use serde_json::Value;
-use Reactor::Codec::CodecError::CodecError;
-use Reactor::Codec::Shape::Shape;
-
-use super::{DescriptorArgument, DescriptorArgumentSource};
-
 /// Validation posture for [`DescriptorCodec::Validate_Args_With`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Validation {
@@ -304,3 +298,9 @@ impl DescriptorCodec {
 		self.result.Validate(Value)
 	}
 }
+
+use serde_json::Value;
+use Reactor::Codec::CodecError::CodecError;
+use Reactor::Codec::Shape::Shape;
+
+use super::{DescriptorArgument, DescriptorArgumentSource};

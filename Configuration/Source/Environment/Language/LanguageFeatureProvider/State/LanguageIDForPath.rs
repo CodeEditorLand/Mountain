@@ -35,16 +35,6 @@
 //! - Matching is ASCII case-insensitive, matching VS Code's `toLowerCase`
 //!   handling of extension and filename associations for ASCII names.
 
-use std::{ops::ControlFlow, path::Path};
-
-use serde_json::Value;
-
-use crate::VSCode::workbench::services::languageDetection::browser::languageDetectionWorkerServiceImpl::LanguageDetectionService::getLanguageId::Resolve::{
-	Offer_Builtin,
-	Offer_Contribution,
-	Selection,
-};
-
 /// Resolves the language id for `Path` from scanned extension language
 /// contributions and the generated built-in VS Code tables.
 pub(crate) fn Fn(
@@ -128,3 +118,13 @@ fn String_List(Value_: &Value, Field: &str) -> Vec<String> {
 #[cfg(test)]
 #[path = "LanguageIDForPath/Test.rs"]
 mod Test;
+
+use std::{ops::ControlFlow, path::Path};
+
+use serde_json::Value;
+
+use crate::VSCode::workbench::services::languageDetection::browser::languageDetectionWorkerServiceImpl::LanguageDetectionService::getLanguageId::Resolve::{
+	Offer_Builtin,
+	Offer_Contribution,
+	Selection,
+};

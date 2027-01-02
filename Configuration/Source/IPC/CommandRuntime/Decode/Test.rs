@@ -12,10 +12,6 @@
 //! - Codec-specific structured errors are covered by `Decode::Validate::Test`
 //!   under `ReactorCodecs`.
 
-use serde_json::json;
-
-use crate::IPC::CommandRuntime::{Command, Decode};
-
 #[test]
 fn Manual_Decode_Behavior_Is_Unchanged_With_Or_Without_Codecs() {
 	use Store::Foundation::Vocabulary::IPC as Wire;
@@ -242,4 +238,7 @@ fn Manual_Decode_Behavior_Is_Unchanged_With_Or_Without_Codecs() {
 	);
 }
 
+use serde_json::json;
+
+use crate::IPC::CommandRuntime::{Command, Decode};
 use crate::IPC::CommandRuntime::Slice;

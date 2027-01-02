@@ -10,8 +10,6 @@
 //! - Proves the transition ledger is bounded and sequence-monotonic across
 //!   generations.
 
-use super::*;
-
 #[test]
 fn Canonical_Order_Is_Quiesce_Through_Restore() {
 	let Labels: Vec<&str> =
@@ -286,3 +284,5 @@ fn History_Is_Bounded_And_Sequences_Monotonic() {
 
 	assert_eq!(Snapshot.State, State::Ready);
 }
+
+use super::*;

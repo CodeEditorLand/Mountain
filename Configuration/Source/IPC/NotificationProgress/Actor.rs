@@ -37,28 +37,6 @@
 //! - The actor does not send the extension-host `progress.cancel` notification;
 //!   Sky owns that gesture. `Cancel` only settles Mountain's own state.
 
-use std::{collections::VecDeque, sync::Arc};
-
-use ::Reactor::Actor::Outbox::Outbox;
-use ::Reactor::Actor::Reactor::Reactor;
-use ::Reactor::Latest::Latest;
-use serde_json::json;
-use Common::IPC::SkyEvent;
-
-use super::{
-	Command::Command,
-	Config::Configuration,
-	Event::{EmitKind, Event},
-	Outcome::{
-		BeginOutcome,
-		CancelOutcome,
-		EndOutcome,
-		ShutdownOutcome,
-		UpdateOutcome,
-	},
-	Status::{ActiveSummary, HistoryEntry, HistoryKind, Metrics, Status},
-};
-
 /// One coalesced update waiting for the flush timer or an end.
 #[derive(Debug, Clone)]
 struct PendingUpdate {
@@ -711,4 +689,25 @@ impl Reactor for NotificationProgressActor {
 	}
 }
 
+use std::{collections::VecDeque, sync::Arc};
+
+use ::Reactor::Actor::Outbox::Outbox;
+use ::Reactor::Actor::Reactor::Reactor;
+use ::Reactor::Latest::Latest;
+use serde_json::json;
+use Common::IPC::SkyEvent;
 use bbtree::unsync::BBTreeMap;
+
+use super::{
+	Command::Command,
+	Config::Configuration,
+	Event::{EmitKind, Event},
+	Outcome::{
+		BeginOutcome,
+		CancelOutcome,
+		EndOutcome,
+		ShutdownOutcome,
+		UpdateOutcome,
+	},
+	Status::{ActiveSummary, HistoryEntry, HistoryKind, Metrics, Status},
+};

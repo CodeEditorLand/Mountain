@@ -1,11 +1,5 @@
 //! # LibraryMountain::ProcessManagement::GroveManagement::Launch::ResolveGroveBinary: resolve Grove binary
 
-use std::path::PathBuf;
-
-use tauri::AppHandle;
-
-use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};
-
 /// Resolved Grove binary with source information.
 pub struct ResolvedGroveBinary {
 	pub Path: PathBuf,
@@ -37,7 +31,6 @@ impl GroveBinarySource {
 		}
 	}
 }
-
 /// Resolves the Grove binary path.
 pub fn Fn(ApplicationHandle: &AppHandle) -> ResolvedGroveBinary {
 	// Check for PICK override first through the shared environment owner.
@@ -111,3 +104,8 @@ pub fn Fn(ApplicationHandle: &AppHandle) -> ResolvedGroveBinary {
 	}
 }
 
+use std::path::PathBuf;
+
+use tauri::AppHandle;
+
+use crate::{Environment::MountainEnvironment::MountainEnvironment, dev_log};

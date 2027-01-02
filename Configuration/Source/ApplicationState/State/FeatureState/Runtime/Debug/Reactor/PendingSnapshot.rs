@@ -1,7 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::Reactor::PendingSnapshot: PendingSnapshot
 
-use bbtree::unsync::BBTreeSet;
-
 /// Immutable snapshot of the pending DAP request ids and the next sequence.
 ///
 /// Published by `PendingReactor` after every applied command. Senders never
@@ -15,3 +13,5 @@ pub struct PendingSnapshot {
 	/// Next DAP request sequence that `NextSequence` will allocate.
 	pub NextDAPSeq: u64,
 }
+
+use bbtree::unsync::BBTreeSet;

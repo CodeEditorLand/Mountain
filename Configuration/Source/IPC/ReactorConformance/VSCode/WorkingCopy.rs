@@ -23,9 +23,6 @@
 //! - Each check uses a fresh `WorkingCopy::default()` and its own resource
 //!   URIs, so no dirty state leaks between checks.
 
-use Reactor::Conformance::Check::Check;
-use Reactor::Conformance::Suite::Suite;
-
 /// Builds the `VSCode::WorkingCopy` behavioural suite.
 pub fn Fn() -> Suite {
 	let Family = "VSCode::WorkingCopy";
@@ -302,3 +299,6 @@ pub fn Fn() -> Suite {
 		)
 	}
 }
+
+use Reactor::Conformance::Check::Check;
+use Reactor::Conformance::Suite::Suite;

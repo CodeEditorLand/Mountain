@@ -1,9 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::Keybindings::Reactor::Command: Command
 
-use tokio::sync::oneshot;
-
-use crate::ApplicationState::State::FeatureState::Editor::Keybindings::ResolvedKeybindingStamp::KeybindingsResolvedKeybindingStamp as ResolvedKeybindingStamp;
-
 /// Typed commands accepted by the keybinding-state reactor.
 pub enum Command {
 	/// Registers a dynamic keybinding with no source, displacing every existing
@@ -74,3 +70,7 @@ pub enum Command {
 		reply: oneshot::Sender<()>,
 	},
 }
+
+use tokio::sync::oneshot;
+
+use crate::ApplicationState::State::FeatureState::Editor::Keybindings::ResolvedKeybindingStamp::KeybindingsResolvedKeybindingStamp as ResolvedKeybindingStamp;

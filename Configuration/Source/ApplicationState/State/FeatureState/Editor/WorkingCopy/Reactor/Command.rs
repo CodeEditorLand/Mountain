@@ -1,7 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::WorkingCopy::Reactor::Command: Command
 
-use tokio::sync::oneshot;
-
 /// Typed commands accepted by the dirty working-copy reactor.
 pub enum Command {
 	/// Marks `uri` dirty or clean and publishes a new immutable snapshot.
@@ -16,3 +14,5 @@ pub enum Command {
 		reply: oneshot::Sender<()>,
 	},
 }
+
+use tokio::sync::oneshot;

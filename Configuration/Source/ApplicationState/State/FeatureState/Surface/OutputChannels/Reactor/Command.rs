@@ -1,9 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::OutputChannels::Reactor::Command: Command
 
-use tokio::sync::oneshot;
-
-use crate::ApplicationState::DTO::Surface::OutputChannelStateDTO::SurfaceOutputChannelStateDTO as OutputChannelStateDTO;
-
 /// Typed commands accepted by the output channels reactor.
 pub enum Command {
 	/// Inserts or replaces a channel row and publishes a new snapshot.
@@ -123,3 +119,7 @@ pub enum Command {
 		reply: oneshot::Sender<Option<()>>,
 	},
 }
+
+use tokio::sync::oneshot;
+
+use crate::ApplicationState::DTO::Surface::OutputChannelStateDTO::SurfaceOutputChannelStateDTO as OutputChannelStateDTO;

@@ -27,15 +27,6 @@
 //!   tolerantly from the informal `result_layout`; `DescriptorCodec` remains
 //!   authoritative for wire arguments and results.
 
-use Reactor::Codec::CodecError::CodecError;
-use Reactor::Codec::Shape::Shape;
-use Reactor::Schema::Descriptor::Descriptor;
-use Reactor::Schema::Param::Param;
-use Reactor::Schema::ReturnKind::ReturnKind;
-use Reactor::Schema::Signature::Signature;
-
-use super::ParamCodec;
-
 /// A derived method codec: parameters, return shape and return kind.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct MethodCodec {
@@ -322,3 +313,12 @@ fn Actual_Label(Value: &serde_json::Value) -> String {
 		serde_json::Value::Object(_) => "object".to_string(),
 	}
 }
+
+use Reactor::Codec::CodecError::CodecError;
+use Reactor::Codec::Shape::Shape;
+use Reactor::Schema::Descriptor::Descriptor;
+use Reactor::Schema::Param::Param;
+use Reactor::Schema::ReturnKind::ReturnKind;
+use Reactor::Schema::Signature::Signature;
+
+use super::ParamCodec;

@@ -1,16 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::ExtensionState::ScannedExtensions::Reactor::ScannedExtensionsReactor: ScannedExtensionsReactor
 
-use std::sync::Arc;
-
-use ::Reactor::Actor::Outbox::Outbox;
-use ::Reactor::Actor::Reactor::Reactor;
-use ::Reactor::Latest::Latest;
-
-use super::{
-	Command::Command,
-	Snapshot::ReactorSnapshotTypeType as SnapshotMap,
-};
-
 /// Typed reactor that solely owns the scanned-extension table.
 ///
 /// The table starts as the snapshot handed over at spawn time. Afterwards this
@@ -97,3 +86,14 @@ impl Reactor for ScannedExtensionsReactor {
 		}
 	}
 }
+
+use std::sync::Arc;
+
+use ::Reactor::Actor::Outbox::Outbox;
+use ::Reactor::Actor::Reactor::Reactor;
+use ::Reactor::Latest::Latest;
+
+use super::{
+	Command::Command,
+	Snapshot::ReactorSnapshotTypeType as SnapshotMap,
+};

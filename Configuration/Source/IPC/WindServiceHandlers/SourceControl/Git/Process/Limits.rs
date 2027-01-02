@@ -14,8 +14,6 @@
 //!
 //! - Pure value type: it carries no state and performs no I/O.
 
-use std::time::Duration;
-
 /// Bounds applied by `GitProcessActor` and its handle.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Limits {
@@ -50,3 +48,5 @@ impl Default for Limits {
 		}
 	}
 }
+
+use std::time::Duration;

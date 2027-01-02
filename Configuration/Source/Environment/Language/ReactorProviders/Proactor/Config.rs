@@ -1,9 +1,5 @@
 //! # LibraryMountain::Environment::Language::ReactorProviders::Proactor::Config: proactor bounds and fallback policy
 
-use std::time::Duration;
-
-use Reactor::Capability::Fallback::Fallback;
-
 /// Bounds, attempt policy and missing-provider fallback for one proactor
 /// runtime.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -106,3 +102,7 @@ impl Configuration {
 		self
 	}
 }
+
+use std::time::Duration;
+
+use Reactor::Capability::Fallback::Fallback;

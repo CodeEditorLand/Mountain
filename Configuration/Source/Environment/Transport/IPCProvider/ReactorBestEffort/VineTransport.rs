@@ -24,17 +24,6 @@
 //!   must run inside a runtime (it does).
 //! - No extra connection check or health probe is performed here.
 
-use Vine::{
-	Client,
-	Error::{
-		Delivery::ErrorDelivery as Delivery,
-		VineError::ErrorVineError as VineError,
-	},
-};
-
-use super::{super::Queue, Gap, Job, Transport};
-use crate::dev_log;
-
 /// The production `Transport` backed by Vine and the existing offline queue.
 pub struct VineTransport;
 
@@ -100,3 +89,14 @@ impl Transport for VineTransport {
 		);
 	}
 }
+
+use Vine::{
+	Client,
+	Error::{
+		Delivery::ErrorDelivery as Delivery,
+		VineError::ErrorVineError as VineError,
+	},
+};
+
+use super::{super::Queue, Gap, Job, Transport};
+use crate::dev_log;

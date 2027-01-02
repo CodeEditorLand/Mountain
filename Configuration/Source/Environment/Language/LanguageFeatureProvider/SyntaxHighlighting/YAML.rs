@@ -17,8 +17,6 @@
 //! - `MUST` advance by whole UTF-8 characters and never panic on incomplete or
 //!   arbitrary Unicode input.
 
-use super::{Scan, Sink::Sink, Theme::Scope};
-
 /// Tokenizes `Source` as YAML.
 pub fn Fn(Source: &str, Sink: &mut Sink) {
 	let Bytes = Source.as_bytes();
@@ -356,3 +354,5 @@ fn BlockScalarEnd(Source: &str, Pos: usize) -> Option<usize> {
 
 	Some(Cursor)
 }
+
+use super::{Scan, Sink::Sink, Theme::Scope};

@@ -1,13 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::Reactor::SessionSnapshot: SessionSnapshot
 
-use serde_json::Value;
-use bbtree::unsync::BBTreeMap;
-
-use crate::ApplicationState::State::FeatureState::Runtime::Debug::{
-	BreakpointEntry::DebugBreakpointEntryRowType as BreakpointEntry,
-	DebugSessionEntry::DebugDebugSessionEntry as DebugSessionEntry,
-};
-
 /// Immutable snapshot of the debug session, breakpoint and console state.
 ///
 /// Published by `SessionReactor` after every applied command. Readers borrow
@@ -32,3 +24,11 @@ pub struct SessionSnapshot {
 	/// Per-session debug console snapshots keyed by session id.
 	pub DebugConsoles: BBTreeMap<String, Value>,
 }
+
+use serde_json::Value;
+use bbtree::unsync::BBTreeMap;
+
+use crate::ApplicationState::State::FeatureState::Runtime::Debug::{
+	BreakpointEntry::DebugBreakpointEntryRowType as BreakpointEntry,
+	DebugSessionEntry::DebugDebugSessionEntry as DebugSessionEntry,
+};

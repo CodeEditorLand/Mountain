@@ -32,13 +32,6 @@
 //!   registration notifications are recorded as explicit `DegradedNotification`
 //!   instead of claiming verified delivery.
 
-use std::fmt::Display;
-
-use tonic::{Response, Status};
-use Vine::Generated::Empty;
-
-use super::{Classify::Kind, Observe::Outcome};
-
 /// Methods whose notification handler mutates durable state, derived from the
 /// generated `HandlerRegistry::STATE_CHANGING_NOTIFICATIONS` table (Maintain
 /// Codegen Sync derives it from the GenericNotification dispatcher result
@@ -130,3 +123,10 @@ pub fn StateChanging<E: Display>(
 		},
 	}
 }
+
+use std::fmt::Display;
+
+use tonic::{Response, Status};
+use Vine::Generated::Empty;
+
+use super::{Classify::Kind, Observe::Outcome};

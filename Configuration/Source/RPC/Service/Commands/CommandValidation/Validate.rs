@@ -1,7 +1,5 @@
 //! # LibraryMountain::RPC::Service::Commands::CommandValidation::Validate: command argument validation
 
-use super::CommandsCommandValidation;
-
 impl CommandsCommandValidation {
 	/// Validates the argument shape of a native command before execution.
 	///
@@ -61,3 +59,5 @@ mod Test {
 }
 
 use serde_json::Value;
+
+use super::CommandsCommandValidation;

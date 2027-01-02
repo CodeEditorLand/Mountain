@@ -1,7 +1,5 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::ExtensionManagement::ExtensionLock::Table::Reactor::Command: typed lock commands
 
-use tokio::sync::oneshot;
-
 /// Outcome delivered to an acquire handler when the extension lock is granted.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Grant {
@@ -54,3 +52,5 @@ pub enum Command {
 		request: String,
 	},
 }
+
+use tokio::sync::oneshot;

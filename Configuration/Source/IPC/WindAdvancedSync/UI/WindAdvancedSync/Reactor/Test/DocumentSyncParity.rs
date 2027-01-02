@@ -1,25 +1,5 @@
 //! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Reactor::Test::DocumentSyncParity: test_document_sync_parity
 
-use std::{
-	sync::Mutex,
-	time::{SystemTime, UNIX_EPOCH},
-};
-
-use serde_json::Value;
-
-use crate::IPC::WindAdvancedSync::{
-	Document::{
-		ChangeType::DocumentChangeType as ChangeType,
-		DocumentChange::DocumentDocumentChange as DocumentChange,
-		DocumentSynchronization::DocumentDocumentSynchronization as DocumentSynchronization,
-		SyncState::DocumentSyncState as SyncState,
-		SyncStatus::DocumentSyncStatus as SyncStatus,
-		SynchronizedDocument::DocumentSynchronizedDocument as SynchronizedDocument,
-	},
-	Operations::StartSyncTask::SyncOnce::Fn as SyncOnce,
-	UI::WindAdvancedSync::Reactor::DocumentSync::Handle::Handle as DocumentSyncHandle,
-};
-
 #[test]
 fn test_document_sync_parity() {
 	let Runtime = tokio::runtime::Builder::new_current_thread()
@@ -476,4 +456,23 @@ fn test_document_sync_parity() {
 	});
 }
 
+use std::{
+	sync::Mutex,
+	time::{SystemTime, UNIX_EPOCH},
+};
+
+use serde_json::Value;
 use bbtree::unsync::BBTreeMap;
+
+use crate::IPC::WindAdvancedSync::{
+	Document::{
+		ChangeType::DocumentChangeType as ChangeType,
+		DocumentChange::DocumentDocumentChange as DocumentChange,
+		DocumentSynchronization::DocumentDocumentSynchronization as DocumentSynchronization,
+		SyncState::DocumentSyncState as SyncState,
+		SyncStatus::DocumentSyncStatus as SyncStatus,
+		SynchronizedDocument::DocumentSynchronizedDocument as SynchronizedDocument,
+	},
+	Operations::StartSyncTask::SyncOnce::Fn as SyncOnce,
+	UI::WindAdvancedSync::Reactor::DocumentSync::Handle::Handle as DocumentSyncHandle,
+};

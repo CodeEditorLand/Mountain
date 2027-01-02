@@ -12,8 +12,6 @@
 //!   (SQL); all other languages match case-sensitively.
 //! - Tables are static data: adding a keyword never changes the DTO shape.
 
-use super::Languages::Language;
-
 /// Lexical configuration for one code language.
 pub struct Spec {
 	/// Reserved words coloured as keywords.
@@ -1263,3 +1261,5 @@ pub fn SpecOf(Language: Language) -> Option<&'static Spec> {
 		_ => None,
 	}
 }
+
+use super::Languages::Language;

@@ -21,8 +21,6 @@
 //! - `MUST` advance by whole UTF-8 characters and never panic on incomplete or
 //!   arbitrary Unicode input.
 
-use super::{Engine, Languages, Scan, Sink::Sink, Theme::Scope};
-
 /// Tokenizes `Source` as Markdown.
 pub fn Fn(Source: &str, Sink: &mut Sink) {
 	let mut Lines: Vec<(usize, usize, usize)> = Vec::new();
@@ -689,3 +687,5 @@ fn LinkEnd(Source: &str, Open: usize, End: usize) -> Option<(usize, usize)> {
 
 	None
 }
+
+use super::{Engine, Languages, Scan, Sink::Sink, Theme::Scope};

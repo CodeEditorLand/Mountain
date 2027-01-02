@@ -304,15 +304,6 @@ fn ResponseFor(
 	}
 }
 
-use serde_json::{Value, json};
-use tauri::AppHandle;
-use tauri_plugin_dialog::{
-	DialogExt,
-	MessageDialogButtons,
-	MessageDialogKind,
-	MessageDialogResult,
-};
-
 #[cfg(test)]
 mod Tests {
 	use serde_json::json;
@@ -485,3 +476,12 @@ mod Tests {
 		assert_eq!(ResponseFor(&MessageDialogResult::Cancel, &[], -1), 1);
 	}
 }
+
+use serde_json::{Value, json};
+use tauri::AppHandle;
+use tauri_plugin_dialog::{
+	DialogExt,
+	MessageDialogButtons,
+	MessageDialogKind,
+	MessageDialogResult,
+};

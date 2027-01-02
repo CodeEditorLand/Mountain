@@ -1,10 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Tasks::Reactor::TasksSnapshot: TasksSnapshot
 
-use std::sync::Arc;
-
-use bbtree::BBTreeMap;
-use serde_json::Value;
-
 /// Immutable snapshot of the task registry's read-visible state.
 ///
 /// The task reactor publishes a new snapshot after every accepted write. The
@@ -25,3 +20,8 @@ pub struct TasksSnapshot {
 	/// Canonical task signature → run-ID minted by `$createTaskId`.
 	pub TaskSignatures: Arc<BBTreeMap<String, u64>>,
 }
+
+use std::sync::Arc;
+
+use bbtree::BBTreeMap;
+use serde_json::Value;

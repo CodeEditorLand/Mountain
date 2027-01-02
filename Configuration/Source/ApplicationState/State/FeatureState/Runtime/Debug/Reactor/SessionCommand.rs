@@ -1,13 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::Debug::Reactor::SessionCommand: SessionCommand
 
-use serde_json::Value;
-use tokio::sync::oneshot;
-
-use crate::ApplicationState::State::FeatureState::Runtime::Debug::{
-	BreakpointEntry::DebugBreakpointEntryRowType as BreakpointEntry,
-	DebugSessionEntry::DebugDebugSessionEntry as DebugSessionEntry,
-};
-
 /// Typed commands accepted by the debug session/breakpoint reactor.
 pub enum SessionCommand {
 	/// Stores `entry` under its session id, focuses that session and clears
@@ -113,3 +105,11 @@ pub enum SessionCommand {
 		reply: oneshot::Sender<Value>,
 	},
 }
+
+use serde_json::Value;
+use tokio::sync::oneshot;
+
+use crate::ApplicationState::State::FeatureState::Runtime::Debug::{
+	BreakpointEntry::DebugBreakpointEntryRowType as BreakpointEntry,
+	DebugSessionEntry::DebugDebugSessionEntry as DebugSessionEntry,
+};

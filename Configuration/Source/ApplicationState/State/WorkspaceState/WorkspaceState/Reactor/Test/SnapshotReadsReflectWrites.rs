@@ -86,6 +86,15 @@ fn Fn() {
 	});
 }
 
+fn Folder(Name: &str, Index: usize) -> WorkSpaceFolderStateDTO {
+	WorkSpaceFolderStateDTO::New(
+		Url::parse(&format!("file:///work/{Name}")).expect("folder URI"),
+		Name.to_string(),
+		Index,
+	)
+	.expect("folder DTO")
+}
+
 use url::Url;
 
 use crate::ApplicationState::{
@@ -95,12 +104,3 @@ use crate::ApplicationState::{
 	},
 	State::WorkspaceState::WorkspaceState::WorkspaceStateWorkspaceStateRow as WorkspaceState,
 };
-
-fn Folder(Name: &str, Index: usize) -> WorkSpaceFolderStateDTO {
-	WorkSpaceFolderStateDTO::New(
-		Url::parse(&format!("file:///work/{Name}")).expect("folder URI"),
-		Name.to_string(),
-		Index,
-	)
-	.expect("folder DTO")
-}

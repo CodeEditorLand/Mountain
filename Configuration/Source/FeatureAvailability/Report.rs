@@ -35,14 +35,6 @@
 //! - Builds an owned report from `'static` generated rows; no I/O and no
 //!   telemetry emission (callers record the returned `Fallbacks`).
 
-use Common::Domain::FeatureAvailability::{
-	Availability::Availability,
-	Resolve,
-};
-
-use super::Fallback;
-use crate::Generated_FeatureCore::{ProfileSnapshot, SnapshotFeature};
-
 /// Schema tag of the rendered availability report.
 pub const Schema: &str = "land.feature-availability/1";
 
@@ -571,4 +563,11 @@ pub fn Build_With(
 	)
 }
 
+use Common::Domain::FeatureAvailability::{
+	Availability::Availability,
+	Resolve,
+};
 use bbtree::unsync::BBTreeSet;
+
+use super::Fallback;
+use crate::Generated_FeatureCore::{ProfileSnapshot, SnapshotFeature};

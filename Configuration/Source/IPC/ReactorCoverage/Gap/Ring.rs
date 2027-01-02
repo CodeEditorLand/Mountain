@@ -10,13 +10,13 @@
 //!
 //! - Thread-safe through the ring's own mutex; never panics on lock poisoning.
 
-use std::sync::OnceLock;
-
-use Reactor::Coverage::GapRing::GapRing;
-
 static RING: OnceLock<GapRing> = OnceLock::new();
 
 /// Return the process-wide bounded gap ring, initializing it once.
 pub fn Fn() -> &'static GapRing {
 	RING.get_or_init(|| GapRing::new(super::Capacity::Const))
 }
+
+use std::sync::OnceLock;
+
+use Reactor::Coverage::GapRing::GapRing;

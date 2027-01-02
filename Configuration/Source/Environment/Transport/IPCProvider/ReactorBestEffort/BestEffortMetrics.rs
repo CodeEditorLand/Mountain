@@ -20,8 +20,6 @@
 //! - A snapshot is not atomic across lanes and counters; it is a point-in-time
 //!   diagnostic view taken under the state lock.
 
-use super::Gap;
-
 /// Owned diagnostic snapshot of the best-effort notification proactor.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct BestEffortMetrics {
@@ -55,3 +53,5 @@ pub struct BestEffortMetrics {
 	/// Retained gap entries, oldest-first.
 	pub last_gaps: Vec<Gap>,
 }
+
+use super::Gap;

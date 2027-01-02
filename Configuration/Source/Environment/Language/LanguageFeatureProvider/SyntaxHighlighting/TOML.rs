@@ -13,8 +13,6 @@
 //! - `MUST` advance by whole UTF-8 characters and never panic on incomplete or
 //!   arbitrary Unicode input.
 
-use super::{Scan, Sink::Sink, Theme::Scope};
-
 /// Tokenizes `Source` as TOML.
 pub fn Fn(Source: &str, Sink: &mut Sink) {
 	let Bytes = Source.as_bytes();
@@ -232,3 +230,5 @@ pub fn Fn(Source: &str, Sink: &mut Sink) {
 		Pos = End;
 	}
 }
+
+use super::{Scan, Sink::Sink, Theme::Scope};

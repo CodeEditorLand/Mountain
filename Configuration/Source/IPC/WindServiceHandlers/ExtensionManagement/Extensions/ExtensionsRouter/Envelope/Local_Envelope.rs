@@ -50,36 +50,6 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::Extensi
 	})
 }
 
-use std::sync::Arc;
-
-use Common::ExtensionManagement::ContractExtensionManagement as _;
-use serde_json::{Value, json};
-
-use crate::{
-	ApplicationState::State::FeatureState::ExtensionMetadata,
-	IPC::WindServiceHandlers::{
-		ExtensionManagement::{
-			Extension::{
-				ExtensionGetManifest,
-				ExtensionInstall,
-				ExtensionUninstall,
-			},
-			Extensions::{
-				ExtensionsGet::Fn as ExtensionsGet,
-				ExtensionsGetAll::Fn as ExtensionsGetAll,
-				ExtensionsGetInstalled::Dispatch::Fn::Fn as ExtensionsGetInstalled,
-				ExtensionsIsActive::Fn as ExtensionsIsActive,
-			},
-		},
-		Shared::Utilities::{
-			Path::PathExtraction,
-			Wire::JSONValueHelpers::ArgString::Fn as ArgString,
-		},
-	},
-	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
-	dev_log,
-};
-
 #[cfg(test)]
 mod tests {
 	use super::*;
@@ -111,3 +81,33 @@ mod tests {
 		assert_eq!(Result["location"]["scheme"], json!("file"));
 	}
 }
+
+use std::sync::Arc;
+
+use Common::ExtensionManagement::ContractExtensionManagement as _;
+use serde_json::{Value, json};
+
+use crate::{
+	ApplicationState::State::FeatureState::ExtensionMetadata,
+	IPC::WindServiceHandlers::{
+		ExtensionManagement::{
+			Extension::{
+				ExtensionGetManifest,
+				ExtensionInstall,
+				ExtensionUninstall,
+			},
+			Extensions::{
+				ExtensionsGet::Fn as ExtensionsGet,
+				ExtensionsGetAll::Fn as ExtensionsGetAll,
+				ExtensionsGetInstalled::Dispatch::Fn::Fn as ExtensionsGetInstalled,
+				ExtensionsIsActive::Fn as ExtensionsIsActive,
+			},
+		},
+		Shared::Utilities::{
+			Path::PathExtraction,
+			Wire::JSONValueHelpers::ArgString::Fn as ArgString,
+		},
+	},
+	RunTime::ApplicationRunTime::RunTimeApplicationRunTime as ApplicationRunTime,
+	dev_log,
+};

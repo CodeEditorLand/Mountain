@@ -1,19 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::NavigationHistory::Reactor::Handle: Handle
 
-use std::sync::Arc;
-
-use ::Reactor::Actor::ReactorHandle::ReactorHandle;
-use ::Reactor::Actor::Spawn::spawn;
-use ::Reactor::Latest::Latest;
-use tokio::sync::{OnceCell, oneshot};
-
-use super::{
-	Command::Command,
-	NavigationHistoryReactor::NavigationHistoryReactor,
-	Snapshot::ReactorSnapshotRowType as Snapshot,
-};
-use crate::dev_log;
-
 /// Bounded capacity of the navigation-history reactor's command mailbox.
 pub(super) const CommandCapacity: usize = 64;
 
@@ -148,3 +134,17 @@ impl Handle {
 			.await
 	}
 }
+
+use std::sync::Arc;
+
+use ::Reactor::Actor::ReactorHandle::ReactorHandle;
+use ::Reactor::Actor::Spawn::spawn;
+use ::Reactor::Latest::Latest;
+use tokio::sync::{OnceCell, oneshot};
+
+use super::{
+	Command::Command,
+	NavigationHistoryReactor::NavigationHistoryReactor,
+	Snapshot::ReactorSnapshotRowType as Snapshot,
+};
+use crate::dev_log;

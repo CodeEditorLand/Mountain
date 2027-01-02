@@ -71,16 +71,6 @@ pub(crate) async fn Fn(Environment: &MountainEnvironment, Change: Change) {
 	}
 }
 
-use serde_json::json;
-
-use crate::{
-	Environment::{
-		ConfigurationProvider::Runtime::Change::Change,
-		MountainEnvironment::MountainEnvironment,
-	},
-	dev_log,
-};
-
 #[cfg(all(test, feature = "ReactorBestEffort"))]
 mod Test {
 	use ::Hosted::Execution::BestEffort::Outcome::Outcome;
@@ -103,3 +93,13 @@ mod Test {
 		assert!(Detail.contains("kind=degraded"));
 	}
 }
+
+use serde_json::json;
+
+use crate::{
+	Environment::{
+		ConfigurationProvider::Runtime::Change::Change,
+		MountainEnvironment::MountainEnvironment,
+	},
+	dev_log,
+};

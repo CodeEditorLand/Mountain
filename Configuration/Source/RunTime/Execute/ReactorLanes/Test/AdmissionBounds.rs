@@ -8,12 +8,6 @@
 //! - The waiting gauge counts the blocked submitter and returns to zero when it
 //!   is admitted or cancelled.
 
-use std::{sync::Arc, time::Duration};
-
-use tokio::sync::Semaphore;
-
-use super::super::{Handle::Handle, Lane::ReactorLanesLaneEnum as Lane};
-
 #[tokio::test]
 async fn AdmissionIsBoundedPerLaneAndIndependentAcrossLanes() {
 	let Lanes = Handle::New([1, 1, 1]);
@@ -145,3 +139,9 @@ async fn CancelledWaiterReleasesItsGaugeAndSpawnsNothing() {
 
 	assert_eq!(Lanes.Metrics().Tracked, 0);
 }
+
+use std::{sync::Arc, time::Duration};
+
+use tokio::sync::Semaphore;
+
+use super::super::{Handle::Handle, Lane::ReactorLanesLaneEnum as Lane};

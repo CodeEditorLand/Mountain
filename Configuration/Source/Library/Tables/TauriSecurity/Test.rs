@@ -6,16 +6,6 @@
 //!   rely on, that lookups are exact and case-sensitive, and that the
 //!   generated-vs-live comparison reports missing, extra and CSP drift.
 
-use super::{
-	ALLOWED_COMMANDS,
-	CSP,
-	Csp_Directive,
-	Is_Allowed_Command,
-	Is_Granted_Permission,
-	PERMISSIONS,
-	Verify,
-};
-
 /// Every generated command is found by the binary search, and unknown or
 /// differently-cased names are rejected.
 #[test]
@@ -177,3 +167,13 @@ fn DriftSummaryIsBounded() {
 
 	assert!(Summary.contains("script-src: differs"));
 }
+
+use super::{
+	ALLOWED_COMMANDS,
+	CSP,
+	Csp_Directive,
+	Is_Allowed_Command,
+	Is_Granted_Permission,
+	PERMISSIONS,
+	Verify,
+};

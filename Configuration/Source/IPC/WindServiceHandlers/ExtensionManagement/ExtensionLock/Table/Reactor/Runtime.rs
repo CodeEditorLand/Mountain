@@ -24,17 +24,6 @@
 //!   idempotent per `(extension, request)`, and dead waiters are skipped by
 //!   `LockReactor::GrantNext`, so delayed cleanup cannot grant two holders.
 
-use std::sync::OnceLock;
-
-use ::Reactor::Actor::ReactorHandle::ReactorHandle;
-use ::Reactor::Actor::Spawn::spawn;
-use tokio::sync::oneshot;
-
-use super::{
-	Command::Command as LockCommand,
-	Router::{RouterCapacity, RouterCommand, RouterReactor},
-};
-
 /// Process-wide lazy router handle.
 static Router: OnceLock<ReactorHandle<RouterCommand>> = OnceLock::new();
 
@@ -142,3 +131,14 @@ pub(crate) fn ReleaseWindowSync(Window: &str) {
 		);
 	}
 }
+
+use std::sync::OnceLock;
+
+use ::Reactor::Actor::ReactorHandle::ReactorHandle;
+use ::Reactor::Actor::Spawn::spawn;
+use tokio::sync::oneshot;
+
+use super::{
+	Command::Command as LockCommand,
+	Router::{RouterCapacity, RouterCommand, RouterReactor},
+};

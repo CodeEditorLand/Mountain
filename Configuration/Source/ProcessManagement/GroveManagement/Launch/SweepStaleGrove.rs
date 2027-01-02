@@ -1,7 +1,5 @@
 //! # LibraryMountain::ProcessManagement::GroveManagement::Launch::SweepStaleGrove: sweep stale Grove processes
 
-use std::path::Path;
-
 /// Sweeps stale Grove processes holding the gRPC port through the shared Sidecar helper.
 pub fn Fn(Port: u16, BinaryPath: &Path, _ScriptPath: &Path) {
 	let Fragments = [BinaryPath.to_string_lossy().into_owned()];
@@ -13,3 +11,5 @@ pub fn Fn(Port: u16, BinaryPath: &Path, _ScriptPath: &Path) {
 		&Fragments,
 	);
 }
+
+use std::path::Path;

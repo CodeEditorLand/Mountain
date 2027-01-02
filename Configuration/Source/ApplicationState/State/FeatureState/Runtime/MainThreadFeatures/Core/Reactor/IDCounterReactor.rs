@@ -1,13 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::MainThreadFeatures::Core::Reactor::IDCounterReactor: IDCounterReactor
 
-use std::sync::Arc;
-
-use ::Reactor::Actor::Outbox::Outbox;
-use ::Reactor::Actor::Reactor::Reactor;
-use ::Reactor::Latest::Latest;
-
-use super::IDCounterCommand::Command;
-
 /// Typed reactor that solely owns one monotonic `u64` counter.
 ///
 /// The counter starts at the value supplied at spawn time. Every `Next`
@@ -58,3 +50,11 @@ impl Reactor for IDCounterReactor {
 		}
 	}
 }
+
+use std::sync::Arc;
+
+use ::Reactor::Actor::Outbox::Outbox;
+use ::Reactor::Actor::Reactor::Reactor;
+use ::Reactor::Latest::Latest;
+
+use super::IDCounterCommand::Command;

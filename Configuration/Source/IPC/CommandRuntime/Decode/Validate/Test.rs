@@ -34,25 +34,6 @@
 //!   `Decode::Test` repeats the manual decode assertions in both feature
 //!   configurations.
 
-use serde_json::{Value, json};
-
-use crate::IPC::{
-	CommandDescriptor::{
-		All::Domain as All,
-		ArgKind,
-		ArgSource,
-		ArgSpec,
-		CommandDescriptor,
-	},
-	CommandRuntime::Command,
-	ReactorCodecs::DescriptorCodec,
-	WindServiceHandlers::Shared::Utilities::{
-		Path::PathExtraction::Fn::Fn as ExtractPath,
-		Wire::BufferBytes::Fn as BufferBytes,
-	},
-};
-use super::{super::Fn::Fn as Decode_Fn, Codec_For, Fn as Validate_Fn};
-
 /// A valid JSON value for one declared argument kind.
 fn Valid_Value(Kind: ArgKind::ArgumentKind) -> Value {
 	match Kind {
@@ -1604,4 +1585,22 @@ fn Domain_Shape_Mapping_Is_Exposed_By_The_Central_Table() {
 	);
 }
 
+use serde_json::{Value, json};
+
+use crate::IPC::{
+	CommandDescriptor::{
+		All::Domain as All,
+		ArgKind,
+		ArgSource,
+		ArgSpec,
+		CommandDescriptor,
+	},
+	CommandRuntime::Command,
+	ReactorCodecs::DescriptorCodec,
+	WindServiceHandlers::Shared::Utilities::{
+		Path::PathExtraction::Fn::Fn as ExtractPath,
+		Wire::BufferBytes::Fn as BufferBytes,
+	},
+};
+use super::{super::Fn::Fn as Decode_Fn, Codec_For, Fn as Validate_Fn};
 use crate::IPC::CommandRuntime::Slice;

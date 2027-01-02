@@ -43,6 +43,7 @@ Identity = { workspace = true }
 Lower = { workspace = true }
 Reactor = { workspace = true, optional = true }
 Runtime = { workspace = true }
+Spatial = { workspace = true }
 Store = { workspace = true }
 
 # --- External crates ---

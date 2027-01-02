@@ -1,7 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Editor::NavigationHistory::Reactor::Command: Command
 
-use tokio::sync::oneshot;
-
 /// Typed commands accepted by the navigation-history reactor.
 pub enum Command {
 	/// Truncates the forward tail at `Index + 1`, appends the URI and makes it
@@ -36,3 +34,5 @@ pub enum Command {
 		reply: oneshot::Sender<()>,
 	},
 }
+
+use tokio::sync::oneshot;

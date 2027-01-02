@@ -26,31 +26,6 @@
 //! - One process-wide handle exists per process; tests use `With_Emitter` to
 //!   build isolated handles instead of `Global`.
 
-use std::sync::{Arc, OnceLock};
-
-use ::Reactor::Actor::ReactorHandle::ReactorHandle;
-use ::Reactor::Actor::Spawn::spawn;
-use ::Reactor::Latest::Latest;
-use once_cell::sync::OnceCell as SharedOnceCell;
-use serde_json::Value;
-use tauri::AppHandle;
-use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
-
-use super::{
-	Actor::NotificationProgressActor,
-	Command::Command,
-	Config::Configuration,
-	Event::Event,
-	Outcome::{
-		BeginOutcome,
-		CancelOutcome,
-		EndOutcome,
-		ShutdownOutcome,
-		UpdateOutcome,
-	},
-	Status::Status,
-};
-
 /// Renderer emitter used by the actor sink.
 pub type Emitter = Arc<dyn Fn(&str, Value) + Send + Sync>;
 
@@ -274,4 +249,28 @@ impl Handle {
 	}
 }
 
+use std::sync::{Arc, OnceLock};
+
+use ::Reactor::Actor::ReactorHandle::ReactorHandle;
+use ::Reactor::Actor::Spawn::spawn;
+use ::Reactor::Latest::Latest;
+use once_cell::sync::OnceCell as SharedOnceCell;
+use serde_json::Value;
+use tauri::AppHandle;
+use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
+
+use super::{
+	Actor::NotificationProgressActor,
+	Command::Command,
+	Config::Configuration,
+	Event::Event,
+	Outcome::{
+		BeginOutcome,
+		CancelOutcome,
+		EndOutcome,
+		ShutdownOutcome,
+		UpdateOutcome,
+	},
+	Status::Status,
+};
 use crate::dev_log;

@@ -15,8 +15,6 @@
 //! - Source positions are declared metadata; no runtime lookup is performed
 //!   here.
 
-use Reactor::Codec::Shape::Shape;
-
 /// Where a descriptor argument is read from the positional IPC argument list.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum DescriptorArgumentSource {
@@ -86,3 +84,5 @@ pub struct DescriptorArgument {
 	/// Where the argument value is read from.
 	pub source: DescriptorArgumentSource,
 }
+
+use Reactor::Codec::Shape::Shape;

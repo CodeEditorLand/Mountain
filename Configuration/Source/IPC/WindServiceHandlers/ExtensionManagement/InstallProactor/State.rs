@@ -55,39 +55,6 @@
 //! - The snapshot published by `Publish` is a point-in-time copy; the ledger
 //!   and counters are the cumulative evidence.
 
-use std::{
-	collections::VecDeque,
-	sync::{Arc, Mutex, OnceLock},
-};
-
-use Reactor::Actor::Outbox::Outbox;
-use Reactor::Actor::Proactor::Proactor;
-use Reactor::Latest::Latest;
-use Reactor::Operation::Completion::Completion;
-use Reactor::Operation::Operations::Operations;
-use Reactor::Operation::Outcome::Outcome as OperationOutcome;
-use Reactor::Operation::SubmitError::SubmitError;
-use Reactor::RequestSlab::RequestKey;
-use Reactor::Ring::Ring;
-use tokio::sync::{broadcast, oneshot};
-
-use super::{
-	Config::Configuration,
-	Event::{
-		CompletionEvent,
-		FlightView,
-		LastSettlement,
-		LedgerEntry,
-		Snapshot,
-	},
-	Key::FlightKey,
-	Metrics::Metrics,
-	Outcome::{Failure, InstallGap, Outcome, OutcomeLabel, Stage},
-	Plan::InstallPlan,
-	Policy::Policy,
-	Work::{Prepare_Handler, Reply, Work},
-};
-
 /// State shared by the `Runtime` handle and the `InstallProactor` actor.
 pub(crate) struct Shared_State {
 	/// Sanitized bounds and deadlines fixed at construction.
@@ -1023,4 +990,36 @@ impl Proactor for InstallProactor {
 	}
 }
 
+use std::{
+	collections::VecDeque,
+	sync::{Arc, Mutex, OnceLock},
+};
+
+use Reactor::Actor::Outbox::Outbox;
+use Reactor::Actor::Proactor::Proactor;
+use Reactor::Latest::Latest;
+use Reactor::Operation::Completion::Completion;
+use Reactor::Operation::Operations::Operations;
+use Reactor::Operation::Outcome::Outcome as OperationOutcome;
+use Reactor::Operation::SubmitError::SubmitError;
+use Reactor::RequestSlab::RequestKey;
+use Reactor::Ring::Ring;
+use tokio::sync::{broadcast, oneshot};
 use bbtree::unsync::BBTreeMap;
+
+use super::{
+	Config::Configuration,
+	Event::{
+		CompletionEvent,
+		FlightView,
+		LastSettlement,
+		LedgerEntry,
+		Snapshot,
+	},
+	Key::FlightKey,
+	Metrics::Metrics,
+	Outcome::{Failure, InstallGap, Outcome, OutcomeLabel, Stage},
+	Plan::InstallPlan,
+	Policy::Policy,
+	Work::{Prepare_Handler, Reply, Work},
+};

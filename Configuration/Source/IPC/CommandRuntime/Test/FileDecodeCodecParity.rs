@@ -23,23 +23,6 @@
 //!
 //! - Only the decode boundary is exercised; no filesystem handler runs.
 
-use serde_json::{Value, json};
-
-use crate::IPC::{
-	CommandDescriptor::{
-		All::File as All,
-		ArgKind,
-		ArgSource,
-		ArgSpec,
-		CommandDescriptor,
-	},
-	CommandRuntime::{Command, Decode},
-	WindServiceHandlers::Shared::Utilities::{
-		Path::PathExtraction::Fn::Fn as ExtractPath,
-		Wire::BufferBytes::Fn as BufferBytes,
-	},
-};
-
 /// A valid JSON value for one declared argument kind.
 fn Valid_Value(Kind: ArgKind::ArgumentKind) -> Value {
 	match Kind {
@@ -498,4 +481,20 @@ fn Dispatch_Invalid_Args_Preserve_Errors_Without_Running_Handlers() {
 	});
 }
 
+use serde_json::{Value, json};
+
+use crate::IPC::{
+	CommandDescriptor::{
+		All::File as All,
+		ArgKind,
+		ArgSource,
+		ArgSpec,
+		CommandDescriptor,
+	},
+	CommandRuntime::{Command, Decode},
+	WindServiceHandlers::Shared::Utilities::{
+		Path::PathExtraction::Fn::Fn as ExtractPath,
+		Wire::BufferBytes::Fn as BufferBytes,
+	},
+};
 use crate::IPC::CommandRuntime::Slice;

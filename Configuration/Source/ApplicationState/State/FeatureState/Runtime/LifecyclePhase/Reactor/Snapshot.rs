@@ -1,10 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Runtime::LifecyclePhase::Reactor::Snapshot: Snapshot
 
-use crate::{
-	ApplicationState::State::FeatureState::Runtime::LifecyclePhase::Phase::LifecyclePhasePhaseType as Phase,
-	Lifecycle::Starting,
-};
-
 /// Immutable snapshot of the lifecycle aggregate.
 ///
 /// The actor replaces the whole snapshot on every forward transition; readers
@@ -24,3 +19,8 @@ impl Default for Snapshot {
 	/// A snapshot at the initial `Starting` phase.
 	fn default() -> Self { Self::new(Starting) }
 }
+
+use crate::{
+	ApplicationState::State::FeatureState::Runtime::LifecyclePhase::Phase::LifecyclePhasePhaseType as Phase,
+	Lifecycle::Starting,
+};

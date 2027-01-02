@@ -13,12 +13,6 @@
 //! - `Configuration::from_env` is not exercised because it reads process-global
 //!   environment state that parallel tests could observe.
 
-use std::time::Duration;
-
-use ::Hosted::Execution::BestEffort::RetryPolicy::RetryPolicy;
-
-use super::super::Configuration;
-
 #[test]
 fn Config_Defaults_And_Clamps_Capacities() {
 	let default = Configuration::default();
@@ -56,3 +50,9 @@ fn Config_Defaults_And_Clamps_Capacities() {
 
 	assert_eq!(normal.policy.max_attempts(), 3);
 }
+
+use std::time::Duration;
+
+use ::Hosted::Execution::BestEffort::RetryPolicy::RetryPolicy;
+
+use super::super::Configuration;

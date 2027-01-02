@@ -40,12 +40,6 @@
 //!   file or its parent directory, and a failed replace after removing the
 //!   target can leave the destination absent until the next run.
 
-use std::{
-	io,
-	path::{Component, Path, PathBuf},
-	sync::atomic::{AtomicU64, Ordering},
-};
-
 /// Relative directory (under `Base`) the embedded frontend is materialized
 /// to.
 pub const Target_Relative: &str = "Target/frontend";
@@ -588,3 +582,9 @@ mod Tests {
 		let _ = std::fs::remove_dir_all(&Root);
 	}
 }
+
+use std::{
+	io,
+	path::{Component, Path, PathBuf},
+	sync::atomic::{AtomicU64, Ordering},
+};

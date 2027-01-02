@@ -28,21 +28,6 @@
 //!   proactor on the dedicated shared Tokio runtime; the gate is read by the
 //!   callers before they build work.
 
-use std::sync::Arc;
-
-use serde_json::Value;
-
-use super::{
-	Key::{FlightKey, Kind, Options_Fingerprint},
-	Outcome::{Failure, Stage},
-	Runtime::Runtime,
-	Work::{Box_Future, Prepare_Handler, Reply, Work},
-};
-use crate::ExtensionManagement::Gallery::{
-	API::Download::Download_With_Options,
-	Options::Query_Options,
-};
-
 /// Whether the runtime activation gate `LAND_EXTENSION_INSTALL_PROACTOR` is
 /// enabled.
 pub fn Enabled() -> bool { Runtime::Enabled() }
@@ -134,3 +119,18 @@ pub async fn Download(
 ) -> Result<Value, String> {
 	Execute(Download_Work(identifier, version, target_platform, options)).await
 }
+
+use std::sync::Arc;
+
+use serde_json::Value;
+
+use super::{
+	Key::{FlightKey, Kind, Options_Fingerprint},
+	Outcome::{Failure, Stage},
+	Runtime::Runtime,
+	Work::{Box_Future, Prepare_Handler, Reply, Work},
+};
+use crate::ExtensionManagement::Gallery::{
+	API::Download::Download_With_Options,
+	Options::Query_Options,
+};

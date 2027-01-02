@@ -15,21 +15,6 @@
 //!   needs a real subprocess and is verified by the gated build and live run
 //!   described in the report.
 
-use super::{
-	Handle::Handle,
-	Limits::Limits,
-	Outcome::{
-		BeginOutcome,
-		CancelTokenOutcome,
-		CompleteOutcome,
-		ShutdownOutcome,
-		StartedOutcome,
-		TerminalOutcome,
-		WorkerOutcome,
-	},
-	Status::EntryState,
-};
-
 /// One slot and one queue position: deterministic queue-bound tests.
 fn Tiny() -> Limits {
 	Limits {
@@ -706,3 +691,18 @@ async fn Snapshot_Orders_By_Arrival_And_Ledger_Is_Bounded() {
 
 	assert_eq!(Handle.Read(|Status| Status.Metrics.Shutdowns), 1);
 }
+
+use super::{
+	Handle::Handle,
+	Limits::Limits,
+	Outcome::{
+		BeginOutcome,
+		CancelTokenOutcome,
+		CompleteOutcome,
+		ShutdownOutcome,
+		StartedOutcome,
+		TerminalOutcome,
+		WorkerOutcome,
+	},
+	Status::EntryState,
+};

@@ -24,17 +24,6 @@
 //!   GetWorkspaceScope}`; `VSCode::WorkspaceGaps` is kept as an excluded
 //!   diagnostics suite whose entries re-emit these real checks' verdicts.
 
-use Reactor::Conformance::Check::Check;
-use Reactor::Conformance::Suite::Suite;
-use serde_json::json;
-use url::Url;
-
-use crate::{
-	ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO,
-	Environment::Workspace::ConfigurationProvider::Loading::Paths::FolderContainingResource,
-};
-use super::Check::Fn as Verify;
-
 /// Builds one workspace-folder DTO rooted at `file:///src/<Name>`.
 fn Folder(Name: &str, Index: usize) -> WorkSpaceFolderStateDTO {
 	WorkSpaceFolderStateDTO::New(
@@ -311,3 +300,14 @@ pub fn Fn() -> Suite {
 
 	Suite::new("VSCode::Workspace", Family, Checks)
 }
+
+use Reactor::Conformance::Check::Check;
+use Reactor::Conformance::Suite::Suite;
+use serde_json::json;
+use url::Url;
+
+use crate::{
+	ApplicationState::DTO::Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO,
+	Environment::Workspace::ConfigurationProvider::Loading::Paths::FolderContainingResource,
+};
+use super::Check::Fn as Verify;

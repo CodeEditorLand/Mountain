@@ -1,12 +1,5 @@
 //! # LibraryMountain::Environment::Language::ReactorProviders::Proactor::Invocation: one provider invocation request and invoker
 
-use std::{future::Future, pin::Pin, sync::Arc};
-
-use Common::LanguageFeature::DTO::ProviderType;
-use serde_json::Value;
-
-use super::Outcome::ProviderError;
-
 /// Surface targeted by one operation in the shared provider proactor.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Target {
@@ -78,3 +71,10 @@ pub type Invoker =
 /// `SendRequest` path for the protocol wire).
 pub type ProtocolInvoker =
 	Arc<dyn Fn(ProtocolInvocation) -> InvokerFuture + Send + Sync + 'static>;
+
+use std::{future::Future, pin::Pin, sync::Arc};
+
+use Common::LanguageFeature::DTO::ProviderType;
+use serde_json::Value;
+
+use super::Outcome::ProviderError;

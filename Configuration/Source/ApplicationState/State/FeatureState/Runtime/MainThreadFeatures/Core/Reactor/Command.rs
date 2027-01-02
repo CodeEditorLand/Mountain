@@ -5,9 +5,6 @@
 //! surface and carries a one-shot reply completed after the new snapshot is
 //! published.
 
-use serde_json::Value;
-use tokio::sync::oneshot;
-
 /// Closure applied to one stored JSON value by `Command::Update`.
 pub type Change = Box<dyn FnOnce(&mut Value) + Send>;
 
@@ -148,3 +145,6 @@ pub enum Command {
 		reply: oneshot::Sender<()>,
 	},
 }
+
+use serde_json::Value;
+use tokio::sync::oneshot;

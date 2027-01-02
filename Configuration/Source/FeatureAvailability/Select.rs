@@ -25,8 +25,6 @@
 //! - Selection is a snapshot: environment changes after first access do not
 //!   re-select.
 
-use crate::Generated_FeatureCore::{ProfileSnapshot, Runtime};
-
 /// Typed body of one profile selection row.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct SelectionFields {
@@ -82,3 +80,5 @@ pub fn Fn() -> Selection {
 		},
 	}
 }
+
+use crate::Generated_FeatureCore::{ProfileSnapshot, Runtime};

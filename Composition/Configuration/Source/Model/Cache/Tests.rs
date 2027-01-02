@@ -1,13 +1,5 @@
 // # MountainComposition::Model::Cache::Tests: a unique scratch directory removed on drop
 
-use std::{
-	path::PathBuf,
-	sync::atomic::{AtomicU64, AtomicUsize, Ordering},
-	time::Duration,
-};
-
-use super::*;
-
 /// A unique scratch directory removed on drop.
 struct Temp {
 	Root: PathBuf,
@@ -910,3 +902,11 @@ fn Concurrent_Runs_Keep_Records_And_Blobs_Valid() {
 
 	assert!(!Context.Dir.join(Hosted::Cache::Manager::Lock_File).exists());
 }
+
+use std::{
+	path::PathBuf,
+	sync::atomic::{AtomicU64, AtomicUsize, Ordering},
+	time::Duration,
+};
+
+use super::*;

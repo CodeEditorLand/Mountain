@@ -1,13 +1,5 @@
 //! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Reactor::Test::UIUpdateQueueSubscription: test_ui_update_queue_subscription
 
-use crate::IPC::WindAdvancedSync::UI::{
-	RealTimeUpdate::UIRealTimeUpdate as RealTimeUpdate,
-	WindAdvancedSync::Reactor::{
-		RealtimeUpdates::Handle::Handle as RealtimeUpdatesHandle,
-		UIState::Handle::Handle as UIStateHandle,
-	},
-};
-
 #[test]
 fn test_ui_update_queue_subscription() {
 	let Runtime = tokio::runtime::Builder::new_current_thread()
@@ -188,3 +180,11 @@ fn test_ui_update_queue_subscription() {
 		assert!(Updates.TakePendingUpdates().await.is_empty());
 	});
 }
+
+use crate::IPC::WindAdvancedSync::UI::{
+	RealTimeUpdate::UIRealTimeUpdate as RealTimeUpdate,
+	WindAdvancedSync::Reactor::{
+		RealtimeUpdates::Handle::Handle as RealtimeUpdatesHandle,
+		UIState::Handle::Handle as UIStateHandle,
+	},
+};

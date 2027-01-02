@@ -31,14 +31,6 @@
 //!   payload map and never blocks a legacy write on a refusal, so behavior is
 //!   preserved while duplicate attempts and ownership violations are visible.
 
-use Hosted::Object::{
-	Dom::Audit as Dom_Audit,
-	Entry::Counters,
-	Owner::Owner,
-	Registry::Registry,
-	Rejection::Rejection,
-};
-
 /// The one process-wide per-object ownership ledger.
 pub static Objects: Registry = Registry::New();
 
@@ -233,3 +225,11 @@ pub fn Dispose_Command(Command: &str) {
 		);
 	}
 }
+
+use Hosted::Object::{
+	Dom::Audit as Dom_Audit,
+	Entry::Counters,
+	Owner::Owner,
+	Registry::Registry,
+	Rejection::Rejection,
+};

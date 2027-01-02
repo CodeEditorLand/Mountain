@@ -24,21 +24,6 @@
 //!   dispatch (`call`/`alert`/`eval`/snapshots) is covered by the REPL smoke
 //!   tests against a running debug build.
 
-use serde_json::{Value, json};
-
-use super::{
-	Alerts,
-	Answer,
-	Callbacks,
-	Config,
-	Forms,
-	HTTP,
-	Outcome,
-	Reply,
-	Request,
-	ResultCommand,
-};
-
 /// Parses the compact JSON payload of an `ok ` or `err ` reply.
 fn Payload(Line: &str) -> Value {
 	serde_json::from_str(
@@ -1080,3 +1065,18 @@ fn Effect_Ledger_Form_Reports_The_Ledger_Snapshot() {
 
 	assert!(Alias.starts_with("ok "), "effect-ledger form: {Alias}");
 }
+
+use serde_json::{Value, json};
+
+use super::{
+	Alerts,
+	Answer,
+	Callbacks,
+	Config,
+	Forms,
+	HTTP,
+	Outcome,
+	Reply,
+	Request,
+	ResultCommand,
+};

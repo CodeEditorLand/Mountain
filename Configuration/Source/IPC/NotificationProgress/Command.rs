@@ -14,16 +14,6 @@
 //! - Write commands carry a `oneshot::Sender` reply; the actor never skips the
 //!   state transition when the receiver is gone.
 
-use tokio::sync::oneshot;
-
-use super::Outcome::{
-	BeginOutcome,
-	CancelOutcome,
-	EndOutcome,
-	ShutdownOutcome,
-	UpdateOutcome,
-};
-
 /// Typed commands accepted by `NotificationProgressActor`.
 pub enum Command {
 	/// Start one notification progress item.
@@ -66,3 +56,13 @@ pub enum Command {
 	/// Clear all active state and close the actor to writes.
 	Shutdown { Reply: oneshot::Sender<ShutdownOutcome> },
 }
+
+use tokio::sync::oneshot;
+
+use super::Outcome::{
+	BeginOutcome,
+	CancelOutcome,
+	EndOutcome,
+	ShutdownOutcome,
+	UpdateOutcome,
+};

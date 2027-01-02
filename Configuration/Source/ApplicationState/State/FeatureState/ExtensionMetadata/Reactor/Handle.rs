@@ -1,20 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::ExtensionMetadata::Reactor::Handle: Handle
 
-use std::{ops::ControlFlow, sync::Arc};
-
-use ::Reactor::Actor::ReactorHandle::ReactorHandle;
-use ::Reactor::Actor::Spawn::spawn;
-use ::Reactor::Latest::Latest;
-use bbtree::BBTreeMap;
-use serde_json::{Map, Value};
-use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
-
-use super::{
-	Command::Command,
-	ExtensionMetadataReactor::ExtensionMetadataReactor,
-	Snapshot::ReactorSnapshotTypeType as SnapshotMap,
-};
-
 /// Bounded capacity of the extension metadata actor's command mailbox.
 pub(super) const CommandCapacity: usize = 64;
 
@@ -244,4 +229,18 @@ impl Handle {
 	}
 }
 
+use std::{ops::ControlFlow, sync::Arc};
+
+use ::Reactor::Actor::ReactorHandle::ReactorHandle;
+use ::Reactor::Actor::Spawn::spawn;
+use ::Reactor::Latest::Latest;
+use bbtree::BBTreeMap;
+use serde_json::{Map, Value};
+use tokio::sync::{Mutex as AsyncMutex, OnceCell, oneshot};
+
+use super::{
+	Command::Command,
+	ExtensionMetadataReactor::ExtensionMetadataReactor,
+	Snapshot::ReactorSnapshotTypeType as SnapshotMap,
+};
 use crate::dev_log;

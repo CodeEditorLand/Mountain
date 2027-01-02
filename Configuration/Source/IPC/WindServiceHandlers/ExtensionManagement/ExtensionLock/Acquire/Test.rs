@@ -111,11 +111,11 @@ fn Run<F: std::future::Future>(Future: F) -> F::Output {
 	Shared.block_on(Future)
 }
 
+#[cfg(feature = "ReactorExtensionLock")]
+mod Reactor;
+
 use std::sync::OnceLock;
 
 use serde_json::json;
 
 use super::{super::Release, Dispatch::Fn::Fn};
-
-#[cfg(feature = "ReactorExtensionLock")]
-mod Reactor;

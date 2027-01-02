@@ -1,9 +1,5 @@
 //! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Reactor::UIState::Command: Command
 
-use tokio::sync::oneshot;
-
-use crate::IPC::WindAdvancedSync::UI::UIStateSynchronization::UIUIStateSynchronization as UIStateSynchronization;
-
 /// Typed commands accepted by the UI-state reactor.
 pub enum Command {
 	/// Replaces the actor-owned UI state with `state` and publishes a new
@@ -16,3 +12,7 @@ pub enum Command {
 		reply: oneshot::Sender<()>,
 	},
 }
+
+use tokio::sync::oneshot;
+
+use crate::IPC::WindAdvancedSync::UI::UIStateSynchronization::UIUIStateSynchronization as UIStateSynchronization;

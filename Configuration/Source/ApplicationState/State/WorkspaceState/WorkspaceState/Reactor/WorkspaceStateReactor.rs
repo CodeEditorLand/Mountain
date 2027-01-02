@@ -1,20 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::WorkspaceState::WorkspaceState::Reactor::WorkspaceStateReactor: WorkspaceStateReactor
 
-use std::sync::Arc;
-
-use ::Reactor::Actor::Outbox::Outbox;
-use ::Reactor::Actor::Reactor::Reactor;
-use ::Reactor::Latest::Latest;
-
-use super::{Command::Command, Snapshot::ReactorSnapshotRowType as Snapshot};
-use crate::ApplicationState::{
-	DTO::{
-		Surface::WindowStateDTO::SurfaceWindowStateDTORowType as WindowStateDTO,
-		Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO,
-	},
-	State::WorkspaceState::WorkspaceState::WindowFocusTransition::WorkspaceStateWindowFocusTransition as WindowFocusTransition,
-};
-
 /// Typed reactor that solely owns the workspace aggregate.
 ///
 /// The aggregate starts as the snapshot handed over at spawn time. Afterwards
@@ -169,4 +154,18 @@ impl Reactor for WorkspaceStateReactor {
 	}
 }
 
+use std::sync::Arc;
+
+use ::Reactor::Actor::Outbox::Outbox;
+use ::Reactor::Actor::Reactor::Reactor;
+use ::Reactor::Latest::Latest;
 use bbtree::unsync::BBTreeSet;
+
+use super::{Command::Command, Snapshot::ReactorSnapshotRowType as Snapshot};
+use crate::ApplicationState::{
+	DTO::{
+		Surface::WindowStateDTO::SurfaceWindowStateDTORowType as WindowStateDTO,
+		Workspace::WorkSpaceFolderStateDTO::WorkspaceWorkSpaceFolderStateDTORowType as WorkSpaceFolderStateDTO,
+	},
+	State::WorkspaceState::WorkspaceState::WindowFocusTransition::WorkspaceStateWindowFocusTransition as WindowFocusTransition,
+};

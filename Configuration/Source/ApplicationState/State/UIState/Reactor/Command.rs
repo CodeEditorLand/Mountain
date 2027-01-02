@@ -1,9 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::UIState::Reactor::Command: Command
 
-use serde_json::Value;
-use tokio::sync::oneshot;
-use Common::Error::Common as Error_Common;
-
 /// Typed commands accepted by the UIState pending-request reactor.
 pub enum Command {
 	/// Stores `sender` under `id`, replacing and dropping any previous sender.
@@ -35,3 +31,7 @@ pub enum Command {
 		reply: oneshot::Sender<()>,
 	},
 }
+
+use serde_json::Value;
+use tokio::sync::oneshot;
+use Common::Error::Common as Error_Common;

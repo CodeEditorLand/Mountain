@@ -33,8 +33,6 @@
 //!   shared cumulative totals are only checked with monotonic bounds because
 //!   several suites may run concurrently in one process.
 
-use Reactor::Conformance::Suite::Suite;
-
 /// Builds the `RPC` behavioural suite.
 pub fn Fn() -> Suite {
 	#[cfg(feature = "ReactorRPC")]
@@ -1892,3 +1890,5 @@ mod Active {
 		)
 	}
 }
+
+use Reactor::Conformance::Suite::Suite;

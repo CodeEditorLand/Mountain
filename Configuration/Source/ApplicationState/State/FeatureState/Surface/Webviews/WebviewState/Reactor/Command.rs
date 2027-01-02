@@ -1,15 +1,5 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::Surface::Webviews::WebviewState::Reactor::Command: Command
 
-use tokio::sync::oneshot;
-
-use crate::ApplicationState::{
-	DTO::Surface::WebviewStateDTO::SurfaceWebviewStateDTO as WebviewStateDTO,
-	State::FeatureState::Surface::Webviews::{
-		WebviewProviderRegistration::WebviewsWebviewProviderRegistration as WebviewProviderRegistration,
-		WebviewRuntime::WebviewsWebviewRuntime as WebviewRuntime,
-	},
-};
-
 /// Typed commands accepted by the webviews reactor.
 pub enum Command {
 	/// Inserts or replaces an active webview and publishes a new snapshot.
@@ -175,3 +165,13 @@ pub enum Command {
 		reply: oneshot::Sender<bool>,
 	},
 }
+
+use tokio::sync::oneshot;
+
+use crate::ApplicationState::{
+	DTO::Surface::WebviewStateDTO::SurfaceWebviewStateDTO as WebviewStateDTO,
+	State::FeatureState::Surface::Webviews::{
+		WebviewProviderRegistration::WebviewsWebviewProviderRegistration as WebviewProviderRegistration,
+		WebviewRuntime::WebviewsWebviewRuntime as WebviewRuntime,
+	},
+};

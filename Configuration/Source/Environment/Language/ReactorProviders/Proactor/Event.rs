@@ -1,10 +1,5 @@
 //! # LibraryMountain::Environment::Language::ReactorProviders::Proactor::Event: one routed completion
 
-use Common::LanguageFeature::DTO::ProviderType;
-use Reactor::RequestSlab::RequestKey;
-
-use super::Outcome::Outcome;
-
 /// One provider operation completion observed at the proactor sink or the
 /// completion broadcast channel.
 #[derive(Clone, Debug, PartialEq)]
@@ -29,3 +24,8 @@ pub struct CompletionEvent {
 	/// Structured outcome of the operation or gap.
 	pub outcome: Outcome,
 }
+
+use Common::LanguageFeature::DTO::ProviderType;
+use Reactor::RequestSlab::RequestKey;
+
+use super::Outcome::Outcome;

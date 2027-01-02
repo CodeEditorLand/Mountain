@@ -77,9 +77,6 @@ pub(super) fn Expect_Error(
 	}
 }
 
-use Reactor::Conformance::Check::Check;
-use serde_json::Value;
-
 /// Requires `Some(Err(message))` starting with `Prefix`.
 pub(super) fn Expect_Error_Prefix(
 	Outcome: &Option<Result<Value, String>>,
@@ -122,3 +119,6 @@ pub(super) fn Expect_Error_Contains(
 		},
 	}
 }
+
+use Reactor::Conformance::Check::Check;
+use serde_json::Value;

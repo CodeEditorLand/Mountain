@@ -23,8 +23,6 @@
 //!   started is non-cancellable and has no deadline, because the blocking VSIX
 //!   swap cannot be pre-empted safely.
 
-use std::time::Duration;
-
 /// Bounds, deadlines and retry policy for one extension install/download
 /// proactor runtime.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -198,3 +196,5 @@ fn Env_Positive(name: &str) -> Option<usize> {
 		.and_then(|value| value.trim().parse::<usize>().ok())
 		.filter(|value| *value > 0)
 }
+
+use std::time::Duration;
