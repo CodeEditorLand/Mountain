@@ -32,4 +32,4 @@ fn rates_follow_the_injected_clock() {
 
 use std::sync::Arc;
 
-use Hosted::Time::Manual_Clock;
+use Hosted::Time::Manual_Clock::Manual_Clock;

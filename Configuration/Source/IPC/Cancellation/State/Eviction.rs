@@ -595,7 +595,7 @@ mod Test {
 	};
 
 	use bbtree::BBTreeMap;
-	use Hosted::Time::Cancellation;
+	use Hosted::Time::Scope::Scope as Cancellation;
 
 	use super::{
 		super::{InFlight, InflightLimit, Registry, Target},

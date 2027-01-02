@@ -67,7 +67,7 @@ fn Run_PowerShell(Script: &str, Directory: &Path) -> Result<(), String> {
 				"LAND_BIN",
 				Directory.to_string_lossy().to_string(),
 			)]),
-		&Hosted::Process::Cancellation::New(),
+		&Hosted::Time::Scope::Scope::New(),
 	)
 	.map_err(|Error| {
 		format!("installShellCommand: powershell failed: {Error}")

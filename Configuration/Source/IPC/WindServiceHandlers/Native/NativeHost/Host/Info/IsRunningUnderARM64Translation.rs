@@ -34,7 +34,7 @@ pub async fn Fn() -> Result<Value, String> {
 				Hosted::Process::Run::Block(
 					&Hosted::Process::Specification::Specification::New("sysctl")
 						.With_Arguments(["-n", "sysctl.proc_translated"]),
-					&Hosted::Process::Cancellation::New(),
+					&Hosted::Time::Scope::Scope::New(),
 				)
 				.ok()
 				.map(|O| O.Stdout.Text().trim() == "1")

@@ -21,5 +21,5 @@ pub struct Snapshot {
 }
 
 use tokio::task::AbortHandle;
-use Hosted::Time::Cancellation;
+use Hosted::Time::Scope::Scope as Cancellation;
 use bbtree::unsync::BBTreeMap;

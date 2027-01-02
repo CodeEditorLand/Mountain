@@ -8,7 +8,7 @@
 //! - `DocumentDiffLcs::Fn(&[String], &[String], usize, Option<Duration>, &dyn
 //!   Clock) -> Option<Vec<(usize, usize)>>`: matches line indices with a
 //!   bounded LCS table, or returns `None` when the table or deadline (measured
-//!   on the injected `Hosted::Time::Clock` uptime) would be exceeded.
+//!   on the injected `Hosted::Time::Clock::Clock` uptime) would be exceeded.
 //! - `DocumentDiffChanges::Fn(&[String], &[String], &[(usize, usize)]) ->
 //!   Vec<Value>`: turns matched line pairs into one change per hunk.
 //! - `DocumentDiffCoarse::Fn(&[String], &[String]) -> Vec<Value>`: coarse

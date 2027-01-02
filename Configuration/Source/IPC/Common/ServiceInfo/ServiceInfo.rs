@@ -5,7 +5,7 @@
 //! - `Struct::new(Name, Version) -> Self`: starts `State` at `Starting`, zero
 //!   uptime, empty dependencies, no endpoint and no heartbeat.
 //! - `With_Clock(Name, Version, Clock) -> Self`: the same descriptor over an
-//!   injected `Hosted::Time::Clock`; `StateSince`, `LastHeartbeat` and `Uptime`
+//!   injected `Hosted::Time::Clock::Clock`; `StateSince`, `LastHeartbeat` and `Uptime`
 //!   are monotonic uptime readings from that clock.
 //! - `UpdateState(NewState)`: stores `NewState` and resets `StateSince` to now.
 //! - `RecordHeartbeat()`: stamps `LastHeartbeat` with now and, while `Running`,
@@ -72,7 +72,7 @@ pub struct ServiceInfoServiceInfo {
 
 	/// Injected monotonic clock for state, heartbeat and uptime readings.
 	#[serde(skip)]
-	Clock: Arc<dyn Hosted::Time::Clock>,
+	Clock: Arc<dyn Hosted::Time::Clock::Clock>,
 }
 
 impl std::fmt::Debug for ServiceInfoServiceInfo {

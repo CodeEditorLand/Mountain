@@ -6,7 +6,7 @@ use ::Reactor::{
 	Actor::{ReactorHandle, spawn},
 	Latest,
 };
-use Hosted::Time::Cancellation;
+use Hosted::Time::Scope::Scope as Cancellation;
 use tokio::{
 	sync::{Mutex as AsyncMutex, OnceCell, oneshot},
 	task::AbortHandle,

@@ -3,8 +3,8 @@
 //! ## Contract
 //!
 //! - `Struct { CorrelationID, Token, Scope, Count, Refused }`: what the gate
-//!   decided for one invoke. `Token` is the one `Hosted::Time::Scope`
-//!   cancellation handle (`Hosted::Time::Cancellation`), not a private flag.
+//!   decided for one invoke. `Token` is the one `Hosted::Time::Scope::Scope`
+//!   cancellation handle (`Hosted::Time::Scope::Scope`), not a private flag.
 //!
 //! ## Limits
 //!
@@ -33,6 +33,6 @@ pub struct StateAdmission {
 
 use std::sync::Arc;
 
-use Hosted::Time::Cancellation;
+use Hosted::Time::Scope::Scope as Cancellation;
 
 use super::Registry;

@@ -281,7 +281,7 @@ where
 		&Hosted::Process::Specification::Specification::New(Program)
 			.With_Arguments(Arguments.iter().copied())
 			.With_Timeout(std::time::Duration::from_millis(500)),
-		&Hosted::Process::Cancellation::New(),
+		&Hosted::Time::Scope::Scope::New(),
 	)
 	.ok()?;
 

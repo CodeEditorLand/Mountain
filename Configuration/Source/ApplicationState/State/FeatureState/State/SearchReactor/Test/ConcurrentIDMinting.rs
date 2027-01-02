@@ -22,7 +22,7 @@ fn Fn() {
 				let ID = Search.NextID().await;
 
 				Search
-					.RegisterFlag(ID, Hosted::Time::Cancellation::New())
+					.RegisterFlag(ID, Hosted::Time::Scope::Scope::New())
 					.await;
 
 				ID

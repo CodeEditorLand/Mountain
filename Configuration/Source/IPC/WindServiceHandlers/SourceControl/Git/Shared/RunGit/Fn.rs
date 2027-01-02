@@ -79,7 +79,7 @@ async fn Run_Legacy(
 
 	let Output = Hosted::Process::Run::Await_Observed(
 		&Specification,
-		&Hosted::Process::Cancellation::New(),
+		&Hosted::Time::Scope::Scope::New(),
 		&|PID: u32| {
 			RegisterPID(OperationID, PID);
 

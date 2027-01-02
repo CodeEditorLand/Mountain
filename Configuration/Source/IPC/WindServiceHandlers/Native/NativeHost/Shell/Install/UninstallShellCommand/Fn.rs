@@ -108,7 +108,7 @@ pub async fn Fn(_Arguments: Vec<Value>) -> Result<Value, String> {
 								 (system attribute \"SH_TARGET\")) with \
 								 administrator privileges",
 							]),
-						&Hosted::Process::Cancellation::New(),
+						&Hosted::Time::Scope::Scope::New(),
 					)
 					.await
 					.map_err(|E| {

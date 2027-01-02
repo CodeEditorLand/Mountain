@@ -95,7 +95,7 @@ impl MountainService for MountainVinegRPCServiceMountainVinegRPCService {
 
 		let RequestIdentifier = RequestData.request_identifier;
 
-		let Clock = Hosted::Time::System_Clock::New();
+		let Clock = Hosted::Time::System_Clock::System_Clock::New();
 
 		let ReceiveInstant = Clock.Uptime();
 

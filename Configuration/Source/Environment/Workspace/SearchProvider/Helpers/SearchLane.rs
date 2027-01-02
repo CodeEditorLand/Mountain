@@ -6,7 +6,7 @@
 //!   one `tokio::sync::Semaphore` with `MAX_CONCURRENT_SEARCHES` permits.
 //! - `Acquire(<CancelFlag>)` waits for one owned permit before the walk is
 //!   spawned on the blocking pool and returns `None` when the cooperative
-//!   `Hosted::Time::Scope` cancellation handle is cancelled while waiting
+//!   `Hosted::Time::Scope::Scope` cancellation handle is cancelled while waiting
 //!   (woken directly by the scope, no poll interval). The permit is held for
 //!   the whole search (walk plus final progress flush) so at most
 //!   `MAX_CONCURRENT_SEARCHES` text searches walk and stream at once.
@@ -47,7 +47,7 @@ impl SearchLane {
 	pub(crate) async fn Acquire(
 		&self,
 
-		CancelFlag: Option<Hosted::Time::Cancellation>,
+		CancelFlag: Option<Hosted::Time::Scope::Scope>,
 	) -> Option<OwnedSemaphorePermit> {
 		let Acquire = self.Permits.clone().acquire_owned();
 

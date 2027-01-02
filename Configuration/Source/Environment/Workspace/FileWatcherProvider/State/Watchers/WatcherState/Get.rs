@@ -20,7 +20,7 @@ impl WatcherState {
 
 				let state = Arc::new(WatcherState {
 					Aliases: Arc::new(Mutex::new(BBTreeMap::new())),
-					Clock: Hosted::Time::System_Clock::New(),
+					Clock: Hosted::Time::System_Clock::System_Clock::New(),
 					DedupIndex: Arc::new(Mutex::new(BBTreeMap::new())),
 					Deferred: Arc::new(Mutex::new(BBTreeMap::new())),
 					Entries: Arc::new(Mutex::new(BBTreeMap::new())),

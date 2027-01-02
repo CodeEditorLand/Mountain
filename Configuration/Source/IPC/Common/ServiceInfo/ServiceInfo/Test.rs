@@ -27,7 +27,7 @@ fn heartbeat_and_uptime_follow_the_injected_clock() {
 
 use std::{sync::Arc, time::Duration};
 
-use Hosted::Time::Manual_Clock;
+use Hosted::Time::Manual_Clock::Manual_Clock;
 
 use super::ServiceInfoServiceInfo;
 use crate::IPC::Common::ServiceInfo::ServiceState;

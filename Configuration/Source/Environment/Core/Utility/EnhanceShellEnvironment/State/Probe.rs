@@ -13,7 +13,7 @@ pub struct StateProbe {
 	pub(crate) Deadline: Duration,
 
 	/// Injected monotonic clock for the probe deadline.
-	pub(crate) Clock: std::sync::Arc<dyn Hosted::Time::Clock>,
+	pub(crate) Clock: std::sync::Arc<dyn Hosted::Time::Clock::Clock>,
 }
 
 pub mod Finish;

@@ -12,7 +12,7 @@ pub(super) async fn Fn(mut Args: Vec<String>) -> Result<Value, String> {
 		let Status = Hosted::Process::Run::Await(
 			&Hosted::Process::Specification::Specification::New("screencapture")
 				.With_Arguments(Args),
-			&Hosted::Process::Cancellation::New(),
+			&Hosted::Time::Scope::Scope::New(),
 		)
 		.await;
 

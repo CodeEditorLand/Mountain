@@ -5,8 +5,8 @@
 //! - `Admit::Fn(&AppHandle, Option<&str>, &str) ->
 //!   State::Admission::StateAdmission`: pre-dispatch gate; registers a
 //!   correlated request and returns its token, scope and count.
-//! - `IsCancelled::Fn(&Option<Hosted::Time::Cancellation>) -> bool`: reads the
-//!   one `Hosted::Time::Scope` cancellation handle (typed reasons, deadlines
+//! - `IsCancelled::Fn(&Option<Hosted::Time::Scope::Scope>) -> bool`: reads the
+//!   one `Hosted::Time::Scope::Scope` cancellation handle (typed reasons, deadlines
 //!   and cleanup guards live in that owner, not in a private `AtomicBool`).
 //! - `Scoped::Fn(<Scope>, <Future>) -> <Output>`: runs the future with the
 //!   admitted request published to the `State::CurrentRequest::Const`

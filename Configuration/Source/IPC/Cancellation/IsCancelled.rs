@@ -2,7 +2,7 @@
 //!
 //! ## Contract
 //!
-//! - `Fn(Token) -> bool`: true when the gate's `Hosted::Time::Scope` handle has
+//! - `Fn(Token) -> bool`: true when the gate's `Hosted::Time::Scope::Scope` handle has
 //!   been cancelled - the dispatch task's first boundary check.
 //!
 //! ## Limits
@@ -15,4 +15,4 @@ pub fn Fn(Token: &Option<Cancellation>) -> bool {
 	Token.as_ref().map(|Token| Token.Is_Cancelled()).unwrap_or(false)
 }
 
-use Hosted::Time::Cancellation;
+use Hosted::Time::Scope::Scope as Cancellation;

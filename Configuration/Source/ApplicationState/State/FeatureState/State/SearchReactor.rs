@@ -23,8 +23,8 @@
 //! ## Limits
 //!
 //! - In-memory only; entries exist while a search is in flight.
-//! - The cancellation handles are `Hosted::Time::Cancellation` (the shared
-//!   `Hosted::Time::Scope` type) shared with the synchronous ripgrep walkers;
+//! - The cancellation handles are `Hosted::Time::Scope::Scope` (the shared
+//!   `Hosted::Time::Scope::Scope` type) shared with the synchronous ripgrep walkers;
 //!   the actor owns the map, the walkers poll the scope handle they read from
 //!   the snapshot.
 //! - Only compiled with `ReactorSearch`; the default mode keeps the three raw

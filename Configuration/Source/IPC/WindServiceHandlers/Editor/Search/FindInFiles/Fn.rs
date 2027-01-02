@@ -120,7 +120,7 @@ pub async fn Fn(
 	// polls the scope handle per entry - the task-level abort below only lands
 	// at an await point, which the walk never reaches.
 
-	let CancellationFlag = Hosted::Time::Cancellation::New();
+	let CancellationFlag = Hosted::Time::Scope::Scope::New();
 
 	#[cfg(not(feature = "ReactorSearch"))]
 	// swallow-policy: justified: search-flag map insert returns the replaced

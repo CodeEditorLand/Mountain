@@ -83,7 +83,7 @@ pub(super) fn Fn(Schemes: &[String], Exe: &Path) -> Result<(), String> {
 	let _ = Hosted::Process::Run::Block(
 		&Hosted::Process::Specification::Specification::New("update-desktop-database")
 			.With_Arguments([Applications.to_string_lossy().to_string()]),
-		&Hosted::Process::Cancellation::New(),
+		&Hosted::Time::Scope::Scope::New(),
 	);
 
 	let mut Failures: Vec<String> = Vec::new();
@@ -97,7 +97,7 @@ pub(super) fn Fn(Schemes: &[String], Exe: &Path) -> Result<(), String> {
 				File_Name,
 				MIME.as_str(),
 			]),
-			&Hosted::Process::Cancellation::New(),
+			&Hosted::Time::Scope::Scope::New(),
 		) {
 			Ok(Output) if Output.Success => {},
 

@@ -150,7 +150,7 @@ impl ApplicationRunTime {
 			GracefulOk && RunningBeforeSend && InitialPID.is_none();
 
 		if GracefulOk && InitialPID.is_some() {
-			let Clock = Hosted::Time::System_Clock::New();
+			let Clock = Hosted::Time::System_Clock::System_Clock::New();
 
 			let Deadline = Clock.Uptime().saturating_add(
 				Duration::from_millis(GracefulExitBudgetMilliseconds::Const),

@@ -44,7 +44,7 @@ pub fn Fn(Endpoint: &str, Family: &str) -> Conformance_Check {
 				})
 			};
 
-			let Clock = Hosted::Time::System_Clock::New();
+			let Clock = Hosted::Time::System_Clock::System_Clock::New();
 
 			let Began = Clock.Uptime();
 

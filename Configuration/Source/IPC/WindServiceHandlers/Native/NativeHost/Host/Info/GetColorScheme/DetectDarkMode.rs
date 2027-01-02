@@ -11,7 +11,7 @@ pub(super) fn Fn() -> bool {
 				"-g",
 				"AppleInterfaceStyle",
 			]),
-			&Hosted::Process::Cancellation::New(),
+			&Hosted::Time::Scope::Scope::New(),
 		)
 		.ok()
 		.map(|O| O.Stdout.Text().trim().to_lowercase().contains("dark"))
@@ -28,7 +28,7 @@ pub(super) fn Fn() -> bool {
 				"/v",
 				"AppsUseLightTheme",
 			]),
-			&Hosted::Process::Cancellation::New(),
+			&Hosted::Time::Scope::Scope::New(),
 		)
 		.ok()
 		.map(|O| {
@@ -47,7 +47,7 @@ pub(super) fn Fn() -> bool {
 				"org.gnome.desktop.interface",
 				"color-scheme",
 			]),
-			&Hosted::Process::Cancellation::New(),
+			&Hosted::Time::Scope::Scope::New(),
 		)
 		.ok()
 		.map(|O| O.Stdout.Text().contains("dark"))
@@ -62,7 +62,7 @@ pub(super) fn Fn() -> bool {
 				"org.gnome.desktop.interface",
 				"gtk-theme",
 			]),
-			&Hosted::Process::Cancellation::New(),
+			&Hosted::Time::Scope::Scope::New(),
 		)
 		.ok()
 		.map(|O| O.Stdout.Text().to_lowercase().contains("dark"))
@@ -81,7 +81,7 @@ pub(super) fn Fn() -> bool {
 		Hosted::Process::Run::Block(
 			&Hosted::Process::Specification::Specification::New("xfconf-query")
 				.With_Arguments(["-c", "xsettings", "-p", "/Net/ThemeName"]),
-			&Hosted::Process::Cancellation::New(),
+			&Hosted::Time::Scope::Scope::New(),
 		)
 		.ok()
 		.map(|O| O.Stdout.Text().to_lowercase().contains("dark"))

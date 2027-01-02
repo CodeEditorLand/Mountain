@@ -55,7 +55,7 @@ pub async fn Fn(Arguments: Vec<Value>) -> Result<Value, String> {
 							format!(":{Port}"),
 						],
 					),
-					&Hosted::Process::Cancellation::New(),
+					&Hosted::Time::Scope::Scope::New(),
 				)
 				.await
 				{

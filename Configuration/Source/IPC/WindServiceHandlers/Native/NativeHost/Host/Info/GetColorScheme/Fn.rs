@@ -17,7 +17,7 @@ pub async fn Fn() -> Result<Value, String> {
 					"Flags",
 				]),
 
-				&Hosted::Process::Cancellation::New(),
+				&Hosted::Time::Scope::Scope::New(),
 			)
 				.ok()
 				.map(|O| {
@@ -42,7 +42,7 @@ pub async fn Fn() -> Result<Value, String> {
 						"high-contrast",
 					]),
 
-					&Hosted::Process::Cancellation::New(),
+					&Hosted::Time::Scope::Scope::New(),
 				)
 					.ok()
 					.map(|O| {

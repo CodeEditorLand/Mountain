@@ -19,7 +19,7 @@ pub(super) fn Fn() -> Value {
 			Hosted::Process::Run::Block(
 				&Hosted::Process::Specification::Specification::New("sw_vers")
 					.With_Arguments(["-productVersion"]),
-				&Hosted::Process::Cancellation::New(),
+				&Hosted::Time::Scope::Scope::New(),
 			)
 			.ok()
 			.map(|O| O.Stdout.Text().trim().to_string())
@@ -31,7 +31,7 @@ pub(super) fn Fn() -> Value {
 			Hosted::Process::Run::Block(
 				&Hosted::Process::Specification::Specification::New("cmd")
 					.With_Arguments(["/c", "ver"]),
-				&Hosted::Process::Cancellation::New(),
+				&Hosted::Time::Scope::Scope::New(),
 			)
 			.ok()
 			.map(|O| {
@@ -52,7 +52,7 @@ pub(super) fn Fn() -> Value {
 			Hosted::Process::Run::Block(
 				&Hosted::Process::Specification::Specification::New("uname")
 					.With_Arguments(["-r"]),
-				&Hosted::Process::Cancellation::New(),
+				&Hosted::Time::Scope::Scope::New(),
 			)
 			.ok()
 			.map(|O| O.Stdout.Text().trim().to_string())

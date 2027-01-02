@@ -28,4 +28,4 @@ fn discovery_interval_follows_the_injected_clock() {
 
 use std::{sync::Arc, time::Duration};
 
-use Hosted::Time::Manual_Clock;
+use Hosted::Time::Manual_Clock::Manual_Clock;

@@ -22,7 +22,7 @@ pub fn Fn(Key: &str, Kind: Kind::PolicyKindEnum) -> Option<Value> {
 		let Ok(Output) = Hosted::Process::Run::Block(
 			&Hosted::Process::Specification::Specification::New("defaults")
 				.With_Arguments(["read", Domain, Key]),
-			&Hosted::Process::Cancellation::New(),
+			&Hosted::Time::Scope::Scope::New(),
 		) else {
 			continue;
 		};
@@ -49,7 +49,7 @@ pub fn Fn(Key: &str, Kind: Kind::PolicyKindEnum) -> Option<Value> {
 			"/v",
 			Key,
 		]),
-		&Hosted::Process::Cancellation::New(),
+		&Hosted::Time::Scope::Scope::New(),
 	)
 	.ok()?;
 

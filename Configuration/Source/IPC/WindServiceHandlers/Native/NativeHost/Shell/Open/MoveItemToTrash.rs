@@ -46,7 +46,7 @@ pub async fn Fn(Arguments: Vec<Value>) -> Result<Value, String> {
 							"tell application \"Finder\" to delete POSIX file \
 						 (system attribute \"MOVE_TARGET\")",
 						]),
-					&Hosted::Process::Cancellation::New(),
+					&Hosted::Time::Scope::Scope::New(),
 				)
 				.await
 				.map(|S| S.Success)
@@ -58,7 +58,7 @@ pub async fn Fn(Arguments: Vec<Value>) -> Result<Value, String> {
 				let Gio = Hosted::Process::Run::Await(
 					&Hosted::Process::Specification::Specification::New("gio")
 						.With_Arguments(["trash", Path.as_str()]),
-					&Hosted::Process::Cancellation::New(),
+					&Hosted::Time::Scope::Scope::New(),
 				)
 				.await
 				.map(|S| S.Success)
@@ -70,7 +70,7 @@ pub async fn Fn(Arguments: Vec<Value>) -> Result<Value, String> {
 					Hosted::Process::Run::Await(
 						&Hosted::Process::Specification::Specification::New("trash")
 							.With_Arguments([Path.as_str()]),
-						&Hosted::Process::Cancellation::New(),
+						&Hosted::Time::Scope::Scope::New(),
 					)
 					.await
 					.map(|S| S.Success)
@@ -90,7 +90,7 @@ pub async fn Fn(Arguments: Vec<Value>) -> Result<Value, String> {
 							"-Command",
 							include_str!("TrashItem.ps1").trim(),
 						]),
-					&Hosted::Process::Cancellation::New(),
+					&Hosted::Time::Scope::Scope::New(),
 				)
 				.await
 				.map(|S| S.Success)

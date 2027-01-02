@@ -1,7 +1,7 @@
 //! # LibraryMountain::ApplicationState::State::FeatureState::State::SearchReactor::Command: Command
 
 use tokio::{sync::oneshot, task::AbortHandle};
-use Hosted::Time::Cancellation;
+use Hosted::Time::Scope::Scope as Cancellation;
 
 use super::CancelOutcome::CancelOutcome;
 

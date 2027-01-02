@@ -6,7 +6,7 @@ pub fn Fn(URI: &str) -> Result<(), String> {
 	{
 		let result = Hosted::Process::Run::Block(
 			&Hosted::Process::Specification::Specification::New("open").With_Arguments([URI]),
-			&Hosted::Process::Cancellation::New(),
+			&Hosted::Time::Scope::Scope::New(),
 		)
 		.map_err(|Error| {
 			format!("Failed to execute open command: {}", Error)
@@ -25,7 +25,7 @@ pub fn Fn(URI: &str) -> Result<(), String> {
 		let result = Hosted::Process::Run::Block(
 			&Hosted::Process::Specification::Specification::New("cmd")
 				.With_Arguments(["/c", "start", URI]),
-			&Hosted::Process::Cancellation::New(),
+			&Hosted::Time::Scope::Scope::New(),
 		)
 		.map_err(|Error| {
 			format!("Failed to execute start command: {}", Error)
@@ -51,7 +51,7 @@ pub fn Fn(URI: &str) -> Result<(), String> {
 			match Hosted::Process::Run::Block(
 				&Hosted::Process::Specification::Specification::New(*handler)
 					.With_Arguments([URI]),
-				&Hosted::Process::Cancellation::New(),
+				&Hosted::Time::Scope::Scope::New(),
 			) {
 				Ok(output) if output.Success => {
 					dev_log!("lifecycle", "opened with {}", handler);

@@ -145,7 +145,7 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 
 		let Offset = Options.offset.unwrap_or(0);
 
-		let Clock = Hosted::Time::System_Clock::New();
+		let Clock = Hosted::Time::System_Clock::System_Clock::New();
 
 		#[cfg(feature = "ReactorBestEffort")]
 		let SearchStarted = Clock.Uptime();
@@ -711,7 +711,7 @@ use Common::{
 	Search,
 	Search::WorkbenchSearch as _,
 };
-use Hosted::Time::Cancellation;
+use Hosted::Time::Scope::Scope as Cancellation;
 use async_trait::async_trait;
 use globset::{Glob, GlobMatcher};
 use grep_regex::RegexMatcherBuilder;

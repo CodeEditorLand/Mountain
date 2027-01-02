@@ -27,7 +27,7 @@ pub fn Fn() -> Option<(u64, u64, u64)> {
 				String::from("-p"),
 				std::process::id().to_string(),
 			]),
-			&Hosted::Process::Cancellation::New(),
+			&Hosted::Time::Scope::Scope::New(),
 		)
 		.ok()?;
 
@@ -52,7 +52,7 @@ pub fn Fn() -> Option<(u64, u64, u64)> {
 				String::from("CSV"),
 				String::from("/NH"),
 			]),
-			&Hosted::Process::Cancellation::New(),
+			&Hosted::Time::Scope::Scope::New(),
 		)
 		.ok()?;
 

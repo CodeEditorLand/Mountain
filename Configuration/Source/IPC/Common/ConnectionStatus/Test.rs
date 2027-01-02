@@ -44,6 +44,6 @@ fn connection_durations_follow_the_injected_clock() {
 
 use std::{sync::Arc, time::Duration};
 
-use Hosted::Time::Manual_Clock;
+use Hosted::Time::Manual_Clock::Manual_Clock;
 
 use super::{CommonConnectionStatus, ConnectionState};

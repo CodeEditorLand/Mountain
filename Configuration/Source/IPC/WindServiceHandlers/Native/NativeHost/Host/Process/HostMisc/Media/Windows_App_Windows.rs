@@ -21,7 +21,7 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostM
 			&Hosted::Process::Specification::Specification::New("powershell").With_Arguments(
 				["-NoProfile", "-NonInteractive", "-Command", Script.as_str()],
 			),
-			&Hosted::Process::Cancellation::New(),
+			&Hosted::Time::Scope::Scope::New(),
 		)
 		.ok()?;
 

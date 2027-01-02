@@ -17,7 +17,7 @@ pub(crate) fn Fn(
 	let Output = Hosted::Process::Run::Block(
 		&Hosted::Process::Specification::Specification::New("reg")
 			.With_Arguments(["query", Key]),
-		&Hosted::Process::Cancellation::New(),
+		&Hosted::Time::Scope::Scope::New(),
 	)
 	.map_err(|Error| {
 		format!("nativeHost: reg query '{Key}' failed: {Error}")

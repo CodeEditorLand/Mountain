@@ -112,11 +112,11 @@ pub struct FeatureStateStateRow {
 	/// search_id. The task-level `AbortHandle` in `ActiveSearches` only lands
 	/// at an `.await` point, but the ripgrep walk inside
 	/// `Search::WorkbenchSearch::TextSearch` is synchronous - the walker polls
-	/// the shared `Hosted::Time::Scope` handle per entry and quits early when
+	/// the shared `Hosted::Time::Scope::Scope` handle per entry and quits early when
 	/// `search:cancel` cancels it.
 	#[cfg(not(feature = "ReactorSearch"))]
 	pub SearchCancellationFlags:
-		Arc<BBTreeMap<u64, Hosted::Time::Cancellation>>,
+		Arc<BBTreeMap<u64, Hosted::Time::Scope::Scope>>,
 
 	/// Monotonically increasing counter for minting search IDs.
 	#[cfg(not(feature = "ReactorSearch"))]

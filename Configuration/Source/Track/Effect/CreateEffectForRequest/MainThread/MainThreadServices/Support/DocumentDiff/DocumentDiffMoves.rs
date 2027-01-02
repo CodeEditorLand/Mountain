@@ -38,7 +38,7 @@ pub(crate) fn Fn(
 
 	Deadline: Option<std::time::Duration>,
 
-	Clock: &dyn Hosted::Time::Clock,
+	Clock: &dyn Hosted::Time::Clock::Clock,
 ) -> (Vec<Value>, bool) {
 	let Regions = Hunks::Fn(Pairs, Original.len(), Modified.len());
 
@@ -301,7 +301,7 @@ mod Test {
 			&Modified,
 			4_000_000,
 			None,
-			&Hosted::Time::System_Clock::New(),
+			&Hosted::Time::System_Clock::System_Clock::New(),
 		)
 		.expect("LCS fits");
 
@@ -311,7 +311,7 @@ mod Test {
 			&Pairs,
 			4_000_000,
 			None,
-			&Hosted::Time::System_Clock::New(),
+			&Hosted::Time::System_Clock::System_Clock::New(),
 		);
 
 		assert!(!Exhausted);
@@ -343,7 +343,7 @@ mod Test {
 			&Modified,
 			4_000_000,
 			None,
-			&Hosted::Time::System_Clock::New(),
+			&Hosted::Time::System_Clock::System_Clock::New(),
 		)
 		.expect("LCS fits");
 
@@ -353,7 +353,7 @@ mod Test {
 			&Pairs,
 			4_000_000,
 			None,
-			&Hosted::Time::System_Clock::New(),
+			&Hosted::Time::System_Clock::System_Clock::New(),
 		);
 
 		assert!(!Exhausted);
@@ -375,7 +375,7 @@ mod Test {
 			&Modified,
 			4_000_000,
 			None,
-			&Hosted::Time::System_Clock::New(),
+			&Hosted::Time::System_Clock::System_Clock::New(),
 		)
 		.expect("LCS fits");
 
@@ -385,7 +385,7 @@ mod Test {
 			&Pairs,
 			4_000_000,
 			None,
-			&Hosted::Time::System_Clock::New(),
+			&Hosted::Time::System_Clock::System_Clock::New(),
 		);
 
 		assert!(!Exhausted);
@@ -407,7 +407,7 @@ mod Test {
 			&Modified,
 			4_000_000,
 			None,
-			&Hosted::Time::System_Clock::New(),
+			&Hosted::Time::System_Clock::System_Clock::New(),
 		)
 		.expect("LCS fits");
 
@@ -417,7 +417,7 @@ mod Test {
 			&Pairs,
 			0,
 			None,
-			&Hosted::Time::System_Clock::New(),
+			&Hosted::Time::System_Clock::System_Clock::New(),
 		);
 
 		assert!(Exhausted);
@@ -429,4 +429,4 @@ mod Test {
 }
 
 use serde_json::{Value, json};
-use Hosted::Time::Clock as _;
+use Hosted::Time::Clock::Clock as _;

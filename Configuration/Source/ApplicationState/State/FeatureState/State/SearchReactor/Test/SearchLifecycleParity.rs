@@ -21,7 +21,7 @@ fn Fn() {
 
 		// Register a cooperative scope; the snapshot returns the same handle
 		// the walker would poll.
-		let Flag = Hosted::Time::Cancellation::New();
+		let Flag = Hosted::Time::Scope::Scope::New();
 
 		Search.RegisterFlag(1, Flag.clone()).await;
 
@@ -76,7 +76,7 @@ fn Fn() {
 		assert!(!Missing.AbortFound);
 
 		// A cancel with only a flag registered still flips it.
-		let FlagOnly = Hosted::Time::Cancellation::New();
+		let FlagOnly = Hosted::Time::Scope::Scope::New();
 
 		Search.RegisterFlag(2, FlagOnly.clone()).await;
 

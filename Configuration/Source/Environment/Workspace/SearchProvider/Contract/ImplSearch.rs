@@ -107,7 +107,7 @@ impl Search::WorkbenchSearch for MountainEnvironment {
 
 		let Offset = Options.offset.unwrap_or(0);
 
-		let Clock = Hosted::Time::System_Clock::New();
+		let Clock = Hosted::Time::System_Clock::System_Clock::New();
 
 		// Pagination is applied after the deterministic resource sort below.
 		// Do not cap the walk at `max_results + offset` in completion order:
@@ -546,7 +546,7 @@ use Common::{
 	Search,
 	Search::WorkbenchSearch as _,
 };
-use Hosted::Time::Cancellation;
+use Hosted::Time::Scope::Scope as Cancellation;
 use async_trait::async_trait;
 use globset::{Glob, GlobMatcher};
 use grep_matcher::{Captures as _, Matcher};

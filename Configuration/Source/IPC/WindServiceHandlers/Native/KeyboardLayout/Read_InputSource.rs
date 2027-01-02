@@ -9,7 +9,7 @@ pub fn Fn() -> String {
 				"com.apple.HIToolbox",
 				"AppleCurrentKeyboardLayoutInputSourceID",
 			]),
-			&Hosted::Process::Cancellation::New(),
+			&Hosted::Time::Scope::Scope::New(),
 		) {
 			if Output.Success {
 				let Text = Output.Stdout.Text().trim().to_string();

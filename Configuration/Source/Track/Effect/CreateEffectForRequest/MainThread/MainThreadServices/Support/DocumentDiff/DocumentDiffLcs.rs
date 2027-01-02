@@ -12,7 +12,7 @@ pub(crate) fn Fn(
 
 	Deadline: Option<std::time::Duration>,
 
-	Clock: &dyn Hosted::Time::Clock,
+	Clock: &dyn Hosted::Time::Clock::Clock,
 ) -> Option<Vec<(usize, usize)>> {
 	let Rows = Original.len();
 
@@ -78,4 +78,4 @@ pub(crate) fn Fn(
 	Some(Pairs)
 }
 
-use Hosted::Time::Clock as _;
+use Hosted::Time::Clock::Clock as _;

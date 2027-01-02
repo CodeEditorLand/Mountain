@@ -45,7 +45,7 @@ pub async fn Fn(Arguments: Vec<Value>) -> Result<Value, String> {
 		Arguments.get(1).ok_or("Missing file content")?,
 	)?;
 
-	let Clock = Hosted::Time::System_Clock::New();
+	let Clock = Hosted::Time::System_Clock::System_Clock::New();
 
 	let Start = Clock.Uptime();
 

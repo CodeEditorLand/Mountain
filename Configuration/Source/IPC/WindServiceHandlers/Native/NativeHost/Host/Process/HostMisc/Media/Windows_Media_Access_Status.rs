@@ -154,7 +154,7 @@ fn Query_Consent_Value(Key: &str) -> Result<Option<String>, ()> {
 	let Output = Hosted::Process::Run::Block(
 		&Hosted::Process::Specification::Specification::New("reg")
 			.With_Arguments(["query", Key, "/v", "Value"]),
-		&Hosted::Process::Cancellation::New(),
+		&Hosted::Time::Scope::Scope::New(),
 	)
 	.map_err(|_| ())?;
 

@@ -7,7 +7,7 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostM
 	let Output = Hosted::Process::Run::Block(
 		&Hosted::Process::Specification::Specification::New("scutil")
 			.With_Arguments(["--proxy"]),
-		&Hosted::Process::Cancellation::New(),
+		&Hosted::Time::Scope::Scope::New(),
 	)
 	.map_err(|Error| {
 		format!("nativeHost: running scutil --proxy failed: {Error}")

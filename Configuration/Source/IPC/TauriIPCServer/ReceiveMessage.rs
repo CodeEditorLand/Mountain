@@ -247,7 +247,7 @@ pub(crate) async fn Fn(
 							event_type: SecurityEventType::PermissionDenied,
 							operation: Message.channel.clone(),
 							timestamp:
-								Hosted::Time::System_Clock::System_Time_Now(),
+								Hosted::Time::System_Clock::System_Clock::System_Time_Now(),
 							user_id: Message
 								.sender
 								.clone()
@@ -262,7 +262,7 @@ pub(crate) async fn Fn(
 			}
 
 			// Time the dispatch for RecordPerformanceMetrics.
-			let Clock = Hosted::Time::System_Clock::New();
+			let Clock = Hosted::Time::System_Clock::System_Clock::New();
 
 			let start_time = Clock.Uptime();
 

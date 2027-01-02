@@ -37,7 +37,7 @@ pub(super) fn Fn(
 
 	Target: &Path,
 ) -> Result<(), Box<dyn std::error::Error>> {
-	let Clock = Hosted::Time::System_Clock::New();
+	let Clock = Hosted::Time::System_Clock::System_Clock::New();
 
 	let Started = Clock.Uptime();
 

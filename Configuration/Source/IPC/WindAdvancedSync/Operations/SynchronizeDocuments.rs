@@ -34,7 +34,7 @@ pub(crate) async fn Fn(Sync: &WindAdvancedSync) {
 		dev_log!("ipc-verbose", "Synchronizing documents");
 
 		// Circuit breaker: slow the interval after repeated apply failures.
-		let Clock = Hosted::Time::System_Clock::New();
+		let Clock = Hosted::Time::System_Clock::System_Clock::New();
 
 		let sync_start = Clock.Uptime();
 

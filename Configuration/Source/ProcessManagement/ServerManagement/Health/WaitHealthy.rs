@@ -23,7 +23,7 @@
 /// Returns the last probe error or `health timeout after <n>s` when the server
 /// never answers.
 pub async fn Fn(URL: &str, Timeout: Duration) -> Result<(), String> {
-	let Clock = Hosted::Time::System_Clock::New();
+	let Clock = Hosted::Time::System_Clock::System_Clock::New();
 
 	let Deadline = Clock.Uptime().saturating_add(Timeout);
 

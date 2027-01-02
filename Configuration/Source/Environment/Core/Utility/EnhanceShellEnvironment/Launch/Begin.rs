@@ -38,8 +38,8 @@ pub fn Fn() -> Option<Probe> {
 		// launch delay; the merge must stay on the single-threaded boot
 		// path because `set_var` is unsound once Tokio workers exist.
 		Ok(Child) => {
-			let Clock: std::sync::Arc<dyn Hosted::Time::Clock> =
-				std::sync::Arc::new(Hosted::Time::System_Clock::New());
+			let Clock: std::sync::Arc<dyn Hosted::Time::Clock::Clock> =
+				std::sync::Arc::new(Hosted::Time::System_Clock::System_Clock::New());
 
 			let Deadline = Clock.Uptime() + Duration::from_millis(800);
 
@@ -52,7 +52,7 @@ pub fn Fn() -> Option<Probe> {
 
 use std::time::Duration;
 
-use Hosted::Time::Clock as _;
+use Hosted::Time::Clock::Clock as _;
 
 use super::{
 	super::{

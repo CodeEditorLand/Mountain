@@ -298,7 +298,7 @@ impl Handle {
 
 		let Token = self.NextToken.fetch_add(1, Ordering::Relaxed);
 
-		let Clock = Hosted::Time::System_Clock::New();
+		let Clock = Hosted::Time::System_Clock::System_Clock::New();
 
 		let Deadline = Clock.Uptime().saturating_add(self.Limits.ExecTimeout);
 
@@ -496,7 +496,7 @@ struct Worker {
 	Deadline: Duration,
 
 	/// Clock the deadline is read on.
-	Clock: Hosted::Time::System_Clock,
+	Clock: Hosted::Time::System_Clock::System_Clock,
 
 	/// Original total timeout used in timeout messages.
 	Timeout: Duration,

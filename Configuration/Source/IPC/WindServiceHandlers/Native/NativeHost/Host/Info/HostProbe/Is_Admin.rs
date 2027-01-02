@@ -8,7 +8,7 @@ pub fn Fn() -> Result<Value, String> {
 	{
 		match Hosted::Process::Run::Block(
 			&Hosted::Process::Specification::Specification::New("id").With_Arguments(["-u"]),
-			&Hosted::Process::Cancellation::New(),
+			&Hosted::Time::Scope::Scope::New(),
 		) {
 			Ok(Output) => Ok(json!(Output.Stdout.Text().trim() == "0")),
 

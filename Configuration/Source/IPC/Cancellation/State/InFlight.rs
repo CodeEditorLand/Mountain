@@ -24,7 +24,7 @@ pub struct StateInFlight {
 
 	/// Cancelled by [`super::Consume::Fn`] before it fires the family verb,
 	/// so a handler that polls the token sees the cancel even when the verb
-	/// is a no-op. One `Hosted::Time::Scope` handle, not a private flag.
+	/// is a no-op. One `Hosted::Time::Scope::Scope` handle, not a private flag.
 	pub Cancelled: Cancellation,
 
 	/// Filled by [`super::BindCurrent::Fn`] once the handler mints its
@@ -43,6 +43,6 @@ pub struct StateInFlight {
 
 use std::sync::{Arc, Mutex};
 
-use Hosted::Time::Cancellation;
+use Hosted::Time::Scope::Scope as Cancellation;
 
 use super::Target;

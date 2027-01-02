@@ -36,7 +36,7 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostM
 			"-EncodedCommand",
 			Encoded.as_str(),
 		]),
-		&Hosted::Process::Cancellation::New(),
+		&Hosted::Time::Scope::Scope::New(),
 	)
 	.is_ok_and(|Output| Output.Success)
 }

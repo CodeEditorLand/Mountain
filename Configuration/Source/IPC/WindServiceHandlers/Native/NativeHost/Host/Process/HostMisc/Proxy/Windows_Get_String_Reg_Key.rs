@@ -77,7 +77,7 @@ pub fn Fn(Arguments: &[Value]) -> Result<Value, String> {
 				"/v",
 				Name,
 			]),
-			&Hosted::Process::Cancellation::New(),
+			&Hosted::Time::Scope::Scope::New(),
 		)
 		.map_err(|Error| {
 			format!(

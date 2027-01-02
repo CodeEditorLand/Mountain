@@ -9,6 +9,6 @@ impl ServiceInfoServiceRegistryRow {
 	}
 }
 
-use Hosted::Time::Clock as _;
+use Hosted::Time::Clock::Clock as _;
 
 use super::*;

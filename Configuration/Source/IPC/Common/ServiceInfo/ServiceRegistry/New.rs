@@ -5,7 +5,7 @@ impl ServiceInfoServiceRegistryRow {
 	pub fn new(DiscoveryInterval: Duration) -> Self {
 		Self::With_Clock(
 			DiscoveryInterval,
-			Arc::new(Hosted::Time::System_Clock::New()),
+			Arc::new(Hosted::Time::System_Clock::System_Clock::New()),
 		)
 	}
 
@@ -13,7 +13,7 @@ impl ServiceInfoServiceRegistryRow {
 	pub fn With_Clock(
 		DiscoveryInterval: Duration,
 
-		Clock: Arc<dyn Hosted::Time::Clock>,
+		Clock: Arc<dyn Hosted::Time::Clock::Clock>,
 	) -> Self {
 		let Now = Clock.Uptime();
 
@@ -29,7 +29,7 @@ impl ServiceInfoServiceRegistryRow {
 	}
 }
 
-use Hosted::Time::Clock as _;
+use Hosted::Time::Clock::Clock as _;
 use bbtree::unsync::BBTreeMap;
 
 use super::*;

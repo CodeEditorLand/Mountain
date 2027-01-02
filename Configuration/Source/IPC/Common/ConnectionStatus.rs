@@ -7,7 +7,7 @@
 //! - `CommonConnectionStatus`: connection state snapshot with `state`, attempt
 //!   count, uptime, last error and monotonic-uptime timestamps skipped by
 //!   serde; the timestamps are uptime readings from the injected
-//!   `Hosted::Time::Clock`.
+//!   `Hosted::Time::Clock::Clock`.
 //! - `UpdateState(&mut Self, ConnectionState, Option<String>)`: on a state
 //!   change, accumulates uptime when leaving `Connected`, stamps the matching
 //!   timestamp, resets `state_since` and stores `last_error`.
@@ -74,7 +74,7 @@ pub struct CommonConnectionStatus {
 
 	/// Injected monotonic clock for state and connection timestamps.
 	#[serde(skip)]
-	Clock: Arc<dyn Hosted::Time::Clock>,
+	Clock: Arc<dyn Hosted::Time::Clock::Clock>,
 }
 
 impl std::fmt::Debug for CommonConnectionStatus {

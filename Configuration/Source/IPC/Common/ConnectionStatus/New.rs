@@ -5,7 +5,7 @@ impl CommonConnectionStatus {
 	pub fn new() -> Self { Self::default() }
 
 	/// Create a default status over an injected monotonic clock.
-	pub fn With_Clock(Clock: Arc<dyn Hosted::Time::Clock>) -> Self {
+	pub fn With_Clock(Clock: Arc<dyn Hosted::Time::Clock::Clock>) -> Self {
 		Self {
 			Clock,
 

@@ -276,7 +276,7 @@ use std::sync::{
 	atomic::{AtomicU64, Ordering},
 };
 
-use Hosted::Time::Cancellation;
+use Hosted::Time::Scope::Scope as Cancellation;
 use tauri::{AppHandle, Manager};
 
 use super::State::{Admission, ChannelOf, InFlight, InflightLimit, Target};

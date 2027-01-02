@@ -49,7 +49,7 @@ pub(crate) async fn Fn(
 ) -> Result<(), String> {
 	dev_log!("lifecycle", "Applying document change: {}", change.change_id);
 
-	let Clock = Hosted::Time::System_Clock::New();
+	let Clock = Hosted::Time::System_Clock::System_Clock::New();
 
 	let change_start = Clock.Uptime();
 
@@ -231,7 +231,7 @@ pub(crate) async fn Fn(
 ) -> Result<(), String> {
 	dev_log!("lifecycle", "Applying document change: {}", change.change_id);
 
-	let Clock = Hosted::Time::System_Clock::New();
+	let Clock = Hosted::Time::System_Clock::System_Clock::New();
 
 	let change_start = Clock.Uptime();
 

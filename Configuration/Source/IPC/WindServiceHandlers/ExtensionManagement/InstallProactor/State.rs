@@ -128,8 +128,8 @@ pub(crate) struct Flight {
 	pub(crate) waiters: Vec<oneshot::Sender<Outcome>>,
 
 	/// Cancellation scope cancelled while the prepare stage was live; blocks
-	/// commit. One `Hosted::Time::Scope` handle, not a private bool.
-	pub(crate) Cancelled: Hosted::Time::Cancellation,
+	/// commit. One `Hosted::Time::Scope::Scope` handle, not a private bool.
+	pub(crate) Cancelled: Hosted::Time::Scope::Scope,
 
 	/// Duplicate callers coalesced onto this flight after the first.
 	pub(crate) coalesced: u64,
@@ -149,7 +149,7 @@ impl Flight {
 
 			waiters: vec![waiter],
 
-			Cancelled: Hosted::Time::Cancellation::New(),
+			Cancelled: Hosted::Time::Scope::Scope::New(),
 
 			coalesced: 0,
 		}

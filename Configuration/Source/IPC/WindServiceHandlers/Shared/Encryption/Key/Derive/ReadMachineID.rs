@@ -11,7 +11,7 @@ pub(in crate::IPC::WindServiceHandlers::Shared::Encryption::Key) fn Fn()
 				"-c",
 				"IOPlatformExpertDevice",
 			]),
-			&Hosted::Process::Cancellation::New(),
+			&Hosted::Time::Scope::Scope::New(),
 		) {
 			Ok(Out) => {
 				let S = Out.Stdout.Text();
@@ -79,7 +79,7 @@ pub(in crate::IPC::WindServiceHandlers::Shared::Encryption::Key) fn Fn()
 				"/v",
 				"MachineGuid",
 			]),
-			&Hosted::Process::Cancellation::New(),
+			&Hosted::Time::Scope::Scope::New(),
 		) {
 			Ok(Out) => {
 				match Out

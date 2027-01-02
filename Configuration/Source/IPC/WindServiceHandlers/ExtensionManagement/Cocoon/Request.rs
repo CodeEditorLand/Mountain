@@ -9,7 +9,7 @@
 //! - MUST bind the admitted IPC request's cooperative cancellation scope to the
 //!   in-flight gRPC call: when the call arrived through a correlated invoke
 //!   (`IPC::Cancellation::Scoped`), a Sky/Wind `Cancel` envelope cancels the
-//!   shared `Hosted::Time::Scope` handle, a watcher task awaits that
+//!   shared `Hosted::Time::Scope::Scope` handle, a watcher task awaits that
 //!   cancellation and mirrors it into a `watch` signal, and
 //!   `Vine::Client::Dispatch::SendRequest::Cancellable::Fn` races the call
 //!   against that signal and sends `CancelOperation` for the request id instead
@@ -30,13 +30,13 @@
 //!   `IPC::Cancellation::State::CurrentRequest` task-local at handler entry.
 //!   Outside a correlated invoke (direct router tests, gRPC paths) there is no
 //!   token and the call is not cancellable.
-//! - The IPC handle is the shared `Hosted::Time::Scope`, not a private
+//! - The IPC handle is the shared `Hosted::Time::Scope::Scope`, not a private
 //!   `AtomicBool`: the watcher awaits `Cancellation::Cancelled()` (no poll
 //!   interval) and exits when the call settles and drops the watch receiver.
 
 use serde_json::Value;
 use tokio::sync::watch;
-use Hosted::Time::Cancellation;
+use Hosted::Time::Scope::Scope as Cancellation;
 
 use crate::IPC::Cancellation::State::CurrentRequest;
 

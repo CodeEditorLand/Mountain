@@ -49,7 +49,7 @@ pub async fn Fn(
 				String::from("-R"),
 				path.to_string_lossy().to_string(),
 			]),
-			&Hosted::Process::Cancellation::New(),
+			&Hosted::Time::Scope::Scope::New(),
 		)
 		.map_err(|Error| {
 			format!("Failed to execute open command: {}", Error)
@@ -68,7 +68,7 @@ pub async fn Fn(
 				String::from("/select,"),
 				path.to_string_lossy().to_string(),
 			]),
-			&Hosted::Process::Cancellation::New(),
+			&Hosted::Time::Scope::Scope::New(),
 		)
 		.map_err(|Error| {
 			format!("Failed to execute explorer command: {}", Error)
@@ -91,7 +91,7 @@ pub async fn Fn(
 			match Hosted::Process::Run::Block(
 				&Hosted::Process::Specification::Specification::New(*manager)
 					.With_Arguments([path.to_string_lossy().to_string()]),
-				&Hosted::Process::Cancellation::New(),
+				&Hosted::Time::Scope::Scope::New(),
 			) {
 				Ok(output) if output.Success => {
 					dev_log!("lifecycle", "opened with {}", manager);

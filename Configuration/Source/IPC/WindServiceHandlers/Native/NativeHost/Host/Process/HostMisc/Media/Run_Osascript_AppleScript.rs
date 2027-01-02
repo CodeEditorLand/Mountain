@@ -10,7 +10,7 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostM
 	let Output = Hosted::Process::Run::Block(
 		&Hosted::Process::Specification::Specification::New("osascript")
 			.With_Arguments(["-e", Script]),
-		&Hosted::Process::Cancellation::New(),
+		&Hosted::Time::Scope::Scope::New(),
 	)
 	.ok()?;
 

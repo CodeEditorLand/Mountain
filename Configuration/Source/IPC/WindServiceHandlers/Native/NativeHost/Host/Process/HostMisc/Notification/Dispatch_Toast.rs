@@ -29,7 +29,7 @@ pub(in crate::IPC::WindServiceHandlers::Native::NativeHost::Host::Process::HostM
 		Hosted::Process::Run::Block(
 			&Hosted::Process::Specification::Specification::New("osascript")
 				.With_Arguments(["-e", Script.as_str()]),
-			&Hosted::Process::Cancellation::New(),
+			&Hosted::Time::Scope::Scope::New(),
 		)
 		.is_ok()
 	}

@@ -37,7 +37,7 @@ pub struct WatchersWatcherState {
 	pub Filters: Arc<Mutex<BBTreeMap<String, WatchFilter>>>,
 
 	/// Shared monotonic clock used for the per-event debounce window.
-	pub Clock: Hosted::Time::System_Clock,
+	pub Clock: Hosted::Time::System_Clock::System_Clock,
 }
 
 pub mod Get;

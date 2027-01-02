@@ -12,7 +12,7 @@ pub(crate) async fn Fn(
 ) {
 	Register();
 
-	let Clock = Hosted::Time::System_Clock::New();
+	let Clock = Hosted::Time::System_Clock::System_Clock::New();
 
 	let mut LastWall = Clock.Wall_Millis();
 

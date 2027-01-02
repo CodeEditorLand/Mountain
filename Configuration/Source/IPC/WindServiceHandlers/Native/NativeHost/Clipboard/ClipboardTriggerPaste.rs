@@ -32,7 +32,7 @@ pub async fn Fn(_Arguments: Vec<Value>) -> Result<Value, String> {
 				"tell application \"System Events\" to keystroke \"v\" using \
 				 command down",
 			]),
-			&Hosted::Process::Cancellation::New(),
+			&Hosted::Time::Scope::Scope::New(),
 		)
 		.await
 		{

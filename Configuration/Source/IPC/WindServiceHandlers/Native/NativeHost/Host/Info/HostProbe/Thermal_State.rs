@@ -57,7 +57,7 @@ pub fn Fn() -> Result<Value, String> {
 		match Hosted::Process::Run::Block(
 			&Hosted::Process::Specification::Specification::New("pmset")
 				.With_Arguments(["-g", "therm"]),
-			&Hosted::Process::Cancellation::New(),
+			&Hosted::Time::Scope::Scope::New(),
 		) {
 			Ok(Output) => {
 				Ok(json!(From_CPU_Speed_Limit(

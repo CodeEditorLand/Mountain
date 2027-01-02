@@ -5,7 +5,7 @@
 //! - `Struct::new(DiscoveryInterval) -> Self`: empty map, `LastDiscovery` set
 //!   to now.
 //! - `With_Clock(DiscoveryInterval, Clock) -> Self`: the same registry over an
-//!   injected `Hosted::Time::Clock`; discovery stamps are its monotonic uptime
+//!   injected `Hosted::Time::Clock::Clock`; discovery stamps are its monotonic uptime
 //!   readings.
 //! - `Register(Service)`: inserts by `Service.Name` (replacing an existing
 //!   entry) and stamps `LastDiscovery`.
@@ -63,7 +63,7 @@ pub struct ServiceInfoServiceRegistryRow {
 	pub DiscoveryInterval: Duration,
 
 	/// Injected monotonic clock for discovery stamps.
-	Clock: Arc<dyn Hosted::Time::Clock>,
+	Clock: Arc<dyn Hosted::Time::Clock::Clock>,
 }
 
 impl std::fmt::Debug for ServiceInfoServiceRegistryRow {

@@ -15,7 +15,7 @@ pub fn Fn() -> Result<Value, String> {
 		match Hosted::Process::Run::Block(
 			&Hosted::Process::Specification::Specification::New("pmset")
 				.With_Arguments(["-g", "batt"]),
-			&Hosted::Process::Cancellation::New(),
+			&Hosted::Time::Scope::Scope::New(),
 		) {
 			Ok(Output) => {
 				Ok(json!(Output.Stdout.Text().contains("Battery Power")))

@@ -65,7 +65,7 @@ pub fn Cancel(ID: u64) {
 pub fn Wait(ID: u64, Millis: u64) -> Option<Result<(Value, bool), String>> {
 	let (Lock, Signal) = Store();
 
-	let Clock = Hosted::Time::System_Clock::New();
+	let Clock = Hosted::Time::System_Clock::System_Clock::New();
 
 	let Deadline =
 		Clock.Uptime().saturating_add(std::time::Duration::from_millis(Millis));

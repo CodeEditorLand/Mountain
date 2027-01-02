@@ -17,7 +17,7 @@
 pub fn Fn() {
 	let _ = Const.set(
 		Hosted::Time::Unix_Millis::Checked(
-			Hosted::Time::System_Clock::System_Time_Now(),
+			Hosted::Time::System_Clock::System_Clock::System_Time_Now(),
 		)
 		.map(|Millis| {
 			let secs = Millis / 1000;

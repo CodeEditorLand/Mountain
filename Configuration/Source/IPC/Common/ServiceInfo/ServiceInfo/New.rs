@@ -6,7 +6,7 @@ impl ServiceInfoServiceInfo {
 		Self::With_Clock(
 			Name,
 			Version,
-			Arc::new(Hosted::Time::System_Clock::New()),
+			Arc::new(Hosted::Time::System_Clock::System_Clock::New()),
 		)
 	}
 
@@ -16,7 +16,7 @@ impl ServiceInfoServiceInfo {
 
 		Version: impl Into<String>,
 
-		Clock: Arc<dyn Hosted::Time::Clock>,
+		Clock: Arc<dyn Hosted::Time::Clock::Clock>,
 	) -> Self {
 		let Now = Clock.Uptime();
 
@@ -45,6 +45,6 @@ impl ServiceInfoServiceInfo {
 	}
 }
 
-use Hosted::Time::Clock as _;
+use Hosted::Time::Clock::Clock as _;
 
 use super::*;

@@ -62,7 +62,7 @@ pub fn Fn(
 					Signal.clone(),
 					PID.to_string(),
 				]),
-				&Hosted::Process::Cancellation::New(),
+				&Hosted::Time::Scope::Scope::New(),
 			);
 		}
 

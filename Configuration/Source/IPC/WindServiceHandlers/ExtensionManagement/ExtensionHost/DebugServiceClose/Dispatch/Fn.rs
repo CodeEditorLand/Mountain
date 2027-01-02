@@ -95,7 +95,7 @@ pub async fn Fn(
 
 	let InitialExit = Last_Exit();
 
-	let Clock = Hosted::Time::System_Clock::New();
+	let Clock = Hosted::Time::System_Clock::System_Clock::New();
 
 	let Deadline = Clock.Uptime().saturating_add(Duration::from_millis(
 		super::super::Contract::ExitBudgetMilliseconds::Const,

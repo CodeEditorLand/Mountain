@@ -169,7 +169,7 @@ struct Trace {
 	Enabled: bool,
 
 	/// Monotonic clock every stage span and the total read.
-	Clock: Arc<dyn Hosted::Time::Clock>,
+	Clock: Arc<dyn Hosted::Time::Clock::Clock>,
 
 	/// Uptime when the pipeline started, for the total and the share column.
 	Start: Duration,
@@ -184,11 +184,11 @@ struct Trace {
 impl Trace {
 	/// Start a trace; enabled by default, `LAND_REACTOR_BUILD=0` disables it.
 	fn Start() -> Self {
-		Self::With_Clock(Arc::new(Hosted::Time::System_Clock::New()))
+		Self::With_Clock(Arc::new(Hosted::Time::System_Clock::System_Clock::New()))
 	}
 
 	/// Start a trace over an injected clock.
-	fn With_Clock(Clock: Arc<dyn Hosted::Time::Clock>) -> Self {
+	fn With_Clock(Clock: Arc<dyn Hosted::Time::Clock::Clock>) -> Self {
 		let Start = Clock.Uptime();
 
 		Self {
@@ -291,7 +291,7 @@ fn Timed<T>(
 use std::{fmt::Write as _, sync::Arc, time::Duration};
 
 use Compositional::Build::Build::BuildBuild as Build;
-use Hosted::Time::Clock as _;
+use Hosted::Time::Clock::Clock as _;
 
 use crate::{
 	Config::{Cfg::Fn as EmitCfgFlags, Environment::Fn as PrewarmEnvironment},

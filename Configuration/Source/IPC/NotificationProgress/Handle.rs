@@ -57,11 +57,11 @@ pub type Emitter = Arc<dyn Fn(&str, Value) + Send + Sync>;
 
 /// Monotonic milliseconds since the first call in this process.
 fn NowMillis() -> u64 {
-	static Origin: OnceLock<Hosted::Time::System_Clock> = OnceLock::new();
+	static Origin: OnceLock<Hosted::Time::System_Clock::System_Clock> = OnceLock::new();
 
 	u64::try_from(
 		Origin
-			.get_or_init(Hosted::Time::System_Clock::New)
+			.get_or_init(Hosted::Time::System_Clock::System_Clock::New)
 			.Uptime()
 			.as_millis(),
 	)

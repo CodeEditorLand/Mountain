@@ -99,7 +99,7 @@ pub async fn Fn(_Arguments: Vec<Value>) -> Result<Value, String> {
 							"do shell script (\"install -m 755 \" & quoted form of (system attribute \"SH_SRC\") & \" \" & quoted form of (system attribute \"SH_DST\")) with administrator privileges",
 						]),
 
-						&Hosted::Process::Cancellation::New(),
+						&Hosted::Time::Scope::Scope::New(),
 					)
 						.await
 						.map_err(|E| {

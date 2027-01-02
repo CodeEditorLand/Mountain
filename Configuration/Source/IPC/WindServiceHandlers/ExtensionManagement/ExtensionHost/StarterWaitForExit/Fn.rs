@@ -11,7 +11,7 @@ pub async fn Fn(_Arguments: Vec<Value>) -> Result<Value, String> {
 		},
 	};
 
-	let Clock = Hosted::Time::System_Clock::New();
+	let Clock = Hosted::Time::System_Clock::System_Clock::New();
 
 	let Deadline =
 		Clock.Uptime().saturating_add(Duration::from_secs(Cap_Seconds));

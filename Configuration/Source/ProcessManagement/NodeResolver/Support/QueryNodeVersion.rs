@@ -30,7 +30,7 @@ pub fn Fn(NodePath: &Path) -> Option<String> {
 		let Outcome = Hosted::Process::Run::Block(
 			&Hosted::Process::Specification::Specification::New(NodePath)
 				.With_Arguments(["--version"]),
-			&Hosted::Process::Cancellation::New(),
+			&Hosted::Time::Scope::Scope::New(),
 		)
 		.ok()?;
 

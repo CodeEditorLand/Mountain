@@ -4,7 +4,7 @@
 //!
 //! - `PerformanceMetricsThroughputMetrics`: per-direction message and byte
 //!   counters pinned to `StartTime`. `StartTime` is a monotonic uptime reading
-//!   from the injected `Hosted::Time::Clock`; `With_Clock` selects the clock.
+//!   from the injected `Hosted::Time::Clock::Clock`; `With_Clock` selects the clock.
 //! - `RecordReceived(<Bytes>)` / `RecordSent(<Bytes>)`: increment the matching
 //!   message count and add `Bytes` to the matching byte total.
 //! - `MessagesPerSecondReceived`, `MessagesPerSecondSent`,
@@ -54,7 +54,7 @@ pub struct PerformanceMetricsThroughputMetrics {
 	pub StartTime: Duration,
 
 	/// Injected monotonic clock for rate elapsed time.
-	Clock: Arc<dyn Hosted::Time::Clock>,
+	Clock: Arc<dyn Hosted::Time::Clock::Clock>,
 }
 
 impl std::fmt::Debug for PerformanceMetricsThroughputMetrics {
