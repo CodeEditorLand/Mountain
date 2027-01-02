@@ -11,7 +11,7 @@ fn Fn() {
 	];
 
 	for Row in Common::Domain::Route::Presets::Const {
-		let Preset_Route = Lookup::Preset::Fn(Row.0).expect("preset exists");
+		let Preset_Route = Lookup::Preset::Fn(Row.Name).expect("preset exists");
 
 		let Required =
 			Route::Branch::Feature::Required_Features::Fn(&Preset_Route);
@@ -20,28 +20,28 @@ fn Fn() {
 			Route::Branch::Predicate::Server_Branch::Fn(&Preset_Route),
 			Required.contains(&"RouteServer"),
 			"{}: RouteServer gate mismatch",
-			Row.0
+			Row.Name
 		);
 
 		assert_eq!(
 			Route::Branch::Predicate::Opens_Window::Fn(&Preset_Route),
 			Required.contains(&"RouteWindow"),
 			"{}: RouteWindow gate mismatch",
-			Row.0
+			Row.Name
 		);
 
 		assert_eq!(
 			Route::Branch::Predicate::Embedded_Branch::Fn(&Preset_Route),
 			Required.contains(&"RouteEmbedded"),
 			"{}: RouteEmbedded gate mismatch",
-			Row.0
+			Row.Name
 		);
 
 		assert_eq!(
 			Route::Branch::Predicate::Uses_Channel_Server::Fn(&Preset_Route),
 			Required.contains(&"RouteIPC"),
 			"{}: RouteIPC gate mismatch",
-			Row.0
+			Row.Name
 		);
 
 		assert_eq!(
@@ -51,14 +51,14 @@ fn Fn() {
 				),
 			Required.contains(&"RouteCocoon"),
 			"{}: RouteCocoon gate mismatch",
-			Row.0
+			Row.Name
 		);
 
 		for Feature in &Required {
 			assert!(
 				Route_Features.contains(Feature),
 				"{}: required feature {} is not a Route* feature",
-				Row.0,
+				Row.Name,
 				Feature
 			);
 		}

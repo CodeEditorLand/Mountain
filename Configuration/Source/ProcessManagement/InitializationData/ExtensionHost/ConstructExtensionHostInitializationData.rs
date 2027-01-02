@@ -233,7 +233,7 @@ pub async fn Fn(
 		);
 
 		if IsEmpty {
-			Value::Null
+			Defaults::Workspace.Json()
 		} else {
 			json!({
 				"configuration": ApplicationState.Workspace.GetConfigurationPath().as_ref().map(|p| p.to_string_lossy()),
@@ -396,7 +396,7 @@ pub async fn Fn(
 		// Cocoon's `Drive` calls `$startExtensionHost` itself; a true value
 		// would auto-start and make that explicit call throw
 		// "Extension host is already started!".
-		"autoStart": false,
+		"autoStart": Defaults::Auto_Start,
 
 		// Product version, commit and quality resolve through the one
 		// ProductRouter identity owner (`Identity::Resolve`: runtime `Product*`
@@ -406,7 +406,7 @@ pub async fn Fn(
 		// placeholder "0.0.1" - not trusted for extension compat checks. The
 		// resolved version is the canonical value shared with Wind and Cocoon.
 		"commit": crate::IPC::WindServiceHandlers::Shared::Product::ProductRouter::Identity::Resolve("commit")
-			.unwrap_or_else(|| String::from("dev")),
+			.unwrap_or_else(|| String::from(Defaults::Commit)),
 
 		"consoleForward": { "includeStack": true, "logNative": true },
 
@@ -483,7 +483,7 @@ pub async fn Fn(
 
 			"connectionData": Value::Null,
 
-			"isRemote": false,
+			"isRemote": Defaults::Remote_Is_Remote,
 
 		},
 
@@ -499,7 +499,7 @@ pub async fn Fn(
 		},
 
 		// UIKind.Desktop
-		"uiKind": 1,
+		"uiKind": Defaults::Ui_Kind,
 
 		"version": crate::IPC::WindServiceHandlers::Shared::Product::ProductRouter::Identity::Resolve("version")
 			.unwrap_or_else(|| ApplicationHandle.package_info().version.to_string()),
@@ -521,7 +521,7 @@ fn ExtHostLogLevel() -> i32 {
 
 		log::LevelFilter::Warn => 4,
 
-		log::LevelFilter::Info => 3,
+		log::LevelFilter::Info => Defaults::Log_Level,
 
 		log::LevelFilter::Debug => 2,
 
@@ -530,6 +530,8 @@ fn ExtHostLogLevel() -> i32 {
 }
 
 use std::sync::Arc;
+
+use Common::Domain::InitData::Defaults;
 
 use Common::{
 	Environment::{

@@ -220,7 +220,7 @@ fn Feature_List(Block: &str, Name: &str) -> Option<Vec<String>> {
 #[test]
 fn Runtime_Predicates_Match_Former_Compile_Gates() {
 	for Row in Presets::Const {
-		let Route = Preset::Fn(Row.0).expect("preset exists");
+		let Route = Preset::Fn(Row.Name).expect("preset exists");
 
 		let Actual: Vec<&'static str> = Required_Features::Fn(&Route);
 
@@ -228,49 +228,49 @@ fn Runtime_Predicates_Match_Former_Compile_Gates() {
 			Actual,
 			former_gates(&Route),
 			"preset {}: Required_Features must equal the former compile-time gate selection",
-			Row.0
+			Row.Name
 		);
 
 		assert_eq!(
 			Server_Branch::Fn(&Route),
 			former_gate_selected(&Route, "RouteServer"),
 			"preset {}: Server_Branch",
-			Row.0
+			Row.Name
 		);
 
 		assert_eq!(
 			Opens_Window::Fn(&Route),
 			former_gate_selected(&Route, "RouteWindow"),
 			"preset {}: Opens_Window",
-			Row.0
+			Row.Name
 		);
 
 		assert_eq!(
 			Embedded_Branch::Fn(&Route),
 			former_gate_selected(&Route, "RouteEmbedded"),
 			"preset {}: Embedded_Branch",
-			Row.0
+			Row.Name
 		);
 
 		assert_eq!(
 			Uses_Channel_Server::Fn(&Route),
 			former_gate_selected(&Route, "RouteIPC"),
 			"preset {}: Uses_Channel_Server",
-			Row.0
+			Row.Name
 		);
 
 		assert_eq!(
 			Uses_Vine_Server::Fn(&Route),
 			former_gate_selected(&Route, "RouteCocoon"),
 			"preset {}: Uses_Vine_Server",
-			Row.0
+			Row.Name
 		);
 
 		assert_eq!(
 			Uses_Vine_Server::Fn(&Route),
 			Spawns_Cocoon::Fn(&Route) || Uses_gRPC_Renderer::Fn(&Route),
 			"preset {}: Vine server predicate is the Cocoon/Vine gRPC union",
-			Row.0
+			Row.Name
 		);
 	}
 }

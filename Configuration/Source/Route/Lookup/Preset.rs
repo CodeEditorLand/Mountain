@@ -4,8 +4,19 @@
 pub fn Fn(Name: &str) -> Option<RouteRecordRow> {
 	Presets::Const
 		.iter()
-		.find(|Row| Row.0 == Name)
-		.map(|Row| super::Build::Fn(Row.0, Row.1, Row.2, Row.3, Row.4, Row.5))
+ 		.find(|Row| Row.Name == Name)
+ 		.map(|Row| {
+ 			let Compile = Row.Compile.join(",");
+
+ 			super::Build::Fn(
+ 				Row.Name,
+ 				Row.Shell,
+ 				Row.Workbench,
+ 				Row.ExtensionHost,
+ 				Row.Transport,
+ 				&Compile,
+ 			)
+ 		})
 }
 
 use Common::Domain::Route::Presets;
