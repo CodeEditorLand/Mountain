@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::AdvancedFeatures::Features::Lifecycle::CalculatePerformanceStats: set `connection_uptime` to the seconds since `last_update`, stamp `last_update` with now and return a clone of the stats
+
 impl AdvancedFeaturesFeatures {
 	/// Set `connection_uptime` to the seconds since `last_update`, stamp
 	/// `last_update` with now and return a clone of the stats.

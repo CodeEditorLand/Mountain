@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ConfigurationBridge::Config::UpdateMountainConfiguration: update Mountain's configuration
+
 impl IPCConfigurationBridge {
 	/// Update Mountain's configuration
 	pub(in crate::IPC::ConfigurationBridge) async fn UpdateMountainConfiguration(

@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ConfigurationBridge::Sync::SendConfigurationToWind: send configuration to Wind frontend via IPC
+
 impl IPCConfigurationBridge {
 	/// Send configuration to Wind frontend via IPC
 	pub(in crate::IPC::ConfigurationBridge) async fn SendConfigurationToWind(

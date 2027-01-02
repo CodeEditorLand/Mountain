@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::Native::FileSystem::Native::Descriptor::FileRenameAtomic
+//! # LibraryMountain::IPC::WindServiceHandlers::Native::FileSystem::Native::Descriptor::FileRenameAtomic: renames a path, optionally removing an existing target first
 //!
 //! ## Contract
 //!

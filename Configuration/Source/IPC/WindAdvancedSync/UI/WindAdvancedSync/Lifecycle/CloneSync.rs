@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Lifecycle::CloneSync: clone sync for async tasks
+
 impl UIWindAdvancedSync {
 	/// Clone sync for async tasks
 	pub(in crate::IPC::WindAdvancedSync) fn CloneSync(

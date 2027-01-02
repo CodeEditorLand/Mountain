@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Update::UpdateUIState: update UI state
+
 impl UIWindAdvancedSync {
 	/// Update UI state
 	pub(in crate::IPC::WindAdvancedSync) async fn UpdateUIState(

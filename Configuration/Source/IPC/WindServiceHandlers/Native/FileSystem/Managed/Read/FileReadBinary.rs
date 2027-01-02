@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::Native::FileSystem::Managed::Read::FileReadBinary
+//! # LibraryMountain::IPC::WindServiceHandlers::Native::FileSystem::Managed::Read::FileReadBinary: reads `Arguments[0]` through the run time's `Reader` as base64
 //!
 //! ## Contract
 //!

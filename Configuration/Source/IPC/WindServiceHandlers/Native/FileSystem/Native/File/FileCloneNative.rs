@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileCloneNative
+//! # LibraryMountain::IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileCloneNative: copies a file and notifies Cocoon that the target was created
 //!
 //! ## Contract
 //!

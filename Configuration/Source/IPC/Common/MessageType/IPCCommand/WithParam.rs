@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::Common::MessageType::IPCCommand::WithParam: insert or replace one named parameter
+
 impl MessageTypeIPCCommandRow {
 	/// Insert or replace one named parameter.
 	pub fn WithParam(

@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::Common::ServiceInfo::ServiceRegistry::Unregister: remove a service by name; stamps `LastDiscovery` only on removal
+
 impl ServiceInfoServiceRegistryRow {
 	/// Remove a service by name; stamps `LastDiscovery` only on removal.
 	pub fn Unregister(

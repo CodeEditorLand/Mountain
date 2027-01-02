@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::DevLog::Sink::WriteToFile::FileSinkEnabled: whether the `Record`/`Trace` environment enables the file sink
+
 /// Whether the `Record`/`Trace` environment enables the file sink.
 pub(in crate::IPC::DevLog::Output::Sink::WriteToFile) fn Fn() -> bool {
 	static Enabled: OnceLock<bool> = OnceLock::new();

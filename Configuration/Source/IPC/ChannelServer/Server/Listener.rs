@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ChannelServer::Server::ServerServer::Listener: one subscribed listener
+
 /// One subscribed listener.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ServerListener {

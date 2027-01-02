@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::StatusReporter::Reporter::Discover::Service::Response: estimated response time in milliseconds (fixed per-service estimate; the reporter carries no per-service timing yet)
+
 /// Estimated response time in milliseconds (fixed per-service estimate; the
 /// reporter carries no per-service timing yet).
 pub(in crate::IPC::StatusReporter::Reporter::Discover::Service) fn Fn(

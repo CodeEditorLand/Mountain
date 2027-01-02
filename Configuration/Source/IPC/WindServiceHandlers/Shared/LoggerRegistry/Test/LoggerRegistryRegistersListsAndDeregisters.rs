@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindServiceHandlers::Shared::LoggerRegistry::Test::LoggerRegistryRegistersListsAndDeregisters: logger registry registers lists and deregisters
+
 #[test]
 fn Logger_Registry_Registers_Lists_And_Deregisters() {
 	Clear::Fn();

@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Connection::ConnectionPool::CleanUpStaleConnections: removes handles unused for more than 300 seconds or not healthy and returns the number removed
+
 impl ConnectionConnectionPool {
 	/// Removes handles unused for more than 300 seconds or not healthy and
 	/// returns the number removed.

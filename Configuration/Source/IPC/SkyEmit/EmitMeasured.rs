@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::SkyEmit::EmitMeasured: measure, emit, then log - the body of [`LogSkyEmit`]
+
 /// Measure, emit, then log - the body of [`LogSkyEmit`].
 ///
 /// The emit is a closure rather than a handle because the transport is

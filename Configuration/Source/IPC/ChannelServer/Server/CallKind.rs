@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ChannelServer::Server::ServerServer::CallKind: which request kind produced a `Begin::Call`
+
 /// Which request kind produced a `Begin::Call`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ServerCallKind {

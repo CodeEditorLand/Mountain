@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ConfigurationBridge::Config::ValidateConfiguration: validate configuration data
+
 impl IPCConfigurationBridge {
 	/// Validate configuration data
 	///

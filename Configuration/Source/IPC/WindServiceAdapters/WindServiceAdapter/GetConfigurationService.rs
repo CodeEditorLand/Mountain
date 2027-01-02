@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindServiceAdapters::WindServiceAdapter::GetConfigurationService: builds the Wind configuration service from the runtime's configuration provider
+
 impl WindServiceAdaptersWindServiceAdapter {
 	/// Builds the Wind configuration service from the runtime's configuration
 	/// provider.

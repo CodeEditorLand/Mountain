@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindServiceAdapters::WindEnvironmentService::GetUserDataPath: reads the `USER_DATA_PATH` environment variable
+
 impl WindServiceAdaptersWindEnvironmentService {
 	/// Reads the `USER_DATA_PATH` environment variable.
 	///

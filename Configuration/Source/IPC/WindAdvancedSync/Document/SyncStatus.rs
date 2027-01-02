@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindAdvancedSync::Document::SyncStatus: synchronization status
+
 /// Synchronization status
 #[derive(Clone, Serialize, Deserialize, Debug)]
 pub struct DocumentSyncStatus {

@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Document: document
+
 pub mod CalculateSyncStatus;
 
 pub mod GetPendingChanges;

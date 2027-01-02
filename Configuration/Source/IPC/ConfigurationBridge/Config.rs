@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ConfigurationBridge::Config: config
+
 pub mod New;
 
 pub mod GetWindDesktopConfiguration;

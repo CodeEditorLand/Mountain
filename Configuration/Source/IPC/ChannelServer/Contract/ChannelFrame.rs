@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ChannelServer::Contract::ChannelFrame: `{ frame: number[] }` payload for the legacy single-frame invoke request and for every server-pushed event
+
 /// `{ frame: number[] }` payload for the legacy single-frame invoke request and
 /// for every server-pushed event. A coalesced batch invoke uses
 /// `{ batch: string }` (`Contract::FrameBatch`) instead of `frame`.

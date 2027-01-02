@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::Common::ServiceInfo::ServiceRegistry::New: build an empty registry with the given discovery interval
+
 impl ServiceInfoServiceRegistryRow {
 	/// Build an empty registry with the given discovery interval.
 	pub fn new(DiscoveryInterval: Duration) -> Self {

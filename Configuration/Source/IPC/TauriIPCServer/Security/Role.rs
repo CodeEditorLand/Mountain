@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Security::Role: role definition for RBAC
+
 /// Role definition for RBAC
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SecurityRoleRow {

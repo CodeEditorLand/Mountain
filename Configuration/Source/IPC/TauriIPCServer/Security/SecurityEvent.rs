@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Security::SecurityEvent: security event for auditing
+
 /// Security event for auditing
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SecuritySecurityEvent {

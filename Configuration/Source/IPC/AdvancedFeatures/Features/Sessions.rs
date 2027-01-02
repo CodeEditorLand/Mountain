@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::AdvancedFeatures::Features::Sessions: sessions
+
 #[path = "Sessions/CreateCollaborationSession.rs"]
 pub mod CreateCollaborationSession;
 

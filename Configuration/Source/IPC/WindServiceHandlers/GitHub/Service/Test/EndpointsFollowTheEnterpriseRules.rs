@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindServiceHandlers::GitHub::Service::Test::EndpointsFollowTheEnterpriseRules: endpoints follow the enterprise rules
+
 #[test]
 fn Endpoints_Follow_The_Enterprise_Rules() {
 	let (Api, GraphQl, Raw) = DeriveEndpoints::Fn(None).expect("defaults");

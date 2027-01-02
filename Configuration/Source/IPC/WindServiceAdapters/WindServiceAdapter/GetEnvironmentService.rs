@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindServiceAdapters::WindServiceAdapter::GetEnvironmentService: builds the Wind environment service
+
 impl WindServiceAdaptersWindServiceAdapter {
 	/// Builds the Wind environment service.
 	///

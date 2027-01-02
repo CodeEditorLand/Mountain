@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindServiceAdapters::WindFileService::WriteFile: writes `content` to `path`, creating or overwriting the file
+
 impl WindServiceAdaptersWindFileService {
 	/// Writes `content` to `path`, creating or overwriting the file.
 	///

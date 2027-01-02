@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Compression::CompressionRatio: aggregate gzip ratio over every compressed batch: uncompressed bytes divided by compressed bytes; `1.0` when nothing has been compressed yet
+
 /// Aggregate gzip ratio over every compressed batch: uncompressed bytes divided
 /// by compressed bytes; `1.0` when nothing has been compressed yet.
 pub fn Fn() -> f64 {

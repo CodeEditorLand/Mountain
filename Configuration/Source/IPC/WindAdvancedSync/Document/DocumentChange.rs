@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindAdvancedSync::Document::DocumentChange: document change
+
 /// Document change
 #[derive(Clone, Debug)]
 pub struct DocumentDocumentChange {

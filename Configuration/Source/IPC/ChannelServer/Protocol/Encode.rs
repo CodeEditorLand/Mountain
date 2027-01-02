@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ChannelServer::Protocol::Encode: encode
+
 pub mod EncodeInitialize;
 
 pub mod EncodePromiseSuccess;

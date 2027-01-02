@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::AdvancedFeatures::CollaborationSession
+//! # LibraryMountain::IPC::AdvancedFeatures::CollaborationSession: one realtime collaboration session
 //!
 //! ## Contract
 //!

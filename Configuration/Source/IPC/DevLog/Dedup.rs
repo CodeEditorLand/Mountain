@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::DevLog::Dedup: dedup
+
 #[path = "Dedup/DedupState.rs"]
 pub mod DedupState;
 

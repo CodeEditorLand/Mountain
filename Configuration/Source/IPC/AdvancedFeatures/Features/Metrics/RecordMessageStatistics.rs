@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::AdvancedFeatures::Features::Metrics::RecordMessageStatistics: count one sent or received message and update the running mean processing time
+
 impl AdvancedFeaturesFeatures {
 	/// Count one sent or received message and update the running mean
 	/// processing time.

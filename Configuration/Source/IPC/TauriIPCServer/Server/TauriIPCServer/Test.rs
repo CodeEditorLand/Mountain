@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::TauriIPCServer::Server::TauriIPCServer::Test:
+//! # LibraryMountain::IPC::TauriIPCServer::Server::TauriIPCServer::Test:: outbound queue policy tests
 //! outbound queue policy tests
 //!
 //! ## Contract

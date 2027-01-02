@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindAdvancedSync::Commands::MountainGetSyncStatus: tauri command to get sync status
+
 /// Tauri command to get sync status
 ///
 /// # Errors

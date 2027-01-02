@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ConfigurationBridge::Status::GetConfigurationStatus: get configuration status
+
 impl IPCConfigurationBridge {
 	/// Get configuration status
 	///

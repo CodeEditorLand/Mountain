@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::AdvancedFeatures::Features::Cache: cache
+
 #[path = "Cache/CacheMessage.rs"]
 pub mod CacheMessage;
 

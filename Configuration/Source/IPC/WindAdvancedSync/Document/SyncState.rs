@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindAdvancedSync::Document::SyncState: document synchronization state
+
 /// Document synchronization state
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum DocumentSyncState {

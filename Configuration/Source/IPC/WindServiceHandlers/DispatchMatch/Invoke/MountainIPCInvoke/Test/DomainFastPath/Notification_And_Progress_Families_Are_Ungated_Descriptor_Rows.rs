@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Test::DomainFastPath::Notification_And_Progress_Families_Are_Ungated_Descriptor_Rows: notification and progress families are ungated descriptor rows
+
 #[test]
 pub fn Fn() {
 	for UngatedWire in [

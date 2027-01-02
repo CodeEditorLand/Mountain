@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ChannelServer::Protocol::Encode::EncodeRequest: client-bound request frame `[Type, ID, Channel, Name]` + JSON body
+
 /// Client-bound request frame `[Type, ID, Channel, Name]` + JSON body.
 pub fn Fn(
 	Type: i64,

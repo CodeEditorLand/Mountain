@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::Common::PerformanceMetrics::PerformanceMetrics::New: create a snapshot with zero counters, zero latencies and compression ratio `1.0`
+
 impl PerformanceMetricsPerformanceMetrics {
 	/// Create a snapshot with zero counters, zero latencies and compression
 	/// ratio `1.0`.

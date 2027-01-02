@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindAdvancedSync::Document::SynchronizedDocument: single synchronized document
+
 /// Single synchronized document
 #[derive(Clone, Debug)]
 pub struct DocumentSynchronizedDocument {

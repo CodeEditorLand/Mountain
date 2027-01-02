@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Test::DomainFastPath::Git_Wires_Follow_The_SCM_Tier_Gate: git wires follow the tier gate
+
 #[test]
 pub fn Fn() {
 	for GitWire in [

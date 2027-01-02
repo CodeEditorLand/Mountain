@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::Common::HealthStatus::HealthMonitor::ImplDefault: `Default` for `HealthStatusHealthMonitor`
+
 impl Default for HealthStatusHealthMonitor {
 	fn default() -> Self {
 		Self {

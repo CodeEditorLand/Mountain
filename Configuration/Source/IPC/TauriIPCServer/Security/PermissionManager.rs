@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Security::PermissionManager: permission manager for IPC operations
+
 pub mod New;
 
 pub mod WithDefaults;

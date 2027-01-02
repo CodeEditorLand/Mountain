@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ConfigurationBridge::Commands::MountainGetConfigurationStatus: tauri command to get configuration status
+
 /// Tauri command to get configuration status
 ///
 /// # Errors

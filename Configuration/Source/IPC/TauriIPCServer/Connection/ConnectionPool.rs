@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Connection::ConnectionPool: connection pool for IPC operations: tracks active handles and samples their health
+
 pub mod New;
 
 pub mod GetConnection;

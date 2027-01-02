@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindServiceHandlers::GitHub::Service::Test::ManualRedirectTargetIsValidated: manual redirect target is validated
+
 #[test]
 fn Manual_Redirect_Target_Is_Validated() {
 	let Request = "https://api.github.com/repos/o/r/zipball";

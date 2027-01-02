@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ConfigurationBridge::ConfigurationStatus: configuration status structure
+
 /// Configuration status structure
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ConfigurationBridgeConfigurationStatus {

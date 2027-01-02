@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindServiceHandlers::GitHub::Service::Test::LinkParsingReadsNextPagePath: link parsing reads next page path
+
 #[test]
 fn Link_Parsing_Reads_Next_Page_Path() {
 	let Link = "<https://api.github.com/repositories/1/issues?page=2>; rel=\"next\", <https://api.github.com/repositories/1/issues?page=5>; rel=\"last\"";

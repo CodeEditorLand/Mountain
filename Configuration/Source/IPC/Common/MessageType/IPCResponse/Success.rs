@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::Common::MessageType::IPCResponse::Success: build a success response for `CorrelationID` with `Data`
+
 impl MessageTypeIPCResponse {
 	/// Build a success response for `CorrelationID` with `Data`.
 	pub fn Success(

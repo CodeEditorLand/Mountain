@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::ReceiveMessage::BoundRegistry: warn and clear a registry that reached `RegistryLimit` so it stays bounded
+
 /// Warn and clear a registry that reached `RegistryLimit` so it stays bounded.
 /// Late/duplicate-cancel detection degrades for a single window; the IPC
 /// server itself never panics.

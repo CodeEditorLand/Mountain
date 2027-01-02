@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ChannelServer::VQL::Convert::FromJSON: maps a JSON value to its VQL form the way JS `serialize` would encode it
+
 /// Maps a JSON value to its VQL form the way JS `serialize` would encode it.
 pub fn Fn(JSON: &serde_json::Value) -> Value {
 	match JSON {

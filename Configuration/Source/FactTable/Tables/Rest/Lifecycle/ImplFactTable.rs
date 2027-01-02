@@ -1,4 +1,4 @@
-//! # LibraryMountain::FactTable::Tables::Rest::Lifecycle::ImplFactTable
+//! # LibraryMountain::FactTable::Tables::Rest::Lifecycle::ImplFactTable: impl fact table
 
 impl crate::FactTable::Contract::Trait::FactTableContract
 	for super::RestLifecycle

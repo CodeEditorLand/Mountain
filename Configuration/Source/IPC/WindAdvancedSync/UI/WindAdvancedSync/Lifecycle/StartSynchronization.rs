@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Lifecycle::StartSynchronization: spawns the document, UI-state and real-time update sync loops
+
 impl UIWindAdvancedSync {
 	/// Spawns the document, UI-state and real-time update sync loops.
 	pub async fn StartSynchronization(self: Arc<Self>) -> Result<(), String> {

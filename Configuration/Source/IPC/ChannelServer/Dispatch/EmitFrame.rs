@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ChannelServer::Dispatch::EmitFrame: emits one server-pushed frame on the `MountainChannelFrame` event
+
 /// Emits one server-pushed frame on the `MountainChannelFrame` event.
 pub(in crate::IPC::ChannelServer) fn Fn(
 	Transport: &dyn RendererTransport,

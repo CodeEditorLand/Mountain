@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::Common::ServiceInfo::ServicePerformance::New: build a zeroed performance snapshot
+
 impl ServiceInfoServicePerformance {
 	/// Build a zeroed performance snapshot.
 	pub fn new() -> Self {

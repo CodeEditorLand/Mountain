@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ConfigurationBridge::Commands::GetConfigurationData: tauri command to get configuration data for Wind frontend
+
 /// Tauri command to get configuration data for Wind frontend
 ///
 /// # Errors

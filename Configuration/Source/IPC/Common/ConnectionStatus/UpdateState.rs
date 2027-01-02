@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::Common::ConnectionStatus::UpdateState: apply a state transition; ignored when `new_state` equals the current state
+
 impl CommonConnectionStatus {
 	/// Apply a state transition; ignored when `new_state` equals the current
 	/// state. Leaving `Connected` adds the time since `last_connected` to

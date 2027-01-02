@@ -27,11 +27,6 @@
 //!   seam with one per-connection `Connections` / `ActiveOperations` table and
 //!   no second match table or channel registry, and `Initialize` mounts it
 //!   behind the shared interceptor under the `RouteCocoon` gate.
-//! - `gRPCWeb_Cors_And_Renderer_Config_Are_Wired`: `Initialize` accepts HTTP/1.1
-//!   and mounts `gRPCWebLayer`; the adapter carries gRPC-Web/CORS/trailer
-//!   markers; `WindowBuild` injects `__LAND_GRPC_ENDPOINT__`/`_TOKEN__`/`_SHELL__`;
-//!   Sky passes them to `CreategRPCChannelClient`; NativeH2 TLS refuses a
-//!   non-loopback `https://` endpoint without `CaPath`.
 //! - `Generated_Transport_Manifest_Is_Wired`: `Library.rs` declares
 //!   `Generated_Transport` over `Generated/Transport/Manifest.rs` and its
 //!   `ENTRY_COLUMNS`/`Entries`/`CHANNEL_COLUMNS`/`Channels` lengths equal the

@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::StatusReporter::Reporter::Discover::Service::Processor: processor share as a percentage
+
 /// Processor share as a percentage. Same process-wide sample as `Memory`.
 pub(in crate::IPC::StatusReporter::Reporter::Discover::Service) fn Fn(
 	_Service: &str,

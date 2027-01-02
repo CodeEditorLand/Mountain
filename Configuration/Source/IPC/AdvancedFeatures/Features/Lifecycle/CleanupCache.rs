@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::AdvancedFeatures::Features::Lifecycle::CleanupCache: every 60 seconds, starting after the first interval, drop entries whose `timestamp + ttl` has passed and refresh `cache_size`
+
 impl AdvancedFeaturesFeatures {
 	/// Every 60 seconds, starting after the first interval, drop entries whose
 	/// `timestamp + ttl` has passed and refresh `cache_size`.

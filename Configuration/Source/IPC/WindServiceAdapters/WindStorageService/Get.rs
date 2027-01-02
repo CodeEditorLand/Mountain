@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindServiceAdapters::WindStorageService::Get: reads the value stored at `key` in workspace scope
+
 impl WindServiceAdaptersWindStorageService {
 	/// Reads the value stored at `key` in workspace scope.
 	///

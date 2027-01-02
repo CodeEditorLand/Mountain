@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::AdvancedFeatures::Features::Sessions::AddParticipant: add `participant` to `session_id` once (duplicates are ignored) and refresh `last_activity`
+
 impl AdvancedFeaturesFeatures {
 	/// Add `participant` to `session_id` once (duplicates are ignored) and
 	/// refresh `last_activity`.

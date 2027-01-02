@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Server::TauriIPCServer::Security::ValidateMessagePermissions: validates the channel's required permissions against a security context; an operation with no required permission returns `Ok(())` without
+
 impl ServerTauriIPCServer {
 	/// Validates the channel's required permissions against a security context;
 	/// an operation with no required permission returns `Ok(())` without

@@ -1,4 +1,4 @@
-//! # LibraryMountain::FactTable::Tables::Rest::Constants::ImplFactTable
+//! # LibraryMountain::FactTable::Tables::Rest::Constants::ImplFactTable: impl fact table
 
 impl crate::FactTable::Contract::Trait::FactTableContract
 	for super::RestConstants

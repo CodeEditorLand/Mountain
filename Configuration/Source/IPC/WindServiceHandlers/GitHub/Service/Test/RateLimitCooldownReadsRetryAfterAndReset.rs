@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindServiceHandlers::GitHub::Service::Test::RateLimitCooldownReadsRetryAfterAndReset: rate limit cooldown reads retry after and reset
+
 #[test]
 fn Rate_Limit_Cooldown_Reads_Retry_After_And_Reset() {
 	assert_eq!(RateLimitCooldown::Fn(Some(30), None, None, 0.0), Some(30000.0));

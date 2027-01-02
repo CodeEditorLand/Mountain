@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ConfigurationBridge::Commands::SaveConfigurationData: tauri command to save configuration data from Wind frontend
+
 /// Tauri command to save configuration data from Wind frontend
 ///
 /// # Errors

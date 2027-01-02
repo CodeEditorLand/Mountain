@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::SkyEmit::PayloadBytes::Stub: serialised size of `Payload`, where measurement is not compiled
+
 /// Serialised size of `Payload`, where measurement is not compiled.
 ///
 /// The payload is still borrowed so call sites do not change shape, and the

@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ChannelServer::Server::ServerServer::Server::Client::RequestClient: encodes a server-initiated `Promise` request to a renderer channel
+
 impl ServerServer {
 	/// Encodes a server-initiated `Promise` request to a renderer channel.
 	pub fn Request_Client(

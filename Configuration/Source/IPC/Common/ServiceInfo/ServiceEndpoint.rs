@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::Common::ServiceInfo::ServiceEndpoint
+//! # LibraryMountain::IPC::Common::ServiceInfo::ServiceEndpoint: one network endpoint
 //!
 //! ## Contract
 //!

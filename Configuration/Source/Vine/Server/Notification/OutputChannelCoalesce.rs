@@ -1,4 +1,4 @@
-//! # LibraryMountain::Vine::Server::Notification::OutputChannelCoalesce
+//! # LibraryMountain::Vine::Server::Notification::OutputChannelCoalesce: coalesces one output-channel append through the canonical Vine buffer
 //!
 //! ## Contract
 //!

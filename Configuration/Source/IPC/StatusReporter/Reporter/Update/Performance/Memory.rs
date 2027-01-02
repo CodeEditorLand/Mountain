@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::StatusReporter::Reporter::Update::Performance::Memory: resident memory of the Mountain process, in megabytes
+
 /// Resident memory of the Mountain process, in megabytes.
 pub(in crate::IPC::StatusReporter::Reporter::Update::Performance) fn Fn() -> f64
 {

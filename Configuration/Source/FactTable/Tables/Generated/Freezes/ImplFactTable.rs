@@ -1,4 +1,4 @@
-//! # LibraryMountain::FactTable::Tables::Generated::Freezes::ImplFactTable
+//! # LibraryMountain::FactTable::Tables::Generated::Freezes::ImplFactTable: impl fact table
 
 impl crate::FactTable::Contract::Trait::FactTableContract for super::GeneratedFreezes {
 	const NAME:&'static str = crate::Surface::Freezes::TABLE;

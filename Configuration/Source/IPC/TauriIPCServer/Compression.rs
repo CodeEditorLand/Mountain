@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Compression: compression
+
 pub mod CompressedBytes;
 
 pub mod UncompressedBytes;

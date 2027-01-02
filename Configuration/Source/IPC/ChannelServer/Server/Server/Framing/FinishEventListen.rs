@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ChannelServer::Server::ServerServer::Server::Framing::FinishEventListen: registers an `EventListen` listener or refuses an unknown channel
+
 impl ServerServer {
 	/// Registers an `EventListen` listener or refuses an unknown channel.
 	pub fn Finish_EventListen(

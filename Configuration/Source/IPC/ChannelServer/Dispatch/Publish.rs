@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ChannelServer::Dispatch::Publish: publishes one channel event to every subscribed listener
+
 /// Publishes one channel event to every subscribed listener.
 pub async fn Fn(
 	Transport: &dyn RendererTransport,

@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileRealpath
+//! # LibraryMountain::IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileRealpath: canonicalizes a path and returns it as a URI component object
 //!
 //! ## Contract
 //!

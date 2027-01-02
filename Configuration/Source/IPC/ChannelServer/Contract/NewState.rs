@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ChannelServer::Contract::NewState: builds a fresh shared channel server state
+
 /// Builds a fresh shared channel server state.
 pub fn Fn() -> Shared { Arc::new(Mutex::new(State::new())) }
 

@@ -1,4 +1,4 @@
-//! # LibraryMountain::FactTable::Tables::Generated::Commands::ImplFactTable
+//! # LibraryMountain::FactTable::Tables::Generated::Commands::ImplFactTable: impl fact table
 
 impl crate::FactTable::Contract::Trait::FactTableContract for super::GeneratedCommands {
 	const NAME:&'static str = "Commands";

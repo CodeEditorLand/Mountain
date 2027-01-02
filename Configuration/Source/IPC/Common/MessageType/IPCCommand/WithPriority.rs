@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::Common::MessageType::IPCCommand::WithPriority: set the command priority
+
 impl MessageTypeIPCCommandRow {
 	/// Set the command priority.
 	pub fn WithPriority(

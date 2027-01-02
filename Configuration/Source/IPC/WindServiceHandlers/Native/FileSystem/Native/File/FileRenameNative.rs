@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileRenameNative
+//! # LibraryMountain::IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileRenameNative: renames a path and notifies Cocoon that it was renamed
 //!
 //! ## Contract
 //!

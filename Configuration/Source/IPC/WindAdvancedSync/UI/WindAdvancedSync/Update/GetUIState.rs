@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Update::GetUIState: get UI state
+
 impl UIWindAdvancedSync {
 	/// Get UI state
 	pub(in crate::IPC::WindAdvancedSync) async fn GetUIState(

@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindServiceAdapters::MountainSandboxConfiguration::NLSConfiguration: natural-language support configuration
+
 /// Natural-language support configuration.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub(in crate::IPC::WindServiceAdapters) struct MountainSandboxConfigurationNLSConfiguration

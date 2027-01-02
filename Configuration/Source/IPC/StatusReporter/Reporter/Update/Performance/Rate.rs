@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::StatusReporter::Reporter::Update::Performance::Rate: messages per second across the five newest reports
+
 /// Messages per second across the five newest reports.
 pub(in crate::IPC::StatusReporter::Reporter::Update::Performance) fn Fn(
 	Reporter: &StatusReporterReporter,

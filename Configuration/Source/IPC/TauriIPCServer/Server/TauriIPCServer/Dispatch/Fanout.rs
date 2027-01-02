@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::TauriIPCServer::Server::TauriIPCServer::Dispatch::Fanout:
+//! # LibraryMountain::IPC::TauriIPCServer::Server::TauriIPCServer::Dispatch::Fanout:: listener payload fanout for `IncomingMessage`
 //! listener payload fanout for `IncomingMessage`
 //!
 //! ## Contract

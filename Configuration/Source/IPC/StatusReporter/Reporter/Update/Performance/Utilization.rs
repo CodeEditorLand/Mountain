@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::StatusReporter::Reporter::Update::Performance::Utilization: share of the pool's connection slots in use
+
 /// Share of the pool's connection slots in use.
 pub(in crate::IPC::StatusReporter::Reporter::Update::Performance) fn Fn(
 	Stats: &ConnectionStats,

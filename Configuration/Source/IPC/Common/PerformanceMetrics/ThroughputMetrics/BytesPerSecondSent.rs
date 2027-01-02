@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::Common::PerformanceMetrics::ThroughputMetrics::BytesPerSecondSent: sent bytes per second since `StartTime`, or `0.0` when no time has elapsed
+
 impl PerformanceMetricsThroughputMetrics {
 	/// Sent bytes per second since `StartTime`, or `0.0` when no time has
 	/// elapsed.

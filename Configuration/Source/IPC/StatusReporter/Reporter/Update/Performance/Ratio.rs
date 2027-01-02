@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::StatusReporter::Reporter::Update::Performance::Ratio: aggregate gzip ratio over every compressed IPC batch; `1.0` when nothing has been compressed yet
+
 /// Aggregate gzip ratio over every compressed IPC batch; `1.0` when nothing
 /// has been compressed yet.
 pub(in crate::IPC::StatusReporter::Reporter::Update::Performance) fn Fn() -> f64

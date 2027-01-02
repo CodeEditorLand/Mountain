@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::Native::FileSystem::Native::Descriptor::FileReadFd
+//! # LibraryMountain::IPC::WindServiceHandlers::Native::FileSystem::Native::Descriptor::FileReadFd: reads a byte range from an open descriptor as a JSON object
 //!
 //! ## Contract
 //!

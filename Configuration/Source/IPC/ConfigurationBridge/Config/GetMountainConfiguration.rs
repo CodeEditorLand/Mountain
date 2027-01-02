@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ConfigurationBridge::Config::GetMountainConfiguration: get Mountain's current configuration
+
 impl IPCConfigurationBridge {
 	/// Get Mountain's current configuration
 	pub(in crate::IPC::ConfigurationBridge) async fn GetMountainConfiguration(

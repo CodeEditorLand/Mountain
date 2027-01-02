@@ -1,3 +1,5 @@
+//! # MountainComposition::Registry::SettleRegistries::Reactor::Tests: a unique scratch directory removed on drop
+
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 
 use super::*;

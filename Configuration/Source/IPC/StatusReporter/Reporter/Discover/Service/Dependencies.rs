@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::StatusReporter::Reporter::Discover::Service::Dependencies: services this service needs before it can start
+
 /// Services this service needs before it can start.
 pub(in crate::IPC::StatusReporter::Reporter::Discover::Service) fn Fn(
 	Service: &str,

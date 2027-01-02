@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::Common::PerformanceMetrics::ThroughputMetrics::New: create zeroed counters with `StartTime` set to now
+
 impl PerformanceMetricsThroughputMetrics {
 	/// Create zeroed counters with `StartTime` set to now.
 	pub fn new() -> Self {

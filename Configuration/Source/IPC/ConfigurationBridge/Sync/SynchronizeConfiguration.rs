@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ConfigurationBridge::Sync::SynchronizeConfiguration: synchronize configuration between Mountain and Wind
+
 impl IPCConfigurationBridge {
 	/// Synchronize configuration between Mountain and Wind
 	///

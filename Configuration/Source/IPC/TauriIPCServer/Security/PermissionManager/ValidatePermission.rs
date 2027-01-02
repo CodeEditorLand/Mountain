@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Security::PermissionManager::ValidatePermission: validate permission for an operation
+
 impl SecurityPermissionManager {
 	/// Validate permission for an operation
 	pub async fn ValidatePermission(

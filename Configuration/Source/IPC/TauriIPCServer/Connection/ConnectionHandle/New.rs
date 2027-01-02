@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Connection::ConnectionHandle::New: creates a handle with score 100.0, zero errors and a new UUID
+
 impl ConnectionConnectionHandle {
 	/// Creates a handle with score 100.0, zero errors and a new UUID.
 	pub fn new() -> Self {

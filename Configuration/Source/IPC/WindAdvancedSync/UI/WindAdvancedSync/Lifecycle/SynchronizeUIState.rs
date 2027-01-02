@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Lifecycle::SynchronizeUIState: synchronize UI state
+
 impl UIWindAdvancedSync {
 	/// Synchronize UI state
 	pub(in crate::IPC::WindAdvancedSync) async fn SynchronizeUIState(&self) {

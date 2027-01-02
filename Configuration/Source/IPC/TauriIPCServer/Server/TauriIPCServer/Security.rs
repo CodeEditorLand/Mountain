@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Server::TauriIPCServer::Security: security
+
 pub mod ValidateMessagePermissions;
 
 pub mod CreateSecurityContext;

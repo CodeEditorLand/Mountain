@@ -20,7 +20,7 @@
  * Run: `node --test Element/Mountain/Test/App/ExtensionTestsPath.test.mjs`.
  */
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -35,6 +35,23 @@ const RepoRoot = join(
 
 const Read = (Relative) => readFileSync(join(RepoRoot, Relative), "utf8");
 
+const ReadTree = (Relative) => {
+	const Files = [];
+	const Collect = (Directory) => {
+		for (const Entry of readdirSync(Directory, { withFileTypes: true })) {
+			const Full = join(Directory, Entry.name);
+			if (Entry.isDirectory()) {
+				Collect(Full);
+			} else if (Entry.name.endsWith(".rs")) {
+				Files.push(Full);
+			}
+		}
+	};
+	Collect(join(RepoRoot, Relative));
+	Files.sort();
+	return Files.map((File) => readFileSync(File, "utf8")).join("\n");
+};
+
 const CliVerb = "Element/Mountain/Configuration/Source/CLI/Verb.rs";
 const InitData =
 	"Element/Mountain/Configuration/Source/ProcessManagement/InitializationData/ExtensionHost/ConstructExtensionHostInitializationData.rs";
@@ -48,6 +65,8 @@ const TestRunnerRoutes =
 	"Element/Cocoon/Source/Protocol/Reverse/Testing/Route/TestRunnerRequestRoutes.ts";
 const RestExtension =
 	"Element/Rest/Configuration/Source/Test/Build/Extension.rs";
+const RestExtensionLeaves =
+	"Element/Rest/Configuration/Source/Test/Build/Extension";
 const ScenarioRunner = "Element/Maintain/Scenario/Source/Runner.rs";
 const ScenarioPackaged = "Element/Maintain/Scenario/Source/Adapter/Packaged.rs";
 const ScenarioSchema = "Element/Maintain/Scenario/Source/Schema.rs";
@@ -120,20 +139,20 @@ test("extension test runner route and native exit code funnel exist", () => {
 });
 
 test("Rest emits each suite launch contract from one helper owner", () => {
-	const Text = Read(RestExtension);
+	const Text = [Read(RestExtension), ReadTree(RestExtensionLeaves)].join("\n");
 	assert.match(
 		Text,
-		/pub fn Compose_Launch_Arguments\(Suite:&Suite\) -> Vec<String>/u,
+		/pub fn Fn\(Suite: &Suite\) -> Vec<String>/u,
 	);
 	assert.match(
 		Text,
-		/pub fn Compose_Web_Payload_Pairs\(Suite:&Suite\) -> Vec<Vec<String>>/u,
+		/pub fn Fn\(Suite: &Suite\) -> Vec<Vec<String>>/u,
 	);
 	assert.match(
 		Text,
-		/pub fn Resolve_Workspace_Kind\(Suite:&Suite\) -> &'static str/u,
+		/pub fn Fn\(Suite: &Suite\) -> &'static str/u,
 	);
-	assert.match(Text, /pub fn Resolve_Proposed_API_Grants\(Suite:&Suite\)/u);
+	assert.match(Text, /pub fn Fn\(Suite: &Suite\) -> &'static \[&'static str\]/u);
 	assert.match(Text, /"arguments": Compose_Launch_Arguments\(Each\)/u);
 	assert.match(Text, /"payload": Compose_Web_Payload_Pairs\(Each\)/u);
 	assert.match(Text, /"workspaceKind": Resolve_Workspace_Kind\(Each\)/u);

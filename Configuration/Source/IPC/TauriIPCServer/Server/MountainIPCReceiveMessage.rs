@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Server::MountainIPCReceiveMessage: tauri command that receives one IPC message from Wind and dispatches it; cancel envelopes are handled before permission validation
+
 /// Tauri command that receives one IPC message from Wind and dispatches it;
 /// cancel envelopes are handled before permission validation.
 ///

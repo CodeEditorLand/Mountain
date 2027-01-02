@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::StatusReporter::Reporter::Discover::Service::Throughput: estimated calls per second (fixed per-service estimate; no per-service throughput counter exists yet)
+
 /// Estimated calls per second (fixed per-service estimate; no per-service
 /// throughput counter exists yet).
 pub(in crate::IPC::StatusReporter::Reporter::Discover::Service) fn Fn(

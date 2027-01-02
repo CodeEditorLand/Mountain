@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ChannelServer::Dispatch: dispatch
+
 pub mod EmitFrame;
 
 pub mod Publish;

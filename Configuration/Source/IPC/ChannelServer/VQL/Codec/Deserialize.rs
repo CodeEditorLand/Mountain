@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ChannelServer::VQL::Codec::Deserialize: deserializes one VQL value at `*Pos` (equivalent of `deserialize(reader)`)
+
 /// Deserializes one VQL value at `*Pos` (equivalent of `deserialize(reader)`).
 ///
 /// # Errors

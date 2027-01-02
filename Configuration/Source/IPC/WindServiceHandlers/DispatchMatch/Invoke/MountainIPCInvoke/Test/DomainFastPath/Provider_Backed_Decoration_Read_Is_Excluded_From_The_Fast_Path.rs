@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Test::DomainFastPath::Provider_Backed_Decoration_Read_Is_Excluded_From_The_Fast_Path: provider backed decoration read is excluded from the fast path
+
 #[test]
 pub fn Fn() {
 	assert_eq!(

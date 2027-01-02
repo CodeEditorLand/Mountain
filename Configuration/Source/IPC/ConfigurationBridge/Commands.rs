@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ConfigurationBridge::Commands: commands
+
 pub mod MountainGetWindDesktopConfiguration;
 
 pub mod GetConfigurationData;

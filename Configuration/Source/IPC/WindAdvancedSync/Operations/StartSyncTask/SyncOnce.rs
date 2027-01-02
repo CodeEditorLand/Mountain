@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindAdvancedSync::Operations::StartSyncTask::SyncOnce: one synchronization tick: count every modified document, stamp `last_sync_time`, recompute `sync_status`, and emit
+
 /// One synchronization tick: count every modified document, stamp
 /// `last_sync_time`, recompute `sync_status`, and emit
 /// `mountain_sync_status_update` after releasing the lock.

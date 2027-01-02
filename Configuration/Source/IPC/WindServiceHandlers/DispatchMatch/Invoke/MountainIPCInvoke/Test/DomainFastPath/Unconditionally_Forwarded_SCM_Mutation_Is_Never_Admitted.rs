@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Test::DomainFastPath::Unconditionally_Forwarded_SCM_Mutation_Is_Never_Admitted: unconditionally forwarded mutation is never admitted
+
 #[test]
 pub fn Fn() {
 	assert_eq!(

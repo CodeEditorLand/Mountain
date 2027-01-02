@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Test::DomainFastPath::Storage_Wires_Follow_The_Storage_Tier_Gate: storage wires follow the storage tier gate
+
 #[test]
 pub fn Fn() {
 	for StorageWire in [

@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindAdvancedSync::Operations::StartPerformanceMonitoring::RefreshPerformance: one monitoring tick: advance the uptime counters and emit `mountain_performance_update`
+
 /// One monitoring tick: advance the uptime counters and emit
 /// `mountain_performance_update`.
 ///

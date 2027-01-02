@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::Common::HealthStatus::HealthMonitor::IssuesBySeverity: return the recorded issues whose severity equals `Severity`, in insertion order
+
 impl HealthStatusHealthMonitor {
 	/// Return the recorded issues whose severity equals `Severity`, in
 	/// insertion order.

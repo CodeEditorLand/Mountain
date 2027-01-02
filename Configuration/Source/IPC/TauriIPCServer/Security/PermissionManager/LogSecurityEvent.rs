@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Security::PermissionManager::LogSecurityEvent: log security event
+
 impl SecurityPermissionManager {
 	/// Log security event
 	pub async fn LogSecurityEvent(&self, event: SecurityEvent) {

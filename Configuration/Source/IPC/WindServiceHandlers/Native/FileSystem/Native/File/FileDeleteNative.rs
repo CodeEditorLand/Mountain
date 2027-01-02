@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileDeleteNative
+//! # LibraryMountain::IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileDeleteNative: deletes a file or directory and notifies Cocoon that it was removed
 //!
 //! ## Contract
 //!

@@ -1,4 +1,4 @@
-//! # LibraryMountain::Vine::Server::Notification::TerminalEnvironmentCollection
+//! # LibraryMountain::Vine::Server::Notification::TerminalEnvironmentCollection: applies one `terminal.envCollection.*` operation to the global registry
 //!
 //! ## Contract
 //!

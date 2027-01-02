@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindAdvancedSync::Commands: commands
+
 pub mod MountainAddDocumentForSync;
 
 pub mod MountainGetSyncStatus;

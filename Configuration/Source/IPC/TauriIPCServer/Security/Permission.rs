@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Security::Permission: permission definition
+
 /// Permission definition
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SecurityPermission {

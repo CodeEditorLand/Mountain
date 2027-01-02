@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindServiceAdapters::WindFileService::StatFile: returns the stat result for `path` as JSON
+
 impl WindServiceAdaptersWindFileService {
 	/// Returns the stat result for `path` as JSON.
 	///

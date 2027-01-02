@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Server::TauriIPCServer::Dispatch::SendCompressedBatch: gzips `messages` at level 6 and sends them as a base64 `compressed_batch` message on `channel`
+
 impl ServerTauriIPCServer {
 	/// Gzips `messages` at level 6 and sends them as a base64
 	/// `compressed_batch` message on `channel`.

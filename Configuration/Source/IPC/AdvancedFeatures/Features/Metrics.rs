@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::AdvancedFeatures::Features::Metrics: metrics
+
 #[path = "Metrics/RecordMessageStatistics.rs"]
 pub mod RecordMessageStatistics;
 

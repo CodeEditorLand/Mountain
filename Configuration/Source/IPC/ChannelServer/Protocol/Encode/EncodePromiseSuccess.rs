@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ChannelServer::Protocol::Encode::EncodePromiseSuccess: `ResponseType::PromiseSuccess` frame `[201, ID]` + JSON body
+
 /// `ResponseType::PromiseSuccess` frame `[201, ID]` + JSON body.
 pub fn Fn(ID: i64, Data: &serde_json::Value) -> Vec<u8> {
 	VQL::Codec::WriteFrame::Fn(

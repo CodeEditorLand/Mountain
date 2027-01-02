@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileReaddirNative
+//! # LibraryMountain::IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileReaddirNative: lists a directory as `[name, fileType]` pairs
 //!
 //! ## Contract
 //!

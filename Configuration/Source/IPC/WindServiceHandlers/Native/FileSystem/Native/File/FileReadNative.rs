@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileReadNative
+//! # LibraryMountain::IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileReadNative: reads a whole file and returns its bytes as a base64 JSON string
 //!
 //! ## Contract
 //!

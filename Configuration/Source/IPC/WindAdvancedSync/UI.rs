@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindAdvancedSync::UI: ui
+
 pub mod RealTimeUpdate;
 
 pub mod RealTimeUpdateManager;

@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindAdvancedSync::Commands::InitializeWindAdvancedSync: initialize Wind advanced synchronization
+
 /// Initialize Wind advanced synchronization
 pub fn Fn(
 	app_handle: &tauri::AppHandle,

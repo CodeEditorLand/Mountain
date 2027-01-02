@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Security::SecureMessageChannel::DecryptMessage: verifies the HMAC, decrypts the ciphertext and deserialises the message
+
 impl SecuritySecureMessageChannel {
 	/// Verifies the HMAC, decrypts the ciphertext and deserialises the message.
 	///

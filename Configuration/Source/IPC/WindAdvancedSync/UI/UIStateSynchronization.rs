@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindAdvancedSync::UI::UIStateSynchronization: UI state synchronization
+
 /// UI state synchronization
 #[derive(Clone, Debug)]
 pub struct UIUIStateSynchronization {

@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Server::TauriIPCServer::Security::CreateSecurityContext: builds the loopback security context used for permission checks: the `user` role, no direct permissions and the sender or `"unknown"`
+
 impl ServerTauriIPCServer {
 	/// Builds the loopback security context used for permission checks: the
 	/// `user` role, no direct permissions and the sender or `"unknown"`.

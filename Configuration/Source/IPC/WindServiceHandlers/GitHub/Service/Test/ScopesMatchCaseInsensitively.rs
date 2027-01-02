@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindServiceHandlers::GitHub::Service::Test::ScopesMatchCaseInsensitively: scopes match case insensitively
+
 #[test]
 fn Scopes_Match_Case_Insensitively() {
 	assert!(ScopesMatch::Fn(&[String::from("repo")], &[String::from("REPO")]));

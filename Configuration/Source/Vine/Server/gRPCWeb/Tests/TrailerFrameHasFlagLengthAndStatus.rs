@@ -1,3 +1,5 @@
+//! # LibraryMountain::Vine::Server::gRPCWeb::Tests::TrailerFrameHasFlagLengthAndStatus: trailer frame has flag length and status
+
 #[test]
 fn Trailer_Frame_Has_Flag_Length_And_Status() {
 	let Frame = EncodeStatusTrailer::Fn(0, "ok");

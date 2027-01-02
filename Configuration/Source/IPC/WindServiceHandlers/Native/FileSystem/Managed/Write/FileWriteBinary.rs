@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::Native::FileSystem::Managed::Write::FileWriteBinary
+//! # LibraryMountain::IPC::WindServiceHandlers::Native::FileSystem::Managed::Write::FileWriteBinary: writes `Arguments[1]` to `Arguments[0]` through the run time's `Writer`
 //!
 //! ## Contract
 //!

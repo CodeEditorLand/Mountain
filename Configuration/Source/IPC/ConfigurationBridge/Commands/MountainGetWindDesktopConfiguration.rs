@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ConfigurationBridge::Commands::MountainGetWindDesktopConfiguration: tauri command to get Wind desktop configuration
+
 /// Tauri command to get Wind desktop configuration
 ///
 /// # Errors

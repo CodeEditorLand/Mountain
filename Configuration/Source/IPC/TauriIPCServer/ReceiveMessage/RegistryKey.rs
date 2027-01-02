@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::ReceiveMessage::RegistryKey: scope key for the cancel/settle registry
+
 /// Scope key for the cancel/settle registry. The message channel is the
 /// per-session discriminator present on every envelope; pairing it with the
 /// caller-supplied correlation id means two sessions that reuse the same id

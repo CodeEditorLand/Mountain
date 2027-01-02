@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindServiceHandlers::GitHub::Service::Test::RawContentRequiresAnImmutableCommitPath: raw content requires an immutable commit path
+
 #[test]
 fn Raw_Content_Requires_An_Immutable_Commit_Path() {
 	let Commit = "0123456789abcdef0123456789abcdef01234567";

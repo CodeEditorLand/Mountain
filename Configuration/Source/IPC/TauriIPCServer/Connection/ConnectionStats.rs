@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Connection::ConnectionStats: snapshot of connection pool counters
+
 /// Snapshot of connection pool counters.
 #[derive(Debug, Clone, Default)]
 pub struct ConnectionConnectionStats {

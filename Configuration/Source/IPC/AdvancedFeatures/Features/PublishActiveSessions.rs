@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::AdvancedFeatures::Features::PublishActiveSessions: prunes sessions idle for `SessionIdleTimeoutSeconds` or more, then emits `collaboration-sessions-update` with the survivors
+
 /// Prunes sessions idle for `SessionIdleTimeoutSeconds` or more, then emits
 /// `collaboration-sessions-update` with the survivors.
 ///

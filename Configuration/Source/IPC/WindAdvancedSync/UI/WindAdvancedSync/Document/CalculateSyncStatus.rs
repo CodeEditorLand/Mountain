@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Document::CalculateSyncStatus: calculate synchronization status
+
 impl UIWindAdvancedSync {
 	/// Calculate synchronization status
 	pub(in crate::IPC::WindAdvancedSync) fn CalculateSyncStatus(

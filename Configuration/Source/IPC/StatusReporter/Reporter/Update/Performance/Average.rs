@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::StatusReporter::Reporter::Update::Performance::Average: mean processing time across the ten newest reports
+
 /// Mean processing time across the ten newest reports.
 pub(in crate::IPC::StatusReporter::Reporter::Update::Performance) fn Fn(
 	Reporter: &StatusReporterReporter,

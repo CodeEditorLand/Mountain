@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::StatusReporter::Reporter::Discover::Service::Memory: resident memory in megabytes
+
 /// Resident memory in megabytes. All five core services are hosted in the
 /// Mountain process, so the measured process RSS is the truthful figure.
 pub(in crate::IPC::StatusReporter::Reporter::Discover::Service) fn Fn(

@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Server::TauriIPCServer::Dispatch::Send: sends `data` on `channel`, queueing it while the connection is down
+
 impl ServerTauriIPCServer {
 	/// Sends `data` on `channel`, queueing it while the connection is down.
 	///

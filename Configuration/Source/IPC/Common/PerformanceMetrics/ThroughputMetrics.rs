@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::Common::PerformanceMetrics::ThroughputMetrics
+//! # LibraryMountain::IPC::Common::PerformanceMetrics::ThroughputMetrics: per-direction message and byte counters with a fixed start time
 //!
 //! ## Contract
 //!

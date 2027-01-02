@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::Cancellation::State: state
+
 pub mod Admission;
 
 pub mod ChannelOf;

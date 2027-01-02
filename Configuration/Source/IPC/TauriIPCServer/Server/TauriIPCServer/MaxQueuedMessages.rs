@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Server::TauriIPCServer::MaxQueuedMessages: maximum number of outbound IPC messages retained while the connection is down
+
 /// Maximum number of outbound IPC messages retained while the connection is
 /// down. The queue is a `Reactor::Ring` of this capacity in every build:
 /// pushing a message into a full ring evicts the oldest queued message, so

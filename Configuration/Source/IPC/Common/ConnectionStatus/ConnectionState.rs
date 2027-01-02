@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::Common::ConnectionStatus::ConnectionState: the current state of an IPC connection
+
 /// The current state of an IPC connection
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub enum ConnectionStatusConnectionState {

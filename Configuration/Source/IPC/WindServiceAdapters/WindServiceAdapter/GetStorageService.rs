@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindServiceAdapters::WindServiceAdapter::GetStorageService: builds the Wind storage service from the runtime's storage provider
+
 impl WindServiceAdaptersWindServiceAdapter {
 	/// Builds the Wind storage service from the runtime's storage provider.
 	///

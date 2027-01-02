@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::Common::PerformanceMetrics::PerformanceMetrics::IsLatencyAcceptable: true when average latency is at most `ThresholdMs` and peak latency is at most twice `ThresholdMs`
+
 impl PerformanceMetricsPerformanceMetrics {
 	/// True when average latency is at most `ThresholdMs` and peak latency is
 	/// at most twice `ThresholdMs`.

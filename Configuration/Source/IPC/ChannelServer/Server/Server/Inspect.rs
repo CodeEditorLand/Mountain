@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ChannelServer::Server::ServerServer::Server::Inspect: inspect
+
 pub mod Context;
 
 pub mod Initialized;

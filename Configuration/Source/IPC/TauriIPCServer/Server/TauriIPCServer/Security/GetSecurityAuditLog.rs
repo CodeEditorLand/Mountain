@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Server::TauriIPCServer::Security::GetSecurityAuditLog: returns up to `limit` audit events, newest first
+
 impl ServerTauriIPCServer {
 	/// Returns up to `limit` audit events, newest first.
 	///

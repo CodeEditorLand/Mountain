@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Server::ListenerCallback: callback invoked with a message payload for one channel
+
 /// Callback invoked with a message payload for one channel.
 ///
 /// Without `ReactorTauriFanout` the callback owns its `serde_json::Value`

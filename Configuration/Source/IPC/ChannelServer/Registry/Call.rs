@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ChannelServer::Registry::Call: dispatches one vanilla channel call to Mountain's handlers
+
 /// Dispatches one vanilla channel call to Mountain's handlers.
 ///
 /// # Errors

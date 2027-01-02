@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::Common::ServiceInfo::ServicePerformance::RecordError: record one error and stamp `LastUpdated`
+
 impl ServiceInfoServicePerformance {
 	/// Record one error and stamp `LastUpdated`.
 	pub fn RecordError(&mut self) {

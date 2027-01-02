@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ConfigurationBridge::Commands::MountainSynchronizeConfiguration: tauri command to synchronize configuration
+
 /// Tauri command to synchronize configuration
 ///
 /// # Errors

@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync: typed per-aggregate sync reactors (only compiled under `ReactorWindSync`)
+
 pub mod Lifecycle;
 
 pub mod Document;

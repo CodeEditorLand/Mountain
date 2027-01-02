@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindAdvancedSync::UI::RealTimeUpdateManager: real-time updates manager
+
 /// Real-time updates manager
 #[derive(Clone)]
 pub struct UIRealTimeUpdateManager {

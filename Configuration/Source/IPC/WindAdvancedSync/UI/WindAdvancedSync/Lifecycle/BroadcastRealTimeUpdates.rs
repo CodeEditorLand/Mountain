@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Lifecycle::BroadcastRealTimeUpdates: broadcast real-time updates
+
 impl UIWindAdvancedSync {
 	/// Broadcast real-time updates
 	pub(in crate::IPC::WindAdvancedSync) async fn BroadcastRealTimeUpdates(

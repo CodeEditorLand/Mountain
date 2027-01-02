@@ -1,4 +1,4 @@
-//! # LibraryMountain::RPC::Cocoon::CocoonService::GenericRequest::Commands
+//! # LibraryMountain::RPC::Cocoon::CocoonService::GenericRequest::Commands: declares `Execute`, `ExecuteCommand`, `GetCommands`, `RegisterCommand` and `UnregisterCommand`
 //!
 //! ## Contract
 //!

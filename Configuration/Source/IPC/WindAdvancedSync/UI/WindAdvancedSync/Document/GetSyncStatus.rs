@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Document::GetSyncStatus: get sync status
+
 impl UIWindAdvancedSync {
 	/// Get sync status
 	pub async fn GetSyncStatus(&self) -> SyncStatus {

@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Document::AddDocument: add document for synchronization
+
 #[cfg(not(feature = "ReactorWindSync"))]
 impl UIWindAdvancedSync {
 	/// Add document for synchronization

@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::Common::MessageType::IPCMessage::WithCorrelationID: attach a correlation id
+
 impl MessageTypeIPCMessage {
 	/// Attach a correlation id.
 	pub fn WithCorrelationID(

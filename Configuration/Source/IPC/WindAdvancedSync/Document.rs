@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindAdvancedSync::Document: document
+
 pub mod SyncStatus;
 
 pub mod SyncState;

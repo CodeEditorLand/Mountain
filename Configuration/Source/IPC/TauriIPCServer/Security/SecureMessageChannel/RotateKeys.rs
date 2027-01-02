@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Security::SecureMessageChannel::RotateKeys: replaces both keys with a freshly generated pair
+
 impl SecuritySecureMessageChannel {
 	/// Replaces both keys with a freshly generated pair.
 	///

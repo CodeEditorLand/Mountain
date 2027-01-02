@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ChannelServer::Registry::Channels: sorted `(vanilla channel, Mountain IPC prefix)` mapping
+
 /// Sorted `(vanilla channel, Mountain IPC prefix)` mapping.
 pub const Const: [(&str, &str); 79] = [
 	(

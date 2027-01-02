@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Server::TauriIPCServer::Dispatch::SendWithPool: acquires a handle from a fresh connection pool, sends the message and releases the handle
+
 impl ServerTauriIPCServer {
 	/// Acquires a handle from a fresh connection pool, sends the message and
 	/// releases the handle.

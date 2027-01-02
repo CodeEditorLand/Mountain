@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Update::GetPendingUpdates: get pending updates
+
 impl UIWindAdvancedSync {
 	/// Get pending updates
 	pub(in crate::IPC::WindAdvancedSync) async fn GetPendingUpdates(

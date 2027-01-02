@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ChannelServer::Protocol::Codec::Decode: decodes one raw frame
+
 /// Decodes one raw frame.
 ///
 /// When `Expect_Context` is true the frame is the connection's first message

@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::Common::ServiceInfo::ServiceRegistry::Register: insert or replace a service by name and stamp `LastDiscovery`
+
 impl ServiceInfoServiceRegistryRow {
 	/// Insert or replace a service by name and stamp `LastDiscovery`.
 	pub fn Register(&mut self, Service: ServiceInfo::ServiceInfoServiceInfo) {

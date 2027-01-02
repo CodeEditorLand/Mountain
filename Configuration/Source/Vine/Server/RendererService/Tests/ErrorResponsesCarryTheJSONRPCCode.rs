@@ -1,3 +1,5 @@
+//! # LibraryMountain::Vine::Server::RendererService::Tests::ErrorResponsesCarryTheJSONRPCCode: error responses carry the jsonrpc code
+
 #[test]
 fn Error_Responses_Carry_The_JSONRPC_Code() {
 	let Response_ = ErrorResponse::Fn(7, -32602, "bad".to_string(), None);

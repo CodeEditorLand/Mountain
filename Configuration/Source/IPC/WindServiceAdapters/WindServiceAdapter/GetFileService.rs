@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindServiceAdapters::WindServiceAdapter::GetFileService: builds the Wind file service from the runtime's reader and writer providers
+
 impl WindServiceAdaptersWindServiceAdapter {
 	/// Builds the Wind file service from the runtime's reader and writer
 	/// providers.

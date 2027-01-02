@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ChannelServer::StorageChannel::ProviderOf: resolves the storage provider from the managed runtime
+
 /// Resolves the storage provider from the managed runtime.
 pub(in crate::IPC::ChannelServer::StorageChannel) fn Fn(
 	Transport: &dyn RendererTransport,

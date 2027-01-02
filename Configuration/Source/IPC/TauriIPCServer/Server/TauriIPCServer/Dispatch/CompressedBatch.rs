@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Server::TauriIPCServer::Dispatch::CompressedBatch: decodes a base64 `compressed_batch` payload and dispatches each message it contains
+
 impl ServerTauriIPCServer {
 	/// Decodes a base64 `compressed_batch` payload and dispatches each message
 	/// it contains.

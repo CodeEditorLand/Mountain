@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ConfigurationBridge::Identity::GenerateMachineID: generate a machine ID from the platform serial or UUID, falling back to hostname plus millisecond timestamp
+
 impl IPCConfigurationBridge {
 	/// Generate a machine ID from the platform serial or UUID, falling back to
 	/// hostname plus millisecond timestamp.

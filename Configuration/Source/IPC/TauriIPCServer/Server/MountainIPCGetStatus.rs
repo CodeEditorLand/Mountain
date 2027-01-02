@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Server::MountainIPCGetStatus: tauri command handler for Wind to check connection status
+
 /// Tauri command handler for Wind to check connection status
 ///
 /// **Command Registration:** Registered in Tauri's invoke_handler

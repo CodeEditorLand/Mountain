@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ChannelServer::Server::ServerServer::Server: R5 channel server connection state
+
 /// R5 channel server connection state.
 #[derive(Clone, Debug, Default)]
 pub struct ServerServer {

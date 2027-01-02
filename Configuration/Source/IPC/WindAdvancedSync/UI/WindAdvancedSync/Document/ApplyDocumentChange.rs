@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Document::ApplyDocumentChange: apply document change
+
 impl UIWindAdvancedSync {
 	/// Apply document change
 	pub(in crate::IPC::WindAdvancedSync) async fn ApplyDocumentChange(

@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Security::PermissionManager::WithDefaults: a manager with the standard permissions and roles already seeded
+
 impl SecurityPermissionManager {
 	/// A manager with the standard permissions and roles already seeded.
 	/// The server keeps one of these for its lifetime instead of building

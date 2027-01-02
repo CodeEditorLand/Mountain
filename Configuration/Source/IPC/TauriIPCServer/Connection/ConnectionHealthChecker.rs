@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Connection::ConnectionHealthChecker: stateless health checker for connection handles
+
 pub mod New;
 
 pub mod CheckConnectionHealth;

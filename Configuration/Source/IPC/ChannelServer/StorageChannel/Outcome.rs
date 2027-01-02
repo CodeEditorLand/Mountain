@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ChannelServer::StorageChannel::Outcome: result of one storage channel call: the JSON reply plus the change list for `onDidChangeStorage` publication
+
 /// Result of one storage channel call: the JSON reply plus the change list
 /// for `onDidChangeStorage` publication.
 #[derive(Clone, Debug, Default)]

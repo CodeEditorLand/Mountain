@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::AdvancedFeatures::Features::Lifecycle::CloneFeatures: clone the shared handles for a spawned monitor task
+
 impl AdvancedFeaturesFeatures {
 	/// Clone the shared handles for a spawned monitor task.
 	pub(in crate::IPC::AdvancedFeatures) fn CloneFeatures(&self) -> Self {

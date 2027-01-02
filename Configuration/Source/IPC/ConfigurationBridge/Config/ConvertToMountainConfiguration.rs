@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ConfigurationBridge::Config::ConvertToMountainConfiguration: convert Wind configuration to Mountain format
+
 impl IPCConfigurationBridge {
 	/// Convert Wind configuration to Mountain format
 	pub(in crate::IPC::ConfigurationBridge) async fn ConvertToMountainConfiguration(

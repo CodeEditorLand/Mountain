@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Server::TauriIPCServer::Lifecycle::Dispose: clears listeners and the queue and marks the connection disconnected
+
 impl ServerTauriIPCServer {
 	/// Clears listeners and the queue and marks the connection disconnected.
 	///

@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::StatusReporter::Reporter::Discover::Service::Errors: estimated failed-call percentage (fixed per-service estimate; no per-service error counter exists yet)
+
 /// Estimated failed-call percentage (fixed per-service estimate; no
 /// per-service error counter exists yet).
 pub(in crate::IPC::StatusReporter::Reporter::Discover::Service) fn Fn(

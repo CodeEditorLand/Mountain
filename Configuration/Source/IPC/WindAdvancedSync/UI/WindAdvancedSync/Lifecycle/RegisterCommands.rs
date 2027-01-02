@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Lifecycle::RegisterCommands: logs the registration call; registers no commands
+
 impl UIWindAdvancedSync {
 	/// Logs the registration call; registers no commands.
 	pub fn RegisterCommands(

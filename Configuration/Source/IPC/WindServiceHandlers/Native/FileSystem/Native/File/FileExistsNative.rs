@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileExistsNative
+//! # LibraryMountain::IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileExistsNative: reports whether `Arguments[0]` exists, propagating I/O errors
 //!
 //! ## Contract
 //!

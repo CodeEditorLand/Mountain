@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Test::DomainFastPath::Uncovered_And_Unknown_Wires_Are_Not_Intercepted: uncovered and unknown wires are not intercepted
+
 #[test]
 pub fn Fn() {
 	assert!(!Applies::Fn("", Native::Const));

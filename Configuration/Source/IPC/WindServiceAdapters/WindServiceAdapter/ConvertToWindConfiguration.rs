@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindServiceAdapters::WindServiceAdapter::ConvertToWindConfiguration: parses Mountain's sandbox configuration and converts it to Wind's desktop configuration
+
 impl WindServiceAdaptersWindServiceAdapter {
 	/// Parses Mountain's sandbox configuration and converts it to Wind's
 	/// desktop configuration.

@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Security::EncryptedMessage: encrypted IPC message payload
+
 /// Encrypted IPC message payload.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SecurityEncryptedMessage {

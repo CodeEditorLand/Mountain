@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Server::TauriIPCServer::Dispatch::IncomingMessage: invokes every listener registered for the message's channel; listener errors and a missing channel are logged
+
 impl ServerTauriIPCServer {
 	/// Invokes every listener registered for the message's channel; listener
 	/// errors and a missing channel are logged.

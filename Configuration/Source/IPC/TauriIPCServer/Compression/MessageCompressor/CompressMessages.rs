@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Compression::MessageCompressor::CompressMessages: serialises `Messages` as JSON and gzips the result, adding both byte counts to the `CompressionRatio` counters
+
 impl CompressionMessageCompressor {
 	/// Serialises `Messages` as JSON and gzips the result, adding both byte
 	/// counts to the `CompressionRatio` counters.

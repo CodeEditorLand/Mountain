@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::StatusReporter::Reporter::Update::Performance::Processor: CPU share of the Mountain process, as a percentage
+
 /// CPU share of the Mountain process, as a percentage.
 pub(in crate::IPC::StatusReporter::Reporter::Update::Performance) fn Fn() -> f64
 {

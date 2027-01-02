@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::Native::FileSystem::Native::Descriptor::FileOpenFd
+//! # LibraryMountain::IPC::WindServiceHandlers::Native::FileSystem::Native::Descriptor::FileOpenFd: `Dispatch::Fn::Fn(Arguments) -> Result<Value, String>`: opens
 //!
 //! ## Contract
 //!

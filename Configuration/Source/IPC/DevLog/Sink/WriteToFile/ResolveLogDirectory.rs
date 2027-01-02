@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::DevLog::Sink::WriteToFile::ResolveLogDirectory: log directory under the app-data prefix (or temp fallback) and the session stamp
+
 /// Log directory under the app-data prefix (or temp fallback) and the session
 /// stamp.
 pub(in crate::IPC::DevLog::Output::Sink::WriteToFile) fn Fn() -> PathBuf {

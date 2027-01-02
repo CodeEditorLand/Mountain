@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::AdvancedFeatures::MessageCache
+//! # LibraryMountain::IPC::AdvancedFeatures::MessageCache: message cache contents and counters
 //!
 //! ## Contract
 //!

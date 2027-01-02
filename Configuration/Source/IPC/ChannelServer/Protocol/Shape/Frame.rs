@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ChannelServer::Protocol::Shape::Frame: one decoded frame from a `MountainChannelFrame` payload
+
 /// One decoded frame from a `MountainChannelFrame` payload.
 #[derive(Clone, Debug, PartialEq)]
 pub enum ShapeFrame {

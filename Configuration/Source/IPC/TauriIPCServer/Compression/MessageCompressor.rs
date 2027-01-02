@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Compression::MessageCompressor: gzip compressor for batches of IPC messages
+
 pub mod New;
 
 pub mod CompressMessages;

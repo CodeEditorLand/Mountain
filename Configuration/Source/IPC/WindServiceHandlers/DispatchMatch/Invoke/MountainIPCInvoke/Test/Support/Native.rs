@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Test::Support::Native: every gated family on its Mountain baseline (nothing routes to Node)
+
 /// Every gated family on its Mountain baseline (nothing routes to Node).
 pub const Const: DomainFastPathTier = DomainFastPathTier {
 	StorageToNode: false,

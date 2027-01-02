@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Lifecycle::Initialize: initialize the synchronization service
+
 impl UIWindAdvancedSync {
 	/// Initialize the synchronization service
 	pub async fn initialize(&self) -> Result<(), String> {

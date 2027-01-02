@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Security::PermissionManager::New: new
+
 impl SecurityPermissionManager {
 	pub fn new() -> Self {
 		Self {

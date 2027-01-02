@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Server::TauriIPCServer::Lifecycle: lifecycle
+
 pub mod New;
 
 pub mod Initialize;

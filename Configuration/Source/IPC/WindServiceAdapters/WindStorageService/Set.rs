@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindServiceAdapters::WindStorageService::Set: writes `value` to `key` in workspace scope
+
 impl WindServiceAdaptersWindStorageService {
 	/// Writes `value` to `key` in workspace scope.
 	///

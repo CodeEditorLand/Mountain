@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ChannelServer::Registry::ArgumentsOf: converts a vanilla `arg` body into `mountain_ipc_invoke` arguments
+
 /// Converts a vanilla `arg` body into `mountain_ipc_invoke` arguments.
 pub(in crate::IPC::ChannelServer::Registry) fn Fn(Arg: &Value) -> Vec<Value> {
 	match Arg {

@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::AdvancedFeatures::Features::Sessions::CreateCollaborationSession: insert a new session under `session_id` with empty participants and documents, `last_activity` set to now and the given permissions
+
 impl AdvancedFeaturesFeatures {
 	/// Insert a new session under `session_id` with empty participants and
 	/// documents, `last_activity` set to now and the given permissions.

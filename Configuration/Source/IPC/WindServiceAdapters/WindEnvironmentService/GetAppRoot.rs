@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindServiceAdapters::WindEnvironmentService::GetAppRoot: reads the `APP_ROOT` environment variable
+
 impl WindServiceAdaptersWindEnvironmentService {
 	/// Reads the `APP_ROOT` environment variable.
 	///

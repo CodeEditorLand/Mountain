@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ChannelServer::Server::ServerServer::Server::Framing::Publish: builds one `EventFire` frame per listener subscribed to `Channel.Event`
+
 impl ServerServer {
 	/// Builds one `EventFire` frame per listener subscribed to `Channel.Event`.
 	pub fn Publish(

@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ChannelServer::Protocol::Encode::EncodePromiseError: `ResponseType::PromiseError` frame `[202, ID]` + `{name, message, stack}`
+
 /// `ResponseType::PromiseError` frame `[202, ID]` + `{name, message, stack}`.
 pub fn Fn(ID: i64, Name: &str, Message: &str) -> Vec<u8> {
 	let Data = serde_json::json!({

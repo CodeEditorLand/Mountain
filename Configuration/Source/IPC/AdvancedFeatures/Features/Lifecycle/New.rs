@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::AdvancedFeatures::Features::Lifecycle::New: create the state with empty counters, an empty cache and an empty session map
+
 impl AdvancedFeaturesFeatures {
 	/// Create the state with empty counters, an empty cache and an empty
 	/// session map.

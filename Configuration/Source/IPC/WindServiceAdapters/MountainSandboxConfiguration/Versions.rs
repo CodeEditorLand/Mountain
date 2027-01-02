@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindServiceAdapters::MountainSandboxConfiguration::Versions: component version strings for the host and embedded runtime
+
 /// Component version strings for the host and embedded runtime.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub(in crate::IPC::WindServiceAdapters) struct MountainSandboxConfigurationVersions

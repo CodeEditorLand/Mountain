@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::AdvancedFeatures::Features::Cache::GetCachedMessage: return a clone of the payload cached under `message_id` and count a hit or a miss; `ttl` is not checked here
+
 impl AdvancedFeaturesFeatures {
 	/// Return a clone of the payload cached under `message_id` and count a hit
 	/// or a miss; `ttl` is not checked here.

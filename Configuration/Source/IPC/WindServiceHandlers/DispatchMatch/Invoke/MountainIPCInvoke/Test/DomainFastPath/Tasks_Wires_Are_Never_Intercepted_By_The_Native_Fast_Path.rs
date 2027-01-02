@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Test::DomainFastPath::Tasks_Wires_Are_Never_Intercepted_By_The_Native_Fast_Path: tasks wires are never intercepted by the native fast path
+
 #[test]
 pub fn Fn() {
 	// Tasks is owned by the stock TypeScript/Node service

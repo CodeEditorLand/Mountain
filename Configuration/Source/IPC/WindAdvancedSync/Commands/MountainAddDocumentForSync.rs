@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindAdvancedSync::Commands::MountainAddDocumentForSync: tauri command to add document for synchronization
+
 /// Tauri command to add document for synchronization
 ///
 /// # Errors

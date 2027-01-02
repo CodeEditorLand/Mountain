@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::Common::MessageType::IPCCommand::Enum: kind of an IPC command envelope
+
 pub mod IsRequest;
 
 pub mod CorrelationID;

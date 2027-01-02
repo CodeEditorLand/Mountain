@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::Common::ServiceInfo::ServiceEndpoint::New: build an endpoint with no `Path`
+
 impl ServiceInfoServiceEndpoint {
 	/// Build an endpoint with no `Path`.
 	pub fn new(

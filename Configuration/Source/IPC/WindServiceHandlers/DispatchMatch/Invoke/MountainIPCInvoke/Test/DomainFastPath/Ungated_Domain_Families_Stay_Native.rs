@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Test::DomainFastPath::Ungated_Domain_Families_Stay_Native: ungated domain families stay native
+
 #[test]
 pub fn Fn() {
 	for UngatedWire in [

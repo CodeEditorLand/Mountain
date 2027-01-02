@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindAdvancedSync::Operations::ApplyDocumentChange::ContentHash: computes a stable hex hash for the synchronized content
+
 /// Computes a stable hex hash for the synchronized content.
 pub(in crate::IPC::WindAdvancedSync::Operations::Document::ApplyDocumentChange) fn Fn(
 	Content: &str,

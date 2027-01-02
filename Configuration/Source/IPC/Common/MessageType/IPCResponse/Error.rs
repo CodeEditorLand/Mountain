@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::Common::MessageType::IPCResponse::Error: build a failure response for `CorrelationID` with `Error` text
+
 impl MessageTypeIPCResponse {
 	/// Build a failure response for `CorrelationID` with `Error` text.
 	pub fn Error(

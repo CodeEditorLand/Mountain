@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindServiceAdapters::WindConfigurationService::GetValue: reads the value of `key` with default overrides
+
 impl WindServiceAdaptersWindConfigurationService {
 	/// Reads the value of `key` with default overrides.
 	///

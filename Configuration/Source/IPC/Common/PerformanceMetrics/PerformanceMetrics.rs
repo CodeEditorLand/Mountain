@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::Common::PerformanceMetrics::PerformanceMetrics
+//! # LibraryMountain::IPC::Common::PerformanceMetrics::PerformanceMetrics: aggregate IPC performance snapshot
 //!
 //! ## Contract
 //!

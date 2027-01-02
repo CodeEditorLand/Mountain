@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindAdvancedSync::UI::ViewState: view state
+
 /// View state
 #[derive(Clone, Debug)]
 pub struct UIViewState {

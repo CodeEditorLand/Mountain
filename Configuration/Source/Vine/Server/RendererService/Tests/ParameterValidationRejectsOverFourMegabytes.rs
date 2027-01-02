@@ -1,3 +1,5 @@
+//! # LibraryMountain::Vine::Server::RendererService::Tests::ParameterValidationRejectsOverFourMegabytes: parameter validation rejects over four megabytes
+
 #[test]
 fn Parameter_Validation_Rejects_Over_Four_Megabytes() {
 	assert!(

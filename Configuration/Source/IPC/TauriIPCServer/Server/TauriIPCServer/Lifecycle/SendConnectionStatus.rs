@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Server::TauriIPCServer::Lifecycle::SendConnectionStatus: emits `vscode-ipc-status` with the connection flag
+
 impl ServerTauriIPCServer {
 	/// Emits `vscode-ipc-status` with the connection flag.
 	pub(in crate::IPC::TauriIPCServer) async fn SendConnectionStatus(

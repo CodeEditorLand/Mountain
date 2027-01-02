@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileStatNative
+//! # LibraryMountain::IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileStatNative: stats a path without following symlinks and returns VS Code `IStat`
 //!
 //! ## Contract
 //!

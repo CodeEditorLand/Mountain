@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Connection::ConnectionPool::GetStats: counts active and healthy handles and reports the available permits
+
 impl ConnectionConnectionPool {
 	/// Counts active and healthy handles and reports the available permits.
 	pub async fn GetStats(&self) -> ConnectionStats {

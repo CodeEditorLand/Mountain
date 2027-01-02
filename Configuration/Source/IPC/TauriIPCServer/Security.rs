@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Security: security
+
 pub mod SecureMessageChannel;
 
 pub mod EncryptedMessage;

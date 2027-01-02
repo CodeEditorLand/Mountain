@@ -1,4 +1,4 @@
-//! # LibraryMountain::RPC::Cocoon::CocoonService::GenericRequest::Dispatcher
+//! # LibraryMountain::RPC::Cocoon::CocoonService::GenericRequest::Dispatcher: dispatch one `GenericRequest` by method name to its handler atom
 //!
 //! ## Contract
 //!

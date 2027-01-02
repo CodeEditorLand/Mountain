@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Server::TauriIPCServer::Dispatch::SecureMessage: deserialises an encrypted message, decrypts it on a fresh `SecureMessageChannel` and dispatches it
+
 impl ServerTauriIPCServer {
 	/// Deserialises an encrypted message, decrypts it on a fresh
 	/// `SecureMessageChannel` and dispatches it.

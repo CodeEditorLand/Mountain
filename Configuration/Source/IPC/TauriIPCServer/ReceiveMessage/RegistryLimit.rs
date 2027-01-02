@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::ReceiveMessage::RegistryLimit: hard ceiling on the per-server cancel/settle tombstones
+
 /// Hard ceiling on the per-server cancel/settle tombstones. The two removal
 /// sites (settle and cancel-consumption) keep the working set small; this cap
 /// guarantees the sets never grow without bound even when ids are never

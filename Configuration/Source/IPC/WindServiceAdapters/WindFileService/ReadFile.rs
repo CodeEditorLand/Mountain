@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindServiceAdapters::WindFileService::ReadFile: reads the bytes of the file at `path`
+
 impl WindServiceAdaptersWindFileService {
 	/// Reads the bytes of the file at `path`.
 	///

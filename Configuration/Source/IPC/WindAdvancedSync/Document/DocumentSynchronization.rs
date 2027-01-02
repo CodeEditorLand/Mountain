@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindAdvancedSync::Document::DocumentSynchronization: document synchronization state
+
 /// Document synchronization state
 #[derive(Clone)]
 pub struct DocumentDocumentSynchronization {

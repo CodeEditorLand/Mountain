@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindAdvancedSync::UI::GridLayout: grid layout
+
 /// Grid layout
 #[derive(Clone, Debug)]
 pub struct UIGridLayout {

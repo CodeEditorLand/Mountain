@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::AdvancedFeatures::Features::Lifecycle::MonitorCollaborationSessions: every 30 seconds, starting after the first interval, prune idle sessions through `PublishActiveSessions` and log the active count; an emit
+
 impl AdvancedFeaturesFeatures {
 	/// Every 30 seconds, starting after the first interval, prune idle sessions
 	/// through `PublishActiveSessions` and log the active count; an emit

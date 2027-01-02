@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::DevLog::Sink::WriteToFile::InitFileSink: lazily open the session log and return the shared writer slot
+
 /// Lazily open the session log and return the shared writer slot.
 pub(in crate::IPC::DevLog) fn Fn() -> &'static Mutex<Option<BufWriter<File>>> {
 	LogFile.get_or_init(|| {

@@ -1,3 +1,5 @@
+//! # MountainComposition::Model::Cache::Tests: a unique scratch directory removed on drop
+
 use std::{
 	path::PathBuf,
 	sync::atomic::{AtomicU64, AtomicUsize, Ordering},

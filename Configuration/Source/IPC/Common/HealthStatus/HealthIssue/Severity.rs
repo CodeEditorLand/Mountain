@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::Common::HealthStatus::HealthIssue::Severity: return the fixed severity of this issue tag
+
 impl HealthStatusHealthIssue {
 	/// Return the fixed severity of this issue tag.
 	pub fn Severity(&self) -> SeverityLevel::HealthStatusSeverityLevelEnumType {

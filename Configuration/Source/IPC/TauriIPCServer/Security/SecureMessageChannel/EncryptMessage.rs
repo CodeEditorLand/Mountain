@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Security::SecureMessageChannel::EncryptMessage: serialises `Message`, seals it with a fresh 12-byte nonce and appends an HMAC-SHA256 tag over the ciphertext
+
 impl SecuritySecureMessageChannel {
 	/// Serialises `Message`, seals it with a fresh 12-byte nonce and appends an
 	/// HMAC-SHA256 tag over the ciphertext.

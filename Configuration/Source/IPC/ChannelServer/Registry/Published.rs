@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ChannelServer::Registry::Published: one server-pushed channel event to publish after the reply
+
 /// One server-pushed channel event to publish after the reply.
 #[derive(Clone, Debug, PartialEq)]
 pub struct RegistryPublished {

@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindAdvancedSync::UI::LayoutState: editor layout state
+
 /// Editor layout state
 #[derive(Clone, Debug)]
 pub struct UILayoutState {

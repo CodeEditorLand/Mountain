@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ChannelServer::Contract::Shared: shared channel server state managed in Tauri app state
+
 /// Shared channel server state managed in Tauri app state.
 pub type ContractShared = Arc<Mutex<State>>;
 

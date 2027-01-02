@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindAdvancedSync::Commands::MountainSubscribeToUpdates: tauri command to subscribe to updates
+
 /// Tauri command to subscribe to updates
 ///
 /// # Errors

@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ChannelServer::StorageChannel::KeyOf: extracts the required string `key` from `Arg`
+
 /// Extracts the required string `key` from `Arg`.
 pub(in crate::IPC::ChannelServer::StorageChannel) fn Fn(
 	Arg: &Value,

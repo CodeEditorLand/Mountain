@@ -1,3 +1,5 @@
+//! # LibraryMountain::Vine::Server::RendererService::Tests::MethodValidationRejectsEmptyAndOverlong: method validation rejects empty and overlong
+
 #[test]
 fn Method_Validation_Rejects_Empty_And_Overlong() {
 	assert!(ValidateMethod::Fn("file:stat").is_ok());

@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::SkyEmit::Test: a payload that counts its own serialisations
+
 #[cfg(test)]
 mod Test {
 	//! Tests prove the unselected measurement path never serialises, a compiled

@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ChannelServer::VQL::Convert::ToJSON: maps a VQL value to JSON (`Undefined` becomes `null`, buffers become a number array, `Object` returns the decoded JSON)
+
 /// Maps a VQL value to JSON (`Undefined` becomes `null`, buffers become a
 /// number array, `Object` returns the decoded JSON).
 pub fn Fn(Vql: &Value) -> serde_json::Value {

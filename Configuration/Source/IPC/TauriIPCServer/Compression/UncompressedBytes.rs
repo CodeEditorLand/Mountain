@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Compression::UncompressedBytes: bytes before gzip in `MessageCompressor`, read by `CompressionRatio`
+
 /// Bytes before gzip in `MessageCompressor`, read by `CompressionRatio`.
 pub(in crate::IPC::TauriIPCServer) static Static: AtomicU64 = AtomicU64::new(0);
 

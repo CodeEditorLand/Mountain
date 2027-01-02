@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::Common::ConnectionStatus::TimeSinceLastConnection: duration since `last_connected`, or `None` if never connected
+
 impl CommonConnectionStatus {
 	/// Duration since `last_connected`, or `None` if never connected.
 	pub fn TimeSinceLastConnection(&self) -> Option<Duration> {

@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Security::SecurityContext: security context for permission validation
+
 /// Security context for permission validation
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct SecuritySecurityContext {

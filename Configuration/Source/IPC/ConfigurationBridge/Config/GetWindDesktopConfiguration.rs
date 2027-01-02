@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ConfigurationBridge::Config::GetWindDesktopConfiguration: get Wind-compatible desktop configuration
+
 impl IPCConfigurationBridge {
 	/// Get Wind-compatible desktop configuration
 	///

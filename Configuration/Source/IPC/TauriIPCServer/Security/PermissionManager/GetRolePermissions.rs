@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Security::PermissionManager::GetRolePermissions: get permissions for a role
+
 impl SecurityPermissionManager {
 	/// Get permissions for a role
 	pub(in crate::IPC::TauriIPCServer) async fn GetRolePermissions(

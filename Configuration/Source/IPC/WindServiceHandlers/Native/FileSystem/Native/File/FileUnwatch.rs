@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileUnwatch
+//! # LibraryMountain::IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileUnwatch: unregisters a filesystem watcher by token
 //!
 //! ## Contract
 //!

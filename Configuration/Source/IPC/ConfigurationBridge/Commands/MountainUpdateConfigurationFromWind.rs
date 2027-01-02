@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ConfigurationBridge::Commands::MountainUpdateConfigurationFromWind: tauri command to update configuration from Wind
+
 /// Tauri command to update configuration from Wind
 ///
 /// # Errors

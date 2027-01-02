@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Server: server
+
 pub mod TauriIPCMessage;
 
 pub mod ConnectionStatus;

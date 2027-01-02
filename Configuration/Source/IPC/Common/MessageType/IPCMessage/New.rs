@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::Common::MessageType::IPCMessage::New: build a message with a fresh UUID, `null` payload, no correlation id and `Normal` priority
+
 impl MessageTypeIPCMessage {
 	/// Build a message with a fresh UUID, `null` payload, no correlation id
 	/// and `Normal` priority.

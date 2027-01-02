@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Server::TauriIPCServer::Lifecycle::GetQueueSize: returns the number of queued messages: at most `MaxQueuedMessages::Const` (1024), because the bounded `Reactor::Ring` drops the oldest
+
 impl ServerTauriIPCServer {
 	/// Returns the number of queued messages: at most
 	/// `MaxQueuedMessages::Const` (1024), because the bounded `Reactor::Ring`

@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Connection::ConnectionHandle: one tracked IPC connection handle
+
 pub mod New;
 
 pub mod UpdateHealth;

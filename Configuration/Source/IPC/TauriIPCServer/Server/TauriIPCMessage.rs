@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Server::TauriIPCMessage: IPC message matching Wind's `ITauriIPCMessage` interface
+
 /// IPC message matching Wind's `ITauriIPCMessage` interface.
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ServerTauriIPCMessage {

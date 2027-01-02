@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ChannelServer::Contract: contract
+
 pub mod FrameCommand;
 
 pub mod FrameEvent;

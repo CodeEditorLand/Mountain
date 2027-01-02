@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ChannelServer::Server::ServerServer::Begin: what `Begin` wants the caller to do next
+
 /// What `Begin` wants the caller to do next.
 #[derive(Clone, Debug, PartialEq)]
 pub enum ServerBegin {

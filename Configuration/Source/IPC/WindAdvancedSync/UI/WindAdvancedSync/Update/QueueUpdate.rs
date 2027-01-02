@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Update::QueueUpdate: queue real-time update
+
 impl UIWindAdvancedSync {
 	/// Queue real-time update
 	pub async fn QueueUpdate(

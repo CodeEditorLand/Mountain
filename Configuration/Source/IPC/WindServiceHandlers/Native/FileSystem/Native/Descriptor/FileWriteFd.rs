@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::Native::FileSystem::Native::Descriptor::FileWriteFd
+//! # LibraryMountain::IPC::WindServiceHandlers::Native::FileSystem::Native::Descriptor::FileWriteFd: `Fn::Fn(Arguments) -> Result<Value, String>`: writes a byte range of
 //!
 //! ## Contract
 //!

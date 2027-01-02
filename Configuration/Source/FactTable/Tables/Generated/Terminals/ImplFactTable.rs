@@ -1,4 +1,4 @@
-//! # LibraryMountain::FactTable::Tables::Generated::Terminals::ImplFactTable
+//! # LibraryMountain::FactTable::Tables::Generated::Terminals::ImplFactTable: impl fact table
 
 impl crate::FactTable::Contract::Trait::FactTableContract for super::GeneratedTerminalsRow {
 	const NAME:&'static str = "Terminals";

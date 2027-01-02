@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::Common::PerformanceMetrics::PerformanceMetrics::SuccessRate: success fraction; `1.0` when `TotalMessages` is zero
+
 impl PerformanceMetricsPerformanceMetrics {
 	/// Success fraction; `1.0` when `TotalMessages` is zero.
 	pub fn SuccessRate(&self) -> f64 {

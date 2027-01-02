@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::DevLog::DebugOnce::DebugOnceKeys: lazily initialise and borrow the emitted-key set
+
 /// Lazily initialise and borrow the emitted-key set.
 pub(in crate::IPC::DevLog::Support::DebugOnce) fn Fn()
 -> &'static Mutex<BBTreeSet<String>> {

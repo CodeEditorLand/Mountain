@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ChannelServer::VQL::Model::Value: one VQL value
+
 /// One VQL value.
 #[derive(Clone, Debug, PartialEq)]
 pub enum ModelValueEnum {

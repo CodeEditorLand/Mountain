@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ChannelServer::VQL::Codec::WriteVarint: appends the 7-bit little-endian VQL varint for `Value` to `Out`
+
 /// Appends the 7-bit little-endian VQL varint for `Value` to `Out`.
 pub(in crate::IPC::ChannelServer::VQL) fn Fn(Out: &mut Vec<u8>, Value: u32) {
 	if Value == 0 {

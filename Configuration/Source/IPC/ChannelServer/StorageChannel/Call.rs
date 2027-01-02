@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ChannelServer::StorageChannel::Call: dispatches one vanilla `storage` channel command
+
 /// Dispatches one vanilla `storage` channel command.
 ///
 /// # Errors

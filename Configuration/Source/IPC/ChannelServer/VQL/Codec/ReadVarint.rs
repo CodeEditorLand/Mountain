@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ChannelServer::VQL::Codec::ReadVarint: reads one 7-bit little-endian VQL varint at `*Pos`
+
 /// Reads one 7-bit little-endian VQL varint at `*Pos`.
 pub(in crate::IPC::ChannelServer::VQL) fn Fn(
 	Bytes: &[u8],

@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindAdvancedSync::Document::ChangeType: change type for document modifications
+
 /// Change type for document modifications
 #[derive(Clone, Copy, Debug)]
 pub enum DocumentChangeType {

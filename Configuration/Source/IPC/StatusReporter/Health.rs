@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::StatusReporter::Health: health
+
 pub mod HealthIssue;
 
 pub mod HealthIssueType;

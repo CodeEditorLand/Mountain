@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Test::DomainFastPath::Every_Descriptor_Row_Is_Classified_And_Follows_Only_Its_Own_Tier_Gate: every descriptor row is classified and follows only its own tier gate
+
 #[test]
 pub fn Fn() {
 	let Descriptors = crate::IPC::CommandDescriptor::All::Domain::Fn();

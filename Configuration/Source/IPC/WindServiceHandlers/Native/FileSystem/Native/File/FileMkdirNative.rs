@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileMkdirNative
+//! # LibraryMountain::IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileMkdirNative: creates a directory tree and notifies Cocoon that it was created
 //!
 //! ## Contract
 //!

@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Server::TauriIPCServer::Lifecycle::EmitMessage: emits `vscode-ipc-Message` with `Message`
+
 impl ServerTauriIPCServer {
 	/// Emits `vscode-ipc-Message` with `Message`.
 	pub(in crate::IPC::TauriIPCServer) async fn EmitMessage(

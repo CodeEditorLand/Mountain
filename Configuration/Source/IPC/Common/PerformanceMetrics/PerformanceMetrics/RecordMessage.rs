@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::Common::PerformanceMetrics::PerformanceMetrics::RecordMessage: fold one latency sample into the running mean and peak, increment `TotalMessages` and stamp `LastUpdated`
+
 impl PerformanceMetricsPerformanceMetrics {
 	/// Fold one latency sample into the running mean and peak, increment
 	/// `TotalMessages` and stamp `LastUpdated`.

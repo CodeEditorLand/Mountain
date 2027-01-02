@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::Common::PerformanceMetrics::ThroughputMetrics::MessagesPerSecondSent: sent messages per second since `StartTime`, or `0.0` when no time has elapsed
+
 impl PerformanceMetricsThroughputMetrics {
 	/// Sent messages per second since `StartTime`, or `0.0` when no time has
 	/// elapsed.

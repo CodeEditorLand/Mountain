@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Compression::MessageCompressor::DecompressMessages: decompresses gzip data back into IPC messages
+
 impl CompressionMessageCompressor {
 	/// Decompresses gzip data back into IPC messages.
 	///

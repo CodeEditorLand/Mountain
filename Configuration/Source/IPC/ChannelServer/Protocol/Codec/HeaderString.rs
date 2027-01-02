@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ChannelServer::Protocol::Codec::HeaderString: extracts a string from a header element
+
 /// Extracts a string from a header element.
 pub(in crate::IPC::ChannelServer::Protocol) fn Fn(
 	Header: &Value,

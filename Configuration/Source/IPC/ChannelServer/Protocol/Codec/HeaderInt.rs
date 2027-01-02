@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ChannelServer::Protocol::Codec::HeaderInt: extracts an int from a header element
+
 /// Extracts an int from a header element.
 pub(in crate::IPC::ChannelServer::Protocol) fn Fn(
 	Header: &Value,

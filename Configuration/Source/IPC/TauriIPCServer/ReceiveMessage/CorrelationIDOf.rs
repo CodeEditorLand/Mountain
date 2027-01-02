@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::ReceiveMessage::CorrelationIDOf: reuse the request's existing correlation id; never mint a parallel one
+
 /// Reuse the request's existing correlation id; never mint a parallel one.
 pub(in crate::IPC::TauriIPCServer::ReceiveMessage) fn Fn(
 	Message: &TauriIPCMessage,

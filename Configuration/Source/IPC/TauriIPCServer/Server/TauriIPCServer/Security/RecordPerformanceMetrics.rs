@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Server::TauriIPCServer::Security::RecordPerformanceMetrics: logs one performance record; no metrics are stored
+
 impl ServerTauriIPCServer {
 	/// Logs one performance record; no metrics are stored.
 	pub async fn RecordPerformanceMetrics(

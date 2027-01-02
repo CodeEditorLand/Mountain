@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Security::SecurityEventType: security event type
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum SecuritySecurityEventType {
 	PermissionDenied,

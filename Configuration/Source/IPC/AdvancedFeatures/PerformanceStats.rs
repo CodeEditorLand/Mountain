@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::AdvancedFeatures::PerformanceStats
+//! # LibraryMountain::IPC::AdvancedFeatures::PerformanceStats: cumulative IPC performance counters
 //!
 //! ## Contract
 //!

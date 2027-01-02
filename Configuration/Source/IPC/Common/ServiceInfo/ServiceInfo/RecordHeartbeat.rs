@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::Common::ServiceInfo::ServiceInfo::RecordHeartbeat: record a heartbeat; while `Running`, update `Uptime` from `StateSince`
+
 impl ServiceInfoServiceInfo {
 	/// Record a heartbeat; while `Running`, update `Uptime` from `StateSince`.
 	pub fn RecordHeartbeat(&mut self) {

@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ChannelServer::Registry::Prefix: looks up the Mountain prefix for a vanilla channel
+
 /// Looks up the Mountain prefix for a vanilla channel.
 pub fn Fn(Channel: &str) -> Option<&'static str> {
 	CHANNELS

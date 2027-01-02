@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindAdvancedSync::UI::RealTimeUpdate: real-time update
+
 /// Real-time update
 #[derive(Clone, Serialize, Deserialize, Debug)]
 pub struct UIRealTimeUpdate {

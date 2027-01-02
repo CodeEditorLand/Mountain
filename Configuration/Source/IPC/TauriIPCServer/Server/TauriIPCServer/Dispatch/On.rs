@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Server::TauriIPCServer::Dispatch::On: appends `callback` to the listeners registered for `channel`
+
 impl ServerTauriIPCServer {
 	/// Appends `callback` to the listeners registered for `channel`.
 	///

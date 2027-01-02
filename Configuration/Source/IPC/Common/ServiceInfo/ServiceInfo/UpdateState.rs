@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::Common::ServiceInfo::ServiceInfo::UpdateState: replace the lifecycle state and restart the state timer
+
 impl ServiceInfoServiceInfo {
 	/// Replace the lifecycle state and restart the state timer.
 	pub fn UpdateState(

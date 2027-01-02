@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::AdvancedFeatures::Features::Lifecycle::StartMonitoring: spawn the performance, cache-cleanup and session monitors; returns `Ok(())` after spawning
+
 impl AdvancedFeaturesFeatures {
 	/// Spawn the performance, cache-cleanup and session monitors; returns
 	/// `Ok(())` after spawning.

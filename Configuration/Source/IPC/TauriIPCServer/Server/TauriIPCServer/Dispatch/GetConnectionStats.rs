@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Server::TauriIPCServer::Dispatch::GetConnectionStats: returns statistics from a freshly constructed `ConnectionPool`
+
 impl ServerTauriIPCServer {
 	/// Returns statistics from a freshly constructed `ConnectionPool`.
 	///

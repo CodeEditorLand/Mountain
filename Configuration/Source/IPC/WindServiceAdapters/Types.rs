@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindServiceAdapters::Types: types
+
 pub mod FileToDiff;
 
 pub mod FileToOpenOrCreate;

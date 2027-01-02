@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Server::TauriIPCServer: queue of outbound messages waiting for the connection to Wind
+
 pub mod Lifecycle;
 
 pub mod Dispatch;

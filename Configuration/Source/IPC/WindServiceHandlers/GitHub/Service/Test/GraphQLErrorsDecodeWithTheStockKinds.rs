@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindServiceHandlers::GitHub::Service::Test::GraphQLErrorsDecodeWithTheStockKinds: graph ql errors decode with the stock kinds
+
 #[test]
 fn GraphQL_Errors_Decode_With_The_Stock_Kinds() {
 	assert_eq!(

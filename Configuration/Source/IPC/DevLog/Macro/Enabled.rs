@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::DevLog::Macro::Enabled: tag-gated dev log; the body is gated on the `DevLog` Cargo feature so a product/release build has no dev logging compiled in at all (the
+
 /// Tag-gated dev log; the body is gated on the `DevLog` Cargo feature so a
 /// product/release build has no dev logging compiled in at all (the build
 /// script emits `DevLog` only when the Cargo profile is `debug`).

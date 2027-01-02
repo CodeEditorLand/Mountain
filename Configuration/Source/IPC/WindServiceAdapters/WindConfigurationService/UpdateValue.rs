@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindServiceAdapters::WindConfigurationService::UpdateValue: writes `value` for `key` to user settings with default overrides
+
 impl WindServiceAdaptersWindConfigurationService {
 	/// Writes `value` for `key` to user settings with default overrides.
 	///

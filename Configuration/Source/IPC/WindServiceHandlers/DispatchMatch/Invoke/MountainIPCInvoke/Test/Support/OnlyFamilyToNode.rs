@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Test::Support::OnlyFamilyToNode: tier routing with only `Family`'s own gate routed to Node
+
 /// Tier routing with only `Family`'s own gate routed to Node.
 pub fn Fn(Family: DomainFamilyTier) -> DomainFastPathTier {
 	DomainFastPathTier {

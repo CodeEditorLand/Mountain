@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Connection::ConnectionHealthChecker::CheckConnectionHealth: returns `Handle.IsAlive()`; no network probe and no artificial sleep, because the caller is an idle background task
+
 impl ConnectionConnectionHealthChecker {
 	/// Returns `Handle.IsAlive()`; no network probe and no artificial sleep,
 	/// because the caller is an idle background task.

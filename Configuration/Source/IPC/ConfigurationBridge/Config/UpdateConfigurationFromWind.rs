@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ConfigurationBridge::Config::UpdateConfigurationFromWind: update configuration from Wind frontend
+
 impl IPCConfigurationBridge {
 	/// Update configuration from Wind frontend
 	///

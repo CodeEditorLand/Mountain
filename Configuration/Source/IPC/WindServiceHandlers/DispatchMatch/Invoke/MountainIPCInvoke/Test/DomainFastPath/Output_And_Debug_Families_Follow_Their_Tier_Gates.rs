@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke::Test::DomainFastPath::Output_And_Debug_Families_Follow_Their_Tier_Gates: output and debug families follow their tier gates
+
 #[test]
 pub fn Fn() {
 	// The `output:*` and `debug:*` descriptor rows are landing separately,

@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ChannelServer::Dispatch::Command: one decoded `MountainChannelFrame` invoke request
+
 /// One decoded `MountainChannelFrame` invoke request.
 pub enum Request {
 	/// Legacy single-frame `{ frame: number[] }` wire.

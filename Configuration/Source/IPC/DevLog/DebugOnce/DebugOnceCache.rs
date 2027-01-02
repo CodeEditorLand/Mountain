@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::DevLog::DebugOnce::DebugOnceCache: process-wide set of keys already emitted
+
 /// Process-wide set of keys already emitted.
 pub(in crate::IPC::DevLog::Support::DebugOnce) static Static: OnceLock<
 	Mutex<BBTreeSet<String>>,

@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::AdvancedFeatures::Features::SessionIdleTimeoutSeconds: idle age, in seconds, after which a collaboration session is pruned
+
 /// Idle age, in seconds, after which a collaboration session is pruned.
 pub(in crate::IPC::AdvancedFeatures::Model::Features) const Const: u64 = 300;
 

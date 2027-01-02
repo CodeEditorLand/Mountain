@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Server::ConnectionStatus: connection status payload emitted on `vscode-ipc-status` and returned by `mountain_ipc_get_status`
+
 /// Connection status payload emitted on `vscode-ipc-status` and returned by
 /// `mountain_ipc_get_status`.
 #[derive(Debug, Clone, Serialize, Deserialize)]

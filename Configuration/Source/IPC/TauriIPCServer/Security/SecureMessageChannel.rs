@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Security::SecureMessageChannel: AES-256-GCM and HMAC-SHA256 channel for IPC messages
+
 pub mod New;
 
 pub mod EncryptMessage;

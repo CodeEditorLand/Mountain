@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileWatch
+//! # LibraryMountain::IPC::WindServiceHandlers::Native::FileSystem::Native::File::FileWatch: `Fn::Fn(RunTime, Arguments) -> Result<Value, String>`: registers a watcher
 //!
 //! ## Contract
 //!

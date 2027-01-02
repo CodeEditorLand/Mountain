@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ChannelServer::VQL::Codec: codec
+
 pub mod SerializeInto;
 
 pub mod Serialize;

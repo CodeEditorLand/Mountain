@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::AdvancedFeatures::CollaborationPermissions
+//! # LibraryMountain::IPC::AdvancedFeatures::CollaborationPermissions: per-session capability flags for realtime collaboration
 //!
 //! ## Contract
 //!

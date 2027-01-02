@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::Common::HealthStatus::HealthIssue::Description: return the description carried by the variant
+
 impl HealthStatusHealthIssue {
 	/// Return the description carried by the variant.
 	pub fn Description(&self) -> &str {

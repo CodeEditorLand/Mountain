@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::AdvancedFeatures::Features::Lifecycle: lifecycle
+
 #[path = "Lifecycle/New.rs"]
 pub mod New;
 

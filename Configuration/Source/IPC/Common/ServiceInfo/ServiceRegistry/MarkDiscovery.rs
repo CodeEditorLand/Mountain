@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::Common::ServiceInfo::ServiceRegistry::MarkDiscovery: reset `LastDiscovery` to now
+
 impl ServiceInfoServiceRegistryRow {
 	/// Reset `LastDiscovery` to now.
 	pub fn MarkDiscovery(&mut self) {

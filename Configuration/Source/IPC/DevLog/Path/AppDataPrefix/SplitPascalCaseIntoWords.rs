@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::DevLog::Path::AppDataPrefix::SplitPascalCaseIntoWords: split a PascalCase/digit segment into words at case and digit boundaries
+
 /// Split a PascalCase/digit segment into words at case and digit boundaries.
 pub(in crate::IPC::DevLog::Output::Path::AppDataPrefix) fn Fn(
 	Segment: &str,

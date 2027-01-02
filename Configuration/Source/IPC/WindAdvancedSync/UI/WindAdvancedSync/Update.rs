@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindAdvancedSync::UI::WindAdvancedSync::Update: update
+
 pub mod GetUIState;
 
 pub mod UpdateUIState;

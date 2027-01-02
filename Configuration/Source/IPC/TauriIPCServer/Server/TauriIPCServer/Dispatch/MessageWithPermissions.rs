@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Server::TauriIPCServer::Dispatch::MessageWithPermissions: validates permissions for the message's channel, then dispatches it
+
 impl ServerTauriIPCServer {
 	/// Validates permissions for the message's channel, then dispatches it.
 	///

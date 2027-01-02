@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Server::TauriIPCServer::Dispatch::Off: removes `callback` from the listeners registered for `channel` by pointer identity, and drops the channel entry when it becomes empty
+
 impl ServerTauriIPCServer {
 	/// Removes `callback` from the listeners registered for `channel` by
 	/// pointer identity, and drops the channel entry when it becomes empty.

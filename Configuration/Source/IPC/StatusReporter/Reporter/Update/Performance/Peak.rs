@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::StatusReporter::Reporter::Update::Performance::Peak: slowest processing time in the whole ring
+
 /// Slowest processing time in the whole ring.
 pub(in crate::IPC::StatusReporter::Reporter::Update::Performance) fn Fn(
 	Reporter: &StatusReporterReporter,

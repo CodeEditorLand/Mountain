@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindServiceAdapters::WindStorageService::New: creates a storage service over `provider`
+
 impl WindServiceAdaptersWindStorageService {
 	/// Creates a storage service over `provider`.
 	pub fn new(

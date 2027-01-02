@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Server::TauriIPCServer::Lifecycle::Initialize: marks the server connected, emits `vscode-ipc-status` and drains the message queue
+
 impl ServerTauriIPCServer {
 	/// Marks the server connected, emits `vscode-ipc-status` and drains the
 	/// message queue.

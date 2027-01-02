@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ChannelServer::Registry::Reply: result of one channel call: the JSON reply plus events to publish
+
 #[path = "Reply/Plain.rs"]
 pub mod Plain;
 

@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::WindServiceAdapters::WindFileService::New: creates a file service over `reader` and `writer`
+
 impl WindServiceAdaptersWindFileService {
 	/// Creates a file service over `reader` and `writer`.
 	pub fn new(

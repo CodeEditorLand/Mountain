@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::ChannelServer::VQL::Codec::ReadFrame: reads a `(header, body)` frame; a missing body byte decodes as `Undefined`
+
 /// Reads a `(header, body)` frame; a missing body byte decodes as `Undefined`.
 ///
 /// # Errors

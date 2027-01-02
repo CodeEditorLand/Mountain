@@ -1,3 +1,5 @@
+//! # LibraryMountain::IPC::TauriIPCServer::Connection::ConnectionPool::GetConnection: acquires a permit within the timeout, records a new handle and starts its health monitor
+
 impl ConnectionConnectionPool {
 	/// Acquires a permit within the timeout, records a new handle and starts
 	/// its health monitor.
