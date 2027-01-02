@@ -22,7 +22,7 @@ fn Fn() {
 		let Direct = FileStatNative(Arguments.clone()).await;
 
 		let Fast = Dispatch::Try::Fn::<Slice::File>(
-			Store::Foundation::Vocabulary::IPC::File_Stat,
+			Store::Foundation::Vocabulary::IPC::File::Stat::Const,
 			&Arguments,
 		)
 		.await;
@@ -49,7 +49,7 @@ fn Fn() {
 		let DirectDir = FileStatNative(DirArgs.clone()).await;
 
 		let FastDir = Dispatch::Try::Fn::<Slice::File>(
-			Store::Foundation::Vocabulary::IPC::File_Stat,
+			Store::Foundation::Vocabulary::IPC::File::Stat::Const,
 			&DirArgs,
 		)
 		.await;
@@ -64,7 +64,7 @@ fn Fn() {
 		// Missing file path error parity.
 		assert_eq!(
 			Dispatch::Try::Fn::<Slice::File>(
-				Store::Foundation::Vocabulary::IPC::File_Stat,
+				Store::Foundation::Vocabulary::IPC::File::Stat::Const,
 				&[]
 			)
 			.await,

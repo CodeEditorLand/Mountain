@@ -16,14 +16,14 @@ pub(crate) async fn Fn(
 
 		Rows: {
 			// Extension host starter
-			Store::Foundation::Vocabulary::IPC::Extension_Host_Starter_Create_Extension_Host => {
+			Store::Foundation::Vocabulary::IPC::Extension_Host_Starter::Create_Extension_Host::Const => {
 				dev_log!("exthost", "extensionHostStarter:createExtensionHost");
 
 				Some(ExtensionHostStarterCreate(Arguments).await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Extension_Host_Starter_Start => {
-				dev_log!("exthost", "{}", Store::Foundation::Vocabulary::IPC::Extension_Host_Starter_Start);
+			Store::Foundation::Vocabulary::IPC::Extension_Host_Starter::Start::Const => {
+				dev_log!("exthost", "{}", Store::Foundation::Vocabulary::IPC::Extension_Host_Starter::Start::Const);
 
 				Some(
 					ExtensionHostStarterStart(
@@ -37,26 +37,26 @@ pub(crate) async fn Fn(
 				)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Extension_Host_Starter_Kill => {
-				dev_log!("exthost", "{}", Store::Foundation::Vocabulary::IPC::Extension_Host_Starter_Kill);
+			Store::Foundation::Vocabulary::IPC::Extension_Host_Starter::Kill::Const => {
+				dev_log!("exthost", "{}", Store::Foundation::Vocabulary::IPC::Extension_Host_Starter::Kill::Const);
 
 				Some(ExtensionHostStarterKill(ApplicationHandle.clone(), RunTime.clone(), Arguments).await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Extension_Host_Starter_Get_Exit_Info => {
+			Store::Foundation::Vocabulary::IPC::Extension_Host_Starter::Get_Exit_Info::Const => {
 				dev_log!("exthost", "extensionHostStarter:getExitInfo");
 
 				Some(ExtensionHostStarterGetExitInfo(Arguments).await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Extension_Host_Starter_Wait_For_Exit => {
+			Store::Foundation::Vocabulary::IPC::Extension_Host_Starter::Wait_For_Exit::Const => {
 				dev_log!("exthost", "extensionHostStarter:waitForExit");
 
 				Some(ExtensionHostStarterWaitForExit(Arguments).await)
 			},
 
 			// Extension host message relay
-			Store::Foundation::Vocabulary::IPC::Cocoon_Extension_Host_Message => {
+			Store::Foundation::Vocabulary::IPC::Cocoon::Extension_Host_Message::Const => {
 				dev_log!("exthost", "cocoon:extensionHostMessage");
 
 				Some(
@@ -70,7 +70,7 @@ pub(crate) async fn Fn(
 			},
 
 			// Extension host debug service
-			Store::Foundation::Vocabulary::IPC::Extensionhostdebugservice_Reload => {
+			Store::Foundation::Vocabulary::IPC::Extension_Host_Debug_Service::Reload::Const => {
 				let SessionID = super::Session_Argument::Fn(&Arguments);
 
 				dev_log!(
@@ -93,7 +93,7 @@ pub(crate) async fn Fn(
 				)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Extensionhostdebugservice_Close => {
+			Store::Foundation::Vocabulary::IPC::Extension_Host_Debug_Service::Close::Const => {
 				let SessionID = super::Session_Argument::Fn(&Arguments);
 
 				dev_log!(
@@ -135,7 +135,7 @@ pub(crate) async fn Fn(
 				Some(Outcome)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Extensionhostdebugservice_Attach_Session => {
+			Store::Foundation::Vocabulary::IPC::Extension_Host_Debug_Service::Attach_Session::Const => {
 				let (SessionID, Port, SubID, PID, DebugType) =
 					super::Attach_Arguments::Fn(&Arguments);
 
@@ -189,7 +189,7 @@ pub(crate) async fn Fn(
 				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("ExtensionHost:ExtensionHostRouter")))
 			},
 
-			Store::Foundation::Vocabulary::IPC::Extensionhostdebugservice_Terminate_Session => {
+			Store::Foundation::Vocabulary::IPC::Extension_Host_Debug_Service::Terminate_Session::Const => {
 				let SessionID = super::Session_Argument::Fn(&Arguments);
 
 				dev_log!(

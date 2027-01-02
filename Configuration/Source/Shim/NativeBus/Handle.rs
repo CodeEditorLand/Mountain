@@ -32,28 +32,28 @@ pub async fn Fn(
 		// `file:read` is a prefix of `file:readdir`; the generic read arm must
 		// not swallow the directory listing.
 		m if m
-			.starts_with(Store::Foundation::Vocabulary::IPC::File_Readdir) =>
+			.starts_with(Store::Foundation::Vocabulary::IPC::File::Readdir::Const) =>
 		{
 			File::Readdir::Fn(args).await
 		},
 
-		m if m.starts_with(Store::Foundation::Vocabulary::IPC::File_Read) => {
+		m if m.starts_with(Store::Foundation::Vocabulary::IPC::File::Read::Const) => {
 			File::Read::Fn(args).await
 		},
 
-		m if m.starts_with(Store::Foundation::Vocabulary::IPC::File_Write) => {
+		m if m.starts_with(Store::Foundation::Vocabulary::IPC::File::Write::Const) => {
 			File::Write::Fn(args).await
 		},
 
-		m if m.starts_with(Store::Foundation::Vocabulary::IPC::File_Stat) => {
+		m if m.starts_with(Store::Foundation::Vocabulary::IPC::File::Stat::Const) => {
 			File::Stat::Fn(args).await
 		},
 
-		m if m.starts_with(Store::Foundation::Vocabulary::IPC::File_Delete) => {
+		m if m.starts_with(Store::Foundation::Vocabulary::IPC::File::Delete::Const) => {
 			File::Delete::Fn(args).await
 		},
 
-		m if m.starts_with(Store::Foundation::Vocabulary::IPC::File_Mkdir) => {
+		m if m.starts_with(Store::Foundation::Vocabulary::IPC::File::Mkdir::Const) => {
 			File::Mkdir::Fn(args).await
 		},
 

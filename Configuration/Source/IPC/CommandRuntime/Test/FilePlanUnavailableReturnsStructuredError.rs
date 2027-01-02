@@ -46,7 +46,7 @@ fn Fn() {
 		assert_eq!(Plan.resolve(ReadCapability), Some(Route::Unavailable));
 
 		let Outcome = Dispatch::TryWithPlan::Fn::<Slice::File>(
-			Store::Foundation::Vocabulary::IPC::File_Read_File,
+			Store::Foundation::Vocabulary::IPC::File::Read_File::Const,
 			&Arguments,
 			&Plan,
 		)
@@ -69,7 +69,7 @@ fn Fn() {
 		// Empty arguments must not produce a decode error either: the
 		// capability gate runs before decoding.
 		let Outcome = Dispatch::TryWithPlan::Fn::<Slice::File>(
-			Store::Foundation::Vocabulary::IPC::File_Read_File,
+			Store::Foundation::Vocabulary::IPC::File::Read_File::Const,
 			&[],
 			&Plan,
 		)
@@ -106,7 +106,7 @@ fn Fn() {
 		assert_eq!(NativePlan.resolve(ReadCapability), Some(Route::Native));
 
 		let Outcome = Dispatch::TryWithPlan::Fn::<Slice::File>(
-			Store::Foundation::Vocabulary::IPC::File_Read_File,
+			Store::Foundation::Vocabulary::IPC::File::Read_File::Const,
 			&Arguments,
 			&NativePlan,
 		)

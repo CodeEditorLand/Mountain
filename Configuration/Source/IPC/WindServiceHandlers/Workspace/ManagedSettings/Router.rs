@@ -24,25 +24,25 @@ pub(crate) async fn route(
 	Arguments: Vec<Value>,
 ) -> Option<Result<Value, String>> {
 	match command {
-		Store::Foundation::Vocabulary::IPC::File_Managed_Settings_Get_Raw_Managed_Settings => {
+		Store::Foundation::Vocabulary::IPC::File_Managed_Settings::Get_Raw_Managed_Settings::Const => {
 			dev_log!("managedSettings", "{}", command);
 
 			Some(FileGetRaw().await)
 		},
 
-		Store::Foundation::Vocabulary::IPC::File_Managed_Settings_Get_Managed_Settings => {
+		Store::Foundation::Vocabulary::IPC::File_Managed_Settings::Get_Managed_Settings::Const => {
 			dev_log!("managedSettings", "{}", command);
 
 			Some(FileGetManaged().await)
 		},
 
-		Store::Foundation::Vocabulary::IPC::Native_Managed_Settings_Get_Managed_Settings => {
+		Store::Foundation::Vocabulary::IPC::Native_Managed_Settings::Get_Managed_Settings::Const => {
 			dev_log!("managedSettings", "{}", command);
 
 			Some(NativeGetManaged().await)
 		},
 
-		Store::Foundation::Vocabulary::IPC::Native_Managed_Settings_Update_Policy_Definitions => {
+		Store::Foundation::Vocabulary::IPC::Native_Managed_Settings::Update_Policy_Definitions::Const => {
 			dev_log!("managedSettings", "{}", command);
 
 			Some(NativeUpdatePolicyDefinitions(Arguments).await)

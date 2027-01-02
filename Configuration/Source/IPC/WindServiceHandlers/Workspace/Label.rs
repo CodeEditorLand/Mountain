@@ -28,31 +28,31 @@ pub(crate) async fn route(
 	Arguments: Vec<Value>,
 ) -> Option<Result<Value, String>> {
 	match command {
-		Store::Foundation::Vocabulary::IPC::Label_Get_URI => {
+		Store::Foundation::Vocabulary::IPC::Label::Get_URI::Const => {
 			dev_log!(
 				"label",
 				"{}",
-				Store::Foundation::Vocabulary::IPC::Label_Get_URI
+				Store::Foundation::Vocabulary::IPC::Label::Get_URI::Const
 			);
 
 			Some(LabelGetURI(RunTime.clone(), Arguments).await)
 		},
 
-		Store::Foundation::Vocabulary::IPC::Label_Get_Workspace => {
+		Store::Foundation::Vocabulary::IPC::Label::Get_Workspace::Const => {
 			dev_log!(
 				"label",
 				"{}",
-				Store::Foundation::Vocabulary::IPC::Label_Get_Workspace
+				Store::Foundation::Vocabulary::IPC::Label::Get_Workspace::Const
 			);
 
 			Some(LabelGetWorkSpace(RunTime.clone()).await)
 		},
 
-		Store::Foundation::Vocabulary::IPC::Label_Get_Base => {
+		Store::Foundation::Vocabulary::IPC::Label::Get_Base::Const => {
 			dev_log!(
 				"label",
 				"{}",
-				Store::Foundation::Vocabulary::IPC::Label_Get_Base
+				Store::Foundation::Vocabulary::IPC::Label::Get_Base::Const
 			);
 
 			Some(LabelGetBase(Arguments).await)

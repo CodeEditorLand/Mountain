@@ -29,31 +29,31 @@ pub(crate) async fn route(
 	Arguments: Vec<Value>,
 ) -> Option<Result<Value, String>> {
 	match _command {
-		Store::Foundation::Vocabulary::IPC::Search_Find_In_Files
-		| Store::Foundation::Vocabulary::IPC::Search_Text_Search
-		| Store::Foundation::Vocabulary::IPC::Search_Search_Text => {
+		Store::Foundation::Vocabulary::IPC::Search::Find_In_Files::Const
+		| Store::Foundation::Vocabulary::IPC::Search::Text_Search::Const
+		| Store::Foundation::Vocabulary::IPC::Search::Search_Text::Const => {
 			dev_log!(
 				"search",
 				"{}",
-				Store::Foundation::Vocabulary::IPC::Search_Find_In_Files
+				Store::Foundation::Vocabulary::IPC::Search::Find_In_Files::Const
 			);
 
 			Some(SearchFindInFiles(RunTime.clone(), Arguments).await)
 		},
 
-		Store::Foundation::Vocabulary::IPC::Search_Find_Files
-		| Store::Foundation::Vocabulary::IPC::Search_File_Search
-		| Store::Foundation::Vocabulary::IPC::Search_Search_File => {
+		Store::Foundation::Vocabulary::IPC::Search::Find_Files::Const
+		| Store::Foundation::Vocabulary::IPC::Search::File_Search::Const
+		| Store::Foundation::Vocabulary::IPC::Search::Search_File::Const => {
 			dev_log!(
 				"search",
 				"{}",
-				Store::Foundation::Vocabulary::IPC::Search_Find_Files
+				Store::Foundation::Vocabulary::IPC::Search::Find_Files::Const
 			);
 
 			Some(SearchFindFiles(RunTime.clone(), Arguments).await)
 		},
 
-		Store::Foundation::Vocabulary::IPC::Search_Cancel => {
+		Store::Foundation::Vocabulary::IPC::Search::Cancel::Const => {
 			match Arguments.first().and_then(|V| V.as_u64()) {
 				Some(SearchID) => {
 					#[cfg(not(feature = "ReactorSearch"))]
@@ -131,13 +131,13 @@ pub(crate) async fn route(
 			))
 		},
 
-		Store::Foundation::Vocabulary::IPC::Search_Clear_Cache => {
+		Store::Foundation::Vocabulary::IPC::Search::Clear_Cache::Const => {
 			crate::Environment::Workspace::WorkspaceProvider::Cache::ClearFindFilesCache::Fn();
 
 			dev_log!(
 				"search",
 				"{} cleared the find-files cache",
-				Store::Foundation::Vocabulary::IPC::Search_Clear_Cache
+				Store::Foundation::Vocabulary::IPC::Search::Clear_Cache::Const
 			);
 
 			Some(Store::Foundation::Discard::Ack::Fn(
@@ -147,11 +147,11 @@ pub(crate) async fn route(
 			))
 		},
 
-		Store::Foundation::Vocabulary::IPC::Search_On_Did_Change_Result => {
+		Store::Foundation::Vocabulary::IPC::Search::On_Did_Change_Result::Const => {
 			dev_log!(
 				"search-verbose",
 				"{} subscription ack",
-				Store::Foundation::Vocabulary::IPC::Search_On_Did_Change_Result
+				Store::Foundation::Vocabulary::IPC::Search::On_Did_Change_Result::Const
 			);
 
 			Some(Store::Foundation::Discard::Ack::Fn(

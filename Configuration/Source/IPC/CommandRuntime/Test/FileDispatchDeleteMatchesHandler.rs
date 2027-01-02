@@ -7,7 +7,7 @@ fn Fn() {
 
 		use super::{super::Dispatch, Support};
 
-		let Wire = Store::Foundation::Vocabulary::IPC::File_Delete;
+		let Wire = Store::Foundation::Vocabulary::IPC::File::Delete::Const;
 
 		let Dir = Support::Fn("delete");
 

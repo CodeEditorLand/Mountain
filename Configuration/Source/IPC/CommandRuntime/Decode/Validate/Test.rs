@@ -727,26 +727,26 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 	// Extra trailing positional arguments are ignored by codec and decoder.
 	assert_eq!(
 		Accepts(
-			Wire::Environment_Get,
+			Wire::IPC::Environment::Get::Const,
 			&[json!("PATH"), json!("extra"), json!(42)]
 		),
 		Command::Domain::EnvironmentGet { key: "PATH".to_string() }
 	);
 
 	assert_eq!(
-		Accepts(Wire::Terminal_Hide, &[json!(7), json!("ignored")]),
+		Accepts(Wire::IPC::Terminal::Hide::Const, &[json!(7), json!("ignored")]),
 		Command::Domain::TerminalHide { terminal_id: 7 }
 	);
 
 	for WireName in
-		[Wire::Storage_Keys, Wire::Process_Get_Arch, Wire::Themes_List]
+		[Wire::IPC::Storage::Keys::Const, Wire::IPC::Process::Get_Arch::Const, Wire::IPC::Themes::List::Const]
 	{
 		Accepts(WireName, &[json!({"ignored":true}), json!(7)]);
 	}
 
 	// Optional slots absent from the wire keep the manual defaults.
 	assert_eq!(
-		Accepts(Wire::Notification_Show, &[]),
+		Accepts(Wire::IPC::Notification::Show::Const, &[]),
 		Command::Domain::NotificationShow {
 			message: String::new(),
 			severity: "info".to_string(),
@@ -755,12 +755,12 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 	);
 
 	assert_eq!(
-		Accepts(Wire::Output_Create, &[]),
+		Accepts(Wire::IPC::Output::Create::Const, &[]),
 		Command::Domain::OutputCreate { channel: "Output".to_string() }
 	);
 
 	assert_eq!(
-		Accepts(Wire::Output_Append_Line, &[]),
+		Accepts(Wire::IPC::Output::Append_Line::Const, &[]),
 		Command::Domain::OutputAppendLine {
 			channel: String::new(),
 			text: String::new(),
@@ -768,7 +768,7 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 	);
 
 	assert_eq!(
-		Accepts(Wire::Output_Append_Line, &[json!("chan")]),
+		Accepts(Wire::IPC::Output::Append_Line::Const, &[json!("chan")]),
 		Command::Domain::OutputAppendLine {
 			channel: "chan".to_string(),
 			text: String::new(),
@@ -777,7 +777,7 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 
 	assert_eq!(
 		Accepts(
-			Wire::Output_Append_Line,
+			Wire::IPC::Output::Append_Line::Const,
 			&[json!("chan"), json!("text"), json!("extra")]
 		),
 		Command::Domain::OutputAppendLine {
@@ -787,7 +787,7 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 	);
 
 	assert_eq!(
-		Accepts(Wire::Output_Replace, &[json!("chan"), json!("body")]),
+		Accepts(Wire::IPC::Output::Replace::Const, &[json!("chan"), json!("body")]),
 		Command::Domain::OutputReplace {
 			channel: "chan".to_string(),
 			text: "body".to_string(),
@@ -795,42 +795,42 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 	);
 
 	assert_eq!(
-		Accepts(Wire::Output_Show, &[]),
+		Accepts(Wire::IPC::Output::Show::Const, &[]),
 		Command::Domain::OutputShow { channel: String::new() }
 	);
 
 	assert_eq!(
-		Accepts(Wire::Output_Clear, &[]),
+		Accepts(Wire::IPC::Output::Clear::Const, &[]),
 		Command::Domain::OutputClear { channel: String::new() }
 	);
 
 	assert_eq!(
-		Accepts(Wire::Output_Dispose, &[]),
+		Accepts(Wire::IPC::Output::Dispose::Const, &[]),
 		Command::Domain::OutputDispose { channel: String::new() }
 	);
 
 	assert_eq!(
-		Accepts(Wire::Terminal_Show, &[]),
+		Accepts(Wire::IPC::Terminal::Show::Const, &[]),
 		Command::Domain::TerminalShow { terminal_id: 0, preserve_focus: false }
 	);
 
 	assert_eq!(
-		Accepts(Wire::Storage_Get_Items, &[]),
+		Accepts(Wire::IPC::Storage::Get_Items::Const, &[]),
 		Command::Domain::StorageGetItems { request: Value::Null }
 	);
 
 	assert_eq!(
-		Accepts(Wire::Local_PTY_Resize, &[]),
+		Accepts(Wire::IPC::Local_PTY::Resize::Const, &[]),
 		Command::Domain::LocalPTYResize { arguments: Vec::new() }
 	);
 
 	assert_eq!(
-		Accepts(Wire::Local_PTY_Create_Process, &[]),
+		Accepts(Wire::IPC::Local_PTY::Create_Process::Const, &[]),
 		Command::Domain::LocalPTYCreateProcess { arguments: Vec::new() }
 	);
 
 	assert_eq!(
-		Accepts(Wire::Progress_Begin, &[]),
+		Accepts(Wire::IPC::Progress::Begin::Const, &[]),
 		Command::Domain::ProgressBegin {
 			location: "notification".to_string(),
 			title: String::new(),
@@ -840,7 +840,7 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 
 	// Optional JSON slots accept `null` and arbitrary values verbatim.
 	assert_eq!(
-		Accepts(Wire::Storage_Set, &[json!("k"), json!(null)]),
+		Accepts(Wire::IPC::Storage::Set::Const, &[json!("k"), json!(null)]),
 		Command::Domain::StorageSet {
 			key: "k".to_string(),
 			value: Value::Null
@@ -849,7 +849,7 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 
 	assert_eq!(
 		Accepts(
-			Wire::Notification_Show,
+			Wire::IPC::Notification::Show::Const,
 			&[json!("msg"), json!("warn"), json!(null)]
 		),
 		Command::Domain::NotificationShow {
@@ -860,39 +860,39 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 	);
 
 	assert_eq!(
-		Accepts(Wire::Debug_Add_Breakpoints, &[json!(null)]),
+		Accepts(Wire::IPC::Debug::Add_Breakpoints::Const, &[json!(null)]),
 		Command::Domain::DebugAddBreakpoints { breakpoints: json!([]) }
 	);
 
 	assert_eq!(
-		Accepts(Wire::Local_PTY_Set_Terminal_Layout_Info, &[json!(null)]),
+		Accepts(Wire::IPC::Local_PTY::Set_Terminal_Layout_Info::Const, &[json!(null)]),
 		Command::Domain::LocalPTYSetTerminalLayoutInfo { payload: Value::Null }
 	);
 
 	assert_eq!(
-		Accepts(Wire::Search_Cancel, &[json!(null)]),
+		Accepts(Wire::IPC::Search::Cancel::Const, &[json!(null)]),
 		Command::Domain::SearchCancel { search_id: Value::Null }
 	);
 
 	// Optional booleans coerce non-booleans (and null) to `false`.
 	assert_eq!(
-		Accepts(Wire::Terminal_Show, &[json!(5), json!("yes")]),
+		Accepts(Wire::IPC::Terminal::Show::Const, &[json!(5), json!("yes")]),
 		Command::Domain::TerminalShow { terminal_id: 5, preserve_focus: false }
 	);
 
 	assert_eq!(
-		Accepts(Wire::Terminal_Show, &[json!(5), json!(null)]),
+		Accepts(Wire::IPC::Terminal::Show::Const, &[json!(5), json!(null)]),
 		Command::Domain::TerminalShow { terminal_id: 5, preserve_focus: false }
 	);
 
 	assert_eq!(
-		Accepts(Wire::Terminal_Show, &[json!(5), json!(true)]),
+		Accepts(Wire::IPC::Terminal::Show::Const, &[json!(5), json!(true)]),
 		Command::Domain::TerminalShow { terminal_id: 5, preserve_focus: true }
 	);
 
 	assert_eq!(
 		Accepts(
-			Wire::Progress_Begin,
+			Wire::IPC::Progress::Begin::Const,
 			&[json!("notification"), json!("title"), json!(7)]
 		),
 		Command::Domain::ProgressBegin {
@@ -904,7 +904,7 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 
 	assert_eq!(
 		Accepts(
-			Wire::Notification_Show_Progress,
+			Wire::IPC::Notification::Show_Progress::Const,
 			&[json!("title"), json!("coerced")]
 		),
 		Command::Domain::NotificationShowProgress {
@@ -915,7 +915,7 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 
 	// Terminal positional forms: optional trailing text and ids.
 	assert_eq!(
-		Accepts(Wire::Terminal_Send_Text, &[json!(7)]),
+		Accepts(Wire::IPC::Terminal::Send_Text::Const, &[json!(7)]),
 		Command::Domain::TerminalSendText {
 			terminal_id: 7,
 			text: String::new()
@@ -923,7 +923,7 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 	);
 
 	assert_eq!(
-		Accepts(Wire::Terminal_Send_Text, &[json!(7), json!("hi")]),
+		Accepts(Wire::IPC::Terminal::Send_Text::Const, &[json!(7), json!("hi")]),
 		Command::Domain::TerminalSendText {
 			terminal_id: 7,
 			text: "hi".to_string(),
@@ -932,7 +932,7 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 
 	assert_eq!(
 		Accepts(
-			Wire::Terminal_Send_Text,
+			Wire::IPC::Terminal::Send_Text::Const,
 			&[json!(7), json!("hi"), json!("extra")]
 		),
 		Command::Domain::TerminalSendText {
@@ -942,57 +942,57 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 	);
 
 	assert_eq!(
-		Accepts(Wire::Terminal_Dispose, &[json!(9)]),
+		Accepts(Wire::IPC::Terminal::Dispose::Const, &[json!(9)]),
 		Command::Domain::TerminalDispose { terminal_id: 9 }
 	);
 
 	assert_eq!(
-		Accepts(Wire::Terminal_Dispose, &[json!(18446744073709551615u64)]),
+		Accepts(Wire::IPC::Terminal::Dispose::Const, &[json!(18446744073709551615u64)]),
 		Command::Domain::TerminalDispose { terminal_id: u64::MAX }
 	);
 
 	// Absent or non-u64 optional ids keep the handler's own error strings.
-	assert!(Validate_Fn(Wire::Terminal_Dispose, &[]).is_ok());
+	assert!(Validate_Fn(Wire::IPC::Terminal::Dispose::Const, &[]).is_ok());
 
 	assert_eq!(
-		Decode_Fn::<Slice::Domain>(Wire::Terminal_Dispose, &[]),
+		Decode_Fn::<Slice::Domain>(Wire::IPC::Terminal::Dispose::Const, &[]),
 		Err("terminal:dispose requires terminal_id as first argument"
 			.to_string())
 	);
 
 	for ID in [json!(-1), json!(1.5)] {
 		assert!(
-			Validate_Fn(Wire::Terminal_Dispose, &[ID.clone()]).is_ok(),
+			Validate_Fn(Wire::IPC::Terminal::Dispose::Const, &[ID.clone()]).is_ok(),
 			"number shape accepts {ID}"
 		);
 
 		assert_eq!(
-			Decode_Fn::<Slice::Domain>(Wire::Terminal_Dispose, &[ID.clone()]),
+			Decode_Fn::<Slice::Domain>(Wire::IPC::Terminal::Dispose::Const, &[ID.clone()]),
 			Err("terminal:dispose requires terminal_id as first argument"
 				.to_string())
 		);
 	}
 
 	assert_eq!(
-		Decode_Fn::<Slice::Domain>(Wire::Terminal_Dispose, &[json!(null)]),
+		Decode_Fn::<Slice::Domain>(Wire::IPC::Terminal::Dispose::Const, &[json!(null)]),
 		Err("Argument terminal_id must be a number".to_string())
 	);
 
-	assert!(Validate_Fn(Wire::Terminal_Dispose, &[json!(null)]).is_err());
+	assert!(Validate_Fn(Wire::IPC::Terminal::Dispose::Const, &[json!(null)]).is_err());
 
 	// Object-vs-positional terminal resize and createProcess vectors are
 	// carried verbatim; only their declared leading JSON slots are validated.
 	let Resize_Object = vec![json!({"cols":80,"rows":24})];
 
 	assert_eq!(
-		Accepts(Wire::Local_PTY_Resize, &Resize_Object),
+		Accepts(Wire::IPC::Local_PTY::Resize::Const, &Resize_Object),
 		Command::Domain::LocalPTYResize { arguments: Resize_Object.clone() }
 	);
 
 	let Resize_Positional = vec![json!(1), json!(2), json!(3), json!(4)];
 
 	assert_eq!(
-		Accepts(Wire::Local_PTY_Resize, &Resize_Positional),
+		Accepts(Wire::IPC::Local_PTY::Resize::Const, &Resize_Positional),
 		Command::Domain::LocalPTYResize {
 			arguments: Resize_Positional.clone()
 		}
@@ -1002,14 +1002,14 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 		vec![json!("terminal"), json!(true), json!(null), json!({"a":[1]})];
 
 	assert_eq!(
-		Accepts(Wire::Local_PTY_Resize, &Mixed),
+		Accepts(Wire::IPC::Local_PTY::Resize::Const, &Mixed),
 		Command::Domain::LocalPTYResize { arguments: Mixed.clone() }
 	);
 
 	let Create = vec![json!({"command":"pwsh"}), json!("extra")];
 
 	assert_eq!(
-		Accepts(Wire::Local_PTY_Create_Process, &Create),
+		Accepts(Wire::IPC::Local_PTY::Create_Process::Const, &Create),
 		Command::Domain::LocalPTYCreateProcess { arguments: Create.clone() }
 	);
 
@@ -1018,7 +1018,7 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 	let Object_Query = vec![json!({"pattern":"needle"})];
 
 	assert_eq!(
-		Accepts(Wire::Search_Text_Search, &Object_Query),
+		Accepts(Wire::IPC::Search::Text_Search::Const, &Object_Query),
 		Command::Domain::SearchTextSearch { arguments: Object_Query.clone() }
 	);
 
@@ -1030,7 +1030,7 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 	];
 
 	assert_eq!(
-		Accepts(Wire::Search_Text_Search, &Positional_Query),
+		Accepts(Wire::IPC::Search::Text_Search::Const, &Positional_Query),
 		Command::Domain::SearchTextSearch {
 			arguments: Positional_Query.clone()
 		}
@@ -1039,7 +1039,7 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 	let Find_Files = vec![json!({"pattern":"*.rs"}), json!("extra"), json!(7)];
 
 	assert_eq!(
-		Accepts(Wire::Search_Find_Files, &Find_Files),
+		Accepts(Wire::IPC::Search::Find_Files::Const, &Find_Files),
 		Command::Domain::SearchFindFiles { arguments: Find_Files.clone() }
 	);
 
@@ -1047,7 +1047,7 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 	// missing URI keeps the handler's own error string.
 	assert_eq!(
 		Accepts(
-			Wire::Working_Copy_Set_Dirty,
+			Wire::IPC::Working_Copy::Set_Dirty::Const,
 			&[json!("file:///a.ts"), json!("not-bool")]
 		),
 		Command::Domain::WorkingCopySetDirty {
@@ -1058,7 +1058,7 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 
 	assert_eq!(
 		Accepts(
-			Wire::Working_Copy_Set_Dirty,
+			Wire::IPC::Working_Copy::Set_Dirty::Const,
 			&[json!("file:///a.ts"), json!(false)]
 		),
 		Command::Domain::WorkingCopySetDirty {
@@ -1067,45 +1067,45 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 		}
 	);
 
-	assert!(Validate_Fn(Wire::Working_Copy_Set_Dirty, &[]).is_ok());
+	assert!(Validate_Fn(Wire::IPC::Working_Copy::Set_Dirty::Const, &[]).is_ok());
 
 	assert_eq!(
-		Decode_Fn::<Slice::Domain>(Wire::Working_Copy_Set_Dirty, &[]),
+		Decode_Fn::<Slice::Domain>(Wire::IPC::Working_Copy::Set_Dirty::Const, &[]),
 		Err("workingCopy:setDirty requires uri".to_string())
 	);
 
-	assert!(Validate_Fn(Wire::Working_Copy_Is_Dirty, &[]).is_ok());
+	assert!(Validate_Fn(Wire::IPC::Working_Copy::Is_Dirty::Const, &[]).is_ok());
 
 	assert_eq!(
-		Decode_Fn::<Slice::Domain>(Wire::Working_Copy_Is_Dirty, &[]),
+		Decode_Fn::<Slice::Domain>(Wire::IPC::Working_Copy::Is_Dirty::Const, &[]),
 		Err("workingCopy:isDirty requires uri".to_string())
 	);
 
 	// Number edges: the codec accepts every JSON number; the manual decoder
 	// keeps its own u64/f64 normalization.
 	assert_eq!(
-		Accepts(Wire::SCM_Set_Active_Provider, &[json!(3)]),
+		Accepts(Wire::IPC::SCM::Set_Active_Provider::Const, &[json!(3)]),
 		Command::Domain::SCMSetActiveProvider { handle: 3 }
 	);
 
 	assert_eq!(
-		Accepts(Wire::SCM_Set_Active_Provider, &[json!(-1)]),
+		Accepts(Wire::IPC::SCM::Set_Active_Provider::Const, &[json!(-1)]),
 		Command::Domain::SCMSetActiveProvider { handle: 0 }
 	);
 
 	assert_eq!(
-		Accepts(Wire::SCM_Set_Active_Provider, &[json!(1.5)]),
+		Accepts(Wire::IPC::SCM::Set_Active_Provider::Const, &[json!(1.5)]),
 		Command::Domain::SCMSetActiveProvider { handle: 0 }
 	);
 
 	assert_eq!(
-		Accepts(Wire::SCM_Set_Active_Provider, &[]),
+		Accepts(Wire::IPC::SCM::Set_Active_Provider::Const, &[]),
 		Command::Domain::SCMSetActiveProvider { handle: 0 }
 	);
 
 	assert_eq!(
 		Accepts(
-			Wire::Notification_Update_Progress,
+			Wire::IPC::Notification::Update_Progress::Const,
 			&[json!("id"), json!(2.5), json!("msg")]
 		),
 		Command::Domain::NotificationUpdateProgress {
@@ -1119,7 +1119,7 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 	// descriptor, required leading slots are String, and extra arguments pass.
 	assert_eq!(
 		Accepts(
-			Wire::Commands_Execute,
+			Wire::IPC::Commands::Execute::Const,
 			&[json!("workbench.action.files.save"), json!("arg"), json!(7)]
 		),
 		Command::Domain::CommandsExecute {
@@ -1130,7 +1130,7 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 
 	assert_eq!(
 		Accepts(
-			Wire::Keybinding_Add,
+			Wire::IPC::Keybinding::Add::Const,
 			&[json!("workbench.action.files.save"), json!("ctrl+k"), json!(42)]
 		),
 		Command::Domain::KeybindingAdd {
@@ -1142,7 +1142,7 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 
 	assert_eq!(
 		Accepts(
-			Wire::Keybinding_Resolve,
+			Wire::IPC::Keybinding::Resolve::Const,
 			&[json!("ctrl+k"), json!("not-an-object")]
 		),
 		Command::Domain::KeybindingResolve {
@@ -1152,13 +1152,13 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 	);
 
 	assert_eq!(
-		Accepts(Wire::Keybinding_Evaluate_When, &[]),
+		Accepts(Wire::IPC::Keybinding::Evaluate_When::Const, &[]),
 		Command::Domain::KeybindingEvaluateWhen { clause: None, context: None }
 	);
 
 	assert_eq!(
 		Accepts(
-			Wire::Decorations_Get_Many,
+			Wire::IPC::Decorations::Get_Many::Const,
 			&[json!(["file:///a", 42, null, "file:///b"])]
 		),
 		Command::Domain::DecorationsGetMany {
@@ -1167,7 +1167,7 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 	);
 
 	assert_eq!(
-		Accepts(Wire::Local_PTY_Refresh_Property, &[json!(-1), json!(1.5)]),
+		Accepts(Wire::IPC::Local_PTY::Refresh_Property::Const, &[json!(-1), json!(1.5)]),
 		Command::Domain::LocalPTYRefreshProperty {
 			terminal_id: 0,
 			property_id: 0
@@ -1175,7 +1175,7 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 	);
 
 	assert_eq!(
-		Accepts(Wire::Themes_Set, &[json!("Default Dark+")]),
+		Accepts(Wire::IPC::Themes::Set::Const, &[json!("Default Dark+")]),
 		Command::Domain::ThemesSet { theme_id: "Default Dark+".to_string() }
 	);
 
@@ -1183,22 +1183,22 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 	// and source/session payloads stay optional JSON slots, so every handler
 	// form passes validation while the manual decode owns the defaults.
 	assert_eq!(
-		Accepts(Wire::Local_PTY_Get_CWD, &[json!(-1), json!("ignored")]),
+		Accepts(Wire::IPC::Local_PTY::Get_CWD::Const, &[json!(-1), json!("ignored")]),
 		Command::Domain::LocalPTYGetCWD { terminal_id: 0 }
 	);
 
 	assert_eq!(
-		Accepts(Wire::Local_PTY_Get_Initial_CWD, &[json!("7")]),
+		Accepts(Wire::IPC::Local_PTY::Get_Initial_CWD::Const, &[json!("7")]),
 		Command::Domain::LocalPTYGetInitialCWD { terminal_id: 0 }
 	);
 
 	assert_eq!(
-		Accepts(Wire::Local_PTY_Clear_Buffer, &[json!(1.5)]),
+		Accepts(Wire::IPC::Local_PTY::Clear_Buffer::Const, &[json!(1.5)]),
 		Command::Domain::LocalPTYClearBuffer { terminal_id: 0 }
 	);
 
 	assert_eq!(
-		Accepts(Wire::Local_PTY_Send_Signal, &[json!(7), json!(2)]),
+		Accepts(Wire::IPC::Local_PTY::Send_Signal::Const, &[json!(7), json!(2)]),
 		Command::Domain::LocalPTYSendSignal {
 			terminal_id: 7,
 			signal: "2".to_string(),
@@ -1206,7 +1206,7 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 	);
 
 	assert_eq!(
-		Accepts(Wire::Local_PTY_Send_Signal, &[json!(7), json!(-2)]),
+		Accepts(Wire::IPC::Local_PTY::Send_Signal::Const, &[json!(7), json!(-2)]),
 		Command::Domain::LocalPTYSendSignal {
 			terminal_id: 7,
 			signal: String::new(),
@@ -1215,27 +1215,27 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 
 	for (WireName, Expected) in [
 		(
-			Wire::Local_PTY_Accept_Detach_Instance_Reply,
+			Wire::IPC::Local_PTY::Accept_Detach_Instance_Reply::Const,
 			Command::Domain::LocalPTYAcceptDetachInstanceReply,
 		),
-		(Wire::Local_PTY_Get_WSL_Path, Command::Domain::LocalPTYGetWslPath),
+		(Wire::IPC::Local_PTY::Get_WSL_Path::Const, Command::Domain::LocalPTYGetWslPath),
 		(
-			Wire::Local_PTY_Request_Detach_Instance,
+			Wire::IPC::Local_PTY::Request_Detach_Instance::Const,
 			Command::Domain::LocalPTYRequestDetachInstance,
 		),
 		(
-			Wire::Local_PTY_Set_Next_Command_ID,
+			Wire::IPC::Local_PTY::Set_Next_Command_ID::Const,
 			Command::Domain::LocalPTYSetNextCommandID,
 		),
 		(
-			Wire::Local_PTY_Set_Parent_Window,
+			Wire::IPC::Local_PTY::Set_Parent_Window::Const,
 			Command::Domain::LocalPTYSetParentWindow,
 		),
 		(
-			Wire::Local_PTY_Set_Unicode_Version,
+			Wire::IPC::Local_PTY::Set_Unicode_Version::Const,
 			Command::Domain::LocalPTYSetUnicodeVersion,
 		),
-		(Wire::Local_PTY_Shutdown_All, Command::Domain::LocalPTYShutdownAll),
+		(Wire::IPC::Local_PTY::Shutdown_All::Const, Command::Domain::LocalPTYShutdownAll),
 	] {
 		assert_eq!(Accepts(WireName, &[]), Expected);
 
@@ -1244,7 +1244,7 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 
 	assert_eq!(
 		Accepts(
-			Wire::Debug_As_Debug_Source_URI,
+			Wire::IPC::Debug::As_Debug_Source_URI::Const,
 			&[json!({
 				"source":{ "path":"/tmp/a.rs" },
 				"sessionId":"s1",
@@ -1260,55 +1260,55 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 	// declare only optional JSON slots, so every handler-lenient argument form
 	// passes validation while the manual decode owns the defaults.
 	assert_eq!(
-		Accepts(Wire::Local_PTY_Start, &[json!("7"), json!("ignored")]),
+		Accepts(Wire::IPC::Local_PTY::Start::Const, &[json!("7"), json!("ignored")]),
 		Command::Domain::LocalPTYStart { terminal_id: 0 }
 	);
 
 	assert_eq!(
-		Accepts(Wire::Local_PTY_Free_Port_Kill_Process, &[json!(-1)]),
+		Accepts(Wire::IPC::Local_PTY::Free_Port_Kill_Process::Const, &[json!(-1)]),
 		Command::Domain::LocalPTYFreePortKillProcess { port: 0 }
 	);
 
 	assert_eq!(
-		Accepts(Wire::Local_PTY_Revive_Terminal_Processes, &[json!("states")]),
+		Accepts(Wire::IPC::Local_PTY::Revive_Terminal_Processes::Const, &[json!("states")]),
 		Command::Domain::LocalPTYReviveTerminalProcesses {
 			arguments: vec![json!("states")],
 		}
 	);
 
 	assert_eq!(
-		Accepts(Wire::Local_PTY_Set_Active, &[json!("not-an-integer")]),
+		Accepts(Wire::IPC::Local_PTY::Set_Active::Const, &[json!("not-an-integer")]),
 		Command::Domain::LocalPTYSetActive { terminal_id: None }
 	);
 
 	assert_eq!(
-		Accepts(Wire::Local_PTY_Set_CWD, &[json!(-1), json!(7)]),
+		Accepts(Wire::IPC::Local_PTY::Set_CWD::Const, &[json!(-1), json!(7)]),
 		Command::Domain::LocalPTYSetCWD { terminal_id: -1, cwd: String::new() }
 	);
 
 	assert_eq!(
-		Accepts(Wire::Local_PTY_Set_Interacted, &[json!({ "id":7 })]),
+		Accepts(Wire::IPC::Local_PTY::Set_Interacted::Const, &[json!({ "id":7 })]),
 		Command::Domain::LocalPTYSetInteracted { payload: json!({ "id":7 }) }
 	);
 
 	assert_eq!(
-		Accepts(Wire::Local_PTY_Set_Shell_Integration_Active, &[]),
+		Accepts(Wire::IPC::Local_PTY::Set_Shell_Integration_Active::Const, &[]),
 		Command::Domain::LocalPTYSetShellIntegrationActive { terminal_id: 0 }
 	);
 
 	assert_eq!(
-		Accepts(Wire::Local_PTY_Shell_Execution_Start, &[json!([1, 2])]),
+		Accepts(Wire::IPC::Local_PTY::Shell_Execution_Start::Const, &[json!([1, 2])]),
 		Command::Domain::LocalPTYShellExecutionStart { payload: json!([1, 2]) }
 	);
 
 	assert_eq!(
-		Accepts(Wire::Local_PTY_Shell_Execution_End, &[json!(null)]),
+		Accepts(Wire::IPC::Local_PTY::Shell_Execution_End::Const, &[json!(null)]),
 		Command::Domain::LocalPTYShellExecutionEnd { payload: Value::Null }
 	);
 
 	assert_eq!(
 		Accepts(
-			Wire::Local_PTY_Update_Property,
+			Wire::IPC::Local_PTY::Update_Property::Const,
 			&[json!(7), json!(2), json!("build")]
 		),
 		Command::Domain::LocalPTYUpdateProperty {
@@ -1319,7 +1319,7 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 	);
 
 	assert_eq!(
-		Accepts(Wire::Workspaces_Enter_Workspace, &[json!("file:///tmp/a")]),
+		Accepts(Wire::IPC::Workspaces::Enter_Workspace::Const, &[json!("file:///tmp/a")]),
 		Command::Domain::WorkspacesEnterWorkspace {
 			target: json!("file:///tmp/a")
 		}
@@ -1327,7 +1327,7 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 
 	assert_eq!(
 		Accepts(
-			Wire::Workspaces_Create_Untitled_Workspace,
+			Wire::IPC::Workspaces::Create_Untitled_Workspace::Const,
 			&[json!("ignored")]
 		),
 		Command::Domain::WorkspacesCreateUntitledWorkspace
@@ -1335,7 +1335,7 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 
 	assert_eq!(
 		Accepts(
-			Wire::Workspaces_Delete_Untitled_Workspace,
+			Wire::IPC::Workspaces::Delete_Untitled_Workspace::Const,
 			&[json!({ "configPath":"/tmp/a" })]
 		),
 		Command::Domain::WorkspacesDeleteUntitledWorkspace {
@@ -1345,7 +1345,7 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 
 	assert_eq!(
 		Accepts(
-			Wire::Workspaces_Add_Recently_Opened,
+			Wire::IPC::Workspaces::Add_Recently_Opened::Const,
 			&[json!([{ "folderUri":"file:///tmp/a" }])]
 		),
 		Command::Domain::WorkspacesAddRecentlyOpened {
@@ -1354,12 +1354,12 @@ fn Decode_Accepts_Handler_Forms_With_Validation_Active() {
 	);
 
 	assert_eq!(
-		Accepts(Wire::Workspaces_Remove_Recently_Opened, &[json!(7)]),
+		Accepts(Wire::IPC::Workspaces::Remove_Recently_Opened::Const, &[json!(7)]),
 		Command::Domain::WorkspacesRemoveRecentlyOpened { uri: String::new() }
 	);
 
 	assert_eq!(
-		Accepts(Wire::Workspaces_Clear_Recently_Opened, &[json!("ignored")]),
+		Accepts(Wire::IPC::Workspaces::Clear_Recently_Opened::Const, &[json!("ignored")]),
 		Command::Domain::WorkspacesClearRecentlyOpened
 	);
 }

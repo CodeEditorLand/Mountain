@@ -32,17 +32,17 @@ pub(crate) async fn route(
 	_Arguments: Vec<Value>,
 ) -> Option<Result<Value, String>> {
 	match command {
-		Store::Foundation::Vocabulary::IPC::Text_File_Read
-		| Store::Foundation::Vocabulary::IPC::Text_File_Write
-		| Store::Foundation::Vocabulary::IPC::Model_Open
-		| Store::Foundation::Vocabulary::IPC::Model_Close
-		| Store::Foundation::Vocabulary::IPC::Model_Get
-		| Store::Foundation::Vocabulary::IPC::Model_Get_All
-		| Store::Foundation::Vocabulary::IPC::Model_Revert
-		| Store::Foundation::Vocabulary::IPC::Model_Set_Encoding
-		| Store::Foundation::Vocabulary::IPC::Model_Set_Readonly
-		| Store::Foundation::Vocabulary::IPC::Model_Update_Content
-		| Store::Foundation::Vocabulary::IPC::Text_Open => {
+		Store::Foundation::Vocabulary::IPC::Text_File::Read::Const
+		| Store::Foundation::Vocabulary::IPC::Text_File::Write::Const
+		| Store::Foundation::Vocabulary::IPC::Model::Open::Const
+		| Store::Foundation::Vocabulary::IPC::Model::Close::Const
+		| Store::Foundation::Vocabulary::IPC::Model::Get::Const
+		| Store::Foundation::Vocabulary::IPC::Model::Get_All::Const
+		| Store::Foundation::Vocabulary::IPC::Model::Revert::Const
+		| Store::Foundation::Vocabulary::IPC::Model::Set_Encoding::Const
+		| Store::Foundation::Vocabulary::IPC::Model::Set_Readonly::Const
+		| Store::Foundation::Vocabulary::IPC::Model::Update_Content::Const
+		| Store::Foundation::Vocabulary::IPC::Text::Open::Const => {
 			Some(Err(String::from(
 				"capability `DocumentService` is not compiled in this build",
 			)))

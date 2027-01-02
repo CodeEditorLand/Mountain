@@ -191,7 +191,7 @@ fn Fn() {
 	let ByWire = |Wire: &str| Find::Fn(Wire).expect("descriptor");
 
 	let Environment =
-		ByWire(Store::Foundation::Vocabulary::IPC::Environment_Get);
+		ByWire(Store::Foundation::Vocabulary::IPC::Environment::Get::Const);
 
 	assert_eq!(Environment.args.len(), 1);
 
@@ -207,8 +207,8 @@ fn Fn() {
 	assert!(Environment.args[0].required);
 
 	for Wire in [
-		Store::Foundation::Vocabulary::IPC::Storage_Log_Storage,
-		Store::Foundation::Vocabulary::IPC::Storage_On_Did_Change_Items,
+		Store::Foundation::Vocabulary::IPC::Storage::Log_Storage::Const,
+		Store::Foundation::Vocabulary::IPC::Storage::On_Did_Change_Items::Const,
 	] {
 		let Descriptor = ByWire(Wire);
 
@@ -228,9 +228,9 @@ fn Fn() {
 
 	// Runtime-dependent argument shapes.
 	for Wire in [
-		Store::Foundation::Vocabulary::IPC::Configuration_Get,
-		Store::Foundation::Vocabulary::IPC::Configuration_Get_Value,
-		Store::Foundation::Vocabulary::IPC::Configuration_Lookup,
+		Store::Foundation::Vocabulary::IPC::Configuration::Get::Const,
+		Store::Foundation::Vocabulary::IPC::Configuration::Get_Value::Const,
+		Store::Foundation::Vocabulary::IPC::Configuration::Lookup::Const,
 	] {
 		let Descriptor = ByWire(Wire);
 
@@ -249,7 +249,7 @@ fn Fn() {
 	}
 
 	let Inspect =
-		ByWire(Store::Foundation::Vocabulary::IPC::Configuration_Inspect);
+		ByWire(Store::Foundation::Vocabulary::IPC::Configuration::Inspect::Const);
 
 	assert_eq!(Inspect.args.len(), 2);
 
@@ -267,8 +267,8 @@ fn Fn() {
 	assert!(!Inspect.args[1].required);
 
 	for Wire in [
-		Store::Foundation::Vocabulary::IPC::Configuration_Update,
-		Store::Foundation::Vocabulary::IPC::Configuration_Update_Value,
+		Store::Foundation::Vocabulary::IPC::Configuration::Update::Const,
+		Store::Foundation::Vocabulary::IPC::Configuration::Update_Value::Const,
 	] {
 		let Descriptor = ByWire(Wire);
 
@@ -293,8 +293,8 @@ fn Fn() {
 	}
 
 	for Wire in [
-		Store::Foundation::Vocabulary::IPC::Storage_Get,
-		Store::Foundation::Vocabulary::IPC::Storage_Delete,
+		Store::Foundation::Vocabulary::IPC::Storage::Get::Const,
+		Store::Foundation::Vocabulary::IPC::Storage::Delete::Const,
 	] {
 		let Descriptor = ByWire(Wire);
 
@@ -307,7 +307,7 @@ fn Fn() {
 		assert!(Descriptor.args[0].required);
 	}
 
-	let Set = ByWire(Store::Foundation::Vocabulary::IPC::Storage_Set);
+	let Set = ByWire(Store::Foundation::Vocabulary::IPC::Storage::Set::Const);
 
 	assert_eq!(Set.args.len(), 2);
 
@@ -324,9 +324,9 @@ fn Fn() {
 	assert!(Set.args[1].required);
 
 	for Wire in [
-		Store::Foundation::Vocabulary::IPC::Storage_Get_Items,
-		Store::Foundation::Vocabulary::IPC::Storage_Is_Used,
-		Store::Foundation::Vocabulary::IPC::Storage_Update_Items,
+		Store::Foundation::Vocabulary::IPC::Storage::Get_Items::Const,
+		Store::Foundation::Vocabulary::IPC::Storage::Is_Used::Const,
+		Store::Foundation::Vocabulary::IPC::Storage::Update_Items::Const,
 	] {
 		let Descriptor = ByWire(Wire);
 
@@ -340,8 +340,8 @@ fn Fn() {
 	}
 
 	for Wire in [
-		Store::Foundation::Vocabulary::IPC::Workspaces_Add_Folder,
-		Store::Foundation::Vocabulary::IPC::Workspaces_Add_Work_Space_Folders,
+		Store::Foundation::Vocabulary::IPC::Workspaces::Add_Folder::Const,
+		Store::Foundation::Vocabulary::IPC::Workspaces::Add_Work_Space_Folders::Const,
 	] {
 		let Descriptor = ByWire(Wire);
 
@@ -361,9 +361,9 @@ fn Fn() {
 	}
 
 	for Wire in [
-		Store::Foundation::Vocabulary::IPC::Workspaces_Remove_Folder,
+		Store::Foundation::Vocabulary::IPC::Workspaces::Remove_Folder::Const,
 
-		Store::Foundation::Vocabulary::IPC::Workspaces_Remove_Work_Space_Folders,
+		Store::Foundation::Vocabulary::IPC::Workspaces::Remove_Work_Space_Folders::Const,
 	] {
 		let Descriptor = ByWire(Wire);
 
@@ -377,9 +377,9 @@ fn Fn() {
 	}
 
 	for Wire in [
-		Store::Foundation::Vocabulary::IPC::Search_File_Search,
-		Store::Foundation::Vocabulary::IPC::Search_Find_Files,
-		Store::Foundation::Vocabulary::IPC::Search_Search_File,
+		Store::Foundation::Vocabulary::IPC::Search::File_Search::Const,
+		Store::Foundation::Vocabulary::IPC::Search::Find_Files::Const,
+		Store::Foundation::Vocabulary::IPC::Search::Search_File::Const,
 	] {
 		let Descriptor = ByWire(Wire);
 
@@ -393,9 +393,9 @@ fn Fn() {
 	}
 
 	for Wire in [
-		Store::Foundation::Vocabulary::IPC::Search_Find_In_Files,
-		Store::Foundation::Vocabulary::IPC::Search_Search_Text,
-		Store::Foundation::Vocabulary::IPC::Search_Text_Search,
+		Store::Foundation::Vocabulary::IPC::Search::Find_In_Files::Const,
+		Store::Foundation::Vocabulary::IPC::Search::Search_Text::Const,
+		Store::Foundation::Vocabulary::IPC::Search::Text_Search::Const,
 	] {
 		let Descriptor = ByWire(Wire);
 
@@ -408,7 +408,7 @@ fn Fn() {
 		assert!(Descriptor.args[0].required);
 	}
 
-	let Cancel = ByWire(Store::Foundation::Vocabulary::IPC::Search_Cancel);
+	let Cancel = ByWire(Store::Foundation::Vocabulary::IPC::Search::Cancel::Const);
 
 	assert_eq!(Cancel.args.len(), 1);
 
@@ -419,97 +419,97 @@ fn Fn() {
 	assert!(!Cancel.args[0].required);
 
 	for Wire in [
-		Store::Foundation::Vocabulary::IPC::Configuration_On_Did_Change,
+		Store::Foundation::Vocabulary::IPC::Configuration::On_Did_Change::Const,
 
-		Store::Foundation::Vocabulary::IPC::Search_Clear_Cache,
+		Store::Foundation::Vocabulary::IPC::Search::Clear_Cache::Const,
 
-		Store::Foundation::Vocabulary::IPC::Search_On_Did_Change_Result,
+		Store::Foundation::Vocabulary::IPC::Search::On_Did_Change_Result::Const,
 
-		Store::Foundation::Vocabulary::IPC::Storage_Close,
+		Store::Foundation::Vocabulary::IPC::Storage::Close::Const,
 
-		Store::Foundation::Vocabulary::IPC::Storage_Keys,
+		Store::Foundation::Vocabulary::IPC::Storage::Keys::Const,
 
-		Store::Foundation::Vocabulary::IPC::Storage_Optimize,
+		Store::Foundation::Vocabulary::IPC::Storage::Optimize::Const,
 
-		Store::Foundation::Vocabulary::IPC::Workbench_Get_Configuration,
+		Store::Foundation::Vocabulary::IPC::Workbench::Get_Configuration::Const,
 
-		Store::Foundation::Vocabulary::IPC::Workspaces_Get_Folders,
+		Store::Foundation::Vocabulary::IPC::Workspaces::Get_Folders::Const,
 
-		Store::Foundation::Vocabulary::IPC::Workspaces_Get_Workspace_Folders,
+		Store::Foundation::Vocabulary::IPC::Workspaces::Get_Workspace_Folders::Const,
 
-		Store::Foundation::Vocabulary::IPC::Workspaces_Get_Workspace,
+		Store::Foundation::Vocabulary::IPC::Workspaces::Get_Workspace::Const,
 
-		Store::Foundation::Vocabulary::IPC::Workspaces_Get_Name,
+		Store::Foundation::Vocabulary::IPC::Workspaces::Get_Name::Const,
 
-		Store::Foundation::Vocabulary::IPC::Workspaces_Get_Work_Space_Name,
+		Store::Foundation::Vocabulary::IPC::Workspaces::Get_Work_Space_Name::Const,
 
-		Store::Foundation::Vocabulary::IPC::Workspaces_Get_Workspace_Identifier,
+		Store::Foundation::Vocabulary::IPC::Workspaces::Get_Workspace_Identifier::Const,
 
-		Store::Foundation::Vocabulary::IPC::Workspaces_Get_Dirty_Workspaces,
+		Store::Foundation::Vocabulary::IPC::Workspaces::Get_Dirty_Workspaces::Const,
 
-		Store::Foundation::Vocabulary::IPC::Local_PTY_Acknowledge_Data_Event,
+		Store::Foundation::Vocabulary::IPC::Local_PTY::Acknowledge_Data_Event::Const,
 
-		Store::Foundation::Vocabulary::IPC::Local_PTY_Accept_Detach_Instance_Reply,
+		Store::Foundation::Vocabulary::IPC::Local_PTY::Accept_Detach_Instance_Reply::Const,
 
-		Store::Foundation::Vocabulary::IPC::Local_PTY_Get_Backend_OS,
+		Store::Foundation::Vocabulary::IPC::Local_PTY::Get_Backend_OS::Const,
 
-		Store::Foundation::Vocabulary::IPC::Local_PTY_Get_Default_System_Shell,
+		Store::Foundation::Vocabulary::IPC::Local_PTY::Get_Default_System_Shell::Const,
 
-		Store::Foundation::Vocabulary::IPC::Local_PTY_Get_Environment,
+		Store::Foundation::Vocabulary::IPC::Local_PTY::Get_Environment::Const,
 
-		Store::Foundation::Vocabulary::IPC::Local_PTY_Get_Latency,
+		Store::Foundation::Vocabulary::IPC::Local_PTY::Get_Latency::Const,
 
-		Store::Foundation::Vocabulary::IPC::Local_PTY_Get_Performance_Marks,
+		Store::Foundation::Vocabulary::IPC::Local_PTY::Get_Performance_Marks::Const,
 
-		Store::Foundation::Vocabulary::IPC::Local_PTY_Get_Profiles,
+		Store::Foundation::Vocabulary::IPC::Local_PTY::Get_Profiles::Const,
 
-		Store::Foundation::Vocabulary::IPC::Local_PTY_Get_Terminal_Layout_Info,
+		Store::Foundation::Vocabulary::IPC::Local_PTY::Get_Terminal_Layout_Info::Const,
 
-		Store::Foundation::Vocabulary::IPC::Local_PTY_Get_WSL_Path,
+		Store::Foundation::Vocabulary::IPC::Local_PTY::Get_WSL_Path::Const,
 
-		Store::Foundation::Vocabulary::IPC::Local_PTY_List_Processes,
+		Store::Foundation::Vocabulary::IPC::Local_PTY::List_Processes::Const,
 
-		Store::Foundation::Vocabulary::IPC::Local_PTY_Orphan_Question_Reply,
+		Store::Foundation::Vocabulary::IPC::Local_PTY::Orphan_Question_Reply::Const,
 
-		Store::Foundation::Vocabulary::IPC::Local_PTY_Reduce_Connection_Grace_Time,
+		Store::Foundation::Vocabulary::IPC::Local_PTY::Reduce_Connection_Grace_Time::Const,
 
-		Store::Foundation::Vocabulary::IPC::Local_PTY_Request_Detach_Instance,
+		Store::Foundation::Vocabulary::IPC::Local_PTY::Request_Detach_Instance::Const,
 
-		Store::Foundation::Vocabulary::IPC::Local_PTY_Serialize_Terminal_State,
+		Store::Foundation::Vocabulary::IPC::Local_PTY::Serialize_Terminal_State::Const,
 
-		Store::Foundation::Vocabulary::IPC::Local_PTY_Set_Next_Command_ID,
+		Store::Foundation::Vocabulary::IPC::Local_PTY::Set_Next_Command_ID::Const,
 
-		Store::Foundation::Vocabulary::IPC::Local_PTY_Set_Parent_Window,
+		Store::Foundation::Vocabulary::IPC::Local_PTY::Set_Parent_Window::Const,
 
-		Store::Foundation::Vocabulary::IPC::Local_PTY_Set_Unicode_Version,
+		Store::Foundation::Vocabulary::IPC::Local_PTY::Set_Unicode_Version::Const,
 
-		Store::Foundation::Vocabulary::IPC::Local_PTY_Shutdown_All,
+		Store::Foundation::Vocabulary::IPC::Local_PTY::Shutdown_All::Const,
 
-		Store::Foundation::Vocabulary::IPC::Local_PTY_Update_Icon,
+		Store::Foundation::Vocabulary::IPC::Local_PTY::Update_Icon::Const,
 
-		Store::Foundation::Vocabulary::IPC::Local_PTY_Update_Title,
+		Store::Foundation::Vocabulary::IPC::Local_PTY::Update_Title::Const,
 
-		Store::Foundation::Vocabulary::IPC::Process_Get_Arch,
+		Store::Foundation::Vocabulary::IPC::Process::Get_Arch::Const,
 
-		Store::Foundation::Vocabulary::IPC::Process_Get_CPU_Info,
+		Store::Foundation::Vocabulary::IPC::Process::Get_CPU_Info::Const,
 
-		Store::Foundation::Vocabulary::IPC::Process_Get_Exec_Path,
+		Store::Foundation::Vocabulary::IPC::Process::Get_Exec_Path::Const,
 
-		Store::Foundation::Vocabulary::IPC::Process_Get_Memory_Info,
+		Store::Foundation::Vocabulary::IPC::Process::Get_Memory_Info::Const,
 
-		Store::Foundation::Vocabulary::IPC::Process_Get_PID,
+		Store::Foundation::Vocabulary::IPC::Process::Get_PID::Const,
 
-		Store::Foundation::Vocabulary::IPC::Process_Get_Platform,
+		Store::Foundation::Vocabulary::IPC::Process::Get_Platform::Const,
 
-		Store::Foundation::Vocabulary::IPC::Window_Get_Active_Window_Count,
+		Store::Foundation::Vocabulary::IPC::Window::Get_Active_Window_Count::Const,
 	] {
 		assert!(ByWire(Wire).args.is_empty(), "{Wire} declares no arguments");
 	}
 
 	// Process, window and localPty argument shapes.
 	for Wire in [
-		Store::Foundation::Vocabulary::IPC::Terminal_Create,
-		Store::Foundation::Vocabulary::IPC::Local_PTY_Spawn,
+		Store::Foundation::Vocabulary::IPC::Terminal::Create::Const,
+		Store::Foundation::Vocabulary::IPC::Local_PTY::Spawn::Const,
 	] {
 		let Descriptor = ByWire(Wire);
 
@@ -528,7 +528,7 @@ fn Fn() {
 	}
 
 	let CreateProcess =
-		ByWire(Store::Foundation::Vocabulary::IPC::Local_PTY_Create_Process);
+		ByWire(Store::Foundation::Vocabulary::IPC::Local_PTY::Create_Process::Const);
 
 	assert_eq!(CreateProcess.args.len(), 1);
 
@@ -542,10 +542,10 @@ fn Fn() {
 	assert!(!CreateProcess.args[0].required);
 
 	for Wire in [
-		Store::Foundation::Vocabulary::IPC::Terminal_Send_Text,
-		Store::Foundation::Vocabulary::IPC::Local_PTY_Input,
-		Store::Foundation::Vocabulary::IPC::Local_PTY_Process_Binary,
-		Store::Foundation::Vocabulary::IPC::Local_PTY_Write,
+		Store::Foundation::Vocabulary::IPC::Terminal::Send_Text::Const,
+		Store::Foundation::Vocabulary::IPC::Local_PTY::Input::Const,
+		Store::Foundation::Vocabulary::IPC::Local_PTY::Process_Binary::Const,
+		Store::Foundation::Vocabulary::IPC::Local_PTY::Write::Const,
 	] {
 		let Descriptor = ByWire(Wire);
 
@@ -575,10 +575,10 @@ fn Fn() {
 	}
 
 	for Wire in [
-		Store::Foundation::Vocabulary::IPC::Terminal_Dispose,
-		Store::Foundation::Vocabulary::IPC::Terminal_Hide,
-		Store::Foundation::Vocabulary::IPC::Local_PTY_Dispose,
-		Store::Foundation::Vocabulary::IPC::Local_PTY_Shutdown,
+		Store::Foundation::Vocabulary::IPC::Terminal::Dispose::Const,
+		Store::Foundation::Vocabulary::IPC::Terminal::Hide::Const,
+		Store::Foundation::Vocabulary::IPC::Local_PTY::Dispose::Const,
+		Store::Foundation::Vocabulary::IPC::Local_PTY::Shutdown::Const,
 	] {
 		let Descriptor = ByWire(Wire);
 
@@ -591,7 +591,7 @@ fn Fn() {
 		assert!(!Descriptor.args[0].required);
 	}
 
-	let Show = ByWire(Store::Foundation::Vocabulary::IPC::Terminal_Show);
+	let Show = ByWire(Store::Foundation::Vocabulary::IPC::Terminal::Show::Const);
 
 	assert_eq!(Show.args.len(), 2);
 
@@ -609,7 +609,7 @@ fn Fn() {
 
 	assert!(!Show.args[1].required);
 
-	let Resize = ByWire(Store::Foundation::Vocabulary::IPC::Local_PTY_Resize);
+	let Resize = ByWire(Store::Foundation::Vocabulary::IPC::Local_PTY::Resize::Const);
 
 	assert_eq!(Resize.args.len(), 3);
 
@@ -626,7 +626,7 @@ fn Fn() {
 	}
 
 	let Layout = ByWire(
-		Store::Foundation::Vocabulary::IPC::Local_PTY_Set_Terminal_Layout_Info,
+		Store::Foundation::Vocabulary::IPC::Local_PTY::Set_Terminal_Layout_Info::Const,
 	);
 
 	assert_eq!(Layout.args.len(), 1);
@@ -639,9 +639,9 @@ fn Fn() {
 
 	// Literal localPty atoms and debug:asDebugSourceUri argument shapes.
 	for Wire in [
-		Store::Foundation::Vocabulary::IPC::Local_PTY_Get_CWD,
-		Store::Foundation::Vocabulary::IPC::Local_PTY_Get_Initial_CWD,
-		Store::Foundation::Vocabulary::IPC::Local_PTY_Clear_Buffer,
+		Store::Foundation::Vocabulary::IPC::Local_PTY::Get_CWD::Const,
+		Store::Foundation::Vocabulary::IPC::Local_PTY::Get_Initial_CWD::Const,
+		Store::Foundation::Vocabulary::IPC::Local_PTY::Clear_Buffer::Const,
 	] {
 		let Descriptor = ByWire(Wire);
 
@@ -660,7 +660,7 @@ fn Fn() {
 	}
 
 	let SendSignal =
-		ByWire(Store::Foundation::Vocabulary::IPC::Local_PTY_Send_Signal);
+		ByWire(Store::Foundation::Vocabulary::IPC::Local_PTY::Send_Signal::Const);
 
 	assert_eq!(SendSignal.args.len(), 2);
 
@@ -682,7 +682,7 @@ fn Fn() {
 	assert!(!SendSignal.args[1].required);
 
 	let SourceURI =
-		ByWire(Store::Foundation::Vocabulary::IPC::Debug_As_Debug_Source_URI);
+		ByWire(Store::Foundation::Vocabulary::IPC::Debug::As_Debug_Source_URI::Const);
 
 	assert_eq!(SourceURI.args.len(), 2);
 
@@ -705,9 +705,9 @@ fn Fn() {
 
 	// Application-handle-only output, notification, progress and window rows.
 	for Wire in [
-		Store::Foundation::Vocabulary::IPC::Output_Clear,
-		Store::Foundation::Vocabulary::IPC::Output_Dispose,
-		Store::Foundation::Vocabulary::IPC::Output_Show,
+		Store::Foundation::Vocabulary::IPC::Output::Clear::Const,
+		Store::Foundation::Vocabulary::IPC::Output::Dispose::Const,
+		Store::Foundation::Vocabulary::IPC::Output::Show::Const,
 	] {
 		let Descriptor = ByWire(Wire);
 
@@ -726,7 +726,7 @@ fn Fn() {
 	}
 
 	let OutputCreate =
-		ByWire(Store::Foundation::Vocabulary::IPC::Output_Create);
+		ByWire(Store::Foundation::Vocabulary::IPC::Output::Create::Const);
 
 	assert_eq!(OutputCreate.args.len(), 1);
 
@@ -737,8 +737,8 @@ fn Fn() {
 	assert!(!OutputCreate.args[0].required);
 
 	for Wire in [
-		Store::Foundation::Vocabulary::IPC::Output_Append_Line,
-		Store::Foundation::Vocabulary::IPC::Output_Replace,
+		Store::Foundation::Vocabulary::IPC::Output::Append_Line::Const,
+		Store::Foundation::Vocabulary::IPC::Output::Replace::Const,
 	] {
 		let Descriptor = ByWire(Wire);
 
@@ -763,8 +763,8 @@ fn Fn() {
 	}
 
 	for Wire in [
-		Store::Foundation::Vocabulary::IPC::Notification_End_Progress,
-		Store::Foundation::Vocabulary::IPC::Progress_End,
+		Store::Foundation::Vocabulary::IPC::Notification::End_Progress::Const,
+		Store::Foundation::Vocabulary::IPC::Progress::End::Const,
 	] {
 		let Descriptor = ByWire(Wire);
 
@@ -778,7 +778,7 @@ fn Fn() {
 	}
 
 	let NotificationShow =
-		ByWire(Store::Foundation::Vocabulary::IPC::Notification_Show);
+		ByWire(Store::Foundation::Vocabulary::IPC::Notification::Show::Const);
 
 	assert_eq!(NotificationShow.args.len(), 3);
 
@@ -809,7 +809,7 @@ fn Fn() {
 	}
 
 	let NotificationShowProgress =
-		ByWire(Store::Foundation::Vocabulary::IPC::Notification_Show_Progress);
+		ByWire(Store::Foundation::Vocabulary::IPC::Notification::Show_Progress::Const);
 
 	assert_eq!(NotificationShowProgress.args.len(), 2);
 
@@ -837,7 +837,7 @@ fn Fn() {
 	assert!(!NotificationShowProgress.args[1].required);
 
 	let NotificationUpdateProgress = ByWire(
-		Store::Foundation::Vocabulary::IPC::Notification_Update_Progress,
+		Store::Foundation::Vocabulary::IPC::Notification::Update_Progress::Const,
 	);
 
 	assert_eq!(NotificationUpdateProgress.args.len(), 3);
@@ -878,7 +878,7 @@ fn Fn() {
 	}
 
 	let ProgressBegin =
-		ByWire(Store::Foundation::Vocabulary::IPC::Progress_Begin);
+		ByWire(Store::Foundation::Vocabulary::IPC::Progress::Begin::Const);
 
 	assert_eq!(ProgressBegin.args.len(), 3);
 
@@ -909,7 +909,7 @@ fn Fn() {
 	}
 
 	let WindowSetTitle =
-		ByWire(Store::Foundation::Vocabulary::IPC::Window_Set_Title);
+		ByWire(Store::Foundation::Vocabulary::IPC::Window::Set_Title::Const);
 
 	assert_eq!(WindowSetTitle.args.len(), 1);
 
@@ -922,7 +922,7 @@ fn Fn() {
 	// Runtime-dependent native command, debug, SCM, theme and working-copy
 	// argument shapes.
 	let DebugBreakpoints =
-		ByWire(Store::Foundation::Vocabulary::IPC::Debug_Add_Breakpoints);
+		ByWire(Store::Foundation::Vocabulary::IPC::Debug::Add_Breakpoints::Const);
 
 	assert_eq!(DebugBreakpoints.args.len(), 1);
 
@@ -933,7 +933,7 @@ fn Fn() {
 	assert!(!DebugBreakpoints.args[0].required);
 
 	let DebugRemoveBreakpoints =
-		ByWire(Store::Foundation::Vocabulary::IPC::Debug_Remove_Breakpoints);
+		ByWire(Store::Foundation::Vocabulary::IPC::Debug::Remove_Breakpoints::Const);
 
 	assert_eq!(DebugRemoveBreakpoints.args.len(), 1);
 
@@ -947,7 +947,7 @@ fn Fn() {
 	assert!(!DebugRemoveBreakpoints.args[0].required);
 
 	let SCMSetActiveProvider =
-		ByWire(Store::Foundation::Vocabulary::IPC::SCM_Set_Active_Provider);
+		ByWire(Store::Foundation::Vocabulary::IPC::SCM::Set_Active_Provider::Const);
 
 	assert_eq!(SCMSetActiveProvider.args.len(), 1);
 
@@ -961,8 +961,8 @@ fn Fn() {
 	assert!(!SCMSetActiveProvider.args[0].required);
 
 	for Wire in [
-		Store::Foundation::Vocabulary::IPC::Working_Copy_Is_Dirty,
-		Store::Foundation::Vocabulary::IPC::Working_Copy_Set_Dirty,
+		Store::Foundation::Vocabulary::IPC::Working_Copy::Is_Dirty::Const,
+		Store::Foundation::Vocabulary::IPC::Working_Copy::Set_Dirty::Const,
 	] {
 		let Descriptor = ByWire(Wire);
 
@@ -976,7 +976,7 @@ fn Fn() {
 	}
 
 	let WorkingCopySetDirty =
-		ByWire(Store::Foundation::Vocabulary::IPC::Working_Copy_Set_Dirty);
+		ByWire(Store::Foundation::Vocabulary::IPC::Working_Copy::Set_Dirty::Const);
 
 	assert_eq!(WorkingCopySetDirty.args.len(), 2);
 
@@ -994,14 +994,14 @@ fn Fn() {
 	assert!(!WorkingCopySetDirty.args[1].required);
 
 	for Wire in [
-		Store::Foundation::Vocabulary::IPC::Commands_Get_All,
-		Store::Foundation::Vocabulary::IPC::Commands_Get_Commands,
-		Store::Foundation::Vocabulary::IPC::Debug_Get_Breakpoints,
-		Store::Foundation::Vocabulary::IPC::SCM_Get_Source_Controls,
-		Store::Foundation::Vocabulary::IPC::Themes_Get_Active,
-		Store::Foundation::Vocabulary::IPC::Themes_List,
-		Store::Foundation::Vocabulary::IPC::Working_Copy_Get_All_Dirty,
-		Store::Foundation::Vocabulary::IPC::Working_Copy_Get_Dirty_Count,
+		Store::Foundation::Vocabulary::IPC::Commands::Get_All::Const,
+		Store::Foundation::Vocabulary::IPC::Commands::Get_Commands::Const,
+		Store::Foundation::Vocabulary::IPC::Debug::Get_Breakpoints::Const,
+		Store::Foundation::Vocabulary::IPC::SCM::Get_Source_Controls::Const,
+		Store::Foundation::Vocabulary::IPC::Themes::Get_Active::Const,
+		Store::Foundation::Vocabulary::IPC::Themes::List::Const,
+		Store::Foundation::Vocabulary::IPC::Working_Copy::Get_All_Dirty::Const,
+		Store::Foundation::Vocabulary::IPC::Working_Copy::Get_Dirty_Count::Const,
 	] {
 		assert!(ByWire(Wire).args.is_empty(), "{Wire} declares no arguments");
 	}

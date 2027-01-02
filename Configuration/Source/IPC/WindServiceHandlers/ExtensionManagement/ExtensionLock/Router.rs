@@ -23,13 +23,13 @@ pub(crate) async fn route(
 	Arguments: Vec<Value>,
 ) -> Option<Result<Value, String>> {
 	match command {
-		Store::Foundation::Vocabulary::IPC::Extension_Lock_Acquire => {
+		Store::Foundation::Vocabulary::IPC::Extension_Lock::Acquire::Const => {
 			dev_log!("extensionLock", "{}", command);
 
 			Some(Acquire(Arguments).await)
 		},
 
-		Store::Foundation::Vocabulary::IPC::Extension_Lock_Release => {
+		Store::Foundation::Vocabulary::IPC::Extension_Lock::Release::Const => {
 			dev_log!("extensionLock", "{}", command);
 
 			Some(Release(Arguments).await)

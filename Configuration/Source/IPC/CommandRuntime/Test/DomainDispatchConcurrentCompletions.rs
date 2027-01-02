@@ -12,16 +12,16 @@ fn Fn() {
 
 		let (A, B, C, D) = tokio::join!(
 			Dispatch::Try::Fn::<Slice::Domain>(
-				Wire::Configuration_On_Did_Change,
+				Wire::IPC::Configuration::On_Did_Change::Const,
 				&[]
 			),
-			Dispatch::Try::Fn::<Slice::Domain>(Wire::Storage_Close, &[]),
+			Dispatch::Try::Fn::<Slice::Domain>(Wire::IPC::Storage::Close::Const, &[]),
 			Dispatch::Try::Fn::<Slice::Domain>(
-				Wire::Search_On_Did_Change_Result,
+				Wire::IPC::Search::On_Did_Change_Result::Const,
 				&[]
 			),
 			Dispatch::Try::Fn::<Slice::Domain>(
-				Wire::Storage_Log_Storage,
+				Wire::IPC::Storage::Log_Storage::Const,
 				&LogArgs
 			),
 		);

@@ -15,13 +15,13 @@ pub(crate) async fn Fn(
 		Match: command,
 
 		Rows: {
-			Store::Foundation::Vocabulary::IPC::Extensions_Get_All => Some(ExtensionsGetAll(RunTime.clone()).await),
+			Store::Foundation::Vocabulary::IPC::Extensions::Get_All::Const => Some(ExtensionsGetAll(RunTime.clone()).await),
 
-			Store::Foundation::Vocabulary::IPC::Extensions_Get => {
+			Store::Foundation::Vocabulary::IPC::Extensions::Get::Const => {
 				Some(ExtensionsGet(RunTime.clone(), Arguments).await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Extensions_Is_Active => {
+			Store::Foundation::Vocabulary::IPC::Extensions::Is_Active::Const => {
 				Some(ExtensionsIsActive(RunTime.clone(), Arguments).await)
 			},
 
@@ -31,7 +31,7 @@ pub(crate) async fn Fn(
 			// the extension's declared events (or `*` when none) only when the
 			// exact request fails, so unrelated extensions sharing an event are
 			// not activated in the normal path.
-			Store::Foundation::Vocabulary::IPC::Extensions_Activate => {
+			Store::Foundation::Vocabulary::IPC::Extensions::Activate::Const => {
 				let ExtensionID = ArgString(&Arguments, 0);
 
 				dev_log!("extensions", "extensions:activate id={}", ExtensionID);
@@ -278,7 +278,7 @@ pub(crate) async fn Fn(
 			// `extensions:getInstalled`. `ExtensionsGetInstalled` builds the
 			// `ILocalExtension[]` wrapper; `ExtensionsGetAll` returns raw
 			// manifests. Do NOT alias - payload shapes differ.
-			Store::Foundation::Vocabulary::IPC::Extensions_Get_Installed | Store::Foundation::Vocabulary::IPC::Extensions_Scan_System_Extensions => {
+			Store::Foundation::Vocabulary::IPC::Extensions::Get_Installed::Const | Store::Foundation::Vocabulary::IPC::Extensions::Scan_System_Extensions::Const => {
 				// Log a bounded preview of every argument; `Arguments[0]` is the
 				// type filter.
 				let ArgsSummary = Arguments
@@ -310,7 +310,7 @@ pub(crate) async fn Fn(
 				// `scanSystemExtensions` →
 				// `getInstalled(type=ExtensionType.System)`.
 				let EffectiveArgs =
-					if *command == *Store::Foundation::Vocabulary::IPC::Extensions_Scan_System_Extensions {
+					if *command == *Store::Foundation::Vocabulary::IPC::Extensions::Scan_System_Extensions::Const {
 						let mut Overridden = Arguments.clone();
 
 						if Overridden.is_empty() {
@@ -331,7 +331,7 @@ pub(crate) async fn Fn(
 				)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Extensions_Scan_User_Extensions => {
+			Store::Foundation::Vocabulary::IPC::Extensions::Scan_User_Extensions::Const => {
 				dev_log!(
 					"extensions",
 
@@ -355,7 +355,7 @@ pub(crate) async fn Fn(
 				)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Extensions_Get_Uninstalled => {
+			Store::Foundation::Vocabulary::IPC::Extensions::Get_Uninstalled::Const => {
 				dev_log!(
 					"extensions",
 
@@ -370,8 +370,8 @@ pub(crate) async fn Fn(
 			},
 
 			// Gallery queries: one registry entry per named identifier.
-			Store::Foundation::Vocabulary::IPC::Extensions_Query
-			| Store::Foundation::Vocabulary::IPC::Extensions_Get_Extensions => {
+			Store::Foundation::Vocabulary::IPC::Extensions::Query::Const
+			| Store::Foundation::Vocabulary::IPC::Extensions::Get_Extensions::Const => {
 				let IDs = super::super::Identity::IDs_From_Args::Fn(&Arguments);
 
 				let TargetPlatform = Arguments
@@ -447,7 +447,7 @@ pub(crate) async fn Fn(
 			// The registry publishes no recommendation feed; refuse explicitly
 			// instead of answering an empty list that looks like "no
 			// recommendations".
-			Store::Foundation::Vocabulary::IPC::Extensions_Get_Recommendations => {
+			Store::Foundation::Vocabulary::IPC::Extensions::Get_Recommendations::Const => {
 				dev_log!(
 					"extensions",
 
@@ -459,7 +459,7 @@ pub(crate) async fn Fn(
 				Some(crate::ExtensionManagement::ProductRecommendations::Fn())
 			},
 
-			Store::Foundation::Vocabulary::IPC::Extensions_Search => {
+			Store::Foundation::Vocabulary::IPC::Extensions::Search::Const => {
 				let (
 					Query,
 
@@ -528,7 +528,7 @@ pub(crate) async fn Fn(
 				}
 			},
 
-			Store::Foundation::Vocabulary::IPC::Extensions_Get_Core_Translation => {
+			Store::Foundation::Vocabulary::IPC::Extensions::Get_Core_Translation::Const => {
 				let Extension = Arguments.first().cloned().unwrap_or(Value::Null);
 
 				let Identifier =
@@ -611,7 +611,7 @@ pub(crate) async fn Fn(
 			// The workbench bridge forwards every write to VS Code's
 			// disabled-extension list here so Mountain can keep the extension
 			// host in step with the UI.
-			Store::Foundation::Vocabulary::IPC::Extensions_Set_Disabled => {
+			Store::Foundation::Vocabulary::IPC::Extensions::Set_Disabled::Const => {
 				let IDs = crate::ExtensionManagement::Enablement::Query::Parse::Fn(
 					Arguments.first().unwrap_or(&Value::Null),
 				);
@@ -681,7 +681,7 @@ pub(crate) async fn Fn(
 				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("Extensions:ExtensionsRouter")))
 			},
 
-			Store::Foundation::Vocabulary::IPC::Extensions_Download => {
+			Store::Foundation::Vocabulary::IPC::Extensions::Download::Const => {
 				let Identifier = Arguments
 					.first()
 					.and_then(super::super::Identity::ID_From_Value::Fn)
@@ -820,7 +820,7 @@ pub(crate) async fn Fn(
 				}
 			},
 
-			Store::Foundation::Vocabulary::IPC::Extensions_Get_Extensions_Control_Manifest => {
+			Store::Foundation::Vocabulary::IPC::Extensions::Get_Extensions_Control_Manifest::Const => {
 				dev_log!("extensions", "{} (control manifest)", command);
 
 				Some(Ok(
@@ -828,7 +828,7 @@ pub(crate) async fn Fn(
 				))
 			},
 
-			Store::Foundation::Vocabulary::IPC::Extensions_Reset_Pinned_State_For_All_User_Extensions => {
+			Store::Foundation::Vocabulary::IPC::Extensions::Reset_Pinned_State_For_All_User_Extensions::Const => {
 				let Pinned = Arguments
 					.first()
 					.and_then(Value::as_bool)
@@ -895,7 +895,7 @@ pub(crate) async fn Fn(
 			},
 
 			// Local VSIX install.
-			Store::Foundation::Vocabulary::IPC::Extensions_Install => {
+			Store::Foundation::Vocabulary::IPC::Extensions::Install::Const => {
 				Some(
 					ExtensionInstall::Fn::Fn(
 						ApplicationHandle.clone(),
@@ -908,7 +908,7 @@ pub(crate) async fn Fn(
 				)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Extensions_Uninstall => {
+			Store::Foundation::Vocabulary::IPC::Extensions::Uninstall::Const => {
 				Some(
 					ExtensionUninstall::Fn(
 						ApplicationHandle.clone(),
@@ -922,13 +922,13 @@ pub(crate) async fn Fn(
 			},
 
 			// Reads `extension/package.json` from a `.vsix` archive.
-			Store::Foundation::Vocabulary::IPC::Extensions_Get_Manifest => {
+			Store::Foundation::Vocabulary::IPC::Extensions::Get_Manifest::Const => {
 				Some(ExtensionGetManifest::Fn(Arguments).await)
 			},
 
 			// `extensions:reinstall`: fetch the latest VSIX from the gallery
 			// and install it through the same local-VSIX path.
-			Store::Foundation::Vocabulary::IPC::Extensions_Reinstall => {
+			Store::Foundation::Vocabulary::IPC::Extensions::Reinstall::Const => {
 				let ExtID = ArgString(&Arguments, 0);
 
 				if ExtID.is_empty() {
@@ -1002,7 +1002,7 @@ pub(crate) async fn Fn(
 			// `Arguments[1]` the metadata object; merge it into the
 			// process-local metadata store and answer the envelope overlaid
 			// with the stored metadata. Only malformed arguments refuse.
-			Store::Foundation::Vocabulary::IPC::Extensions_Update_Metadata => {
+			Store::Foundation::Vocabulary::IPC::Extensions::Update_Metadata::Const => {
 				let LocalID = Arguments
 					.first()
 					.and_then(super::super::Identity::ID_From_Value::Fn)

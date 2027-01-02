@@ -28,7 +28,7 @@ use crate::IPC::CommandDescriptor::All::File as All;
 		// With every capability present the fast path is native and matches the
 		// existing handler byte for byte.
 		let Native = Dispatch::TryWithPlan::Fn::<Slice::File>(
-			Store::Foundation::Vocabulary::IPC::File_Read_File,
+			Store::Foundation::Vocabulary::IPC::File::Read_File::Const,
 			&Arguments,
 			FullPlan,
 		)
@@ -126,7 +126,7 @@ use crate::IPC::CommandDescriptor::All::File as All;
 
 		assert_eq!(
 			Dispatch::TryWithPlan::Fn::<Slice::File>(
-				Store::Foundation::Vocabulary::IPC::File_Read_File,
+				Store::Foundation::Vocabulary::IPC::File::Read_File::Const,
 				&Arguments,
 				&Plan::assemble(
 					&CommandPlan::Requirements::Fn::<Slice::File>(),
@@ -139,7 +139,7 @@ use crate::IPC::CommandDescriptor::All::File as All;
 
 		let StillNative: Option<Result<Value, String>> =
 			Dispatch::TryWithPlan::Fn::<Slice::File>(
-				Store::Foundation::Vocabulary::IPC::File_Read_File,
+				Store::Foundation::Vocabulary::IPC::File::Read_File::Const,
 				&Arguments,
 				FullPlan,
 			)
@@ -150,7 +150,7 @@ use crate::IPC::CommandDescriptor::All::File as All;
 		// The default entry point still uses the assembled current plan.
 		assert_eq!(
 			Dispatch::Try::Fn::<Slice::File>(
-				Store::Foundation::Vocabulary::IPC::File_Read_File,
+				Store::Foundation::Vocabulary::IPC::File::Read_File::Const,
 				&Arguments,
 			)
 			.await

@@ -48,28 +48,28 @@ pub(crate) async fn route(
 
 		Rows: {
 			// ── Dialogs ─────────────────────────────────────────────────────
-			Store::Foundation::Vocabulary::IPC::Native_Host_Pick_Folder_And_Open
-			| Store::Foundation::Vocabulary::IPC::Native_Host_Pick_File_And_Open
-			| Store::Foundation::Vocabulary::IPC::Native_Host_Pick_File_Folder_And_Open
-			| Store::Foundation::Vocabulary::IPC::Native_Host_Pick_Workspace_And_Open => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Pick_Folder_And_Open::Const
+			| Store::Foundation::Vocabulary::IPC::Native_Host::Pick_File_And_Open::Const
+			| Store::Foundation::Vocabulary::IPC::Native_Host::Pick_File_Folder_And_Open::Const
+			| Store::Foundation::Vocabulary::IPC::Native_Host::Pick_Workspace_And_Open::Const => {
 				Some(NativeHost::Shell::Dialog::PickFolder::Fn(ApplicationHandle, Arguments).await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Native_Host_Show_Open_Dialog => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Show_Open_Dialog::Const => {
 				Some(
 					NativeHost::Shell::Dialog::ShowOpenDialog::Fn(ApplicationHandle, Arguments)
 						.await,
 				)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Native_Host_Show_Save_Dialog => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Show_Save_Dialog::Const => {
 				Some(
 					NativeHost::Shell::Dialog::ShowSaveDialog::Fn(ApplicationHandle, Arguments)
 						.await,
 				)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Native_Host_Show_Message_Box => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Show_Message_Box::Const => {
 				Some(
 					NativeHost::Shell::Dialog::ShowMessageBox::Fn(ApplicationHandle, Arguments)
 						.await,
@@ -77,78 +77,78 @@ pub(crate) async fn route(
 			},
 
 			// ── Environment / OS info ───────────────────────────────────────
-			Store::Foundation::Vocabulary::IPC::Native_Host_Get_Environment_Paths => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Get_Environment_Paths::Const => {
 				Some(
 					NativeHost::Host::Info::GetEnvironmentPaths::Fn(ApplicationHandle, RunTime)
 						.await,
 				)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Native_Host_Get_Web_Socket_Config => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Get_Web_Socket_Config::Const => {
 				Some(NativeHost::Host::Info::GetWebSocketConfig::Fn().await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Native_Host_Get_OS_Color_Scheme => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Get_OS_Color_Scheme::Const => {
 				dev_log!("nativehost", "nativeHost:getOSColorScheme");
 
 				Some(NativeHost::Host::Info::GetColorScheme::Fn::Fn().await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Native_Host_Get_OS_Properties => {
-				dev_log!("nativehost", "{}", Store::Foundation::Vocabulary::IPC::Native_Host_Get_OS_Properties);
+			Store::Foundation::Vocabulary::IPC::Native_Host::Get_OS_Properties::Const => {
+				dev_log!("nativehost", "{}", Store::Foundation::Vocabulary::IPC::Native_Host::Get_OS_Properties::Const);
 
 				Some(NativeHost::Host::Info::OSProperties::Fn::Fn().await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Native_Host_Get_OS_Statistics => {
-				dev_log!("nativehost", "{}", Store::Foundation::Vocabulary::IPC::Native_Host_Get_OS_Statistics);
+			Store::Foundation::Vocabulary::IPC::Native_Host::Get_OS_Statistics::Const => {
+				dev_log!("nativehost", "{}", Store::Foundation::Vocabulary::IPC::Native_Host::Get_OS_Statistics::Const);
 
 				Some(NativeHost::Host::Info::OSStatistics::Fn::Fn().await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Native_Host_Get_OS_Virtual_Machine_Hint => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Get_OS_Virtual_Machine_Hint::Const => {
 				dev_log!("nativehost", "nativeHost:getOSVirtualMachineHint");
 
 				Some(Ok(json!(0)))
 			},
 
 			// ── Window state queries ────────────────────────────────────────
-			Store::Foundation::Vocabulary::IPC::Native_Host_Is_Window_Always_On_Top => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Is_Window_Always_On_Top::Const => {
 				dev_log!("window", "nativeHost:isWindowAlwaysOnTop");
 
 				Some(NativeHost::Host::Info::HostProbe::Is_Always_On_Top::Fn())
 			},
 
 			#[Rail::when("Capability/Window")]
-			Store::Foundation::Vocabulary::IPC::Native_Host_Is_Full_Screen => {
-				dev_log!("window", "{}", Store::Foundation::Vocabulary::IPC::Native_Host_Is_Full_Screen);
+			Store::Foundation::Vocabulary::IPC::Native_Host::Is_Full_Screen::Const => {
+				dev_log!("window", "{}", Store::Foundation::Vocabulary::IPC::Native_Host::Is_Full_Screen::Const);
 
 				Some(NativeHost::Window::Geometry::IsFullscreen::Fn(ApplicationHandle).await)
 			},
 
 			#[Rail::when("Capability/Window")]
-			Store::Foundation::Vocabulary::IPC::Native_Host_Is_Maximized => {
-				dev_log!("window", "{}", Store::Foundation::Vocabulary::IPC::Native_Host_Is_Maximized);
+			Store::Foundation::Vocabulary::IPC::Native_Host::Is_Maximized::Const => {
+				dev_log!("window", "{}", Store::Foundation::Vocabulary::IPC::Native_Host::Is_Maximized::Const);
 
 				Some(NativeHost::Window::Geometry::IsMaximized::Fn(ApplicationHandle).await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Native_Host_Get_Active_Window_ID => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Get_Active_Window_ID::Const => {
 				dev_log!("window", "nativeHost:getActiveWindowId");
 
 				Some(Ok(json!(1)))
 			},
 
-			Store::Foundation::Vocabulary::IPC::Native_Host_Get_Cursor_Screen_Point => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Get_Cursor_Screen_Point::Const => {
 				dev_log!("window", "nativeHost:getCursorScreenPoint");
 
 				Some(Ok(CursorScreenPoint(&ApplicationHandle)))
 			},
 
 			#[Rail::when("Capability/Window")]
-			Store::Foundation::Vocabulary::IPC::Native_Host_Get_Windows => Some(NativeHost::Window::Chrome::GetWindows::Fn(RunTime).await),
+			Store::Foundation::Vocabulary::IPC::Native_Host::Get_Windows::Const => Some(NativeHost::Window::Chrome::GetWindows::Fn(RunTime).await),
 
-			Store::Foundation::Vocabulary::IPC::Native_Host_Get_Window_Count => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Get_Window_Count::Const => {
 				Some(NativeHost::Host::Info::HostProbe::Window_Count::Fn(&ApplicationHandle))
 			},
 
@@ -287,15 +287,15 @@ pub(crate) async fn route(
 			| "nativeHost:updateAgentHostEditorState" => Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("NativeHost:Router"))),
 
 			// ── Auxiliary window ───────────────────────────────────────────
-			Store::Foundation::Vocabulary::IPC::Native_Host_Open_Auxiliary_Window => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Open_Auxiliary_Window::Const => {
 				Some(NativeHost::Window::Chrome::OpenAuxiliaryWindow::Fn::Fn(ApplicationHandle.clone()).await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Native_Host_Open_Dev_Tools_Window => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Open_Dev_Tools_Window::Const => {
 				Some(NativeHost::Shell::Open::OpenDevTools::Fn(ApplicationHandle.clone(), Arguments).await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Native_Host_Open_Agents_Window => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Open_Agents_Window::Const => {
 				dev_log!(
 					"window",
 
@@ -309,32 +309,32 @@ pub(crate) async fn route(
 
 			// ── Window control (AppHandle-managed) ──────────────────────────
 			#[Rail::when("Capability/Window")]
-			Store::Foundation::Vocabulary::IPC::Native_Host_Focus_Window => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Focus_Window::Const => {
 				Some(NativeHost::Window::Chrome::FocusWindow::Fn(&ApplicationHandle, command))
 			},
 
 			#[Rail::when("Capability/Window")]
-			Store::Foundation::Vocabulary::IPC::Native_Host_Maximize_Window => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Maximize_Window::Const => {
 				Some(NativeHost::Window::Geometry::MaximizeWindow::Fn(&ApplicationHandle, command))
 			},
 
 			#[Rail::when("Capability/Window")]
-			Store::Foundation::Vocabulary::IPC::Native_Host_Unmaximize_Window => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Unmaximize_Window::Const => {
 				Some(NativeHost::Window::Geometry::UnmaximizeWindow::Fn(&ApplicationHandle, command))
 			},
 
 			#[Rail::when("Capability/Window")]
-			Store::Foundation::Vocabulary::IPC::Native_Host_Minimize_Window => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Minimize_Window::Const => {
 				Some(NativeHost::Window::Geometry::MinimizeWindow::Fn(&ApplicationHandle, command))
 			},
 
 			#[Rail::when("Capability/Window")]
-			Store::Foundation::Vocabulary::IPC::Native_Host_Toggle_Full_Screen => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Toggle_Full_Screen::Const => {
 				Some(NativeHost::Window::Geometry::ToggleFullScreen::Fn(&ApplicationHandle, command))
 			},
 
 			#[Rail::when("Capability/Window")]
-			Store::Foundation::Vocabulary::IPC::Native_Host_On_Did_Change_Maximize_State => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::On_Did_Change_Maximize_State::Const => {
 				Some(NativeHost::Window::Chrome::OnDidChangeMaximizeState::Fn(
 					&ApplicationHandle,
 
@@ -343,12 +343,12 @@ pub(crate) async fn route(
 			},
 
 			#[Rail::when("Capability/Window")]
-			Store::Foundation::Vocabulary::IPC::Native_Host_Close_Window => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Close_Window::Const => {
 				Some(NativeHost::Window::Chrome::CloseWindow::Fn(&ApplicationHandle, command))
 			},
 
 			#[Rail::when("Capability/Window")]
-			Store::Foundation::Vocabulary::IPC::Native_Host_Set_Window_Always_On_Top => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Set_Window_Always_On_Top::Const => {
 				Some(NativeHost::Window::Chrome::SetWindowAlwaysOnTop::Fn(
 					&ApplicationHandle,
 
@@ -359,7 +359,7 @@ pub(crate) async fn route(
 			},
 
 			#[Rail::when("Capability/Window")]
-			Store::Foundation::Vocabulary::IPC::Native_Host_Toggle_Window_Always_On_Top => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Toggle_Window_Always_On_Top::Const => {
 				Some(NativeHost::Window::Chrome::ToggleWindowAlwaysOnTop::Fn(
 					&ApplicationHandle,
 
@@ -368,7 +368,7 @@ pub(crate) async fn route(
 			},
 
 			#[Rail::when("Capability/Window")]
-			Store::Foundation::Vocabulary::IPC::Native_Host_Set_Represented_Filename => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Set_Represented_Filename::Const => {
 				Some(NativeHost::Window::Chrome::SetRepresentedFilename::Fn(
 					&ApplicationHandle,
 
@@ -379,7 +379,7 @@ pub(crate) async fn route(
 			},
 
 			#[Rail::when("Capability/Window")]
-			Store::Foundation::Vocabulary::IPC::Native_Host_Set_Title => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Set_Title::Const => {
 				Some(NativeHost::Window::Chrome::SetTitle::Fn(
 					&ApplicationHandle,
 
@@ -390,7 +390,7 @@ pub(crate) async fn route(
 			},
 
 			#[Rail::when("Capability/Window")]
-			Store::Foundation::Vocabulary::IPC::Native_Host_Set_Document_Edited => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Set_Document_Edited::Const => {
 				Some(NativeHost::Window::Chrome::SetDocumentEdited::Fn(
 					&ApplicationHandle,
 
@@ -399,163 +399,163 @@ pub(crate) async fn route(
 			},
 
 			#[Rail::when("Capability/Window")]
-			Store::Foundation::Vocabulary::IPC::Native_Host_Set_Minimum_Size => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Set_Minimum_Size::Const => {
 				Some(NativeHost::Window::Geometry::SetMinimumSize::Fn(&ApplicationHandle, &Arguments))
 			},
 
 			#[Rail::when("Capability/Window")]
-			Store::Foundation::Vocabulary::IPC::Native_Host_Position_Window => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Position_Window::Const => {
 				Some(NativeHost::Window::Geometry::PositionWindow::Fn(&ApplicationHandle, &Arguments))
 			},
 
 			// ── No-op lifecycle/cosmetic signals ────────────────────────────
-			Store::Foundation::Vocabulary::IPC::Native_Host_Update_Window_Controls
-			| Store::Foundation::Vocabulary::IPC::Native_Host_Notify_Ready
-			| Store::Foundation::Vocabulary::IPC::Native_Host_Save_Window_Splash
-			| Store::Foundation::Vocabulary::IPC::Native_Host_Update_Touch_Bar
-			| Store::Foundation::Vocabulary::IPC::Native_Host_Move_Window_Top
-			| Store::Foundation::Vocabulary::IPC::Native_Host_Set_Background_Throttling
-			| Store::Foundation::Vocabulary::IPC::Native_Host_Update_Window_Accent_Color => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Update_Window_Controls::Const
+			| Store::Foundation::Vocabulary::IPC::Native_Host::Notify_Ready::Const
+			| Store::Foundation::Vocabulary::IPC::Native_Host::Save_Window_Splash::Const
+			| Store::Foundation::Vocabulary::IPC::Native_Host::Update_Touch_Bar::Const
+			| Store::Foundation::Vocabulary::IPC::Native_Host::Move_Window_Top::Const
+			| Store::Foundation::Vocabulary::IPC::Native_Host::Set_Background_Throttling::Const
+			| Store::Foundation::Vocabulary::IPC::Native_Host::Update_Window_Accent_Color::Const => {
 				dev_log!("window", "{}", command);
 
 				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("NativeHost:Router")))
 			},
 
 			// ── OS operations ───────────────────────────────────────────────
-			Store::Foundation::Vocabulary::IPC::Native_Host_Is_Admin => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Is_Admin::Const => {
 				Some(NativeHost::Host::Info::HostProbe::Is_Admin::Fn())
 			},
 
-			Store::Foundation::Vocabulary::IPC::Native_Host_Is_Running_Under_ARM64_Translation => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Is_Running_Under_ARM64_Translation::Const => {
 				Some(NativeHost::Host::Info::IsRunningUnderARM64Translation::Fn().await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Native_Host_Has_WSL_Feature_Installed => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Has_WSL_Feature_Installed::Const => {
 				Some(NativeHost::Host::Info::HasWSLFeatureInstalled::Fn().await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Native_Host_Show_Item_In_Folder => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Show_Item_In_Folder::Const => {
 				Some(NativeHost::Shell::Open::ShowItemInFolder::Fn(RunTime, Arguments).await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Native_Host_Open_External => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Open_External::Const => {
 				Some(NativeHost::Shell::Open::OpenExternal::Dispatch::Fn::Fn(RunTime, Arguments).await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Native_Host_Move_Item_To_Trash => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Move_Item_To_Trash::Const => {
 				dev_log!("nativehost", "nativeHost:moveItemToTrash");
 
 				Some(NativeHost::Shell::Open::MoveItemToTrash::Fn(Arguments).await)
 			},
 
 			// ── Clipboard ───────────────────────────────────────────────────
-			Store::Foundation::Vocabulary::IPC::Native_Host_Read_Clipboard_Text => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Read_Clipboard_Text::Const => {
 				dev_log!("clipboard", "readClipboardText");
 
 				Some(NativeHost::Clipboard::ClipboardReadText::Fn(Arguments).await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Native_Host_Write_Clipboard_Text => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Write_Clipboard_Text::Const => {
 				dev_log!("clipboard", "writeClipboardText");
 
 				Some(NativeHost::Clipboard::ClipboardWriteText::Fn(Arguments).await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Native_Host_Read_Clipboard_Find_Text => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Read_Clipboard_Find_Text::Const => {
 				dev_log!("clipboard", "readClipboardFindText");
 
 				Some(NativeHost::Clipboard::ClipboardReadFindText::Fn(Arguments).await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Native_Host_Write_Clipboard_Find_Text => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Write_Clipboard_Find_Text::Const => {
 				dev_log!("clipboard", "writeClipboardFindText");
 
 				Some(NativeHost::Clipboard::ClipboardWriteFindText::Fn(Arguments).await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Native_Host_Read_Clipboard_Buffer => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Read_Clipboard_Buffer::Const => {
 				dev_log!("clipboard", "readClipboardBuffer");
 
 				Some(NativeHost::Clipboard::ClipboardReadBuffer::Fn(Arguments).await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Native_Host_Write_Clipboard_Buffer => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Write_Clipboard_Buffer::Const => {
 				dev_log!("clipboard", "writeClipboardBuffer");
 
 				Some(NativeHost::Clipboard::ClipboardWriteBuffer::Fn(Arguments).await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Native_Host_Has_Clipboard => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Has_Clipboard::Const => {
 				dev_log!("clipboard", "hasClipboard");
 
 				Some(NativeHost::Clipboard::ClipboardHas::Fn(Arguments).await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Native_Host_Read_Image => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Read_Image::Const => {
 				dev_log!("clipboard", "readImage");
 
 				Some(NativeHost::Clipboard::ClipboardReadImage::Fn(Arguments).await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Native_Host_Trigger_Paste => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Trigger_Paste::Const => {
 				dev_log!("clipboard", "triggerPaste");
 
 				Some(NativeHost::Clipboard::ClipboardTriggerPaste::Fn(Arguments).await)
 			},
 
 			// ── Process / Network ───────────────────────────────────────────
-			Store::Foundation::Vocabulary::IPC::Native_Host_Get_Process_ID => Some(Ok(json!(std::process::id()))),
+			Store::Foundation::Vocabulary::IPC::Native_Host::Get_Process_ID::Const => Some(Ok(json!(std::process::id()))),
 
-			Store::Foundation::Vocabulary::IPC::Native_Host_Kill_Process => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Kill_Process::Const => {
 				Some(NativeHost::Host::Process::KillProcess::Fn(Arguments).await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Native_Host_Find_Free_Port => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Find_Free_Port::Const => {
 				Some(NativeHost::Shell::Port::FindFreePort::Fn(Arguments).await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Native_Host_Is_Port_Free => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Is_Port_Free::Const => {
 				Some(NativeHost::Shell::Port::IsPortFree::Fn(Arguments).await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Native_Host_Resolve_Proxy => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Resolve_Proxy::Const => {
 				Some(NativeHost::Host::Info::ResolveProxy::Fn(Arguments))
 			},
 
-			Store::Foundation::Vocabulary::IPC::Native_Host_Lookup_Authorization => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Lookup_Authorization::Const => {
 				Some(Ok(json!({"username":"","password":""})))
 			},
 
-			Store::Foundation::Vocabulary::IPC::Native_Host_Lookup_Kerberos_Authorization => Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("NativeHost:Router"))),
+			Store::Foundation::Vocabulary::IPC::Native_Host::Lookup_Kerberos_Authorization::Const => Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("NativeHost:Router"))),
 
-			Store::Foundation::Vocabulary::IPC::Native_Host_Load_Certificates => Some(Ok(json!([]))),
+			Store::Foundation::Vocabulary::IPC::Native_Host::Load_Certificates::Const => Some(Ok(json!([]))),
 
 			// ── Lifecycle ───────────────────────────────────────────────────
-			Store::Foundation::Vocabulary::IPC::Native_Host_Relaunch => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Relaunch::Const => {
 				Some(NativeHost::Host::Process::Relaunch::Fn(ApplicationHandle, Arguments).await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Native_Host_Reload => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Reload::Const => {
 				Some(NativeHost::Host::Process::Reload::Fn::Fn(ApplicationHandle, Arguments).await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Native_Host_Quit => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Quit::Const => {
 				Some(NativeHost::Host::Process::Quit::Fn(ApplicationHandle, Arguments).await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Native_Host_Exit => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Exit::Const => {
 				Some(NativeHost::Host::Process::Exit::Fn(ApplicationHandle, Arguments).await)
 			},
 
 			// ── Dev tools ───────────────────────────────────────────────────
-			Store::Foundation::Vocabulary::IPC::Native_Host_Open_Dev_Tools => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Open_Dev_Tools::Const => {
 				Some(
 					NativeHost::Shell::Open::OpenDevTools::Fn(ApplicationHandle, Arguments)
 						.await,
 				)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Native_Host_Toggle_Dev_Tools => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Toggle_Dev_Tools::Const => {
 				Some(
 					NativeHost::Shell::Open::ToggleDevTools::Fn(ApplicationHandle, Arguments)
 						.await,
@@ -563,75 +563,75 @@ pub(crate) async fn route(
 			},
 
 			// ── Power ───────────────────────────────────────────────────────
-			Store::Foundation::Vocabulary::IPC::Native_Host_Get_System_Idle_State => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Get_System_Idle_State::Const => {
 				Some(NativeHost::Host::Info::GetSystemIdleState::Fn())
 			},
 
-			Store::Foundation::Vocabulary::IPC::Native_Host_Get_System_Idle_Time => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Get_System_Idle_Time::Const => {
 				Some(NativeHost::Host::Info::GetSystemIdleTime::Fn())
 			},
 
-			Store::Foundation::Vocabulary::IPC::Native_Host_Get_Current_Thermal_State => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Get_Current_Thermal_State::Const => {
 				Some(NativeHost::Host::Info::HostProbe::Thermal_State::Fn())
 			},
 
-			Store::Foundation::Vocabulary::IPC::Native_Host_Is_On_Battery_Power => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Is_On_Battery_Power::Const => {
 				Some(NativeHost::Power::PowerSaveBlocker::On_Battery::Fn())
 			},
 
-			Store::Foundation::Vocabulary::IPC::Native_Host_Start_Power_Save_Blocker => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Start_Power_Save_Blocker::Const => {
 				Some(NativeHost::Power::PowerSaveBlocker::Start::Fn())
 			},
 
-			Store::Foundation::Vocabulary::IPC::Native_Host_Stop_Power_Save_Blocker => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Stop_Power_Save_Blocker::Const => {
 				Some(NativeHost::Power::PowerSaveBlocker::Stop::Fn(&Arguments))
 			},
 
-			Store::Foundation::Vocabulary::IPC::Native_Host_Is_Power_Save_Blocker_Started => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Is_Power_Save_Blocker_Started::Const => {
 				Some(NativeHost::Power::PowerSaveBlocker::Is_Started::Fn())
 			},
 
 			// ── macOS tab commands ─────────────────────────────────────────
 			// Land has one window per tab: "new tab" and "move tab to new
 			// window" both open a workbench window.
-			Store::Foundation::Vocabulary::IPC::Native_Host_New_Window_Tab
-			| Store::Foundation::Vocabulary::IPC::Native_Host_Move_Window_Tab_To_New_Window => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::New_Window_Tab::Const
+			| Store::Foundation::Vocabulary::IPC::Native_Host::Move_Window_Tab_To_New_Window::Const => {
 				Some(NativeHost::Window::Chrome::OpenAuxiliaryWindow::Fn::Fn(ApplicationHandle.clone()).await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Native_Host_Show_Previous_Window_Tab
-			| Store::Foundation::Vocabulary::IPC::Native_Host_Show_Next_Window_Tab
-			| Store::Foundation::Vocabulary::IPC::Native_Host_Merge_All_Window_Tabs
-			| Store::Foundation::Vocabulary::IPC::Native_Host_Toggle_Window_Tabs_Bar => Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("NativeHost:Router"))),
+			Store::Foundation::Vocabulary::IPC::Native_Host::Show_Previous_Window_Tab::Const
+			| Store::Foundation::Vocabulary::IPC::Native_Host::Show_Next_Window_Tab::Const
+			| Store::Foundation::Vocabulary::IPC::Native_Host::Merge_All_Window_Tabs::Const
+			| Store::Foundation::Vocabulary::IPC::Native_Host::Toggle_Window_Tabs_Bar::Const => Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("NativeHost:Router"))),
 
 			// ── Shell command install ───────────────────────────────────────
-			Store::Foundation::Vocabulary::IPC::Native_Host_Install_Shell_Command => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Install_Shell_Command::Const => {
 				Some(NativeHost::Shell::Install::InstallShellCommand::Dispatch::Fn::Fn(Arguments).await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Native_Host_Uninstall_Shell_Command => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Uninstall_Shell_Command::Const => {
 				Some(NativeHost::Shell::Install::UninstallShellCommand::Fn::Fn(Arguments).await)
 			},
 
 			// ── Window capability compiled out ──────────────────────────────
 			#[Rail::unless("Capability/Window")]
-			Store::Foundation::Vocabulary::IPC::Native_Host_Focus_Window
-			| Store::Foundation::Vocabulary::IPC::Native_Host_Close_Window
-			| Store::Foundation::Vocabulary::IPC::Native_Host_Maximize_Window
-			| Store::Foundation::Vocabulary::IPC::Native_Host_Unmaximize_Window
-			| Store::Foundation::Vocabulary::IPC::Native_Host_Minimize_Window
-			| Store::Foundation::Vocabulary::IPC::Native_Host_Toggle_Full_Screen
-			| Store::Foundation::Vocabulary::IPC::Native_Host_On_Did_Change_Maximize_State
-			| Store::Foundation::Vocabulary::IPC::Native_Host_Set_Window_Always_On_Top
-			| Store::Foundation::Vocabulary::IPC::Native_Host_Toggle_Window_Always_On_Top
-			| Store::Foundation::Vocabulary::IPC::Native_Host_Set_Represented_Filename
-			| Store::Foundation::Vocabulary::IPC::Native_Host_Set_Title
-			| Store::Foundation::Vocabulary::IPC::Native_Host_Set_Document_Edited
-			| Store::Foundation::Vocabulary::IPC::Native_Host_Set_Minimum_Size
-			| Store::Foundation::Vocabulary::IPC::Native_Host_Position_Window
-			| Store::Foundation::Vocabulary::IPC::Native_Host_Is_Full_Screen
-			| Store::Foundation::Vocabulary::IPC::Native_Host_Is_Maximized
-			| Store::Foundation::Vocabulary::IPC::Native_Host_Get_Windows => {
+			Store::Foundation::Vocabulary::IPC::Native_Host::Focus_Window::Const
+			| Store::Foundation::Vocabulary::IPC::Native_Host::Close_Window::Const
+			| Store::Foundation::Vocabulary::IPC::Native_Host::Maximize_Window::Const
+			| Store::Foundation::Vocabulary::IPC::Native_Host::Unmaximize_Window::Const
+			| Store::Foundation::Vocabulary::IPC::Native_Host::Minimize_Window::Const
+			| Store::Foundation::Vocabulary::IPC::Native_Host::Toggle_Full_Screen::Const
+			| Store::Foundation::Vocabulary::IPC::Native_Host::On_Did_Change_Maximize_State::Const
+			| Store::Foundation::Vocabulary::IPC::Native_Host::Set_Window_Always_On_Top::Const
+			| Store::Foundation::Vocabulary::IPC::Native_Host::Toggle_Window_Always_On_Top::Const
+			| Store::Foundation::Vocabulary::IPC::Native_Host::Set_Represented_Filename::Const
+			| Store::Foundation::Vocabulary::IPC::Native_Host::Set_Title::Const
+			| Store::Foundation::Vocabulary::IPC::Native_Host::Set_Document_Edited::Const
+			| Store::Foundation::Vocabulary::IPC::Native_Host::Set_Minimum_Size::Const
+			| Store::Foundation::Vocabulary::IPC::Native_Host::Position_Window::Const
+			| Store::Foundation::Vocabulary::IPC::Native_Host::Is_Full_Screen::Const
+			| Store::Foundation::Vocabulary::IPC::Native_Host::Is_Maximized::Const
+			| Store::Foundation::Vocabulary::IPC::Native_Host::Get_Windows::Const => {
 				Some(Err(String::from(
 					"capability `Window` is not compiled in this build",
 				)))

@@ -62,7 +62,7 @@ pub async fn Fn(
 	dev_log!(
 		"workspaces",
 		"{}",
-		Store::Foundation::Vocabulary::IPC::Workspaces_Enter_Workspace
+		Store::Foundation::Vocabulary::IPC::Workspaces::Enter_Workspace::Const
 	);
 
 	let RawArg = M!(Arguments |> First |> Clone |> Default);

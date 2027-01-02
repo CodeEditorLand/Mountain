@@ -172,7 +172,7 @@ pub async fn Fn(
 		"optimize" => {
 			DispatchRendererMethod::Fn(
 				Transport,
-				Store::Foundation::Vocabulary::IPC::Storage_Optimize
+				Store::Foundation::Vocabulary::IPC::Storage::Optimize::Const
 					.to_string(),
 				Value::Array(Vec::new()),
 				None,

@@ -9,12 +9,12 @@ fn Fn() {
 	use super::super::{Command, Decode};
 
 	for Wire in [
-		Store::Foundation::Vocabulary::IPC::File_Exists,
-		Store::Foundation::Vocabulary::IPC::File_Read_File,
-		Store::Foundation::Vocabulary::IPC::File_Readdir,
-		Store::Foundation::Vocabulary::IPC::File_Realpath,
-		Store::Foundation::Vocabulary::IPC::File_Stat,
-		Store::Foundation::Vocabulary::IPC::File_Write_File,
+		Store::Foundation::Vocabulary::IPC::File::Exists::Const,
+		Store::Foundation::Vocabulary::IPC::File::Read_File::Const,
+		Store::Foundation::Vocabulary::IPC::File::Readdir::Const,
+		Store::Foundation::Vocabulary::IPC::File::Realpath::Const,
+		Store::Foundation::Vocabulary::IPC::File::Stat::Const,
+		Store::Foundation::Vocabulary::IPC::File::Write_File::Const,
 	] {
 		let Plain = "/tmp/land reactor/decode plain.txt";
 
@@ -73,42 +73,42 @@ fn Fn() {
 	}
 
 	let Exists = Decode::Fn::Fn::<Slice::File>(
-		Store::Foundation::Vocabulary::IPC::File_Exists,
+		Store::Foundation::Vocabulary::IPC::File::Exists::Const,
 		&[json!("/tmp/a")],
 	)
 	.unwrap()
 	.unwrap();
 
 	let Read = Decode::Fn::Fn::<Slice::File>(
-		Store::Foundation::Vocabulary::IPC::File_Read_File,
+		Store::Foundation::Vocabulary::IPC::File::Read_File::Const,
 		&[json!("/tmp/a")],
 	)
 	.unwrap()
 	.unwrap();
 
 	let Stat = Decode::Fn::Fn::<Slice::File>(
-		Store::Foundation::Vocabulary::IPC::File_Stat,
+		Store::Foundation::Vocabulary::IPC::File::Stat::Const,
 		&[json!("/tmp/a")],
 	)
 	.unwrap()
 	.unwrap();
 
 	let ReadDir = Decode::Fn::Fn::<Slice::File>(
-		Store::Foundation::Vocabulary::IPC::File_Readdir,
+		Store::Foundation::Vocabulary::IPC::File::Readdir::Const,
 		&[json!("/tmp/a")],
 	)
 	.unwrap()
 	.unwrap();
 
 	let Realpath = Decode::Fn::Fn::<Slice::File>(
-		Store::Foundation::Vocabulary::IPC::File_Realpath,
+		Store::Foundation::Vocabulary::IPC::File::Realpath::Const,
 		&[json!("/tmp/a")],
 	)
 	.unwrap()
 	.unwrap();
 
 	let WriteFile = Decode::Fn::Fn::<Slice::File>(
-		Store::Foundation::Vocabulary::IPC::File_Write_File,
+		Store::Foundation::Vocabulary::IPC::File::Write_File::Const,
 		&[json!("/tmp/a"), json!("body")],
 	)
 	.unwrap()
@@ -126,9 +126,9 @@ fn Fn() {
 
 	assert!(matches!(WriteFile, Command::File::WriteFile { .. }));
 
-	assert_eq!(Exists.wire(), Store::Foundation::Vocabulary::IPC::File_Exists);
+	assert_eq!(Exists.wire(), Store::Foundation::Vocabulary::IPC::File::Exists::Const);
 
-	assert_eq!(Read.wire(), Store::Foundation::Vocabulary::IPC::File_Read_File);
+	assert_eq!(Read.wire(), Store::Foundation::Vocabulary::IPC::File::Read_File::Const);
 
 	assert_eq!(Stat.descriptor().channel, Common::IPC::Channel::Enum::FileStat);
 
@@ -139,7 +139,7 @@ fn Fn() {
 
 	assert_eq!(
 		Realpath.wire(),
-		Store::Foundation::Vocabulary::IPC::File_Realpath
+		Store::Foundation::Vocabulary::IPC::File::Realpath::Const
 	);
 
 	assert_eq!(
@@ -149,7 +149,7 @@ fn Fn() {
 
 	assert_eq!(
 		WriteFile.wire(),
-		Store::Foundation::Vocabulary::IPC::File_Write_File
+		Store::Foundation::Vocabulary::IPC::File::Write_File::Const
 	);
 
 	assert_eq!(

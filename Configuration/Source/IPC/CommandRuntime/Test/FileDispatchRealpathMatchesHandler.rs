@@ -11,7 +11,7 @@ fn Fn() {
 
 		use super::super::Dispatch;
 
-		let Wire = Store::Foundation::Vocabulary::IPC::File_Realpath;
+		let Wire = Store::Foundation::Vocabulary::IPC::File::Realpath::Const;
 
 		let Dir = Support::Fn("realpath");
 

@@ -16,8 +16,8 @@ fn Fn() {
 			vec![0, 1, 2, 3, 250, 251, 252, b'c', b'o', b'p', b'y'];
 
 		for (Index, Wire) in [
-			Store::Foundation::Vocabulary::IPC::File_Copy,
-			Store::Foundation::Vocabulary::IPC::File_Clone_File,
+			Store::Foundation::Vocabulary::IPC::File::Copy::Const,
+			Store::Foundation::Vocabulary::IPC::File::Clone_File::Const,
 		]
 		.into_iter()
 		.enumerate()

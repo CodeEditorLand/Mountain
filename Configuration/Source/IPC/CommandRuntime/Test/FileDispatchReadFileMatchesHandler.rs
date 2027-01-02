@@ -28,7 +28,7 @@ fn Fn() {
 		let Direct = FileReadNative(Arguments.clone()).await;
 
 		let Fast = Dispatch::Try::Fn::<Slice::File>(
-			Store::Foundation::Vocabulary::IPC::File_Read_File,
+			Store::Foundation::Vocabulary::IPC::File::Read_File::Const,
 			&Arguments,
 		)
 		.await;
@@ -55,7 +55,7 @@ fn Fn() {
 
 		assert_eq!(
 			Dispatch::Try::Fn::<Slice::File>(
-				Store::Foundation::Vocabulary::IPC::File_Read_File,
+				Store::Foundation::Vocabulary::IPC::File::Read_File::Const,
 				&URIArguments,
 			)
 			.await
@@ -67,7 +67,7 @@ fn Fn() {
 		// Missing file path error parity.
 		assert_eq!(
 			Dispatch::Try::Fn::<Slice::File>(
-				Store::Foundation::Vocabulary::IPC::File_Read_File,
+				Store::Foundation::Vocabulary::IPC::File::Read_File::Const,
 				&[]
 			)
 			.await,
@@ -83,7 +83,7 @@ fn Fn() {
 		let DirectMissing = FileReadNative(MissingArgs.clone()).await;
 
 		let FastMissing = Dispatch::Try::Fn::<Slice::File>(
-			Store::Foundation::Vocabulary::IPC::File_Read_File,
+			Store::Foundation::Vocabulary::IPC::File::Read_File::Const,
 			&MissingArgs,
 		)
 		.await;

@@ -14,15 +14,15 @@ pub(crate) async fn Fn(
 ) -> Option<Result<Value, String>> {
 	match command {
 		// --- configuration:get family ---
-		Store::Foundation::Vocabulary::IPC::Configuration_Get
-		| Store::Foundation::Vocabulary::IPC::Configuration_Get_Value
-		| Store::Foundation::Vocabulary::IPC::Configuration_Lookup => {
+		Store::Foundation::Vocabulary::IPC::Configuration::Get::Const
+		| Store::Foundation::Vocabulary::IPC::Configuration::Get_Value::Const
+		| Store::Foundation::Vocabulary::IPC::Configuration::Lookup::Const => {
 			Some(ConfigurationGet(RunTime, Arguments).await)
 		},
 
 		// --- configuration:update family ---
-		Store::Foundation::Vocabulary::IPC::Configuration_Update
-		| Store::Foundation::Vocabulary::IPC::Configuration_Update_Value => {
+		Store::Foundation::Vocabulary::IPC::Configuration::Update::Const
+		| Store::Foundation::Vocabulary::IPC::Configuration::Update_Value::Const => {
 			// The provider's update path emits `sky://configuration/changed`
 			// once and notifies Cocoon; do not emit a second copy here.
 			Some(ConfigurationUpdate(RunTime, Arguments).await)
@@ -33,7 +33,7 @@ pub(crate) async fn Fn(
 		// config changes via a Tauri event directly; ack the
 		// channel-listen with Null so the ChannelClient doesn't
 		// leak a pending promise.
-		Store::Foundation::Vocabulary::IPC::Configuration_On_Did_Change => {
+		Store::Foundation::Vocabulary::IPC::Configuration::On_Did_Change::Const => {
 			Some(Store::Foundation::Discard::Ack::Fn(
 				Store::Foundation::Discard::Reason::DiscardReasonRow::New(
 					"Configuration:Router",
@@ -47,11 +47,11 @@ pub(crate) async fn Fn(
 		// the result. `InspectConfigurationValue` reads each scope
 		// individually so the Settings UI can show which scope is
 		// overriding a given key.
-		Store::Foundation::Vocabulary::IPC::Configuration_Inspect => {
+		Store::Foundation::Vocabulary::IPC::Configuration::Inspect::Const => {
 			dev_log!(
 				"config",
 				"{}",
-				Store::Foundation::Vocabulary::IPC::Configuration_Inspect
+				Store::Foundation::Vocabulary::IPC::Configuration::Inspect::Const
 			);
 
 			let Key = M!(Arguments |> Key(0) |> Texted |> Default);
@@ -112,12 +112,12 @@ pub(crate) async fn Fn(
 		},
 
 		// --- environment:get ---
-		Store::Foundation::Vocabulary::IPC::Environment_Get => {
+		Store::Foundation::Vocabulary::IPC::Environment::Get::Const => {
 			Some(EnvironmentGet(RunTime, Arguments).await)
 		},
 
 		// --- workbench:getConfiguration ---
-		Store::Foundation::Vocabulary::IPC::Workbench_Get_Configuration => {
+		Store::Foundation::Vocabulary::IPC::Workbench::Get_Configuration::Const => {
 			Some(WorkbenchConfiguration(RunTime, Arguments).await)
 		},
 

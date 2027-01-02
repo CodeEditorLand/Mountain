@@ -31,7 +31,7 @@ pub async fn Fn(
 	dev_log!(
 		"devtools",
 		"{}",
-		Store::Foundation::Vocabulary::IPC::Native_Host_Toggle_Dev_Tools
+		Store::Foundation::Vocabulary::IPC::Native_Host::Toggle_Dev_Tools::Const
 	);
 
 	match ApplicationHandle.get_webview_window("main") {

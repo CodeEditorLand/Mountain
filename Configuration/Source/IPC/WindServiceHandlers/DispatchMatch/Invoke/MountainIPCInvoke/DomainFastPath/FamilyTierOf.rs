@@ -31,13 +31,13 @@
 /// `DomainFastPathApplies` keeps it on Echo.
 #[cfg(feature = "ReactorDomainCommands")]
 pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke) fn Fn(Wire: &str) -> Option<DomainFamilyTier> {
-	if Wire == Store::Foundation::Vocabulary::IPC::SCM_Create_Source_Control {
+	if Wire == Store::Foundation::Vocabulary::IPC::SCM::Create_Source_Control::Const {
 		return None;
 	}
 
 	// `decorations:get` falls back to a Cocoon decoration provider on a cache
 	// miss (and has no descriptor row), so it stays on the Echo path.
-	if Wire == Store::Foundation::Vocabulary::IPC::Decorations_Get {
+	if Wire == Store::Foundation::Vocabulary::IPC::Decorations::Get::Const {
 		return None;
 	}
 
@@ -54,9 +54,9 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 	// to Cocoon first and falls back to native provider sessions only when
 	// Cocoon returns no list. They have no descriptor row and stay on the Echo
 	// path at every tier.
-	if Wire == Store::Foundation::Vocabulary::IPC::Debug_Start_Debugging
-		|| Wire == Store::Foundation::Vocabulary::IPC::Debug_Stop_Debugging
-		|| Wire == Store::Foundation::Vocabulary::IPC::Debug_Get_Sessions
+	if Wire == Store::Foundation::Vocabulary::IPC::Debug::Start_Debugging::Const
+		|| Wire == Store::Foundation::Vocabulary::IPC::Debug::Stop_Debugging::Const
+		|| Wire == Store::Foundation::Vocabulary::IPC::Debug::Get_Sessions::Const
 	{
 		return None;
 	}

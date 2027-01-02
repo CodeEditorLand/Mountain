@@ -25,7 +25,7 @@ fn Fn() {
 
 	// Delete decodes the optional `arguments[1].recursive` bool with the
 	// handler's `Flagged` + `Default` semantics: only a boolean `true` is true.
-	let DeleteWire = Store::Foundation::Vocabulary::IPC::File_Delete;
+	let DeleteWire = Store::Foundation::Vocabulary::IPC::File::Delete::Const;
 
 	for (Arguments, Expected) in [
 		(vec![json!(Dir)], false),
@@ -57,10 +57,10 @@ fn Fn() {
 	// The two-path mutating wires decode source and target in declaration
 	// order.
 	let Two_Path = [
-		(Store::Foundation::Vocabulary::IPC::File_Rename, "rename"),
-		(Store::Foundation::Vocabulary::IPC::File_Move, "move"),
-		(Store::Foundation::Vocabulary::IPC::File_Copy, "copy"),
-		(Store::Foundation::Vocabulary::IPC::File_Clone_File, "cloneFile"),
+		(Store::Foundation::Vocabulary::IPC::File::Rename::Const, "rename"),
+		(Store::Foundation::Vocabulary::IPC::File::Move::Const, "move"),
+		(Store::Foundation::Vocabulary::IPC::File::Copy::Const, "copy"),
+		(Store::Foundation::Vocabulary::IPC::File::Clone_File::Const, "cloneFile"),
 	];
 
 	for (Wire, Label) in Two_Path {
@@ -129,7 +129,7 @@ fn Fn() {
 	}
 
 	// Mkdir decodes its directory path.
-	let MkdirWire = Store::Foundation::Vocabulary::IPC::File_Mkdir;
+	let MkdirWire = Store::Foundation::Vocabulary::IPC::File::Mkdir::Const;
 
 	let Decoded = Decode::Fn::Fn::<Slice::File>(MkdirWire, &[json!(Dir)])
 		.unwrap()

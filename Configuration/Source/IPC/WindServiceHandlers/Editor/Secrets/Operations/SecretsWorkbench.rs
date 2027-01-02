@@ -78,7 +78,7 @@ pub(crate) fn Descriptor() -> Result<Common::Notice::SurfaceDescriptor, String>
 	.find(|Row| {
 		Row.Body.Shape == "IPC"
 			&& Row.Body.Member
-				== Store::Foundation::Vocabulary::IPC::Secrets_Workbench
+				== Store::Foundation::Vocabulary::IPC::Secrets::Workbench::Const
 	})
 	.ok_or_else(|| {
 		"secrets:workbench: generated HostBoundaryIPC descriptor row is missing; \

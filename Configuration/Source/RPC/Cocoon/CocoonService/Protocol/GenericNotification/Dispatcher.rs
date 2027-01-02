@@ -234,7 +234,7 @@ pub async fn Fn(
 
 	match Method {
 		// ---- Commands ----
-		Store::Foundation::Vocabulary::Mechanism::Register_Command => {
+		Store::Foundation::Vocabulary::Mechanism::Register_Command::Const => {
 			Commands::RegisterCommand::Fn(Params, &Service.Environment).await;
 
 			#[cfg(feature = "ReactorRPC")]

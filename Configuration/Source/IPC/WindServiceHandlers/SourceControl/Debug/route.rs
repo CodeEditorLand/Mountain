@@ -64,7 +64,7 @@ pub(crate) async fn Fn(
 		// Stock `MainThreadDebugService` / Cocoon owns ext-host debug sessions,
 		// so the colon wire only forwards; the native `Debug.Start` effect
 		// belongs to the Grove dot wire above.
-		Store::Foundation::Vocabulary::IPC::Debug_Start_Debugging => {
+		Store::Foundation::Vocabulary::IPC::Debug::Start_Debugging::Const => {
 			Some(super::ForwardToCocoon::Fn("debug", command, Arguments).await)
 		},
 
@@ -113,14 +113,14 @@ pub(crate) async fn Fn(
 
 		// `debug:stopDebugging`: legacy colon IPC wire, the ext-host relay; the
 		// native `Debug.Stop` effect belongs to the Grove dot wire above.
-		Store::Foundation::Vocabulary::IPC::Debug_Stop_Debugging => {
+		Store::Foundation::Vocabulary::IPC::Debug::Stop_Debugging::Const => {
 			Some(super::ForwardToCocoon::Fn("debug", command, Arguments).await)
 		},
 
 		// `debug:addBreakpoints`: delegate to the debug provider so the one
 		// store, normalized delta and Cocoon `$onDidChangeBreakpoints` fan-out
 		// are shared with the Track/Common path.
-		Store::Foundation::Vocabulary::IPC::Debug_Add_Breakpoints => {
+		Store::Foundation::Vocabulary::IPC::Debug::Add_Breakpoints::Const => {
 			let Breakpoints = Arguments
 				.first()
 				.and_then(Value::as_array)
@@ -149,7 +149,7 @@ pub(crate) async fn Fn(
 
 		// `debug:getBreakpoints` / Grove `debug:breakpoints`: served from the
 		// debug provider's local store; no Cocoon round-trip.
-		Store::Foundation::Vocabulary::IPC::Debug_Get_Breakpoints
+		Store::Foundation::Vocabulary::IPC::Debug::Get_Breakpoints::Const
 		| "debug:breakpoints" => {
 			Some(
 				RunTime
@@ -163,7 +163,7 @@ pub(crate) async fn Fn(
 
 		// `debug:removeBreakpoints`: delegate to the provider (id strings,
 		// objects and normalized removal records all share one parser).
-		Store::Foundation::Vocabulary::IPC::Debug_Remove_Breakpoints => {
+		Store::Foundation::Vocabulary::IPC::Debug::Remove_Breakpoints::Const => {
 			let Breakpoints = Arguments
 				.first()
 				.and_then(Value::as_array)
@@ -255,7 +255,7 @@ pub(crate) async fn Fn(
 		// extension-host debug sessions, so relay first. Only when Cocoon
 		// returns no session list (disconnected or null) fall back to the
 		// Mountain provider's native sessions.
-		Store::Foundation::Vocabulary::IPC::Debug_Get_Sessions => {
+		Store::Foundation::Vocabulary::IPC::Debug::Get_Sessions::Const => {
 			match super::ForwardToCocoon::Fn("debug", command, Arguments).await
 			{
 				Ok(Value::Null) => {

@@ -35,24 +35,24 @@ pub(crate) async fn route(
 		Match: command,
 
 		Rows: {
-			Store::Foundation::Vocabulary::IPC::Lifecycle_Get_Phase => {
+			Store::Foundation::Vocabulary::IPC::Lifecycle::Get_Phase::Const => {
 				Some(LifecycleGetPhase(RunTime).await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Lifecycle_When_Phase => {
+			Store::Foundation::Vocabulary::IPC::Lifecycle::When_Phase::Const => {
 				dev_log!("lifecycle", "{}", command);
 
 				Some(LifecycleWhenPhase(RunTime, Arguments).await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Lifecycle_Request_Shutdown => {
+			Store::Foundation::Vocabulary::IPC::Lifecycle::Request_Shutdown::Const => {
 				dev_log!("lifecycle", "{}", command);
 
 				Some(LifecycleRequestShutdown(ApplicationHandle).await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Lifecycle_Advance_Phase
-			| Store::Foundation::Vocabulary::IPC::Lifecycle_Set_Phase => {
+			Store::Foundation::Vocabulary::IPC::Lifecycle::Advance_Phase::Const
+			| Store::Foundation::Vocabulary::IPC::Lifecycle::Set_Phase::Const => {
 				dev_log!("lifecycle", "{}", command);
 
 				Some(

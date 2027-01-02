@@ -11,7 +11,7 @@ fn Fn() {
 	};
 	use super::super::{Command, Decode};
 
-	let Wire = Store::Foundation::Vocabulary::IPC::File_Write_File;
+	let Wire = Store::Foundation::Vocabulary::IPC::File::Write_File::Const;
 
 	let Plain = "/tmp/land reactor/write.txt";
 

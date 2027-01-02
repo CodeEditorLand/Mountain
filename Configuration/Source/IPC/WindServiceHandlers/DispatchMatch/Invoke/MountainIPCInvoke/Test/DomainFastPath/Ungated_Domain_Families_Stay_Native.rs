@@ -1,15 +1,15 @@
 #[test]
 pub fn Fn() {
 	for UngatedWire in [
-		Wire::Configuration_On_Did_Change,
-		Wire::Environment_Get,
-		Wire::Workspaces_Get_Recently_Opened,
-		Wire::Process_Get_Platform,
-		Wire::Window_Get_Active_Window_Count,
-		Wire::Keybinding_Add,
-		Wire::Decorations_Set,
-		Wire::Notification_Show,
-		Wire::Progress_Begin,
+		Wire::IPC::Configuration::On_Did_Change::Const,
+		Wire::IPC::Environment::Get::Const,
+		Wire::IPC::Workspaces::Get_Recently_Opened::Const,
+		Wire::IPC::Process::Get_Platform::Const,
+		Wire::IPC::Window::Get_Active_Window_Count::Const,
+		Wire::IPC::Keybinding::Add::Const,
+		Wire::IPC::Decorations::Set::Const,
+		Wire::IPC::Notification::Show::Const,
+		Wire::IPC::Progress::Begin::Const,
 	] {
 		for Mask in 0..128u8 {
 			assert!(

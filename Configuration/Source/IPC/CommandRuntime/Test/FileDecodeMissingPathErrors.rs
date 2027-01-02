@@ -9,7 +9,7 @@ fn Fn() {
 
 		assert_eq!(
 			Decode::Fn::Fn::<Slice::File>(
-				Store::Foundation::Vocabulary::IPC::File_Read_File,
+				Store::Foundation::Vocabulary::IPC::File::Read_File::Const,
 				&[]
 			)
 			.unwrap_err(),
@@ -18,7 +18,7 @@ fn Fn() {
 
 		assert_eq!(
 			Decode::Fn::Fn::<Slice::File>(
-				Store::Foundation::Vocabulary::IPC::File_Stat,
+				Store::Foundation::Vocabulary::IPC::File::Stat::Const,
 				&[]
 			)
 			.unwrap_err(),
@@ -27,7 +27,7 @@ fn Fn() {
 
 		assert_eq!(
 			Decode::Fn::Fn::<Slice::File>(
-				Store::Foundation::Vocabulary::IPC::File_Readdir,
+				Store::Foundation::Vocabulary::IPC::File::Readdir::Const,
 				&[]
 			)
 			.unwrap_err(),
@@ -36,7 +36,7 @@ fn Fn() {
 
 		assert_eq!(
 			Decode::Fn::Fn::<Slice::File>(
-				Store::Foundation::Vocabulary::IPC::File_Exists,
+				Store::Foundation::Vocabulary::IPC::File::Exists::Const,
 				&[]
 			)
 			.unwrap_err(),
@@ -45,7 +45,7 @@ fn Fn() {
 
 		assert_eq!(
 			Decode::Fn::Fn::<Slice::File>(
-				Store::Foundation::Vocabulary::IPC::File_Realpath,
+				Store::Foundation::Vocabulary::IPC::File::Realpath::Const,
 				&[]
 			)
 			.unwrap_err(),
@@ -54,7 +54,7 @@ fn Fn() {
 
 		assert_eq!(
 			Decode::Fn::Fn::<Slice::File>(
-				Store::Foundation::Vocabulary::IPC::File_Write_File,
+				Store::Foundation::Vocabulary::IPC::File::Write_File::Const,
 				&[]
 			)
 			.unwrap_err(),
@@ -63,7 +63,7 @@ fn Fn() {
 
 		assert_eq!(
 			Decode::Fn::Fn::<Slice::File>(
-				Store::Foundation::Vocabulary::IPC::File_Write_File,
+				Store::Foundation::Vocabulary::IPC::File::Write_File::Const,
 				&[json!("/tmp/land-write-missing-content.txt")]
 			)
 			.unwrap_err(),
@@ -75,7 +75,7 @@ fn Fn() {
 
 		assert_eq!(
 			Decode::Fn::Fn::<Slice::File>(
-				Store::Foundation::Vocabulary::IPC::File_Read_File,
+				Store::Foundation::Vocabulary::IPC::File::Read_File::Const,
 				&[json!(42)]
 			)
 			.unwrap_err(),
@@ -84,7 +84,7 @@ fn Fn() {
 
 		assert_eq!(
 			Decode::Fn::Fn::<Slice::File>(
-				Store::Foundation::Vocabulary::IPC::File_Stat,
+				Store::Foundation::Vocabulary::IPC::File::Stat::Const,
 				&[json!({})]
 			)
 			.unwrap_err(),
@@ -93,7 +93,7 @@ fn Fn() {
 
 		assert_eq!(
 			Decode::Fn::Fn::<Slice::File>(
-				Store::Foundation::Vocabulary::IPC::File_Readdir,
+				Store::Foundation::Vocabulary::IPC::File::Readdir::Const,
 				&[json!(null)]
 			)
 			.unwrap_err(),
@@ -102,7 +102,7 @@ fn Fn() {
 
 		assert_eq!(
 			Decode::Fn::Fn::<Slice::File>(
-				Store::Foundation::Vocabulary::IPC::File_Exists,
+				Store::Foundation::Vocabulary::IPC::File::Exists::Const,
 				&[json!(42)]
 			)
 			.unwrap_err(),
@@ -111,7 +111,7 @@ fn Fn() {
 
 		assert_eq!(
 			Decode::Fn::Fn::<Slice::File>(
-				Store::Foundation::Vocabulary::IPC::File_Realpath,
+				Store::Foundation::Vocabulary::IPC::File::Realpath::Const,
 				&[json!({})]
 			)
 			.unwrap_err(),
@@ -120,7 +120,7 @@ fn Fn() {
 
 		assert_eq!(
 			Decode::Fn::Fn::<Slice::File>(
-				Store::Foundation::Vocabulary::IPC::File_Write_File,
+				Store::Foundation::Vocabulary::IPC::File::Write_File::Const,
 				&[json!(42), json!("body")]
 			)
 			.unwrap_err(),
@@ -129,7 +129,7 @@ fn Fn() {
 
 		assert_eq!(
 			Decode::Fn::Fn::<Slice::File>(
-				Store::Foundation::Vocabulary::IPC::File_Write_File,
+				Store::Foundation::Vocabulary::IPC::File::Write_File::Const,
 				&[json!("/tmp/land-write-bad-content.txt"), json!(42)]
 			)
 			.unwrap_err(),
@@ -138,7 +138,7 @@ fn Fn() {
 
 		assert_eq!(
 			Decode::Fn::Fn::<Slice::File>(
-				Store::Foundation::Vocabulary::IPC::File_Write_File,
+				Store::Foundation::Vocabulary::IPC::File::Write_File::Const,
 				&[
 					json!("/tmp/land-write-bad-buffer.txt"),
 					json!({ "buffer":42 })
@@ -150,7 +150,7 @@ fn Fn() {
 
 		assert_eq!(
 			Dispatch::Try::Fn::<Slice::File>(
-				Store::Foundation::Vocabulary::IPC::File_Read_File,
+				Store::Foundation::Vocabulary::IPC::File::Read_File::Const,
 				&[],
 			)
 			.await,
@@ -159,7 +159,7 @@ fn Fn() {
 
 		assert_eq!(
 			Dispatch::Try::Fn::<Slice::File>(
-				Store::Foundation::Vocabulary::IPC::File_Exists,
+				Store::Foundation::Vocabulary::IPC::File::Exists::Const,
 				&[]
 			)
 			.await,
@@ -168,7 +168,7 @@ fn Fn() {
 
 		assert_eq!(
 			Dispatch::Try::Fn::<Slice::File>(
-				Store::Foundation::Vocabulary::IPC::File_Realpath,
+				Store::Foundation::Vocabulary::IPC::File::Realpath::Const,
 				&[]
 			)
 			.await,
@@ -177,7 +177,7 @@ fn Fn() {
 
 		assert_eq!(
 			Dispatch::Try::Fn::<Slice::File>(
-				Store::Foundation::Vocabulary::IPC::File_Write_File,
+				Store::Foundation::Vocabulary::IPC::File::Write_File::Const,
 				&[json!("/tmp/land-write-never-touched.txt"), json!(42)]
 			)
 			.await,

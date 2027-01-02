@@ -348,7 +348,7 @@ fn URI_And_Path_Objects_Decode_For_Every_Path_Argument() {
 
 #[test]
 fn WriteFile_Content_Variants_Match_BufferBytes() {
-	let Wire = Store::Foundation::Vocabulary::IPC::File_Write_File;
+	let Wire = Store::Foundation::Vocabulary::IPC::File::Write_File::Const;
 
 	let Plain = "/tmp/land codec parity/write.txt";
 
@@ -420,7 +420,7 @@ fn Delete_Recursive_Field_Coercion_Is_Unchanged() {
 		(vec![json!(Dir), json!(42)], false),
 	] {
 		match Decode::Fn::Fn::<Slice::File>(
-			Store::Foundation::Vocabulary::IPC::File_Delete,
+			Store::Foundation::Vocabulary::IPC::File::Delete::Const,
 			&Arguments,
 		)
 		.unwrap_or_else(|Error| {
@@ -466,7 +466,7 @@ fn Unsupported_Wires_Still_Decode_To_None() {
 #[test]
 fn Dispatch_Invalid_Args_Preserve_Errors_Without_Running_Handlers() {
 	super::Support::Run(async {
-		let Read = Store::Foundation::Vocabulary::IPC::File_Read_File;
+		let Read = Store::Foundation::Vocabulary::IPC::File::Read_File::Const;
 
 		assert_eq!(
 			crate::IPC::CommandRuntime::Dispatch::Try::Fn::<Slice::File>(
@@ -489,7 +489,7 @@ fn Dispatch_Invalid_Args_Preserve_Errors_Without_Running_Handlers() {
 
 		assert_eq!(
 			crate::IPC::CommandRuntime::Dispatch::Try::Fn::<Slice::File>(
-				Store::Foundation::Vocabulary::IPC::File_Write_File,
+				Store::Foundation::Vocabulary::IPC::File::Write_File::Const,
 				&[json!("/tmp/land codec parity/never-written.txt"), json!(42)]
 			)
 			.await,

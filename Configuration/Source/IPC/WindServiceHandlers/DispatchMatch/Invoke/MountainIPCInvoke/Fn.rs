@@ -48,67 +48,67 @@ pub async fn Fn(
 	let IsHighFrequencyCommand = matches!(
 		command.as_str(),
 
-		Store::Foundation::Vocabulary::IPC::Logger_Log
-			| Store::Foundation::Vocabulary::IPC::Logger_Info
-			| Store::Foundation::Vocabulary::IPC::Logger_Debug
-			| Store::Foundation::Vocabulary::IPC::Logger_Trace
-			| Store::Foundation::Vocabulary::IPC::Logger_Warn
-			| Store::Foundation::Vocabulary::IPC::Logger_Error
-			| Store::Foundation::Vocabulary::IPC::Logger_Critical
-			| Store::Foundation::Vocabulary::IPC::Logger_Flush
-			| Store::Foundation::Vocabulary::IPC::Logger_Set_Level
-			| Store::Foundation::Vocabulary::IPC::Logger_Get_Level
-			| Store::Foundation::Vocabulary::IPC::Logger_Register_Logger
-			| Store::Foundation::Vocabulary::IPC::Logger_Create_Logger
-			| Store::Foundation::Vocabulary::IPC::Logger_Deregister_Logger
-			| Store::Foundation::Vocabulary::IPC::Logger_Get_Registered_Loggers
-			| Store::Foundation::Vocabulary::IPC::Logger_Set_Visibility
-			| Store::Foundation::Vocabulary::IPC::Log_Register_Logger
-			| Store::Foundation::Vocabulary::IPC::Log_Create_Logger
+		Store::Foundation::Vocabulary::IPC::Logger::Log::Const
+			| Store::Foundation::Vocabulary::IPC::Logger::Info::Const
+			| Store::Foundation::Vocabulary::IPC::Logger::Debug::Const
+			| Store::Foundation::Vocabulary::IPC::Logger::Trace::Const
+			| Store::Foundation::Vocabulary::IPC::Logger::Warn::Const
+			| Store::Foundation::Vocabulary::IPC::Logger::Error::Const
+			| Store::Foundation::Vocabulary::IPC::Logger::Critical::Const
+			| Store::Foundation::Vocabulary::IPC::Logger::Flush::Const
+			| Store::Foundation::Vocabulary::IPC::Logger::Set_Level::Const
+			| Store::Foundation::Vocabulary::IPC::Logger::Get_Level::Const
+			| Store::Foundation::Vocabulary::IPC::Logger::Register_Logger::Const
+			| Store::Foundation::Vocabulary::IPC::Logger::Create_Logger::Const
+			| Store::Foundation::Vocabulary::IPC::Logger::Deregister_Logger::Const
+			| Store::Foundation::Vocabulary::IPC::Logger::Get_Registered_Loggers::Const
+			| Store::Foundation::Vocabulary::IPC::Logger::Set_Visibility::Const
+			| Store::Foundation::Vocabulary::IPC::Log::Register_Logger::Const
+			| Store::Foundation::Vocabulary::IPC::Log::Create_Logger::Const
 			// File system - high-frequency VS Code workbench calls
-			| Store::Foundation::Vocabulary::IPC::File_Stat
-			| Store::Foundation::Vocabulary::IPC::File_Read_File
-			| Store::Foundation::Vocabulary::IPC::File_Readdir
-			| Store::Foundation::Vocabulary::IPC::File_Write_File
-			| Store::Foundation::Vocabulary::IPC::File_Delete
-			| Store::Foundation::Vocabulary::IPC::File_Rename
-			| Store::Foundation::Vocabulary::IPC::File_Realpath
-			| Store::Foundation::Vocabulary::IPC::File_Read
-			| Store::Foundation::Vocabulary::IPC::File_Write
+			| Store::Foundation::Vocabulary::IPC::File::Stat::Const
+			| Store::Foundation::Vocabulary::IPC::File::Read_File::Const
+			| Store::Foundation::Vocabulary::IPC::File::Readdir::Const
+			| Store::Foundation::Vocabulary::IPC::File::Write_File::Const
+			| Store::Foundation::Vocabulary::IPC::File::Delete::Const
+			| Store::Foundation::Vocabulary::IPC::File::Rename::Const
+			| Store::Foundation::Vocabulary::IPC::File::Realpath::Const
+			| Store::Foundation::Vocabulary::IPC::File::Read::Const
+			| Store::Foundation::Vocabulary::IPC::File::Write::Const
 			// fd-table ops - called per-file during project open cascades
-			| Store::Foundation::Vocabulary::IPC::File_Open
-			| Store::Foundation::Vocabulary::IPC::File_Close
+			| Store::Foundation::Vocabulary::IPC::File::Open::Const
+			| Store::Foundation::Vocabulary::IPC::File::Close::Const
 			// Auto-save intent - fires once/second per dirty file
-			| Store::Foundation::Vocabulary::IPC::Text_File_Save
+			| Store::Foundation::Vocabulary::IPC::Text_File::Save::Const
 			// Storage - polled constantly by VS Code services
-			| Store::Foundation::Vocabulary::IPC::Storage_Get_Items
-			| Store::Foundation::Vocabulary::IPC::Storage_Update_Items
-			| Store::Foundation::Vocabulary::IPC::Storage_Compare_And_Swap
-			| Store::Foundation::Vocabulary::IPC::Storage_Keys
+			| Store::Foundation::Vocabulary::IPC::Storage::Get_Items::Const
+			| Store::Foundation::Vocabulary::IPC::Storage::Update_Items::Const
+			| Store::Foundation::Vocabulary::IPC::Storage::Compare_And_Swap::Const
+			| Store::Foundation::Vocabulary::IPC::Storage::Keys::Const
 			// Configuration - scoped-lookup hot path
-			| Store::Foundation::Vocabulary::IPC::Configuration_Lookup
-			| Store::Foundation::Vocabulary::IPC::Configuration_Inspect
+			| Store::Foundation::Vocabulary::IPC::Configuration::Lookup::Const
+			| Store::Foundation::Vocabulary::IPC::Configuration::Inspect::Const
 			// Themes - queried on every decoration/token change
-			| Store::Foundation::Vocabulary::IPC::Themes_Get_Color_Theme
+			| Store::Foundation::Vocabulary::IPC::Themes::Get_Color_Theme::Const
 			// Output/Progress - emitted in tight loops
-			| Store::Foundation::Vocabulary::IPC::Output_Append
-			| Store::Foundation::Vocabulary::IPC::Progress_Report
+			| Store::Foundation::Vocabulary::IPC::Output::Append::Const
+			| Store::Foundation::Vocabulary::IPC::Progress::Report::Const
 			// Menubar - updated on every editor/selection change
-			| Store::Foundation::Vocabulary::IPC::Menubar_Update_Menubar
+			| Store::Foundation::Vocabulary::IPC::Menubar::Update_Menubar::Const
 			// Ack-only event stubs - zero-cost dispatch
-			| Store::Foundation::Vocabulary::IPC::Storage_On_Did_Change_Items
-			| Store::Foundation::Vocabulary::IPC::Storage_Log_Storage
+			| Store::Foundation::Vocabulary::IPC::Storage::On_Did_Change_Items::Const
+			| Store::Foundation::Vocabulary::IPC::Storage::Log_Storage::Const
 			// Storage close is a client-side dispose with no Mountain work;
 			// `storage:isUsed` is a real query and must stay on the Echo path.
-			| Store::Foundation::Vocabulary::IPC::Storage_Close
-			| Store::Foundation::Vocabulary::IPC::Configuration_On_Did_Change
-			| Store::Foundation::Vocabulary::IPC::Workspaces_On_Did_Change_Workspace_Folders
-			| Store::Foundation::Vocabulary::IPC::Workspaces_On_Did_Change_Workspace_Name
+			| Store::Foundation::Vocabulary::IPC::Storage::Close::Const
+			| Store::Foundation::Vocabulary::IPC::Configuration::On_Did_Change::Const
+			| Store::Foundation::Vocabulary::IPC::Workspaces::On_Did_Change_Workspace_Folders::Const
+			| Store::Foundation::Vocabulary::IPC::Workspaces::On_Did_Change_Workspace_Name::Const
 			// Command registry stubs
-			| Store::Foundation::Vocabulary::IPC::Commands_Register_Command
-			| Store::Foundation::Vocabulary::IPC::Commands_Unregister_Command
-			| Store::Foundation::Vocabulary::IPC::Commands_On_Did_Register_Command
-			| Store::Foundation::Vocabulary::IPC::Commands_On_Did_Execute_Command
+			| Store::Foundation::Vocabulary::IPC::Commands::Register_Command::Const
+			| Store::Foundation::Vocabulary::IPC::Commands::Unregister_Command::Const
+			| Store::Foundation::Vocabulary::IPC::Commands::On_Did_Register_Command::Const
+			| Store::Foundation::Vocabulary::IPC::Commands::On_Did_Execute_Command::Const
 			// Editor model + view events - per-keystroke/scroll frequency
 			| "sky:model:contentChanged"
 			| "sky:editor:selectionChanged"

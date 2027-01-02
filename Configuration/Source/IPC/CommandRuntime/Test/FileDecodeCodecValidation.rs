@@ -386,7 +386,7 @@ fn Adapter_Accepts_URI_Paths_And_Coerced_Optional_Bool() {
 
 		assert!(
 			Decode::Validate::Fn(
-				Store::Foundation::Vocabulary::IPC::File_Delete,
+				Store::Foundation::Vocabulary::IPC::File::Delete::Const,
 				&Args
 			)
 			.is_ok(),
@@ -400,7 +400,7 @@ fn Adapter_Accepts_URI_Paths_And_Coerced_Optional_Bool() {
 		);
 
 		match Decode::Fn::Fn::<Slice::File>(
-			Store::Foundation::Vocabulary::IPC::File_Delete,
+			Store::Foundation::Vocabulary::IPC::File::Delete::Const,
 			&Args,
 		)
 		.unwrap_or_else(|Error| {
@@ -425,7 +425,7 @@ fn Adapter_Accepts_URI_Paths_And_Coerced_Optional_Bool() {
 
 		assert!(
 			Decode::Validate::Fn(
-				Store::Foundation::Vocabulary::IPC::File_Delete,
+				Store::Foundation::Vocabulary::IPC::File::Delete::Const,
 				&Args
 			)
 			.is_ok(),
@@ -433,7 +433,7 @@ fn Adapter_Accepts_URI_Paths_And_Coerced_Optional_Bool() {
 		);
 
 		match Decode::Fn::Fn::<Slice::File>(
-			Store::Foundation::Vocabulary::IPC::File_Delete,
+			Store::Foundation::Vocabulary::IPC::File::Delete::Const,
 			&Args,
 		)
 		.unwrap()
@@ -455,13 +455,13 @@ fn Adapter_Accepts_URI_Paths_And_Coerced_Optional_Bool() {
 		json!({"external":"file:///tmp/land%20codec%20validation/file.txt"}),
 	] {
 		for Wire in [
-			Store::Foundation::Vocabulary::IPC::File_Read_File,
-			Store::Foundation::Vocabulary::IPC::File_Stat,
-			Store::Foundation::Vocabulary::IPC::File_Exists,
-			Store::Foundation::Vocabulary::IPC::File_Realpath,
-			Store::Foundation::Vocabulary::IPC::File_Readdir,
-			Store::Foundation::Vocabulary::IPC::File_Mkdir,
-			Store::Foundation::Vocabulary::IPC::File_Delete,
+			Store::Foundation::Vocabulary::IPC::File::Read_File::Const,
+			Store::Foundation::Vocabulary::IPC::File::Stat::Const,
+			Store::Foundation::Vocabulary::IPC::File::Exists::Const,
+			Store::Foundation::Vocabulary::IPC::File::Realpath::Const,
+			Store::Foundation::Vocabulary::IPC::File::Readdir::Const,
+			Store::Foundation::Vocabulary::IPC::File::Mkdir::Const,
+			Store::Foundation::Vocabulary::IPC::File::Delete::Const,
 		] {
 			let Args = vec![Replacement.clone()];
 
@@ -485,7 +485,7 @@ fn Adapter_Accepts_URI_Paths_And_Coerced_Optional_Bool() {
 
 #[test]
 fn Adapter_Accepts_All_BufferBytes_Content_Forms() {
-	let Wire = Store::Foundation::Vocabulary::IPC::File_Write_File;
+	let Wire = Store::Foundation::Vocabulary::IPC::File::Write_File::Const;
 
 	let Codec = DescriptorCodec::For(Wire).expect("writeFile codec");
 
@@ -589,9 +589,9 @@ fn Adapter_Is_A_Noop_For_Unsupported_Wires() {
 #[test]
 fn Dispatch_With_Codecs_Returns_Legacy_Errors_Without_Dispatching() {
 	super::Support::Run(async {
-		let Read = Store::Foundation::Vocabulary::IPC::File_Read_File;
+		let Read = Store::Foundation::Vocabulary::IPC::File::Read_File::Const;
 
-		let Write = Store::Foundation::Vocabulary::IPC::File_Write_File;
+		let Write = Store::Foundation::Vocabulary::IPC::File::Write_File::Const;
 
 		// The adapter rejects the same inputs structurally...
 		assert!(

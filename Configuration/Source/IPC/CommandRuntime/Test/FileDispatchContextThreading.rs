@@ -29,7 +29,7 @@ fn Fn() {
 
 		// Detached TryWithContext dispatches the same way as context-free Try.
 		let ViaContext = Dispatch::TryWithContext::Fn::<Slice::File>(
-			Store::Foundation::Vocabulary::IPC::File_Mkdir,
+			Store::Foundation::Vocabulary::IPC::File::Mkdir::Const,
 			&Arguments,
 			CommandPlan::Current::Fn::<Slice::File>(),
 			&Detached,
@@ -42,7 +42,7 @@ fn Fn() {
 
 		// Removing the capability still falls through to legacy (`None`) for a
 		// mutating wire, before any decode or filesystem work.
-		let DeleteWire = Store::Foundation::Vocabulary::IPC::File_Delete;
+		let DeleteWire = Store::Foundation::Vocabulary::IPC::File::Delete::Const;
 
 		let DeleteCapability = Capability::new("file.delete");
 

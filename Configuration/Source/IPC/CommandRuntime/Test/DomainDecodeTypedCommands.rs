@@ -9,11 +9,11 @@ fn Fn() {
 
 	// Argument-free ack wires decode with no arguments and ignore extras.
 	for WireName in [
-		Wire::Configuration_On_Did_Change,
-		Wire::Storage_Close,
-		Wire::Search_Clear_Cache,
-		Wire::Search_On_Did_Change_Result,
-		Wire::Workspaces_Get_Recently_Opened,
+		Wire::IPC::Configuration::On_Did_Change::Const,
+		Wire::IPC::Storage::Close::Const,
+		Wire::IPC::Search::Clear_Cache::Const,
+		Wire::IPC::Search::On_Did_Change_Result::Const,
+		Wire::IPC::Workspaces::Get_Recently_Opened::Const,
 	] {
 		let Empty = Decode::Fn::Fn::<Slice::Domain>(WireName, &[])
 			.expect("decode ok")
@@ -36,30 +36,30 @@ fn Fn() {
 	}
 
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::Configuration_On_Did_Change, &[])
+		Decode::Fn::Fn::<Slice::Domain>(Wire::IPC::Configuration::On_Did_Change::Const, &[])
 			.unwrap(),
 		Some(Command::Domain::ConfigurationOnDidChange)
 	);
 
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::Storage_Close, &[]).unwrap(),
+		Decode::Fn::Fn::<Slice::Domain>(Wire::IPC::Storage::Close::Const, &[]).unwrap(),
 		Some(Command::Domain::StorageClose)
 	);
 
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::Search_Clear_Cache, &[]).unwrap(),
+		Decode::Fn::Fn::<Slice::Domain>(Wire::IPC::Search::Clear_Cache::Const, &[]).unwrap(),
 		Some(Command::Domain::SearchClearCache)
 	);
 
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::Search_On_Did_Change_Result, &[])
+		Decode::Fn::Fn::<Slice::Domain>(Wire::IPC::Search::On_Did_Change_Result::Const, &[])
 			.unwrap(),
 		Some(Command::Domain::SearchOnDidChangeResult)
 	);
 
 	assert_eq!(
 		Decode::Fn::Fn::<Slice::Domain>(
-			Wire::Workspaces_Get_Recently_Opened,
+			Wire::IPC::Workspaces::Get_Recently_Opened::Const,
 			&[]
 		)
 		.unwrap(),
@@ -70,7 +70,7 @@ fn Fn() {
 	// non-string keys.
 	assert_eq!(
 		Decode::Fn::Fn::<Slice::Domain>(
-			Wire::Environment_Get,
+			Wire::IPC::Environment::Get::Const,
 			&[json!("editor.tabSize")]
 		)
 		.unwrap(),
@@ -80,37 +80,37 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::Environment_Get, &[]),
+		Decode::Fn::Fn::<Slice::Domain>(Wire::IPC::Environment::Get::Const, &[]),
 		Err("Missing environment key".to_string())
 	);
 
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::Environment_Get, &[json!(42)]),
+		Decode::Fn::Fn::<Slice::Domain>(Wire::IPC::Environment::Get::Const, &[json!(42)]),
 		Err("Argument environment key must be a string".to_string())
 	);
 
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::Environment_Get, &[json!(null)]),
+		Decode::Fn::Fn::<Slice::Domain>(Wire::IPC::Environment::Get::Const, &[json!(null)]),
 		Err("Argument environment key must be a string".to_string())
 	);
 
 	// Storage event wires carry an optional JSON payload verbatim and default
 	// an absent payload to null.
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::Storage_Log_Storage, &[])
+		Decode::Fn::Fn::<Slice::Domain>(Wire::IPC::Storage::Log_Storage::Const, &[])
 			.unwrap(),
 		Some(Command::Domain::StorageLogStorage { payload: Value::Null })
 	);
 
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::Storage_On_Did_Change_Items, &[])
+		Decode::Fn::Fn::<Slice::Domain>(Wire::IPC::Storage::On_Did_Change_Items::Const, &[])
 			.unwrap(),
 		Some(Command::Domain::StorageOnDidChangeItems { payload: Value::Null })
 	);
 
 	assert_eq!(
 		Decode::Fn::Fn::<Slice::Domain>(
-			Wire::Storage_On_Did_Change_Items,
+			Wire::IPC::Storage::On_Did_Change_Items::Const,
 			&[json!(null)]
 		)
 		.unwrap(),
@@ -126,7 +126,7 @@ fn Fn() {
 	] {
 		assert_eq!(
 			Decode::Fn::Fn::<Slice::Domain>(
-				Wire::Storage_Log_Storage,
+				Wire::IPC::Storage::Log_Storage::Const,
 				&[Payload.clone()]
 			)
 			.unwrap(),
@@ -137,24 +137,24 @@ fn Fn() {
 	// Application-handle-only output rows: optional channel/text strings with
 	// the handlers' defaults.
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::Output_Create, &[]).unwrap(),
+		Decode::Fn::Fn::<Slice::Domain>(Wire::IPC::Output::Create::Const, &[]).unwrap(),
 		Some(Command::Domain::OutputCreate { channel: "Output".to_string() })
 	);
 
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::Output_Create, &[json!("Build")])
+		Decode::Fn::Fn::<Slice::Domain>(Wire::IPC::Output::Create::Const, &[json!("Build")])
 			.unwrap(),
 		Some(Command::Domain::OutputCreate { channel: "Build".to_string() })
 	);
 
 	let OutputSingleBuilders: [(&str, fn(String) -> Command::Domain::Enum); 3] = [
-		(Wire::Output_Clear, |channel| {
+		(Wire::IPC::Output::Clear::Const, |channel| {
 			Command::Domain::OutputClear { channel }
 		}),
-		(Wire::Output_Dispose, |channel| {
+		(Wire::IPC::Output::Dispose::Const, |channel| {
 			Command::Domain::OutputDispose { channel }
 		}),
-		(Wire::Output_Show, |channel| Command::Domain::OutputShow { channel }),
+		(Wire::IPC::Output::Show::Const, |channel| Command::Domain::OutputShow { channel }),
 	];
 
 	for (WireName, Build) in OutputSingleBuilders {
@@ -174,10 +174,10 @@ fn Fn() {
 		&str,
 		fn(String, String) -> Command::Domain::Enum,
 	); 2] = [
-		(Wire::Output_Append_Line, |channel, text| {
+		(Wire::IPC::Output::Append_Line::Const, |channel, text| {
 			Command::Domain::OutputAppendLine { channel, text }
 		}),
-		(Wire::Output_Replace, |channel, text| {
+		(Wire::IPC::Output::Replace::Const, |channel, text| {
 			Command::Domain::OutputReplace { channel, text }
 		}),
 	];
@@ -199,13 +199,13 @@ fn Fn() {
 	}
 
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::Output_Create, &[json!(42)]),
+		Decode::Fn::Fn::<Slice::Domain>(Wire::IPC::Output::Create::Const, &[json!(42)]),
 		Err("Argument channel must be a string".to_string())
 	);
 
 	// Notification rows: optional strings, bool and JSON actions.
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::Notification_Show, &[]).unwrap(),
+		Decode::Fn::Fn::<Slice::Domain>(Wire::IPC::Notification::Show::Const, &[]).unwrap(),
 		Some(Command::Domain::NotificationShow {
 			message: String::new(),
 			severity: "info".to_string(),
@@ -215,7 +215,7 @@ fn Fn() {
 
 	assert_eq!(
 		Decode::Fn::Fn::<Slice::Domain>(
-			Wire::Notification_Show,
+			Wire::IPC::Notification::Show::Const,
 			&[
 				json!("Build failed"),
 				json!("error"),
@@ -234,7 +234,7 @@ fn Fn() {
 	// missing argument becomes [].
 	assert_eq!(
 		Decode::Fn::Fn::<Slice::Domain>(
-			Wire::Notification_Show,
+			Wire::IPC::Notification::Show::Const,
 			&[json!("m"), json!("warn"), json!("not-an-array")]
 		)
 		.unwrap(),
@@ -246,7 +246,7 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::Notification_Show_Progress, &[])
+		Decode::Fn::Fn::<Slice::Domain>(Wire::IPC::Notification::Show_Progress::Const, &[])
 			.unwrap(),
 		Some(Command::Domain::NotificationShowProgress {
 			title: String::new(),
@@ -256,7 +256,7 @@ fn Fn() {
 
 	assert_eq!(
 		Decode::Fn::Fn::<Slice::Domain>(
-			Wire::Notification_Show_Progress,
+			Wire::IPC::Notification::Show_Progress::Const,
 			&[json!("Indexing"), json!(true)]
 		)
 		.unwrap(),
@@ -268,7 +268,7 @@ fn Fn() {
 
 	assert_eq!(
 		Decode::Fn::Fn::<Slice::Domain>(
-			Wire::Notification_Update_Progress,
+			Wire::IPC::Notification::Update_Progress::Const,
 			&[]
 		)
 		.unwrap(),
@@ -281,7 +281,7 @@ fn Fn() {
 
 	assert_eq!(
 		Decode::Fn::Fn::<Slice::Domain>(
-			Wire::Notification_Update_Progress,
+			Wire::IPC::Notification::Update_Progress::Const,
 			&[json!("progress-1"), json!(25), json!("halfway")]
 		)
 		.unwrap(),
@@ -294,7 +294,7 @@ fn Fn() {
 
 	assert_eq!(
 		Decode::Fn::Fn::<Slice::Domain>(
-			Wire::Notification_Update_Progress,
+			Wire::IPC::Notification::Update_Progress::Const,
 			&[json!("p"), json!(1.5)]
 		)
 		.unwrap(),
@@ -307,7 +307,7 @@ fn Fn() {
 
 	assert_eq!(
 		Decode::Fn::Fn::<Slice::Domain>(
-			Wire::Notification_End_Progress,
+			Wire::IPC::Notification::End_Progress::Const,
 			&[json!("progress-1")]
 		)
 		.unwrap(),
@@ -317,7 +317,7 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::Notification_End_Progress, &[])
+		Decode::Fn::Fn::<Slice::Domain>(Wire::IPC::Notification::End_Progress::Const, &[])
 			.unwrap(),
 		Some(Command::Domain::NotificationEndProgress { id: String::new() })
 	);
@@ -325,7 +325,7 @@ fn Fn() {
 	// Progress rows: optional location (default "notification"), title and
 	// cancellable flag.
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::Progress_Begin, &[]).unwrap(),
+		Decode::Fn::Fn::<Slice::Domain>(Wire::IPC::Progress::Begin::Const, &[]).unwrap(),
 		Some(Command::Domain::ProgressBegin {
 			location: "notification".to_string(),
 			title: String::new(),
@@ -335,7 +335,7 @@ fn Fn() {
 
 	assert_eq!(
 		Decode::Fn::Fn::<Slice::Domain>(
-			Wire::Progress_Begin,
+			Wire::IPC::Progress::Begin::Const,
 			&[json!("window"), json!("Loading"), json!(true)]
 		)
 		.unwrap(),
@@ -348,7 +348,7 @@ fn Fn() {
 
 	assert_eq!(
 		Decode::Fn::Fn::<Slice::Domain>(
-			Wire::Progress_End,
+			Wire::IPC::Progress::End::Const,
 			&[json!("progress-2")]
 		)
 		.unwrap(),
@@ -356,19 +356,19 @@ fn Fn() {
 	);
 
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::Progress_End, &[]).unwrap(),
+		Decode::Fn::Fn::<Slice::Domain>(Wire::IPC::Progress::End::Const, &[]).unwrap(),
 		Some(Command::Domain::ProgressEnd { id: String::new() })
 	);
 
 	// window:setTitle: optional title string (default "").
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::Window_Set_Title, &[]).unwrap(),
+		Decode::Fn::Fn::<Slice::Domain>(Wire::IPC::Window::Set_Title::Const, &[]).unwrap(),
 		Some(Command::Domain::WindowSetTitle { title: String::new() })
 	);
 
 	assert_eq!(
 		Decode::Fn::Fn::<Slice::Domain>(
-			Wire::Window_Set_Title,
+			Wire::IPC::Window::Set_Title::Const,
 			&[json!("Land")]
 		)
 		.unwrap(),
@@ -378,14 +378,14 @@ fn Fn() {
 	// Wave-9 localPty relay rows and workspace lifecycle/recently-opened rows
 	// decode through `Decode::Remaining` into their typed commands.
 	assert_eq!(
-		Decode::Fn::Fn::<Slice::Domain>(Wire::Local_PTY_Start, &[json!(7)])
+		Decode::Fn::Fn::<Slice::Domain>(Wire::IPC::Local_PTY::Start::Const, &[json!(7)])
 			.unwrap(),
 		Some(Command::Domain::LocalPTYStart { terminal_id: 7 })
 	);
 
 	assert_eq!(
 		Decode::Fn::Fn::<Slice::Domain>(
-			Wire::Local_PTY_Update_Property,
+			Wire::IPC::Local_PTY::Update_Property::Const,
 			&[json!(7), json!(2), json!("build")]
 		)
 		.unwrap(),
@@ -398,7 +398,7 @@ fn Fn() {
 
 	assert_eq!(
 		Decode::Fn::Fn::<Slice::Domain>(
-			Wire::Workspaces_Create_Untitled_Workspace,
+			Wire::IPC::Workspaces::Create_Untitled_Workspace::Const,
 			&[]
 		)
 		.unwrap(),
@@ -407,7 +407,7 @@ fn Fn() {
 
 	assert_eq!(
 		Decode::Fn::Fn::<Slice::Domain>(
-			Wire::Workspaces_Add_Recently_Opened,
+			Wire::IPC::Workspaces::Add_Recently_Opened::Const,
 			&[json!([{ "folderUri":"file:///tmp/a" }])]
 		)
 		.unwrap(),

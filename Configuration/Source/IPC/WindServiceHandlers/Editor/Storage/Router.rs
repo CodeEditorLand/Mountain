@@ -38,21 +38,21 @@ pub(crate) async fn route(
 		Match: command,
 
 		Rows: {
-			Store::Foundation::Vocabulary::IPC::Storage_Get => Some(StorageGet(RunTime, Arguments).await),
+			Store::Foundation::Vocabulary::IPC::Storage::Get::Const => Some(StorageGet(RunTime, Arguments).await),
 
-			Store::Foundation::Vocabulary::IPC::Storage_Set => Some(StorageSet(RunTime, Arguments).await),
+			Store::Foundation::Vocabulary::IPC::Storage::Set::Const => Some(StorageSet(RunTime, Arguments).await),
 
-			Store::Foundation::Vocabulary::IPC::Storage_Get_Items => Some(StorageGetItems(RunTime, Arguments).await),
+			Store::Foundation::Vocabulary::IPC::Storage::Get_Items::Const => Some(StorageGetItems(RunTime, Arguments).await),
 
-			Store::Foundation::Vocabulary::IPC::Storage_Update_Items => {
+			Store::Foundation::Vocabulary::IPC::Storage::Update_Items::Const => {
 				Some(StorageUpdateItems(RunTime, Arguments).await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Storage_Delete => Some(StorageDelete(RunTime, Arguments).await),
+			Store::Foundation::Vocabulary::IPC::Storage::Delete::Const => Some(StorageDelete(RunTime, Arguments).await),
 
-			Store::Foundation::Vocabulary::IPC::Storage_Keys => Some(StorageKeys(RunTime).await),
+			Store::Foundation::Vocabulary::IPC::Storage::Keys::Const => Some(StorageKeys(RunTime).await),
 
-			Store::Foundation::Vocabulary::IPC::Storage_Optimize => {
+			Store::Foundation::Vocabulary::IPC::Storage::Optimize::Const => {
 				// Flush pending debounced writes for both scopes immediately.
 				// VS Code calls this before workspace close and hot-reload to
 				// ensure state is fully persisted without waiting for the 100 ms
@@ -101,14 +101,14 @@ pub(crate) async fn route(
 				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("Storage:Router")))
 			},
 
-			Store::Foundation::Vocabulary::IPC::Storage_Is_Used => {
-				dev_log!("storage", "{}", Store::Foundation::Vocabulary::IPC::Storage_Is_Used);
+			Store::Foundation::Vocabulary::IPC::Storage::Is_Used::Const => {
+				dev_log!("storage", "{}", Store::Foundation::Vocabulary::IPC::Storage::Is_Used::Const);
 
 				Some(StorageIsUsed(RunTime, Arguments).await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Storage_Close => {
-				dev_log!("storage", "{}", Store::Foundation::Vocabulary::IPC::Storage_Close);
+			Store::Foundation::Vocabulary::IPC::Storage::Close::Const => {
+				dev_log!("storage", "{}", Store::Foundation::Vocabulary::IPC::Storage::Close::Const);
 
 				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("Storage:Router")))
 			},
@@ -116,7 +116,7 @@ pub(crate) async fn route(
 			// Stock VS Code exposes `onDidChangeItems` as a channel
 			// event; ack it and mirror the payload on
 			// `sky://storage/changed` below.
-			Store::Foundation::Vocabulary::IPC::Storage_On_Did_Change_Items | Store::Foundation::Vocabulary::IPC::Storage_Log_Storage => {
+			Store::Foundation::Vocabulary::IPC::Storage::On_Did_Change_Items::Const | Store::Foundation::Vocabulary::IPC::Storage::Log_Storage::Const => {
 				dev_log!("storage-verbose", "{} (event ack)", command);
 
 				// Emit `sky://storage/changed` so Wind's listen() bridge

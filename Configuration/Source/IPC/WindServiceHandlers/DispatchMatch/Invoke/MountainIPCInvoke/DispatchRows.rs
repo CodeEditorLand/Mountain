@@ -41,7 +41,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 			// `logger:log` (info/debug/trace) fires thousands of times per boot
 			// from VS Code console.* calls - we gate those to `vscode-log`
 			// which is opt-in. Errors and warnings are always surfaced.
-			Store::Foundation::Vocabulary::IPC::Logger_Error | Store::Foundation::Vocabulary::IPC::Logger_Critical => {
+			Store::Foundation::Vocabulary::IPC::Logger::Error::Const | Store::Foundation::Vocabulary::IPC::Logger::Critical::Const => {
 
 				let Message = Arguments.get(1).and_then(|V| V.as_str()).unwrap_or(
 					Arguments.first().and_then(|V| V.as_str()).unwrap_or(""),
@@ -56,7 +56,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 				return Some(Discard::Ack::Fn(Reason::New("Logger:Forwarded")));
 				},
 
-				Store::Foundation::Vocabulary::IPC::Logger_Warn => {
+				Store::Foundation::Vocabulary::IPC::Logger::Warn::Const => {
 
 				let Message = Arguments.get(1).and_then(|V| V.as_str()).unwrap_or(
 					Arguments.first().and_then(|V| V.as_str()).unwrap_or(""),
@@ -73,8 +73,8 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 
 			// Logger message methods (hot path: every console.* becomes one
 			// IPC call): forward to `vscode-log` at the matching level.
-			Store::Foundation::Vocabulary::IPC::Logger_Log | Store::Foundation::Vocabulary::IPC::Logger_Info
-			| Store::Foundation::Vocabulary::IPC::Logger_Debug | Store::Foundation::Vocabulary::IPC::Logger_Trace => {
+			Store::Foundation::Vocabulary::IPC::Logger::Log::Const | Store::Foundation::Vocabulary::IPC::Logger::Info::Const
+			| Store::Foundation::Vocabulary::IPC::Logger::Debug::Const | Store::Foundation::Vocabulary::IPC::Logger::Trace::Const => {
 				let Level = command.trim_start_matches("logger:");
 
 				let Message = LoggerMessage(Arguments);
@@ -92,13 +92,13 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 				return Some(Discard::Ack::Fn(Reason::New("Logger:Forwarded")));
 			},
 
-			Store::Foundation::Vocabulary::IPC::Logger_Flush => {
+			Store::Foundation::Vocabulary::IPC::Logger::Flush::Const => {
 				log::logger().flush();
 
 				return Some(Discard::Ack::Fn(Reason::New("Logger:Flushed")));
 			},
 
-			Store::Foundation::Vocabulary::IPC::Logger_Set_Level => {
+			Store::Foundation::Vocabulary::IPC::Logger::Set_Level::Const => {
 				let mut Level =
 					Arguments.first().and_then(|Each| Each.as_u64()).unwrap_or(3);
 
@@ -151,26 +151,26 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 				return Some(Discard::Ack::Fn(Reason::New("Logger:LevelApplied")));
 			},
 
-			Store::Foundation::Vocabulary::IPC::Logger_Create_Logger
-			| Store::Foundation::Vocabulary::IPC::Logger_Register_Logger
-			| Store::Foundation::Vocabulary::IPC::Log_Register_Logger
-			| Store::Foundation::Vocabulary::IPC::Log_Create_Logger => {
+			Store::Foundation::Vocabulary::IPC::Logger::Create_Logger::Const
+			| Store::Foundation::Vocabulary::IPC::Logger::Register_Logger::Const
+			| Store::Foundation::Vocabulary::IPC::Log::Register_Logger::Const
+			| Store::Foundation::Vocabulary::IPC::Log::Create_Logger::Const => {
 	LoggerRegistry::Table::RegisterFromArguments::Fn(Arguments);
 
 				return Some(Discard::Ack::Fn(Reason::New("Logger:Registered")));
 			},
 
-			Store::Foundation::Vocabulary::IPC::Logger_Deregister_Logger => {
+			Store::Foundation::Vocabulary::IPC::Logger::Deregister_Logger::Const => {
 	LoggerRegistry::Table::DeregisterFromArguments::Fn(Arguments);
 
 				return Some(Discard::Ack::Fn(Reason::New("Logger:Deregistered")));
 			},
 
-			Store::Foundation::Vocabulary::IPC::Logger_Get_Registered_Loggers => {
+			Store::Foundation::Vocabulary::IPC::Logger::Get_Registered_Loggers::Const => {
 	return Some(Ok(json!(LoggerRegistry::Table::List::Fn())));
 			},
 
-			Store::Foundation::Vocabulary::IPC::Logger_Set_Visibility => {
+			Store::Foundation::Vocabulary::IPC::Logger::Set_Visibility::Const => {
 	LoggerRegistry::View::SetVisibilityFromArguments::Fn(Arguments);
 
 				return Some(Discard::Ack::Fn(Reason::New("Logger:VisibilityApplied")));
@@ -183,7 +183,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 			// forwards the event instead of swallowing it. The command
 			// registry, configuration and workspace change notifications and
 			// `storage:close` are typed Disabled rows checked below.
-			Store::Foundation::Vocabulary::IPC::Storage_On_Did_Change_Items | Store::Foundation::Vocabulary::IPC::Storage_Log_Storage
+			Store::Foundation::Vocabulary::IPC::Storage::On_Did_Change_Items::Const | Store::Foundation::Vocabulary::IPC::Storage::Log_Storage::Const
 				if !FamilyRoutesToNode("storage") => {
 
 				// Emit `sky://storage/changed` so Wind's listen() bridge
@@ -200,7 +200,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 			// parses it, records the newest template and debounces the OS menu
 			// rebuild; a malformed template or a variant without the menu owner
 			// is refused as an error instead of a silent acknowledgement.
-			Store::Foundation::Vocabulary::IPC::Menubar_Update_Menubar => {
+			Store::Foundation::Vocabulary::IPC::Menubar::Update_Menubar::Const => {
 				return Some(match crate::Binary::Build::Support::AppMenu::Update::Fn(
 					ApplicationHandle,
 
@@ -459,8 +459,8 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 			// the fast-path short-circuit above. These Echo arms are only
 			// reached if `IsHighFrequencyCommand` detection changes; they
 			// provide the same dev_log output as the fast-path for safety.
-			Store::Foundation::Vocabulary::IPC::Logger_Log | Store::Foundation::Vocabulary::IPC::Logger_Warn | Store::Foundation::Vocabulary::IPC::Logger_Error | Store::Foundation::Vocabulary::IPC::Logger_Info
-			| Store::Foundation::Vocabulary::IPC::Logger_Debug | Store::Foundation::Vocabulary::IPC::Logger_Trace => {
+			Store::Foundation::Vocabulary::IPC::Logger::Log::Const | Store::Foundation::Vocabulary::IPC::Logger::Warn::Const | Store::Foundation::Vocabulary::IPC::Logger::Error::Const | Store::Foundation::Vocabulary::IPC::Logger::Info::Const
+			| Store::Foundation::Vocabulary::IPC::Logger::Debug::Const | Store::Foundation::Vocabulary::IPC::Logger::Trace::Const => {
 				let Level = command.trim_start_matches("logger:");
 
 				let Message = match Arguments.len() >= 2 {
@@ -515,7 +515,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 			// `logger:getLevel` - VS Code expects its LogLevel enum:
 			// Off=0, Trace=1, Debug=2, Info=3, Warning=4, Error=5 (the
 			// `log` crate's LevelFilter numbering is different, so map).
-			Store::Foundation::Vocabulary::IPC::Logger_Get_Level => {
+			Store::Foundation::Vocabulary::IPC::Logger::Get_Level::Const => {
 				let Level = match log::max_level() {
 					log::LevelFilter::Off => 0,
 
@@ -595,7 +595,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 
 			// Return the registered logger resources so the VS Code Output
 			// view can iterate the result without crashing on null.
-			Store::Foundation::Vocabulary::IPC::Logger_Get_Registered_Loggers => {
+			Store::Foundation::Vocabulary::IPC::Logger::Get_Registered_Loggers::Const => {
 		Ok(json!(LoggerRegistry::Table::List::Fn()))
 			},
 
@@ -618,17 +618,17 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 			// argument shape; routing fd calls into FileReadNative made
 			// PathExtraction reject the number and every editor open
 			// land in `workbench.editors.errorEditor`.
-			Store::Foundation::Vocabulary::IPC::File_Read if Arguments.first().is_some_and(Value::is_number) => {
+			Store::Foundation::Vocabulary::IPC::File::Read::Const if Arguments.first().is_some_and(Value::is_number) => {
 				FileReadFd(Arguments).await
 			},
 
-			Store::Foundation::Vocabulary::IPC::File_Read | Store::Foundation::Vocabulary::IPC::File_Read_File => FileReadNative(Arguments).await,
+			Store::Foundation::Vocabulary::IPC::File::Read::Const | Store::Foundation::Vocabulary::IPC::File::Read_File::Const => FileReadNative(Arguments).await,
 
-			Store::Foundation::Vocabulary::IPC::File_Write if Arguments.first().is_some_and(Value::is_number) => {
+			Store::Foundation::Vocabulary::IPC::File::Write::Const if Arguments.first().is_some_and(Value::is_number) => {
 				FileWriteFd(Arguments).await
 			},
 
-			Store::Foundation::Vocabulary::IPC::File_Write | Store::Foundation::Vocabulary::IPC::File_Write_File => {
+			Store::Foundation::Vocabulary::IPC::File::Write::Const | Store::Foundation::Vocabulary::IPC::File::Write_File::Const => {
 				// Direct settings.json saves from the workbench editor update the
 				// file without going through UpdateConfigurationValue; reload and
 				// notify extensions when the user settings file changed.
@@ -647,19 +647,19 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 				Outcome
 			},
 
-			Store::Foundation::Vocabulary::IPC::File_Stat => FileStatNative(Arguments).await,
+			Store::Foundation::Vocabulary::IPC::File::Stat::Const => FileStatNative(Arguments).await,
 
-			Store::Foundation::Vocabulary::IPC::File_Exists => FileExistsNative(Arguments).await,
+			Store::Foundation::Vocabulary::IPC::File::Exists::Const => FileExistsNative(Arguments).await,
 
-			Store::Foundation::Vocabulary::IPC::File_Delete => {
+			Store::Foundation::Vocabulary::IPC::File::Delete::Const => {
 				FileDeleteNative(RunTime.clone(), Arguments).await
 			},
 
-			Store::Foundation::Vocabulary::IPC::File_Copy => {
+			Store::Foundation::Vocabulary::IPC::File::Copy::Const => {
 				FileCloneNative(RunTime.clone(), Arguments).await
 			},
 
-			Store::Foundation::Vocabulary::IPC::File_Move | Store::Foundation::Vocabulary::IPC::File_Rename => {
+			Store::Foundation::Vocabulary::IPC::File::Move::Const | Store::Foundation::Vocabulary::IPC::File::Rename::Const => {
 				let Target = Arguments.get(1).cloned().unwrap_or(Value::Null);
 
 				let Previous = CaptureSavedConfiguration(&RunTime.Environment, &Target).await;
@@ -693,26 +693,26 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 				Outcome
 			},
 
-			Store::Foundation::Vocabulary::IPC::File_Mkdir => {
+			Store::Foundation::Vocabulary::IPC::File::Mkdir::Const => {
 				FileMkdirNative(RunTime.clone(), Arguments).await
 			},
 
-			Store::Foundation::Vocabulary::IPC::File_Readdir => FileReaddirNative(Arguments).await,
+			Store::Foundation::Vocabulary::IPC::File::Readdir::Const => FileReaddirNative(Arguments).await,
 
-			Store::Foundation::Vocabulary::IPC::File_Read_Binary => {
+			Store::Foundation::Vocabulary::IPC::File::Read_Binary::Const => {
 				FileReadBinary(RunTime.clone(), Arguments).await
 			},
 
-			Store::Foundation::Vocabulary::IPC::File_Write_Binary => {
+			Store::Foundation::Vocabulary::IPC::File::Write_Binary::Const => {
 				FileWriteBinary(RunTime.clone(), Arguments).await
 			},
 
 			// File watcher channel methods - `DiskFileSystemProvider`
 			// opens `watch` / `unwatch` channel calls to receive file
 			// events.
-			Store::Foundation::Vocabulary::IPC::File_Watch => FileWatch(RunTime.clone(), Arguments).await,
+			Store::Foundation::Vocabulary::IPC::File::Watch::Const => FileWatch(RunTime.clone(), Arguments).await,
 
-			Store::Foundation::Vocabulary::IPC::File_Unwatch => FileUnwatch(RunTime.clone(), Arguments).await,
+			Store::Foundation::Vocabulary::IPC::File::Unwatch::Const => FileUnwatch(RunTime.clone(), Arguments).await,
 
 			// Storage commands. VS Code's
 			// `ApplicationStorageDatabaseClient` channel methods are
@@ -727,37 +727,37 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 			// is Mountain - ApplicationState in-memory map with the
 			// MementoStore (over Hosted::Persistence) crash-safe boot
 			// hydration and the debounced disk writer.
-			Store::Foundation::Vocabulary::IPC::Storage_Get
-			| Store::Foundation::Vocabulary::IPC::Storage_Set
-			| Store::Foundation::Vocabulary::IPC::Storage_Get_Items
-			| Store::Foundation::Vocabulary::IPC::Storage_Update_Items
-			| Store::Foundation::Vocabulary::IPC::Storage_Compare_And_Swap
-			| Store::Foundation::Vocabulary::IPC::Storage_Optimize
-			| Store::Foundation::Vocabulary::IPC::Storage_Is_Used
-			| Store::Foundation::Vocabulary::IPC::Storage_Close
-			| Store::Foundation::Vocabulary::IPC::Storage_Delete
-			| Store::Foundation::Vocabulary::IPC::Storage_Keys
-			| Store::Foundation::Vocabulary::IPC::Storage_On_Did_Change_Items
-			| Store::Foundation::Vocabulary::IPC::Storage_Log_Storage
+			Store::Foundation::Vocabulary::IPC::Storage::Get::Const
+			| Store::Foundation::Vocabulary::IPC::Storage::Set::Const
+			| Store::Foundation::Vocabulary::IPC::Storage::Get_Items::Const
+			| Store::Foundation::Vocabulary::IPC::Storage::Update_Items::Const
+			| Store::Foundation::Vocabulary::IPC::Storage::Compare_And_Swap::Const
+			| Store::Foundation::Vocabulary::IPC::Storage::Optimize::Const
+			| Store::Foundation::Vocabulary::IPC::Storage::Is_Used::Const
+			| Store::Foundation::Vocabulary::IPC::Storage::Close::Const
+			| Store::Foundation::Vocabulary::IPC::Storage::Delete::Const
+			| Store::Foundation::Vocabulary::IPC::Storage::Keys::Const
+			| Store::Foundation::Vocabulary::IPC::Storage::On_Did_Change_Items::Const
+			| Store::Foundation::Vocabulary::IPC::Storage::Log_Storage::Const
 				if FamilyRoutesToNode("storage") =>
 			{
 				forward_to_cocoon!("storage", command, Arguments)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Storage_Get => StorageGet(RunTime.clone(), Arguments).await,
+			Store::Foundation::Vocabulary::IPC::Storage::Get::Const => StorageGet(RunTime.clone(), Arguments).await,
 
-			Store::Foundation::Vocabulary::IPC::Storage_Set => StorageSet(RunTime.clone(), Arguments).await,
+			Store::Foundation::Vocabulary::IPC::Storage::Set::Const => StorageSet(RunTime.clone(), Arguments).await,
 
 			// Workbench services poll this on every theme / scope
 			// change; suppress the bare banner and rely on the IPC
 			// `invoke:`/`done:` summary for volume + latency.
-			Store::Foundation::Vocabulary::IPC::Storage_Get_Items => {
+			Store::Foundation::Vocabulary::IPC::Storage::Get_Items::Const => {
 				call!(
 					rt,
 
 					"storage-verbose",
 
-					Store::Foundation::Vocabulary::IPC::Storage_Get_Items,
+					Store::Foundation::Vocabulary::IPC::Storage::Get_Items::Const,
 
 					StorageGetItems,
 
@@ -765,13 +765,13 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 				)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Storage_Update_Items => {
+			Store::Foundation::Vocabulary::IPC::Storage::Update_Items::Const => {
 				call!(
 					rt,
 
 					"storage-verbose",
 
-					Store::Foundation::Vocabulary::IPC::Storage_Update_Items,
+					Store::Foundation::Vocabulary::IPC::Storage::Update_Items::Const,
 
 					StorageUpdateItems,
 
@@ -779,13 +779,13 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 				)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Storage_Compare_And_Swap => {
+			Store::Foundation::Vocabulary::IPC::Storage::Compare_And_Swap::Const => {
 				call!(
 					rt,
 
 					"storage-verbose",
 
-					Store::Foundation::Vocabulary::IPC::Storage_Compare_And_Swap,
+					Store::Foundation::Vocabulary::IPC::Storage::Compare_And_Swap::Const,
 
 					StorageCompareAndSwap,
 
@@ -793,7 +793,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 				)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Storage_Optimize => {
+			Store::Foundation::Vocabulary::IPC::Storage::Optimize::Const => {
 				// Flush pending debounced writes for both scopes
 				// immediately. VS Code calls this
 				// before workspace close and hot-reload to
@@ -847,8 +847,8 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 				Discard::Ack::Fn(Reason::New("Storage:Flushed"))
 			},
 
-			Store::Foundation::Vocabulary::IPC::Storage_Is_Used => {
-				dev_log!("storage", "{}", Store::Foundation::Vocabulary::IPC::Storage_Is_Used);
+			Store::Foundation::Vocabulary::IPC::Storage::Is_Used::Const => {
+				dev_log!("storage", "{}", Store::Foundation::Vocabulary::IPC::Storage::Is_Used::Const);
 
 				StorageIsUsed(RunTime.clone(), Arguments).await
 			},
@@ -860,7 +860,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 			// channel events. Mirror the high-frequency path: emit the
 			// payload as `sky://storage/changed` so Wind's listen() bridge
 			// observes the change, then acknowledge the listen-request.
-			Store::Foundation::Vocabulary::IPC::Storage_On_Did_Change_Items | Store::Foundation::Vocabulary::IPC::Storage_Log_Storage => {
+			Store::Foundation::Vocabulary::IPC::Storage::On_Did_Change_Items::Const | Store::Foundation::Vocabulary::IPC::Storage::Log_Storage::Const => {
 				let Payload = Arguments.first().cloned().unwrap_or(Value::Null);
 
 				// swallow-policy: justified: fire-and-forget renderer emit; transport closed is an expected failure
@@ -871,18 +871,18 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 
 			// Workbench secret storage: one channel over the OS keyring owner
 			// (`Common::Secret::Provider::Trait`).
-			Store::Foundation::Vocabulary::IPC::Secrets_Workbench => {
+			Store::Foundation::Vocabulary::IPC::Secrets::Workbench::Const => {
 				SecretsWorkbench(RunTime.clone(), Arguments).await
 			},
 
 			// Environment commands
-			Store::Foundation::Vocabulary::IPC::Environment_Get => {
+			Store::Foundation::Vocabulary::IPC::Environment::Get::Const => {
 				call!(
 					rt,
 
 					"config",
 
-					Store::Foundation::Vocabulary::IPC::Environment_Get,
+					Store::Foundation::Vocabulary::IPC::Environment::Get::Const,
 
 					EnvironmentGet,
 
@@ -898,7 +898,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 			// resolver so this path agrees with `Window.AsExternalURI` and the
 			// generic-request `asExternalUri` provider, and return the shared
 			// `Components` shape (including the resolved `uri` string).
-			Store::Foundation::Vocabulary::IPC::Env_As_External_URI | Store::Foundation::Vocabulary::IPC::Env_Resolve_External_URI => {
+			Store::Foundation::Vocabulary::IPC::Env::As_External_URI::Const | Store::Foundation::Vocabulary::IPC::Env::Resolve_External_URI::Const => {
 				let URIStr = ArgString(&Arguments, 0);
 
 				// Parse the URI into its components so VS Code can
@@ -940,11 +940,11 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 			},
 
 			// Native host commands
-			Store::Foundation::Vocabulary::IPC::Native_Show_Item_In_Folder => {
+			Store::Foundation::Vocabulary::IPC::Native::Show_Item_In_Folder::Const => {
 				ShowItemInFolder(RunTime.clone(), Arguments).await
 			},
 
-			Store::Foundation::Vocabulary::IPC::Native_Open_External => {
+			Store::Foundation::Vocabulary::IPC::Native::Open_External::Const => {
 				OpenExternal(RunTime.clone(), Arguments).await
 			},
 
@@ -953,7 +953,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 			// message, rest are optional structured fields we stringify.
 			// Added so workbench.js can surface diagnostic state into the
 			// same Mountain.dev.log that carries Rust-side events.
-			Store::Foundation::Vocabulary::IPC::Diagnostic_Log => {
+			Store::Foundation::Vocabulary::IPC::Diagnostic::Log::Const => {
 				let Tag = ArgStringOr(&Arguments, 0, "webview");
 
 				let Message = ArgString(&Arguments, 1);
@@ -1123,7 +1123,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 			// `diagnostic:getBootMarks` - webview performance-mark round-trip:
 			// emit a request id, wait (1500 ms) for the Sky listener to answer
 			// through `diagnostic:bootMarksResponse`.
-			Store::Foundation::Vocabulary::IPC::Diagnostic_Get_Boot_Marks => {
+			Store::Foundation::Vocabulary::IPC::Diagnostic::Get_Boot_Marks::Const => {
 				Diagnostic::BootMarks::Dispatch::Get::Fn(ApplicationHandle.clone()).await
 			},
 
@@ -1136,11 +1136,11 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 			// `MainThreadCommands` / `CommandService` channel methods
 			// are `executeCommand` and `getCommands`; Mountain's
 			// Effect-TS rail uses `execute` / `getAll`. Alias both.
-			Store::Foundation::Vocabulary::IPC::Commands_Execute | Store::Foundation::Vocabulary::IPC::Commands_Execute_Command => {
+			Store::Foundation::Vocabulary::IPC::Commands::Execute::Const | Store::Foundation::Vocabulary::IPC::Commands::Execute_Command::Const => {
 				CommandsExecute(RunTime.clone(), Arguments).await
 			},
 
-			Store::Foundation::Vocabulary::IPC::Commands_Get_All | Store::Foundation::Vocabulary::IPC::Commands_Get_Commands => {
+			Store::Foundation::Vocabulary::IPC::Commands::Get_All::Const | Store::Foundation::Vocabulary::IPC::Commands::Get_Commands::Const => {
 				call!(rt, "commands", CommandsGetAll)
 			},
 
@@ -1289,7 +1289,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 			command
 				if command.starts_with("url:")
 
-					&& command != Store::Foundation::Vocabulary::IPC::URL_Register_External_URI_Opener =>
+					&& command != Store::Foundation::Vocabulary::IPC::URL::Register_External_URI_Opener::Const =>
 			{
 				URLService::Route::Fn(RunTime.clone(), &command, &Arguments)
 					.await
@@ -1358,68 +1358,68 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 			// GitHub service channels: leases, credentials from the existing
 			// authentication owner and API requests over the shared outbound
 			// client.
-			Store::Foundation::Vocabulary::IPC::GitHub_Acquire_Anonymous_Client => {
+			Store::Foundation::Vocabulary::IPC::GitHub::Acquire_Anonymous_Client::Const => {
 				GitHubAcquireAnonymousClient::Fn(&Arguments)
 			},
 
-			Store::Foundation::Vocabulary::IPC::GitHub_Acquire_Client => {
+			Store::Foundation::Vocabulary::IPC::GitHub::Acquire_Client::Const => {
 				GitHubAcquireClient::Fn(&Arguments, &RunTime.Environment).await
 			},
 
-			Store::Foundation::Vocabulary::IPC::GitHub_Release_Client => {
+			Store::Foundation::Vocabulary::IPC::GitHub::Release_Client::Const => {
 				GitHubReleaseClient::Fn(&Arguments)
 			},
 
-			Store::Foundation::Vocabulary::IPC::GitHub_Request => {
+			Store::Foundation::Vocabulary::IPC::GitHub::Request::Const => {
 				GitHubRequest::Fn(&Arguments).await
 			},
 
-			Store::Foundation::Vocabulary::IPC::GitHub_Cancel_Request => {
+			Store::Foundation::Vocabulary::IPC::GitHub::Cancel_Request::Const => {
 				GitHubCancelRequest::Fn(&Arguments)
 			},
 
-			Store::Foundation::Vocabulary::IPC::GitHub_Credentials_Resolve_Client => {
+			Store::Foundation::Vocabulary::IPC::GitHub::Credentials_Resolve_Client::Const => {
 				GitHubCredentialsResolveClient::Fn(&Arguments, &RunTime.Environment).await
 			},
 
-			Store::Foundation::Vocabulary::IPC::GitHub_Credentials_Get_Token => {
+			Store::Foundation::Vocabulary::IPC::GitHub::Credentials_Get_Token::Const => {
 				GitHubCredentialsGetToken::Fn(&Arguments, &RunTime.Environment).await
 			},
 
 			// Local transcription channel: the on-device speech engine contract
 			// answers the honest unavailable state while no engine exists.
-			Store::Foundation::Vocabulary::IPC::Local_Transcription_Get_Model_Status => {
+			Store::Foundation::Vocabulary::IPC::Local_Transcription::Get_Model_Status::Const => {
 				LocalTranscriptionGetModelStatus::Fn(&Arguments)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Local_Transcription_Import_Model => {
+			Store::Foundation::Vocabulary::IPC::Local_Transcription::Import_Model::Const => {
 				LocalTranscriptionImportModel::Fn(&Arguments)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Local_Transcription_Start => {
+			Store::Foundation::Vocabulary::IPC::Local_Transcription::Start::Const => {
 				LocalTranscriptionStart::Fn(&Arguments)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Local_Transcription_Push_Audio => {
+			Store::Foundation::Vocabulary::IPC::Local_Transcription::Push_Audio::Const => {
 				LocalTranscriptionPushAudio::Fn(&Arguments)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Local_Transcription_Stop => {
+			Store::Foundation::Vocabulary::IPC::Local_Transcription::Stop::Const => {
 				LocalTranscriptionStop::Fn(&Arguments)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Local_Transcription_Cancel => {
+			Store::Foundation::Vocabulary::IPC::Local_Transcription::Cancel::Const => {
 				LocalTranscriptionCancel::Fn(&Arguments)
 			},
 
 			// Out-of-box model endpoint channel: the typed `Chat/ModelEndpoint`
 			// contract over the configured OpenAI-compatible endpoint; an
 			// unconfigured endpoint answers the honest unavailable state.
-			Store::Foundation::Vocabulary::IPC::Language_Model_Endpoint_Describe => {
+			Store::Foundation::Vocabulary::IPC::Language_Model_Endpoint::Describe::Const => {
 				LanguageModelEndpointDescribe::Fn(&Arguments)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Language_Model_Endpoint_Complete => {
+			Store::Foundation::Vocabulary::IPC::Language_Model_Endpoint::Complete::Const => {
 				LanguageModelEndpointComplete::Fn(&Arguments).await
 			},
 
@@ -1671,7 +1671,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 
 					|| command.starts_with("text:")
 
-					|| command == Store::Foundation::Vocabulary::IPC::Workspace_Open_Text_Document =>
+					|| command == Store::Foundation::Vocabulary::IPC::Workspace::Open_Text_Document::Const =>
 			{
 				Model::ModelRouter::route(
 					ApplicationHandle.clone(),
@@ -1687,24 +1687,24 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 			},
 
 			// Storage commands (additional)
-			Store::Foundation::Vocabulary::IPC::Storage_Delete => {
-				call!(rt, "storage", Store::Foundation::Vocabulary::IPC::Storage_Delete, StorageDelete, Arguments)
+			Store::Foundation::Vocabulary::IPC::Storage::Delete::Const => {
+				call!(rt, "storage", Store::Foundation::Vocabulary::IPC::Storage::Delete::Const, StorageDelete, Arguments)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Storage_Keys => {
-				dev_log!("storage", "{}", Store::Foundation::Vocabulary::IPC::Storage_Keys);
+			Store::Foundation::Vocabulary::IPC::Storage::Keys::Const => {
+				dev_log!("storage", "{}", Store::Foundation::Vocabulary::IPC::Storage::Keys::Const);
 
 				StorageKeys(RunTime.clone()).await
 			},
 
 			// Progress commands
-			Store::Foundation::Vocabulary::IPC::Progress_Begin => {
+			Store::Foundation::Vocabulary::IPC::Progress::Begin::Const => {
 				call!(
 					app,
 
 					"progress",
 
-					Store::Foundation::Vocabulary::IPC::Progress_Begin,
+					Store::Foundation::Vocabulary::IPC::Progress::Begin::Const,
 
 					ProgressBegin,
 
@@ -1712,13 +1712,13 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 				)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Progress_Report => {
+			Store::Foundation::Vocabulary::IPC::Progress::Report::Const => {
 				call!(
 					app,
 
 					"progress",
 
-					Store::Foundation::Vocabulary::IPC::Progress_Report,
+					Store::Foundation::Vocabulary::IPC::Progress::Report::Const,
 
 					ProgressReport,
 
@@ -1726,18 +1726,18 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 				)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Progress_End => {
-				call!(app, "progress", Store::Foundation::Vocabulary::IPC::Progress_End, ProgressEnd, Arguments)
+			Store::Foundation::Vocabulary::IPC::Progress::End::Const => {
+				call!(app, "progress", Store::Foundation::Vocabulary::IPC::Progress::End::Const, ProgressEnd, Arguments)
 			},
 
 			// QuickInput commands
-			Store::Foundation::Vocabulary::IPC::Quick_Input_Show_Quick_Pick => {
+			Store::Foundation::Vocabulary::IPC::Quick_Input::Show_Quick_Pick::Const => {
 				call!(
 					rt,
 
 					"quickinput",
 
-					Store::Foundation::Vocabulary::IPC::Quick_Input_Show_Quick_Pick,
+					Store::Foundation::Vocabulary::IPC::Quick_Input::Show_Quick_Pick::Const,
 
 					QuickInputShowQuickPick,
 
@@ -1745,13 +1745,13 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 				)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Quick_Input_Show_Input_Box => {
+			Store::Foundation::Vocabulary::IPC::Quick_Input::Show_Input_Box::Const => {
 				call!(
 					rt,
 
 					"quickinput",
 
-					Store::Foundation::Vocabulary::IPC::Quick_Input_Show_Input_Box,
+					Store::Foundation::Vocabulary::IPC::Quick_Input::Show_Input_Box::Const,
 
 					QuickInputShowInputBox,
 
@@ -1780,7 +1780,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 
 					|| command.starts_with("extensionhostdebugservice:")
 
-					|| command == Store::Foundation::Vocabulary::IPC::Cocoon_Extension_Host_Message =>
+					|| command == Store::Foundation::Vocabulary::IPC::Cocoon::Extension_Host_Message::Const =>
 			{
 				ExtensionHost::ExtensionHostRouter::route::Fn(
 					RunTime.clone(),
@@ -1862,13 +1862,13 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 			},
 
 			// Decorations commands
-			Store::Foundation::Vocabulary::IPC::Decorations_Get => {
+			Store::Foundation::Vocabulary::IPC::Decorations::Get::Const => {
 				call!(
 					rt,
 
 					"decorations",
 
-					Store::Foundation::Vocabulary::IPC::Decorations_Get,
+					Store::Foundation::Vocabulary::IPC::Decorations::Get::Const,
 
 					DecorationsGet,
 
@@ -1876,13 +1876,13 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 				)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Decorations_Get_Many => {
+			Store::Foundation::Vocabulary::IPC::Decorations::Get_Many::Const => {
 				call!(
 					rt,
 
 					"decorations",
 
-					Store::Foundation::Vocabulary::IPC::Decorations_Get_Many,
+					Store::Foundation::Vocabulary::IPC::Decorations::Get_Many::Const,
 
 					DecorationsGetMany,
 
@@ -1890,13 +1890,13 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 				)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Decorations_Set => {
+			Store::Foundation::Vocabulary::IPC::Decorations::Set::Const => {
 				call!(
 					rt,
 
 					"decorations",
 
-					Store::Foundation::Vocabulary::IPC::Decorations_Set,
+					Store::Foundation::Vocabulary::IPC::Decorations::Set::Const,
 
 					DecorationsSet,
 
@@ -1904,13 +1904,13 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 				)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Decorations_Clear => {
+			Store::Foundation::Vocabulary::IPC::Decorations::Clear::Const => {
 				call!(
 					rt,
 
 					"decorations",
 
-					Store::Foundation::Vocabulary::IPC::Decorations_Clear,
+					Store::Foundation::Vocabulary::IPC::Decorations::Clear::Const,
 
 					DecorationsClear,
 
@@ -1919,13 +1919,13 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 			},
 
 			// WorkingCopy commands
-			Store::Foundation::Vocabulary::IPC::Working_Copy_Is_Dirty => {
+			Store::Foundation::Vocabulary::IPC::Working_Copy::Is_Dirty::Const => {
 				call!(
 					rt,
 
 					"workingcopy",
 
-					Store::Foundation::Vocabulary::IPC::Working_Copy_Is_Dirty,
+					Store::Foundation::Vocabulary::IPC::Working_Copy::Is_Dirty::Const,
 
 					WorkingCopyIsDirty,
 
@@ -1933,13 +1933,13 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 				)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Working_Copy_Set_Dirty => {
+			Store::Foundation::Vocabulary::IPC::Working_Copy::Set_Dirty::Const => {
 				call!(
 					rt,
 
 					"workingcopy",
 
-					Store::Foundation::Vocabulary::IPC::Working_Copy_Set_Dirty,
+					Store::Foundation::Vocabulary::IPC::Working_Copy::Set_Dirty::Const,
 
 					WorkingCopySetDirty,
 
@@ -1947,14 +1947,14 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 				)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Working_Copy_Get_All_Dirty => {
-				dev_log!("workingcopy", "{}", Store::Foundation::Vocabulary::IPC::Working_Copy_Get_All_Dirty);
+			Store::Foundation::Vocabulary::IPC::Working_Copy::Get_All_Dirty::Const => {
+				dev_log!("workingcopy", "{}", Store::Foundation::Vocabulary::IPC::Working_Copy::Get_All_Dirty::Const);
 
 				WorkingCopyGetAllDirty(RunTime.clone()).await
 			},
 
-			Store::Foundation::Vocabulary::IPC::Working_Copy_Get_Dirty_Count => {
-				dev_log!("workingcopy", "{}", Store::Foundation::Vocabulary::IPC::Working_Copy_Get_Dirty_Count);
+			Store::Foundation::Vocabulary::IPC::Working_Copy::Get_Dirty_Count::Const => {
+				dev_log!("workingcopy", "{}", Store::Foundation::Vocabulary::IPC::Working_Copy::Get_Dirty_Count::Const);
 
 				WorkingCopyGetDirtyCount(RunTime.clone()).await
 			},
@@ -2111,8 +2111,8 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 			command
 				if command.starts_with("configuration:")
 
-					|| command == Store::Foundation::Vocabulary::IPC::Environment_Get
-					|| command == Store::Foundation::Vocabulary::IPC::Workbench_Get_Configuration =>
+					|| command == Store::Foundation::Vocabulary::IPC::Environment::Get::Const
+					|| command == Store::Foundation::Vocabulary::IPC::Workbench::Get_Configuration::Const =>
 			{
 				Configuration::Router::route::Fn(
 					RunTime.clone(),
@@ -2188,9 +2188,9 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 			// readFile/writeFile/rename but Mountain's original handlers use
 			// read/write/move.
 			// =====================================================================
-			Store::Foundation::Vocabulary::IPC::File_Realpath => FileRealpath(Arguments).await,
+			Store::Foundation::Vocabulary::IPC::File::Realpath::Const => FileRealpath(Arguments).await,
 
-			Store::Foundation::Vocabulary::IPC::File_Open => {
+			Store::Foundation::Vocabulary::IPC::File::Open::Const => {
 				// Buffered saves (file:open -> file:write numeric fd ->
 				// file:close) bypass the whole-file write hooks below. Capture
 				// the previous user settings text before the descriptor is
@@ -2219,7 +2219,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 				Outcome
 			},
 
-			Store::Foundation::Vocabulary::IPC::File_Close => {
+			Store::Foundation::Vocabulary::IPC::File::Close::Const => {
 				let Fd =
 					Arguments.first().and_then(Value::as_u64).unwrap_or(0);
 
@@ -2242,7 +2242,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 				Outcome
 			},
 
-			Store::Foundation::Vocabulary::IPC::File_Clone_File => {
+			Store::Foundation::Vocabulary::IPC::File::Clone_File::Const => {
 				FileCloneNative(RunTime.clone(), Arguments).await
 			},
 
@@ -2294,11 +2294,11 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 			// for the renderer side. Land runs a single window; returning
 			// 1 is accurate and avoids the "last window" guard in VS Code's
 			// lifecycle service from suppressing quit prompts.
-			Store::Foundation::Vocabulary::IPC::Window_Get_Active_Window_Count => Ok(json!(1)),
+			Store::Foundation::Vocabulary::IPC::Window::Get_Active_Window_Count::Const => Ok(json!(1)),
 
 			// `window:setTitle` - explicit title override from extensions
 			// or the workbench title service.
-			Store::Foundation::Vocabulary::IPC::Window_Set_Title => {
+			Store::Foundation::Vocabulary::IPC::Window::Set_Title::Const => {
 				dev_log!("window", "{}", command);
 
 				let Title = ArgString(&Arguments, 0);
@@ -2363,7 +2363,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 			// payload to Sky so webview overlays receive live config updates.
 			// openDevTools/closeDevTools are typed Disabled rows
 			// (`NoEmbeddedBrowserView`).
-			Store::Foundation::Vocabulary::IPC::Browser_View_Update_Keybindings => {
+			Store::Foundation::Vocabulary::IPC::Browser_View::Update_Keybindings::Const => {
 				use tauri::Emitter;
 
 				let Payload = ArgVal(&Arguments, 0);
@@ -2375,7 +2375,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 				Discard::Ack::Fn(Reason::New("BrowserView:KeybindingsForwarded"))
 			},
 
-			Store::Foundation::Vocabulary::IPC::Browser_View_Update_Theme => {
+			Store::Foundation::Vocabulary::IPC::Browser_View::Update_Theme::Const => {
 				use tauri::Emitter;
 
 				let Payload = ArgVal(&Arguments, 0);
@@ -2387,7 +2387,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 				Discard::Ack::Fn(Reason::New("BrowserView:ThemeForwarded"))
 			},
 
-			Store::Foundation::Vocabulary::IPC::Browser_View_Update_Configuration => {
+			Store::Foundation::Vocabulary::IPC::Browser_View::Update_Configuration::Const => {
 				use tauri::Emitter;
 
 				let Payload = ArgVal(&Arguments, 0);
@@ -2399,30 +2399,30 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 				Discard::Ack::Fn(Reason::New("BrowserView:ConfigurationForwarded"))
 			},
 
-			Store::Foundation::Vocabulary::IPC::Browser_View_Get_Browser_Views => Ok(serde_json::json!([])),
+			Store::Foundation::Vocabulary::IPC::Browser_View::Get_Browser_Views::Const => Ok(serde_json::json!([])),
 
 			// =====================================================================
 			// Update service - release feed check; install stays the platform's job
 			// =====================================================================
 			"update:_getInitialState" => UpdateGetInitialState().await,
 
-			Store::Foundation::Vocabulary::IPC::Update_Is_Latest_Version => {
+			Store::Foundation::Vocabulary::IPC::Update::Is_Latest_Version::Const => {
 				UpdateIsLatestVersion(RunTime.clone()).await
 			},
 
-			Store::Foundation::Vocabulary::IPC::Update_Check_For_Updates => {
+			Store::Foundation::Vocabulary::IPC::Update::Check_For_Updates::Const => {
 				UpdateCheckForUpdates(RunTime.clone()).await
 			},
 
-			Store::Foundation::Vocabulary::IPC::Update_Download_Update => {
+			Store::Foundation::Vocabulary::IPC::Update::Download_Update::Const => {
 				UpdateDownloadUpdate(RunTime.clone()).await
 			},
 
-			Store::Foundation::Vocabulary::IPC::Update_Apply_Update => {
+			Store::Foundation::Vocabulary::IPC::Update::Apply_Update::Const => {
 				UpdateApplyUpdate(RunTime.clone()).await
 			},
 
-			Store::Foundation::Vocabulary::IPC::Update_Quit_And_Install => {
+			Store::Foundation::Vocabulary::IPC::Update::Quit_And_Install::Const => {
 				UpdateQuitAndInstall(ApplicationHandle.clone(), RunTime.clone()).await
 			},
 
@@ -2445,7 +2445,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 			// =====================================================================
 			// URL handler
 			// =====================================================================
-			Store::Foundation::Vocabulary::IPC::URL_Register_External_URI_Opener => {
+			Store::Foundation::Vocabulary::IPC::URL::Register_External_URI_Opener::Const => {
 				// Two accepted shapes:
 				//   positional: [0] opener_id: String, [1] schemes: String |
 				//     String[], [2] extension_id: String, [3] options?: Object
@@ -2650,9 +2650,9 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 			// =====================================================================
 			// Encryption
 			// =====================================================================
-			Store::Foundation::Vocabulary::IPC::Encryption_Encrypt => Encrypt(Arguments).await,
+			Store::Foundation::Vocabulary::IPC::Encryption::Encrypt::Const => Encrypt(Arguments).await,
 
-			Store::Foundation::Vocabulary::IPC::Encryption_Decrypt => Decrypt(Arguments).await,
+			Store::Foundation::Vocabulary::IPC::Encryption::Decrypt::Const => Decrypt(Arguments).await,
 
 			// =====================================================================
 			// Process introspection - Wind queries platform/arch/pid/memory
@@ -2661,7 +2661,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 			// for the "About" dialog. Most values are also in
 			// ISandboxConfiguration but Wind may request them independently
 			// after boot.
-			Store::Foundation::Vocabulary::IPC::Process_Get_Platform => {
+			Store::Foundation::Vocabulary::IPC::Process::Get_Platform::Const => {
 				Ok(json!(match std::env::consts::OS {
 					"windows" => "win32",
 					"macos" => "darwin",
@@ -2669,7 +2669,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 				}))
 			},
 
-			Store::Foundation::Vocabulary::IPC::Process_Get_Arch => {
+			Store::Foundation::Vocabulary::IPC::Process::Get_Arch::Const => {
 				Ok(json!(match std::env::consts::ARCH {
 					"x86_64" => "x64",
 					"aarch64" => "arm64",
@@ -2678,9 +2678,9 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 				}))
 			},
 
-			Store::Foundation::Vocabulary::IPC::Process_Get_PID => Ok(json!(std::process::id())),
+			Store::Foundation::Vocabulary::IPC::Process::Get_PID::Const => Ok(json!(std::process::id())),
 
-			Store::Foundation::Vocabulary::IPC::Process_Get_Exec_Path => {
+			Store::Foundation::Vocabulary::IPC::Process::Get_Exec_Path::Const => {
 				Ok(json!(
 					M!(std::env::current_exe() |> Default)
 						.to_string_lossy()
@@ -2688,7 +2688,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 				))
 			},
 
-			Store::Foundation::Vocabulary::IPC::Process_Get_Memory_Info => {
+			Store::Foundation::Vocabulary::IPC::Process::Get_Memory_Info::Const => {
 				// Electron's `process.getProcessMemoryInfo()` shape, in
 				// KILOBYTES (VS Code's About/diagnostics panel multiplies
 				// accordingly). Real resident-set numbers via sysinfo;
@@ -2721,7 +2721,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 				}))
 			},
 
-			Store::Foundation::Vocabulary::IPC::Process_Get_CPU_Info => {
+			Store::Foundation::Vocabulary::IPC::Process::Get_CPU_Info::Const => {
 				// Return a single-entry array matching Node.js `os.cpus()`
 				// shape.
 				Ok(json!([{
@@ -2738,7 +2738,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 			// tree-view bridge so the UI can request children directly
 			// without waiting for Cocoon to ask first. Delegated to atomic
 			// handler.
-			Store::Foundation::Vocabulary::IPC::Tree_Get_Children => {
+			Store::Foundation::Vocabulary::IPC::Tree::Get_Children::Const => {
 				TreeGetChildren(
 					ApplicationHandle.clone(),
 
@@ -2782,7 +2782,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 			// `treeView.reveal(element)` - focus/expand a specific item in the
 			// tree. Emits a Sky event that triggers
 			// `IViewsService.openView(viewID)`.
-			"tree.reveal" | Store::Foundation::Vocabulary::IPC::Tree_Reveal => {
+			"tree.reveal" | Store::Foundation::Vocabulary::IPC::Tree::Reveal::Const => {
 				use tauri::Emitter;
 
 				let ViewID = ArgString(&Arguments, 0);
@@ -2819,18 +2819,18 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 			// Cocoon. Sky emits these when the VS Code workbench fires
 			// treeView.onDidChangeSelection, onDidCollapseElement,
 			// onDidExpandElement, onDidChangeVisibility.
-			Store::Foundation::Vocabulary::IPC::Tree_Selection_Changed
-			| Store::Foundation::Vocabulary::IPC::Tree_Collapse_Element
-			| Store::Foundation::Vocabulary::IPC::Tree_Expand_Element
-			| Store::Foundation::Vocabulary::IPC::Tree_Visibility_Changed => {
+			Store::Foundation::Vocabulary::IPC::Tree::Selection_Changed::Const
+			| Store::Foundation::Vocabulary::IPC::Tree::Collapse_Element::Const
+			| Store::Foundation::Vocabulary::IPC::Tree::Expand_Element::Const
+			| Store::Foundation::Vocabulary::IPC::Tree::Visibility_Changed::Const => {
 				let Payload = ArgVal(&Arguments, 0);
 
 				let Method = match command.as_str() {
-					Store::Foundation::Vocabulary::IPC::Tree_Selection_Changed => "$treeView:selectionChanged",
+					Store::Foundation::Vocabulary::IPC::Tree::Selection_Changed::Const => "$treeView:selectionChanged",
 
-					Store::Foundation::Vocabulary::IPC::Tree_Collapse_Element => "$treeView:collapseElement",
+					Store::Foundation::Vocabulary::IPC::Tree::Collapse_Element::Const => "$treeView:collapseElement",
 
-					Store::Foundation::Vocabulary::IPC::Tree_Expand_Element => "$treeView:expandElement",
+					Store::Foundation::Vocabulary::IPC::Tree::Expand_Element::Const => "$treeView:expandElement",
 
 					_ => "$treeView:visibilityChanged",
 				};
@@ -2839,7 +2839,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 				// queries (sky:replay-events, treeView.visible getter) read
 				// the current value without a Cocoon round-trip.
 				match command.as_str() {
-					Store::Foundation::Vocabulary::IPC::Tree_Visibility_Changed => {
+					Store::Foundation::Vocabulary::IPC::Tree::Visibility_Changed::Const => {
 						match (
 							M!(Payload |> Key("viewId") |> Texted),
 
@@ -2875,8 +2875,8 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 				// so native queries read the current state without a Cocoon
 				// round-trip (upstream ExtHostTreeViews tracks both).
 				match command.as_str() {
-					Store::Foundation::Vocabulary::IPC::Tree_Expand_Element
-					| Store::Foundation::Vocabulary::IPC::Tree_Collapse_Element => {
+					Store::Foundation::Vocabulary::IPC::Tree::Expand_Element::Const
+					| Store::Foundation::Vocabulary::IPC::Tree::Collapse_Element::Const => {
 						let ViewID = M!(Payload |> Key("viewId") |> Texted);
 
 						let Handle =
@@ -2885,7 +2885,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 						let Expanded = M!(Payload |> Key("expanded") |> Flagged)
 							.unwrap_or(
 								command.as_str()
-									== Store::Foundation::Vocabulary::IPC::Tree_Expand_Element,
+									== Store::Foundation::Vocabulary::IPC::Tree::Expand_Element::Const,
 							);
 
 						if let (Some(ViewID), Some(Handle)) = (ViewID, Handle) {
@@ -2908,7 +2908,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 						}
 					},
 
-					Store::Foundation::Vocabulary::IPC::Tree_Selection_Changed => {
+					Store::Foundation::Vocabulary::IPC::Tree::Selection_Changed::Const => {
 						let ViewID = M!(Payload |> Key("viewId") |> Texted);
 
 						let Selected:Vec<String> =
@@ -3206,7 +3206,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 			// range. Extensions can also call this via `Context.SendToMountain`
 			// (gRPC Track Effect path). This IPC arm lets Wind call it directly
 			// without gRPC.
-			Store::Foundation::Vocabulary::IPC::Editor_Reveal_Range | Store::Foundation::Vocabulary::IPC::Window_Reveal_Range => {
+			Store::Foundation::Vocabulary::IPC::Editor::Reveal_Range::Const | Store::Foundation::Vocabulary::IPC::Window::Reveal_Range::Const => {
 				use tauri::Emitter;
 
 				let Payload = ArgVal(&Arguments, 0);
@@ -3841,7 +3841,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 			// position. Uses the public LanguageFeatureProviderRegistry trait
 			// to call the same pipeline as Mountain's own gRPC
 			// ProvideInlineCompletionItems handler.
-			Store::Foundation::Vocabulary::IPC::Language_Provide_Inline_Completions => {
+			Store::Foundation::Vocabulary::IPC::Language::Provide_Inline_Completions::Const => {
 				let Payload = ArgVal(&Arguments, 0);
 
 				let URIStr =
@@ -3935,7 +3935,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 			// `{ requestId }` (the same key `LanguageFeatures::Payload::
 			// RequestIDOf` binds around a provider forward); read that exact
 			// key so the cancellation matches the registered watch sender.
-			Store::Foundation::Vocabulary::IPC::Language_Cancel_Request => {
+			Store::Foundation::Vocabulary::IPC::Language::Cancel_Request::Const => {
 				let RequestID = M!(Arguments
 					|> First
 					|> Child("requestId")
@@ -3995,7 +3995,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 				Discard::Ack::Fn(Reason::New("Language:CancellationAcknowledged"))
 			},
 
-			Store::Foundation::Vocabulary::IPC::Language_Get_Languages | Store::Foundation::Vocabulary::IPC::Languages_Get_Languages => {
+			Store::Foundation::Vocabulary::IPC::Language::Get_Languages::Const | Store::Foundation::Vocabulary::IPC::Languages::Get_Languages::Const => {
 				// Builtin baseline merged with every
 				// `contributes.languages` id from the
 				// scanned extensions, so the language picker /
@@ -4074,7 +4074,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 				Ok(json!(Languages))
 			},
 
-			Store::Foundation::Vocabulary::IPC::Languages_Get_All => {
+			Store::Foundation::Vocabulary::IPC::Languages::Get_All::Const => {
 				dev_log!("extensions", "languages: {} (→ Cocoon)", command);
 
 				let Payload =
@@ -4113,7 +4113,7 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 			// same sorted language list `Languages.GetAll` exposes, so the
 			// renderer always receives a numeric id instead of the empty-array
 			// Cocoon fallback.
-			Store::Foundation::Vocabulary::IPC::Languages_Get_Encoded_Language_ID => {
+			Store::Foundation::Vocabulary::IPC::Languages::Get_Encoded_Language_ID::Const => {
 				let Payload = ArgVal(&Arguments, 0);
 
 				let LanguageID = match &Payload {
@@ -4163,14 +4163,14 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 
 			// SCM providers are owned by the stock renderer `MainThreadSCM`;
 			// Mountain keeps no provider mirror and reports an empty list.
-			Store::Foundation::Vocabulary::IPC::SCM_Get_Source_Controls => {
+			Store::Foundation::Vocabulary::IPC::SCM::Get_Source_Controls::Const => {
 				Ok(json!([]))
 			},
 
 			// SCM selection is owned by the stock renderer; the legacy
 			// `scm:setActiveProvider` wire is a typed Disabled row
 			// (`RendererOwnedSelection`) and Mountain keeps no provider mirror.
-			Store::Foundation::Vocabulary::IPC::SCM_Create_Source_Control => {
+			Store::Foundation::Vocabulary::IPC::SCM::Create_Source_Control::Const => {
 				forward_to_cocoon!("scm", command, Arguments)
 			},
 
@@ -4205,8 +4205,8 @@ pub(in crate::IPC::WindServiceHandlers::DispatchMatch::Invoke::MountainIPCInvoke
 			// from the Mountain session registry and reverse-call the registered
 			// extension provider (`ExtHostAuthentication$*`) when needed. No
 			// auth wire is forwarded to Cocoon (Cocoon has no `auth:*` route).
-			Store::Foundation::Vocabulary::IPC::Auth_Get_Sessions | Store::Foundation::Vocabulary::IPC::Auth_Create_Session
-			| Store::Foundation::Vocabulary::IPC::Auth_Remove_Session | Store::Foundation::Vocabulary::IPC::Auth_Validate_Token => {
+			Store::Foundation::Vocabulary::IPC::Auth::Get_Sessions::Const | Store::Foundation::Vocabulary::IPC::Auth::Create_Session::Const
+			| Store::Foundation::Vocabulary::IPC::Auth::Remove_Session::Const | Store::Foundation::Vocabulary::IPC::Auth::Validate_Token::Const => {
 				crate::Track::Effect::CreateEffectForRequest::Authentication::Wire::Fn(
 					&command,
 

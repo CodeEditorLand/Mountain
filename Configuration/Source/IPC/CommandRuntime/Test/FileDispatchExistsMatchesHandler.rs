@@ -11,7 +11,7 @@ fn Fn() {
 
 		use super::super::Dispatch;
 
-		let Wire = Store::Foundation::Vocabulary::IPC::File_Exists;
+		let Wire = Store::Foundation::Vocabulary::IPC::File::Exists::Const;
 
 		let Dir = Support::Fn("exists");
 

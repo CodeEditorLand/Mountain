@@ -68,7 +68,7 @@ pub async fn Fn(
 	};
 
 	match Command {
-		Store::Foundation::Vocabulary::IPC::Auth_Get_Sessions => {
+		Store::Foundation::Vocabulary::IPC::Auth::Get_Sessions::Const => {
 			let ProviderID = ProviderIDOf::Fn(&Parameters);
 
 			let Scopes = ScopesOf::Fn(&Parameters);
@@ -94,7 +94,7 @@ pub async fn Fn(
 			serde_json::to_value(Sessions).map_err(|Error| Error.to_string())
 		},
 
-		Store::Foundation::Vocabulary::IPC::Auth_Create_Session => {
+		Store::Foundation::Vocabulary::IPC::Auth::Create_Session::Const => {
 			let ProviderID =
 				RequiredProviderOf(&Parameters, "auth:createSession")?;
 
@@ -108,7 +108,7 @@ pub async fn Fn(
 				.map_err(|Error| Error.to_string())
 		},
 
-		Store::Foundation::Vocabulary::IPC::Auth_Remove_Session => {
+		Store::Foundation::Vocabulary::IPC::Auth::Remove_Session::Const => {
 			let ProviderID =
 				RequiredProviderOf(&Parameters, "auth:removeSession")?;
 
@@ -126,7 +126,7 @@ pub async fn Fn(
 			Ok(Value::Null)
 		},
 
-		Store::Foundation::Vocabulary::IPC::Auth_Validate_Token => {
+		Store::Foundation::Vocabulary::IPC::Auth::Validate_Token::Const => {
 			let ProviderID =
 				RequiredProviderOf(&Parameters, "auth:validateToken")?;
 

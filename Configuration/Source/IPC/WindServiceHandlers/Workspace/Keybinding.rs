@@ -37,17 +37,17 @@ pub(crate) async fn route(
 		Channel: "keybinding",
 
 		Rows: {
-			Store::Foundation::Vocabulary::IPC::Keybinding_Add => Some(KeybindingAdd(RunTime.clone(), Arguments).await),
+			Store::Foundation::Vocabulary::IPC::Keybinding::Add::Const => Some(KeybindingAdd(RunTime.clone(), Arguments).await),
 
-			Store::Foundation::Vocabulary::IPC::Keybinding_Remove => Some(KeybindingRemove(RunTime.clone(), Arguments).await),
+			Store::Foundation::Vocabulary::IPC::Keybinding::Remove::Const => Some(KeybindingRemove(RunTime.clone(), Arguments).await),
 
-			Store::Foundation::Vocabulary::IPC::Keybinding_Lookup => Some(KeybindingLookup(RunTime.clone(), Arguments).await),
+			Store::Foundation::Vocabulary::IPC::Keybinding::Lookup::Const => Some(KeybindingLookup(RunTime.clone(), Arguments).await),
 
-			Store::Foundation::Vocabulary::IPC::Keybinding_Get_All => Some(KeybindingGetAll(RunTime.clone()).await),
+			Store::Foundation::Vocabulary::IPC::Keybinding::Get_All::Const => Some(KeybindingGetAll(RunTime.clone()).await),
 
-			Store::Foundation::Vocabulary::IPC::Keybinding_Resolve => Some(KeybindingResolve(RunTime.clone(), Arguments).await),
+			Store::Foundation::Vocabulary::IPC::Keybinding::Resolve::Const => Some(KeybindingResolve(RunTime.clone(), Arguments).await),
 
-			Store::Foundation::Vocabulary::IPC::Keybinding_Evaluate_When => Some(KeybindingEvaluateWhen(RunTime.clone(), Arguments).await),
+			Store::Foundation::Vocabulary::IPC::Keybinding::Evaluate_When::Const => Some(KeybindingEvaluateWhen(RunTime.clone(), Arguments).await),
 		},
 
 		Fallback: None,

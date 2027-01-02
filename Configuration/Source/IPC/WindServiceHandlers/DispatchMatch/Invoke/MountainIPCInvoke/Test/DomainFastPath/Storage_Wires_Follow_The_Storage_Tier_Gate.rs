@@ -1,9 +1,9 @@
 #[test]
 pub fn Fn() {
 	for StorageWire in [
-		Wire::Storage_Close,
-		Wire::Storage_Log_Storage,
-		Wire::Storage_On_Did_Change_Items,
+		Wire::IPC::Storage::Close::Const,
+		Wire::IPC::Storage::Log_Storage::Const,
+		Wire::IPC::Storage::On_Did_Change_Items::Const,
 	] {
 		assert!(
 			Applies::Fn(StorageWire, Native::Const),

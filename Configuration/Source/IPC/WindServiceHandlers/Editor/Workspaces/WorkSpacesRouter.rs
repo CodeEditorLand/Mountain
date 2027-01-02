@@ -37,40 +37,40 @@ pub(crate) async fn route(
 
 		Rows: {
 			// Primary workspace folder lifecycle
-			Store::Foundation::Vocabulary::IPC::Workspaces_Get_Folders
-			| Store::Foundation::Vocabulary::IPC::Workspaces_Get_Workspace_Folders
-			| Store::Foundation::Vocabulary::IPC::Workspaces_Get_Workspace => {
+			Store::Foundation::Vocabulary::IPC::Workspaces::Get_Folders::Const
+			| Store::Foundation::Vocabulary::IPC::Workspaces::Get_Workspace_Folders::Const
+			| Store::Foundation::Vocabulary::IPC::Workspaces::Get_Workspace::Const => {
 				dev_log!("workspaces", "{}", command);
 
 				Some(WorkSpacesGetFolders::Fn(RunTime.clone()).await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Workspaces_Add_Folder | Store::Foundation::Vocabulary::IPC::Workspaces_Add_Work_Space_Folders => {
+			Store::Foundation::Vocabulary::IPC::Workspaces::Add_Folder::Const | Store::Foundation::Vocabulary::IPC::Workspaces::Add_Work_Space_Folders::Const => {
 				dev_log!("workspaces", "{}", command);
 
 				Some(WorkSpacesAddFolder::Fn(RunTime.clone(), Arguments).await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Workspaces_Remove_Folder | Store::Foundation::Vocabulary::IPC::Workspaces_Remove_Work_Space_Folders => {
+			Store::Foundation::Vocabulary::IPC::Workspaces::Remove_Folder::Const | Store::Foundation::Vocabulary::IPC::Workspaces::Remove_Work_Space_Folders::Const => {
 				dev_log!("workspaces", "{}", command);
 
 				Some(WorkSpacesRemoveFolder::Fn(RunTime.clone(), Arguments).await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Workspaces_Get_Name => {
+			Store::Foundation::Vocabulary::IPC::Workspaces::Get_Name::Const => {
 				dev_log!("workspaces", "{}", command);
 
 				Some(WorkSpacesGetName::Fn(RunTime.clone()).await)
 			},
 
 			// Recently-opened bookkeeping
-			Store::Foundation::Vocabulary::IPC::Workspaces_Get_Recently_Opened => {
+			Store::Foundation::Vocabulary::IPC::Workspaces::Get_Recently_Opened::Const => {
 				dev_log!("workspaces", "workspaces:getRecentlyOpened");
 
 				Some(ReadRecentlyOpened())
 			},
 
-			Store::Foundation::Vocabulary::IPC::Workspaces_Remove_Recently_Opened => {
+			Store::Foundation::Vocabulary::IPC::Workspaces::Remove_Recently_Opened::Const => {
 				dev_log!("workspaces", "workspaces:removeRecentlyOpened");
 
 				let URI = ArgString(&Arguments, 0);
@@ -110,7 +110,7 @@ pub(crate) async fn route(
 				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("Workspaces:WorkSpacesRouter")))
 			},
 
-			Store::Foundation::Vocabulary::IPC::Workspaces_Add_Recently_Opened => {
+			Store::Foundation::Vocabulary::IPC::Workspaces::Add_Recently_Opened::Const => {
 				dev_log!("workspaces", "workspaces:addRecentlyOpened");
 
 				// VS Code passes `[{ workspace?, folderUri?, fileUri?, label? },
@@ -221,7 +221,7 @@ pub(crate) async fn route(
 				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("Workspaces:WorkSpacesRouter")))
 			},
 
-			Store::Foundation::Vocabulary::IPC::Workspaces_Clear_Recently_Opened => {
+			Store::Foundation::Vocabulary::IPC::Workspaces::Clear_Recently_Opened::Const => {
 				dev_log!("workspaces", "workspaces:clearRecentlyOpened");
 
 				MutateRecentlyOpened(|List| {
@@ -234,7 +234,7 @@ pub(crate) async fn route(
 			},
 
 			// Workspace enter/create/delete
-			Store::Foundation::Vocabulary::IPC::Workspaces_Enter_Workspace => {
+			Store::Foundation::Vocabulary::IPC::Workspaces::Enter_Workspace::Const => {
 				Some(
 					EnterWorkSpace::Fn(
 						ApplicationHandle.clone(),
@@ -247,11 +247,11 @@ pub(crate) async fn route(
 				)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Workspaces_Create_Untitled_Workspace => {
+			Store::Foundation::Vocabulary::IPC::Workspaces::Create_Untitled_Workspace::Const => {
 				Some(CreateUntitledWorkSpace::Fn(ApplicationHandle.clone()).await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Workspaces_Delete_Untitled_Workspace => {
+			Store::Foundation::Vocabulary::IPC::Workspaces::Delete_Untitled_Workspace::Const => {
 				Some(
 					DeleteUntitledWorkSpace::Fn(
 						ApplicationHandle.clone(),
@@ -263,7 +263,7 @@ pub(crate) async fn route(
 			},
 
 			// Workspace identifier derivation (hash of first folder URI)
-			Store::Foundation::Vocabulary::IPC::Workspaces_Get_Workspace_Identifier => {
+			Store::Foundation::Vocabulary::IPC::Workspaces::Get_Workspace_Identifier::Const => {
 				let Folders = (&RunTime.Environment.ApplicationState.Workspace)
 					.GetWorkSpaceFolders();
 
@@ -289,12 +289,12 @@ pub(crate) async fn route(
 			},
 
 			// Workspace display name (delegates to LabelGetWorkSpace)
-			Store::Foundation::Vocabulary::IPC::Workspaces_Get_Work_Space_Name => {
+			Store::Foundation::Vocabulary::IPC::Workspaces::Get_Work_Space_Name::Const => {
 				Some(LabelGetWorkSpace::Fn(RunTime.clone()).await)
 			},
 
 			// Hot-exit backup check - query real dirty state from WorkingCopy.
-			Store::Foundation::Vocabulary::IPC::Workspaces_Get_Dirty_Workspaces => {
+			Store::Foundation::Vocabulary::IPC::Workspaces::Get_Dirty_Workspaces::Const => {
 				let DirtyURIs = RunTime
 					.Environment
 					.ApplicationState

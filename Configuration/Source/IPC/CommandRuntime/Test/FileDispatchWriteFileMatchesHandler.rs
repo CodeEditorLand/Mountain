@@ -13,7 +13,7 @@ fn Fn() {
 
 		use super::super::Dispatch;
 
-		let Wire = Store::Foundation::Vocabulary::IPC::File_Write_File;
+		let Wire = Store::Foundation::Vocabulary::IPC::File::Write_File::Const;
 
 		let Dir = Support::Fn("write-file");
 

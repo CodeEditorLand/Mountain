@@ -17,10 +17,10 @@ fn Fn() {
 		let Plan = CommandPlan::Current::Fn::<Slice::Domain>();
 
 		let Cases: [(&str, Vec<Value>); 4] = [
-			(Wire::Configuration_On_Did_Change, Vec::new()),
-			(Wire::Storage_Close, Vec::new()),
-			(Wire::Search_Clear_Cache, Vec::new()),
-			(Wire::Storage_Log_Storage, vec![json!({ "a": 1 })]),
+			(Wire::IPC::Configuration::On_Did_Change::Const, Vec::new()),
+			(Wire::IPC::Storage::Close::Const, Vec::new()),
+			(Wire::IPC::Search::Clear_Cache::Const, Vec::new()),
+			(Wire::IPC::Storage::Log_Storage::Const, vec![json!({ "a": 1 })]),
 		];
 
 		for (WireName, Arguments) in Cases {

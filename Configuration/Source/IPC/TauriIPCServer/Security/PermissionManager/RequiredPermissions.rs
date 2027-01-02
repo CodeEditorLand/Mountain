@@ -6,18 +6,18 @@ impl SecurityPermissionManager {
 		operation: &str,
 	) -> &'static [&'static str] {
 		match operation {
-			Store::Foundation::Vocabulary::IPC::File_Write
-			| Store::Foundation::Vocabulary::IPC::File_Delete => &["file.write"],
+			Store::Foundation::Vocabulary::IPC::File::Write::Const
+			| Store::Foundation::Vocabulary::IPC::File::Delete::Const => &["file.write"],
 
-			Store::Foundation::Vocabulary::IPC::Configuration_Update => {
+			Store::Foundation::Vocabulary::IPC::Configuration::Update::Const => {
 				&["config.update"]
 			},
 
-			Store::Foundation::Vocabulary::IPC::Storage_Set => {
+			Store::Foundation::Vocabulary::IPC::Storage::Set::Const => {
 				&["storage.write"]
 			},
 
-			Store::Foundation::Vocabulary::IPC::Native_Open_External => {
+			Store::Foundation::Vocabulary::IPC::Native::Open_External::Const => {
 				&["system.external"]
 			},
 

@@ -26,7 +26,7 @@ fn Fn() {
 					Index,
 					Payload,
 					Dispatch::Try::Fn::<Slice::File>(
-						Store::Foundation::Vocabulary::IPC::File_Read_File,
+						Store::Foundation::Vocabulary::IPC::File::Read_File::Const,
 						&[json!(PathText)],
 					)
 					.await,

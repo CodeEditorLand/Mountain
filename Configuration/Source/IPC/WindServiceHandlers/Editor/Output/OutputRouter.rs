@@ -27,41 +27,41 @@ pub(crate) async fn route(
 		Match: command,
 
 		Rows: {
-			Store::Foundation::Vocabulary::IPC::Output_Create => {
+			Store::Foundation::Vocabulary::IPC::Output::Create::Const => {
 				Some(OutputCreate(ApplicationHandle.clone(), Arguments).await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Output_Append => {
+			Store::Foundation::Vocabulary::IPC::Output::Append::Const => {
 				dev_log!("output", "{}", command);
 
 				Some(OutputAppend(ApplicationHandle.clone(), Arguments).await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Output_Append_Line => {
+			Store::Foundation::Vocabulary::IPC::Output::Append_Line::Const => {
 				dev_log!("output", "{}", command);
 
 				Some(OutputAppendLine(ApplicationHandle.clone(), Arguments).await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Output_Clear => {
+			Store::Foundation::Vocabulary::IPC::Output::Clear::Const => {
 				dev_log!("output", "{}", command);
 
 				Some(OutputClear(ApplicationHandle.clone(), Arguments).await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Output_Show => {
+			Store::Foundation::Vocabulary::IPC::Output::Show::Const => {
 				dev_log!("output", "{}", command);
 
 				Some(OutputShow(ApplicationHandle.clone(), Arguments).await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Output_Replace => {
+			Store::Foundation::Vocabulary::IPC::Output::Replace::Const => {
 				dev_log!("output", "{}", command);
 
 				Some(OutputReplace(ApplicationHandle.clone(), Arguments).await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Output_Dispose => {
+			Store::Foundation::Vocabulary::IPC::Output::Dispose::Const => {
 				dev_log!("output", "{}", command);
 
 				Some(OutputDispose(ApplicationHandle.clone(), Arguments).await)

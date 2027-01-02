@@ -4,9 +4,9 @@ pub fn Fn() {
 	// (FeatureCore TierGate::External); Mountain keeps no native Tasks
 	// fallback, so no tier mask admits a tasks wire.
 	for TasksWire in [
-		Wire::Tasks_Execute_Task,
-		Wire::Tasks_Get_Task_Execution,
-		Wire::Tasks_Get_Tasks,
+		Wire::IPC::Tasks::Execute_Task::Const,
+		Wire::IPC::Tasks::Get_Task_Execution::Const,
+		Wire::IPC::Tasks::Get_Tasks::Const,
 		"tasks:fetchTasks",
 		"tasks:taskExecutions",
 		"tasks.registerTaskProvider",

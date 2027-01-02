@@ -21,7 +21,7 @@ impl IPCConfigurationBridge {
 				let config_json = M!(serde_json::to_value(config)
 					|> Context("Failed to serialize configuration"))?;
 
-				M!(ipc_server.send(Store::Foundation::Vocabulary::IPC::Configuration_Update, config_json).await
+				M!(ipc_server.send(Store::Foundation::Vocabulary::IPC::Configuration::Update::Const, config_json).await
 					|> Context("Failed to send configuration to Wind"))?;
 			},
 

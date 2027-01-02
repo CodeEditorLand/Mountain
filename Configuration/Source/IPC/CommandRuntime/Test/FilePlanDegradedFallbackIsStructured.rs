@@ -52,7 +52,7 @@ fn Fn() {
 		assert_eq!(Coverage.missing_capabilities, vec![StatCapability]);
 
 		let Outcome = Dispatch::TryWithPlan::Fn::<Slice::File>(
-			Store::Foundation::Vocabulary::IPC::File_Stat,
+			Store::Foundation::Vocabulary::IPC::File::Stat::Const,
 			&[json!("/nonexistent/plan-degraded")],
 			&Plan,
 		)
@@ -73,7 +73,7 @@ fn Fn() {
 
 		assert_eq!(
 			Dispatch::TryWithPlan::Fn::<Slice::File>(
-				Store::Foundation::Vocabulary::IPC::File_Exists,
+				Store::Foundation::Vocabulary::IPC::File::Exists::Const,
 				&[json!(TempPath)],
 				&Plan,
 			)

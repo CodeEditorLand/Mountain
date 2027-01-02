@@ -7,29 +7,29 @@ pub(super) static Const: Lazy<BBTreeMap<&'static str, Route>> =
 			// ---- File System ---- (Cocoon FileSystemService uses these
 			// paths)
 			("fs.readFile", Route::FSReadFile),
-			(Store::Foundation::Vocabulary::IPC::File_Read, Route::FSReadFile),
+			(Store::Foundation::Vocabulary::IPC::File::Read::Const, Route::FSReadFile),
 			("fs.writeFile", Route::FSWriteFile),
 			(
-				Store::Foundation::Vocabulary::IPC::File_Write,
+				Store::Foundation::Vocabulary::IPC::File::Write::Const,
 				Route::FSWriteFile,
 			),
 			("fs.stat", Route::FSStat),
-			(Store::Foundation::Vocabulary::IPC::File_Stat, Route::FSStat),
+			(Store::Foundation::Vocabulary::IPC::File::Stat::Const, Route::FSStat),
 			("fs.listDir", Route::FSReaddir),
 			("fs.readdir", Route::FSReaddir),
 			(
-				Store::Foundation::Vocabulary::IPC::File_Readdir,
+				Store::Foundation::Vocabulary::IPC::File::Readdir::Const,
 				Route::FSReaddir,
 			),
 			("fs.createDir", Route::FSCreateDir),
 			(
-				Store::Foundation::Vocabulary::IPC::File_Mkdir,
+				Store::Foundation::Vocabulary::IPC::File::Mkdir::Const,
 				Route::FSCreateDir,
 			),
 			("fs.delete", Route::FSDelete),
-			(Store::Foundation::Vocabulary::IPC::File_Delete, Route::FSDelete),
+			(Store::Foundation::Vocabulary::IPC::File::Delete::Const, Route::FSDelete),
 			("fs.rename", Route::FSRename),
-			(Store::Foundation::Vocabulary::IPC::File_Move, Route::FSRename),
+			(Store::Foundation::Vocabulary::IPC::File::Move::Const, Route::FSRename),
 			// ---- Commands ----
 			("commands.execute", Route::CommandsExecute),
 			("executeCommand", Route::ExecuteCommand),

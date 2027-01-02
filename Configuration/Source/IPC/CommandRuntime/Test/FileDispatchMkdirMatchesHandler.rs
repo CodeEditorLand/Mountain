@@ -7,7 +7,7 @@ fn Fn() {
 
 		use super::{super::Dispatch, Support};
 
-		let Wire = Store::Foundation::Vocabulary::IPC::File_Mkdir;
+		let Wire = Store::Foundation::Vocabulary::IPC::File::Mkdir::Const;
 
 		let Dir = Support::Fn("mkdir");
 

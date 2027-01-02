@@ -24,7 +24,7 @@ fn Fn() {
 		let Direct = FileReaddirNative(Arguments.clone()).await;
 
 		let Fast = Dispatch::Try::Fn::<Slice::File>(
-			Store::Foundation::Vocabulary::IPC::File_Readdir,
+			Store::Foundation::Vocabulary::IPC::File::Readdir::Const,
 			&Arguments,
 		)
 		.await;
@@ -46,7 +46,7 @@ fn Fn() {
 		// Missing directory path error parity.
 		assert_eq!(
 			Dispatch::Try::Fn::<Slice::File>(
-				Store::Foundation::Vocabulary::IPC::File_Readdir,
+				Store::Foundation::Vocabulary::IPC::File::Readdir::Const,
 				&[]
 			)
 			.await,
@@ -61,7 +61,7 @@ fn Fn() {
 		let DirectMissing = FileReaddirNative(MissingArgs.clone()).await;
 
 		let FastMissing = Dispatch::Try::Fn::<Slice::File>(
-			Store::Foundation::Vocabulary::IPC::File_Readdir,
+			Store::Foundation::Vocabulary::IPC::File::Readdir::Const,
 			&MissingArgs,
 		)
 		.await;

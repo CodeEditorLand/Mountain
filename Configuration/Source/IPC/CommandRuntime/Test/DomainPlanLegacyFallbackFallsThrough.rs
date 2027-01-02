@@ -17,49 +17,49 @@ fn Fn() {
 		// gate returns `None` before decoding.
 		let Arguments = |WireName: &str| -> Vec<Value> {
 			match WireName {
-				Wire::Environment_Get => vec![json!("PATH")],
+				Wire::IPC::Environment::Get::Const => vec![json!("PATH")],
 
-				Wire::Configuration_Update
-				| Wire::Configuration_Update_Value
-				| Wire::Storage_Set => vec![json!("key"), json!(1)],
+				Wire::IPC::Configuration::Update::Const
+				| Wire::IPC::Configuration::Update_Value::Const
+				| Wire::IPC::Storage::Set::Const => vec![json!("key"), json!(1)],
 
-				Wire::Storage_Get
-				| Wire::Storage_Delete
-				| Wire::Configuration_Get
-				| Wire::Configuration_Get_Value
-				| Wire::Configuration_Lookup
-				| Wire::Configuration_Inspect
-				| Wire::Storage_Get_Items
-				| Wire::Storage_Update_Items
-				| Wire::Storage_Is_Used
-				| Wire::Search_Cancel => vec![json!("key")],
+				Wire::IPC::Storage::Get::Const
+				| Wire::IPC::Storage::Delete::Const
+				| Wire::IPC::Configuration::Get::Const
+				| Wire::IPC::Configuration::Get_Value::Const
+				| Wire::IPC::Configuration::Lookup::Const
+				| Wire::IPC::Configuration::Inspect::Const
+				| Wire::IPC::Storage::Get_Items::Const
+				| Wire::IPC::Storage::Update_Items::Const
+				| Wire::IPC::Storage::Is_Used::Const
+				| Wire::IPC::Search::Cancel::Const => vec![json!("key")],
 
-				Wire::Search_Find_Files
-				| Wire::Search_File_Search
-				| Wire::Search_Search_File => vec![json!("**/*")],
+				Wire::IPC::Search::Find_Files::Const
+				| Wire::IPC::Search::File_Search::Const
+				| Wire::IPC::Search::Search_File::Const => vec![json!("**/*")],
 
-				Wire::Search_Find_In_Files
-				| Wire::Search_Text_Search
-				| Wire::Search_Search_Text => vec![json!("needle")],
+				Wire::IPC::Search::Find_In_Files::Const
+				| Wire::IPC::Search::Text_Search::Const
+				| Wire::IPC::Search::Search_Text::Const => vec![json!("needle")],
 
-				Wire::Workspaces_Add_Folder
-				| Wire::Workspaces_Add_Work_Space_Folders => {
+				Wire::IPC::Workspaces::Add_Folder::Const
+				| Wire::IPC::Workspaces::Add_Work_Space_Folders::Const => {
 					vec![json!("file:///tmp/land-folder"), json!("land")]
 				},
 
-				Wire::Workspaces_Remove_Folder
-				| Wire::Workspaces_Remove_Work_Space_Folders => {
+				Wire::IPC::Workspaces::Remove_Folder::Const
+				| Wire::IPC::Workspaces::Remove_Work_Space_Folders::Const => {
 					vec![json!("file:///tmp/land-folder")]
 				},
 
-				Wire::Terminal_Send_Text
-				| Wire::Local_PTY_Input
-				| Wire::Local_PTY_Process_Binary
-				| Wire::Local_PTY_Write => vec![json!(1), json!("text")],
+				Wire::IPC::Terminal::Send_Text::Const
+				| Wire::IPC::Local_PTY::Input::Const
+				| Wire::IPC::Local_PTY::Process_Binary::Const
+				| Wire::IPC::Local_PTY::Write::Const => vec![json!(1), json!("text")],
 
-				Wire::Terminal_Dispose
-				| Wire::Local_PTY_Dispose
-				| Wire::Local_PTY_Shutdown => vec![json!(1)],
+				Wire::IPC::Terminal::Dispose::Const
+				| Wire::IPC::Local_PTY::Dispose::Const
+				| Wire::IPC::Local_PTY::Shutdown::Const => vec![json!(1)],
 
 				_ => Vec::new(),
 			}
@@ -193,7 +193,7 @@ fn Fn() {
 
 		assert_eq!(
 			Dispatch::TryWithPlan::Fn::<Slice::Domain>(
-				Wire::Storage_Close,
+				Wire::IPC::Storage::Close::Const,
 				&[],
 				&Plan::assemble(
 					&CommandPlan::Requirements::Fn::<Slice::Domain>(),
@@ -206,7 +206,7 @@ fn Fn() {
 
 		assert_eq!(
 			Dispatch::TryWithPlan::Fn::<Slice::Domain>(
-				Wire::Storage_Close,
+				Wire::IPC::Storage::Close::Const,
 				&[],
 				FullPlan
 			)
@@ -216,7 +216,7 @@ fn Fn() {
 
 		// The default entry point still uses the assembled current plan.
 		assert_eq!(
-			Dispatch::Try::Fn::<Slice::Domain>(Wire::Storage_Close, &[]).await,
+			Dispatch::Try::Fn::<Slice::Domain>(Wire::IPC::Storage::Close::Const, &[]).await,
 			Some(Ok(Value::Null))
 		);
 	});

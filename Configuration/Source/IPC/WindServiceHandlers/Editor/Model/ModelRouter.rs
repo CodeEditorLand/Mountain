@@ -34,70 +34,70 @@ pub(crate) async fn route(
 		Match: command,
 
 		Rows: {
-			Store::Foundation::Vocabulary::IPC::Text_File_Read => {
+			Store::Foundation::Vocabulary::IPC::Text_File::Read::Const => {
 				dev_log!("textfile", "{}", command);
 
 				Some(TextfileRead(RunTime.clone(), Arguments).await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Text_File_Write => {
+			Store::Foundation::Vocabulary::IPC::Text_File::Write::Const => {
 				dev_log!("textfile", "{}", command);
 
 				Some(TextfileWrite(RunTime.clone(), Arguments).await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Text_File_Save => Some(TextfileSave(RunTime.clone(), Arguments).await),
+			Store::Foundation::Vocabulary::IPC::Text_File::Save::Const => Some(TextfileSave(RunTime.clone(), Arguments).await),
 
-			Store::Foundation::Vocabulary::IPC::Model_Open => {
-				dev_log!("model", "{}", Store::Foundation::Vocabulary::IPC::Model_Open);
+			Store::Foundation::Vocabulary::IPC::Model::Open::Const => {
+				dev_log!("model", "{}", Store::Foundation::Vocabulary::IPC::Model::Open::Const);
 
 				Some(ModelOpen(RunTime.clone(), Arguments).await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Model_Revert => {
-				dev_log!("model", "{}", Store::Foundation::Vocabulary::IPC::Model_Revert);
+			Store::Foundation::Vocabulary::IPC::Model::Revert::Const => {
+				dev_log!("model", "{}", Store::Foundation::Vocabulary::IPC::Model::Revert::Const);
 
 				Some(ModelRevert(RunTime.clone(), Arguments).await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Model_Set_Encoding => {
+			Store::Foundation::Vocabulary::IPC::Model::Set_Encoding::Const => {
 				dev_log!(
 					"model",
 
 					"{}",
 
-					Store::Foundation::Vocabulary::IPC::Model_Set_Encoding
+					Store::Foundation::Vocabulary::IPC::Model::Set_Encoding::Const
 				);
 
 				Some(ModelSetEncoding(RunTime.clone(), Arguments).await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Model_Set_Readonly => {
+			Store::Foundation::Vocabulary::IPC::Model::Set_Readonly::Const => {
 				dev_log!(
 					"model",
 
 					"{}",
 
-					Store::Foundation::Vocabulary::IPC::Model_Set_Readonly
+					Store::Foundation::Vocabulary::IPC::Model::Set_Readonly::Const
 				);
 
 				Some(ModelSetReadonly(RunTime.clone(), Arguments).await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Model_Close => {
-				dev_log!("model", "{}", Store::Foundation::Vocabulary::IPC::Model_Close);
+			Store::Foundation::Vocabulary::IPC::Model::Close::Const => {
+				dev_log!("model", "{}", Store::Foundation::Vocabulary::IPC::Model::Close::Const);
 
 				Some(ModelClose(RunTime.clone(), Arguments).await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Model_Get => {
-				dev_log!("model", "{}", Store::Foundation::Vocabulary::IPC::Model_Get);
+			Store::Foundation::Vocabulary::IPC::Model::Get::Const => {
+				dev_log!("model", "{}", Store::Foundation::Vocabulary::IPC::Model::Get::Const);
 
 				Some(ModelGet(RunTime.clone(), Arguments).await)
 			},
 
-			Store::Foundation::Vocabulary::IPC::Model_Get_All => {
-				dev_log!("model", "{}", Store::Foundation::Vocabulary::IPC::Model_Get_All);
+			Store::Foundation::Vocabulary::IPC::Model::Get_All::Const => {
+				dev_log!("model", "{}", Store::Foundation::Vocabulary::IPC::Model::Get_All::Const);
 
 				Some(ModelGetAll(RunTime.clone()).await)
 			},
@@ -106,7 +106,7 @@ pub(crate) async fn route(
 			// decision (URI extraction, event and payload) is owned by the
 			// `VSCodeAPI/workspace/openTextDocument` tile; this arm only
 			// performs the emit.
-			Store::Foundation::Vocabulary::IPC::Text_Open | Store::Foundation::Vocabulary::IPC::Workspace_Open_Text_Document => {
+			Store::Foundation::Vocabulary::IPC::Text::Open::Const | Store::Foundation::Vocabulary::IPC::Workspace::Open_Text_Document::Const => {
 				let Args_JSON =
 					serde_json::to_string(&Arguments).unwrap_or_else(|_| "[]".to_string());
 
@@ -131,8 +131,8 @@ pub(crate) async fn route(
 				Some(Store::Foundation::Discard::Ack::Fn(Store::Foundation::Discard::Reason::DiscardReasonRow::New("OpenTextDocument:Relayed")))
 			},
 
-			Store::Foundation::Vocabulary::IPC::Model_Update_Content => {
-				dev_log!("model", "{}", Store::Foundation::Vocabulary::IPC::Model_Update_Content);
+			Store::Foundation::Vocabulary::IPC::Model::Update_Content::Const => {
+				dev_log!("model", "{}", Store::Foundation::Vocabulary::IPC::Model::Update_Content::Const);
 
 				Some(ModelUpdateContent(RunTime.clone(), Arguments).await)
 			},

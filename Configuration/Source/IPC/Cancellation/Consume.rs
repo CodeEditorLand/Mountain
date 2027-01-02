@@ -88,7 +88,7 @@ pub async fn Fn(
 					let _ = crate::IPC::WindServiceHandlers::Editor::Search::SearchRouter::route(
 						RunTime,
 
-						Store::Foundation::Vocabulary::IPC::Search_Cancel,
+						Store::Foundation::Vocabulary::IPC::Search::Cancel::Const,
 
 						vec![serde_json::json!(SearchID)],
 					)

@@ -94,51 +94,51 @@ pub fn Fn() -> Suite {
 				let Wire = Descriptor.wire;
 
 				match Wire {
-					Store::Foundation::Vocabulary::IPC::File_Clone_File => {
+					Store::Foundation::Vocabulary::IPC::File::Clone_File::Const => {
 						Checks.extend(CloneFile::Cases(&Dir, Wire).await);
 					},
 
-					Store::Foundation::Vocabulary::IPC::File_Copy => {
+					Store::Foundation::Vocabulary::IPC::File::Copy::Const => {
 						Checks.extend(Copy::Cases(&Dir, Wire).await);
 					},
 
-					Store::Foundation::Vocabulary::IPC::File_Delete => {
+					Store::Foundation::Vocabulary::IPC::File::Delete::Const => {
 						Checks.extend(Delete::Cases(&Dir, Wire).await);
 					},
 
-					Store::Foundation::Vocabulary::IPC::File_Exists => {
+					Store::Foundation::Vocabulary::IPC::File::Exists::Const => {
 						Checks.extend(Exists::Cases(&Dir, Wire).await);
 					},
 
-					Store::Foundation::Vocabulary::IPC::File_Mkdir => {
+					Store::Foundation::Vocabulary::IPC::File::Mkdir::Const => {
 						Checks.extend(Mkdir::Cases(&Dir, Wire).await);
 					},
 
-					Store::Foundation::Vocabulary::IPC::File_Move => {
+					Store::Foundation::Vocabulary::IPC::File::Move::Const => {
 						Checks.extend(Move::Cases(&Dir, Wire).await);
 					},
 
-					Store::Foundation::Vocabulary::IPC::File_Read_File => {
+					Store::Foundation::Vocabulary::IPC::File::Read_File::Const => {
 						Checks.extend(ReadFile::Cases(&Dir, Wire).await);
 					},
 
-					Store::Foundation::Vocabulary::IPC::File_Readdir => {
+					Store::Foundation::Vocabulary::IPC::File::Readdir::Const => {
 						Checks.extend(Readdir::Cases(&Dir, Wire).await);
 					},
 
-					Store::Foundation::Vocabulary::IPC::File_Realpath => {
+					Store::Foundation::Vocabulary::IPC::File::Realpath::Const => {
 						Checks.extend(Realpath::Cases(&Dir, Wire).await);
 					},
 
-					Store::Foundation::Vocabulary::IPC::File_Rename => {
+					Store::Foundation::Vocabulary::IPC::File::Rename::Const => {
 						Checks.extend(Rename::Cases(&Dir, Wire).await);
 					},
 
-					Store::Foundation::Vocabulary::IPC::File_Stat => {
+					Store::Foundation::Vocabulary::IPC::File::Stat::Const => {
 						Checks.extend(Stat::Cases(&Dir, Wire).await);
 					},
 
-					Store::Foundation::Vocabulary::IPC::File_Write_File => {
+					Store::Foundation::Vocabulary::IPC::File::Write_File::Const => {
 						Checks.extend(WriteFile::Cases(&Dir, Wire).await);
 					},
 

@@ -13,8 +13,8 @@ fn Fn() {
 		let Dir = Support::Fn("rename");
 
 		for (Index, Wire) in [
-			Store::Foundation::Vocabulary::IPC::File_Rename,
-			Store::Foundation::Vocabulary::IPC::File_Move,
+			Store::Foundation::Vocabulary::IPC::File::Rename::Const,
+			Store::Foundation::Vocabulary::IPC::File::Move::Const,
 		]
 		.into_iter()
 		.enumerate()

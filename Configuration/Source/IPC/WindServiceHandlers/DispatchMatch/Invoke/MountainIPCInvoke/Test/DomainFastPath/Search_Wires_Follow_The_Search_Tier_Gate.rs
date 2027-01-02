@@ -1,7 +1,7 @@
 #[test]
 pub fn Fn() {
 	for SearchWire in
-		[Wire::Search_Clear_Cache, Wire::Search_On_Did_Change_Result]
+		[Wire::IPC::Search::Clear_Cache::Const, Wire::IPC::Search::On_Did_Change_Result::Const]
 	{
 		assert!(Applies::Fn(SearchWire, Native::Const));
 

@@ -44,25 +44,25 @@ pub(crate) async fn route(
 		Channel: "git",
 
 		Rows: {
-			Store::Foundation::Vocabulary::IPC::Git_Exec => Some(HandleExec(Arguments).await),
+			Store::Foundation::Vocabulary::IPC::Git::Exec::Const => Some(HandleExec(Arguments).await),
 
-			Store::Foundation::Vocabulary::IPC::Git_Clone => Some(HandleClone(Arguments).await),
+			Store::Foundation::Vocabulary::IPC::Git::Clone::Const => Some(HandleClone(Arguments).await),
 
-			Store::Foundation::Vocabulary::IPC::Git_Pull => Some(HandlePull(Arguments).await),
+			Store::Foundation::Vocabulary::IPC::Git::Pull::Const => Some(HandlePull(Arguments).await),
 
-			Store::Foundation::Vocabulary::IPC::Git_Push => Some(HandlePush(Arguments).await),
+			Store::Foundation::Vocabulary::IPC::Git::Push::Const => Some(HandlePush(Arguments).await),
 
-			Store::Foundation::Vocabulary::IPC::Git_Checkout => Some(HandleCheckout(Arguments).await),
+			Store::Foundation::Vocabulary::IPC::Git::Checkout::Const => Some(HandleCheckout(Arguments).await),
 
-			Store::Foundation::Vocabulary::IPC::Git_Rev_Parse => Some(HandleRevParse(Arguments).await),
+			Store::Foundation::Vocabulary::IPC::Git::Rev_Parse::Const => Some(HandleRevParse(Arguments).await),
 
-			Store::Foundation::Vocabulary::IPC::Git_Fetch => Some(HandleFetch(Arguments).await),
+			Store::Foundation::Vocabulary::IPC::Git::Fetch::Const => Some(HandleFetch(Arguments).await),
 
-			Store::Foundation::Vocabulary::IPC::Git_Rev_List_Count => Some(HandleRevListCount(Arguments).await),
+			Store::Foundation::Vocabulary::IPC::Git::Rev_List_Count::Const => Some(HandleRevListCount(Arguments).await),
 
-			Store::Foundation::Vocabulary::IPC::Git_Cancel => Some(HandleCancel(Arguments).await),
+			Store::Foundation::Vocabulary::IPC::Git::Cancel::Const => Some(HandleCancel(Arguments).await),
 
-			Store::Foundation::Vocabulary::IPC::Git_Is_Available => Some(HandleIsAvailable(Arguments).await),
+			Store::Foundation::Vocabulary::IPC::Git::Is_Available::Const => Some(HandleIsAvailable(Arguments).await),
 		},
 
 		Fallback: None,

@@ -1,14 +1,14 @@
 #[test]
 pub fn Fn() {
 	assert_eq!(
-		FamilyTierOf::Fn(Wire::Decorations_Get),
+		FamilyTierOf::Fn(Wire::IPC::Decorations::Get::Const),
 		None,
 		"decorations:get queries a Cocoon provider on a cache miss"
 	);
 
 	for Mask in 0..128u8 {
 		assert!(!Applies::Fn(
-			Wire::Decorations_Get,
+			Wire::IPC::Decorations::Get::Const,
 			TierForMask::Fn(Mask)
 		));
 	}

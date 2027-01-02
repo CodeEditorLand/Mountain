@@ -1,16 +1,16 @@
 #[test]
 pub fn Fn() {
 	for GitWire in [
-		Wire::Git_Cancel,
-		Wire::Git_Checkout,
-		Wire::Git_Clone,
-		Wire::Git_Exec,
-		Wire::Git_Fetch,
-		Wire::Git_Is_Available,
-		Wire::Git_Pull,
-		Wire::Git_Push,
-		Wire::Git_Rev_List_Count,
-		Wire::Git_Rev_Parse,
+		Wire::IPC::Git::Cancel::Const,
+		Wire::IPC::Git::Checkout::Const,
+		Wire::IPC::Git::Clone::Const,
+		Wire::IPC::Git::Exec::Const,
+		Wire::IPC::Git::Fetch::Const,
+		Wire::IPC::Git::Is_Available::Const,
+		Wire::IPC::Git::Pull::Const,
+		Wire::IPC::Git::Push::Const,
+		Wire::IPC::Git::Rev_List_Count::Const,
+		Wire::IPC::Git::Rev_Parse::Const,
 	] {
 		assert!(
 			Applies::Fn(GitWire, Native::Const),
