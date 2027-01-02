@@ -1,4 +1,4 @@
-//! # LibraryMountain::IPC::ReactorConformance: behavioural conformance suites and earned certificates
+//! # LibraryMountain::IPC::ReactorConformance: behavioural conformance suites and semantic oracles
 //!
 //! ## Contract
 //!
@@ -73,25 +73,8 @@
 //!   never selects `DiscardAck` or `Unavailable` under `Compatible`; and every
 //!   endpoint in `Catalog::summary().gaps` resolves to a structured gap.
 //! - Structural checks prove routing and coverage invariants, not behavioural
-//!   equivalence: they can block `Exact` for an endpoint but never grant it.
-//!   `Report::fidelity_for` therefore returns `Exact` only for endpoints that
-//!   also pass at least one behavioural suite: every oracle-backed descriptor
-//!   wire and every state-reactor endpoint whose suite passed, and `Unverified`
-//!   for generated endpoints covered only by the routing suite or for state
-//!   families whose feature is not compiled.
-//! - `Report::Fn()` builds a fresh report from the filesystem, routing, state,
-//!   providers and rpc suites; `Report::Current()` caches that report once per
-//!   process; `Report::Certificates::Fn()` and `Report::ExactEndpoints::Fn()`
-//!   expose the aggregated certificates and the endpoints that earned `Exact`.
-//! - `Report::Export::Rows()` builds deterministic, sorted typed
-//!   `Store::Derived::Kind::ReactorConformanceCertificate` rows of
-//!   `Report::Current().certificates()`, the report-level summary row and the
-//!   exact endpoints. `Write(Path)` publishes those rows to a chosen redb store
-//!   path; `Write_Requested()` publishes them to the build-local
-//!   `Target/Knowledge.redb` only when `LAND_CONFORMANCE_WRITE=1`. The export
-//!   test publishes to a temporary store, asserts determinism, ordering and
-//!   that only actual certificates are present, and compares the stored rows
-//!   with the current report in the full `ReactorBackend` configuration.
+//!   equivalence. Every suite is a conformance check over real product
+//!   behaviour; no report or certificate export layer lives in this module.
 //! - Every filesystem case uses a fresh unique temporary directory created
 //!   outside the current working directory and removed when the suite's
 //!   `TempDir` guard drops. The shared multi-thread Tokio runtime is
@@ -136,19 +119,12 @@
 //!   runtime-free (`Detached`) rows are dispatched for real. Row counts and
 //!   wire lists are derived from `CommandDescriptor::All::File::Fn()` and are
 //!   never pinned.
-//! - `Report::Current()` is a per-process snapshot of the first run. The
-//!   exported manifest persists that snapshot's evidence for the compiled
-//!   feature set; it is not an independent oracle and does not upgrade any
-//!   certificate. A manifest refreshed in one feature configuration does not
-//!   match a report compiled with different features.
 
 pub mod DomainCommands;
 
 pub mod Filesystem;
 
 pub mod Providers;
-
-pub mod Report;
 
 pub mod Routing;
 

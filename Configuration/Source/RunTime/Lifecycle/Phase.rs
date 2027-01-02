@@ -37,23 +37,7 @@ Common::Notice::Define_Closed_Enum!(
 
 impl Phase {
 	/// Stable lowercase label used in logs and records.
-	pub const fn Label(&self) -> &'static str {
-		match self {
-			Self::Quiesce => "quiesce",
-
-			Self::Save_Persistence => "save-persistence",
-
-			Self::Stop_Process_Supervisor => "stop-process-supervisor",
-
-			Self::Release_Session_Scope => "release-session-scope",
-
-			Self::Start => "start",
-
-			Self::Readiness => "readiness",
-
-			Self::Restore => "restore",
-		}
-	}
+	pub const fn Label(&self) -> &'static str { Self::As_Str(*self) }
 
 	/// Canonical position in `Phase::ALL`.
 	pub const fn Index(&self) -> usize {

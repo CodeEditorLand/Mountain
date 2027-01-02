@@ -40,19 +40,7 @@ Common::Notice::Define_Closed_Enum!(
 
 impl Flow {
 	/// Stable lowercase label used in lifecycle logs and records.
-	pub const fn Label(&self) -> &'static str {
-		match self {
-			Self::Window_Reload => "window-reload",
-
-			Self::Extension_Host_Restart => "extension-host-restart",
-
-			Self::Debug_Service_Reload => "debug-service-reload",
-
-			Self::Update_Restart => "update-restart",
-
-			Self::Workspace_Reload => "workspace-reload",
-		}
-	}
+	pub const fn Label(&self) -> &'static str { Self::As_Str(*self) }
 
 	/// Ordered phases executed by this flow.
 	pub const fn Phases(&self) -> &'static [Phase] {

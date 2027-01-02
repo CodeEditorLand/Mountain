@@ -32,12 +32,20 @@ fn Canonical_Order_Is_Quiesce_Through_Restore() {
 
 	for (Index, Current) in Phase::ALL.iter().enumerate() {
 		assert_eq!(Current.Index(), Index);
+
+		assert_eq!(Phase::From_Str(Current.Label()), Some(*Current));
 	}
+
+	assert_eq!(Phase::From_Str("Quiesce"), None);
+
+	assert_eq!(Phase::From_Str(""), None);
 }
 
 #[test]
 fn Every_Flow_Plan_Is_A_Strict_Subsequence_Of_The_Canonical_Order() {
 	for Flow_Value in Flow::ALL {
+		assert_eq!(Flow::From_Str(Flow_Value.Label()), Some(*Flow_Value));
+
 		let Planned = Flow_Value.Phases();
 
 		assert!(!Planned.is_empty(), "{} has no phases", Flow_Value.Label());
@@ -65,6 +73,10 @@ fn Every_Flow_Plan_Is_A_Strict_Subsequence_Of_The_Canonical_Order() {
 
 		assert!(Planned.contains(&Phase::Start));
 	}
+
+	assert_eq!(Flow::From_Str("Window_Reload"), None);
+
+	assert_eq!(Flow::From_Str(""), None);
 }
 
 #[test]

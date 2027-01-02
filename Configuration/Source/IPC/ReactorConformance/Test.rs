@@ -1,16 +1,11 @@
 //! # LibraryMountain::IPC::ReactorConformance::Test: conformance harness tests
 //!
-//! Leaves: `CertificatesExport`, `FilesystemCertifies`, `ReportAggregates`,
-//! `RoutingIsStructural`, `RuntimeTemps`, `StateCertifies` and
-//! `GapInventoryIsObserved`.
-
-mod CertificatesExport;
+//! Leaves: `FilesystemCertifies`, `GapInventoryIsObserved`,
+//! `RoutingIsStructural`, `RuntimeTemps` and `StateCertifies`.
 
 mod FilesystemCertifies;
 
 mod GapInventoryIsObserved;
-
-mod ReportAggregates;
 
 mod RoutingIsStructural;
 

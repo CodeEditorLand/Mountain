@@ -14,6 +14,9 @@
 //! Schema index: this file declares its children and holds no definition of its
 //! own.
 
+/// Shared Cocoon/Grove sidecar lifecycle client helpers.
+pub mod Sidecar;
+
 /// Cocoon sidecar lifecycle: launch, health, handshake and restart.
 pub mod CocoonManagement;
 

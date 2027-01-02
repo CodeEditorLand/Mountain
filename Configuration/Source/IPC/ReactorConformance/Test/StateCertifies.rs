@@ -2,7 +2,6 @@
 
 use Reactor::{
 	Conformance::{OracleKind, Suite},
-	Routing::Fidelity,
 };
 
 #[test]
@@ -193,68 +192,6 @@ fn Fn() {
 				"state endpoint collides with descriptor wire {}",
 				Descriptor.wire
 			);
-		}
-	}
-
-	// A fresh report certifies exactly the endpoints of certifying behavioural
-	// suites; unsupported state families stay Unverified.
-	let Report = crate::IPC::ReactorConformance::Report::Fn();
-
-	for Suite in &Suites {
-		if Suite.certifies() {
-			for Check in Suite.checks() {
-				assert_eq!(
-					Report.fidelity_for(&Check.endpoint),
-					Fidelity::Exact,
-					"endpoint {} from passing suite {} must be Exact",
-					Check.endpoint,
-					Suite.name
-				);
-			}
-		} else {
-			for Check in Suite.checks() {
-				assert_eq!(
-					Report.fidelity_for(&Check.endpoint),
-					Fidelity::Unverified,
-					"endpoint {} from unsupported suite {} must stay Unverified",
-					Check.endpoint,
-					Suite.name
-				);
-			}
-		}
-	}
-
-	// State certificates are behavioural only and belong to state families.
-	for Certificate in Report.certificates() {
-		if !Families.contains(&Certificate.family.as_str()) {
-			continue;
-		}
-
-		assert_eq!(Certificate.oracle, OracleKind::Behavioural);
-
-		assert_eq!(Certificate.failed, 0);
-
-		assert_eq!(Certificate.gaps, 0);
-
-		if Suites
-			.iter()
-			.find(|Suite| Suite.family == Certificate.family)
-			.expect("state suite for certificate family")
-			.certifies()
-		{
-			assert!(Certificate.is_exact());
-
-			assert_eq!(Certificate.fidelity(), Fidelity::Exact);
-
-			assert_eq!(Certificate.unsupported, 0);
-
-			assert_eq!(Certificate.passed, Certificate.checks);
-		} else {
-			assert!(!Certificate.is_exact());
-
-			assert_eq!(Certificate.fidelity(), Fidelity::Unverified);
-
-			assert_eq!(Certificate.unsupported, Certificate.checks);
 		}
 	}
 }
