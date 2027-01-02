@@ -2,23 +2,7 @@
 
 /// Recursively collects every `getChannel("<name>")` channel name under `Dir`.
 pub fn Fn(Dir: &std::path::Path, Names: &mut BBTreeSet<String>) {
-	let Ok(Entries) = std::fs::read_dir(Dir) else {
-		return;
-	};
-
-	for Entry in Entries.flatten() {
-		let Path = Entry.path();
-
-		if Path.is_dir() {
-			Fn(&Path, Names);
-
-			continue;
-		}
-
-		if Path.extension().and_then(|Ext| Ext.to_str()) != Some("js") {
-			continue;
-		}
-
+	for Path in TestSupport::SourceTree::Walk::Fn(Dir, &["js"], &[]) {
 		let Ok(Text) = std::fs::read_to_string(&Path) else {
 			continue;
 		};

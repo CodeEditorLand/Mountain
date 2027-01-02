@@ -2,7 +2,7 @@
 
 /// Recursively collects every `.rs` file under `Dir`.
 pub fn Fn(Dir: &Path, Out: &mut Vec<PathBuf>) {
-	Out.extend(TestSupport::SourceTree::Walk::Fn(Dir, "rs"));
+	Out.extend(TestSupport::SourceTree::Walk::Fn(Dir, &["rs"], &[]));
 }
 
 use std::path::{Path, PathBuf};
