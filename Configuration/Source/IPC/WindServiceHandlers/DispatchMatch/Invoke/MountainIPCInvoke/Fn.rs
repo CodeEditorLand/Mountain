@@ -42,81 +42,11 @@ pub async fn Fn(
 ) -> Result<Value, String> {
 	// Determine high-frequency status first - used to skip OTLP timing,
 	// dev-logs and span emission for noisy calls.
-	let IsHighFrequencyCommand = matches!(
-		command.as_str(),
-
-		Store::Foundation::Vocabulary::IPC::Logger::Log::Const
-			| Store::Foundation::Vocabulary::IPC::Logger::Info::Const
-			| Store::Foundation::Vocabulary::IPC::Logger::Debug::Const
-			| Store::Foundation::Vocabulary::IPC::Logger::Trace::Const
-			| Store::Foundation::Vocabulary::IPC::Logger::Warn::Const
-			| Store::Foundation::Vocabulary::IPC::Logger::Error::Const
-			| Store::Foundation::Vocabulary::IPC::Logger::Critical::Const
-			| Store::Foundation::Vocabulary::IPC::Logger::Flush::Const
-			| Store::Foundation::Vocabulary::IPC::Logger::Set_Level::Const
-			| Store::Foundation::Vocabulary::IPC::Logger::Get_Level::Const
-			| Store::Foundation::Vocabulary::IPC::Logger::Register_Logger::Const
-			| Store::Foundation::Vocabulary::IPC::Logger::Create_Logger::Const
-			| Store::Foundation::Vocabulary::IPC::Logger::Deregister_Logger::Const
-			| Store::Foundation::Vocabulary::IPC::Logger::Get_Registered_Loggers::Const
-			| Store::Foundation::Vocabulary::IPC::Logger::Set_Visibility::Const
-			| Store::Foundation::Vocabulary::IPC::Log::Register_Logger::Const
-			| Store::Foundation::Vocabulary::IPC::Log::Create_Logger::Const
-			// File system - high-frequency VS Code workbench calls
-			| Store::Foundation::Vocabulary::IPC::File::Stat::Const
-			| Store::Foundation::Vocabulary::IPC::File::Read_File::Const
-			| Store::Foundation::Vocabulary::IPC::File::Readdir::Const
-			| Store::Foundation::Vocabulary::IPC::File::Write_File::Const
-			| Store::Foundation::Vocabulary::IPC::File::Delete::Const
-			| Store::Foundation::Vocabulary::IPC::File::Rename::Const
-			| Store::Foundation::Vocabulary::IPC::File::Realpath::Const
-			| Store::Foundation::Vocabulary::IPC::File::Read::Const
-			| Store::Foundation::Vocabulary::IPC::File::Write::Const
-			// fd-table ops - called per-file during project open cascades
-			| Store::Foundation::Vocabulary::IPC::File::Open::Const
-			| Store::Foundation::Vocabulary::IPC::File::Close::Const
-			// Auto-save intent - fires once/second per dirty file
-			| Store::Foundation::Vocabulary::IPC::Text_File::Save::Const
-			// Storage - polled constantly by VS Code services
-			| Store::Foundation::Vocabulary::IPC::Storage::Get_Items::Const
-			| Store::Foundation::Vocabulary::IPC::Storage::Update_Items::Const
-			| Store::Foundation::Vocabulary::IPC::Storage::Compare_And_Swap::Const
-			| Store::Foundation::Vocabulary::IPC::Storage::Keys::Const
-			// Configuration - scoped-lookup hot path
-			| Store::Foundation::Vocabulary::IPC::Configuration::Lookup::Const
-			| Store::Foundation::Vocabulary::IPC::Configuration::Inspect::Const
-			// Themes - queried on every decoration/token change
-			| Store::Foundation::Vocabulary::IPC::Themes::Get_Color_Theme::Const
-			// Output/Progress - emitted in tight loops
-			| Store::Foundation::Vocabulary::IPC::Output::Append::Const
-			| Store::Foundation::Vocabulary::IPC::Progress::Report::Const
-			// Menubar - updated on every editor/selection change
-			| Store::Foundation::Vocabulary::IPC::Menubar::Update_Menubar::Const
-			// Ack-only event stubs - zero-cost dispatch
-			| Store::Foundation::Vocabulary::IPC::Storage::On_Did_Change_Items::Const
-			| Store::Foundation::Vocabulary::IPC::Storage::Log_Storage::Const
-			// Storage close is a client-side dispose with no Mountain work;
-			// `storage:isUsed` is a real query and must stay on the Echo path.
-			| Store::Foundation::Vocabulary::IPC::Storage::Close::Const
-			| Store::Foundation::Vocabulary::IPC::Configuration::On_Did_Change::Const
-			| Store::Foundation::Vocabulary::IPC::Workspaces::On_Did_Change_Workspace_Folders::Const
-			| Store::Foundation::Vocabulary::IPC::Workspaces::On_Did_Change_Workspace_Name::Const
-			// Command registry stubs
-			| Store::Foundation::Vocabulary::IPC::Commands::Register_Command::Const
-			| Store::Foundation::Vocabulary::IPC::Commands::Unregister_Command::Const
-			| Store::Foundation::Vocabulary::IPC::Commands::On_Did_Register_Command::Const
-			| Store::Foundation::Vocabulary::IPC::Commands::On_Did_Execute_Command::Const
-			// Editor model + view events - per-keystroke/scroll frequency
-			| "sky:model:contentChanged"
-			| "sky:editor:selectionChanged"
-			| "sky:editor:activeChanged"
-			| "sky:editor:visibleChanged"
-			| "sky:editor:tabsChanged"
-			| "sky:editor:visibleRangesChanged"
-			| "sky:editor:optionsChanged"
-			| "sky:editor:diffInformationChanged"
-			| "sky:editor:viewColumnChanged"
-	);
+	// High-frequency status comes from the canonical Descriptor rows: the
+	// `HighFrequency` Channel rows plus the runtime-only `HighFrequencyWire`
+	// metadata rows (`storage:compareAndSwap` and the literal `sky:*` wires).
+	let IsHighFrequencyCommand =
+		Common::IPC::Descriptor::Table::Is_High_Frequency_Wire(command.as_str());
 
 	let OTLPStart = if IsHighFrequencyCommand {
 		0

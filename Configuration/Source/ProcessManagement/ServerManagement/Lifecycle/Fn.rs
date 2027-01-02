@@ -74,13 +74,13 @@ pub(crate) async fn Fn(
 	Command.KillGrace = Duration::from_millis(500);
 
 	let Specification =
-		Hosted::Platform::Process::Supervisor::ChildSpecification::New(
+		Hosted::Platform::Process::Supervisor::Child_Specification::ChildSpecification::New(
 			"server", Command,
 		)
 		.With_Shutdown_Order(30)
 		.With_Lease_Grace(Duration::from_millis(500))
 		.With_Readiness(
-			Hosted::Platform::Process::Supervisor::Readiness_Probe::HTTP {
+			Hosted::Platform::Process::Supervisor::Readiness_Probe::Readiness_Probe::HTTP {
 				URL: ServerURL.clone(),
 
 				Interval: Duration::from_millis(
@@ -93,7 +93,7 @@ pub(crate) async fn Fn(
 			},
 		)
 		.With_Event_Sink(Arc::new(|Event| {
-			use Hosted::Platform::Process::Supervisor::Supervisor_Event;
+			use Hosted::Platform::Process::Supervisor::Supervisor_Event::Supervisor_Event;
 
 			match Event {
 				Supervisor_Event::Log(Record) => {

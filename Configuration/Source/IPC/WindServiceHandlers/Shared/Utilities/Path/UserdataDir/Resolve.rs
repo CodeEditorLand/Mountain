@@ -5,7 +5,7 @@
 //! - `Fn(ApplicationHandle) -> Result<PathBuf, String>`: returns the profile
 //!   root for this launch. Precedence: the cached `UserdataDir::Base` slot
 //!   (installed by `Binary::Main::AppLifecycle::Dirs::Resolve`), then the CLI
-//!   `--user-data-dir` override (`CLI::LaunchOverrides::Get().UserDataDir`),
+//!   `--user-data-dir` override (`CLI::LaunchOverrides::Get().ProfileDirs.UserDataDir`),
 //!   then a non-empty `USER_DATA_PATH` environment value, then Tauri's
 //!   `app_data_dir()`.
 //! - `MUST` treat an empty or whitespace-only `USER_DATA_PATH` as unset so an
@@ -28,8 +28,10 @@ pub fn Fn(
 		return Ok(std::path::PathBuf::from(Directory));
 	}
 
-	if let Some(Directory) =
-		crate::CLI::LaunchOverrides::Get().UserDataDir.as_ref()
+	if let Some(Directory) = crate::CLI::LaunchOverrides::Get()
+		.ProfileDirs
+		.UserDataDir
+		.as_ref()
 	{
 		return Ok(Directory.clone());
 	}

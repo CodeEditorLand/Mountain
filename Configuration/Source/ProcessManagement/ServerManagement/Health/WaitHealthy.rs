@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(URL, Timeout) -> Result<(), String>`: polls `URL` through the shared
-//!   `Hosted::Platform::Process::Supervisor::Probe_HTTP` exchange (one HTTP GET
+//!   `Hosted::Platform::Process::Supervisor::Readiness_Probe::Probe_HTTP` exchange (one HTTP GET
 //!   bounded by a 1 s request timeout) every
 //!   `HealthIntervalMilliseconds::Const` until a 2xx/3xx response or the
 //!   timeout.
@@ -30,7 +30,7 @@ pub async fn Fn(URL: &str, Timeout: Duration) -> Result<(), String> {
 	let mut LastError = String::from("no response");
 
 	while Clock.Uptime() < Deadline {
-		match Hosted::Platform::Process::Supervisor::Probe_HTTP(
+		match Hosted::Platform::Process::Supervisor::Readiness_Probe::Probe_HTTP(
 			URL,
 			Duration::from_millis(1000),
 		)

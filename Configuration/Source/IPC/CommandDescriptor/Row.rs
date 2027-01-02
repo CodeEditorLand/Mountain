@@ -2,7 +2,8 @@
 //!
 //! ## Contract
 //!
-//! - `CommandDescriptorRow` carries only the irreducible per-command policy:
+//! - `CommandDescriptorRow` (projected from `Common::IPC::Descriptor`
+//!   `CommandSpec` rows by `FileRows`/`DomainRows`) carries only the irreducible per-command policy:
 //!   the `Common::IPC::Channel::Enum` variant that owns the wire string and
 //!   scheduler lane, the declared argument specs, the human-readable result
 //!   layout, the existing handler or router target, the stable capability id,
@@ -20,7 +21,7 @@
 //!   cannot be built in const code without allocation; `Expand::Valid`
 //!   const-evaluates its naming policy against the channel wire.
 
-/// One authored command source row.
+/// One projected command source row.
 #[derive(Clone, Copy, Debug)]
 pub struct CommandDescriptorRow {
 	/// Common channel variant for the command; owns the wire and lane.

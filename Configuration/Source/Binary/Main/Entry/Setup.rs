@@ -5,10 +5,13 @@
 //! - `Fn(App, LocalhostURL, ServerPort, Route, scheduler, app_state) ->
 //!   Result<(), Box<dyn Error>>`: initializes the service registry and
 //!   registers the `land://` services, manages the R5 `ChannelServer` state
-//!   when routed, starts the DNS server (only with the `MistDNS` feature and
-//!   `MistDNS=Enabled`) and the Mist WebSocket transport (only with the
-//!   `MistWebSocket` feature and `TierWebSocket=Mist`), then calls
-//!   `AppLifecycleSetup`.
+//!   when routed, starts the DNS server on the generated
+//!   `Common::Generated::Endpoint::MistDNS_DefaultPort` (`5380`, ephemeral
+//!   fallback; only with the `MistDNS` feature and `MistDNS=Enabled`) and the
+//!   Mist WebSocket transport reusing
+//!   `Common::Generated::Endpoint::MountainDebugREPL_DefaultAddress` (`5051`;
+//!   only with the `MistWebSocket` feature and `TierWebSocket=Mist`), then
+//!   calls `AppLifecycleSetup`.
 //! - Refuses a setup failure by logging it and returning `Ok(())` (mechanism:
 //!   `match` on `AppLifecycleSetup`).
 //!
@@ -174,7 +177,8 @@ pub fn Fn(
 			// process-wide for anything that races the task.
 			dev_log!(
 				"lifecycle",
-				"[Lifecycle] [Setup] Starting DNS server in background (preferred port 5380)..."
+				"[Lifecycle] [Setup] Starting DNS server in background (preferred port {})...",
+				Common::Generated::Endpoint::MistDNS_DefaultPort
 			);
 
 			let DNSAppHandle = app.handle().clone();
@@ -182,11 +186,14 @@ pub fn Fn(
 			Hosted::Execution::Spawn::Tauri_Blocking(
 				Hosted::Execution::Lane::ExecutionLane::Background,
 				move || {
-					let BoundPort = Mist::Function::Start::Fn(5380)
+					let BoundPort = Mist::Function::Start::Fn(
+						Common::Generated::Endpoint::MistDNS_DefaultPort,
+					)
 						.unwrap_or_else(|e| {
 							dev_log!(
 								"lifecycle",
-								"warn: [Lifecycle] [Setup] Failed to start DNS server on port 5380: {}",
+								"warn: [Lifecycle] [Setup] Failed to start DNS server on port {}: {}",
+								Common::Generated::Endpoint::MistDNS_DefaultPort,
 								e
 							);
 
@@ -241,7 +248,9 @@ pub fn Fn(
 	// [Mist WebSocket] Optional Sky↔Mountain direct transport
 	// ---------------------------------------------------------
 	// `TierWebSocket=Mist` activates a localhost JSON-RPC
-	// WebSocket on port 5051 that Sky's TauriMainProcessService
+	// WebSocket on port 5051 (intentionally reusing the
+	// `MountainDebugREPL` endpoint row's generated address) that Sky's
+	// TauriMainProcessService
 	// can use for high-frequency IPC (`storage:updateItem`,
 	// decoration updates, model changes) instead of the
 	// Tauri-invoke + Mountain-gRPC double hop. `Disabled` (the

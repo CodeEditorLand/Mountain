@@ -159,13 +159,13 @@ pub(super) async fn Fn(
 	Command.KillGrace = std::time::Duration::from_millis(500);
 
 	let Specification =
-		Hosted::Platform::Process::Supervisor::ChildSpecification::New(
+		Hosted::Platform::Process::Supervisor::Child_Specification::ChildSpecification::New(
 			"air", Command,
 		)
 		.With_Shutdown_Order(10)
 		.With_Lease_Grace(std::time::Duration::from_millis(500))
 		.With_Event_Sink(Arc::new(|Event| {
-			use Hosted::Platform::Process::Supervisor::Supervisor_Event;
+			use Hosted::Platform::Process::Supervisor::Supervisor_Event::Supervisor_Event;
 
 			match Event {
 				Supervisor_Event::Spawned { PID, Lease_Attached, .. } => {

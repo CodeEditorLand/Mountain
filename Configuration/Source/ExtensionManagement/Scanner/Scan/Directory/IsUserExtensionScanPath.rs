@@ -18,6 +18,7 @@ pub(crate) fn Fn(DirectoryPath: &std::path::Path) -> bool {
 	// `${Lodge}` explicit override takes priority; the CLI `--extensions-dir`
 	// flag maps onto the same user-scope root and wins over the environment.
 	let LodgeOverride = crate::CLI::LaunchOverrides::Get()
+		.ProfileDirs
 		.ExtensionsDir
 		.as_ref()
 		.map(|Path| Path.to_string_lossy().into_owned())

@@ -116,7 +116,7 @@ pub(crate) async fn Fn(
 		super::super::ForwardGroveLogs::LaunchForwardGroveLogs::New(),
 	));
 
-	let Event_Sink: Hosted::Platform::Process::Supervisor::Event_Sink = {
+	let Event_Sink: Hosted::Platform::Process::Supervisor::Supervisor_Event::Event_Sink = {
 		let Log_Forwarder = std::sync::Arc::clone(&Log_Forwarder);
 
 		std::sync::Arc::new(move |Event| {
@@ -125,7 +125,7 @@ pub(crate) async fn Fn(
 				ProcessManagement::GroveManagement::State::GroveHealth,
 			};
 
-			use Hosted::Platform::Process::Supervisor::Supervisor_Event;
+			use Hosted::Platform::Process::Supervisor::Supervisor_Event::Supervisor_Event;
 
 			match Event {
 				Supervisor_Event::Spawned { PID, Lease_Attached, .. } => {
@@ -205,7 +205,7 @@ pub(crate) async fn Fn(
 				},
 
 				Supervisor_Event::Restart_Refused { Reason, .. } => {
-					use Hosted::Platform::Process::Supervisor::Restart_Refusal;
+					use Hosted::Platform::Process::Supervisor::Restart_Policy::Restart_Refusal;
 
 					match Reason {
 						Restart_Refusal::Suppressed => crate::dev_log!(
@@ -249,7 +249,7 @@ pub(crate) async fn Fn(
 				},
 
 				Supervisor_Event::Respawn_Skipped { Reason, .. } => {
-					use Hosted::Platform::Process::Supervisor::Respawn_Skip;
+					use Hosted::Platform::Process::Supervisor::Respawn::Respawn_Skip;
 
 					match Reason {
 						Respawn_Skip::Suppressed => crate::dev_log!(
@@ -293,11 +293,11 @@ pub(crate) async fn Fn(
 		})
 	};
 
-	let Specification = Hosted::Platform::Process::Supervisor::ChildSpecification::New("grove", Command)
+	let Specification = Hosted::Platform::Process::Supervisor::Child_Specification::ChildSpecification::New("grove", Command)
 		.With_Shutdown_Order(20)
 		.With_Lease_Grace(std::time::Duration::from_millis(500))
 		.With_Restart(
-			Hosted::Platform::Process::Supervisor::Restart_Policy::Backoff {
+			Hosted::Platform::Process::Supervisor::Restart_Policy::Restart_Policy::Backoff {
 				Initial: std::time::Duration::from_secs(1),
 
 				Maximum: std::time::Duration::from_secs(16),

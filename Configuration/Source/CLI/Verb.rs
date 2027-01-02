@@ -20,6 +20,9 @@
 //!   `--Force`), `--UninstallExtension` (`--Force`) and `--UpdateExtensions`;
 //!   `--user-data-dir` / `--extensions-dir` pick the profile the operation acts
 //!   on.
+//! - `Open` and `Extension` flatten `CLI::ProfileDirs::CLIProfileDirs` for the
+//!   shared `--user-data-dir` / `--extensions-dir` profile roots, so the pair is
+//!   declared once and keeps its `userDataDir` / `extensionsDir` aliases.
 //! - `Tunnel` is the VS Code tunnel command spelling; the dispatcher refuses it
 //!   because tunnel forwarding is withheld and no code-tunnel CLI or GitHub
 //!   session backend exists.
@@ -66,14 +69,9 @@ pub enum CLIVerbEnum {
 		#[arg(long = "Workspace", alias = "workspace")]
 		Workspace: Option<PathBuf>,
 
-		/// VS Code-compatible profile root replacing Tauri's app-data
-		/// directory
-		#[arg(long = "user-data-dir", alias = "userDataDir")]
-		UserDataDir: Option<PathBuf>,
-
-		/// VS Code-compatible user-scope extensions directory
-		#[arg(long = "extensions-dir", alias = "extensionsDir")]
-		ExtensionsDir: Option<PathBuf>,
+		/// VS Code-compatible profile roots (`--user-data-dir`, `--extensions-dir`)
+		#[command(flatten)]
+		ProfileDirs: crate::CLI::ProfileDirs::CLIProfileDirs,
 
 		/// VS Code-compatible development extension directory; repeatable (VS
 		/// Code `--extensionDevelopmentPath` is `string[]`)
@@ -268,14 +266,9 @@ pub enum CLIVerbEnum {
 		#[arg(long = "Force", alias = "force")]
 		Force: bool,
 
-		/// Profile root the operation reads/writes (VS Code `--user-data-dir`)
-		#[arg(long = "user-data-dir", alias = "userDataDir")]
-		UserDataDir: Option<PathBuf>,
-
-		/// User-scope extensions directory the operation reads/writes (VS Code
-		/// `--extensions-dir`)
-		#[arg(long = "extensions-dir", alias = "extensionsDir")]
-		ExtensionsDir: Option<PathBuf>,
+		/// VS Code-compatible profile roots (`--user-data-dir`, `--extensions-dir`)
+		#[command(flatten)]
+		ProfileDirs: crate::CLI::ProfileDirs::CLIProfileDirs,
 	},
 
 	/// Make this machine reachable through a secure tunnel; refused because

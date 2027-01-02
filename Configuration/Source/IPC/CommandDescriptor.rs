@@ -3,17 +3,18 @@
 //! ## Contract
 //!
 //! - One owner for every descriptor-backed IPC command, file and non-file:
-//!   `Row::CommandDescriptorRow` is the authored source row, `Expand` projects
+//!   `Row::CommandDescriptorRow` is the projected source row, `Expand` projects
 //!   it at compile time into `CommandDescriptor::Struct`, `All::File::Fn()` and
 //!   `All::Domain::Fn()` expose the two feature-gated slices in strict
 //!   ascending wire order, and `Find::Fn(wire)` binary-searches the compiled
 //!   slices.
-//! - `FileRows::ROWS` (`ReactorCommands`) holds the twelve `file:*` rows;
-//!   `DomainRows::ROWS` (`ReactorDomainCommands`) holds the non-file rows. Both
-//!   author only irreducible policy: channel, arguments, result layout, target,
-//!   capability, runtime context and routing contract; `wire`, `lane`,
-//!   `result`, `feature_gate`, `cancel` and `fallback` are derived from
-//!   `Common::IPC::Channel` and the slice gate at compile time.
+//! - `FileRows::ROWS` (`ReactorCommands`) is the generated projection of the
+//!   twelve `file:*` `Common::IPC::Descriptor` `CommandSpec` rows;
+//!   `DomainRows::ROWS` (`ReactorDomainCommands`) is the generated projection
+//!   of the 158 non-file rows. Both carry only irreducible policy: channel,
+//!   arguments, result layout, target, capability, runtime context and routing
+//!   contract; `wire`, `lane`, `result`, `feature_gate`, `cancel` and `fallback`
+//!   are derived from `Common::IPC::Channel` and the slice gate at compile time.
 //! - `Expand::Valid` const-evaluates order, metadata, argument shape and the
 //!   capability naming policy (file verb shortenings for the file slice, dotted
 //!   wire for the domain slice).

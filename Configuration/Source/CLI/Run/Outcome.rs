@@ -15,7 +15,9 @@
 //!   inspector binding.
 //! - `CLIExtensionOutcomeRow` carries one management action (`ListExtensions`,
 //!   `InstallExtension`, `UninstallExtension` or `UpdateExtensions`) with its
-//!   option flags and the profile roots the operation acts on.
+//!   option flags and the shared `CLI::ProfileDirs::CLIProfileDirs` profile
+//!   roots the operation acts on; `CLILaunchOutcomeRow` carries the same shared
+//!   profile roots.
 //! - `MUST` carry the folders, workspace file and launch targets as owned
 //!   values (mechanism: `Vec<PathBuf>` / `Option<PathBuf>` / typed rows).
 //! - `Default` is the declared `Open` launch with no folders and no flags,
@@ -38,11 +40,8 @@ pub struct CLILaunchOutcomeRow {
 	/// The `.code-workspace` file passed with `--Workspace`.
 	pub Workspace: Option<std::path::PathBuf>,
 
-	/// Profile root passed with `--user-data-dir`.
-	pub UserDataDir: Option<std::path::PathBuf>,
-
-	/// User-scope extensions root passed with `--extensions-dir`.
-	pub ExtensionsDir: Option<std::path::PathBuf>,
+	/// Shared profile roots passed with `--user-data-dir` / `--extensions-dir`.
+	pub ProfileDirs: crate::CLI::ProfileDirs::CLIProfileDirs,
 
 	/// Development extension roots passed with `--extensionDevelopmentPath`;
 	/// one element per occurrence in argv order.
@@ -141,11 +140,9 @@ pub struct CLIExtensionOutcomeRow {
 	/// Whether an already-installed/newer refusal is overridden.
 	pub Force: bool,
 
-	/// Profile root the operation acts on (`--user-data-dir`).
-	pub UserDataDir: Option<std::path::PathBuf>,
-
-	/// User-scope extensions root the operation acts on (`--extensions-dir`).
-	pub ExtensionsDir: Option<std::path::PathBuf>,
+	/// Shared profile roots the operation acts on (`--user-data-dir` /
+	/// `--extensions-dir`).
+	pub ProfileDirs: crate::CLI::ProfileDirs::CLIProfileDirs,
 }
 
 /// What one parsed verb asks the process to do.

@@ -35,7 +35,7 @@ impl LaunchForwardCocoonLogs {
 
 	/// Forwards one correlated log record with Cocoon's tag and warning rules.
 	pub(crate) fn Fn(&mut self, Record: &Log_Record) {
-		use Hosted::Platform::Process::Supervisor::Log_Stream;
+		use Hosted::Platform::Process::Supervisor::Log_Record::Log_Stream;
 
 		let Line = Record.Line.as_str();
 
@@ -135,6 +135,6 @@ impl LaunchForwardCocoonLogs {
 	}
 }
 
-use Hosted::Platform::Process::Supervisor::Log_Record;
+use Hosted::Platform::Process::Supervisor::Log_Record::Log_Record;
 
 use crate::{ProcessManagement::ExtractDevTag::Fn as ExtractDevTag, dev_log};

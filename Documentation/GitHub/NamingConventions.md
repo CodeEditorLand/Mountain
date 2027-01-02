@@ -337,11 +337,9 @@ Configuration/Source/
 - Secondary items live as nameless leaves under the same-named directory as the
   primary item
 - Generated trees follow their own owners: `Configuration/Generated/Surface/` is
-  emitted by [`Maintain`][Maintain] 💪🏻's `Codegen Surface`/`Protocol`/
-  `LanguageFeatureSurface` generators, `Configuration/Override/Surface/` is
-  emitted by `Maintain Codegen Surface` from its typed policy and wins over the
-  generated tables, and `Configuration/Generated/Rest/` holds build-derived
-  tables walked by `Configuration/Source/Surface.rs`
+  emitted by [`Maintain`][Maintain] 💪🏻's `Codegen Protocol`/
+  `LanguageFeatureSurface` generators, and `Configuration/Generated/Rest/`
+  holds build-derived tables walked by `Configuration/Source/Surface.rs`
 - `Configuration/Source/VSCode/`, `Configuration/Source/VSCodeAPI/` and
   `Configuration/Source/ExtHostRPC/` are derived at compile time by
   `Grammar::ModuleTree!` from their files and the Maintain-generated surface

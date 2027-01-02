@@ -18,7 +18,7 @@ pub(crate) async fn Fn(Kind: crate::ProcessManagement::Sidecar::Kind::Kind) {
 		Kind.Name(),
 	) {
 		Some(Snapshot) => {
-			use Hosted::Platform::Process::Supervisor::Phase;
+			use Hosted::Platform::Process::Supervisor::Supervisor_State::Phase;
 
 			match Snapshot.Phase {
 				Phase::Starting | Phase::Ready | Phase::Stopping => {

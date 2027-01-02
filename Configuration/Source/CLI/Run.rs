@@ -26,7 +26,9 @@
 //!   `--Command`.
 //! - `Extension` requires exactly one operation flag (`--ListExtensions`,
 //!   `--InstallExtension`, `--UninstallExtension` or `--UpdateExtensions`) and
-//!   refuses `--ShowVersions`/`--Category` on a non-list operation.
+//!   refuses `--ShowVersions`/`--Category` on a non-list operation. Both verbs
+//!   carry the shared `CLI::ProfileDirs::CLIProfileDirs` flatten into their
+//!   outcome rows.
 //! - `Tunnel` is refused with the typed `CLI::Capability::Tunnel` row: tunnel
 //!   forwarding is withheld and no tunnel backend exists.
 //! - `MUST` cover every `CLI::Verb::CLIVerbEnum` variant with a named arm
@@ -68,9 +70,7 @@ pub fn Fn(
 
 			Workspace,
 
-			UserDataDir,
-
-			ExtensionsDir,
+			ProfileDirs,
 
 			ExtensionDevelopmentPath,
 
@@ -218,8 +218,7 @@ pub fn Fn(
 			Ok(Outcome::RunOutcomeEnum::Launch(Outcome::CLILaunchOutcomeRow {
 				Folder,
 				Workspace,
-				UserDataDir,
-				ExtensionsDir,
+				ProfileDirs,
 				ExtensionDevelopmentPath,
 				ExtensionDevelopmentKind,
 				ExtensionTestsPath,
@@ -258,9 +257,7 @@ pub fn Fn(
 
 			Force,
 
-			UserDataDir,
-
-			ExtensionsDir,
+			ProfileDirs,
 		} => {
 			let Actions = u8::from(!InstallExtension.is_empty())
 				+ u8::from(ListExtensions)
@@ -289,8 +286,7 @@ pub fn Fn(
 					Category,
 					PreRelease,
 					Force,
-					UserDataDir,
-					ExtensionsDir,
+					ProfileDirs,
 				},
 			))
 		},

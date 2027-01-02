@@ -408,6 +408,7 @@ fn AppendResolvedPaths(ScanPathsGuard: &mut Vec<PathBuf>) -> Vec<PathBuf> {
 	// extensions set without polluting the user's real profile. The default
 	// root comes from `Utilities::FiddeeRoot`.
 	let LodgeOverride = crate::CLI::LaunchOverrides::Get()
+		.ProfileDirs
 		.ExtensionsDir
 		.as_ref()
 		.map(|Path| Path.to_string_lossy().into_owned())

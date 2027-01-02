@@ -108,9 +108,9 @@ async fn Wait_Ready() -> Result<(), String> {
 	) {
 		Some(Snapshot) => {
 			match Snapshot.Phase {
-				Hosted::Platform::Process::Supervisor::Phase::Ready => Ok(()),
+				Hosted::Platform::Process::Supervisor::Supervisor_State::Phase::Ready => Ok(()),
 
-				Hosted::Platform::Process::Supervisor::Phase::Starting => {
+				Hosted::Platform::Process::Supervisor::Supervisor_State::Phase::Starting => {
 					match Hosted::Platform::Process::Supervisor::Runtime::Query::Handle::Fn(
 						"cocoon",
 					) {

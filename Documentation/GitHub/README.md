@@ -49,9 +49,8 @@ host and background daemon:
 The crate root lives at `Configuration/Source/Library.rs` and the binary target
 at `Configuration/Source/Main.rs`. The source tree lives under
 `Configuration/Source/`; build-derived tables live under
-`Configuration/Generated/`, the Maintain-generated surface tables under
-`Configuration/Generated/Surface/`, and the authored override table under
-`Configuration/Override/Surface/`.
+`Configuration/Generated/` and the Maintain-generated surface tables under
+`Configuration/Generated/Surface/`.
 
 ---
 
@@ -117,18 +116,17 @@ at `Configuration/Source/Main.rs`. The source tree lives under
   `Configuration/Build.rs` is the thin Tauri hook into
   `Maintain::Build::Transaction::Mountain`, which emits the derived tables and
   hands the configuration to `tauri_build::build()`. [`Maintain`][Maintain] 💪🏻's
-  `Codegen Surface`/`Protocol`/ `LanguageFeatureSurface` generators emit
-  `Configuration/Generated/Surface/` and `Configuration/Override/Surface/`;
+  `Codegen Protocol`/`LanguageFeatureSurface` generators emit
+  `Configuration/Generated/Surface/`;
   [`Mountain`][Mountain] ⛰️ keeps its shell helper
   `Configuration/Source/Environment/Runtime/Terminal/ZSHrc.template` where
   needed.
-- **Surfaces.** Manual tiles live under `Configuration/Source/`; authored
-  overrides live under `Configuration/Override/Surface/`; generated rows live
-  under `Configuration/Generated/Surface/`. Lookup order is manual ->
-  `RPC::Family` -> override -> generated -> `Relay` Passthrough fallback.
-- **Product-plane gate.** `Boundary` scans the product source, override and
-  generated trees for forbidden research artifacts, driver crates,
-  classification ledgers and silent nulls.
+- **Surfaces.** Manual tiles live under `Configuration/Source/`; generated
+  rows live under `Configuration/Generated/Surface/`. Lookup order is manual ->
+  `RPC::Family` -> generated -> `Relay` Passthrough fallback.
+- **Product-plane gate.** `Boundary` scans the product source and generated
+  trees for forbidden research artifacts, driver crates, classification ledgers
+  and silent nulls.
 
 ---
 
@@ -177,7 +175,6 @@ at `Configuration/Source/Main.rs`. The source tree lives under
 | `Configuration/Generated/Surface`               | Maintain-generated surface tables; never edited by hand                                                                                                                                               |
 | `Configuration/Generated/Rest`                  | Build-derived tables                                                                                                                                                                                  |
 | `Configuration/Generated/Transport`             | Generated transport manifest rows                                                                                                                                                                     |
-| `Configuration/Override/Surface`                | Authored overlay that wins over generated rows                                                                                                                                                        |
 | `Configuration/Build.rs`                        | Thin Tauri build hook into `Maintain::Build::Transaction::Mountain`                                                                                                                                   |
 | `Proto/Vine.proto`                              | `MountainService`, `CocoonService` and `RendererService` contract                                                                                                                                     |
 | `Test`                                          | Assembly, boundary, provider, route, surface, tile and wiring tests                                                                                                                                   |
@@ -199,8 +196,8 @@ at `Configuration/Source/Main.rs`. The source tree lives under
   separate Rust/WASM extension host; [`Air`][Air] 🪁 is the optional background
   daemon.
 - **Product plane.** [`Mountain`][Mountain] ⛰️ is a product-plane owner. It
-  consumes Maintain Codegen Surface/Protocol generated tables and typed
-  `Store::Derived` rows, and never reads research keys, driver crates or
+  consumes Maintain Codegen Protocol/LanguageFeatureSurface generated tables and
+  typed `Store::Derived` rows, and never reads research keys, driver crates or
   `Research` artifacts. `Boundary` audits this boundary.
 - **[`Vine`][Vine] 🌿 transport.** The gRPC contract is loopback-only,
   token-authenticated and optionally TLS-wrapped. [`Mountain`][Mountain] ⛰️
@@ -208,10 +205,9 @@ at `Configuration/Source/Main.rs`. The source tree lives under
   port, and [`Air`][Air] 🪁 binds its own address; each side connects to the
   other as a client.
 - **Generated trees.** `Configuration/Generated/Surface/` and
-  `Configuration/Override/Surface/` are emitted by [`Maintain`][Maintain] 💪🏻's
-  `Codegen Surface`/`Protocol`/ `LanguageFeatureSurface` generators (the
-  override table from the typed surface policy); manual surfaces are owned by
-  `Configuration/Source/`. No hand edit belongs in a generated tree.
+  [`Maintain`][Maintain] 💪🏻's `Codegen Protocol`/`LanguageFeatureSurface`
+  generators; manual surfaces are owned by `Configuration/Source/`. No hand edit
+  belongs in a generated tree.
 - **Telemetry.** OTLP-only and dev-opt-in; release builds compile telemetry out.
 - **Documentation.** This directory documents the [`Mountain`][Mountain] ⛰️
   implementation. `Documentation/Rust` is generated API output and is not edited

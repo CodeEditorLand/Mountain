@@ -1,4 +1,21 @@
 //! # LibraryMountain::IPC::WindServiceHandlers::Native::Terminal::Session::PTYMisc::Send_Signal::Fn: Send_Signal
+//!
+//! ## Contract
+//!
+//! - `Fn(RunTime, Arguments) -> Result<Value, String>`: sends `signal` (a name
+//!   like `SIGINT` or a number) to the terminal process for `Arguments[0]` via
+//!   `kill -s` on Unix through `Hosted::Process::Run::Block`; an empty id or
+//!   signal, a missing terminal process, a failed kill, or a non-Unix target
+//!   still returns the same `Terminal:PTYMisc` discard ACK.
+//!
+//! ## Limits
+//!
+//! - Owner gap: `Hosted::Platform::Process::Native` has no typed signal leaf
+//!   covering the full `kill(1)` grammar (names, `SIG` prefix, numeric and
+//!   realtime signals) with Windows no-op parity; the local `kill -s` stays on
+//!   the shared `Hosted::Process::Run::Block` runner rather than introducing a
+//!   partial ABI. Signal delivery is best-effort teardown and a failed kill is
+//!   intentionally swallowed.
 
 /// `localPty:sendSignal(id, signal)`: send `signal` (a name like `SIGINT` or a
 /// number) to the terminal's process.

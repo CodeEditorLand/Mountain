@@ -3,8 +3,9 @@
 //! ## Contract
 //!
 //! - `CLILaunchOverrides` carries the optional VS Code-compatible launch
-//!   overrides: `UserDataDir` (`--user-data-dir`), `ExtensionsDir`
-//!   (`--extensions-dir`), `ExtensionDevelopmentPath`
+//!   overrides: `ProfileDirs` (`CLI::ProfileDirs::CLIProfileDirs`: `UserDataDir`
+//!   `--user-data-dir`, `ExtensionsDir` `--extensions-dir`),
+//!   `ExtensionDevelopmentPath`
 //!   (`--extensionDevelopmentPath`, repeatable), `ExtensionDevelopmentKind`
 //!   (`--extensionDevelopmentKind`, repeatable), `ExtensionTestsPath`
 //!   (`--ExtensionTestsPath`), `Locale` (`--locale`), `DisableExtensions`
@@ -42,11 +43,10 @@
 /// The launch overrides chosen on the command line.
 #[derive(Debug, Clone, Default)]
 pub struct CLILaunchOverrides {
-	/// `--user-data-dir`: profile root replacing Tauri's app-data directory.
-	pub UserDataDir: Option<std::path::PathBuf>,
-
-	/// `--extensions-dir`: user-scope extension root (`Lodge` equivalent).
-	pub ExtensionsDir: Option<std::path::PathBuf>,
+	/// Shared profile roots: `--user-data-dir` (profile root replacing Tauri's
+	/// app-data directory) and `--extensions-dir` (user-scope extension root,
+	/// `Lodge` equivalent).
+	pub ProfileDirs: crate::CLI::ProfileDirs::CLIProfileDirs,
 
 	/// `--extensionDevelopmentPath`: development extension roots (`Probe`
 	/// equivalent); one element per occurrence, in argv order.

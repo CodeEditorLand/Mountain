@@ -1,7 +1,7 @@
 //! # LibraryMountain::Environment::Core::Utility::ProcessMetrics::CPUPercent: average CPU share of the current process as a percentage since it started
 
 /// Average CPU share of the current process as a percentage since it started
-/// (`Hosted::Platform::Process::Usage::Read().CPU_Millis` over the
+/// (`Hosted::Platform::Process::Usage::Read::Fn().CPU_Millis` over the
 /// `Hosted::Platform::Process::Native::Current_Created_At::Fn()` to system-now
 /// elapsed interval on Windows, Linux and macOS; `0.0` elsewhere or on a failed
 /// probe).
@@ -11,7 +11,7 @@ pub fn Fn() -> f64 {
 		return 0.0;
 	};
 
-	let Some(Cpu_Millis) = Hosted::Platform::Process::Usage::Read().CPU_Millis
+	let Some(Cpu_Millis) = Hosted::Platform::Process::Usage::Read::Fn().CPU_Millis
 	else {
 		return 0.0;
 	};

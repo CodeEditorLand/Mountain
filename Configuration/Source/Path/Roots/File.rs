@@ -2,14 +2,12 @@
 //!
 //! ## Contract
 //!
-//! - `GeneratedModuleFile`, `GeneratedFeatureSurfaceFile`: the generated module
-//!   index and feature-surface map file paths.
-//! - `MUST` keep one spelling of the index file names.
+//! - `GeneratedFeatureSurfaceFile`: the generated language-feature surface map
+//!   file path.
+//! - `MUST` keep one spelling of the generated file name.
 //!
 //! ## Limits
 //!
 //! - Nothing at this level: declaration file; the children own each constant.
 
 pub mod GeneratedFeatureSurfaceFile;
-
-pub mod GeneratedModuleFile;

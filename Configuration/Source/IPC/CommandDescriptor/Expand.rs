@@ -1,15 +1,15 @@
-//! # LibraryMountain::IPC::CommandDescriptor::Expand: compile-time projection of authored rows
+//! # LibraryMountain::IPC::CommandDescriptor::Expand: compile-time projection of projected rows
 //!
 //! ## Contract
 //!
-//! - `Row_Of` is a `const fn` that projects one authored
+//! - `Row_Of` is a `const fn` that projects one projected
 //!   `Row::CommandDescriptorRow` into the typed `CommandDescriptor::Struct` the
 //!   IPC plane reads. `wire` is derived from `channel.AsStr()`, `lane` from
 //!   `Lane::From_Priority(channel.Priority())`, `result` is always
 //!   `ResultKind::JSON`, `cancel` is always `CancelPolicy::None` and `fallback`
 //!   is always `Fallback::Legacy`; `feature_gate` is the slice gate, and the
 //!   per-command policy (`args`, `result_layout`, `target`, `capability`,
-//!   `context`, `contract`) comes from the authored row.
+//!   `context`, `contract`) comes from the projected row.
 //! - `File_All` / `Domain_All` expand every row of the matching compiled slice
 //!   into a fixed-size array at compile time, so `All::File::DESCRIPTORS` /
 //!   `All::Domain::DESCRIPTORS` stay `static` slices with no runtime
@@ -35,7 +35,7 @@ use Reactor::Capability::{Capability, Fallback};
 use crate::IPC::ReactorDescriptor::Validate;
 use super::{ArgSpec, CancelPolicy, CommandDescriptor, Lane, ResultKind, Row};
 
-/// Expand one authored row into the typed descriptor, deriving every field that
+/// Expand one projected row into the typed descriptor, deriving every field that
 /// follows from the canonical channel table, the slice gate or this owner's
 /// fixed policy.
 pub const fn Row_Of(
@@ -110,7 +110,7 @@ pub const fn Capability_Valid_Domain(
 	Validate::Capability_Valid(Channel, Capability)
 }
 
-/// Compile-time invariants of the authored source rows.
+/// Compile-time invariants of the projected source rows.
 ///
 /// - `wire` is derived from `channel.AsStr()` and `lane` from
 ///   `channel.Priority()`, so a descriptor cannot name a different wire or

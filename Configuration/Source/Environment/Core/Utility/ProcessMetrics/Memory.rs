@@ -1,4 +1,19 @@
 //! # LibraryMountain::Environment::Core::Utility::ProcessMetrics::Memory: `(private, shared, resident)` bytes for the current process, or `None` when the platform probe fails
+//!
+//! ## Contract
+//!
+//! - `Fn() -> Option<(u64, u64, u64)>`: `(private, shared, resident)` bytes for
+//!   the current process from `ps` on macOS, `tasklist` on Windows (both through
+//!   `Hosted::Process::Run::Block`) or `/proc/self/statm` on Linux; `None` on a
+//!   failed probe. macOS and Windows report `private = resident` and `shared = 0`.
+//!
+//! ## Limits
+//!
+//! - Owner gap: `Hosted::Platform::Process::Usage::Read::Fn` exposes only
+//!   `CPU_Millis` and `Peak_Memory_Bytes` (high-water resident), not current
+//!   private/shared/resident bytes; replacing these probes with Usage would
+//!   change values and lose the private/shared split, so `ps`/`tasklist` stay on
+//!   the shared runner. Linux memory assumes 4096-byte pages.
 
 /// `(private, shared, resident)` bytes for the current process, or `None` when
 /// the platform probe fails.

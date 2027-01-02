@@ -3,13 +3,14 @@
 //! ## Contract
 //!
 //! - `Reason(Wire) -> Option<&'static str>`: the typed disable reason for a
-//!   `Common::IPC::Channel::Route::DisabledWire` row, or `None` when the wire
-//!   has a Mountain owner.
+//!   `Common::IPC::Descriptor::Route::DisabledWire` row, or `None` when the
+//!   wire has a Mountain owner.
 //! - `Acknowledge(Wire) -> Option<Result<Value, String>>`: the typed
 //!   `Discard::Ack` acknowledgement carrying the row's reason, or `None` for a
 //!   served wire.
-//! - `MUST` read the single `Route::DisabledWire::Const` table, never a hand
-//!   wire list; a row replaces the hand no-op dispatch arm.
+//! - `MUST` read the canonical `Common::IPC::Descriptor::Table::Rows()`
+//!   disabled-wire rows, never a hand wire list; a row replaces the hand no-op
+//!   dispatch arm.
 //!
 //! ## Limits
 //!
@@ -19,10 +20,16 @@
 
 /// The typed disable reason for a disabled wire, or `None`.
 pub fn Reason(Wire: &str) -> Option<&'static str> {
-	Common::IPC::Channel::Route::DisabledWire::Const
+	Common::IPC::Descriptor::Table::Rows()
 		.iter()
-		.find(|(Name, _)| *Name == Wire)
-		.map(|(_, Reason)| *Reason)
+		.find_map(|Row| match Row.Route {
+			Some(Common::IPC::Descriptor::Route::DisabledWire {
+				Wire: Disabled,
+				Reason,
+			}) if Disabled == Wire => Some(Reason),
+
+			_ => None,
+		})
 }
 
 /// The typed null acknowledgement for a disabled wire, or `None`.

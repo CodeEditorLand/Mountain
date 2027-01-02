@@ -8,8 +8,10 @@ impl WindServiceAdaptersWindEnvironmentService {
 	/// Returns the `std::env::VarError` text when `USER_DATA_PATH` is
 	/// missing or not valid Unicode.
 	pub async fn GetUserDataPath(&self) -> Result<String, String> {
-		if let Some(Directory) =
-			crate::CLI::LaunchOverrides::Get().UserDataDir.as_ref()
+		if let Some(Directory) = crate::CLI::LaunchOverrides::Get()
+			.ProfileDirs
+			.UserDataDir
+			.as_ref()
 		{
 			return Ok(Directory.to_string_lossy().into_owned());
 		}

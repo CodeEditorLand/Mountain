@@ -437,9 +437,7 @@ pub fn Fn() -> Option<super::Outcome::ParseOutcomeRowType> {
 					// without building the Tauri app, state or window.
 					crate::CLI::LaunchOverrides::Set(
 						crate::CLI::LaunchOverrides::CLILaunchOverrides {
-							UserDataDir:Extension.UserDataDir.clone(),
-
-							ExtensionsDir:Extension.ExtensionsDir.clone(),
+							ProfileDirs:Extension.ProfileDirs.clone(),
 
 							..crate::CLI::LaunchOverrides::CLILaunchOverrides::default()
 						},
@@ -539,9 +537,7 @@ pub fn Fn() -> Option<super::Outcome::ParseOutcomeRowType> {
 			// to the existing environment keys in each consumer.
 			crate::CLI::LaunchOverrides::Set(
 				crate::CLI::LaunchOverrides::CLILaunchOverrides {
-					UserDataDir: Launch.UserDataDir,
-
-					ExtensionsDir: Launch.ExtensionsDir,
+					ProfileDirs: Launch.ProfileDirs,
 
 					ExtensionDevelopmentPath: Launch.ExtensionDevelopmentPath,
 

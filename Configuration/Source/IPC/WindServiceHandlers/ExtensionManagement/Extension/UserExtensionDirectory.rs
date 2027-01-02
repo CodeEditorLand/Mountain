@@ -22,6 +22,7 @@ pub fn Fn() -> PathBuf {
 	// `IsUserExtensionScanPath` so installs land in the root this launch
 	// scans.
 	let Override = crate::CLI::LaunchOverrides::Get()
+		.ProfileDirs
 		.ExtensionsDir
 		.as_ref()
 		.map(|Path| Path.to_string_lossy().into_owned())

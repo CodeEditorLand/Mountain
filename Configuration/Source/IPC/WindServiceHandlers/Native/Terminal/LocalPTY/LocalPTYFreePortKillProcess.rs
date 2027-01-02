@@ -24,6 +24,9 @@
 //! - `Sweep::Listener_PIDs` discovers listeners on Linux and Windows only, so
 //!   other Unix targets keep the product `lsof -t -i :<Port>` discovery fallback
 //!   through `Hosted::Process::Run::Await`; Windows stays a no-op for parity.
+//! - Owner gap: macOS `Sweep::Listener_PIDs` support would need socket-info ABI
+//!   definitions (`PROC_PIDFDSOCKETINFO` and its socket structs) that libc does
+//!   not expose; the product keeps the `lsof` fallback instead of risky FFI.
 //! - Linux discovery returns LISTEN-socket owners only (`Sweep::Listener_PIDs`)
 //!   rather than every `lsof -i :<Port>` connection match; macOS/other Unix keep
 //!   the lsof discovery fallback.

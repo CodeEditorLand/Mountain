@@ -6,7 +6,7 @@
 //!   `<root>/User` directory that directly holds user `settings.json` and
 //!   `keybindings.json` (every caller joins the file name onto this result).
 //!   Precedence for the profile root: the CLI `--user-data-dir` override
-//!   (`CLI::LaunchOverrides::Get().UserDataDir`), then a non-empty
+//!   (`CLI::LaunchOverrides::Get().ProfileDirs.UserDataDir`), then a non-empty
 //!   `USER_DATA_PATH` environment value, then Tauri's `app_config_dir()`.
 //! - `MUST` not consult the `UserdataDir::Base` slot so the default
 //!   platform-specific `app_config_dir()` behaviour is preserved when no
@@ -29,7 +29,7 @@ pub fn Fn(
 ) -> Result<std::path::PathBuf, String> {
 	let Overrides = crate::CLI::LaunchOverrides::Get();
 
-	let Root = if let Some(Directory) = Overrides.UserDataDir.as_ref() {
+	let Root = if let Some(Directory) = Overrides.ProfileDirs.UserDataDir.as_ref() {
 		Directory.clone()
 	} else if let Some(Value) =
 		Hosted::Environment::Read::String("USER_DATA_PATH")

@@ -659,7 +659,7 @@ endpoints, and route policy refuses non-loopback binds on loopback-only routes.
 ### Product-Plane Boundary 🧱
 
 `Boundary` is the product-plane gate. It scans `Configuration/Source`,
-`Configuration/Override/Surface`, `Configuration/Generated/Surface`,
+`Configuration/Override`, `Configuration/Generated/Surface`,
 `Configuration/Generated/Rest` and `Configuration/Build.rs` for:
 
 - forbidden research artifacts (`Keys.json`, `Keys.rs`, `Research`,
@@ -669,8 +669,8 @@ endpoints, and route policy refuses non-loopback binds on loopback-only routes.
   `Policy`, `Extension`, `Harness`, `Oracle`, `Shock`, `Coverage`, `Parity`,
   `Reverse`, `Flow`, `Addon`, `Script`, `Compile`, `Keys`, `Research`, `Driver`)
 - local classification ledgers and cross-plane `pub use` facades
-- Maintain Codegen Surface generated rows non-empty and 0 legacy candidate rows,
-  and silent nulls
+- generated surface rows from the `SurfaceDescriptor` transport projection
+  non-empty with 0 legacy candidate rows, and silent nulls
 
 `Configuration/Source/Boundary/Check.rs` exposes the hard gate through its `Fn`,
 and `Configuration/Source/Boundary/Report.rs` produces the deterministic summary
@@ -726,16 +726,12 @@ Rust handlers for redirected methods.
 
 1. Add the hand-authored file under `Configuration/Source/<Surface>.rs` or
    `Configuration/Source/<Surface>/...` for a manual tile
-2. Or add the authored override row to the typed policy
-   `Element/Maintain/CodegenSurface/Source/Surface/Policy.rs`;
-   `Maintain Codegen Surface` emits it into
-   `Configuration/Override/Surface/Surfaces.rs`
-3. Let `Maintain Codegen Surface` emit the generated row into the fixed
-   `Configuration/Generated/Surface/Surfaces.rs` table; never edit generated
-   files by hand
-4. Register the surface in the manual tile registry when it is a manual tile
-5. Verify the lookup order: manual -> `RPC::Family` -> override -> generated ->
-   `Relay` Passthrough fallback
+2. Let `Maintain Codegen Protocol` / `Codegen LanguageFeatureSurface` emit the
+   generated tables under `Configuration/Generated/Surface/`; never edit
+   generated files by hand
+3. Register the surface in the manual tile registry when it is a manual tile
+4. Verify the lookup order: manual -> `RPC::Family` -> generated -> `Relay`
+   Passthrough fallback
 
 ### Build and Check 🏗️
 

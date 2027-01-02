@@ -27,7 +27,7 @@ pub(crate) async fn Fn(Kind: crate::ProcessManagement::Sidecar::Kind::Kind) {
 		};
 
 		match Snapshot.Phase {
-			Hosted::Platform::Process::Supervisor::Phase::Ready => {
+			Hosted::Platform::Process::Supervisor::Supervisor_State::Phase::Ready => {
 				crate::dev_log!(
 					Kind.Tag(),
 					"[{}Health] {} process is healthy [PID: {}]",
@@ -37,7 +37,7 @@ pub(crate) async fn Fn(Kind: crate::ProcessManagement::Sidecar::Kind::Kind) {
 				);
 			},
 
-			Hosted::Platform::Process::Supervisor::Phase::Starting => {},
+			Hosted::Platform::Process::Supervisor::Supervisor_State::Phase::Starting => {},
 
 			_ => return,
 		}

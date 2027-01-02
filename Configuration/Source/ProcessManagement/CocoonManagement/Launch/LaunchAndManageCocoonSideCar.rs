@@ -281,11 +281,11 @@ pub(crate) async fn Fn(
 		super::ForwardCocoonLogs::LaunchForwardCocoonLogs::New(),
 	));
 
-	let Event_Sink: Hosted::Platform::Process::Supervisor::Event_Sink = {
+	let Event_Sink: Hosted::Platform::Process::Supervisor::Supervisor_Event::Event_Sink = {
 		let Log_Forwarder = Arc::clone(&Log_Forwarder);
 
 		Arc::new(move |Event| {
-			use Hosted::Platform::Process::Supervisor::Supervisor_Event;
+			use Hosted::Platform::Process::Supervisor::Supervisor_Event::Supervisor_Event;
 
 			use crate::{
 				IPC::Common::HealthStatus::HealthIssue::HealthStatusHealthIssue as HealthIssue,
@@ -382,7 +382,7 @@ pub(crate) async fn Fn(
 				},
 
 				Supervisor_Event::Restart_Refused { Reason, .. } => {
-					use Hosted::Platform::Process::Supervisor::Restart_Refusal;
+					use Hosted::Platform::Process::Supervisor::Restart_Policy::Restart_Refusal;
 
 					match Reason {
 						Restart_Refusal::Suppressed => {
@@ -435,7 +435,7 @@ pub(crate) async fn Fn(
 				},
 
 				Supervisor_Event::Respawn_Skipped { Reason, .. } => {
-					use Hosted::Platform::Process::Supervisor::Respawn_Skip;
+					use Hosted::Platform::Process::Supervisor::Respawn::Respawn_Skip;
 
 					match Reason {
 						Respawn_Skip::Suppressed => dev_log!(
@@ -480,13 +480,13 @@ pub(crate) async fn Fn(
 	};
 
 	let Specification =
-		Hosted::Platform::Process::Supervisor::ChildSpecification::New(
+		Hosted::Platform::Process::Supervisor::Child_Specification::ChildSpecification::New(
 			"cocoon", Command,
 		)
 		.With_Shutdown_Order(20)
 		.With_Lease_Grace(Duration::from_millis(500))
 		.With_Restart(
-			Hosted::Platform::Process::Supervisor::Restart_Policy::Backoff {
+			Hosted::Platform::Process::Supervisor::Restart_Policy::Restart_Policy::Backoff {
 				Initial: Duration::from_secs(1),
 
 				Maximum: Duration::from_secs(16),
