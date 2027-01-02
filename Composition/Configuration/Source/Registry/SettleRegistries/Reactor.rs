@@ -192,7 +192,7 @@ impl Context {
 	pub(crate) fn Of(Generated: &Path) -> Option<Self> {
 		let CWD = std::env::current_dir().ok()?;
 
-		let Workspace = Hosted::File::Workspace_Root::Fn(&CWD).unwrap_or(CWD);
+		let Workspace = Hosted::File::Reads::Workspace_Root::Fn(&CWD).unwrap_or(CWD);
 
 		let Dir = Hosted::Cache::Layout::Resolve(
 			&Workspace,
@@ -964,7 +964,7 @@ fn Try_Hit(
 	}
 
 	for (At, Bytes) in &Repair {
-		Hosted::File::WriteAtomicBytes::Fn(At, Bytes).ok()?;
+		Hosted::File::Writes::WriteAtomicBytes::Fn(At, Bytes).ok()?;
 	}
 
 	for Each in &Record.Rerun {

@@ -23,7 +23,7 @@ pub(super) fn Fn(
 
 	Path: &Path,
 ) -> Result<(), String> {
-	let Canonical = Hosted::File::Canonical::Fn(Path);
+	let Canonical = Hosted::File::Reads::Canonical::Fn(Path);
 
 	if Canonical.is_dir() {
 		return EmitDirectory::Fn(AppHandle, AppState, &Canonical);
@@ -42,7 +42,7 @@ pub(super) async fn Fn(
 
 	Path: &Path,
 ) -> Result<(), String> {
-	let Canonical = Hosted::File::Canonical::Fn(Path);
+	let Canonical = Hosted::File::Reads::Canonical::Fn(Path);
 
 	if Canonical.is_dir() {
 		return EmitDirectory::Fn(AppHandle, AppState, &Canonical).await;

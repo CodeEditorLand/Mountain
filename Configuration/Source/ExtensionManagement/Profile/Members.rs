@@ -24,7 +24,7 @@
 //!   and writes the manifest atomically; a missing entry is a no-op.
 //! - `Location` entries: a manifest `location` may be a `file://` string or a
 //!   `{ scheme, path }` URI object; both are preserved verbatim.
-//! - `MUST` write the manifest through the shared `Hosted::File::WriteAtomic`
+//! - `MUST` write the manifest through the shared `Hosted::File::Writes::WriteAtomic`
 //!   owner (unique sibling temporary file + rename) so a crashed write leaves
 //!   the previous manifest readable.
 //! - Refuses malformed input by treating missing/malformed manifests as empty
@@ -217,7 +217,7 @@ fn Write(Path: &std::path::Path, Entries: &[Value]) {
 		let _ = std::fs::create_dir_all(Parent);
 	}
 
-	if let Err(Error) = Hosted::File::WriteAtomic::Fn(Path, &Text) {
+	if let Err(Error) = Hosted::File::Writes::WriteAtomic::Fn(Path, &Text) {
 		dev_log!(
 			"extensions",
 			"warn: [ProfileMembers] failed to write {}: {}",

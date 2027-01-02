@@ -54,9 +54,9 @@ pub async fn Fn(
 
 	let Target = std::path::PathBuf::from(&ConfigPath);
 
-	if !Hosted::File::Canonical::Resolve(&Target)
+	if !Hosted::File::Reads::Canonical::Resolve(&Target)
 		.ok()
-		.zip(Hosted::File::Canonical::Resolve(&UntitledDir).ok())
+		.zip(Hosted::File::Reads::Canonical::Resolve(&UntitledDir).ok())
 		.map(|(T, U)| T.starts_with(U))
 		.unwrap_or(false)
 	{

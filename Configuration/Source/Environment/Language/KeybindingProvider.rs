@@ -69,7 +69,7 @@
 //!   The file is a typed versioned record owned by `Hosted::Persistence`
 //!   (schema `dynamic-keybindings`, entries `{ "bindings": [...] }`); a legacy
 //!   bare JSON array migrates on read and the owner writes the record
-//!   atomically through `Hosted::File::WriteAtomic` (unique sibling temporary
+//!   atomically through `Hosted::File::Writes::WriteAtomic` (unique sibling temporary
 //!   and rename).
 
 pub mod Contract;

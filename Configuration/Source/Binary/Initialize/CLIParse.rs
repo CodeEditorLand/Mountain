@@ -204,7 +204,7 @@ pub fn Fn(
 				return None;
 			}
 
-			Hosted::File::Canonical::Resolve(&Path).ok().or(Some(Path))
+			Hosted::File::Reads::Canonical::Resolve(&Path).ok().or(Some(Path))
 		})
 		.collect();
 
@@ -224,7 +224,7 @@ fn LoadWorkspace(
 	Path: &Path,
 ) -> Option<(PathBuf, ParseWorkspaceFile::WorkspaceProviderParseWorkspaceFile)>
 {
-	let Canonical = Hosted::File::Canonical::Fn(Path);
+	let Canonical = Hosted::File::Reads::Canonical::Fn(Path);
 
 	let Contents = match std::fs::read_to_string(&Canonical) {
 		Ok(Contents) => Contents,

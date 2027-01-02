@@ -1,6 +1,6 @@
-//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::LocalData::WriteTarget: writes a JSON document at the URI path through `Hosted::File::WriteAtomic`
+//! # LibraryMountain::IPC::WindServiceHandlers::UserData::UserDataSync::LocalData::WriteTarget: writes a JSON document at the URI path through `Hosted::File::Writes::WriteAtomic`
 
-/// Writes a JSON document at the URI path through `Hosted::File::WriteAtomic`.
+/// Writes a JSON document at the URI path through `Hosted::File::Writes::WriteAtomic`.
 pub fn Fn(Uri: &str, Document: &Value) -> Result<(), String> {
 	let Path = super::LocalPath::Fn(Uri)?;
 
@@ -13,7 +13,7 @@ pub fn Fn(Uri: &str, Document: &Value) -> Result<(), String> {
 	let Text = serde_json::to_string_pretty(Document)
 		.map_err(|Error| format!("activity document not encoded: {Error}"))?;
 
-	Hosted::File::WriteAtomic::Fn(&Path, &Text)
+	Hosted::File::Writes::WriteAtomic::Fn(&Path, &Text)
 		.map_err(|Error| format!("{} not written: {Error}", Path.display()))
 }
 

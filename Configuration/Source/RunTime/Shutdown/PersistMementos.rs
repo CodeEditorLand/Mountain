@@ -18,7 +18,7 @@
 //!
 //! ## Limits
 //!
-//! - Writes are not fsynced (`Hosted::File::WriteAtomic` does not fsync).
+//! - Writes are not fsynced (`Hosted::File::Writes::WriteAtomic` does not fsync).
 //! - `Flush_All` flushes every live store; stores with no queued snapshot are
 //!   no-ops.
 //! - Does not hydrate, clear or mutate the in-memory snapshots.

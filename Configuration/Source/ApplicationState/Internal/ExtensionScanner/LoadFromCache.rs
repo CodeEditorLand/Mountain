@@ -231,7 +231,7 @@ pub async fn Fn(
 					let Resolved = Root.join(&Name);
 
 					if Resolved.exists() {
-						return M!(Hosted::File::Canonical::Fn(&Resolved) |> Lossy);
+						return M!(Hosted::File::Reads::Canonical::Fn(&Resolved) |> Lossy);
 					}
 				}
 
@@ -422,14 +422,14 @@ pub async fn Fn(
 }
 
 /// Returns true when `Candidate` is a child of one of the configured scan
-/// roots. Both sides go through `Hosted::File::Canonical`, which resolves
+/// roots. Both sides go through `Hosted::File::Reads::Canonical`, which resolves
 /// existing paths and simplifies a safe Windows verbatim prefix so slash styles
 /// and verbatim prefixes compare consistently.
 fn IsWithinScanRoot(Candidate: &Path, ScanPaths: &[PathBuf]) -> bool {
-	let ResolvedCandidate = Hosted::File::Canonical::Fn(Candidate);
+	let ResolvedCandidate = Hosted::File::Reads::Canonical::Fn(Candidate);
 
 	ScanPaths.iter().any(|Root| {
-		let ResolvedRoot = Hosted::File::Canonical::Fn(Root);
+		let ResolvedRoot = Hosted::File::Reads::Canonical::Fn(Root);
 
 		ResolvedCandidate.starts_with(&ResolvedRoot)
 			&& ResolvedCandidate != ResolvedRoot

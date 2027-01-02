@@ -16,7 +16,7 @@
 //! - Under `ReactorMementos` `GetGlobalMemento` / `GetWorkSpaceMemento` are
 //!   lock-free reads of the scope reactors' latest immutable snapshots; the
 //!   saved bytes are identical to the default mode.
-//! - `MUST` write through `Hosted::File::WriteAtomic` (unique sibling temporary
+//! - `MUST` write through `Hosted::File::Writes::WriteAtomic` (unique sibling temporary
 //!   and rename) so a crash mid-write leaves the previous memento intact
 //!   (mechanism: `Hosted::Persistence::Store::Save`).
 //! - Refuses directory, serialisation, write or rename failures with
@@ -28,7 +28,7 @@
 //! ## Limits
 //!
 //! - Does not fsync the temporary file or directory:
-//!   `Hosted::File::WriteAtomic` does not, so durability across power loss is
+//!   `Hosted::File::Writes::WriteAtomic` does not, so durability across power loss is
 //!   not guaranteed.
 //! - Does not validate the memento path or contents beyond what the persistence
 //!   owner checks.

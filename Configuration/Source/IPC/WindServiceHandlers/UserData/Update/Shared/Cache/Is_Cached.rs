@@ -3,15 +3,15 @@
 /// Whether `Path` is inside the update cache, so `ApplyUpdate` and
 /// `QuitAndInstall` never open an arbitrary file.
 ///
-/// Both paths go through `Hosted::File::Canonical::Resolve` so `..` segments,
+/// Both paths go through `Hosted::File::Reads::Canonical::Resolve` so `..` segments,
 /// symlinks and Windows verbatim prefixes cannot escape the cache; a lexical
 /// prefix check is the fallback when the cache or target does not exist yet.
 pub fn Fn(Path: &Path) -> bool {
 	let Directory = super::Cache_Directory::Fn();
 
 	match (
-		Hosted::File::Canonical::Resolve(Path),
-		Hosted::File::Canonical::Resolve(&Directory),
+		Hosted::File::Reads::Canonical::Resolve(Path),
+		Hosted::File::Reads::Canonical::Resolve(&Directory),
 	) {
 		(Ok(Resolved), Ok(Root)) => Resolved.starts_with(Root),
 

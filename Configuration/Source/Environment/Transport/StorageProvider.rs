@@ -42,7 +42,7 @@
 //!   envelope on read; non-sensitive values stay plain JSON.
 //! - `MUST` persist atomically through the shared `Hosted::Persistence::Store`
 //!   owner (via `MementoStore::Save` / `MementoStore::Queue`): the owner writes
-//!   the versioned record through `Hosted::File::WriteAtomic` (unique sibling
+//!   the versioned record through `Hosted::File::Writes::WriteAtomic` (unique sibling
 //!   temporary and rename) and migrates legacy bare-map files on read.
 //! - `MUST` coalesce rapid writes per scope through the owner's 100 ms
 //!   debounced flush (`QueueStorageWrite` -> `MementoStore::Queue` ->

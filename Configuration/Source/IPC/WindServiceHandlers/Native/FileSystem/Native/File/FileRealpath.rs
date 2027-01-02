@@ -3,7 +3,7 @@
 //! ## Contract
 //!
 //! - `Fn(Arguments) -> Result<Value, String>`: canonicalizes `Arguments[0]`
-//!   through the shared `Hosted::File::Canonical::Resolve` owner and returns a
+//!   through the shared `Hosted::File::Reads::Canonical::Resolve` owner and returns a
 //!   VS Code URI payload (`$mid: 1`).
 //! - Refuses a missing path (`"Missing path"`) and canonicalization failures as
 //!   `Err(String)` (mechanism: `ok_or`/`map_err`).
@@ -28,7 +28,7 @@ pub async fn Fn(Arguments: Vec<Value>) -> Result<Value, String> {
 		Hosted::Execution::Spawn::Blocking(
 			Hosted::Execution::Lane::ExecutionLane::Normal,
 			move || {
-				Hosted::File::Canonical::Resolve(std::path::Path::new(
+				Hosted::File::Reads::Canonical::Resolve(std::path::Path::new(
 					&Blocking_Path,
 				))
 			},

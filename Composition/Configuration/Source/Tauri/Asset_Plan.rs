@@ -20,7 +20,7 @@
 //!   a unique sibling temporary file (copy, then explicit source mtime) renamed
 //!   over the destination - removing an existing target once and retrying where
 //!   the OS refuses rename-over-existing, exactly like
-//!   `Hosted::File::WriteAtomic`. A failed copy removes its temporary file.
+//!   `Hosted::File::Writes::WriteAtomic`. A failed copy removes its temporary file.
 //! - `Ensure_Directory(<Root>, <Dir>) -> io::Result<()>`: creates `Dir` and its
 //!   missing parents, replacing a stale non-directory strictly below `Root`
 //!   along the way.
@@ -454,7 +454,7 @@ pub(crate) fn Copy_File(
 }
 
 /// A collision-free temporary sibling beside `At` (the
-/// `Hosted::File::WriteAtomic` scheme), unique across threads and processes.
+/// `Hosted::File::Writes::WriteAtomic` scheme), unique across threads and processes.
 fn Temp_Sibling(At: &Path) -> PathBuf {
 	static NEXT: AtomicU64 = AtomicU64::new(0);
 

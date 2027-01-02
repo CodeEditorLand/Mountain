@@ -33,7 +33,7 @@
 //!   non-recursive deletes.
 //! - `WriteFileImpl` delegates the replacement to
 //!   `Hosted::File::Port::Local::Atomic_Replace`, which uses the shared
-//!   `Hosted::File::WriteAtomicBytes` sibling-temporary-and-rename writer.
+//!   `Hosted::File::Writes::WriteAtomicBytes` sibling-temporary-and-rename writer.
 //! - `CopyImpl` dereferences symlinks during directory copies through the
 //!   shared local port.
 //! - These functions only serve local disk paths: a non-`file` URI scheme is

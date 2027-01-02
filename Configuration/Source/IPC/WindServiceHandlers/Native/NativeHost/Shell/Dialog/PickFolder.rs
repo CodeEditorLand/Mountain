@@ -86,7 +86,7 @@ pub async fn Fn(
 							let PathBuf = PathBuf::from(&PathStr);
 
 							let Canonical =
-								Hosted::File::Canonical::Fn(&PathBuf);
+								Hosted::File::Reads::Canonical::Fn(&PathBuf);
 
 							match url::Url::from_directory_path(&Canonical) {
 								Ok(URI) => {

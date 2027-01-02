@@ -17,7 +17,7 @@
 //! - `ReadTarget::Fn(Uri) -> Result<Value, String>`: reads a JSON document at
 //!   the URI path (used by `extractActivityData`).
 //! - `WriteTarget::Fn(Uri, Document) -> Result<(), String>`: writes a JSON
-//!   document at the URI path through `Hosted::File::WriteAtomic`.
+//!   document at the URI path through `Hosted::File::Writes::WriteAtomic`.
 //! - `LocalPath::Fn(Uri) -> Result<PathBuf, String>`: a local path from a
 //!   `file:`/`fiddee:` URI; a non-local URI is refused.
 //! - `Open::Fn() -> Result<Hosted::Persistence::Store::Store, String>`: opens

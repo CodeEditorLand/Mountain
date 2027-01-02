@@ -7,7 +7,7 @@
 //!   `MaxSnapshotBytes`, and writes `data` and `updatedAt` (unix seconds) as
 //!   the typed `sync-userdata` record at `<FiddeeRoot>/sync/userdata.json`
 //!   through the shared `Hosted::Persistence::Store` owner (versioned envelope,
-//!   schema validation, atomic `Hosted::File::WriteAtomic` write).
+//!   schema validation, atomic `Hosted::File::Writes::WriteAtomic` write).
 //! - `PullUserData() -> Result<Value, Error_Common::Enum>`: loads the typed
 //!   record through the shared `Hosted::Persistence::Store` owner; the schema
 //!   validates that `data` is an object and `updatedAt` is a finite
@@ -16,7 +16,7 @@
 //!   object map and migrates on read.
 //! - `MUST` write the snapshot atomically through the persistence owner
 //!   (mechanism: `Hosted::Persistence::Store::Save` ->
-//!   `Hosted::File::WriteAtomic`).
+//!   `Hosted::File::Writes::WriteAtomic`).
 //! - Refuses a non-object payload, an unreadable sync file, invalid JSON, an
 //!   envelope that is not an object, a non-object `data` field or a
 //!   missing/non-numeric `updatedAt` with `Error_Common::Enum::IPCError` naming
