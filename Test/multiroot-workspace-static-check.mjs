@@ -46,7 +46,7 @@ const Sources = {
 		"Element/Wind/Source/Function/Install/Function/ResolveConfiguration.ts",
 	),
 	WorkspaceName: Read(
-		"Element/Mountain/Configuration/Source/Environment/Workspace/WorkspaceProvider/Contract/ImplWorkspaceProvider.rs",
+		"Element/Mountain/Configuration/Source/Environment/Workspace/WorkspaceProvider/Contract/ImplWorkspaceProvider/Folders/GetWorkSpaceName.rs",
 	),
 };
 
