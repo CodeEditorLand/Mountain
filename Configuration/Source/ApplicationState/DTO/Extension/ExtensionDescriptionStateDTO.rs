@@ -7,10 +7,10 @@
 //! - `CreateMinimal(<Identifier>, <Name>, <Version>, <Publisher>) ->
 //!   Result<ExtensionDescriptionStateDTO, String>`: builds a placeholder with
 //!   `Engines` `{ "vscode": "*" }` and validates it.
-//! - `ProjectManifest(<Hosted::ExtensionManifest::Manifest>) -> Self`: builds a
-//!   description from the one shared manifest snapshot on neutral discovery
-//!   defaults; live scanning and cache hydration both project through it
-//!   instead of deserialising a raw `package.json` value.
+//! - `ProjectManifest(<Hosted::ExtensionManifest::Manifest::Struct>) -> Self`:
+//!   builds a description from the one shared manifest snapshot on neutral
+//!   discovery defaults; live scanning and cache hydration both project through
+//!   it instead of deserialising a raw `package.json` value.
 //! - `MUST` deserialise camelCase package.json fields into PascalCase Rust
 //!   fields, defaulting missing `Identifier`, `ExtensionLocation` and
 //!   `IsBuiltin` to zero values.

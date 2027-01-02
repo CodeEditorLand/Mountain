@@ -78,7 +78,7 @@ pub async fn Fn(Root: &Path) -> Result<Vec<String>, String> {
 			continue;
 		};
 
-		if Hosted::ExtensionCompatibility::Compare_Version(
+		if Hosted::ExtensionCompatibility::Version::Compare_Version::Fn(
 			NewVersion,
 			&Existing.Version,
 		) != Ordering::Greater

@@ -16,7 +16,7 @@ impl ExtensionExtensionDescriptionStateDTO {
 	pub fn ApplyManifest(
 		&mut self,
 
-		Parsed: &Hosted::ExtensionManifest::Manifest,
+		Parsed: &Hosted::ExtensionManifest::Manifest::Struct,
 	) {
 		self.Identifier = serde_json::json!({ "value": Parsed.ID });
 
@@ -43,7 +43,7 @@ impl ExtensionExtensionDescriptionStateDTO {
 		self.ActivationEvents = Some(Parsed.NormalizedActivationEvents.clone());
 
 		self.ContributionRows =
-			Some(Hosted::ExtensionManifest::ContributionRows(Parsed));
+			Some(Hosted::ExtensionManifest::Projection::ContributionRows::Fn(Parsed));
 
 		self.ModuleType = Parsed.ModuleType.clone();
 

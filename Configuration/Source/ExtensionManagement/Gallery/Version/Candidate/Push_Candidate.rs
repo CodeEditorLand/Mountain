@@ -9,7 +9,7 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 	Row: &Value,
 ) {
 	if Version.is_empty()
-		|| !Hosted::ExtensionCompatibility::Is_Safe_Registry_Segment(Version)
+		|| !Hosted::ExtensionCompatibility::TargetPlatform::Is_Safe_Registry_Segment::Fn(Version)
 	{
 		return;
 	}
@@ -40,7 +40,7 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 		.and_then(Value::as_bool)
 		.or_else(|| Row.get("isPreReleaseVersion").and_then(Value::as_bool))
 		.unwrap_or_else(|| {
-			Hosted::ExtensionCompatibility::Is_PreRelease(Version)
+			Hosted::ExtensionCompatibility::Version::Is_PreRelease::Fn(Version)
 		});
 
 	let (Signature, Translations) = Version_Assets::Fn(Row);

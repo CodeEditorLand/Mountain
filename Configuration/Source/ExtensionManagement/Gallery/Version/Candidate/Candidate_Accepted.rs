@@ -12,7 +12,7 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 
 	if Options.Filters_Compatibility() {
 		if let Some(Engines) = &Candidate.Engines {
-			if !Hosted::ExtensionCompatibility::Is_Engine_Compatible_At(
+			if !Hosted::ExtensionCompatibility::Engine::Is_Engine_Compatible_At::Fn(
 				Engines,
 				&Options.ProductVersion,
 				Options.ProductDate.as_deref(),

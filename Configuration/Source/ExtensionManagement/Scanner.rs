@@ -9,7 +9,7 @@
 //!   bundles for covered built-ins, installed `package.nls.json` overlaid with
 //!   `package.nls.<locale>.json` for the current display locale(s) otherwise),
 //!   projects every manifest-derived DTO field from one
-//!   `Hosted::ExtensionManifest::Parse` snapshot (never deserialising the raw
+//!   `Hosted::ExtensionManifest::Parse::Fn` snapshot (never deserialising the raw
 //!   manifest into the DTO again), stamps `ExtensionLocation` and `Identifier`,
 //!   sets `IsBuiltin = !Scan::Directory::IsUserExtensionScanPath::Fn`, persists
 //!   `TargetPlatform` from the manifest's `__metadata.targetPlatform` or the
@@ -23,10 +23,10 @@
 //! - `MUST` return one entry per case-insensitive identifier, keeping the
 //!   highest version when a directory holds two versions of one extension, and
 //!   sort the result by identifier (mechanism: `BBTreeMap` +
-//!   `Hosted::ExtensionCompatibility::Compare_Version`).
+//!   `Hosted::ExtensionCompatibility::Version::Compare_Version::Fn`).
 //! - Refuses a missing directory, stat/read failure or unparseable manifest
 //!   JSON by skipping with a warning (mechanism: `Result`/`match`); a parsed
-//!   manifest is normalised through `Hosted::ExtensionManifest::Parse`, whose
+//!   manifest is normalised through `Hosted::ExtensionManifest::Parse::Fn`, whose
 //!   lenient fallbacks own field-shape tolerance. Configuration defaults are
 //!   not collected here: the single generated `Land.ConfigurationModel/1` model
 //!   owns them.

@@ -42,7 +42,7 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 		};
 
 	if !Primary.is_empty()
-		&& Hosted::ExtensionCompatibility::Is_Safe_Registry_Segment(Primary)
+		&& Hosted::ExtensionCompatibility::TargetPlatform::Is_Safe_Registry_Segment::Fn(Primary)
 		&& Primary_Accepted
 	{
 		Rows.push(Version_Row::Fn(

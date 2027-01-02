@@ -9,7 +9,7 @@ pub(in crate::ExtensionManagement::Scanner) fn Fn(
 ) -> Option<String> {
 	let Identifier = Identifier_Of::Fn(Description);
 
-	Hosted::ExtensionCompatibility::Target_Platform_From_Folder(
+	Hosted::ExtensionCompatibility::TargetPlatform::Target_Platform_From_Folder::Fn(
 		FolderName,
 		&Identifier,
 		&Description.Version,

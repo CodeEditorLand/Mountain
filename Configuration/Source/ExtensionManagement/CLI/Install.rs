@@ -127,7 +127,7 @@ fn InstallLocal(
 		&& let Some(Existing) = Installed
 			.iter()
 			.find(|Row| Row.ID.eq_ignore_ascii_case(&Identifier))
-		&& Hosted::ExtensionCompatibility::Compare_Version(
+		&& Hosted::ExtensionCompatibility::Version::Compare_Version::Fn(
 			Version,
 			&Existing.Version,
 		) == Ordering::Less

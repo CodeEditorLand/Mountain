@@ -111,7 +111,7 @@ pub(in crate::IPC::WindServiceHandlers::ExtensionManagement) fn Rows_With(
 /// Whether the executable exists on this host: the product's expanded Windows
 /// path on Windows, else the `/usr/local/bin`, `/usr/bin` and `$HOME` probes.
 fn Executable_Present(Exe_Name: &str, Windows_Path: Option<&str>) -> bool {
-	let Platform = Hosted::ExtensionCompatibility::Current_Target_Platform();
+	let Platform = Hosted::ExtensionCompatibility::TargetPlatform::Current_Target_Platform::Fn();
 
 	if Platform.starts_with("win32-") {
 		let Some(Template) = Windows_Path else {

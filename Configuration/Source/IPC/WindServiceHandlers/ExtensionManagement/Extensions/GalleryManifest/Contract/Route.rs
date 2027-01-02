@@ -22,7 +22,7 @@ pub(crate) async fn Fn(
 
 		"getTargetPlatform" => {
 			Some(Ok(json!(
-				Hosted::ExtensionCompatibility::Current_Target_Platform()
+				Hosted::ExtensionCompatibility::TargetPlatform::Current_Target_Platform::Fn()
 			)))
 		},
 

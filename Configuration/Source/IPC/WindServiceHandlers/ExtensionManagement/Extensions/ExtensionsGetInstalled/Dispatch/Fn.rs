@@ -288,7 +288,7 @@ pub async fn Fn(
 				|| Manifest
 					.get("version")
 					.and_then(Value::as_str)
-					.map(Hosted::ExtensionCompatibility::Is_PreRelease)
+					.map(Hosted::ExtensionCompatibility::Version::Is_PreRelease::Fn)
 					.unwrap_or(false);
 
 			let TargetPlatform = Manifest

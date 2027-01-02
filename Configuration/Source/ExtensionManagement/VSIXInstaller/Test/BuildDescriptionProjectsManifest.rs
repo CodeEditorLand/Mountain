@@ -1,7 +1,7 @@
 //! # LibraryMountain::ExtensionManagement::VSIXInstaller::Test::BuildDescriptionProjectsManifest: installed manifest projection
 
 /// A valid installed VSIX manifest is projected through the shared
-/// `Hosted::ExtensionManifest::Parse` snapshot and
+/// `Hosted::ExtensionManifest::Parse::Fn` snapshot and
 /// `ExtensionDescriptionStateDTO::ProjectManifest`, then stamped with the
 /// installer-owned location, built-in classification and `__metadata` install
 /// fields. The raw `serde_json::from_value::<ExtensionDescriptionStateDTO>`
@@ -314,7 +314,7 @@ fn WriteManifest(InstalledAt: &Path, Manifest: &Value) {
 }
 
 /// Independent reconstruction of the shared projection the installer stamps:
-/// proves parity with `Hosted::ExtensionManifest::Parse` +
+/// proves parity with `Hosted::ExtensionManifest::Parse::Fn` +
 /// `ExtensionDescriptionStateDTO::ProjectManifest` and the `__metadata`
 /// install fields.
 fn SharedProjection(
@@ -327,7 +327,7 @@ fn SharedProjection(
 		.and_then(|Name| Name.to_str())
 		.expect("installed directory name");
 
-	let Parsed = Hosted::ExtensionManifest::Parse(EntryName, Manifest);
+	let Parsed = Hosted::ExtensionManifest::Parse::Fn(EntryName, Manifest);
 
 	let mut Description =
 		ExtensionDescriptionStateDTO::ProjectManifest(&Parsed);
@@ -339,7 +339,7 @@ fn SharedProjection(
 	Description.IsBuiltin = false;
 
 	Description.TargetPlatform =
-		Hosted::ExtensionCompatibility::Target_Platform_From_Manifest(Manifest);
+		Hosted::ExtensionCompatibility::TargetPlatform::Target_Platform_From_Manifest::Fn(Manifest);
 
 	Description.InstalledTimestamp = Manifest
 		.pointer("/__metadata/installedTimestamp")

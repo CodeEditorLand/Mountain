@@ -11,7 +11,7 @@
 ///
 /// Currently always returns `Ok`; unreadable directories and manifests whose
 /// JSON cannot be parsed are skipped with a warning, while a parsed manifest
-/// is normalised through `Hosted::ExtensionManifest::Parse`. `ReadDirectory`
+/// is normalised through `Hosted::ExtensionManifest::Parse::Fn`. `ReadDirectory`
 /// failures are swallowed into an empty result.
 pub async fn Fn(
 	ApplicationHandle: tauri::AppHandle,
@@ -315,7 +315,7 @@ pub async fn Fn(
 			Some(Existing) => {
 				duplicate_versions += 1;
 
-				Hosted::ExtensionCompatibility::Compare_Version(
+				Hosted::ExtensionCompatibility::Version::Compare_Version::Fn(
 					&Description.Version,
 					&Existing.Version,
 				) == Ordering::Greater
@@ -352,7 +352,7 @@ pub async fn Fn(
 
 /// Projects one NLS-resolved manifest value into a scanned description.
 ///
-/// The shared `Hosted::ExtensionManifest::Parse` snapshot owns every
+/// The shared `Hosted::ExtensionManifest::Parse::Fn` snapshot owns every
 /// manifest-derived field (identity, entries, engines, enabled API proposals,
 /// normalized activation events, raw and normalized contribution rows, and
 /// passthrough metadata); the scanner only adds the location on disk, the
@@ -373,7 +373,7 @@ pub(in crate::ExtensionManagement::Scanner) fn Describe(
 	// the platform before the manifest is projected.
 	let Embedded_Platform = Platform_From_Manifest::Fn(ManifestValue);
 
-	let Parsed = Hosted::ExtensionManifest::Parse(EntryName, ManifestValue);
+	let Parsed = Hosted::ExtensionManifest::Parse::Fn(EntryName, ManifestValue);
 
 	let mut Description =
 		ExtensionDescriptionStateDTO::ProjectManifest(&Parsed);

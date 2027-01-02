@@ -13,13 +13,13 @@ fn manifest_projection_matches_raw_deserialization() {
 	for Case in Cases {
 		let mut Resolved = Case.Manifest.clone();
 
-		let NLS = Hosted::ExtensionManifest::Messages(&json!({
+		let NLS = Hosted::ExtensionManifest::Localization::Messages::Fn(&json!({
 			"command.title": "Demo Command",
 			"description": "Resolved built-in description",
 			"displayName": "Demo Built-in",
 		}));
 
-		Hosted::ExtensionManifest::Resolve(&mut Resolved, &NLS);
+		Hosted::ExtensionManifest::Localization::Resolve::Fn(&mut Resolved, &NLS);
 
 		let mut Projected = Describe(
 			&Case.EntryName,
@@ -156,8 +156,8 @@ fn manifest_projection_matches_raw_deserialization() {
 /// Negative control for the removed raw `package.json` -> DTO bypass: a
 /// manifest whose field shapes the raw `serde_json::from_value` rejects is
 /// still accepted by the shared scanner projection through
-/// `Hosted::ExtensionManifest::Parse`, which falls back to directory identity
-/// and neutral defaults instead of dropping the extension.
+/// `Hosted::ExtensionManifest::Parse::Fn`, which falls back to directory
+/// identity and neutral defaults instead of dropping the extension.
 #[test]
 fn shared_projection_keeps_manifest_that_raw_deserialization_rejects() {
 	let EntryName = "acme.widget";
@@ -473,7 +473,7 @@ fn LegacyDescribe(
 ) -> Option<ExtensionDescriptionStateDTO> {
 	let Embedded_Platform = Platform_From_Manifest::Fn(ManifestValue);
 
-	let Parsed = Hosted::ExtensionManifest::Parse(EntryName, ManifestValue);
+	let Parsed = Hosted::ExtensionManifest::Parse::Fn(EntryName, ManifestValue);
 
 	let mut Description =
 		serde_json::from_value::<ExtensionDescriptionStateDTO>(

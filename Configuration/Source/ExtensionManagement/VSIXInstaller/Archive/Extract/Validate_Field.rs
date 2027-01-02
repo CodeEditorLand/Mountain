@@ -8,7 +8,7 @@ pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 	Field:&'static str,
 	Value:&str,
 ) -> Result<(), InstallError::ContractInstallError> {
-	match Hosted::ExtensionCompatibility::Validate_Field(Field, Value) {
+	match Hosted::ExtensionCompatibility::VSIX::Validate_Field::Fn(Field, Value) {
 		Ok(()) => Ok(()),
 
 		Err(_) => Err(InstallError::ContractInstallError::ManifestFieldInvalid(Field)),

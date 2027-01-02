@@ -23,7 +23,7 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 
 	for Each in &Candidates {
 		if Latest.is_empty()
-			|| Hosted::ExtensionCompatibility::Compare_Version(
+			|| Hosted::ExtensionCompatibility::Version::Compare_Version::Fn(
 				&Each.Version,
 				&Latest,
 			) == Ordering::Greater

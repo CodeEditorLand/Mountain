@@ -34,7 +34,7 @@ pub(in crate::ExtensionManagement::Scanner) async fn Resolve_Manifest(
 	Manifest: &mut Value,
 ) {
 	let Placeholders_Needed =
-		Hosted::ExtensionManifest::ContainsPlaceholders(Manifest);
+		Hosted::ExtensionManifest::Localization::ContainsPlaceholders::Fn(Manifest);
 
 	let Locales = Preferred_Locales();
 

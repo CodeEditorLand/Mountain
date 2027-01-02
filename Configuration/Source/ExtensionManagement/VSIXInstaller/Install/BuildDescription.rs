@@ -1,7 +1,7 @@
 //! # LibraryMountain::ExtensionManagement::VSIXInstaller::Install::BuildDescription: BuildDescription
 
 /// Parses the installed `package.json` into a description DTO through the
-/// shared `Hosted::ExtensionManifest::Parse` snapshot and
+/// shared `Hosted::ExtensionManifest::Parse::Fn` snapshot and
 /// `ExtensionDescriptionStateDTO::ProjectManifest`, stamping
 /// `ExtensionLocation`, `IsBuiltin = false`, and the install metadata from
 /// `__metadata` (`targetPlatform`, `installedTimestamp`).
@@ -23,7 +23,7 @@ pub(crate) fn Fn(
 		.and_then(|Name| Name.to_str())
 		.unwrap_or("unknown");
 
-	let Parsed = Hosted::ExtensionManifest::Parse(EntryName, &ManifestValue);
+	let Parsed = Hosted::ExtensionManifest::Parse::Fn(EntryName, &ManifestValue);
 
 	let mut Description =
 		ExtensionDescriptionStateDTO::ProjectManifest(&Parsed);
@@ -37,7 +37,7 @@ pub(crate) fn Fn(
 	Description.IsBuiltin = false;
 
 	Description.TargetPlatform =
-		Hosted::ExtensionCompatibility::Target_Platform_From_Manifest(
+		Hosted::ExtensionCompatibility::TargetPlatform::Target_Platform_From_Manifest::Fn(
 			&ManifestValue,
 		);
 

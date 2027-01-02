@@ -59,7 +59,7 @@
 //! - `BuildDescription::Fn(<InstalledAt>) ->
 //!   Result<ExtensionDescriptionStateDTO, InstallError::ContractInstallError>`: reads the
 //!   installed `package.json`, projects it through the shared
-//!   `Hosted::ExtensionManifest::Parse` snapshot and
+//!   `Hosted::ExtensionManifest::Parse::Fn` snapshot and
 //!   `ExtensionDescriptionStateDTO::ProjectManifest`, stamps the canonical
 //!   `file://` `ExtensionLocation`, `IsBuiltin = false`, and the
 //!   `TargetPlatform`/`InstalledTimestamp` install metadata from `__metadata`,

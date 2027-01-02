@@ -13,8 +13,8 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 
 	let Name = Entry.get("name")?.as_str()?;
 
-	if !Hosted::ExtensionCompatibility::Is_Safe_Registry_Segment(Namespace)
-		|| !Hosted::ExtensionCompatibility::Is_Safe_Registry_Segment(Name)
+	if !Hosted::ExtensionCompatibility::TargetPlatform::Is_Safe_Registry_Segment::Fn(Namespace)
+		|| !Hosted::ExtensionCompatibility::TargetPlatform::Is_Safe_Registry_Segment::Fn(Name)
 	{
 		return None;
 	}

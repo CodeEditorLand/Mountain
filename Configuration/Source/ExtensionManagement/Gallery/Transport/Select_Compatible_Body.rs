@@ -51,7 +51,7 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 			.collect();
 
 	Candidates.sort_by(|Left, Right| {
-		Hosted::ExtensionCompatibility::Compare_Version(
+		Hosted::ExtensionCompatibility::Version::Compare_Version::Fn(
 			&Right.Version,
 			&Left.Version,
 		)

@@ -18,14 +18,14 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 	let Requested_Version = Version.trim();
 
 	if !Requested_Version.is_empty()
-		&& !Hosted::ExtensionCompatibility::Is_Safe_Registry_Segment(
+		&& !Hosted::ExtensionCompatibility::TargetPlatform::Is_Safe_Registry_Segment::Fn(
 			Requested_Version,
 		) {
 		return Err(format!("gallery: invalid version `{Requested_Version}`"));
 	}
 
 	let Preferred =
-		Hosted::ExtensionCompatibility::Preferred_Platform(TargetPlatform);
+		Hosted::ExtensionCompatibility::TargetPlatform::Preferred_Platform::Fn(TargetPlatform);
 
 	dev_log!(
 		"extensions",
@@ -49,8 +49,8 @@ pub(in crate::ExtensionManagement::Gallery) async fn Fn(
 			},
 		};
 
-		if !Hosted::ExtensionCompatibility::Is_Safe_Registry_Segment(Publisher)
-			|| !Hosted::ExtensionCompatibility::Is_Safe_Registry_Segment(Name)
+		if !Hosted::ExtensionCompatibility::TargetPlatform::Is_Safe_Registry_Segment::Fn(Publisher)
+			|| !Hosted::ExtensionCompatibility::TargetPlatform::Is_Safe_Registry_Segment::Fn(Name)
 		{
 			continue;
 		}

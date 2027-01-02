@@ -12,16 +12,16 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 
 		let Right_Platform = M!(Texted(Right, "targetPlatform", "universal"));
 
-		Hosted::ExtensionCompatibility::Compare_Version(
+		Hosted::ExtensionCompatibility::Version::Compare_Version::Fn(
 			M!(Texted(Right, "version", "")),
 			M!(Texted(Left, "version", "")),
 		)
 		.then_with(|| {
-			Hosted::ExtensionCompatibility::Platform_Rank(
+			Hosted::ExtensionCompatibility::TargetPlatform::Platform_Rank::Fn(
 				Left_Platform,
 				Preferred,
 			)
-			.cmp(&Hosted::ExtensionCompatibility::Platform_Rank(
+			.cmp(&Hosted::ExtensionCompatibility::TargetPlatform::Platform_Rank::Fn(
 				Right_Platform,
 				Preferred,
 			))

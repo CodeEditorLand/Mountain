@@ -5,7 +5,7 @@
 pub(in crate::ExtensionManagement::Scanner) fn Fn(
 	Manifest: &Value,
 ) -> Option<String> {
-	Hosted::ExtensionCompatibility::Target_Platform_From_Manifest(Manifest)
+	Hosted::ExtensionCompatibility::TargetPlatform::Target_Platform_From_Manifest::Fn(Manifest)
 }
 
 use std::{cmp::Ordering, path::PathBuf, sync::Arc};

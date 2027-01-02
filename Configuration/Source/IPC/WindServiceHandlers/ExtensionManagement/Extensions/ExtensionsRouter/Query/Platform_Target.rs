@@ -4,7 +4,7 @@
 /// (`darwin-arm64`, `win32-x64`, `linux-x64`, ...).
 pub(in crate::IPC::WindServiceHandlers::ExtensionManagement::Extensions::ExtensionsRouter) fn Fn()
 -> String {
-	Hosted::ExtensionCompatibility::Current_Target_Platform()
+	Hosted::ExtensionCompatibility::TargetPlatform::Current_Target_Platform::Fn()
 }
 
 use std::sync::Arc;

@@ -344,9 +344,9 @@ fn hydrates_normalized_rows_without_raw_manifest() {
 		"version": "2.0.0"
 	});
 
-	let Parsed = Hosted::ExtensionManifest::Parse("acme.normalized", &Raw);
+	let Parsed = Hosted::ExtensionManifest::Parse::Fn("acme.normalized", &Raw);
 
-	let Normalized = Hosted::ExtensionManifest::Normalized(&Parsed);
+	let Normalized = Hosted::ExtensionManifest::Projection::Normalized::Fn(&Parsed);
 
 	assert!(
 		Normalized.get("manifest").is_none(),
@@ -480,7 +480,7 @@ fn skips_rows_without_valid_normalized_boundary() {
 
 	std::fs::create_dir_all(&Directory).expect("create temp directory");
 
-	let Valid = Hosted::ExtensionManifest::Parse(
+	let Valid = Hosted::ExtensionManifest::Parse::Fn(
 		"acme.valid",
 		&serde_json::json!({
 			"name": "valid",
@@ -489,7 +489,7 @@ fn skips_rows_without_valid_normalized_boundary() {
 		}),
 	);
 
-	let Valid = Hosted::ExtensionManifest::Normalized(&Valid);
+	let Valid = Hosted::ExtensionManifest::Projection::Normalized::Fn(&Valid);
 
 	std::fs::write(
 		Directory.join("extensions.manifest.json"),

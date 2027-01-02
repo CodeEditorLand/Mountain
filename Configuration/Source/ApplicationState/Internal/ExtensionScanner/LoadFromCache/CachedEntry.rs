@@ -21,7 +21,7 @@ pub(crate) struct LoadFromCacheCachedEntry {
 
 	/// Legacy raw `package.json` manifest value from a cache written before
 	/// normalized rows existed; read only for one-time migration through
-	/// `Hosted::ExtensionManifest::Parse`.
+	/// `Hosted::ExtensionManifest::Parse::Fn`.
 	#[serde(default)]
 	pub(crate) manifest: Option<Value>,
 }

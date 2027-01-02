@@ -20,7 +20,7 @@
 //!     `[text, pageSize, offset, ...]` shape or one options object;
 //!   - `download`: `Gallery::Download_With_Options`;
 //!   - `getTargetPlatform`:
-//!     `Hosted::ExtensionCompatibility::Current_Target_Platform()`;
+//!     `Hosted::ExtensionCompatibility::TargetPlatform::Current_Target_Platform::Fn()`;
 //!   - `getExtensionsControlManifest`: `Gallery::ControlManifest()`;
 //!   - `getGalleryManifest`: the static `extensionsGallery` product object;
 //!   - `getReadme` / `getChangelog`: fetch `README.md` / `CHANGELOG.md` from

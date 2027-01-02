@@ -6,14 +6,14 @@ pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 ) -> Result<ManifestFacts::ContractManifestFacts, InstallError::ContractInstallError> {
 	let Manifest = ReadFullManifest::Fn(VSIXPath)?;
 
-	let Facts = Hosted::ExtensionCompatibility::Manifest_Facts(&Manifest)
+	let Facts = Hosted::ExtensionCompatibility::VSIX::Manifest_Facts::Fn(&Manifest)
 		.map_err(|Why| {
 			match Why {
-			Hosted::ExtensionCompatibility::Refusal::ManifestFieldMissing {
+			Hosted::ExtensionCompatibility::Answer::Refusal::Enum::ManifestFieldMissing {
 				Field,
 			} => InstallError::ContractInstallError::ManifestFieldMissing(Field),
 
-			Hosted::ExtensionCompatibility::Refusal::ManifestFieldInvalid {
+			Hosted::ExtensionCompatibility::Answer::Refusal::Enum::ManifestFieldInvalid {
 				Field,
 			} => InstallError::ContractInstallError::ManifestFieldInvalid(Field),
 

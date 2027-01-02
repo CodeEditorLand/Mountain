@@ -31,7 +31,8 @@
 //!   `IncludePreRelease`, `Compatible`). When `IncludePreRelease` is false,
 //!   pre-release rows are dropped before the newest version is chosen; when
 //!   `Compatible` and `ProductVersion` are set, `engines.vscode` is evaluated
-//!   with `Hosted::ExtensionCompatibility::Is_Engine_Compatible` and an
+//!   with
+//!   `Hosted::ExtensionCompatibility::Engine::Is_Engine_Compatible::Fn` and an
 //!   incompatible primary version falls back to the newest compatible version
 //!   named by `allVersions`.
 //!   `Options::Query_Options::OptionsQuery_Options::From_Args` reads the
@@ -40,12 +41,14 @@
 //!   `verifySignature`/`donotVerifySignature`, including an extension
 //!   envelope's `properties` for the version-selection fields).
 //! - Engine-range and version policy live in the one
-//!   `Hosted::ExtensionCompatibility` owner: `Is_Engine_Compatible`,
-//!   `Engine_Range_Allows`, their `_At` product-date forms, `Is_PreRelease`,
-//!   `Compare_Version`, `Platform_Rank`, `Preferred_Platform`,
-//!   `Current_Target_Platform` and `Is_Safe_Registry_Segment` are imported
-//!   directly by the gallery code and by callers; Mountain keeps no parallel
-//!   facade.
+//!   `Hosted::ExtensionCompatibility` owner:
+//!   `Engine::Is_Engine_Compatible::Fn`, `Engine::Engine_Range_Allows::Fn`,
+//!   their `_At` product-date forms, `Version::Is_PreRelease::Fn`,
+//!   `Version::Compare_Version::Fn`, `TargetPlatform::Platform_Rank::Fn`,
+//!   `TargetPlatform::Preferred_Platform::Fn`,
+//!   `TargetPlatform::Current_Target_Platform::Fn` and
+//!   `TargetPlatform::Is_Safe_Registry_Segment::Fn` are called directly by the
+//!   gallery code and by callers; Mountain keeps no parallel facade.
 //! - `Query::Fn(<IDs>) -> Result<Vec<Value>, String>` / `Query_With::Fn(<IDs>,
 //!   <Version>, <TargetPlatform>)`: fetches one registry entry per
 //!   `publisher.name` identifier, skipping unknown or malformed ids. Each row

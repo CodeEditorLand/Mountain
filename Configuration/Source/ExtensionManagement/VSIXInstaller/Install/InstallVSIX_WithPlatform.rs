@@ -28,7 +28,7 @@ pub fn Fn(
 	let Facts = ReadManifestFacts::Fn(VSIXPath)?;
 
 	let Platform = TargetPlatform
-		.and_then(Hosted::ExtensionCompatibility::Normalize_Target_Platform)
+		.and_then(Hosted::ExtensionCompatibility::TargetPlatform::Normalize_Target_Platform::Fn)
 		.or_else(|| Platform_From_VSIX_Name::Fn(VSIXPath));
 
 	let Base = match &Platform {

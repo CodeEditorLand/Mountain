@@ -12,7 +12,7 @@
 //! - `MUST` skip the 24-hour staleness check for bundled caches and resolve
 //!   built-in paths under `ScanPaths`.
 //! - `MUST` migrate a legacy cache row that has no `normalized` value by
-//!   parsing its raw `manifest` once through `Hosted::ExtensionManifest::Parse`
+//!   parsing its raw `manifest` once through `Hosted::ExtensionManifest::Parse::Fn`
 //!   (never by deserialising raw `package.json` straight into the DTO), so old
 //!   caches remain readable while new rows stay normalized-only.
 //! - `MUST` skip a row whose `normalized.schema` is not
@@ -277,7 +277,7 @@ pub async fn Fn(
 			.to_string();
 
 		if !IncludeTestExtensions
-			&& Hosted::ExtensionManifest::IsTestOnlyExtension(
+			&& Hosted::ExtensionManifest::Inventory::IsTestOnlyExtension::Fn(
 				&Directory,
 				Common::Probe::ExtensionScan::Deny::TestOnlyExtensions::Const,
 			) {
@@ -292,9 +292,9 @@ pub async fn Fn(
 		let Parsed = match Entry.normalized.as_ref() {
 			Some(Row)
 				if Row.get("schema").and_then(Value::as_str)
-					== Some(Hosted::ExtensionManifest::Schema) =>
+					== Some(Hosted::ExtensionManifest::Schema::Const) =>
 			{
-				match Hosted::ExtensionManifest::ParseNormalized(Row) {
+				match Hosted::ExtensionManifest::Projection::ParseNormalized::Fn(Row) {
 					Some(Parsed) => Parsed,
 
 					None => {
@@ -315,7 +315,7 @@ pub async fn Fn(
 			_ => {
 				match Entry.manifest.as_ref() {
 					Some(Legacy) => {
-						Hosted::ExtensionManifest::Parse(&Directory, Legacy)
+						Hosted::ExtensionManifest::Parse::Fn(&Directory, Legacy)
 					},
 
 					None => {

@@ -8,7 +8,7 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 
 	Wanted: &str,
 ) -> Result<(String, String), String> {
-	let Preferred = Hosted::ExtensionCompatibility::Preferred_Platform(Wanted);
+	let Preferred = Hosted::ExtensionCompatibility::TargetPlatform::Preferred_Platform::Fn(Wanted);
 
 	if Preferred != "universal" {
 		if let Some(URL) = Meta
@@ -36,7 +36,7 @@ pub(in crate::ExtensionManagement::Gallery) fn Fn(
 		.get("targetPlatform")
 		.and_then(Value::as_str)
 		.filter(|Each| {
-			Hosted::ExtensionCompatibility::Is_Safe_Registry_Segment(*Each)
+			Hosted::ExtensionCompatibility::TargetPlatform::Is_Safe_Registry_Segment::Fn(*Each)
 		})
 		.unwrap_or("universal");
 

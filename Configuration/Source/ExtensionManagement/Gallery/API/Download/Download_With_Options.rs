@@ -37,8 +37,8 @@ pub async fn Fn(
 		},
 	};
 
-	if !Hosted::ExtensionCompatibility::Is_Safe_Registry_Segment(Publisher)
-		|| !Hosted::ExtensionCompatibility::Is_Safe_Registry_Segment(Name)
+	if !Hosted::ExtensionCompatibility::TargetPlatform::Is_Safe_Registry_Segment::Fn(Publisher)
+		|| !Hosted::ExtensionCompatibility::TargetPlatform::Is_Safe_Registry_Segment::Fn(Name)
 	{
 		return Err(format!(
 			"gallery: unsafe extension identifier `{Identifier}`"
@@ -48,7 +48,7 @@ pub async fn Fn(
 	let Requested_Version = Version.trim();
 
 	if !Requested_Version.is_empty()
-		&& !Hosted::ExtensionCompatibility::Is_Safe_Registry_Segment(
+		&& !Hosted::ExtensionCompatibility::TargetPlatform::Is_Safe_Registry_Segment::Fn(
 			Requested_Version,
 		) {
 		return Err(format!(
@@ -73,7 +73,7 @@ pub async fn Fn(
 	};
 
 	let Requested_Platform =
-		Hosted::ExtensionCompatibility::Preferred_Platform(TargetPlatform);
+		Hosted::ExtensionCompatibility::TargetPlatform::Preferred_Platform::Fn(TargetPlatform);
 
 	// A platform-specific-only extension can answer the generic endpoint with
 	// a non-success status or a transport error; try the platform-qualified
@@ -203,7 +203,7 @@ pub async fn Fn(
 		.to_string();
 
 	if Resolved.is_empty()
-		|| !Hosted::ExtensionCompatibility::Is_Safe_Registry_Segment(&Resolved)
+		|| !Hosted::ExtensionCompatibility::TargetPlatform::Is_Safe_Registry_Segment::Fn(&Resolved)
 	{
 		return Err(format!(
 			"gallery: unsafe resolved version for `{Identifier}`"

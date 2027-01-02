@@ -8,7 +8,7 @@ pub(in crate::ExtensionManagement::VSIXInstaller) fn Fn(
 ) -> Option<String> {
 	let Stem = VSIXPath.file_stem()?.to_str()?;
 
-	Hosted::ExtensionCompatibility::Target_Platform_From_File_Name(Stem)
+	Hosted::ExtensionCompatibility::TargetPlatform::Target_Platform_From_File_Name::Fn(Stem)
 }
 
 // --- Internals ----------------------------------------------------------
